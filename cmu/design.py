@@ -1,0 +1,168 @@
+"""CMU ADU design definition: EDIT THIS FILE, then run  python cmu/gen_cmu.py
+
+Source: "11910 Hood Landing Rd. - IFP - 11.29.2026.pdf" sheets A100
+(foundation plan, p10) and A200 (dimensioned floor plan, p12), with the
+edits from cmu/changeNotes.txt applied.  Values were taken from the PDF's
+vector linework (scale 1/2" = 1'-0"), which agrees between the two sheets
+within about 0.05".  Where the dimension text disagrees with the linework,
+see README.md -> "PDF discrepancies".
+
+Units: INCHES.  Use fi(feet, inches) for ft-in values and blk(n) for n 8"
+modules, so  fi(7, 4) == blk(11) == 88.
+
+Plan axes: +x = plan east (right on the sheet), +y = plan north (up).
+Origin: the SW exterior block corner (office SW corner).
+
+Anything with change='...' differs from the PDF.  The text says what
+changed, and the drawing highlights it.
+"""
+from cmu_model import (SOLVE, Arc, Corner, Line, Opening, Partition, Room,
+                       WallItem)
+
+
+def fi(feet, inches=0.0):
+    """feet + inches -> inches"""
+    return feet * 12.0 + inches
+
+
+def blk(n):
+    """n nominal 8" CMU modules -> inches"""
+    return n * 8.0
+
+
+WALL_T = 8.0            # nominal 8" CMU (7-5/8" actual + 3/8" joint)
+FOOTING_W = 24.0        # continuous footing, centered under the wall (A100 note 6)
+
+# Chain walk starts here, walking CLOCKWISE (building interior on the right).
+START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north
+
+# --------------------------------------------------------------------------
+# Exterior block face, clockwise.  Arc.r = EXTERIOR-face radius.
+# turn 'R' = right turn = convex corner; 'L' = left turn = concave corner.
+# All Arcs are cast-in-place (CIP) concrete; Lines are CMU unless mat='CIP'.
+# Two Line lengths are SOLVE: the closure solver finds them.
+# --------------------------------------------------------------------------
+CHAIN = [
+    Line('W', fi(28, 8), 'West wall (office / laundry / kitchen)'),
+    Arc('A1', 24, 180, 'R', 'Water-heater bulb'),
+    Arc('A2', 16, 90, 'L', 'Bulb-to-north-wall return'),
+    Line('N', fi(10, 10), 'North wall (W1 + front door D1)'),
+    Arc('A3', 16, 90, 'L', 'North wall to NE bump'),
+    Arc('A4', 24, 90, 'R', 'NE bump, west curve'),
+    Line('B', fi(3, 10 + 1 / 16), 'NE bump flat (CIP)', mat='CIP',
+         note='A200 dimension 3\'-10 1/16"; A100 says 3\'-10 3/4"'),
+    Arc('A5', 20, 60, 'R', 'NE bump to east wall'),
+    Line('E', SOLVE, 'East wall (living / bedroom)'),
+    Corner('C_SE', 'R', name='SE corner (bedroom) - stake reference'),
+    Line('S2', SOLVE, 'South-east wall (bedroom / closet)'),
+    Arc('A6', 20, 75, 'R', 'Master bath south curve'),
+    Line('BD', fi(6, 11 + 5 / 16), 'Master bath diagonal'),
+    Arc('A7', 20, 45, 'R', 'Master bath north curve'),
+    Line('NE', fi(3, 2), 'Notch east wall (outdoor shower)',
+         change='3\'-0" -> 3\'-2" (follows office east wall +2")'),
+    Corner('C_N1', 'L', name='Notch NE inside corner'),
+    Line('NT', fi(5, 8), 'Notch north wall (half-bath south wall)'),
+    Corner('C_N2', 'L', name='Notch NW inside corner'),
+    Line('OE', fi(7, 4), 'Office east wall',
+         change='7\'-2" -> 7\'-4" (8" module); half-bath shelf 1\'-4" -> 1\'-2"'),
+    Corner('C_OSE', 'R', name='Office SE corner'),
+    Line('S', fi(11, 4), 'Office south wall'),
+    Corner('C_SW', 'R', name='SW corner (office) - origin'),
+]
+
+# Point all other coordinates (stake-out table) are reported from.
+STAKE_REF = 'C_SE'
+
+# --------------------------------------------------------------------------
+# Openings.  offset is measured on the EXTERIOR block face:
+#   ref='start'/'end'  from that end of the run (corner or curve tangent
+#                      point) to the nearest jamb
+#   ref='center'       from the run's midpoint to the opening's center
+# Run direction is clockwise: W runs S->N, N runs W->E, E runs NW->SE,
+# S2 runs NE->SW, BD runs SE->NW, NE runs S->N, NT runs E->W, OE runs N->S.
+# sill / head are rough-opening heights above finished floor (head 80" is
+# assumed where the PDF does not say otherwise).
+# --------------------------------------------------------------------------
+OPENINGS = [
+    Opening('W3-OW', 'W', 'start', fi(3, 4), fi(2, 8), sill=24, head=80,
+            label='W3 office W',
+            change='RO 3\'-0" -> 2\'-8"; 3\'-2" -> 3\'-4" from S block face'),
+    Opening('W3-K', 'W', 'start', fi(3, 4) + fi(2, 8) + fi(11, 4), fi(3, 4),
+            sill=48, head=80, label='W3 kitchen',
+            change='RO 3\'-0" -> 3\'-4"; 11\'-8" -> 11\'-4" above office window'),
+    Opening('W1', 'N', 'start', 0, fi(6, 0), sill=40, head=80, label='W1',
+            note='24" deep counter, top @ 42" AFF, 2" inside interior face',
+            change='RO sill 40" AFF; add counter'),
+    Opening('D1', 'N', 'start', fi(6, 8), fi(3, 6), kind='door', sill=0, head=80,
+            label='D1 entry'),
+    Opening('RW1', 'B', 'center', 0, 24, kind='round', label='24" round fixed',
+            note='centered on flat; high: top ~12-16" below interior ceiling',
+            change='new'),
+    Opening('W2-BR', 'E', 'end', fi(6, 8), fi(6, 0), sill=24, head=80,
+            label='W2 bedroom', change='6\'-9" -> 6\'-8" from S block face'),
+    Opening('W2-LV', 'E', 'end', fi(6, 8) + fi(6, 0) + fi(7, 4), fi(6, 0),
+            sill=24, head=80, label='W2 living',
+            change='8\'-0 1/2" -> 7\'-4" from bedroom window'),
+    Opening('W3-MB', 'BD', 'start', 0, fi(2, 8), sill=40, head=80,
+            label='W3 master bath',
+            change='RO 3\'-0" -> 2\'-8" (same offset from S curve)'),
+    Opening('W3-OE', 'OE', 'end', fi(3, 4), fi(2, 8), sill=24, head=80,
+            label='W3 office E',
+            change='RO 3\'-0" -> 2\'-8"; 3\'-2" -> 3\'-4" from S block face'),
+    # ERV wall penetrations: duct size and exact positions TBD
+    Opening('ERV-IN', 'E', 'end', 20, 6, kind='penetration',
+            label='ERV inlet', note='east end of bedroom closet; size TBD',
+            change='new'),
+    Opening('ERV-OUT', 'NT', 'center', 0, 6, kind='penetration',
+            label='ERV exhaust', note='half-bath south wall; position TBD',
+            change='new'),
+]
+
+# --------------------------------------------------------------------------
+# Things positioned along a wall run.  n0..n1 = distance inward from the
+# exterior block face (negative = outside).
+# --------------------------------------------------------------------------
+WALL_ITEMS = [
+    WallItem('ERV', 'S2', 'start', WALL_T + 12, 38, WALL_T, WALL_T + 15,
+             label='ERV FV-11ES1 (38x15)',
+             note='on closet south wall, 12" from closet east end',
+             change='new'),
+    WallItem('CTR', 'N', 'start', 0, fi(6, 0), -14, WALL_T + 2,
+             label='W1 counter 24" deep @ 42"', change='new'),
+    WallItem('SHWR', 'NE', 'start', 17, 18, -6, 0, label='ext. shower'),
+]
+
+# --------------------------------------------------------------------------
+# Interior wood partitions (centerlines, plan inches), from A200.
+# These are NOT tied to the exterior chain.  If you move an exterior wall,
+# move the partitions that meet it too.  doors = [(s0, s1)] along the
+# polyline from its first point.
+# --------------------------------------------------------------------------
+T6, T4 = 5.5, 3.5     # 2x6 and 2x4 partitions
+PARTITIONS = [
+    Partition('P-OFF-N', [(8, 107.25), (128.5, 107.25)], T6,
+              doors=[(41.5, 78.5)], note='office / laundry'),
+    Partition('P-HALL-E', [(131.25, 96), (131.25, 147)], T6, status='changed',
+              note='starts at notch wall interior face, now 2" further north'),
+    Partition('P-KIT-S', [(8, 149.75), (226.5, 149.75)], T6,
+              doors=[(41.5, 78.5), (155, 192)], note='kitchen / laundry, half bath'),
+    Partition('P-HB-E', [(223.75, 110), (223.75, 147)], T6, note='half bath east'),
+    Partition('P-MB-N', [(208.75, 96), (208.75, 107.25), (251.36, 107.25),
+                         (315.6, -3.98)], T6, doors=[(99.3, 136.3)],
+              status='changed', note='shelf-recess return now starts 2" north'),
+    Partition('P-LV-BR', [(227.5, 148.72), (363.6, 227.3)], T6,
+              doors=[(5.9, 42.9)], note='living / bedroom'),
+    Partition('P-CLO', [(436.64, 100.84), (302.84, 23.6)], T4,
+              doors=[(11.5, 72.5), (83.5, 144.5)], note='bedroom closet front'),
+    Partition('P-WH', [(8, 322.25), (54, 322.25)], T4, status='question',
+              note='WH enclosure; ask: square end in CIP instead of curved cut?'),
+    Partition('P-KIT-W', [(9.75, 152.5), (9.75, 320.5)], T4, status='removed',
+              note='3.5" wall behind kitchen deleted: exposed pipes/conduit'),
+]
+
+ROOMS = [
+    Room('OFFICE', 64, 52), Room('LAUNDRY', 68, 128), Room('HALF BATH', 176, 128),
+    Room('KITCHEN', 66, 236), Room('LIVING', 236, 262), Room('BEDROOM', 352, 132),
+    Room('CLOSET', 392, 52), Room('MASTER BATH', 246, 46), Room('WH', 24, 340),
+    Room('(ext. notch)', 170, 22),
+]

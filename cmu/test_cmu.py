@@ -1,0 +1,108 @@
+"""Tests for the CMU model.   python -m pytest cmu/test_cmu.py"""
+import os
+import sys
+import types
+
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import design                                                   # noqa: E402
+from cmu_model import (SOLVE, Arc, Corner, Line, Model, Opening,  # noqa: E402
+                       fmt_fi)
+
+
+def mk(chain, openings=(), start=None):
+    return types.SimpleNamespace(
+        WALL_T=8.0, START=start or dict(x=0.0, y=0.0, heading=90.0),
+        CHAIN=chain, OPENINGS=list(openings), WALL_ITEMS=[])
+
+
+def rect(w, h, openings=()):
+    return Model(mk([Line('W', h), Corner('c1', 'R'), Line('N', w),
+                     Corner('c2', 'R'), Line('E', SOLVE), Corner('c3', 'R'),
+                     Line('S', SOLVE), Corner('c4', 'R')], openings))
+
+
+# ---------------------------------------------------------------- engine
+def test_fmt_fi():
+    assert fmt_fi(88) == "7'-4\""
+    assert fmt_fi(46.0625) == "3'-10 1/16\""
+    assert fmt_fi(-6) == "-0'-6\""
+    assert fmt_fi(143.999) == "12'-0\""
+
+
+def test_rectangle_solves_and_closes():
+    m = rect(136, 88)
+    assert m.lengths['E'] == pytest.approx(88)
+    assert m.lengths['S'] == pytest.approx(136)
+    assert m.closure_error() < 1e-9
+
+
+def test_modular_rectangle_has_no_cuts_and_bond_alternates():
+    m = rect(136, 88)
+    for c in (1, 2):
+        for lid in 'WNES':
+            _, cuts, cip = m.run_stats(lid, c)
+            assert cuts == [] and cip == 0
+    # the run ENDING at a corner is through in course 1
+    n1 = m.layout[1]['N'][0]
+    n2 = m.layout[2]['N'][0]
+    assert n1.s1 == pytest.approx(136)          # N through at its end (c2 corner)
+    assert n1.s0 == pytest.approx(8)            # N butts at its start (c1 corner)
+    assert n2.s0 == pytest.approx(0) and n2.s1 == pytest.approx(128)
+
+
+def test_off_module_corner_run_gets_a_cut():
+    m = rect(132, 88)
+    _, cuts, _ = m.run_stats('N', 1)
+    assert cuts == [pytest.approx(12)]      # 124" = 7 full + a 12" cut
+
+
+def test_opening_splits_run_and_jamb_anchors():
+    m = rect(136, 88, [Opening('w', 'W', 'start', 40, 32)])
+    pcs = m.layout[2]['W']
+    assert [(p.s0, p.s1) for p in pcs] == [(0, 40), (72, 80)]   # W butts at its end in c2
+    assert all(u.kind != 'cut' for p in pcs for u in p.units)
+
+
+def test_cip_fill_amount():
+    # stadium: straights between CIP half-circles; remainder goes to the pour
+    d = mk([Line('W', 51.33), Arc('a', 24, 180, 'R'), Line('E', 51.33),
+            Arc('b', 24, 180, 'R')])
+    m = Model(d)
+    for c in (1, 2):
+        _, cuts, cip = m.run_stats('W', c)
+        assert cuts == [] and cip == pytest.approx(3.33)
+
+
+def test_bad_turn_total_rejected():
+    with pytest.raises(ValueError):
+        Model(mk([Line('W', 10), Corner('c', 'R'), Line('N', 10)]))
+
+
+# ---------------------------------------------------------------- design
+def test_design_closes():
+    assert Model(design).closure_error() < 1e-9
+
+
+def test_design_matches_pdf_linework():
+    """Solved walls / SE corner vs. the A100 vector linework (SW-corner origin).
+
+    If you deliberately move the footprint, update or delete this test.
+    """
+    m = Model(design)
+    assert m.lengths['E'] == pytest.approx(330.57, abs=0.1)
+    assert m.lengths['S2'] == pytest.approx(196.04, abs=0.1)
+    se = m.geo['C_SE']['p']
+    assert se[0] == pytest.approx(38.5567 * 12, abs=0.1)
+    assert se[1] == pytest.approx(5.98 * 12, abs=0.1)
+
+
+def test_design_change_note_openings_on_module():
+    """Change notes put these jambs on 8" intervals from the block corner."""
+    m = Model(design)
+    for oid in ('W3-OW', 'W3-K', 'W3-OE', 'W2-BR', 'W2-LV'):
+        o = next(o for o in m.openings if o.id == oid)
+        assert o.offset % 8 == 0 and o.width % 8 == 0, oid

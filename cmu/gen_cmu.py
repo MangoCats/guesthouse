@@ -1,0 +1,578 @@
+"""Render the CMU design (cmu/design.py) to plan SVGs + a text report.
+
+    python cmu/gen_cmu.py            (from the repo root or from cmu/)
+
+Outputs (cmu/out/):
+    cmu_plan_c1.svg   plan, block joints of course 1 (odd courses)
+    cmu_plan_c2.svg   plan, block joints of course 2 (even courses)
+    cmu_report.md     run / opening schedules, cut-block and CIP-fill
+                      summary, stake-out coordinates
+    cmu_points.csv    stake-out key points (exterior block face)
+"""
+from __future__ import annotations
+
+import csv
+import math
+import os
+import sys
+from html import escape
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import design                                   # noqa: E402
+from cmu_model import (MOD, Arc, Corner, Line, Model, add, fmt_fi,  # noqa: E402
+                       hvec, right)
+
+OUT = os.path.join(HERE, 'out')
+S = 2.4                       # px per inch
+MARGIN = 70                   # inches of plan margin around the building
+PANEL_W = 1040                # px, right-hand table panel
+
+C_CHANGE = '#c2189b'
+C_FULL, C_HALF, C_CUT = '#d4d4d4', '#b9d3ea', '#f4a259'
+C_CIP = '#e8cf8f'
+
+
+# --------------------------------------------------------------------------
+class Svg:
+    def __init__(self, m: Model):
+        self.m = m
+        xs, ys = [], []
+        for e in m.chain:
+            g = m.geo[e.id]
+            for k in ('p0', 'p1', 'p'):
+                if k in g:
+                    xs.append(g[k][0]); ys.append(g[k][1])
+            if isinstance(e, Arc):
+                xs += [g['c'][0] - e.r, g['c'][0] + e.r]
+                ys += [g['c'][1] - e.r, g['c'][1] + e.r]
+        self.x0, self.x1 = min(xs) - MARGIN, max(xs) + MARGIN
+        self.y0, self.y1 = min(ys) - MARGIN, max(ys) + MARGIN
+        self.top = 60                            # px title band
+        self.plan_w = (self.x1 - self.x0) * S
+        self.plan_h = (self.y1 - self.y0) * S
+        self.W = self.plan_w + PANEL_W
+        self.H = self.plan_h + self.top
+        self.out = []
+
+    def X(self, x):
+        return (x - self.x0) * S
+
+    def Y(self, y):
+        return self.top + (self.y1 - y) * S
+
+    def P(self, p):
+        return f'{self.X(p[0]):.2f},{self.Y(p[1]):.2f}'
+
+    def add(self, s):
+        self.out.append(s)
+
+    def poly(self, pts, fill='none', stroke='#000', sw=0.6, extra=''):
+        self.add(f'<polygon points="{" ".join(self.P(p) for p in pts)}" '
+                 f'fill="{fill}" stroke="{stroke}" stroke-width="{sw}" {extra}/>')
+
+    def pline(self, pts, stroke='#000', sw=0.6, extra=''):
+        self.add(f'<polyline points="{" ".join(self.P(p) for p in pts)}" '
+                 f'fill="none" stroke="{stroke}" stroke-width="{sw}" {extra}/>')
+
+    def text(self, p, s, size=10, anchor='middle', rot=0.0, fill='#111',
+             weight='normal', px=False, dy=0.0):
+        x, y = (p if px else (self.X(p[0]), self.Y(p[1])))
+        tr = f' transform="rotate({rot:.2f} {x:.2f} {y:.2f})"' if rot else ''
+        self.add(f'<text x="{x:.2f}" y="{y + dy:.2f}" font-size="{size}" '
+                 f'text-anchor="{anchor}" fill="{fill}" font-weight="{weight}"'
+                 f'{tr}>{escape(s)}</text>')
+
+    def svg(self):
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.W:.0f}" '
+                f'height="{self.H:.0f}" viewBox="0 0 {self.W:.0f} {self.H:.0f}" '
+                f'font-family="Segoe UI, Helvetica, Arial, sans-serif">\n'
+                + '\n'.join(self.out) + '\n</svg>\n')
+
+
+def upright(h):
+    """SVG rotation for text running along heading h, kept readable."""
+    a = -h
+    while a > 90:
+        a -= 180
+    while a <= -90:
+        a += 180
+    return a
+
+
+# --------------------------------------------------------------------------
+def arc_pts(m: Model, aid, n, k=None):
+    e = m.by_id[aid]
+    g = m.geo[aid]
+    c = g['c']
+    rn = e.r - n if e.turn == 'R' else e.r + n
+    phi0 = math.atan2(g['p0'][1] - c[1], g['p0'][0] - c[0])
+    sgn = -1 if e.turn == 'R' else 1
+    k = k or max(6, int(e.sweep / 4))
+    return [(c[0] + rn * math.cos(phi0 + sgn * math.radians(e.sweep) * i / k),
+             c[1] + rn * math.sin(phi0 + sgn * math.radians(e.sweep) * i / k))
+            for i in range(k + 1)]
+
+
+def offset_outline(m: Model, n):
+    pts = []
+    for e in m.chain:
+        if isinstance(e, Line):
+            s0, s1 = m.face_s(e.id, n)
+            pts += [m.pt(e.id, s0, n), m.pt(e.id, s1, n)]
+        elif isinstance(e, Arc):
+            pts += arc_pts(m, e.id, n)
+    return pts
+
+
+def band(m, lid, s0, s1, n0=0.0, n1=None):
+    n1 = m.t if n1 is None else n1
+    return [m.pt(lid, s0, n0), m.pt(lid, s1, n0),
+            m.pt(lid, s1, n1), m.pt(lid, s0, n1)]
+
+
+def changed_ids(m):
+    return ({o.id for o in m.openings if o.change}
+            | {e.id for e in m.chain if getattr(e, 'change', '')})
+
+
+# --------------------------------------------------------------------------
+def draw_plan(m: Model, course: int) -> str:
+    v = Svg(m)
+    t = m.t
+    v.add('<rect width="100%" height="100%" fill="#fff"/>')
+
+    # title
+    other = 2 if course == 1 else 1
+    v.text((20, 30), f'CMU plan - course {course} '
+           f'({"odd" if course == 1 else "even"} courses)', size=22,
+           anchor='start', weight='bold', px=True)
+    v.text((20, 50), 'Source: IFP 11.29.2026 A100/A200 + cmu/changeNotes.txt   '
+           f'| edit cmu/design.py, run cmu/gen_cmu.py   | see cmu_plan_c{other}.svg '
+           'for the alternate course', size=12, anchor='start', px=True,
+           fill='#555')
+
+    # footing outline (dashed)
+    fo = (design.FOOTING_W - t) / 2
+    for n in (-fo, t + fo):
+        v.poly(offset_outline(m, n), stroke='#999', sw=0.7,
+               extra='stroke-dasharray="8 5"')
+
+    # interior partitions
+    for p in design.PARTITIONS:
+        draw_partition(v, p)
+
+    # wall items (under walls)
+    for it in m.items:
+        s0, s1 = m.item_span(it)
+        pts = band(m, it.run, s0, s1, it.n0, it.n1)
+        col = C_CHANGE if it.change else '#666'
+        v.poly(pts, fill='#fff', stroke=col, sw=0.9,
+               extra='stroke-dasharray="4 2"')
+        c = m.pt(it.run, (s0 + s1) / 2, (it.n0 + it.n1) / 2)
+        v.text(c, it.label, size=8, rot=upright(m.geo[it.run]['h']), fill=col,
+               dy=3)
+
+    # CIP arcs
+    for e in m.chain:
+        if isinstance(e, Arc):
+            pts = arc_pts(m, e.id, 0) + arc_pts(m, e.id, t)[::-1]
+            v.poly(pts, fill=C_CIP, stroke='#000', sw=0.9)
+
+    # straight runs
+    for ln in m.lines:
+        L = m.geo[ln.id]['L']
+        if ln.mat == 'CIP':
+            s0, s1 = m.face_s(ln.id, 0)
+            v.poly(band(m, ln.id, s0, s1), fill=C_CIP, stroke='#000', sw=0.9)
+            continue
+        for pc in m.layout[course][ln.id]:
+            for a, b in pc.cip:
+                v.poly(band(m, ln.id, a, b), fill=C_CIP, stroke='#000', sw=0.9)
+            for u in pc.units:
+                col = {'full': C_FULL, 'half': C_HALF, 'cut': C_CUT}[u.kind]
+                v.poly(band(m, ln.id, u.s0, u.s1), fill=col, stroke='#222', sw=0.7)
+                if u.kind == 'cut':
+                    v.text(m.pt(ln.id, (u.s0 + u.s1) / 2, t / 2),
+                           f'{u.length:.1f}', size=7, fill='#7a2e00',
+                           rot=upright(m.geo[ln.id]['h']), dy=2.5)
+        # module ruler outside the wall, measured from the corner end
+        (k0, _, _), (k1, _, _) = m.ends[ln.id]
+        from_end = k1 == 'corner' and k0 != 'corner'
+        n_r = -6
+        k = 0
+        while k * MOD <= L + 1e-6:
+            s = L - k * MOD if from_end else k * MOD
+            big = k % 6 == 0
+            v.pline([m.pt(ln.id, s, n_r), m.pt(ln.id, s, n_r - (5 if big else 2.5))],
+                    stroke='#2b6cb0', sw=0.8 if big else 0.5)
+            k += 1
+        v.pline([m.pt(ln.id, 0, n_r), m.pt(ln.id, L, n_r)], stroke='#2b6cb0', sw=0.5)
+
+    # openings
+    for o in m.openings:
+        draw_opening(v, m, o)
+
+    # labels: runs
+    for ln in m.lines:
+        g = m.geo[ln.id]
+        L = g['L']
+        mid = m.pt(ln.id, L / 2, -20)
+        rot = upright(g['h'])
+        flag = run_flag(m, ln, course)
+        col = C_CHANGE if ln.change else '#0b3d91'
+        if L < 100:     # short run: compact label, details in the table
+            v.text(m.pt(ln.id, L / 2, -13), f'{ln.id} {fmt_fi(L)}', size=9,
+                   rot=rot, fill=col, weight='bold', dy=3)
+            continue
+        v.text(mid, f'{ln.id}  {fmt_fi(L)}  ({L / MOD:.2f} x 8")', size=11,
+               rot=rot, fill=col, weight='bold', dy=4)
+        v.text(m.pt(ln.id, L / 2, -33), flag, size=9, rot=rot, dy=3,
+               fill='#a33' if 'cut' in flag else '#555')
+    for e in m.chain:
+        if isinstance(e, Arc):
+            g = m.geo[e.id]
+            ph = math.atan2(g['p0'][1] - g['c'][1], g['p0'][0] - g['c'][0])
+            sg = -1 if e.turn == 'R' else 1
+            phm = ph + sg * math.radians(e.sweep) / 2
+            rr = e.r + 12 if e.turn == 'R' else e.r - t - 12
+            p = (g['c'][0] + rr * math.cos(phm), g['c'][1] + rr * math.sin(phm))
+            v.text(p, f'{e.id} R{e.r:g}', size=9, fill='#6b5a2a', dy=3)
+            v.add(f'<g stroke="#6b5a2a" stroke-width="0.6">'
+                  f'<line x1="{v.X(g["c"][0]) - 4:.1f}" y1="{v.Y(g["c"][1]):.1f}" '
+                  f'x2="{v.X(g["c"][0]) + 4:.1f}" y2="{v.Y(g["c"][1]):.1f}"/>'
+                  f'<line x1="{v.X(g["c"][0]):.1f}" y1="{v.Y(g["c"][1]) - 4:.1f}" '
+                  f'x2="{v.X(g["c"][0]):.1f}" y2="{v.Y(g["c"][1]) + 4:.1f}"/></g>')
+
+    # stake points
+    kp = stake_points(m)
+    for i, (kid, desc, p, r, rel) in enumerate(kp):
+        if kid.startswith('C:'):
+            continue
+        v.add(f'<circle cx="{v.X(p[0]):.1f}" cy="{v.Y(p[1]):.1f}" r="2.6" '
+              f'fill="#fff" stroke="#c00" stroke-width="1"/>')
+        v.text(p, f'K{i + 1}', size=8, fill='#c00', anchor='start', dy=-4)
+
+    # rooms
+    for r in design.ROOMS:
+        v.text((r.x, r.y), r.name, size=11, fill='#777', weight='bold')
+
+    # north arrow (plan north) and scale bar
+    ax, ay = v.plan_w - 60, v.top + 60
+    v.add(f'<path d="M{ax},{ay - 28} l9,26 l-9,-7 l-9,7 z" fill="#333"/>')
+    v.text((ax, ay + 14), 'PLAN N', size=9, px=True)
+    sx, sy = 30, v.top + v.plan_h - 20
+    for i in range(5):
+        v.add(f'<rect x="{sx + i * 48 * S:.1f}" y="{sy}" width="{48 * S:.1f}" '
+              f'height="5" fill="{"#333" if i % 2 == 0 else "#fff"}" stroke="#333" '
+              'stroke-width="0.6"/>')
+    v.text((sx, sy - 4), "0", size=9, px=True)
+    v.text((sx + 5 * 48 * S, sy - 4), "20'", size=9, px=True)
+
+    y_end = draw_panel(v, m, course, kp)
+    v.H = max(v.top + v.plan_h, y_end + 20)
+    return v.svg()
+
+
+def run_flag(m, ln, course):
+    if ln.mat == 'CIP':
+        return 'cast-in-place'
+    c, cuts, cip = m.run_stats(ln.id, course)
+    parts = [f'c{course}: {c["full"]} full, {c["half"]} half']
+    if cuts:
+        parts.append('cut ' + ', '.join(f'{x:.1f}"' for x in cuts))
+    if cip > 0.01:
+        parts.append(f'CIP fill {cip:.1f}"')
+    return ' | '.join(parts)
+
+
+def draw_partition(v: Svg, p):
+    pts = p.pts
+    segs = list(zip(pts[:-1], pts[1:]))
+    cum = [0.0]
+    for a, b in segs:
+        cum.append(cum[-1] + math.dist(a, b))
+
+    def at(s):
+        for i, (a, b) in enumerate(segs):
+            if s <= cum[i + 1] + 1e-9 or i == len(segs) - 1:
+                f = (s - cum[i]) / max(cum[i + 1] - cum[i], 1e-9)
+                return (a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1]))
+
+    cuts = [0.0]
+    for d0, d1 in sorted(p.doors):
+        cuts += [d0, d1]
+    cuts.append(cum[-1])
+    style = {'removed': ('#d33', 'stroke-dasharray="6 4"'),
+             'question': ('#d97706', ''),
+             'changed': (C_CHANGE, '')}.get(p.status, ('#555', ''))
+    for i in range(0, len(cuts), 2):
+        s0, s1 = cuts[i], cuts[i + 1]
+        if s1 - s0 < 0.1:
+            continue
+        sub = [at(s0)] + [q for q, c in zip(pts, cum) if s0 < c < s1] + [at(s1)]
+        if p.status == 'removed':
+            v.pline(sub, stroke=style[0], sw=p.t * S, extra=f'opacity="0.25"')
+            v.pline(sub, stroke=style[0], sw=1, extra=style[1])
+        else:
+            v.pline(sub, stroke=style[0], sw=p.t * S,
+                    extra='stroke-linejoin="miter" stroke-linecap="butt"')
+            v.pline(sub, stroke='#f4f4f4', sw=max(p.t * S - 1.6, 0.5),
+                    extra='stroke-linejoin="miter" stroke-linecap="butt"')
+    for d0, d1 in p.doors:
+        a, b = at(d0), at(d1)
+        v.pline([a, b], stroke='#999', sw=0.5, extra='stroke-dasharray="3 3"')
+    if p.status == 'removed':
+        v.text(at(cum[-1] / 2), f'REMOVED: {p.note}', size=8, fill=style[0],
+               rot=upright(math.degrees(math.atan2(pts[-1][1] - pts[0][1],
+                                                   pts[-1][0] - pts[0][0]))))
+    elif p.status == 'question':
+        v.text((pts[0][0] + 6, pts[0][1] - 12), f'? {p.note}', size=8,
+               fill=style[0], anchor='start')
+
+
+def draw_opening(v: Svg, m: Model, o):
+    t = m.t
+    lid = o.run
+    j0, j1 = m.op_s[o.id]
+    h = m.geo[lid]['h']
+    col = C_CHANGE if o.change else '#000'
+    rot = upright(h)
+    if o.kind == 'penetration':
+        c = m.pt(lid, (j0 + j1) / 2, t / 2)
+        r = (j1 - j0) / 2 * S
+        v.add(f'<circle cx="{v.X(c[0]):.1f}" cy="{v.Y(c[1]):.1f}" r="{r:.1f}" '
+              f'fill="#fff" stroke="{col}" stroke-width="1.2"/>')
+        v.text(m.pt(lid, (j0 + j1) / 2, t + 9), o.label, size=8, fill=col,
+               rot=rot, dy=3)
+        return
+    dash = 'stroke-dasharray="4 3"' if o.kind == 'round' else ''
+    if o.kind != 'round':
+        v.poly(band(m, lid, j0, j1), fill='#fff', stroke='none', sw=0)
+    for j in (j0, j1):
+        v.pline([m.pt(lid, j, 0), m.pt(lid, j, t)], stroke=col, sw=1.2, extra=dash)
+    if o.kind in ('window', 'round'):
+        for n in (t / 2 - 1, t / 2 + 1):
+            v.pline([m.pt(lid, j0, n), m.pt(lid, j1, n)], stroke=col, sw=0.7,
+                    extra=dash)
+    else:   # door: leaf + swing, hinged on the j1 jamb, swinging in
+        hinge = m.pt(lid, j1, t)
+        leaf = m.pt(lid, j1, t + (j1 - j0))
+        v.pline([hinge, leaf], stroke=col, sw=1)
+        n_ = m.geo[lid]['n']
+        u = m.geo[lid]['u']
+        sw_pts = []
+        for i in range(13):
+            a = math.radians(90 * i / 12)
+            w = j1 - j0
+            sw_pts.append(add(add(hinge, u, -w * math.cos(a)), n_, w * math.sin(a)))
+        v.pline(sw_pts, stroke=col, sw=0.5, extra='stroke-dasharray="3 3"')
+    hs = ''
+    if o.sill is not None and o.head is not None:
+        hs = f' | {o.sill:g}-{o.head:g} AFF'
+    lbl = f'{o.label}  {fmt_fi(o.width)}{hs}' + ('  Δ' if o.change else '')
+    n_lbl = t + 10 if o.kind != 'door' else -44
+    v.text(m.pt(lid, (j0 + j1) / 2, n_lbl), lbl, size=9, fill=col, rot=rot, dy=3)
+
+
+def stake_points(m: Model):
+    ref = m.geo[design.STAKE_REF]['p']
+    out = []
+    for kid, desc, p, r in m.key_points():
+        out.append((kid, desc, p, r, (p[0] - ref[0], p[1] - ref[1])))
+    return out
+
+
+def draw_panel(v: Svg, m: Model, course, kp):
+    x0 = v.plan_w + 10
+    y = v.top + 10
+    v.add(f'<line x1="{x0 - 10}" y1="{v.top}" x2="{x0 - 10}" y2="100%" '
+          'stroke="#ccc"/>')
+
+    def row(cells, widths, yy, size=10, weight='normal', fill='#111'):
+        xx = x0
+        for c, w in zip(cells, widths):
+            anchor = 'start'
+            v.text((xx, yy), str(c), size=size, anchor=anchor, weight=weight,
+                   px=True, fill=fill)
+            xx += w
+
+    # legend
+    v.text((x0, y + 12), 'LEGEND', size=13, anchor='start', weight='bold', px=True)
+    y += 24
+    items = [(C_FULL, 'full block 8x8x16'), (C_HALF, 'half block 8x8x8'),
+             (C_CUT, 'CUT block (off-module)'), (C_CIP, 'cast-in-place concrete')]
+    for i, (c, s) in enumerate(items):
+        xx = x0 + i * 250
+        v.add(f'<rect x="{xx}" y="{y}" width="22" height="12" fill="{c}" '
+              'stroke="#222" stroke-width="0.7"/>')
+        v.text((xx + 28, y + 10), s, size=10, anchor='start', px=True)
+    y += 26
+    v.text((x0, y), 'Δ / magenta = changed per changeNotes.txt;  red dashed = '
+           'removed;  orange = open question;  blue ticks = 8" module from the '
+           'corner end;  dashed grey = 24" footing;  K# = stake points',
+           size=9.5, anchor='start', px=True, fill='#444')
+    y += 14
+    v.text((x0, y), 'Course 1: run ENDING at a corner passes through; course 2: '
+           'run STARTING there passes through. Runs go clockwise.',
+           size=9.5, anchor='start', px=True, fill='#444')
+    y += 28
+
+    # runs table
+    v.text((x0, y), f'WALL RUNS (exterior block face), course {course}', size=13,
+           anchor='start', weight='bold', px=True)
+    y += 18
+    W = [42, 250, 90, 62, 140, 120, 120]
+    row(['id', 'name', 'length', '/8"', 'ends (start/end)', f'c{course} F/H/cut',
+         'CIP fill'], W, y, weight='bold', size=10)
+    y += 15
+    for ln in m.lines:
+        L = m.geo[ln.id]['L']
+        (k0, t0, _), (k1, t1, _) = m.ends[ln.id]
+        nm = lambda k, tr: {'corner': 'cvx' if tr == 'R' else 'ccv',
+                            'tan': 'curve'}.get(k, k)
+        cuts = []
+        if ln.mat == 'CIP':
+            st, cip = 'CIP', ''
+        else:
+            c, cuts, cipl = m.run_stats(ln.id, course)
+            st = f'{c["full"]}/{c["half"]}/' + (
+                '+'.join(f'{x:.1f}"' for x in cuts) if cuts else '0')
+            cip = f'{cipl:.2f}"' if cipl > 0.01 else '-'
+        fill = C_CHANGE if ln.change else ('#a33' if cuts else '#111')
+        row([ln.id, ln.name[:40], fmt_fi(L), f'{L / MOD:.2f}',
+             f'{nm(k0, t0)} / {nm(k1, t1)}', st, cip], W, y, fill=fill, size=10)
+        y += 14
+    y += 18
+
+    # openings table
+    v.text((x0, y), 'OPENINGS (nominal RO; offsets on exterior block face)',
+           size=13, anchor='start', weight='bold', px=True)
+    y += 18
+    W2 = [70, 34, 150, 62, 80, 70, 70, 470]
+    row(['id', 'run', 'label', 'RO', 'offset', 'sill', 'head', 'change / note'],
+        W2, y, weight='bold')
+    y += 15
+    for o in m.openings:
+        off = f'{o.ref[0]}+{fmt_fi(o.offset)}' if o.ref != 'center' else 'ctr'
+        sill = '' if o.sill is None else f'{o.sill:g}" ({o.sill / MOD:g}c)'
+        head = '' if o.head is None else f'{o.head:g}" ({o.head / MOD:g}c)'
+        row([o.id, o.run, o.label, fmt_fi(o.width), off, sill, head,
+             (o.change or o.note)[:78]], W2, y,
+            fill=C_CHANGE if o.change else '#111', size=9.5)
+        y += 13.5
+    y += 6
+    v.text((x0, y), '(Nc) = height in 8" courses above the finished-floor datum '
+           '(floor-to-coursing relationship not yet defined)', size=9,
+           anchor='start', px=True, fill='#555')
+    y += 26
+
+    # stake table
+    ref = design.STAKE_REF
+    v.text((x0, y), f'STAKE-OUT POINTS: exterior block face, from {ref} '
+           f'({m.by_id[ref].name.split(" - ")[0]})', size=13, anchor='start',
+           weight='bold', px=True)
+    y += 15
+    v.text((x0, y), 'dx = plan east, dy = plan north (sheet axes, NOT true north). '
+           'Footing edge is 8" outside the block face.', size=9.5, anchor='start',
+           px=True, fill='#555')
+    y += 16
+    W3 = [40, 120, 230, 110, 110, 90, 90]
+    row(['K#', 'id', 'description', 'dx', 'dy', 'dx ft', 'dy ft'], W3, y,
+        weight='bold')
+    y += 14
+    for i, (kid, desc, p, r, rel) in enumerate(kp):
+        row([f'K{i + 1}', kid, desc[:38], fmt_fi(rel[0]), fmt_fi(rel[1]),
+             f'{rel[0] / 12:.3f}', f'{rel[1] / 12:.3f}'], W3, y, size=9.5,
+            fill='#c00' if kid == ref else '#111')
+        y += 13
+    if m.warnings:
+        y += 12
+        for w in m.warnings:
+            v.text((x0, y), 'WARNING: ' + w, size=10, anchor='start', px=True,
+                   fill='#c00')
+            y += 13
+    return y
+
+
+# --------------------------------------------------------------------------
+def report(m: Model) -> str:
+    L = []
+    L.append('# CMU layout report\n')
+    L.append('Generated by `cmu/gen_cmu.py` from `cmu/design.py`. Do not edit '
+             'by hand.\n')
+    L.append(f'Chain closure error: {m.closure_error():.2e} in.  Solved lengths: '
+             + ', '.join(f'{ln.id} = {fmt_fi(m.lengths[ln.id])} '
+                         f'({m.lengths[ln.id]:.3f}")'
+                         for ln in m.lines if ln.length is None) + '\n')
+    L.append('## Wall runs (exterior block face)\n')
+    L.append('| run | name | length | /8" | c1 full/half/cut | c2 full/half/cut '
+             '| CIP fill | change |')
+    L.append('|---|---|---|---|---|---|---|---|')
+    for ln in m.lines:
+        Ln = m.geo[ln.id]['L']
+        cells = []
+        cipl = 0
+        for c in (1, 2):
+            if ln.mat == 'CIP':
+                cells.append('CIP')
+                continue
+            st, cuts, cipl = m.run_stats(ln.id, c)
+            cells.append(f'{st["full"]}/{st["half"]}/'
+                         + ('+'.join(f'{x:.2f}"' for x in cuts) if cuts else '0'))
+        L.append(f'| {ln.id} | {ln.name} | {fmt_fi(Ln)} | {Ln / MOD:.3f} | '
+                 f'{cells[0]} | {cells[1]} | '
+                 f'{(f"{cipl:.2f} in" if cipl > 0.01 else "-")} | {ln.change} |')
+    L.append('\n## Openings\n')
+    L.append('| id | run | label | RO | jambs along run (s0-s1) | sill | head | '
+             'change | note |')
+    L.append('|---|---|---|---|---|---|---|---|---|')
+    for o in m.openings:
+        j0, j1 = m.op_s[o.id]
+        L.append(f'| {o.id} | {o.run} | {o.label} | {fmt_fi(o.width)} | '
+                 f'{fmt_fi(j0)} - {fmt_fi(j1)} | {o.sill if o.sill is not None else ""} | '
+                 f'{o.head if o.head is not None else ""} | {o.change} | {o.note} |')
+    L.append('\n## Stake-out points (exterior block face)\n')
+    L.append(f'Relative to `{design.STAKE_REF}`. dx = plan east, dy = plan north '
+             '(sheet axes, not true north).\n')
+    L.append('| K# | id | description | dx | dy | dx (ft) | dy (ft) | dist (ft) |')
+    L.append('|---|---|---|---|---|---|---|---|')
+    for i, (kid, desc, p, r, rel) in enumerate(stake_points(m)):
+        L.append(f'| K{i + 1} | {kid} | {desc} | {fmt_fi(rel[0])} | '
+                 f'{fmt_fi(rel[1])} | {rel[0] / 12:.4f} | {rel[1] / 12:.4f} | '
+                 f'{math.hypot(*rel) / 12:.4f} |')
+    if m.warnings:
+        L.append('\n## Warnings\n')
+        L += [f'- {w}' for w in m.warnings]
+    return '\n'.join(L) + '\n'
+
+
+def main():
+    m = Model(design)
+    os.makedirs(OUT, exist_ok=True)
+    for c in (1, 2):
+        with open(os.path.join(OUT, f'cmu_plan_c{c}.svg'), 'w', encoding='utf-8') as f:
+            f.write(draw_plan(m, c))
+    with open(os.path.join(OUT, 'cmu_report.md'), 'w', encoding='utf-8') as f:
+        f.write(report(m))
+    with open(os.path.join(OUT, 'cmu_points.csv'), 'w', newline='',
+              encoding='utf-8') as f:
+        w = csv.writer(f)
+        w.writerow(['K', 'id', 'description', 'dx_in', 'dy_in', 'dx_ftin',
+                    'dy_ftin', 'x_from_origin_in', 'y_from_origin_in'])
+        for i, (kid, desc, p, r, rel) in enumerate(stake_points(m)):
+            w.writerow([f'K{i + 1}', kid, desc, f'{rel[0]:.3f}', f'{rel[1]:.3f}',
+                        fmt_fi(rel[0]), fmt_fi(rel[1]), f'{p[0]:.3f}', f'{p[1]:.3f}'])
+    print(f'closure error {m.closure_error():.2e} in; solved: '
+          + ', '.join(f'{ln.id}={fmt_fi(m.lengths[ln.id])}'
+                      for ln in m.lines if ln.length is None))
+    for ln in m.lines:
+        print(f'  {ln.id:3} {fmt_fi(m.geo[ln.id]["L"]):>14}  {run_flag(m, ln, 1)}')
+    for w in m.warnings:
+        print('WARNING:', w)
+    print('wrote', OUT)
+
+
+if __name__ == '__main__':
+    main()

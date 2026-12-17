@@ -1,0 +1,133 @@
+# CMU design: editable model
+
+A plan model of the CMU / cast-in-place exterior wall, transcribed from
+`11910 Hood Landing Rd. - IFP - 11.29.2026.pdf` (sheets A100 p10 and A200 p12)
+with the edits from `changeNotes.txt` applied. It draws every 8" block
+interval so you can see where the coursing works and where it doesn't.
+
+All CMU work stays in this folder. Nothing here imports from, or writes to,
+the rest of the repo (the legacy curved-wall DB / generators).
+
+## Files
+
+| file | what |
+|---|---|
+| `design.py` | **The editable design.** Exterior chain, openings, wall items, partitions, rooms. Units are inches. |
+| `cmu_model.py` | Chain-walk geometry, closure solver, block-course layout engine |
+| `gen_cmu.py` | Renders `out/` from `design.py` |
+| `test_cmu.py` | Engine tests plus a check that the design still matches the PDF linework |
+| `out/cmu_plan_c1.svg` | Plan with course-1 (odd course) block joints |
+| `out/cmu_plan_c2.svg` | Same, course 2 (even courses): flip between the two to see the bond |
+| `out/cmu_report.md` | Run / opening schedules, cut and CIP-fill summary, stake-out table |
+| `out/cmu_points.csv` | Stake-out key points (exterior block face) |
+
+```
+python cmu/gen_cmu.py                 # regenerate out/
+python -m pytest cmu/test_cmu.py -q   # not collected by the root pytest config
+```
+
+## How the model works
+
+**Exterior chain** (`CHAIN`): the exterior *block face* walked clockwise from
+the SW block corner, in the same style as the F-series chain walk. Elements:
+
+- `Line(id, length)` is CMU unless `mat='CIP'`.
+- `Arc(id, r, sweep, 'R'|'L')` is always CIP. `r` is the **exterior-face**
+  radius; the interior face is `r - 8` (convex, `'R'`) or `r + 8` (concave, `'L'`).
+- `Corner(id, 'R'|'L')` is a square block corner.
+
+Tangency is automatic. The two Lines whose length is `SOLVE` (currently the
+east wall `E` and the south-east wall `S2`) are solved so the outline closes.
+Change any other length and those two absorb it.
+
+**Openings** are placed by offset along a run's exterior face, from its
+`start`, its `end`, or its `center`. Runs go clockwise: W runs S→N, N runs W→E,
+E runs NW→SE, and so on (see the comment block in `design.py`).
+
+**Block layout rules** (nominal 8" module, 8x8x16 + 8x8x8):
+
+- A run that *ends* at a corner passes through in course 1. The run that
+  *starts* there passes through in course 2. This gives running bond at every
+  corner.
+- Openings split a run into pieces. Each piece is laid from a corner if it has
+  one, else from a jamb.
+- Where a piece meets a CIP curve, the block stops at the last whole 8" module
+  and the remainder is poured with the curve. This shows in tan and is
+  reported as **CIP fill**. Where a piece ends at a jamb or a corner, any
+  off-module remainder becomes an orange **CUT** block.
+- Blue ticks outside each run mark 8" intervals measured from its corner end.
+
+Interior wood partitions are plain centerline polylines in plan coordinates
+and are **not** linked to the chain. Move them by hand if you move an exterior
+wall.
+
+## What the model shows right now
+
+- **Every changed opening lands on the 8" module** from its block corner
+  (W3s at 3'-4"; kitchen W3 at 17'-4"; W2s at 6'-8" / 20'-0" from the SE corner).
+  Sills of 24/40/48" and heads of 80" are whole courses.
+- **Only one run needs sawn block: NT** (notch north wall = half-bath south
+  wall). It is 5'-8" outside and 7'-0" inside, i.e. 10.5 modules, so every
+  course needs a 12" piece. 5'-4" or 6'-0" would fix it, but that moves the
+  master-bath / bedroom portion 4" (E and S2 re-solve).
+- **CIP fill** (block → curve transitions): E 2.5", S2 4.0", BD 3.3", NE 6.0".
+  No sawing is needed if the curved pours extend into the straights by these
+  amounts. This is one answer to the "can the master-bath radiused corners be
+  manipulated" question. The other is to tune `BD` / the bath curves so BD and
+  NE come out on module. Edit `BD` in `design.py` and look at the result.
+- North wall: W1 (6'-0") + 8" pier + D1 (3'-6") + 8" pier. The piers are
+  single 8x8x8 stacks, so the 3'-6" door causes no cuts.
+
+## Change notes → model status
+
+| note | status |
+|---|---|
+| Office east block wall 7'-2" → 7'-4"; half-bath shelf 1'-4" → 1'-2" | **applied** (`OE`, notch walls and the partitions that meet them move 2" N) |
+| Bedroom E window 6'-9" → 6'-8" from S block face | **applied** (`W2-BR`) |
+| Living E window spacing 8'-0½" → 7'-4" | **applied** (`W2-LV`) |
+| Office windows 2'-8" RO at 3'-4" from S face (both) | **applied** (`W3-OW`, `W3-OE`) |
+| Master bath window 2'-8" RO, same offset from S curve | **applied** (`W3-MB`) |
+| Kitchen window 3'-4" RO at 11'-4" from office window | **applied** (`W3-K`) |
+| W3 heights: kitchen 48–80, office 24–80, master bath 40–80 | **applied** (sill / head) |
+| W1 sill 40" AFF; 24"-deep counter @ 42", 2" inside interior face | **applied** (`W1`, `CTR`) |
+| Both W2 sills 24" AFF | **applied** |
+| 24" round fixed window centered in the 3'-10 1/16" CIP flat, high | **applied** in plan (`RW1`); height TBD, waiting on the ceiling height |
+| 3.5" wall behind kitchen → exposed pipes / conduit | **applied** (shown as REMOVED) |
+| ERV 38x15 on closet S wall, 12" from closet E end; inlet E wall; exhaust half-bath S wall | **applied** (`ERV`, `ERV-IN`, `ERV-OUT`); duct size and exact penetration spots TBD |
+| WH enclosure 3.5" wall: square end against CIP? | **flagged** as an open question on the plan |
+| Can bath radiused corners reduce block sawing? | answered above (CIP fill / tune `BD`) |
+| Stake-out corner coordinates from one reference | `out/cmu_points.csv`, relative to `C_SE` (the bedroom SE corner) |
+| Roof panels, 750 SF / variance #6962, ADA note, general conditions, HVAC/ERV scope, casework → movable tables, RCP beams / mini-splits / fans, open shelving, tag schedule, head heights, ceiling height, step-down | not plan-geometry; for the architect / specs |
+
+## Stake-out caveats
+
+The coordinates are for the **exterior block face**. The footing edge is 8"
+outside it (A100: 8-1/4" to the actual 7-5/8" block). dx/dy are in the
+*sheet* axes (dx = plan east along the office south wall, dy = plan north
+along the west wall), not true north. Tie them to the site from the A050 site
+plan or a survey before setting stakes. The footprint matches the PDF
+linework within ±0.05". Only the notch moved: K21 and K22 are 2" north of
+the PDF because of the 7'-4" office wall.
+
+## PDF discrepancies found while transcribing
+
+Geometry was taken from the vector linework. A100 and A200 agree with each
+other within ±0.05", but some A100 dimension strings don't match:
+
+1. NE bump: A100 says 3'-10 3/4" + 4'-0 1/2"; the linework is a 3'-10 1/16"
+   flat, which matches A200's dimension. The A100 extension lines are ~1¼" off.
+2. West wall: A100's 28'-6 1/4" / 2'-1 3/4" put the bulb tangent 1¾" below
+   the linework (28'-8" = 43 modules). The 30'-8" overall agrees with the linework.
+3. Master-bath curves: A100 says R1'-7 3/4". The linework is R1'-8" exterior,
+   consistent with A200's R1'-0" interior.
+4. A100's dimensions to the north-wall openings and to the E-wall windows
+   match the linework.
+
+## Not yet modeled / next steps
+
+- Elevations and the vertical side: course count to the sloped roof line,
+  bond beams, lintels, the round window's height.
+- Grouted / reinforced cells (A100 rebar dots), control joints.
+- Doors other than D1, and the interior casework / fixtures.
+- Masonry-opening vs. nominal: the model uses nominal 8" (actual openings are
+  typically +3/8").

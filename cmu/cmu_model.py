@@ -1,0 +1,455 @@
+"""CMU wall model: chain-walk geometry + block-course layout.
+
+All units are INCHES.  Plan axes: +x = plan east (right on the sheet),
++y = plan north (up on the sheet).  Origin is whatever design.START says
+(by default the SW exterior block corner).
+
+The exterior block face is walked CLOCKWISE as a chain of Line / Arc /
+Corner elements (same idea as the F-series chain in floorplan/geometry.py):
+each element starts where the previous one ended, tangency is automatic, and
+up to two Line lengths may be left as SOLVE so the chain closes.  The
+building interior is on the RIGHT of the walk direction, so a right turn is a
+convex (outside) corner and a left turn is a concave (inside) corner.
+
+Block layout rules (nominal 8" module, 8x8x16 and 8x8x8 units):
+  * Every straight CMU run is split into "pieces" by openings.
+  * A piece is laid from its anchor end: a corner if it has one, else a jamb,
+    else a CIP end (override with Line.anchor).
+  * At a 90-degree block corner the run that ENDS at the corner is "through"
+    in course 1 and the run that STARTS there is through in course 2. That
+    gives the running-bond stagger automatically.
+  * Pieces anchored at a jamb or CIP end start with a full block in course 1
+    and a half block in course 2.
+  * Where a piece meets cast-in-place concrete (an arc, or a Line with
+    mat='CIP'), the CMU stops at the last whole 8" module and the remainder
+    is poured with the CIP ("CIP fill").  Where a piece ends at a jamb or a
+    corner, any remainder that is not a full or half block is a CUT block.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+SOLVE = None          # use as a Line length to have the closure solver find it
+MOD = 8.0             # nominal block module (in)
+FULL = 2 * MOD        # nominal 16" stretcher
+TOL = 0.05            # in; tolerance for "on module"
+
+
+# --------------------------------------------------------------------------
+# Design element types (used by design.py)
+# --------------------------------------------------------------------------
+@dataclass
+class Line:
+    id: str
+    length: float | None
+    name: str = ''
+    mat: str = 'CMU'              # 'CMU' or 'CIP'
+    anchor: str | None = None     # force block layout from 'start' / 'end'
+    note: str = ''
+    change: str = ''              # non-empty => changed from the PDF
+
+
+@dataclass
+class Arc:
+    id: str
+    r: float                      # EXTERIOR-face radius
+    sweep: float                  # degrees
+    turn: str                     # 'R' (convex) or 'L' (concave)
+    name: str = ''
+    note: str = ''
+    change: str = ''
+
+
+@dataclass
+class Corner:
+    id: str
+    turn: str                     # 'R' (convex) or 'L' (concave)
+    angle: float = 90.0
+    name: str = ''
+
+
+@dataclass
+class Opening:
+    id: str
+    run: str                      # Line id
+    ref: str                      # 'start' | 'end' | 'center'
+    offset: float                 # start/end: run end -> nearest jamb;
+                                  # center: run middle -> opening center
+    width: float                  # rough / masonry opening, nominal
+    kind: str = 'window'          # window | door | round | penetration
+    sill: float | None = None     # AFF
+    head: float | None = None     # AFF
+    label: str = ''
+    note: str = ''
+    change: str = ''
+
+
+@dataclass
+class Partition:
+    id: str
+    pts: list                     # centerline polyline [(x, y), ...]
+    t: float                      # thickness (in)
+    doors: list = field(default_factory=list)   # [(s0, s1)] along polyline
+    status: str = ''              # '' | 'changed' | 'removed' | 'question'
+    note: str = ''
+
+
+@dataclass
+class WallItem:
+    """Something positioned along a wall run (equipment, counter, fixture)."""
+    id: str
+    run: str
+    ref: str                      # 'start' | 'end'
+    offset: float                 # along exterior face, from ref end
+    length: float
+    n0: float                     # inward distance from exterior face
+    n1: float                     # (negative = outside the building)
+    label: str = ''
+    note: str = ''
+    change: str = ''
+
+
+@dataclass
+class Room:
+    name: str
+    x: float
+    y: float
+
+
+# --------------------------------------------------------------------------
+# Small vector helpers
+# --------------------------------------------------------------------------
+def hvec(h):
+    a = math.radians(h)
+    return (math.cos(a), math.sin(a))
+
+
+def add(p, q, k=1.0):
+    return (p[0] + k * q[0], p[1] + k * q[1])
+
+
+def right(u):
+    """Right-hand normal of direction u = inward normal for the CW walk."""
+    return (u[1], -u[0])
+
+
+def rot(p, c, deg):
+    a = math.radians(deg)
+    dx, dy = p[0] - c[0], p[1] - c[1]
+    return (c[0] + dx * math.cos(a) - dy * math.sin(a),
+            c[1] + dx * math.sin(a) + dy * math.cos(a))
+
+
+def fmt_fi(inches, denom=16):
+    """Format inches as ft-in with fractions, e.g. 3'-10 1/16"."""
+    neg = inches < 0
+    v = round(abs(inches) * denom) / denom
+    ft = int(v // 12)
+    rem = v - ft * 12
+    whole = int(rem)
+    frac = round((rem - whole) * denom)
+    if frac == denom:
+        whole, frac = whole + 1, 0
+    if whole == 12:
+        ft, whole = ft + 1, 0
+    s = f"{ft}'-{whole}"
+    if frac:
+        g = math.gcd(frac, denom)
+        s += f" {frac // g}/{denom // g}"
+    s += '"'
+    return ('-' if neg else '') + s
+
+
+# --------------------------------------------------------------------------
+# Computed geometry
+# --------------------------------------------------------------------------
+@dataclass
+class Unit:
+    s0: float
+    s1: float
+    kind: str                     # 'full' | 'half' | 'cut'
+
+    @property
+    def length(self):
+        return self.s1 - self.s0
+
+
+@dataclass
+class Piece:
+    s0: float
+    s1: float
+    k0: str                       # 'corner' | 'jamb' | 'cip'
+    k1: str
+    units: list
+    cip: list                     # [(s0, s1)] CIP fill along this piece
+
+
+class Model:
+    def __init__(self, design):
+        self.d = design
+        self.t = design.WALL_T
+        self.chain = design.CHAIN
+        self.by_id = {e.id: e for e in self.chain}
+        self.lines = [e for e in self.chain if isinstance(e, Line)]
+        self.openings = list(design.OPENINGS)
+        self.items = list(getattr(design, 'WALL_ITEMS', []))
+        self.warnings = []
+        self._check()
+        self.lengths = self._solve()
+        self.geo = self._walk(self.lengths)
+        self._neighbors()
+        self.op_s = {o.id: self._opening_span(o) for o in self.openings}
+        self.layout = {c: {ln.id: self._layout_run(ln, c)
+                           for ln in self.lines if ln.mat == 'CMU'}
+                       for c in (1, 2)}
+
+    # ----- chain walk -------------------------------------------------
+    def _check(self):
+        ids = [e.id for e in self.chain]
+        dup = {i for i in ids if ids.count(i) > 1}
+        if dup:
+            raise ValueError(f'duplicate chain ids: {sorted(dup)}')
+        turn = 0.0
+        for e in self.chain:
+            if isinstance(e, Arc):
+                turn += -e.sweep if e.turn == 'R' else e.sweep
+            elif isinstance(e, Corner):
+                turn += -e.angle if e.turn == 'R' else e.angle
+        if abs(turn + 360) > 1e-6:
+            raise ValueError(f'chain turns total {turn:.4f} deg; a closed '
+                             f'clockwise outline must total -360')
+        for o in self.openings:
+            if not isinstance(self.by_id.get(o.run), Line):
+                raise ValueError(f'opening {o.id}: run {o.run!r} is not a Line')
+
+    def _walk(self, lengths):
+        s = self.d.START
+        p, h = (s['x'], s['y']), s['heading']
+        geo = {}
+        for e in self.chain:
+            if isinstance(e, Line):
+                u = hvec(h)
+                L = lengths[e.id]
+                p1 = add(p, u, L)
+                geo[e.id] = dict(p0=p, p1=p1, h=h, u=u, n=right(u), L=L)
+                p = p1
+            elif isinstance(e, Arc):
+                u = hvec(h)
+                nr = right(u)
+                sgn = 1 if e.turn == 'R' else -1
+                c = add(p, nr, sgn * e.r)
+                p1 = rot(p, c, -sgn * e.sweep)
+                rin = e.r - self.t if e.turn == 'R' else e.r + self.t
+                geo[e.id] = dict(p0=p, p1=p1, c=c, h0=h,
+                                 h1=h - sgn * e.sweep, r=e.r, rin=rin)
+                h -= sgn * e.sweep
+                p = p1
+            else:
+                sgn = 1 if e.turn == 'R' else -1
+                geo[e.id] = dict(p=p, h0=h, h1=h - sgn * e.angle)
+                h -= sgn * e.angle
+        geo['_end'] = p
+        return geo
+
+    def _solve(self):
+        lengths = {ln.id: (ln.length or 0.0) for ln in self.lines}
+        free = [ln for ln in self.lines if ln.length is SOLVE]
+        if not free:
+            return lengths
+        if len(free) != 2:
+            raise ValueError('exactly 0 or 2 Line lengths may be SOLVE')
+        g = self._walk(lengths)
+        s = self.d.START
+        gap = (s['x'] - g['_end'][0], s['y'] - g['_end'][1])
+        u1, u2 = g[free[0].id]['u'], g[free[1].id]['u']
+        det = u1[0] * u2[1] - u1[1] * u2[0]
+        if abs(det) < 1e-9:
+            raise ValueError('the two SOLVE lines are parallel')
+        L1 = (gap[0] * u2[1] - gap[1] * u2[0]) / det
+        L2 = (u1[0] * gap[1] - u1[1] * gap[0]) / det
+        lengths[free[0].id], lengths[free[1].id] = L1, L2
+        for ln, L in ((free[0], L1), (free[1], L2)):
+            if L <= 0:
+                raise ValueError(f'solved length of {ln.id} is {L:.3f} (<= 0)')
+        return lengths
+
+    def closure_error(self):
+        s = self.d.START
+        e = self.geo['_end']
+        return math.hypot(e[0] - s['x'], e[1] - s['y'])
+
+    def _neighbors(self):
+        """For each Line, what is at its start and end: a corner or a tangent arc."""
+        n = len(self.chain)
+        self.ends = {}
+        for i, e in enumerate(self.chain):
+            if not isinstance(e, Line):
+                continue
+            prev, nxt = self.chain[i - 1], self.chain[(i + 1) % n]
+            self.ends[e.id] = (self._end_kind(prev), self._end_kind(nxt))
+
+    @staticmethod
+    def _end_kind(e):
+        if isinstance(e, Corner):
+            return ('corner', e.turn, e.angle)
+        if isinstance(e, Arc):
+            return ('tan', None, 0.0)
+        # two Lines in a row: a straight continuation (e.g. a CMU/CIP split)
+        return ('cip' if e.mat == 'CIP' else 'join', None, 0.0)
+
+    # ----- coordinates along a line -----------------------------------
+    def face_s(self, lid, n):
+        """Start/end s of the face at inward offset n along Line lid."""
+        g = self.geo[lid]
+        (k0, t0, a0), (k1, t1, a1) = self.ends[lid]
+        s0 = s1 = 0.0
+        if k0 == 'corner':
+            s0 = n * math.tan(math.radians(a0) / 2) * (1 if t0 == 'R' else -1)
+        if k1 == 'corner':
+            s1 = -n * math.tan(math.radians(a1) / 2) * (1 if t1 == 'R' else -1)
+        return s0, g['L'] + s1
+
+    def pt(self, lid, s, n=0.0):
+        g = self.geo[lid]
+        return add(add(g['p0'], g['u'], s), g['n'], n)
+
+    def _opening_span(self, o):
+        L = self.geo[o.run]['L']
+        if o.ref == 'start':
+            return (o.offset, o.offset + o.width)
+        if o.ref == 'end':
+            return (L - o.offset - o.width, L - o.offset)
+        if o.ref == 'center':
+            c = L / 2 + o.offset
+            return (c - o.width / 2, c + o.width / 2)
+        raise ValueError(f'opening {o.id}: bad ref {o.ref!r}')
+
+    def item_span(self, it):
+        L = self.geo[it.run]['L']
+        if it.ref == 'start':
+            return (it.offset, it.offset + it.length)
+        return (L - it.offset - it.length, L - it.offset)
+
+    # ----- block layout -----------------------------------------------
+    def _through(self, end, course):
+        # run ENDING at a corner is through in course 1; STARTING run in course 2
+        return (end == 'end') == (course == 1)
+
+    def _layout_run(self, ln, course):
+        t = self.t
+        L = self.geo[ln.id]['L']
+        (k0, t0, a0), (k1, t1, a1) = self.ends[ln.id]
+        # body extent of this course
+        kinds = []
+        lim = []
+        for end, (k, tr, ang) in (('start', (k0, t0, a0)), ('end', (k1, t1, a1))):
+            if k == 'corner':
+                if abs(ang - 90) > 1e-6:
+                    self.warnings.append(f'{ln.id}: {ang} deg corner; block '
+                                         f'layout assumes 90 deg corners')
+                base = 0.0 if tr == 'R' else (-t if end == 'start' else t)
+                if end == 'end':
+                    base += L
+                through = self._through(end, course)
+                if not through:
+                    base += t if end == 'start' else -t
+                lim.append(base)
+                kinds.append('corner')
+            elif k in ('tan', 'cip'):
+                lim.append(0.0 if end == 'start' else L)
+                kinds.append('cip')
+            else:                                   # 'join' to another CMU line
+                lim.append(0.0 if end == 'start' else L)
+                kinds.append('jamb')
+        spans = sorted((self.op_s[o.id], o) for o in self.openings
+                       if o.run == ln.id and o.kind != 'penetration')
+        bounds = [(lim[0], kinds[0])]
+        for (j0, j1), o in spans:
+            if j0 < -TOL or j1 > L + TOL:
+                self.warnings.append(f'{o.id}: opening runs past the ends of {ln.id}')
+            bounds.append((j0, 'jamb'))
+            bounds.append((j1, 'jamb'))
+        bounds.append((lim[1], kinds[1]))
+        pieces = []
+        for i in range(0, len(bounds), 2):
+            (s0, ka), (s1, kb) = bounds[i], bounds[i + 1]
+            if s1 - s0 < TOL:
+                continue
+            pieces.append(self._layout_piece(ln, s0, s1, ka, kb, course))
+        return pieces
+
+    def _layout_piece(self, ln, s0, s1, ka, kb, course):
+        rank = {'corner': 0, 'jamb': 1, 'cip': 2}
+        if ln.anchor and ka != 'corner' and kb != 'corner':
+            from_start = ln.anchor == 'start'
+        else:
+            from_start = rank[ka] <= rank[kb]
+        anchor_kind = ka if from_start else kb
+        far_kind = kb if from_start else ka
+        length = s1 - s0
+        if far_kind == 'cip':
+            cmu = math.floor((length + TOL) / MOD) * MOD
+        else:
+            cmu = length
+        half_first = anchor_kind != 'corner' and course == 2
+        sizes = []
+        rem = cmu
+        first = True
+        while rem > TOL:
+            want = MOD if (first and half_first) else FULL
+            u = min(want, rem)
+            sizes.append(u)
+            rem -= u
+            first = False
+        units = []
+        pos = 0.0
+        for u in sizes:
+            kind = ('full' if abs(u - FULL) < TOL else
+                    'half' if abs(u - MOD) < TOL else 'cut')
+            if from_start:
+                units.append(Unit(s0 + pos, s0 + pos + u, kind))
+            else:
+                units.append(Unit(s1 - pos - u, s1 - pos, kind))
+            pos += u
+        cip = []
+        if cmu < length - TOL:
+            cip = [(s0 + cmu, s1)] if from_start else [(s0, s1 - cmu)]
+        return Piece(s0, s1, ka, kb, units, cip)
+
+    # ----- summaries --------------------------------------------------
+    def run_stats(self, lid, course):
+        pcs = self.layout[course].get(lid, [])
+        c = {'full': 0, 'half': 0, 'cut': 0}
+        cut_len = []
+        for p in pcs:
+            for u in p.units:
+                c[u.kind] += 1
+                if u.kind == 'cut':
+                    cut_len.append(u.length)
+        cip = sum(b - a for p in pcs for a, b in p.cip)
+        return c, cut_len, cip
+
+    def key_points(self):
+        """Exterior-face key points for stake-out: corners, tangent points, arc centers."""
+        pts = []
+        n = len(self.chain)
+        for i, e in enumerate(self.chain):
+            g = self.geo[e.id]
+            prev = self.chain[i - 1]
+            if isinstance(e, Corner):
+                pts.append((e.id, e.name or ('outside corner' if e.turn == 'R'
+                                             else 'inside corner'), g['p'], None))
+            elif isinstance(e, Arc):
+                if not isinstance(prev, Arc):
+                    pts.append((f'T:{prev.id}/{e.id}', 'tangent point', g['p0'], None))
+                else:
+                    pts.append((f'T:{prev.id}/{e.id}', 'arc-arc tangent', g['p0'], None))
+                pts.append((f'C:{e.id}', f'arc center, R={fmt_fi(e.r)} ext.',
+                            g['c'], e.r))
+                nxt = self.chain[(i + 1) % n]
+                if isinstance(nxt, Line):
+                    pts.append((f'T:{e.id}/{nxt.id}', 'tangent point', g['p1'], None))
+            elif isinstance(e, Line) and isinstance(prev, Line):
+                pts.append((f'J:{prev.id}/{e.id}', 'line joint', g['p0'], None))
+        return pts
