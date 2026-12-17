@@ -9,13 +9,14 @@ Chain closure error: 9.29e-14 in.  Solved lengths: E = 27'-6 1/2" (330.518"), S2
 | run | name | length | /8" | c1 full/half/cut | c2 full/half/cut | CIP fill | change |
 |---|---|---|---|---|---|---|---|
 | W | West wall (office / laundry / kitchen) | 28'-8" | 43.000 | 16/1/0 | 15/4/0 | - |  |
-| N | North wall (W1 + front door D1) | 10'-10" | 16.250 | 0/2/0 | 0/2/0 | - |  |
-| B | NE bump flat (CIP) | 3'-10 1/16" | 5.758 | CIP | CIP | - |  |
+| WR | WH bulb return (block) | 1'-4" | 2.000 | 1/1/0 | 1/0/0 | - | new: replaces the R16 curve K3-K5 with a square block corner |
+| N | North wall (W1 + front door D1) | 12'-2" | 18.250 | 1/2/0 | 1/3/0 | - | 10'-10" -> 12'-2": starts at the new square corner |
+| B | NE bump flat (CIP) | 4'-2 1/16" | 6.258 | CIP | CIP | - | 3'-10 1/16" -> 4'-2 1/16" (east part of building +4") |
 | E | East wall (living / bedroom) | 27'-6 1/2" | 41.315 | 11/1/0 | 9/4/0 | 2.52 in |  |
 | S2 | South-east wall (bedroom / closet) | 16'-4" | 24.499 | 11/1/0 | 12/0/0 | 3.99 in |  |
 | BD | Master bath diagonal | 6'-11 5/16" | 10.414 | 3/0/0 | 2/2/0 | 3.31 in |  |
 | NE | Notch east wall (outdoor shower) | 3'-2" | 4.750 | 2/1/0 | 2/0/0 | 6.00 in | 3'-0" -> 3'-2" (follows office east wall +2") |
-| NT | Notch north wall (half-bath south wall) | 5'-8" | 8.500 | 4/0/12.00" | 4/0/12.00" | - |  |
+| NT | Notch north wall (half-bath south wall) | 6'-0" | 9.000 | 5/0/0 | 5/0/0 | - | 5'-8" -> 6'-0": no sawn block; extra 4" goes to the half bath |
 | OE | Office east wall | 7'-4" | 11.000 | 3/1/0 | 3/1/0 | - | 7'-2" -> 7'-4" (8" module); half-bath shelf 1'-4" -> 1'-2" |
 | S | Office south wall | 11'-4" | 17.000 | 8/0/0 | 8/0/0 | - |  |
 
@@ -25,15 +26,15 @@ Chain closure error: 9.29e-14 in.  Solved lengths: E = 27'-6 1/2" (330.518"), S2
 |---|---|---|---|---|---|---|---|---|
 | W3-OW | W | W3 office W | 2'-8" | 3'-4" - 6'-0" | 24 | 80 | RO 3'-0" -> 2'-8"; 3'-2" -> 3'-4" from S block face |  |
 | W3-K | W | W3 kitchen | 3'-4" | 17'-4" - 20'-8" | 48 | 80 | RO 3'-0" -> 3'-4"; 11'-8" -> 11'-4" above office window |  |
-| W1 | N | W1 | 6'-0" | 0'-0" - 6'-0" | 40 | 80 | RO sill 40" AFF; add counter | 24" deep counter, top @ 42" AFF, 2" inside interior face |
-| D1 | N | D1 entry | 3'-6" | 6'-8" - 10'-2" | 0 | 80 |  |  |
-| RW1 | B | 24" round fixed | 2'-0" | 0'-11" - 2'-11" |  |  | new | centered on flat; high: top ~12-16" below interior ceiling |
+| W1 | N | W1 | 6'-0" | 1'-4" - 7'-4" | 40 | 80 | RO sill 40" AFF; add counter | 24" deep counter, top @ 42" AFF, 2" inside interior face |
+| D1 | N | D1 entry | 3'-6" | 8'-0" - 11'-6" | 0 | 80 |  |  |
+| RW1 | B | 24" round fixed | 2'-0" | 1'-1" - 3'-1" |  |  | new | centered on flat; high: top ~12-16" below interior ceiling |
 | W2-BR | E | W2 bedroom | 6'-0" | 14'-10 1/2" - 20'-10 1/2" | 24 | 80 | 6'-9" -> 6'-8" from S block face |  |
 | W2-LV | E | W2 living | 6'-0" | 1'-6 1/2" - 7'-6 1/2" | 24 | 80 | 8'-0 1/2" -> 7'-4" from bedroom window |  |
 | W3-MB | BD | W3 master bath | 2'-8" | 0'-0" - 2'-8" | 40 | 80 | RO 3'-0" -> 2'-8" (same offset from S curve) |  |
 | W3-OE | OE | W3 office E | 2'-8" | 1'-4" - 4'-0" | 24 | 80 | RO 3'-0" -> 2'-8"; 3'-2" -> 3'-4" from S block face |  |
 | ERV-IN | E | ERV inlet | 0'-6" | 25'-4 1/2" - 25'-10 1/2" |  |  | new | east end of bedroom closet; size TBD |
-| ERV-OUT | NT | ERV exhaust | 0'-6" | 2'-7" - 3'-1" |  |  | new | half-bath south wall; position TBD |
+| ERV-OUT | NT | ERV exhaust | 0'-6" | 2'-9" - 3'-3" |  |  | new | half-bath south wall; position TBD |
 
 ## Stake-out points (exterior block face)
 
@@ -41,27 +42,26 @@ Relative to `C_SE`. dx = plan east, dy = plan north (sheet axes, not true north)
 
 | K# | id | description | dx | dy | dx (ft) | dy (ft) | dist (ft) |
 |---|---|---|---|---|---|---|---|
-| K1 | T:W/A1 | tangent point | -38'-6 5/8" | 22'-8 1/4" | -38.5535 | 22.6864 | 44.7331 |
-| K2 | C:A1 | arc center, R=2'-0" ext. | -36'-6 5/8" | 22'-8 1/4" | -36.5535 | 22.6864 | 43.0213 |
-| K3 | T:A1/A2 | arc-arc tangent | -34'-6 5/8" | 22'-8 1/4" | -34.5535 | 22.6864 | 41.3354 |
-| K4 | C:A2 | arc center, R=1'-4" ext. | -33'-2 5/8" | 22'-8 1/4" | -33.2202 | 22.6864 | 40.2275 |
-| K5 | T:A2/N | tangent point | -33'-2 5/8" | 21'-4 1/4" | -33.2202 | 21.3531 | 39.4909 |
-| K6 | T:N/A3 | tangent point | -22'-4 5/8" | 21'-4 1/4" | -22.3868 | 21.3531 | 30.9374 |
-| K7 | C:A3 | arc center, R=1'-4" ext. | -22'-4 5/8" | 22'-8 1/4" | -22.3868 | 22.6864 | 31.8723 |
-| K8 | T:A3/A4 | arc-arc tangent | -21'-0 5/8" | 22'-8 1/4" | -21.0535 | 22.6864 | 30.9503 |
-| K9 | C:A4 | arc center, R=2'-0" ext. | -19'-0 5/8" | 22'-8 1/4" | -19.0535 | 22.6864 | 29.6262 |
-| K10 | T:A4/B | tangent point | -19'-0 5/8" | 24'-8 1/4" | -19.0535 | 24.6864 | 31.1842 |
-| K11 | T:B/A5 | tangent point | -15'-2 9/16" | 24'-8 1/4" | -15.2150 | 24.6864 | 28.9985 |
-| K12 | C:A5 | arc center, R=1'-8" ext. | -15'-2 9/16" | 23'-0 1/4" | -15.2150 | 23.0197 | 27.5935 |
-| K13 | T:A5/E | tangent point | -13'-9 1/4" | 23'-10 1/4" | -13.7716 | 23.8531 | 27.5432 |
-| K14 | C_SE | SE corner (bedroom) - stake reference | 0'-0" | 0'-0" | 0.0000 | 0.0000 | 0.0000 |
-| K15 | T:S2/A6 | tangent point | -14'-1 3/4" | -8'-2" | -14.1443 | -8.1662 | 16.3324 |
-| K16 | C:A6 | arc center, R=1'-8" ext. | -14'-11 3/4" | -6'-8 11/16" | -14.9776 | -6.7228 | 16.4172 |
-| K17 | T:A6/BD | tangent point | -16'-1 7/8" | -7'-10 13/16" | -16.1561 | -7.9013 | 17.9847 |
-| K18 | T:BD/A7 | tangent point | -21'-0 13/16" | -2'-11 7/8" | -21.0653 | -2.9921 | 21.2768 |
-| K19 | C:A7 | arc center, R=1'-8" ext. | -19'-10 5/8" | -1'-9 3/4" | -19.8868 | -1.8136 | 19.9694 |
-| K20 | T:A7/NE | tangent point | -21'-6 5/8" | -1'-9 3/4" | -21.5535 | -1.8136 | 21.6297 |
-| K21 | C_N1 | Notch NE inside corner | -21'-6 5/8" | 1'-4 1/4" | -21.5535 | 1.3531 | 21.5959 |
-| K22 | C_N2 | Notch NW inside corner | -27'-2 5/8" | 1'-4 1/4" | -27.2202 | 1.3531 | 27.2538 |
-| K23 | C_OSE | Office SE corner | -27'-2 5/8" | -5'-11 3/4" | -27.2202 | -5.9803 | 27.8694 |
-| K24 | C_SW | SW corner (office) - origin | -38'-6 5/8" | -5'-11 3/4" | -38.5535 | -5.9803 | 39.0146 |
+| K1 | T:W/A1 | tangent point | -38'-10 5/8" | 22'-8 1/4" | -38.8868 | 22.6864 | 45.0207 |
+| K2 | C:A1 | arc center, R=2'-0" ext. | -36'-10 5/8" | 22'-8 1/4" | -36.8868 | 22.6864 | 43.3049 |
+| K3 | T:A1/WR | tangent point | -34'-10 5/8" | 22'-8 1/4" | -34.8868 | 22.6864 | 41.6145 |
+| K4 | C_NW | WH bulb / north wall inside corner | -34'-10 5/8" | 21'-4 1/4" | -34.8868 | 21.3531 | 40.9029 |
+| K5 | T:N/A3 | tangent point | -22'-8 5/8" | 21'-4 1/4" | -22.7202 | 21.3531 | 31.1795 |
+| K6 | C:A3 | arc center, R=1'-4" ext. | -22'-8 5/8" | 22'-8 1/4" | -22.7202 | 22.6864 | 32.1073 |
+| K7 | T:A3/A4 | arc-arc tangent | -21'-4 5/8" | 22'-8 1/4" | -21.3868 | 22.6864 | 31.1780 |
+| K8 | C:A4 | arc center, R=2'-0" ext. | -19'-4 5/8" | 22'-8 1/4" | -19.3868 | 22.6864 | 29.8416 |
+| K9 | T:A4/B | tangent point | -19'-4 5/8" | 24'-8 1/4" | -19.3868 | 24.6864 | 31.3890 |
+| K10 | T:B/A5 | tangent point | -15'-2 9/16" | 24'-8 1/4" | -15.2150 | 24.6864 | 28.9985 |
+| K11 | C:A5 | arc center, R=1'-8" ext. | -15'-2 9/16" | 23'-0 1/4" | -15.2150 | 23.0197 | 27.5935 |
+| K12 | T:A5/E | tangent point | -13'-9 1/4" | 23'-10 1/4" | -13.7716 | 23.8531 | 27.5432 |
+| K13 | C_SE | SE corner (bedroom) - stake reference | 0'-0" | 0'-0" | 0.0000 | 0.0000 | 0.0000 |
+| K14 | T:S2/A6 | tangent point | -14'-1 3/4" | -8'-2" | -14.1443 | -8.1662 | 16.3324 |
+| K15 | C:A6 | arc center, R=1'-8" ext. | -14'-11 3/4" | -6'-8 11/16" | -14.9776 | -6.7228 | 16.4172 |
+| K16 | T:A6/BD | tangent point | -16'-1 7/8" | -7'-10 13/16" | -16.1561 | -7.9013 | 17.9847 |
+| K17 | T:BD/A7 | tangent point | -21'-0 13/16" | -2'-11 7/8" | -21.0653 | -2.9921 | 21.2768 |
+| K18 | C:A7 | arc center, R=1'-8" ext. | -19'-10 5/8" | -1'-9 3/4" | -19.8868 | -1.8136 | 19.9694 |
+| K19 | T:A7/NE | tangent point | -21'-6 5/8" | -1'-9 3/4" | -21.5535 | -1.8136 | 21.6297 |
+| K20 | C_N1 | Notch NE inside corner | -21'-6 5/8" | 1'-4 1/4" | -21.5535 | 1.3531 | 21.5959 |
+| K21 | C_N2 | Notch NW inside corner | -27'-6 5/8" | 1'-4 1/4" | -27.5535 | 1.3531 | 27.5867 |
+| K22 | C_OSE | Office SE corner | -27'-6 5/8" | -5'-11 3/4" | -27.5535 | -5.9803 | 28.1950 |
+| K23 | C_SW | SW corner (office) - origin | -38'-10 5/8" | -5'-11 3/4" | -38.8868 | -5.9803 | 39.3440 |

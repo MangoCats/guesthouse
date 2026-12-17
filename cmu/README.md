@@ -66,17 +66,20 @@ wall.
 - **Every changed opening lands on the 8" module** from its block corner
   (W3s at 3'-4"; kitchen W3 at 17'-4"; W2s at 6'-8" / 20'-0" from the SE corner).
   Sills of 24/40/48" and heads of 80" are whole courses.
-- **Only one run needs sawn block: NT** (notch north wall = half-bath south
-  wall). It is 5'-8" outside and 7'-0" inside, i.e. 10.5 modules, so every
-  course needs a 12" piece. 5'-4" or 6'-0" would fix it, but that moves the
-  master-bath / bedroom portion 4" (E and S2 re-solve).
+- **No sawn block anywhere.** The PDF's NT (notch north wall = half-bath
+  south wall) was 5'-8" = 10.5 modules. It is now 6'-0". The extra 4" widens
+  the half bath and the CIP flat with the round window (B, now 4'-2 1/16"), so
+  the master bath, bedroom and east wall all shift 4" east unchanged.
 - **CIP fill** (block → curve transitions): E 2.5", S2 4.0", BD 3.3", NE 6.0".
   No sawing is needed if the curved pours extend into the straights by these
   amounts. This is one answer to the "can the master-bath radiused corners be
   manipulated" question. The other is to tune `BD` / the bath curves so BD and
   NE come out on module. Edit `BD` in `design.py` and look at the result.
-- North wall: W1 (6'-0") + 8" pier + D1 (3'-6") + 8" pier. The piers are
-  single 8x8x8 stacks, so the 3'-6" door causes no cuts.
+- The R16 curve between the water-heater bulb and the north wall (old K3-K5)
+  is now a square block corner. WR is a 1'-4" block return, and the north
+  wall starts 16" further west (12'-2"): 16" block, then W1 (6'-0"), 8" pier,
+  D1 (3'-6"), 8" pier. The piers are single 8x8x8 stacks, so the 3'-6" door
+  causes no cuts. The WH enclosure wall now ends square against WR.
 
 ## Change notes → model status
 
@@ -94,7 +97,9 @@ wall.
 | 24" round fixed window centered in the 3'-10 1/16" CIP flat, high | **applied** in plan (`RW1`); height TBD, waiting on the ceiling height |
 | 3.5" wall behind kitchen → exposed pipes / conduit | **applied** (shown as REMOVED) |
 | ERV 38x15 on closet S wall, 12" from closet E end; inlet E wall; exhaust half-bath S wall | **applied** (`ERV`, `ERV-IN`, `ERV-OUT`); duct size and exact penetration spots TBD |
-| WH enclosure 3.5" wall: square end against CIP? | **flagged** as an open question on the plan |
+| WH enclosure 3.5" wall: square end against CIP? | **resolved**: the bulb-to-north-wall curve became a square block return, so the wall ends square |
+| (follow-up) NT 5'-8" → 6'-0", extra 4" in half bath + CIP flat | **applied** (`NT`, `B`, east partitions +4") |
+| (follow-up) Replace K3-K5 curve with a right-angle block wall | **applied** (`WR`, `C_NW`; `N` 12'-2") |
 | Can bath radiused corners reduce block sawing? | answered above (CIP fill / tune `BD`) |
 | Stake-out corner coordinates from one reference | `out/cmu_points.csv`, relative to `C_SE` (the bedroom SE corner) |
 | Roof panels, 750 SF / variance #6962, ADA note, general conditions, HVAC/ERV scope, casework → movable tables, RCP beams / mini-splits / fans, open shelving, tag schedule, head heights, ceiling height, step-down | not plan-geometry; for the architect / specs |
@@ -105,9 +110,11 @@ The coordinates are for the **exterior block face**. The footing edge is 8"
 outside it (A100: 8-1/4" to the actual 7-5/8" block). dx/dy are in the
 *sheet* axes (dx = plan east along the office south wall, dy = plan north
 along the west wall), not true north. Tie them to the site from the A050 site
-plan or a survey before setting stakes. The footprint matches the PDF
-linework within ±0.05". Only the notch moved: K21 and K22 are 2" north of
-the PDF because of the 7'-4" office wall.
+plan or a survey before setting stakes. **The footprint differs from the PDF
+on purpose:** everything east of the half bath is 4" further east (NT 6'-0",
+B +4"), the notch's north wall is 2" further north (7'-4" office wall), and
+the curve at the WH bulb / north wall is now a square corner. Point numbers
+(K#) are assigned in chain order, so they shift when points are added.
 
 ## PDF discrepancies found while transcribing
 

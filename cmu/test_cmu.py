@@ -96,7 +96,8 @@ def test_design_matches_pdf_linework():
     assert m.lengths['E'] == pytest.approx(330.57, abs=0.1)
     assert m.lengths['S2'] == pytest.approx(196.04, abs=0.1)
     se = m.geo['C_SE']['p']
-    assert se[0] == pytest.approx(38.5567 * 12, abs=0.1)
+    # +4": NT 5'-8" -> 6'-0" / NE-bump flat +4" moved the east part east
+    assert se[0] == pytest.approx(38.5567 * 12 + 4, abs=0.1)
     assert se[1] == pytest.approx(5.98 * 12, abs=0.1)
 
 
