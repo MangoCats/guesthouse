@@ -372,23 +372,31 @@ def draw_opening(v: Svg, m: Model, o):
         for n in (t / 2 - 1, t / 2 + 1):
             v.pline([m.pt(lid, j0, n), m.pt(lid, j1, n)], stroke=col, sw=0.7,
                     extra=dash)
-    else:   # door: leaf + swing, hinged on the j1 jamb, swinging in
-        hinge = m.pt(lid, j1, t)
-        leaf = m.pt(lid, j1, t + (j1 - j0))
-        v.pline([hinge, leaf], stroke=col, sw=1)
+    else:   # door: leaf open 90 deg + swing arc (see Opening.hand / swing)
+        out = o.swing == 'out'
+        hs_ = j0 if o.hinge_end() == 'start' else j1
+        toward = 1 if hs_ == j0 else -1      # closed leaf runs toward the other jamb
+        w = o.leaf or (j1 - j0)
+        n_face = n_env if out else t         # frame at the face it swings to
+        sgn = -1 if out else 1               # +n = inward
+        hinge = m.pt(lid, hs_, n_face)
+        v.pline([hinge, m.pt(lid, hs_, n_face + sgn * w)], stroke=col, sw=1)
         n_ = m.geo[lid]['n']
         u = m.geo[lid]['u']
         sw_pts = []
         for i in range(13):
             a = math.radians(90 * i / 12)
-            w = j1 - j0
-            sw_pts.append(add(add(hinge, u, -w * math.cos(a)), n_, w * math.sin(a)))
+            sw_pts.append(add(add(hinge, u, toward * w * math.cos(a)),
+                              n_, sgn * w * math.sin(a)))
         v.pline(sw_pts, stroke=col, sw=0.5, extra='stroke-dasharray="3 3"')
     hs = ''
     if o.sill is not None and o.head is not None:
         hs = f' | {o.sill:g}-{o.head:g} AFF'
+    if o.kind == 'door' and o.hand:
+        hs += (f' | {fmt_fi(o.leaf)} ' if o.leaf else ' | ') + \
+              f'{o.hand} {o.swing}swing'
     lbl = f'{o.label}  {fmt_fi(o.width)}{hs}' + ('  Δ' if o.change else '')
-    n_lbl = t + 10 if o.kind != 'door' else -44
+    n_lbl = t + 10 if o.kind != 'door' else (t + 10 if o.swing == 'out' else -44)
     v.text(m.pt(lid, (j0 + j1) / 2, n_lbl), lbl, size=9, fill=col, rot=rot, dy=3)
 
 

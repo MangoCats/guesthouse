@@ -141,9 +141,11 @@ OPENINGS = [
     Opening('W3-MB', 'BD', 'start', 0, fi(2, 8), sill=40, head=80,
             label='W3 master bath',
             change='RO 3\'-0" -> 2\'-8" (same offset from S curve)'),
-    Opening('W3-OE', 'OE', 'end', fi(3, 4), fi(2, 8), sill=24, head=80,
-            label='W3 office E',
-            change='RO 3\'-0" -> 2\'-8"; 3\'-2" -> 3\'-4" from S block face'),
+    Opening('D2-OE', 'OE', 'end', fi(3, 4), fi(2, 8), kind='door', sill=0, head=80,
+            label='D2 office E', hand='RH', swing='out', leaf=fi(2, 6),
+            note='30" door in the old W3 2\'-8" RO; opens into the notch, '
+                 'hinges on the north jamb',
+            change='W3 window -> 30" door, RH outswing (same RO and position)'),
     # ERV wall penetrations: duct size and exact positions TBD
     Opening('ERV-IN', 'E', 'end', 20, 6, kind='penetration',
             label='ERV inlet', note='east end of bedroom closet; size TBD',

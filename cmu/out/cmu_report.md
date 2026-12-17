@@ -43,7 +43,7 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 | W2-BR | E | W2 bedroom | 6'-0" | 14'-8 3/16" - 20'-8 3/16" | 24 | 80 | 6'-9" -> 6'-8" from S block face |  |
 | W2-LV | E | W2 living | 6'-0" | 1'-4 3/16" - 7'-4 3/16" | 24 | 80 | 8'-0 1/2" -> 7'-4" from bedroom window |  |
 | W3-MB | BD | W3 master bath | 2'-8" | 0'-0" - 2'-8" | 40 | 80 | RO 3'-0" -> 2'-8" (same offset from S curve) |  |
-| W3-OE | OE | W3 office E | 2'-8" | 1'-4" - 4'-0" | 24 | 80 | RO 3'-0" -> 2'-8"; 3'-2" -> 3'-4" from S block face |  |
+| D2-OE | OE | D2 office E | 2'-8" | 1'-4" - 4'-0" | 0 | 80 | W3 window -> 30" door, RH outswing (same RO and position) | 30" door in the old W3 2'-8" RO; opens into the notch, hinges on the north jamb |
 | ERV-IN | E | ERV inlet | 0'-6" | 25'-2 3/16" - 25'-8 3/16" |  |  | new | east end of bedroom closet; size TBD |
 | ERV-OUT | NT | ERV exhaust | 0'-6" | 2'-9" - 3'-3" |  |  | new | half-bath south wall; position TBD |
 

@@ -83,6 +83,18 @@ class Opening:
     label: str = ''
     note: str = ''
     change: str = ''
+    # doors only.  hand is read standing OUTSIDE facing the wall (the usual
+    # prehung-door convention): 'RH' = hinges on your right.  swing 'in' |
+    # 'out'.  '' = unspecified (drawn LH inswing).  leaf = slab width.
+    hand: str = ''
+    swing: str = ''
+    leaf: float | None = None
+
+    def hinge_end(self) -> str:
+        """'start' | 'end': which jamb (in clockwise run order) gets the
+        hinges.  Facing the wall from outside, your right hand points back
+        toward the run's start (interior is right of the clockwise walk)."""
+        return 'start' if self.hand == 'RH' else 'end'
 
 
 @dataclass

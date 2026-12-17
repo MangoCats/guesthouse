@@ -129,7 +129,7 @@ def test_design_matches_pdf_linework():
 def test_design_change_note_openings_on_module():
     """Change notes put these jambs on 8" intervals from the block corner."""
     m = Model(design)
-    for oid in ('W3-OW', 'W3-K', 'W3-OE', 'W2-BR', 'W2-LV'):
+    for oid in ('W3-OW', 'W3-K', 'D2-OE', 'W2-BR', 'W2-LV'):
         o = next(o for o in m.openings if o.id == oid)
         assert o.offset % 8 == 0 and o.width % 8 == 0, oid
 

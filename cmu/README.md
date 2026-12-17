@@ -47,6 +47,10 @@ Change any other length and those two absorb it.
 **Openings** are placed by offset along a run's exterior face, from its
 `start`, its `end`, or its `center`. Runs go clockwise: W runs S→N, N runs W→E,
 E runs NW→SE, and so on (see the comment block in `design.py`).
+Doors take `hand='RH'|'LH'` (read standing outside, facing the wall: RH means
+the hinges are on your right), `swing='in'|'out'` and a `leaf` width. An
+outswing leaf is drawn at the outside of the stucco and an inswing leaf at the
+interior block face.
 
 **Block layout rules** (nominal 8" module, 8x8x16 + 8x8x8):
 
@@ -114,10 +118,11 @@ sheet's "approximately 892 SF".
 | Office east block wall 7'-2" → 7'-4"; half-bath shelf 1'-4" → 1'-2" | **applied** (`OE`, notch walls and the partitions that meet them move 2" N) |
 | Bedroom E window 6'-9" → 6'-8" from S block face | **applied** (`W2-BR`) |
 | Living E window spacing 8'-0½" → 7'-4" | **applied** (`W2-LV`) |
-| Office windows 2'-8" RO at 3'-4" from S face (both) | **applied** (`W3-OW`, `W3-OE`) |
+| Office windows 2'-8" RO at 3'-4" from S face (both) | **applied** (`W3-OW`; the east one is now door `D2-OE`) |
+| Office east window → 30" door, RH outswing | **applied** (`D2-OE`: same 2'-8" RO and position, hinges on the north jamb, opens into the notch) |
 | Master bath window 2'-8" RO, same offset from S curve | **applied** (`W3-MB`) |
 | Kitchen window 3'-4" RO at 11'-4" from office window | **applied** (`W3-K`) |
-| W3 heights: kitchen 48–80, office 24–80, master bath 40–80 | **applied** (sill / head) |
+| W3 heights: kitchen 48–80, office W 24–80, master bath 40–80 | **applied** (sill / head) |
 | W1 sill 40" AFF; 24"-deep counter @ 42", 2" inside interior face | **applied** (`W1`, `CTR`) |
 | Both W2 sills 24" AFF | **applied** |
 | 24" round fixed window centered in the 3'-10 1/16" CIP flat, high | **applied** in plan (`RW1`); height TBD, waiting on the ceiling height |
@@ -163,6 +168,6 @@ other within ±0.05", but some A100 dimension strings don't match:
 - Elevations and the vertical side: course count to the sloped roof line,
   bond beams, lintels, the round window's height.
 - Grouted / reinforced cells (A100 rebar dots), control joints.
-- Doors other than D1, and the interior casework / fixtures.
+- Interior doors, casework and fixtures (only the exterior doors D1 and D2 are modeled).
 - Masonry-opening vs. nominal: the model uses nominal 8" (actual openings are
   typically +3/8").
