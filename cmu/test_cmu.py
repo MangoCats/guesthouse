@@ -159,11 +159,17 @@ def test_stake_offset_face_is_parallel_offset():
     assert math.dist(a, b) == pytest.approx(2 * math.sqrt(2))
 
 
-def test_tape_distance_odt_content():
-    import xml.dom.minidom as md
+
+
+def test_tape_distance_pdf(tmp_path):
+    fitz = pytest.importorskip('fitz')
     import gen_stakes
-    doc = md.parseString(gen_stakes.build_odt_content(Model(design)))
-    n = len(design.CORNER_STAKES)
-    rows = doc.getElementsByTagName('table:table-row')
-    assert len(rows) == n + 1
-    assert all(len(r.getElementsByTagName('table:table-cell')) == n + 1 for r in rows)
+    m = Model(design)
+    out = tmp_path / 't.pdf'
+    gen_stakes.write_tape_pdf(m, str(out))
+    with fitz.open(str(out)) as d:
+        assert len(d) == 1
+        assert (d[0].rect.width, d[0].rect.height) == (792, 612)   # 11 x 8.5 landscape
+        txt = d[0].get_text()
+    st = {sid: m.wall_intersection(a, b, -2.0) for sid, _, a, b in design.CORNER_STAKES}
+    assert fmt_fi(math.dist(st['ST1'], st['ST9'])) in txt

@@ -1,5 +1,5 @@
 """Corner-stake sheet: out/cmu_stakes.svg (+ .pdf), 11x17 landscape, and
-out/cmu_tape_distances.odt (corner-to-corner tape table, Letter landscape).
+out/cmu_tape_distances.pdf (corner-to-corner tape table, Letter landscape).
 
     python cmu/gen_stakes.py        (also run by cmu/gen_cmu.py)
 
@@ -14,9 +14,7 @@ import math
 import os
 import subprocess
 import sys
-import zipfile
 from html import escape
-from xml.sax.saxutils import escape as xesc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -223,134 +221,63 @@ def build(m: Model) -> str:
             'font-family="Segoe UI, Helvetica, Arial, sans-serif">\n' + body + '\n</svg>\n')
 
 
-def build_odt_content(m: Model):
-    """content.xml for the tape-distance table (stucco face)."""
+def write_tape_pdf(m: Model, path: str):
+    """Corner-to-corner tape-distance table (stucco face): 11 x 8.5 in
+    landscape PDF, drawn directly with PyMuPDF (built-in Helvetica)."""
+    import fitz                                        # PyMuPDF
     env = design.INSUL_T + design.STUCCO_T
     stc = stakes(m, -env)
     ids = [s[0] for s in design.CORNER_STAKES]
     desc = {s[0]: s[1] for s in design.CORNER_STAKES}
     nbr = {frozenset(pr) for pr in zip(ids, ids[1:] + ids[:1])}
+    REG, BOLD = 'helv', 'hebo'
+    doc = fitz.open()
+    pg = doc.new_page(width=11 * 72, height=8.5 * 72)
 
-    def para(txt, style='P'):
-        return f'<text:p text:style-name="{style}">{xesc(txt)}</text:p>'
+    def text(x, y, s, size=10.5, font=REG, anchor='start', color=(0.07, 0.07, 0.07)):
+        if anchor == 'middle':
+            x -= fitz.get_text_length(s, fontname=font, fontsize=size) / 2
+        pg.insert_text((x, y), s, fontname=font, fontsize=size, color=color)
 
-    def cell(txt, cstyle='Cell', pstyle='TC'):
-        return (f'<table:table-cell table:style-name="{cstyle}" office:value-type="string">'
-                f'{para(txt, pstyle)}</table:table-cell>')
+    def box(x, y, w, h, fill):
+        pg.draw_rect(fitz.Rect(x, y, x + w, y + h), color=(0.33, 0.33, 0.33),
+                     fill=fill, width=0.5)
 
-    rows = []
-    rows.append('<table:table-header-rows><table:table-row>'
-                + cell('', 'Head', 'TH')
-                + ''.join(cell(b, 'Head', 'TH') for b in ids)
-                + '</table:table-row></table:table-header-rows>')
-    for a in ids:
-        r = cell(a, 'Head', 'TH')
-        for b in ids:
-            if a == b:
-                r += cell('-', 'Diag', 'TC')
-            else:
-                v = fmt_fi(math.dist(stc[a], stc[b]))
-                r += cell(v, 'Cell', 'TB' if frozenset((a, b)) in nbr else 'TC')
-        rows.append(f'<table:table-row>{r}</table:table-row>')
-
-    legend = ''.join(f'<text:p text:style-name="Small">{xesc(f"{i}: {desc[i]}")}</text:p>'
-                     for i in ids)
-    body = (
-        para('Corner stake tape distances (stucco face)', 'Title')
-        + para(f'11910 Hood Landing Rd ADU  |  cmu/design.py @ {git_rev()}  |  '
-               f'{datetime.date.today().isoformat()}', 'Sub')
-        + '<table:table table:name="TapeDistances" table:style-name="Tbl">'
-        + '<table:table-column table:style-name="ColId"/>'
-        + f'<table:table-column table:style-name="ColD" '
-          f'table:number-columns-repeated="{len(ids)}"/>'
-        + ''.join(rows) + '</table:table>'
-        + para('Bold = adjacent corners (perimeter). Each corner is the exact '
-               f'intersection of two extended stucco faces ({design.INSUL_T:g}" '
-               f'insulation + {design.STUCCO_T:g}" stucco = {env:g}" outside the '
-               'block face). Same points as out/cmu_stakes.pdf; regenerate with '
-               'python cmu/gen_cmu.py after design changes.', 'Note')
-        + legend)
-    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<office:document-content '
-            'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" '
-            'xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" '
-            'xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" '
-            'xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" '
-            'xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" '
-            'office:version="1.3"><office:automatic-styles>'
-            '<style:style style:name="Tbl" style:family="table">'
-            '<style:table-properties style:width="9.7in" table:align="center" '
-            'fo:margin-top="0.12in" fo:margin-bottom="0.12in"/></style:style>'
-            '<style:style style:name="ColId" style:family="table-column">'
-            '<style:table-column-properties style:column-width="0.7in"/></style:style>'
-            '<style:style style:name="ColD" style:family="table-column">'
-            '<style:table-column-properties style:column-width="1.0in"/></style:style>'
-            '<style:style style:name="Head" style:family="table-cell">'
-            '<style:table-cell-properties fo:background-color="#dde6f3" '
-            'fo:border="0.5pt solid #555555" fo:padding="0.04in"/></style:style>'
-            '<style:style style:name="Cell" style:family="table-cell">'
-            '<style:table-cell-properties fo:border="0.5pt solid #555555" '
-            'fo:padding="0.04in"/></style:style>'
-            '<style:style style:name="Diag" style:family="table-cell">'
-            '<style:table-cell-properties fo:background-color="#eeeeee" '
-            'fo:border="0.5pt solid #555555" fo:padding="0.04in"/></style:style>'
-            '</office:automatic-styles><office:body><office:text>'
-            + body + '</office:text></office:body></office:document-content>')
-
-
-ODT_STYLES = (
-    '<?xml version="1.0" encoding="UTF-8"?>\n'
-    '<office:document-styles '
-    'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" '
-    'xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" '
-    'xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" '
-    'xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" '
-    'office:version="1.3"><office:styles>'
-    '<style:default-style style:family="paragraph"><style:text-properties '
-    'style:font-name="Arial" fo:font-family="Arial" fo:font-size="10pt"/>'
-    '</style:default-style>'
-    + ''.join(
-        f'<style:style style:name="{n}" style:family="paragraph">'
-        f'<style:paragraph-properties {pp}/><style:text-properties {tp}/></style:style>'
-        for n, pp, tp in (
-            ('P', '', ''),
-            ('Title', 'fo:margin-bottom="0.04in"', 'fo:font-size="16pt" fo:font-weight="bold"'),
-            ('Sub', 'fo:margin-bottom="0.06in"', 'fo:font-size="9pt" fo:color="#555555"'),
-            ('TH', 'fo:text-align="center"', 'fo:font-size="11pt" fo:font-weight="bold"'),
-            ('TC', 'fo:text-align="center"', 'fo:font-size="11pt"'),
-            ('TB', 'fo:text-align="center"', 'fo:font-size="11pt" fo:font-weight="bold"'),
-            ('Note', 'fo:margin-top="0.06in"', 'fo:font-size="9pt"'),
-            ('Small', '', 'fo:font-size="8.5pt" fo:color="#333333"'),
-        ))
-    + '</office:styles><office:automatic-styles>'
-    '<style:page-layout style:name="Landscape"><style:page-layout-properties '
-    'fo:page-width="11in" fo:page-height="8.5in" style:print-orientation="landscape" '
-    'fo:margin-top="0.5in" fo:margin-bottom="0.5in" fo:margin-left="0.6in" '
-    'fo:margin-right="0.6in"/></style:page-layout></office:automatic-styles>'
-    '<office:master-styles><style:master-page style:name="Standard" '
-    'style:page-layout-name="Landscape"/></office:master-styles>'
-    '</office:document-styles>')
-
-ODT_MANIFEST = (
-    '<?xml version="1.0" encoding="UTF-8"?>\n'
-    '<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" '
-    'manifest:version="1.3">'
-    '<manifest:file-entry manifest:full-path="/" manifest:version="1.3" '
-    'manifest:media-type="application/vnd.oasis.opendocument.text"/>'
-    '<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>'
-    '<manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>'
-    '</manifest:manifest>')
-
-
-def write_odt(m: Model, path):
-    with zipfile.ZipFile(path, 'w') as z:
-        # ODF: 'mimetype' must be the first entry, stored uncompressed
-        z.writestr(zipfile.ZipInfo('mimetype'), 'application/vnd.oasis.opendocument.text',
-                   compress_type=zipfile.ZIP_STORED)
-        for name, data in (('META-INF/manifest.xml', ODT_MANIFEST),
-                           ('styles.xml', ODT_STYLES),
-                           ('content.xml', build_odt_content(m))):
-            z.writestr(name, data, compress_type=zipfile.ZIP_DEFLATED)
+    blue, grey, white = (0.87, 0.90, 0.95), (0.93, 0.93, 0.93), (1, 1, 1)
+    cw0, cw, rh = 50, 72, 27
+    x0 = (pg.rect.width - cw0 - cw * len(ids)) / 2
+    text(x0, 52, 'Corner stake tape distances (stucco face)', 17, BOLD)
+    text(x0, 70, f'11910 Hood Landing Rd ADU  |  cmu/design.py @ {git_rev()}  |  '
+         f'{datetime.date.today().isoformat()}', 9, color=(0.33, 0.33, 0.33))
+    ty = 86
+    box(x0, ty, cw0, rh, blue)
+    for j, b in enumerate(ids):
+        box(x0 + cw0 + j * cw, ty, cw, rh, blue)
+        text(x0 + cw0 + j * cw + cw / 2, ty + 17.5, b, 11, BOLD, 'middle')
+    for i, a in enumerate(ids):
+        yy = ty + (i + 1) * rh
+        box(x0, yy, cw0, rh, blue)
+        text(x0 + cw0 / 2, yy + 17.5, a, 11, BOLD, 'middle')
+        for j, b in enumerate(ids):
+            cx_ = x0 + cw0 + j * cw
+            box(cx_, yy, cw, rh, grey if a == b else white)
+            v = '-' if a == b else fmt_fi(math.dist(stc[a], stc[b]))
+            text(cx_ + cw / 2, yy + 17.5, v, 10.5,
+                 BOLD if frozenset((a, b)) in nbr else REG, 'middle')
+    y = ty + (len(ids) + 1) * rh + 26
+    for ln in ('Bold = adjacent corners (perimeter). Each corner is the exact intersection of '
+               'two extended stucco faces',
+               f'({design.INSUL_T:g}" insulation + {design.STUCCO_T:g}" stucco = {env:g}" '
+               'outside the block face). Same points as out/cmu_stakes.pdf; regenerate with '
+               'python cmu/gen_cmu.py.'):
+        text(x0, y, ln, 9, color=(0.2, 0.2, 0.2))
+        y += 12.5
+    y += 10
+    for k, sid in enumerate(ids):
+        col, rowi = divmod(k, 5)
+        text(x0 + col * 350, y + rowi * 13, f'{sid}: {desc[sid]}', 9, color=(0.2, 0.2, 0.2))
+    doc.save(path)
+    doc.close()
 
 
 def write(m: Model | None = None):
@@ -367,7 +294,10 @@ def write(m: Model | None = None):
             f.write(pdf)
     except ImportError:
         pass
-    write_odt(m, os.path.join(OUT, 'cmu_tape_distances.odt'))
+    try:
+        write_tape_pdf(m, os.path.join(OUT, 'cmu_tape_distances.pdf'))
+    except ImportError:
+        print('PyMuPDF not installed: skipped cmu_tape_distances.pdf')
     return svg_path
 
 
