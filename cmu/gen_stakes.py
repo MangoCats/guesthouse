@@ -273,9 +273,46 @@ def write_tape_pdf(m: Model, path: str):
         text(x0, y, ln, 9, color=(0.2, 0.2, 0.2))
         y += 12.5
     y += 10
-    for k, sid in enumerate(ids):
-        col, rowi = divmod(k, 5)
-        text(x0 + col * 350, y + rowi * 13, f'{sid}: {desc[sid]}', 9, color=(0.2, 0.2, 0.2))
+    y_desc = y
+    for sid in ids:                                    # single column, left side
+        text(x0, y, f'{sid}: {desc[sid]}', 9, color=(0.2, 0.2, 0.2))
+        y += 13
+
+    # ---- small outline diagram, lower right (fits the free area)
+    x_table_r = x0 + cw0 + cw * len(ids)
+    rx0, rx1 = x0 + 300, x_table_r                     # right of the descriptions
+    ry0, ry1 = y_desc - 14, pg.rect.height - 24
+    outline = offset_outline(m, -env)
+    pts = outline + list(stc.values())
+    mnx, mxx = min(p[0] for p in pts), max(p[0] for p in pts)
+    mny, mxy = min(p[1] for p in pts), max(p[1] for p in pts)
+    pad = 16                                           # room for ST labels
+    k = min((rx1 - rx0 - 2 * pad) / (mxx - mnx), (ry1 - ry0 - 2 * pad) / (mxy - mny))
+    ox_ = rx1 - pad - mxx * k                          # right-aligned
+    oy_ = (ry0 + ry1) / 2 + (mny + mxy) / 2 * k        # vertically centered
+
+    def T(p):
+        return fitz.Point(ox_ + p[0] * k, oy_ - p[1] * k)
+
+    pg.draw_polyline([T(p) for p in outline] + [T(outline[0])],
+                     color=(0.25, 0.25, 0.25), fill=(0.93, 0.93, 0.93), width=0.7)
+    for sid, _, a_, b_ in design.CORNER_STAKES:
+        for r in (a_, b_):
+            q = nearest_face_point(m, r, stc[sid], -env)
+            if math.dist(q, stc[sid]) > 0.5:
+                pg.draw_line(T(q), T(stc[sid]), color=(0.12, 0.44, 0.82), width=0.6,
+                             dashes='[2 1.5] 0')
+    ccx, ccy = (mnx + mxx) / 2, (mny + mxy) / 2
+    for sid in ids:
+        c = T(stc[sid])
+        pg.draw_circle(c, 1.8, color=(0.8, 0, 0), fill=(0.8, 0, 0))
+        dx, dy = stc[sid][0] - ccx, stc[sid][1] - ccy
+        d = math.hypot(dx, dy) or 1
+        text(c.x + 9 * dx / d, c.y - 9 * dy / d + 3, sid, 7.5, BOLD, 'middle',
+             color=(0.8, 0, 0))
+    cap = 'stake locations, stucco face (plan N = up, sheet axes)'
+    text(rx1 - fitz.get_text_length(cap, fontname=REG, fontsize=7.5), ry1 + 12, cap,
+         7.5, color=(0.33, 0.33, 0.33))
     doc.save(path)
     doc.close()
 
