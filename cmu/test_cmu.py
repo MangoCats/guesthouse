@@ -193,16 +193,26 @@ def test_precast_lintels():
 
 
 def test_bath_wall_rework():
-    """NE 4'-0" with K19 fixed, B 5'-4" CMU, BD 6'-0" with no cut block;
-    E and S2 close the outline."""
+    """NE 4'-0" with K19 fixed, B 5'-4" CMU, BD 6'-8" (8" block, window,
+    40" block) with no cut block; E and S2 close the outline."""
     m = Model(design)
     assert m.by_id['B'].mat == 'CMU' and m.lengths['B'] == 64
-    assert m.lengths['BD'] == 72
+    assert m.lengths['BD'] == 80
+    assert m.op_s['W3-MB'] == (8, 40)
     assert m.geo['C_N1']['p'] == pytest.approx((208, 88), abs=1e-9)
     assert m.geo['NE']['p0'] == pytest.approx((208, 40), abs=1e-9)
     for c in (1, 2):
         st, cuts, fill = m.run_stats('BD', c)
-        assert (st['full'], st['half'], cuts) == (2, 1, []) and fill < 1e-9
+        assert (st['full'], st['half'], cuts) == (2, 2, []) and fill < 1e-9
     for lid in ('E', 'S2'):
         assert all(m.run_stats(lid, c)[1] == [] for c in (1, 2)), lid
     assert m.run_stats('B', 1)[2] == 0          # round window does not split B
+    # partitions that meet S2 stay on its interior face
+    g = m.geo['S2']
+    n_in = lambda p: ((p[0] - g['p0'][0]) * g['n'][0]
+                      + (p[1] - g['p0'][1]) * g['n'][1])
+    mbn = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
+    assert n_in(mbn.pts[-1]) == pytest.approx(8, abs=0.1)
+    # master bath lintel now bears on block at both ends
+    li = next(l for l in m.lintels if 'W3-MB' in l['over'])
+    assert li['s0'] >= 0 and not li['notes']

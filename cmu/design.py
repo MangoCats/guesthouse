@@ -66,11 +66,11 @@ START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north
 # east by B) and NE
 # extended to 4'-0" with K19 fixed, A6 (R20) / BD / A7 (R15) were solved to
 # close the outline (BD came out 6'-8 1/2").  BD was then set to 6'-0" with
-# the sweeps kept; E and S2 (SOLVE) absorbed it, moving the SE corner ~8"
-# along E.  A6 + A7 sweep = 120 deg.
+# the sweeps kept, and then 6'-8" (8" of block added south of the window);
+# E and S2 (SOLVE) absorb BD changes.  A6 + A7 sweep = 120 deg.
 A6_SWEEP = 70.87348352660452     # was 75
 A7_SWEEP = 120.0 - A6_SWEEP
-BD_LEN = fi(6, 0)                # was 6'-11 5/16" in the PDF
+BD_LEN = fi(6, 8)                # was 6'-11 5/16" in the PDF
 
 CHAIN = [
     Line('W', fi(28, 8), 'West wall (office / laundry / kitchen)'),
@@ -98,8 +98,8 @@ CHAIN = [
     Arc('A6', 20, A6_SWEEP, 'R', 'Master bath south curve',
         change='75 deg -> sweep to suit (NE +10", B +1/4")'),
     Line('BD', BD_LEN, 'Master bath diagonal',
-         change='6\'-11 5/16" at 45 deg -> 6\'-0" at 139.1 deg (4.1 deg off 45); '
-                'same window'),
+         change='6\'-11 5/16" at 45 deg -> 6\'-8" at 139.1 deg (4.1 deg off 45): '
+                '8" block, window, 40" block'),
     Arc('A7', 15, A7_SWEEP, 'R', 'Master bath north curve',
         change='R20 45 deg -> R15 (30"/14" tube forms), sweep to suit'),
     Line('NE', fi(4, 0), 'Notch east wall (outdoor shower)',
@@ -167,9 +167,9 @@ OPENINGS = [
     Opening('W2-LV', 'E', 'end', fi(6, 8) + fi(6, 0) + fi(7, 4), fi(6, 0),
             sill=24, head=80, label='W2 living',
             change='8\'-0 1/2" -> 7\'-4" from bedroom window'),
-    Opening('W3-MB', 'BD', 'start', 0, fi(2, 8), sill=40, head=80,
+    Opening('W3-MB', 'BD', 'start', fi(0, 8), fi(2, 8), sill=40, head=80,
             label='W3 master bath',
-            change='RO 3\'-0" -> 2\'-8" (same offset from S curve)'),
+            change='RO 3\'-0" -> 2\'-8"; 8" block between it and the S curve'),
     Opening('D2-OE', 'OE', 'end', fi(3, 4), fi(2, 8), kind='door', sill=0, head=80,
             label='D2 office E', hand='RH', swing='out', leaf=fi(2, 6),
             note='30" door in the old W3 2\'-8" RO; opens into the notch, '
@@ -216,14 +216,14 @@ PARTITIONS = [
     Partition('P-HB-E', [(227.75, 110), (227.75, 147)], T6, status='changed',
               note='half bath east wall, +4" east'),
     Partition('P-MB-N', [(212.75, 96), (212.75, 107.25), (255.36, 107.25),
-                         (315.58, 2.99)], T6, doors=[(99.3, 136.3)],
+                         (319.36, -3.56)], T6, doors=[(99.3, 136.3)],
               status='changed', note='+4" east; shelf-recess return starts 2" north; '
-                                     'ends 8.05" shorter at the moved S2'),
+                                     'ends at the S2 interior face'),
     Partition('P-LV-BR', [(231.5, 148.72), (367.6, 227.3)], T6,
               doors=[(5.9, 42.9)], note='living / bedroom'),
-    Partition('P-CLO', [(436.61, 107.81), (302.82, 30.57)], T4,
+    Partition('P-CLO', [(440.39, 101.26), (306.60, 24.02)], T4,
               doors=[(11.5, 72.5), (83.5, 144.5)], status='changed',
-              note='bedroom closet front; moved 8.05" with S2 (BD 6\'-0")'),
+              note='bedroom closet front; follows S2 (moved with BD)'),
     Partition('P-WH', [(8, 322.25), (40, 322.25)], T4, status='changed',
               note='WH enclosure: square end against the new block return WR'),
     Partition('P-KIT-W', [(9.75, 152.5), (9.75, 320.5)], T4, status='removed',
@@ -233,6 +233,6 @@ PARTITIONS = [
 ROOMS = [
     Room('OFFICE', 64, 52), Room('LAUNDRY', 68, 128), Room('HALF BATH', 178, 128),
     Room('KITCHEN', 66, 236), Room('LIVING', 238, 262), Room('BEDROOM', 356, 132),
-    Room('CLOSET', 392, 59), Room('MASTER BATH', 250, 46), Room('WH', 24, 340),
+    Room('CLOSET', 396, 52), Room('MASTER BATH', 250, 46), Room('WH', 24, 340),
     Room('(ext. notch)', 172, 22),
 ]
