@@ -1,4 +1,5 @@
 """Tests for the CMU model.   python -m pytest cmu/test_cmu.py"""
+import math
 import os
 import sys
 import types
@@ -115,7 +116,9 @@ def test_design_matches_pdf_linework():
     If you deliberately move the footprint, update or delete this test.
     """
     m = Model(design)
-    assert m.lengths['E'] == pytest.approx(330.57, abs=0.1)
+    # A5 R20 -> R24 with the east wall line fixed: tangent slides 4*tan(30)
+    assert m.lengths['E'] == pytest.approx(
+        330.57 - 4 * math.tan(math.radians(30)), abs=0.1)
     assert m.lengths['S2'] == pytest.approx(196.04, abs=0.1)
     se = m.geo['C_SE']['p']
     # +4": NT 5'-8" -> 6'-0" / NE-bump flat +4" moved the east part east
