@@ -45,7 +45,7 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 | W3-MB | BD | W3 master bath | 2'-8" | 0'-8" - 3'-4" | 40 | 80.0 | RO 3'-0" -> 2'-8"; 8" block between it and the S curve |  |
 | D2-OE | OE | D2 office E | 2'-8" | 1'-4" - 4'-0" | 0 | 82.5 | W3 window -> 30" door, RH outswing (same RO and position) | 30" door in the old W3 2'-8" RO; opens into the notch, hinges on the north jamb |
 | ERV-IN | E | ERV inlet | 0'-6" | 25'-1 11/16" - 25'-7 11/16" |  |  | new | east end of bedroom closet; size TBD |
-| ERV-OUT | NT | ERV exhaust | 0'-6" | 2'-9" - 3'-3" |  |  | new | half-bath south wall; position TBD |
+| ERV-OUT | S2 | ERV exhaust | 0'-6" | 7'-11 1/16" - 8'-5 1/16" |  |  | new | midpoint of S2 (closet south wall); size TBD |
 
 "head" is the rough-opening head: lintel bearing height, plus the 2-1/2" lintel notch at doors.
 

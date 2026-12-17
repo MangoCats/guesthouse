@@ -179,8 +179,8 @@ OPENINGS = [
     Opening('ERV-IN', 'E', 'end', 20, 6, kind='penetration',
             label='ERV inlet', note='east end of bedroom closet; size TBD',
             change='new'),
-    Opening('ERV-OUT', 'NT', 'center', 0, 6, kind='penetration',
-            label='ERV exhaust', note='half-bath south wall; position TBD',
+    Opening('ERV-OUT', 'S2', 'center', 0, 6, kind='penetration',
+            label='ERV exhaust', note='midpoint of S2 (closet south wall); size TBD',
             change='new'),
 ]
 

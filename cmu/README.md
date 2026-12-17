@@ -164,7 +164,7 @@ sheet's "approximately 892 SF".
 | Both W2 sills 24" AFF | **applied** |
 | 24" round fixed window centered in the 3'-10 1/16" CIP flat, high | **applied** in plan (`RW1`); height TBD, waiting on the ceiling height |
 | 3.5" wall behind kitchen → exposed pipes / conduit | **applied** (shown as REMOVED) |
-| ERV 38x15 on closet S wall, 12" from closet E end; inlet E wall; exhaust half-bath S wall | **applied** (`ERV`, `ERV-IN`, `ERV-OUT`); duct size and exact penetration spots TBD |
+| ERV 38x15 on closet S wall, 12" from closet E end; inlet E wall; exhaust half-bath S wall | **applied** (`ERV`, `ERV-IN`, `ERV-OUT`); exhaust since moved to the midpoint of S2 (closet south wall); duct size TBD |
 | WH enclosure 3.5" wall: square end against CIP? | **resolved**: the bulb-to-north-wall curve became a square block return, so the wall ends square |
 | (follow-up) NT 5'-8" → 6'-0", extra 4" in half bath + CIP flat | **applied** (`NT`, `B`, east partitions +4") |
 | (follow-up) Replace K3-K5 curve with a right-angle block wall | **applied** (`WR`, `C_NW`; `N` 12'-2") |
