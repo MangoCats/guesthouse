@@ -213,6 +213,12 @@ def test_bath_wall_rework():
                       + (p[1] - g['p0'][1]) * g['n'][1])
     mbn = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
     assert n_in(mbn.pts[-1]) == pytest.approx(8, abs=0.1)
+    # bath/bedroom wall moved 1.5" into the bath: closet front (face to face
+    # with that wall and E) is 1.5" longer and its doors centered
+    clo = next(p for p in design.PARTITIONS if p.id == 'P-CLO')
+    Lc = math.dist(*clo.pts)
+    assert Lc == pytest.approx(154.49 + 1.5, abs=0.02)
+    assert clo.doors[0][0] == pytest.approx(Lc - clo.doors[-1][1], abs=0.02)
     # master bath lintel now bears on block at both ends
     li = next(l for l in m.lintels if 'W3-MB' in l['over'])
     assert li['s0'] >= 0 and not li['notes']

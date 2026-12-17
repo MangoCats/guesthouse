@@ -215,15 +215,17 @@ PARTITIONS = [
               doors=[(41.5, 78.5), (155, 192)], note='kitchen / laundry, half bath'),
     Partition('P-HB-E', [(227.75, 110), (227.75, 147)], T6, status='changed',
               note='half bath east wall, +4" east'),
-    Partition('P-MB-N', [(212.75, 96), (212.75, 107.25), (255.36, 107.25),
-                         (319.36, -3.56)], T6, doors=[(99.3, 136.3)],
+    Partition('P-MB-N', [(212.75, 96), (212.75, 107.25), (253.63, 107.25),
+                         (318.06, -4.31)], T6, doors=[(98.43, 135.43)],
               status='changed', note='+4" east; shelf-recess return starts 2" north; '
-                                     'ends at the S2 interior face'),
+                                     'bath/bedroom leg 1.5" into the bath; ends at '
+                                     'the S2 interior face'),
     Partition('P-LV-BR', [(231.5, 148.72), (367.6, 227.3)], T6,
               doors=[(5.9, 42.9)], note='living / bedroom'),
-    Partition('P-CLO', [(440.39, 101.26), (306.60, 24.02)], T4,
-              doors=[(11.5, 72.5), (83.5, 144.5)], status='changed',
-              note='bedroom closet front; follows S2 (moved with BD)'),
+    Partition('P-CLO', [(440.39, 101.26), (305.30, 23.27)], T4,
+              doors=[(11.49, 72.49), (83.49, 144.49)], status='changed',
+              note='bedroom closet front; follows S2; +1.5" W with the bath wall, '
+                   'doors centered (11.5" each end)'),
     Partition('P-WH', [(8, 322.25), (40, 322.25)], T4, status='changed',
               note='WH enclosure: square end against the new block return WR'),
     Partition('P-KIT-W', [(9.75, 152.5), (9.75, 320.5)], T4, status='removed',

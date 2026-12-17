@@ -174,6 +174,7 @@ sheet's "approximately 892 SF".
 | (follow-up) NE (K18-K19) → 4'-0", K19 fixed, bath wall makes up the difference | **applied** (`NE`, `A6`, `BD`, `A7` R15; ext. shower stays put relative to K19) |
 | (follow-up) BD → 6'-0" exactly, keep A6 R20 / A7 R15 | **applied**: E / S2 close the outline, SE corner moves 8.05" along E; closet partitions follow S2 |
 | (follow-up) Add 8" of block south of the master bath window | **applied** (`W3-MB` 8" from the A6 curve, `BD` 6'-8"; SE corner back out 7.56" along E) |
+| (follow-up) Master bath / bedroom wall 1.5" into the bath; closet wall and doors symmetric | **applied** (`P-MB-N` diagonal leg and its door shift 1.5" SW; `P-CLO` 1.5" longer, doors centered with 11.5" each end; they had been 1.5" off-center) |
 | (follow-up) A5 radius 20" → 24" | **applied**; the east wall line is unchanged, so E is 2.31" shorter and the SE corner doesn't move |
 | Can bath radiused corners reduce block sawing? | answered above (CIP fill / tune `BD`) |
 | Stake-out corner coordinates from one reference | `out/cmu_points.csv`, relative to `C_SE` (the bedroom SE corner) |
