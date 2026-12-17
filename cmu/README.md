@@ -97,9 +97,9 @@ treated as true circular segments.
 
 | measured to | area |
 |---|---|
-| **outside of stucco (total)** | **928.5 SF** |
-| exterior block face | 904.6 SF |
-| inside block face | 811.0 SF |
+| **outside of stucco (total)** | **928.9 SF** |
+| exterior block face | 905.1 SF |
+| inside block face | 811.3 SF |
 
 These are the values at this commit. `out/cmu_report.md` always has the
 current ones. Check: the same calculation on the as-drawn PDF footprint gives
@@ -120,8 +120,8 @@ sheet's "approximately 892 SF".
   unit (E and S2 kept their lengths at that step). The round window RW1 is above the plan
   cut, so it doesn't split the courses drawn here. Its opening and support
   in the block wall are to be detailed at its elevation.
-- **CIP fill** (block → curve transitions): E 7.7", S2 4.2", BD 0, NE 0.
-  E's 7.7" at the A5 curve is nearly a half block; the curve pour fills it.
+- **CIP fill** (block → curve transitions): E 0 (exactly 41 modules),
+  S2 4.1", BD 0.30" (a sliver at K15, the A6 end), NE 0.
   No sawing is needed if the curved pours extend into the straights by these
   amounts.
 - **Master bath wall (K13-K18)**: NE (K18-K19) is 4'-0" with K19 fixed.
@@ -129,12 +129,15 @@ sheet's "approximately 892 SF".
     (was R20 / 45°).
   - These sweeps were first solved with E and S2 held, which gave BD
     6'-8 1/2".
-  - BD was then set to 6'-0", and then to **6'-8"**: 8" of block south of
-    the window (so its lintel bears on block, not the A6 pour), the 2'-8"
-    window, then 40" of block. No cut, no fill. BD sits at 139.1° (4.1° off
-    the 45° diagonal).
-  - E and S2 (SOLVE) absorb BD changes. Now E = 27'-3 11/16" and
-    S2 = 16'-4 3/16". The closet front `P-CLO` and the end of `P-MB-N`
+  - BD was then set to 6'-0", then to 6'-8" (8" of block south of the
+    window, so its lintel bears on block, not the A6 pour).
+  - Then BD was solved to **6'-8 5/16"** (80.30") so E comes out exactly
+    27'-4" (41 modules) and the cast piece at K11 becomes a half block. BD
+    now reads: 0.30" CIP sliver at K15, 8" block, the 2'-8" window (placed
+    from BD's north end), 40" block. No cut block. BD sits at 139.1° (4.1°
+    off the 45° diagonal).
+  - E and S2 (SOLVE) absorb BD changes. Now E = 27'-4" and
+    S2 = 16'-4 1/16". The closet front `P-CLO` and the end of `P-MB-N`
     follow S2, so the closet keeps its original depth.
   - The derived values are hardcoded in `design.py` (`A6_SWEEP`, `BD_LEN`,
     A7 radius).
@@ -174,6 +177,7 @@ sheet's "approximately 892 SF".
 | (follow-up) NE (K18-K19) → 4'-0", K19 fixed, bath wall makes up the difference | **applied** (`NE`, `A6`, `BD`, `A7` R15; ext. shower stays put relative to K19) |
 | (follow-up) BD → 6'-0" exactly, keep A6 R20 / A7 R15 | **applied**: E / S2 close the outline, SE corner moves 8.05" along E; closet partitions follow S2 |
 | (follow-up) Add 8" of block south of the master bath window | **applied** (`W3-MB` 8" from the A6 curve, `BD` 6'-8"; SE corner back out 7.56" along E) |
+| (follow-up) E +0.28" so the K11 cast piece becomes a half block; BD takes the sliver at K15 | **applied** (`BD` 6'-8 5/16", `E` 27'-4" on module, SE corner out 0.28" along E; closet partitions follow S2) |
 | (follow-up) Master bath / bedroom wall 1.5" into the bath; closet wall and doors symmetric | **applied** (`P-MB-N` diagonal leg and its door shift 1.5" SW; `P-CLO` 1.5" longer, doors centered with 11.5" each end; they had been 1.5" off-center) |
 | (follow-up) A5 radius 20" → 24" | **applied**; the east wall line is unchanged, so E is 2.31" shorter and the SE corner doesn't move |
 | Can bath radiused corners reduce block sawing? | answered above (CIP fill / tune `BD`) |
