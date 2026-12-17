@@ -100,9 +100,9 @@ treated as true circular segments.
 
 | measured to | area |
 |---|---|
-| **outside of stucco (total)** | **929.2 SF** |
-| exterior block face | 905.4 SF |
-| inside block face | 811.6 SF |
+| **outside of stucco (total)** | **917.2 SF** |
+| exterior block face | 893.5 SF |
+| inside block face | 800.6 SF |
 
 These are the values at this commit. `out/cmu_report.md` always has the
 current ones. Check: the same calculation on the as-drawn PDF footprint gives
@@ -120,25 +120,25 @@ sheet's "approximately 892 SF".
   bedroom and east wall all shift 4" east unchanged.
 - **B is now 5'-4" of block** (was 5'-3 3/4" CIP): 8 modules, no fill. The
   extra 1/4" moves K9-K13 (A5, the east wall, the SE corner, S2) east as a
-  unit; E and S2 keep their lengths. The round window RW1 is above the plan
+  unit (E and S2 kept their lengths at that step). The round window RW1 is above the plan
   cut, so it doesn't split the courses drawn here. Its opening and support
   in the block wall are to be detailed at its elevation.
-- **CIP fill** (block → curve transitions): E 0.2", S2 4.0", BD 0.5", NE 0.
+- **CIP fill** (block → curve transitions): E 0.2", S2 6.8", BD 0, NE 0.
   No sawing is needed if the curved pours extend into the straights by these
   amounts.
-- **Master bath wall (K13-K18)**: NE (K18-K19) is now 4'-0" with K19 fixed,
-  so K18 moved 10" south. With E and S2 unchanged, the A6-BD-A7 wall absorbs
-  that change and B's 1/4":
-  - A6 stays R20 and its sweep goes from 75° to 70.87°.
-  - BD goes from 6'-11 5/16" to 6'-8 1/2" and tilts 4.1° (heading 139.1°
-    instead of 135°).
-  - A7 goes from R20 / 45° to R15 / 49.13°.
-
-  BD keeps its blocks and its 2'-8" window. Both radii can't stay at R20:
-  that would need BD = 6'-4 3/4", which loses a half block. Other standard
-  pairs that also work (A6 / A7 exterior radius → BD): R16 / R20 → 80.42";
-  R18 / R18 → 80.18"; R16 / R16 → 83.60". The derived values are hardcoded
-  in `design.py` (`A6_SWEEP`, `BD_LEN`, A7 radius).
+- **Master bath wall (K13-K18)**: NE (K18-K19) is 4'-0" with K19 fixed.
+  - A6 is R20 with a 70.87° sweep (was 75°). A7 is R15 with a 49.13° sweep
+    (was R20 / 45°).
+  - These sweeps were first solved with E and S2 held, which gave BD
+    6'-8 1/2".
+  - BD was then set to **6'-0"**: the 2'-8" window plus 2 full + 1 half
+    block, no fill. It sits at 139.1° (4.1° off the 45° diagonal).
+  - E and S2 (SOLVE) absorbed the change. E is 8.05" shorter (26'-8 3/16"),
+    S2 is 2.79" longer (16'-6 3/4"), and the SE corner moved 8.05" back
+    along E. The closet front `P-CLO` and the end of `P-MB-N` moved with
+    S2, so the closet keeps its depth.
+  - The derived values are hardcoded in `design.py` (`A6_SWEEP`, `BD_LEN`,
+    A7 radius).
 - Both R16 concave curves on the north side are now square block corners
   with 1'-4" block returns: WR at the water-heater bulb and NB at the NE
   bump. The north wall (12'-2") reads: 8" pier at K4, W1 (6'-0"), 16"
@@ -172,7 +172,8 @@ sheet's "approximately 892 SF".
 | (follow-up) Replace K5-K7 curve with a N-S block wall, move A4 west, extend the flat | **applied** (`C_NB`, `NB` 1'-4"; `A4` 16" west; `B` 5'-3 3/4") |
 | (follow-up) Windows: flush lintels, RO head 80"; W1 8" west (16" pier to D1), K4 fixed | **applied** (`W1`, `CTR`; doors keep the 2-1/2" recess) |
 | (follow-up) B 5'-3 3/4" CIP → 5'-4" CMU, K9-K13 shift with it | **applied** (`B`; round window detailed at its elevation) |
-| (follow-up) NE (K18-K19) → 4'-0", K19 fixed, bath wall makes up the difference | **applied** (`NE`, `A6`, `BD`, `A7`; same BD blocks and window; ext. shower stays put relative to K19) |
+| (follow-up) NE (K18-K19) → 4'-0", K19 fixed, bath wall makes up the difference | **applied** (`NE`, `A6`, `BD`, `A7` R15; ext. shower stays put relative to K19) |
+| (follow-up) BD → 6'-0" exactly, keep A6 R20 / A7 R15 | **applied**: E / S2 close the outline, SE corner moves 8.05" along E; closet partitions follow S2 |
 | (follow-up) A5 radius 20" → 24" | **applied**; the east wall line is unchanged, so E is 2.31" shorter and the SE corner doesn't move |
 | Can bath radiused corners reduce block sawing? | answered above (CIP fill / tune `BD`) |
 | Stake-out corner coordinates from one reference | `out/cmu_points.csv`, relative to `C_SE` (the bedroom SE corner) |

@@ -61,13 +61,16 @@ START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north
 # All Arcs are cast-in-place (CIP) concrete; Lines are CMU unless mat='CIP'.
 # Two Line lengths are SOLVE: the closure solver finds them.
 # --------------------------------------------------------------------------
-# Master bath wall (K13-K18), DERIVED once and hardcoded: with E and S2
-# held at their previous lengths (K9-K13 moved 1/4" east by B) and NE
+# Master bath wall (K13-K18).  The A6 / A7 sweeps were DERIVED once and
+# hardcoded: with E and S2 held at their previous lengths (K9-K13 moved 1/4"
+# east by B) and NE
 # extended to 4'-0" with K19 fixed, A6 (R20) / BD / A7 (R15) were solved to
-# close the outline.  A6 + A7 sweep = 120 deg.
+# close the outline (BD came out 6'-8 1/2").  BD was then set to 6'-0" with
+# the sweeps kept; E and S2 (SOLVE) absorbed it, moving the SE corner ~8"
+# along E.  A6 + A7 sweep = 120 deg.
 A6_SWEEP = 70.87348352660452     # was 75
 A7_SWEEP = 120.0 - A6_SWEEP
-BD_LEN = 80.52008809380142        # 6'-8 1/2" (was 6'-11 5/16")
+BD_LEN = fi(6, 0)                # was 6'-11 5/16" in the PDF
 
 CHAIN = [
     Line('W', fi(28, 8), 'West wall (office / laundry / kitchen)'),
@@ -95,8 +98,8 @@ CHAIN = [
     Arc('A6', 20, A6_SWEEP, 'R', 'Master bath south curve',
         change='75 deg -> sweep to suit (NE +10", B +1/4")'),
     Line('BD', BD_LEN, 'Master bath diagonal',
-         change='6\'-11 5/16" at 45 deg -> length / angle to suit; same blocks '
-                'and window'),
+         change='6\'-11 5/16" at 45 deg -> 6\'-0" at 139.1 deg (4.1 deg off 45); '
+                'same window'),
     Arc('A7', 15, A7_SWEEP, 'R', 'Master bath north curve',
         change='R20 45 deg -> R15 (30"/14" tube forms), sweep to suit'),
     Line('NE', fi(4, 0), 'Notch east wall (outdoor shower)',
@@ -213,12 +216,14 @@ PARTITIONS = [
     Partition('P-HB-E', [(227.75, 110), (227.75, 147)], T6, status='changed',
               note='half bath east wall, +4" east'),
     Partition('P-MB-N', [(212.75, 96), (212.75, 107.25), (255.36, 107.25),
-                         (319.6, -3.98)], T6, doors=[(99.3, 136.3)],
-              status='changed', note='+4" east; shelf-recess return starts 2" north'),
+                         (315.58, 2.99)], T6, doors=[(99.3, 136.3)],
+              status='changed', note='+4" east; shelf-recess return starts 2" north; '
+                                     'ends 8.05" shorter at the moved S2'),
     Partition('P-LV-BR', [(231.5, 148.72), (367.6, 227.3)], T6,
               doors=[(5.9, 42.9)], note='living / bedroom'),
-    Partition('P-CLO', [(440.64, 100.84), (306.84, 23.6)], T4,
-              doors=[(11.5, 72.5), (83.5, 144.5)], note='bedroom closet front'),
+    Partition('P-CLO', [(436.61, 107.81), (302.82, 30.57)], T4,
+              doors=[(11.5, 72.5), (83.5, 144.5)], status='changed',
+              note='bedroom closet front; moved 8.05" with S2 (BD 6\'-0")'),
     Partition('P-WH', [(8, 322.25), (40, 322.25)], T4, status='changed',
               note='WH enclosure: square end against the new block return WR'),
     Partition('P-KIT-W', [(9.75, 152.5), (9.75, 320.5)], T4, status='removed',
@@ -228,6 +233,6 @@ PARTITIONS = [
 ROOMS = [
     Room('OFFICE', 64, 52), Room('LAUNDRY', 68, 128), Room('HALF BATH', 178, 128),
     Room('KITCHEN', 66, 236), Room('LIVING', 238, 262), Room('BEDROOM', 356, 132),
-    Room('CLOSET', 396, 52), Room('MASTER BATH', 250, 46), Room('WH', 24, 340),
+    Room('CLOSET', 392, 59), Room('MASTER BATH', 250, 46), Room('WH', 24, 340),
     Room('(ext. notch)', 172, 22),
 ]

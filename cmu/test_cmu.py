@@ -110,21 +110,15 @@ def test_design_closes():
     assert Model(design).closure_error() < 1e-9
 
 
-def test_design_matches_pdf_linework():
-    """Solved walls / SE corner vs. the A100 vector linework (SW-corner origin).
-
-    If you deliberately move the footprint, update or delete this test.
-    """
-    m = Model(design)
-    # A5 R20 -> R24 with the east wall line fixed: tangent slides 4*tan(30)
-    assert m.lengths['E'] == pytest.approx(
-        330.57 - 4 * math.tan(math.radians(30)), abs=0.1)
+def test_asdrawn_chain_matches_pdf_linework():
+    """The as-drawn transcription (pdf_asdrawn.py) vs. the A100 vector
+    linework (SW-corner origin): solved walls and the SE corner."""
+    import pdf_asdrawn
+    m = Model(pdf_asdrawn)
+    assert m.lengths['E'] == pytest.approx(330.57, abs=0.1)
     assert m.lengths['S2'] == pytest.approx(196.04, abs=0.1)
     se = m.geo['C_SE']['p']
-    # +4": NT 5'-8" -> 6'-0" / NE-bump flat +4" moved the east part east;
-    # B 5'-3 3/4" CIP -> 5'-4" CMU moved it another ~1/4"
-    b_old = design.fi(4, 2 + 1 / 16) + 16 - 4 * math.tan(math.radians(30))
-    assert se[0] == pytest.approx(38.5567 * 12 + 4 + (64 - b_old), abs=0.1)
+    assert se[0] == pytest.approx(38.5567 * 12, abs=0.1)
     assert se[1] == pytest.approx(5.98 * 12, abs=0.1)
 
 
@@ -198,16 +192,17 @@ def test_precast_lintels():
     assert m.frame_head(d2) == d2.head + design.LINTEL_NOTCH >= 82.5
 
 
-def test_bath_wall_rework_keeps_fixed_points():
-    """NE 4'-0" with K19 fixed, B 5'-4" CMU, E / S2 unchanged in length,
-    BD keeps its block count (window width unchanged)."""
+def test_bath_wall_rework():
+    """NE 4'-0" with K19 fixed, B 5'-4" CMU, BD 6'-0" with no cut block;
+    E and S2 close the outline."""
     m = Model(design)
     assert m.by_id['B'].mat == 'CMU' and m.lengths['B'] == 64
+    assert m.lengths['BD'] == 72
     assert m.geo['C_N1']['p'] == pytest.approx((208, 88), abs=1e-9)
     assert m.geo['NE']['p0'] == pytest.approx((208, 40), abs=1e-9)
-    assert m.lengths['E'] == pytest.approx(328.2086146537123, abs=1e-6)
-    assert m.lengths['S2'] == pytest.approx(195.98868750456134, abs=1e-6)
-    for c, full, half in ((1, 3, 0), (2, 2, 2)):
+    for c in (1, 2):
         st, cuts, fill = m.run_stats('BD', c)
-        assert (st['full'], st['half'], cuts) == (full, half, []) and fill >= 0
+        assert (st['full'], st['half'], cuts) == (2, 1, []) and fill < 1e-9
+    for lid in ('E', 'S2'):
+        assert all(m.run_stats(lid, c)[1] == [] for c in (1, 2)), lid
     assert m.run_stats('B', 1)[2] == 0          # round window does not split B
