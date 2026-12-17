@@ -223,11 +223,18 @@ class Model:
                 and self.by_id[o.run].mat == 'CMU'
                 and hasattr(self.d, 'LINTEL_NOTCH'))
 
+    def notch(self, o) -> float:
+        """Lintel underside recess over opening o (0 = flush / no lintel)."""
+        if not self.has_lintel(o):
+            return 0.0
+        kinds = getattr(self.d, 'LINTEL_NOTCH_KINDS', ('window', 'door'))
+        return self.d.LINTEL_NOTCH if o.kind in kinds else 0.0
+
     def frame_head(self, o):
         """Frame (rough-opening) head AFF: lintel bearing + underside notch."""
         if o.head is None:
             return None
-        return o.head + (self.d.LINTEL_NOTCH if self.has_lintel(o) else 0.0)
+        return o.head + self.notch(o)
 
     def _lintels(self):
         if not hasattr(self.d, 'LINTEL_NOTCH'):
@@ -265,8 +272,12 @@ class Model:
                 out.append(dict(
                     id=f'L{len(out) + 1}', run=ln.id,
                     over=[o.id for _, o in g], s0=s0, s1=s1, length=s1 - s0,
-                    bearing=(j0 - s0, s1 - j1), notches=[s for s, _ in g],
-                    bottom=max(heads), frame_head=max(heads) + self.d.LINTEL_NOTCH,
+                    bearing=(j0 - s0, s1 - j1),
+                    notches=[sp for sp, o in g if self.notch(o) > 0],
+                    spans=[sp for sp, _ in g],
+                    notch=max(self.notch(o) for _, o in g),
+                    bottom=max(heads),
+                    frame_head=max(heads) + max(self.notch(o) for _, o in g),
                     notes=notes))
         return out
 
@@ -429,7 +440,7 @@ class Model:
                 lim.append(0.0 if end == 'start' else L)
                 kinds.append('jamb')
         spans = sorted((self.op_s[o.id], o) for o in self.openings
-                       if o.run == ln.id and o.kind != 'penetration')
+                       if o.run == ln.id and o.kind not in ('penetration', 'round'))
         bounds = [(lim[0], kinds[0])]
         for (j0, j1), o in spans:
             if j0 < -TOL or j1 > L + TOL:

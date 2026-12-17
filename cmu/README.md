@@ -71,24 +71,25 @@ wall.
 
 **Precast lintels** (`LINTEL_*` in `design.py`): every window and door in a
 block run gets an 8x8 precast lintel. The lintel bears 8" on the jamb block at
-the opening's `head` (80" = 10 courses) and fills the 11th course. A 2-1/2"
-recess in its underside, over the clear opening, takes the frame head, so
-frames see an 82-1/2" head. That is the rough opening a 6'-8" prehung door
-needs. Openings separated by a pier narrower than two bearings share one
-lintel. The plan draws lintels as dashed blue boxes (L#), and both the panel
-and `out/cmu_report.md` list them. Current findings:
+the opening's `head` (80" = 10 courses) and fills the 11th course.
 
-- **L3, 11'-6"**, spans W1 + D1 in one piece. The 8" pier between them is too
-  narrow for two 8" bearings.
-- **L6** (W3 master bath): the window starts right at the A6 curve, so the
+- **Window lintels are flush**, so the rough opening tops out at 80".
+- **Door lintels** (D1, D2) have a 2-1/2" recess in the underside over the
+  opening. The frame head tucks into it, giving 82-1/2": the rough opening a
+  6'-8" prehung door needs.
+- Openings separated by a pier narrower than two bearings would share one
+  lintel. None do now: W1 moved 8" west, leaving a 16" pier between W1 and D1,
+  so their lintels butt on it with 8" bearing each.
+
+The plan draws lintels as dashed blue boxes (L#), and both the panel and
+`out/cmu_report.md` list them. Current findings:
+
+- **L7** (W3 master bath): the window starts right at the A6 curve, so the
   lintel's start bearing lands on the CIP pour. Either cast that end with
   the curve, or move the window 8" further along BD.
-- Every lintel end lands on the 8" module measured from its run's corner
-  end. L3 ends at the NB corner, and E's 3/16" off-module remainder sits at
-  the A5 curve as CIP fill. So the lintel course needs no cut block.
-- The change notes give window heads as "-80". With the notch the window
-  frames are 82-1/2". Drop the lintels a course or use un-notched lintels if
-  80" frame heads matter.
+- Every other lintel end lands on the 8" module measured from its run's
+  corner end. E's 3/16" off-module remainder sits at the A5 curve as CIP
+  fill, so the lintel course needs no cut block.
 
 ## Exterior envelope and floor area
 
@@ -99,9 +100,9 @@ treated as true circular segments.
 
 | measured to | area |
 |---|---|
-| **outside of stucco (total)** | **926.6 SF** |
-| exterior block face | 902.8 SF |
-| inside block face | 809.2 SF |
+| **outside of stucco (total)** | **929.2 SF** |
+| exterior block face | 905.4 SF |
+| inside block face | 811.6 SF |
 
 These are the values at this commit. `out/cmu_report.md` always has the
 current ones. Check: the same calculation on the as-drawn PDF footprint gives
@@ -115,22 +116,38 @@ sheet's "approximately 892 SF".
   Sills of 24/40/48" and heads of 80" are whole courses.
 - **No sawn block anywhere.** The PDF's NT (notch north wall = half-bath
   south wall) was 5'-8" = 10.5 modules. It is now 6'-0". The extra 4" widens
-  the half bath and the CIP flat with the round window (B, now 4'-2 1/16"), so
-  the master bath, bedroom and east wall all shift 4" east unchanged.
-- **CIP fill** (block → curve transitions): E 0.2", S2 4.0", BD 3.3", NE 6.0".
+  the half bath and the flat with the round window (B), so the master bath,
+  bedroom and east wall all shift 4" east unchanged.
+- **B is now 5'-4" of block** (was 5'-3 3/4" CIP): 8 modules, no fill. The
+  extra 1/4" moves K9-K13 (A5, the east wall, the SE corner, S2) east as a
+  unit; E and S2 keep their lengths. The round window RW1 is above the plan
+  cut, so it doesn't split the courses drawn here. Its opening and support
+  in the block wall are to be detailed at its elevation.
+- **CIP fill** (block → curve transitions): E 0.2", S2 4.0", BD 0.5", NE 0.
   No sawing is needed if the curved pours extend into the straights by these
-  amounts. This is one answer to the "can the master-bath radiused corners be
-  manipulated" question. The other is to tune `BD` / the bath curves so BD and
-  NE come out on module. Edit `BD` in `design.py` and look at the result.
+  amounts.
+- **Master bath wall (K13-K18)**: NE (K18-K19) is now 4'-0" with K19 fixed,
+  so K18 moved 10" south. With E and S2 unchanged, the A6-BD-A7 wall absorbs
+  that change and B's 1/4":
+  - A6 stays R20 and its sweep goes from 75° to 70.87°.
+  - BD goes from 6'-11 5/16" to 6'-8 1/2" and tilts 4.1° (heading 139.1°
+    instead of 135°).
+  - A7 goes from R20 / 45° to R15 / 49.13°.
+
+  BD keeps its blocks and its 2'-8" window. Both radii can't stay at R20:
+  that would need BD = 6'-4 3/4", which loses a half block. Other standard
+  pairs that also work (A6 / A7 exterior radius → BD): R16 / R20 → 80.42";
+  R18 / R18 → 80.18"; R16 / R16 → 83.60". The derived values are hardcoded
+  in `design.py` (`A6_SWEEP`, `BD_LEN`, A7 radius).
 - Both R16 concave curves on the north side are now square block corners
   with 1'-4" block returns: WR at the water-heater bulb and NB at the NE
-  bump. The north wall (12'-2") reads: 16" block, W1 (6'-0"), 8" pier,
-  D1 (3'-6"), then a 16" pier into the NB corner. Every piece is on module,
+  bump. The north wall (12'-2") reads: 8" pier at K4, W1 (6'-0"), 16"
+  pier, D1 (3'-6"), then an 8" pier into the NB corner. Every piece is on module,
   so the 3'-6" door causes no cuts. The WH enclosure wall ends square
   against WR.
 - The remaining CIP curves pair up with stock Sonotube sizes: R24 outside /
-  R16 inside = 48" / 32" tubes (A1, A4, A5). The bath curves A6 / A7 are
-  R20 / R12 (40" / 24").
+  R16 inside = 48" / 32" tubes (A1, A4, A5). The bath curves are A6
+  R20 / R12 (40" / 24" tubes) and A7 R15 / R7 (30" / 14").
 
 ## Change notes → model status
 
@@ -153,6 +170,9 @@ sheet's "approximately 892 SF".
 | (follow-up) NT 5'-8" → 6'-0", extra 4" in half bath + CIP flat | **applied** (`NT`, `B`, east partitions +4") |
 | (follow-up) Replace K3-K5 curve with a right-angle block wall | **applied** (`WR`, `C_NW`; `N` 12'-2") |
 | (follow-up) Replace K5-K7 curve with a N-S block wall, move A4 west, extend the flat | **applied** (`C_NB`, `NB` 1'-4"; `A4` 16" west; `B` 5'-3 3/4") |
+| (follow-up) Windows: flush lintels, RO head 80"; W1 8" west (16" pier to D1), K4 fixed | **applied** (`W1`, `CTR`; doors keep the 2-1/2" recess) |
+| (follow-up) B 5'-3 3/4" CIP → 5'-4" CMU, K9-K13 shift with it | **applied** (`B`; round window detailed at its elevation) |
+| (follow-up) NE (K18-K19) → 4'-0", K19 fixed, bath wall makes up the difference | **applied** (`NE`, `A6`, `BD`, `A7`; same BD blocks and window; ext. shower stays put relative to K19) |
 | (follow-up) A5 radius 20" → 24" | **applied**; the east wall line is unchanged, so E is 2.31" shorter and the SE corner doesn't move |
 | Can bath radiused corners reduce block sawing? | answered above (CIP fill / tune `BD`) |
 | Stake-out corner coordinates from one reference | `out/cmu_points.csv`, relative to `C_SE` (the bedroom SE corner) |

@@ -121,8 +121,10 @@ def test_design_matches_pdf_linework():
         330.57 - 4 * math.tan(math.radians(30)), abs=0.1)
     assert m.lengths['S2'] == pytest.approx(196.04, abs=0.1)
     se = m.geo['C_SE']['p']
-    # +4": NT 5'-8" -> 6'-0" / NE-bump flat +4" moved the east part east
-    assert se[0] == pytest.approx(38.5567 * 12 + 4, abs=0.1)
+    # +4": NT 5'-8" -> 6'-0" / NE-bump flat +4" moved the east part east;
+    # B 5'-3 3/4" CIP -> 5'-4" CMU moved it another ~1/4"
+    b_old = design.fi(4, 2 + 1 / 16) + 16 - 4 * math.tan(math.radians(30))
+    assert se[0] == pytest.approx(38.5567 * 12 + 4 + (64 - b_old), abs=0.1)
     assert se[1] == pytest.approx(5.98 * 12, abs=0.1)
 
 
@@ -178,15 +180,34 @@ def test_tape_distance_pdf(tmp_path):
 def test_precast_lintels():
     m = Model(design)
     over = {oid: li for li in m.lintels for oid in li['over']}
-    # every block-wall window / door has one; round CIP window, ducts do not
+    # every block-wall window / door has one; round window, ducts do not
     for o in m.openings:
         assert (o.id in over) == (o.kind in ('window', 'door')
                                   and m.by_id[o.run].mat == 'CMU'), o.id
-    # W1 and D1 share a lintel (8" pier < 2 x 8" bearing)
-    assert over['W1'] is over['D1']
+    # W1 moved 8" W: 16" pier, so W1 and D1 each get their own 8" bearings
+    assert over['W1'] is not over['D1']
+    assert over['W1']['bearing'] == over['D1']['bearing'] == (8, 8)
     li = over['W3-OW']
     assert li['length'] == 32 + 2 * design.LINTEL_BEARING
-    assert li['bearing'] == (8, 8)
-    # notch lifts the frame head: 30" prehung door fits (82-1/2" RO)
+    # windows: flush lintel, RO tops out at 80"
+    for o in m.openings:
+        if o.kind == 'window' and o.id in over:
+            assert m.frame_head(o) == 80, o.id
+    # door notch lifts the frame head: 30" prehung door fits (82-1/2" RO)
     d2 = next(o for o in m.openings if o.id == 'D2-OE')
     assert m.frame_head(d2) == d2.head + design.LINTEL_NOTCH >= 82.5
+
+
+def test_bath_wall_rework_keeps_fixed_points():
+    """NE 4'-0" with K19 fixed, B 5'-4" CMU, E / S2 unchanged in length,
+    BD keeps its block count (window width unchanged)."""
+    m = Model(design)
+    assert m.by_id['B'].mat == 'CMU' and m.lengths['B'] == 64
+    assert m.geo['C_N1']['p'] == pytest.approx((208, 88), abs=1e-9)
+    assert m.geo['NE']['p0'] == pytest.approx((208, 40), abs=1e-9)
+    assert m.lengths['E'] == pytest.approx(328.2086146537123, abs=1e-6)
+    assert m.lengths['S2'] == pytest.approx(195.98868750456134, abs=1e-6)
+    for c, full, half in ((1, 3, 0), (2, 2, 2)):
+        st, cuts, fill = m.run_stats('BD', c)
+        assert (st['full'], st['half'], cuts) == (full, half, []) and fill >= 0
+    assert m.run_stats('B', 1)[2] == 0          # round window does not split B

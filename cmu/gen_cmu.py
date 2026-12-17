@@ -234,7 +234,7 @@ def draw_plan(m: Model, course: int) -> str:
         for j0, j1 in li['notches']:
             v.pline([m.pt(lid, j0, 1.5), m.pt(lid, j1, 1.5)], stroke=C_LINTEL,
                     sw=0.6, extra='stroke-dasharray="1.5 2"')
-        j0, j1 = li['notches'][0]
+        j0, j1 = li['spans'][0]
         v.text(m.pt(lid, (j0 + j1) / 2, t / 2), li['id'], size=8, fill=C_LINTEL,
                rot=upright(m.geo[lid]['h']), dy=3, weight='bold')
 
@@ -529,8 +529,8 @@ def draw_panel(v: Svg, m: Model, course, kp):
         y += 13.5
     y += 6
     v.text((x0, y), '(Nc) = height in 8" courses above the finished-floor datum '
-           '(floor-to-coursing relationship not yet defined); head = frame head, '
-           '(Nc+2.5) = lintel bearing course + lintel notch', size=9,
+           '(floor-to-coursing relationship not yet defined); head = RO head, '
+           '(Nc+2.5) = lintel bearing course + door-lintel notch', size=9,
            anchor='start', px=True, fill='#555')
     y += 26
 
@@ -541,14 +541,16 @@ def draw_panel(v: Svg, m: Model, course, kp):
                anchor='start', weight='bold', px=True)
         y += 18
         W4 = [40, 40, 140, 80, 90, 120, 120, 380]
-        row(['id', 'run', 'over', 'length', 'bearing', 'bears at', 'frame head',
+        row(['id', 'run', 'over', 'length', 'bearing', 'bears at', 'RO head',
              'note'], W4, y, weight='bold')
         y += 15
         for li in m.lintels:
             row([li['id'], li['run'], ' + '.join(li['over']), fmt_fi(li['length']),
                  ' / '.join(f'{b:g}"' for b in li['bearing']),
                  f'{li["bottom"]:g}" AFF ({li["bottom"] / MOD:g}c)',
-                 f'{li["frame_head"]:g}" AFF', '; '.join(li['notes'])[:64]],
+                 f'{li["frame_head"]:g}" AFF',
+                 '; '.join((['2-1/2" recess'] if li['notch'] else ['flush'])
+                           + li['notes'])[:64]],
                 W4, y, size=9.5, fill='#a33' if li['notes'] and
                 any('onto' in n for n in li['notes']) else '#111')
             y += 13.5
@@ -628,22 +630,23 @@ def report(m: Model) -> str:
         L.append(f'| {o.id} | {o.run} | {o.label} | {fmt_fi(o.width)} | '
                  f'{fmt_fi(j0)} - {fmt_fi(j1)} | {o.sill if o.sill is not None else ""} | '
                  f'{m.frame_head(o) if o.head is not None else ""} | {o.change} | {o.note} |')
-    L.append('\n"head" is the frame head: lintel bearing height + the lintel '
-             'notch where the opening has a precast lintel.')
+    L.append('\n"head" is the rough-opening head: lintel bearing height, plus '
+             'the 2-1/2" lintel notch at doors.')
     if m.lintels:
         L.append(f'\n## Precast lintels\n')
         L.append(f'{design.LINTEL_TYPE}, {design.LINTEL_H:g}" (one course) high, '
                  f'{design.LINTEL_BEARING:g}" nominal bearing each end. The '
-                 f'{design.LINTEL_NOTCH:g}" recess in the underside spans each '
-                 'clear opening. Lengths are nominal; size for load by the engineer.\n')
+                 f'{design.LINTEL_NOTCH:g}" recess in the underside of door '
+                 'lintels spans the clear opening; window lintels are flush. '
+                 'Lengths are nominal; size for load by the engineer.\n')
         L.append('| id | run | over | length | s0 - s1 along run | bearing start / end '
-                 '| bears at (AFF) | frame head (AFF) | note |')
-        L.append('|---|---|---|---|---|---|---|---|---|')
+                 '| bears at (AFF) | notch | RO head (AFF) | note |')
+        L.append('|---|---|---|---|---|---|---|---|---|---|')
         for li in m.lintels:
             L.append(f'| {li["id"]} | {li["run"]} | {" + ".join(li["over"])} | '
                      f'{fmt_fi(li["length"])} | {fmt_fi(li["s0"])} - {fmt_fi(li["s1"])} | '
                      + ' / '.join(f'{b:g}"' for b in li['bearing'])
-                     + f' | {li["bottom"]:g}" | {li["frame_head"]:g}" | '
+                     + f' | {li["bottom"]:g}" | {li["notch"]:g}" | {li["frame_head"]:g}" | '
                      f'{"; ".join(li["notes"])} |')
     L.append('\n## Stake-out points (exterior block face)\n')
     L.append(f'Relative to `{design.STAKE_REF}`. dx = plan east, dy = plan north '

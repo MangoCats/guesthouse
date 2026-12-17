@@ -38,16 +38,19 @@ INSUL_T = 1.5           # exterior rigid insulation, outside the block face
 STUCCO_T = 0.5          # stucco over the insulation
 
 # Precast lintels over every window and door in a block run (not the round
-# window in the CIP flat, not penetrations).  The lintel sits on the jamb
-# block at the opening's `head` and fills one 8" course.  A 2-1/2" recess
-# (notch) in its underside, over the clear opening, takes the frame head, so
-# the frame head is head + LINTEL_NOTCH (80 + 2-1/2 = 82-1/2" AFF).
+# window, which is above the plan cut and detailed at its elevation, and not
+# penetrations).  The lintel sits on the jamb block at the opening's `head`
+# and fills one 8" course.  Door lintels have a 2-1/2" recess (notch) in the
+# underside over the opening that takes the frame head, so a door's frame
+# head is head + LINTEL_NOTCH (80 + 2-1/2 = 82-1/2" AFF).  Window lintels are
+# flush: the rough opening tops out at head (80").
 # Openings whose block pier between them is shorter than 2 x bearing share
 # one lintel.
 LINTEL_H = 8.0          # nominal height: one course
 LINTEL_BEARING = 8.0    # nominal bearing each end: one half block
 LINTEL_NOTCH = 2.5      # recess in the underside, over the opening
-LINTEL_TYPE = '8x8 precast lintel, 2-1/2" recess'
+LINTEL_NOTCH_KINDS = ('door',)   # windows get flush lintels: RO head = head
+LINTEL_TYPE = '8x8 precast lintel (doors: 2-1/2" recess; windows: flush)'
 
 # Chain walk starts here, walking CLOCKWISE (building interior on the right).
 START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north
@@ -58,6 +61,14 @@ START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north
 # All Arcs are cast-in-place (CIP) concrete; Lines are CMU unless mat='CIP'.
 # Two Line lengths are SOLVE: the closure solver finds them.
 # --------------------------------------------------------------------------
+# Master bath wall (K13-K18), DERIVED once and hardcoded: with E and S2
+# held at their previous lengths (K9-K13 moved 1/4" east by B) and NE
+# extended to 4'-0" with K19 fixed, A6 (R20) / BD / A7 (R15) were solved to
+# close the outline.  A6 + A7 sweep = 120 deg.
+A6_SWEEP = 70.87348352660452     # was 75
+A7_SWEEP = 120.0 - A6_SWEEP
+BD_LEN = 80.52008809380142        # 6'-8 1/2" (was 6'-11 5/16")
+
 CHAIN = [
     Line('W', fi(28, 8), 'West wall (office / laundry / kitchen)'),
     Arc('A1', 24, 180, 'R', 'Water-heater bulb'),
@@ -71,23 +82,25 @@ CHAIN = [
          change='new: replaces the R16 curve K5-K7 with a square block corner'),
     Arc('A4', 24, 90, 'R', 'NE bump, west curve',
         change='moved 16" west onto the new block return'),
-    # B: PDF 3'-10 1/16" (A200; A100 says 3'-10 3/4"), +4" east shift,
-    # +16" from moving A4 west, minus the A5 tangent shift for R20 -> R24
-    # (the east wall line stays put).
-    Line('B', fi(4, 2 + 1 / 16) + 16 - (24 - 20) * math.tan(math.radians(30)),
-         'NE bump flat (CIP)', mat='CIP',
-         change='3\'-10 1/16" -> 5\'-3 3/4": +4" east shift, +16" (A4 moved W), '
-                '-2.31" (A5 R24)'),
+    # B: was a 5'-3 3/4" CIP flat; now 5'-4" (8 modules) of CMU.  The
+    # extra 1/4" pushes K9-K13 (A5, E, the SE corner, S2) east as a block.
+    Line('B', fi(5, 4), 'NE bump flat (block; round window RW1 above)',
+         change='PDF 3\'-10 1/16" CIP -> 5\'-4" CMU (+4" E shift, +16" A4 moved W, '
+                'A5 R24, +1/4" to module)'),
     Arc('A5', 24, 60, 'R', 'NE bump to east wall',
         change='R20 -> R24 (48"/32" tube forms); east wall line unchanged'),
     Line('E', SOLVE, 'East wall (living / bedroom)'),
     Corner('C_SE', 'R', name='SE corner (bedroom) - stake reference'),
     Line('S2', SOLVE, 'South-east wall (bedroom / closet)'),
-    Arc('A6', 20, 75, 'R', 'Master bath south curve'),
-    Line('BD', fi(6, 11 + 5 / 16), 'Master bath diagonal'),
-    Arc('A7', 20, 45, 'R', 'Master bath north curve'),
-    Line('NE', fi(3, 2), 'Notch east wall (outdoor shower)',
-         change='3\'-0" -> 3\'-2" (follows office east wall +2")'),
+    Arc('A6', 20, A6_SWEEP, 'R', 'Master bath south curve',
+        change='75 deg -> sweep to suit (NE +10", B +1/4")'),
+    Line('BD', BD_LEN, 'Master bath diagonal',
+         change='6\'-11 5/16" at 45 deg -> length / angle to suit; same blocks '
+                'and window'),
+    Arc('A7', 15, A7_SWEEP, 'R', 'Master bath north curve',
+        change='R20 45 deg -> R15 (30"/14" tube forms), sweep to suit'),
+    Line('NE', fi(4, 0), 'Notch east wall (outdoor shower)',
+         change='3\'-0" -> 4\'-0": K19 fixed, extended 10" south'),
     Corner('C_N1', 'L', name='Notch NE inside corner'),
     Line('NT', fi(6, 0), 'Notch north wall (half-bath south wall)',
          change='5\'-8" -> 6\'-0": no sawn block; extra 4" goes to the half bath'),
@@ -137,13 +150,14 @@ OPENINGS = [
     Opening('W3-K', 'W', 'start', fi(3, 4) + fi(2, 8) + fi(11, 4), fi(3, 4),
             sill=48, head=80, label='W3 kitchen',
             change='RO 3\'-0" -> 3\'-4"; 11\'-8" -> 11\'-4" above office window'),
-    Opening('W1', 'N', 'start', fi(1, 4), fi(6, 0), sill=40, head=80, label='W1',
+    Opening('W1', 'N', 'start', fi(0, 8), fi(6, 0), sill=40, head=80, label='W1',
             note='24" deep counter, top @ 42" AFF, 2" inside interior face',
-            change='RO sill 40" AFF; add counter'),
+            change='RO sill 40" AFF; add counter; 8" west (16" pier to D1)'),
     Opening('D1', 'N', 'start', fi(1, 4) + fi(6, 8), fi(3, 6), kind='door', sill=0, head=80,
             label='D1 entry'),
     Opening('RW1', 'B', 'center', 0, 24, kind='round', label='24" round fixed',
-            note='centered on flat; high: top ~12-16" below interior ceiling',
+            note='centered on flat; high: top ~12-16" below interior ceiling; '
+                 'block wall now: opening + support detailed at its elevation',
             change='new'),
     Opening('W2-BR', 'E', 'end', fi(6, 8), fi(6, 0), sill=24, head=80,
             label='W2 bedroom', change='6\'-9" -> 6\'-8" from S block face'),
@@ -176,9 +190,9 @@ WALL_ITEMS = [
              label='ERV FV-11ES1 (38x15)',
              note='on closet south wall, 12" from closet east end',
              change='new'),
-    WallItem('CTR', 'N', 'start', fi(1, 4), fi(6, 0), -14, WALL_T + 2,
+    WallItem('CTR', 'N', 'start', fi(0, 8), fi(6, 0), -14, WALL_T + 2,
              label='W1 counter 24" deep @ 42"', change='new'),
-    WallItem('SHWR', 'NE', 'start', 17, 18, -8, -2, label='ext. shower'),
+    WallItem('SHWR', 'NE', 'start', 27, 18, -8, -2, label='ext. shower'),
 ]
 
 # --------------------------------------------------------------------------
