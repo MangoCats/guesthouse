@@ -70,16 +70,14 @@ treated as true circular segments.
 
 | measured to | area |
 |---|---|
-| **outside of stucco (total)** | **922.5 SF** |
-| exterior block face | 898.8 SF |
-| inside block face | 805.7 SF |
+| **outside of stucco (total)** | **926.6 SF** |
+| exterior block face | 902.8 SF |
+| inside block face | 809.2 SF |
 
-Check: the same calculation on the as-drawn PDF footprint gives 892.3 SF,
-against 892.5 SF from the PDF's own linework polygon and the cover sheet's
-"approximately 892 SF". The +6.5 SF since then comes from the 4" east
-shift (+7.8), the 2"-deeper notch (-0.9) and the squared K3-K5 corner (-0.4).
-The values above regenerate into `out/cmu_report.md` whenever the design
-changes.
+These are the values at this commit. `out/cmu_report.md` always has the
+current ones. Check: the same calculation on the as-drawn PDF footprint gives
+892.3 SF, against 892.5 SF from the PDF's own linework polygon and the cover
+sheet's "approximately 892 SF".
 
 ## What the model shows right now
 
@@ -90,16 +88,20 @@ changes.
   south wall) was 5'-8" = 10.5 modules. It is now 6'-0". The extra 4" widens
   the half bath and the CIP flat with the round window (B, now 4'-2 1/16"), so
   the master bath, bedroom and east wall all shift 4" east unchanged.
-- **CIP fill** (block → curve transitions): E 2.5", S2 4.0", BD 3.3", NE 6.0".
+- **CIP fill** (block → curve transitions): E 0.2", S2 4.0", BD 3.3", NE 6.0".
   No sawing is needed if the curved pours extend into the straights by these
   amounts. This is one answer to the "can the master-bath radiused corners be
   manipulated" question. The other is to tune `BD` / the bath curves so BD and
   NE come out on module. Edit `BD` in `design.py` and look at the result.
-- The R16 curve between the water-heater bulb and the north wall (old K3-K5)
-  is now a square block corner. WR is a 1'-4" block return, and the north
-  wall starts 16" further west (12'-2"): 16" block, then W1 (6'-0"), 8" pier,
-  D1 (3'-6"), 8" pier. The piers are single 8x8x8 stacks, so the 3'-6" door
-  causes no cuts. The WH enclosure wall now ends square against WR.
+- Both R16 concave curves on the north side are now square block corners
+  with 1'-4" block returns: WR at the water-heater bulb and NB at the NE
+  bump. The north wall (12'-2") reads: 16" block, W1 (6'-0"), 8" pier,
+  D1 (3'-6"), then a 16" pier into the NB corner. Every piece is on module,
+  so the 3'-6" door causes no cuts. The WH enclosure wall ends square
+  against WR.
+- The remaining CIP curves pair up with stock Sonotube sizes: R24 outside /
+  R16 inside = 48" / 32" tubes (A1, A4, A5). The bath curves A6 / A7 are
+  R20 / R12 (40" / 24").
 
 ## Change notes → model status
 
@@ -120,6 +122,8 @@ changes.
 | WH enclosure 3.5" wall: square end against CIP? | **resolved**: the bulb-to-north-wall curve became a square block return, so the wall ends square |
 | (follow-up) NT 5'-8" → 6'-0", extra 4" in half bath + CIP flat | **applied** (`NT`, `B`, east partitions +4") |
 | (follow-up) Replace K3-K5 curve with a right-angle block wall | **applied** (`WR`, `C_NW`; `N` 12'-2") |
+| (follow-up) Replace K5-K7 curve with a N-S block wall, move A4 west, extend the flat | **applied** (`C_NB`, `NB` 1'-4"; `A4` 16" west; `B` 5'-3 3/4") |
+| (follow-up) A5 radius 20" → 24" | **applied**; the east wall line is unchanged, so E is 2.31" shorter and the SE corner doesn't move |
 | Can bath radiused corners reduce block sawing? | answered above (CIP fill / tune `BD`) |
 | Stake-out corner coordinates from one reference | `out/cmu_points.csv`, relative to `C_SE` (the bedroom SE corner) |
 | Roof panels, 750 SF / variance #6962, ADA note, general conditions, HVAC/ERV scope, casework → movable tables, RCP beams / mini-splits / fans, open shelving, tag schedule, head heights, ceiling height, step-down | not plan-geometry; for the architect / specs |

@@ -16,6 +16,8 @@ Origin: the SW exterior block corner (office SW corner).
 Anything with change='...' differs from the PDF.  The text says what
 changed, and the drawing highlights it.
 """
+import math
+
 from cmu_model import (SOLVE, Arc, Corner, Line, Opening, Partition, Room,
                        WallItem)
 
@@ -52,12 +54,20 @@ CHAIN = [
     Corner('C_NW', 'L', name='WH bulb / north wall inside corner'),
     Line('N', fi(12, 2), 'North wall (W1 + front door D1)',
          change='10\'-10" -> 12\'-2": starts at the new square corner'),
-    Arc('A3', 16, 90, 'L', 'North wall to NE bump'),
-    Arc('A4', 24, 90, 'R', 'NE bump, west curve'),
-    Line('B', fi(4, 2 + 1 / 16), 'NE bump flat (CIP)', mat='CIP',
-         note='PDF: 3\'-10 1/16" (A200); A100 says 3\'-10 3/4"',
-         change='3\'-10 1/16" -> 4\'-2 1/16" (east part of building +4")'),
-    Arc('A5', 20, 60, 'R', 'NE bump to east wall'),
+    Corner('C_NB', 'L', name='North wall / NE bump inside corner'),
+    Line('NB', fi(1, 4), 'NE bump west return (block)',
+         change='new: replaces the R16 curve K5-K7 with a square block corner'),
+    Arc('A4', 24, 90, 'R', 'NE bump, west curve',
+        change='moved 16" west onto the new block return'),
+    # B: PDF 3'-10 1/16" (A200; A100 says 3'-10 3/4"), +4" east shift,
+    # +16" from moving A4 west, minus the A5 tangent shift for R20 -> R24
+    # (the east wall line stays put).
+    Line('B', fi(4, 2 + 1 / 16) + 16 - (24 - 20) * math.tan(math.radians(30)),
+         'NE bump flat (CIP)', mat='CIP',
+         change='3\'-10 1/16" -> 5\'-3 3/4": +4" east shift, +16" (A4 moved W), '
+                '-2.31" (A5 R24)'),
+    Arc('A5', 24, 60, 'R', 'NE bump to east wall',
+        change='R20 -> R24 (48"/32" tube forms); east wall line unchanged'),
     Line('E', SOLVE, 'East wall (living / bedroom)'),
     Corner('C_SE', 'R', name='SE corner (bedroom) - stake reference'),
     Line('S2', SOLVE, 'South-east wall (bedroom / closet)'),
