@@ -457,6 +457,30 @@ class Model:
             a += x0 * y1 - x1 * y0
         return abs(a) / 2 + seg
 
+    def face_line(self, ref, n=0.0):
+        """(point, direction) of a wall face line at inward offset n.
+
+        ref = a Line id (its face, extended both ways), or 'ARC@h': the line
+        tangent to arc ARC where the walk heading is h degrees (e.g. 'A1@0'
+        is the tangent across the top of a bulb walked clockwise).
+        """
+        if '@' in ref:
+            aid, h = ref.split('@')
+            e, g, u = self.by_id[aid], self.geo[aid], hvec(float(h))
+            if e.turn == 'R':
+                return add(g['c'], right(u), -(e.r - n)), u
+            return add(g['c'], right(u), e.r + n), u
+        return self.pt(ref, 0.0, n), self.geo[ref]['u']
+
+    def wall_intersection(self, ref_a, ref_b, n=0.0):
+        """Intersection of two extended wall face lines at inward offset n."""
+        (p, u), (q, v) = self.face_line(ref_a, n), self.face_line(ref_b, n)
+        det = u[0] * v[1] - u[1] * v[0]
+        if abs(det) < 1e-9:
+            raise ValueError(f'{ref_a} and {ref_b} are parallel')
+        t = ((q[0] - p[0]) * v[1] - (q[1] - p[1]) * v[0]) / det
+        return add(p, u, t)
+
     def key_points(self):
         """Exterior-face key points for stake-out: corners, tangent points, arc centers."""
         pts = []

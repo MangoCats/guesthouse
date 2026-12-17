@@ -622,6 +622,8 @@ def main():
         print(f'  area {sf:8.1f} SF  {lbl}')
     for w in m.warnings:
         print('WARNING:', w)
+    import gen_stakes
+    gen_stakes.write(m)
     print('wrote', OUT)
 
 

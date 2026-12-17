@@ -20,6 +20,9 @@ the rest of the repo (the legacy curved-wall DB / generators).
 | `out/cmu_plan_c2.svg` | Same, course 2 (even courses): flip between the two to see the bond |
 | `out/cmu_report.md` | Floor areas, run / opening schedules, cut and CIP-fill summary, stake-out table |
 | `out/cmu_points.csv` | Stake-out key points (exterior block face) |
+| `gen_stakes.py` | Corner-stake sheet generator (also run by `gen_cmu.py`) |
+| `pdf_asdrawn.py` | The as-drawn PDF footprint, used only for "moved vs PDF" comparisons |
+| `out/cmu_stakes.svg` / `.pdf` | **Corner-stake sheet**, 11x17 at 3/16" = 1'-0": the 9 requested corners as exact intersections of the extended wall faces (`CORNER_STAKES` in `design.py`), at the stucco face, with a full corner-to-corner tape-distance table and the movement vs. the PDF |
 
 ```
 python cmu/gen_cmu.py                 # regenerate out/

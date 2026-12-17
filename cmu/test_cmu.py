@@ -132,3 +132,28 @@ def test_design_change_note_openings_on_module():
     for oid in ('W3-OW', 'W3-K', 'W3-OE', 'W2-BR', 'W2-LV'):
         o = next(o for o in m.openings if o.id == oid)
         assert o.offset % 8 == 0 and o.width % 8 == 0, oid
+
+
+def test_corner_stakes_are_true_wall_intersections():
+    m = Model(design)
+    st = {sid: m.wall_intersection(a, b) for sid, _, a, b in design.CORNER_STAKES}
+    # real corners coincide with the chain corners
+    for sid, cid in (('ST3', 'C_SE'), ('ST6', 'C_N1'), ('ST7', 'C_N2'),
+                     ('ST8', 'C_OSE'), ('ST9', 'C_SW')):
+        assert math.dist(st[sid], m.geo[cid]['p']) < 1e-9
+    # ST1: west wall line x tangent across the top of the WH bulb
+    c = m.geo['A1']['c']
+    assert st['ST1'][0] == pytest.approx(0) and st['ST1'][1] == pytest.approx(c[1] + 24)
+    # virtual corners lie on both extended lines (distance to each line ~ 0)
+    for sid, _, a, b in design.CORNER_STAKES:
+        for ref in (a, b):
+            p, u = m.face_line(ref)
+            d = (st[sid][0] - p[0]) * u[1] - (st[sid][1] - p[1]) * u[0]
+            assert abs(d) < 1e-9, (sid, ref)
+
+
+def test_stake_offset_face_is_parallel_offset():
+    m = Model(design)
+    # SE convex 90-degree corner: stucco-face corner is 2*sqrt(2)" out the bisector
+    a, b = m.wall_intersection('E', 'S2', 0), m.wall_intersection('E', 'S2', -2)
+    assert math.dist(a, b) == pytest.approx(2 * math.sqrt(2))

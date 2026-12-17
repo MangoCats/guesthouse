@@ -90,6 +90,24 @@ CHAIN = [
 # Point all other coordinates (stake-out table) are reported from.
 STAKE_REF = 'C_SE'
 
+# Corner stakes (out/cmu_stakes.svg/.pdf): the 9 corners requested on
+# "...IFP - 11.29.2026 - Corner Stake location requests.png", each the exact
+# intersection of two extended wall faces of THIS design.  A ref is a Line id
+# or 'ARC@heading' (tangent to the arc where the clockwise walk has that
+# heading).  (id, description, ref_a, ref_b)
+CORNER_STAKES = [
+    ('ST1', 'NW: west wall x top of WH bulb', 'W', 'A1@0'),
+    ('ST2', 'NE: bump flat x east wall', 'B', 'E'),
+    ('ST3', 'SE: east wall x south-east wall (bedroom)', 'E', 'S2'),
+    ('ST4', 'master bath S: SE wall x bath diagonal', 'S2', 'BD'),
+    ('ST5', 'master bath N: bath diagonal x notch E wall', 'BD', 'NE'),
+    ('ST6', 'notch NE inside corner', 'NE', 'NT'),
+    ('ST7', 'notch NW inside corner', 'NT', 'OE'),
+    ('ST8', 'office SE corner', 'OE', 'S'),
+    ('ST9', 'office SW corner', 'S', 'W'),
+]
+CORNER_STAKE_REF = 'ST3'
+
 # --------------------------------------------------------------------------
 # Openings.  offset is measured on the EXTERIOR block face:
 #   ref='start'/'end'  from that end of the run (corner or curve tangent
