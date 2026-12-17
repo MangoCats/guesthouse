@@ -35,17 +35,33 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 
 | id | run | label | RO | jambs along run (s0-s1) | sill | head | change | note |
 |---|---|---|---|---|---|---|---|---|
-| W3-OW | W | W3 office W | 2'-8" | 3'-4" - 6'-0" | 24 | 80 | RO 3'-0" -> 2'-8"; 3'-2" -> 3'-4" from S block face |  |
-| W3-K | W | W3 kitchen | 3'-4" | 17'-4" - 20'-8" | 48 | 80 | RO 3'-0" -> 3'-4"; 11'-8" -> 11'-4" above office window |  |
-| W1 | N | W1 | 6'-0" | 1'-4" - 7'-4" | 40 | 80 | RO sill 40" AFF; add counter | 24" deep counter, top @ 42" AFF, 2" inside interior face |
-| D1 | N | D1 entry | 3'-6" | 8'-0" - 11'-6" | 0 | 80 |  |  |
+| W3-OW | W | W3 office W | 2'-8" | 3'-4" - 6'-0" | 24 | 82.5 | RO 3'-0" -> 2'-8"; 3'-2" -> 3'-4" from S block face |  |
+| W3-K | W | W3 kitchen | 3'-4" | 17'-4" - 20'-8" | 48 | 82.5 | RO 3'-0" -> 3'-4"; 11'-8" -> 11'-4" above office window |  |
+| W1 | N | W1 | 6'-0" | 1'-4" - 7'-4" | 40 | 82.5 | RO sill 40" AFF; add counter | 24" deep counter, top @ 42" AFF, 2" inside interior face |
+| D1 | N | D1 entry | 3'-6" | 8'-0" - 11'-6" | 0 | 82.5 |  |  |
 | RW1 | B | 24" round fixed | 2'-0" | 1'-7 7/8" - 3'-7 7/8" |  |  | new | centered on flat; high: top ~12-16" below interior ceiling |
-| W2-BR | E | W2 bedroom | 6'-0" | 14'-8 3/16" - 20'-8 3/16" | 24 | 80 | 6'-9" -> 6'-8" from S block face |  |
-| W2-LV | E | W2 living | 6'-0" | 1'-4 3/16" - 7'-4 3/16" | 24 | 80 | 8'-0 1/2" -> 7'-4" from bedroom window |  |
-| W3-MB | BD | W3 master bath | 2'-8" | 0'-0" - 2'-8" | 40 | 80 | RO 3'-0" -> 2'-8" (same offset from S curve) |  |
-| D2-OE | OE | D2 office E | 2'-8" | 1'-4" - 4'-0" | 0 | 80 | W3 window -> 30" door, RH outswing (same RO and position) | 30" door in the old W3 2'-8" RO; opens into the notch, hinges on the north jamb |
+| W2-BR | E | W2 bedroom | 6'-0" | 14'-8 3/16" - 20'-8 3/16" | 24 | 82.5 | 6'-9" -> 6'-8" from S block face |  |
+| W2-LV | E | W2 living | 6'-0" | 1'-4 3/16" - 7'-4 3/16" | 24 | 82.5 | 8'-0 1/2" -> 7'-4" from bedroom window |  |
+| W3-MB | BD | W3 master bath | 2'-8" | 0'-0" - 2'-8" | 40 | 82.5 | RO 3'-0" -> 2'-8" (same offset from S curve) |  |
+| D2-OE | OE | D2 office E | 2'-8" | 1'-4" - 4'-0" | 0 | 82.5 | W3 window -> 30" door, RH outswing (same RO and position) | 30" door in the old W3 2'-8" RO; opens into the notch, hinges on the north jamb |
 | ERV-IN | E | ERV inlet | 0'-6" | 25'-2 3/16" - 25'-8 3/16" |  |  | new | east end of bedroom closet; size TBD |
 | ERV-OUT | NT | ERV exhaust | 0'-6" | 2'-9" - 3'-3" |  |  | new | half-bath south wall; position TBD |
+
+"head" is the frame head: lintel bearing height + the lintel notch where the opening has a precast lintel.
+
+## Precast lintels
+
+8x8 precast lintel, 2-1/2" recess, 8" (one course) high, 8" nominal bearing each end. The 2.5" recess in the underside spans each clear opening. Lengths are nominal; size for load by the engineer.
+
+| id | run | over | length | s0 - s1 along run | bearing start / end | bears at (AFF) | frame head (AFF) | note |
+|---|---|---|---|---|---|---|---|---|
+| L1 | W | W3-OW | 4'-0" | 2'-8" - 6'-8" | 8" / 8" | 80" | 82.5" |  |
+| L2 | W | W3-K | 4'-8" | 16'-8" - 21'-4" | 8" / 8" | 80" | 82.5" |  |
+| L3 | N | W1 + D1 | 11'-6" | 0'-8" - 12'-2" | 8" / 8" | 80" | 82.5" | one lintel: pier between openings < 16" |
+| L4 | E | W2-LV | 7'-4" | 0'-8 3/16" - 8'-0 3/16" | 8" / 8" | 80" | 82.5" |  |
+| L5 | E | W2-BR | 7'-4" | 14'-0 3/16" - 21'-4 3/16" | 8" / 8" | 80" | 82.5" |  |
+| L6 | BD | W3-MB | 4'-0" | -0'-8" - 3'-4" | 8" / 8" | 80" | 82.5" | start bearing runs 8" onto the CIP curve |
+| L7 | OE | D2-OE | 4'-0" | 0'-8" - 4'-8" | 8" / 8" | 80" | 82.5" |  |
 
 ## Stake-out points (exterior block face)
 

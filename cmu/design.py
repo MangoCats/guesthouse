@@ -37,6 +37,18 @@ FOOTING_W = 24.0        # continuous footing, centered under the wall (A100 note
 INSUL_T = 1.5           # exterior rigid insulation, outside the block face
 STUCCO_T = 0.5          # stucco over the insulation
 
+# Precast lintels over every window and door in a block run (not the round
+# window in the CIP flat, not penetrations).  The lintel sits on the jamb
+# block at the opening's `head` and fills one 8" course.  A 2-1/2" recess
+# (notch) in its underside, over the clear opening, takes the frame head, so
+# the frame head is head + LINTEL_NOTCH (80 + 2-1/2 = 82-1/2" AFF).
+# Openings whose block pier between them is shorter than 2 x bearing share
+# one lintel.
+LINTEL_H = 8.0          # nominal height: one course
+LINTEL_BEARING = 8.0    # nominal bearing each end: one half block
+LINTEL_NOTCH = 2.5      # recess in the underside, over the opening
+LINTEL_TYPE = '8x8 precast lintel, 2-1/2" recess'
+
 # Chain walk starts here, walking CLOCKWISE (building interior on the right).
 START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north
 

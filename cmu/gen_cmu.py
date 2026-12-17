@@ -30,6 +30,7 @@ MARGIN = 70                   # inches of plan margin around the building
 PANEL_W = 1040                # px, right-hand table panel
 
 C_CHANGE = '#c2189b'
+C_LINTEL = '#1f5fa8'
 C_FULL, C_HALF, C_CUT = '#d4d4d4', '#b9d3ea', '#f4a259'
 C_CIP = '#e8cf8f'
 C_INSUL, C_STUCCO = '#f7c6d9', '#9e9e9e'
@@ -225,6 +226,18 @@ def draw_plan(m: Model, course: int) -> str:
     for o in m.openings:
         draw_opening(v, m, o)
 
+    # precast lintels (overhead): dashed outline over the wall, notch dotted
+    for li in m.lintels:
+        lid = li['run']
+        v.poly(band(m, lid, li['s0'], li['s1']), stroke=C_LINTEL, sw=1.1,
+               extra='stroke-dasharray="6 3"')
+        for j0, j1 in li['notches']:
+            v.pline([m.pt(lid, j0, 1.5), m.pt(lid, j1, 1.5)], stroke=C_LINTEL,
+                    sw=0.6, extra='stroke-dasharray="1.5 2"')
+        j0, j1 = li['notches'][0]
+        v.text(m.pt(lid, (j0 + j1) / 2, t / 2), li['id'], size=8, fill=C_LINTEL,
+               rot=upright(m.geo[lid]['h']), dy=3, weight='bold')
+
     for c, s, rot, col in item_labels:
         v.text(c, s, size=8, rot=rot, fill=col, dy=3)
 
@@ -391,7 +404,7 @@ def draw_opening(v: Svg, m: Model, o):
         v.pline(sw_pts, stroke=col, sw=0.5, extra='stroke-dasharray="3 3"')
     hs = ''
     if o.sill is not None and o.head is not None:
-        hs = f' | {o.sill:g}-{o.head:g} AFF'
+        hs = f' | {o.sill:g}-{m.frame_head(o):g} AFF'
     if o.kind == 'door' and o.hand:
         hs += (f' | {fmt_fi(o.leaf)} ' if o.leaf else ' | ') + \
               f'{o.hand} {o.swing}swing'
@@ -448,7 +461,8 @@ def draw_panel(v: Svg, m: Model, course, kp):
     y += 26
     v.text((x0, y), 'Δ / magenta = changed per changeNotes.txt;  red dashed = '
            'removed;  orange = open question;  blue ticks = 8" module from the '
-           'corner end;  dashed grey = 24" footing;  K# = stake points',
+           'corner end;  dashed grey = 24" footing;  K# = stake points;  '
+           'dashed blue box L# = precast lintel (overhead)',
            size=9.5, anchor='start', px=True, fill='#444')
     y += 14
     v.text((x0, y), 'Course 1: run ENDING at a corner passes through; course 2: '
@@ -505,16 +519,40 @@ def draw_panel(v: Svg, m: Model, course, kp):
     for o in m.openings:
         off = f'{o.ref[0]}+{fmt_fi(o.offset)}' if o.ref != 'center' else 'ctr'
         sill = '' if o.sill is None else f'{o.sill:g}" ({o.sill / MOD:g}c)'
-        head = '' if o.head is None else f'{o.head:g}" ({o.head / MOD:g}c)'
+        fh = m.frame_head(o)
+        head = '' if o.head is None else (
+            f'{fh:g}" ({o.head / MOD:g}c+{fh - o.head:g})' if fh != o.head
+            else f'{o.head:g}" ({o.head / MOD:g}c)')
         row([o.id, o.run, o.label, fmt_fi(o.width), off, sill, head,
              (o.change or o.note)[:78]], W2, y,
             fill=C_CHANGE if o.change else '#111', size=9.5)
         y += 13.5
     y += 6
     v.text((x0, y), '(Nc) = height in 8" courses above the finished-floor datum '
-           '(floor-to-coursing relationship not yet defined)', size=9,
+           '(floor-to-coursing relationship not yet defined); head = frame head, '
+           '(Nc+2.5) = lintel bearing course + lintel notch', size=9,
            anchor='start', px=True, fill='#555')
     y += 26
+
+    # lintel schedule
+    if m.lintels:
+        v.text((x0, y), f'PRECAST LINTELS: {design.LINTEL_TYPE}, '
+               f'{design.LINTEL_BEARING:g}" nominal bearing', size=13,
+               anchor='start', weight='bold', px=True)
+        y += 18
+        W4 = [40, 40, 140, 80, 90, 120, 120, 380]
+        row(['id', 'run', 'over', 'length', 'bearing', 'bears at', 'frame head',
+             'note'], W4, y, weight='bold')
+        y += 15
+        for li in m.lintels:
+            row([li['id'], li['run'], ' + '.join(li['over']), fmt_fi(li['length']),
+                 ' / '.join(f'{b:g}"' for b in li['bearing']),
+                 f'{li["bottom"]:g}" AFF ({li["bottom"] / MOD:g}c)',
+                 f'{li["frame_head"]:g}" AFF', '; '.join(li['notes'])[:64]],
+                W4, y, size=9.5, fill='#a33' if li['notes'] and
+                any('onto' in n for n in li['notes']) else '#111')
+            y += 13.5
+        y += 26
 
     # stake table
     ref = design.STAKE_REF
@@ -589,7 +627,24 @@ def report(m: Model) -> str:
         j0, j1 = m.op_s[o.id]
         L.append(f'| {o.id} | {o.run} | {o.label} | {fmt_fi(o.width)} | '
                  f'{fmt_fi(j0)} - {fmt_fi(j1)} | {o.sill if o.sill is not None else ""} | '
-                 f'{o.head if o.head is not None else ""} | {o.change} | {o.note} |')
+                 f'{m.frame_head(o) if o.head is not None else ""} | {o.change} | {o.note} |')
+    L.append('\n"head" is the frame head: lintel bearing height + the lintel '
+             'notch where the opening has a precast lintel.')
+    if m.lintels:
+        L.append(f'\n## Precast lintels\n')
+        L.append(f'{design.LINTEL_TYPE}, {design.LINTEL_H:g}" (one course) high, '
+                 f'{design.LINTEL_BEARING:g}" nominal bearing each end. The '
+                 f'{design.LINTEL_NOTCH:g}" recess in the underside spans each '
+                 'clear opening. Lengths are nominal; size for load by the engineer.\n')
+        L.append('| id | run | over | length | s0 - s1 along run | bearing start / end '
+                 '| bears at (AFF) | frame head (AFF) | note |')
+        L.append('|---|---|---|---|---|---|---|---|---|')
+        for li in m.lintels:
+            L.append(f'| {li["id"]} | {li["run"]} | {" + ".join(li["over"])} | '
+                     f'{fmt_fi(li["length"])} | {fmt_fi(li["s0"])} - {fmt_fi(li["s1"])} | '
+                     + ' / '.join(f'{b:g}"' for b in li['bearing'])
+                     + f' | {li["bottom"]:g}" | {li["frame_head"]:g}" | '
+                     f'{"; ".join(li["notes"])} |')
     L.append('\n## Stake-out points (exterior block face)\n')
     L.append(f'Relative to `{design.STAKE_REF}`. dx = plan east, dy = plan north '
              '(sheet axes, not true north).\n')

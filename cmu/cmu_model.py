@@ -215,6 +215,60 @@ class Model:
         self.layout = {c: {ln.id: self._layout_run(ln, c)
                            for ln in self.lines if ln.mat == 'CMU'}
                        for c in (1, 2)}
+        self.lintels = self._lintels()
+
+    # ----- lintels ----------------------------------------------------
+    def has_lintel(self, o) -> bool:
+        return (o.kind in ('window', 'door') and o.head is not None
+                and self.by_id[o.run].mat == 'CMU'
+                and hasattr(self.d, 'LINTEL_NOTCH'))
+
+    def frame_head(self, o):
+        """Frame (rough-opening) head AFF: lintel bearing + underside notch."""
+        if o.head is None:
+            return None
+        return o.head + (self.d.LINTEL_NOTCH if self.has_lintel(o) else 0.0)
+
+    def _lintels(self):
+        if not hasattr(self.d, 'LINTEL_NOTCH'):
+            return []
+        B = self.d.LINTEL_BEARING
+        out = []
+        for ln in self.lines:
+            ops = sorted((self.op_s[o.id], o) for o in self.openings
+                         if o.run == ln.id and self.has_lintel(o))
+            groups = []
+            for (j0, j1), o in ops:
+                if groups and j0 - groups[-1][-1][0][1] < 2 * B - TOL:
+                    groups[-1].append(((j0, j1), o))
+                else:
+                    groups.append([((j0, j1), o)])
+            L = self.geo[ln.id]['L']
+            (k0, *_), (k1, *_) = self.ends[ln.id]
+            for g in groups:
+                j0, j1 = g[0][0][0], g[-1][0][1]
+                heads = {o.head for _, o in g}
+                if len(heads) > 1:
+                    self.warnings.append(
+                        f'lintel over {"+".join(o.id for _, o in g)}: heads '
+                        f'differ {sorted(heads)}; one lintel needs one head')
+                s0, s1 = j0 - B, j1 + B
+                notes = []
+                if len(g) > 1:
+                    notes.append('one lintel: pier between openings < '
+                                 f'{2 * B:g}"')
+                for end, s, lim, k in (('start', s0, 0.0, k0), ('end', s1, L, k1)):
+                    past = (lim - s) if end == 'start' else (s - lim)
+                    if past > TOL:
+                        what = 'CIP curve' if k in ('tan', 'cip') else 'corner'
+                        notes.append(f'{end} bearing runs {past:g}" onto the {what}')
+                out.append(dict(
+                    id=f'L{len(out) + 1}', run=ln.id,
+                    over=[o.id for _, o in g], s0=s0, s1=s1, length=s1 - s0,
+                    bearing=(j0 - s0, s1 - j1), notches=[s for s, _ in g],
+                    bottom=max(heads), frame_head=max(heads) + self.d.LINTEL_NOTCH,
+                    notes=notes))
+        return out
 
     # ----- chain walk -------------------------------------------------
     def _check(self):

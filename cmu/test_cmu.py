@@ -173,3 +173,20 @@ def test_tape_distance_pdf(tmp_path):
         txt = d[0].get_text()
     st = {sid: m.wall_intersection(a, b, -2.0) for sid, _, a, b in design.CORNER_STAKES}
     assert fmt_fi(math.dist(st['ST1'], st['ST9'])) in txt
+
+
+def test_precast_lintels():
+    m = Model(design)
+    over = {oid: li for li in m.lintels for oid in li['over']}
+    # every block-wall window / door has one; round CIP window, ducts do not
+    for o in m.openings:
+        assert (o.id in over) == (o.kind in ('window', 'door')
+                                  and m.by_id[o.run].mat == 'CMU'), o.id
+    # W1 and D1 share a lintel (8" pier < 2 x 8" bearing)
+    assert over['W1'] is over['D1']
+    li = over['W3-OW']
+    assert li['length'] == 32 + 2 * design.LINTEL_BEARING
+    assert li['bearing'] == (8, 8)
+    # notch lifts the frame head: 30" prehung door fits (82-1/2" RO)
+    d2 = next(o for o in m.openings if o.id == 'D2-OE')
+    assert m.frame_head(d2) == d2.head + design.LINTEL_NOTCH >= 82.5

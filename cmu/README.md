@@ -69,6 +69,27 @@ Interior wood partitions are plain centerline polylines in plan coordinates
 and are **not** linked to the chain. Move them by hand if you move an exterior
 wall.
 
+**Precast lintels** (`LINTEL_*` in `design.py`): every window and door in a
+block run gets an 8x8 precast lintel. The lintel bears 8" on the jamb block at
+the opening's `head` (80" = 10 courses) and fills the 11th course. A 2-1/2"
+recess in its underside, over the clear opening, takes the frame head, so
+frames see an 82-1/2" head. That is the rough opening a 6'-8" prehung door
+needs. Openings separated by a pier narrower than two bearings share one
+lintel. The plan draws lintels as dashed blue boxes (L#), and both the panel
+and `out/cmu_report.md` list them. Current findings:
+
+- **L3, 11'-6"**, spans W1 + D1 in one piece. The 8" pier between them is too
+  narrow for two 8" bearings.
+- **L6** (W3 master bath): the window starts right at the A6 curve, so the
+  lintel's start bearing lands on the CIP pour. Either cast that end with
+  the curve, or move the window 8" further along BD.
+- Every lintel end lands on the 8" module measured from its run's corner
+  end. L3 ends at the NB corner, and E's 3/16" off-module remainder sits at
+  the A5 curve as CIP fill. So the lintel course needs no cut block.
+- The change notes give window heads as "-80". With the notch the window
+  frames are 82-1/2". Drop the lintels a course or use un-notched lintels if
+  80" frame heads matter.
+
 ## Exterior envelope and floor area
 
 `INSUL_T` (1.5") rigid insulation and `STUCCO_T` (0.5") stucco wrap the whole
@@ -166,7 +187,7 @@ other within ±0.05", but some A100 dimension strings don't match:
 ## Not yet modeled / next steps
 
 - Elevations and the vertical side: course count to the sloped roof line,
-  bond beams, lintels, the round window's height.
+  bond beams, lintel reinforcement / load sizing, the round window's height.
 - Grouted / reinforced cells (A100 rebar dots), control joints.
 - Interior doors, casework and fixtures (only the exterior doors D1 and D2 are modeled).
 - Masonry-opening vs. nominal: the model uses nominal 8" (actual openings are
