@@ -32,6 +32,7 @@ PANEL_W = 1040                # px, right-hand table panel
 C_CHANGE = '#c2189b'
 C_FULL, C_HALF, C_CUT = '#d4d4d4', '#b9d3ea', '#f4a259'
 C_CIP = '#e8cf8f'
+C_INSUL, C_STUCCO = '#f7c6d9', '#9e9e9e'
 
 
 # --------------------------------------------------------------------------
@@ -163,16 +164,26 @@ def draw_plan(m: Model, course: int) -> str:
     for p in design.PARTITIONS:
         draw_partition(v, p)
 
-    # wall items (under walls)
+    # wall items (under walls; labels drawn later, on top)
+    item_labels = []
     for it in m.items:
         s0, s1 = m.item_span(it)
         pts = band(m, it.run, s0, s1, it.n0, it.n1)
         col = C_CHANGE if it.change else '#666'
         v.poly(pts, fill='#fff', stroke=col, sw=0.9,
                extra='stroke-dasharray="4 2"')
-        c = m.pt(it.run, (s0 + s1) / 2, (it.n0 + it.n1) / 2)
-        v.text(c, it.label, size=8, rot=upright(m.geo[it.run]['h']), fill=col,
-               dy=3)
+        n_lbl = it.n1 + 18 if it.n0 < 0 < it.n1 else (it.n0 + it.n1) / 2
+        item_labels.append((m.pt(it.run, (s0 + s1) / 2, n_lbl), it.label,
+                            upright(m.geo[it.run]['h']), col))
+
+    # exterior insulation + stucco rings (outside the block face)
+    ins, stc = design.INSUL_T, design.STUCCO_T
+    for n_out, n_in, col in ((-ins - stc, -ins, C_STUCCO), (-ins, 0.0, C_INSUL)):
+        d = ''
+        for ring in (offset_outline(m, n_out), offset_outline(m, n_in)):
+            d += 'M' + ' L'.join(v.P(p) for p in ring) + ' Z '
+        v.add(f'<path d="{d}" fill="{col}" fill-rule="evenodd" stroke="#555" '
+              'stroke-width="0.5"/>')
 
     # CIP arcs
     for e in m.chain:
@@ -213,6 +224,9 @@ def draw_plan(m: Model, course: int) -> str:
     # openings
     for o in m.openings:
         draw_opening(v, m, o)
+
+    for c, s, rot, col in item_labels:
+        v.text(c, s, size=8, rot=rot, fill=col, dy=3)
 
     # labels: runs
     for ln in m.lines:
@@ -348,10 +362,12 @@ def draw_opening(v: Svg, m: Model, o):
                rot=rot, dy=3)
         return
     dash = 'stroke-dasharray="4 3"' if o.kind == 'round' else ''
+    n_env = -(design.INSUL_T + design.STUCCO_T)
     if o.kind != 'round':
-        v.poly(band(m, lid, j0, j1), fill='#fff', stroke='none', sw=0)
+        v.poly(band(m, lid, j0, j1, n_env - 0.3), fill='#fff', stroke='none', sw=0)
     for j in (j0, j1):
-        v.pline([m.pt(lid, j, 0), m.pt(lid, j, t)], stroke=col, sw=1.2, extra=dash)
+        v.pline([m.pt(lid, j, n_env), m.pt(lid, j, t)], stroke=col, sw=1.2,
+                extra=dash)
     if o.kind in ('window', 'round'):
         for n in (t / 2 - 1, t / 2 + 1):
             v.pline([m.pt(lid, j0, n), m.pt(lid, j1, n)], stroke=col, sw=0.7,
@@ -374,6 +390,17 @@ def draw_opening(v: Svg, m: Model, o):
     lbl = f'{o.label}  {fmt_fi(o.width)}{hs}' + ('  Δ' if o.change else '')
     n_lbl = t + 10 if o.kind != 'door' else -44
     v.text(m.pt(lid, (j0 + j1) / 2, n_lbl), lbl, size=9, fill=col, rot=rot, dy=3)
+
+
+def areas(m: Model):
+    """[(label, square feet)], total-to-stucco first."""
+    env = design.INSUL_T + design.STUCCO_T
+    return [
+        (f'TOTAL, to outside of stucco ({env:g}" outside block)',
+         m.outline_area(-env) / 144),
+        ('to exterior block face', m.outline_area(0) / 144),
+        (f'inside block face (interior, {m.t:g}" wall)', m.outline_area(m.t) / 144),
+    ]
 
 
 def stake_points(m: Model):
@@ -402,9 +429,11 @@ def draw_panel(v: Svg, m: Model, course, kp):
     v.text((x0, y + 12), 'LEGEND', size=13, anchor='start', weight='bold', px=True)
     y += 24
     items = [(C_FULL, 'full block 8x8x16'), (C_HALF, 'half block 8x8x8'),
-             (C_CUT, 'CUT block (off-module)'), (C_CIP, 'cast-in-place concrete')]
+             (C_CUT, 'CUT block'), (C_CIP, 'cast-in-place'),
+             (C_INSUL, f'insulation {design.INSUL_T:g}"'),
+             (C_STUCCO, f'stucco {design.STUCCO_T:g}"')]
     for i, (c, s) in enumerate(items):
-        xx = x0 + i * 250
+        xx = x0 + i * 168
         v.add(f'<rect x="{xx}" y="{y}" width="22" height="12" fill="{c}" '
               'stroke="#222" stroke-width="0.7"/>')
         v.text((xx + 28, y + 10), s, size=10, anchor='start', px=True)
@@ -417,7 +446,18 @@ def draw_panel(v: Svg, m: Model, course, kp):
     v.text((x0, y), 'Course 1: run ENDING at a corner passes through; course 2: '
            'run STARTING there passes through. Runs go clockwise.',
            size=9.5, anchor='start', px=True, fill='#444')
-    y += 28
+    y += 30
+
+    # floor areas
+    v.text((x0, y), 'FLOOR AREA', size=13, anchor='start', weight='bold', px=True)
+    y += 20
+    for i, (lbl, sf) in enumerate(areas(m)):
+        v.text((x0, y), lbl, size=12 if i == 0 else 10.5, anchor='start', px=True,
+               weight='bold' if i == 0 else 'normal')
+        v.text((x0 + 430, y), f'{sf:,.1f} SF', size=12 if i == 0 else 10.5,
+               anchor='end', px=True, weight='bold' if i == 0 else 'normal')
+        y += 16 if i == 0 else 14
+    y += 18
 
     # runs table
     v.text((x0, y), f'WALL RUNS (exterior block face), course {course}', size=13,
@@ -506,6 +546,15 @@ def report(m: Model) -> str:
              + ', '.join(f'{ln.id} = {fmt_fi(m.lengths[ln.id])} '
                          f'({m.lengths[ln.id]:.3f}")'
                          for ln in m.lines if ln.length is None) + '\n')
+    L.append('## Floor area\n')
+    L.append('| measured to | area (SF) |')
+    L.append('|---|---|')
+    for lbl, sf in areas(m):
+        L.append(f'| {lbl} | {sf:.1f} |')
+    L.append('')
+    L.append(f'Exterior envelope: {design.INSUL_T:g}" insulation + '
+             f'{design.STUCCO_T:g}" stucco outside the block face. Stake-out '
+             'points below are on the block face, not the stucco.\n')
     L.append('## Wall runs (exterior block face)\n')
     L.append('| run | name | length | /8" | c1 full/half/cut | c2 full/half/cut '
              '| CIP fill | change |')
@@ -569,6 +618,8 @@ def main():
                       for ln in m.lines if ln.length is None))
     for ln in m.lines:
         print(f'  {ln.id:3} {fmt_fi(m.geo[ln.id]["L"]):>14}  {run_flag(m, ln, 1)}')
+    for lbl, sf in areas(m):
+        print(f'  area {sf:8.1f} SF  {lbl}')
     for w in m.warnings:
         print('WARNING:', w)
     print('wrote', OUT)

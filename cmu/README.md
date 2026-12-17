@@ -18,7 +18,7 @@ the rest of the repo (the legacy curved-wall DB / generators).
 | `test_cmu.py` | Engine tests plus a check that the design still matches the PDF linework |
 | `out/cmu_plan_c1.svg` | Plan with course-1 (odd course) block joints |
 | `out/cmu_plan_c2.svg` | Same, course 2 (even courses): flip between the two to see the bond |
-| `out/cmu_report.md` | Run / opening schedules, cut and CIP-fill summary, stake-out table |
+| `out/cmu_report.md` | Floor areas, run / opening schedules, cut and CIP-fill summary, stake-out table |
 | `out/cmu_points.csv` | Stake-out key points (exterior block face) |
 
 ```
@@ -60,6 +60,26 @@ E runs NW→SE, and so on (see the comment block in `design.py`).
 Interior wood partitions are plain centerline polylines in plan coordinates
 and are **not** linked to the chain. Move them by hand if you move an exterior
 wall.
+
+## Exterior envelope and floor area
+
+`INSUL_T` (1.5") rigid insulation and `STUCCO_T` (0.5") stucco wrap the whole
+exterior block face, curves included, and are cut through at openings. Floor
+area is computed exactly: the outline is offset to each face, with the arcs
+treated as true circular segments.
+
+| measured to | area |
+|---|---|
+| **outside of stucco (total)** | **922.5 SF** |
+| exterior block face | 898.8 SF |
+| inside block face | 805.7 SF |
+
+Check: the same calculation on the as-drawn PDF footprint gives 892.3 SF,
+against 892.5 SF from the PDF's own linework polygon and the cover sheet's
+"approximately 892 SF". The +6.5 SF since then comes from the 4" east
+shift (+7.8), the 2"-deeper notch (-0.9) and the squared K3-K5 corner (-0.4).
+The values above regenerate into `out/cmu_report.md` whenever the design
+changes.
 
 ## What the model shows right now
 
@@ -106,8 +126,8 @@ wall.
 
 ## Stake-out caveats
 
-The coordinates are for the **exterior block face**. The footing edge is 8"
-outside it (A100: 8-1/4" to the actual 7-5/8" block). dx/dy are in the
+The coordinates are for the **exterior block face**. The stucco face is 2"
+outside it, and the footing edge is 8" outside it (A100: 8-1/4" to the actual 7-5/8" block). dx/dy are in the
 *sheet* axes (dx = plan east along the office south wall, dy = plan north
 along the west wall), not true north. Tie them to the site from the A050 site
 plan or a survey before setting stakes. **The footprint differs from the PDF

@@ -430,6 +430,33 @@ class Model:
         cip = sum(b - a for p in pcs for a, b in p.cip)
         return c, cut_len, cip
 
+    def outline_area(self, n):
+        """Exact plan area (sq in) inside the outline offset n inward from
+        the exterior block face (n < 0 = outside, e.g. -2 = stucco face).
+        Chord polygon + circular segments for the arcs."""
+        pts = []
+        seg = 0.0
+        for e in self.chain:
+            if isinstance(e, Line):
+                s0, s1 = self.face_s(e.id, n)
+                pts += [self.pt(e.id, s0, n), self.pt(e.id, s1, n)]
+            elif isinstance(e, Arc):
+                g = self.geo[e.id]
+                rn = e.r - n if e.turn == 'R' else e.r + n
+                if rn <= 0:
+                    raise ValueError(f'{e.id}: offset {n} collapses the arc')
+                for p in (g['p0'], g['p1']):
+                    k = rn / e.r
+                    pts.append((g['c'][0] + (p[0] - g['c'][0]) * k,
+                                g['c'][1] + (p[1] - g['c'][1]) * k))
+                th = math.radians(e.sweep)
+                # convex arcs bulge outward (add), concave ones cut in (subtract)
+                seg += (1 if e.turn == 'R' else -1) * rn * rn / 2 * (th - math.sin(th))
+        a = 0.0
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+            a += x0 * y1 - x1 * y0
+        return abs(a) / 2 + seg
+
     def key_points(self):
         """Exterior-face key points for stake-out: corners, tangent points, arc centers."""
         pts = []

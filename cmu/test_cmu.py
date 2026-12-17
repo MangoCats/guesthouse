@@ -77,6 +77,28 @@ def test_cip_fill_amount():
         assert cuts == [] and cip == pytest.approx(3.33)
 
 
+def test_outline_area_rectangle_offsets():
+    m = rect(136, 88)
+    assert m.outline_area(0) == pytest.approx(136 * 88)
+    assert m.outline_area(8) == pytest.approx(120 * 72)
+    assert m.outline_area(-2) == pytest.approx(140 * 92)
+
+
+def test_outline_area_arcs():
+    import math
+    # stadium: rectangle 51.33 x 48 + full circle r=24; offset grows the radius
+    m = Model(mk([Line('W', 51.33), Arc('a', 24, 180, 'R'), Line('E', 51.33),
+                  Arc('b', 24, 180, 'R')]))
+    assert m.outline_area(0) == pytest.approx(51.33 * 48 + math.pi * 24 ** 2)
+    assert m.outline_area(-2) == pytest.approx(51.33 * 52 + math.pi * 26 ** 2)
+
+
+def test_design_block_face_area_near_pdf():
+    """PDF linework = 892.5 SF; change notes / follow-ups add ~6.5 SF."""
+    a = Model(design).outline_area(0) / 144
+    assert 880 < a < 920
+
+
 def test_bad_turn_total_rejected():
     with pytest.raises(ValueError):
         Model(mk([Line('W', 10), Corner('c', 'R'), Line('N', 10)]))

@@ -32,6 +32,8 @@ def blk(n):
 
 WALL_T = 8.0            # nominal 8" CMU (7-5/8" actual + 3/8" joint)
 FOOTING_W = 24.0        # continuous footing, centered under the wall (A100 note 6)
+INSUL_T = 1.5           # exterior rigid insulation, outside the block face
+STUCCO_T = 0.5          # stucco over the insulation
 
 # Chain walk starts here, walking CLOCKWISE (building interior on the right).
 START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north
@@ -134,7 +136,7 @@ WALL_ITEMS = [
              change='new'),
     WallItem('CTR', 'N', 'start', fi(1, 4), fi(6, 0), -14, WALL_T + 2,
              label='W1 counter 24" deep @ 42"', change='new'),
-    WallItem('SHWR', 'NE', 'start', 17, 18, -6, 0, label='ext. shower'),
+    WallItem('SHWR', 'NE', 'start', 17, 18, -8, -2, label='ext. shower'),
 ]
 
 # --------------------------------------------------------------------------
