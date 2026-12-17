@@ -157,3 +157,13 @@ def test_stake_offset_face_is_parallel_offset():
     # SE convex 90-degree corner: stucco-face corner is 2*sqrt(2)" out the bisector
     a, b = m.wall_intersection('E', 'S2', 0), m.wall_intersection('E', 'S2', -2)
     assert math.dist(a, b) == pytest.approx(2 * math.sqrt(2))
+
+
+def test_tape_distance_odt_content():
+    import xml.dom.minidom as md
+    import gen_stakes
+    doc = md.parseString(gen_stakes.build_odt_content(Model(design)))
+    n = len(design.CORNER_STAKES)
+    rows = doc.getElementsByTagName('table:table-row')
+    assert len(rows) == n + 1
+    assert all(len(r.getElementsByTagName('table:table-cell')) == n + 1 for r in rows)
