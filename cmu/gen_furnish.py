@@ -167,7 +167,23 @@ def draw_fixture(v: Svg, m: Model, fx):
             v.text(L(0, d / 2 if y is None else y), s, size=FIX_TEXT,
                    fill='#333', dy=FIX_TEXT * 0.35)
 
-    if k in ('counter', 'cab', 'island'):
+    if k == 'clearance':
+        P(rect(-hw, 0, hw, d), fill='#ececec', stroke='#9a9a9a', sw=0.4)
+        step = 2.5                                   # 45 deg hatch, clipped
+        c = -d
+        while c < w:
+            # line x' - y' = c in rect coords (x' = x + hw, 0..w; y' 0..d)
+            p0 = (max(c, 0.0), max(c, 0.0) - c)
+            p1 = (min(c + d, w), min(c + d, w) - c)
+            if p1[0] > p0[0]:
+                Ln([(p0[0] - hw, p0[1]), (p1[0] - hw, p1[1])], sw=0.3,
+                   stroke='#a8a8a8')
+            c += step
+        if fx.get('label'):
+            v.text(L(0, d / 2), fx['label'], size=FIX_TEXT * 0.8, fill='#555',
+                   dy=FIX_TEXT * 0.3, halo=True,
+                   rot=upright(math.degrees(math.atan2(L.a[1], L.a[0]))))
+    elif k in ('counter', 'cab', 'island'):
         P(rect(-hw, 0, hw, d), sw=0.8)
     elif k in ('ref', 'dw'):
         P(rect(-hw, 0, hw, d))
@@ -346,7 +362,7 @@ def draw_door(v: Svg, ds):
 
 def fixture_order(fx):
     # flat items first, appliances on the counter, overhead last
-    return {'counter': 0, 'island': 0, 'cab': 0}.get(fx['kind'],
+    return {'counter': 0, 'island': 0, 'cab': 0, 'clearance': -1}.get(fx['kind'],
            {'pendant': 3, 'fan': 3, 'ms': 4}.get(fx['kind'], 1))
 
 
@@ -456,6 +472,7 @@ def draw_furnished_letter(m: Model) -> str:
     for s in ('REF refrigerator (counter depth)', 'DW dishwasher',
               'W / D washer / dryer (front load)', 'WH water heater',
               'hatched bar: wall mini-split head (high on the wall)',
+              'grey hatch: electrical panel working clearance, 30" W x 36" D',
               'dashed: overhead (lintels, roof edge)',
               'dashed arc: door swing'):
         text(s, 5.5, fill='#333')

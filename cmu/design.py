@@ -389,6 +389,11 @@ FIXTURES = [
     dict(kind='daybed', at=('part', 'P-LV-BR', 153.3 - DAYBED_W / 2, 'L'),
          w=DAYBED_W, d=DAYBED_D, mattress=(38, 80), back=3.0, front=1.0,
          pillow=-1, label='TWIN XL DAYBED'),
+    # electrical panel working clearance (A700 grey hatch, west of the
+    # daybed on the living face of the bedroom wall): 30" wide x 36" deep,
+    # against the daybed's west end
+    dict(kind='clearance', at=('part', 'P-LV-BR', 153.3 - DAYBED_W - 15, 'L'),
+         w=30, d=36, label='PANEL CLR'),
     # wall mini-split heads (high on the wall).  Bedroom and living heads
     # back to back, centred over the bedroom door (door 4.30-41.30 along
     # P-LV-BR: centre 22.80)

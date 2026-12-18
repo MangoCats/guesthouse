@@ -996,3 +996,26 @@ def test_havberg_laundry_swap_office_door():
 def test_no_island_pendants():
     """The kitchen island pendant lights are removed."""
     assert not any(f['kind'] == 'pendant' for f in design.FIXTURES)
+
+
+def test_panel_clearance_west_of_daybed():
+    """Electrical panel working clearance (A700 grey hatch): 30" wide x 36"
+    deep on the living face of the bedroom wall, against the daybed's west
+    end, clear of the sofa."""
+    import gen_furnish as gf
+    fx = design.FIXTURES
+    c = next(f for f in fx if f['kind'] == 'clearance')
+    db = next(f for f in fx if f['kind'] == 'daybed')
+    assert (c['w'], c['d']) == (30, 36)
+    assert c['at'][1] == 'P-LV-BR' and c['at'][3] == 'L'
+    assert c['at'][2] + c['w'] / 2 == pytest.approx(db['at'][2] - db['w'] / 2)
+    m = Model(design)
+    o, f = gf.frame(m, c)
+    L = gf.Local(o, f)
+    rc = L.pts([(-15, 0), (15, 0), (15, 36), (-15, 36)])
+    s = next(x for x in fx if x['kind'] == 'sofa')
+    so, sf = gf.frame(m, s)
+    SL = gf.Local(so, sf)
+    sp = SL.pts([(-s['w'] / 2, 0), (s['w'] / 2, 0), (s['w'] / 2, s['d']), (-s['w'] / 2, s['d'])])
+    # separating axis: the clearance's depth axis (f) separates them
+    assert min((p[0] - o[0]) * f[0] + (p[1] - o[1]) * f[1] for p in sp) > 36
