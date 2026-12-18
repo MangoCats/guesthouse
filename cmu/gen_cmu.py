@@ -611,6 +611,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False):
                fill='#777', weight='bold')
     if clean:
         draw_room_dims(v, m, ROOM_LABEL_CLEAN, ROOM_DIM_CLEAN)
+        draw_temp_circles(v, m)
 
     # north arrow (plan north) and scale bar
     v.deco_from = len(v.out)          # letter sheet redraws these itself
@@ -686,6 +687,7 @@ def draw_partition(v: Svg, p):
 
 
 C_ROOMDIM = '#0b5d3b'
+C_TEMP = '#c45c00'                  # temporary marks (turning circle)
 ROOM_LABEL_CLEAN, ROOM_DIM_CLEAN = 22, 18    # px: room view text sizes
 
 
@@ -815,6 +817,64 @@ def clip_out(a, b, box):
         return [(a, b)]
     P = lambda t: (a[0] + d[0] * t, a[1] + d[1] * t)
     return [(a, P(t0)), (P(t1), b)]
+
+
+def temp_circles(m: Model):
+    """design.TEMP_CIRCLES solved: [(label, center, r)].  Each circle is
+    tangent to the room-side faces of its two partition legs."""
+    parts = {p.id: p for p in design.PARTITIONS}
+    rooms = {r.name: r for r in design.ROOMS}
+    out = []
+    for c in getattr(design, 'TEMP_CIRCLES', []):
+        r = c['d'] / 2
+        ref = (rooms[c['room']].x, rooms[c['room']].y)
+        lines = []
+        for pid, k in c['tangent']:
+            p = parts[pid]
+            a, b = p.pts[k], p.pts[k + 1]
+            L = math.dist(a, b)
+            u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+            n = (-u[1], u[0])
+            if (ref[0] - a[0]) * n[0] + (ref[1] - a[1]) * n[1] < 0:
+                n = (-n[0], -n[1])                  # toward the room
+            off = p.t / 2 + r                       # face, then the radius
+            lines.append(((a[0] + n[0] * off, a[1] + n[1] * off), u))
+        (p0, u0), (p1, u1) = lines
+        den = u0[0] * u1[1] - u0[1] * u1[0]
+        t0 = ((p1[0] - p0[0]) * u1[1] - (p1[1] - p0[1]) * u1[0]) / den
+        out.append((c['label'], (p0[0] + u0[0] * t0, p0[1] + u0[1] * t0), r))
+    return out
+
+
+def seg_dist(p, a, b):
+    ab = (b[0] - a[0], b[1] - a[1])
+    L2 = ab[0] ** 2 + ab[1] ** 2
+    if L2 < 1e-12:
+        return math.dist(p, a)
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / L2))
+    return math.dist(p, (a[0] + ab[0] * t, a[1] + ab[1] * t))
+
+
+def circle_overlap(m: Model, c, r):
+    """How far the circle runs into the nearest wall / partition face
+    (0 = clear; tangency counts as clear)."""
+    d = min(seg_dist(c, a, b) for a, b in room_obstacles(m))
+    return max(0.0, r - d) if r - d > 1e-6 else 0.0
+
+
+def draw_temp_circles(v: Svg, m: Model, size: float = 9):
+    for label, c, r in temp_circles(m):
+        cx, cy = v.X(c[0]), v.Y(c[1])
+        v.add(f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{r * S:.2f}" fill="none" '
+              f'stroke="{C_TEMP}" stroke-width="1.2" stroke-dasharray="6 3"/>')
+        v.add(f'<g stroke="{C_TEMP}" stroke-width="0.8"><line x1="{cx - 5:.2f}" '
+              f'y1="{cy:.2f}" x2="{cx + 5:.2f}" y2="{cy:.2f}"/><line x1="{cx:.2f}" '
+              f'y1="{cy - 5:.2f}" x2="{cx:.2f}" y2="{cy + 5:.2f}"/></g>')
+        v.text((c[0], c[1] - 6), label, size=size, fill=C_TEMP, weight='bold',
+               halo=True)
+        ov = circle_overlap(m, c, r)
+        v.text((c[0], c[1] - 11), f'runs {fmt_fi(ov)} into a wall' if ov else
+               'clear of all walls', size=size * 0.9, fill=C_TEMP, halo=True)
 
 
 def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9):

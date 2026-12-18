@@ -480,3 +480,22 @@ def test_room_dimension_sheet():
     assert '#c2189b' in full and 'Δ' in full
     assert '#c2189b' not in svg and 'Δ' not in svg
     assert 'font-size="22"' in svg and 'font-size="18"' in svg
+
+
+def test_temp_turning_circle():
+    """Temporary 5'-0" circle in the master bath: tangent to the bath-side
+    faces of P-MB-N's north leg and diagonal (east) leg; it runs into the
+    west wall (NE interior face)."""
+    import gen_cmu
+    m = Model(design)
+    (label, c, r), = gen_cmu.temp_circles(m)
+    assert r == 30
+    p = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
+    for k in (1, 2):
+        assert gen_cmu.seg_dist(c, p.pts[k], p.pts[k + 1]) == \
+            pytest.approx(r + p.t / 2)
+    x_ne_in = m.geo['NE']['p0'][0] + m.t
+    assert gen_cmu.circle_overlap(m, c, r) == pytest.approx(r - (c[0] - x_ne_in))
+    svg = gen_cmu.draw_plan_letter(m, 1, clean=True)
+    assert 'turning circle' in svg and 'turning circle' not in \
+        gen_cmu.draw_plan_letter(m, 1)

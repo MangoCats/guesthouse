@@ -284,6 +284,13 @@ PARTITIONS = [
               note='3.5" wall behind kitchen deleted: exposed pipes/conduit'),
 ]
 
+# TEMPORARY marks on the rooms view: circles of diameter d tangent to the
+# room-side faces of two partition legs (partition id, leg index along pts).
+TEMP_CIRCLES = [
+    dict(label='5\'-0" turning circle (temporary)', d=60.0, room='MASTER BATH',
+         tangent=(('P-MB-N', 1), ('P-MB-N', 2))),      # N wall, E (diagonal) wall
+]
+
 ROOMS = [
     Room('OFFICE', 64, 52), Room('LAUNDRY', 68, 128), Room('HALF BATH', 178, 128),
     Room('KITCHEN', 66, 236, dims='d'), Room('LIVING', 238, 262), Room('BEDROOM', 356, 132, 30),
