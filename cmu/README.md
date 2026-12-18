@@ -18,6 +18,7 @@ the rest of the repo (the legacy curved-wall DB / generators).
 | `test_cmu.py` | Engine tests plus a check that the design still matches the PDF linework |
 | `out/cmu_plan_c1.svg` / `.pdf` | Plan with course-1 (odd course) block joints |
 | `out/cmu_plan_c2.svg` / `.pdf` | Same, course 2 (even courses): flip between the two to see the bond |
+| `out/cmu_plan_c1_letter.pdf` / `cmu_plan_c2_letter.pdf` | The same plans on letter landscape: the plan, cropped to its content and at a true 1:1 aspect, fills the height inside 1/2" margins (about 1:58); title, north arrow, 5' scale bar, legend and floor area in the column on the right. The full-size PDFs and `cmu_report.md` keep the tables. |
 | `out/cmu_report.md` | Floor areas, run / opening schedules, cut and CIP-fill summary, stake-out table |
 | `out/cmu_points.csv` | Stake-out key points (exterior block face) |
 | `gen_stakes.py` | Corner-stake sheet generator (also run by `gen_cmu.py`) |
@@ -263,6 +264,7 @@ sheet's "approximately 892 SF".
 | (follow-up) Elevations with the high windows; is there 2:12 rise to clear L8 with a 12" beam on 6'-8" of S-wall block? | `out/cmu_elevations.*`; **no**: L8 and L1 were 2-2/3" short |
 | (follow-up) Deepen the S-wall beam; roof panel 1/2" MgO + 6" foam + 1/2" plywood + standing seam; 12" overhang, straight across N 12" beyond B, straight over to BD on S; heights at the exterior block face | **applied** (`S_WALL_TIE` 14 11/16": L1 / L8 +0.02", L7 still -9.0"; `ROOF_LAYERS`; `roof_outline`) |
 | (follow-up) L7: tie beam serves as lintel; dimension the highest roof and the lowest panel underside; roof plan drawing with dimensions | **applied** (`TIE_LINTEL`: beam 11.85-15.21" over the W3-MB head, 0.15" under the 12" min. at the S jamb, flagged; elevation dims 13'-10 7/8" / 7'-3 7/8"; `out/cmu_roof.*`) |
+| (follow-up) c1 / c2 PDFs on letter landscape, 1/2" margins, plan at 1:1 aspect filling the space, title / legend in the right-hand space | **applied** (`out/cmu_plan_c1_letter.pdf`, `out/cmu_plan_c2_letter.pdf`; `draw_plan_letter`) |
 | (follow-up) Raise the tie-beam top 0.15" on S (and everywhere) for the W3-MB shortfall | **applied** (`S_WALL_TIE` 14.8375"; L7 beam 12.00-15.36"; L1 / L8 +0.17"; high-window heads unchanged; roof 13'-11" top, 7'-2 7/8" lowest underside) |
 | (follow-up) Roof round corners linear (sharp angles) | **applied** (`ROOF_SHARP`: A5 and A6 eaves now sharp corners; corners R1-R6; lowest panel underside 7'-2 11/16" at the S2 / BD corner) |
 | (follow-up) High square windows horizontally on CMU intervals | **checked**: HW1-4 jambs already on the 8" module (no cut blocks in either bond); now enforced by a model check, with head joints drawn in the elevations |

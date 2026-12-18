@@ -225,6 +225,189 @@ def draw_plan(m: Model, course: int) -> str:
            'for the alternate course', size=12, anchor='start', px=True,
            fill='#555')
 
+    kp = draw_plan_body(v, m, course)
+
+    y_end = draw_panel(v, m, course, kp)
+    v.H = max(v.top + v.plan_h, y_end + 20)
+    return v.svg()
+
+
+LETTER_W, LETTER_H, LETTER_MARGIN = 792, 612, 36    # pt: 11 x 8.5 in, 1/2" margins
+
+
+def svg_bbox(elements):
+    """Approximate bounding box of SVG element strings: polygon / polyline
+    points, path M / L coordinates, line ends, rect, circle, and text (the
+    anchor point padded by the text's approximate length)."""
+    import re
+    xs, ys = [], []
+    num = r'(-?[\d.]+)'
+    for e in elements:
+        if e.startswith('<rect width="100%"'):
+            continue
+        for m_ in re.finditer(r'points="([^"]+)"', e):
+            for pr in m_.group(1).split():
+                a, b = pr.split(',')
+                xs.append(float(a)); ys.append(float(b))
+        if e.startswith('<path'):
+            d = re.search(r' d="([^"]+)"', e).group(1)
+            for a, b in re.findall(r'[ML]\s*' + num + ',' + num, d):
+                xs.append(float(a)); ys.append(float(b))
+        if e.startswith('<line'):
+            for i in (1, 2):
+                xs.append(float(re.search(f'x{i}="{num}"', e).group(1)))
+                ys.append(float(re.search(f'y{i}="{num}"', e).group(1)))
+        if e.startswith('<rect'):
+            x = float(re.search(r' x="' + num, e).group(1))
+            y = float(re.search(r' y="' + num, e).group(1))
+            w = float(re.search(r'width="' + num, e).group(1))
+            h = float(re.search(r'height="' + num, e).group(1))
+            xs += [x, x + w]; ys += [y, y + h]
+        if e.startswith('<circle'):
+            cx = float(re.search(r'cx="' + num, e).group(1))
+            cy = float(re.search(r'cy="' + num, e).group(1))
+            r = float(re.search(r' r="' + num, e).group(1))
+            xs += [cx - r, cx + r]; ys += [cy - r, cy + r]
+        if e.startswith('<text'):
+            x = float(re.search(r' x="' + num, e).group(1))
+            y = float(re.search(r' y="' + num, e).group(1))
+            size = float(re.search(r'font-size="' + num, e).group(1))
+            s = re.search(r'>([^<]*)</text>', e).group(1)
+            half = 0.55 * size * len(s) / 2
+            rot = re.search(r'rotate\(' + num, e)
+            a = math.radians(float(rot.group(1))) if rot else 0.0
+            anchor = re.search(r'text-anchor="(\w+)"', e)
+            off = {'start': half, 'end': -half}.get(anchor.group(1) if anchor
+                                                     else 'start', 0.0)
+            cx, cy = x + off * math.cos(a), y + off * math.sin(a)
+            dx = abs(half * math.cos(a)) + size * 0.5
+            dy = abs(half * math.sin(a)) + size * 0.7
+            xs += [cx - dx, cx + dx]; ys += [cy - dy, cy + dy]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def wrap(text, size, width):
+    """Greedy word wrap for an approximate glyph width of 0.52 em."""
+    n = max(int(width / (0.52 * size)), 8)
+    out, line = [], ''
+    for w in text.split():
+        if line and len(line) + 1 + len(w) > n:
+            out.append(line)
+            line = w
+        else:
+            line = f'{line} {w}' if line else w
+    if line:
+        out.append(line)
+    return out
+
+
+def draw_plan_letter(m: Model, course: int) -> str:
+    """Letter landscape sheet: the plan region scaled 1:1 (uniformly) to fill
+    the height (or width) inside 1/2" margins, title + legend in the space
+    left on the right."""
+    v = Svg(m)
+    draw_plan_body(v, m, course)
+    body = v.out[:v.deco_from]                     # without arrow / scale bar
+    bx0, by0, bx1, by1 = svg_bbox(body)
+    pad = 4
+    bx0, by0, bx1, by1 = bx0 - pad, by0 - pad, bx1 + pad, by1 + pad
+    M = LETTER_MARGIN
+    aw, ah = LETTER_W - 2 * M, LETTER_H - 2 * M
+    k = min(ah / (by1 - by0), aw / (bx1 - bx0))
+    pw, ph = (bx1 - bx0) * k, (by1 - by0) * k
+    oy = M + (ah - ph) / 2
+    el = [f'<rect width="100%" height="100%" fill="#fff"/>',
+          f'<g transform="translate({M:.3f},{oy:.3f}) scale({k:.6f}) '
+          f'translate({-bx0:.3f},{-by0:.3f})">', *body, '</g>']
+    # right column
+    gap = 8
+    x = M + pw + gap
+    cw = LETTER_W - M - x
+    el.append(f'<line x1="{x - gap / 2:.2f}" y1="{M}" x2="{x - gap / 2:.2f}" '
+              f'y2="{LETTER_H - M}" stroke="#bbb" stroke-width="0.4"/>')
+    y = M + 4
+
+    def text(s, size, weight='normal', fill='#111', dx=0.0, lead=1.25):
+        nonlocal y
+        for ln in wrap(s, size, cw - dx):
+            y += size * lead
+            el.append(f'<text x="{x + dx:.2f}" y="{y:.2f}" font-size="{size}" '
+                      f'font-weight="{weight}" fill="{fill}">{escape(ln)}</text>')
+
+    def gap_(h):
+        nonlocal y
+        y += h
+
+    text('CMU plan', 11, 'bold')
+    text(f'course {course} ({"odd" if course == 1 else "even"} courses)', 8, 'bold')
+    gap_(3)
+    real = 72 / (S * k)                     # real inches per paper inch
+    text(f'Scale 1:{real:.0f} on letter paper (use the scale bar). Plan north '
+         'up: sheet axes, not true north.', 5.5, fill='#444')
+    text(f'Course {course}: ' + ('a run ENDING at a corner passes through.'
+                                if course == 1 else
+                                'a run STARTING at a corner passes through.')
+         + ' Runs go clockwise.', 5.5, fill='#444')
+    gap_(6)
+    # north arrow + scale bar (5 ft at the letter scale)
+    gap_(4)
+    ax, ay = x + 6, y
+    el.append(f'<path d="M{ax:.2f},{ay:.2f} l5,15 l-5,-4 l-5,4 z" fill="#333"/>')
+    el.append(f'<text x="{ax + 10:.2f}" y="{ay + 13:.2f}" font-size="6">PLAN N</text>')
+    gap_(22)
+    seg = 12 * S * k                        # 1 ft
+    for i in range(5):
+        el.append(f'<rect x="{x + i * seg:.2f}" y="{y:.2f}" width="{seg:.2f}" '
+                  f'height="3" fill="{"#333" if i % 2 == 0 else "#fff"}" '
+                  'stroke="#333" stroke-width="0.4"/>')
+    for i in (0, 5):
+        el.append(f'<text x="{x + i * seg:.2f}" y="{y - 1.5:.2f}" font-size="5" '
+                  f'text-anchor="middle">{i}\'</text>')
+    gap_(8)
+    text('LEGEND', 7.5, 'bold')
+    gap_(2)
+    for c, lbl in [(C_FULL, 'full block 8x8x16'), (C_HALF, 'half block 8x8x8'),
+                   (C_CUT, 'CUT block'), (C_CIP, 'cast-in-place'),
+                   (C_INSUL, f'insulation {design.INSUL_T:g}"'),
+                   (C_STUCCO, f'stucco {design.STUCCO_T:g}"')]:
+        el.append(f'<rect x="{x:.2f}" y="{y + 2:.2f}" width="11" height="6" '
+                  f'fill="{c}" stroke="#222" stroke-width="0.4"/>')
+        text(lbl, 5.8, dx=15, lead=1.0)
+        gap_(3.2)
+    gap_(2)
+    for lbl in ['Δ / magenta: changed per changeNotes.txt',
+                'red dashed: removed', 'orange: open question',
+                'blue ticks: 8" module from the corner end',
+                'dashed grey: 24" footing', 'dash-dot: roof edge',
+                'K#: stake points',
+                'dashed blue box L#: precast lintel (overhead)',
+                'dashed brown L# beam: tie beam is the lintel']:
+        text(lbl, 5.5, fill='#333')
+        gap_(0.8)
+    gap_(6)
+    text('FLOOR AREA', 7.5, 'bold')
+    for i, (lbl, sf) in enumerate(areas(m)):
+        text(f'{sf:,.1f} SF {lbl}', 6 if i == 0 else 5.5,
+             'bold' if i == 0 else 'normal')
+    gap_(6)
+    other = 2 if course == 1 else 1
+    text('Full tables (wall runs, openings, lintels, stake-out points): '
+         f'cmu_plan_c{course}.pdf / cmu_report.md. Alternate course: '
+         f'cmu_plan_c{other}_letter.pdf.', 5.2, fill='#555')
+    gap_(3)
+    text('Source: IFP 11.29.2026 A100/A200 + changeNotes. Generated by '
+         'cmu/gen_cmu.py from cmu/design.py.', 5.2, fill='#555')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{LETTER_W}" '
+            f'height="{LETTER_H}" viewBox="0 0 {LETTER_W} {LETTER_H}" '
+            'font-family="Segoe UI, Helvetica, Arial, sans-serif">\n'
+            + '\n'.join(el) + '\n</svg>\n')
+
+
+def draw_plan_body(v: Svg, m: Model, course: int):
+    """The plan drawing itself (plan region of v, below v.top): walls,
+    blocks, openings, labels, north arrow, scale bar.  Returns the stake
+    points."""
+    t = m.t
     # footing outline (dashed)
     fo = (design.FOOTING_W - t) / 2
     for n in (-fo, t + fo):
@@ -370,6 +553,7 @@ def draw_plan(m: Model, course: int) -> str:
         v.text((r.x, r.y), r.name, size=11, fill='#777', weight='bold')
 
     # north arrow (plan north) and scale bar
+    v.deco_from = len(v.out)          # letter sheet redraws these itself
     ax, ay = v.plan_w - 60, v.top + 60
     v.add(f'<path d="M{ax},{ay - 28} l9,26 l-9,-7 l-9,7 z" fill="#333"/>')
     v.text((ax, ay + 14), 'PLAN N', size=9, px=True)
@@ -380,10 +564,7 @@ def draw_plan(m: Model, course: int) -> str:
               'stroke-width="0.6"/>')
     v.text((sx, sy - 4), "0", size=9, px=True)
     v.text((sx + 5 * 48 * S, sy - 4), "20'", size=9, px=True)
-
-    y_end = draw_panel(v, m, course, kp)
-    v.H = max(v.top + v.plan_h, y_end + 20)
-    return v.svg()
+    return kp
 
 
 def run_flag(m, ln, course):
@@ -799,6 +980,9 @@ def main():
         doc = fitz.open('svg', svg.encode('utf-8'))
         fitz.open('pdf', doc.convert_to_pdf()).save(
             os.path.join(OUT, f'cmu_plan_c{c}.pdf'))
+        doc = fitz.open('svg', draw_plan_letter(m, c).encode('utf-8'))
+        fitz.open('pdf', doc.convert_to_pdf()).save(
+            os.path.join(OUT, f'cmu_plan_c{c}_letter.pdf'))
     with open(os.path.join(OUT, 'cmu_report.md'), 'w', encoding='utf-8') as f:
         f.write(report(m))
     with open(os.path.join(OUT, 'cmu_points.csv'), 'w', newline='',

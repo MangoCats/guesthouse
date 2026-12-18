@@ -423,3 +423,29 @@ def test_elevation_sheet(tmp_path):
     doc = fitz.open('svg', svg.encode('utf-8'))
     assert len(doc) == 1 and doc[0].rect.width == 1224
     assert 'NORTH ELEVATION' in svg and 'HW4' in svg and 'L8' in svg
+
+
+def test_plan_letter_sheets():
+    """Letter landscape c1 / c2 sheets: the plan (cropped to its content,
+    uniform 1:1 scale) fills the height or width inside 1/2" margins; title
+    and legend sit in the column left on the right."""
+    import re
+    import fitz
+    import gen_cmu
+    m = Model(design)
+    for c in (1, 2):
+        svg = gen_cmu.draw_plan_letter(m, c)
+        doc = fitz.open('svg', svg.encode('utf-8'))
+        r = doc[0].rect
+        assert (r.width, r.height) == (792, 612)
+        g = re.search(r'translate\(([\d.]+),([\d.]+)\) scale\(([\d.]+)\) '
+                      r'translate\((-?[\d.]+),(-?[\d.]+)\)', svg)
+        ox, oy, k = (float(g.group(i)) for i in (1, 2, 3))
+        v = gen_cmu.Svg(m)
+        gen_cmu.draw_plan_body(v, m, c)
+        x0, y0, x1, y1 = gen_cmu.svg_bbox(v.out[:v.deco_from])
+        w, h = (x1 - x0 + 8) * k, (y1 - y0 + 8) * k
+        assert ox == pytest.approx(36)
+        assert max(w / 720, h / 540) == pytest.approx(1, abs=1e-4)
+        assert oy >= 36 - 1e-6 and oy + h <= 576 + 1e-3 and ox + w < 756 - 60
+        assert f'course {c}' in svg and 'LEGEND' in svg and 'PLAN N' in svg
