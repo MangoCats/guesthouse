@@ -230,8 +230,8 @@ def test_bath_wall_rework():
     # with that wall and E) is 1.5" longer and its doors centered
     clo = next(p for p in design.PARTITIONS if p.id == 'P-CLO')
     Lc = math.dist(*clo.pts)
-    assert Lc == pytest.approx(154.49 + 1.5 - 2 * math.cos(math.radians(30)),
-                               abs=0.02)    # N 12'-8" moved E 2" west
+    assert Lc == pytest.approx(154.49 + 1.5 - 2 * math.cos(math.radians(30))
+                               + 1.5446, abs=0.02)   # N 12'-8"; bedroom 13'-0"
     assert clo.doors[0][0] == pytest.approx(Lc - clo.doors[-1][1], abs=0.02)
     # master bath window: the tie beam drops to its head (no precast)
     assert not any('W3-MB' in l['over'] for l in m.lintels)
@@ -517,11 +517,13 @@ def test_partition_moves_dec17():
     mb = P['P-MB-N']
     assert mb.pts[1][1] == mb.pts[2][1] == 103.25
     assert P['P-HB-E'].pts[0][1] == 103.25 + mb.t / 2
-    # master bath diagonal leg: same line as before (old corner on it)
+    # master bath diagonal leg: parallel to before (moved later for the
+    # 13'-0" bedroom, see test_bedroom_13ft)
     a, b = mb.pts[2], mb.pts[3]
-    old = (253.63, 107.25)
-    cross = (b[0] - a[0]) * (old[1] - a[1]) - (b[1] - a[1]) * (old[0] - a[0])
-    assert abs(cross) / math.dist(a, b) < 0.01
+    old = ((253.63, 107.25), (317.70, -3.68))
+    h_new = math.atan2(b[1] - a[1], b[0] - a[0])
+    h_old = math.atan2(old[1][1] - old[0][1], old[1][0] - old[0][0])
+    assert h_new == pytest.approx(h_old, abs=1e-3)
     # living / bedroom wall still at 30 deg, its door in the same place
     lv = P['P-LV-BR']
     u = (math.cos(math.radians(30)), math.sin(math.radians(30)))
@@ -545,4 +547,24 @@ def test_extra_dim_mb_window_to_closet_wall():
     mb = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
     assert gen_cmu.seg_dist(b, mb.pts[2], mb.pts[3]) == pytest.approx(mb.t / 2)
     assert mb.pts[3][1] < b[1] < 23.9                     # the closet stretch
-    assert fmt_fi(math.dist(a, b)) == '3\'-2 1/4"'
+    assert fmt_fi(math.dist(a, b)) == '3\'-0 11/16"'      # after the 13' bedroom
+
+
+def test_bedroom_13ft():
+    """Master bath / bedroom + closet wall moved toward the bath so the
+    bedroom and closet are 13'-0" wide (along their 30 deg axis, wall face to
+    the E interior face); closet front follows, its doors centered."""
+    import math
+    import gen_cmu
+    m = Model(design)
+    dims = {(n, round(ax) % 180): math.dist(a, b)
+            for n, ax, a, b in gen_cmu.room_dims(m)}
+    assert dims[('BEDROOM', 30)] == pytest.approx(156, abs=0.02)
+    assert dims[('CLOSET', 30)] == pytest.approx(156, abs=0.02)
+    clo = next(p for p in design.PARTITIONS if p.id == 'P-CLO')
+    Lc = math.dist(*clo.pts)
+    assert clo.doors[0][0] == pytest.approx(Lc - clo.doors[-1][1], abs=0.02)
+    mb = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
+    # closet front ends on the bath wall's bedroom face
+    assert gen_cmu.seg_dist(clo.pts[1], mb.pts[2], mb.pts[3]) == \
+        pytest.approx(mb.t / 2, abs=0.05)
