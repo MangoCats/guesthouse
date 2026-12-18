@@ -991,3 +991,8 @@ def test_havberg_laundry_swap_office_door():
     # open leaf (x = hinge) clear of the washer front
     o2, f2 = gf.frame(m, wa)
     assert o2[0] + f2[0] * wa['d'] > hinge[0] + 1
+
+
+def test_no_island_pendants():
+    """The kitchen island pendant lights are removed."""
+    assert not any(f['kind'] == 'pendant' for f in design.FIXTURES)

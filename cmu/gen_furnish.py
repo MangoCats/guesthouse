@@ -456,7 +456,7 @@ def draw_furnished_letter(m: Model) -> str:
     for s in ('REF refrigerator (counter depth)', 'DW dishwasher',
               'W / D washer / dryer (front load)', 'WH water heater',
               'hatched bar: wall mini-split head (high on the wall)',
-              'dashed: overhead (pendants, lintels, roof edge)',
+              'dashed: overhead (lintels, roof edge)',
               'dashed arc: door swing'):
         text(s, 5.5, fill='#333')
         gap_(0.6)
@@ -470,7 +470,8 @@ def draw_furnished_letter(m: Model) -> str:
     for s in ('Appliances, plumbing fixtures, furniture and door swings follow '
               'IFP 11.29.2026 A700 (finish plan), refitted to this design\'s '
               'rooms.',
-              'Kitchen as A700 (also 14\'-0" N-S); sink on the W3 window.',
+              'Kitchen as A700 (also 14\'-0" N-S), less the island pendants; '
+              'sink on the W3 window.',
               'Master bath: curbless shower N end, lav on the BD pier, '
               'toilet on S2, barn door.',
               'Bed head on the living wall, clear of the door swing.'):

@@ -362,7 +362,6 @@ FIXTURES = [
     dict(kind='island', at=('xy', 117, 233), face=0, w=72, d=42),
     *[dict(kind='stool', at=('xy', 152, y), face=180, w=18, d=18)
       for y in (207.8, 230.6, 254.6)],
-    *[dict(kind='pendant', at=('xy', 117, y), w=7, d=7) for y in (207.8, 230.6, 254.6)],
     dict(kind='cab', at=('part', 'P-KIT-S', 114.5, 'L'), w=67, d=18),
     # living
     # sofa: IKEA Stockholm 3-seat, 83 1/8" W x 34 5/8" D, seat 62 1/4" W x
