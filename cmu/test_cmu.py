@@ -463,7 +463,9 @@ def test_room_dimension_sheet():
     t, t6 = m.t, 5.5
     # office: W / OE interior faces (8 .. 128); S face to P-OFF-N face
     assert dims[('OFFICE', 0)] == pytest.approx(128 - 8)
-    assert dims[('OFFICE', 90)] == pytest.approx(107.25 - t6 / 2 - 8, abs=0.01)
+    off_n = next(p for p in design.PARTITIONS if p.id == 'P-OFF-N')
+    assert dims[('OFFICE', 90)] == pytest.approx(off_n.pts[0][1] - t6 / 2 - 8,
+                                                 abs=0.01)
     assert ('KITCHEN', 0) not in dims and ('KITCHEN', 90) in dims   # open plan
     assert ('(ext. notch)', 0) not in dims
     # closet depth: P-CLO face to the S2 interior face, square to the closet
@@ -499,3 +501,30 @@ def test_temp_turning_circle():
     svg = gen_cmu.draw_plan_letter(m, 1, clean=True)
     assert 'turning circle' in svg and 'turning circle' not in \
         gen_cmu.draw_plan_letter(m, 1)
+
+
+def test_partition_moves_dec17():
+    """WH / kitchen, laundry / office, laundry + half bath / kitchen + living
+    walls 1/2" south; master bath north wall 4" south.  Walls butting them
+    follow; the diagonal walls stay on their lines; doors stay put."""
+    import math
+    P = {p.id: p for p in design.PARTITIONS}
+    assert P['P-WH'].pts[0][1] == P['P-WH'].pts[1][1] == 321.75
+    assert P['P-OFF-N'].pts[0][1] == 106.75
+    assert P['P-KIT-S'].pts[0][1] == 149.25
+    face_kit = 149.25 - P['P-KIT-S'].t / 2
+    assert P['P-HALL-E'].pts[-1][1] == P['P-HB-E'].pts[-1][1] == face_kit
+    mb = P['P-MB-N']
+    assert mb.pts[1][1] == mb.pts[2][1] == 103.25
+    assert P['P-HB-E'].pts[0][1] == 103.25 + mb.t / 2
+    # master bath diagonal leg: same line as before (old corner on it)
+    a, b = mb.pts[2], mb.pts[3]
+    old = (253.63, 107.25)
+    cross = (b[0] - a[0]) * (old[1] - a[1]) - (b[1] - a[1]) * (old[0] - a[0])
+    assert abs(cross) / math.dist(a, b) < 0.01
+    # living / bedroom wall still at 30 deg, its door in the same place
+    lv = P['P-LV-BR']
+    u = (math.cos(math.radians(30)), math.sin(math.radians(30)))
+    d0 = (lv.pts[0][0] + u[0] * lv.doors[0][0], lv.pts[0][1] + u[1] * lv.doors[0][0])
+    assert d0 == (pytest.approx(231.5 + u[0] * 5.9, abs=0.02),
+                  pytest.approx(148.72 + u[1] * 5.9, abs=0.02))

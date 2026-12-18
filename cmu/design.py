@@ -259,26 +259,26 @@ WALL_ITEMS = [
 # --------------------------------------------------------------------------
 T6, T4 = 5.5, 3.5     # 2x6 and 2x4 partitions
 PARTITIONS = [
-    Partition('P-OFF-N', [(8, 107.25), (128.5, 107.25)], T6,
+    Partition('P-OFF-N', [(8, 106.75), (128.5, 106.75)], T6,
               doors=[(41.5, 78.5)], note='office / laundry'),
-    Partition('P-HALL-E', [(131.25, 96), (131.25, 147)], T6, status='changed',
+    Partition('P-HALL-E', [(131.25, 96), (131.25, 146.5)], T6, status='changed',
               note='starts at notch wall interior face, now 2" further north'),
-    Partition('P-KIT-S', [(8, 149.75), (230.5, 149.75)], T6,
+    Partition('P-KIT-S', [(8, 149.25), (229.63, 149.25)], T6,
               doors=[(41.5, 78.5), (155, 192)], note='kitchen / laundry, half bath'),
-    Partition('P-HB-E', [(227.75, 110), (227.75, 147)], T6, status='changed',
+    Partition('P-HB-E', [(227.75, 106), (227.75, 146.5)], T6, status='changed',
               note='half bath east wall, +4" east'),
-    Partition('P-MB-N', [(212.75, 96), (212.75, 107.25), (253.63, 107.25),
-                         (317.70, -3.68)], T6, doors=[(98.43, 135.43)],
+    Partition('P-MB-N', [(212.75, 96), (212.75, 103.25), (255.94, 103.25),
+                         (317.70, -3.68)], T6, doors=[(92.12, 129.12)],
               status='changed', note='+4" east; shelf-recess return starts 2" north; '
                                      'bath/bedroom leg 1.5" into the bath; ends at '
                                      'the S2 interior face'),
-    Partition('P-LV-BR', [(231.5, 148.72), (366.10, 226.43)], T6,
-              doors=[(5.9, 42.9)], note='living / bedroom'),
+    Partition('P-LV-BR', [(230.63, 148.22), (366.10, 226.43)], T6,
+              doors=[(6.9, 43.9)], note='living / bedroom'),
     Partition('P-CLO', [(438.53, 101.02), (304.94, 23.90)], T4,
               doors=[(10.63, 71.63), (82.63, 143.63)], status='changed',
               note='bedroom closet front; follows S2 and E (N 12\'-8" moved them), '
                    'doors centered'),
-    Partition('P-WH', [(8, 322.25), (40, 322.25)], T4, status='changed',
+    Partition('P-WH', [(8, 321.75), (40, 321.75)], T4, status='changed',
               note='WH enclosure: square end against the new block return WR'),
     Partition('P-KIT-W', [(9.75, 152.5), (9.75, 320.5)], T4, status='removed',
               note='3.5" wall behind kitchen deleted: exposed pipes/conduit'),
