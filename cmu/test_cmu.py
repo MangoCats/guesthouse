@@ -1019,3 +1019,16 @@ def test_panel_clearance_west_of_daybed():
     sp = SL.pts([(-s['w'] / 2, 0), (s['w'] / 2, 0), (s['w'] / 2, s['d']), (-s['w'] / 2, s['d'])])
     # separating axis: the clearance's depth axis (f) separates them
     assert min((p[0] - o[0]) * f[0] + (p[1] - o[1]) * f[1] for p in sp) > 36
+
+
+def test_w1_5ft4_wall_added_west():
+    """W1 (N wall low window) 5'-4" wide: 8" more wall on its west side,
+    east jamb unchanged (16" pier to D1); counter follows; lintel L3."""
+    m = Model(design)
+    j0, j1 = m.op_s['W1']
+    assert (j0, j1) == (16.0, 80.0)
+    assert m.op_s['D1'][0] - j1 == 16.0
+    it = next(i for i in m.items if i.id == 'CTR')
+    assert m.item_span(it) == (16.0, 80.0)
+    l3 = next(li for li in m.lintels if li['run'] == 'N' and li['s0'] < j1 < li['s1'])
+    assert (l3['s0'], l3['s1']) == (8.0, 88.0)

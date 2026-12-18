@@ -188,9 +188,10 @@ OPENINGS = [
     Opening('W3-K', 'W', 'start', fi(3, 4) + fi(2, 8) + fi(11, 4), fi(3, 4),
             sill=48, head=80, label='W3 kitchen',
             change='RO 3\'-0" -> 3\'-4"; 11\'-8" -> 11\'-4" above office window'),
-    Opening('W1', 'N', 'start', fi(0, 8), fi(6, 0), sill=40, head=80, label='W1',
+    Opening('W1', 'N', 'start', fi(1, 4), fi(5, 4), sill=40, head=80, label='W1',
             note='24" deep counter, top @ 42" AFF, 2" inside interior face',
-            change='RO sill 40" AFF; add counter; 8" west (16" pier to D1)'),
+            change='RO sill 40" AFF; add counter; 8" west (16" pier to D1); '
+                   '6\'-0" -> 5\'-4": 8" more wall on the west side'),
     Opening('D1', 'N', 'start', fi(8, 0), fi(4, 0), kind='door', sill=0, head=80,
             label='D1 entry', hand='LH', swing='in', leaf=fi(3, 6),
             cast=(0.0, 3.5),
@@ -247,8 +248,9 @@ WALL_ITEMS = [
              label='ERV FV-11ES1 (38x15)',
              note='on closet south wall, 12" from closet east end',
              change='new'),
-    WallItem('CTR', 'N', 'start', fi(0, 8), fi(6, 0), -14, WALL_T + 2,
-             label='W1 counter 24" deep @ 42"', change='new'),
+    WallItem('CTR', 'N', 'start', fi(1, 4), fi(5, 4), -14, WALL_T + 2,
+             label='W1 counter 24" deep @ 42"',
+             change='new; follows W1 (5\'-4" from 1\'-4")'),
     WallItem('SHWR', 'NE', 'start', 27, 18, -8, -2, label='ext. shower'),
 ]
 
