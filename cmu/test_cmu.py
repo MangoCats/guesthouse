@@ -483,12 +483,20 @@ def test_room_dimension_sheet():
     assert 'font-size="22"' in svg and 'font-size="18"' in svg
 
 
-def test_temp_turning_circle_removed():
-    """The temporary master bath 5'-0" turning circle is gone."""
+def test_mb_turning_circle():
+    """5'-0" turning circle in the master bath, back on the rooms view:
+    tangent to the bath-side faces of P-MB-N's north leg and its diagonal
+    (east) leg."""
     import gen_cmu
     m = Model(design)
-    assert gen_cmu.temp_circles(m) == []
-    assert 'turning circle' not in gen_cmu.draw_plan_letter(m, 1, clean=True)
+    (label, c, r), = gen_cmu.temp_circles(m)
+    assert r == 30 and 'turning circle' in label
+    p = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
+    for k in (1, 2):
+        assert gen_cmu.seg_dist(c, p.pts[k], p.pts[k + 1]) == \
+            pytest.approx(r + p.t / 2)
+    assert c[1] < p.pts[1][1]                     # south of the N wall: in the bath
+    assert 'turning circle' in gen_cmu.draw_plan_letter(m, 1, clean=True)
 
 
 def test_partition_moves_dec17():

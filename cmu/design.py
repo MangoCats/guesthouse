@@ -300,7 +300,10 @@ PARTITIONS = [
 
 # TEMPORARY marks on the rooms view: circles of diameter d tangent to the
 # room-side faces of two partition legs (partition id, leg index along pts).
-TEMP_CIRCLES = []      # (the master bath 5'-0" turning circle was removed)
+TEMP_CIRCLES = [
+    dict(label='5\'-0" turning circle', d=60.0, room='MASTER BATH',
+         tangent=(('P-MB-N', 1), ('P-MB-N', 2))),      # N wall, E (diagonal) wall
+]
 
 # Extra dimension lines on the rooms view: from a corner of an opening's
 # rough opening (jamb 'start' | 'end' in run order, face 'in' = interior
