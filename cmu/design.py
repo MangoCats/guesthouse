@@ -381,12 +381,12 @@ FIXTURES = [
     dict(kind='sink2', at=('run', 'W', 228), w=33, d=24),   # on the W3 kitchen window
     dict(kind='range', at=('run', 'W', 261), w=30, d=25),
     # 44" round table (was A700's 72 x 42 island + 3 stools), same centre;
-    # 4 chairs (18" W x 20" D) N / E / S / W, seat front 4" under the top
+    # 4 chairs (18" W x 20" D) NE / NW / SW / SE, seat front 4" under the top
     dict(kind='table', at=('xy', *KIT_TABLE), face=0, w=KIT_TABLE_D, d=KIT_TABLE_D),
     *[dict(kind='chair', face=h + 180, w=18, d=20,
            at=('xy', KIT_TABLE[0] + KIT_CHAIR_R * math.cos(math.radians(h)),
                KIT_TABLE[1] + KIT_CHAIR_R * math.sin(math.radians(h))))
-      for h in (0, 90, 180, 270)],
+      for h in (45, 135, 225, 315)],
     dict(kind='cab', at=('part', 'P-KIT-S', 114.5, 'L'), w=67, d=18),
     # living
     # sofa: IKEA Stockholm 3-seat, 83 1/8" W x 34 5/8" D, seat 62 1/4" W x
