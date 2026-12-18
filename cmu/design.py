@@ -50,6 +50,9 @@ LINTEL_H = 8.0          # nominal height: one course
 LINTEL_BEARING = 8.0    # nominal bearing each end: one half block
 LINTEL_NOTCH = 2.5      # recess in the underside, over the opening
 LINTEL_NOTCH_KINDS = ('door',)   # windows get flush lintels: RO head = head
+# openings whose head is the CIP tie beam itself (the beam drops to the head;
+# no precast lintel).  They keep their L# in the lintel schedule.
+TIE_LINTEL = ('W3-MB',)
 LINTEL_TYPE = '8x8 precast lintel (doors: 2-1/2" recess; windows: flush)'
 
 # Roof / tie beam (elevations, cmu/gen_elev.py).  Monoslope 2:12 rising to

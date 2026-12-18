@@ -45,6 +45,8 @@ C_LINTEL = '#1f5fa8'
 C_BAD = '#d01818'
 C_HIGH = '#1b1a6b'
 C_COURSE = '#c8c8c8'
+C_WARN = '#b85a00'
+C_DIM = '#0b5d3b'
 
 ENV = design.INSUL_T + design.STUCCO_T          # stucco face is ENV outside block
 
@@ -73,8 +75,10 @@ class Sheet:
         self.add(f'<polyline points="{d}" fill="none" stroke="{stroke}" '
                  f'stroke-width="{sw}" {extra}/>')
 
-    def text(self, x, y, s, size=9, anchor='start', fill='#111', weight='normal'):
-        self.add(f'<text x="{x:.2f}" y="{y:.2f}" font-size="{size}" '
+    def text(self, x, y, s, size=9, anchor='start', fill='#111', weight='normal',
+             rot=0.0):
+        tr = f' transform="rotate({rot:.2f} {x:.2f} {y:.2f})"' if rot else ''
+        self.add(f'<text x="{x:.2f}" y="{y:.2f}" font-size="{size}"{tr} '
                  f'font-family="Helvetica, Arial, sans-serif" '
                  f'text-anchor="{anchor}" fill="{fill}" font-weight="{weight}">'
                  f'{escape(s)}</text>')
@@ -190,6 +194,13 @@ def draw_view(sh: Sheet, v: View):
         for _, _, quads in edges:
             draw_edge(sh, quads)
 
+    # roof height dimensions (from FF)
+    hi, lo = roof_extremes(m)
+    dims = {'NORTH': (hi,), 'SOUTH': (lo,), 'EAST': (hi, lo), 'WEST': (hi, lo)}
+    short = {id(hi): 'T.O. roof', id(lo): 'U/S panel'}
+    for e in dims[v.name]:
+        level_dim(sh, v, e[0], e[1], f'{fmt_fi(e[1])} {short[id(e)]}')
+
     # finished floor line + title
     xa, xb = v.ox - 6, v.ox + v.width + 6
     sh.line([(xa, v.oy), (xb, v.oy)], stroke='#333', sw=0.8,
@@ -198,6 +209,38 @@ def draw_view(sh: Sheet, v: View):
     sh.text(v.ox, v.oy + 30, f'{v.name} ELEVATION', size=12, weight='bold')
     sh.text(v.ox + 150, v.oy + 30, '3/16" = 1\'-0"  (viewed from plan '
             f'{v.name.lower()}, sheet axes)', size=8, fill='#444')
+
+
+def roof_extremes(m: Model):
+    """((p, z, label) of the highest roof point: top of the standing seam,
+    (p, z, label) of the lowest underside of the roof panel)."""
+    d = design
+    ring = roof_outline(m)
+    ph = max(ring, key=m.tie_top)
+    pl = min(ring, key=m.tie_top)
+    zh = m.tie_top(ph) + d.ROOF_PANEL + d.ROOF_SEAM
+    zl = m.tie_top(pl)
+    return ((ph, zh, f'{fmt_fi(zh)} top of roof (seam), N edge'),
+            (pl, zl, f'{fmt_fi(zl)} underside of roof panel, A6 eave'))
+
+
+def level_dim(sh: Sheet, v, p, z, label):
+    """Vertical dimension FF -> z beside the view, on the side nearer p,
+    with a dashed extension from the point."""
+    hx = (v.h(p) - v.x0) * v.k
+    right = hx > v.width / 2
+    x = v.ox + v.width + 14 if right else v.ox - 14
+    px, py = v.P(p, z)
+    y0 = v.oy
+    sh.line([(px, py), (x + (4 if right else -4), py)], stroke=C_DIM, sw=0.4,
+            extra='stroke-dasharray="3 2"')
+    sh.line([(x, y0), (x, py)], stroke=C_DIM, sw=0.6)
+    for yy in (y0, py):
+        sh.line([(x - 3, yy + 3), (x + 3, yy - 3)], stroke=C_DIM, sw=0.9)
+    outer = x + (10 if right else -4)
+    tx = outer if outer + 2 < PAGE_W else x - 4      # inside near the page edge
+    sh.text(tx, (y0 + py) / 2, label, size=7, anchor='middle', fill=C_DIM,
+            weight='bold', rot=-90)
 
 
 def draw_edge(sh: Sheet, quads):
@@ -278,6 +321,19 @@ def draw_facet(sh: Sheet, v: View, f):
                    for h0, h1, s0, s1 in holes):
                 continue
             sh.line([P(sj, zc), P(sj, zc + MOD)], stroke=C_COURSE, sw=0.35)
+    # tie-beam heads: the beam drops to the opening head (no precast lintel)
+    for bl in m.beam_lintels:
+        if bl['run'] != lid:
+            continue
+        a, b = bl['s0'], bl['s1']
+        sh.poly([P(a, bl['bottom']), P(b, bl['bottom']),
+                 P(b, m.tie_top(m.pt(lid, b, -ENV))),
+                 P(a, m.tie_top(m.pt(lid, a, -ENV)))],
+                fill=C_TIE, stroke='#555', sw=0.5)
+        x, y = P((a + b) / 2, bl['bottom'])
+        sh.text(x, y - 3, f'{bl["id"]} beam {bl["depth"][0]:.2f}"+',
+                size=6, anchor='middle',
+                fill=C_WARN if bl['short'] > 1e-9 else '#5a4310')
     # openings
     for o in m.openings:
         if o.run != lid or o.kind == 'penetration':
@@ -437,6 +493,16 @@ def notes(m: Model):
          f'({min(li["tie_clear"] for li in bad):+.2f}"): NOT CLEAR. Needs an S-wall beam '
          f'>= {fmt_fi(need)}, or the tie beam dropped to serve as its lintel.')
         if bad else 'All precast lintels clear the tie beam.',
+    ] + [
+        f'{bl["id"]} ({" + ".join(bl["over"])}): no precast lintel; the tie beam '
+        f'drops to the {fmt_fi(bl["bottom"])} head, {bl["depth"][0]:.2f}-'
+        f'{bl["depth"][1]:.2f}" deep'
+        + (f' (CHECK: {bl["short"]:.2f}" under the {d.TIE_MIN:g}" min. at the S jamb).'
+           if bl['short'] > 1e-9 else '.')
+        for bl in m.beam_lintels
+    ] + [
+        'Roof heights (green, from FF): ' + '; '.join(lbl for *_, lbl in roof_extremes(m))
+        + '.',
     ]
     return L
 
@@ -461,8 +527,10 @@ def draw(m: Model) -> str:
     y += 15
     for ln in notes(m):
         bad = 'NOT' in ln
-        sh.text(x, y, ln, size=8, fill=C_BAD if bad else '#111',
-                weight='bold' if bad else 'normal')
+        warn = 'CHECK' in ln
+        sh.text(x, y, ln, size=8,
+                fill=C_BAD if bad else C_WARN if warn else '#111',
+                weight='bold' if bad or warn else 'normal')
         y += 13
     y += 6
     legend = [(C_TIE, 'CIP tie beam'), (C_CIP, 'CIP wall / jamb pour'),

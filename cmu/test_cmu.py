@@ -174,11 +174,13 @@ def test_tape_distance_pdf(tmp_path):
 def test_precast_lintels():
     m = Model(design)
     over = {oid: li for li in m.lintels for oid in li['over']}
-    # every block-wall window / door has one; round window, ducts do not
+    # every block-wall window / door has one, except where the tie beam is
+    # the lintel (TIE_LINTEL, high windows); round window, ducts do not
     for o in m.openings:
         assert (o.id in over) == (o.kind in ('window', 'door')
                                   and m.by_id[o.run].mat == 'CMU'
-                                  and not o.high), o.id
+                                  and not o.high
+                                  and o.id not in design.TIE_LINTEL), o.id
     # W1 moved 8" W: 16" pier, so W1 and D1 each get their own 8" bearings
     assert over['W1'] is not over['D1']
     assert over['W1']['bearing'] == over['D1']['bearing'] == (8, 8)
@@ -231,9 +233,9 @@ def test_bath_wall_rework():
     assert Lc == pytest.approx(154.49 + 1.5 - 2 * math.cos(math.radians(30)),
                                abs=0.02)    # N 12'-8" moved E 2" west
     assert clo.doors[0][0] == pytest.approx(Lc - clo.doors[-1][1], abs=0.02)
-    # master bath lintel now bears on block at both ends
-    li = next(l for l in m.lintels if 'W3-MB' in l['over'])
-    assert li['s0'] >= 0 and not li['notes']
+    # master bath window: the tie beam drops to its head (no precast)
+    assert not any('W3-MB' in l['over'] for l in m.lintels)
+    assert any('W3-MB' in b['over'] for b in m.beam_lintels)
 
 
 def test_d1_cast_jambs():
@@ -292,7 +294,58 @@ def test_l8_tie_beam_clearance():
     assert l8['tie_clear'] == pytest.approx(80 + design.S_WALL_TIE - 12 + 32 / 6 - 88)
     assert 0 <= l8['tie_clear'] < 0.05
     assert 0 <= lt['L1']['tie_clear'] < 0.05
-    assert [k for k, li in lt.items() if li['tie_clear'] < 0] == ['L7']
+    assert [k for k, li in lt.items() if li['tie_clear'] < 0] == []
+
+
+def test_l7_tie_beam_lintel():
+    """W3-MB: the tie beam drops to the 80" head and is the lintel; L7
+    keeps its number (D2's stays L8).  Over the head the beam is 11.85" at
+    the S jamb (0.15" under the 12" minimum: flagged) to 15.21" at the N."""
+    m = Model(design)
+    assert sorted(l['id'] for l in m.lintels) == ['L1', 'L2', 'L3', 'L4', 'L5',
+                                                    'L6', 'L8']
+    (bl,) = m.beam_lintels
+    assert bl['id'] == 'L7' and bl['over'] == ['W3-MB'] and bl['bottom'] == 80
+    j0, j1 = m.op_s['W3-MB']
+    assert (bl['s0'], bl['s1']) == (j0, j1)
+    assert bl['depth'][0] == pytest.approx(m.tie_top(m.pt('BD', j0)) - 80)
+    assert bl['depth'] == (pytest.approx(11.85, abs=0.01),
+                           pytest.approx(15.21, abs=0.01))
+    assert bl['short'] == pytest.approx(12 - bl['depth'][0])
+    assert any(w.startswith('L7 (W3-MB)') for w in m.warnings)
+    w = next(o for o in m.openings if o.id == 'W3-MB')
+    assert not m.has_lintel(w) and m.frame_head(w) == 80
+
+
+def test_roof_heights_and_plan(tmp_path):
+    """Highest roof = top of the standing seam at the N edge; lowest panel
+    underside at the A6 eave; roof plan sheet renders with its corners."""
+    import fitz
+    import gen_elev
+    import gen_roof
+    from gen_cmu import roof_outline
+    m = Model(design)
+    (ph, zh, _), (pl, zl, _) = gen_elev.roof_extremes(m)
+    off = design.INSUL_T + design.STUCCO_T + design.ROOF_OVERHANG
+    assert ph[1] == pytest.approx(m.geo['B']['p0'][1] + off)
+    assert zh == pytest.approx(m.tie_top(ph) + 7 + design.ROOF_SEAM)
+    assert design.ROOF_PANEL == 7
+    assert zl == pytest.approx(min(m.tie_top(p) for p in roof_outline(m)))
+    c6 = m.geo['A6']['c']
+    assert math.dist(pl, c6) == pytest.approx(m.geo['A6']['r'] + off, abs=0.05)
+    cs = gen_roof.corners(m)
+    assert [c[0] for c in cs] == [f'R{i}' for i in range(1, 9)]
+    assert cs[0][1] == (pytest.approx(-off), pytest.approx(-off))
+    # seams stay inside the roof
+    ring = roof_outline(m)
+    for x, y0, y1 in gen_roof.seam_lines(ring):
+        assert min(p[0] for p in ring) < x < max(p[0] for p in ring)
+        assert y1 > y0
+    svg = gen_roof.draw(m)
+    assert 'ROOF PLAN' in svg and 'R8' in svg and 'T.O. roof' in svg
+    doc = fitz.open('svg', svg.encode('utf-8'))
+    assert len(doc) == 1
+    assert 'T.O. roof' in gen_elev.draw(m) and 'U/S panel' in gen_elev.draw(m)
 
 
 def test_high_windows_on_block_module():

@@ -33,6 +33,7 @@ C_CHANGE = '#c2189b'
 C_LINTEL = '#1f5fa8'
 C_FULL, C_HALF, C_CUT = '#d4d4d4', '#b9d3ea', '#f4a259'
 C_CIP = '#e8cf8f'
+C_CIP_LINE = '#9a6b12'
 C_INSUL, C_STUCCO = '#f7c6d9', '#9e9e9e'
 
 
@@ -128,50 +129,54 @@ def offset_outline(m: Model, n):
     return pts
 
 
-def roof_outline(m: Model):
-    """Roof edge in plan: the outline offset ROOF_OVERHANG past the stucco
-    face, except that for each (a, b) in design.ROOF_STRAIGHT the offset line
-    of Line a runs on straight until it meets the offset line of Line b,
-    bridging the walls between them."""
+def roof_segments(m: Model):
+    """Roof edge in plan, as segments in chain (clockwise) order: dicts with
+    id (the wall it overhangs), kind 'line' | 'arc', pts, and for arcs the
+    center c and edge radius r.  The edge is the outline offset ROOF_OVERHANG
+    past the stucco face, except that for each (a, b) in design.ROOF_STRAIGHT
+    the offset line of Line a runs on straight until it meets the offset line
+    of Line b, bridging the walls between them."""
     n = -(design.INSUL_T + design.STUCCO_T + design.ROOF_OVERHANG)
-    segs = []                                     # [id, points]
+    segs = []
     for e in m.chain:
         if isinstance(e, Line):
             s0, s1 = m.face_s(e.id, n)
-            segs.append([e.id, [m.pt(e.id, s0, n), m.pt(e.id, s1, n)]])
+            segs.append(dict(id=e.id, kind='line',
+                             pts=[m.pt(e.id, s0, n), m.pt(e.id, s1, n)]))
         elif isinstance(e, Arc):
-            segs.append([e.id, arc_pts(m, e.id, n)])
-    ids = [sid for sid, _ in segs]
+            pts = arc_pts(m, e.id, n)
+            c = m.geo[e.id]['c']
+            segs.append(dict(id=e.id, kind='arc', pts=pts, c=c,
+                             r=math.dist(c, pts[0])))
+    ids = [sg['id'] for sg in segs]
     drop = set()
     for a, b in getattr(design, 'ROOF_STRAIGHT', []):
         ia, ib = ids.index(a), ids.index(b)
-        (p0, p1), (q0, q1) = segs[ia][1], segs[ib][1]
+        (p0, p1), (q0, q1) = segs[ia]['pts'], segs[ib]['pts']
         ua = (p1[0] - p0[0], p1[1] - p0[1])
         ub = (q1[0] - q0[0], q1[1] - q0[1])
         den = ua[0] * ub[1] - ua[1] * ub[0]
-        if abs(den) < 1e-9:
-            # parallel: a and b lie on one line, join them directly
-            x = None
+        if abs(den) < 1e-9:              # collinear: run a straight on to b
+            segs[ia]['pts'] = [p0, q0]
         else:
             t = ((q0[0] - p1[0]) * ub[1] - (q0[1] - p1[1]) * ub[0]) / den
             x = (p1[0] + ua[0] * t, p1[1] + ua[1] * t)
-        if x is None:
-            segs[ia][1] = [p0, p1, q0]
-        else:
-            segs[ia][1] = [p0, x]
-            segs[ib][1] = [x, q1]
+            segs[ia]['pts'] = [p0, x]
+            segs[ib]['pts'] = [x, q1]
         i = (ia + 1) % len(segs)
         while i != ib:
             drop.add(i)
             i = (i + 1) % len(segs)
-    pts = []
-    for i, (_, sp) in enumerate(segs):
-        if i not in drop:
-            pts += sp
+    return [sg for i, sg in enumerate(segs) if i not in drop]
+
+
+def roof_outline(m: Model):
+    """Roof edge in plan as one closed polygon (see roof_segments)."""
     out = []
-    for p in pts:
-        if not out or math.dist(out[-1], p) > 1e-6:
-            out.append(p)
+    for sg in roof_segments(m):
+        for p in sg['pts']:
+            if not out or math.dist(out[-1], p) > 1e-6:
+                out.append(p)
     if math.dist(out[0], out[-1]) < 1e-6:
         out.pop()
     return out
@@ -291,6 +296,15 @@ def draw_plan(m: Model, course: int) -> str:
         j0, j1 = li['spans'][0]
         v.text(m.pt(lid, (j0 + j1) / 2, t / 2), li['id'], size=8, fill=C_LINTEL,
                rot=upright(m.geo[lid]['h']), dy=3, weight='bold')
+
+    # tie-beam heads (beam drops to the head, no precast lintel)
+    for bl in getattr(m, 'beam_lintels', []):
+        lid = bl['run']
+        v.poly(band(m, lid, bl['s0'], bl['s1']), stroke=C_CIP_LINE, sw=1.1,
+               extra='stroke-dasharray="6 3"')
+        v.text(m.pt(lid, (bl['s0'] + bl['s1']) / 2, t / 2), f'{bl["id"]} beam',
+               size=8, fill=C_CIP_LINE, rot=upright(m.geo[lid]['h']), dy=3,
+               weight='bold')
 
     for c, s, rot, col in item_labels:
         v.text(c, s, size=8, rot=rot, fill=col, dy=3)
@@ -629,6 +643,15 @@ def draw_panel(v: Svg, m: Model, course, kp):
                 W4, y, size=9.5, fill='#a33' if li['notes'] and
                 any('onto' in n for n in li['notes']) else '#111')
             y += 13.5
+        for bl in m.beam_lintels:
+            row([bl['id'], bl['run'], ' + '.join(bl['over']),
+                 fmt_fi(bl['s1'] - bl['s0']), '-',
+                 f'{bl["bottom"]:g}" AFF', f'{bl["bottom"]:g}" AFF',
+                 f'CIP tie beam drops to the head, {bl["depth"][0]:.2f}-'
+                 f'{bl["depth"][1]:.2f}" deep'
+                 + (f' ({bl["short"]:.2f}" < min)' if bl['short'] > 1e-9 else '')],
+                W4, y, size=9.5, fill='#b85a00' if bl['short'] > 1e-9 else '#111')
+            y += 13.5
         y += 26
 
     # stake table
@@ -725,6 +748,14 @@ def report(m: Model) -> str:
                      + ' / '.join(f'{b:g}"' for b in li['bearing'])
                      + f' | {li["bottom"]:g}" | {li["notch"]:g}" | {li["frame_head"]:g}" | '
                      f'{"; ".join(li["notes"])} |')
+        for bl in m.beam_lintels:
+            L.append(f'| {bl["id"]} | {bl["run"]} | {" + ".join(bl["over"])} | '
+                     f'{fmt_fi(bl["s1"] - bl["s0"])} | {fmt_fi(bl["s0"])} - '
+                     f'{fmt_fi(bl["s1"])} | - | - | 0" | {bl["bottom"]:g}" | '
+                     f'no precast: CIP tie beam drops to the head, '
+                     f'{bl["depth"][0]:.2f}-{bl["depth"][1]:.2f}" deep'
+                     + (f', {bl["short"]:.2f}" under the {design.TIE_MIN:g}" minimum'
+                        if bl['short'] > 1e-9 else '') + ' |')
     L.append('\n## Stake-out points (exterior block face)\n')
     L.append(f'Relative to `{design.STAKE_REF}`. dx = plan east, dy = plan north '
              '(sheet axes, not true north).\n')
@@ -767,8 +798,10 @@ def main():
     for w in m.warnings:
         print('WARNING:', w)
     import gen_stakes
+    import gen_roof
     gen_stakes.write(m)
     gen_elev.write(m)
+    gen_roof.write(m)
     print('wrote', OUT)
 
 

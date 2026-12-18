@@ -322,9 +322,15 @@ class Model:
                    for s in (s0, s1))
 
     # ----- lintels ----------------------------------------------------
+    def beam_lintel(self, o) -> bool:
+        """Head formed by the CIP tie beam dropping to it (design.TIE_LINTEL)."""
+        return (o.id in getattr(self.d, 'TIE_LINTEL', ()) and o.head is not None
+                and not o.high)
+
     def has_lintel(self, o) -> bool:
+        """Precast lintel over o."""
         return (o.kind in ('window', 'door') and o.head is not None
-                and not o.high
+                and not o.high and not self.beam_lintel(o)
                 and self.by_id[o.run].mat == 'CMU'
                 and hasattr(self.d, 'LINTEL_NOTCH'))
 
@@ -342,13 +348,18 @@ class Model:
         return o.head + self.notch(o)
 
     def _lintels(self):
+        """Precast lintels; also sets self.beam_lintels (heads formed by the
+        tie beam).  Both share one L# sequence in run order."""
+        self.beam_lintels = []
         if not hasattr(self.d, 'LINTEL_NOTCH'):
             return []
         B = self.d.LINTEL_BEARING
         out = []
+        n = 0
         for ln in self.lines:
             ops = sorted((self.op_s[o.id], o) for o in self.openings
-                         if o.run == ln.id and self.has_lintel(o))
+                         if o.run == ln.id and (self.has_lintel(o)
+                                                 or self.beam_lintel(o)))
             groups = []
             for (j0, j1), o in ops:
                 if groups and j0 - groups[-1][-1][0][1] < 2 * B - TOL:
@@ -359,6 +370,25 @@ class Model:
             (k0, *_), (k1, *_) = self.ends[ln.id]
             for g in groups:
                 j0, j1 = g[0][0][0], g[-1][0][1]
+                n += 1
+                beam = [o for _, o in g if self.beam_lintel(o)]
+                if beam:
+                    if len(beam) < len(g):
+                        self.warnings.append(
+                            f'{"+".join(o.id for _, o in g)}: tie-beam head and '
+                            'precast lintel closer than two bearings')
+                    head = max(o.head for o in beam)
+                    dep = [self.tie_top(self.pt(ln.id, s)) - head for s in (j0, j1)]
+                    bl = dict(id=f'L{n}', run=ln.id, over=[o.id for o in beam],
+                              s0=j0, s1=j1, bottom=head, depth=(min(dep), max(dep)),
+                              short=max(0.0, self.d.TIE_MIN - min(dep)))
+                    if bl['short'] > 1e-9:
+                        self.warnings.append(
+                            f'{bl["id"]} ({"+".join(bl["over"])}): tie beam over the '
+                            f'head is {min(dep):.2f}" deep at its shallow jamb, '
+                            f'{bl["short"]:.2f}" under the {self.d.TIE_MIN:g}" minimum')
+                    self.beam_lintels.append(bl)
+                    continue
                 heads = {o.head for _, o in g}
                 if len(heads) > 1:
                     self.warnings.append(
@@ -375,7 +405,7 @@ class Model:
                         what = 'CIP curve' if k in ('tan', 'cip') else 'corner'
                         notes.append(f'{end} bearing runs {past:g}" onto the {what}')
                 out.append(dict(
-                    id=f'L{len(out) + 1}', run=ln.id,
+                    id=f'L{n}', run=ln.id,
                     over=[o.id for _, o in g], s0=s0, s1=s1, length=s1 - s0,
                     bearing=(j0 - s0, s1 - j1),
                     notches=[self.ro_s[o.id] for _, o in g if self.notch(o) > 0],
