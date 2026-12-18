@@ -89,6 +89,15 @@ class Opening:
     hand: str = ''
     swing: str = ''
     leaf: float | None = None
+    # cast-in-place jamb pours INSIDE the masonry opening, at the (start-side,
+    # end-side) jambs in run order.  width is the masonry (block-to-block)
+    # opening the courses are laid to; the frame rough opening is
+    # width - cast[0] - cast[1].
+    cast: tuple = (0.0, 0.0)
+
+    @property
+    def ro(self) -> float:
+        return self.width - self.cast[0] - self.cast[1]
 
     def hinge_end(self) -> str:
         """'start' | 'end': which jamb (in clockwise run order) gets the
@@ -212,6 +221,9 @@ class Model:
         self.geo = self._walk(self.lengths)
         self._neighbors()
         self.op_s = {o.id: self._opening_span(o) for o in self.openings}
+        # frame rough opening along the run (inside any jamb pours)
+        self.ro_s = {o.id: (s0 + o.cast[0], s1 - o.cast[1])
+                     for o in self.openings for s0, s1 in [self.op_s[o.id]]}
         self.layout = {c: {ln.id: self._layout_run(ln, c)
                            for ln in self.lines if ln.mat == 'CMU'}
                        for c in (1, 2)}
@@ -273,7 +285,7 @@ class Model:
                     id=f'L{len(out) + 1}', run=ln.id,
                     over=[o.id for _, o in g], s0=s0, s1=s1, length=s1 - s0,
                     bearing=(j0 - s0, s1 - j1),
-                    notches=[sp for sp, o in g if self.notch(o) > 0],
+                    notches=[self.ro_s[o.id] for _, o in g if self.notch(o) > 0],
                     spans=[sp for sp, _ in g],
                     notch=max(self.notch(o) for _, o in g),
                     bottom=max(heads),

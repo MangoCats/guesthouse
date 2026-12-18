@@ -193,11 +193,13 @@ def test_precast_lintels():
 
 
 def test_bath_wall_rework():
-    """NE 4'-0" with K19 fixed, B 5'-4" CMU, BD 6'-8 5/16" (0.30" CIP
+    """NE 4'-0" with K19 fixed, B 4'-8" CMU, BD 6'-8 5/16" (0.30" CIP
     sliver at K15, 8" block, window, 40" block) with no cut block; E and S2
     close the outline, E exactly on module."""
     m = Model(design)
-    assert m.by_id['B'].mat == 'CMU' and m.lengths['B'] == 64
+    assert m.by_id['B'].mat == 'CMU' and m.lengths['B'] == 56
+    rw = m.op_s['RW1']                          # round window centered on B
+    assert rw[0] == pytest.approx(56 - rw[1])
     assert m.lengths['E'] == pytest.approx(328, abs=1e-9)
     L = m.lengths['BD']
     assert m.op_s['W3-MB'] == pytest.approx((L - 72, L - 40))
@@ -228,3 +230,21 @@ def test_bath_wall_rework():
     # master bath lintel now bears on block at both ends
     li = next(l for l in m.lintels if 'W3-MB' in l['over'])
     assert li['s0'] >= 0 and not li['notes']
+
+
+def test_d1_cast_jambs():
+    """D1: 4'-2" masonry opening (4'-0" between poured jamb columns), 2" pour
+    latch side, 3.5" pour hinge side -> 44.5" RO for a 42" door; N stays
+    cut-free and K9 (B / A5) does not move."""
+    m = Model(design)
+    d1 = next(o for o in m.openings if o.id == 'D1')
+    j0, j1 = m.op_s['D1']
+    r0, r1 = m.ro_s['D1']
+    assert (j1 - j0, r1 - r0) == (50, 44.5) and d1.ro == 44.5
+    assert (r0 - j0, j1 - r1) == (2, 3.5)
+    assert d1.hinge_end() == 'end'              # hinges on the 3.5" pour side
+    for c in (1, 2):
+        assert m.run_stats('N', c)[1] == []
+    assert m.geo['B']['p0'][0] + m.lengths['B'] == pytest.approx(282)
+    li = next(l for l in m.lintels if 'D1' in l['over'])
+    assert li['bearing'] == (8, 8) and li['notches'] == [(r0, r1)]

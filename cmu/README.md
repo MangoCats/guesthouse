@@ -97,9 +97,9 @@ treated as true circular segments.
 
 | measured to | area |
 |---|---|
-| **outside of stucco (total)** | **928.9 SF** |
-| exterior block face | 905.1 SF |
-| inside block face | 811.3 SF |
+| **outside of stucco (total)** | **926.7 SF** |
+| exterior block face | 902.8 SF |
+| inside block face | 809.1 SF |
 
 These are the values at this commit. `out/cmu_report.md` always has the
 current ones. Check: the same calculation on the as-drawn PDF footprint gives
@@ -115,10 +115,12 @@ sheet's "approximately 892 SF".
   south wall) was 5'-8" = 10.5 modules. It is now 6'-0". The extra 4" widens
   the half bath and the flat with the round window (B), so the master bath,
   bedroom and east wall all shift 4" east unchanged.
-- **B is now 5'-4" of block** (was 5'-3 3/4" CIP): 8 modules, no fill. The
-  extra 1/4" moves K9-K13 (A5, the east wall, the SE corner, S2) east as a
-  unit (E and S2 kept their lengths at that step). The round window RW1 is above the plan
-  cut, so it doesn't split the courses drawn here. Its opening and support
+- **B is now 4'-8" of block**: 7 modules, no fill. B was 5'-3 3/4" CIP,
+  then 5'-4" CMU; that extra 1/4" moved K9-K13 east, with E and S2 keeping
+  their lengths at that step. It then gave 8" to N for the wider D1, so K9
+  and everything east of it stayed put. The round window RW1 stays centered
+  on B. It is above the plan cut, so it doesn't split the courses drawn
+  here. Its opening and support
   in the block wall are to be detailed at its elevation.
 - **CIP fill** (block → curve transitions): E 0 (exactly 41 modules),
   S2 4.1", BD 0.30" (a sliver at K15, the A6 end), NE 0.
@@ -143,9 +145,16 @@ sheet's "approximately 892 SF".
     A7 radius).
 - Both R16 concave curves on the north side are now square block corners
   with 1'-4" block returns: WR at the water-heater bulb and NB at the NE
-  bump. The north wall (12'-2") reads: 8" pier at K4, W1 (6'-0"), 16"
-  pier, D1 (3'-6"), then an 8" pier into the NB corner. Every piece is on module,
-  so the 3'-6" door causes no cuts. The WH enclosure wall ends square
+  bump. The north wall (12'-10") reads: 8" pier at K4, W1 (6'-0"), 16"
+  pier, D1, then an 8" pier into the NB corner. Every block piece is on
+  module.
+- **D1 entry**: the masonry opening is 4'-2" block to block. Cast-in-place
+  jamb pours sit inside it (`Opening.cast`): 2" on the latch (west) side,
+  which leaves 4'-0" between the poured jamb columns, and 3.5" on the hinge
+  (east) side. That makes the frame rough opening 44.5", right for a 3'-6"
+  door, drawn LH inswing. The extra 2" comes from N growing 8" (B gave it
+  back) while the door widened 6" in block terms. Its lintel L4 bears 8" on
+  block at each end, and its 2-1/2" recess spans the 44.5" RO. The WH enclosure wall ends square
   against WR.
 - The remaining CIP curves pair up with stock Sonotube sizes: R24 outside /
   R16 inside = 48" / 32" tubes (A1, A4, A5). The bath curves are A6
@@ -178,6 +187,7 @@ sheet's "approximately 892 SF".
 | (follow-up) BD → 6'-0" exactly, keep A6 R20 / A7 R15 | **applied**: E / S2 close the outline, SE corner moves 8.05" along E; closet partitions follow S2 |
 | (follow-up) Add 8" of block south of the master bath window | **applied** (`W3-MB` 8" from the A6 curve, `BD` 6'-8"; SE corner back out 7.56" along E) |
 | (follow-up) E +0.28" so the K11 cast piece becomes a half block; BD takes the sliver at K15 | **applied** (`BD` 6'-8 5/16", `E` 27'-4" on module, SE corner out 0.28" along E; closet partitions follow S2) |
+| (follow-up) D1 to 4'-0" blocks with poured jamb columns, 44.5" RO, 3.5" hinge-side pour; B 5'-4" → 4'-8" to compensate, round window centered | **applied** (`D1` 4'-2" masonry, cast 2" + 3.5"; `N` 12'-10"; `B` 4'-8"; K9 eastward unchanged) |
 | (follow-up) Master bath / bedroom wall 1.5" into the bath; closet wall and doors symmetric | **applied** (`P-MB-N` diagonal leg and its door shift 1.5" SW; `P-CLO` 1.5" longer, doors centered with 11.5" each end; they had been 1.5" off-center) |
 | (follow-up) A5 radius 20" → 24" | **applied**; the east wall line is unchanged, so E is 2.31" shorter and the SE corner doesn't move |
 | Can bath radiused corners reduce block sawing? | answered above (CIP fill / tune `BD`) |

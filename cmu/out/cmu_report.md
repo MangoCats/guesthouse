@@ -8,9 +8,9 @@ Chain closure error: 7.88e-14 in.  Solved lengths: E = 27'-4" (328.000"), S2 = 1
 
 | measured to | area (SF) |
 |---|---|
-| TOTAL, to outside of stucco (2" outside block) | 928.9 |
-| to exterior block face | 905.1 |
-| inside block face (interior, 8" wall) | 811.3 |
+| TOTAL, to outside of stucco (2" outside block) | 926.7 |
+| to exterior block face | 902.8 |
+| inside block face (interior, 8" wall) | 809.1 |
 
 Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-out points below are on the block face, not the stucco.
 
@@ -20,9 +20,9 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 |---|---|---|---|---|---|---|---|
 | W | West wall (office / laundry / kitchen) | 28'-8" | 43.000 | 16/1/0 | 15/4/0 | - |  |
 | WR | WH bulb return (block) | 1'-4" | 2.000 | 1/1/0 | 1/0/0 | - | new: replaces the R16 curve K3-K5 with a square block corner |
-| N | North wall (W1 + front door D1) | 12'-2" | 18.250 | 2/1/0 | 1/3/0 | - | 10'-10" -> 12'-2": starts at the new square corner |
+| N | North wall (W1 + front door D1) | 12'-10" | 19.250 | 2/1/0 | 1/3/0 | - | 10'-10" -> 12'-10": starts at the new square corner; +8" for the wider D1 |
 | NB | NE bump west return (block) | 1'-4" | 2.000 | 1/0/0 | 1/1/0 | - | new: replaces the R16 curve K5-K7 with a square block corner |
-| B | NE bump flat (block; round window RW1 above) | 5'-4" | 8.000 | 4/0/0 | 3/2/0 | - | PDF 3'-10 1/16" CIP -> 5'-4" CMU (+4" E shift, +16" A4 moved W, A5 R24, +1/4" to module) |
+| B | NE bump flat (block; round window RW1 above) | 4'-8" | 7.000 | 3/1/0 | 3/1/0 | - | PDF 3'-10 1/16" CIP -> 4'-8" CMU (+4" E shift, +16" A4 moved W, A5 R24, +1/4" to module, -8" for the wider D1) |
 | E | East wall (living / bedroom) | 27'-4" | 41.000 | 11/1/0 | 9/4/0 | - |  |
 | S2 | South-east wall (bedroom / closet) | 16'-4 1/16" | 24.508 | 11/1/0 | 12/0/0 | 4.06 in |  |
 | BD | Master bath diagonal | 6'-8 5/16" | 10.037 | 2/2/0 | 2/2/0 | 0.30 in | 6'-11 5/16" at 45 deg -> 6'-8 5/16" at 139.1 deg (4.1 deg off 45): 0.30" CIP, 8" block, window, 40" block |
@@ -38,8 +38,8 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 | W3-OW | W | W3 office W | 2'-8" | 3'-4" - 6'-0" | 24 | 80.0 | RO 3'-0" -> 2'-8"; 3'-2" -> 3'-4" from S block face |  |
 | W3-K | W | W3 kitchen | 3'-4" | 17'-4" - 20'-8" | 48 | 80.0 | RO 3'-0" -> 3'-4"; 11'-8" -> 11'-4" above office window |  |
 | W1 | N | W1 | 6'-0" | 0'-8" - 6'-8" | 40 | 80.0 | RO sill 40" AFF; add counter; 8" west (16" pier to D1) | 24" deep counter, top @ 42" AFF, 2" inside interior face |
-| D1 | N | D1 entry | 3'-6" | 8'-0" - 11'-6" | 0 | 82.5 |  |  |
-| RW1 | B | 24" round fixed | 2'-0" | 1'-8" - 3'-8" |  |  | new | centered on flat; high: top ~12-16" below interior ceiling; block wall now: opening + support detailed at its elevation |
+| D1 | N | D1 entry | 3'-8 1/2" (masonry 4'-2", cast jambs 2" + 3.5") | 8'-0" - 12'-2" | 0 | 82.5 | 3'-6" RO -> 4'-2" masonry / 3'-8 1/2" RO with cast jambs | 4'-0" between poured jamb columns (latch-side pour 2" flush with block module), hinge-side pour 3.5" -> 44.5" RO for a 42" door |
+| RW1 | B | 24" round fixed | 2'-0" | 1'-4" - 3'-4" |  |  | new | centered on flat; high: top ~12-16" below interior ceiling; block wall now: opening + support detailed at its elevation |
 | W2-BR | E | W2 bedroom | 6'-0" | 14'-8" - 20'-8" | 24 | 80.0 | 6'-9" -> 6'-8" from S block face |  |
 | W2-LV | E | W2 living | 6'-0" | 1'-4" - 7'-4" | 24 | 80.0 | 8'-0 1/2" -> 7'-4" from bedroom window |  |
 | W3-MB | BD | W3 master bath | 2'-8" | 0'-8 5/16" - 3'-4 5/16" | 40 | 80.0 | RO 3'-0" -> 2'-8"; 40" block to the N curve, 8" block + 0.30" CIP to the S curve |  |
@@ -58,7 +58,7 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 | L1 | W | W3-OW | 4'-0" | 2'-8" - 6'-8" | 8" / 8" | 80" | 0" | 80" |  |
 | L2 | W | W3-K | 4'-8" | 16'-8" - 21'-4" | 8" / 8" | 80" | 0" | 80" |  |
 | L3 | N | W1 | 7'-4" | 0'-0" - 7'-4" | 8" / 8" | 80" | 0" | 80" |  |
-| L4 | N | D1 | 4'-10" | 7'-4" - 12'-2" | 8" / 8" | 80" | 2.5" | 82.5" |  |
+| L4 | N | D1 | 5'-6" | 7'-4" - 12'-10" | 8" / 8" | 80" | 2.5" | 82.5" |  |
 | L5 | E | W2-LV | 7'-4" | 0'-8" - 8'-0" | 8" / 8" | 80" | 0" | 80" |  |
 | L6 | E | W2-BR | 7'-4" | 14'-0" - 21'-4" | 8" / 8" | 80" | 0" | 80" |  |
 | L7 | BD | W3-MB | 4'-0" | 0'-0 5/16" - 4'-0 5/16" | 8" / 8" | 80" | 0" | 80" |  |
@@ -74,10 +74,10 @@ Relative to `C_SE`. dx = plan east, dy = plan north (sheet axes, not true north)
 | K2 | C:A1 | arc center, R=2'-0" ext. | -36'-10 13/16" | 22'-8 1/16" | -36.8987 | 22.6714 | 43.3071 |
 | K3 | T:A1/WR | tangent point | -34'-10 13/16" | 22'-8 1/16" | -34.8987 | 22.6714 | 41.6162 |
 | K4 | C_NW | WH bulb / north wall inside corner | -34'-10 13/16" | 21'-4 1/16" | -34.8987 | 21.3380 | 40.9052 |
-| K5 | C_NB | North wall / NE bump inside corner | -22'-8 13/16" | 21'-4 1/16" | -22.7321 | 21.3380 | 31.1778 |
-| K6 | T:NB/A4 | tangent point | -22'-8 13/16" | 22'-8 1/16" | -22.7321 | 22.6714 | 32.1051 |
-| K7 | C:A4 | arc center, R=2'-0" ext. | -20'-8 13/16" | 22'-8 1/16" | -20.7321 | 22.6714 | 30.7215 |
-| K8 | T:A4/B | tangent point | -20'-8 13/16" | 24'-8 1/16" | -20.7321 | 24.6714 | 32.2257 |
+| K5 | C_NB | North wall / NE bump inside corner | -22'-0 13/16" | 21'-4 1/16" | -22.0654 | 21.3380 | 30.6952 |
+| K6 | T:NB/A4 | tangent point | -22'-0 13/16" | 22'-8 1/16" | -22.0654 | 22.6714 | 31.6366 |
+| K7 | C:A4 | arc center, R=2'-0" ext. | -20'-0 13/16" | 22'-8 1/16" | -20.0654 | 22.6714 | 30.2756 |
+| K8 | T:A4/B | tangent point | -20'-0 13/16" | 24'-8 1/16" | -20.0654 | 24.6714 | 31.8009 |
 | K9 | T:B/A5 | tangent point | -15'-4 13/16" | 24'-8 1/16" | -15.3987 | 24.6714 | 29.0826 |
 | K10 | C:A5 | arc center, R=2'-0" ext. | -15'-4 13/16" | 22'-8 1/16" | -15.3987 | 22.6714 | 27.4064 |
 | K11 | T:A5/E | tangent point | -13'-8" | 23'-8 1/16" | -13.6667 | 23.6714 | 27.3333 |

@@ -381,6 +381,11 @@ def draw_opening(v: Svg, m: Model, o):
     for j in (j0, j1):
         v.pline([m.pt(lid, j, n_env), m.pt(lid, j, t)], stroke=col, sw=1.2,
                 extra=dash)
+    # cast jamb pours inside the masonry opening
+    for a, b in ((j0, j0 + o.cast[0]), (j1 - o.cast[1], j1)):
+        if b - a > 1e-6:
+            v.poly(band(m, lid, a, b), fill=C_CIP, stroke='#000', sw=0.9)
+    j0, j1 = m.ro_s[o.id]
     if o.kind in ('window', 'round'):
         for n in (t / 2 - 1, t / 2 + 1):
             v.pline([m.pt(lid, j0, n), m.pt(lid, j1, n)], stroke=col, sw=0.7,
@@ -408,7 +413,9 @@ def draw_opening(v: Svg, m: Model, o):
     if o.kind == 'door' and o.hand:
         hs += (f' | {fmt_fi(o.leaf)} ' if o.leaf else ' | ') + \
               f'{o.hand} {o.swing}swing'
-    lbl = f'{o.label}  {fmt_fi(o.width)}{hs}' + ('  Δ' if o.change else '')
+    mo = (f' (MO {fmt_fi(o.width)}, cast {o.cast[0]:g}+{o.cast[1]:g})'
+          if any(o.cast) else '')
+    lbl = f'{o.label}  {fmt_fi(o.ro)}{mo}{hs}' + ('  Δ' if o.change else '')
     n_lbl = t + 10 if o.kind != 'door' else (t + 10 if o.swing == 'out' else -44)
     v.text(m.pt(lid, (j0 + j1) / 2, n_lbl), lbl, size=9, fill=col, rot=rot, dy=3)
 
@@ -523,14 +530,16 @@ def draw_panel(v: Svg, m: Model, course, kp):
         head = '' if o.head is None else (
             f'{fh:g}" ({o.head / MOD:g}c+{fh - o.head:g})' if fh != o.head
             else f'{o.head:g}" ({o.head / MOD:g}c)')
-        row([o.id, o.run, o.label, fmt_fi(o.width), off, sill, head,
+        row([o.id, o.run, o.label, fmt_fi(o.ro) + ('*' if any(o.cast) else ''),
+             off, sill, head,
              (o.change or o.note)[:78]], W2, y,
             fill=C_CHANGE if o.change else '#111', size=9.5)
         y += 13.5
     y += 6
     v.text((x0, y), '(Nc) = height in 8" courses above the finished-floor datum '
            '(floor-to-coursing relationship not yet defined); head = RO head, '
-           '(Nc+2.5) = lintel bearing course + door-lintel notch', size=9,
+           '(Nc+2.5) = lintel bearing course + door-lintel notch; '
+           'RO* = frame RO inside cast jamb pours (masonry opening is wider)', size=9,
            anchor='start', px=True, fill='#555')
     y += 26
 
@@ -627,7 +636,9 @@ def report(m: Model) -> str:
     L.append('|---|---|---|---|---|---|---|---|---|')
     for o in m.openings:
         j0, j1 = m.op_s[o.id]
-        L.append(f'| {o.id} | {o.run} | {o.label} | {fmt_fi(o.width)} | '
+        L.append(f'| {o.id} | {o.run} | {o.label} | {fmt_fi(o.ro)}'
+                 + (f' (masonry {fmt_fi(o.width)}, cast jambs {o.cast[0]:g}" + '
+                    f'{o.cast[1]:g}")' if any(o.cast) else '') + ' | '
                  f'{fmt_fi(j0)} - {fmt_fi(j1)} | {o.sill if o.sill is not None else ""} | '
                  f'{m.frame_head(o) if o.head is not None else ""} | {o.change} | {o.note} |')
     L.append('\n"head" is the rough-opening head: lintel bearing height, plus '

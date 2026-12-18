@@ -80,18 +80,20 @@ CHAIN = [
     Line('WR', fi(1, 4), 'WH bulb return (block)',
          change='new: replaces the R16 curve K3-K5 with a square block corner'),
     Corner('C_NW', 'L', name='WH bulb / north wall inside corner'),
-    Line('N', fi(12, 2), 'North wall (W1 + front door D1)',
-         change='10\'-10" -> 12\'-2": starts at the new square corner'),
+    Line('N', fi(12, 10), 'North wall (W1 + front door D1)',
+         change='10\'-10" -> 12\'-10": starts at the new square corner; +8" for '
+                'the wider D1'),
     Corner('C_NB', 'L', name='North wall / NE bump inside corner'),
     Line('NB', fi(1, 4), 'NE bump west return (block)',
          change='new: replaces the R16 curve K5-K7 with a square block corner'),
     Arc('A4', 24, 90, 'R', 'NE bump, west curve',
         change='moved 16" west onto the new block return'),
-    # B: was a 5'-3 3/4" CIP flat; now 5'-4" (8 modules) of CMU.  The
-    # extra 1/4" pushes K9-K13 (A5, E, the SE corner, S2) east as a block.
-    Line('B', fi(5, 4), 'NE bump flat (block; round window RW1 above)',
-         change='PDF 3\'-10 1/16" CIP -> 5\'-4" CMU (+4" E shift, +16" A4 moved W, '
-                'A5 R24, +1/4" to module)'),
+    # B: was a 5'-3 3/4" CIP flat; then 5'-4" (8 modules) of CMU, the extra
+    # 1/4" pushing K9-K13 east; now 4'-8": N grew 8" for the wider D1 and B
+    # gives it back, so K9 and everything east of it stay put.
+    Line('B', fi(4, 8), 'NE bump flat (block; round window RW1 above)',
+         change='PDF 3\'-10 1/16" CIP -> 4\'-8" CMU (+4" E shift, +16" A4 moved W, '
+                'A5 R24, +1/4" to module, -8" for the wider D1)'),
     Arc('A5', 24, 60, 'R', 'NE bump to east wall',
         change='R20 -> R24 (48"/32" tube forms); east wall line unchanged'),
     Line('E', SOLVE, 'East wall (living / bedroom)'),
@@ -158,8 +160,12 @@ OPENINGS = [
     Opening('W1', 'N', 'start', fi(0, 8), fi(6, 0), sill=40, head=80, label='W1',
             note='24" deep counter, top @ 42" AFF, 2" inside interior face',
             change='RO sill 40" AFF; add counter; 8" west (16" pier to D1)'),
-    Opening('D1', 'N', 'start', fi(1, 4) + fi(6, 8), fi(3, 6), kind='door', sill=0, head=80,
-            label='D1 entry'),
+    Opening('D1', 'N', 'start', fi(8, 0), fi(4, 2), kind='door', sill=0, head=80,
+            label='D1 entry', hand='LH', swing='in', leaf=fi(3, 6),
+            cast=(2.0, 3.5),
+            note='4\'-0" between poured jamb columns (latch-side pour 2" flush '
+                 'with block module), hinge-side pour 3.5" -> 44.5" RO for a 42" door',
+            change='3\'-6" RO -> 4\'-2" masonry / 3\'-8 1/2" RO with cast jambs'),
     Opening('RW1', 'B', 'center', 0, 24, kind='round', label='24" round fixed',
             note='centered on flat; high: top ~12-16" below interior ceiling; '
                  'block wall now: opening + support detailed at its elevation',
