@@ -593,12 +593,16 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
             phm = ph + sg * math.radians(e.sweep) / 2
             rr = e.r + 12 if e.turn == 'R' else e.r - t - 12
             p = (g['c'][0] + rr * math.cos(phm), g['c'][1] + rr * math.sin(phm))
-            v.text(p, f'{e.id} R{e.r:g}', size=9, fill='#6b5a2a', dy=3)
+            if clean or e.id not in dict(getattr(design, 'ANGLE_DIMS', ())):
+                v.text(p, f'{e.id} R{e.r:g}', size=9, fill='#6b5a2a', dy=3)
             v.add(f'<g stroke="#6b5a2a" stroke-width="0.6">'
                   f'<line x1="{v.X(g["c"][0]) - 4:.1f}" y1="{v.Y(g["c"][1]):.1f}" '
                   f'x2="{v.X(g["c"][0]) + 4:.1f}" y2="{v.Y(g["c"][1]):.1f}"/>'
                   f'<line x1="{v.X(g["c"][0]):.1f}" y1="{v.Y(g["c"][1]) - 4:.1f}" '
                   f'x2="{v.X(g["c"][0]):.1f}" y2="{v.Y(g["c"][1]) + 4:.1f}"/></g>')
+
+    if not clean:
+        draw_angle_dims(v, m)
 
     # stake points
     kp = stake_points(m)
@@ -881,6 +885,44 @@ def circle_overlap(m: Model, c, r):
     (0 = clear; tangency counts as clear)."""
     d = min(seg_dist(c, a, b) for a, b in room_obstacles(m))
     return max(0.0, r - d) if r - d > 1e-6 else 0.0
+
+
+def angle_dims(m: Model):
+    """design.ANGLE_DIMS: [(arc id, center, (phi0, phi1) radians, dim radius,
+    sweep deg)].  The dimension arc is `off` outside the block face."""
+    out = []
+    for aid, off in getattr(design, 'ANGLE_DIMS', ()):
+        e, g = m.by_id[aid], m.geo[aid]
+        c = g['c']
+        ph0 = math.atan2(g['p0'][1] - c[1], g['p0'][0] - c[0])
+        ph1 = math.atan2(g['p1'][1] - c[1], g['p1'][0] - c[0])
+        sg = -1 if e.turn == 'R' else 1
+        ph1 = ph0 + sg * math.radians(e.sweep)   # unwrapped
+        rd = e.r + off
+        out.append((aid, c, (ph0, ph1), rd, e.sweep))
+    return out
+
+
+def draw_angle_dims(v: Svg, m: Model, col: str = '#6b5a2a'):
+    """Angular dimensions of the arcs in design.ANGLE_DIMS: radial
+    extension lines through the two tangent points, a dimension arc with
+    architectural ticks, the sweep in degrees."""
+    for aid, c, (ph0, ph1), rd, sweep in angle_dims(m):
+        r = m.by_id[aid].r
+        P = lambda rr, ph: (c[0] + rr * math.cos(ph), c[1] + rr * math.sin(ph))
+        for ph in (ph0, ph1):
+            v.pline([c, P(r, ph)], stroke=col, sw=0.4, extra='stroke-dasharray="3 2"')
+            v.pline([P(r + 3, ph), P(rd + 5, ph)], stroke=col, sw=0.5)
+            q, a = P(rd, ph), ph + math.pi / 4     # tick across the arc
+            v.pline([(q[0] - 3 * math.cos(a), q[1] - 3 * math.sin(a)),
+                     (q[0] + 3 * math.cos(a), q[1] + 3 * math.sin(a))],
+                    stroke=col, sw=1.1)
+        n = max(8, int(abs(ph1 - ph0) / math.radians(3)))
+        v.pline([P(rd, ph0 + (ph1 - ph0) * k / n) for k in range(n + 1)],
+                stroke=col, sw=0.7)
+        phm = (ph0 + ph1) / 2
+        v.text(P(rd + 3, phm), f'{aid} R{r:g}  {sweep:.2f}\u00b0', size=8, fill=col,
+               weight='bold', rot=upright(math.degrees(phm) + 90), dy=3, halo=True)
 
 
 def draw_temp_circles(v: Svg, m: Model, size: float = 9):

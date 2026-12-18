@@ -1094,3 +1094,26 @@ def test_ne_8in_west_a7_r24_bd_solved():
     assert p['P-MB-N'].pts[0][0] + p['P-MB-N'].t / 2 == pytest.approx(208)
     he, hb = p['P-HALL-E'], p['P-HB-E']
     assert (hb.pts[0][0] - hb.t / 2) - (he.pts[0][0] + he.t / 2) == pytest.approx(90)
+
+
+def test_angle_dims_a5_a6_a7():
+    """Course 1 / 2 plans dimension the A5, A6 and A7 sweeps; the dimension
+    arc spans exactly the arc's tangent points; the rooms view has none."""
+    import gen_cmu
+    m = Model(design)
+    ad = {aid: (c, ph, rd, sw) for aid, c, ph, rd, sw in gen_cmu.angle_dims(m)}
+    assert set(ad) == {'A5', 'A6', 'A7'}
+    for aid, (c, (ph0, ph1), rd, sw) in ad.items():
+        g = m.geo[aid]
+        assert sw == m.by_id[aid].sweep
+        assert math.degrees(abs(ph1 - ph0)) == pytest.approx(sw)
+        for ph, p in ((ph0, g['p0']), (ph1, g['p1'])):
+            r = m.by_id[aid].r
+            assert (c[0] + r * math.cos(ph), c[1] + r * math.sin(ph)) == \
+                pytest.approx(p, abs=1e-9)
+        assert rd > m.by_id[aid].r
+    for course in (1, 2):
+        svg = gen_cmu.draw_plan_letter(m, course)
+        for s in ('A5 R24  60.00°', 'A6 R24  68.62°', 'A7 R24  51.38°'):
+            assert s in svg
+    assert '68.62°' not in gen_cmu.draw_plan_letter(m, 1, clean=True)

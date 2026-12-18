@@ -300,6 +300,10 @@ PARTITIONS = [
 
 # TEMPORARY marks on the rooms view: circles of diameter d tangent to the
 # room-side faces of two partition legs (partition id, leg index along pts).
+# Angular dimensions (arc sweep) on the course 1 / 2 plans: (arc id,
+# dimension-arc radius past the exterior block face).
+ANGLE_DIMS = (('A5', 22), ('A6', 22), ('A7', 9))
+
 TEMP_CIRCLES = [
     dict(label='5\'-0" turning circle', d=60.0, room='MASTER BATH',
          tangent=(('P-MB-N', 1), ('P-MB-N', 2))),      # N wall, E (diagonal) wall
