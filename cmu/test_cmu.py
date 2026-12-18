@@ -775,3 +775,34 @@ def test_plan_roof_edge_closed_and_labels_clear():
         p = m.pt(lid, g['L'] / 2, 0)
         edge = gen_cmu.ray_hit(p, (-g['n'][0], -g['n'][1]), segs)
         assert off - edge >= 5, lid            # label clear of the edge
+
+
+def test_elevation_letter_sheets():
+    """One letter-landscape PDF per projected view: the elevation fills the
+    drawing area (right of the info column) inside 1/2" margins, no title
+    on the drawing, the info column fits, and the files are written."""
+    import os
+    import fitz
+    import gen_elev
+    m = Model(design)
+    gen_elev.write_letters(m)
+    for name in gen_elev.VIEWS:
+        info = {}
+        svg = gen_elev.draw_elev_letter(m, name, info)
+        x0, y0, x1, y1 = info['draw']
+        a0, b0, a1, b1 = info['area']
+        assert a0 - 1e-6 <= x0 and x1 <= a1 + 1e-6 and b0 - 1e-6 <= y0 and y1 <= b1 + 1e-6
+        assert (abs((x1 - x0) - (a1 - a0)) < 1e-6 or abs((y1 - y0) - (b1 - b0)) < 1e-6)
+        assert a0 >= 36 and a1 <= 792 - 36 + 1e-6 and b1 <= 612 - 36 + 1e-6
+        assert info['col_bottom'] < 612 - 36 - 12
+        assert f'{name} ELEVATION' in svg and svg.count('ELEVATION') == 1
+        assert 'T.O. roof' in svg or 'U/S panel' in svg
+        assert 'stucco face to face' in svg and 'eave to eave' in svg
+        p = os.path.join(gen_elev.OUT, f'cmu_elev_{name.lower()}_letter.pdf')
+        pg = fitz.open(p)[0]
+        assert (pg.rect.width, pg.rect.height) == (792, 612)
+        txt = pg.get_text()
+        assert f'{name} ELEVATION' in txt
+    i = {}
+    gen_elev.draw_elev_letter(m, 'SOUTH', i)
+    assert 'W3-MB' in i['openings'] and 'S' in i['runs']

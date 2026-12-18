@@ -1,4 +1,5 @@
-"""Exterior elevations of the CMU design: cmu/out/cmu_elevations.svg / .pdf
+"""Exterior elevations of the CMU design: cmu/out/cmu_elevations.svg / .pdf,
+plus one letter-landscape sheet per view: cmu/out/cmu_elev_<view>_letter.pdf
 
     python cmu/gen_elev.py        (also run by gen_cmu.py)
 
@@ -29,7 +30,8 @@ sys.path.insert(0, HERE)
 
 import design                                    # noqa: E402
 from cmu_model import MOD, Arc, Line, Model, fmt_fi   # noqa: E402
-from gen_cmu import arc_pts, offset_outline, roof_outline   # noqa: E402
+from gen_cmu import (LETTER_H, LETTER_MARGIN, LETTER_W, arc_pts,   # noqa: E402
+                     offset_outline, roof_outline, svg_bbox, wrap)
 
 OUT = os.path.join(HERE, 'out')
 PAGE_W, PAGE_H = 1224, 792        # 17 x 11 in at 72 px/in
@@ -59,8 +61,9 @@ VIEWS = {                     # name: (direction from building toward viewer)
 
 
 class Sheet:
-    def __init__(self):
+    def __init__(self, w=PAGE_W, h=PAGE_H):
         self.el = []
+        self.w, self.h = w, h
 
     def add(self, s):
         self.el.append(s)
@@ -84,8 +87,8 @@ class Sheet:
                  f'{escape(s)}</text>')
 
     def svg(self):
-        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{PAGE_W}" '
-                f'height="{PAGE_H}" viewBox="0 0 {PAGE_W} {PAGE_H}">\n'
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" '
+                f'height="{self.h}" viewBox="0 0 {self.w} {self.h}">\n'
                 f'<rect width="100%" height="100%" fill="#fff"/>\n'
                 + '\n'.join(self.el) + '\n</svg>\n')
 
@@ -140,7 +143,7 @@ def lerp(a, b, t):
     return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
 
 
-def draw_view(sh: Sheet, v: View):
+def draw_view(sh: Sheet, v: View, title: bool = True):
     m = v.m
     d = design
     # roof (filled first; walls in front cover its far, lower parts):
@@ -206,6 +209,8 @@ def draw_view(sh: Sheet, v: View):
     sh.line([(xa, v.oy), (xb, v.oy)], stroke='#333', sw=0.8,
             extra='stroke-dasharray="6 3"')
     sh.text(xa, v.oy + 11, 'FF 0\'-0"', size=8, fill='#333')
+    if not title:
+        return
     sh.text(v.ox, v.oy + 30, f'{v.name} ELEVATION', size=12, weight='bold')
     sh.text(v.ox + 150, v.oy + 30, '3/16" = 1\'-0"  (viewed from plan '
             f'{v.name.lower()}, sheet axes)', size=8, fill='#444')
@@ -268,8 +273,8 @@ def draw_facet(sh: Sheet, v: View, f):
     pa, pb = f['pa'], f['pb']
     ta, tb = m.tie_top(pa), m.tie_top(pb)
     wall = [v.P(pa, 0), v.P(pb, 0), v.P(pb, tb), v.P(pa, ta)]
-    if f['mat'] == 'CIP':
-        sh.poly(wall, fill=C_CIP, stroke='none')
+    if f['mat'] == 'CIP':          # stroked in its fill: no seams between facets
+        sh.poly(wall, fill=C_CIP, stroke=C_CIP, sw=0.4)
         sh.line([v.P(pa, ta), v.P(pb, tb)], stroke='#555', sw=0.5)
         sh.line([v.P(pa, 0), v.P(pb, 0)], stroke='#000', sw=0.8)
         return
@@ -552,6 +557,189 @@ def draw(m: Model) -> str:
     return sh.svg()
 
 
+def seen(v: View, f):
+    """Facet faces the viewer."""
+    return f['nrm'][0] * v.d[0] + f['nrm'][1] * v.d[1] > 1e-6
+
+
+def view_extents(m: Model, v: View):
+    """(roof eave to eave, stucco face to face) horizontal extents in the
+    view: ((h0, h1), (h0, h1)) in plan inches along the viewer's right."""
+    rh = [v.h(p) for p in roof_outline(m)]
+    wh = [v.h(p) for f in facets(m) for p in (f['pa'], f['pb'])]
+    return (min(rh), max(rh)), (min(wh), max(wh))
+
+
+def hdim(sh: Sheet, v: View, h0, h1, y, label, ext_from=None):
+    """Horizontal dimension under the view at sheet y, with ticks and light
+    extension lines up to ext_from (sheet y) when given."""
+    xa, xb = v.ox + (h0 - v.x0) * v.k, v.ox + (h1 - v.x0) * v.k
+    sh.line([(xa, y), (xb, y)], stroke=C_DIM, sw=0.6)
+    for x in (xa, xb):
+        sh.line([(x - 3, y + 3), (x + 3, y - 3)], stroke=C_DIM, sw=0.9)
+        if ext_from is not None:
+            sh.line([(x, ext_from + 2), (x, y + 3)], stroke=C_DIM, sw=0.3,
+                    extra='stroke-dasharray="2 2"')
+    sh.text((xa + xb) / 2, y - 2.5, label, size=7, anchor='middle', fill=C_DIM,
+            weight='bold')
+
+
+LETTER_COL = 150          # pt: info column on the left of the letter sheets
+
+
+def draw_elev_letter(m: Model, name: str, info: dict | None = None) -> str:
+    """Letter landscape sheet for one projected view: the elevation (with
+    its roof-height and overall dimensions) scaled uniformly to fill the
+    space right of an information column, inside 1/2" margins."""
+    d = design
+    v = View(m, name, VIEWS[name], 0.0, 0.0, 1.0)     # plan inches as units
+    body = Sheet()
+    draw_view(body, v, title=False)
+    (r0, r1), (w0, w1) = view_extents(m, v)
+    hdim(body, v, w0, w1, 20, f'{fmt_fi(w1 - w0)} stucco face to face', ext_from=0)
+    hdim(body, v, r0, r1, 38, f'{fmt_fi(r1 - r0)} roof, eave to eave')
+    bx0, by0, bx1, by1 = svg_bbox(body.el)
+    pad = 4
+    bx0, by0, bx1, by1 = bx0 - pad, by0 - pad, bx1 + pad, by1 + pad
+    M, gap = LETTER_MARGIN, 10
+    ax = M + LETTER_COL + gap
+    aw, ah = LETTER_W - M - ax, LETTER_H - 2 * M
+    k = min(aw / (bx1 - bx0), ah / (by1 - by0))
+    pw, ph = (bx1 - bx0) * k, (by1 - by0) * k
+    ox, oy = ax + (aw - pw) / 2, M + (ah - ph) / 2
+    sh = Sheet(LETTER_W, LETTER_H)
+    sh.add(f'<g transform="translate({ox:.3f},{oy:.3f}) scale({k:.6f}) '
+           f'translate({-bx0:.3f},{-by0:.3f})">')
+    sh.el += body.el
+    sh.add('</g>')
+    # information column
+    x, cw = M, LETTER_COL
+    sh.line([(ax - gap / 2, M), (ax - gap / 2, LETTER_H - M)], stroke='#bbb', sw=0.4)
+    y = M
+
+    def text(s, size, weight='normal', fill='#111', dx=0.0, lead=1.25):
+        nonlocal y
+        for ln in wrap(s, size, cw - dx):
+            y += size * lead
+            sh.text(x + dx, y, ln, size=size, weight=weight, fill=fill)
+
+    def head(s):
+        nonlocal y
+        y += 7
+        text(s, 7.5, 'bold')
+        y += 1
+
+    text(f'{name} ELEVATION', 13, 'bold')
+    text('CMU ADU, exterior', 7, 'bold', fill='#444')
+    y += 2
+    text(f'Viewed from plan {name.lower()} (sheet axes, not true north). '
+         'Heights from finished floor, FF = 0\'-0".', 5.5, fill='#444')
+    real = 72 / k                                   # real inches per paper inch
+    text(f'Scale 1:{real:.0f} on letter paper (use the scale bar).', 5.5,
+         fill='#444')
+    y += 9
+    seg = 12 * k * 2                                # 2 ft
+    for i in range(5):
+        sh.add(f'<rect x="{x + i * seg:.2f}" y="{y:.2f}" width="{seg:.2f}" '
+               f'height="3" fill="{"#333" if i % 2 == 0 else "#fff"}" '
+               'stroke="#333" stroke-width="0.4"/>')
+    for i in (0, 5):
+        sh.text(x + i * seg, y - 1.5, f"{2 * i}'", size=5, anchor='middle')
+    y += 4
+
+    hi, lo = roof_extremes(m)
+    ring0 = offset_outline(m, 0)
+    tlo = min(m.tie_top(p) for p in ring0)
+    thi = max(m.tie_top(p) for p in ring0)
+    beam = getattr(d, 'S_WALL_TIE', d.TIE_MIN)
+    head('HEIGHTS (from FF)')
+    for s in (f'Top of roof (seam), N edge: {fmt_fi(hi[1])}',
+              f'Underside of roof panel, lowest (S2 / BD eave corner, A6): '
+              f'{fmt_fi(lo[1])}',
+              f'Tie-beam top at the exterior block face: {fmt_fi(tlo)} low (A6) '
+              f'to {fmt_fi(thi)} high (B)',
+              f'S wall: block {fmt_fi(d.S_WALL_CMU)} (10 courses) + {fmt_fi(beam)} '
+              f'CIP tie beam = {fmt_fi(d.S_WALL_CMU + beam)}',
+              f'Tie beam {d.TIE_MIN:g}" min. elsewhere; block steps at 8" '
+              'module joints, beam fills to the roof plane'):
+        text('- ' + s, 6, dx=0)
+    head('ROOF')
+    build = ' + '.join(f'{t:g}" {n}' for n, t in d.ROOF_LAYERS)
+    for s in (f'{d.ROOF_SLOPE * 12:g}:12 monoslope rising to plan north',
+              f'Panel {build} = {d.ROOF_PANEL:g}", standing-seam metal '
+              f'(~{d.ROOF_SEAM:g}" seams)',
+              f'Overhang {d.ROOF_OVERHANG:g}" past the stucco; N edge straight '
+              f'across N; S edge straight over to BD'
+              + ('; sharp eave corners' if getattr(d, 'ROOF_SHARP', False) else '')):
+        text('- ' + s, 6)
+    head('OVERALL (this view)')
+    text(f'- Roof, eave to eave: {fmt_fi(r1 - r0)}', 6)
+    text(f'- Walls, stucco face to face: {fmt_fi(w1 - w0)}', 6)
+    fs = [f for f in facets(m) if seen(v, f) and f['lid']]
+    runs = []
+    for f in sorted(fs, key=lambda f: v.h(lerp(f['pa'], f['pb'], 0.5))):
+        if f['lid'] not in runs:
+            runs.append(f['lid'])
+    head('WALLS SEEN (left to right)')
+    text('; '.join(f'{lid} {fmt_fi(m.geo[lid]["L"])}' for lid in runs)
+         + ' (block face lengths)', 6)
+    ops = [o for o in m.openings if o.run in runs and o.kind != 'penetration']
+    ops.sort(key=lambda o: v.h(m.pt(o.run, sum(m.ro_s[o.id]) / 2, 0)))
+    if ops:
+        head('OPENINGS SEEN (left to right)')
+        for o in ops:
+            r0_, r1_ = m.ro_s[o.id]
+            sill = o.sill or 0.0
+            hd = m.frame_head(o) if o.head is not None else sill
+            kind = 'high window' if o.high else o.kind
+            lint = next((bl['id'] for bl in m.beam_lintels if o.id in bl['over']), None)
+            li = next((li['id'] for li in m.lintels if o.id in li['over']), None)
+            extra = (f'; tie beam {lint} is the lintel' if lint else
+                     f'; precast lintel {li}' if li else
+                     '; tie beam is the lintel' if o.high else '')
+            text(f'- {o.id} ({o.run}) {kind}: {fmt_fi(r1_ - r0_)} x '
+                 f'{fmt_fi(hd - sill)} RO, sill {fmt_fi(sill)}, head {fmt_fi(hd)}'
+                 + extra, 6)
+    head('LEGEND')
+    for c, s in ((C_TIE, 'CIP tie beam'), (C_CIP, 'CIP wall / jamb pour'),
+                 (C_WALL, 'CMU (joints light grey)'), (C_ROOF, 'roof panel'),
+                 (C_METAL, 'standing-seam metal')):
+        sh.add(f'<rect x="{x:.2f}" y="{y + 2:.2f}" width="11" height="6" '
+               f'fill="{c}" stroke="#333" stroke-width="0.4"/>')
+        sh.text(x + 15, y + 7.5, s, size=6)
+        y += 9
+    sh.line([(x, y + 5), (x + 11, y + 5)], stroke=C_LINTEL, sw=0.8,
+            extra='stroke-dasharray="3 2"')
+    sh.text(x + 15, y + 7.5, 'precast lintel', size=6)
+    y += 9
+    sh.line([(x, y + 5), (x + 11, y + 5)], stroke=C_HIGH, sw=1.2)
+    sh.text(x + 15, y + 7.5, 'high window (head at the tie beam)', size=6)
+    y += 9
+    sh.line([(x, y + 5), (x + 11, y + 5)], stroke=C_DIM, sw=0.8)
+    sh.text(x + 15, y + 7.5, 'dimensions (green)', size=6)
+    y += 9
+    sh.text(x, LETTER_H - M, 'Generated by cmu/gen_elev.py from cmu/design.py.',
+            size=5, fill='#777')
+    if info is not None:                            # layout, for the tests
+        info.update(k=k, draw=(ox, oy, ox + pw, oy + ph), area=(ax, M, ax + aw, M + ah),
+                    col_bottom=y, runs=runs, openings=[o.id for o in ops])
+    return sh.svg()
+
+
+def write_letters(m: Model):
+    """cmu_elev_<view>_letter.pdf, one per projected view."""
+    import fitz
+    out = []
+    for name in VIEWS:
+        svg = draw_elev_letter(m, name)
+        doc = fitz.open('svg', svg.encode('utf-8'))
+        pdf = fitz.open('pdf', doc.convert_to_pdf())
+        p = os.path.join(OUT, f'cmu_elev_{name.lower()}_letter.pdf')
+        pdf.save(p)
+        out.append(p)
+    return out
+
+
 def write(m: Model | None = None):
     import fitz
     m = m or Model(design)
@@ -563,6 +751,7 @@ def write(m: Model | None = None):
     doc = fitz.open('svg', svg.encode('utf-8'))
     pdf = fitz.open('pdf', doc.convert_to_pdf())
     pdf.save(os.path.join(OUT, 'cmu_elevations.pdf'))
+    write_letters(m)
     return p
 
 
