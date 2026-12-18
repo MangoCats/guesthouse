@@ -1151,6 +1151,12 @@ def test_titleblock_11x17(tmp_path):
         doc = fitz.open(p)
         pg = doc[0]
         assert (pg.rect.width, pg.rect.height) == (1224, 792)
+        assert tb.DRAW.width == 12 * 72                       # 12.000" drawing area
+        assert not any(s['text'].strip() in list('12345678ABCD')   # no zone labels
+                       for b in pg.get_text('dict')['blocks'] for ln in b.get('lines', ())
+                       for s in ln['spans'] if s['size'] == 8
+                       and not tb.STRIP.contains(fitz.Point(s['origin']))
+                       and not tb.DRAW.contains(fitz.Point(s['origin'])))
         assert tb.min_font_pt(doc) >= 8 - 1e-6
         spans = [s for b in pg.get_text('dict')['blocks'] for ln in b.get('lines', ())
                  for s in ln['spans'] if s['text'].strip()
@@ -1160,7 +1166,7 @@ def test_titleblock_11x17(tmp_path):
         for s in spans:
             if s['text'] not in 'MangoCats':
                 assert s['color'] == 0, s['text']
-        # the format itself (frame, zones, strip) fills nothing big; the
+        # the format itself (border, strip) fills nothing big; the
         # drawing area holds the drawing's own wall fills
         big = [d for d in pg.get_drawings() if d.get('fill') and d['fill'] != (1, 1, 1)
                and not tb.DRAW.contains(d['rect'])

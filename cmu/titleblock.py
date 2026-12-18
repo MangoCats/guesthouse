@@ -1,4 +1,4 @@
-"""Standard 11x17 (tabloid) landscape sheet: border, zone grid and a
+"""Standard 11x17 (tabloid) landscape sheet: a bold border and a
 MangoCats title strip, for the CMU drawings (plans, elevations, roof,
 overlays, furnished plans).
 
@@ -11,12 +11,11 @@ Rules the format keeps:
   * no filled backgrounds: the paper stays white.
 
 Layout (points, 72 / in; page 1224 x 792):
-  trim frame   1" binding margin left, 1/2" top / right / bottom
-  zone band    12 pt inside the frame: columns 1-8, rows A-D (8 pt)
-  title strip  2.75" wide on the right, full height:
+  border       bold, 1" binding margin left, 1/2" top / right / bottom
+  title strip  3.50" wide on the right, full height:
                company | project | notes (free) | revisions | fields |
                sheet title | sheet number
-  drawing area the rest: 12.42" x 9.67"
+  drawing area the rest: 12.000" x 10.000"
 
 Use:
     doc = fitz.open()
@@ -37,16 +36,13 @@ BRAND = os.path.join(HERE, 'brand')
 PAGE_W, PAGE_H = 1224.0, 792.0           # 17 x 11 in, landscape
 MIN_PT = 8.0                              # smallest text allowed, printed
 M_BIND, M = 72.0, 36.0                    # binding (left) margin, others
-ZONE = 12.0                               # zone band width
-COLS, ROWS = 8, 'ABCD'
-STRIP_W = 198.0                           # 2.75" title strip
+DRAW_W = 12.0 * 72                        # drawing area exactly 12.000" wide
 PAD = 5.0
 
 FRAME = fitz.Rect(M_BIND, M, PAGE_W - M, PAGE_H - M)
-INNER = fitz.Rect(FRAME.x0 + ZONE, FRAME.y0 + ZONE,
-                  FRAME.x1 - ZONE, FRAME.y1 - ZONE)
-STRIP = fitz.Rect(INNER.x1 - STRIP_W, INNER.y0, INNER.x1, INNER.y1)
-DRAW = fitz.Rect(INNER.x0, INNER.y0, STRIP.x0, INNER.y1)
+STRIP_W = FRAME.width - DRAW_W            # 3.50" title strip
+STRIP = fitz.Rect(FRAME.x1 - STRIP_W, FRAME.y0, FRAME.x1, FRAME.y1)
+DRAW = fitz.Rect(FRAME.x0, FRAME.y0, STRIP.x0, FRAME.y1)
 
 BLACK = (0, 0, 0)
 ACCENT = (0x80 / 255, 0, 0)               # MangoCats maroon (#800000)
@@ -192,7 +188,7 @@ def _wordmark(pen, r):
 
 
 def new_sheet(doc, fields=None):
-    """Add an 11x17 landscape page with the border, zones and title strip
+    """Add an 11x17 landscape page with the border and title strip
     filled from `fields` (see DEFAULTS).  Returns dict(page, draw, notes):
     the drawing area and the free notes rectangle in the strip."""
     f = dict(DEFAULTS, **(fields or {}))
@@ -201,27 +197,7 @@ def new_sheet(doc, fields=None):
     page = doc.new_page(width=PAGE_W, height=PAGE_H)
     pen = _Pen(page)
 
-    # frame, zone band, zone ticks and labels
-    pen.rect(FRAME, 1.6)
-    pen.rect(INNER, 0.6)
-    cw = INNER.width / COLS
-    rh = INNER.height / len(ROWS)
-    for i in range(COLS):
-        xm = INNER.x0 + (i + 0.5) * cw
-        for y in (FRAME.y0 + ZONE - 3, FRAME.y1 - 3):
-            pen.text((xm, y), str(i + 1), MIN_PT, align='center')
-        if i:
-            x = INNER.x0 + i * cw
-            pen.line((x, FRAME.y0), (x, INNER.y0), 0.6)
-            pen.line((x, INNER.y1), (x, FRAME.y1), 0.6)
-    for j, ch in enumerate(ROWS):
-        ym = INNER.y0 + (j + 0.5) * rh + 3
-        for x in (FRAME.x0 + ZONE / 2, FRAME.x1 - ZONE / 2):
-            pen.text((x, ym), ch, MIN_PT, align='center')
-        if j:
-            y = INNER.y0 + j * rh
-            pen.line((FRAME.x0, y), (INNER.x0, y), 0.6)
-            pen.line((INNER.x1, y), (FRAME.x1, y), 0.6)
+    pen.rect(FRAME, 1.6)                                   # bold border
 
     # title strip, top down
     pen.line((STRIP.x0, STRIP.y0), (STRIP.x0, STRIP.y1), 1.2)
