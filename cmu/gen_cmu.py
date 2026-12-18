@@ -59,6 +59,7 @@ class Svg:
         self.W = self.plan_w + PANEL_W
         self.H = self.plan_h + self.top
         self.out = []
+        self.marks = True                        # change marking (magenta / Δ)
 
     def X(self, x):
         return (x - self.x0) * S
@@ -395,7 +396,7 @@ def draw_plan_letter(m: Model, course: int, clean: bool = False) -> str:
              'dashed brown L# beam: tie beam is the lintel']
     if clean:
         lines = [ln for ln in lines if not ln.startswith(
-            ('red dashed', 'blue ticks', 'dashed grey', 'K#'))]
+            ('Δ', 'red dashed', 'blue ticks', 'dashed grey', 'K#'))]
         lines.append('green: clear room dimensions, block face / partition '
                      'face to face (doorways counted as wall)')
     for lbl in lines:
@@ -429,6 +430,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False):
     points.  clean: no footing outline, module rulers, stake points, window
     labels or removed-wall markup; room dimensions instead."""
     t = m.t
+    v.marks = not clean               # magenta / Δ change marking
     # footing outline (dashed)
     fo = (design.FOOTING_W - t) / 2
     for n in (-fo, t + fo) if not clean else ():
@@ -451,7 +453,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False):
     for it in m.items:
         s0, s1 = m.item_span(it)
         pts = band(m, it.run, s0, s1, it.n0, it.n1)
-        col = C_CHANGE if it.change else '#666'
+        col = C_CHANGE if it.change and v.marks else '#666'
         v.poly(pts, fill='#fff', stroke=col, sw=0.9,
                extra='stroke-dasharray="4 2"')
         n_lbl = it.n1 + 18 if it.n0 < 0 < it.n1 else (it.n0 + it.n1) / 2
@@ -570,7 +572,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False):
         mid = m.pt(ln.id, L / 2, -20)
         rot = upright(g['h'])
         flag = run_flag(m, ln, course)
-        col = C_CHANGE if ln.change else '#0b3d91'
+        col = C_CHANGE if ln.change and v.marks else '#0b3d91'
         if L < 100:     # short run: compact label, details in the table
             v.text(m.pt(ln.id, L / 2, -13), f'{ln.id} {fmt_fi(L)}', size=9,
                    rot=rot, fill=col, weight='bold', dy=3)
@@ -605,9 +607,10 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False):
 
     # rooms
     for r in design.ROOMS:
-        v.text((r.x, r.y), r.name, size=11, fill='#777', weight='bold')
+        v.text((r.x, r.y), r.name, size=ROOM_LABEL_CLEAN if clean else 11,
+               fill='#777', weight='bold')
     if clean:
-        draw_room_dims(v, m)
+        draw_room_dims(v, m, ROOM_LABEL_CLEAN, ROOM_DIM_CLEAN)
 
     # north arrow (plan north) and scale bar
     v.deco_from = len(v.out)          # letter sheet redraws these itself
@@ -655,7 +658,8 @@ def draw_partition(v: Svg, p):
     cuts.append(cum[-1])
     style = {'removed': ('#d33', 'stroke-dasharray="6 4"'),
              'question': ('#d97706', ''),
-             'changed': (C_CHANGE, '')}.get(p.status, ('#555', ''))
+             'changed': (C_CHANGE, '')}.get(p.status if v.marks or p.status != 'changed'
+                                            else '', ('#555', ''))
     for i in range(0, len(cuts), 2):
         s0, s1 = cuts[i], cuts[i + 1]
         if s1 - s0 < 0.1:
@@ -682,6 +686,7 @@ def draw_partition(v: Svg, p):
 
 
 C_ROOMDIM = '#0b5d3b'
+ROOM_LABEL_CLEAN, ROOM_DIM_CLEAN = 22, 18    # px: room view text sizes
 
 
 def room_obstacles(m: Model):
@@ -724,44 +729,122 @@ def ray_hit(p, u, segs):
     return best
 
 
-def room_dims(m: Model):
+def inside_ring(p, ring):
+    """p inside the closed polygon ring (even-odd)."""
+    n = 0
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        if (a[1] > p[1]) != (b[1] > p[1]):
+            if a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]) > p[0]:
+                n += 1
+    return n % 2 == 1
+
+
+def room_dims(m: Model, lsize: float = 11):
     """Clear room dimensions (block face / partition face to face) along
     each room's axes (Room.axis; plan east / north by default), measured on
     lines just off the room label: [(room, heading, p0, p1)].  Labels in
     parentheses (exterior) are skipped."""
     segs = room_obstacles(m)
+    ring = offset_outline(m, m.t)               # interior block face
     out = []
     for r in design.ROOMS:
         if r.name.startswith('('):
             continue
-        half = len(r.name) * 0.62 * 11 / S / 2      # half the label width, in
+        below = 0.5 * lsize / S + 7                  # w line under the label
         a = math.radians(r.axis)
         u1, u2 = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
-        p1 = (r.x - u2[0] * 9, r.y - u2[1] * 9)
-        p2 = (r.x + u1[0] * (half + 8), r.y + u1[1] * (half + 8))
-        for key, axis, p, u in (('w', r.axis, p1, u1), ('d', r.axis + 90, p2, u2)):
-            if key not in r.dims:
-                continue
+        p1 = (r.x - u2[0] * below, r.y - u2[1] * below)
+        p2 = label_box(r, lsize)[4]               # d line: through the label
+        x0, y0, x1, y1, _ = label_box(r, lsize)
+        above = (y1 - r.y) + 7                     # fallback: w line over it
+        p1b = (r.x + u2[0] * above, r.y + u2[1] * above)
+        side = (x1 - x0) / 2 + 5                   # d line beside the label
+        p2r = (p2[0] + u1[0] * side, p2[1] + u1[1] * side)
+        p2l = (p2[0] - u1[0] * side, p2[1] - u1[1] * side)
+
+        def span(p, u):
+            if not inside_ring(p, ring):
+                return None
             fwd = ray_hit(p, u, segs)
             back = ray_hit(p, (-u[0], -u[1]), segs)
-            if fwd is None or back is None:
+            return None if fwd is None or back is None else (back, fwd)
+
+        for key, axis, cands, u in (('w', r.axis, (p1, p1b), u1),
+                                    ('d', r.axis + 90, (p2r, p2l, p2), u2)):
+            if key not in r.dims:
+                continue
+            ref = span(p2, u) if key == 'd' else None
+            for p in cands:
+                sp = span(p, u)
+                if sp is None:
+                    continue
+                # beside the label only where it measures the same clear
+                # dimension as through the label
+                if key == 'd' and p is not p2 and (
+                        ref is None or abs(sum(sp) - sum(ref)) > 1 / 16):
+                    continue
+                back, fwd = sp
+                break
+            else:
                 continue
             out.append((r.name, axis, (p[0] - u[0] * back, p[1] - u[1] * back),
                         (p[0] + u[0] * fwd, p[1] + u[1] * fwd)))
     return out
 
 
-def draw_room_dims(v: Svg, m: Model):
-    for name, axis, a, b in room_dims(m):
+def label_box(r, lsize):
+    """Room label extent in plan inches: (x0, y0, x1, y1, center)."""
+    half = len(r.name) * 0.62 * lsize / S / 2
+    h = 0.72 * lsize / S
+    return (r.x - half - 1, r.y - 1, r.x + half + 1, r.y + h + 1,
+            (r.x, r.y + h / 2))
+
+
+def clip_out(a, b, box):
+    """Parts of segment a-b outside the axis-aligned box (x0, y0, x1, y1)."""
+    t0, t1 = 0.0, 1.0
+    d = (b[0] - a[0], b[1] - a[1])
+    for k, (lo, hi) in enumerate(((box[0], box[2]), (box[1], box[3]))):
+        if abs(d[k]) < 1e-12:
+            if not lo <= a[k] <= hi:
+                return [(a, b)]
+            continue
+        ta, tb = sorted(((lo - a[k]) / d[k], (hi - a[k]) / d[k]))
+        t0, t1 = max(t0, ta), min(t1, tb)
+    if t0 >= t1:
+        return [(a, b)]
+    P = lambda t: (a[0] + d[0] * t, a[1] + d[1] * t)
+    return [(a, P(t0)), (P(t1), b)]
+
+
+def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9):
+    rooms = {r.name: r for r in design.ROOMS}
+    ring = offset_outline(m, m.t)
+    for name, axis, a, b in room_dims(m, lsize):
         L = math.dist(a, b)
-        v.pline([a, b], stroke=C_ROOMDIM, sw=0.8)
+        parts = clip_out(a, b, label_box(rooms[name], lsize)[:4])
+        for p, q in parts:
+            v.pline([p, q], stroke=C_ROOMDIM, sw=0.8)
         for q in (a, b):                       # architectural ticks
             x, y = v.X(q[0]), v.Y(q[1])
             v.add(f'<line x1="{x - 4:.2f}" y1="{y + 4:.2f}" x2="{x + 4:.2f}" '
                   f'y2="{y - 4:.2f}" stroke="{C_ROOMDIM}" stroke-width="1.2"/>')
-        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-        v.text(mid, fmt_fi(L), size=9, fill=C_ROOMDIM, rot=upright(axis), dy=-3,
-               weight='bold', halo=True)
+        txt = fmt_fi(L)
+        tl = len(txt) * 0.55 * dsize / S + 4       # text length, plan inches
+        p, q = max(parts, key=lambda pq: math.dist(*pq))   # text on the longer
+        if math.dist(p, q) >= tl:
+            mid = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+        else:              # too short: past whichever end stays indoors
+            u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+            for e, sg in ((b, 1), (a, -1)):
+                mid = (e[0] + sg * u[0] * (tl / 2 + 3), e[1] + sg * u[1] * (tl / 2 + 3))
+                far = (e[0] + sg * u[0] * (tl + 3), e[1] + sg * u[1] * (tl + 3))
+                if inside_ring(mid, ring) and inside_ring(far, ring):
+                    break
+            v.pline([e, (e[0] + sg * u[0] * 3, e[1] + sg * u[1] * 3)],
+                    stroke=C_ROOMDIM, sw=0.8)
+        v.text(mid, txt, size=dsize, fill=C_ROOMDIM, rot=upright(axis),
+               dy=-3, weight='bold', halo=True)
 
 
 def draw_opening(v: Svg, m: Model, o, label: bool = True):
@@ -769,7 +852,7 @@ def draw_opening(v: Svg, m: Model, o, label: bool = True):
     lid = o.run
     j0, j1 = m.op_s[o.id]
     h = m.geo[lid]['h']
-    col = C_CHANGE if o.change else '#000'
+    col = C_CHANGE if o.change and v.marks else '#000'
     rot = upright(h)
     if o.kind == 'penetration':
         c = m.pt(lid, (j0 + j1) / 2, t / 2)
@@ -828,11 +911,11 @@ def draw_opening(v: Svg, m: Model, o, label: bool = True):
               f'{o.hand} {o.swing}swing'
     mo = (f' (MO {fmt_fi(o.width)}, cast {o.cast[0]:g}+{o.cast[1]:g})'
           if any(o.cast) else '')
-    lbl = f'{o.label}  {fmt_fi(o.ro)}{mo}{hs}' + ('  Δ' if o.change else '')
+    lbl = f'{o.label}  {fmt_fi(o.ro)}{mo}{hs}' + ('  Δ' if o.change and v.marks else '')
     n_lbl = t + 10 if o.kind != 'door' else (t + 10 if o.swing == 'out' else -44)
     if o.high and o.kind != 'round':      # overhead: compact, further inside
         lbl = f'{o.id} high {fmt_fi(o.ro)} | {o.sill:g}-{o.head:g}' + \
-              ('  Δ' if o.change else '')
+              ('  Δ' if o.change and v.marks else '')
         n_lbl = t + 36
     if label:
         v.text(m.pt(lid, (j0 + j1) / 2, n_lbl), lbl, size=9, fill=col, rot=rot,

@@ -471,8 +471,12 @@ def test_room_dimension_sheet():
     svg = gen_cmu.draw_plan_letter(m, 1, clean=True)
     full = gen_cmu.draw_plan_letter(m, 1)
     from html import escape
-    assert '>dimensions<' in svg and escape(fmt_fi(dims[('OFFICE', 0)])) in svg
+    assert 'dimensions</text>' in svg and escape(fmt_fi(dims[('OFFICE', 0)])) in svg
     for gone in ('REMOVED:', '>K1<', 'W3 office', 'stroke-dasharray="8 5"',
                  'stroke="#2b6cb0"'):
         assert gone in full and gone not in svg, gone
     assert 'D1 entry' in svg                       # door labels stay
+    # changes shown normally: no magenta, no delta marks; big room text
+    assert '#c2189b' in full and 'Δ' in full
+    assert '#c2189b' not in svg and 'Δ' not in svg
+    assert 'font-size="22"' in svg and 'font-size="18"' in svg
