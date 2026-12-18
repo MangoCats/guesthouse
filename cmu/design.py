@@ -364,9 +364,11 @@ FIXTURES = [
     # living
     # sofa: IKEA Stockholm 3-seat, 83 1/8" W x 34 5/8" D, seat 62 1/4" W x
     # 23 1/4" D; faces square to the E wall (front heading 30, its long side
-    # parallel to E): back corner 6 3/4" east of the open D1 leaf, 14 5/8"
-    # in front to the ottoman, clear of the lamp and the daybed
-    dict(kind='sofa', at=('xy', 231.1, 262.75), face=30, w=SOFA_W, d=SOFA_D,
+    # parallel to E), moved 2" forward then along its length until its NW
+    # end is 8" from the N / NB inside corner (208, 320): back corner 2 3/4"
+    # east of the open D1 leaf, 12 5/8" in front to the ottoman, 12 1/4" to
+    # the lamp base, clear of the daybed
+    dict(kind='sofa', at=('xy', 227.048, 273.768), face=30, w=SOFA_W, d=SOFA_D,
          seat=SOFA_SEAT, seats=3, label=f'SOFA 83 1/8 x 34 5/8'),
     dict(kind='armchair', at=('xy', 260.7, 341.5), face=-90, w=24, d=24),
     dict(kind='ottoman', at=('xy', 260.7, 305.5), w=22, d=22),

@@ -939,12 +939,22 @@ def test_living_sofa_stockholm_square_to_e():
     pts = L.pts([(-hw, 0), (hw, 0), (hw, d), (-hw, d)])
     # D1 leaf open at x = 188.5 (hinge jamb): sofa entirely east of it
     assert min(p[0] for p in pts) > 188.5
-    # ottoman: sofa front edge >= 14" from its nearest corner
+    # 8" from the north interior walls: the N / NB inside corner (208, 320)
+    # is the nearest point, and it is 8" off the sofa's NW end edge
+    e = [(pts[i], pts[(i + 1) % 4]) for i in range(4)]
+
+    def sd(p, a_, b_):
+        dx, dy = b_[0] - a_[0], b_[1] - a_[1]
+        t_ = max(0, min(1, ((p[0] - a_[0]) * dx + (p[1] - a_[1]) * dy) / (dx * dx + dy * dy)))
+        return math.hypot(p[0] - a_[0] - t_ * dx, p[1] - a_[1] - t_ * dy)
+    assert min(sd((208, 320), a_, b_) for a_, b_ in e) == pytest.approx(8, abs=0.01)
+    assert all(p[1] < 320 - 8 + 1e-6 or p[0] > 208 + 8 - 1e-6 for p in pts)
+    # ottoman: sofa front edge >= 12" from its nearest corner
     ot = next(x for x in design.FIXTURES if x['kind'] == 'ottoman')
     cx, cy = ot['at'][1], ot['at'][2]
     h = ot['w'] / 2
     for q in ((cx - h, cy - h), (cx - h, cy + h), (cx + h, cy - h), (cx + h, cy + h)):
-        assert (q[0] - o[0]) * fv[0] + (q[1] - o[1]) * fv[1] - d >= 14
+        assert (q[0] - o[0]) * fv[0] + (q[1] - o[1]) * fv[1] - d >= 12
     # daybed front line (44.75" off the P-LV-BR centreline, living side)
     a = next(p for p in design.PARTITIONS if p.id == 'P-LV-BR').pts[0]
     for p in pts:
