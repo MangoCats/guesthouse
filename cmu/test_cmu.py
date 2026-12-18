@@ -1032,3 +1032,30 @@ def test_w1_5ft4_wall_added_west():
     assert m.item_span(it) == (16.0, 80.0)
     l3 = next(li for li in m.lintels if li['run'] == 'N' and li['s0'] < j1 < li['s1'])
     assert (l3['s0'], l3['s1']) == (8.0, 88.0)
+
+
+def test_overlay_a200_registration():
+    """A200 overlay: the W and S exterior block faces of A200 land on this
+    design's (unchanged) W and S faces; the letter PDF is written."""
+    import gen_overlay as go
+    if not os.path.exists(go.SRC):
+        pytest.skip('IFP source PDF not present')
+    import fitz
+    m = Model(design)
+    region = (-1, -1, 400, 400)
+    paths = go.a200_paths(region)
+    def has_seg(a, b, tol=0.1):
+        return any(len(pts) == 2 and (
+            (math.dist(pts[0], a) < tol and math.dist(pts[1], b) < tol) or
+            (math.dist(pts[0], b) < tol and math.dist(pts[1], a) < tol))
+            for pts, _ in paths)
+    assert has_seg((0, 0), (0, 344))          # W exterior face, 28'-8"
+    assert has_seg((136.04, 0), (0, 0), tol=0.1)   # S exterior face, 11'-4"
+    assert m.geo['W']['L'] == 344 and m.geo['S']['L'] == 136
+    info = {}
+    go.draw_overlay_letter(m, info)
+    assert info['paths'] > 1000 and info['texts'] > 50
+    p = go.write(m)
+    pg = fitz.open(p)[0]
+    assert (pg.rect.width, pg.rect.height) == (792, 612)
+    assert 'overlay on' in pg.get_text()

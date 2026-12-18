@@ -1443,12 +1443,14 @@ def main():
     for w in m.warnings:
         print('WARNING:', w)
     import gen_furnish
+    import gen_overlay
     import gen_stakes
     import gen_roof
     gen_stakes.write(m)
     gen_elev.write(m)
     gen_roof.write(m)
     gen_furnish.write(m)
+    gen_overlay.write(m)
     print('wrote', OUT)
 
 
