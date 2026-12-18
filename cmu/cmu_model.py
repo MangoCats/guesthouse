@@ -147,6 +147,9 @@ class Room:
     d_at: float | None = None     # d line placed at this coordinate along
                                   # the room axis (plan x for axis 0)
                                   # instead of beside / through the label
+    w_at: float | None = None     # w line likewise, at this coordinate
+                                  # across the axis (plan y for axis 0)
+    rot: bool = False             # label runs along the room axis
 
 
 # --------------------------------------------------------------------------

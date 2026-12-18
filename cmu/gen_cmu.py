@@ -608,7 +608,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False):
     # rooms
     for r in design.ROOMS:
         v.text((r.x, r.y), r.name, size=ROOM_LABEL_CLEAN if clean else 11,
-               fill='#777', weight='bold')
+               fill='#777', weight='bold', rot=upright(r.axis) if r.rot else 0.0)
     if clean:
         draw_room_dims(v, m, ROOM_LABEL_CLEAN, ROOM_DIM_CLEAN)
         draw_temp_circles(v, m)
@@ -763,6 +763,9 @@ def room_dims(m: Model, lsize: float = 11):
         side = (x1 - x0) / 2 + 5                   # d line beside the label
         p2r = (p2[0] + u1[0] * side, p2[1] + u1[1] * side)
         p2l = (p2[0] - u1[0] * side, p2[1] - u1[1] * side)
+        if r.w_at is not None:                     # w line at a fixed place
+            k = r.w_at - (p1[0] * u2[0] + p1[1] * u2[1])
+            p1 = (p1[0] + u2[0] * k, p1[1] + u2[1] * k)
         if r.d_at is not None:                     # d line at a fixed place
             k = r.d_at - (p2[0] * u1[0] + p2[1] * u1[1])
             p2 = (p2[0] + u1[0] * k, p2[1] + u1[1] * k)
@@ -774,7 +777,8 @@ def room_dims(m: Model, lsize: float = 11):
             back = ray_hit(p, (-u[0], -u[1]), segs)
             return None if fwd is None or back is None else (back, fwd)
 
-        for key, axis, cands, u in (('w', r.axis, (p1, p1b), u1),
+        for key, axis, cands, u in (('w', r.axis, (p1,) if r.w_at is not None
+                                     else (p1, p1b), u1),
                                     ('d', r.axis + 90, (p2,) if r.d_at is not None
                                      else (p2r, p2l, p2), u2)):
             if key not in r.dims:
@@ -799,11 +803,20 @@ def room_dims(m: Model, lsize: float = 11):
 
 
 def label_box(r, lsize):
-    """Room label extent in plan inches: (x0, y0, x1, y1, center)."""
+    """Room label extent in plan inches: (x0, y0, x1, y1, center); for a
+    label along the room axis (Room.rot) the box bounds the rotated text."""
     half = len(r.name) * 0.62 * lsize / S / 2
     h = 0.72 * lsize / S
-    return (r.x - half - 1, r.y - 1, r.x + half + 1, r.y + h + 1,
-            (r.x, r.y + h / 2))
+    if not r.rot:
+        return (r.x - half - 1, r.y - 1, r.x + half + 1, r.y + h + 1,
+                (r.x, r.y + h / 2))
+    a = math.radians(r.axis)
+    u1, u2 = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+    pts = [(r.x + u1[0] * s + u2[0] * t, r.y + u1[1] * s + u2[1] * t)
+           for s in (-half - 1, half + 1) for t in (-1, h + 1)]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return (min(xs), min(ys), max(xs), max(ys),
+            (r.x + u2[0] * h / 2, r.y + u2[1] * h / 2))
 
 
 def clip_out(a, b, box):

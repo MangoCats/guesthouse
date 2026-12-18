@@ -708,3 +708,48 @@ def test_living_wall_junction_and_dims_dec17c():
     assert len(xs) == 1
     hb = dims[('HALF BATH', 90)][0][0]
     assert hb < 178 and hb - (P['P-HALL-E'].pts[0][0] + P['P-HALL-E'].t / 2) < 5
+
+
+def test_e_parallel_dims_aligned_and_labels_clear():
+    """Bedroom 11'-9" and closet 2'-4" dims on the line of the living
+    14'-1 7/8" dim (middle of B, parallel to E).  LIVING, BEDROOM and CLOSET
+    labels clear of every dimension line, walls, and the ERV items."""
+    import math
+    import gen_cmu
+    m = Model(design)
+    a, b, h = gen_cmu.extra_dims(m)[3]
+    uE = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
+    off = lambda p: (p[0] - a[0]) * uE[1] - (p[1] - a[1]) * uE[0]
+    dims = {(n, round(ax) % 180): (p, q) for n, ax, p, q in gen_cmu.room_dims(m)}
+    for key in (('BEDROOM', 120), ('CLOSET', 120)):
+        for p in dims[key]:
+            assert off(p) == pytest.approx(0, abs=1e-6), key
+    assert dims[('LIVING', 0)][0][1] == pytest.approx(250.42)   # w line kept
+    lines = [pq for pq in dims.values()] + [(p, q) for p, q, _ in gen_cmu.extra_dims(m)]
+    walls = gen_cmu.room_obstacles(m)
+    ring = gen_cmu.offset_outline(m, m.t)
+
+    def cross(a, b, c, d):
+        o = lambda p, q, r: (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+        return o(a, b, c) * o(a, b, d) < 0 and o(c, d, a) * o(c, d, b) < 0
+
+    lsize = gen_cmu.ROOM_LABEL_CLEAN
+    for r in design.ROOMS:
+        if r.name not in ('LIVING', 'BEDROOM', 'CLOSET'):
+            continue
+        half = len(r.name) * 0.62 * lsize / gen_cmu.S / 2 + 1
+        hh = 0.72 * lsize / gen_cmu.S + 1
+        ang = math.radians(r.axis if r.rot else 0)
+        u1, u2 = (math.cos(ang), math.sin(ang)), (-math.sin(ang), math.cos(ang))
+        c = [(r.x + u1[0] * s + u2[0] * t, r.y + u1[1] * s + u2[1] * t)
+             for s, t in ((-half, -1), (half, -1), (half, hh), (-half, hh))]
+        edges = list(zip(c, c[1:] + c[:1]))
+        assert all(gen_cmu.inside_ring(p, ring) for p in c), r.name
+        for p, q in lines + walls:
+            assert not any(cross(p, q, e0, e1) for e0, e1 in edges), r.name
+        # ERV items sit on E and S2: keep the label off their ends of the room
+        for o in m.openings:
+            if o.id.startswith('ERV'):
+                j0, j1 = m.op_s[o.id]
+                pe = m.pt(o.run, (j0 + j1) / 2, m.t)
+                assert min(math.dist(pe, p) for p in c) > 12, (r.name, o.id)

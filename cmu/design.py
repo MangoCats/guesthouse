@@ -311,10 +311,13 @@ EXTRA_DIMS = [
 ]
 
 DIM_X_W = 93.89       # office / laundry / kitchen N-S dimensions line up here
+# living (middle of B, parallel to E), bedroom and closet depth dimensions on
+# one line: its coordinate along the 30 deg room axis (B middle = (252, 360))
+DIM_30_E = 252 * math.cos(math.radians(30)) + 360 * math.sin(math.radians(30))
 ROOMS = [
     Room('OFFICE', 64, 52, d_at=DIM_X_W), Room('LAUNDRY', 68, 128, d_at=DIM_X_W),
     Room('HALF BATH', 178, 128, d_at=137),
-    Room('KITCHEN', 66, 236, dims='d', d_at=DIM_X_W), Room('LIVING', 238, 262, d_at=226.25), Room('BEDROOM', 356, 132, 30),
-    Room('CLOSET', 396, 52, 30, dims='d'), Room('MASTER BATH', 255, 31, dims=''), Room('WH', 24, 340),
+    Room('KITCHEN', 66, 236, dims='d', d_at=DIM_X_W), Room('LIVING', 256, 290, d_at=226.25, w_at=250.42), Room('BEDROOM', 309.1, 131.3, 30, d_at=DIM_30_E, w_at=-75.27),
+    Room('CLOSET', 340.7, 21.9, 30, dims='d', d_at=DIM_30_E, rot=True), Room('MASTER BATH', 255, 31, dims=''), Room('WH', 24, 340),
     Room('(ext. notch)', 172, 22),
 ]
