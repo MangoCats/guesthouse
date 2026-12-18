@@ -763,6 +763,9 @@ def room_dims(m: Model, lsize: float = 11):
         side = (x1 - x0) / 2 + 5                   # d line beside the label
         p2r = (p2[0] + u1[0] * side, p2[1] + u1[1] * side)
         p2l = (p2[0] - u1[0] * side, p2[1] - u1[1] * side)
+        if r.d_at is not None:                     # d line at a fixed place
+            k = r.d_at - (p2[0] * u1[0] + p2[1] * u1[1])
+            p2 = (p2[0] + u1[0] * k, p2[1] + u1[1] * k)
 
         def span(p, u):
             if not inside_ring(p, ring):
@@ -772,7 +775,8 @@ def room_dims(m: Model, lsize: float = 11):
             return None if fwd is None or back is None else (back, fwd)
 
         for key, axis, cands, u in (('w', r.axis, (p1, p1b), u1),
-                                    ('d', r.axis + 90, (p2r, p2l, p2), u2)):
+                                    ('d', r.axis + 90, (p2,) if r.d_at is not None
+                                     else (p2r, p2l, p2), u2)):
             if key not in r.dims:
                 continue
             ref = span(p2, u) if key == 'd' else None

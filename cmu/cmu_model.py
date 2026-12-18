@@ -144,6 +144,9 @@ class Room:
                                   # for room dimensions; 0 = plan east
     dims: str = 'wd'              # room dimensions drawn: w = along axis,
                                   # d = across it ('' = none)
+    d_at: float | None = None     # d line placed at this coordinate along
+                                  # the room axis (plan x for axis 0)
+                                  # instead of beside / through the label
 
 
 # --------------------------------------------------------------------------

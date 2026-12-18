@@ -605,3 +605,20 @@ def test_room_targets_dec17b():
     s0 = 91.23 - old_pre
     p0 = (old_a[0] + (b[0] - a[0]) * s0 / L, old_a[1] + (b[1] - a[1]) * s0 / L)
     assert p == (pytest.approx(p0[0], abs=0.02), pytest.approx(p0[1], abs=0.02))
+
+
+def test_living_ns_dim_b_to_half_bath_wall():
+    """Living N-S dimension runs from the interior face of B down to the
+    living side of the half bath wall (P-KIT-S north face): 17'-4"."""
+    import math
+    import gen_cmu
+    m = Model(design)
+    (a, b), = [(a, b) for n, ax, a, b in gen_cmu.room_dims(m)
+               if n == 'LIVING' and round(ax) == 90]
+    kit = next(p for p in design.PARTITIONS if p.id == 'P-KIT-S')
+    assert a[1] == pytest.approx(kit.pts[0][1] + kit.t / 2)
+    assert kit.pts[0][0] <= a[0] <= kit.pts[1][0]
+    g = m.geo['B']
+    assert b[1] == pytest.approx(g['p0'][1] - m.t)
+    assert g['p0'][0] <= b[0] <= g['p1'][0]
+    assert math.dist(a, b) == pytest.approx(208)
