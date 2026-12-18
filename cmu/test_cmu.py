@@ -1142,15 +1142,15 @@ def test_kitchen_round_table_four_chairs():
 
 
 def test_titleblock_ansi_c(tmp_path):
-    """Standard ANSI C (22 x 17) landscape sheet: page size, 15.000" drawing
-    area, bold border only (no zone labels), MangoCats wordmark in the
+    """Standard ANSI C (22 x 17) landscape sheet: page size, 16.000" x 16.000"
+    drawing area, bold border only (no zone labels), MangoCats wordmark in the
     strip, all text >= 8 pt as printed on 11x17 (template and a placed
     drawing), strip text black except the outlined wordmark letters, no
     large filled backgrounds outside the drawing."""
     import fitz
     import titleblock as tb
     m = Model(design)
-    assert tb.DRAW.width == 15 * 72 and tb.STRIP_W == 5.5 * 72
+    assert tb.DRAW.width == 16 * 72 and tb.DRAW.height == 16 * 72 and tb.STRIP_W == 4.5 * 72
     for p in (tb.write_template(str(tmp_path / 't.pdf')),
               tb.write_rooms_example(m, str(tmp_path / 'r.pdf'))):
         doc = fitz.open(p)

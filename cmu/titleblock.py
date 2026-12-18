@@ -15,11 +15,11 @@ Rules the format keeps:
 
 Layout (points, 72 / in; page 1584 x 1224):
   border       bold, 1" binding margin left, 1/2" top / right / bottom
-  title strip  5.50" wide on the right, full height:
+  title strip  4.50" wide on the right, full height:
                company | project | notes (free) | revisions | fields |
                sheet title | sheet number
                (laid out in 11x17 print points, then placed at U = 17/11)
-  drawing area the rest: 15.000" x 16.000"
+  drawing area the rest: 16.000" x 16.000"
 
 Use:
     doc = fitz.open()
@@ -42,11 +42,11 @@ PRINT_W, PRINT_H = 17 * 72.0, 11 * 72.0  # 11x17 (tabloid), landscape
 U = 17 / 11                               # ANSI C pt per 11x17 printed pt
 MIN_PT = 8.0                              # smallest text, printed on 11x17
 M_BIND, M = 72.0, 36.0                    # binding (left) margin, others
-DRAW_W = 15.0 * 72                        # drawing area exactly 15.000" wide
+DRAW_W = 16.0 * 72                        # drawing area exactly 16.000" wide
 PAD = 5.0                                 # (strip: 11x17 print points)
 
 FRAME = fitz.Rect(M_BIND, M, PAGE_W - M, PAGE_H - M)
-STRIP_W = FRAME.width - DRAW_W            # 5.50" title strip
+STRIP_W = FRAME.width - DRAW_W            # 4.50" title strip
 STRIP = fitz.Rect(FRAME.x1 - STRIP_W, FRAME.y0, FRAME.x1, FRAME.y1)
 DRAW = fitz.Rect(FRAME.x0, FRAME.y0, STRIP.x0, FRAME.y1)
 
