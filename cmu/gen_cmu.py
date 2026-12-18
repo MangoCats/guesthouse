@@ -791,9 +791,14 @@ def main():
     import gen_elev
     m = Model(design)
     os.makedirs(OUT, exist_ok=True)
+    import fitz
     for c in (1, 2):
+        svg = draw_plan(m, c)
         with open(os.path.join(OUT, f'cmu_plan_c{c}.svg'), 'w', encoding='utf-8') as f:
-            f.write(draw_plan(m, c))
+            f.write(svg)
+        doc = fitz.open('svg', svg.encode('utf-8'))
+        fitz.open('pdf', doc.convert_to_pdf()).save(
+            os.path.join(OUT, f'cmu_plan_c{c}.pdf'))
     with open(os.path.join(OUT, 'cmu_report.md'), 'w', encoding='utf-8') as f:
         f.write(report(m))
     with open(os.path.join(OUT, 'cmu_points.csv'), 'w', newline='',

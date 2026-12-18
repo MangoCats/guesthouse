@@ -64,7 +64,8 @@ LINTEL_TYPE = '8x8 precast lintel (doors: 2-1/2" recess; windows: flush)'
 # exterior block face.
 ROOF_SLOPE = 2 / 12
 S_WALL_CMU = 80.0       # 6'-8" = 10 courses at the S wall
-S_WALL_TIE = fi(1, 2 + 11 / 16)   # S-wall beam 14 11/16": clears L1 / L8
+S_WALL_TIE = fi(1, 2 + 11 / 16) + 0.15   # 14.8375": clears L1 / L8 and the
+                                         # 12" min. beam over the W3-MB head (L7)
 TIE_MIN = 12.0          # CIP tie beam, minimum depth everywhere
 # Roof panel, bottom to top (sits on the tie-beam top plane)
 ROOF_LAYERS = [('MgO board', 0.5), ('foam core', 6.0), ('plywood', 0.5)]

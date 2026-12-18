@@ -16,8 +16,8 @@ the rest of the repo (the legacy curved-wall DB / generators).
 | `cmu_model.py` | Chain-walk geometry, closure solver, block-course layout engine |
 | `gen_cmu.py` | Renders `out/` from `design.py` |
 | `test_cmu.py` | Engine tests plus a check that the design still matches the PDF linework |
-| `out/cmu_plan_c1.svg` | Plan with course-1 (odd course) block joints |
-| `out/cmu_plan_c2.svg` | Same, course 2 (even courses): flip between the two to see the bond |
+| `out/cmu_plan_c1.svg` / `.pdf` | Plan with course-1 (odd course) block joints |
+| `out/cmu_plan_c2.svg` / `.pdf` | Same, course 2 (even courses): flip between the two to see the bond |
 | `out/cmu_report.md` | Floor areas, run / opening schedules, cut and CIP-fill summary, stake-out table |
 | `out/cmu_points.csv` | Stake-out key points (exterior block face) |
 | `gen_stakes.py` | Corner-stake sheet generator (also run by `gen_cmu.py`) |
@@ -114,10 +114,12 @@ heights are taken at the exterior block face.
   The roof edge is dash-dot on the plans.
 - A cast-in-place tie beam caps every block wall, and its top is the roof
   bearing plane. On the S (office south) wall it sits on 6'-8" of block
-  (10 courses) and is **14 11/16" deep** (deepened from 12" so L1 / L8
-  clear), so its top is 7'-10 11/16" at the S wall's exterior block face.
-- That plane runs from 7'-6 1/4" at the A6 curve (the lowest point) to
-  13'-0" at B.
+  (10 courses) and is **14.8375" deep** (14 11/16" + 0.15"). It was
+  deepened from 12" so L1 / L8 clear, then raised 0.15" so the beam over
+  the W3-MB head (L7) meets the 12" minimum. Its top is 7'-10 13/16"
+  (94.84") at the S wall's exterior block face.
+- That plane runs from 7'-6 3/8" at the A6 curve (the lowest point) to
+  13'-0 3/16" at B.
 - Everywhere else the block stops at the highest whole course that leaves at
   least 12" (`TIE_MIN`) of beam, stepping at 8" module joints
   (`Model.cmu_top`).
@@ -133,20 +135,19 @@ heights are taken at the exterior block face.
   module raises a warning. The elevations draw the running-bond head joints
   course by course: the bond runs on below sills and above lintels.
 - **Lintel clearance under the 12" minimum beam:**
-  - L1 (office west window) and L8 (D2, office east door): +0.02". Both
+  - L1 (office west window) and L8 (D2, office east door): +0.17". Both
     tops are at 7'-4", 32" north of the S face.
   - All the other precast lintels clear.
 - **L7 is the tie beam** (`TIE_LINTEL`; `Model.beam_lintels`). The master
   bath window W3-MB has no precast lintel: the beam drops to its 6'-8" head.
   It keeps the number L7, so D2's lintel stays L8.
-  - Over the head the beam is 15.21" deep at the N jamb but only **11.85"
-    at the S jamb, 0.15" under the 12" minimum**. The model flags this.
-  - Ways to fix it: a 79 3/4" RO head at W3-MB, or a 3/16" deeper S-wall
-    beam (14 7/8").
+  - Over the head the beam is 12.00" deep at the S jamb (the 12" minimum)
+    and 15.36" at the N jamb. Before the 0.15" raise it was 11.85". The
+    model warns if it drops under the minimum.
 - **Roof heights** (green dimensions on the elevations, from FF):
-  - Top of roof (top of the standing seam at the N edge): 13'-10 7/8".
+  - Top of roof (top of the standing seam at the N edge): 13'-11".
   - Lowest underside of the roof panel (the S2 / BD eave corner over A6):
-    7'-2 11/16".
+    7'-2 7/8".
 - **Roof plan** (`out/cmu_roof.*`, 1/4" = 1'-0", view from above):
   - The roof edge with edge lengths, overall size (41'-5 15/16" x
     35'-9 7/8"), and overhangs from the stucco face.
@@ -262,6 +263,7 @@ sheet's "approximately 892 SF".
 | (follow-up) Elevations with the high windows; is there 2:12 rise to clear L8 with a 12" beam on 6'-8" of S-wall block? | `out/cmu_elevations.*`; **no**: L8 and L1 were 2-2/3" short |
 | (follow-up) Deepen the S-wall beam; roof panel 1/2" MgO + 6" foam + 1/2" plywood + standing seam; 12" overhang, straight across N 12" beyond B, straight over to BD on S; heights at the exterior block face | **applied** (`S_WALL_TIE` 14 11/16": L1 / L8 +0.02", L7 still -9.0"; `ROOF_LAYERS`; `roof_outline`) |
 | (follow-up) L7: tie beam serves as lintel; dimension the highest roof and the lowest panel underside; roof plan drawing with dimensions | **applied** (`TIE_LINTEL`: beam 11.85-15.21" over the W3-MB head, 0.15" under the 12" min. at the S jamb, flagged; elevation dims 13'-10 7/8" / 7'-3 7/8"; `out/cmu_roof.*`) |
+| (follow-up) Raise the tie-beam top 0.15" on S (and everywhere) for the W3-MB shortfall | **applied** (`S_WALL_TIE` 14.8375"; L7 beam 12.00-15.36"; L1 / L8 +0.17"; high-window heads unchanged; roof 13'-11" top, 7'-2 7/8" lowest underside) |
 | (follow-up) Roof round corners linear (sharp angles) | **applied** (`ROOF_SHARP`: A5 and A6 eaves now sharp corners; corners R1-R6; lowest panel underside 7'-2 11/16" at the S2 / BD corner) |
 | (follow-up) High square windows horizontally on CMU intervals | **checked**: HW1-4 jambs already on the 8" module (no cut blocks in either bond); now enforced by a model check, with head joints drawn in the elevations |
 | (follow-up) A5 radius 20" → 24" | **applied**; the east wall line is unchanged, so E is 2.31" shorter and the SE corner doesn't move |
@@ -299,7 +301,7 @@ other within ±0.05", but some A100 dimension strings don't match:
 
 - Vertical side, still open: the roof overhang (12" assumed), the step-down
   at the doors, beam / lintel reinforcement and load sizing, how the CIP
-  curves meet the tie beam, and a decision on the 0.15" beam depth over W3-MB.
+  curves meet the tie beam.
 - Grouted / reinforced cells (A100 rebar dots), control joints.
 - Interior doors, casework and fixtures (only the exterior doors D1 and D2 are modeled).
 - Masonry-opening vs. nominal: the model uses nominal 8" (actual openings are

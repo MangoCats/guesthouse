@@ -66,7 +66,7 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 | L5 | E | W2-LV | 7'-4" | 0'-8" - 8'-0" | 8" / 8" | 80" | 0" | 80" |  |
 | L6 | E | W2-BR | 7'-4" | 14'-0" - 21'-4" | 8" / 8" | 80" | 0" | 80" |  |
 | L8 | OE | D2-OE | 4'-0" | 0'-8" - 4'-8" | 8" / 8" | 80" | 2.5" | 82.5" |  |
-| L7 | BD | W3-MB | 2'-8" | 0'-8 5/16" - 3'-4 5/16" | - | - | 0" | 80" | no precast: CIP tie beam drops to the head, 11.85-15.21" deep, 0.15" under the 12" minimum |
+| L7 | BD | W3-MB | 2'-8" | 0'-8 5/16" - 3'-4 5/16" | - | - | 0" | 80" | no precast: CIP tie beam drops to the head, 12.00-15.36" deep |
 
 ## Stake-out points (exterior block face)
 
@@ -96,7 +96,3 @@ Relative to `C_SE`. dx = plan east, dy = plan north (sheet axes, not true north)
 | K20 | C_N2 | Notch NW inside corner | -27'-4 13/16" | 1'-4 1/16" | -27.3987 | 1.3380 | 27.4314 |
 | K21 | C_OSE | Office SE corner | -27'-4 13/16" | -5'-11 15/16" | -27.3987 | -5.9953 | 28.0470 |
 | K22 | C_SW | SW corner (office) - origin | -38'-8 13/16" | -5'-11 15/16" | -38.7321 | -5.9953 | 39.1933 |
-
-## Warnings
-
-- L7 (W3-MB): tie beam over the head is 11.85" deep at its shallow jamb, 0.15" under the 12" minimum

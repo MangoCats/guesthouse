@@ -255,14 +255,14 @@ def test_d1_cast_jambs():
 
 
 def test_roof_plane_and_high_windows():
-    """Tie-beam top = 6'-8" block + 14 11/16" S-wall beam at the S wall's
+    """Tie-beam top = 6'-8" block + 14.8375" S-wall beam at the S wall's
     exterior block face, rising 2:12 to plan north; block stops a whole
     course under it with >= 12" of beam; high windows sit with their head at
     the block top."""
     m = Model(design)
-    assert design.S_WALL_TIE == pytest.approx(14 + 11 / 16)
-    assert m.tie_top(m.geo['S']['p0']) == pytest.approx(94.6875)
-    assert m.tie_top((0, 120)) == pytest.approx(114.6875)
+    assert design.S_WALL_TIE == pytest.approx(14 + 11 / 16 + 0.15)
+    assert m.tie_top(m.geo['S']['p0']) == pytest.approx(94.8375)
+    assert m.tie_top((0, 120)) == pytest.approx(114.8375)
     for ln in m.lines:
         if ln.mat != 'CMU':
             continue
@@ -286,21 +286,22 @@ def test_roof_plane_and_high_windows():
 
 def test_l8_tie_beam_clearance():
     """D2's precast lintel L8 (top 88"), 32" north of the S face: under a
-    12" min. beam its bottom may be 80 + 14 11/16 - 12 + 32/6 = 88.02" ->
-    clears by 0.02" (as does L1). L7 (BD) still does not."""
+    12" min. beam its bottom may be 80 + 14.8375 - 12 + 32/6 = 88.17" ->
+    clears by 0.17" (as does L1)."""
     m = Model(design)
     lt = {li['id']: li for li in m.lintels}
     l8 = next(li for li in m.lintels if 'D2-OE' in li['over'])
     assert l8['tie_clear'] == pytest.approx(80 + design.S_WALL_TIE - 12 + 32 / 6 - 88)
-    assert 0 <= l8['tie_clear'] < 0.05
-    assert 0 <= lt['L1']['tie_clear'] < 0.05
+    assert l8['tie_clear'] == pytest.approx(0.171, abs=0.001)
+    assert lt['L1']['tie_clear'] == pytest.approx(0.171, abs=0.001)
     assert [k for k, li in lt.items() if li['tie_clear'] < 0] == []
 
 
 def test_l7_tie_beam_lintel():
     """W3-MB: the tie beam drops to the 80" head and is the lintel; L7
-    keeps its number (D2's stays L8).  Over the head the beam is 11.85" at
-    the S jamb (0.15" under the 12" minimum: flagged) to 15.21" at the N."""
+    keeps its number (D2's stays L8).  With the plane raised 0.15" the beam
+    over the head is 12.00" at the S jamb (meets the 12" minimum) to 15.36"
+    at the N."""
     m = Model(design)
     assert sorted(l['id'] for l in m.lintels) == ['L1', 'L2', 'L3', 'L4', 'L5',
                                                     'L6', 'L8']
@@ -309,10 +310,10 @@ def test_l7_tie_beam_lintel():
     j0, j1 = m.op_s['W3-MB']
     assert (bl['s0'], bl['s1']) == (j0, j1)
     assert bl['depth'][0] == pytest.approx(m.tie_top(m.pt('BD', j0)) - 80)
-    assert bl['depth'] == (pytest.approx(11.85, abs=0.01),
-                           pytest.approx(15.21, abs=0.01))
-    assert bl['short'] == pytest.approx(12 - bl['depth'][0])
-    assert any(w.startswith('L7 (W3-MB)') for w in m.warnings)
+    assert bl['depth'] == (pytest.approx(12.00, abs=0.01),
+                           pytest.approx(15.36, abs=0.01))
+    assert bl['depth'][0] >= design.TIE_MIN and bl['short'] == 0
+    assert not m.warnings
     w = next(o for o in m.openings if o.id == 'W3-MB')
     assert not m.has_lintel(w) and m.frame_head(w) == 80
 
