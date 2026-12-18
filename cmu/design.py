@@ -371,9 +371,9 @@ FIXTURES = [
     dict(kind='ms', at=('part', 'P-LV-BR', 22.8, 'R'), w=46, d=9),
     dict(kind='ms', at=('part', 'P-OFF-N', 60, 'R'), w=46, d=9),
     # bedroom: king sleigh bed (frame overall KING_BED_W x KING_BED_L, 76 x 80
-    # mattress), head on the living wall, centred between the bedroom door
-    # swing (41.3" along P-LV-BR) and the E wall face (153.8")
-    dict(kind='bed', at=('part', 'P-LV-BR', (41.3 + 153.8) / 2, 'R'),
+    # mattress), head on the living wall, its west side 2" east of the
+    # bedroom door's east jamb (41.3" along P-LV-BR; E wall face at 153.8")
+    dict(kind='bed', at=('part', 'P-LV-BR', 41.3 + 2 + KING_BED_W / 2, 'R'),
          w=KING_BED_W, d=KING_BED_L, mattress=(76, 80), sleigh=True,
          label=f'KING {KING_BED_W:g} x {KING_BED_L:g}'),
     # laundry

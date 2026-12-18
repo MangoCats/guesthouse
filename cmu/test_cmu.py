@@ -869,8 +869,8 @@ def test_minisplits_over_bedroom_door():
 
 
 def test_bedroom_king_sleigh_no_fan_no_nightstands():
-    """King sleigh bed at its frame overall size, between the bedroom door
-    swing and the E wall face; no ceiling fan, no nightstands."""
+    """King sleigh bed at its frame overall size, 2" east of the bedroom
+    door's east jamb, inside the E wall face; no fan, no nightstands."""
     fx = design.FIXTURES
     assert not any(f['kind'] == 'fan' for f in fx)
     assert not any(f['kind'] == 'cab' and f['at'][1] == 'P-LV-BR' for f in fx)
@@ -880,7 +880,8 @@ def test_bedroom_king_sleigh_no_fan_no_nightstands():
     assert (b['w'], b['d']) == (design.KING_BED_W, design.KING_BED_L)
     assert b['mattress'] == (76, 80) and b['sleigh']
     s = b['at'][2]
-    assert s - b['w'] / 2 >= 41.3 - 1e-6          # clear of the door swing
+    p = next(q for q in design.PARTITIONS if q.id == 'P-LV-BR')
+    assert s - b['w'] / 2 == pytest.approx(max(p.doors[0]) + 2)   # 2" from the door
     assert s + b['w'] / 2 <= 153.8 + 1e-6         # E wall face
     import gen_furnish as gf
     svg = gf.draw_furnished_letter(Model(design))
