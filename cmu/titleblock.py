@@ -287,8 +287,9 @@ def _strip(pen, f, notes):
     revs = list(f['revisions'])[-4:]
     rr = 12.5
     r = box_up(13 + rr * 4)                                # revisions
-    c1, c2 = x0 + 24, x0 + 88
+    c1, c2 = x0 + 24 * 0.95, x0 + 88                    # REV column 22.8 pt
     pen.label(r, 'rev')
+    rev_c = x0 + 3 + pen.width('REV', 'tb', MIN_PT) / 2   # centre of the heading
     pen.text((c1 + 3, r.y0 + 9), 'DATE', MIN_PT)
     pen.text((c2 + 3, r.y0 + 9), 'DESCRIPTION', MIN_PT)
     for i in range(4):
@@ -298,7 +299,7 @@ def _strip(pen, f, notes):
         pen.line((c, r.y0), (c, r.y1), 0.4)
     for i, (rv, dt, ds) in enumerate(revs):
         yy = r.y0 + 13 + rr * i + 9.5
-        pen.text((x0 + 3, yy), str(rv), MIN_PT)
+        pen.text((rev_c, yy), str(rv), MIN_PT, align='center')
         pen.text((c1 + 3, yy), str(dt), MIN_PT)
         pen.text((c2 + 3, yy), pen.clip(str(ds), x1 - c2 - 5), MIN_PT)
 
