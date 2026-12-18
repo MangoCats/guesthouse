@@ -52,6 +52,18 @@ LINTEL_NOTCH = 2.5      # recess in the underside, over the opening
 LINTEL_NOTCH_KINDS = ('door',)   # windows get flush lintels: RO head = head
 LINTEL_TYPE = '8x8 precast lintel (doors: 2-1/2" recess; windows: flush)'
 
+# Roof / tie beam (elevations, cmu/gen_elev.py).  Monoslope 2:12 rising to
+# plan north (A300: low eave S, high eave N).  The CIP tie beam caps every
+# block wall; its top is the roof bearing plane.  At the S (office south)
+# wall the block is S_WALL_CMU high with a TIE_MIN beam on it; everywhere
+# else the block stops at the highest whole course that keeps >= TIE_MIN of
+# beam above it (stepping at 8" module joints).
+ROOF_SLOPE = 2 / 12
+S_WALL_CMU = 80.0       # 6'-8" = 10 courses at the S wall
+TIE_MIN = 12.0          # CIP tie beam, minimum depth
+ROOF_PANEL = 6.0        # 6" PIR insulated metal roof panel
+ROOF_OVERHANG = 12.0    # eave / rake overhang past the stucco face (assumed)
+
 # Chain walk starts here, walking CLOCKWISE (building interior on the right).
 START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north
 
@@ -170,6 +182,7 @@ OPENINGS = [
                  'stucco run across the pour',
             change='3\'-6" RO -> 4\'-0" masonry / 3\'-8 1/2" RO, cast hinge jamb'),
     Opening('RW1', 'B', 'center', 0, 24, kind='round', label='24" round fixed',
+            high=24,
             note='centered on flat; high: top ~12-16" below interior ceiling; '
                  'block wall now: opening + support detailed at its elevation',
             change='new'),
@@ -187,6 +200,18 @@ OPENINGS = [
             note='30" door in the old W3 2\'-8" RO; opens into the notch, '
                  'hinges on the north jamb',
             change='W3 window -> 30" door, RH outswing (same RO and position)'),
+    # High windows (Elevation-with-high-windows sheet): 2'-0" square fixed,
+    # head just below the tie beam (the beam is their lintel).  Three evenly
+    # spaced (48" centers) and centered on N; one on W at the kitchen's
+    # north end.  Jambs on the 8" module.
+    Opening('HW1', 'N', 'start', fi(1, 4), fi(2, 0), high=24, label='HW1 high',
+            change='new: high window'),
+    Opening('HW2', 'N', 'start', fi(5, 4), fi(2, 0), high=24, label='HW2 high',
+            change='new: high window'),
+    Opening('HW3', 'N', 'start', fi(9, 4), fi(2, 0), high=24, label='HW3 high',
+            change='new: high window'),
+    Opening('HW4', 'W', 'start', fi(23, 4), fi(2, 0), high=24, label='HW4 high',
+            note='kitchen, north end', change='new: high window'),
     # ERV wall penetrations: duct size and exact positions TBD
     Opening('ERV-IN', 'E', 'end', 20, 6, kind='penetration',
             label='ERV inlet', note='east end of bedroom closet; size TBD',

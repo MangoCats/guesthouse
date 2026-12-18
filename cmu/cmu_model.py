@@ -28,7 +28,7 @@ Block layout rules (nominal 8" module, 8x8x16 and 8x8x8 units):
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 SOLVE = None          # use as a Line length to have the closure solver find it
 MOD = 8.0             # nominal block module (in)
@@ -94,6 +94,10 @@ class Opening:
     # opening the courses are laid to; the frame rough opening is
     # width - cast[0] - cast[1].
     cast: tuple = (0.0, 0.0)
+    # high window: RO height; the model sets head = top of the block under
+    # the tie beam at this opening (the tie beam is its lintel) and
+    # sill = head - high.  Above the plan cut: does not split the courses.
+    high: float | None = None
 
     @property
     def ro(self) -> float:
@@ -224,14 +228,51 @@ class Model:
         # frame rough opening along the run (inside any jamb pours)
         self.ro_s = {o.id: (s0 + o.cast[0], s1 - o.cast[1])
                      for o in self.openings for s0, s1 in [self.op_s[o.id]]}
+        if hasattr(design, 'ROOF_SLOPE'):
+            self.openings = [self._place_high(o) if o.high else o
+                             for o in self.openings]
         self.layout = {c: {ln.id: self._layout_run(ln, c)
                            for ln in self.lines if ln.mat == 'CMU'}
                        for c in (1, 2)}
         self.lintels = self._lintels()
 
+    # ----- vertical: roof plane, tie beam, block tops --------------------
+    def tie_top(self, p) -> float:
+        """Top of the CIP tie beam (= roof bearing plane) at plan point p:
+        S_WALL_CMU + TIE_MIN at the S wall's exterior block face, rising
+        ROOF_SLOPE toward plan north (+y)."""
+        d = self.d
+        y_s = self.geo['S']['p0'][1]
+        return d.S_WALL_CMU + d.TIE_MIN + d.ROOF_SLOPE * (p[1] - y_s)
+
+    def cmu_top(self, lid, s) -> float:
+        """Top of the block at s along run lid: the highest whole course
+        that leaves >= TIE_MIN of tie beam over the whole 8" module cell
+        containing s (cells counted from the run start), so the block steps
+        at module joints."""
+        L = self.geo[lid]['L']
+        i = min(int(math.floor(s / MOD + 1e-9)), max(int(math.ceil(L / MOD)) - 1, 0))
+        a, b = max(i * MOD, 0.0), min((i + 1) * MOD, L)
+        lim = min(self.tie_top(self.pt(lid, a)), self.tie_top(self.pt(lid, b)))
+        return math.floor((lim - self.d.TIE_MIN) / MOD + 1e-9) * MOD
+
+    def _place_high(self, o):
+        j0, j1 = self.op_s[o.id]
+        cells = [j0 + 0.01] + [k * MOD + 0.01 for k in range(int(j0 // MOD) + 1,
+                                                              int(math.ceil(j1 / MOD)))]
+        head = min(self.cmu_top(o.run, s) for s in cells)
+        return replace(o, head=head, sill=head - o.high)
+
+    def tie_clearance(self, lid, s0, s1, top):
+        """min over [s0, s1] of (tie_top - TIE_MIN) - top: room left under
+        a TIE_MIN-deep tie beam above something whose top is at `top`."""
+        return min(self.tie_top(self.pt(lid, s)) - self.d.TIE_MIN - top
+                   for s in (s0, s1))
+
     # ----- lintels ----------------------------------------------------
     def has_lintel(self, o) -> bool:
         return (o.kind in ('window', 'door') and o.head is not None
+                and not o.high
                 and self.by_id[o.run].mat == 'CMU'
                 and hasattr(self.d, 'LINTEL_NOTCH'))
 
@@ -290,6 +331,9 @@ class Model:
                     notch=max(self.notch(o) for _, o in g),
                     bottom=max(heads),
                     frame_head=max(heads) + max(self.notch(o) for _, o in g),
+                    tie_clear=(self.tie_clearance(ln.id, s0, s1,
+                                                  max(heads) + self.d.LINTEL_H)
+                               if hasattr(self.d, 'ROOF_SLOPE') else None),
                     notes=notes))
         return out
 
@@ -452,7 +496,8 @@ class Model:
                 lim.append(0.0 if end == 'start' else L)
                 kinds.append('jamb')
         spans = sorted((self.op_s[o.id], o) for o in self.openings
-                       if o.run == ln.id and o.kind not in ('penetration', 'round'))
+                       if o.run == ln.id and o.kind not in ('penetration', 'round')
+                       and not o.high)
         bounds = [(lim[0], kinds[0])]
         for (j0, j1), o in spans:
             if j0 < -TOL or j1 > L + TOL:

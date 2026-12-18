@@ -374,10 +374,11 @@ def draw_opening(v: Svg, m: Model, o):
         v.text(m.pt(lid, (j0 + j1) / 2, t + 9), o.label, size=8, fill=col,
                rot=rot, dy=3)
         return
-    dash = 'stroke-dasharray="4 3"' if o.kind == 'round' else ''
+    overhead = o.kind == 'round' or bool(o.high)     # above the plan cut
+    dash = 'stroke-dasharray="4 3"' if overhead else ''
     n_env = -(design.INSUL_T + design.STUCCO_T)
     r0, r1 = m.ro_s[o.id]
-    if o.kind != 'round':
+    if not overhead:
         # insulation + stucco are cut only at the frame RO: they run across
         # any cast jamb pour inside the masonry opening
         v.poly(band(m, lid, r0, r1, n_env - 0.3, 0.0), fill='#fff', stroke='none',
@@ -424,6 +425,10 @@ def draw_opening(v: Svg, m: Model, o):
           if any(o.cast) else '')
     lbl = f'{o.label}  {fmt_fi(o.ro)}{mo}{hs}' + ('  Δ' if o.change else '')
     n_lbl = t + 10 if o.kind != 'door' else (t + 10 if o.swing == 'out' else -44)
+    if o.high and o.kind != 'round':      # overhead: compact, further inside
+        lbl = f'{o.id} high {fmt_fi(o.ro)} | {o.sill:g}-{o.head:g}' + \
+              ('  Δ' if o.change else '')
+        n_lbl = t + 36
     v.text(m.pt(lid, (j0 + j1) / 2, n_lbl), lbl, size=9, fill=col, rot=rot, dy=3)
 
 
@@ -682,6 +687,7 @@ def report(m: Model) -> str:
 
 
 def main():
+    import gen_elev
     m = Model(design)
     os.makedirs(OUT, exist_ok=True)
     for c in (1, 2):
@@ -708,6 +714,7 @@ def main():
         print('WARNING:', w)
     import gen_stakes
     gen_stakes.write(m)
+    gen_elev.write(m)
     print('wrote', OUT)
 
 

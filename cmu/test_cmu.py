@@ -177,7 +177,8 @@ def test_precast_lintels():
     # every block-wall window / door has one; round window, ducts do not
     for o in m.openings:
         assert (o.id in over) == (o.kind in ('window', 'door')
-                                  and m.by_id[o.run].mat == 'CMU'), o.id
+                                  and m.by_id[o.run].mat == 'CMU'
+                                  and not o.high), o.id
     # W1 moved 8" W: 16" pier, so W1 and D1 each get their own 8" bearings
     assert over['W1'] is not over['D1']
     assert over['W1']['bearing'] == over['D1']['bearing'] == (8, 8)
@@ -249,3 +250,50 @@ def test_d1_cast_jambs():
         assert m.run_stats('N', c)[1] == []
     li = next(l for l in m.lintels if 'D1' in l['over'])
     assert li['bearing'] == (8, 8) and li['notches'] == [(r0, r1)]
+
+
+def test_roof_plane_and_high_windows():
+    """Tie-beam top = 6'-8" block + 12" at the S wall, rising 2:12 to plan
+    north; block stops a whole course under it with >= 12" of beam; high
+    windows sit with their head at the block top."""
+    m = Model(design)
+    assert m.tie_top(m.geo['S']['p0']) == pytest.approx(92)
+    assert m.tie_top((0, 120)) == pytest.approx(112)
+    for ln in m.lines:
+        if ln.mat != 'CMU':
+            continue
+        L = m.lengths[ln.id]
+        for s in [x * 0.5 for x in range(int(L * 2) + 1)]:
+            z = m.cmu_top(ln.id, s)
+            assert z % 8 == 0
+            assert m.tie_top(m.pt(ln.id, s)) - z >= design.TIE_MIN - 1e-9
+    hw = {o.id: o for o in m.openings if o.high}
+    assert set(hw) == {'HW1', 'HW2', 'HW3', 'HW4', 'RW1'}
+    for o in hw.values():
+        j0, j1 = m.op_s[o.id]
+        assert o.head == min(m.cmu_top(o.run, s) for s in (j0 + 0.01, j1 - 0.01))
+        assert o.head - o.sill == o.high
+        assert not m.has_lintel(o)
+    assert [hw[k].head for k in ('HW1', 'HW2', 'HW3')] == [128, 128, 128]
+    for o in hw.values():          # high windows don't split the plan courses
+        for c in (1, 2):
+            assert m.run_stats(o.run, c)[1] == []
+
+
+def test_l8_tie_beam_clearance():
+    """D2's precast lintel L8 (top 88") vs a 12" tie beam on a 6'-8" S
+    wall: its S end is 32" north of the S face, beam bottom may be
+    80 + 32/6 = 85.33" -> -2.67" (does not clear)."""
+    m = Model(design)
+    l8 = next(li for li in m.lintels if 'D2-OE' in li['over'])
+    assert l8['tie_clear'] == pytest.approx(80 + 32 / 6 - 88)
+
+
+def test_elevation_sheet(tmp_path):
+    import fitz
+    import gen_elev
+    m = Model(design)
+    svg = gen_elev.draw(m)
+    doc = fitz.open('svg', svg.encode('utf-8'))
+    assert len(doc) == 1 and doc[0].rect.width == 1224
+    assert 'NORTH ELEVATION' in svg and 'HW4' in svg and 'L8' in svg

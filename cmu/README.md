@@ -24,6 +24,8 @@ the rest of the repo (the legacy curved-wall DB / generators).
 | `pdf_asdrawn.py` | The as-drawn PDF footprint, used only for "moved vs PDF" comparisons |
 | `out/cmu_stakes.svg` / `.pdf` | **Corner-stake sheet**, 11x17 at 3/16" = 1'-0": the 9 requested corners as exact intersections of the extended wall faces (`CORNER_STAKES` in `design.py`), at the stucco face, with a full corner-to-corner tape-distance table and the movement vs. the PDF |
 | `out/cmu_tape_distances.pdf` | The corner-to-corner tape-distance table on its own (8.5x11 landscape) |
+| `gen_elev.py` | Elevation sheet generator (also run by `gen_cmu.py`) |
+| `out/cmu_elevations.svg` / `.pdf` | **Exterior elevations**, 11x17 at 3/16" = 1'-0": N / S / E / W projected views with the stepped block tops, the CIP tie beam, openings, high windows and precast lintels (red where they cut into the minimum tie beam), plus the office east wall (OE) seen from the notch at 1/4" = 1'-0" |
 
 ```
 python cmu/gen_cmu.py                 # regenerate out/
@@ -87,6 +89,43 @@ The plan draws lintels as dashed blue boxes (L#), and both the panel and
 - Every lintel bears 8" on block at both ends, and every lintel end lands on the 8" module measured from its run's
   corner end. E's 3/16" off-module remainder sits at the A5 curve as CIP
   fill, so the lintel course needs no cut block.
+
+## Elevations, roof plane and tie beam
+
+`ROOF_SLOPE`, `S_WALL_CMU`, `TIE_MIN`, `ROOF_PANEL` and `ROOF_OVERHANG` are in
+`design.py`:
+
+- The roof is a 2:12 monoslope rising to plan north (A300: low eave south,
+  high eave north; A400's "2:12 fall to west" label contradicts its own
+  drawing).
+- A cast-in-place tie beam caps every block wall, and its top is the roof
+  bearing plane. On the S (office south) wall it sits on 6'-8" of block
+  (10 courses) and is 12" deep, so its top is 7'-8" at the S wall's exterior
+  block face.
+- That plane runs from 7'-3 9/16" at the A6 curve (the lowest point) to
+  12'-9 5/16" at B.
+- Everywhere else the block stops at the highest whole course that leaves at
+  least 12" of beam, stepping at 8" module joints (`Model.cmu_top`).
+- **High windows** (`Opening.high`, from the "Elevation with high windows"
+  sheet): 2'-0" squares HW1-HW3, evenly spaced on 48" centers and centered
+  on N, and HW4 on W at the kitchen's north end, plus the 24" round RW1 on
+  B. Each head sits at the top of the block, so the tie beam is its lintel:
+  HW1-3 at 8'-8" to 10'-8", HW4 at 8'-0" to 10'-0", RW1 at 9'-4" to 11'-4"
+  (16" below the ceiling there). They sit above the plan cut, so they don't
+  split the block courses.
+- **Do the precast lintels clear a 12" tie beam?** Not all of them. `L8`
+  (D2, office east door) has its top at 7'-4". Its south end is 32" north
+  of the S wall face, where a 12" beam can only bottom out at 7'-1 5/16",
+  so it is **2-2/3" short**. L1 (office west window) is the same. L7
+  (master bath window, the lowest corner) is 11.7" short. All the others
+  clear.
+- Fixes for L1 / L8:
+  - make the S-wall beam 14 11/16" (raising the roof plane 2-2/3"), or
+  - let the tie beam drop to the door / window head and act as the lintel
+    there.
+
+  Clearing L7 too needs a 1'-11 11/16" S-wall beam, so for L7 the beam-as-
+  lintel route is the practical one.
 
 ## Exterior envelope and floor area
 
@@ -223,8 +262,9 @@ other within ±0.05", but some A100 dimension strings don't match:
 
 ## Not yet modeled / next steps
 
-- Elevations and the vertical side: course count to the sloped roof line,
-  bond beams, lintel reinforcement / load sizing, the round window's height.
+- Vertical side, still open: the roof overhang (12" assumed), the step-down
+  at the doors, beam / lintel reinforcement and load sizing, how the CIP
+  curves meet the tie beam, and a decision on the L1 / L7 / L8 conflicts.
 - Grouted / reinforced cells (A100 rebar dots), control joints.
 - Interior doors, casework and fixtures (only the exterior doors D1 and D2 are modeled).
 - Masonry-opening vs. nominal: the model uses nominal 8" (actual openings are
