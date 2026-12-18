@@ -338,7 +338,7 @@ def draw_facet(sh: Sheet, v: View, f):
         x, y = P((a + b) / 2, bl['bottom'])
         sh.text(x, y - 3, f'{bl["id"]} beam {bl["depth"][0]:.2f}"+',
                 size=6, anchor='middle',
-                fill=C_WARN if bl['short'] > 1e-9 else '#5a4310')
+                fill=C_WARN if bl['short'] > 1 / 64 else '#5a4310')
     # openings
     for o in m.openings:
         if o.run != lid or o.kind == 'penetration':
@@ -505,7 +505,7 @@ def notes(m: Model):
         f'drops to the {fmt_fi(bl["bottom"])} head, {bl["depth"][0]:.2f}-'
         f'{bl["depth"][1]:.2f}" deep'
         + (f' (CHECK: {bl["short"]:.2f}" under the {d.TIE_MIN:g}" min. at the S jamb).'
-           if bl['short'] > 1e-9 else '.')
+           if bl['short'] > 1 / 64 else '.')
         for bl in m.beam_lintels
     ] + [
         'Roof heights (green, from FF): ' + '; '.join(lbl for *_, lbl in roof_extremes(m))
@@ -584,6 +584,66 @@ def hdim(sh: Sheet, v: View, h0, h1, y, label, ext_from=None):
             weight='bold')
 
 
+def elev_sections(m: Model, name: str, v: View):
+    """The per-view information as [(heading, [line, ...])]: heights, roof,
+    overall sizes, walls and openings seen (left to right).  Returns
+    (sections, runs seen, openings seen)."""
+    d = design
+    (r0, r1), (w0, w1) = view_extents(m, v)
+    hi, lo = roof_extremes(m)
+    ring0 = offset_outline(m, 0)
+    tlo = min(m.tie_top(p) for p in ring0)
+    thi = max(m.tie_top(p) for p in ring0)
+    beam = getattr(d, 'S_WALL_TIE', d.TIE_MIN)
+    secs = [('HEIGHTS (from FF)', ['- ' + s for s in (
+        f'Top of roof (seam), N edge: {fmt_fi(hi[1])}',
+        f'Underside of roof panel, lowest (S2 / BD eave corner, A6): '
+        f'{fmt_fi(lo[1])}',
+        f'Tie-beam top at the exterior block face: {fmt_fi(tlo)} low (A6) '
+        f'to {fmt_fi(thi)} high (B)',
+        f'S wall: block {fmt_fi(d.S_WALL_CMU)} (10 courses) + {fmt_fi(beam)} '
+        f'CIP tie beam = {fmt_fi(d.S_WALL_CMU + beam)}',
+        f'Tie beam {d.TIE_MIN:g}" min. elsewhere; block steps at 8" '
+        'module joints, beam fills to the roof plane')])]
+    build = ' + '.join(f'{t:g}" {n}' for n, t in d.ROOF_LAYERS)
+    secs.append(('ROOF', ['- ' + s for s in (
+        f'{d.ROOF_SLOPE * 12:g}:12 monoslope rising to plan north',
+        f'Panel {build} = {d.ROOF_PANEL:g}", standing-seam metal '
+        f'(~{d.ROOF_SEAM:g}" seams)',
+        f'Overhang {d.ROOF_OVERHANG:g}" past the stucco; N edge straight '
+        f'across N; S edge straight over to BD'
+        + ('; sharp eave corners' if getattr(d, 'ROOF_SHARP', False) else ''))]))
+    secs.append(('OVERALL (this view)', [f'- Roof, eave to eave: {fmt_fi(r1 - r0)}',
+                                         f'- Walls, stucco face to face: {fmt_fi(w1 - w0)}']))
+    fs = [f for f in facets(m) if seen(v, f) and f['lid']]
+    runs = []
+    for f in sorted(fs, key=lambda f: v.h(lerp(f['pa'], f['pb'], 0.5))):
+        if f['lid'] not in runs:
+            runs.append(f['lid'])
+    secs.append(('WALLS SEEN (left to right)',
+                 ['; '.join(f'{lid} {fmt_fi(m.geo[lid]["L"])}' for lid in runs)
+                  + ' (block face lengths)']))
+    ops = [o for o in m.openings if o.run in runs and o.kind != 'penetration']
+    ops.sort(key=lambda o: v.h(m.pt(o.run, sum(m.ro_s[o.id]) / 2, 0)))
+    lines = []
+    for o in ops:
+        r0_, r1_ = m.ro_s[o.id]
+        sill = o.sill or 0.0
+        hd = m.frame_head(o) if o.head is not None else sill
+        kind = 'high window' if o.high else o.kind
+        lint = next((bl['id'] for bl in m.beam_lintels if o.id in bl['over']), None)
+        li = next((li['id'] for li in m.lintels if o.id in li['over']), None)
+        extra = (f'; tie beam {lint} is the lintel' if lint else
+                 f'; precast lintel {li}' if li else
+                 '; tie beam is the lintel' if o.high else '')
+        lines.append(f'- {o.id} ({o.run}) {kind}: {fmt_fi(r1_ - r0_)} x '
+                     f'{fmt_fi(hd - sill)} RO, sill {fmt_fi(sill)}, head {fmt_fi(hd)}'
+                     + extra)
+    if lines:
+        secs.append(('OPENINGS SEEN (left to right)', lines))
+    return secs, runs, ops
+
+
 LETTER_COL = 150          # pt: info column on the left of the letter sheets
 
 
@@ -647,59 +707,11 @@ def draw_elev_letter(m: Model, name: str, info: dict | None = None) -> str:
         sh.text(x + i * seg, y - 1.5, f"{2 * i}'", size=5, anchor='middle')
     y += 4
 
-    hi, lo = roof_extremes(m)
-    ring0 = offset_outline(m, 0)
-    tlo = min(m.tie_top(p) for p in ring0)
-    thi = max(m.tie_top(p) for p in ring0)
-    beam = getattr(d, 'S_WALL_TIE', d.TIE_MIN)
-    head('HEIGHTS (from FF)')
-    for s in (f'Top of roof (seam), N edge: {fmt_fi(hi[1])}',
-              f'Underside of roof panel, lowest (S2 / BD eave corner, A6): '
-              f'{fmt_fi(lo[1])}',
-              f'Tie-beam top at the exterior block face: {fmt_fi(tlo)} low (A6) '
-              f'to {fmt_fi(thi)} high (B)',
-              f'S wall: block {fmt_fi(d.S_WALL_CMU)} (10 courses) + {fmt_fi(beam)} '
-              f'CIP tie beam = {fmt_fi(d.S_WALL_CMU + beam)}',
-              f'Tie beam {d.TIE_MIN:g}" min. elsewhere; block steps at 8" '
-              'module joints, beam fills to the roof plane'):
-        text('- ' + s, 6, dx=0)
-    head('ROOF')
-    build = ' + '.join(f'{t:g}" {n}' for n, t in d.ROOF_LAYERS)
-    for s in (f'{d.ROOF_SLOPE * 12:g}:12 monoslope rising to plan north',
-              f'Panel {build} = {d.ROOF_PANEL:g}", standing-seam metal '
-              f'(~{d.ROOF_SEAM:g}" seams)',
-              f'Overhang {d.ROOF_OVERHANG:g}" past the stucco; N edge straight '
-              f'across N; S edge straight over to BD'
-              + ('; sharp eave corners' if getattr(d, 'ROOF_SHARP', False) else '')):
-        text('- ' + s, 6)
-    head('OVERALL (this view)')
-    text(f'- Roof, eave to eave: {fmt_fi(r1 - r0)}', 6)
-    text(f'- Walls, stucco face to face: {fmt_fi(w1 - w0)}', 6)
-    fs = [f for f in facets(m) if seen(v, f) and f['lid']]
-    runs = []
-    for f in sorted(fs, key=lambda f: v.h(lerp(f['pa'], f['pb'], 0.5))):
-        if f['lid'] not in runs:
-            runs.append(f['lid'])
-    head('WALLS SEEN (left to right)')
-    text('; '.join(f'{lid} {fmt_fi(m.geo[lid]["L"])}' for lid in runs)
-         + ' (block face lengths)', 6)
-    ops = [o for o in m.openings if o.run in runs and o.kind != 'penetration']
-    ops.sort(key=lambda o: v.h(m.pt(o.run, sum(m.ro_s[o.id]) / 2, 0)))
-    if ops:
-        head('OPENINGS SEEN (left to right)')
-        for o in ops:
-            r0_, r1_ = m.ro_s[o.id]
-            sill = o.sill or 0.0
-            hd = m.frame_head(o) if o.head is not None else sill
-            kind = 'high window' if o.high else o.kind
-            lint = next((bl['id'] for bl in m.beam_lintels if o.id in bl['over']), None)
-            li = next((li['id'] for li in m.lintels if o.id in li['over']), None)
-            extra = (f'; tie beam {lint} is the lintel' if lint else
-                     f'; precast lintel {li}' if li else
-                     '; tie beam is the lintel' if o.high else '')
-            text(f'- {o.id} ({o.run}) {kind}: {fmt_fi(r1_ - r0_)} x '
-                 f'{fmt_fi(hd - sill)} RO, sill {fmt_fi(sill)}, head {fmt_fi(hd)}'
-                 + extra, 6)
+    secs, runs, ops = elev_sections(m, name, v)
+    for h, lines in secs:
+        head(h)
+        for ln in lines:
+            text(ln, 6)
     head('LEGEND')
     for c, s in ((C_TIE, 'CIP tie beam'), (C_CIP, 'CIP wall / jamb pour'),
                  (C_WALL, 'CMU (joints light grey)'), (C_ROOF, 'roof panel'),
@@ -740,6 +752,122 @@ def write_letters(m: Model):
     return out
 
 
+ANSIC_SCALE = 36          # individual ANSI C sheets: 1:36 (1" = 3'-0")
+ANSIC_SCALE_ALL = 72      # composite: 1:72 (1/6" = 1'-0"), the four stacked
+ANSIC_NO = {'ALL': 'A-200', 'NORTH': 'A-201', 'SOUTH': 'A-202', 'EAST': 'A-203',
+            'WEST': 'A-204'}
+
+
+def elev_legend():
+    """Legend lines, colours named (they print as greys in B&W)."""
+    return [('LEGEND', ['- tan: CIP tie beam', '- light tan: CIP wall / jamb pour',
+                        '- light grey: CMU (joints light grey lines)',
+                        '- grey: roof panel', '- blue-grey: standing-seam metal',
+                        '- dashed blue: precast lintel (red = cuts into the min. '
+                        'tie beam)',
+                        '- heavy dark blue: high window (head at the tie beam)',
+                        '- green: dimensions (from FF)'])]
+
+
+def view_body(m: Model, name: str, oy: float = 0.0, label: bool = False):
+    """One elevation in plan inches (FF at y = oy): the view with its roof
+    height and overall dimensions; optionally its title under it."""
+    v = View(m, name, VIEWS[name], 0.0, oy, 1.0)
+    body = Sheet()
+    draw_view(body, v, title=False)
+    (r0, r1), (w0, w1) = view_extents(m, v)
+    hdim(body, v, w0, w1, oy + 20, f'{fmt_fi(w1 - w0)} stucco face to face', ext_from=oy)
+    hdim(body, v, r0, r1, oy + 38, f'{fmt_fi(r1 - r0)} roof, eave to eave')
+    if label:
+        body.text(0, oy + 64, f'{name} ELEVATION', size=16, weight='bold')
+        body.text(260, oy + 64, f'viewed from plan {name.lower()}', size=11,
+                  fill='#444')
+    return v, body
+
+
+def _fields(name, no, of, scale, title, sub):
+    import datetime
+    return dict(sheet_title=title, sheet_sub=sub, sheet_no=no, sheet_of=of,
+                scale=scale, date=datetime.date.today().isoformat(),
+                drawn='MangoCats', file='cmu/gen_elev.py',
+                source='Source: IFP 11.29.2026 A300 + changeNotes. Generated from '
+                       'cmu/design.py.')
+
+
+def write_ansic(m: Model):
+    """The five standard ANSI C elevation sheets (titleblock.py): one per
+    projected view at 1:36, and all four stacked at 1:72."""
+    import fitz
+    import titleblock as tb
+    from titleblock import body_svg, notes_block, place_svg, scale_bar, scale_text
+    U = tb.U
+    out = []
+    order = ['NORTH', 'SOUTH', 'EAST', 'WEST']
+    view_note = ('VIEW', ['Viewed from the named plan side (sheet axes, not true '
+                          'north). Heights from finished floor, FF = 0\'-0".',
+                          'ANSI C sheet; prints on 11x17 at 64.7%: use the scale '
+                          'bar. Text under 8 pt printed on 11x17 is set to 8 pt.'])
+    for i, name in enumerate(order):
+        v, body = view_body(m, name)
+        secs, runs, ops = elev_sections(m, name, v)
+        strip = [view_note] + [s for s in secs if not s[0].startswith(('WALLS', 'OPEN'))]
+        area = elev_legend() + [s for s in secs if s[0].startswith(('WALLS', 'OPEN'))]
+        doc = fitz.open()
+        sh = tb.new_sheet(doc, _fields(
+            name, ANSIC_NO[name], f'{i + 2} OF 5', f'1:{ANSIC_SCALE} on ANSI C',
+            f'{name} ELEVATION', 'CMU ADU, exterior'), notes=strip)
+        page, pen, d = sh['page'], sh['pen'], sh['draw']
+        g = 14 * U
+        k = 72 / ANSIC_SCALE
+        got = {}
+        place_svg(page, body_svg(body.el), fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g),
+                  align='top', k=k, out=got)
+        r = got['rect']
+        y = r.y1 + 18 * U
+        scale_bar(pen, d.x0 + g, y, k, 10, scale_text(k))
+        rest = notes_block(pen, fitz.Rect(d.x0 + g, y + 10 * U, d.x1 - g, d.y1 - g),
+                           list(sh['overflow']) + area, cols=2, gap=18)
+        assert not rest, (name, rest)
+        p = os.path.join(OUT, f'cmu_elev_{name.lower()}_ansic.pdf')
+        tb.save(doc, p)
+        out.append(p)
+    # composite: the four views stacked, notes to the right
+    body = Sheet()
+    cursor = 0.0
+    for name in order:
+        _, b0 = view_body(m, name, 0.0, label=True)
+        _, t, _, bt = svg_bbox(b0.el)               # extents with FF at 0
+        oy = cursor - t
+        body.el += view_body(m, name, oy, label=True)[1].el
+        cursor = oy + bt + 14                       # 14" between views
+    doc = fitz.open()
+    gnotes = [('NOTES', notes(m))] + elev_legend()
+    sh = tb.new_sheet(doc, _fields('ALL', ANSIC_NO['ALL'], '1 OF 5',
+                                   f'1:{ANSIC_SCALE_ALL} on ANSI C', 'EXTERIOR ELEVATIONS',
+                                   'CMU ADU: north, south, east, west'),
+                      notes=[view_note])
+    page, pen, d = sh['page'], sh['pen'], sh['draw']
+    g = 14 * U
+    k = 72 / ANSIC_SCALE_ALL
+    svg = body_svg(body.el)
+    bx0, _, bx1, _ = svg_bbox(body.el)
+    w = bx1 - bx0 + 8                                # body_svg pads 4 a side
+    got = {}
+    place_svg(page, svg, fitz.Rect(d.x0 + g, d.y0 + g, d.x0 + g + w * k, d.y1 - g),
+              align='top', k=k, out=got)
+    r = got['rect']
+    scale_bar(pen, d.x0 + g, min(r.y1 + 18 * U, d.y1 - g), k, 10, scale_text(k))
+    rest = notes_block(pen, fitz.Rect(r.x1 + 24 * U, d.y0 + g, d.x1 - g, d.y1 - g),
+                       list(sh['overflow']) + gnotes)
+    assert not rest, rest
+    p = os.path.join(OUT, 'cmu_elevations_ansic.pdf')
+    tb.save(doc, p)
+    out.insert(0, p)
+    for p in out:
+        assert tb.min_font_pt(p) >= tb.MIN_PT - 1e-3, (p, tb.min_font_pt(p))
+    return out
+
+
 def write(m: Model | None = None):
     import fitz
     m = m or Model(design)
@@ -752,6 +880,7 @@ def write(m: Model | None = None):
     pdf = fitz.open('pdf', doc.convert_to_pdf())
     pdf.save(os.path.join(OUT, 'cmu_elevations.pdf'))
     write_letters(m)
+    write_ansic(m)
     return p
 
 

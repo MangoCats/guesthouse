@@ -201,8 +201,9 @@ def _wordmark(pen, r):
 def new_sheet(doc, fields=None, notes=()):
     """Add an ANSI C landscape page with the border and title strip filled
     from `fields` (see DEFAULTS) and `notes` ([(heading, [paragraph, ...])]
-    for the strip's free notes area).  Returns dict(page, draw, pen): the
-    drawing area and a pen for it (sizes in 11x17 print points)."""
+    for the strip's free notes area).  Returns dict(page, draw, pen,
+    overflow): the drawing area, a pen for it (sizes in 11x17 print
+    points) and the notes that did not fit in the strip."""
     f = dict(DEFAULTS, **(fields or {}))
     if not f['version']:
         f['version'] = git_version()
@@ -210,9 +211,9 @@ def new_sheet(doc, fields=None, notes=()):
     _Pen(page, U).rect(FRAME, 1.6)                         # bold border
     sdoc = fitz.open()
     spage = sdoc.new_page(width=STRIP_W / U, height=STRIP.height / U)
-    _strip(_Pen(spage), f, notes)
+    overflow = _strip(_Pen(spage), f, notes)
     page.show_pdf_page(STRIP, sdoc, 0)
-    return dict(page=page, draw=fitz.Rect(DRAW), pen=_Pen(page, U))
+    return dict(page=page, draw=fitz.Rect(DRAW), pen=_Pen(page, U), overflow=overflow)
 
 
 def _strip(pen, f, notes):
@@ -313,44 +314,77 @@ def _strip(pen, f, notes):
         pen.fit(sr, f['source'], MIN_PT)
         notes_r.y1 = sr.y0
     pen.label(notes_r, f['notes_title'])
-    notes_block(pen, fitz.Rect(notes_r.x0 + 3, notes_r.y0 + 14, notes_r.x1 - 3,
-                               notes_r.y1), notes)
+    return notes_block(pen, fitz.Rect(notes_r.x0 + 3, notes_r.y0 + 14, notes_r.x1 - 3,
+                                      notes_r.y1), notes)
 
 
-def notes_block(pen, rect, sections, size=MIN_PT):
+def notes_block(pen, rect, sections, size=MIN_PT, cols=1, gap=12.0):
     """Write [(heading or None, [paragraph, ...]), ...] into rect at `size`
-    (>= 8 pt printed).  Returns the y where the text ended."""
-    y = rect.y0
-    for head, paras in sections:
+    (8 pt or more as printed on 11x17; the pen's u scales it to the page),
+    flowing down `cols` columns.  Returns the sections, or the tails of
+    sections, that did not fit (a continued section keeps its heading)."""
+    u = pen.u
+    sz = size * u                                  # page points
+    lead = sz * 1.22
+    cw = (rect.width - gap * u * (cols - 1)) / cols
+    col, y = 0, rect.y0
+
+    def wrap_(p):
+        out, line = [], ''
+        for w in p.split():
+            t = (line + ' ' + w).strip()
+            if pen.width(t, 'tb', sz) > cw and line:
+                out.append(line)
+                line = w
+            else:
+                line = t
+        return out + ([line] if line else [])
+
+    def room(h):
+        nonlocal col, y
+        if y + h <= rect.y1:
+            return True
+        if col + 1 < cols:
+            col, y = col + 1, rect.y0
+            return y + h <= rect.y1
+        return False
+
+    for i, (head, paras) in enumerate(sections):
+        hh = (sz + 2 * u + 3 * u) if head else 0.0
+        first = wrap_(paras[0]) if paras else []
+        if not room(hh + lead * min(len(first), 2)):  # heading + 2 lines together
+            return [(head, list(paras))] + list(sections[i + 1:])
+        x = rect.x0 + col * (cw + gap * u)
         if head:
-            y += size + 2
-            pen.text((rect.x0, y), head, size + 1, 'tbb')
-            y += 3
-        for p in paras:
-            words, line = p.split(), ''
-            for w in words:
-                t = (line + ' ' + w).strip()
-                if pen.width(t, 'tb', size) > rect.width and line:
-                    y += size * 1.22
-                    pen.text((rect.x0, y), line, size)
-                    line = w
-                else:
-                    line = t
-            if line:
-                y += size * 1.22
-                pen.text((rect.x0, y), line, size)
-            y += 2
-        y += 4
-    return y
+            y += sz + 2 * u
+            pen.text((x, y), head, size + 1, 'tbb')
+            y += 3 * u
+        for j, p in enumerate(paras):
+            lines = wrap_(p)
+            if not room(lead * min(len(lines), 2)):
+                return [(head, list(paras[j:]))] + list(sections[i + 1:])
+            x = rect.x0 + col * (cw + gap * u)
+            for ln in lines:
+                if not room(lead):
+                    return [(head, list(paras[j:]))] + list(sections[i + 1:])
+                x = rect.x0 + col * (cw + gap * u)
+                y += lead
+                pen.text((x, y), ln, size)
+            y += 2 * u
+        y += 4 * u
+    return []
 
 
-def place_svg(page, svg, rect, min_pt=MIN_PT, align='center'):
-    """Fit an SVG drawing (its own width / height) into rect on the ANSI C
-    page, uniformly scaled; text that would print under min_pt on 11x17 is
-    enlarged to min_pt.  Returns the scale factor (page pt per SVG px)."""
+def place_svg(page, svg, rect, min_pt=MIN_PT, align='center', k=None, out=None):
+    """Place an SVG drawing (its own width / height) in rect on the ANSI C
+    page, uniformly scaled: by k (page pt per SVG unit) when given, else to
+    fit.  Centred across; vertically centred, or at the top (align='top').
+    Text that would print under min_pt on 11x17 is enlarged to min_pt.
+    Returns k; `out` (a dict) receives the placed rect."""
     w = float(re.search(r'<svg[^>]*\bwidth="([\d.]+)', svg).group(1))
     h = float(re.search(r'<svg[^>]*\bheight="([\d.]+)', svg).group(1))
-    k = min(rect.width / w, rect.height / h)
+    if k is None:
+        k = min(rect.width / w, rect.height / h)
     floor = min_pt * U / k + 1e-3
     svg = re.sub(r'font-size="([\d.]+)"',
                  lambda mm: f'font-size="{max(float(mm.group(1)), floor):.3f}"', svg)
@@ -358,8 +392,45 @@ def place_svg(page, svg, rect, min_pt=MIN_PT, align='center'):
     pw, ph = w * k, h * k
     x0 = rect.x0 + (rect.width - pw) / 2
     y0 = rect.y0 + (rect.height - ph) / 2 if align == 'center' else rect.y0
-    page.show_pdf_page(fitz.Rect(x0, y0, x0 + pw, y0 + ph), src, 0)
+    r = fitz.Rect(x0, y0, x0 + pw, y0 + ph)
+    page.show_pdf_page(r, src, 0)
+    if out is not None:
+        out['rect'] = r
     return k
+
+
+def scale_bar(pen, x, y, k, feet=5, label=''):
+    """Graphic scale bar, left end at (x, y) (its baseline): `feet` one-foot
+    cells for k page pt per real inch, 0' and end labels above, `label`
+    to the right."""
+    page, u = pen.page, pen.u
+    ft = 12 * k
+    step = 1 if feet <= 5 else 2
+    n = feet // step
+    for i in range(n):
+        page.draw_rect(fitz.Rect(x + i * ft * step, y - 4 * u, x + (i + 1) * ft * step, y),
+                       color=BLACK, fill=BLACK if i % 2 == 0 else None, width=0.5 * u)
+    for i in (0, n):
+        pen.text((x + i * ft * step, y - 7 * u), f"{i * step}'", MIN_PT, align='center')
+    if label:
+        pen.text((x + feet * ft + 8 * u, y), label, MIN_PT)
+
+
+def scale_text(k):
+    """'1:N on ANSI C, 1:M on 11x17' for k page pt per real inch."""
+    r = 72 / k
+    return f'1:{r:.0f} on ANSI C, 1:{r * U:.0f} on 11x17'
+
+
+def save(doc, path):
+    """Save with the embedded fonts subset to the glyphs used (Verdana and
+    Comic Sans whole are ~1.5 MB a sheet)."""
+    try:
+        doc.subset_fonts()
+    except Exception:                      # (fontTools missing: save whole)
+        pass
+    doc.save(path, garbage=3, deflate=True)
+    return path
 
 
 def min_font_pt(path_or_doc):
@@ -389,8 +460,7 @@ def write_template(path):
              align='center')
     pen.text((d.x0 + d.width / 2, d.y0 + d.height / 2 + 16 * U),
              f'{d.width / 72:.3f}" x {d.height / 72:.3f}" (ANSI C)', 9, align='center')
-    doc.save(path)
-    return path
+    return save(doc, path)
 
 
 def body_svg(elements, pad=4.0):
@@ -442,23 +512,14 @@ def write_rooms_example(m, path):
     g = 6 * U
     k = place_svg(page, body_svg(v.out[:v.deco_from]),
                   fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g))
-    ratio = 72 / (gen_cmu.S * k)          # plan inches per sheet inch
-    ft = 12 * gen_cmu.S * k                # sheet pt per foot
     # north arrow + 5' graphic scale, bottom left of the drawing area
     x, y = d.x0 + 12 * U, d.y1 - 12 * U
     page.draw_polyline([(x, y - 18 * U), (x + 6 * U, y - 40 * U), (x + 12 * U, y - 18 * U),
                         (x + 6 * U, y - 23 * U), (x, y - 18 * U)],
                        color=BLACK, fill=BLACK, width=0.6)
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
-    for i in range(5):
-        page.draw_rect(fitz.Rect(x + i * ft, y - 4 * U, x + (i + 1) * ft, y),
-                       color=BLACK, fill=BLACK if i % 2 == 0 else None, width=0.8)
-    for i in (0, 5):
-        pen.text((x + i * ft, y - 7 * U), f"{i}'", MIN_PT, align='center')
-    pen.text((x + 5 * ft + 8 * U, y), f'1:{ratio:.0f} on ANSI C, '
-             f'1:{ratio * U:.0f} on 11x17', MIN_PT)
-    doc.save(path)
-    return path
+    scale_bar(pen, x, y, gen_cmu.S * k, 5, scale_text(gen_cmu.S * k))
+    return save(doc, path)
 
 
 def write(m):

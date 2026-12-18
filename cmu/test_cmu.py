@@ -1171,3 +1171,35 @@ def test_titleblock_ansi_c(tmp_path):
                and not tb.DRAW.contains(d['rect'])
                and d['rect'].width * d['rect'].height > 0.01 * pg.rect.width * pg.rect.height]
         assert not big
+
+
+def test_elevations_ansi_c(tmp_path, monkeypatch):
+    """Five standard ANSI C elevation sheets: the four views at 1:36 and
+    the composite at 1:72; every one 22 x 17, text >= 8 pt printed on 11x17,
+    the drawing inside the drawing area, the walls / openings seen listed."""
+    import fitz
+    import gen_elev
+    import titleblock as tb
+    monkeypatch.setattr(gen_elev, 'OUT', str(tmp_path))
+    m = Model(design)
+    ps = gen_elev.write_ansic(m)
+    norm = lambda s: s.replace('\xa0', ' ').replace('\xad', '-')
+    names = [os.path.basename(p) for p in ps]
+    assert names == ['cmu_elevations_ansic.pdf'] + [
+        f'cmu_elev_{n}_ansic.pdf' for n in ('north', 'south', 'east', 'west')]
+    for p, no in zip(ps, ('A-200', 'A-201', 'A-202', 'A-203', 'A-204')):
+        doc = fitz.open(p)
+        pg = doc[0]
+        assert (pg.rect.width, pg.rect.height) == (22 * 72, 17 * 72)
+        assert tb.min_font_pt(doc) >= 8 - 1e-3
+        assert no in norm(pg.get_text())
+        for b in pg.get_text('dict')['blocks']:
+            for ln in b.get('lines', ()):
+                for s in ln['spans']:
+                    if s['text'].strip():
+                        o = fitz.Point(s['origin'])
+                        assert tb.DRAW.contains(o) or tb.STRIP.contains(o), s['text']
+    east = norm(fitz.open(ps[3])[0].get_text())
+    assert '1:36 on ANSI C' in east and 'OPENINGS SEEN' in east and 'W2-BR (E)' in east
+    assert '1:72 on ANSI C' in norm(fitz.open(ps[0])[0].get_text())
+    assert 'CHECK' not in ''.join(gen_elev.notes(m))      # L7 within 1/64"
