@@ -852,3 +852,16 @@ def test_furnished_letter_sheet():
     assert (pg.rect.width, pg.rect.height) == (792, 612)
     txt = pg.get_text()
     assert 'furnished' in txt and 'BEDROOM' in txt and 'SHOWER' in txt
+
+
+def test_minisplits_over_bedroom_door():
+    """Bedroom and living mini-split heads back to back on P-LV-BR, east
+    ends over the east jamb of the bedroom door; three heads in all."""
+    ms = [fx for fx in design.FIXTURES if fx['kind'] == 'ms']
+    assert len(ms) == 3
+    p = next(q for q in design.PARTITIONS if q.id == 'P-LV-BR')
+    east_jamb = max(p.doors[0])
+    lv = [fx for fx in ms if fx['at'][1] == 'P-LV-BR']
+    assert sorted(fx['at'][3] for fx in lv) == ['L', 'R']
+    for fx in lv:
+        assert fx['at'][2] + fx['w'] / 2 == pytest.approx(east_jamb)
