@@ -466,7 +466,7 @@ DOOR_SWINGS = [
     dict(part='P-KIT-S', door=0, hinge=0, side='L'),      # laundry: into kitchen
     dict(part='P-KIT-S', door=1, hinge=1, side='L'),      # half bath: into kitchen
     dict(part='P-OFF-N', door=0, hinge=1, side='L'),      # office: east hinge, into laundry
-    dict(part='P-LV-BR', door=0, hinge=0, side='R'),      # bedroom: into bedroom
+    dict(part='P-LV-BR', door=0, hinge=1, side='R'),      # bedroom: into bedroom, hinged E
     dict(part='P-CLO', door=0, hinge='pair', side='R'),   # closet: pairs into bedroom
     dict(part='P-CLO', door=1, hinge='pair', side='R'),
     dict(part='P-MB-N', door=0, kind='barn', side='L', park=0),   # master bath
