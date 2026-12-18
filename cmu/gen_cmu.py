@@ -439,8 +439,9 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False):
 
     # roof edge (dash-dot)
     if hasattr(design, 'ROOF_OVERHANG'):
-        v.poly(roof_outline(m), stroke='#6a7a88', sw=0.7,
-               extra='stroke-dasharray="14 4 2 4"')
+        ro = roof_outline(m)             # closed polyline: PyMuPDF drops a
+        v.pline(ro + ro[:1], stroke='#6a7a88', sw=0.7,   # polygon's closing side
+                extra='stroke-dasharray="14 4 2 4"')
 
     # interior partitions
     for p in design.PARTITIONS:
@@ -569,17 +570,18 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False):
     for ln in m.lines:
         g = m.geo[ln.id]
         L = g['L']
-        mid = m.pt(ln.id, L / 2, -20)
+        sh = getattr(design, 'RUN_LABEL_SHIFT', {}).get(ln.id, 0.0)
+        mid = m.pt(ln.id, L / 2, -20 - sh)
         rot = upright(g['h'])
         flag = run_flag(m, ln, course)
         col = C_CHANGE if ln.change and v.marks else '#0b3d91'
         if L < 100:     # short run: compact label, details in the table
-            v.text(m.pt(ln.id, L / 2, -13), f'{ln.id} {fmt_fi(L)}', size=9,
+            v.text(m.pt(ln.id, L / 2, -13 - sh), f'{ln.id} {fmt_fi(L)}', size=9,
                    rot=rot, fill=col, weight='bold', dy=3)
             continue
         v.text(mid, f'{ln.id}  {fmt_fi(L)}  ({L / MOD:.2f} x 8")', size=11,
                rot=rot, fill=col, weight='bold', dy=4)
-        v.text(m.pt(ln.id, L / 2, -33), flag, size=9, rot=rot, dy=3,
+        v.text(m.pt(ln.id, L / 2, -33 - sh), flag, size=9, rot=rot, dy=3,
                fill='#a33' if 'cut' in flag else '#555')
     for e in m.chain:
         if isinstance(e, Arc):

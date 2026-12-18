@@ -78,6 +78,8 @@ ROOF_OVERHANG = 12.0    # past the stucco face, everywhere except:
 ROOF_STRAIGHT = [('W', 'B'), ('BD', 'S')]
 ROOF_SHARP = True       # eave corners over the curved walls: straight edges
                         # run on to a sharp corner (no rounded eaves)
+# plan run labels moved further out (in) where the roof edge runs close
+RUN_LABEL_SHIFT = {'S': 6, 'BD': 16}
 
 # Chain walk starts here, walking CLOCKWISE (building interior on the right).
 START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north

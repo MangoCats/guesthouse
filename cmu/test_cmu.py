@@ -753,3 +753,25 @@ def test_e_parallel_dims_aligned_and_labels_clear():
                 j0, j1 = m.op_s[o.id]
                 pe = m.pt(o.run, (j0 + j1) / 2, m.t)
                 assert min(math.dist(pe, p) for p in c) > 12, (r.name, o.id)
+
+
+def test_plan_roof_edge_closed_and_labels_clear():
+    """Plan roof edge is a closed dash-dot polyline (PyMuPDF drops a
+    polygon's closing side, which was the S edge); S and BD run labels sit
+    outside the roof edge."""
+    import re
+    import gen_cmu
+    m = Model(design)
+    svg = gen_cmu.draw_plan_letter(m, 1, clean=True)
+    pl = re.findall(r'<polyline points="([^"]+)"[^>]*14 4 2 4', svg)
+    assert len(pl) == 1
+    pts = pl[0].split()
+    assert pts[0] == pts[-1] and len(pts) == len(gen_cmu.roof_outline(m)) + 1
+    assert '14 4 2 4' not in ''.join(re.findall(r'<polygon[^>]*>', svg))
+    segs = [ab for s in gen_cmu.roof_segments(m) for ab in zip(s['pts'], s['pts'][1:])]
+    for lid, off in (('S', 20 + design.RUN_LABEL_SHIFT['S']),
+                     ('BD', 13 + design.RUN_LABEL_SHIFT['BD'])):
+        g = m.geo[lid]
+        p = m.pt(lid, g['L'] / 2, 0)
+        edge = gen_cmu.ray_hit(p, (-g['n'][0], -g['n'][1]), segs)
+        assert off - edge >= 5, lid            # label clear of the edge
