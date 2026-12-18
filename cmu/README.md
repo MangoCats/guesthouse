@@ -218,7 +218,7 @@ sheet's "approximately 892 SF".
 - Both R16 concave curves on the north side are now square block corners
   with 1'-4" block returns: WR at the water-heater bulb and NB at the NE
   bump. The WH enclosure wall ends square against WR. The north wall is
-  12'-8" (19 modules): 8" pier at K4, W1 (6'-0"), 16" pier, D1 (4'-0"),
+  12'-8" (19 modules): 16" pier at K4, W1 (5'-4"), 16" pier, D1 (4'-0"),
   then an 8" pier into the NB corner. Every block piece is on module.
 - **D1 entry**: a true 4'-0" (3 x 16") block opening.
   - The west (latch) jamb is block.
