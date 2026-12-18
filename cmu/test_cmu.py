@@ -693,7 +693,11 @@ def test_living_wall_junction_and_dims_dec17c():
     g = m.geo['B']
     assert a == pytest.approx(((g['p0'][0] + g['p1'][0]) / 2, g['p0'][1] - m.t))
     assert gen_cmu.seg_dist(b, *lv.pts) == pytest.approx(lv.t / 2)
-    assert b[0] == pytest.approx(a[0])                  # plan N-S
+    uE = m.geo['E']['u']                                # parallel to E
+    dd = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
+    assert abs(dd[0] * uE[1] - dd[1] * uE[0]) < 1e-9
+    assert gen_cmu.ray_hit(a, dd, gen_cmu.room_obstacles(m)) == \
+        pytest.approx(math.dist(a, b))                  # nothing in between
     mb = P['P-MB-N']
     assert c[1] == pytest.approx(mb.pts[1][1] + mb.t / 2)
     assert e[1] == pytest.approx(kit.pts[0][1] - kit.t / 2)

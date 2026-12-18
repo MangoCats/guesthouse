@@ -906,8 +906,8 @@ def leg_face(p, k, side):
 
 def extra_dims(m: Model):
     """design.EXTRA_DIMS solved: [(p0, p1, heading)].  Start: an opening RO
-    corner, the middle of a corner arc, or the middle of a partition leg
-    face (whichever face gives the shorter line).  End: the near face of a
+    corner, the middle of a run face, the middle of a corner arc, or the
+    middle of a partition leg face (whichever face gives the shorter line).  End: the near face of a
     partition leg, or the interior block face of a run."""
     parts = {p.id: p for p in design.PARTITIONS}
     ops = {o.id: o for o in m.openings}
@@ -936,6 +936,11 @@ def extra_dims(m: Model):
             am = a0 + da / 2
             rr = g['rin'] if d['face'] == 'in' else g['r']
             starts = [(c[0] + rr * math.cos(am), c[1] + rr * math.sin(am))]
+        elif 'run' in d:                # from the middle of a run's face
+            g = m.geo[d['run']]
+            off = m.t if d['face'] == 'in' else 0.0
+            starts = [((g['p0'][0] + g['p1'][0]) / 2 + g['n'][0] * off,
+                       (g['p0'][1] + g['p1'][1]) / 2 + g['n'][1] * off)]
         elif 'part' in d:               # from the middle of a partition face
             pp, k = parts[d['part'][0]], d['part'][1]
             starts = []

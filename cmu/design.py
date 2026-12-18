@@ -290,7 +290,8 @@ TEMP_CIRCLES = []      # (the master bath 5'-0" turning circle was removed)
 
 # Extra dimension lines on the rooms view: from a corner of an opening's
 # rough opening (jamb 'start' | 'end' in run order, face 'in' = interior
-# block face | 'out'), from the middle of a corner arc (arc id, face), or
+# block face | 'out'), from the middle of a run's face (run id, face), from
+# the middle of a corner arc (arc id, face), or
 # from the middle of a partition leg face (part=(id, leg index)),
 # parallel to a wall run, to the near face of a partition leg (partition
 # id, leg index along pts) or the interior face of a run (run id).  Or a
@@ -303,7 +304,8 @@ EXTRA_DIMS = [
          to=('P-MB-N', 2)),       # master bath width: middle of A7 -> bath/closet wall
     dict(part=('P-MB-N', 1), parallel='E',
          to='S2'),                # master bath depth: middle of N wall -> S2 inside
-    dict(span=(252, 300), heading=-90),   # middle of B inside -> living / bedroom wall
+    dict(run='B', face='in', parallel='E',
+         to=('P-LV-BR', 0)),      # middle of B inside -> living / bedroom wall
     dict(span=(217, 128), heading=90),    # master bath N wall -> half bath / living
                                           # wall, mid of the N wall's half bath face
 ]
