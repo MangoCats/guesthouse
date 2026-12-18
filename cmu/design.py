@@ -259,21 +259,21 @@ WALL_ITEMS = [
 # --------------------------------------------------------------------------
 T6, T4 = 5.5, 3.5     # 2x6 and 2x4 partitions
 PARTITIONS = [
-    Partition('P-OFF-N', [(8, 106.75), (128.5, 106.75)], T6,
+    Partition('P-OFF-N', [(8, 106.75), (128, 106.75)], T6,
               doors=[(41.5, 78.5)], note='office / laundry'),
-    Partition('P-HALL-E', [(131.25, 96), (131.25, 146.5)], T6, status='changed',
+    Partition('P-HALL-E', [(130.75, 96), (130.75, 146.5)], T6, status='changed',
               note='starts at notch wall interior face, now 2" further north'),
-    Partition('P-KIT-S', [(8, 149.25), (229.63, 149.25)], T6,
+    Partition('P-KIT-S', [(8, 149.25), (229.395, 149.25)], T6,
               doors=[(41.5, 78.5), (155, 192)], note='kitchen / laundry, half bath'),
-    Partition('P-HB-E', [(227.75, 106), (227.75, 146.5)], T6, status='changed',
+    Partition('P-HB-E', [(226.25, 110.5), (226.25, 146.5)], T6, status='changed',
               note='half bath east wall, +4" east'),
-    Partition('P-MB-N', [(212.75, 96), (212.75, 103.25), (254.156, 103.25),
-                         (316.362, -4.452)], T6, doors=[(91.23, 128.23)],
+    Partition('P-MB-N', [(212.75, 96), (212.75, 107.75), (251.557, 107.75),
+                         (316.362, -4.452)], T6, doors=[(98.33, 135.33)],
               status='changed', note='+4" east; shelf-recess return starts 2" north; '
                                      'bath/bedroom leg 1.5" into the bath; ends at '
                                      'the S2 interior face'),
-    Partition('P-LV-BR', [(230.63, 148.22), (366.10, 226.43)], T6,
-              doors=[(6.9, 43.9)], note='living / bedroom'),
+    Partition('P-LV-BR', [(230.395, 148.22), (366.041, 226.532)], T6,
+              doors=[(7.1, 44.1)], note='living / bedroom'),
     Partition('P-CLO', [(438.810, 100.535), (303.882, 22.643)], T4,
               doors=[(11.4, 72.4), (83.4, 144.4)], status='changed',
               note='bedroom closet front; follows S2 and E (N 12\'-8" moved them), '

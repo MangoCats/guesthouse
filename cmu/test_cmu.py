@@ -515,8 +515,10 @@ def test_partition_moves_dec17():
     face_kit = 149.25 - P['P-KIT-S'].t / 2
     assert P['P-HALL-E'].pts[-1][1] == P['P-HB-E'].pts[-1][1] == face_kit
     mb = P['P-MB-N']
-    assert mb.pts[1][1] == mb.pts[2][1] == 103.25
-    assert P['P-HB-E'].pts[0][1] == 103.25 + mb.t / 2
+    # master bath north wall later set by the 3'-0" half bath passage
+    # (test_room_targets_dec17b)
+    assert mb.pts[1][1] == mb.pts[2][1]
+    assert P['P-HB-E'].pts[0][1] == mb.pts[1][1] + mb.t / 2
     # master bath diagonal leg: parallel to before (moved later for the
     # 13'-0" bedroom, see test_bedroom_13ft)
     a, b = mb.pts[2], mb.pts[3]
@@ -525,11 +527,14 @@ def test_partition_moves_dec17():
     h_old = math.atan2(old[1][1] - old[0][1], old[1][0] - old[0][0])
     assert h_new == pytest.approx(h_old, abs=1e-3)
     # living / bedroom wall still at 30 deg, its door in the same place
+    # along the wall (the wall later shifted 0.1175" toward the living room
+    # for the 11'-9" bedroom)
     lv = P['P-LV-BR']
     u = (math.cos(math.radians(30)), math.sin(math.radians(30)))
+    n = (-u[1], u[0])
     d0 = (lv.pts[0][0] + u[0] * lv.doors[0][0], lv.pts[0][1] + u[1] * lv.doors[0][0])
-    assert d0 == (pytest.approx(231.5 + u[0] * 5.9, abs=0.02),
-                  pytest.approx(148.72 + u[1] * 5.9, abs=0.02))
+    assert d0 == (pytest.approx(231.5 + u[0] * 5.9 + n[0] * 0.1175, abs=0.02),
+                  pytest.approx(148.72 + u[1] * 5.9 + n[1] * 0.1175, abs=0.02))
 
 
 def test_extra_dim_mb_window_to_closet_wall():
@@ -568,3 +573,35 @@ def test_bedroom_13ft():
     # closet front ends on the bath wall's bedroom face
     assert gen_cmu.seg_dist(clo.pts[1], mb.pts[2], mb.pts[3]) == \
         pytest.approx(mb.t / 2, abs=0.05)
+
+
+def test_room_targets_dec17b():
+    """Bedroom 11'-9" deep, laundry 10'-0" wide, half bath 7'-6" wide, and
+    3'-0" from the half bath / living wall to the half bath / master bath
+    wall.  Abutting walls follow; doors stay put."""
+    import math
+    import gen_cmu
+    m = Model(design)
+    dims = {(n, round(ax) % 180): math.dist(a, b)
+            for n, ax, a, b in gen_cmu.room_dims(m)}
+    assert dims[('BEDROOM', 120)] == pytest.approx(141, abs=0.01)
+    assert dims[('LAUNDRY', 0)] == pytest.approx(120, abs=0.01)
+    assert dims[('HALF BATH', 0)] == pytest.approx(90, abs=0.01)
+    assert dims[('BEDROOM', 30)] == pytest.approx(156, abs=0.02)
+    assert dims[('CLOSET', 120)] == pytest.approx(28, abs=0.01)
+    P = {p.id: p for p in design.PARTITIONS}
+    kit, mb = P['P-KIT-S'], P['P-MB-N']
+    face_kit = kit.pts[0][1] - kit.t / 2
+    face_mb = mb.pts[1][1] + mb.t / 2
+    assert face_kit - face_mb == pytest.approx(36)
+    assert P['P-OFF-N'].pts[-1][0] == P['P-HALL-E'].pts[0][0] - P['P-HALL-E'].t / 2
+    # master bath door on the diagonal leg did not move
+    a, b = mb.pts[2], mb.pts[3]
+    L = math.dist(a, b)
+    pre = sum(math.dist(mb.pts[i], mb.pts[i + 1]) for i in range(2))
+    s = mb.doors[0][0] - pre
+    p = (a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L)
+    old_a, old_pre = (254.156, 103.25), 7.25 + 41.406
+    s0 = 91.23 - old_pre
+    p0 = (old_a[0] + (b[0] - a[0]) * s0 / L, old_a[1] + (b[1] - a[1]) * s0 / L)
+    assert p == (pytest.approx(p0[0], abs=0.02), pytest.approx(p0[1], abs=0.02))
