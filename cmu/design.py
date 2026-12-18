@@ -292,8 +292,9 @@ PARTITIONS = [
               doors=[(11.4, 72.4), (83.4, 144.4)], status='changed',
               note='bedroom closet front; follows S2 and E (N 12\'-8" moved them), '
                    'doors centered'),
-    Partition('P-WH', [(8, 321.75), (40, 321.75)], T4, status='changed',
-              note='WH enclosure: square end against the new block return WR'),
+    Partition('P-WH', [(8, 322.75), (40, 322.75)], T6, status='changed',
+              note='WH enclosure: square end against the new block return WR; '
+                   '2x6, kitchen face kept on the N wall inside face (y 320)'),
     Partition('P-KIT-W', [(9.75, 152.5), (9.75, 320.5)], T4, status='removed',
               note='3.5" wall behind kitchen deleted: exposed pipes/conduit'),
 ]

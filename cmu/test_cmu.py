@@ -505,7 +505,10 @@ def test_partition_moves_dec17():
     follow; the diagonal walls stay on their lines; doors stay put."""
     import math
     P = {p.id: p for p in design.PARTITIONS}
-    assert P['P-WH'].pts[0][1] == P['P-WH'].pts[1][1] == 321.75
+    # WH wall later 2x6 (dec18), kitchen face held on the N wall inside face
+    assert P['P-WH'].pts[0][1] == P['P-WH'].pts[1][1] == 322.75
+    assert P['P-WH'].t == design.T6
+    assert P['P-WH'].pts[0][1] - P['P-WH'].t / 2 == 320.0
     assert P['P-OFF-N'].pts[0][1] == 106.75
     assert P['P-KIT-S'].pts[0][1] == 149.25
     face_kit = 149.25 - P['P-KIT-S'].t / 2
