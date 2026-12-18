@@ -1117,3 +1117,22 @@ def test_angle_dims_a5_a6_a7():
         for s in ('A5 R24  60.00°', 'A6 R24  68.62°', 'A7 R24  51.38°'):
             assert s in svg
     assert '68.62°' not in gen_cmu.draw_plan_letter(m, 1, clean=True)
+
+
+def test_kitchen_round_table_four_chairs():
+    """Kitchen island + 3 stools replaced by a 44" round table and 4 chairs
+    facing it, seats 4" under the top; drawn on the furnished sheet."""
+    import gen_furnish as gf
+    fx = design.FIXTURES
+    assert not any(f['kind'] in ('island', 'stool') for f in fx)
+    t, = [f for f in fx if f['kind'] == 'table']
+    assert t['w'] == t['d'] == 44 and t['at'][1:] == (117, 233)
+    ch = [f for f in fx if f['kind'] == 'chair']
+    assert len(ch) == 4
+    for c in ch:
+        dx, dy = c['at'][1] - 117, c['at'][2] - 233
+        assert math.hypot(dx, dy) == pytest.approx(22 + c['d'] / 2 - 4)
+        f = (math.cos(math.radians(c['face'])), math.sin(math.radians(c['face'])))
+        assert f[0] * dx + f[1] * dy == pytest.approx(-math.hypot(dx, dy))  # faces the table
+    m = Model(design)
+    assert '<circle' in gf.draw_furnished_letter(m)

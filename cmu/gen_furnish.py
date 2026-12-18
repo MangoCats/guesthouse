@@ -281,6 +281,11 @@ def draw_fixture(v: Svg, m: Model, fx):
         Ln([(-hw + 2, (d - sd) * 0.45), (hw - 2, (d - sd) * 0.45)], sw=0.4)
     elif k == 'ottoman':
         P(rrect(-hw, 0, hw, d, 2), sw=0.8)
+    elif k == 'table':
+        circle(0, d / 2, w / 2, sw=0.8, fill='#fff')
+    elif k == 'chair':
+        P(rrect(-hw, 2, hw, d, 2), sw=0.7)                  # seat
+        P(rrect(-hw, 0, hw, 3.5, 1.5), sw=0.7)              # back
     elif k == 'stool':
         circle(0, d / 2, w / 2 - 1, sw=0.8, fill='#fff')
     elif k == 'deskchair':
@@ -363,7 +368,7 @@ def draw_door(v: Svg, ds):
 def fixture_order(fx):
     # flat items first, appliances on the counter, overhead last
     return {'counter': 0, 'island': 0, 'cab': 0, 'clearance': -1}.get(fx['kind'],
-           {'pendant': 3, 'fan': 3, 'ms': 4}.get(fx['kind'], 1))
+           {'table': 2, 'pendant': 3, 'fan': 3, 'ms': 4}.get(fx['kind'], 1))
 
 
 def draw_furnished_body(v: Svg, m: Model):
@@ -487,8 +492,9 @@ def draw_furnished_letter(m: Model) -> str:
     for s in ('Appliances, plumbing fixtures, furniture and door swings follow '
               'IFP 11.29.2026 A700 (finish plan), refitted to this design\'s '
               'rooms.',
-              'Kitchen as A700 (also 14\'-0" N-S), less the island pendants; '
-              'sink on the W3 window.',
+              'Kitchen as A700 (also 14\'-0" N-S), but a 44" round table and '
+              '4 chairs for the island, stools and pendants; sink on the W3 '
+              'window.',
               'Master bath: curbless shower N end, lav on the BD pier, '
               'toilet on S2, barn door.',
               'Bed head on the living wall, clear of the door swing.'):

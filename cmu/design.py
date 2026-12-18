@@ -369,6 +369,8 @@ SOFA_W, SOFA_D = 83.125, 34.625    # IKEA Stockholm sofa, overall
 SOFA_SEAT = (62.25, 23.25)          # its seat width, seat depth
 CHAIR_W, CHAIR_D = 26.0, 39.0       # IKEA HAVBERG swivel easy chair, overall
 CHAIR_SEAT = (25.25, 21.25)         # its seat width, seat depth
+KIT_TABLE, KIT_TABLE_D = (117.0, 233.0), 44.0   # kitchen round table centre, diameter
+KIT_CHAIR_R = KIT_TABLE_D / 2 + 20 / 2 - 4      # table centre -> chair centre
 FOOTSTOOL = 25.25                   # HAVBERG footstool, square
 FIXTURES = [
     # kitchen (A700's kitchen is also 14'-0" N-S: same fit, from the west
@@ -378,9 +380,13 @@ FIXTURES = [
     dict(kind='dw', at=('run', 'W', 199.5), w=24, d=24, label='DW'),
     dict(kind='sink2', at=('run', 'W', 228), w=33, d=24),   # on the W3 kitchen window
     dict(kind='range', at=('run', 'W', 261), w=30, d=25),
-    dict(kind='island', at=('xy', 117, 233), face=0, w=72, d=42),
-    *[dict(kind='stool', at=('xy', 152, y), face=180, w=18, d=18)
-      for y in (207.8, 230.6, 254.6)],
+    # 44" round table (was A700's 72 x 42 island + 3 stools), same centre;
+    # 4 chairs (18" W x 20" D) N / E / S / W, seat front 4" under the top
+    dict(kind='table', at=('xy', *KIT_TABLE), face=0, w=KIT_TABLE_D, d=KIT_TABLE_D),
+    *[dict(kind='chair', face=h + 180, w=18, d=20,
+           at=('xy', KIT_TABLE[0] + KIT_CHAIR_R * math.cos(math.radians(h)),
+               KIT_TABLE[1] + KIT_CHAIR_R * math.sin(math.radians(h))))
+      for h in (0, 90, 180, 270)],
     dict(kind='cab', at=('part', 'P-KIT-S', 114.5, 'L'), w=67, d=18),
     # living
     # sofa: IKEA Stockholm 3-seat, 83 1/8" W x 34 5/8" D, seat 62 1/4" W x
@@ -471,4 +477,5 @@ FURNISHED_LABELS = {
     'OFFICE': (102, 72), 'HALF BATH': (172, 103), 'LIVING': (300, 268),
     'LAUNDRY': (93.75, 128, 90),     # between the open office leaf and the washer
     'MASTER BATH': (264, 38), 'BEDROOM': (292.6, 100.1, 30),
+    'KITCHEN': (117, 286),           # north of the round table
 }
