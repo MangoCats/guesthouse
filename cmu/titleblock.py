@@ -287,7 +287,11 @@ def _strip(pen, f, notes):
     revs = list(f['revisions'])[-4:]
     rr = 12.5
     r = box_up(13 + rr * 4)                                # revisions
-    c1, c2 = x0 + 24 * 0.95, x0 + 88                    # REV column 22.8 pt
+    # REV column 22.8 pt; DATE column: 3 pt either side of the widest
+    # possible date, NNNN-NN-NN with N the font's widest numeral
+    nd = max('0123456789', key=lambda c: pen.width(c, 'tb', MIN_PT))
+    c1 = x0 + 24 * 0.95
+    c2 = c1 + 3 + pen.width(f'{nd * 4}-{nd * 2}-{nd * 2}', 'tb', MIN_PT) + 3
     pen.label(r, 'rev')
     rev_c = x0 + 3 + pen.width('REV', 'tb', MIN_PT) / 2   # centre of the heading
     pen.text((c1 + 3, r.y0 + 9), 'DATE', MIN_PT)
