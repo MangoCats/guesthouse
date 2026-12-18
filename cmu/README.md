@@ -1,11 +1,15 @@
 # CMU design: editable model
+
 A plan model of the CMU / cast-in-place exterior wall, transcribed from
 `11910 Hood Landing Rd. - IFP - 11.29.2026.pdf` (sheets A100 p10 and A200 p12)
 with the edits from `changeNotes.txt` applied. It draws every 8" block
 interval so you can see where the coursing works and where it doesn't.
+
 All CMU work stays in this folder. Nothing here imports from, or writes to,
 the rest of the repo (the legacy curved-wall DB / generators).
+
 ## Files
+
 | file | what |
 |---|---|
 | `design.py` | **The editable design.** Exterior chain, openings, wall items, partitions, rooms. Units are inches. |
@@ -31,20 +35,26 @@ the rest of the repo (the legacy curved-wall DB / generators).
 | `out/cmu_elevations.svg` / `.pdf` | **Exterior elevations**, 11x17 at 3/16" = 1'-0": N / S / E / W projected views with the stepped block tops, the CIP tie beam, roof panel and standing seam on the roof outline, top-of-roof / lowest-panel-underside dimensions, running-bond joints, openings, high windows and precast lintels (red where they cut into the minimum tie beam), plus the office east wall (OE) seen from the notch at 1/4" = 1'-0" |
 | `out/cmu_elev_north_letter.pdf` / `_south_` / `_east_` / `_west_` | One **letter-landscape elevation** per projected view (`draw_elev_letter`): the view, with its roof-height dims and overall stucco-face and eave-to-eave dims, scaled uniformly to fill the space inside 1/2" margins right of an information column (about 1:63 to 1:70). The column holds the title, scale and scale bar, heights from FF, roof build-up, overall dims, walls and openings seen (RO, sill, head, lintel), and the legend; no titles on the drawing itself. |
 | `out/cmu_roof.svg` / `.pdf` | **Roof plan**, 11x17 at 1/4" = 1'-0": roof edge over the walls below, edge / overall / overhang dimensions, sharp eave corners R1-R6 with coordinates and heights, roof area |
+
 ```
 python cmu/gen_cmu.py                 # regenerate out/
 python -m pytest cmu/test_cmu.py -q   # not collected by the root pytest config
 ```
+
 ## How the model works
+
 **Exterior chain** (`CHAIN`): the exterior *block face* walked clockwise from
 the SW block corner, in the same style as the F-series chain walk. Elements:
+
 - `Line(id, length)` is CMU unless `mat='CIP'`.
 - `Arc(id, r, sweep, 'R'|'L')` is always CIP. `r` is the **exterior-face**
   radius; the interior face is `r - 8` (convex, `'R'`) or `r + 8` (concave, `'L'`).
 - `Corner(id, 'R'|'L')` is a square block corner.
+
 Tangency is automatic. The two Lines whose length is `SOLVE` (currently the
 east wall `E` and the south-east wall `S2`) are solved so the outline closes.
 Change any other length and those two absorb it.
+
 **Openings** are placed by offset along a run's exterior face, from its
 `start`, its `end`, or its `center`. Runs go clockwise: W runs S→N, N runs W→E,
 E runs NW→SE, and so on (see the comment block in `design.py`).
@@ -52,7 +62,9 @@ Doors take `hand='RH'|'LH'` (read standing outside, facing the wall: RH means
 the hinges are on your right), `swing='in'|'out'` and a `leaf` width. An
 outswing leaf is drawn at the outside of the stucco and an inswing leaf at the
 interior block face.
+
 **Block layout rules** (nominal 8" module, 8x8x16 + 8x8x8):
+
 - A run that *ends* at a corner passes through in course 1. The run that
   *starts* there passes through in course 2. This gives running bond at every
   corner.
@@ -63,12 +75,15 @@ interior block face.
   reported as **CIP fill**. Where a piece ends at a jamb or a corner, any
   off-module remainder becomes an orange **CUT** block.
 - Blue ticks outside each run mark 8" intervals measured from its corner end.
+
 Interior wood partitions are plain centerline polylines in plan coordinates
 and are **not** linked to the chain. Move them by hand if you move an exterior
 wall.
+
 **Precast lintels** (`LINTEL_*` in `design.py`): every window and door in a
 block run gets an 8x8 precast lintel. The lintel bears 8" on the jamb block at
 the opening's `head` (80" = 10 courses) and fills the 11th course.
+
 - **Window lintels are flush**, so the rough opening tops out at 80".
 - **Door lintels** (D1, D2) have a 2-1/2" recess in the underside over the
   opening. The frame head tucks into it, giving 82-1/2": the rough opening a
@@ -76,15 +91,20 @@ the opening's `head` (80" = 10 courses) and fills the 11th course.
 - Openings separated by a pier narrower than two bearings would share one
   lintel. None do now: W1 moved 8" west, leaving a 16" pier between W1 and D1,
   so their lintels butt on it with 8" bearing each.
+
 The plan draws lintels as dashed blue boxes (L#), and both the panel and
 `out/cmu_report.md` list them. Current findings:
+
 - Every lintel bears 8" on block at both ends, and every lintel end lands on the 8" module measured from its run's
   corner end. E's 3/16" off-module remainder sits at the A5 curve as CIP
   fill, so the lintel course needs no cut block.
+
 ## Elevations, roof plane and tie beam
+
 `ROOF_SLOPE`, `S_WALL_CMU`, `S_WALL_TIE`, `TIE_MIN`, `ROOF_LAYERS`,
 `ROOF_SEAM`, `ROOF_OVERHANG` and `ROOF_STRAIGHT` are in `design.py`. All
 heights are taken at the exterior block face.
+
 - The roof is a 2:12 monoslope rising to plan north (A300: low eave south,
   high eave north; A400's "2:12 fall to west" label contradicts its own
   drawing).
@@ -97,6 +117,7 @@ heights are taken at the exterior block face.
     rake (a square NW corner over the A1 bulb) to K9.
   - S: the S-wall eave runs straight east until it meets the BD eave line,
     so the notch is roofed over.
+
   The roof edge is dash-dot on the plans.
 - A cast-in-place tie beam caps every block wall, and its top is the roof
   bearing plane. On the S (office south) wall it sits on 6'-8" of block
@@ -143,21 +164,27 @@ heights are taken at the exterior block face.
     underside and top-of-roof heights.
   - Plan area 1142.6 SF (1158.4 SF on the slope).
   - Standing seams are drawn with the slope at 16" o.c. (illustrative).
+
 ## Exterior envelope and floor area
+
 `INSUL_T` (1.5") rigid insulation and `STUCCO_T` (0.5") stucco wrap the whole
 exterior block face, curves included, and are cut through at openings. Floor
 area is computed exactly: the outline is offset to each face, with the arcs
 treated as true circular segments.
+
 | measured to | area |
 |---|---|
 | **outside of stucco (total)** | **920.6 SF** |
 | exterior block face | 896.9 SF |
 | inside block face | 803.5 SF |
+
 These are the values at this commit. `out/cmu_report.md` always has the
 current ones. Check: the same calculation on the as-drawn PDF footprint gives
 892.3 SF, against 892.5 SF from the PDF's own linework polygon and the cover
 sheet's "approximately 892 SF".
+
 ## What the model shows right now
+
 - **Every changed opening lands on the 8" module** from its block corner
   (W3s at 3'-4"; kitchen W3 at 17'-4"; W2s at 6'-8" / 20'-0" from the SE corner).
   Sills of 24/40/48" and heads of 80" are whole courses.
@@ -208,7 +235,9 @@ sheet's "approximately 892 SF".
 - The remaining CIP curves pair up with stock Sonotube sizes: R24 outside /
   R16 inside = 48" / 32" tubes (A1, A4, A5). The bath curves are A6
   R20 / R12 (40" / 24" tubes) and A7 R15 / R7 (30" / 14").
+
 ## Change notes → model status
+
 | note | status |
 |---|---|
 | Office east block wall 7'-2" → 7'-4"; half-bath shelf 1'-4" → 1'-2" | **applied** (`OE`, notch walls and the partitions that meet them move 2" N) |
@@ -285,7 +314,9 @@ sheet's "approximately 892 SF".
 | Can bath radiused corners reduce block sawing? | answered above (CIP fill / tune `BD`) |
 | Stake-out corner coordinates from one reference | `out/cmu_points.csv`, relative to `C_SE` (the bedroom SE corner) |
 | Roof panels, 750 SF / variance #6962, ADA note, general conditions, HVAC/ERV scope, casework → movable tables, RCP beams / mini-splits / fans, open shelving, tag schedule, head heights, ceiling height, step-down | not plan-geometry; for the architect / specs |
+
 ## Stake-out caveats
+
 The coordinates are for the **exterior block face**. The stucco face is 2"
 outside it, and the footing edge is 8" outside it (A100: 8-1/4" to the actual 7-5/8" block). dx/dy are in the
 *sheet* axes (dx = plan east along the office south wall, dy = plan north
@@ -295,9 +326,12 @@ on purpose:** everything east of the half bath is 4" further east (NT 6'-0",
 B +4"), the notch's north wall is 2" further north (7'-4" office wall), and
 the curve at the WH bulb / north wall is now a square corner. Point numbers
 (K#) are assigned in chain order, so they shift when points are added.
+
 ## PDF discrepancies found while transcribing
+
 Geometry was taken from the vector linework. A100 and A200 agree with each
 other within ±0.05", but some A100 dimension strings don't match:
+
 1. NE bump: A100 says 3'-10 3/4" + 4'-0 1/2"; the linework is a 3'-10 1/16"
    flat, which matches A200's dimension. The A100 extension lines are ~1¼" off.
 2. West wall: A100's 28'-6 1/4" / 2'-1 3/4" put the bulb tangent 1¾" below
@@ -306,7 +340,9 @@ other within ±0.05", but some A100 dimension strings don't match:
    consistent with A200's R1'-0" interior.
 4. A100's dimensions to the north-wall openings and to the E-wall windows
    match the linework.
+
 ## Not yet modeled / next steps
+
 - Vertical side, still open: the roof overhang (12" assumed), the step-down
   at the doors, beam / lintel reinforcement and load sizing, how the CIP
   curves meet the tie beam.
@@ -314,6 +350,7 @@ other within ±0.05", but some A100 dimension strings don't match:
 - Interior doors, casework and fixtures (only the exterior doors D1 and D2 are modeled).
 - Masonry-opening vs. nominal: the model uses nominal 8" (actual openings are
   typically +3/8").
+
 | (follow-up) Standard 11x17 landscape border / title block with MangoCats branding; no text under 8 pt printed; works in black and white; white backgrounds | **applied** (`titleblock.py`: `new_sheet`, `place_svg` (fits a drawing, floors its text at 8 pt), `notes_block`, `min_font_pt` checker; wordmark redrawn as vector letters in the website's colours with black outlines, website mango and kitten images in `brand/`; Verdana (the website's face) for text; `out/cmu_sheet_template_11x17.pdf`, `out/cmu_rooms_11x17.pdf`) |
 | (follow-up) Remove the 1-8 / A-D zone border, keep the bold outline; widen the title block so the drawing area is 12.000" wide | **applied** (`titleblock.py`: zone band and labels gone, bold 1.6 pt border only; title strip 2.75" -> 3.50", drawing area 12.000" x 10.000") |
 | (follow-up) WH / kitchen wall 2x6 (5 1/2" thick) | **applied** (`P-WH` 2x4 -> 2x6, centreline 321.75 -> 322.75 so its kitchen face stays on the N wall inside face (y 320); WH depth to the inside of the A1 bulb 3'-0 1/2" -> 2'-10 1/2"; kitchen 14'-0" and living 17'-4" unchanged) |
