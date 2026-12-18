@@ -887,10 +887,20 @@ def extra_dims(m: Model):
     ops = {o.id: o for o in m.openings}
     out = []
     for d in getattr(design, 'EXTRA_DIMS', []):
-        o = ops[d['opening']]
-        r0, r1 = m.ro_s[o.id]
-        p0 = m.pt(o.run, r0 if d['jamb'] == 'start' else r1,
-                  m.t if d['face'] == 'in' else 0.0)
+        if 'arc' in d:                  # from the middle of a corner arc
+            g = m.geo[d['arc']]
+            c = g['c']
+            a0 = math.atan2(g['p0'][1] - c[1], g['p0'][0] - c[0])
+            a1 = math.atan2(g['p1'][1] - c[1], g['p1'][0] - c[0])
+            da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
+            am = a0 + da / 2
+            rr = g['rin'] if d['face'] == 'in' else g['r']
+            p0 = (c[0] + rr * math.cos(am), c[1] + rr * math.sin(am))
+        else:                           # from an opening RO corner
+            o = ops[d['opening']]
+            r0, r1 = m.ro_s[o.id]
+            p0 = m.pt(o.run, r0 if d['jamb'] == 'start' else r1,
+                      m.t if d['face'] == 'in' else 0.0)
         u = m.geo[d['parallel']]['u']
         p = parts[d['to'][0]]
         k = d['to'][1]
@@ -918,6 +928,7 @@ def extra_dims(m: Model):
 def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9):
     rooms = {r.name: r for r in design.ROOMS}
     ring = offset_outline(m, m.t)
+    xdims = extra_dims(m)
     for name, axis, a, b in room_dims(m, lsize):
         L = math.dist(a, b)
         parts = clip_out(a, b, label_box(rooms[name], lsize)[:4])
@@ -931,7 +942,20 @@ def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9):
         tl = len(txt) * 0.55 * dsize / S + 4       # text length, plan inches
         p, q = max(parts, key=lambda pq: math.dist(*pq))   # text on the longer
         if math.dist(p, q) >= tl:
-            mid = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+            # slide the text along its line clear of any extra dimension
+            # line crossing it
+            Lp = math.dist(p, q)
+            w = ((q[0] - p[0]) / Lp, (q[1] - p[1]) / Lp)
+            cross = [s for s in (ray_hit(p, w, [(xa, xb)]) for xa, xb, _ in xdims)
+                     if s is not None and s <= Lp]
+            c = Lp / 2
+            for k in range(int(Lp) + 1):
+                cc = Lp / 2 + (k + 1) // 2 * (1 if k % 2 else -1)
+                if tl / 2 <= cc <= Lp - tl / 2 and all(
+                        abs(s - cc) > tl / 2 + 2 for s in cross):
+                    c = cc
+                    break
+            mid = (p[0] + w[0] * c, p[1] + w[1] * c)
         else:              # too short: past whichever end stays indoors
             u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
             for e, sg in ((b, 1), (a, -1)):

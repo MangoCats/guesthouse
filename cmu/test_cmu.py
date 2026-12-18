@@ -543,7 +543,7 @@ def test_extra_dim_mb_window_to_closet_wall():
     import math
     import gen_cmu
     m = Model(design)
-    (a, b, h), = gen_cmu.extra_dims(m)
+    a, b, h = gen_cmu.extra_dims(m)[0]
     r0, _ = m.ro_s['W3-MB']
     assert a == pytest.approx(m.pt('BD', r0, m.t))
     u = m.geo['S2']['u']
@@ -565,7 +565,14 @@ def test_bedroom_13ft():
     dims = {(n, round(ax) % 180): math.dist(a, b)
             for n, ax, a, b in gen_cmu.room_dims(m)}
     assert dims[('BEDROOM', 30)] == pytest.approx(156, abs=0.02)
-    assert dims[('CLOSET', 30)] == pytest.approx(156, abs=0.02)
+    # closet width (no longer dimensioned on the sheet): along 30 deg
+    # through the closet label
+    segs = gen_cmu.room_obstacles(m)
+    u = (math.cos(math.radians(30)), math.sin(math.radians(30)))
+    rc = next(r for r in design.ROOMS if r.name == 'CLOSET')
+    w = (gen_cmu.ray_hit((rc.x, rc.y), u, segs)
+         + gen_cmu.ray_hit((rc.x, rc.y), (-u[0], -u[1]), segs))
+    assert w == pytest.approx(156, abs=0.02)
     clo = next(p for p in design.PARTITIONS if p.id == 'P-CLO')
     Lc = math.dist(*clo.pts)
     assert clo.doors[0][0] == pytest.approx(Lc - clo.doors[-1][1], abs=0.02)
@@ -622,3 +629,28 @@ def test_living_ns_dim_b_to_half_bath_wall():
     assert b[1] == pytest.approx(g['p0'][1] - m.t)
     assert g['p0'][0] <= b[0] <= g['p1'][0]
     assert math.dist(a, b) == pytest.approx(208)
+
+
+def test_mb_width_from_a7_parallel_s2():
+    """Closet 13'-0" width and the plan-east master bath width are gone;
+    the master bath width runs parallel to S2 from the middle of the A7
+    interior face to the bath side of the bath / closet wall."""
+    import math
+    import gen_cmu
+    m = Model(design)
+    keys = {(n, round(ax) % 180) for n, ax, a, b in gen_cmu.room_dims(m)}
+    assert ('CLOSET', 30) not in keys and ('CLOSET', 120) in keys
+    assert ('MASTER BATH', 0) not in keys and ('MASTER BATH', 90) in keys
+    a, b, h = gen_cmu.extra_dims(m)[1]
+    g = m.geo['A7']
+    assert math.dist(a, g['c']) == pytest.approx(g['rin'])
+    # the middle of the arc: equidistant from its two ends
+    ra = lambda p: math.atan2(p[1] - g['c'][1], p[0] - g['c'][0])
+    assert abs(ra(a) - ra(g['p0'])) == pytest.approx(
+        abs((ra(g['p1']) - ra(a) + math.pi) % (2 * math.pi) - math.pi))
+    u = m.geo['S2']['u']
+    d = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
+    assert abs(d[0] * u[1] - d[1] * u[0]) < 1e-9          # parallel to S2
+    mb = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
+    assert gen_cmu.seg_dist(b, mb.pts[2], mb.pts[3]) == pytest.approx(mb.t / 2)
+    assert math.dist(a, b) == pytest.approx(62.8125, abs=1 / 32)   # 5'-2 13/16"

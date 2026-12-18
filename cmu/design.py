@@ -293,16 +293,19 @@ TEMP_CIRCLES = [
 
 # Extra dimension lines on the rooms view: from a corner of an opening's
 # rough opening (jamb 'start' | 'end' in run order, face 'in' = interior
-# block face | 'out'), parallel to a wall run, to the near face of a
-# partition leg (partition id, leg index along pts).
+# block face | 'out'), or from the middle of a corner arc (arc id, face),
+# parallel to a wall run, to the near face of a partition leg (partition
+# id, leg index along pts).
 EXTRA_DIMS = [
     dict(opening='W3-MB', jamb='start', face='in', parallel='S2',
          to=('P-MB-N', 2)),       # master bath window SE corner -> bath/closet wall
+    dict(arc='A7', face='in', parallel='S2',
+         to=('P-MB-N', 2)),       # master bath width: middle of A7 -> bath/closet wall
 ]
 
 ROOMS = [
     Room('OFFICE', 64, 52), Room('LAUNDRY', 68, 128), Room('HALF BATH', 178, 128),
     Room('KITCHEN', 66, 236, dims='d'), Room('LIVING', 238, 262, d_at=226.25), Room('BEDROOM', 356, 132, 30),
-    Room('CLOSET', 396, 52, 30), Room('MASTER BATH', 250, 46), Room('WH', 24, 340),
+    Room('CLOSET', 396, 52, 30, dims='d'), Room('MASTER BATH', 255, 31, dims='d', d_at=250), Room('WH', 24, 340),
     Room('(ext. notch)', 172, 22),
 ]
