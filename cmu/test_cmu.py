@@ -1141,37 +1141,33 @@ def test_kitchen_round_table_four_chairs():
     assert '<circle' in gf.draw_furnished_letter(m)
 
 
-def test_titleblock_11x17(tmp_path):
-    """Standard 11x17 landscape sheet: page size, MangoCats wordmark, all
-    text >= 8 pt as printed (template and a placed drawing), title-strip
-    text black (colour only in the outlined wordmark letters), no large
-    filled backgrounds."""
+def test_titleblock_ansi_c(tmp_path):
+    """Standard ANSI C (22 x 17) landscape sheet: page size, 15.000" drawing
+    area, bold border only (no zone labels), MangoCats wordmark in the
+    strip, all text >= 8 pt as printed on 11x17 (template and a placed
+    drawing), strip text black except the outlined wordmark letters, no
+    large filled backgrounds outside the drawing."""
     import fitz
     import titleblock as tb
     m = Model(design)
+    assert tb.DRAW.width == 15 * 72 and tb.STRIP_W == 5.5 * 72
     for p in (tb.write_template(str(tmp_path / 't.pdf')),
               tb.write_rooms_example(m, str(tmp_path / 'r.pdf'))):
         doc = fitz.open(p)
         pg = doc[0]
-        assert (pg.rect.width, pg.rect.height) == (1224, 792)
-        assert tb.DRAW.width == 12 * 72                       # 12.000" drawing area
-        assert not any(s['text'].strip() in list('12345678ABCD')   # no zone labels
-                       for b in pg.get_text('dict')['blocks'] for ln in b.get('lines', ())
-                       for s in ln['spans'] if s['size'] == 8
-                       and not tb.STRIP.contains(fitz.Point(s['origin']))
-                       and not tb.DRAW.contains(fitz.Point(s['origin'])))
-        assert tb.min_font_pt(doc) >= 8 - 1e-6
+        assert (pg.rect.width, pg.rect.height) == (22 * 72, 17 * 72)
+        assert tb.min_font_pt(doc) >= 8 - 1e-3          # (float rounding)
         spans = [s for b in pg.get_text('dict')['blocks'] for ln in b.get('lines', ())
-                 for s in ln['spans'] if s['text'].strip()
-                 and tb.STRIP.contains(fitz.Point(s['origin']))]
-        assert ''.join(s['text'] for s in spans if s['size'] > 14).find('MangoCats') >= 0 \
-            or 'MangoCats' in ''.join(s['text'] for s in spans)
-        for s in spans:
+                 for s in ln['spans'] if s['text'].strip()]
+        strip = [s for s in spans if tb.STRIP.contains(fitz.Point(s['origin']))]
+        assert ''.join(s['text'] for s in strip).count('MangoCats') or \
+            ''.join(s['text'] for s in strip if len(s['text']) == 1).startswith('MangoCats')
+        for s in strip:
             if s['text'] not in 'MangoCats':
                 assert s['color'] == 0, s['text']
-        # the format itself (border, strip) fills nothing big; the
-        # drawing area holds the drawing's own wall fills
+        assert not any(not tb.STRIP.contains(fitz.Point(s['origin']))
+                       and not tb.DRAW.contains(fitz.Point(s['origin'])) for s in spans)
         big = [d for d in pg.get_drawings() if d.get('fill') and d['fill'] != (1, 1, 1)
                and not tb.DRAW.contains(d['rect'])
-               and d['rect'].width * d['rect'].height > 0.01 * 1224 * 792]
+               and d['rect'].width * d['rect'].height > 0.01 * pg.rect.width * pg.rect.height]
         assert not big

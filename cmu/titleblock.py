@@ -1,27 +1,31 @@
-"""Standard 11x17 (tabloid) landscape sheet: a bold border and a
+"""Standard ANSI C (22 x 17 in) landscape sheet: a bold border and a
 MangoCats title strip, for the CMU drawings (plans, elevations, roof,
-overlays, furnished plans).
+overlays, furnished plans).  Sized so it also prints on 11x17 (tabloid):
+reduced to fit, 11/17 = 64.7%.
 
 Rules the format keeps:
-  * every piece of text is >= MIN_PT (8 pt) printed on 11x17 paper:
-    min_font_pt() checks a finished PDF, including drawings placed into it;
+  * every piece of text is >= MIN_PT (8 pt) when the sheet is printed on
+    11x17, so >= MIN_PT * U = 12.36 pt on the ANSI C page; min_font_pt()
+    checks a finished PDF (as printed on 11x17), drawings placed into it
+    included;
   * it reads in black and white: linework and text are black, colour is
     only an accent (the wordmark letters carry a black outline, so a light
     letter still prints);
   * no filled backgrounds: the paper stays white.
 
-Layout (points, 72 / in; page 1224 x 792):
+Layout (points, 72 / in; page 1584 x 1224):
   border       bold, 1" binding margin left, 1/2" top / right / bottom
-  title strip  3.50" wide on the right, full height:
+  title strip  5.50" wide on the right, full height:
                company | project | notes (free) | revisions | fields |
                sheet title | sheet number
-  drawing area the rest: 12.000" x 10.000"
+               (laid out in 11x17 print points, then placed at U = 17/11)
+  drawing area the rest: 15.000" x 16.000"
 
 Use:
     doc = fitz.open()
-    sh = new_sheet(doc, dict(sheet_title='CMU PLAN', sheet_no='C-101', ...))
+    sh = new_sheet(doc, dict(sheet_title='CMU PLAN', sheet_no='C-101', ...),
+                   notes=[('LEGEND', [...]), ...])
     k = place_svg(sh['page'], svg_text, sh['draw'])          # a drawing
-    notes_block(sh['page'], sh['notes'], [('LEGEND', [...]), ...])
     doc.save(path); assert min_font_pt(path) >= MIN_PT
 """
 import os
@@ -33,14 +37,16 @@ import fitz
 HERE = os.path.dirname(os.path.abspath(__file__))
 BRAND = os.path.join(HERE, 'brand')
 
-PAGE_W, PAGE_H = 1224.0, 792.0           # 17 x 11 in, landscape
-MIN_PT = 8.0                              # smallest text allowed, printed
+PAGE_W, PAGE_H = 22 * 72.0, 17 * 72.0    # ANSI C, landscape
+PRINT_W, PRINT_H = 17 * 72.0, 11 * 72.0  # 11x17 (tabloid), landscape
+U = 17 / 11                               # ANSI C pt per 11x17 printed pt
+MIN_PT = 8.0                              # smallest text, printed on 11x17
 M_BIND, M = 72.0, 36.0                    # binding (left) margin, others
-DRAW_W = 12.0 * 72                        # drawing area exactly 12.000" wide
-PAD = 5.0
+DRAW_W = 15.0 * 72                        # drawing area exactly 15.000" wide
+PAD = 5.0                                 # (strip: 11x17 print points)
 
 FRAME = fitz.Rect(M_BIND, M, PAGE_W - M, PAGE_H - M)
-STRIP_W = FRAME.width - DRAW_W            # 3.50" title strip
+STRIP_W = FRAME.width - DRAW_W            # 5.50" title strip
 STRIP = fitz.Rect(FRAME.x1 - STRIP_W, FRAME.y0, FRAME.x1, FRAME.y1)
 DRAW = fitz.Rect(FRAME.x0, FRAME.y0, STRIP.x0, FRAME.y1)
 
@@ -96,8 +102,12 @@ def _fonts(page):
 
 
 class _Pen:
-    def __init__(self, page):
+    """Text and lines on a page; sizes and line widths are given in 11x17
+    print points and drawn at u page points each (u = U on the ANSI C
+    page, 1 on the title strip, which is placed at U)."""
+    def __init__(self, page, u=1.0):
         self.page = page
+        self.u = u
         self.f = _fonts(page)
 
     def width(self, s, font, size):
@@ -105,6 +115,7 @@ class _Pen:
 
     def text(self, p, s, size, font='tb', color=BLACK, align='left', **kw):
         assert size >= MIN_PT, (s, size)
+        size *= self.u
         w = self.width(s, font, size)
         x = p[0] - (w / 2 if align == 'center' else w if align == 'right' else 0)
         self.page.insert_text((x, p[1]), s, fontname=self.f[font][0],
@@ -147,10 +158,10 @@ class _Pen:
         return s.rstrip() + '\u2026'
 
     def line(self, a, b, w=0.6, color=BLACK):
-        self.page.draw_line(a, b, color=color, width=w)
+        self.page.draw_line(a, b, color=color, width=w * self.u)
 
     def rect(self, r, w=0.6, color=BLACK):
-        self.page.draw_rect(r, color=color, width=w)
+        self.page.draw_rect(r, color=color, width=w * self.u)
 
     def label(self, r, s):
         """Small caps field label in the top-left of cell r."""
@@ -187,22 +198,30 @@ def _wordmark(pen, r):
         cx += pen.width(c, 'mark', size)
 
 
-def new_sheet(doc, fields=None):
-    """Add an 11x17 landscape page with the border and title strip
-    filled from `fields` (see DEFAULTS).  Returns dict(page, draw, notes):
-    the drawing area and the free notes rectangle in the strip."""
+def new_sheet(doc, fields=None, notes=()):
+    """Add an ANSI C landscape page with the border and title strip filled
+    from `fields` (see DEFAULTS) and `notes` ([(heading, [paragraph, ...])]
+    for the strip's free notes area).  Returns dict(page, draw, pen): the
+    drawing area and a pen for it (sizes in 11x17 print points)."""
     f = dict(DEFAULTS, **(fields or {}))
     if not f['version']:
         f['version'] = git_version()
     page = doc.new_page(width=PAGE_W, height=PAGE_H)
-    pen = _Pen(page)
+    _Pen(page, U).rect(FRAME, 1.6)                         # bold border
+    sdoc = fitz.open()
+    spage = sdoc.new_page(width=STRIP_W / U, height=STRIP.height / U)
+    _strip(_Pen(spage), f, notes)
+    page.show_pdf_page(STRIP, sdoc, 0)
+    return dict(page=page, draw=fitz.Rect(DRAW), pen=_Pen(page, U))
 
-    pen.rect(FRAME, 1.6)                                   # bold border
 
+def _strip(pen, f, notes):
+    """The title strip on its own page, in 11x17 print points."""
+    sw, sh_ = pen.page.rect.width, pen.page.rect.height
     # title strip, top down
-    pen.line((STRIP.x0, STRIP.y0), (STRIP.x0, STRIP.y1), 1.2)
-    x0, x1 = STRIP.x0, STRIP.x1
-    y = STRIP.y0
+    pen.line((0, 0), (0, sh_), 1.2)
+    x0, x1 = 0.0, sw
+    y = 0.0
 
     def box(h, w=0.6):
         nonlocal y
@@ -223,7 +242,7 @@ def new_sheet(doc, fields=None):
                 s, 10 if i == 0 else 9, 'tbb' if i == 0 else 'tb')
 
     # bottom-up for the fixed blocks, so the notes take what is left
-    yb = STRIP.y1
+    yb = sh_
 
     def box_up(h, w=0.6):
         nonlocal yb
@@ -233,7 +252,7 @@ def new_sheet(doc, fields=None):
         return r
 
     r = box_up(46, 1.2)                                    # sheet number
-    half = x0 + STRIP_W * 0.62
+    half = x0 + sw * 0.62
     pen.line((half, r.y0), (half, r.y1))
     pen.label(fitz.Rect(x0, r.y0, half, r.y1), 'drawing no.')
     pen.fit(fitz.Rect(x0 + 3, r.y0 + 12, half - 3, r.y1), f['sheet_no'], 24, 'tbb',
@@ -254,7 +273,7 @@ def new_sheet(doc, fields=None):
              ('version', f['version']), ('file', f['file'])]
     ch = 27
     r = box_up(ch * 3)                                     # fields
-    xm = x0 + STRIP_W / 2
+    xm = x0 + sw / 2
     for i, (k, v) in enumerate(cells):
         cr = fitz.Rect(x0 if i % 2 == 0 else xm, r.y0 + ch * (i // 2),
                        xm if i % 2 == 0 else x1, r.y0 + ch * (i // 2 + 1))
@@ -283,21 +302,19 @@ def new_sheet(doc, fields=None):
         pen.text((c1 + 3, yy), str(dt), MIN_PT)
         pen.text((c2 + 3, yy), pen.clip(str(ds), x1 - c2 - 5), MIN_PT)
 
-    notes = fitz.Rect(x0, y, x1, yb)
+    notes_r = fitz.Rect(x0, y, x1, yb)
     if f['source']:                                        # source, foot of notes
         sr = fitz.Rect(x0 + 3, yb - 26, x1 - 3, yb - 1)
         pen.fit(sr, f['source'], MIN_PT)
-        notes.y1 = sr.y0
-    pen.label(notes, f['notes_title'])
-    notes = fitz.Rect(notes.x0 + 3, notes.y0 + 14, notes.x1 - 3, notes.y1)
-    return dict(page=page, draw=fitz.Rect(DRAW), notes=notes, pen=pen)
+        notes_r.y1 = sr.y0
+    pen.label(notes_r, f['notes_title'])
+    notes_block(pen, fitz.Rect(notes_r.x0 + 3, notes_r.y0 + 14, notes_r.x1 - 3,
+                               notes_r.y1), notes)
 
 
-def notes_block(page_or_sheet, rect, sections, size=MIN_PT):
+def notes_block(pen, rect, sections, size=MIN_PT):
     """Write [(heading or None, [paragraph, ...]), ...] into rect at `size`
-    (>= 8 pt).  Returns the y where the text ended."""
-    sh = page_or_sheet if isinstance(page_or_sheet, dict) else None
-    pen = sh['pen'] if sh else _Pen(page_or_sheet)
+    (>= 8 pt printed).  Returns the y where the text ended."""
     y = rect.y0
     for head, paras in sections:
         if head:
@@ -323,13 +340,13 @@ def notes_block(page_or_sheet, rect, sections, size=MIN_PT):
 
 
 def place_svg(page, svg, rect, min_pt=MIN_PT, align='center'):
-    """Fit an SVG drawing (its own width / height) into rect, uniformly
-    scaled; text that would print under min_pt is enlarged to min_pt.
-    Returns the scale factor."""
+    """Fit an SVG drawing (its own width / height) into rect on the ANSI C
+    page, uniformly scaled; text that would print under min_pt on 11x17 is
+    enlarged to min_pt.  Returns the scale factor (page pt per SVG px)."""
     w = float(re.search(r'<svg[^>]*\bwidth="([\d.]+)', svg).group(1))
     h = float(re.search(r'<svg[^>]*\bheight="([\d.]+)', svg).group(1))
     k = min(rect.width / w, rect.height / h)
-    floor = min_pt / k + 1e-3
+    floor = min_pt * U / k + 1e-3
     svg = re.sub(r'font-size="([\d.]+)"',
                  lambda mm: f'font-size="{max(float(mm.group(1)), floor):.3f}"', svg)
     src = fitz.open('pdf', fitz.open('svg', svg.encode('utf-8')).convert_to_pdf())
@@ -341,9 +358,11 @@ def place_svg(page, svg, rect, min_pt=MIN_PT, align='center'):
 
 
 def min_font_pt(path_or_doc):
-    """Smallest text size, in points as printed, over every page."""
+    """Smallest text size over every page, in points as printed on 11x17
+    landscape (each page reduced / enlarged to fit)."""
     doc = fitz.open(path_or_doc) if isinstance(path_or_doc, str) else path_or_doc
-    sizes = [s['size'] for pg in doc for b in pg.get_text('dict')['blocks']
+    sizes = [s['size'] * min(PRINT_W / pg.rect.width, PRINT_H / pg.rect.height)
+             for pg in doc for b in pg.get_text('dict')['blocks']
              for ln in b.get('lines', ()) for s in ln['spans'] if s['text'].strip()]
     return min(sizes) if sizes else None
 
@@ -355,17 +374,16 @@ def write_template(path):
         sheet_title='SHEET TITLE', sheet_sub='subtitle / view', sheet_no='X-000',
         sheet_of='1 OF 1', date='YYYY-MM-DD', drawn='initials', checked='initials',
         file='cmu/gen_*.py', source='Source: IFP 11.29.2026 + changeNotes.',
-        revisions=[('A', 'YYYY-MM-DD', 'Description of the revision')]))
+        revisions=[('A', 'YYYY-MM-DD', 'Description of the revision')]),
+        notes=[('LEGEND', ['Legend, key and notes for the drawing go here, 8 pt '
+                           'minimum printed on 11x17.']),
+               ('NOTES', ['North arrow and scale bar go in the drawing area.'])])
     pen = sh['pen']
     d = sh['draw']
     pen.text((d.x0 + d.width / 2, d.y0 + d.height / 2), 'DRAWING AREA', 12,
              align='center')
-    pen.text((d.x0 + d.width / 2, d.y0 + d.height / 2 + 16),
-             f'{d.width / 72:.2f}" x {d.height / 72:.2f}"', 9, align='center')
-    notes_block(sh, sh['notes'], [
-        ('LEGEND', ['Legend, key and notes for the drawing go here, 8 pt '
-                    'minimum.']),
-        ('NOTES', ['North arrow and scale bar go in the drawing area.'])])
+    pen.text((d.x0 + d.width / 2, d.y0 + d.height / 2 + 16 * U),
+             f'{d.width / 72:.3f}" x {d.height / 72:.3f}" (ANSI C)', 9, align='center')
     doc.save(path)
     return path
 
@@ -384,12 +402,17 @@ def body_svg(elements, pad=4.0):
 
 
 def write_rooms_example(m, path):
-    """The rooms-dimension plan on the standard sheet (a worked example)."""
+    """The rooms-dimension plan on the standard ANSI C sheet (a worked
+    example)."""
     import datetime
     import design
     import gen_cmu
     v = gen_cmu.Svg(m)
     gen_cmu.draw_plan_body(v, m, 1, clean=True)
+    legend = [f'{nm}: {desc}' for nm, desc in (
+        ('grey', 'full block 8x8x16'), ('light blue', 'half block 8x8x8'),
+        ('tan', 'cast-in-place concrete'), ('pink', 'insulation 1.5"'),
+        ('dark grey', 'stucco 0.5"'))]
     doc = fitz.open()
     sh = new_sheet(doc, dict(
         sheet_title='CMU PLAN: ROOM DIMENSIONS', sheet_sub='Block layout, course 1',
@@ -398,36 +421,37 @@ def write_rooms_example(m, path):
         drawn='MangoCats', file='cmu/titleblock.py',
         source='Source: IFP 11.29.2026 A100 / A200 + changeNotes. Generated from '
                'cmu/design.py.',
-        revisions=[('A', datetime.date.today().isoformat(), 'Standard 11x17 sheet')]))
+        revisions=[('A', datetime.date.today().isoformat(), 'Standard 11x17 sheet'),
+                   ('B', datetime.date.today().isoformat(), 'ANSI C sheet')]),
+        notes=[
+            ('LEGEND', legend + ['Green: clear room dimensions, block face / '
+                                 'partition face to face (doorways counted as wall).']),
+            ('FLOOR AREA', ['925.5 SF total, to outside of stucco.',
+                            '901.8 SF to the exterior block face.',
+                            '808.5 SF inside the block face.']),
+            ('NOTES', ['Plan north is sheet up, not true north.',
+                       'ANSI C sheet; prints on 11x17 at 64.7%: use the scale bar.',
+                       'Text under 8 pt printed on 11x17 is set to 8 pt.'])])
     page, pen = sh['page'], sh['pen']
     d = sh['draw']
-    k = place_svg(page, body_svg(v.out[:v.deco_from]), fitz.Rect(d.x0 + 6, d.y0 + 6,
-                                                                 d.x1 - 6, d.y1 - 6))
-    ratio = 72 / (gen_cmu.S * k)          # plan inches per printed inch
-    ft = 12 * gen_cmu.S * k                # printed pt per foot
+    g = 6 * U
+    k = place_svg(page, body_svg(v.out[:v.deco_from]),
+                  fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g))
+    ratio = 72 / (gen_cmu.S * k)          # plan inches per sheet inch
+    ft = 12 * gen_cmu.S * k                # sheet pt per foot
     # north arrow + 5' graphic scale, bottom left of the drawing area
-    x, y = d.x0 + 12, d.y1 - 12
-    page.draw_polyline([(x, y - 18), (x + 6, y - 40), (x + 12, y - 18), (x + 6, y - 23),
-                        (x, y - 18)], color=BLACK, fill=BLACK, width=0.6)
-    pen.text((x + 18, y - 26), 'PLAN N', 9, 'tbb')
+    x, y = d.x0 + 12 * U, d.y1 - 12 * U
+    page.draw_polyline([(x, y - 18 * U), (x + 6 * U, y - 40 * U), (x + 12 * U, y - 18 * U),
+                        (x + 6 * U, y - 23 * U), (x, y - 18 * U)],
+                       color=BLACK, fill=BLACK, width=0.6)
+    pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
     for i in range(5):
-        page.draw_rect(fitz.Rect(x + i * ft, y - 4, x + (i + 1) * ft, y),
-                       color=BLACK, fill=BLACK if i % 2 == 0 else None, width=0.5)
+        page.draw_rect(fitz.Rect(x + i * ft, y - 4 * U, x + (i + 1) * ft, y),
+                       color=BLACK, fill=BLACK if i % 2 == 0 else None, width=0.8)
     for i in (0, 5):
-        pen.text((x + i * ft, y - 7), f"{i}'", MIN_PT, align='center')
-    pen.text((x + 5 * ft + 8, y), f'1:{ratio:.0f}', MIN_PT)
-    legend = [f'{nm}: {desc}' for nm, desc in (
-        ('grey', 'full block 8x8x16'), ('light blue', 'half block 8x8x8'),
-        ('tan', 'cast-in-place concrete'), ('pink', 'insulation 1.5"'),
-        ('dark grey', 'stucco 0.5"'))]
-    notes_block(sh, sh['notes'], [
-        ('LEGEND', legend + ['Green: clear room dimensions, block face / '
-                             'partition face to face (doorways counted as wall).']),
-        ('FLOOR AREA', [f'925.5 SF total, to outside of stucco.',
-                        '901.8 SF to the exterior block face.',
-                        '808.5 SF inside the block face.']),
-        ('NOTES', ['Plan north is sheet up, not true north.',
-                   'Text under 8 pt at this scale is set to 8 pt.'])])
+        pen.text((x + i * ft, y - 7 * U), f"{i}'", MIN_PT, align='center')
+    pen.text((x + 5 * ft + 8 * U, y), f'1:{ratio:.0f} on ANSI C, '
+             f'1:{ratio * U:.0f} on 11x17', MIN_PT)
     doc.save(path)
     return path
 
@@ -435,6 +459,6 @@ def write_rooms_example(m, path):
 def write(m):
     """gen_cmu.py hook: the blank format and the rooms-plan example."""
     out = os.path.join(HERE, 'out')
-    for p in (write_template(os.path.join(out, 'cmu_sheet_template_11x17.pdf')),
-              write_rooms_example(m, os.path.join(out, 'cmu_rooms_11x17.pdf'))):
-        assert min_font_pt(p) >= MIN_PT - 1e-6, (p, min_font_pt(p))
+    for p in (write_template(os.path.join(out, 'cmu_sheet_template_ansic.pdf')),
+              write_rooms_example(m, os.path.join(out, 'cmu_rooms_ansic.pdf'))):
+        assert min_font_pt(p) >= MIN_PT - 1e-3, (p, min_font_pt(p))
