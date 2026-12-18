@@ -69,9 +69,16 @@ class Sheet:
         self.el.append(s)
 
     def poly(self, pts, fill='none', stroke='#000', sw=0.6, extra=''):
+        """Filled polygon; its outline is a separate closed polyline (the
+        PDF conversion drops a stroked polygon's closing side)."""
         d = ' '.join(f'{x:.2f},{y:.2f}' for x, y in pts)
-        self.add(f'<polygon points="{d}" fill="{fill}" stroke="{stroke}" '
-                 f'stroke-width="{sw}" {extra}/>')
+        if fill != 'none':
+            self.add(f'<polygon points="{d}" fill="{fill}" stroke="none"/>')
+        if stroke != 'none':
+            x0, y0 = pts[0]
+            self.add(f'<polyline points="{d} {x0:.2f},{y0:.2f}" fill="none" '
+                     f'stroke="{stroke}" stroke-width="{sw}" '
+                     f'stroke-linejoin="miter" {extra}/>')
 
     def line(self, pts, stroke='#000', sw=0.6, extra=''):
         d = ' '.join(f'{x:.2f},{y:.2f}' for x, y in pts)
@@ -255,8 +262,9 @@ def draw_edge(sh: Sheet, quads):
 
 
 def cells(sa, sb, L):
-    """8" module cells (from the run start) covering [sa, sb]."""
-    i = int(math.floor(max(sa, 0) / MOD))
+    """8" module cells (from the run start) covering [sa, sb], including the
+    stucco wrap before the block start (sa < 0) at a corner."""
+    i = int(math.floor(sa / MOD))
     out = []
     while True:
         a, b = max(sa, i * MOD), min(sb, (i + 1) * MOD)
