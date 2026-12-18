@@ -877,6 +877,40 @@ def draw_temp_circles(v: Svg, m: Model, size: float = 9):
                'clear of all walls', size=size * 0.9, fill=C_TEMP, halo=True)
 
 
+def extra_dims(m: Model):
+    """design.EXTRA_DIMS solved: [(p0, p1, heading)]."""
+    parts = {p.id: p for p in design.PARTITIONS}
+    ops = {o.id: o for o in m.openings}
+    out = []
+    for d in getattr(design, 'EXTRA_DIMS', []):
+        o = ops[d['opening']]
+        r0, r1 = m.ro_s[o.id]
+        p0 = m.pt(o.run, r0 if d['jamb'] == 'start' else r1,
+                  m.t if d['face'] == 'in' else 0.0)
+        u = m.geo[d['parallel']]['u']
+        p = parts[d['to'][0]]
+        k = d['to'][1]
+        a, b = p.pts[k], p.pts[k + 1]
+        L = math.dist(a, b)
+        w = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+        n = (-w[1], w[0])
+        if (p0[0] - a[0]) * n[0] + (p0[1] - a[1]) * n[1] < 0:
+            n = (-n[0], -n[1])                      # toward the start point
+        fa = (a[0] + n[0] * p.t / 2, a[1] + n[1] * p.t / 2)
+        fb = (b[0] + n[0] * p.t / 2, b[1] + n[1] * p.t / 2)
+        best = None
+        for uu in (u, (-u[0], -u[1])):
+            t_ = ray_hit(p0, uu, [(fa, fb)])
+            if t_ is not None and (best is None or t_ < best[0]):
+                best = (t_, uu)
+        if best is None:
+            continue
+        t_, uu = best
+        p1 = (p0[0] + uu[0] * t_, p0[1] + uu[1] * t_)
+        out.append((p0, p1, math.degrees(math.atan2(uu[1], uu[0]))))
+    return out
+
+
 def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9):
     rooms = {r.name: r for r in design.ROOMS}
     ring = offset_outline(m, m.t)
@@ -905,6 +939,17 @@ def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9):
                     stroke=C_ROOMDIM, sw=0.8)
         v.text(mid, txt, size=dsize, fill=C_ROOMDIM, rot=upright(axis),
                dy=-3, weight='bold', halo=True)
+    for a, b, h in extra_dims(m):
+        v.pline([a, b], stroke=C_ROOMDIM, sw=0.8)
+        for q in (a, b):
+            x, y = v.X(q[0]), v.Y(q[1])
+            v.add(f'<line x1="{x - 4:.2f}" y1="{y + 4:.2f}" x2="{x + 4:.2f}" '
+                  f'y2="{y - 4:.2f}" stroke="{C_ROOMDIM}" stroke-width="1.2"/>')
+        v.add(f'<circle cx="{v.X(a[0]):.2f}" cy="{v.Y(a[1]):.2f}" r="1.8" '
+              f'fill="{C_ROOMDIM}"/>')
+        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        v.text(mid, fmt_fi(math.dist(a, b)), size=dsize, fill=C_ROOMDIM,
+               rot=upright(h), dy=-3, weight='bold', halo=True)
 
 
 def draw_opening(v: Svg, m: Model, o, label: bool = True):

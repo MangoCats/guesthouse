@@ -291,6 +291,15 @@ TEMP_CIRCLES = [
          tangent=(('P-MB-N', 1), ('P-MB-N', 2))),      # N wall, E (diagonal) wall
 ]
 
+# Extra dimension lines on the rooms view: from a corner of an opening's
+# rough opening (jamb 'start' | 'end' in run order, face 'in' = interior
+# block face | 'out'), parallel to a wall run, to the near face of a
+# partition leg (partition id, leg index along pts).
+EXTRA_DIMS = [
+    dict(opening='W3-MB', jamb='start', face='in', parallel='S2',
+         to=('P-MB-N', 2)),       # master bath window SE corner -> bath/closet wall
+]
+
 ROOMS = [
     Room('OFFICE', 64, 52), Room('LAUNDRY', 68, 128), Room('HALF BATH', 178, 128),
     Room('KITCHEN', 66, 236, dims='d'), Room('LIVING', 238, 262), Room('BEDROOM', 356, 132, 30),

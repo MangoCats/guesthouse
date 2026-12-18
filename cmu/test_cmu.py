@@ -528,3 +528,21 @@ def test_partition_moves_dec17():
     d0 = (lv.pts[0][0] + u[0] * lv.doors[0][0], lv.pts[0][1] + u[1] * lv.doors[0][0])
     assert d0 == (pytest.approx(231.5 + u[0] * 5.9, abs=0.02),
                   pytest.approx(148.72 + u[1] * 5.9, abs=0.02))
+
+
+def test_extra_dim_mb_window_to_closet_wall():
+    """W3-MB RO SE corner (interior block face) parallel to S2 to the bath
+    side of the bath / closet wall (P-MB-N diagonal leg): 3'-2 1/4"."""
+    import math
+    import gen_cmu
+    m = Model(design)
+    (a, b, h), = gen_cmu.extra_dims(m)
+    r0, _ = m.ro_s['W3-MB']
+    assert a == pytest.approx(m.pt('BD', r0, m.t))
+    u = m.geo['S2']['u']
+    d = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
+    assert abs(d[0] * u[1] - d[1] * u[0]) < 1e-9          # parallel to S2
+    mb = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
+    assert gen_cmu.seg_dist(b, mb.pts[2], mb.pts[3]) == pytest.approx(mb.t / 2)
+    assert mb.pts[3][1] < b[1] < 23.9                     # the closet stretch
+    assert fmt_fi(math.dist(a, b)) == '3\'-2 1/4"'
