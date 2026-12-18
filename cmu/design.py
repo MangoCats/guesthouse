@@ -274,7 +274,7 @@ PARTITIONS = [
                                      'the S2 interior face'),
     Partition('P-LV-BR', [(230.63, 148.22), (366.10, 226.43)], T6,
               doors=[(6.9, 43.9)], note='living / bedroom'),
-    Partition('P-CLO', [(438.53, 101.02), (303.602, 23.128)], T4,
+    Partition('P-CLO', [(438.810, 100.535), (303.882, 22.643)], T4,
               doors=[(11.4, 72.4), (83.4, 144.4)], status='changed',
               note='bedroom closet front; follows S2 and E (N 12\'-8" moved them), '
                    'doors centered'),

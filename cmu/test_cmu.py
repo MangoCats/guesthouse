@@ -469,7 +469,7 @@ def test_room_dimension_sheet():
     assert ('KITCHEN', 0) not in dims and ('KITCHEN', 90) in dims   # open plan
     assert ('(ext. notch)', 0) not in dims
     # closet depth: P-CLO face to the S2 interior face, square to the closet
-    assert dims[('CLOSET', 120)] == pytest.approx(28.56, abs=0.05)
+    assert dims[('CLOSET', 120)] == pytest.approx(28.0, abs=0.01)    # 2'-4" deep
     svg = gen_cmu.draw_plan_letter(m, 1, clean=True)
     full = gen_cmu.draw_plan_letter(m, 1)
     from html import escape
