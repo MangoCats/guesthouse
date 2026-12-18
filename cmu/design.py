@@ -79,7 +79,7 @@ ROOF_STRAIGHT = [('W', 'B'), ('BD', 'S')]
 ROOF_SHARP = True       # eave corners over the curved walls: straight edges
                         # run on to a sharp corner (no rounded eaves)
 # plan run labels moved further out (in) where the roof edge runs close
-RUN_LABEL_SHIFT = {'S': 6, 'BD': 16}
+RUN_LABEL_SHIFT = {'S': 6, 'BD': 17}
 
 # Chain walk starts here, walking CLOCKWISE (building interior on the right).
 START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north
@@ -102,9 +102,14 @@ START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north
 # unchanged; the A6 / A7 split and the BD sliver were re-solved so S2 is
 # exactly 16'-0" (no CIP at K13) with K18 / K19 fixed.  E and S2 (SOLVE)
 # then come out 27'-4" / 16'-0".  A6 + A7 sweep = 120 deg.
+# Then K18 / K19 moved 8" west (NE line x 208 -> 200, NT 6'-0" -> 5'-4") and
+# A7 went to R24, with K1-K13 and K20-K22 fixed and A6 (so BD's angle)
+# kept: BD was solved to put the A7 / NE tangent on the new NE line, 6'-8
+# 5/16" -> 7'-2 5/16" (+6.02"); NE (K18 -> K19) came out 3'-1 1/4".
 A6_SWEEP = 69.06791601987216     # was 75
 A7_SWEEP = 120.0 - A6_SWEEP
-BD_LEN = 80.31500639626017       # 6'-8 5/16"; was 6'-11 5/16" in the PDF
+BD_LEN = 86.33274678968118       # 7'-2 5/16"; was 6'-8 5/16", 6'-11 5/16" in the PDF
+NE_LEN = 37.219777393643014      # 3'-1 1/4": K18 (A7 tangent) -> K19 (y 88)
 
 CHAIN = [
     Line('W', fi(28, 8), 'West wall (office / laundry / kitchen)'),
@@ -133,15 +138,15 @@ CHAIN = [
     Arc('A6', 20, A6_SWEEP, 'R', 'Master bath south curve',
         change='75 deg -> sweep to suit (NE +10", B +1/4")'),
     Line('BD', BD_LEN, 'Master bath diagonal',
-         change='6\'-11 5/16" at 45 deg -> 6\'-8 5/16" at 140.9 deg (5.9 deg off 45): '
-                '0.32" CIP, 8" block, window, 40" block'),
-    Arc('A7', 15, A7_SWEEP, 'R', 'Master bath north curve',
-        change='R20 45 deg -> R15 (30"/14" tube forms), sweep to suit'),
-    Line('NE', fi(4, 0), 'Notch east wall (outdoor shower)',
-         change='3\'-0" -> 4\'-0": K19 fixed, extended 10" south'),
+         change='6\'-11 5/16" at 45 deg -> 7\'-2 5/16" at 140.9 deg (5.9 deg off 45): '
+                '+6.02" for A7 R24 with NE 8" west; window and 40" block at the A7 end'),
+    Arc('A7', 24, A7_SWEEP, 'R', 'Master bath north curve',
+        change='R20 45 deg -> R24 (48"/32" tube forms), sweep to suit'),
+    Line('NE', NE_LEN, 'Notch east wall (outdoor shower)',
+         change='3\'-0" -> 3\'-1 1/4": 8" west (K18 / K19), A7 R24'),
     Corner('C_N1', 'L', name='Notch NE inside corner'),
-    Line('NT', fi(6, 0), 'Notch north wall (half-bath south wall)',
-         change='5\'-8" -> 6\'-0": no sawn block; extra 4" goes to the half bath'),
+    Line('NT', fi(5, 4), 'Notch north wall (half-bath south wall)',
+         change='5\'-8" -> 5\'-4" (8 modules): K19 8" west; half bath stays 7\'-6"'),
     Corner('C_N2', 'L', name='Notch NW inside corner'),
     Line('OE', fi(7, 4), 'Office east wall',
          change='7\'-2" -> 7\'-4" (8" module); half-bath shelf 1\'-4" -> 1\'-2"'),
@@ -251,7 +256,7 @@ WALL_ITEMS = [
     WallItem('CTR', 'N', 'start', fi(1, 4), fi(5, 4), -14, WALL_T + 2,
              label='W1 counter 24" deep @ 42"',
              change='new; follows W1 (5\'-4" from 1\'-4")'),
-    WallItem('SHWR', 'NE', 'start', 27, 18, -8, -2, label='ext. shower'),
+    WallItem('SHWR', 'NE', 'end', 3, 18, -8, -2, label='ext. shower'),
 ]
 
 # --------------------------------------------------------------------------
@@ -271,10 +276,11 @@ PARTITIONS = [
               doors=[(41.5, 78.5), (155, 192)], note='kitchen / laundry, half bath'),
     Partition('P-HB-E', [(226.25, 110.5), (226.25, 146.5)], T6, status='changed',
               note='half bath east wall, +4" east'),
-    Partition('P-MB-N', [(213.25, 96), (213.25, 107.75), (251.557, 107.75),
-                         (316.362, -4.452)], T6, doors=[(97.83, 134.83)],
-              status='changed', note='+4" east; shelf-recess return starts 2" north; '
-                                     'bath/bedroom leg 1.5" into the bath; ends at '
+    Partition('P-MB-N', [(205.25, 96), (205.25, 107.75), (251.557, 107.75),
+                         (316.362, -4.452)], T6, doors=[(105.83, 142.83)],
+              status='changed', note='stub 8" west with NE (bath face flush with '
+                                     'the NE inside face, x 208); N leg longer, '
+                                     'bath/bedroom leg and its door unmoved; ends at '
                                      'the S2 interior face'),
     Partition('P-LV-BR', [(232.817, 149.618), (366.041, 226.532)], T6,
               doors=[(4.30, 41.30)], note='living / bedroom'),
@@ -419,13 +425,13 @@ FIXTURES = [
     # face to the bath / bedroom wall, as A700), lav on BD's 40" pier,
     # toilet on S2 (centre 15" from the bath / bedroom wall face)
     # drain: 3" wide trench unit, 3" south of the bath N wall face (y 105:
-    # P-MB-N leg 1), from the NE face (x 216) to the bath face of the bath /
+    # P-MB-N leg 1), from the NE face (x 208) to the bath face of the bath /
     # bedroom wall (P-MB-N leg 2, side R) at the trench's north edge
-    dict(kind='shower', pts=[(216, 50.4), (240.6, 50.4), (271.6, 67.6)],
-         trench=dict(north=105.0, off=3.0, w=3.0, west=216.0,
+    dict(kind='shower', pts=[(208, 50.4), (240.6, 50.4), (271.6, 67.6)],
+         trench=dict(north=105.0, off=3.0, w=3.0, west=208.0,
                      east=('P-MB-N', 2, 'R')),
          label='SHOWER', label_at=(234, 78)),
-    dict(kind='lav', at=('run', 'BD', 60.3), w=22, d=18),
+    dict(kind='lav', at=('run', 'BD', BD_LEN - 20), w=22, d=18),   # mid 40" pier
     dict(kind='toilet', at=('run', 'S2', 184.5), w=19, d=28),
     # office
     dict(kind='desk', at=('run', 'S', 68), w=84, d=30),
@@ -453,5 +459,5 @@ DOOR_SWINGS = [
 FURNISHED_LABELS = {
     'OFFICE': (102, 72), 'HALF BATH': (172, 103), 'LIVING': (300, 268),
     'LAUNDRY': (93.75, 128, 90),     # between the open office leaf and the washer
-    'MASTER BATH': (253, 43), 'BEDROOM': (292.6, 100.1, 30),
+    'MASTER BATH': (264, 38), 'BEDROOM': (292.6, 100.1, 30),
 }
