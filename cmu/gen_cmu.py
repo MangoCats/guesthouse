@@ -881,8 +881,34 @@ def draw_temp_circles(v: Svg, m: Model, size: float = 9):
                'clear of all walls', size=size * 0.9, fill=C_TEMP, halo=True)
 
 
+def leg_face(p, k, side):
+    """Face of partition p's leg k on the given side (+1 = right of the leg
+    direction, -1 = left), trimmed (mitered) where it meets the same-side
+    faces of the neighbouring legs: (start, end)."""
+    def line(j):
+        a, b = p.pts[j], p.pts[j + 1]
+        L = math.dist(a, b)
+        w = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+        o = (w[1] * side * p.t / 2, -w[0] * side * p.t / 2)
+        return (a[0] + o[0], a[1] + o[1]), w, L
+
+    def meet(j1, j2):
+        (a1, w1, _), (a2, w2, _) = line(j1), line(j2)
+        den = w1[0] * w2[1] - w1[1] * w2[0]
+        tt = ((a2[0] - a1[0]) * w2[1] - (a2[1] - a1[1]) * w2[0]) / den
+        return (a1[0] + w1[0] * tt, a1[1] + w1[1] * tt)
+
+    a, w, L = line(k)
+    p0 = meet(k, k - 1) if k > 0 else a
+    p1 = meet(k, k + 1) if k + 2 < len(p.pts) else (a[0] + w[0] * L, a[1] + w[1] * L)
+    return p0, p1
+
+
 def extra_dims(m: Model):
-    """design.EXTRA_DIMS solved: [(p0, p1, heading)]."""
+    """design.EXTRA_DIMS solved: [(p0, p1, heading)].  Start: an opening RO
+    corner, the middle of a corner arc, or the middle of a partition leg
+    face (whichever face gives the shorter line).  End: the near face of a
+    partition leg, or the interior block face of a run."""
     parts = {p.id: p for p in design.PARTITIONS}
     ops = {o.id: o for o in m.openings}
     out = []
@@ -895,58 +921,84 @@ def extra_dims(m: Model):
             da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
             am = a0 + da / 2
             rr = g['rin'] if d['face'] == 'in' else g['r']
-            p0 = (c[0] + rr * math.cos(am), c[1] + rr * math.sin(am))
+            starts = [(c[0] + rr * math.cos(am), c[1] + rr * math.sin(am))]
+        elif 'part' in d:               # from the middle of a partition face
+            pp, k = parts[d['part'][0]], d['part'][1]
+            starts = []
+            for side in (1, -1):
+                f0, f1 = leg_face(pp, k, side)
+                starts.append(((f0[0] + f1[0]) / 2, (f0[1] + f1[1]) / 2))
         else:                           # from an opening RO corner
             o = ops[d['opening']]
             r0, r1 = m.ro_s[o.id]
-            p0 = m.pt(o.run, r0 if d['jamb'] == 'start' else r1,
-                      m.t if d['face'] == 'in' else 0.0)
+            starts = [m.pt(o.run, r0 if d['jamb'] == 'start' else r1,
+                           m.t if d['face'] == 'in' else 0.0)]
         u = m.geo[d['parallel']]['u']
-        p = parts[d['to'][0]]
-        k = d['to'][1]
-        a, b = p.pts[k], p.pts[k + 1]
-        L = math.dist(a, b)
-        w = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
-        n = (-w[1], w[0])
-        if (p0[0] - a[0]) * n[0] + (p0[1] - a[1]) * n[1] < 0:
-            n = (-n[0], -n[1])                      # toward the start point
-        fa = (a[0] + n[0] * p.t / 2, a[1] + n[1] * p.t / 2)
-        fb = (b[0] + n[0] * p.t / 2, b[1] + n[1] * p.t / 2)
         best = None
-        for uu in (u, (-u[0], -u[1])):
-            t_ = ray_hit(p0, uu, [(fa, fb)])
-            if t_ is not None and (best is None or t_ < best[0]):
-                best = (t_, uu)
+        for p0 in starts:
+            if isinstance(d['to'], str):            # interior face of a run
+                g = m.geo[d['to']]
+                tgt = [((g['p0'][0] + g['n'][0] * m.t, g['p0'][1] + g['n'][1] * m.t),
+                        (g['p1'][0] + g['n'][0] * m.t, g['p1'][1] + g['n'][1] * m.t))]
+            else:                                   # near face of a partition leg
+                p = parts[d['to'][0]]
+                k = d['to'][1]
+                a, b = p.pts[k], p.pts[k + 1]
+                L = math.dist(a, b)
+                w = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+                n = (-w[1], w[0])
+                if (p0[0] - a[0]) * n[0] + (p0[1] - a[1]) * n[1] < 0:
+                    n = (-n[0], -n[1])              # toward the start point
+                tgt = [((a[0] + n[0] * p.t / 2, a[1] + n[1] * p.t / 2),
+                        (b[0] + n[0] * p.t / 2, b[1] + n[1] * p.t / 2))]
+            for uu in (u, (-u[0], -u[1])):
+                t_ = ray_hit(p0, uu, tgt)
+                if t_ is not None and (best is None or t_ < best[0]):
+                    best = (t_, uu, p0)
         if best is None:
             continue
-        t_, uu = best
+        t_, uu, p0 = best
         p1 = (p0[0] + uu[0] * t_, p0[1] + uu[1] * t_)
         out.append((p0, p1, math.degrees(math.atan2(uu[1], uu[0]))))
     return out
 
 
 def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9):
+    """Room dimensions plus design.EXTRA_DIMS.  Lines break around room
+    labels; each value sits on the longer piece, slid along it clear of
+    the other dimension lines (or past an indoor end when too short)."""
     rooms = {r.name: r for r in design.ROOMS}
+    boxes = [label_box(r, lsize)[:4] for r in design.ROOMS]
     ring = offset_outline(m, m.t)
-    xdims = extra_dims(m)
-    for name, axis, a, b in room_dims(m, lsize):
-        L = math.dist(a, b)
-        parts = clip_out(a, b, label_box(rooms[name], lsize)[:4])
+    lines = [(a, b, axis, False, clip_out(a, b, label_box(rooms[name], lsize)[:4]))
+             for name, axis, a, b in room_dims(m, lsize)]
+    for a, b, h in extra_dims(m):
+        parts = [(a, b)]
+        for bx in boxes:
+            parts = [pq for p, q in parts for pq in clip_out(p, q, bx)]
+        lines.append((a, b, h, True, parts))
+    for a, b, axis, dot, parts in lines:        # all lines under all text
         for p, q in parts:
             v.pline([p, q], stroke=C_ROOMDIM, sw=0.8)
         for q in (a, b):                       # architectural ticks
             x, y = v.X(q[0]), v.Y(q[1])
             v.add(f'<line x1="{x - 4:.2f}" y1="{y + 4:.2f}" x2="{x + 4:.2f}" '
                   f'y2="{y - 4:.2f}" stroke="{C_ROOMDIM}" stroke-width="1.2"/>')
+        if dot:
+            v.add(f'<circle cx="{v.X(a[0]):.2f}" cy="{v.Y(a[1]):.2f}" r="1.8" '
+                  f'fill="{C_ROOMDIM}"/>')
+    for i, (a, b, axis, dot, parts) in enumerate(lines):
+        L = math.dist(a, b)
         txt = fmt_fi(L)
         tl = len(txt) * 0.55 * dsize / S + 4       # text length, plan inches
         p, q = max(parts, key=lambda pq: math.dist(*pq))   # text on the longer
         if math.dist(p, q) >= tl:
-            # slide the text along its line clear of any extra dimension
-            # line crossing it
+            # slide the text along its line clear of the other dimension
+            # lines crossing it
             Lp = math.dist(p, q)
             w = ((q[0] - p[0]) / Lp, (q[1] - p[1]) / Lp)
-            cross = [s for s in (ray_hit(p, w, [(xa, xb)]) for xa, xb, _ in xdims)
+            cross = [s for s in (ray_hit(p, w, [(la, lb)])
+                                 for j, (la, lb, *_r) in enumerate(lines) if j != i)
                      if s is not None and s <= Lp]
             c = Lp / 2
             for k in range(int(Lp) + 1):
@@ -956,6 +1008,8 @@ def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9):
                     c = cc
                     break
             mid = (p[0] + w[0] * c, p[1] + w[1] * c)
+        elif dot:          # short extra dimension: centered, as drawn before
+            mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
         else:              # too short: past whichever end stays indoors
             u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
             for e, sg in ((b, 1), (a, -1)):
@@ -967,17 +1021,6 @@ def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9):
                     stroke=C_ROOMDIM, sw=0.8)
         v.text(mid, txt, size=dsize, fill=C_ROOMDIM, rot=upright(axis),
                dy=-3, weight='bold', halo=True)
-    for a, b, h in extra_dims(m):
-        v.pline([a, b], stroke=C_ROOMDIM, sw=0.8)
-        for q in (a, b):
-            x, y = v.X(q[0]), v.Y(q[1])
-            v.add(f'<line x1="{x - 4:.2f}" y1="{y + 4:.2f}" x2="{x + 4:.2f}" '
-                  f'y2="{y - 4:.2f}" stroke="{C_ROOMDIM}" stroke-width="1.2"/>')
-        v.add(f'<circle cx="{v.X(a[0]):.2f}" cy="{v.Y(a[1]):.2f}" r="1.8" '
-              f'fill="{C_ROOMDIM}"/>')
-        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-        v.text(mid, fmt_fi(math.dist(a, b)), size=dsize, fill=C_ROOMDIM,
-               rot=upright(h), dy=-3, weight='bold', halo=True)
 
 
 def draw_opening(v: Svg, m: Model, o, label: bool = True):

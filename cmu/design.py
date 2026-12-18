@@ -267,8 +267,8 @@ PARTITIONS = [
               doors=[(41.5, 78.5), (155, 192)], note='kitchen / laundry, half bath'),
     Partition('P-HB-E', [(226.25, 110.5), (226.25, 146.5)], T6, status='changed',
               note='half bath east wall, +4" east'),
-    Partition('P-MB-N', [(212.75, 96), (212.75, 107.75), (251.557, 107.75),
-                         (316.362, -4.452)], T6, doors=[(98.33, 135.33)],
+    Partition('P-MB-N', [(213.25, 96), (213.25, 107.75), (251.557, 107.75),
+                         (316.362, -4.452)], T6, doors=[(97.83, 134.83)],
               status='changed', note='+4" east; shelf-recess return starts 2" north; '
                                      'bath/bedroom leg 1.5" into the bath; ends at '
                                      'the S2 interior face'),
@@ -286,26 +286,26 @@ PARTITIONS = [
 
 # TEMPORARY marks on the rooms view: circles of diameter d tangent to the
 # room-side faces of two partition legs (partition id, leg index along pts).
-TEMP_CIRCLES = [
-    dict(label='5\'-0" turning circle (temporary)', d=60.0, room='MASTER BATH',
-         tangent=(('P-MB-N', 1), ('P-MB-N', 2))),      # N wall, E (diagonal) wall
-]
+TEMP_CIRCLES = []      # (the master bath 5'-0" turning circle was removed)
 
 # Extra dimension lines on the rooms view: from a corner of an opening's
 # rough opening (jamb 'start' | 'end' in run order, face 'in' = interior
-# block face | 'out'), or from the middle of a corner arc (arc id, face),
+# block face | 'out'), from the middle of a corner arc (arc id, face), or
+# from the middle of a partition leg face (part=(id, leg index)),
 # parallel to a wall run, to the near face of a partition leg (partition
-# id, leg index along pts).
+# id, leg index along pts) or the interior face of a run (run id).
 EXTRA_DIMS = [
     dict(opening='W3-MB', jamb='start', face='in', parallel='S2',
          to=('P-MB-N', 2)),       # master bath window SE corner -> bath/closet wall
     dict(arc='A7', face='in', parallel='S2',
          to=('P-MB-N', 2)),       # master bath width: middle of A7 -> bath/closet wall
+    dict(part=('P-MB-N', 1), parallel='E',
+         to='S2'),                # master bath depth: middle of N wall -> S2 inside
 ]
 
 ROOMS = [
     Room('OFFICE', 64, 52), Room('LAUNDRY', 68, 128), Room('HALF BATH', 178, 128),
     Room('KITCHEN', 66, 236, dims='d'), Room('LIVING', 238, 262, d_at=226.25), Room('BEDROOM', 356, 132, 30),
-    Room('CLOSET', 396, 52, 30, dims='d'), Room('MASTER BATH', 255, 31, dims='d', d_at=250), Room('WH', 24, 340),
+    Room('CLOSET', 396, 52, 30, dims='d'), Room('MASTER BATH', 255, 31, dims=''), Room('WH', 24, 340),
     Room('(ext. notch)', 172, 22),
 ]

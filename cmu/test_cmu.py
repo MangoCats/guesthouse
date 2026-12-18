@@ -484,23 +484,12 @@ def test_room_dimension_sheet():
     assert 'font-size="22"' in svg and 'font-size="18"' in svg
 
 
-def test_temp_turning_circle():
-    """Temporary 5'-0" circle in the master bath: tangent to the bath-side
-    faces of P-MB-N's north leg and diagonal (east) leg; it runs into the
-    west wall (NE interior face)."""
+def test_temp_turning_circle_removed():
+    """The temporary master bath 5'-0" turning circle is gone."""
     import gen_cmu
     m = Model(design)
-    (label, c, r), = gen_cmu.temp_circles(m)
-    assert r == 30
-    p = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
-    for k in (1, 2):
-        assert gen_cmu.seg_dist(c, p.pts[k], p.pts[k + 1]) == \
-            pytest.approx(r + p.t / 2)
-    x_ne_in = m.geo['NE']['p0'][0] + m.t
-    assert gen_cmu.circle_overlap(m, c, r) == pytest.approx(r - (c[0] - x_ne_in))
-    svg = gen_cmu.draw_plan_letter(m, 1, clean=True)
-    assert 'turning circle' in svg and 'turning circle' not in \
-        gen_cmu.draw_plan_letter(m, 1)
+    assert gen_cmu.temp_circles(m) == []
+    assert 'turning circle' not in gen_cmu.draw_plan_letter(m, 1, clean=True)
 
 
 def test_partition_moves_dec17():
@@ -640,7 +629,7 @@ def test_mb_width_from_a7_parallel_s2():
     m = Model(design)
     keys = {(n, round(ax) % 180) for n, ax, a, b in gen_cmu.room_dims(m)}
     assert ('CLOSET', 30) not in keys and ('CLOSET', 120) in keys
-    assert ('MASTER BATH', 0) not in keys and ('MASTER BATH', 90) in keys
+    assert not any(k[0] == 'MASTER BATH' for k in keys)   # extra dims now
     a, b, h = gen_cmu.extra_dims(m)[1]
     g = m.geo['A7']
     assert math.dist(a, g['c']) == pytest.approx(g['rin'])
@@ -654,3 +643,28 @@ def test_mb_width_from_a7_parallel_s2():
     mb = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
     assert gen_cmu.seg_dist(b, mb.pts[2], mb.pts[3]) == pytest.approx(mb.t / 2)
     assert math.dist(a, b) == pytest.approx(62.8125, abs=1 / 32)   # 5'-2 13/16"
+
+
+def test_mb_stub_flush_and_depth_parallel_e():
+    """Master bath / half bath N-S stub: bath face flush with the NE
+    interior face.  Master bath depth runs parallel to E from the middle of
+    the bath face of the N wall to the S2 interior face (11'-4 1/2")."""
+    import math
+    import gen_cmu
+    m = Model(design)
+    mb = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
+    assert mb.pts[0][0] == mb.pts[1][0]
+    assert mb.pts[0][0] + mb.t / 2 == pytest.approx(m.geo['NE']['p0'][0] + m.t)
+    a, b, h = gen_cmu.extra_dims(m)[2]
+    f0, f1 = gen_cmu.leg_face(mb, 1, 1)              # bath side of the N wall
+    assert f0 == pytest.approx((216, 105))
+    assert a == pytest.approx(((f0[0] + f1[0]) / 2, 105))
+    u = m.geo['E']['u']
+    d = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
+    assert abs(d[0] * u[1] - d[1] * u[0]) < 1e-9          # parallel to E
+    g = m.geo['S2']
+    n_in = ((b[0] - g['p0'][0]) * g['n'][0] + (b[1] - g['p0'][1]) * g['n'][1])
+    assert n_in == pytest.approx(m.t)                      # on S2 inside face
+    assert gen_cmu.ray_hit(a, d, gen_cmu.room_obstacles(m)) == \
+        pytest.approx(math.dist(a, b))                    # nothing in between
+    assert math.dist(a, b) == pytest.approx(136.5, abs=1 / 32)
