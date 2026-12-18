@@ -34,6 +34,7 @@ C_LINTEL = '#1f5fa8'
 C_FULL, C_HALF, C_CUT = '#d4d4d4', '#b9d3ea', '#f4a259'
 C_CIP = '#e8cf8f'
 C_CIP_LINE = '#9a6b12'
+C_JOINT, JOINT_W = '#222', 0.7     # every block-end / piece-end line
 C_INSUL, C_STUCCO = '#f7c6d9', '#9e9e9e'
 
 
@@ -444,30 +445,62 @@ def draw_plan_body(v: Svg, m: Model, course: int):
         v.add(f'<path d="{d}" fill="{col}" fill-rule="evenodd" stroke="#555" '
               'stroke-width="0.5"/>')
 
+    # Wall pieces: fills first (no outlines), then the wall faces, then every
+    # transverse end line (block / block, block / CIP, CIP / curve) drawn
+    # once, all at one weight, so the block joints come out even.
+    ends = []                                    # (p, q) across the wall
+    faces = []                                   # (pts, stroke, width)
+
+    def piece(lid, a, b, fill, face_col, face_sw):
+        v.poly(band(m, lid, a, b), fill=fill, stroke='none')
+        for n in (0.0, t):
+            faces.append(([m.pt(lid, a, n), m.pt(lid, b, n)], face_col, face_sw))
+        ends.extend([(m.pt(lid, a, 0), m.pt(lid, a, t)),
+                     (m.pt(lid, b, 0), m.pt(lid, b, t))])
+
     # CIP arcs
     for e in m.chain:
         if isinstance(e, Arc):
-            pts = arc_pts(m, e.id, 0) + arc_pts(m, e.id, t)[::-1]
-            v.poly(pts, fill=C_CIP, stroke='#000', sw=0.9)
+            inner, outer = arc_pts(m, e.id, 0), arc_pts(m, e.id, t)
+            v.poly(inner + outer[::-1], fill=C_CIP, stroke='none')
+            faces += [(inner, '#000', 0.9), (outer, '#000', 0.9)]
+            ends += [(inner[0], outer[0]), (inner[-1], outer[-1])]
 
     # straight runs
+    cut_labels = []
     for ln in m.lines:
         L = m.geo[ln.id]['L']
         if ln.mat == 'CIP':
             s0, s1 = m.face_s(ln.id, 0)
-            v.poly(band(m, ln.id, s0, s1), fill=C_CIP, stroke='#000', sw=0.9)
+            piece(ln.id, s0, s1, C_CIP, '#000', 0.9)
             continue
         for pc in m.layout[course][ln.id]:
             for a, b in pc.cip:
-                v.poly(band(m, ln.id, a, b), fill=C_CIP, stroke='#000', sw=0.9)
+                piece(ln.id, a, b, C_CIP, '#000', 0.9)
             for u in pc.units:
                 col = {'full': C_FULL, 'half': C_HALF, 'cut': C_CUT}[u.kind]
-                v.poly(band(m, ln.id, u.s0, u.s1), fill=col, stroke='#222', sw=0.7)
+                piece(ln.id, u.s0, u.s1, col, '#222', 0.7)
                 if u.kind == 'cut':
-                    v.text(m.pt(ln.id, (u.s0 + u.s1) / 2, t / 2),
-                           f'{u.length:.1f}', size=7, fill='#7a2e00',
-                           rot=upright(m.geo[ln.id]['h']), dy=2.5)
-        # module ruler outside the wall, measured from the corner end
+                    cut_labels.append((m.pt(ln.id, (u.s0 + u.s1) / 2, t / 2),
+                                       f'{u.length:.1f}', upright(m.geo[ln.id]['h'])))
+    for pts, col, sw in faces:
+        v.pline(pts, stroke=col, sw=sw)
+    seen = set()
+    for p, q in ends:
+        key = tuple(sorted(((round(p[0], 2), round(p[1], 2)),
+                            (round(q[0], 2), round(q[1], 2)))))
+        if key in seen:
+            continue
+        seen.add(key)
+        v.pline([p, q], stroke=C_JOINT, sw=JOINT_W)
+    for c, txt, rot in cut_labels:
+        v.text(c, txt, size=7, fill='#7a2e00', rot=rot, dy=2.5)
+
+    # module rulers outside the walls, measured from the corner end
+    for ln in m.lines:
+        L = m.geo[ln.id]['L']
+        if ln.mat == 'CIP':
+            continue
         (k0, _, _), (k1, _, _) = m.ends[ln.id]
         from_end = k1 == 'corner' and k0 != 'corner'
         n_r = -6
