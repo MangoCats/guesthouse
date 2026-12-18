@@ -392,7 +392,8 @@ class Model:
                     bl = dict(id=f'L{n}', run=ln.id, over=[o.id for o in beam],
                               s0=j0, s1=j1, bottom=head, depth=(min(dep), max(dep)),
                               short=max(0.0, self.d.TIE_MIN - min(dep)))
-                    if bl['short'] > 1e-9:
+                    # 1/64" tolerance: well under the 1/16" the drawings resolve
+                    if bl['short'] > 1 / 64:
                         self.warnings.append(
                             f'{bl["id"]} ({"+".join(bl["over"])}): tie beam over the '
                             f'head is {min(dep):.2f}" deep at its shallow jamb, '

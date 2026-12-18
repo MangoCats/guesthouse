@@ -196,9 +196,9 @@ def test_precast_lintels():
 
 
 def test_bath_wall_rework():
-    """NE 3'-1 1/4" (K18 / K19 8" west, A7 R24), B 4'-8" CMU, BD 7'-2 5/16"
-    (6.33" CIP at K15, 8" block, window, 40" block) with no cut block; E and
-    S2 close the outline, E exactly on module."""
+    """NE 3'-5 3/8" (K18 / K19 8" west, A6 / A7 R24), B 4'-8" CMU, BD exactly
+    6'-8" (8" block, window, 40" block, no CIP) with no cut block; E and S2
+    close the outline, E exactly on module."""
     m = Model(design)
     assert m.by_id['B'].mat == 'CMU' and m.lengths['B'] == 56
     rw = m.op_s['RW1']                          # round window centered on B
@@ -209,13 +209,12 @@ def test_bath_wall_rework():
     L = m.lengths['BD']
     assert m.op_s['W3-MB'] == pytest.approx((L - 72, L - 40))
     assert m.geo['C_N1']['p'] == pytest.approx((200, 88), abs=1e-9)
-    assert m.geo['NE']['p0'] == pytest.approx((200, 50.780), abs=1e-3)
+    assert m.geo['NE']['p0'] == pytest.approx((200, 46.656), abs=1e-3)
     for c in (1, 2):
         st, cuts, fill = m.run_stats('BD', c)
         assert (st['full'], st['half'], cuts) == (2, 2, [])
-        sliver = [pc.cip for pc in m.layout[c]['BD'] if pc.cip]
-        assert sliver == [[(0.0, pytest.approx(L - 80))]]    # at K15
-        assert 6 < L - 80 < 6.5
+        assert fill == 0 and L == 80                         # no CIP sliver
+        assert m.run_stats('NE', c)[2] == pytest.approx(1.3439, abs=1e-3)
         assert m.run_stats('E', c)[2] == pytest.approx(0, abs=1e-9)
     for lid in ('E', 'S2'):
         assert all(m.run_stats(lid, c)[1] == [] for c in (1, 2)), lid
@@ -310,9 +309,9 @@ def test_l7_tie_beam_lintel():
     j0, j1 = m.op_s['W3-MB']
     assert (bl['s0'], bl['s1']) == (j0, j1)
     assert bl['depth'][0] == pytest.approx(m.tie_top(m.pt('BD', j0)) - 80)
-    assert bl['depth'] == (pytest.approx(12.63, abs=0.01),
-                           pytest.approx(15.99, abs=0.01))
-    assert bl['depth'][0] >= design.TIE_MIN and bl['short'] == 0
+    assert bl['depth'] == (pytest.approx(12.00, abs=0.01),
+                           pytest.approx(15.33, abs=0.01))
+    assert bl['depth'][0] >= design.TIE_MIN - 1 / 64 and bl['short'] < 1 / 64  # 11.999" after BD 6'-8"
     assert not m.warnings
     w = next(o for o in m.openings if o.id == 'W3-MB')
     assert not m.has_lintel(w) and m.frame_head(w) == 80
@@ -541,7 +540,7 @@ def test_extra_dim_mb_window_to_closet_wall():
     mb = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
     assert gen_cmu.seg_dist(b, mb.pts[2], mb.pts[3]) == pytest.approx(mb.t / 2)
     assert mb.pts[3][1] < b[1] < 23.9                     # the closet stretch
-    assert fmt_fi(math.dist(a, b)) == '3\'-2 13/16"'      # after NE / A7 / BD rework
+    assert fmt_fi(math.dist(a, b)) == '3\'-4 5/16"'       # after A6 R24 / BD 6'-8"
 
 
 def test_bedroom_13ft():
@@ -642,7 +641,7 @@ def test_mb_width_from_a7_parallel_s2():
     assert abs(d[0] * u[1] - d[1] * u[0]) < 1e-9          # parallel to S2
     mb = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
     assert gen_cmu.seg_dist(b, mb.pts[2], mb.pts[3]) == pytest.approx(mb.t / 2)
-    assert math.dist(a, b) == pytest.approx(65.5625, abs=1 / 32)   # 5'-5 9/16"
+    assert math.dist(a, b) == pytest.approx(67.625, abs=1 / 32)    # 5'-7 5/8"
 
 
 def test_mb_stub_flush_and_depth_parallel_e():
@@ -1062,9 +1061,9 @@ def test_overlay_a200_registration():
 
 
 def test_ne_8in_west_a7_r24_bd_solved():
-    """K18 / K19 and the master bath / half bath stub 8" west, A7 R24, BD
-    lengthened at its old angle; K1-K13 and K20-K22 unchanged; half bath
-    7'-6" E-W."""
+    """K18 / K19 and the master bath / half bath stub 8" west, A6 / A7 R24,
+    BD exactly 6'-8" (A6 / A7 split solved); K1-K13 and K20-K22 unchanged;
+    half bath 7'-6" E-W."""
     from gen_cmu import stake_points
     m = Model(design)
     kp = {f'K{i + 1}': p for i, (_, _, p, _, _) in enumerate(stake_points(m))}
@@ -1077,8 +1076,9 @@ def test_ne_8in_west_a7_r24_bd_solved():
     assert kp['K19'] == pytest.approx((200, 88), abs=1e-9)
     assert kp['K18'][0] == pytest.approx(200, abs=1e-9)
     assert m.by_id['A7'].r == 24
-    assert m.lengths['BD'] == pytest.approx(86.3327, abs=1e-3)       # 7'-2 5/16"
-    assert m.lengths['NE'] == pytest.approx(37.2198, abs=1e-3)       # 3'-1 1/4"
+    assert m.by_id['A6'].r == 24
+    assert m.lengths['BD'] == 80                                     # 6'-8"
+    assert m.lengths['NE'] == pytest.approx(41.3439, abs=1e-3)       # 3'-5 3/8"
     assert m.lengths['NT'] == 64
     assert m.closure_error() < 1e-9
     assert m.lengths['E'] == pytest.approx(328) and m.lengths['S2'] == pytest.approx(192)

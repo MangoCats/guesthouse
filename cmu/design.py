@@ -106,10 +106,14 @@ START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north
 # A7 went to R24, with K1-K13 and K20-K22 fixed and A6 (so BD's angle)
 # kept: BD was solved to put the A7 / NE tangent on the new NE line, 6'-8
 # 5/16" -> 7'-2 5/16" (+6.02"); NE (K18 -> K19) came out 3'-1 1/4".
-A6_SWEEP = 69.06791601987216     # was 75
+# Then A6 went to R24 and BD to exactly 6'-8" (10 modules), K1-K13, K19
+# and the NE line fixed: the A6 / A7 split was solved so the A7 / NE
+# tangent lands on the NE line (A6 69.068 -> 68.616 deg); NE came out
+# 3'-5 3/8" (BD and NE 80" / 40" together would need the NE line 1.10" east).
+A6_SWEEP = 68.61596050941358     # was 75
 A7_SWEEP = 120.0 - A6_SWEEP
-BD_LEN = 86.33274678968118       # 7'-2 5/16"; was 6'-8 5/16", 6'-11 5/16" in the PDF
-NE_LEN = 37.219777393643014      # 3'-1 1/4": K18 (A7 tangent) -> K19 (y 88)
+BD_LEN = fi(6, 8)                # 10 modules; 6'-11 5/16" in the PDF
+NE_LEN = 41.34394070793499       # 3'-5 3/8": K18 (A7 tangent) -> K19 (y 88)
 
 CHAIN = [
     Line('W', fi(28, 8), 'West wall (office / laundry / kitchen)'),
@@ -135,15 +139,15 @@ CHAIN = [
     Line('E', SOLVE, 'East wall (living / bedroom)'),
     Corner('C_SE', 'R', name='SE corner (bedroom) - stake reference'),
     Line('S2', SOLVE, 'South-east wall (bedroom / closet)'),
-    Arc('A6', 20, A6_SWEEP, 'R', 'Master bath south curve',
-        change='75 deg -> sweep to suit (NE +10", B +1/4")'),
+    Arc('A6', 24, A6_SWEEP, 'R', 'Master bath south curve',
+        change='R20 75 deg -> R24 (48"/32" tube forms), sweep to suit'),
     Line('BD', BD_LEN, 'Master bath diagonal',
-         change='6\'-11 5/16" at 45 deg -> 7\'-2 5/16" at 140.9 deg (5.9 deg off 45): '
-                '+6.02" for A7 R24 with NE 8" west; window and 40" block at the A7 end'),
+         change='6\'-11 5/16" at 45 deg -> 6\'-8" (10 modules) at 141.4 deg (6.4 deg off 45): '
+                'A6 / A7 R24 with NE 8" west; window and 40" block at the A7 end'),
     Arc('A7', 24, A7_SWEEP, 'R', 'Master bath north curve',
         change='R20 45 deg -> R24 (48"/32" tube forms), sweep to suit'),
     Line('NE', NE_LEN, 'Notch east wall (outdoor shower)',
-         change='3\'-0" -> 3\'-1 1/4": 8" west (K18 / K19), A7 R24'),
+         change='3\'-0" -> 3\'-5 3/8": 8" west (K18 / K19), A6 / A7 R24, BD 6\'-8"'),
     Corner('C_N1', 'L', name='Notch NE inside corner'),
     Line('NT', fi(5, 4), 'Notch north wall (half-bath south wall)',
          change='5\'-8" -> 5\'-4" (8 modules): K19 8" west; half bath stays 7\'-6"'),
