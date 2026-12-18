@@ -128,6 +128,55 @@ def offset_outline(m: Model, n):
     return pts
 
 
+def roof_outline(m: Model):
+    """Roof edge in plan: the outline offset ROOF_OVERHANG past the stucco
+    face, except that for each (a, b) in design.ROOF_STRAIGHT the offset line
+    of Line a runs on straight until it meets the offset line of Line b,
+    bridging the walls between them."""
+    n = -(design.INSUL_T + design.STUCCO_T + design.ROOF_OVERHANG)
+    segs = []                                     # [id, points]
+    for e in m.chain:
+        if isinstance(e, Line):
+            s0, s1 = m.face_s(e.id, n)
+            segs.append([e.id, [m.pt(e.id, s0, n), m.pt(e.id, s1, n)]])
+        elif isinstance(e, Arc):
+            segs.append([e.id, arc_pts(m, e.id, n)])
+    ids = [sid for sid, _ in segs]
+    drop = set()
+    for a, b in getattr(design, 'ROOF_STRAIGHT', []):
+        ia, ib = ids.index(a), ids.index(b)
+        (p0, p1), (q0, q1) = segs[ia][1], segs[ib][1]
+        ua = (p1[0] - p0[0], p1[1] - p0[1])
+        ub = (q1[0] - q0[0], q1[1] - q0[1])
+        den = ua[0] * ub[1] - ua[1] * ub[0]
+        if abs(den) < 1e-9:
+            # parallel: a and b lie on one line, join them directly
+            x = None
+        else:
+            t = ((q0[0] - p1[0]) * ub[1] - (q0[1] - p1[1]) * ub[0]) / den
+            x = (p1[0] + ua[0] * t, p1[1] + ua[1] * t)
+        if x is None:
+            segs[ia][1] = [p0, p1, q0]
+        else:
+            segs[ia][1] = [p0, x]
+            segs[ib][1] = [x, q1]
+        i = (ia + 1) % len(segs)
+        while i != ib:
+            drop.add(i)
+            i = (i + 1) % len(segs)
+    pts = []
+    for i, (_, sp) in enumerate(segs):
+        if i not in drop:
+            pts += sp
+    out = []
+    for p in pts:
+        if not out or math.dist(out[-1], p) > 1e-6:
+            out.append(p)
+    if math.dist(out[0], out[-1]) < 1e-6:
+        out.pop()
+    return out
+
+
 def band(m, lid, s0, s1, n0=0.0, n1=None):
     n1 = m.t if n1 is None else n1
     return [m.pt(lid, s0, n0), m.pt(lid, s1, n0),
@@ -160,6 +209,11 @@ def draw_plan(m: Model, course: int) -> str:
     for n in (-fo, t + fo):
         v.poly(offset_outline(m, n), stroke='#999', sw=0.7,
                extra='stroke-dasharray="8 5"')
+
+    # roof edge (dash-dot)
+    if hasattr(design, 'ROOF_OVERHANG'):
+        v.poly(roof_outline(m), stroke='#6a7a88', sw=0.7,
+               extra='stroke-dasharray="14 4 2 4"')
 
     # interior partitions
     for p in design.PARTITIONS:
@@ -480,7 +534,7 @@ def draw_panel(v: Svg, m: Model, course, kp):
     y += 26
     v.text((x0, y), 'Δ / magenta = changed per changeNotes.txt;  red dashed = '
            'removed;  orange = open question;  blue ticks = 8" module from the '
-           'corner end;  dashed grey = 24" footing;  K# = stake points;  '
+           'corner end;  dashed grey = 24" footing;  dash-dot = roof edge;  K# = stake points;  '
            'dashed blue box L# = precast lintel (overhead)',
            size=9.5, anchor='start', px=True, fill='#444')
     y += 14

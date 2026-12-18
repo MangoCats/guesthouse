@@ -7,8 +7,10 @@ true north) plus an unfolded elevation of the office east wall (OE) seen
 from the notch, which a projected view cannot show.
 
 Heights come from the model (cmu_model.Model):
-  * the CIP tie-beam top is the roof bearing plane: S_WALL_CMU + TIE_MIN at
-    the S wall's exterior block face, rising ROOF_SLOPE toward plan north;
+  * the CIP tie-beam top is the roof bearing plane: S_WALL_CMU + S_WALL_TIE
+    at the S wall's exterior block face, rising ROOF_SLOPE toward plan north;
+  * the roof panel (ROOF_LAYERS) + standing seam sits on that plane; its edge
+    is gen_cmu.roof_outline (overhang, with the straight N and S edges);
   * block stops at the highest whole course leaving >= TIE_MIN of tie beam
     (stepping at 8" module joints); the beam fills the rest;
   * high windows sit with their head at the top of the block (the beam is
@@ -27,7 +29,7 @@ sys.path.insert(0, HERE)
 
 import design                                    # noqa: E402
 from cmu_model import MOD, Arc, Line, Model, fmt_fi   # noqa: E402
-from gen_cmu import arc_pts, offset_outline          # noqa: E402
+from gen_cmu import arc_pts, offset_outline, roof_outline   # noqa: E402
 
 OUT = os.path.join(HERE, 'out')
 PAGE_W, PAGE_H = 1224, 792        # 17 x 11 in at 72 px/in
@@ -38,6 +40,7 @@ C_WALL = '#f4f4f4'
 C_TIE = '#d9c08a'
 C_CIP = '#e8cf8f'
 C_ROOF = '#cfcfcf'
+C_METAL = '#8f9ba6'
 C_LINTEL = '#1f5fa8'
 C_BAD = '#d01818'
 C_HIGH = '#1b1a6b'
@@ -113,7 +116,7 @@ class View:
         look = (-d[0], -d[1])
         self.r = (look[1], -look[0])             # viewer's right hand
         self.look = look
-        ring = offset_outline(m, -(ENV + design.ROOF_OVERHANG))
+        ring = roof_outline(m)
         xs = [self.h(p) for p in ring]
         self.x0 = min(xs)
         self.width = (max(xs) - self.x0) * k
@@ -136,25 +139,38 @@ def lerp(a, b, t):
 def draw_view(sh: Sheet, v: View):
     m = v.m
     d = design
-    # roof slab (filled first; walls in front cover its far, lower parts)
-    ring = offset_outline(m, -(ENV + d.ROOF_OVERHANG))
-    zb = [m.tie_top(p) for p in ring]
-    zt = [z + d.ROOF_PANEL for z in zb]
-    sh.poly([v.P(p, z) for p, z in zip(ring, zt)], fill=C_ROOF, stroke='none')
-    sh.poly([v.P(p, z) for p, z in zip(ring, zb)], fill=C_ROOF, stroke='none')
+    # roof (filled first; walls in front cover its far, lower parts):
+    # panel (MgO / foam / plywood) on the tie-beam plane, standing-seam
+    # metal on top
+    ring = roof_outline(m)
+    base = [m.tie_top(p) for p in ring]
+    layers = [(0.0, d.ROOF_PANEL, C_ROOF),
+              (d.ROOF_PANEL, d.ROOF_PANEL + d.ROOF_SEAM, C_METAL)]
+    top_z = [z + layers[-1][1] for z in base]
+    # roof surfaces, far side first: from the low (south) side the top is
+    # visible, from the high side the soffit
+    surf = [(0.0, C_ROOF), (d.ROOF_PANEL, C_ROOF),
+            (d.ROOF_PANEL + d.ROOF_SEAM, C_METAL)]
+    top_seen = v.d[1] * d.ROOF_SLOPE < 0
+    for dz, col in (surf if top_seen else surf[::-1]):
+        sh.poly([v.P(p, z + dz) for p, z in zip(ring, base)], fill=col,
+                stroke='none')
     edges = []
     for i in range(len(ring)):
-        a, b = ring[i], ring[(i + 1) % len(ring)]
+        j = (i + 1) % len(ring)
+        a, b = ring[i], ring[j]
         if math.dist(a, b) < 1e-6:
             continue
         u = (b[0] - a[0], b[1] - a[1])
         L = math.hypot(*u)
         nrm = (-u[1] / L, u[0] / L)              # outward (left of CW walk)
-        quad = [v.P(a, zb[i]), v.P(b, zb[(i + 1) % len(ring)]),
-                v.P(b, zt[(i + 1) % len(ring)]), v.P(a, zt[i])]
-        sh.poly(quad, fill=C_ROOF, stroke='none')
+        quads = [([v.P(a, base[i] + z0), v.P(b, base[j] + z0),
+                   v.P(b, base[j] + z1), v.P(a, base[i] + z1)], col)
+                 for z0, z1, col in layers]
+        for q, col in quads:
+            sh.poly(q, fill=col, stroke='none')
         if nrm[0] * v.d[0] + nrm[1] * v.d[1] > 1e-6:
-            edges.append((v.depth(lerp(a, b, 0.5)), 'roof', quad))
+            edges.append((v.depth(lerp(a, b, 0.5)), 'roof', quads))
 
     # walls and roof edges (fascia), painter's order: far to near
     items = [(v.depth(lerp(f['pa'], f['pb'], 0.5)), 'wall', f)
@@ -164,15 +180,15 @@ def draw_view(sh: Sheet, v: View):
         if kind == 'wall':
             draw_facet(sh, v, obj)
         else:
-            sh.poly(obj, fill=C_ROOF, stroke='#333', sw=0.6)
+            draw_edge(sh, obj)
 
     # the walls are all under the roof: where the roof's top surface faces the
     # viewer (rising away from it), it hides every wall above the eave
-    if v.d[1] * d.ROOF_SLOPE < 0:
-        sh.poly([v.P(p, z) for p, z in zip(ring, zt)], fill=C_ROOF,
+    if top_seen:
+        sh.poly([v.P(p, z) for p, z in zip(ring, top_z)], fill=C_METAL,
                 stroke='#333', sw=0.6)
-        for _, _, quad in edges:
-            sh.poly(quad, fill=C_ROOF, stroke='#333', sw=0.6)
+        for _, _, quads in edges:
+            draw_edge(sh, quads)
 
     # finished floor line + title
     xa, xb = v.ox - 6, v.ox + v.width + 6
@@ -182,6 +198,12 @@ def draw_view(sh: Sheet, v: View):
     sh.text(v.ox, v.oy + 30, f'{v.name} ELEVATION', size=12, weight='bold')
     sh.text(v.ox + 150, v.oy + 30, '3/16" = 1\'-0"  (viewed from plan '
             f'{v.name.lower()}, sheet axes)', size=8, fill='#444')
+
+
+def draw_edge(sh: Sheet, quads):
+    """Roof edge (fascia): one quad per layer, bottom to top."""
+    for q, col in quads:
+        sh.poly(q, fill=col, stroke='#333', sw=0.5)
 
 
 def cells(sa, sb, L):
@@ -233,6 +255,29 @@ def draw_facet(sh: Sheet, v: View, f):
                     run.append((a, b))
         for a, b in run:
             sh.line([P(a, zc), P(b, zc)], stroke=C_COURSE, sw=0.35)
+    # head joints (running bond), skipping openings and lintels
+    holes = []
+    for o in m.openings:
+        if o.run == lid and o.kind != 'penetration' and o.head is not None:
+            j0, j1 = m.op_s[o.id]
+            top = o.head + (design.LINTEL_H if m.has_lintel(o) else 0)
+            holes.append((j0 - (design.LINTEL_BEARING if m.has_lintel(o) else 0),
+                          j1 + (design.LINTEL_BEARING if m.has_lintel(o) else 0),
+                          o.sill or 0.0, top))
+    for zc in range(0, int(zmax), int(MOD)):
+        joints = {round(u.s1, 4) for pc in m.course_pieces(lid, zc)
+                  for u in pc.units[:-1]} | {round(u.s0, 4)
+                  for pc in m.course_pieces(lid, zc) for u in pc.units[1:]}
+        for sj in sorted(joints):
+            if not (f['sa'] + 1e-6 < sj < f['sb'] - 1e-6):
+                continue
+            if any(m.cmu_top(lid, x) <= zc + 1e-6
+                   for x in (max(sj - 0.01, 0), min(sj + 0.01, L))):
+                continue
+            if any(h0 - 1e-6 <= sj <= h1 + 1e-6 and s0 - 1e-6 <= zc < s1 - 1e-6
+                   for h0, h1, s0, s1 in holes):
+                continue
+            sh.line([P(sj, zc), P(sj, zc + MOD)], stroke=C_COURSE, sw=0.35)
     # openings
     for o in m.openings:
         if o.run != lid or o.kind == 'penetration':
@@ -341,10 +386,10 @@ def draw_oe_detail(sh: Sheet, m: Model, ox, oy):
         s_s = max(li['s0'], li['s1'])                # south end (s grows S)
         lim = tz(s_s) - design.TIE_MIN
         x, y = P(s_s, z1)
-        sh.line([(x, y), (x + 22, y - 26)], stroke=C_BAD, sw=0.5)
+        sh.line([(x, y), (x + 22, y - 26)], stroke=col, sw=0.5)
         sh.text(x + 24, y - 28, f'S end: beam bottom may be {fmt_fi(lim)}, '
                 f'lintel top {fmt_fi(z1)}: {li["tie_clear"]:+.2f}"', size=7,
-                fill=C_BAD, weight='bold')
+                fill=col, weight='bold')
     sh.line([P(sa, 0), P(sb, 0)], stroke='#000', sw=0.9)
     sh.poly([P(sa, 0), P(sb, 0), P(sb, tz(sb)), P(sa, tz(sa))], fill='none',
             stroke='#000', sw=0.9)
@@ -363,31 +408,35 @@ def draw_oe_detail(sh: Sheet, m: Model, ox, oy):
 
 def notes(m: Model):
     d = design
+    beam = getattr(d, 'S_WALL_TIE', d.TIE_MIN)
     lo = min(m.tie_top(p) for p in offset_outline(m, 0))
     hi = max(m.tie_top(p) for p in offset_outline(m, 0))
     l8 = next(li for li in m.lintels if 'D2-OE' in li['over'])
     bad = [li for li in m.lintels if li['tie_clear'] < 0]
-    need = d.TIE_MIN - min(li['tie_clear'] for li in bad) if bad else None
+    need = beam - min(li['tie_clear'] for li in bad) if bad else None
+    build = ' + '.join(f'{t:g}" {n}' for n, t in d.ROOF_LAYERS)
     L = [
-        f'ROOF: {d.ROOF_SLOPE * 12:g}:12 monoslope rising to plan north; '
-        f'{d.ROOF_PANEL:g}" PIR panel, {d.ROOF_OVERHANG:g}" overhang (assumed).',
-        f'TIE BEAM: CIP, {d.TIE_MIN:g}" min. S-wall block {fmt_fi(d.S_WALL_CMU)} '
-        f'(10 courses) + {d.TIE_MIN:g}" beam = {fmt_fi(d.S_WALL_CMU + d.TIE_MIN)} '
-        'at the S wall exterior block face.',
+        f'ROOF: {d.ROOF_SLOPE * 12:g}:12 monoslope rising to plan north (A300); '
+        f'panel {build} = {d.ROOF_PANEL:g}", standing-seam metal over '
+        f'(~{d.ROOF_SEAM:g}" seams).',
+        f'Overhang {d.ROOF_OVERHANG:g}" past the stucco; N edge straight across N, '
+        f'{d.ROOF_OVERHANG:g}" beyond B; S edge straight over to BD (roofs the notch).',
+        f'TIE BEAM: CIP. S wall: block {fmt_fi(d.S_WALL_CMU)} (10 courses) + '
+        f'{fmt_fi(beam)} beam = {fmt_fi(d.S_WALL_CMU + beam)}; {d.TIE_MIN:g}" min. '
+        'elsewhere. Heights at the exterior block face.',
         f'Tie-beam top (exterior block face): low {fmt_fi(lo)} (A6, master '
         f'bath S curve), high {fmt_fi(hi)} (B).',
         'Block stops at the highest course leaving the minimum beam, stepping '
         'at module joints; beam (tan) fills to the roof plane.',
-        'High windows HW1-4 + RW1: head at the block top, tie beam is the lintel.',
-        f'L8 (D2 office door): top of lintel {fmt_fi(l8["bottom"] + d.LINTEL_H)}; '
-        f'clearance under a {d.TIE_MIN:g}" beam {l8["tie_clear"]:+.2f}" at its S end: '
-        'DOES NOT CLEAR.',
-        f'Clearing every lintel ({", ".join(li["id"] for li in bad)}) needs the '
-        f'S-wall beam >= {need:.2f}" ({fmt_fi(need)}); clearing L8 / L1 alone '
-        f'needs {d.TIE_MIN - l8["tie_clear"]:.2f}" ({fmt_fi(d.TIE_MIN - l8["tie_clear"])}).'
+        'High windows HW1-4 + RW1: head at the block top, tie beam is the lintel; '
+        'square HW jambs on the 8" block module (no cuts).',
+        f'L8 (D2 office door) / L1: lintel top {fmt_fi(l8["bottom"] + d.LINTEL_H)}, '
+        f'clearance under the {d.TIE_MIN:g}" min. beam {l8["tie_clear"]:+.2f}" '
+        + ('(clears).' if l8['tie_clear'] >= 0 else ': DOES NOT CLEAR.'),
+        (f'{", ".join(li["id"] for li in bad)} still cuts the min. beam '
+         f'({min(li["tie_clear"] for li in bad):+.2f}"): NOT CLEAR. Needs an S-wall beam '
+         f'>= {fmt_fi(need)}, or the tie beam dropped to serve as its lintel.')
         if bad else 'All precast lintels clear the tie beam.',
-        'Or: let the tie beam drop to the head and serve as the lintel there '
-        '(no precast lintel).',
     ]
     return L
 
@@ -417,9 +466,10 @@ def draw(m: Model) -> str:
         y += 13
     y += 6
     legend = [(C_TIE, 'CIP tie beam'), (C_CIP, 'CIP wall / jamb pour'),
-              (C_WALL, 'CMU (course lines light grey)'), (C_ROOF, 'roof panel')]
+              (C_WALL, 'CMU (joints light grey)'), (C_ROOF, 'roof panel'),
+              (C_METAL, 'standing seam')]
     for i, (c, s) in enumerate(legend):
-        xx = x + i * 170
+        xx = x + i * 140
         sh.add(f'<rect x="{xx}" y="{y}" width="18" height="10" fill="{c}" '
                'stroke="#333" stroke-width="0.5"/>')
         sh.text(xx + 23, y + 9, s, size=8)

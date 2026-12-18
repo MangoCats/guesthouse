@@ -57,12 +57,21 @@ LINTEL_TYPE = '8x8 precast lintel (doors: 2-1/2" recess; windows: flush)'
 # block wall; its top is the roof bearing plane.  At the S (office south)
 # wall the block is S_WALL_CMU high with a TIE_MIN beam on it; everywhere
 # else the block stops at the highest whole course that keeps >= TIE_MIN of
-# beam above it (stepping at 8" module joints).
+# beam above it (stepping at 8" module joints).  Heights are taken at the
+# exterior block face.
 ROOF_SLOPE = 2 / 12
 S_WALL_CMU = 80.0       # 6'-8" = 10 courses at the S wall
-TIE_MIN = 12.0          # CIP tie beam, minimum depth
-ROOF_PANEL = 6.0        # 6" PIR insulated metal roof panel
-ROOF_OVERHANG = 12.0    # eave / rake overhang past the stucco face (assumed)
+S_WALL_TIE = fi(1, 2 + 11 / 16)   # S-wall beam 14 11/16": clears L1 / L8
+TIE_MIN = 12.0          # CIP tie beam, minimum depth everywhere
+# Roof panel, bottom to top (sits on the tie-beam top plane)
+ROOF_LAYERS = [('MgO board', 0.5), ('foam core', 6.0), ('plywood', 0.5)]
+ROOF_PANEL = sum(t for _, t in ROOF_LAYERS)        # 7"
+ROOF_SEAM = 1.5         # standing-seam metal on top (seam height, assumed)
+ROOF_OVERHANG = 12.0    # past the stucco face, everywhere except:
+# Straight roof edges (offset line A extended to meet offset line B, skipping
+# the walls between): N edge straight across N, 12" beyond B; S edge
+# straight from the S wall over to BD (roofing the notch).
+ROOF_STRAIGHT = [('W', 'B'), ('BD', 'S')]
 
 # Chain walk starts here, walking CLOCKWISE (building interior on the right).
 START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north

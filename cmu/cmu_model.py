@@ -234,16 +234,24 @@ class Model:
         self.layout = {c: {ln.id: self._layout_run(ln, c)
                            for ln in self.lines if ln.mat == 'CMU'}
                        for c in (1, 2)}
+        # upper courses: above the lintels the bond runs on uninterrupted,
+        # split only by the square high windows (in their courses)
+        self.layout_high = {c: {ln.id: self._layout_run(ln, c, self._splits_high)
+                                for ln in self.lines if ln.mat == 'CMU'}
+                            for c in (1, 2)}
+        self._course_cache = {}
+        self._check_high()
         self.lintels = self._lintels()
 
     # ----- vertical: roof plane, tie beam, block tops --------------------
     def tie_top(self, p) -> float:
         """Top of the CIP tie beam (= roof bearing plane) at plan point p:
-        S_WALL_CMU + TIE_MIN at the S wall's exterior block face, rising
+        S_WALL_CMU + S_WALL_TIE at the S wall's exterior block face, rising
         ROOF_SLOPE toward plan north (+y)."""
         d = self.d
         y_s = self.geo['S']['p0'][1]
-        return d.S_WALL_CMU + d.TIE_MIN + d.ROOF_SLOPE * (p[1] - y_s)
+        beam = getattr(d, 'S_WALL_TIE', d.TIE_MIN)
+        return d.S_WALL_CMU + beam + d.ROOF_SLOPE * (p[1] - y_s)
 
     def cmu_top(self, lid, s) -> float:
         """Top of the block at s along run lid: the highest whole course
@@ -255,6 +263,50 @@ class Model:
         a, b = max(i * MOD, 0.0), min((i + 1) * MOD, L)
         lim = min(self.tie_top(self.pt(lid, a)), self.tie_top(self.pt(lid, b)))
         return math.floor((lim - self.d.TIE_MIN) / MOD + 1e-9) * MOD
+
+    @staticmethod
+    def _splits_low(o):
+        return o.kind not in ('penetration', 'round') and not o.high
+
+    @staticmethod
+    def _splits_high(o):
+        return bool(o.high) and o.kind not in ('penetration', 'round')
+
+    def course_pieces(self, lid, z0):
+        """Block layout of the course whose bottom is at z0 on run lid
+        (courses from FF; odd courses follow bond 1, even bond 2), split
+        only by the openings (incl. their lintel course) that the course
+        passes through; below a sill and above a lintel the bond runs on."""
+        c = 1 if int(round(z0 / MOD)) % 2 == 0 else 2
+        ids = []
+        for o in self.openings:
+            if o.run != lid or o.kind in ('penetration', 'round') or o.head is None:
+                continue
+            top = o.head + (self.d.LINTEL_H if self.has_lintel(o) else 0)
+            if (o.sill or 0.0) - TOL <= z0 < top - TOL:
+                ids.append(o.id)
+        key = (lid, c, tuple(sorted(ids)))
+        if key not in self._course_cache:
+            ln = self.by_id[lid]
+            self._course_cache[key] = self._layout_run(
+                ln, c, lambda o: o.id in ids)
+        return self._course_cache[key]
+
+    def _check_high(self):
+        """Square high windows must sit on the block module: no cut block
+        at their jambs in either bond."""
+        for o in self.openings:
+            if not self._splits_high(o):
+                continue
+            j0, j1 = self.op_s[o.id]
+            for c in (1, 2):
+                for pc in self.layout_high[c][o.run]:
+                    if not (abs(pc.s1 - j0) < TOL or abs(pc.s0 - j1) < TOL):
+                        continue
+                    if any(u.kind == 'cut' for u in pc.units) or pc.cip:
+                        self.warnings.append(
+                            f'{o.id}: jamb off the 8" block module on {o.run} '
+                            f'(course {c})')
 
     def _place_high(self, o):
         j0, j1 = self.op_s[o.id]
@@ -469,7 +521,7 @@ class Model:
         # run ENDING at a corner is through in course 1; STARTING run in course 2
         return (end == 'end') == (course == 1)
 
-    def _layout_run(self, ln, course):
+    def _layout_run(self, ln, course, splits=None):
         t = self.t
         L = self.geo[ln.id]['L']
         (k0, t0, a0), (k1, t1, a1) = self.ends[ln.id]
@@ -495,9 +547,9 @@ class Model:
             else:                                   # 'join' to another CMU line
                 lim.append(0.0 if end == 'start' else L)
                 kinds.append('jamb')
+        splits = splits or self._splits_low
         spans = sorted((self.op_s[o.id], o) for o in self.openings
-                       if o.run == ln.id and o.kind not in ('penetration', 'round')
-                       and not o.high)
+                       if o.run == ln.id and splits(o))
         bounds = [(lim[0], kinds[0])]
         for (j0, j1), o in spans:
             if j0 < -TOL or j1 > L + TOL:

@@ -253,12 +253,14 @@ def test_d1_cast_jambs():
 
 
 def test_roof_plane_and_high_windows():
-    """Tie-beam top = 6'-8" block + 12" at the S wall, rising 2:12 to plan
-    north; block stops a whole course under it with >= 12" of beam; high
-    windows sit with their head at the block top."""
+    """Tie-beam top = 6'-8" block + 14 11/16" S-wall beam at the S wall's
+    exterior block face, rising 2:12 to plan north; block stops a whole
+    course under it with >= 12" of beam; high windows sit with their head at
+    the block top."""
     m = Model(design)
-    assert m.tie_top(m.geo['S']['p0']) == pytest.approx(92)
-    assert m.tie_top((0, 120)) == pytest.approx(112)
+    assert design.S_WALL_TIE == pytest.approx(14 + 11 / 16)
+    assert m.tie_top(m.geo['S']['p0']) == pytest.approx(94.6875)
+    assert m.tie_top((0, 120)) == pytest.approx(114.6875)
     for ln in m.lines:
         if ln.mat != 'CMU':
             continue
@@ -274,19 +276,76 @@ def test_roof_plane_and_high_windows():
         assert o.head == min(m.cmu_top(o.run, s) for s in (j0 + 0.01, j1 - 0.01))
         assert o.head - o.sill == o.high
         assert not m.has_lintel(o)
-    assert [hw[k].head for k in ('HW1', 'HW2', 'HW3')] == [128, 128, 128]
+    assert [hw[k].head for k in ('HW1', 'HW2', 'HW3', 'HW4')] == [136, 136, 136, 128]
     for o in hw.values():          # high windows don't split the plan courses
         for c in (1, 2):
             assert m.run_stats(o.run, c)[1] == []
 
 
 def test_l8_tie_beam_clearance():
-    """D2's precast lintel L8 (top 88") vs a 12" tie beam on a 6'-8" S
-    wall: its S end is 32" north of the S face, beam bottom may be
-    80 + 32/6 = 85.33" -> -2.67" (does not clear)."""
+    """D2's precast lintel L8 (top 88"), 32" north of the S face: under a
+    12" min. beam its bottom may be 80 + 14 11/16 - 12 + 32/6 = 88.02" ->
+    clears by 0.02" (as does L1). L7 (BD) still does not."""
     m = Model(design)
+    lt = {li['id']: li for li in m.lintels}
     l8 = next(li for li in m.lintels if 'D2-OE' in li['over'])
-    assert l8['tie_clear'] == pytest.approx(80 + 32 / 6 - 88)
+    assert l8['tie_clear'] == pytest.approx(80 + design.S_WALL_TIE - 12 + 32 / 6 - 88)
+    assert 0 <= l8['tie_clear'] < 0.05
+    assert 0 <= lt['L1']['tie_clear'] < 0.05
+    assert [k for k, li in lt.items() if li['tie_clear'] < 0] == ['L7']
+
+
+def test_high_windows_on_block_module():
+    """Square high windows: jambs on the 8" module, so the upper courses
+    break at them with whole / half blocks only, in both bonds; moving one
+    4" off the module is flagged."""
+    import dataclasses
+    m = Model(design)
+    assert not any('module' in w for w in m.warnings)
+    for o in m.openings:
+        if not (o.high and o.kind == 'window'):
+            continue
+        j0, j1 = m.op_s[o.id]
+        assert j0 % 8 == 0 and j1 % 8 == 0
+        for z in range(int(o.sill), int(o.head), 8):
+            pcs = m.course_pieces(o.run, z)
+            assert all(u.kind != 'cut' for pc in pcs for u in pc.units)
+            assert any(abs(pc.s1 - j0) < 1e-6 for pc in pcs)
+            assert any(abs(pc.s0 - j1) < 1e-6 for pc in pcs)
+
+    class D:
+        pass
+    d2 = D()
+    d2.__dict__.update({k: getattr(design, k) for k in dir(design)
+                        if not k.startswith('__')})
+    d2.OPENINGS = [dataclasses.replace(o, offset=o.offset + 4) if o.id == 'HW2'
+                   else o for o in design.OPENINGS]
+    assert any(w.startswith('HW2: jamb off') for w in Model(d2).warnings)
+
+
+def test_roof_outline():
+    """Roof edge: 12" past the stucco face (14" off the block face), except
+    a straight N edge 12" beyond B from the W rake to K9, and a straight S
+    edge from the W rake over to the BD line (roofing the notch)."""
+    from gen_cmu import roof_outline
+    m = Model(design)
+    r = roof_outline(m)
+    off = design.INSUL_T + design.STUCCO_T + design.ROOF_OVERHANG
+    yB = m.geo['B']['p0'][1]
+    assert (-off, yB + off) in [(pytest.approx(x), pytest.approx(y)) for x, y in r]
+    xs_n = [x for x, y in r if abs(y - (yB + off)) < 1e-6]
+    assert min(xs_n) == pytest.approx(-off)
+    assert max(xs_n) == pytest.approx(m.pt('B', m.geo['B']['L'])[0])      # K9
+    xs_s = [x for x, y in r if abs(y + off) < 1e-6]
+    assert min(xs_s) == pytest.approx(-off)
+    # the S edge ends on the BD offset line
+    g = m.geo['BD']
+    xe = (max(xs_s), -off)
+    rel = (xe[0] - g['p0'][0], xe[1] - g['p0'][1])
+    assert rel[0] * g['n'][0] + rel[1] * g['n'][1] == pytest.approx(-off)
+    # the notch walls (NE / NT / OE) are not part of the roof edge
+    assert not any(abs(y - (-off)) > 1e-6 and 200 < x < max(xs_s) - 1e-6
+                   and y < 100 and y > -off for x, y in r)
 
 
 def test_elevation_sheet(tmp_path):
