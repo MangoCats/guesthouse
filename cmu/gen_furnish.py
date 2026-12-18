@@ -1,0 +1,439 @@
+"""Furnished floor plan, letter landscape: cmu/out/cmu_plan_furnished_letter.pdf
+
+    python cmu/gen_furnish.py      (also run by gen_cmu.py)
+
+The rooms-view plan (walls, blocks, openings, partitions) without room
+dimensions, plus the appliances, plumbing fixtures, furniture and interior
+door swings of IFP 11.29.2026 A700 (finish plan), refitted to this design's
+rooms: design.FIXTURES, design.DOOR_SWINGS, design.FURNISHED_LABELS.
+"""
+from __future__ import annotations
+
+import math
+import os
+import sys
+from html import escape
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import design                                    # noqa: E402
+from cmu_model import Model, add, fmt_fi, hvec   # noqa: E402
+from gen_cmu import (LETTER_H, LETTER_MARGIN, LETTER_W, S, Svg,  # noqa: E402
+                     draw_plan_body, svg_bbox, upright, wrap)
+
+OUT = os.path.join(HERE, 'out')
+C_FIX = '#2a2a2a'                 # fixture linework
+SW_FIX = 0.9
+C_OVER = '#555'                   # overhead / high items (dashed)
+LABEL_SIZE = 16                   # room labels (px in plan space, S px/in)
+FIX_TEXT = 10
+
+
+# --------------------------------------------------------------------------
+# partition polyline helpers
+def part_by_id(pid):
+    return next(p for p in design.PARTITIONS if p.id == pid)
+
+
+def part_at(p, s):
+    """(point on the centreline, unit direction of the leg) at s."""
+    pts = p.pts
+    acc = 0.0
+    for i, (a, b) in enumerate(zip(pts[:-1], pts[1:])):
+        L = math.dist(a, b)
+        if s <= acc + L + 1e-9 or i == len(pts) - 2:
+            u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+            f = s - acc
+            return (a[0] + u[0] * f, a[1] + u[1] * f), u
+        acc += L
+
+
+def side_normal(u, side):
+    """Unit normal to direction u on side 'L' / 'R'."""
+    return (-u[1], u[0]) if side == 'L' else (u[1], -u[0])
+
+
+def frame(m: Model, fx):
+    """(origin = back-centre, front unit vector f) of a fixture."""
+    a = fx['at']
+    if a[0] == 'xy':
+        f = hvec(fx.get('face', 90))
+        return add((a[1], a[2]), f, -fx['d'] / 2), f
+    if a[0] == 'run':
+        g = m.geo[a[1]]
+        return m.pt(a[1], a[2], m.t), g['n']
+    if a[0] == 'part':
+        p = part_by_id(a[1])
+        c, u = part_at(p, a[2])
+        nrm = side_normal(u, a[3])
+        return add(c, nrm, p.t / 2), nrm
+    raise ValueError(a)
+
+
+class Local:
+    """Local fixture coordinates: x across (-w/2..w/2), y depth from the
+    back (0..d) toward the front."""
+
+    def __init__(self, o, f):
+        self.o, self.f = o, f
+        self.a = (-f[1], f[0])           # across: f rotated +90
+
+    def __call__(self, x, y):
+        return (self.o[0] + self.a[0] * x + self.f[0] * y,
+                self.o[1] + self.a[1] * x + self.f[1] * y)
+
+    def pts(self, seq):
+        return [self(x, y) for x, y in seq]
+
+
+def rect(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def rrect(x0, y0, x1, y1, r, n=4):
+    r = min(r, (x1 - x0) / 2, (y1 - y0) / 2)
+    out = []
+    for cx, cy, a0 in ((x1 - r, y0 + r, -90), (x1 - r, y1 - r, 0),
+                       (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180)):
+        for i in range(n + 1):
+            a = math.radians(a0 + 90 * i / n)
+            out.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return out
+
+
+def ellipse(cx, cy, rx, ry, n=28):
+    return [(cx + rx * math.cos(2 * math.pi * i / n),
+             cy + ry * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+
+def closed(v: Svg, pts, fill='#fff', stroke=C_FIX, sw=SW_FIX, extra=''):
+    """Filled polygon outlined by a CLOSED polyline: PyMuPDF drops a
+    polygon's closing side."""
+    if fill != 'none':
+        v.poly(pts, fill=fill, stroke='none', sw=0)
+    v.pline(list(pts) + [pts[0]], stroke=stroke, sw=sw,
+            extra=('stroke-linejoin="round" ' + extra).strip())
+
+
+# --------------------------------------------------------------------------
+def draw_fixture(v: Svg, m: Model, fx):
+    k = fx['kind']
+    if k == 'shower':
+        v.pline(fx['pts'], stroke=C_FIX, sw=1.1)
+        dx, dy = fx['drain']
+        closed(v, rect(dx - 2, dy - 2, dx + 2, dy + 2), sw=0.6)
+        v.text((dx, dy - 10), fx.get('label', ''), size=FIX_TEXT, fill='#444')
+        return
+    o, f = frame(m, fx)
+    L = Local(o, f)
+    w, d = fx['w'], fx['d']
+    hw = w / 2
+
+    def P(seq, fill='#fff', sw=SW_FIX, stroke=C_FIX, extra=''):
+        closed(v, L.pts(seq), fill=fill, stroke=stroke, sw=sw, extra=extra)
+
+    def Ln(seq, sw=0.6, stroke=C_FIX, extra=''):
+        v.pline(L.pts(seq), stroke=stroke, sw=sw, extra=extra)
+
+    def circle(x, y, r, sw=0.6, stroke=C_FIX, fill='none', extra=''):
+        c = L(x, y)
+        v.add(f'<circle cx="{v.X(c[0]):.2f}" cy="{v.Y(c[1]):.2f}" '
+              f'r="{r * S:.2f}" fill="{fill}" stroke="{stroke}" '
+              f'stroke-width="{sw}" {extra}/>')
+
+    def label(s, y=None):
+        if s:
+            v.text(L(0, d / 2 if y is None else y), s, size=FIX_TEXT,
+                   fill='#333', dy=FIX_TEXT * 0.35)
+
+    if k in ('counter', 'cab', 'island'):
+        P(rect(-hw, 0, hw, d), sw=0.8)
+    elif k in ('ref', 'dw'):
+        P(rect(-hw, 0, hw, d))
+        Ln([(-hw, d - 2), (hw, d - 2)])
+        label(fx.get('label'))
+    elif k == 'range':
+        P(rect(-hw, 0, hw, d))
+        for x in (-w / 4, w / 4):
+            for y in (d * 0.3, d * 0.68):
+                circle(x, y, w * 0.13 if y < d / 2 else w * 0.11)
+    elif k == 'sink2':
+        P(rect(-hw, 2, hw, d - 1), sw=0.6)
+        bw = (w - 6) / 2
+        for x0 in (-hw + 2, 1):
+            P(rrect(x0, 5, x0 + bw, d - 3, 2), sw=0.6)
+            circle(x0 + bw / 2, d / 2 + 1, 1.2)
+        circle(0, 3.2, 1.0)
+    elif k in ('washer', 'dryer'):
+        P(rect(-hw, 0, hw, d))
+        Ln([(-hw, 4), (hw, 4)])
+        if k == 'washer':
+            circle(0, (d + 4) / 2, min(w, d - 4) * 0.33)
+        else:
+            P(rect(-w * 0.3, 8, w * 0.3, d - 4), sw=0.5)
+        label(fx.get('label'), y=(d + 4) / 2)
+    elif k == 'lav':
+        P(rrect(-hw, 0, hw, d, 4))
+        P(ellipse(0, d * 0.55, hw * 0.7, d * 0.32), sw=0.6)
+        circle(0, 2.2, 0.9)
+    elif k == 'toilet':
+        tw = w
+        P(rrect(-tw / 2, 0, tw / 2, 8, 1.8))
+        P(ellipse(0, 8 + (d - 8) / 2, 7.2, (d - 8) / 2), sw=0.8)
+        P(ellipse(0, 8 + (d - 8) / 2 + 0.6, 5.0, (d - 8) / 2 - 3), sw=0.5)
+    elif k == 'bed':
+        P(rect(-hw, 0, hw, d))
+        for x0 in (-hw + 3, 2):
+            P(rrect(x0, 3, x0 + hw - 5, 15, 3), sw=0.6)
+        Ln([(-hw, 26), (hw, 26)])                   # sheet fold
+        Ln([(hw * 0.25, d), (hw, d * 0.62)])        # turned-back corner
+    elif k == 'daybed':
+        P(rect(-hw, 0, hw, d))
+        P(rect(-hw + 1.5, 1.5, hw - 1.5, d - 1.5), sw=0.5, fill='none')
+        sg = fx.get('pillow', 1)                    # pillow end: +x or -x
+        x0, x1 = (hw - 18, hw - 3) if sg > 0 else (-hw + 3, -hw + 18)
+        P(rrect(x0, 5, x1, d - 5, 3), sw=0.6)
+        Ln([(-sg * hw * 0.2, d), (-sg * hw * 0.55, 0)])
+    elif k == 'sofa':
+        P(rect(-hw, 0, hw, d))                      # back + arms block
+        P(rect(-hw + 5, 7, hw - 5, d), sw=0.6)      # seat
+        Ln([(0, 7), (0, d)])
+    elif k == 'armchair':
+        P(rrect(-hw, 0, hw, d, 5))
+        P(rect(-hw + 4, 6, hw - 4, d), sw=0.6)
+    elif k == 'ottoman':
+        P(rrect(-hw, 0, hw, d, 2), sw=0.8)
+    elif k == 'stool':
+        circle(0, d / 2, w / 2 - 1, sw=0.8, fill='#fff')
+    elif k == 'deskchair':
+        P(rrect(-hw * 0.7, 5, hw * 0.7, d - 1, 4), sw=0.8)
+        P(rrect(-hw * 0.8, 0, hw * 0.8, 5, 2.5), sw=0.8)
+    elif k == 'desk':
+        P(rect(-hw, 0, hw, d), sw=0.8)
+    elif k == 'wh':
+        circle(0, d / 2, w / 2, sw=0.9, fill='#fff')
+        label(fx.get('label'))       # (the WH room label names it)
+    elif k == 'arclamp':
+        c, t = L(0, d / 2), fx['to']
+        v.pline([c, t], stroke=C_FIX, sw=0.8)
+        circle(0, d / 2, w / 2, sw=0.9, fill='#fff')
+        tl = ((t[0] - L.o[0]) * L.a[0] + (t[1] - L.o[1]) * L.a[1],
+              (t[0] - L.o[0]) * L.f[0] + (t[1] - L.o[1]) * L.f[1])
+        circle(tl[0], tl[1], 4.2, sw=0.6, fill='#fff')
+    elif k == 'pendant':
+        circle(0, d / 2, w / 2, sw=0.9, stroke=C_OVER,
+               extra='stroke-dasharray="2 1.5"')
+    elif k == 'fan':
+        r = w / 2
+        circle(0, d / 2, r, sw=0.6, stroke=C_OVER, extra='stroke-dasharray="4 3"')
+        for i in range(5):
+            a = math.radians(90 + 72 * i)
+            ux, uy = math.cos(a), math.sin(a)
+            px_, py_ = -uy, ux
+            blade = [(ux * rr + px_ * ww, d / 2 + uy * rr + py_ * ww)
+                     for rr, ww in ((3, -1.2), (r * 0.55, -3), (r - 2, -1.6),
+                                    (r - 2, 1.6), (r * 0.55, 3), (3, 1.2))]
+            P(blade, sw=0.5, stroke=C_OVER, fill='none')
+        circle(0, d / 2, 3, sw=0.6, stroke=C_OVER)
+    elif k == 'ms':
+        P(rect(-hw, 0, hw, d), sw=0.8)
+        P(rect(-hw + 2, 2.5, hw - 2, d - 2), fill='#333', sw=0.3)
+        n = 9
+        for i in range(1, n):
+            x = -hw + 2 + (w - 4) * i / n
+            Ln([(x, 2.5), (x, d - 2)], sw=0.4, stroke='#fff')
+    else:
+        raise ValueError(f'unknown fixture kind {k!r}')
+
+
+def draw_door(v: Svg, ds):
+    """An interior door in a partition opening (design.DOOR_SWINGS)."""
+    p = part_by_id(ds['part'])
+    d0, d1 = sorted(p.doors)[ds['door']]
+    side = ds['side']
+    if ds.get('kind') == 'barn':
+        width = d1 - d0
+        park = ds.get('park', 0)
+        a0, a1 = (d0 - width - 1, d0 + 1) if park == 0 else (d1 - 1, d1 + width + 1)
+        c0, u = part_at(p, a0)
+        nrm = side_normal(u, side)
+        off = p.t / 2 + 0.75
+        q = [add(add(c0, u, s), nrm, n) for s, n in
+             ((0, off), (a1 - a0, off), (a1 - a0, off + 1.75), (0, off + 1.75))]
+        closed(v, q, sw=0.9)
+        r0, r1 = min(a0, d0), max(a1, d1)
+        c, _ = part_at(p, r0)
+        v.pline([add(c, nrm, off + 3.5), add(add(c, u, r1 - r0), nrm, off + 3.5)],
+                stroke=C_OVER, sw=0.5, extra='stroke-dasharray="3 2"')
+        return
+    hinges = [(d0, 1, d1 - d0 - 1)] if ds['hinge'] == 0 else \
+        [(d1, -1, d1 - d0 - 1)] if ds['hinge'] == 1 else \
+        [(d0, 1, (d1 - d0 - 1) / 2), (d1, -1, (d1 - d0 - 1) / 2)]
+    for s, toward, leaf in hinges:
+        c, u = part_at(p, s)
+        nrm = side_normal(u, side)
+        h = add(c, nrm, p.t / 2)
+        v.pline([h, add(h, nrm, leaf)], stroke=C_FIX, sw=1.0)
+        arc = []
+        for i in range(13):
+            a = math.radians(90 * i / 12)
+            arc.append(add(add(h, u, toward * leaf * math.cos(a)), nrm,
+                           leaf * math.sin(a)))
+        v.pline(arc, stroke=C_FIX, sw=0.5, extra='stroke-dasharray="3 3"')
+
+
+def fixture_order(fx):
+    # flat items first, appliances on the counter, overhead last
+    return {'counter': 0, 'island': 0, 'cab': 0}.get(fx['kind'],
+           {'pendant': 3, 'fan': 3, 'ms': 4}.get(fx['kind'], 1))
+
+
+def draw_furnished_body(v: Svg, m: Model):
+    draw_plan_body(v, m, 1, clean=True, rooms=False)
+    deco = v.out[v.deco_from:]
+    v.out = v.out[:v.deco_from]
+    for fx in sorted(design.FIXTURES, key=fixture_order):
+        draw_fixture(v, m, fx)
+    for ds in design.DOOR_SWINGS:
+        draw_door(v, ds)
+    labels = getattr(design, 'FURNISHED_LABELS', {})
+    for r in design.ROOMS:
+        lb = labels.get(r.name, (r.x, r.y))
+        x, y = lb[:2]
+        rot = upright(lb[2] if len(lb) > 2 else (r.axis if r.rot else 0.0))
+        v.text((x, y), r.name, size=LABEL_SIZE, fill='#777', weight='bold',
+               rot=rot, dy=LABEL_SIZE * 0.35)
+    v.deco_from = len(v.out)
+    v.out += deco
+
+
+# --------------------------------------------------------------------------
+def doors_list(m: Model):
+    out = []
+    for o in m.openings:
+        if o.kind == 'door':
+            out.append(f'{o.id}: {fmt_fi(o.leaf or o.ro)} {o.hand} {o.swing}swing'
+                       f' ({o.label})')
+    names = {'P-KIT-S': ['laundry', 'half bath'], 'P-OFF-N': ['office'],
+             'P-LV-BR': ['bedroom'], 'P-CLO': ['closet', 'closet'],
+             'P-MB-N': ['master bath']}
+    for ds in design.DOOR_SWINGS:
+        p = part_by_id(ds['part'])
+        d0, d1 = sorted(p.doors)[ds['door']]
+        nm = names.get(p.id, [p.id] * 9)[ds['door']]
+        if ds.get('kind') == 'barn':
+            out.append(f'{nm}: {fmt_fi(d1 - d0 + 2)} barn door, slides on '
+                       'the bedroom side')
+        elif ds['hinge'] == 'pair':
+            out.append(f'{nm}: pair, {fmt_fi((d1 - d0 - 1) / 2)} leaves')
+        else:
+            out.append(f'{nm}: {fmt_fi(d1 - d0 - 1)} swing')
+    merged = []                       # identical entries -> "2 x ..."
+    for s in out:
+        if s not in merged:
+            merged.append(s)
+    return [s.replace(': pair,', ': 2 pairs,') if out.count(s) > 1 else s
+            for s in merged]
+
+
+def draw_furnished_letter(m: Model) -> str:
+    v = Svg(m)
+    draw_furnished_body(v, m)
+    body = v.out[:v.deco_from]
+    bx0, by0, bx1, by1 = svg_bbox(body)
+    pad = 4
+    bx0, by0, bx1, by1 = bx0 - pad, by0 - pad, bx1 + pad, by1 + pad
+    M = LETTER_MARGIN
+    aw, ah = LETTER_W - 2 * M, LETTER_H - 2 * M
+    k = min(ah / (by1 - by0), aw / (bx1 - bx0))
+    pw, ph = (bx1 - bx0) * k, (by1 - by0) * k
+    oy = M + (ah - ph) / 2
+    el = ['<rect width="100%" height="100%" fill="#fff"/>',
+          f'<g transform="translate({M:.3f},{oy:.3f}) scale({k:.6f}) '
+          f'translate({-bx0:.3f},{-by0:.3f})">', *body, '</g>']
+    gap = 8
+    x = M + pw + gap
+    cw = LETTER_W - M - x
+    el.append(f'<line x1="{x - gap / 2:.2f}" y1="{M}" x2="{x - gap / 2:.2f}" '
+              f'y2="{LETTER_H - M}" stroke="#bbb" stroke-width="0.4"/>')
+    y = M + 4
+
+    def text(s, size, weight='normal', fill='#111', dx=0.0, lead=1.25):
+        nonlocal y
+        for ln in wrap(s, size, cw - dx):
+            y += size * lead
+            el.append(f'<text x="{x + dx:.2f}" y="{y:.2f}" font-size="{size}" '
+                      f'font-weight="{weight}" fill="{fill}">{escape(ln)}</text>')
+
+    def gap_(h):
+        nonlocal y
+        y += h
+
+    text('CMU plan', 11, 'bold')
+    text('furnished', 8, 'bold')
+    text('appliances, fixtures, doors', 6.5, 'bold', fill='#444')
+    gap_(3)
+    real = 72 / (S * k)
+    text(f'Scale 1:{real:.0f} on letter paper (use the scale bar). Plan north '
+         'up: sheet axes, not true north.', 5.5, fill='#444')
+    gap_(10)
+    ax, ay = x + 6, y
+    el.append(f'<path d="M{ax:.2f},{ay:.2f} l5,15 l-5,-4 l-5,4 z" fill="#333"/>')
+    el.append(f'<text x="{ax + 10:.2f}" y="{ay + 13:.2f}" font-size="6">PLAN N</text>')
+    gap_(22)
+    seg = 12 * S * k
+    for i in range(5):
+        el.append(f'<rect x="{x + i * seg:.2f}" y="{y:.2f}" width="{seg:.2f}" '
+                  f'height="3" fill="{"#333" if i % 2 == 0 else "#fff"}" '
+                  'stroke="#333" stroke-width="0.4"/>')
+    for i in (0, 5):
+        el.append(f'<text x="{x + i * seg:.2f}" y="{y - 1.5:.2f}" font-size="5" '
+                  f'text-anchor="middle">{i}\'</text>')
+    gap_(8)
+    text('KEY', 7.5, 'bold')
+    for s in ('REF refrigerator (counter depth)', 'DW dishwasher',
+              'W / D washer / dryer (front load)', 'WH water heater',
+              'hatched bar: wall mini-split head (high on the wall)',
+              'dashed: overhead (pendants, ceiling fan, lintels, roof edge)',
+              'dashed arc: door swing'):
+        text(s, 5.5, fill='#333')
+        gap_(0.6)
+    gap_(5)
+    text('DOORS', 7.5, 'bold')
+    for s in doors_list(m):
+        text(s, 5.5, fill='#333')
+        gap_(0.6)
+    gap_(5)
+    text('FROM A700', 7.5, 'bold')
+    for s in ('Appliances, plumbing fixtures, furniture and door swings follow '
+              'IFP 11.29.2026 A700 (finish plan), refitted to this design\'s '
+              'rooms.',
+              'Kitchen as A700 (also 14\'-0" N-S); sink on the W3 window.',
+              'Master bath: curbless shower N end, lav on the BD pier, '
+              'toilet on S2, barn door.',
+              'Bed head on the living wall, clear of the door swing.'):
+        text(s, 5.3, fill='#333')
+        gap_(1.5)
+    gap_(6)
+    text('Room dimensions: cmu_plan_rooms_letter.pdf. Generated by '
+         'cmu/gen_furnish.py from cmu/design.py.', 5.2, fill='#555')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{LETTER_W}" '
+            f'height="{LETTER_H}" viewBox="0 0 {LETTER_W} {LETTER_H}" '
+            'font-family="Segoe UI, Helvetica, Arial, sans-serif">\n'
+            + '\n'.join(el) + '\n</svg>\n')
+
+
+def write(m: Model | None = None):
+    import fitz
+    m = m or Model(design)
+    os.makedirs(OUT, exist_ok=True)
+    svg = draw_furnished_letter(m)
+    doc = fitz.open('svg', svg.encode('utf-8'))
+    p = os.path.join(OUT, 'cmu_plan_furnished_letter.pdf')
+    fitz.open('pdf', doc.convert_to_pdf()).save(p)
+    return p
+
+
+if __name__ == '__main__':
+    print('wrote', write())

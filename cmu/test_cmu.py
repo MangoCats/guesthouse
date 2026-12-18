@@ -806,3 +806,49 @@ def test_elevation_letter_sheets():
     i = {}
     gen_elev.draw_elev_letter(m, 'SOUTH', i)
     assert 'W3-MB' in i['openings'] and 'S' in i['runs']
+
+
+def test_furnished_letter_sheet():
+    """Furnished plan: A700 fixtures inside the building, a door swing for
+    every interior door, no room dimensions, written to a letter PDF."""
+    import fitz
+    import gen_furnish as gf
+    from gen_cmu import offset_outline, inside_ring
+    m = Model(design)
+    ring = offset_outline(m, m.t)                 # interior block face
+    for fx in design.FIXTURES:
+        if fx['kind'] == 'shower':        # its edge ends sit on wall faces
+            pts = [fx['drain']]
+        else:
+            o, f = gf.frame(m, fx)
+            L = gf.Local(o, f)
+            hw, d = fx['w'] / 2, fx['d']
+            pts = L.pts([(-hw + .5, .5), (hw - .5, .5), (hw - .5, d - .5),
+                         (-hw + .5, d - .5)])
+        for p in pts:
+            assert inside_ring(p, ring), (fx['kind'], p)
+    kinds = {fx['kind'] for fx in design.FIXTURES}
+    for k in ('ref', 'dw', 'sink2', 'range', 'washer', 'dryer', 'lav', 'toilet',
+              'shower', 'bed', 'wh', 'ms'):
+        assert k in kinds
+    # each partition door appears once in DOOR_SWINGS
+    seen = {(d['part'], d['door']) for d in design.DOOR_SWINGS}
+    want = {(p.id, i) for p in design.PARTITIONS if p.status != 'removed'
+            for i in range(len(p.doors))}
+    assert seen == want
+    # MB toilet centre >= 15" from the bath / bedroom wall face
+    p = gf.part_by_id('P-MB-N')
+    tl = next(fx for fx in design.FIXTURES if fx['kind'] == 'toilet'
+              and fx['at'][1] == 'S2')
+    o, _ = gf.frame(m, tl)
+    a, b = p.pts[2], p.pts[3]
+    u = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
+    dist = abs((o[0] - a[0]) * u[1] - (o[1] - a[1]) * u[0]) - p.t / 2
+    assert dist >= 15 - 1e-6
+    svg = gf.draw_furnished_letter(m)
+    assert "14'-1 7/8" not in svg and "13'-0\"" not in svg   # no room dims
+    path = gf.write(m)
+    pg = fitz.open(path)[0]
+    assert (pg.rect.width, pg.rect.height) == (792, 612)
+    txt = pg.get_text()
+    assert 'furnished' in txt and 'BEDROOM' in txt and 'SHOWER' in txt

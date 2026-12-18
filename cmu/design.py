@@ -323,3 +323,87 @@ ROOMS = [
     Room('CLOSET', 340.7, 21.9, 30, dims='d', d_at=DIM_30_E, rot=True), Room('MASTER BATH', 255, 31, dims=''), Room('WH', 24, 340),
     Room('(ext. notch)', 172, 22),
 ]
+
+# --------------------------------------------------------------------------
+# Furnished plan (out/cmu_plan_furnished_letter.pdf, cmu/gen_furnish.py):
+# appliances, plumbing fixtures, furniture and door swings after IFP
+# 11.29.2026 A700 (finish plan, p16), refitted to THIS design's rooms.
+# Each fixture: kind, at = anchor, w = width (across), d = depth (back to
+# front).  Anchors:
+#   ('xy', x, y)             footprint CENTRE at a plan point; face= is the
+#                            heading (deg) its front faces
+#   ('run', id, s)           back-centre on a run's interior block face, s
+#                            along the run's exterior face from its start;
+#                            faces into the room
+#   ('part', id, s, side)    back-centre on a partition face, s along its
+#                            centreline polyline, side 'L' | 'R' of the
+#                            polyline direction; faces away from the wall
+# --------------------------------------------------------------------------
+FIXTURES = [
+    # kitchen (A700's kitchen is also 14'-0" N-S: same fit, from the west
+    # block face, the 3.5" furring wall P-KIT-W being gone)
+    dict(kind='counter', at=('xy', 20, 252), face=0, w=135, d=24),
+    dict(kind='ref', at=('run', 'W', 168), w=30, d=27, label='REF'),
+    dict(kind='dw', at=('run', 'W', 199.5), w=24, d=24, label='DW'),
+    dict(kind='sink2', at=('run', 'W', 228), w=33, d=24),   # on the W3 kitchen window
+    dict(kind='range', at=('run', 'W', 261), w=30, d=25),
+    dict(kind='island', at=('xy', 117, 233), face=0, w=72, d=42),
+    *[dict(kind='stool', at=('xy', 152, y), face=180, w=18, d=18)
+      for y in (207.8, 230.6, 254.6)],
+    *[dict(kind='pendant', at=('xy', 117, y), w=7, d=7) for y in (207.8, 230.6, 254.6)],
+    dict(kind='cab', at=('part', 'P-KIT-S', 114.5, 'L'), w=67, d=18),
+    # living
+    dict(kind='sofa', at=('xy', 217, 290), face=0, w=58, d=32),
+    dict(kind='armchair', at=('xy', 260.7, 341.5), face=-90, w=24, d=24),
+    dict(kind='ottoman', at=('xy', 260.7, 305.5), w=22, d=22),
+    dict(kind='arclamp', at=('xy', 235.6, 327.6), to=(219.4, 347.2), w=9.6, d=9.6),
+    dict(kind='daybed', at=('part', 'P-LV-BR', 113.3, 'L'), w=80, d=39, pillow=-1),
+    # wall mini-split heads (high on the wall)
+    dict(kind='ms', at=('part', 'P-LV-BR', 68, 'L'), w=46, d=9),
+    dict(kind='ms', at=('part', 'P-LV-BR', 91.3, 'R'), w=46, d=9),
+    dict(kind='ms', at=('part', 'P-OFF-N', 60, 'R'), w=46, d=9),
+    # bedroom: bed head on the living wall, clear of the bedroom door swing
+    dict(kind='bed', at=('part', 'P-LV-BR', 91.3, 'R'), w=60, d=80),
+    dict(kind='cab', at=('part', 'P-LV-BR', 51.3, 'R'), w=20, d=18),
+    dict(kind='cab', at=('part', 'P-LV-BR', 131.3, 'R'), w=20, d=18),
+    dict(kind='fan', at=('xy', 333.3, 158.3), w=42, d=42),
+    # laundry
+    dict(kind='washer', at=('run', 'W', 128), w=26, d=27, label='W'),
+    dict(kind='dryer', at=('part', 'P-HALL-E', 32, 'L'), w=26, d=27, label='D'),
+    # half bath
+    dict(kind='lav', at=('part', 'P-HALL-E', 32, 'R'), w=20, d=17),
+    dict(kind='toilet', at=('part', 'P-HB-E', 18, 'L'), w=19, d=28),
+    # master bath: curbless shower in the north end (edge line from the NE
+    # face to the bath / bedroom wall, as A700), lav on BD's 40" pier,
+    # toilet on S2 (centre 15" from the bath / bedroom wall face)
+    dict(kind='shower', pts=[(216, 50.4), (240.6, 50.4), (271.6, 67.6)],
+         drain=(232, 78), label='SHOWER'),
+    dict(kind='lav', at=('run', 'BD', 60.3), w=22, d=18),
+    dict(kind='toilet', at=('run', 'S2', 184.5), w=19, d=28),
+    # office
+    dict(kind='desk', at=('run', 'S', 68), w=84, d=30),
+    dict(kind='deskchair', at=('xy', 68, 52), face=-90, w=24, d=24),
+    # water heater
+    dict(kind='wh', at=('xy', 24, 344), w=22, d=22),    # WH room label names it
+]
+
+# Interior door swings on the furnished plan (A700): door = index into the
+# partition's doors; hinge = 0 (the door's start jamb) | 1 (end jamb) |
+# 'pair'; side = 'L' | 'R' of the polyline direction the leaf swings to;
+# leaf = opening - 1" (each leaf of a pair: (opening - 1") / 2).
+# kind 'barn': a surface sliding door on that side, parked toward park.
+DOOR_SWINGS = [
+    dict(part='P-KIT-S', door=0, hinge=0, side='L'),      # laundry: into kitchen
+    dict(part='P-KIT-S', door=1, hinge=1, side='L'),      # half bath: into kitchen
+    dict(part='P-OFF-N', door=0, hinge=0, side='R'),      # office: into office
+    dict(part='P-LV-BR', door=0, hinge=0, side='R'),      # bedroom: into bedroom
+    dict(part='P-CLO', door=0, hinge='pair', side='R'),   # closet: pairs into bedroom
+    dict(part='P-CLO', door=1, hinge='pair', side='R'),
+    dict(part='P-MB-N', door=0, kind='barn', side='L', park=0),   # master bath
+]
+
+# Room label positions on the furnished plan (default: the ROOMS position)
+FURNISHED_LABELS = {
+    'OFFICE': (102, 72), 'HALF BATH': (172, 103),
+    'MASTER BATH': (253, 43), 'BEDROOM': (359, 113, 30),
+}

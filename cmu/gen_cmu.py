@@ -424,11 +424,13 @@ def draw_plan_letter(m: Model, course: int, clean: bool = False) -> str:
             + '\n'.join(el) + '\n</svg>\n')
 
 
-def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False):
+def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
+                   rooms: bool = True):
     """The plan drawing itself (plan region of v, below v.top): walls,
     blocks, openings, labels, north arrow, scale bar.  Returns the stake
     points.  clean: no footing outline, module rulers, stake points, window
-    labels or removed-wall markup; room dimensions instead."""
+    labels or removed-wall markup; room dimensions instead.  rooms=False:
+    no room labels or room dimensions (the caller draws its own)."""
     t = m.t
     v.marks = not clean               # magenta / Δ change marking
     # footing outline (dashed)
@@ -608,10 +610,10 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False):
         v.text(p, f'K{i + 1}', size=8, fill='#c00', anchor='start', dy=-4)
 
     # rooms
-    for r in design.ROOMS:
+    for r in design.ROOMS if rooms else ():
         v.text((r.x, r.y), r.name, size=ROOM_LABEL_CLEAN if clean else 11,
                fill='#777', weight='bold', rot=upright(r.axis) if r.rot else 0.0)
-    if clean:
+    if clean and rooms:
         draw_room_dims(v, m, ROOM_LABEL_CLEAN, ROOM_DIM_CLEAN)
         draw_temp_circles(v, m)
 
@@ -1440,11 +1442,13 @@ def main():
         print(f'  area {sf:8.1f} SF  {lbl}')
     for w in m.warnings:
         print('WARNING:', w)
+    import gen_furnish
     import gen_stakes
     import gen_roof
     gen_stakes.write(m)
     gen_elev.write(m)
     gen_roof.write(m)
+    gen_furnish.write(m)
     print('wrote', OUT)
 
 
