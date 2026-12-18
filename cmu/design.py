@@ -162,10 +162,11 @@ OPENINGS = [
             change='RO sill 40" AFF; add counter; 8" west (16" pier to D1)'),
     Opening('D1', 'N', 'start', fi(8, 0), fi(4, 2), kind='door', sill=0, head=80,
             label='D1 entry', hand='LH', swing='in', leaf=fi(3, 6),
-            cast=(2.0, 3.5),
-            note='4\'-0" between poured jamb columns (latch-side pour 2" flush '
-                 'with block module), hinge-side pour 3.5" -> 44.5" RO for a 42" door',
-            change='3\'-6" RO -> 4\'-2" masonry / 3\'-8 1/2" RO with cast jambs'),
+            cast=(0.0, 5.5),
+            note='west jamb is block; east (hinge) jamb pour 5.5" (2" beyond the '
+                 'block module + 3.5") -> 44.5" RO for a 42" door; insulation and '
+                 'stucco run across the pour',
+            change='3\'-6" RO -> 4\'-2" masonry / 3\'-8 1/2" RO, cast hinge jamb'),
     Opening('RW1', 'B', 'center', 0, 24, kind='round', label='24" round fixed',
             note='centered on flat; high: top ~12-16" below interior ceiling; '
                  'block wall now: opening + support detailed at its elevation',

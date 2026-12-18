@@ -233,15 +233,15 @@ def test_bath_wall_rework():
 
 
 def test_d1_cast_jambs():
-    """D1: 4'-2" masonry opening (4'-0" between poured jamb columns), 2" pour
-    latch side, 3.5" pour hinge side -> 44.5" RO for a 42" door; N stays
-    cut-free and K9 (B / A5) does not move."""
+    """D1: 4'-2" masonry opening, block west jamb, 5.5" pour on the east
+    (hinge) jamb -> 44.5" RO for a 42" door; N stays cut-free and K9
+    (B / A5) does not move."""
     m = Model(design)
     d1 = next(o for o in m.openings if o.id == 'D1')
     j0, j1 = m.op_s['D1']
     r0, r1 = m.ro_s['D1']
     assert (j1 - j0, r1 - r0) == (50, 44.5) and d1.ro == 44.5
-    assert (r0 - j0, j1 - r1) == (2, 3.5)
+    assert (r0 - j0, j1 - r1) == (0, 5.5)
     assert d1.hinge_end() == 'end'              # hinges on the 3.5" pour side
     for c in (1, 2):
         assert m.run_stats('N', c)[1] == []

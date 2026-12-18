@@ -376,10 +376,17 @@ def draw_opening(v: Svg, m: Model, o):
         return
     dash = 'stroke-dasharray="4 3"' if o.kind == 'round' else ''
     n_env = -(design.INSUL_T + design.STUCCO_T)
+    r0, r1 = m.ro_s[o.id]
     if o.kind != 'round':
-        v.poly(band(m, lid, j0, j1, n_env - 0.3), fill='#fff', stroke='none', sw=0)
-    for j in (j0, j1):
-        v.pline([m.pt(lid, j, n_env), m.pt(lid, j, t)], stroke=col, sw=1.2,
+        # insulation + stucco are cut only at the frame RO: they run across
+        # any cast jamb pour inside the masonry opening
+        v.poly(band(m, lid, r0, r1, n_env - 0.3, 0.0), fill='#fff', stroke='none',
+               sw=0)
+        v.poly(band(m, lid, j0, j1, 0.0, t), fill='#fff', stroke='none', sw=0)
+    for j, r in ((j0, r0), (j1, r1)):
+        v.pline([m.pt(lid, r, n_env), m.pt(lid, r, 0.0)], stroke=col, sw=1.2,
+                extra=dash)
+        v.pline([m.pt(lid, j, 0.0), m.pt(lid, j, t)], stroke=col, sw=1.2,
                 extra=dash)
     # cast jamb pours inside the masonry opening
     for a, b in ((j0, j0 + o.cast[0]), (j1 - o.cast[1], j1)):

@@ -38,7 +38,7 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 | W3-OW | W | W3 office W | 2'-8" | 3'-4" - 6'-0" | 24 | 80.0 | RO 3'-0" -> 2'-8"; 3'-2" -> 3'-4" from S block face |  |
 | W3-K | W | W3 kitchen | 3'-4" | 17'-4" - 20'-8" | 48 | 80.0 | RO 3'-0" -> 3'-4"; 11'-8" -> 11'-4" above office window |  |
 | W1 | N | W1 | 6'-0" | 0'-8" - 6'-8" | 40 | 80.0 | RO sill 40" AFF; add counter; 8" west (16" pier to D1) | 24" deep counter, top @ 42" AFF, 2" inside interior face |
-| D1 | N | D1 entry | 3'-8 1/2" (masonry 4'-2", cast jambs 2" + 3.5") | 8'-0" - 12'-2" | 0 | 82.5 | 3'-6" RO -> 4'-2" masonry / 3'-8 1/2" RO with cast jambs | 4'-0" between poured jamb columns (latch-side pour 2" flush with block module), hinge-side pour 3.5" -> 44.5" RO for a 42" door |
+| D1 | N | D1 entry | 3'-8 1/2" (masonry 4'-2", cast jambs 0" + 5.5") | 8'-0" - 12'-2" | 0 | 82.5 | 3'-6" RO -> 4'-2" masonry / 3'-8 1/2" RO, cast hinge jamb | west jamb is block; east (hinge) jamb pour 5.5" (2" beyond the block module + 3.5") -> 44.5" RO for a 42" door; insulation and stucco run across the pour |
 | RW1 | B | 24" round fixed | 2'-0" | 1'-4" - 3'-4" |  |  | new | centered on flat; high: top ~12-16" below interior ceiling; block wall now: opening + support detailed at its elevation |
 | W2-BR | E | W2 bedroom | 6'-0" | 14'-8" - 20'-8" | 24 | 80.0 | 6'-9" -> 6'-8" from S block face |  |
 | W2-LV | E | W2 living | 6'-0" | 1'-4" - 7'-4" | 24 | 80.0 | 8'-0 1/2" -> 7'-4" from bedroom window |  |
