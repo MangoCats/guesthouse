@@ -339,6 +339,12 @@ ROOMS = [
 #                            centreline polyline, side 'L' | 'R' of the
 #                            polyline direction; faces away from the wall
 # --------------------------------------------------------------------------
+# King sleigh bed, frame overall (headboard / footboard included).  The
+# reference bed (Wayfair: Lark Manor Citronelle Sleigh Bed, King) could not be
+# read (site blocks automated requests): placeholder = Lark Manor's Ashyla
+# king sleigh bed footprint, 85" W x 94" L.  Replace with the Citronelle's
+# listed overall W x L.
+KING_BED_W, KING_BED_L = 85.0, 94.0
 FIXTURES = [
     # kitchen (A700's kitchen is also 14'-0" N-S: same fit, from the west
     # block face, the 3.5" furring wall P-KIT-W being gone)
@@ -364,11 +370,12 @@ FIXTURES = [
     dict(kind='ms', at=('part', 'P-LV-BR', 22.8, 'L'), w=46, d=9),
     dict(kind='ms', at=('part', 'P-LV-BR', 22.8, 'R'), w=46, d=9),
     dict(kind='ms', at=('part', 'P-OFF-N', 60, 'R'), w=46, d=9),
-    # bedroom: bed head on the living wall, clear of the bedroom door swing
-    dict(kind='bed', at=('part', 'P-LV-BR', 91.3, 'R'), w=60, d=80),
-    dict(kind='cab', at=('part', 'P-LV-BR', 51.3, 'R'), w=20, d=18),
-    dict(kind='cab', at=('part', 'P-LV-BR', 131.3, 'R'), w=20, d=18),
-    dict(kind='fan', at=('xy', 333.3, 158.3), w=42, d=42),
+    # bedroom: king sleigh bed (frame overall KING_BED_W x KING_BED_L, 76 x 80
+    # mattress), head on the living wall, centred between the bedroom door
+    # swing (41.3" along P-LV-BR) and the E wall face (153.8")
+    dict(kind='bed', at=('part', 'P-LV-BR', (41.3 + 153.8) / 2, 'R'),
+         w=KING_BED_W, d=KING_BED_L, mattress=(76, 80), sleigh=True,
+         label=f'KING {KING_BED_W:g} x {KING_BED_L:g}'),
     # laundry
     dict(kind='washer', at=('run', 'W', 128), w=26, d=27, label='W'),
     dict(kind='dryer', at=('part', 'P-HALL-E', 32, 'L'), w=26, d=27, label='D'),
@@ -407,5 +414,5 @@ DOOR_SWINGS = [
 # Room label positions on the furnished plan (default: the ROOMS position)
 FURNISHED_LABELS = {
     'OFFICE': (102, 72), 'HALF BATH': (172, 103),
-    'MASTER BATH': (253, 43), 'BEDROOM': (359, 113, 30),
+    'MASTER BATH': (253, 43), 'BEDROOM': (292.6, 100.1, 30),
 }

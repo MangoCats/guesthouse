@@ -183,11 +183,27 @@ def draw_fixture(v: Svg, m: Model, fx):
         P(ellipse(0, 8 + (d - 8) / 2, 7.2, (d - 8) / 2), sw=0.8)
         P(ellipse(0, 8 + (d - 8) / 2 + 0.6, 5.0, (d - 8) / 2 - 3), sw=0.5)
     elif k == 'bed':
-        P(rect(-hw, 0, hw, d))
-        for x0 in (-hw + 3, 2):
-            P(rrect(x0, 3, x0 + hw - 5, 15, 3), sw=0.6)
-        Ln([(-hw, 26), (hw, 26)])                   # sheet fold
-        Ln([(hw * 0.25, d), (hw, d * 0.62)])        # turned-back corner
+        mw, ml = fx.get('mattress', (w - 2, d - 2))
+        if fx.get('sleigh'):
+            # frame overall; scrolled headboard at the wall, footboard at the
+            # foot, side rails; mattress centred between the boards
+            hb = ft = (d - ml) / 2
+            P(rrect(-hw, 0, hw, d, 2))
+            P(rrect(-hw, 0, hw, hb, 2), sw=0.8)                 # headboard
+            P(rrect(-hw, d - ft, hw, d, 2), sw=0.8)             # footboard
+            Ln([(-hw + 1.5, hb * 0.45), (hw - 1.5, hb * 0.45)], sw=0.4)
+            Ln([(-hw + 1.5, d - ft * 0.45), (hw - 1.5, d - ft * 0.45)], sw=0.4)
+            y0 = hb
+        else:
+            P(rect(-hw, 0, hw, d))
+            y0 = (d - ml) / 2
+        P(rect(-mw / 2, y0, mw / 2, y0 + ml), sw=0.7)           # mattress
+        pw = (mw - 8) / 2
+        for x0 in (-mw / 2 + 3, 1):
+            P(rrect(x0, y0 + 3, x0 + pw, y0 + 15, 3), sw=0.6)  # pillows
+        Ln([(-mw / 2, y0 + 26), (mw / 2, y0 + 26)])             # sheet fold
+        Ln([(mw / 8, y0 + ml), (mw / 2, y0 + ml * 0.62)])       # turned-back corner
+        label(fx.get('label'), y=y0 + ml * 0.55)
     elif k == 'daybed':
         P(rect(-hw, 0, hw, d))
         P(rect(-hw + 1.5, 1.5, hw - 1.5, d - 1.5), sw=0.5, fill='none')
@@ -395,7 +411,7 @@ def draw_furnished_letter(m: Model) -> str:
     for s in ('REF refrigerator (counter depth)', 'DW dishwasher',
               'W / D washer / dryer (front load)', 'WH water heater',
               'hatched bar: wall mini-split head (high on the wall)',
-              'dashed: overhead (pendants, ceiling fan, lintels, roof edge)',
+              'dashed: overhead (pendants, lintels, roof edge)',
               'dashed arc: door swing'):
         text(s, 5.5, fill='#333')
         gap_(0.6)
