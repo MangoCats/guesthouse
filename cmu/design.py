@@ -359,10 +359,10 @@ FIXTURES = [
     dict(kind='arclamp', at=('xy', 235.6, 327.6), to=(219.4, 347.2), w=9.6, d=9.6),
     dict(kind='daybed', at=('part', 'P-LV-BR', 113.3, 'L'), w=80, d=39, pillow=-1),
     # wall mini-split heads (high on the wall).  Bedroom and living heads
-    # back to back over the bedroom door: east ends over its east jamb
-    # (door 4.30-41.30 along P-LV-BR; 41.30 - 46 / 2 = 18.30)
-    dict(kind='ms', at=('part', 'P-LV-BR', 18.3, 'L'), w=46, d=9),
-    dict(kind='ms', at=('part', 'P-LV-BR', 18.3, 'R'), w=46, d=9),
+    # back to back, centred over the bedroom door (door 4.30-41.30 along
+    # P-LV-BR: centre 22.80)
+    dict(kind='ms', at=('part', 'P-LV-BR', 22.8, 'L'), w=46, d=9),
+    dict(kind='ms', at=('part', 'P-LV-BR', 22.8, 'R'), w=46, d=9),
     dict(kind='ms', at=('part', 'P-OFF-N', 60, 'R'), w=46, d=9),
     # bedroom: bed head on the living wall, clear of the bedroom door swing
     dict(kind='bed', at=('part', 'P-LV-BR', 91.3, 'R'), w=60, d=80),

@@ -855,13 +855,13 @@ def test_furnished_letter_sheet():
 
 
 def test_minisplits_over_bedroom_door():
-    """Bedroom and living mini-split heads back to back on P-LV-BR, east
-    ends over the east jamb of the bedroom door; three heads in all."""
+    """Bedroom and living mini-split heads back to back on P-LV-BR,
+    centred on the bedroom door; three heads in all."""
     ms = [fx for fx in design.FIXTURES if fx['kind'] == 'ms']
     assert len(ms) == 3
     p = next(q for q in design.PARTITIONS if q.id == 'P-LV-BR')
-    east_jamb = max(p.doors[0])
+    centre = sum(p.doors[0]) / 2
     lv = [fx for fx in ms if fx['at'][1] == 'P-LV-BR']
     assert sorted(fx['at'][3] for fx in lv) == ['L', 'R']
     for fx in lv:
-        assert fx['at'][2] + fx['w'] / 2 == pytest.approx(east_jamb)
+        assert fx['at'][2] == pytest.approx(centre)
