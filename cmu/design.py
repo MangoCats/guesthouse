@@ -385,8 +385,13 @@ FIXTURES = [
     # master bath: curbless shower in the north end (edge line from the NE
     # face to the bath / bedroom wall, as A700), lav on BD's 40" pier,
     # toilet on S2 (centre 15" from the bath / bedroom wall face)
+    # drain: 3" wide trench unit, 3" south of the bath N wall face (y 105:
+    # P-MB-N leg 1), from the NE face (x 216) to the bath face of the bath /
+    # bedroom wall (P-MB-N leg 2, side R) at the trench's north edge
     dict(kind='shower', pts=[(216, 50.4), (240.6, 50.4), (271.6, 67.6)],
-         drain=(232, 78), label='SHOWER'),
+         trench=dict(north=105.0, off=3.0, w=3.0, west=216.0,
+                     east=('P-MB-N', 2, 'R')),
+         label='SHOWER', label_at=(234, 78)),
     dict(kind='lav', at=('run', 'BD', 60.3), w=22, d=18),
     dict(kind='toilet', at=('run', 'S2', 184.5), w=19, d=28),
     # office

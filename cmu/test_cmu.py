@@ -818,7 +818,8 @@ def test_furnished_letter_sheet():
     ring = offset_outline(m, m.t)                 # interior block face
     for fx in design.FIXTURES:
         if fx['kind'] == 'shower':        # its edge ends sit on wall faces
-            pts = [fx['drain']]
+            x0, y0, x1, y1 = gf.trench_box(fx['trench'])
+            pts = [((x0 + x1) / 2, (y0 + y1) / 2)]
         else:
             o, f = gf.frame(m, fx)
             L = gf.Local(o, f)
@@ -884,3 +885,22 @@ def test_bedroom_king_sleigh_no_fan_no_nightstands():
     import gen_furnish as gf
     svg = gf.draw_furnished_letter(Model(design))
     assert f'KING {design.KING_BED_W:g} x {design.KING_BED_L:g}' in svg
+
+
+def test_mb_shower_trench_drain():
+    """Master bath shower drain: a 3" wide trench, 3" south of the N wall
+    face, wall face to wall face across the shower."""
+    import gen_furnish as gf
+    sh = next(f for f in design.FIXTURES if f['kind'] == 'shower')
+    x0, y0, x1, y1 = gf.trench_box(sh['trench'])
+    p = next(q for q in design.PARTITIONS if q.id == 'P-MB-N')
+    north_face = p.pts[1][1] - p.t / 2           # leg 1 bath face
+    assert north_face - y1 == pytest.approx(3.0)
+    assert y1 - y0 == pytest.approx(3.0)
+    assert x0 == pytest.approx(216.0)              # NE interior face
+    # east end on the bath face of the diagonal leg at the north edge
+    a, b = p.pts[2], p.pts[3]
+    L = math.dist(a, b)
+    u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    d = (x1 - a[0]) * u[1] - (y1 - a[1]) * u[0]   # signed distance, right side +
+    assert d == pytest.approx(p.t / 2)

@@ -71,6 +71,21 @@ def frame(m: Model, fx):
     raise ValueError(a)
 
 
+def trench_box(t):
+    """Trench drain (x0, y0, x1, y1): t['w'] wide, its north edge t['off']
+    south of the wall face at y = t['north'], from x = t['west'] to where the
+    east partition leg's face crosses the north edge."""
+    yn = t['north'] - t['off']
+    pid, leg, side = t['east']
+    p = part_by_id(pid)
+    a, b = p.pts[leg], p.pts[leg + 1]
+    L = math.dist(a, b)
+    u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    q = add(a, side_normal(u, side), p.t / 2)      # a point on the face
+    x1 = q[0] + (yn - q[1]) * u[0] / u[1]
+    return t['west'], yn - t['w'], x1, yn
+
+
 class Local:
     """Local fixture coordinates: x across (-w/2..w/2), y depth from the
     back (0..d) toward the front."""
@@ -121,9 +136,14 @@ def draw_fixture(v: Svg, m: Model, fx):
     k = fx['kind']
     if k == 'shower':
         v.pline(fx['pts'], stroke=C_FIX, sw=1.1)
-        dx, dy = fx['drain']
-        closed(v, rect(dx - 2, dy - 2, dx + 2, dy + 2), sw=0.6)
-        v.text((dx, dy - 10), fx.get('label', ''), size=FIX_TEXT, fill='#444')
+        x0, y0, x1, y1 = trench_box(fx['trench'])
+        closed(v, rect(x0, y0, x1, y1), sw=0.7)
+        n = max(int((x1 - x0) / 1.5), 2)              # grate slots
+        for i in range(1, n):
+            x = x0 + (x1 - x0) * i / n
+            v.pline([(x, y0 + 0.6), (x, y1 - 0.6)], stroke=C_FIX, sw=0.3)
+        v.text(fx.get('label_at', ((x0 + x1) / 2, y0 - 10)), fx.get('label', ''),
+               size=FIX_TEXT, fill='#444')
         return
     o, f = frame(m, fx)
     L = Local(o, f)
