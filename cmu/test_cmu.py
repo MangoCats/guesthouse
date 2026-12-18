@@ -331,10 +331,17 @@ def test_roof_heights_and_plan(tmp_path):
     assert zh == pytest.approx(m.tie_top(ph) + 7 + design.ROOF_SEAM)
     assert design.ROOF_PANEL == 7
     assert zl == pytest.approx(min(m.tie_top(p) for p in roof_outline(m)))
-    c6 = m.geo['A6']['c']
-    assert math.dist(pl, c6) == pytest.approx(m.geo['A6']['r'] + off, abs=0.05)
     cs = gen_roof.corners(m)
-    assert [c[0] for c in cs] == [f'R{i}' for i in range(1, 9)]
+    # sharp eave corners (ROOF_SHARP): six corners, no arcs; the low point is
+    # the S2 / BD corner over A6
+    from gen_cmu import roof_segments
+    assert design.ROOF_SHARP
+    assert all(sg['kind'] == 'line' for sg in roof_segments(m))
+    assert [c[0] for c in cs] == [f'R{i}' for i in range(1, 7)]
+    assert [c[2] for c in cs] == ['S / W', 'W / B', 'B / E', 'E / S2',
+                                  'S2 / BD', 'BD / S']
+    assert pl == cs[4][1]
+    assert cs[2][1][1] == pytest.approx(ph[1])     # N edge runs on to E
     assert cs[0][1] == (pytest.approx(-off), pytest.approx(-off))
     # seams stay inside the roof
     ring = roof_outline(m)
@@ -342,7 +349,7 @@ def test_roof_heights_and_plan(tmp_path):
         assert min(p[0] for p in ring) < x < max(p[0] for p in ring)
         assert y1 > y0
     svg = gen_roof.draw(m)
-    assert 'ROOF PLAN' in svg and 'R8' in svg and 'T.O. roof' in svg
+    assert 'ROOF PLAN' in svg and 'R6' in svg and 'R7' not in svg and 'T.O. roof' in svg
     doc = fitz.open('svg', svg.encode('utf-8'))
     assert len(doc) == 1
     assert 'T.O. roof' in gen_elev.draw(m) and 'U/S panel' in gen_elev.draw(m)
@@ -378,7 +385,8 @@ def test_high_windows_on_block_module():
 
 def test_roof_outline():
     """Roof edge: 12" past the stucco face (14" off the block face), except
-    a straight N edge 12" beyond B from the W rake to K9, and a straight S
+    a straight N edge 12" beyond B from the W rake to a sharp corner with
+    the E eave, and a straight S
     edge from the W rake over to the BD line (roofing the notch)."""
     from gen_cmu import roof_outline
     m = Model(design)
@@ -388,7 +396,12 @@ def test_roof_outline():
     assert (-off, yB + off) in [(pytest.approx(x), pytest.approx(y)) for x, y in r]
     xs_n = [x for x, y in r if abs(y - (yB + off)) < 1e-6]
     assert min(xs_n) == pytest.approx(-off)
-    assert max(xs_n) == pytest.approx(m.pt('B', m.geo['B']['L'])[0])      # K9
+    # runs past K9 to the sharp corner with the E eave line (ROOF_SHARP)
+    assert max(xs_n) > m.pt('B', m.geo['B']['L'])[0]
+    gE = m.geo['E']
+    xn = (max(xs_n), yB + off)
+    rel = (xn[0] - gE['p0'][0], xn[1] - gE['p0'][1])
+    assert rel[0] * gE['n'][0] + rel[1] * gE['n'][1] == pytest.approx(-off)
     xs_s = [x for x, y in r if abs(y + off) < 1e-6]
     assert min(xs_s) == pytest.approx(-off)
     # the S edge ends on the BD offset line

@@ -167,7 +167,23 @@ def roof_segments(m: Model):
         while i != ib:
             drop.add(i)
             i = (i + 1) % len(segs)
-    return [sg for i, sg in enumerate(segs) if i not in drop]
+    segs = [sg for i, sg in enumerate(segs) if i not in drop]
+    if getattr(design, 'ROOF_SHARP', False):
+        # each remaining eave arc: run its neighbouring straight edges on to
+        # their intersection, a sharp corner
+        while any(sg['kind'] == 'arc' for sg in segs):
+            i = next(k for k, sg in enumerate(segs) if sg['kind'] == 'arc')
+            pa, pb = segs[i - 1], segs[(i + 1) % len(segs)]
+            (p0, p1), (q0, q1) = pa['pts'][-2:], pb['pts'][:2]
+            ua = (p1[0] - p0[0], p1[1] - p0[1])
+            ub = (q1[0] - q0[0], q1[1] - q0[1])
+            den = ua[0] * ub[1] - ua[1] * ub[0]
+            t = ((q0[0] - p1[0]) * ub[1] - (q0[1] - p1[1]) * ub[0]) / den
+            x = (p1[0] + ua[0] * t, p1[1] + ua[1] * t)
+            pa['pts'] = pa['pts'][:-1] + [x]
+            pb['pts'] = [x] + pb['pts'][1:]
+            del segs[i]
+    return segs
 
 
 def roof_outline(m: Model):

@@ -75,6 +75,8 @@ ROOF_OVERHANG = 12.0    # past the stucco face, everywhere except:
 # the walls between): N edge straight across N, 12" beyond B; S edge
 # straight from the S wall over to BD (roofing the notch).
 ROOF_STRAIGHT = [('W', 'B'), ('BD', 'S')]
+ROOF_SHARP = True       # eave corners over the curved walls: straight edges
+                        # run on to a sharp corner (no rounded eaves)
 
 # Chain walk starts here, walking CLOCKWISE (building interior on the right).
 START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north

@@ -27,7 +27,7 @@ the rest of the repo (the legacy curved-wall DB / generators).
 | `gen_elev.py` | Elevation sheet generator (also run by `gen_cmu.py`) |
 | `gen_roof.py` | Roof plan generator (also run by `gen_cmu.py`) |
 | `out/cmu_elevations.svg` / `.pdf` | **Exterior elevations**, 11x17 at 3/16" = 1'-0": N / S / E / W projected views with the stepped block tops, the CIP tie beam, roof panel and standing seam on the roof outline, top-of-roof / lowest-panel-underside dimensions, running-bond joints, openings, high windows and precast lintels (red where they cut into the minimum tie beam), plus the office east wall (OE) seen from the notch at 1/4" = 1'-0" |
-| `out/cmu_roof.svg` / `.pdf` | **Roof plan**, 11x17 at 1/4" = 1'-0": roof edge over the walls below, edge / overall / overhang dimensions, eave radii, corners R1-R8 with coordinates and heights, roof area |
+| `out/cmu_roof.svg` / `.pdf` | **Roof plan**, 11x17 at 1/4" = 1'-0": roof edge over the walls below, edge / overall / overhang dimensions, sharp eave corners R1-R6 with coordinates and heights, roof area |
 
 ```
 python cmu/gen_cmu.py                 # regenerate out/
@@ -145,13 +145,16 @@ heights are taken at the exterior block face.
     beam (14 7/8").
 - **Roof heights** (green dimensions on the elevations, from FF):
   - Top of roof (top of the standing seam at the N edge): 13'-10 7/8".
-  - Lowest underside of the roof panel (the A6 eave): 7'-3 7/8".
+  - Lowest underside of the roof panel (the S2 / BD eave corner over A6):
+    7'-2 11/16".
 - **Roof plan** (`out/cmu_roof.*`, 1/4" = 1'-0", view from above):
   - The roof edge with edge lengths, overall size (41'-5 15/16" x
-    35'-2 3/4"), overhangs from the stucco face, and the A5 / A6 eave radii.
-  - Corners R1-R8, with dx / dy from `C_SE` (the stake reference), panel
+    35'-9 7/8"), and overhangs from the stucco face.
+  - No rounded eaves (`ROOF_SHARP`): over the curved walls A5 and A6 the
+    straight edges run on to a sharp corner.
+  - Corners R1-R6, with dx / dy from `C_SE` (the stake reference), panel
     underside and top-of-roof heights.
-  - Plan area 1141.4 SF (1157.1 SF on the slope).
+  - Plan area 1142.6 SF (1158.4 SF on the slope).
   - Standing seams are drawn with the slope at 16" o.c. (illustrative).
 
 ## Exterior envelope and floor area
@@ -259,6 +262,7 @@ sheet's "approximately 892 SF".
 | (follow-up) Elevations with the high windows; is there 2:12 rise to clear L8 with a 12" beam on 6'-8" of S-wall block? | `out/cmu_elevations.*`; **no**: L8 and L1 were 2-2/3" short |
 | (follow-up) Deepen the S-wall beam; roof panel 1/2" MgO + 6" foam + 1/2" plywood + standing seam; 12" overhang, straight across N 12" beyond B, straight over to BD on S; heights at the exterior block face | **applied** (`S_WALL_TIE` 14 11/16": L1 / L8 +0.02", L7 still -9.0"; `ROOF_LAYERS`; `roof_outline`) |
 | (follow-up) L7: tie beam serves as lintel; dimension the highest roof and the lowest panel underside; roof plan drawing with dimensions | **applied** (`TIE_LINTEL`: beam 11.85-15.21" over the W3-MB head, 0.15" under the 12" min. at the S jamb, flagged; elevation dims 13'-10 7/8" / 7'-3 7/8"; `out/cmu_roof.*`) |
+| (follow-up) Roof round corners linear (sharp angles) | **applied** (`ROOF_SHARP`: A5 and A6 eaves now sharp corners; corners R1-R6; lowest panel underside 7'-2 11/16" at the S2 / BD corner) |
 | (follow-up) High square windows horizontally on CMU intervals | **checked**: HW1-4 jambs already on the 8" module (no cut blocks in either bond); now enforced by a model check, with head joints drawn in the elevations |
 | (follow-up) A5 radius 20" → 24" | **applied**; the east wall line is unchanged, so E is 2.31" shorter and the SE corner doesn't move |
 | Can bath radiused corners reduce block sawing? | answered above (CIP fill / tune `BD`) |

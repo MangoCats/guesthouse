@@ -4,7 +4,7 @@
 
 Normal view from above the roof (plan north up, sheet axes): the roof edge
 from gen_cmu.roof_segments, the stucco face of the walls below (dashed),
-edge / overhang / overall dimensions, eave radii, the corners R1.. with
+edge / overhang / overall dimensions, eave radii (if any), the corners R1.. with
 their coordinates from the stake reference and their heights.
 
 Heights: the underside of the roof panel is the tie-beam top plane
@@ -250,11 +250,11 @@ def draw(m: Model) -> str:
     sh.text(P_[0] + 60, P_[1] + 14, 'HIGH (N edge): ' + hi[2], size=8,
             fill='#b00', weight='bold')
     P_ = pl.P(lo[0])
-    sh.text(P_[0] - 150, P_[1] - 22, 'LOW: ' + lo[2], size=8, fill='#b00',
-            weight='bold', anchor='end')
+    sh.text(P_[0] + 22, P_[1] + 28, 'LOW: ' + lo[2], size=8, fill='#b00',
+            weight='bold', anchor='start')
     sh.add(f'<circle cx="{P_[0]:.2f}" cy="{P_[1]:.2f}" r="2.5" fill="none" '
            'stroke="#b00" stroke-width="1"/>')
-    sh.line([(P_[0] - 148, P_[1] - 25), (P_[0] - 2, P_[1] - 2)], stroke='#b00',
+    sh.line([(P_[0] + 20, P_[1] + 24), (P_[0] + 2, P_[1] + 2)], stroke='#b00',
             sw=0.5)
 
     # north arrow + scale bar
@@ -307,7 +307,9 @@ def side_panel(sh: Sheet, m: Model, cs, ring, hi, lo):
         (f'drawn @ {SEAM_OC:g}" o.c., illustrative), running with the slope.', None),
         (f'Overhang {d.ROOF_OVERHANG:g}" past the stucco face, except:', None),
         (f'  N: straight edge {d.ROOF_OVERHANG:g}" beyond B, straight across N', None),
-        ('     (square NW corner over the WH bulb), to the A5 eave.', None),
+        ('     (square NW corner over the WH bulb), to a sharp corner with E.', None),
+        ('Eave corners over the curved walls (A5, A6) are sharp: the', None),
+        ('straight edges run on to meet (no rounded eaves).', None),
         ('  S: S eave straight over to the BD eave line (roofs the notch).', None),
         ('Heights at the exterior block face: the panel underside (U/S)', None),
         ('is the tie-beam top plane, extended to the eaves.', None),

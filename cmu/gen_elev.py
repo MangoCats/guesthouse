@@ -221,7 +221,7 @@ def roof_extremes(m: Model):
     zh = m.tie_top(ph) + d.ROOF_PANEL + d.ROOF_SEAM
     zl = m.tie_top(pl)
     return ((ph, zh, f'{fmt_fi(zh)} top of roof (seam), N edge'),
-            (pl, zl, f'{fmt_fi(zl)} underside of roof panel, A6 eave'))
+            (pl, zl, f'{fmt_fi(zl)} underside of roof panel, S2 / BD eave corner (A6)'))
 
 
 def level_dim(sh: Sheet, v, p, z, label):
@@ -476,7 +476,9 @@ def notes(m: Model):
         f'panel {build} = {d.ROOF_PANEL:g}", standing-seam metal over '
         f'(~{d.ROOF_SEAM:g}" seams).',
         f'Overhang {d.ROOF_OVERHANG:g}" past the stucco; N edge straight across N, '
-        f'{d.ROOF_OVERHANG:g}" beyond B; S edge straight over to BD (roofs the notch).',
+        f'{d.ROOF_OVERHANG:g}" beyond B; S edge straight over to BD (roofs the notch)'
+        + ('; sharp eave corners (no rounded eaves).'
+           if getattr(d, 'ROOF_SHARP', False) else '.'),
         f'TIE BEAM: CIP. S wall: block {fmt_fi(d.S_WALL_CMU)} (10 courses) + '
         f'{fmt_fi(beam)} beam = {fmt_fi(d.S_WALL_CMU + beam)}; {d.TIE_MIN:g}" min. '
         'elsewhere. Heights at the exterior block face.',
