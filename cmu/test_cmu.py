@@ -1136,3 +1136,33 @@ def test_kitchen_round_table_four_chairs():
         assert f[0] * dx + f[1] * dy == pytest.approx(-math.hypot(dx, dy))  # faces the table
     m = Model(design)
     assert '<circle' in gf.draw_furnished_letter(m)
+
+
+def test_titleblock_11x17(tmp_path):
+    """Standard 11x17 landscape sheet: page size, MangoCats wordmark, all
+    text >= 8 pt as printed (template and a placed drawing), title-strip
+    text black (colour only in the outlined wordmark letters), no large
+    filled backgrounds."""
+    import fitz
+    import titleblock as tb
+    m = Model(design)
+    for p in (tb.write_template(str(tmp_path / 't.pdf')),
+              tb.write_rooms_example(m, str(tmp_path / 'r.pdf'))):
+        doc = fitz.open(p)
+        pg = doc[0]
+        assert (pg.rect.width, pg.rect.height) == (1224, 792)
+        assert tb.min_font_pt(doc) >= 8 - 1e-6
+        spans = [s for b in pg.get_text('dict')['blocks'] for ln in b.get('lines', ())
+                 for s in ln['spans'] if s['text'].strip()
+                 and tb.STRIP.contains(fitz.Point(s['origin']))]
+        assert ''.join(s['text'] for s in spans if s['size'] > 14).find('MangoCats') >= 0 \
+            or 'MangoCats' in ''.join(s['text'] for s in spans)
+        for s in spans:
+            if s['text'] not in 'MangoCats':
+                assert s['color'] == 0, s['text']
+        # the format itself (frame, zones, strip) fills nothing big; the
+        # drawing area holds the drawing's own wall fills
+        big = [d for d in pg.get_drawings() if d.get('fill') and d['fill'] != (1, 1, 1)
+               and not tb.DRAW.contains(d['rect'])
+               and d['rect'].width * d['rect'].height > 0.01 * 1224 * 792]
+        assert not big

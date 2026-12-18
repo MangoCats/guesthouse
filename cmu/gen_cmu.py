@@ -1493,6 +1493,8 @@ def main():
     gen_roof.write(m)
     gen_furnish.write(m)
     gen_overlay.write(m)
+    import titleblock
+    titleblock.write(m)
     print('wrote', OUT)
 
 
