@@ -244,9 +244,20 @@ def draw_fixture(v: Svg, m: Model, fx):
                    size=FIX_TEXT * 0.85, fill='#333', dy=FIX_TEXT * 0.3,
                    rot=upright(math.degrees(math.atan2(L.a[1], L.a[0]))))
     elif k == 'sofa':
-        P(rect(-hw, 0, hw, d))                      # back + arms block
-        P(rect(-hw + 5, 7, hw - 5, d), sw=0.6)      # seat
-        Ln([(0, 7), (0, d)])
+        sw_, sd = fx.get('seat', (w - 10, d - 7))
+        arm, bk = (w - sw_) / 2, d - sd
+        P(rrect(-hw, 0, hw, d, 2))                  # overall
+        P(rect(-hw, 0, -hw + arm, d), sw=0.6)       # arms
+        P(rect(hw - arm, 0, hw, d), sw=0.6)
+        P(rect(-hw + arm, 0, hw - arm, bk), sw=0.6)  # back
+        n = fx.get('seats', 2)
+        for i in range(1, n):                       # seat cushions
+            x = -sw_ / 2 + sw_ * i / n
+            Ln([(x, bk), (x, d)])
+        if fx.get('label'):
+            v.text(L(0, bk / 2), fx['label'], size=FIX_TEXT * 0.85,   # on the back
+                   fill='#333', dy=FIX_TEXT * 0.3,
+                   rot=upright(math.degrees(math.atan2(L.a[1], L.a[0]))))
     elif k == 'armchair':
         P(rrect(-hw, 0, hw, d, 5))
         P(rect(-hw + 4, 6, hw - 4, d), sw=0.6)

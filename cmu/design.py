@@ -346,6 +346,8 @@ ROOMS = [
 # listed overall W x L.
 KING_BED_W, KING_BED_L = 85.0, 94.0
 DAYBED_W, DAYBED_D = 85.0, 42.0     # Twin XL daybed frame overall (typical)
+SOFA_W, SOFA_D = 83.125, 34.625    # IKEA Stockholm sofa, overall
+SOFA_SEAT = (62.25, 23.25)          # its seat width, seat depth
 FIXTURES = [
     # kitchen (A700's kitchen is also 14'-0" N-S: same fit, from the west
     # block face, the 3.5" furring wall P-KIT-W being gone)
@@ -360,7 +362,12 @@ FIXTURES = [
     *[dict(kind='pendant', at=('xy', 117, y), w=7, d=7) for y in (207.8, 230.6, 254.6)],
     dict(kind='cab', at=('part', 'P-KIT-S', 114.5, 'L'), w=67, d=18),
     # living
-    dict(kind='sofa', at=('xy', 217, 290), face=0, w=58, d=32),
+    # sofa: IKEA Stockholm 3-seat, 83 1/8" W x 34 5/8" D, seat 62 1/4" W x
+    # 23 1/4" D; faces square to the E wall (front heading 30, its long side
+    # parallel to E): back corner 6 3/4" east of the open D1 leaf, 14 5/8"
+    # in front to the ottoman, clear of the lamp and the daybed
+    dict(kind='sofa', at=('xy', 231.1, 262.75), face=30, w=SOFA_W, d=SOFA_D,
+         seat=SOFA_SEAT, seats=3, label=f'SOFA 83 1/8 x 34 5/8'),
     dict(kind='armchair', at=('xy', 260.7, 341.5), face=-90, w=24, d=24),
     dict(kind='ottoman', at=('xy', 260.7, 305.5), w=22, d=22),
     dict(kind='arclamp', at=('xy', 235.6, 327.6), to=(219.4, 347.2), w=9.6, d=9.6),
@@ -425,6 +432,6 @@ DOOR_SWINGS = [
 
 # Room label positions on the furnished plan (default: the ROOMS position)
 FURNISHED_LABELS = {
-    'OFFICE': (102, 72), 'HALF BATH': (172, 103),
+    'OFFICE': (102, 72), 'HALF BATH': (172, 103), 'LIVING': (300, 268),
     'MASTER BATH': (253, 43), 'BEDROOM': (292.6, 100.1, 30),
 }

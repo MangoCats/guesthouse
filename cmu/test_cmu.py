@@ -919,3 +919,33 @@ def test_living_twin_xl_daybed():
     assert b['at'][2] + b['w'] / 2 == pytest.approx(153.3)
     import gen_furnish as gf
     assert 'TWIN XL DAYBED' in gf.draw_furnished_letter(Model(design))
+
+
+def test_living_sofa_stockholm_square_to_e():
+    """Living sofa: IKEA Stockholm (83 1/8 x 34 5/8, seat 62 1/4 x 23 1/4),
+    front square to the E wall, clear of the D1 swing, ottoman and daybed."""
+    import gen_furnish as gf
+    m = Model(design)
+    sofa = [f for f in design.FIXTURES if f['kind'] == 'sofa']
+    assert len(sofa) == 1
+    f = sofa[0]
+    assert (f['w'], f['d']) == (83.125, 34.625)
+    assert f['seat'] == (62.25, 23.25)
+    o, fv = gf.frame(m, f)
+    n = m.geo['E']['n']                       # inward normal of E
+    assert fv[0] == pytest.approx(-n[0]) and fv[1] == pytest.approx(-n[1])
+    L = gf.Local(o, fv)
+    hw, d = f['w'] / 2, f['d']
+    pts = L.pts([(-hw, 0), (hw, 0), (hw, d), (-hw, d)])
+    # D1 leaf open at x = 188.5 (hinge jamb): sofa entirely east of it
+    assert min(p[0] for p in pts) > 188.5
+    # ottoman: sofa front edge >= 14" from its nearest corner
+    ot = next(x for x in design.FIXTURES if x['kind'] == 'ottoman')
+    cx, cy = ot['at'][1], ot['at'][2]
+    h = ot['w'] / 2
+    for q in ((cx - h, cy - h), (cx - h, cy + h), (cx + h, cy - h), (cx + h, cy + h)):
+        assert (q[0] - o[0]) * fv[0] + (q[1] - o[1]) * fv[1] - d >= 14
+    # daybed front line (44.75" off the P-LV-BR centreline, living side)
+    a = next(p for p in design.PARTITIONS if p.id == 'P-LV-BR').pts[0]
+    for p in pts:
+        assert (p[0] - a[0]) * -0.5 + (p[1] - a[1]) * math.sqrt(3) / 2 > 44.75
