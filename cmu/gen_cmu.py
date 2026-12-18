@@ -912,7 +912,21 @@ def extra_dims(m: Model):
     parts = {p.id: p for p in design.PARTITIONS}
     ops = {o.id: o for o in m.openings}
     out = []
+    segs = None
     for d in getattr(design, 'EXTRA_DIMS', []):
+        if 'span' in d:                 # clear span through a point
+            if segs is None:
+                segs = room_obstacles(m)
+            p = d['span']
+            a = math.radians(d['heading'])
+            uu = (math.cos(a), math.sin(a))
+            fwd = ray_hit(p, uu, segs)
+            back = ray_hit(p, (-uu[0], -uu[1]), segs)
+            if fwd is None or back is None:
+                continue
+            out.append(((p[0] - uu[0] * back, p[1] - uu[1] * back),
+                        (p[0] + uu[0] * fwd, p[1] + uu[1] * fwd), d['heading']))
+            continue
         if 'arc' in d:                  # from the middle of a corner arc
             g = m.geo[d['arc']]
             c = g['c']

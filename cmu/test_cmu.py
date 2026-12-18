@@ -668,3 +668,39 @@ def test_mb_stub_flush_and_depth_parallel_e():
     assert gen_cmu.ray_hit(a, d, gen_cmu.room_obstacles(m)) == \
         pytest.approx(math.dist(a, b))                    # nothing in between
     assert math.dist(a, b) == pytest.approx(136.5, abs=1 / 32)
+
+
+def test_living_wall_junction_and_dims_dec17c():
+    """Half bath / living wall runs east until its living face meets the
+    living / bedroom wall's living face; that wall starts at the same point
+    (its door unmoved).  B-middle and half bath spans; office, laundry and
+    kitchen N-S dims on one line; half bath N-S dim on its laundry side."""
+    import math
+    import gen_cmu
+    m = Model(design)
+    P = {p.id: p for p in design.PARTITIONS}
+    kit, lv = P['P-KIT-S'], P['P-LV-BR']
+    X = (kit.pts[1][0], kit.pts[1][1] + kit.t / 2)      # NE corner, living face
+    f0, _ = gen_cmu.leg_face(lv, 0, -1)                  # living (left) face
+    assert f0 == (pytest.approx(X[0], abs=1e-3), pytest.approx(X[1], abs=1e-3))
+    u = (math.cos(math.radians(30)), math.sin(math.radians(30)))
+    n = (-u[1], u[0])
+    d0 = (lv.pts[0][0] + u[0] * lv.doors[0][0], lv.pts[0][1] + u[1] * lv.doors[0][0])
+    assert d0 == (pytest.approx(231.5 + u[0] * 5.9 + n[0] * 0.1175, abs=0.02),
+                  pytest.approx(148.72 + u[1] * 5.9 + n[1] * 0.1175, abs=0.02))
+    ex = gen_cmu.extra_dims(m)
+    (a, b, h), (c, e, h2) = ex[3], ex[4]
+    g = m.geo['B']
+    assert a == pytest.approx(((g['p0'][0] + g['p1'][0]) / 2, g['p0'][1] - m.t))
+    assert gen_cmu.seg_dist(b, *lv.pts) == pytest.approx(lv.t / 2)
+    assert b[0] == pytest.approx(a[0])                  # plan N-S
+    mb = P['P-MB-N']
+    assert c[1] == pytest.approx(mb.pts[1][1] + mb.t / 2)
+    assert e[1] == pytest.approx(kit.pts[0][1] - kit.t / 2)
+    assert mb.pts[1][0] - mb.t / 2 < c[0] < P['P-HB-E'].pts[0][0] - P['P-HB-E'].t / 2
+    assert math.dist(c, e) == pytest.approx(36)
+    dims = {(r, round(ax) % 180): (a, b) for r, ax, a, b in gen_cmu.room_dims(m)}
+    xs = {dims[(r, 90)][0][0] for r in ('OFFICE', 'LAUNDRY', 'KITCHEN')}
+    assert len(xs) == 1
+    hb = dims[('HALF BATH', 90)][0][0]
+    assert hb < 178 and hb - (P['P-HALL-E'].pts[0][0] + P['P-HALL-E'].t / 2) < 5
