@@ -345,6 +345,7 @@ ROOMS = [
 # king sleigh bed footprint, 85" W x 94" L.  Replace with the Citronelle's
 # listed overall W x L.
 KING_BED_W, KING_BED_L = 85.0, 94.0
+DAYBED_W, DAYBED_D = 85.0, 42.0     # Twin XL daybed frame overall (typical)
 FIXTURES = [
     # kitchen (A700's kitchen is also 14'-0" N-S: same fit, from the west
     # block face, the 3.5" furring wall P-KIT-W being gone)
@@ -363,7 +364,13 @@ FIXTURES = [
     dict(kind='armchair', at=('xy', 260.7, 341.5), face=-90, w=24, d=24),
     dict(kind='ottoman', at=('xy', 260.7, 305.5), w=22, d=22),
     dict(kind='arclamp', at=('xy', 235.6, 327.6), to=(219.4, 347.2), w=9.6, d=9.6),
-    dict(kind='daybed', at=('part', 'P-LV-BR', 113.3, 'L'), w=80, d=39, pillow=-1),
+    # Twin XL daybed: 38 x 80 mattress in a DAYBED_W x DAYBED_D frame (3"
+    # back rail on the wall, 2 1/2" arms, 1" front rail); back on the
+    # living face of the living / bedroom wall, east arm 1/2" off the E wall
+    # face (153.8" along P-LV-BR), pillow at the east end
+    dict(kind='daybed', at=('part', 'P-LV-BR', 153.3 - DAYBED_W / 2, 'L'),
+         w=DAYBED_W, d=DAYBED_D, mattress=(38, 80), back=3.0, front=1.0,
+         pillow=-1, label='TWIN XL DAYBED'),
     # wall mini-split heads (high on the wall).  Bedroom and living heads
     # back to back, centred over the bedroom door (door 4.30-41.30 along
     # P-LV-BR: centre 22.80)

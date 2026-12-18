@@ -905,3 +905,17 @@ def test_mb_shower_trench_drain():
     u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
     d = (x1 - a[0]) * u[1] - (y1 - a[1]) * u[0]   # signed distance, right side +
     assert d == pytest.approx(p.t / 2)
+
+
+def test_living_twin_xl_daybed():
+    """Living daybed: Twin XL (38 x 80 mattress) in its frame, back on the
+    living face of the living / bedroom wall, east end at the E wall."""
+    db = [f for f in design.FIXTURES if f['kind'] == 'daybed']
+    assert len(db) == 1
+    b = db[0]
+    assert b['mattress'] == (38, 80)
+    assert b['w'] >= 80 and b['d'] >= 38 + b['back'] + b['front']
+    assert b['at'][1] == 'P-LV-BR' and b['at'][3] == 'L'
+    assert b['at'][2] + b['w'] / 2 == pytest.approx(153.3)
+    import gen_furnish as gf
+    assert 'TWIN XL DAYBED' in gf.draw_furnished_letter(Model(design))

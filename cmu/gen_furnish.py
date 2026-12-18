@@ -225,12 +225,24 @@ def draw_fixture(v: Svg, m: Model, fx):
         Ln([(mw / 8, y0 + ml), (mw / 2, y0 + ml * 0.62)])       # turned-back corner
         label(fx.get('label'), y=y0 + ml * 0.55)
     elif k == 'daybed':
-        P(rect(-hw, 0, hw, d))
-        P(rect(-hw + 1.5, 1.5, hw - 1.5, d - 1.5), sw=0.5, fill='none')
-        sg = fx.get('pillow', 1)                    # pillow end: +x or -x
-        x0, x1 = (hw - 18, hw - 3) if sg > 0 else (-hw + 3, -hw + 18)
-        P(rrect(x0, 5, x1, d - 5, 3), sw=0.6)
-        Ln([(-sg * hw * 0.2, d), (-sg * hw * 0.55, 0)])
+        mw, ml = fx.get('mattress', (d - 3, w - 3))  # mattress (width, length)
+        bk, fr = fx.get('back', 1.5), fx.get('front', 1.5)
+        arm = (w - ml) / 2
+        P(rrect(-hw, 0, hw, d, 1.5))                 # frame overall
+        P(rect(-hw, 0, hw, bk), sw=0.6)              # back rail
+        P(rect(-hw, 0, -hw + arm, d), sw=0.6)        # arms
+        P(rect(hw - arm, 0, hw, d), sw=0.6)
+        y0, y1 = bk, d - fr                          # mattress
+        P(rect(-ml / 2, y0, ml / 2, y1), sw=0.7)
+        sg = fx.get('pillow', 1)                     # pillow end: +x or -x
+        x0, x1 = ((ml / 2 - 17, ml / 2 - 2) if sg > 0
+                  else (-ml / 2 + 2, -ml / 2 + 17))
+        P(rrect(x0, y0 + 3, x1, y1 - 3, 3), sw=0.6)
+        Ln([(-sg * ml * 0.3, y1), (-sg * ml * 0.45, y0)])   # turned-back sheet
+        if fx.get('label'):
+            v.text(L(sg * 3, (y0 + y1) / 2), fx['label'],
+                   size=FIX_TEXT * 0.85, fill='#333', dy=FIX_TEXT * 0.3,
+                   rot=upright(math.degrees(math.atan2(L.a[1], L.a[0]))))
     elif k == 'sofa':
         P(rect(-hw, 0, hw, d))                      # back + arms block
         P(rect(-hw + 5, 7, hw - 5, d), sw=0.6)      # seat
