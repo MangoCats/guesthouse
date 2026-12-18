@@ -140,6 +140,10 @@ class Room:
     name: str
     x: float
     y: float
+    axis: float = 0.0             # heading (deg) of the room's 'width' axis,
+                                  # for room dimensions; 0 = plan east
+    dims: str = 'wd'              # room dimensions drawn: w = along axis,
+                                  # d = across it ('' = none)
 
 
 # --------------------------------------------------------------------------

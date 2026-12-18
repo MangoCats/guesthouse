@@ -286,7 +286,7 @@ PARTITIONS = [
 
 ROOMS = [
     Room('OFFICE', 64, 52), Room('LAUNDRY', 68, 128), Room('HALF BATH', 178, 128),
-    Room('KITCHEN', 66, 236), Room('LIVING', 238, 262), Room('BEDROOM', 356, 132),
-    Room('CLOSET', 396, 52), Room('MASTER BATH', 250, 46), Room('WH', 24, 340),
+    Room('KITCHEN', 66, 236, dims='d'), Room('LIVING', 238, 262), Room('BEDROOM', 356, 132, 30),
+    Room('CLOSET', 396, 52, 30), Room('MASTER BATH', 250, 46), Room('WH', 24, 340),
     Room('(ext. notch)', 172, 22),
 ]

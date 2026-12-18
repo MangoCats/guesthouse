@@ -449,3 +449,30 @@ def test_plan_letter_sheets():
         assert max(w / 720, h / 540) == pytest.approx(1, abs=1e-4)
         assert oy >= 36 - 1e-6 and oy + h <= 576 + 1e-3 and ox + w < 756 - 60
         assert f'course {c}' in svg and 'LEGEND' in svg and 'PLAN N' in svg
+
+
+def test_room_dimension_sheet():
+    """Clean letter view (course 1): no module rulers, footing, stake points,
+    window labels or removed-wall markup; clear room dimensions face to face
+    (Room.axis / Room.dims)."""
+    import math
+    import gen_cmu
+    m = Model(design)
+    dims = {(n, round(ax) % 180): math.dist(a, b)
+            for n, ax, a, b in gen_cmu.room_dims(m)}
+    t, t6 = m.t, 5.5
+    # office: W / OE interior faces (8 .. 128); S face to P-OFF-N face
+    assert dims[('OFFICE', 0)] == pytest.approx(128 - 8)
+    assert dims[('OFFICE', 90)] == pytest.approx(107.25 - t6 / 2 - 8, abs=0.01)
+    assert ('KITCHEN', 0) not in dims and ('KITCHEN', 90) in dims   # open plan
+    assert ('(ext. notch)', 0) not in dims
+    # closet depth: P-CLO face to the S2 interior face, square to the closet
+    assert dims[('CLOSET', 120)] == pytest.approx(28.56, abs=0.05)
+    svg = gen_cmu.draw_plan_letter(m, 1, clean=True)
+    full = gen_cmu.draw_plan_letter(m, 1)
+    from html import escape
+    assert '>dimensions<' in svg and escape(fmt_fi(dims[('OFFICE', 0)])) in svg
+    for gone in ('REMOVED:', '>K1<', 'W3 office', 'stroke-dasharray="8 5"',
+                 'stroke="#2b6cb0"'):
+        assert gone in full and gone not in svg, gone
+    assert 'D1 entry' in svg                       # door labels stay
