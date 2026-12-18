@@ -348,6 +348,9 @@ KING_BED_W, KING_BED_L = 85.0, 94.0
 DAYBED_W, DAYBED_D = 85.0, 42.0     # Twin XL daybed frame overall (typical)
 SOFA_W, SOFA_D = 83.125, 34.625    # IKEA Stockholm sofa, overall
 SOFA_SEAT = (62.25, 23.25)          # its seat width, seat depth
+CHAIR_W, CHAIR_D = 26.0, 39.0       # IKEA HAVBERG swivel easy chair, overall
+CHAIR_SEAT = (25.25, 21.25)         # its seat width, seat depth
+FOOTSTOOL = 25.25                   # HAVBERG footstool, square
 FIXTURES = [
     # kitchen (A700's kitchen is also 14'-0" N-S: same fit, from the west
     # block face, the 3.5" furring wall P-KIT-W being gone)
@@ -366,12 +369,19 @@ FIXTURES = [
     # 23 1/4" D; faces square to the E wall (front heading 30, its long side
     # parallel to E), moved 2" forward then along its length until its NW
     # end is 8" from the N / NB inside corner (208, 320): back corner 2 3/4"
-    # east of the open D1 leaf, 12 5/8" in front to the ottoman, 12 1/4" to
+    # east of the open D1 leaf, 12 1/4" in front to the footstool, 12 1/4" to
     # the lamp base, clear of the daybed
     dict(kind='sofa', at=('xy', 227.048, 273.768), face=30, w=SOFA_W, d=SOFA_D,
          seat=SOFA_SEAT, seats=3, label=f'SOFA 83 1/8 x 34 5/8'),
-    dict(kind='armchair', at=('xy', 260.7, 341.5), face=-90, w=24, d=24),
-    dict(kind='ottoman', at=('xy', 260.7, 305.5), w=22, d=22),
+    # swivel easy chair + footstool: IKEA HAVBERG (chair 26" W x 39" D, seat
+    # 25 1/4" W x 21 1/4" D; footstool 25 1/4" x 25 1/4").  Chair back kept
+    # at y 353.5 in the NE bump, facing south; footstool 3" in front of it;
+    # the pair 6" east of the old chair centre (x 260.7) to keep ~12" between
+    # the footstool and the sofa front
+    dict(kind='armchair', at=('xy', 266.7, 353.5 - CHAIR_D / 2), face=-90,
+         w=CHAIR_W, d=CHAIR_D, seat=CHAIR_SEAT),
+    dict(kind='ottoman', at=('xy', 266.7, 353.5 - CHAIR_D - 3 - FOOTSTOOL / 2),
+         w=FOOTSTOOL, d=FOOTSTOOL),
     dict(kind='arclamp', at=('xy', 235.6, 327.6), to=(219.4, 347.2), w=9.6, d=9.6),
     # Twin XL daybed: 38 x 80 mattress in a DAYBED_W x DAYBED_D frame (3"
     # back rail on the wall, 2 1/2" arms, 1" front rail); back on the
@@ -393,8 +403,9 @@ FIXTURES = [
          w=KING_BED_W, d=KING_BED_L, mattress=(76, 80), sleigh=True,
          label=f'KING {KING_BED_W:g} x {KING_BED_L:g}'),
     # laundry
-    dict(kind='washer', at=('run', 'W', 128), w=26, d=27, label='W'),
-    dict(kind='dryer', at=('part', 'P-HALL-E', 32, 'L'), w=26, d=27, label='D'),
+    # laundry: dryer at the west wall, washer on the half bath wall (swapped)
+    dict(kind='dryer', at=('run', 'W', 128), w=26, d=27, label='D'),
+    dict(kind='washer', at=('part', 'P-HALL-E', 32, 'L'), w=26, d=27, label='W'),
     # half bath
     dict(kind='lav', at=('part', 'P-HALL-E', 32, 'R'), w=20, d=17),
     dict(kind='toilet', at=('part', 'P-HB-E', 18, 'L'), w=19, d=28),
@@ -425,7 +436,7 @@ FIXTURES = [
 DOOR_SWINGS = [
     dict(part='P-KIT-S', door=0, hinge=0, side='L'),      # laundry: into kitchen
     dict(part='P-KIT-S', door=1, hinge=1, side='L'),      # half bath: into kitchen
-    dict(part='P-OFF-N', door=0, hinge=0, side='R'),      # office: into office
+    dict(part='P-OFF-N', door=0, hinge=1, side='L'),      # office: east hinge, into laundry
     dict(part='P-LV-BR', door=0, hinge=0, side='R'),      # bedroom: into bedroom
     dict(part='P-CLO', door=0, hinge='pair', side='R'),   # closet: pairs into bedroom
     dict(part='P-CLO', door=1, hinge='pair', side='R'),
@@ -435,5 +446,6 @@ DOOR_SWINGS = [
 # Room label positions on the furnished plan (default: the ROOMS position)
 FURNISHED_LABELS = {
     'OFFICE': (102, 72), 'HALF BATH': (172, 103), 'LIVING': (300, 268),
+    'LAUNDRY': (93.75, 128, 90),     # between the open office leaf and the washer
     'MASTER BATH': (253, 43), 'BEDROOM': (292.6, 100.1, 30),
 }

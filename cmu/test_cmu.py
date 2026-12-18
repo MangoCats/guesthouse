@@ -959,3 +959,35 @@ def test_living_sofa_stockholm_square_to_e():
     a = next(p for p in design.PARTITIONS if p.id == 'P-LV-BR').pts[0]
     for p in pts:
         assert (p[0] - a[0]) * -0.5 + (p[1] - a[1]) * math.sqrt(3) / 2 > 44.75
+
+
+def test_havberg_laundry_swap_office_door():
+    """HAVBERG chair (26 x 39) and footstool (25 1/4 sq), footstool >= 12"
+    from the sofa front; dryer on the W wall, washer on the half bath wall;
+    office door hinged on its east jamb, swinging into the laundry."""
+    import gen_furnish as gf
+    fx = design.FIXTURES
+    ch = next(f for f in fx if f['kind'] == 'armchair')
+    ot = next(f for f in fx if f['kind'] == 'ottoman')
+    assert (ch['w'], ch['d']) == (26.0, 39.0) and ch['seat'] == (25.25, 21.25)
+    assert (ot['w'], ot['d']) == (25.25, 25.25)
+    assert ch['at'][2] + ch['d'] / 2 == pytest.approx(353.5)      # back in the bump
+    assert ch['at'][2] - ch['d'] / 2 - (ot['at'][2] + ot['d'] / 2) == pytest.approx(3)
+    m = Model(design)
+    s = next(f for f in fx if f['kind'] == 'sofa')
+    o, fv = gf.frame(m, s)
+    cx, cy, h = ot['at'][1], ot['at'][2], ot['w'] / 2
+    gap = min((q[0] - o[0]) * fv[0] + (q[1] - o[1]) * fv[1] - s['d']
+              for q in ((cx - h, cy - h), (cx - h, cy + h), (cx + h, cy - h), (cx + h, cy + h)))
+    assert gap >= 12
+    dr = next(f for f in fx if f['kind'] == 'dryer')
+    wa = next(f for f in fx if f['kind'] == 'washer')
+    assert dr['at'][:2] == ('run', 'W') and wa['at'][:2] == ('part', 'P-HALL-E')
+    od = next(d for d in design.DOOR_SWINGS if d['part'] == 'P-OFF-N')
+    assert od['hinge'] == 1 and od['side'] == 'L'     # east jamb, north = laundry
+    p = gf.part_by_id('P-OFF-N')
+    hinge, u = gf.part_at(p, max(p.doors[0]))
+    assert u == pytest.approx((1.0, 0.0)) and gf.side_normal(u, 'L') == pytest.approx((0.0, 1.0))
+    # open leaf (x = hinge) clear of the washer front
+    o2, f2 = gf.frame(m, wa)
+    assert o2[0] + f2[0] * wa['d'] > hinge[0] + 1

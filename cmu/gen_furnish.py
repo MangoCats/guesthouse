@@ -259,8 +259,10 @@ def draw_fixture(v: Svg, m: Model, fx):
                    fill='#333', dy=FIX_TEXT * 0.3,
                    rot=upright(math.degrees(math.atan2(L.a[1], L.a[0]))))
     elif k == 'armchair':
-        P(rrect(-hw, 0, hw, d, 5))
-        P(rect(-hw + 4, 6, hw - 4, d), sw=0.6)
+        sw_, sd = fx.get('seat', (w - 8, d - 6))
+        P(rrect(-hw, 0, hw, d, 5))                   # overall
+        P(rrect(-sw_ / 2, d - sd, sw_ / 2, d, 3), sw=0.6)   # seat
+        Ln([(-hw + 2, (d - sd) * 0.45), (hw - 2, (d - sd) * 0.45)], sw=0.4)
     elif k == 'ottoman':
         P(rrect(-hw, 0, hw, d, 2), sw=0.8)
     elif k == 'stool':
