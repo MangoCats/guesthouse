@@ -68,11 +68,14 @@ START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north
 # close the outline (BD came out 6'-8 1/2").  BD was then set to 6'-0" with
 # the sweeps kept, then 6'-8" (8" of block added south of the window), then
 # solved so E comes out exactly 41 modules (328", no CIP fill at A5): the
-# extra 0.30" is a CIP sliver at the A6 end of BD (K15).  E and S2 (SOLVE)
-# absorb BD changes.  A6 + A7 sweep = 120 deg.
-A6_SWEEP = 70.87348352660452     # was 75
+# extra 0.30" is a CIP sliver at the A6 end of BD (K15).  Then N went to
+# 12'-8" (19 modules, D1 a true 4'-0"), moving K5-K12 2" west with B, E
+# unchanged; the A6 / A7 split and the BD sliver were re-solved so S2 is
+# exactly 16'-0" (no CIP at K13) with K18 / K19 fixed.  E and S2 (SOLVE)
+# then come out 27'-4" / 16'-0".  A6 + A7 sweep = 120 deg.
+A6_SWEEP = 69.06791601987216     # was 75
 A7_SWEEP = 120.0 - A6_SWEEP
-BD_LEN = 80.29928450213106       # 6'-8 5/16"; was 6'-11 5/16" in the PDF
+BD_LEN = 80.31500639626017       # 6'-8 5/16"; was 6'-11 5/16" in the PDF
 
 CHAIN = [
     Line('W', fi(28, 8), 'West wall (office / laundry / kitchen)'),
@@ -80,17 +83,16 @@ CHAIN = [
     Line('WR', fi(1, 4), 'WH bulb return (block)',
          change='new: replaces the R16 curve K3-K5 with a square block corner'),
     Corner('C_NW', 'L', name='WH bulb / north wall inside corner'),
-    Line('N', fi(12, 10), 'North wall (W1 + front door D1)',
-         change='10\'-10" -> 12\'-10": starts at the new square corner; +8" for '
-                'the wider D1'),
+    Line('N', fi(12, 8), 'North wall (W1 + front door D1)',
+         change='10\'-10" -> 12\'-8" (19 modules): starts at the new square '
+                'corner; +6" for the 4\'-0" D1'),
     Corner('C_NB', 'L', name='North wall / NE bump inside corner'),
     Line('NB', fi(1, 4), 'NE bump west return (block)',
          change='new: replaces the R16 curve K5-K7 with a square block corner'),
     Arc('A4', 24, 90, 'R', 'NE bump, west curve',
         change='moved 16" west onto the new block return'),
     # B: was a 5'-3 3/4" CIP flat; then 5'-4" (8 modules) of CMU, the extra
-    # 1/4" pushing K9-K13 east; now 4'-8": N grew 8" for the wider D1 and B
-    # gives it back, so K9 and everything east of it stay put.
+    # 1/4" pushing K9-K13 east; now 4'-8" (7 modules).
     Line('B', fi(4, 8), 'NE bump flat (block; round window RW1 above)',
          change='PDF 3\'-10 1/16" CIP -> 4\'-8" CMU (+4" E shift, +16" A4 moved W, '
                 'A5 R24, +1/4" to module, -8" for the wider D1)'),
@@ -102,8 +104,8 @@ CHAIN = [
     Arc('A6', 20, A6_SWEEP, 'R', 'Master bath south curve',
         change='75 deg -> sweep to suit (NE +10", B +1/4")'),
     Line('BD', BD_LEN, 'Master bath diagonal',
-         change='6\'-11 5/16" at 45 deg -> 6\'-8 5/16" at 139.1 deg (4.1 deg off 45): '
-                '0.30" CIP, 8" block, window, 40" block'),
+         change='6\'-11 5/16" at 45 deg -> 6\'-8 5/16" at 140.9 deg (5.9 deg off 45): '
+                '0.32" CIP, 8" block, window, 40" block'),
     Arc('A7', 15, A7_SWEEP, 'R', 'Master bath north curve',
         change='R20 45 deg -> R15 (30"/14" tube forms), sweep to suit'),
     Line('NE', fi(4, 0), 'Notch east wall (outdoor shower)',
@@ -160,13 +162,13 @@ OPENINGS = [
     Opening('W1', 'N', 'start', fi(0, 8), fi(6, 0), sill=40, head=80, label='W1',
             note='24" deep counter, top @ 42" AFF, 2" inside interior face',
             change='RO sill 40" AFF; add counter; 8" west (16" pier to D1)'),
-    Opening('D1', 'N', 'start', fi(8, 0), fi(4, 2), kind='door', sill=0, head=80,
+    Opening('D1', 'N', 'start', fi(8, 0), fi(4, 0), kind='door', sill=0, head=80,
             label='D1 entry', hand='LH', swing='in', leaf=fi(3, 6),
-            cast=(0.0, 5.5),
-            note='west jamb is block; east (hinge) jamb pour 5.5" (2" beyond the '
-                 'block module + 3.5") -> 44.5" RO for a 42" door; insulation and '
+            cast=(0.0, 3.5),
+            note='4\'-0" (3 x 16") block opening; west jamb block, east (hinge) '
+                 'jamb pour 3.5" -> 44.5" RO for a 42" door; insulation and '
                  'stucco run across the pour',
-            change='3\'-6" RO -> 4\'-2" masonry / 3\'-8 1/2" RO, cast hinge jamb'),
+            change='3\'-6" RO -> 4\'-0" masonry / 3\'-8 1/2" RO, cast hinge jamb'),
     Opening('RW1', 'B', 'center', 0, 24, kind='round', label='24" round fixed',
             note='centered on flat; high: top ~12-16" below interior ceiling; '
                  'block wall now: opening + support detailed at its elevation',
@@ -179,7 +181,7 @@ OPENINGS = [
     Opening('W3-MB', 'BD', 'end', fi(3, 4), fi(2, 8), sill=40, head=80,
             label='W3 master bath',
             change='RO 3\'-0" -> 2\'-8"; 40" block to the N curve, 8" block + '
-                   '0.30" CIP to the S curve'),
+                   '0.32" CIP to the S curve'),
     Opening('D2-OE', 'OE', 'end', fi(3, 4), fi(2, 8), kind='door', sill=0, head=80,
             label='D2 office E', hand='RH', swing='out', leaf=fi(2, 6),
             note='30" door in the old W3 2\'-8" RO; opens into the notch, '
@@ -226,16 +228,16 @@ PARTITIONS = [
     Partition('P-HB-E', [(227.75, 110), (227.75, 147)], T6, status='changed',
               note='half bath east wall, +4" east'),
     Partition('P-MB-N', [(212.75, 96), (212.75, 107.25), (253.63, 107.25),
-                         (318.20, -4.55)], T6, doors=[(98.43, 135.43)],
+                         (317.70, -3.68)], T6, doors=[(98.43, 135.43)],
               status='changed', note='+4" east; shelf-recess return starts 2" north; '
                                      'bath/bedroom leg 1.5" into the bath; ends at '
                                      'the S2 interior face'),
-    Partition('P-LV-BR', [(231.5, 148.72), (367.6, 227.3)], T6,
+    Partition('P-LV-BR', [(231.5, 148.72), (366.10, 226.43)], T6,
               doors=[(5.9, 42.9)], note='living / bedroom'),
-    Partition('P-CLO', [(440.53, 101.02), (305.44, 23.03)], T4,
-              doors=[(11.49, 72.49), (83.49, 144.49)], status='changed',
-              note='bedroom closet front; follows S2; +1.5" W with the bath wall, '
-                   'doors centered (11.5" each end)'),
+    Partition('P-CLO', [(438.53, 101.02), (304.94, 23.90)], T4,
+              doors=[(10.63, 71.63), (82.63, 143.63)], status='changed',
+              note='bedroom closet front; follows S2 and E (N 12\'-8" moved them), '
+                   'doors centered'),
     Partition('P-WH', [(8, 322.25), (40, 322.25)], T4, status='changed',
               note='WH enclosure: square end against the new block return WR'),
     Partition('P-KIT-W', [(9.75, 152.5), (9.75, 320.5)], T4, status='removed',

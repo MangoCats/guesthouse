@@ -201,6 +201,8 @@ def test_bath_wall_rework():
     rw = m.op_s['RW1']                          # round window centered on B
     assert rw[0] == pytest.approx(56 - rw[1])
     assert m.lengths['E'] == pytest.approx(328, abs=1e-9)
+    assert m.lengths['S2'] == pytest.approx(192, abs=1e-9)   # no CIP at K13
+    assert m.lengths['N'] == 152
     L = m.lengths['BD']
     assert m.op_s['W3-MB'] == pytest.approx((L - 72, L - 40))
     assert m.geo['C_N1']['p'] == pytest.approx((208, 88), abs=1e-9)
@@ -225,7 +227,8 @@ def test_bath_wall_rework():
     # with that wall and E) is 1.5" longer and its doors centered
     clo = next(p for p in design.PARTITIONS if p.id == 'P-CLO')
     Lc = math.dist(*clo.pts)
-    assert Lc == pytest.approx(154.49 + 1.5, abs=0.02)
+    assert Lc == pytest.approx(154.49 + 1.5 - 2 * math.cos(math.radians(30)),
+                               abs=0.02)    # N 12'-8" moved E 2" west
     assert clo.doors[0][0] == pytest.approx(Lc - clo.doors[-1][1], abs=0.02)
     # master bath lintel now bears on block at both ends
     li = next(l for l in m.lintels if 'W3-MB' in l['over'])
@@ -233,18 +236,16 @@ def test_bath_wall_rework():
 
 
 def test_d1_cast_jambs():
-    """D1: 4'-2" masonry opening, block west jamb, 5.5" pour on the east
-    (hinge) jamb -> 44.5" RO for a 42" door; N stays cut-free and K9
-    (B / A5) does not move."""
+    """D1: 4'-0" (3 x 16") masonry opening, block west jamb, 3.5" pour on
+    the east (hinge) jamb -> 44.5" RO for a 42" door; N stays cut-free."""
     m = Model(design)
     d1 = next(o for o in m.openings if o.id == 'D1')
     j0, j1 = m.op_s['D1']
     r0, r1 = m.ro_s['D1']
-    assert (j1 - j0, r1 - r0) == (50, 44.5) and d1.ro == 44.5
-    assert (r0 - j0, j1 - r1) == (0, 5.5)
+    assert (j1 - j0, r1 - r0) == (48, 44.5) and d1.ro == 44.5
+    assert (r0 - j0, j1 - r1) == (0, 3.5)
     assert d1.hinge_end() == 'end'              # hinges on the 3.5" pour side
     for c in (1, 2):
         assert m.run_stats('N', c)[1] == []
-    assert m.geo['B']['p0'][0] + m.lengths['B'] == pytest.approx(282)
     li = next(l for l in m.lintels if 'D1' in l['over'])
     assert li['bearing'] == (8, 8) and li['notches'] == [(r0, r1)]
