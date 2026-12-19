@@ -1212,3 +1212,19 @@ def test_elevations_ansi_c(tmp_path, monkeypatch):
     assert '1:36 on ANSI C' in east and 'OPENINGS SEEN' in east and 'W2-BR (E)' in east
     assert '1:72 on ANSI C' in norm(fitz.open(ps[0])[0].get_text())
     assert 'CHECK' not in ''.join(gen_elev.notes(m))      # L7 within 1/64"
+
+
+def test_elev_jamb_joints_drawn():
+    """Elevations: the lintel bearing is a joint hole only in the lintel
+    course, so the half-block joint 8" past a jamb is drawn below it (no
+    24" block beside W1, D1, D2-OE, W2-*, W3-*)."""
+    import gen_elev as ge
+    m = Model(design)
+    def hidden(lid, s, z):
+        return any(a - 1e-6 <= s <= b + 1e-6 and z0 - 1e-6 <= z < z1 - 1e-6
+                   for a, b, z0, z1 in ge.joint_holes(m, lid))
+    for lid, s, z in (('N', 8, 40), ('N', 88, 8), ('OE', 8, 24),
+                      ('E', 168, 32), ('W', 32, 24), ('W', 256, 56)):
+        assert not hidden(lid, s, z)
+    assert hidden('N', 8, 80) and hidden('N', 48, 40)   # lintel course / opening
+    assert not any(h for h in ge.joint_holes(m, 'B'))   # RW1: ellipse covers

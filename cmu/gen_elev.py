@@ -100,6 +100,24 @@ class Sheet:
                 + '\n'.join(self.el) + '\n</svg>\n')
 
 
+def joint_holes(m, lid):
+    """(s0, s1, z0, z1) boxes on run lid where head joints are not drawn:
+    each opening from sill to head, and its precast lintel (8" bearing past
+    each jamb) in the lintel course only; below that course the jamb block's
+    joints are real and are drawn.  Round windows are not holes: their white
+    ellipse covers the joints behind them."""
+    holes = []
+    for o in m.openings:
+        if (o.run == lid and o.kind not in ('penetration', 'round')
+                and o.head is not None):
+            j0, j1 = m.op_s[o.id]
+            holes.append((j0, j1, o.sill or 0.0, o.head))
+            if m.has_lintel(o):
+                b = design.LINTEL_BEARING
+                holes.append((j0 - b, j1 + b, o.head, o.head + design.LINTEL_H))
+    return holes
+
+
 def lintel_outline(m, li):
     """Precast lintel outline in (s, z): the underside steps up by the notch
     depth across each notched (door) rough opening, so a door lintel reads
@@ -327,14 +345,7 @@ def draw_facet(sh: Sheet, v: View, f):
         for a, b in run:
             sh.line([P(a, zc), P(b, zc)], stroke=C_COURSE, sw=0.35)
     # head joints (running bond), skipping openings and lintels
-    holes = []
-    for o in m.openings:
-        if o.run == lid and o.kind != 'penetration' and o.head is not None:
-            j0, j1 = m.op_s[o.id]
-            top = o.head + (design.LINTEL_H if m.has_lintel(o) else 0)
-            holes.append((j0 - (design.LINTEL_BEARING if m.has_lintel(o) else 0),
-                          j1 + (design.LINTEL_BEARING if m.has_lintel(o) else 0),
-                          o.sill or 0.0, top))
+    holes = joint_holes(m, lid)
     for zc in range(0, int(zmax), int(MOD)):
         joints = {round(u.s1, 4) for pc in m.course_pieces(lid, zc)
                   for u in pc.units[:-1]} | {round(u.s0, 4)
