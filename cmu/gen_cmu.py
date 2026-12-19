@@ -1387,8 +1387,9 @@ def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9):
 
 def door_swing(m: Model, o, a0: float, a1: float, n: int = 13):
     """(hinge, [leaf tip points]) of a door Opening's leaf swept from a0 to
-    a1 degrees (0 = closed, 90 = open square to the wall)."""
-    j0, j1 = m.op_s[o.id]
+    a1 degrees (0 = closed, 90 = open square to the wall).  Hinged at the
+    rough-opening jamb (the face of any cast jamb pour)."""
+    j0, j1 = m.ro_s[o.id]
     t = m.t
     n_env = -(design.INSUL_T + design.STUCCO_T)
     out = o.swing == 'out'

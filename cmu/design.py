@@ -210,11 +210,11 @@ OPENINGS = [
                    '6\'-0" -> 5\'-4": 8" more wall on the west side'),
     Opening('D1', 'N', 'start', fi(8, 0), fi(4, 0), kind='door', sill=0, head=80,
             label='D1 entry', hand='LH', swing='in', leaf=fi(3, 6),
-            cast=(0.0, 3.5),
-            note='4\'-0" (3 x 16") block opening; west jamb block, east (hinge) '
-                 'jamb pour 3.5" -> 44.5" RO for a 42" door; insulation and '
-                 'stucco run across the pour',
-            change='3\'-6" RO -> 4\'-0" masonry / 3\'-8 1/2" RO, cast hinge jamb'),
+            cast=(2.0, 1.5),
+            note='4\'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east '
+                 '(hinge side, hinges on the pour face) -> 44.5" RO for a 42" '
+                 'door; insulation and stucco run across the pours',
+            change='3\'-6" RO -> 4\'-0" masonry / 3\'-8 1/2" RO, cast jambs'),
     Opening('RW1', 'B', 'center', 0, 24, kind='round', label='24" round fixed',
             high=24,
             note='centered on flat; high: top ~12-16" below interior ceiling; '

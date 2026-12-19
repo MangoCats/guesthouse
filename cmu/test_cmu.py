@@ -238,20 +238,24 @@ def test_bath_wall_rework():
 
 
 def test_d1_cast_jambs():
-    """D1: 4'-0" (3 x 16") masonry opening, block west jamb, 3.5" pour on
-    the east (hinge) jamb -> 44.5" RO for a 42" door; N stays cut-free."""
+    """D1: 4'-0" (3 x 16") masonry opening, jamb pours 2" west and 1.5" east
+    (hinge side) -> 44.5" RO for a 42" door, hinged at the east pour's face;
+    N stays cut-free."""
     m = Model(design)
     d1 = next(o for o in m.openings if o.id == 'D1')
     j0, j1 = m.op_s['D1']
     r0, r1 = m.ro_s['D1']
     assert (j1 - j0, r1 - r0) == (48, 44.5) and d1.ro == 44.5
-    assert (r0 - j0, j1 - r1) == (0, 3.5)
-    assert d1.hinge_end() == 'end'              # hinges on the 3.5" pour side
+    assert (r0 - j0, j1 - r1) == (2, 1.5)
+    assert d1.hinge_end() == 'end'              # hinges on the 1.5" pour side
+    import gen_cmu
+    hinge, _ = gen_cmu.door_swing(m, d1, 0, 90)
+    assert hinge == pytest.approx(m.pt('N', r1, m.t))   # at the pour's face
     for c in (1, 2):
         assert m.run_stats('N', c)[1] == []
     li = next(l for l in m.lintels if 'D1' in l['over'])
     # notch = full 48" block opening between equal 8" bearings, not the RO;
-    # the 3.5" east jamb pour runs up into the notch to the frame head
+    # the jamb pours run up into the notch to the frame head
     assert li['bearing'] == (8, 8) and li['notches'] == [(j0, j1)]
     assert (li['s0'], li['s1']) == (j0 - 8, j1 + 8)
     assert m.frame_head(d1) == 82.5
