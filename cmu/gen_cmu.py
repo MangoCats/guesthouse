@@ -74,8 +74,16 @@ class Svg:
         self.out.append(s)
 
     def poly(self, pts, fill='none', stroke='#000', sw=0.6, extra=''):
-        self.add(f'<polygon points="{" ".join(self.P(p) for p in pts)}" '
-                 f'fill="{fill}" stroke="{stroke}" stroke-width="{sw}" {extra}/>')
+        """Filled polygon; its outline a separate closed polyline (the PDF
+        conversion drops a stroked polygon's closing side)."""
+        d = ' '.join(self.P(p) for p in pts)
+        if stroke == 'none' or not pts:
+            self.add(f'<polygon points="{d}" fill="{fill}" stroke="none" {extra}/>')
+            return
+        if fill != 'none':
+            self.add(f'<polygon points="{d}" fill="{fill}" stroke="none"/>')
+        self.add(f'<polyline points="{d} {self.P(pts[0])}" fill="none" '
+                 f'stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="miter" {extra}/>')
 
     def pline(self, pts, stroke='#000', sw=0.6, extra=''):
         self.add(f'<polyline points="{" ".join(self.P(p) for p in pts)}" '

@@ -1424,3 +1424,17 @@ def test_furnished_plain_walls():
     v2 = gen_cmu.Svg(m)
     gen_furnish.draw_furnished_body(v2, m)
     assert 'A1 R24' in ''.join(v2.out)
+
+
+def test_plan_poly_outline_closed():
+    """Plan outlines are closed polylines (a stroked <polygon> loses its
+    closing side in the PDF): e.g. the W1 counter's west edge."""
+    import re
+    import gen_cmu
+    m = Model(design)
+    v = gen_cmu.Svg(m)
+    v.poly([(0, 0), (10, 0), (10, 5), (0, 5)], fill='#fff', stroke='#000')
+    fill, line = v.out[-2:]
+    assert 'stroke="none"' in fill and line.startswith('<polyline')
+    pts = re.search(r'points="([^"]*)"', line).group(1).split()
+    assert len(pts) == 5 and pts[0] == pts[-1]
