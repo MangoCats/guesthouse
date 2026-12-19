@@ -1186,31 +1186,32 @@ def test_titleblock_ansi_c(tmp_path):
 
 def test_ansi_c_set(tmp_path):
     """The ANSI C drawing sheets are pages of one PDF, in sheet order: A-101
-    rooms plan, A-200 elevations (all four, 1:72), A-201..A-204 one view each
-    (1:36); every page 22 x 17, text >= 8 pt printed on 11x17, text inside
-    the drawing area or the title strip, sheet n OF 6."""
+    rooms plan, A-102 course 2 + footing, A-200 elevations (all four, 1:72),
+    A-201..A-204 one view each (1:36); every page 22 x 17, text >= 8 pt
+    printed on 11x17, text inside the drawing area or the title strip, sheet
+    n OF 7."""
     import fitz
     import gen_elev
     import titleblock as tb
     m = Model(design)
     doc = fitz.open(tb.write_set(m, str(tmp_path / tb.SET_NAME)))
     norm = lambda s: s.replace('\xa0', ' ').replace('\xad', '-')
-    nos = ('A-101', 'A-200', 'A-201', 'A-202', 'A-203', 'A-204')
+    nos = ('A-101', 'A-102', 'A-200', 'A-201', 'A-202', 'A-203', 'A-204')
     assert len(doc) == len(nos)
     assert tb.min_font_pt(doc) >= 8 - 1e-3
     for i, (pg, no) in enumerate(zip(doc, nos)):
         assert (pg.rect.width, pg.rect.height) == (22 * 72, 17 * 72)
         txt = norm(pg.get_text())
-        assert no in txt and f'{i + 1} OF 6' in txt, no
+        assert no in txt and f'{i + 1} OF 7' in txt, no
         for b in pg.get_text('dict')['blocks']:
             for ln in b.get('lines', ()):
                 for s in ln['spans']:
                     if s['text'].strip():
                         o = fitz.Point(s['origin'])
                         assert tb.DRAW.contains(o) or tb.STRIP.contains(o), s['text']
-    east = norm(doc[4].get_text())
+    east = norm(doc[5].get_text())
     assert '1:36 on ANSI C' in east and 'OPENINGS SEEN' in east and 'W2-BR (E)' in east
-    assert '1:72 on ANSI C' in norm(doc[1].get_text())
+    assert '1:72 on ANSI C' in norm(doc[2].get_text())
     assert 'ROOM' in norm(doc[0].get_text()) and 'PLAN N' in norm(doc[0].get_text())
     assert 'CHECK' not in ''.join(gen_elev.notes(m))      # L7 within 1/64"
 
@@ -1294,3 +1295,31 @@ def test_c_n2_flip_and_office_door_window_halves():
         return out
     assert halves(1) == [('OE', 48.0, 56.0)]        # next to the door
     assert halves(2) == [('W', 32.0, 40.0)]         # next to the window
+
+
+def test_a102_course2_footing():
+    """A-102: course 2 block layout; no room labels or dimensions, no ERV or
+    its penetrations, no door / window text, no roof edge; the footing
+    outline (24" centred: 8" past each block face) and its dimensions."""
+    import fitz
+    import gen_cmu
+    import titleblock as tb
+    m = Model(design)
+    v = gen_cmu.Svg(m)
+    gen_cmu.draw_plan_body(v, m, 2, clean=True, rooms=False, roof=False,
+                           footing=True, erv=False, op_labels=False,
+                           footing_dims=True)
+    import html
+    svg = html.unescape(''.join(v.out[:v.deco_from]))
+    assert '14 4 2 4' not in svg                    # roof edge dash-dot
+    assert svg.count('stroke-dasharray="8 5"') == 2  # footing, both edges
+    for gone in ('KITCHEN', 'BEDROOM', 'ERV', 'D1 entry', 'AFF', "14'-0"):
+        assert gone not in svg, gone
+    assert '24" footing' in svg and 'outside to outside' in svg
+    assert svg.count('>8"<') == 3
+    x0, y0, x1, y1 = gen_cmu.footing_extents(m)
+    assert x0 == pytest.approx(-8) and y0 < -8      # S2 / BD reach further south
+    doc = fitz.open()
+    tb.write_course2_sheet(m, doc, '2 OF 7')
+    txt = doc[0].get_text().replace('\xa0', ' ').replace('\xad', '-')
+    assert 'A-102' in txt and '12" deep' in txt and 'c2:' in txt

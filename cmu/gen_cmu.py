@@ -427,22 +427,30 @@ def draw_plan_letter(m: Model, course: int, clean: bool = False) -> str:
 
 
 def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
-                   rooms: bool = True):
+                   rooms: bool = True, roof: bool = True, footing=None,
+                   erv: bool = True, op_labels: bool = True,
+                   footing_dims: bool = False):
     """The plan drawing itself (plan region of v, below v.top): walls,
     blocks, openings, labels, north arrow, scale bar.  Returns the stake
     points.  clean: no footing outline, module rulers, stake points, window
     labels or removed-wall markup; room dimensions instead.  rooms=False:
-    no room labels or room dimensions (the caller draws its own)."""
+    no room labels or room dimensions (the caller draws its own).
+    roof=False: no roof edge.  footing: draw the footing outline (default:
+    not clean).  erv=False: no ERV unit or its wall penetrations.
+    op_labels=False: no door / window text.  footing_dims: footing width
+    (typical section) and overall outside dimensions."""
     t = m.t
     v.marks = not clean               # magenta / Δ change marking
     # footing outline (dashed)
     fo = (design.FOOTING_W - t) / 2
-    for n in (-fo, t + fo) if not clean else ():
-        v.poly(offset_outline(m, n), stroke='#999', sw=0.7,
-               extra='stroke-dasharray="8 5"')
+    if footing is None:
+        footing = not clean
+    for n in (-fo, t + fo) if footing else ():
+        v.poly(offset_outline(m, n), stroke='#555' if footing_dims else '#999',
+               sw=1.1 if footing_dims else 0.7, extra='stroke-dasharray="8 5"')
 
     # roof edge (dash-dot)
-    if hasattr(design, 'ROOF_OVERHANG'):
+    if hasattr(design, 'ROOF_OVERHANG') and roof:
         ro = roof_outline(m)             # closed polyline: PyMuPDF drops a
         v.pline(ro + ro[:1], stroke='#6a7a88', sw=0.7,   # polygon's closing side
                 extra='stroke-dasharray="14 4 2 4"')
@@ -456,6 +464,8 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     # wall items (under walls; labels drawn later, on top)
     item_labels = []
     for it in m.items:
+        if not erv and it.label.startswith('ERV'):
+            continue
         s0, s1 = m.item_span(it)
         pts = band(m, it.run, s0, s1, it.n0, it.n1)
         col = C_CHANGE if it.change and v.marks else '#666'
@@ -544,7 +554,10 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
 
     # openings
     for o in m.openings:
-        draw_opening(v, m, o, label=not (clean and o.kind in ('window', 'round')))
+        if not erv and o.id.startswith('ERV'):
+            continue
+        draw_opening(v, m, o, label=op_labels and not (
+            clean and o.kind in ('window', 'round')))
 
     # precast lintels (overhead): dashed outline over the wall, notch dotted
     for li in m.lintels:
@@ -622,6 +635,8 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     if clean and rooms:
         draw_room_dims(v, m, ROOM_LABEL_CLEAN, ROOM_DIM_CLEAN)
         draw_temp_circles(v, m)
+    if footing_dims:
+        draw_footing_dims(v, m)
 
     # north arrow (plan north) and scale bar
     v.deco_from = len(v.out)          # letter sheet redraws these itself
@@ -636,6 +651,82 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     v.text((sx, sy - 4), "0", size=9, px=True)
     v.text((sx + 5 * 48 * S, sy - 4), "20'", size=9, px=True)
     return kp
+
+
+C_FTG = '#0b5d3b'
+
+
+def dim_line(v: Svg, p, q, off, txt, size=16, col=C_FTG, ext=True):
+    """Dimension p -> q (plan inches), its line offset by the vector off,
+    extension lines, 45 deg ticks, text centred above the line."""
+    a = (p[0] + off[0], p[1] + off[1])
+    b = (q[0] + off[0], q[1] + off[1])
+    if ext:
+        L = math.hypot(*off) or 1.0
+        o = (off[0] / L, off[1] / L)
+        for r, d in ((p, a), (q, b)):
+            v.pline([(r[0] + o[0] * 2, r[1] + o[1] * 2),
+                     (d[0] + o[0] * 4, d[1] + o[1] * 4)], stroke=col, sw=0.5)
+    v.pline([a, b], stroke=col, sw=0.8)
+    d = math.dist(a, b) or 1.0
+    u = ((b[0] - a[0]) / d, (b[1] - a[1]) / d)
+    k = 3.0
+    for c in (a, b):
+        v.pline([(c[0] - k * (u[0] - u[1]), c[1] - k * (u[1] + u[0])),
+                 (c[0] + k * (u[0] - u[1]), c[1] + k * (u[1] + u[0]))],
+                stroke=col, sw=0.9)
+    h = math.degrees(math.atan2(u[1], u[0]))
+    nrm = (-u[1], u[0])                         # left of a -> b
+    mid = ((a[0] + b[0]) / 2 + nrm[0] * 3, (a[1] + b[1]) / 2 + nrm[1] * 3)
+    v.text(mid, txt, size=size, fill=col, rot=upright(h), weight='bold', dy=-2)
+
+
+def footing_extents(m: Model):
+    """Outside edge of the footing (FOOTING_W centred under the wall): its
+    bounding box (x0, y0, x1, y1) in plan inches."""
+    fo = (design.FOOTING_W - m.t) / 2
+    ring = offset_outline(m, -fo)
+    xs, ys = [p[0] for p in ring], [p[1] for p in ring]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+FOOTING_SECTION_AT = ('W', 100.0)   # run, s: where the typical width is dimensioned
+
+
+def draw_footing_dims(v: Svg, m: Model):
+    """Footing dimensions: the typical width across one wall (edge of footing
+    to block face 8", wall 8", block face to edge 8"; 24" overall) and the
+    overall outside extents, east-west and north-south."""
+    t = m.t
+    fo = (design.FOOTING_W - t) / 2
+    lid, s = FOOTING_SECTION_AT
+    g = m.geo[lid]
+    u = g['u']
+    pts = [m.pt(lid, s, n) for n in (-fo, 0.0, t, t + fo)]
+    for a, b in zip(pts, pts[1:]):
+        dim_line(v, a, b, (u[0] * 12, u[1] * 12), f'{math.dist(a, b):g}"',
+                 size=12, ext=False)
+    dim_line(v, pts[0], pts[-1], (u[0] * 28, u[1] * 28),
+             f'{design.FOOTING_W:g}" footing', size=12, ext=False)
+    for p in pts:
+        v.pline([add(p, u, 2), add(p, u, 31)], stroke=C_FTG, sw=0.5)
+    x0, y0, x1, y1 = footing_extents(m)
+    ring = offset_outline(m, -fo)
+    gap = 60.0
+    # extension lines from the footing's extreme points to the dimension lines
+    west = min(ring, key=lambda p: (p[0], p[1]))
+    east = max(ring, key=lambda p: (p[0], -p[1]))
+    south = min(ring, key=lambda p: (p[1], p[0]))
+    north = max(ring, key=lambda p: (round(p[1], 3), p[0]))   # east-most top point
+    yd, xd = y0 - gap, x1 + gap          # E-W below, N-S on the east side
+    for p in (west, east):
+        v.pline([(p[0], p[1] - 4), (p[0], yd - 4)], stroke=C_FTG, sw=0.5)
+    for p in (south, north):
+        v.pline([(p[0] + 4, p[1]), (xd + 4, p[1])], stroke=C_FTG, sw=0.5)
+    dim_line(v, (x0, yd), (x1, yd), (0, 0),
+             f'{fmt_fi(x1 - x0)} footing, outside to outside', ext=False)
+    dim_line(v, (xd, y0), (xd, y1), (0, 0),
+             f'{fmt_fi(y1 - y0)} footing, outside to outside', ext=False)
 
 
 def run_flag(m, ln, course):

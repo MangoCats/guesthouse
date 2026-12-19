@@ -520,6 +520,63 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1'):
     return doc
 
 
+def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
+    """Append A-102, the course 2 block layout with the foundation footing:
+    no room labels / dimensions, ERV, door / window text or roof edge."""
+    import datetime
+    import design
+    import gen_cmu
+    v = gen_cmu.Svg(m)
+    gen_cmu.draw_plan_body(v, m, 2, clean=True, rooms=False, roof=False,
+                           footing=True, erv=False, op_labels=False,
+                           footing_dims=True)
+    fo = (design.FOOTING_W - m.t) / 2
+    x0, y0, x1, y1 = gen_cmu.footing_extents(m)
+    legend = [f'{nm}: {desc}' for nm, desc in (
+        ('grey', 'full block 8x8x16'), ('light blue', 'half block 8x8x8'),
+        ('tan', 'cast-in-place concrete'), ('pink', 'insulation 1.5"'),
+        ('dark grey', 'stucco 0.5"'),
+        ('dashed', f'footing edges, {fo:g}" outside and inside the block faces'),
+        ('dashed blue box L#', 'precast lintel (overhead)'))]
+    today = datetime.date.today().isoformat()
+    sh = new_sheet(doc, dict(
+        sheet_title='CMU PLAN: COURSE 2 + FOOTING', sheet_sub='Block layout, course 2; footing',
+        sheet_no='A-102', sheet_of=sheet_of, date=today, scale='SEE SCALE BAR',
+        drawn='MangoCats', file='cmu/titleblock.py',
+        source='Source: IFP 11.29.2026 A100 / A200 + foundation notes + '
+               'changeNotes.',
+        revisions=[('A', today, 'ANSI C sheet')]),
+        notes=[
+            ('LEGEND', legend),
+            ('FOOTING', [
+                f'Continuous {design.FOOTING_W:g}" wide x 12" deep concrete strip '
+                f'footing centred under the {m.t:g}" CMU and the curved CIP walls: '
+                f'edge of footing {fo:g}" from each block face.',
+                'Follows all curves and returns; continuous below the door '
+                'openings. Footing and raised stem cast monolithically.',
+                f'Outside to outside: {gen_cmu.fmt_fi(x1 - x0)} E-W, '
+                f'{gen_cmu.fmt_fi(y1 - y0)} N-S.',
+                'Dowels, bars and stem per the IFP foundation details.']),
+            ('COURSE 2', [
+                'Even courses: a run STARTING at a corner passes through '
+                '(reversed at C_N2). Wall labels give each run\'s block count.']),
+            ('NOTES', ['Plan north is sheet up, not true north.',
+                       'ANSI C sheet; prints on 11x17 at 64.7%: use the scale bar.',
+                       'Text under 8 pt printed on 11x17 is set to 8 pt.'])])
+    page, pen = sh['page'], sh['pen']
+    d = sh['draw']
+    g = 6 * U
+    k = place_svg(page, body_svg(v.out[:v.deco_from]),
+                  fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g))
+    x, y = d.x0 + 12 * U, d.y1 - 12 * U
+    page.draw_polyline([(x, y - 18 * U), (x + 6 * U, y - 40 * U), (x + 12 * U, y - 18 * U),
+                        (x + 6 * U, y - 23 * U), (x, y - 18 * U)],
+                       color=BLACK, fill=BLACK, width=0.6)
+    pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
+    scale_bar(pen, x, y, gen_cmu.S * k, 5, scale_text(gen_cmu.S * k))
+    return doc
+
+
 SET_NAME = 'cmu_set_ansic.pdf'
 _OLD = ('cmu_rooms_ansic.pdf', 'cmu_elevations_ansic.pdf',
         'cmu_elev_north_ansic.pdf', 'cmu_elev_south_ansic.pdf',
@@ -528,12 +585,14 @@ _OLD = ('cmu_rooms_ansic.pdf', 'cmu_elevations_ansic.pdf',
 
 def write_set(m, path):
     """All ANSI C drawing sheets as pages of one PDF, in sheet order:
-    A-101 rooms plan, A-200 elevations (all four), A-201..A-204."""
+    A-101 rooms plan, A-102 course 2 + footing, A-200 elevations (all
+    four), A-201..A-204."""
     import gen_elev
-    n = 6
+    n = 7
     doc = fitz.open()
     write_rooms_sheet(m, doc, f'1 OF {n}')
-    gen_elev.write_ansic(m, doc, lambda i: f'{i + 2} OF {n}')
+    write_course2_sheet(m, doc, f'2 OF {n}')
+    gen_elev.write_ansic(m, doc, lambda i: f'{i + 3} OF {n}')
     assert len(doc) == n
     return save(doc, path)
 
