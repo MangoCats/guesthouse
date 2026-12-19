@@ -1318,7 +1318,9 @@ def test_a102_course2_footing():
     for gone in ('KITCHEN', 'BEDROOM', 'ERV', 'D1 entry', 'AFF', "14'-0",
                  '>L1<', '>L4<', 'L7 beam', 'W1 counter', 'ext. shower'):
         assert gone not in svg, gone
-    assert '#dcdcdc' in svg and '#f4f4f4' not in svg   # partitions: flat 25% tone
+    # partitions: one translucent path, drawn after (over) the footing outline
+    assert svg.count('opacity="0.25"/>') >= 1 and '#f4f4f4' not in svg
+    assert svg.index('stroke-dasharray="8 5"') < svg.index('fill="#757575"')
     it = next(i for i in m.items if i.label.startswith('W1 counter'))
     s0, s1 = m.item_span(it)
     ctr = gen_cmu.Svg(m).P(gen_cmu.band(m, it.run, s0, s1, it.n0, it.n1)[0])

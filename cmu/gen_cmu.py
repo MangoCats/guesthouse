@@ -462,16 +462,19 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
         v.pline(ro + ro[:1], stroke='#6a7a88', sw=0.7,   # polygon's closing side
                 extra='stroke-dasharray="14 4 2 4"')
 
-    # interior partitions.  Faded (partition_opacity < 1): one flat colour,
-    # what the outlined wall gives at that opacity over white paper, so the
-    # walls and the joins between them read as one even tone
+    # interior partitions.  Faded (partition_opacity < 1): every wall, bend
+    # and join is one translucent path (nonzero fill, so overlaps paint
+    # once): one even tone, and what lies under it (the footing outline)
+    # shows through
     v.part_tone = None
     if partition_opacity < 1:
-        a = partition_opacity
-        g = (1 - a) * 255 + a * 0x55            # '#555' outline layer on white
-        g = (1 - a) * g + a * 0xf4              # '#f4f4f4' fill layer over it
-        v.part_tone = '#{0:02x}{0:02x}{0:02x}'.format(round(g))
-        v.part_door = '#{0:02x}{0:02x}{0:02x}'.format(round((1 - a) * 255 + a * 0x99))
+        v.part_tone = PART_FADED
+        v.part_door = '#999'
+        d = ''
+        for poly in partition_polys():
+            d += 'M' + ' L'.join(v.P(q) for q in poly) + ' Z '
+        v.add(f'<path d="{d}" fill="{PART_FADED}" fill-rule="nonzero" stroke="none" '
+              f'opacity="{partition_opacity:g}"/>')
     for p in design.PARTITIONS:
         if clean and p.status == 'removed':
             continue
@@ -676,6 +679,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
 
 
 C_FTG = '#0b5d3b'
+PART_FADED = '#757575'     # at 25% on white: the #dcdcdc of an outlined wall
 
 
 def dim_line(v: Svg, p, q, off, txt, size=16, col=C_FTG, ext=True):
@@ -838,12 +842,77 @@ def draw_partition_joins(v: Svg):
     """Fill the wedge between partitions meeting end to end at an angle."""
     tone = getattr(v, 'part_tone', None)
     for poly, faces in partition_joins():
-        if tone:                                  # faded: one flat tone
-            v.poly(poly, fill=tone, stroke=tone, sw=0.8)
+        if tone:                                  # faded: in partition_polys
             continue
         v.poly(poly, fill='#f4f4f4', stroke='#f4f4f4', sw=0.8)   # no seams
         for f in faces:
             v.pline(f, stroke='#555', sw=0.8, extra='stroke-linejoin="miter"')
+
+
+def partition_subs(p):
+    """The standing pieces of partition p between its door openings, as
+    polylines."""
+    pts = p.pts
+    segs = list(zip(pts[:-1], pts[1:]))
+    cum = [0.0]
+    for a, b in segs:
+        cum.append(cum[-1] + math.dist(a, b))
+
+    def at(s):
+        for i, (a, b) in enumerate(segs):
+            if s <= cum[i + 1] + 1e-9 or i == len(segs) - 1:
+                f = (s - cum[i]) / max(cum[i + 1] - cum[i], 1e-9)
+                return (a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1]))
+    cuts = [0.0]
+    for d0, d1 in sorted(p.doors):
+        cuts += [d0, d1]
+    cuts.append(cum[-1])
+    out = []
+    for i in range(0, len(cuts), 2):
+        s0, s1 = cuts[i], cuts[i + 1]
+        if s1 - s0 >= 0.1:
+            out.append([at(s0)] + [q for q, c in zip(pts, cum) if s0 < c < s1]
+                       + [at(s1)])
+    return out
+
+
+def _ccw(poly):
+    a = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(poly, poly[1:] + poly[:1]))
+    return poly if a > 0 else poly[::-1]
+
+
+def partition_polys():
+    """Every standing partition as filled polygons: a band per segment, the
+    mitre at each bend, and the wedge where two partitions meet end to end
+    (partition_joins).  All counter-clockwise, so one nonzero-filled path
+    paints overlaps once."""
+    polys = []
+    for p in design.PARTITIONS:
+        if p.status == 'removed':
+            continue
+        h = p.t / 2
+        for sub in partition_subs(p):
+            dirs = []
+            for a, b in zip(sub, sub[1:]):
+                d = math.dist(a, b)
+                if d < 1e-9:
+                    continue
+                u = ((b[0] - a[0]) / d, (b[1] - a[1]) / d)
+                n = (-u[1], u[0])
+                polys.append(_ccw([add(a, n, h), add(b, n, h),
+                                   add(b, n, -h), add(a, n, -h)]))
+                dirs.append((a, b, u, n))
+            for (a0, b0, u0, n0), (a1, b1, u1, n1) in zip(dirs, dirs[1:]):
+                pts = [b0]
+                for sg in (1, -1):
+                    c0, c1 = add(b0, n0, sg * h), add(a1, n1, sg * h)
+                    pts += [c0, c1]
+                    x = _line_x(c0, u0, c1, u1)
+                    if x is not None and math.dist(x, b0) < 4 * h:
+                        pts.append(x)
+                polys.append(_ccw(_hull(pts)))
+    polys += [_ccw(list(poly)) for poly, _ in partition_joins()]
+    return polys
 
 
 def draw_partition(v: Svg, p):
@@ -875,9 +944,8 @@ def draw_partition(v: Svg, p):
         if p.status == 'removed':
             v.pline(sub, stroke=style[0], sw=p.t * S, extra=f'opacity="0.25"')
             v.pline(sub, stroke=style[0], sw=1, extra=style[1])
-        elif getattr(v, 'part_tone', None):       # faded: flat tone, no outline
-            v.pline(sub, stroke=v.part_tone, sw=p.t * S,
-                    extra='stroke-linejoin="miter" stroke-linecap="butt"')
+        elif getattr(v, 'part_tone', None):       # faded: one path, see below
+            pass
         else:
             v.pline(sub, stroke=style[0], sw=p.t * S,
                     extra='stroke-linejoin="miter" stroke-linecap="butt"')
@@ -885,8 +953,8 @@ def draw_partition(v: Svg, p):
                     extra='stroke-linejoin="miter" stroke-linecap="butt"')
     for d0, d1 in p.doors:
         a, b = at(d0), at(d1)
-        v.pline([a, b], stroke=getattr(v, 'part_door', None) if getattr(
-            v, 'part_tone', None) else '#999', sw=0.5, extra='stroke-dasharray="3 3"')
+        v.pline([a, b], stroke='#999', sw=0.5, extra='stroke-dasharray="3 3"' + (
+            ' opacity="0.25"' if getattr(v, 'part_tone', None) else ''))
     if p.status == 'removed':
         v.text(at(cum[-1] / 2), f'REMOVED: {p.note}', size=8, fill=style[0],
                rot=upright(math.degrees(math.atan2(pts[-1][1] - pts[0][1],
