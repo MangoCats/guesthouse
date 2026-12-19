@@ -1218,6 +1218,9 @@ def test_ansi_c_set(tmp_path):
         assert 'EAST ELEVATION AT NOTCH' in txt and 'CUT' in txt and 'D2-OE' in txt
     for i in (0, 1, 2, 4, 5, 6, 7):                  # standard scales
         assert '1:36 on ANSI C' in norm(doc[i].get_text()), i
+    for pg in doc:                                   # 10' scale bar on every page
+        ws = [norm(w[4]) for w in pg.get_text('words')]
+        assert "10'" in ws and "5'" not in ws
     roof = norm(doc[2].get_text())
     assert 'ROOF PLAN' in roof and 'CORNERS' in roof and 'PLAN N' in roof
     assert all(f'R{i}' in roof for i in range(1, 7)) and '1:36 on ANSI C' in roof

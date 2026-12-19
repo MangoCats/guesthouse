@@ -404,7 +404,7 @@ def place_svg(page, svg, rect, min_pt=MIN_PT, align='center', k=None, out=None):
     return k
 
 
-def scale_bar(pen, x, y, k, feet=5, label=''):
+def scale_bar(pen, x, y, k, feet=10, label=''):
     """Graphic scale bar, left end at (x, y) (its baseline): `feet` one-foot
     cells for k page pt per real inch, 0' and end labels above, `label`
     to the right."""
@@ -516,13 +516,13 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1'):
     k = place_svg(page, body_svg(v.out[:v.deco_from]),
                   fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g),
                   k=PLAN_K / gen_cmu.S)
-    # north arrow + 5' graphic scale, bottom left of the drawing area
+    # north arrow + 10' graphic scale, bottom left of the drawing area
     x, y = d.x0 + 12 * U, d.y1 - 12 * U
     page.draw_polyline([(x, y - 18 * U), (x + 6 * U, y - 40 * U), (x + 12 * U, y - 18 * U),
                         (x + 6 * U, y - 23 * U), (x, y - 18 * U)],
                        color=BLACK, fill=BLACK, width=0.6)
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
-    scale_bar(pen, x, y, gen_cmu.S * k, 5, scale_text(gen_cmu.S * k))
+    scale_bar(pen, x, y, gen_cmu.S * k, 10, scale_text(gen_cmu.S * k))
     return doc
 
 
@@ -586,7 +586,7 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
                         (x + 6 * U, y - 23 * U), (x, y - 18 * U)],
                        color=BLACK, fill=BLACK, width=0.6)
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
-    scale_bar(pen, x, y, gen_cmu.S * k, 5, scale_text(gen_cmu.S * k))
+    scale_bar(pen, x, y, gen_cmu.S * k, 10, scale_text(gen_cmu.S * k))
     return doc
 
 
@@ -645,7 +645,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
                        color=BLACK, fill=BLACK, width=0.6)
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
     kk = gen_roof.K * k
-    scale_bar(pen, x + 70 * U, y, kk, 10, scale_text(kk))
+    scale_bar(pen, x, y, kk, 10, scale_text(kk))
     return doc
 
 
