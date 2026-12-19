@@ -23,12 +23,12 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 | N | North wall (W1 + front door D1) | 12'-8" | 19.000 | 3/0/0 | 1/4/0 | - | 10'-10" -> 12'-8" (19 modules): starts at the new square corner; +6" for the 4'-0" D1 |
 | NB | NE bump west return (block) | 1'-4" | 2.000 | 1/0/0 | 1/1/0 | - | new: replaces the R16 curve K5-K7 with a square block corner |
 | B | NE bump flat (block; round window RW1 above) | 4'-8" | 7.000 | 3/1/0 | 3/1/0 | - | PDF 3'-10 1/16" CIP -> 4'-8" CMU (+4" E shift, +16" A4 moved W, A5 R24, +1/4" to module, -8" for the wider D1) |
-| E | East wall (living / bedroom) | 27'-4" | 41.000 | 11/1/0 | 9/4/0 | - |  |
+| E | East wall (living / bedroom) | 27'-4" | 41.000 | 10/3/0 | 10/2/0 | - |  |
 | S2 | South-east wall (bedroom / closet) | 16'-0" | 24.000 | 11/1/0 | 12/0/0 | - |  |
 | BD | Master bath diagonal | 6'-8" | 10.000 | 2/2/0 | 2/2/0 | - | 6'-11 5/16" at 45 deg -> 6'-8" (10 modules) at 141.4 deg (6.4 deg off 45): A6 / A7 R24 with NE 8" west; window and 40" block at the A7 end |
 | NE | Notch east wall (outdoor shower) | 3'-5 3/8" | 5.168 | 3/0/0 | 2/1/0 | 1.34 in | 3'-0" -> 3'-5 3/8": 8" west (K18 / K19), A6 / A7 R24, BD 6'-8" |
 | NT | Notch north wall (half-bath south wall) | 5'-4" | 8.000 | 4/1/0 | 4/1/0 | - | 5'-8" -> 5'-4" (8 modules): K19 8" west; half bath stays 7'-6" |
-| OE | Office east wall | 7'-4" | 11.000 | 3/1/0 | 3/1/0 | - | 7'-2" -> 7'-4" (8" module); half-bath shelf 1'-4" -> 1'-2" |
+| OE | Office east wall | 7'-4" | 11.000 | 3/1/0 | 2/3/0 | - | 7'-2" -> 7'-4" (8" module); half-bath shelf 1'-4" -> 1'-2" |
 | S | Office south wall | 11'-4" | 17.000 | 8/0/0 | 8/0/0 | - |  |
 
 ## Openings

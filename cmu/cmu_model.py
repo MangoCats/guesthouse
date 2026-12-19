@@ -605,10 +605,21 @@ class Model:
             (s0, ka), (s1, kb) = bounds[i], bounds[i + 1]
             if s1 - s0 < TOL:
                 continue
-            pieces.append(self._layout_piece(ln, s0, s1, ka, kb, course))
+            pieces.append(self._layout_piece(ln, s0, s1, ka, kb, course,
+                                             split=len(bounds) > 2))
         return pieces
 
-    def _layout_piece(self, ln, s0, s1, ka, kb, course):
+    def _bond_joints(self, ln, course):
+        """Block ends of the course laid unbroken by any opening: the running
+        bond that jamb-anchored pieces continue."""
+        cache = self.__dict__.setdefault('_bond_cache', {})
+        key = (ln.id, course)
+        if key not in cache:
+            cache[key] = [e for pc in self._layout_run(ln, course, lambda o: False)
+                          for u in pc.units for e in (u.s0, u.s1)]
+        return cache[key]
+
+    def _layout_piece(self, ln, s0, s1, ka, kb, course, split=False):
         rank = {'corner': 0, 'jamb': 1, 'cip': 2}
         if ln.anchor and ka != 'corner' and kb != 'corner':
             from_start = ln.anchor == 'start'
@@ -622,6 +633,20 @@ class Model:
         else:
             cmu = length
         half_first = anchor_kind != 'corner' and course == 2
+        if split:
+            # a piece cut off by an opening carries the wall's running bond
+            # through the opening band: its first block (from the anchor)
+            # ends where this course, laid unbroken, has its next joint
+            a = s0 if from_start else s1
+            ref = self._bond_joints(ln, course)
+            ahead = [abs(j - a) for j in ref
+                     if (j - a > TOL if from_start else a - j > TOL)]
+            if ahead:
+                d = min(ahead)
+                if abs(d - FULL) < TOL:
+                    half_first = False
+                elif abs(d - MOD) < TOL:
+                    half_first = True
         sizes = []
         rem = cmu
         first = True

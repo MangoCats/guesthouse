@@ -1243,3 +1243,32 @@ def test_elev_corner_joints_drawn():
         for z in (0, 8):
             assert all(1e-6 < j < L - 1e-6 for j in ge.course_joints(m, lid, z))
     assert 8 in ge.course_joints(m, 'S', 0) and 128 in ge.course_joints(m, 'S', 8)
+
+
+def test_running_bond_through_opening_bands():
+    """Pieces cut off by an opening carry the wall's running bond: no head
+    joint lines up with the one in the course below, apart from jambs, CIP
+    fill edges and OE's 8" from its N corner (88" = 5-1/2 blocks between two
+    alternating corners: one stacked joint is unavoidable)."""
+    m = Model(design)
+    assert m.warnings == []
+    def joints(lid, z):
+        L = m.lengths[lid]
+        return {round(e, 3) for pc in m.course_pieces(lid, z) for u in pc.units
+                for e in (u.s0, u.s1) if 1e-6 < e < L - 1e-6}
+    stacked = set()
+    for lid in m.lengths:
+        if lid not in m.by_id or not m.course_pieces(lid, 0):
+            continue
+        edges = {round(x, 3) for o in m.openings if o.run == lid
+                 for x in m.op_s[o.id]}
+        edges |= {round(x, 3) for pc in m.course_pieces(lid, 0)
+                  for c in pc.cip for x in c}
+        for z in range(8, 200, 8):
+            for j in joints(lid, z - 8) & joints(lid, z):
+                if j not in edges:
+                    stacked.add((lid, j))
+    assert stacked == {('OE', 80.0)}
+    # W3-MB on BD: sill and head courses no longer repeat
+    assert not ({48.0, 64.0} & joints('BD', 40))
+    assert not ({48.0, 64.0} & joints('BD', 72))
