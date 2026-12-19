@@ -1309,7 +1309,8 @@ def test_a102_course2_footing():
     gen_cmu.draw_plan_body(v, m, 2, clean=True, rooms=False, roof=False,
                            footing=True, erv=False, op_labels=False,
                            footing_dims=True, lintel_tags=False, item_text=False,
-                           partition_opacity=0.25, arc_label_out=tb.A102_ARC_OUT)
+                           partition_opacity=0.25, arc_label_out=tb.A102_ARC_OUT,
+                           drop_items=('W1 counter',))
     import html
     svg = html.unescape(''.join(v.out[:v.deco_from]))
     assert '14 4 2 4' not in svg                    # roof edge dash-dot
@@ -1318,6 +1319,10 @@ def test_a102_course2_footing():
                  '>L1<', '>L4<', 'L7 beam', 'W1 counter', 'ext. shower'):
         assert gone not in svg, gone
     assert '<g opacity="0.25">' in svg            # partitions 25% opaque
+    it = next(i for i in m.items if i.label.startswith('W1 counter'))
+    s0, s1 = m.item_span(it)
+    ctr = gen_cmu.Svg(m).P(gen_cmu.band(m, it.run, s0, s1, it.n0, it.n1)[0])
+    assert ctr not in svg                          # W1 counter outline gone
     assert '24" footing' in svg and 'outside to outside' in svg
     assert svg.count('>8"<') == 3
     x0, y0, x1, y1 = gen_cmu.footing_extents(m)
@@ -1326,3 +1331,19 @@ def test_a102_course2_footing():
     tb.write_course2_sheet(m, doc, '2 OF 7')
     txt = doc[0].get_text().replace('\xa0', ' ').replace('\xad', '-')
     assert 'A-102' in txt and '12" deep' in txt and 'c2:' in txt
+
+
+def test_partition_wedge_filled():
+    """Partitions meeting end to end at an angle (P-KIT-S east end, P-LV-BR
+    start): the wedge outside the bend is filled, its faces extended to where
+    they intersect."""
+    import gen_cmu
+    (poly, faces), = gen_cmu.partition_joins()
+    (a, x, b), = faces
+    assert a == pytest.approx((231.44, 146.5), abs=0.01)      # KIT-S S face end
+    assert x[1] == pytest.approx(146.5, abs=1e-6)             # on KIT-S S face line
+    lv = next(p for p in design.PARTITIONS if p.id == 'P-LV-BR')
+    (p0, p1) = lv.pts
+    u = ((p1[0] - p0[0]) / math.dist(p0, p1), (p1[1] - p0[1]) / math.dist(p0, p1))
+    for q in (x, b):                                          # on LV-BR S face line
+        assert ((q[0] - p0[0]) * -u[1] + (q[1] - p0[1]) * u[0]) == pytest.approx(-lv.t / 2)

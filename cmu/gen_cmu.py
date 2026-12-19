@@ -431,7 +431,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
                    erv: bool = True, op_labels: bool = True,
                    footing_dims: bool = False, lintel_tags: bool = True,
                    item_text: bool = True, partition_opacity: float = 1.0,
-                   arc_label_out: float = 0.0):
+                   arc_label_out: float = 0.0, drop_items=()):
     """The plan drawing itself (plan region of v, below v.top): walls,
     blocks, openings, labels, north arrow, scale bar.  Returns the stake
     points.  clean: no footing outline, module rulers, stake points, window
@@ -444,7 +444,8 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     L# / beam tags.  item_text=False: no wall-item text (counter, shower).
     partition_opacity: interior partitions drawn at this opacity.
     arc_label_out: move the Ax Rr labels this much further from the wall
-    (a number for all arcs, or {arc id: inches})."""
+    (a number for all arcs, or {arc id: inches}).  drop_items: wall items
+    (outline and text) whose label starts with any of these are left out."""
     t = m.t
     v.marks = not clean               # magenta / Δ change marking
     # footing outline (dashed)
@@ -468,13 +469,15 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
         if clean and p.status == 'removed':
             continue
         draw_partition(v, p)
+    draw_partition_joins(v)
     if partition_opacity < 1:
         v.add('</g>')
 
     # wall items (under walls; labels drawn later, on top)
     item_labels = []
     for it in m.items:
-        if not erv and it.label.startswith('ERV'):
+        if (not erv and it.label.startswith('ERV')) or \
+                any(it.label.startswith(d) for d in drop_items):
             continue
         s0, s1 = m.item_span(it)
         pts = band(m, it.run, s0, s1, it.n0, it.n1)
@@ -753,6 +756,85 @@ def run_flag(m, ln, course):
     if cip > 0.01:
         parts.append(f'CIP fill {cip:.1f}"')
     return ' | '.join(parts)
+
+
+def _line_x(p, d, q, e):
+    """Intersection of the lines p + a d and q + b e (None if parallel)."""
+    den = d[0] * e[1] - d[1] * e[0]
+    if abs(den) < 1e-9:
+        return None
+    a = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / den
+    return (p[0] + a * d[0], p[1] + a * d[1])
+
+
+def partition_joins(tol=3.0):
+    """Where two standing partitions meet end to end at an angle, their butt
+    ends leave a wedge on the outside of the bend.  For each such pair:
+    (fill polygon, [face polylines]) -- the faces on the outside of the bend
+    extended to where they intersect."""
+    ends = []
+    for p in design.PARTITIONS:
+        if p.status == 'removed':
+            continue
+        for k, j in ((0, 1), (-1, -2)):
+            e, f = p.pts[k], p.pts[j]
+            d = math.dist(e, f)
+            ends.append((p, e, ((e[0] - f[0]) / d, (e[1] - f[1]) / d)))
+    out = []
+    for i, (p, e, d) in enumerate(ends):
+        for q, g, h in ends[i + 1:]:
+            if q is p or math.dist(e, g) > tol:
+                continue
+            if abs(d[0] * h[1] - d[1] * h[0]) < 0.05:   # collinear: no wedge
+                continue
+            np_, nq = (-d[1], d[0]), (-h[1], h[0])
+            corners, best = [], None
+            for sp in (1, -1):
+                cp = add(e, np_, sp * p.t / 2)
+                for sq in (1, -1):
+                    cq = add(g, nq, sq * q.t / 2)
+                    x = _line_x(cp, d, cq, h)
+                    if x is None:
+                        continue
+                    # outside of the bend: both faces run forward (past
+                    # their butt ends) to meet
+                    fa = (x[0] - cp[0]) * d[0] + (x[1] - cp[1]) * d[1]
+                    fb = (x[0] - cq[0]) * h[0] + (x[1] - cq[1]) * h[1]
+                    if fa > 1e-6 and fb > 1e-6 and (best is None or fa + fb < best[0]):
+                        best = (fa + fb, cp, x, cq)
+                corners.append(cp)
+            if best is None:
+                continue
+            corners += [add(g, nq, s_ * q.t / 2) for s_ in (1, -1)]
+            _, cp, x, cq = best
+            out.append((_hull(corners + [x]), [[cp, x, cq]]))
+    return out
+
+
+def _hull(pts):
+    pts = sorted(set((round(a, 6), round(b, 6)) for a, b in pts))
+    if len(pts) < 3:
+        return pts
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lo, hi = [], []
+    for p in pts:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0:
+            lo.pop()
+        lo.append(p)
+    for p in reversed(pts):
+        while len(hi) >= 2 and cross(hi[-2], hi[-1], p) <= 0:
+            hi.pop()
+        hi.append(p)
+    return lo[:-1] + hi[:-1]
+
+
+def draw_partition_joins(v: Svg):
+    """Fill the wedge between partitions meeting end to end at an angle."""
+    for poly, faces in partition_joins():
+        v.poly(poly, fill='#f4f4f4', stroke='#f4f4f4', sw=0.8)   # no seams
+        for f in faces:
+            v.pline(f, stroke='#555', sw=0.8, extra='stroke-linejoin="miter"')
 
 
 def draw_partition(v: Svg, p):

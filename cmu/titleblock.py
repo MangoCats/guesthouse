@@ -533,7 +533,8 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
     gen_cmu.draw_plan_body(v, m, 2, clean=True, rooms=False, roof=False,
                            footing=True, erv=False, op_labels=False,
                            footing_dims=True, lintel_tags=False, item_text=False,
-                           partition_opacity=0.25, arc_label_out=A102_ARC_OUT)
+                           partition_opacity=0.25, arc_label_out=A102_ARC_OUT,
+                           drop_items=('W1 counter',))
     fo = (design.FOOTING_W - m.t) / 2
     x0, y0, x1, y1 = gen_cmu.footing_extents(m)
     legend = [f'{nm}: {desc}' for nm, desc in (
