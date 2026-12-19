@@ -958,9 +958,18 @@ def test_living_sofa_stockholm_square_to_e():
     hw, d = f['w'] / 2, f['d']
     pts = L.pts([(-hw, 0), (hw, 0), (hw, d), (-hw, d)])
     # back midpoint: middle of the line between the free edges of the D1
-    # and half bath leaves, each open 90 deg
-    assert o[0] == pytest.approx(196) and o[1] == pytest.approx(233)
-    assert design.SOFA_BACK == ((192 + 200) / 2, (278 + 188) / 2)
+    # and half bath leaves, each open 90 deg, slid 2.5" SE along its length
+    mid = ((192 + 200) / 2, (278 + 188) / 2)
+    u = (-fv[1], fv[0])                       # along the sofa, toward NW
+    assert o[0] - mid[0] == pytest.approx(-2.5 * u[0])
+    assert o[1] - mid[1] == pytest.approx(-2.5 * u[1])
+    # the open D1 leaf (x = 192, y 278 - 320) clears the sofa
+    hw_, d_ = f['w'] / 2, f['d']
+    for i in range(43):
+        q = (192, 278 + i)
+        a_ = (q[0] - o[0]) * u[0] + (q[1] - o[1]) * u[1]
+        b_ = (q[0] - o[0]) * fv[0] + (q[1] - o[1]) * fv[1]
+        assert abs(a_) > hw_ or b_ < 0 or b_ > d_
     # ottoman: sofa front edge >= 12" from its nearest corner
     ot = next(x for x in design.FIXTURES if x['kind'] == 'ottoman')
     cx, cy = ot['at'][1], ot['at'][2]

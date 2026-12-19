@@ -391,7 +391,11 @@ CHAIR_SEAT = (25.25, 21.25)         # its seat width, seat depth
 KIT_TABLE, KIT_TABLE_D = (117.0, 233.0), 44.0   # kitchen round table centre, diameter
 KIT_CHAIR_R = KIT_TABLE_D / 2 + 20 / 2 - 4      # table centre -> chair centre
 FOOTSTOOL = 25.25                   # HAVBERG footstool, square
-SOFA_BACK = (196.0, 233.0)
+# middle of the line between the open D1 / half bath leaf edges, then slid
+# 2.5" SE along the sofa's length (clear of the open D1 leaf)
+SOFA_SLIDE = 2.5
+SOFA_BACK = (196.0 + SOFA_SLIDE * math.sin(math.radians(30)),
+             233.0 - SOFA_SLIDE * math.cos(math.radians(30)))
 SOFA_AT = (SOFA_BACK[0] + math.cos(math.radians(30)) * SOFA_D / 2,
            SOFA_BACK[1] + math.sin(math.radians(30)) * SOFA_D / 2)
 FIXTURES = [
@@ -413,9 +417,9 @@ FIXTURES = [
     # living
     # sofa: IKEA Stockholm 3-seat, 83 1/8" W x 34 5/8" D, seat 62 1/4" W x
     # 23 1/4" D; faces square to the E wall (front heading 30, its long side
-    # parallel to E).  Back midpoint at SOFA_BACK, the middle of the line
+    # parallel to E).  Back midpoint at SOFA_BACK: the middle of the line
     # between the free edges of the D1 and half bath leaves open 90 deg
-    # ((192, 278) and (200, 188))
+    # ((192, 278) and (200, 188)), slid 2.5" SE along the sofa's length
     dict(kind='sofa', at=('xy', *SOFA_AT), face=30, w=SOFA_W, d=SOFA_D,
          seat=SOFA_SEAT, seats=3, label=f'SOFA 83 1/8 x 34 5/8'),
     # swivel easy chair + footstool: IKEA HAVBERG (chair 26" W x 39" D, seat
