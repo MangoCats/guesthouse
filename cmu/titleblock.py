@@ -64,6 +64,8 @@ _FONTS = {   # name: (Windows font file, built-in fallback)
 }
 
 DRAWN_BY = 'Claude Opus 5.5'     # DRAWN credit on every sheet
+PLAN_K = 72 / 36                 # plan sheets at 1:36: page pt per real inch
+PLAN_SCALE = '1:36 on ANSI C'
 DEFAULTS = dict(
     company='MangoCats',
     project=['Guest house (ADU), CMU option', '11910 Hood Landing Rd.'],
@@ -493,7 +495,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1'):
     sh = new_sheet(doc, dict(
         sheet_title='CMU PLAN: ROOM DIMENSIONS', sheet_sub='Block layout, course 1',
         sheet_no='A-101', sheet_of=sheet_of, date=datetime.date.today().isoformat(),
-        scale='SEE SCALE BAR',
+        scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu/titleblock.py',
         source='Source: IFP 11.29.2026 A100 / A200 + changeNotes. Generated from '
                'cmu/design.py.',
@@ -512,7 +514,8 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1'):
     d = sh['draw']
     g = 6 * U
     k = place_svg(page, body_svg(v.out[:v.deco_from]),
-                  fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g))
+                  fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g),
+                  k=PLAN_K / gen_cmu.S)
     # north arrow + 5' graphic scale, bottom left of the drawing area
     x, y = d.x0 + 12 * U, d.y1 - 12 * U
     page.draw_polyline([(x, y - 18 * U), (x + 6 * U, y - 40 * U), (x + 12 * U, y - 18 * U),
@@ -550,7 +553,7 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
     today = datetime.date.today().isoformat()
     sh = new_sheet(doc, dict(
         sheet_title='CMU PLAN: COURSE 2 + FOOTING', sheet_sub='Block layout, course 2; footing',
-        sheet_no='A-102', sheet_of=sheet_of, date=today, scale='SEE SCALE BAR',
+        sheet_no='A-102', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu/titleblock.py',
         source='Source: IFP 11.29.2026 A100 / A200 + foundation notes + '
                'changeNotes.',
@@ -576,7 +579,8 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
     d = sh['draw']
     g = 6 * U
     k = place_svg(page, body_svg(v.out[:v.deco_from]),
-                  fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g))
+                  fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g),
+                  k=PLAN_K / gen_cmu.S)
     x, y = d.x0 + 12 * U, d.y1 - 12 * U
     page.draw_polyline([(x, y - 18 * U), (x + 6 * U, y - 40 * U), (x + 12 * U, y - 18 * U),
                         (x + 6 * U, y - 23 * U), (x, y - 18 * U)],
@@ -611,7 +615,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     today = datetime.date.today().isoformat()
     sh = new_sheet(doc, dict(
         sheet_title='ROOF PLAN', sheet_sub='CMU ADU, view from above the roof',
-        sheet_no='A-103', sheet_of=sheet_of, date=today, scale='SEE SCALE BAR',
+        sheet_no='A-103', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu/gen_roof.py',
         source='Source: IFP 11.29.2026 A300 + changeNotes. Generated from '
                'cmu/design.py.',
@@ -633,7 +637,8 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     dr = sh['draw']
     g = 6 * U
     k = place_svg(page, body_svg(gen_roof.draw(m, body_only=True)),
-                  fitz.Rect(dr.x0 + g, dr.y0 + g, dr.x1 - g, dr.y1 - 40 * U))
+                  fitz.Rect(dr.x0 + g, dr.y0 + g, dr.x1 - g, dr.y1 - 40 * U),
+                  k=PLAN_K / gen_roof.K)
     x, y = dr.x0 + 12 * U, dr.y1 - 12 * U
     page.draw_polyline([(x, y - 18 * U), (x + 6 * U, y - 40 * U), (x + 12 * U, y - 18 * U),
                         (x + 6 * U, y - 23 * U), (x, y - 18 * U)],

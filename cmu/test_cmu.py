@@ -1216,6 +1216,8 @@ def test_ansi_c_set(tmp_path):
     assert '1:72 on ANSI C' in comp
     for txt in (east, comp):
         assert 'EAST ELEVATION AT NOTCH' in txt and 'CUT' in txt and 'D2-OE' in txt
+    for i in (0, 1, 2, 4, 5, 6, 7):                  # standard scales
+        assert '1:36 on ANSI C' in norm(doc[i].get_text()), i
     roof = norm(doc[2].get_text())
     assert 'ROOF PLAN' in roof and 'CORNERS' in roof and 'PLAN N' in roof
     assert all(f'R{i}' in roof for i in range(1, 7)) and '1:36 on ANSI C' in roof

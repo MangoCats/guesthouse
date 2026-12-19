@@ -738,7 +738,7 @@ def draw_footing_dims(v: Svg, m: Model):
         v.pline([add(p, u, 2), add(p, u, 31)], stroke=C_FTG, sw=0.5)
     x0, y0, x1, y1 = footing_extents(m)
     ring = offset_outline(m, -fo)
-    gap = 60.0
+    gap = 30.0                           # tight: A-102 fits at 1:36
     # extension lines from the footing's extreme points to the dimension lines
     west = min(ring, key=lambda p: (p[0], p[1]))
     east = max(ring, key=lambda p: (p[0], -p[1]))
