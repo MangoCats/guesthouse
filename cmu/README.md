@@ -23,7 +23,7 @@ the rest of the repo (the legacy curved-wall DB / generators).
 | `out/cmu_plan_furnished_letter.pdf` | Letter-landscape **furnished** plan (`gen_furnish.py`): the rooms view without room dimensions, plus the appliances, plumbing fixtures, furniture, mini-split heads and interior door swings of IFP A700 (finish plan, p16), refitted to this design's rooms. Data: `design.FIXTURES`, `DOOR_SWINGS`, `FURNISHED_LABELS`. |
 | `out/cmu_overlay_a200_letter.pdf` | Letter-landscape **overlay**: the rooms view with IFP A200 (dimensioned floor plan, p12) redrawn over it in red at the same scale (`gen_overlay.py`). A200's vector linework and text at 1/2" = 1'-0" (3 pt / in), registered at the SW exterior block corner, plan north up. Needs the (untracked) IFP PDF in `cmu/`; skipped without it. |
 | `out/cmu_sheet_template_ansic.pdf` | The **standard ANSI C (22 x 17) landscape sheet** (`titleblock.py`), blank: bold border, 1" binding / 1/2" margins, 16.000" x 16.000" drawing area, 4.50" MangoCats title strip (wordmark, project, notes, revisions, drawn / checked / date / scale / version / file, sheet title, drawing no. and sheet). Prints on 11x17 at 64.7% with all text >= 8 pt there (>= 12.36 pt on the C sheet); black linework and text, colour only in the black-outlined wordmark letters; no filled backgrounds. |
-| `out/cmu_set_ansic.pdf` | **The ANSI C drawing set**, one PDF, a page per sheet in order (`titleblock.write_set`): A-101 rooms-dimension plan (1:36, 1:56 printed on 11x17; north arrow, 10' scale bar, legend in the notes); A-102 course 2 block layout with the foundation footing (1:36; no room labels / dimensions, ERV, door / window text or roof edge; footing edges 8" outside and inside the block faces, typical 8" / 8" / 8" = 24" width and the overall outside-to-outside footing dimensions; 24" x 12" footing notes from the IFP foundation sheet); A-103 roof plan (gen_roof's plan body at 1:36, north arrow, 10' scale bar; roof, corners R1..R6 and legend in the title strip); A-200 elevations, all four views stacked at 1:72 with the general notes and legend, plus the east and southwest elevations at the notch under the notes; A-201..A-204 north / south / east / west at 1:36 (1" = 3'-0"), scale bar, an openings-seen table (opening, wall, type, RO W x H, sill, head, lintel) and legend / walls seen below, view / heights / roof / overall dims in the title strip; A-203 adds the east elevation at the notch, A-204 the southwest elevation at the notch (square to BD), below the main view with the notes beside it; A-204 has no legend (see the other A-20x sheets). Sheets numbered n OF 8; then A-104 CMU PLAN: FURNISHED (1:36, gen_furnish's plan with plain walls: one block colour, no wall / arc / lintel / door text; key, doors and A700 notes in the strip) as "Supplement 1" in the SHEET box, and A-105 CORNER STAKE TAPE DISTANCES (the tape table across the drawing area inside 1/2" borders, the labelled stake outline at 1:60 below it, stake descriptions in the strip) as "Supplement 2", both outside the numbering; text >= 8 pt printed on 11x17. |
+| `out/cmu_set_ansic.pdf` | **The ANSI C drawing set**, one PDF, a page per sheet in `gen_sheets.SHEETS` order (`titleblock.write_set`, new sheets in `gen_sheets.py`): **G-001** cover (project data, code basis FBC 9th Ed. 2026 / NEC 2023 / FFPC 9th, design criteria, general notes incl. the voluntary-accessibility note, sheet index, key plan); **A-101** rooms-dimension plan (1:36; finish-face dimensions: 1/4" skim on concrete, 1/2" plywood on studs); **A-102** course 2 + footing, with the 16" x 12" thickened-slab footing under the bearing walls P-KIT-S / P-LV-BR; **A-103** roof plan with the Innova 10-1/4" panel specification; **A-200** all four elevations at 1:72; **A-201..A-204** one view each at 1:36; **A-501** curbless shower (plan 1:24, N-S section 1:8, under-slab drain schematic); **A-502** grab-bar blocking elevations (1:24); **A-601** window + door schedule with unit elevations (1:48; direct-to-masonry impact units); **M-101** ERV ducting; **M-102** mini-split heads, line sets, outdoor unit; **E-101** power, GFCI / AFCI, smoke / CO, panel schedule (first pass). Numbered n OF 15; then A-104 furnished plan (Supplement 1) and A-105 corner-stake tape distances (Supplement 2) outside the numbering. Strip notes that don't fit are placed in the drawing area; the build fails if any would be dropped. Text >= 8 pt printed on 11x17. |
 | `out/cmu_report.md` | Floor areas, run / opening schedules, cut and CIP-fill summary, stake-out table |
 | `out/cmu_points.csv` | Stake-out key points (exterior block face) |
 | `gen_stakes.py` | Corner-stake sheet generator (also run by `gen_cmu.py`) |
@@ -126,12 +126,12 @@ heights are taken at the exterior block face.
   The roof edge is dash-dot on the plans.
 - A cast-in-place tie beam caps every block wall, and its top is the roof
   bearing plane. On the S (office south) wall it sits on 6'-8" of block
-  (10 courses) and is **14.8375" deep** (14 11/16" + 0.15"). It was
-  deepened from 12" so L1 / L8 clear, then raised 0.15" so the beam over
-  the W3-MB head (L7) meets the 12" minimum. Its top is 7'-10 13/16"
-  (94.84") at the S wall's exterior block face.
-- That plane runs from 7'-6 3/8" at the A6 curve (the lowest point) to
-  13'-0 3/16" at B.
+  (10 courses) and is **15.8375" deep** (14 11/16" + 0.15" + 1"). It was
+  deepened from 12" so L1 / L8 clear, raised 0.15" so the beam over the
+  W3-MB head (L7) meets the 12" minimum, then raised 1" more (2026-12-19).
+  Its top is 7'-11 13/16" (95.84") at the S wall's exterior block face.
+- That plane runs from 7'-7 5/16" at the A6 curve (the lowest point) to
+  13'-1 3/16" at B.
 - Everywhere else the block stops at the highest whole course that leaves at
   least 12" (`TIE_MIN`) of beam, stepping at 8" module joints
   (`Model.cmu_top`).
@@ -147,19 +147,20 @@ heights are taken at the exterior block face.
   module raises a warning. The elevations draw the running-bond head joints
   course by course: the bond runs on below sills and above lintels.
 - **Lintel clearance under the 12" minimum beam:**
-  - L1 (office west window) and L8 (D2, office east door): +0.17". Both
+  - L1 (office west window) and L8 (D2, office east door): +1.17". Both
     tops are at 7'-4", 32" north of the S face.
   - All the other precast lintels clear.
 - **L7 is the tie beam** (`TIE_LINTEL`; `Model.beam_lintels`). The master
   bath window W3-MB has no precast lintel: the beam drops to its 6'-8" head.
   It keeps the number L7, so D2's lintel stays L8.
-  - Over the head the beam is 12.00" deep at the S jamb (the 12" minimum)
-    and 15.36" at the N jamb. Before the 0.15" raise it was 11.85". The
-    model warns if it drops under the minimum.
+  - Over the head the beam is 13.00" deep at the S jamb and 16.33" at the
+    N jamb (12" minimum). Before the 0.15" raise it was 11.85". The model
+    warns if it drops under the minimum.
 - **Roof heights** (green dimensions on the elevations, from FF):
-  - Top of roof (top of the standing seam at the N edge): 13'-11".
+  - Top of roof (top of the standing seam at the N edge): 14'-3 1/4"
+    (10-1/4" Innova panel, `ROOF_LAYERS`).
   - Lowest underside of the roof panel (the S2 / BD eave corner over A6):
-    7'-2 7/8".
+    7'-3 5/8".
 - **Roof plan** (`out/cmu_roof.*`, 1/4" = 1'-0", view from above):
   - The roof edge with edge lengths, overall size (41'-5 15/16" x
     35'-9 7/8"), and overhangs from the stucco face.
@@ -167,7 +168,7 @@ heights are taken at the exterior block face.
     straight edges run on to a sharp corner.
   - Corners R1-R6, with dx / dy from `C_SE` (the stake reference), panel
     underside and top-of-roof heights.
-  - Plan area 1142.6 SF (1158.4 SF on the slope).
+  - Plan area 1143.6 SF (1159.4 SF on the slope).
   - Standing seams are drawn with the slope at 16" o.c. (illustrative).
 
 ## Exterior envelope and floor area
@@ -207,8 +208,8 @@ sheet's "approximately 892 SF".
   No sawing is needed if the curved pours extend into the straights by these
   amounts.
 - **Master bath wall (K13-K18)**: NE (K18-K19) is 4'-0" with K19 fixed.
-  - A6 is R20 with a 69.07° sweep (was 75°). A7 is R15 with a 50.93° sweep
-    (was R20 / 45°).
+  - A6 and A7 are now both R24 outside (see the change table); originally
+    A6 R20 / 69.07° and A7 R15 / 50.93°.
   - BD is 6'-8 5/16" (80.32"): 0.32" CIP sliver at K15, 8" block, the 2'-8"
     window (placed from BD's north end, so its lintel bears on block), 40"
     block. No cut block. BD sits at about 141° (6° off the 45° diagonal).
@@ -238,8 +239,9 @@ sheet's "approximately 892 SF".
   - Lintel L4 bears 8" on block at each end, and its 2-1/2" recess spans
     the RO.
 - The remaining CIP curves pair up with stock Sonotube sizes: R24 outside /
-  R16 inside = 48" / 32" tubes (A1, A4, A5). The bath curves are A6
-  R20 / R12 (40" / 24" tubes) and A7 R15 / R7 (30" / 14").
+  R16 inside = 48" / 32" tubes (A1, A4, A5, and the bath curves A6 / A7,
+  now R24 as well). Sonotube vs braced radius forms is still open
+  (NOTES.md).
 
 ## Change notes → model status
 
@@ -300,7 +302,7 @@ sheet's "approximately 892 SF".
 | (follow-up) Living bed → Twin XL daybed | **applied** (`DAYBED_W` x `DAYBED_D` 85" x 42" typical frame overall: 38 x 80 mattress, 3" back rail on the wall, 2 1/2" arms, 1" front rail; east arm 1/2" off the E wall face, pillow at the east end) |
 | (follow-up) Bed 2" from the door | **applied** (bed west side 2" east of the bedroom door's east jamb: 43.3" along `P-LV-BR`, 3" past the open leaf; 25 1/2" to the E wall face) |
 | (follow-up) Master bath shower drain: 3" wide trench unit 3" south of the N wall | **applied** (shower `trench`: y 99-102, 3" off the N wall bath face (y 105), from the NE face (x 216) to the bath / bedroom wall face, 2'-11 11/16" long at its north edge; `gen_furnish.trench_box`) |
-| (follow-up) Remove the bedroom ceiling fan and nightstands; king bed at frame overall size like the Lark Manor Citronelle sleigh bed (Wayfair) | **applied** (`KING_BED_W` x `KING_BED_L` frame overall with headboard / footboard, 76 x 80 mattress, centred between the door swing and the E wall face; the Wayfair page could not be read: placeholder 85" x 94" = Lark Manor's Ashyla king sleigh; 47" foot to closet front, 17" to the open closet leaves, 13 3/4" each side) |
+| (follow-up) Remove the bedroom ceiling fan and nightstands; king bed at frame overall size like the Lark Manor Citronelle sleigh bed (Wayfair) | **applied** (`KING_BED_W` x `KING_BED_L` frame overall with headboard / footboard, 76 x 80 mattress, centred between the door swing and the E wall face; the Wayfair page could not be read: placeholder 85" x 94" = Lark Manor's Ashyla king sleigh; 47" foot to closet front, 17" to the open closet leaves; the 13 3/4" each side once noted here was wrong: about 44" on the west (door) side, about 25" on the east) |
 | (follow-up) Centre the bedroom / living mini-split heads on the bedroom door | **applied** (both centred 22.8" along `P-LV-BR`, the door centre; the 46" heads run 0.2" past the wall's west end) |
 | (follow-up) Bedroom mini-split head with its east end over the east side of the bedroom door; living head at the same place on the other side of the wall | **applied** (both `ms` fixtures centred 18.3" along `P-LV-BR`: east ends on the door's east jamb at 41.3"; the 46" heads run 4.7" past the wall's west end) |
 | (follow-up) Letter floorplan with no room dimensions, with the appliances, doors and fixtures of A700 (p16) | **applied** (`out/cmu_plan_furnished_letter.pdf`, `gen_furnish.py`; kitchen as A700 (same 14'-0"); master bath reworked for this smaller bath: curbless shower N end, lav on BD, toilet on S2 15" off the wall, barn door; bed moved east clear of the bedroom door swing; `draw_plan_body(rooms=False)`) |
@@ -404,3 +406,12 @@ other within ±0.05", but some A100 dimension strings don't match:
 | (follow-up) A-103: CORNERS as a columnar table, no U/S panel column | **applied** — ruled table (corner, dx, dy, top of roof) in the title strip; eave pairs listed under it (an EAVES column does not fit the strip at 8 pt); `notes_block` accepts ('table', cols, rows) items |
 | (follow-up) A-103: label C_SE; ANSI C set: no scale ratio labels in the drawing area | **applied** — C_SE crosshair + label on A-103 (R4 tag moved outside the roof, between the dimension extension lines); `scale_bar` draws no ratio label; SCALE blocks unchanged |
 | (follow-up) D1: same 44.5" RO, 2" of the jamb pour moved to the west side; hinge at the east pour's face | **applied** — cast (2, 1.5); `door_swing()` hinges exterior doors at the rough-opening jamb (D2-OE has no pours, unchanged) |
+| (2026-12-19) Cover sheet citing the code edition | **applied** — G-001: FBC 9th Ed. (2026) for applications on or after 2026-12-31 (8th Ed. if filed earlier), NEC 2023, FFPC 9th, ASCE 7-22; ADA / 36 CFR 1191 wording replaced by "private single-family ADU, accessibility features voluntary" |
+| (2026-12-19) Footing under the bedroom / living and kitchen / laundry + half bath walls as bearing walls | **applied** — `BEARING_WALLS` (P-KIT-S, P-LV-BR): 16" x 12" thickened slab, 2-#5, L-bars into the perimeter footing (A-102; EOR to confirm) |
+| (2026-12-19) ERV exhaust to the first block centre that clears the separation | **applied** — ERV-OUT at S2 s = 120 (10'-2 3/16" plan distance from ERV-IN, >= 10'-0" M1504.3) |
+| (2026-12-19) Interior finishes: 1/4" skim on concrete, 1/2" plywood on studs; WH wall plywood flush with the N stucco face | **applied** — `INT_SKIM`, `PLY_T`, `Model.t_in`; partitions drawn with plywood skins; room dimensions finish face to finish face; P-WH at 323.0 |
+| (2026-12-19) Pier W1 / D1: 18" poured pier, same ROs, D1's 2" west pour consolidated | **applied** — `Opening.pier`; D1 cast (2, 1.5), pier (16, 0): block stops at the pier; `Model.cip_s` |
+| (2026-12-19) Tie beam top up about 1" | **applied** — `S_WALL_TIE` 15.8375"; roof 14'-3 1/4" top, 7'-3 5/8" lowest underside |
+| (2026-12-19) Master bath toilet 18" from the bath / closet wall, 1" clear of the curve | **applied** — `MB_TOILET_S` 188, `MB_TOILET_GAP` 2-1/16" off the S2 finish face (14" rough-in); see NOTES.md |
+| (2026-12-19) Window table, ERV ducting, MEP first pass, curbless shower, grab-bar blocking sheets | **applied** — A-601, M-101, M-102, E-101, A-501, A-502 (`gen_sheets.py`) |
+| (2026-12-19) Notes: fire access, WH access panel, lintels TBD, curved forming TBD, office quiet space; Q&A | `NOTES.md` |

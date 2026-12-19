@@ -36,6 +36,11 @@ WALL_T = 8.0            # nominal 8" CMU (7-5/8" actual + 3/8" joint)
 FOOTING_W = 24.0        # continuous footing, centered under the wall (A100 note 6)
 INSUL_T = 1.5           # exterior rigid insulation, outside the block face
 STUCCO_T = 0.5          # stucco over the insulation
+# Interior finishes: a skim coat of stucco on the interior face of the block
+# and CIP walls; nominal 1/2" plywood both faces of every stud partition.
+# Room dimensions are finish face to finish face.
+INT_SKIM = 0.25         # interior skim coat on concrete / CMU (assumed 1/4")
+PLY_T = 0.5             # plywood skin over the studs, each face
 
 # Precast lintels over every window and door in a block run (not the round
 # window, which is above the plan cut and detailed at its elevation, and not
@@ -66,12 +71,19 @@ LINTEL_TYPE = '8x8 precast lintel (doors: 2-1/2" recess; windows: flush)'
 # exterior block face.
 ROOF_SLOPE = 2 / 12
 S_WALL_CMU = 80.0       # 6'-8" = 10 courses at the S wall
-S_WALL_TIE = fi(1, 2 + 11 / 16) + 0.15   # 14.8375": clears L1 / L8 and the
-                                         # 12" min. beam over the W3-MB head (L7)
+S_WALL_TIE = fi(1, 2 + 11 / 16) + 0.15 + 1.0   # 15.8375": clears L1 / L8 and
+                                         # the 12" min. beam over the W3-MB head
+                                         # (L7); +1" (Dec 19) raises the whole
+                                         # tie-beam top / roof plane 1"
 TIE_MIN = 12.0          # CIP tie beam, minimum depth everywhere
-# Roof panel, bottom to top (sits on the tie-beam top plane)
-ROOF_LAYERS = [('MgO board', 0.5), ('foam core', 6.0), ('plywood', 0.5)]
-ROOF_PANEL = sum(t for _, t in ROOF_LAYERS)        # 7"
+# Roof panel, bottom to top (sits on the tie-beam top plane): Innova MgO /
+# plywood structural insulated roof panel, 10-1/4" nominal (Dec 19; was a 7"
+# placeholder).  12 mm MgO interior face, EPS Type II (1.35 pcf, R-4.0/in)
+# core, 1/2" CDX plywood top: ~R-38 (FBC-EC 9th prescriptive ceiling, CZ2)
+# with the skins and air films; spans and splines per the panel engineer
+# (cmu/NOTES.md, A-103).
+ROOF_LAYERS = [('MgO 12 mm', 0.47), ('EPS II core', 9.28), ('CDX plywood', 0.5)]
+ROOF_PANEL = sum(t for _, t in ROOF_LAYERS)        # 10.25"
 ROOF_SEAM = 1.5         # standing-seam metal on top (seam height, assumed)
 ROOF_OVERHANG = 12.0    # past the stucco face, everywhere except:
 # Straight roof edges (offset line A extended to meet offset line B, skipping
@@ -210,11 +222,14 @@ OPENINGS = [
                    '6\'-0" -> 5\'-4": 8" more wall on the west side'),
     Opening('D1', 'N', 'start', fi(8, 0), fi(4, 0), kind='door', sill=0, head=80,
             label='D1 entry', hand='LH', swing='in', leaf=fi(3, 6),
-            cast=(2.0, 1.5),
+            cast=(2.0, 1.5), pier=(fi(1, 4), 0.0),
             note='4\'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east '
                  '(hinge side, hinges on the pour face) -> 44.5" RO for a 42" '
-                 'door; insulation and stucco run across the pours',
-            change='3\'-6" RO -> 4\'-0" masonry / 3\'-8 1/2" RO, cast jambs'),
+                 'door; the 16" block pier to W1 and the 2" west pour are one '
+                 '18" poured pier (W1 RO to D1 RO); insulation and stucco run '
+                 'across the pours',
+            change='3\'-6" RO -> 4\'-0" masonry / 3\'-8 1/2" RO, cast jambs; '
+                   '18" poured pier W1 / D1 (same ROs)'),
     Opening('RW1', 'B', 'center', 0, 24, kind='round', label='24" round fixed',
             high=24,
             note='centered on flat; high: top ~12-16" below interior ceiling; '
@@ -250,9 +265,12 @@ OPENINGS = [
     Opening('ERV-IN', 'E', 'end', 20, 6, kind='penetration',
             label='ERV inlet', note='east end of bedroom closet; size TBD',
             change='new'),
-    Opening('ERV-OUT', 'S2', 'center', 0, 6, kind='penetration',
-            label='ERV exhaust', note='midpoint of S2 (closet south wall); size TBD',
-            change='new'),
+    # exhaust: the first block centre SW of the S2 midpoint at >= 10'-0"
+    # (plan) from ERV-IN, FBC-R M1504.3 (s 120 of 192: 10'-2" from ERV-IN)
+    Opening('ERV-OUT', 'S2', 'center', 24, 6, kind='penetration',
+            label='ERV exhaust', note='centred on a block, 2\'-0" SW of the S2 '
+                                      'midpoint: >= 10\'-0" from ERV-IN; size TBD',
+            change='new; moved 24" SW for the 10\' intake separation'),
     # appliance vents, centred behind the dryer (course 2) and the range
     # (course 10); size TBD
     Opening('DRYER-VENT', 'W', 'start', 128 - 3, 6, kind='penetration',
@@ -283,34 +301,62 @@ WALL_ITEMS = [
 # polyline from its first point.
 # Everything east of the half bath has been moved +4" in x (NT 5'-8" -> 6'-0").
 # --------------------------------------------------------------------------
-T6, T4 = 5.5, 3.5     # 2x6 and 2x4 partitions
+# finished thickness: 2x6 / 2x4 studs + PLY_T plywood each face
+T6, T4 = 5.5 + 2 * PLY_T, 3.5 + 2 * PLY_T
+KIT_Y, MB_Y = 149.25, 107.75          # kitchen / laundry, master bath N walls
+# living / bedroom wall: start and direction (30 deg).  The kitchen wall runs
+# east until its living (north) face meets this wall's living face.
+LV_P0, LV_U = (232.817, 149.618), (math.cos(math.radians(30)), math.sin(math.radians(30)))
+_lam = (KIT_Y + T6 / 2 - (LV_P0[1] + LV_U[0] * T6 / 2)) / LV_U[1]
+KIT_E = LV_P0[0] - LV_U[1] * T6 / 2 + LV_U[0] * _lam
+# master bath stub: bath face flush with the NE wall's skim face (x 208)
+MB_X = 208.0 + INT_SKIM - T6 / 2
+# Partitions butting another partition end on its finish (plywood) face.
 PARTITIONS = [
-    Partition('P-OFF-N', [(8, 106.75), (128, 106.75)], T6,
+    Partition('P-OFF-N', [(8, 106.75), (130.75 - T6 / 2, 106.75)], T6,
               doors=[(41.5, 78.5)], note='office / laundry'),
-    Partition('P-HALL-E', [(130.75, 96), (130.75, 146.5)], T6, status='changed',
+    Partition('P-HALL-E', [(130.75, 96), (130.75, KIT_Y - T6 / 2)], T6, status='changed',
               note='starts at notch wall interior face, now 2" further north'),
-    Partition('P-KIT-S', [(8, 149.25), (231.442, 149.25)], T6,
+    Partition('P-KIT-S', [(8, KIT_Y), (KIT_E, KIT_Y)], T6,
               doors=[(41.5, 78.5), (155, 192)], note='kitchen / laundry, half bath'),
-    Partition('P-HB-E', [(226.25, 110.5), (226.25, 146.5)], T6, status='changed',
+    Partition('P-HB-E', [(226.25, MB_Y + T6 / 2), (226.25, KIT_Y - T6 / 2)], T6,
+              status='changed',
               note='half bath east wall, +4" east'),
-    Partition('P-MB-N', [(205.25, 96), (205.25, 107.75), (251.557, 107.75),
-                         (316.362, -4.452)], T6, doors=[(105.83, 142.83)],
+    Partition('P-MB-N', [(MB_X, 96), (MB_X, MB_Y), (251.557, MB_Y),
+                         (316.362, -4.452)], T6,
+              doors=[(105.83 + 205.25 - MB_X, 142.83 + 205.25 - MB_X)],
               status='changed', note='stub 8" west with NE (bath face flush with '
                                      'the NE inside face, x 208); N leg longer, '
                                      'bath/bedroom leg and its door unmoved; ends at '
                                      'the S2 interior face'),
-    Partition('P-LV-BR', [(232.817, 149.618), (366.041, 226.532)], T6,
+    Partition('P-LV-BR', [LV_P0, (366.041, 226.532)], T6,
               doors=[(4.30, 41.30)], note='living / bedroom'),
-    Partition('P-CLO', [(438.810, 100.535), (303.882, 22.643)], T4,
-              doors=[(11.4, 72.4), (83.4, 144.4)], status='changed',
+    # (its W end on the bath wall's bedroom plywood face, doors centred)
+    Partition('P-CLO', [(438.810, 100.535),
+                        (303.882 + 0.5 * math.cos(math.radians(30)),
+                         22.643 + 0.5 * math.sin(math.radians(30)))], T4,
+              doors=[(11.15, 72.15), (83.15, 144.15)], status='changed',
               note='bedroom closet front; follows S2 and E (N 12\'-8" moved them), '
                    'doors centered'),
-    Partition('P-WH', [(8, 322.75), (40, 322.75)], T6, status='changed',
+    # studs inset so the kitchen plywood face is flush with the N wall's
+    # skim-coat face (y 320 - INT_SKIM)
+    Partition('P-WH', [(8, 320 - INT_SKIM + T6 / 2), (40, 320 - INT_SKIM + T6 / 2)],
+              T6, status='changed',
               note='WH enclosure: square end against the new block return WR; '
-                   '2x6, kitchen face kept on the N wall inside face (y 320)'),
+                   '2x6, kitchen plywood face flush with the N wall skim face; '
+                   'removable plywood panel for WH access (kitchen side)'),
     Partition('P-KIT-W', [(9.75, 152.5), (9.75, 320.5)], T4, status='removed',
               note='3.5" wall behind kitchen deleted: exposed pipes/conduit'),
 ]
+
+# Interior LOAD-BEARING partitions (roof mid-span support), in order along
+# one continuous bearing line W wall -> E wall: kitchen / laundry + half bath,
+# then living / bedroom.  Each gets a thickened-slab footing BEARING_FTG_W
+# wide x BEARING_FTG_D deep (below the slab underside), centred under the
+# wall and tied into the perimeter footing at both ends (A-102).  Doors in
+# them need headers (see the A-102 notes).
+BEARING_WALLS = ('P-KIT-S', 'P-LV-BR')
+BEARING_FTG_W, BEARING_FTG_D = 16.0, 12.0
 
 # TEMPORARY marks on the rooms view: circles of diameter d tangent to the
 # room-side faces of two partition legs (partition id, leg index along pts).
@@ -350,15 +396,15 @@ EXTRA_DIMS = [
 DIM_X_W = 93.89       # office / laundry / kitchen N-S dimensions line up here
 # living (middle of B, parallel to E), bedroom and closet depth dimensions on
 # one line: its coordinate along the 30 deg room axis (B middle = (252, 360))
-DIM_30_E = 252 * math.cos(math.radians(30)) + 360 * math.sin(math.radians(30))
+DIM_30_E = 252 * math.cos(math.radians(30)) + (360 - INT_SKIM) * math.sin(math.radians(30))
 # bedroom width on the same line as the master bath width (middle of A7's
 # inside face, parallel to S2): its coordinate across the 30 deg room axis
-DIM_30_N = -70.393
+DIM_30_N = -70.4116        # (-70.393 before the 1/4" skim coat)
 ROOMS = [
     Room('OFFICE', 64, 52, d_at=DIM_X_W), Room('LAUNDRY', 68, 128, d_at=DIM_X_W),
     Room('HALF BATH', 178, 128, d_at=137),
     Room('KITCHEN', 66, 236, dims='d', d_at=DIM_X_W), Room('LIVING', 256, 290, d_at=226.25, w_at=250.42), Room('BEDROOM', 309.1, 131.3, 30, d_at=DIM_30_E, w_at=DIM_30_N),
-    Room('CLOSET', 340.7, 21.9, 30, dims='d', d_at=DIM_30_E, rot=True), Room('MASTER BATH', 255, 31, dims=''), Room('WH', 24, 340),
+    Room('CLOSET', 378.35, 43.64, 30, dims='d', d_at=DIM_30_E, rot=True), Room('MASTER BATH', 255, 31, dims=''), Room('WH', 24, 340),
     Room('(ext. notch)', 172, 22),
 ]
 
@@ -402,6 +448,10 @@ SOFA_BACK = (196.0 + SOFA_SLIDE * math.sin(math.radians(30))
              - SOFA_BACKOFF * math.sin(math.radians(30)))
 SOFA_AT = (SOFA_BACK[0] + math.cos(math.radians(30)) * SOFA_D / 2,
            SOFA_BACK[1] + math.sin(math.radians(30)) * SOFA_D / 2)
+# master bath toilet: s along S2 (its centreline 18" from the bath face of
+# P-MB-N leg 2) and the gap behind it (back of tank to the S2 skim face)
+MB_TOILET_S = 188.0
+MB_TOILET_GAP = 2.0 + 1 / 16
 FIXTURES = [
     # kitchen (A700's kitchen is also 14'-0" N-S: same fit, from the west
     # block face, the 3.5" furring wall P-KIT-W being gone)
@@ -470,16 +520,18 @@ FIXTURES = [
     dict(kind='toilet', at=('part', 'P-HB-E', 18, 'L'), w=19, d=28),
     # master bath: curbless shower in the north end (edge line from the NE
     # face to the bath / bedroom wall, as A700), lav on BD's 40" pier,
-    # toilet on S2 (centre 15" from the bath / bedroom wall face)
+    # toilet on S2: centre 18" from the bath face of the bath / closet wall
+    # (P-MB-N leg 2), held MB_TOILET_GAP off the S2 finish face so its back
+    # SW corner clears the A6 curve by 1" (cmu/NOTES.md)
     # drain: 3" wide trench unit, 3" south of the bath N wall face (y 105:
     # P-MB-N leg 1), from the NE face (x 208) to the bath face of the bath /
     # bedroom wall (P-MB-N leg 2, side R) at the trench's north edge
-    dict(kind='shower', pts=[(208, 50.4), (240.6, 50.4), (271.6, 67.6)],
-         trench=dict(north=105.0, off=3.0, w=3.0, west=208.0,
+    dict(kind='shower', pts=[(208.0 + INT_SKIM, 50.4), (240.6, 50.4), (271.14, 67.345)],
+         trench=dict(north=MB_Y - T6 / 2, off=3.0, w=3.0, west=208.0 + INT_SKIM,
                      east=('P-MB-N', 2, 'R')),
          label='SHOWER', label_at=(234, 78)),
     dict(kind='lav', at=('run', 'BD', BD_LEN - 20), w=22, d=18),   # mid 40" pier
-    dict(kind='toilet', at=('run', 'S2', 184.5), w=19, d=28),
+    dict(kind='toilet', at=('run', 'S2', MB_TOILET_S, MB_TOILET_GAP), w=19, d=28),
     # office
     dict(kind='desk', at=('run', 'S', 68), w=84, d=30),
     dict(kind='deskchair', at=('xy', 68, 52), face=-90, w=24, d=24),

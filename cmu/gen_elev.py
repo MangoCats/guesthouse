@@ -122,6 +122,8 @@ def joint_holes(m, lid):
                 and o.head is not None):
             j0, j1 = m.op_s[o.id]
             holes.append((j0, j1, o.sill or 0.0, o.head))
+            for a, b in m.cip_s[o.id]:          # poured piers: no block joints
+                holes.append((a, b, 0.0, o.head))
             if m.has_lintel(o):
                 b = design.LINTEL_BEARING
                 holes.append((j0 - b, j1 + b, o.head, o.head + design.LINTEL_H))
@@ -411,12 +413,11 @@ def draw_facet(sh: Sheet, v: View, f):
             continue
         rect = [P(r0, sill), P(r1, sill), P(r1, head), P(r0, head)]
         sh.poly(rect, fill='#fff', stroke=col, sw=1.0 if o.high else 0.8)
-        if o.cast[0] or o.cast[1]:
-            j0, j1 = m.op_s[o.id]
-            for a, b in ((j0, r0), (r1, j1)):
-                if b - a > 1e-6:
-                    sh.poly([P(a, 0), P(b, 0), P(b, head), P(a, head)],
-                            fill=C_CIP, stroke='#555', sw=0.4)
+        for a, b in m.cip_s[o.id]:          # piers + jamb pours, floor up
+            top = head if (r0 - 1e-6 <= a and b <= r1 + 1e-6) or \
+                (a < r0 < b) or (a < r1 < b) else o.head
+            sh.poly([P(a, 0), P(b, 0), P(b, top), P(a, top)],
+                    fill=C_CIP, stroke='#555', sw=0.4)
         if o.kind == 'window' and not o.high and (r1 - r0) > 48:
             mid = (r0 + r1) / 2
             sh.line([P(mid, sill), P(mid, head)], stroke=col, sw=0.5)

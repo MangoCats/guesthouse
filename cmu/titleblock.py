@@ -572,6 +572,10 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1'):
                        color=BLACK, fill=BLACK, width=0.6)
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
     scale_bar(pen, x, y, gen_cmu.S * k, 10)
+    if sh['overflow']:              # strip full: the rest along the bottom
+        rest = notes_block(pen, fitz.Rect(d.x0 + 200 * U, d.y1 - 40 * U, d.x1 - g,
+                                          d.y1 - g), sh['overflow'], cols=2)
+        assert not rest, rest
     return doc
 
 
@@ -618,13 +622,24 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
                 f'Outside to outside: {gen_cmu.fmt_fi(x1 - x0)} E-W, '
                 f'{gen_cmu.fmt_fi(y1 - y0)} N-S.',
                 'Dowels, bars and stem per the IFP foundation details.']),
+            ('BEARING WALLS', [
+                'Kitchen / laundry + half bath wall (P-KIT-S) and living / bedroom '
+                'wall (P-LV-BR) are LOAD-BEARING (roof panel mid-span support), one '
+                'continuous line W wall to E wall.',
+                f'Thickened slab under them: {design.BEARING_FTG_W:g}" wide x '
+                f'{design.BEARING_FTG_D:g}" deep below the slab, 2-#5 continuous, '
+                '#5 L-bars lapped into the perimeter footing at both ends; EOR to '
+                'confirm for the roof reaction.',
+                '2x6 studs @ 16" o.c., double top plate; headers (2-2x10 min., '
+                'EOR) over the laundry, half bath and bedroom doors; PT sill plate '
+                'anchored to the thickened slab; studs aligned under the panel '
+                'splines / beam.']),
             ('COURSE 2', [
                 'Even courses: a run STARTING at a corner passes through '
                 f'(reversed at {", ".join(c.id for c in design.CHAIN if getattr(c, "flip", False))}). '
                 'Wall labels give each run\'s block count.']),
             ('NOTES', ['Plan north is sheet up, not true north.',
-                       'ANSI C sheet; prints on 11x17 at 64.7%: use the scale bar.',
-                       'Text under 8 pt printed on 11x17 is set to 8 pt.'])])
+                       'ANSI C sheet; prints on 11x17 at 64.7%: use the scale bar.'])])
     page, pen = sh['page'], sh['pen']
     d = sh['draw']
     g = 6 * U
@@ -637,6 +652,10 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
                        color=BLACK, fill=BLACK, width=0.6)
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
     scale_bar(pen, x, y, gen_cmu.S * k, 10)
+    if sh['overflow']:              # strip full: the rest along the bottom
+        rest = notes_block(pen, fitz.Rect(d.x0 + 200 * U, d.y1 - 70 * U, d.x1 - g,
+                                          d.y1 - g), sh['overflow'], cols=3)
+        assert not rest, rest
     return doc
 
 
@@ -660,8 +679,17 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
                      fmt_fi(z + d.ROOF_PANEL + d.ROOF_SEAM)))
         eaves.append(f'{rid} {desc.split(" eave")[0].replace(" / ", "/")}')
     A = gen_roof.poly_area(ring) / 144
+    panel = [
+                'Innova MgO / plywood SIP, 10-1/4": 12 mm MgO (interior) + 9-1/4" '
+                'EPS II + 1/2" CDX, FL 16979 (confirm); about R-38 / U-0.028: meets '
+                'FBC-EC 9th Ed. CZ2 ceiling U-0.030.',
+                'Clear span up to 17\'-7" (kitchen / living: bearing line A-102 to the N '
+                'wall face): span, splines and '
+                'tie-beam uplift by Innova engineering + EOR (no published tables). '
+                'Aluminum beam (~10") across the notch, office S face to BD: '
+                'planned, not drawn. MgO face: no NFPA 275 listing found; add 1/2" '
+                'gypsum or get one (R316.4).']
     f = math.sqrt(1 + d.ROOF_SLOPE ** 2)
-    build = ' + '.join(f'{t:g}" {n}' for n, t in d.ROOF_LAYERS)
     today = datetime.date.today().isoformat()
     sh = new_sheet(doc, dict(
         sheet_title='ROOF PLAN', sheet_sub='CMU ADU, view from above the roof',
@@ -673,7 +701,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
         notes=[
             ('ROOF', [f'{d.ROOF_SLOPE * 12:g}:12 monoslope, down to plan south; '
                       f'{A:.1f} SF plan, {A * f:.1f} SF on the slope.',
-                      f'Panel {build} = {d.ROOF_PANEL:g}"; standing-seam metal '
+                      f'Panel {d.ROOF_PANEL:g}" (ROOF PANEL); standing-seam metal '
                       f'(~{d.ROOF_SEAM:g}" seams, drawn @ {gen_roof.SEAM_OC:g}" o.c.).',
                       f'Overhang {d.ROOF_OVERHANG:g}" past the stucco face; S edge '
                       'runs over to the BD eave line (roofs the notch); sharp eave '
@@ -699,6 +727,10 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
     kk = gen_roof.K * k
     scale_bar(pen, x, y, kk, 10)
+    rest = notes_block(pen, fitz.Rect(dr.x1 - 160 * U, dr.y0 + 72 * U, dr.x1 - 24 * U,
+                                      dr.y0 + 262 * U), [('ROOF PANEL', panel)])
+    assert not rest, rest
+    assert not sh['overflow'], sh['overflow']        # strip notes must all fit
     return doc
 
 
@@ -846,21 +878,33 @@ _OLD = ('cmu_rooms_ansic.pdf', 'cmu_elevations_ansic.pdf',
 
 
 def write_set(m, path):
-    """All ANSI C drawing sheets as pages of one PDF, in sheet order:
-    A-101 rooms plan, A-102 course 2 + footing, A-103 roof plan, A-200
-    elevations (all four), A-201..A-204; then the furnished plan A-104 as
+    """All ANSI C drawing sheets as pages of one PDF, in sheet order
+    (gen_sheets.SHEETS): G-001 cover, A-101 rooms plan, A-102 course 2 +
+    footing, A-103 roof plan, A-200 elevations (all four), A-201..A-204,
+    A-501 shower, A-502 grab-bar blocking, A-601 schedule, M-101 ERV, M-102
+    mini-split, E-101 electrical; then the furnished plan A-104 as
     "Supplement 1" and the stake tape distances A-105 as "Supplement 2"
     (both outside the n OF N numbering)."""
     import gen_elev
-    n = 8
+    import gen_sheets as gs
+    n = len(gs.SHEETS)
+    of = lambda i: f'{i} OF {n}'
     doc = fitz.open()
-    write_rooms_sheet(m, doc, f'1 OF {n}')
-    write_course2_sheet(m, doc, f'2 OF {n}')
-    write_roof_sheet(m, doc, f'3 OF {n}')
-    gen_elev.write_ansic(m, doc, lambda i: f'{i + 4} OF {n}')
+    sheets = [gs.write_cover(m, doc, of(1))]
+    write_rooms_sheet(m, doc, of(2))
+    write_course2_sheet(m, doc, of(3))
+    write_roof_sheet(m, doc, of(4))
+    gen_elev.write_ansic(m, doc, lambda i: of(i + 5))
+    for i, w in enumerate((gs.write_shower, gs.write_grab_bars, gs.write_schedule,
+                           gs.write_erv, gs.write_minisplit, gs.write_electrical)):
+        sheets.append(w(m, doc, of(10 + i)))
+    for sh in sheets:                   # strip notes that did not fit were placed
+        assert not sh['overflow'], sh['overflow']
     write_furnished_sheet(m, doc, 'Supplement 1')     # not counted in n OF N
     write_tape_sheet(m, doc, 'Supplement 2')
     assert len(doc) == n + 2
+    for pg, (no, _) in zip(doc, gs.SHEETS):
+        assert no in pg.get_text().replace('\xad', '-'), (no, pg.number)
     return save(doc, path)
 
 

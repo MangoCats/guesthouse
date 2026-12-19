@@ -62,7 +62,8 @@ def frame(m: Model, fx):
         return add((a[1], a[2]), f, -fx['d'] / 2), f
     if a[0] == 'run':
         g = m.geo[a[1]]
-        return m.pt(a[1], a[2], m.t), g['n']
+        gap = a[3] if len(a) > 3 else 0.0         # held off the finish face
+        return m.pt(a[1], a[2], m.t_in + gap), g['n']
     if a[0] == 'part':
         p = part_by_id(a[1])
         c, u = part_at(p, a[2])

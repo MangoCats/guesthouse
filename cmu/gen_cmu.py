@@ -34,6 +34,7 @@ C_LINTEL = '#1f5fa8'
 C_FULL, C_HALF, C_CUT = '#d4d4d4', '#b9d3ea', '#f4a259'
 C_CIP = '#e8cf8f'
 C_CIP_LINE = '#9a6b12'
+C_PLY = '#d9b779'                # plywood skins on the stud partitions
 C_JOINT, JOINT_W = '#222', 0.7     # every block-end / piece-end line
 C_INSUL, C_STUCCO = '#f7c6d9', '#9e9e9e'
 
@@ -518,6 +519,13 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
             d += 'M' + ' L'.join(v.P(p) for p in ring) + ' Z '
         v.add(f'<path d="{d}" fill="{col}" fill-rule="evenodd" stroke="#555" '
               'stroke-width="0.5"/>')
+    # interior skim coat (inside the block face)
+    if m.t_in > t:
+        d = ''
+        for ring in (offset_outline(m, t), offset_outline(m, m.t_in)):
+            d += 'M' + ' L'.join(v.P(p) for p in ring) + ' Z '
+        v.add(f'<path d="{d}" fill="{C_STUCCO}" fill-rule="evenodd" stroke="#555" '
+              'stroke-width="0.3"/>')
 
     # Wall pieces: fills first (no outlines), then the wall faces, then every
     # transverse end line (block / block, block / CIP, CIP / curve) drawn
@@ -676,6 +684,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
         draw_temp_circles(v, m)
     if footing_dims:
         draw_footing_dims(v, m)
+        draw_bearing_footing(v, m)
 
     # north arrow (plan north) and scale bar
     v.deco_from = len(v.out)          # letter sheet redraws these itself
@@ -728,6 +737,74 @@ def footing_extents(m: Model):
     ring = offset_outline(m, -fo)
     xs, ys = [p[0] for p in ring], [p[1] for p in ring]
     return min(xs), min(ys), max(xs), max(ys)
+
+
+def bearing_line(m: Model):
+    """Centreline of the interior bearing-wall footing: the BEARING_WALLS
+    partitions chained (corners at the intersections of consecutive legs),
+    each end run on from the block face to the perimeter footing's inside
+    edge (they meet the block square)."""
+    ids = getattr(design, 'BEARING_WALLS', ())
+    if not ids:
+        return []
+    by = {p.id: p for p in design.PARTITIONS}
+    legs = []
+    for pid in ids:
+        pts = by[pid].pts
+        legs += list(zip(pts[:-1], pts[1:]))
+    out = [legs[0][0]]
+    for (a, b), (c, d) in zip(legs, legs[1:]):
+        out.append(_line_x(a, (b[0] - a[0], b[1] - a[1]), c, (d[0] - c[0], d[1] - c[1]))
+                   if math.dist(b, c) > 1e-6 else b)
+    out.append(legs[-1][1])
+    fo = (design.FOOTING_W - m.t) / 2
+    for i, j in ((0, 1), (-1, -2)):
+        u = (out[j][0] - out[i][0], out[j][1] - out[i][1])
+        L = math.hypot(*u)
+        out[i] = (out[i][0] + u[0] / L * fo, out[i][1] + u[1] / L * fo)
+    return out
+
+
+def offset_pline(pts, n):
+    """Polyline offset n to the left of its direction (mitred corners)."""
+    segs = []
+    for a, b in zip(pts, pts[1:]):
+        L = math.dist(a, b)
+        o = (-(b[1] - a[1]) / L * n, (b[0] - a[0]) / L * n)
+        segs.append(((a[0] + o[0], a[1] + o[1]), (b[0] + o[0], b[1] + o[1])))
+    out = [segs[0][0]]
+    for (a, b), (c, d) in zip(segs, segs[1:]):
+        out.append(_line_x(a, (b[0] - a[0], b[1] - a[1]), c, (d[0] - c[0], d[1] - c[1])))
+    out.append(segs[-1][1])
+    return out
+
+
+def draw_bearing_footing(v: Svg, m: Model, label: bool = True):
+    """Thickened-slab footing under the interior bearing walls: both edges
+    dashed (as the perimeter footing), width dimensioned, label."""
+    cl = bearing_line(m)
+    if not cl:
+        return
+    w = design.BEARING_FTG_W
+    for n in (w / 2, -w / 2):
+        v.pline(offset_pline(cl, n), stroke='#555', sw=1.1,
+                extra='stroke-dasharray="8 5"')
+    if label:
+        a, b = cl[0], cl[1]
+        L = math.dist(a, b)
+        u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+        nrm = (-u[1], u[0])
+        p = add(a, u, 150)
+        dim_line(v, add(p, nrm, -w / 2), add(p, nrm, w / 2), (u[0] * 10, u[1] * 10),
+                 f'{w:g}"', size=12, ext=False)
+        c, d = cl[-2], cl[-1]
+        L = math.dist(c, d)
+        u = ((d[0] - c[0]) / L, (d[1] - c[1]) / L)
+        nrm = (-u[1], u[0])
+        v.text(add(add(c, u, L * 0.55), nrm, w / 2 + 9),
+               f'BEARING-WALL FOOTING {w:g}" x {design.BEARING_FTG_D:g}" (thickened slab)',
+               size=12, fill=C_FTG, weight='bold',
+               rot=upright(math.degrees(math.atan2(u[1], u[0]))))
 
 
 FOOTING_SECTION_AT = ('W', 100.0)   # run, s: where the typical width is dimensioned
@@ -961,9 +1038,15 @@ def draw_partition(v: Svg, p):
         elif getattr(v, 'part_tone', None):       # faded: one path, see below
             pass
         else:
+            ply = getattr(design, 'PLY_T', 0.0)
             v.pline(sub, stroke=style[0], sw=p.t * S,
                     extra='stroke-linejoin="miter" stroke-linecap="butt"')
-            v.pline(sub, stroke='#f4f4f4', sw=max(p.t * S - 1.6, 0.5),
+            if ply:                              # plywood skins, then the studs
+                v.pline(sub, stroke=C_PLY, sw=max(p.t * S - 1.2, 0.5),
+                        extra='stroke-linejoin="miter" stroke-linecap="butt"')
+                v.pline(sub, stroke='#888', sw=(p.t - 2 * ply) * S,
+                        extra='stroke-linejoin="miter" stroke-linecap="butt"')
+            v.pline(sub, stroke='#f4f4f4', sw=max((p.t - 2 * ply) * S - 0.8, 0.5),
                     extra='stroke-linejoin="miter" stroke-linecap="butt"')
     for d0, d1 in p.doors:
         a, b = at(d0), at(d1)
@@ -988,7 +1071,7 @@ def room_obstacles(m: Model):
     and both faces of every standing partition (door openings count as
     wall, so a room dimension never runs through a doorway)."""
     segs = []
-    ring = offset_outline(m, m.t)
+    ring = offset_outline(m, m.t_in)              # interior finish (skim) face
     segs += list(zip(ring, ring[1:] + ring[:1]))
     for p in design.PARTITIONS:
         if p.status == 'removed':
@@ -1039,7 +1122,7 @@ def room_dims(m: Model, lsize: float = 11):
     lines just off the room label: [(room, heading, p0, p1)].  Labels in
     parentheses (exterior) are skipped."""
     segs = room_obstacles(m)
-    ring = offset_outline(m, m.t)               # interior block face
+    ring = offset_outline(m, m.t_in)            # interior finish (skim) face
     out = []
     for r in design.ROOMS:
         if r.name.startswith('('):
@@ -1277,11 +1360,11 @@ def extra_dims(m: Model):
             a1 = math.atan2(g['p1'][1] - c[1], g['p1'][0] - c[0])
             da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
             am = a0 + da / 2
-            rr = g['rin'] if d['face'] == 'in' else g['r']
+            rr = g['rin'] - (m.t_in - m.t) if d['face'] == 'in' else g['r']
             starts = [(c[0] + rr * math.cos(am), c[1] + rr * math.sin(am))]
         elif 'run' in d:                # from the middle of a run's face
             g = m.geo[d['run']]
-            off = m.t if d['face'] == 'in' else 0.0
+            off = m.t_in if d['face'] == 'in' else 0.0
             starts = [((g['p0'][0] + g['p1'][0]) / 2 + g['n'][0] * off,
                        (g['p0'][1] + g['p1'][1]) / 2 + g['n'][1] * off)]
         elif 'part' in d:               # from the middle of a partition face
@@ -1294,14 +1377,15 @@ def extra_dims(m: Model):
             o = ops[d['opening']]
             r0, r1 = m.ro_s[o.id]
             starts = [m.pt(o.run, r0 if d['jamb'] == 'start' else r1,
-                           m.t if d['face'] == 'in' else 0.0)]
+                           m.t_in if d['face'] == 'in' else 0.0)]
         u = m.geo[d['parallel']]['u']
         best = None
         for p0 in starts:
             if isinstance(d['to'], str):            # interior face of a run
                 g = m.geo[d['to']]
-                tgt = [((g['p0'][0] + g['n'][0] * m.t, g['p0'][1] + g['n'][1] * m.t),
-                        (g['p1'][0] + g['n'][0] * m.t, g['p1'][1] + g['n'][1] * m.t))]
+                ti = m.t_in
+                tgt = [((g['p0'][0] + g['n'][0] * ti, g['p0'][1] + g['n'][1] * ti),
+                        (g['p1'][0] + g['n'][0] * ti, g['p1'][1] + g['n'][1] * ti))]
             else:                                   # near face of a partition leg
                 p = parts[d['to'][0]]
                 k = d['to'][1]
@@ -1331,7 +1415,7 @@ def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9):
     the other dimension lines (or past an indoor end when too short)."""
     rooms = {r.name: r for r in design.ROOMS}
     boxes = [label_box(r, lsize)[:4] for r in design.ROOMS]
-    ring = offset_outline(m, m.t)
+    ring = offset_outline(m, m.t_in)
     lines = [(a, b, axis, False, clip_out(a, b, label_box(rooms[name], lsize)[:4]))
              for name, axis, a, b in room_dims(m, lsize)]
     for a, b, h in extra_dims(m):
@@ -1378,9 +1462,11 @@ def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9):
                 mid = (e[0] + sg * u[0] * (tl / 2 + 3), e[1] + sg * u[1] * (tl / 2 + 3))
                 far = (e[0] + sg * u[0] * (tl + 3), e[1] + sg * u[1] * (tl + 3))
                 if inside_ring(mid, ring) and inside_ring(far, ring):
+                    v.pline([e, (e[0] + sg * u[0] * 3, e[1] + sg * u[1] * 3)],
+                            stroke=C_ROOMDIM, sw=0.8)
                     break
-            v.pline([e, (e[0] + sg * u[0] * 3, e[1] + sg * u[1] * 3)],
-                    stroke=C_ROOMDIM, sw=0.8)
+            else:          # both ends outdoors (WH bulb): centred on the line
+                mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
         v.text(mid, txt, size=dsize, fill=C_ROOMDIM, rot=upright(axis),
                dy=-3, weight='bold', halo=True)
 
@@ -1432,17 +1518,17 @@ def draw_opening(v: Svg, m: Model, o, label: bool = True):
         # any cast jamb pour inside the masonry opening
         v.poly(band(m, lid, r0, r1, n_env - 0.3, 0.0), fill='#fff', stroke='none',
                sw=0)
-        v.poly(band(m, lid, j0, j1, 0.0, t), fill='#fff', stroke='none', sw=0)
-    for j, r in ((j0, r0), (j1, r1)):
+        v.poly(band(m, lid, j0, j1, 0.0, m.t_in + 0.2), fill='#fff', stroke='none',
+               sw=0)
+    for j, r in ((j0 - o.pier[0], r0), (j1 + o.pier[1], r1)):
         v.pline([m.pt(lid, r, n_env), m.pt(lid, r, 0.0)], stroke=col, sw=1.2,
                 extra=dash)
         v.pline([m.pt(lid, j, 0.0), m.pt(lid, j, t)], stroke=col, sw=1.2,
                 extra=dash)
-    # cast jamb pours inside the masonry opening
-    for a, b in ((j0, j0 + o.cast[0]), (j1 - o.cast[1], j1)):
-        if b - a > 1e-6:
-            v.poly(band(m, lid, a, b), fill=getattr(v, 'one_fill', None) or C_CIP,
-                   stroke='#000', sw=0.9)
+    # poured concrete: piers outside + jamb pours inside the masonry opening
+    for a, b in m.cip_s[o.id]:
+        v.poly(band(m, lid, a, b), fill=getattr(v, 'one_fill', None) or C_CIP,
+               stroke='#000', sw=0.9)
     j0, j1 = m.ro_s[o.id]
     if o.kind in ('window', 'round'):
         for n in (t / 2 - 1, t / 2 + 1):
@@ -1461,6 +1547,11 @@ def draw_opening(v: Svg, m: Model, o, label: bool = True):
               f'{o.hand} {o.swing}swing'
     mo = (f' (MO {fmt_fi(o.width)}, cast {o.cast[0]:g}+{o.cast[1]:g})'
           if any(o.cast) else '')
+    if any(o.pier):
+        mo = ' (' + ', '.join(f'{a + c:g}" poured pier {side}' for a, c, side in
+                              ((o.pier[0], o.cast[0], 'W' if lid == 'N' else 'start'),
+                               (o.pier[1], o.cast[1], 'E' if lid == 'N' else 'end'))
+                              if a) + ')'
     lbl = f'{o.label}  {fmt_fi(o.ro)}{mo}{hs}' + ('  Δ' if o.change and v.marks else '')
     n_lbl = t + 10 if o.kind != 'door' else (t + 10 if o.swing == 'out' else -44)
     if o.high and o.kind != 'round':      # overhead: compact, further inside

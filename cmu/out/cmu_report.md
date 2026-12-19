@@ -20,7 +20,7 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 |---|---|---|---|---|---|---|---|
 | W | West wall (office / laundry / kitchen) | 28'-8" | 43.000 | 16/1/0 | 15/4/0 | - |  |
 | WR | WH bulb return (block) | 1'-4" | 2.000 | 1/0/0 | 1/1/0 | - | new: replaces the R16 curve K3-K5 with a square block corner |
-| N | North wall (W1 + front door D1) | 12'-8" | 19.000 | 1/4/0 | 3/0/0 | - | 10'-10" -> 12'-8" (19 modules): starts at the new square corner; +6" for the 4'-0" D1 |
+| N | North wall (W1 + front door D1) | 12'-8" | 19.000 | 1/2/0 | 2/0/0 | - | 10'-10" -> 12'-8" (19 modules): starts at the new square corner; +6" for the 4'-0" D1 |
 | NB | NE bump west return (block) | 1'-4" | 2.000 | 1/1/0 | 1/0/0 | - | new: replaces the R16 curve K5-K7 with a square block corner |
 | B | NE bump flat (block; round window RW1 above) | 4'-8" | 7.000 | 3/1/0 | 3/1/0 | - | PDF 3'-10 1/16" CIP -> 4'-8" CMU (+4" E shift, +16" A4 moved W, A5 R24, +1/4" to module, -8" for the wider D1) |
 | E | East wall (living / bedroom) | 27'-4" | 41.000 | 10/3/0 | 10/2/0 | - |  |
@@ -38,7 +38,7 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 | W3-OW | W | W3 office W | 2'-8" | 3'-4" - 6'-0" | 24 | 80.0 | RO 3'-0" -> 2'-8"; 3'-2" -> 3'-4" from S block face |  |
 | W3-K | W | W3 kitchen | 3'-4" | 17'-4" - 20'-8" | 48 | 80.0 | RO 3'-0" -> 3'-4"; 11'-8" -> 11'-4" above office window |  |
 | W1 | N | W1 | 5'-4" | 1'-4" - 6'-8" | 40 | 80.0 | RO sill 40" AFF; add counter; 8" west (16" pier to D1); 6'-0" -> 5'-4": 8" more wall on the west side | 24" deep counter, top @ 42" AFF, 2" inside interior face |
-| D1 | N | D1 entry | 3'-8 1/2" (masonry 4'-0", cast jambs 2" + 1.5") | 8'-0" - 12'-0" | 0 | 82.5 | 3'-6" RO -> 4'-0" masonry / 3'-8 1/2" RO, cast jambs | 4'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east (hinge side, hinges on the pour face) -> 44.5" RO for a 42" door; insulation and stucco run across the pours |
+| D1 | N | D1 entry | 3'-8 1/2" (masonry 4'-0", cast jambs 2" + 1.5") | 8'-0" - 12'-0" | 0 | 82.5 | 3'-6" RO -> 4'-0" masonry / 3'-8 1/2" RO, cast jambs; 18" poured pier W1 / D1 (same ROs) | 4'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east (hinge side, hinges on the pour face) -> 44.5" RO for a 42" door; the 16" block pier to W1 and the 2" west pour are one 18" poured pier (W1 RO to D1 RO); insulation and stucco run across the pours |
 | RW1 | B | 24" round fixed | 2'-0" | 1'-4" - 3'-4" | 120.0 | 144.0 | new | centered on flat; high: top ~12-16" below interior ceiling; block wall now: opening + support detailed at its elevation |
 | W2-BR | E | W2 bedroom | 6'-0" | 14'-8" - 20'-8" | 24 | 80.0 | 6'-9" -> 6'-8" from S block face |  |
 | W2-LV | E | W2 living | 6'-0" | 1'-4" - 7'-4" | 24 | 80.0 | 8'-0 1/2" -> 7'-4" from bedroom window |  |
@@ -49,7 +49,7 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 | HW3 | N | HW3 high | 2'-0" | 9'-4" - 11'-4" | 112.0 | 136.0 | new: high window |  |
 | HW4 | W | HW4 high | 2'-0" | 23'-4" - 25'-4" | 104.0 | 128.0 | new: high window | kitchen, north end |
 | ERV-IN | E | ERV inlet | 0'-6" | 25'-2" - 25'-8" |  |  | new | east end of bedroom closet; size TBD |
-| ERV-OUT | S2 | ERV exhaust | 0'-6" | 7'-9" - 8'-3" |  |  | new | midpoint of S2 (closet south wall); size TBD |
+| ERV-OUT | S2 | ERV exhaust | 0'-6" | 9'-9" - 10'-3" |  |  | new; moved 24" SW for the 10' intake separation | centred on a block, 2'-0" SW of the S2 midpoint: >= 10'-0" from ERV-IN; size TBD |
 | DRYER-VENT | W |  | 0'-6" | 10'-5" - 10'-11" |  |  | new | centred behind the dryer; size TBD |
 | RANGE-VENT | W |  | 0'-6" | 21'-6" - 22'-0" |  |  | new | centred behind the range; size TBD |
 
@@ -68,7 +68,7 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 | L5 | E | W2-LV | 7'-4" | 0'-8" - 8'-0" | 8" / 8" | 80" | 0" | 80" |  |
 | L6 | E | W2-BR | 7'-4" | 14'-0" - 21'-4" | 8" / 8" | 80" | 0" | 80" |  |
 | L8 | OE | D2-OE | 4'-0" | 0'-8" - 4'-8" | 8" / 8" | 80" | 2.5" | 82.5" |  |
-| L7 | BD | W3-MB | 2'-8" | 0'-8" - 3'-4" | - | - | 0" | 80" | no precast: CIP tie beam drops to the head, 12.00-15.33" deep, 0.00" under the 12" minimum |
+| L7 | BD | W3-MB | 2'-8" | 0'-8" - 3'-4" | - | - | 0" | 80" | no precast: CIP tie beam drops to the head, 13.00-16.33" deep |
 
 ## Stake-out points (exterior block face)
 

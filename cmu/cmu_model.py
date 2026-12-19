@@ -95,6 +95,11 @@ class Opening:
     # opening the courses are laid to; the frame rough opening is
     # width - cast[0] - cast[1].
     cast: tuple = (0.0, 0.0)
+    # poured-concrete piers OUTSIDE the masonry opening, (start-side,
+    # end-side) widths in run order: block replaced by a CIP pier from the
+    # floor to the head, continuous with that side's jamb pour.  The block
+    # courses stop at the pier; lintels bear on its top.
+    pier: tuple = (0.0, 0.0)
     # penetrations only: block course (1 = bottom) the round hole is centred
     # in; None = the top course, under the tie beam
     course: int | None = None
@@ -228,6 +233,8 @@ class Model:
     def __init__(self, design):
         self.d = design
         self.t = design.WALL_T
+        # interior finish face of the block / CIP walls (skim coat)
+        self.t_in = self.t + getattr(design, 'INT_SKIM', 0.0)
         self.chain = design.CHAIN
         self.by_id = {e.id: e for e in self.chain}
         self.lines = [e for e in self.chain if isinstance(e, Line)]
@@ -242,6 +249,11 @@ class Model:
         # frame rough opening along the run (inside any jamb pours)
         self.ro_s = {o.id: (s0 + o.cast[0], s1 - o.cast[1])
                      for o in self.openings for s0, s1 in [self.op_s[o.id]]}
+        # poured concrete at each opening, along the run: pier + jamb pour
+        self.cip_s = {o.id: [(a, b) for a, b in
+                             ((s0 - o.pier[0], s0 + o.cast[0]),
+                              (s1 - o.cast[1], s1 + o.pier[1])) if b - a > TOL]
+                      for o in self.openings for s0, s1 in [self.op_s[o.id]]}
         if hasattr(design, 'ROOF_SLOPE'):
             self.openings = [self._place_high(o) if o.high else o
                              for o in self.openings]
@@ -607,7 +619,8 @@ class Model:
                 lim.append(0.0 if end == 'start' else L)
                 kinds.append('jamb')
         splits = splits or self._splits_low
-        spans = sorted((self.op_s[o.id], o) for o in self.openings
+        spans = sorted(((self.op_s[o.id][0] - o.pier[0],
+                         self.op_s[o.id][1] + o.pier[1]), o) for o in self.openings
                        if o.run == ln.id and splits(o))
         bounds = [(lim[0], kinds[0])]
         for (j0, j1), o in spans:

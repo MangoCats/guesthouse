@@ -230,7 +230,8 @@ def test_bath_wall_rework():
     clo = next(p for p in design.PARTITIONS if p.id == 'P-CLO')
     Lc = math.dist(*clo.pts)
     assert Lc == pytest.approx(154.49 + 1.5 - 2 * math.cos(math.radians(30))
-                               + 1.5446, abs=0.02)   # N 12'-8"; bedroom 13'-0"
+                               + 1.5446 - 0.5, abs=0.02)   # N 12'-8"; bedroom
+    # 13'-0" stud to block; -1/2": its W end on the bath wall's plywood face
     assert clo.doors[0][0] == pytest.approx(Lc - clo.doors[-1][1], abs=0.02)
     # master bath window: the tie beam drops to its head (no precast)
     assert not any('W3-MB' in l['over'] for l in m.lintels)
@@ -264,14 +265,14 @@ def test_d1_cast_jambs():
 
 
 def test_roof_plane_and_high_windows():
-    """Tie-beam top = 6'-8" block + 14.8375" S-wall beam at the S wall's
+    """Tie-beam top = 6'-8" block + 15.8375" S-wall beam at the S wall's
     exterior block face, rising 2:12 to plan north; block stops a whole
     course under it with >= 12" of beam; high windows sit with their head at
     the block top."""
     m = Model(design)
-    assert design.S_WALL_TIE == pytest.approx(14 + 11 / 16 + 0.15)
-    assert m.tie_top(m.geo['S']['p0']) == pytest.approx(94.8375)
-    assert m.tie_top((0, 120)) == pytest.approx(114.8375)
+    assert design.S_WALL_TIE == pytest.approx(14 + 11 / 16 + 0.15 + 1.0)   # +1" Dec 19
+    assert m.tie_top(m.geo['S']['p0']) == pytest.approx(95.8375)
+    assert m.tie_top((0, 120)) == pytest.approx(115.8375)
     for ln in m.lines:
         if ln.mat != 'CMU':
             continue
@@ -295,14 +296,14 @@ def test_roof_plane_and_high_windows():
 
 def test_l8_tie_beam_clearance():
     """D2's precast lintel L8 (top 88"), 32" north of the S face: under a
-    12" min. beam its bottom may be 80 + 14.8375 - 12 + 32/6 = 88.17" ->
-    clears by 0.17" (as does L1)."""
+    12" min. beam its bottom may be 80 + 15.8375 - 12 + 32/6 = 89.17" ->
+    clears by 1.17" (as does L1), with the tie beam raised 1"."""
     m = Model(design)
     lt = {li['id']: li for li in m.lintels}
     l8 = next(li for li in m.lintels if 'D2-OE' in li['over'])
     assert l8['tie_clear'] == pytest.approx(80 + design.S_WALL_TIE - 12 + 32 / 6 - 88)
-    assert l8['tie_clear'] == pytest.approx(0.171, abs=0.001)
-    assert lt['L1']['tie_clear'] == pytest.approx(0.171, abs=0.001)
+    assert l8['tie_clear'] == pytest.approx(1.171, abs=0.001)
+    assert lt['L1']['tie_clear'] == pytest.approx(1.171, abs=0.001)
     assert [k for k, li in lt.items() if li['tie_clear'] < 0] == []
 
 
@@ -319,8 +320,8 @@ def test_l7_tie_beam_lintel():
     j0, j1 = m.op_s['W3-MB']
     assert (bl['s0'], bl['s1']) == (j0, j1)
     assert bl['depth'][0] == pytest.approx(m.tie_top(m.pt('BD', j0)) - 80)
-    assert bl['depth'] == (pytest.approx(12.00, abs=0.01),
-                           pytest.approx(15.33, abs=0.01))
+    assert bl['depth'] == (pytest.approx(13.00, abs=0.01),     # tie beam +1"
+                           pytest.approx(16.33, abs=0.01))
     assert bl['depth'][0] >= design.TIE_MIN - 1 / 64 and bl['short'] < 1 / 64  # 11.999" after BD 6'-8"
     assert not m.warnings
     w = next(o for o in m.openings if o.id == 'W3-MB')
@@ -338,8 +339,8 @@ def test_roof_heights_and_plan(tmp_path):
     (ph, zh, _), (pl, zl, _) = gen_elev.roof_extremes(m)
     off = design.INSUL_T + design.STUCCO_T + design.ROOF_OVERHANG
     assert ph[1] == pytest.approx(m.geo['B']['p0'][1] + off)
-    assert zh == pytest.approx(m.tie_top(ph) + 7 + design.ROOF_SEAM)
-    assert design.ROOF_PANEL == 7
+    assert zh == pytest.approx(m.tie_top(ph) + 10.25 + design.ROOF_SEAM)
+    assert design.ROOF_PANEL == pytest.approx(10.25)     # Innova 10-1/4" (dec19)
     assert zl == pytest.approx(min(m.tie_top(p) for p in roof_outline(m)))
     cs = gen_roof.corners(m)
     # sharp eave corners (ROOF_SHARP): six corners, no arcs; the low point is
@@ -469,16 +470,17 @@ def test_room_dimension_sheet():
     m = Model(design)
     dims = {(n, round(ax) % 180): math.dist(a, b)
             for n, ax, a, b in gen_cmu.room_dims(m)}
-    t, t6 = m.t, 5.5
-    # office: W / OE interior faces (8 .. 128); S face to P-OFF-N face
-    assert dims[('OFFICE', 0)] == pytest.approx(128 - 8)
+    t, t6, sk = m.t, design.T6, design.INT_SKIM
+    # office: W / OE interior skim faces (8.25 .. 127.75); S face to P-OFF-N
+    # plywood face
+    assert dims[('OFFICE', 0)] == pytest.approx(128 - 8 - 2 * sk)
     off_n = next(p for p in design.PARTITIONS if p.id == 'P-OFF-N')
-    assert dims[('OFFICE', 90)] == pytest.approx(off_n.pts[0][1] - t6 / 2 - 8,
+    assert dims[('OFFICE', 90)] == pytest.approx(off_n.pts[0][1] - t6 / 2 - 8 - sk,
                                                  abs=0.01)
     assert ('KITCHEN', 0) not in dims and ('KITCHEN', 90) in dims   # open plan
     assert ('(ext. notch)', 0) not in dims
     # closet depth: P-CLO face to the S2 interior face, square to the closet
-    assert dims[('CLOSET', 120)] == pytest.approx(28.0, abs=0.01)    # 2'-4" deep
+    assert dims[('CLOSET', 120)] == pytest.approx(27.25, abs=0.01)   # 2'-3 1/4" deep
     svg = gen_cmu.draw_plan_letter(m, 1, clean=True)
     full = gen_cmu.draw_plan_letter(m, 1)
     from html import escape
@@ -519,9 +521,10 @@ def test_partition_moves_dec17():
     import math
     P = {p.id: p for p in design.PARTITIONS}
     # WH wall later 2x6 (dec18), kitchen face held on the N wall inside face
-    assert P['P-WH'].pts[0][1] == P['P-WH'].pts[1][1] == 322.75
-    assert P['P-WH'].t == design.T6
-    assert P['P-WH'].pts[0][1] - P['P-WH'].t / 2 == 320.0
+    # studs inset (dec19): kitchen plywood face flush with the N wall skim face
+    assert P['P-WH'].pts[0][1] == P['P-WH'].pts[1][1] == 323.0
+    assert P['P-WH'].t == design.T6 == 6.5
+    assert P['P-WH'].pts[0][1] - P['P-WH'].t / 2 == 320.0 - design.INT_SKIM
     assert P['P-OFF-N'].pts[0][1] == 106.75
     assert P['P-KIT-S'].pts[0][1] == 149.25
     face_kit = 149.25 - P['P-KIT-S'].t / 2
@@ -557,14 +560,14 @@ def test_extra_dim_mb_window_to_closet_wall():
     m = Model(design)
     a, b, h = gen_cmu.extra_dims(m)[0]
     r0, _ = m.ro_s['W3-MB']
-    assert a == pytest.approx(m.pt('BD', r0, m.t))
+    assert a == pytest.approx(m.pt('BD', r0, m.t_in))
     u = m.geo['S2']['u']
     d = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
     assert abs(d[0] * u[1] - d[1] * u[0]) < 1e-9          # parallel to S2
     mb = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
     assert gen_cmu.seg_dist(b, mb.pts[2], mb.pts[3]) == pytest.approx(mb.t / 2)
     assert mb.pts[3][1] < b[1] < 23.9                     # the closet stretch
-    assert fmt_fi(math.dist(a, b)) == '3\'-4 5/16"'       # after A6 R24 / BD 6'-8"
+    assert fmt_fi(math.dist(a, b)) == '3\'-3 5/8"'        # finish faces (dec19)
 
 
 def test_bedroom_13ft():
@@ -576,7 +579,7 @@ def test_bedroom_13ft():
     m = Model(design)
     dims = {(n, round(ax) % 180): math.dist(a, b)
             for n, ax, a, b in gen_cmu.room_dims(m)}
-    assert dims[('BEDROOM', 30)] == pytest.approx(156, abs=0.02)
+    assert dims[('BEDROOM', 30)] == pytest.approx(156 - 0.75, abs=0.02)   # finishes
     # closet width (no longer dimensioned on the sheet): along 30 deg
     # through the closet label
     segs = gen_cmu.room_obstacles(m)
@@ -584,7 +587,7 @@ def test_bedroom_13ft():
     rc = next(r for r in design.ROOMS if r.name == 'CLOSET')
     w = (gen_cmu.ray_hit((rc.x, rc.y), u, segs)
          + gen_cmu.ray_hit((rc.x, rc.y), (-u[0], -u[1]), segs))
-    assert w == pytest.approx(156, abs=0.02)
+    assert w == pytest.approx(156 - 0.75, abs=0.02)
     clo = next(p for p in design.PARTITIONS if p.id == 'P-CLO')
     Lc = math.dist(*clo.pts)
     assert clo.doors[0][0] == pytest.approx(Lc - clo.doors[-1][1], abs=0.02)
@@ -603,16 +606,17 @@ def test_room_targets_dec17b():
     m = Model(design)
     dims = {(n, round(ax) % 180): math.dist(a, b)
             for n, ax, a, b in gen_cmu.room_dims(m)}
-    assert dims[('BEDROOM', 120)] == pytest.approx(141, abs=0.01)
-    assert dims[('LAUNDRY', 0)] == pytest.approx(120, abs=0.01)
-    assert dims[('HALF BATH', 0)] == pytest.approx(90, abs=0.01)
-    assert dims[('BEDROOM', 30)] == pytest.approx(156, abs=0.02)
-    assert dims[('CLOSET', 120)] == pytest.approx(28, abs=0.01)
+    # stud / block targets, less the finishes (1/2" plywood, 1/4" skim)
+    assert dims[('BEDROOM', 120)] == pytest.approx(141 - 1.0, abs=0.01)
+    assert dims[('LAUNDRY', 0)] == pytest.approx(120 - 0.75, abs=0.01)
+    assert dims[('HALF BATH', 0)] == pytest.approx(90 - 1.0, abs=0.01)
+    assert dims[('BEDROOM', 30)] == pytest.approx(156 - 0.75, abs=0.02)
+    assert dims[('CLOSET', 120)] == pytest.approx(28 - 0.75, abs=0.01)
     P = {p.id: p for p in design.PARTITIONS}
     kit, mb = P['P-KIT-S'], P['P-MB-N']
     face_kit = kit.pts[0][1] - kit.t / 2
     face_mb = mb.pts[1][1] + mb.t / 2
-    assert face_kit - face_mb == pytest.approx(36)
+    assert face_kit - face_mb == pytest.approx(36 - 1.0)
     assert P['P-OFF-N'].pts[-1][0] == P['P-HALL-E'].pts[0][0] - P['P-HALL-E'].t / 2
     # master bath door on the diagonal leg did not move
     a, b = mb.pts[2], mb.pts[3]
@@ -638,9 +642,9 @@ def test_living_ns_dim_b_to_half_bath_wall():
     assert a[1] == pytest.approx(kit.pts[0][1] + kit.t / 2)
     assert kit.pts[0][0] <= a[0] <= kit.pts[1][0]
     g = m.geo['B']
-    assert b[1] == pytest.approx(g['p0'][1] - m.t)
+    assert b[1] == pytest.approx(g['p0'][1] - m.t_in)
     assert g['p0'][0] <= b[0] <= g['p1'][0]
-    assert math.dist(a, b) == pytest.approx(208)
+    assert math.dist(a, b) == pytest.approx(208 - 0.75)
 
 
 def test_mb_width_from_a7_parallel_s2():
@@ -655,7 +659,7 @@ def test_mb_width_from_a7_parallel_s2():
     assert not any(k[0] == 'MASTER BATH' for k in keys)   # extra dims now
     a, b, h = gen_cmu.extra_dims(m)[1]
     g = m.geo['A7']
-    assert math.dist(a, g['c']) == pytest.approx(g['rin'])
+    assert math.dist(a, g['c']) == pytest.approx(g['rin'] - design.INT_SKIM)
     # the middle of the arc: equidistant from its two ends
     ra = lambda p: math.atan2(p[1] - g['c'][1], p[0] - g['c'][0])
     assert abs(ra(a) - ra(g['p0'])) == pytest.approx(
@@ -665,7 +669,7 @@ def test_mb_width_from_a7_parallel_s2():
     assert abs(d[0] * u[1] - d[1] * u[0]) < 1e-9          # parallel to S2
     mb = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
     assert gen_cmu.seg_dist(b, mb.pts[2], mb.pts[3]) == pytest.approx(mb.t / 2)
-    assert math.dist(a, b) == pytest.approx(67.625, abs=1 / 32)    # 5'-7 5/8"
+    assert math.dist(a, b) == pytest.approx(66.875, abs=1 / 32)    # 5'-6 7/8"
 
 
 def test_mb_stub_flush_and_depth_parallel_e():
@@ -677,20 +681,20 @@ def test_mb_stub_flush_and_depth_parallel_e():
     m = Model(design)
     mb = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
     assert mb.pts[0][0] == mb.pts[1][0]
-    assert mb.pts[0][0] + mb.t / 2 == pytest.approx(m.geo['NE']['p0'][0] + m.t)
+    assert mb.pts[0][0] + mb.t / 2 == pytest.approx(m.geo['NE']['p0'][0] + m.t_in)
     a, b, h = gen_cmu.extra_dims(m)[2]
     f0, f1 = gen_cmu.leg_face(mb, 1, 1)              # bath side of the N wall
-    assert f0 == pytest.approx((208, 105))
-    assert a == pytest.approx(((f0[0] + f1[0]) / 2, 105))
+    assert f0 == pytest.approx((208.25, 104.5))
+    assert a == pytest.approx(((f0[0] + f1[0]) / 2, 104.5))
     u = m.geo['E']['u']
     d = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
     assert abs(d[0] * u[1] - d[1] * u[0]) < 1e-9          # parallel to E
     g = m.geo['S2']
     n_in = ((b[0] - g['p0'][0]) * g['n'][0] + (b[1] - g['p0'][1]) * g['n'][1])
-    assert n_in == pytest.approx(m.t)                      # on S2 inside face
+    assert n_in == pytest.approx(m.t_in)                   # on S2 skim face
     assert gen_cmu.ray_hit(a, d, gen_cmu.room_obstacles(m)) == \
         pytest.approx(math.dist(a, b))                    # nothing in between
-    assert math.dist(a, b) == pytest.approx(138.5, abs=1 / 32)    # 11'-6 1/2"
+    assert math.dist(a, b) == pytest.approx(137.875, abs=1 / 32)  # 11'-5 7/8"
 
 
 def test_living_wall_junction_and_dims_dec17c():
@@ -704,8 +708,12 @@ def test_living_wall_junction_and_dims_dec17c():
     P = {p.id: p for p in design.PARTITIONS}
     kit, lv = P['P-KIT-S'], P['P-LV-BR']
     X = (kit.pts[1][0], kit.pts[1][1] + kit.t / 2)      # NE corner, living face
-    f0, _ = gen_cmu.leg_face(lv, 0, -1)                  # living (left) face
-    assert f0 == (pytest.approx(X[0], abs=1e-3), pytest.approx(X[1], abs=1e-3))
+    f0, f1 = gen_cmu.leg_face(lv, 0, -1)                 # living (left) face
+    # X on that face line (thicker finished walls: 0.135" along from its start)
+    Lf = math.dist(f0, f1)
+    wf = ((f1[0] - f0[0]) / Lf, (f1[1] - f0[1]) / Lf)
+    assert (X[0] - f0[0]) * wf[1] - (X[1] - f0[1]) * wf[0] == pytest.approx(0, abs=1e-4)
+    assert 0 <= (X[0] - f0[0]) * wf[0] + (X[1] - f0[1]) * wf[1] < 0.2
     u = (math.cos(math.radians(30)), math.sin(math.radians(30)))
     n = (-u[1], u[0])
     d0 = (lv.pts[0][0] + u[0] * lv.doors[0][0], lv.pts[0][1] + u[1] * lv.doors[0][0])
@@ -714,7 +722,7 @@ def test_living_wall_junction_and_dims_dec17c():
     ex = gen_cmu.extra_dims(m)
     (a, b, h), (c, e, h2) = ex[3], ex[4]
     g = m.geo['B']
-    assert a == pytest.approx(((g['p0'][0] + g['p1'][0]) / 2, g['p0'][1] - m.t))
+    assert a == pytest.approx(((g['p0'][0] + g['p1'][0]) / 2, g['p0'][1] - m.t_in))
     assert gen_cmu.seg_dist(b, *lv.pts) == pytest.approx(lv.t / 2)
     uE = m.geo['E']['u']                                # parallel to E
     dd = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
@@ -725,7 +733,7 @@ def test_living_wall_junction_and_dims_dec17c():
     assert c[1] == pytest.approx(mb.pts[1][1] + mb.t / 2)
     assert e[1] == pytest.approx(kit.pts[0][1] - kit.t / 2)
     assert mb.pts[1][0] - mb.t / 2 < c[0] < P['P-HB-E'].pts[0][0] - P['P-HB-E'].t / 2
-    assert math.dist(c, e) == pytest.approx(36)
+    assert math.dist(c, e) == pytest.approx(36 - 1.0)
     dims = {(r, round(ax) % 180): (a, b) for r, ax, a, b in gen_cmu.room_dims(m)}
     xs = {dims[(r, 90)][0][0] for r in ('OFFICE', 'LAUNDRY', 'KITCHEN')}
     assert len(xs) == 1
@@ -921,7 +929,7 @@ def test_mb_shower_trench_drain():
     north_face = p.pts[1][1] - p.t / 2           # leg 1 bath face
     assert north_face - y1 == pytest.approx(3.0)
     assert y1 - y0 == pytest.approx(3.0)
-    assert x0 == pytest.approx(208.0)              # NE interior face
+    assert x0 == pytest.approx(208.25)             # NE skim face
     # east end on the bath face of the diagonal leg at the north edge
     a, b = p.pts[2], p.pts[3]
     L = math.dist(a, b)
@@ -1129,9 +1137,9 @@ def test_ne_8in_west_a7_r24_bd_solved():
     assert m.closure_error() < 1e-9
     assert m.lengths['E'] == pytest.approx(328) and m.lengths['S2'] == pytest.approx(192)
     p = {q.id: q for q in design.PARTITIONS}
-    assert p['P-MB-N'].pts[0][0] + p['P-MB-N'].t / 2 == pytest.approx(208)
+    assert p['P-MB-N'].pts[0][0] + p['P-MB-N'].t / 2 == pytest.approx(208.25)
     he, hb = p['P-HALL-E'], p['P-HB-E']
-    assert (hb.pts[0][0] - hb.t / 2) - (he.pts[0][0] + he.t / 2) == pytest.approx(90)
+    assert (hb.pts[0][0] - hb.t / 2) - (he.pts[0][0] + he.t / 2) == pytest.approx(89)
 
 
 def test_angle_dims_a5_a6_a7():
@@ -1211,40 +1219,49 @@ def test_titleblock_ansi_c(tmp_path):
 
 
 def test_ansi_c_set(tmp_path):
-    """The ANSI C drawing sheets are pages of one PDF, in sheet order: A-101
-    rooms plan, A-102 course 2 + footing, A-103 roof plan, A-200 elevations
-    (all four, 1:72), A-201..A-204 one view each (1:36); every page 22 x 17,
-    text >= 8 pt printed on 11x17, text inside the drawing area or the title
-    strip, sheet n OF 8.  A-200 and A-203 carry the east elevation cut at
-    mid NT (OE, south to the roof edge); A-200 and A-204 the southwest
-    elevation square to BD, cut at the NE / NT corner."""
+    """The ANSI C drawing sheets are pages of one PDF, in sheet order
+    (gen_sheets.SHEETS: G-001 cover, A-101 rooms plan, A-102 course 2 +
+    footing, A-103 roof plan, A-200 elevations (all four, 1:72), A-201..A-204
+    one view each (1:36), A-501, A-502, A-601, M-101, M-102, E-101), then
+    supplements A-104 and A-105; every page 22 x 17, text >= 8 pt printed on
+    11x17, text inside the drawing area or the title strip, sheet n OF N.
+    A-200 and A-203 carry the east elevation cut at mid NT (OE, south to the
+    roof edge); A-200 and A-204 the southwest elevation square to BD, cut at
+    the NE / NT corner."""
     import fitz
     import gen_elev
+    import gen_sheets as gs
     import titleblock as tb
     m = Model(design)
     doc = fitz.open(tb.write_set(m, str(tmp_path / tb.SET_NAME)))
     norm = lambda s: s.replace('\xa0', ' ').replace('\xad', '-')
-    nos = ('A-101', 'A-102', 'A-103', 'A-200', 'A-201', 'A-202', 'A-203', 'A-204')
-    assert len(doc) == len(nos) + 2                  # + supplements 1 and 2
+    nos = tuple(no for no, _ in gs.SHEETS)
+    N = len(nos)
+    assert nos[:9] == ('G-001', 'A-101', 'A-102', 'A-103', 'A-200', 'A-201', 'A-202',
+                       'A-203', 'A-204')
+    assert len(doc) == N + 2                         # + supplements 1 and 2
     assert tb.min_font_pt(doc) >= 8 - 1e-3
+    P = {}
     for i, (pg, no) in enumerate(zip(doc, nos + ('A-104', 'A-105'))):
+        P[no] = pg
         assert (pg.rect.width, pg.rect.height) == (22 * 72, 17 * 72)
         txt = norm(pg.get_text())
-        of = 'Supplement' if no in ('A-104', 'A-105') else f'{i + 1} OF 8'
+        of = 'Supplement' if no in ('A-104', 'A-105') else f'{i + 1} OF {N}'
         assert no in txt and of in txt, no
         for b in pg.get_text('dict')['blocks']:
             for ln in b.get('lines', ()):
                 for s in ln['spans']:
                     if s['text'].strip():
                         o = fitz.Point(s['origin'])
-                        assert tb.DRAW.contains(o) or tb.STRIP.contains(o), s['text']
-    east = norm(doc[6].get_text())
+                        assert tb.DRAW.contains(o) or tb.STRIP.contains(o), (no, s['text'])
+    T = lambda no: norm(P[no].get_text())
+    east = T('A-203')
     assert '1:36 on ANSI C' in east and 'OPENINGS SEEN' in east and 'W2-BR (E)' not in east
-    for pg in doc[4:8]:                  # A-201..A-204: openings seen as a table
-        txt = norm(pg.get_text())
+    for no in ('A-201', 'A-202', 'A-203', 'A-204'):   # openings seen as a table
+        txt = T(no)
         assert all(c in txt for c in gen_elev.OPENING_COLS)
         assert 'RO, sill' not in txt
-    comp = norm(doc[3].get_text())
+    comp = T('A-200')
     assert '1:72 on ANSI C' in comp
     for txt in (east, comp):
         assert 'EAST ELEVATION AT NOTCH' in txt and 'CUT' in txt and 'D2-OE' in txt
@@ -1253,30 +1270,38 @@ def test_ansi_c_set(tmp_path):
         assert abs(a - b) < 0.01, (name, a, b)
     east_ff, _ = gen_elev.A200_FF['EAST']
     assert gen_elev.A200_FF['bar'] < east_ff      # scale bar above the east view
-    sup = norm(doc[8].get_text())        # furnished plan, outside the numbering
-    assert 'FURNISHED' in sup and 'OF 8' not in sup and 'KING' in sup and 'DOORS' in sup
+    sup = T('A-104')                     # furnished plan, outside the numbering
+    assert 'FURNISHED' in sup and f'OF {N}' not in sup and 'KING' in sup and 'DOORS' in sup
     for gone in ('R24', 'c1:', 'D1 entry 3', 'L4', 'L7 beam', 'W 28', 'S2 16'):
         assert gone not in sup, gone             # A-104: plain walls, no wall text
-    tape = norm(doc[9].get_text())       # supplement 2: tape distances + outline
-    assert 'TAPE' in tape and 'DISTANCES' in tape and 'OF 8' not in tape
+    tape = T('A-105')                    # supplement 2: tape distances + outline
+    assert 'TAPE' in tape and 'DISTANCES' in tape and f'OF {N}' not in tape
     assert '1:60 on ANSI C' in tape
     import gen_stakes
     stc = gen_stakes.stakes(m, -(design.INSUL_T + design.STUCCO_T))
     assert fmt_fi(math.dist(stc['ST1'], stc['ST2'])) in tape
     assert all(s[0] in tape for s in design.CORNER_STAKES)
-    west = norm(doc[7].get_text())
+    west = T('A-204')
     for txt in (west, comp):
         assert 'SOUTHWEST ELEVATION AT NOTCH' in txt and 'BD eave' in txt and 'S2 16' in txt
     assert 'W3-MB' in west and 'OPENINGS SEEN' in west and 'LEGEND' not in west
-    for i in (0, 1, 2, 4, 5, 6, 7):                  # standard scales
-        assert '1:36 on ANSI C' in norm(doc[i].get_text()), i
-    for pg in doc:                                   # 10' scale bar on every page
-        ws = [norm(w[4]) for w in pg.get_text('words')]
-        assert "10'" in ws and "5'" not in ws
-    roof = norm(doc[2].get_text())
+    plans = ('A-101', 'A-102', 'A-103', 'M-101', 'M-102', 'E-101')
+    for no in plans + ('A-201', 'A-202', 'A-203', 'A-204'):     # standard scales
+        assert '1:36 on ANSI C' in T(no), no
+    for no in plans + ('A-200', 'A-201', 'A-202', 'A-203', 'A-204', 'A-104', 'A-105'):
+        ws = [norm(w[4]) for w in P[no].get_text('words')]    # 10' scale bar
+        assert "10'" in ws and "5'" not in ws, no
+    roof = T('A-103')
     assert 'ROOF PLAN' in roof and 'CORNERS' in roof and 'PLAN N' in roof
     assert all(f'R{i}' in roof for i in range(1, 7)) and '1:36 on ANSI C' in roof
-    assert 'ROOM' in norm(doc[0].get_text()) and 'PLAN N' in norm(doc[0].get_text())
+    assert 'ROOM' in T('A-101') and 'PLAN N' in T('A-101')
+    cover = T('G-001')
+    assert 'FBC' in cover and '9th' in cover.replace('9TH', '9th') and 'VOLUNTARY' in cover.upper()
+    assert all(no in cover for no in nos)             # sheet index
+    assert 'PRIVATE SINGLE-FAMILY ADU' in cover and 'do not apply' in cover
+    sched = T('A-601')
+    assert all(o in sched for o in ('W3-OW', 'W2-BR', 'HW4', 'RW1', 'D1', 'D2-OE'))
+    assert 'BEARING' in T('A-102') and 'Innova' in T('A-103')
     assert 'CHECK' not in ''.join(gen_elev.notes(m))      # L7 within 1/64"
 
 
@@ -1289,10 +1314,11 @@ def test_elev_jamb_joints_drawn():
     def hidden(lid, s, z):
         return any(a - 1e-6 <= s <= b + 1e-6 and z0 - 1e-6 <= z < z1 - 1e-6
                    for a, b, z0, z1 in ge.joint_holes(m, lid))
-    for lid, s, z in (('N', 8, 40), ('N', 88, 8), ('OE', 8, 24),
+    for lid, s, z in (('N', 8, 40), ('N', 152, 8), ('OE', 8, 24),
                       ('E', 168, 32), ('W', 32, 24), ('W', 256, 56)):
         assert not hidden(lid, s, z)
     assert hidden('N', 8, 80) and hidden('N', 48, 40)   # lintel course / opening
+    assert hidden('N', 88, 8)                         # W1 / D1 poured pier
     assert not any(h for h in ge.joint_holes(m, 'B'))   # RW1: ellipse covers
 
 
@@ -1378,7 +1404,8 @@ def test_a102_course2_footing():
     import html
     svg = html.unescape(''.join(v.out[:v.deco_from]))
     assert '14 4 2 4' not in svg                    # roof edge dash-dot
-    assert svg.count('stroke-dasharray="8 5"') == 2  # footing, both edges
+    assert svg.count('stroke-dasharray="8 5"') == 4  # footing + bearing footing
+    assert 'BEARING-WALL FOOTING 16" x 12"' in svg
     for gone in ('KITCHEN', 'BEDROOM', 'ERV', 'D1 entry', 'AFF', "14'-0",
                  '>L1<', '>L4<', 'L7 beam', 'W1 counter', 'ext. shower'):
         assert gone not in svg, gone
@@ -1406,8 +1433,8 @@ def test_partition_wedge_filled():
     import gen_cmu
     (poly, faces), = gen_cmu.partition_joins()
     (a, x, b), = faces
-    assert a == pytest.approx((231.44, 146.5), abs=0.01)      # KIT-S S face end
-    assert x[1] == pytest.approx(146.5, abs=1e-6)             # on KIT-S S face line
+    assert a == pytest.approx((design.KIT_E, 146.0), abs=0.01)   # KIT-S S face end
+    assert x[1] == pytest.approx(146.0, abs=1e-6)             # on KIT-S S face line
     lv = next(p for p in design.PARTITIONS if p.id == 'P-LV-BR')
     (p0, p1) = lv.pts
     u = ((p1[0] - p0[0]) / math.dist(p0, p1), (p1[1] - p0[1]) / math.dist(p0, p1))
@@ -1484,7 +1511,7 @@ def test_bedroom_width_in_line_with_master_bath_width():
     off = mb[0][0][0] * u2[0] + mb[0][0][1] * u2[1]
     br = [r for r in gen_cmu.room_dims(m) if r[0] == 'BEDROOM' and r[1] == 30][0]
     assert abs(br[2][0] * u2[0] + br[2][1] * u2[1] - off) < 0.01
-    assert gen_cmu.fmt_fi(math.dist(br[2], br[3])) == "13'-0\""
+    assert gen_cmu.fmt_fi(math.dist(br[2], br[3])) == "12'-11 1/4\""
 
 
 def test_wall_penetrations_on_elevations():
@@ -1574,18 +1601,23 @@ def test_a103_corners_table(tmp_path):
 
 
 def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
-    """ANSI C set: scale bars carry no ratio label in the drawing area (the
-    title strip's SCALE block gives it); A-103 marks C_SE, the corner
-    table's origin."""
+    """ANSI C set: plan and elevation scale bars carry no ratio label in the
+    drawing area (the title strip's SCALE block gives it; detail sheets
+    A-501 / A-502 / A-601, with several scales, caption each detail);
+    A-103 marks C_SE, the corner table's origin."""
     import re
     import fitz
+    import gen_sheets as gs
     import titleblock as tb
     p = tmp_path / 'set.pdf'
     tb.write_set(Model(design), str(p))
     doc = fitz.open(str(p))
+    nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
+        if nos[i] in ('A-501', 'A-502', 'A-601'):
+            continue
         for b in pg.get_text('blocks'):
             if b[2] <= tb.DRAW.x1 + 1:
                 assert not re.search(r'1:\d+ on', b[4].replace('\xa0', ' ')), (i, b[4])
-    words = [w for w in doc[2].get_text('words') if w[2] <= tb.DRAW.x1]
+    words = [w for w in doc[nos.index('A-103')].get_text('words') if w[2] <= tb.DRAW.x1]
     assert any(w[4] == design.STAKE_REF for w in words)
