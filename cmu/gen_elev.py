@@ -996,16 +996,16 @@ def clip_x(elements, x0, x1):
 def sw_notch_body(m: Model, oy: float = 0.0, label: bool = True):
     """Southwest elevation at the notch: looking square at the bath diagonal
     wall BD (along its inward normal), cut by a vertical plane through the
-    NE / NT outside (stucco) corner, everything left of it removed, to the
-    south edge of the visible roof (its southmost corner, S2 / BD eave).
+    NE / NT outside (stucco) corner, everything left of it removed, on past
+    S2 to its corner with E and the roof's E / S2 eave corner.
     Plan inches, FF at y = oy.  Returns (view, body)."""
     d = design
     n = m.geo['BD']['n']                            # inward
     v = View(m, 'SOUTHWEST', (-n[0], -n[1]), 0.0, oy, 1.0)
     corner = m.pt('NT', m.face_s('NT', -ENV)[0], -ENV)   # NE / NT stucco corner
     ring = roof_outline(m)
-    south = min(ring, key=lambda p: p[1])
-    h0, h1 = v.h(corner), v.h(south)
+    south = min(ring, key=lambda p: p[1])           # S2 / BD eave corner
+    h0, h1 = v.h(corner), max(v.h(p) for p in ring)  # to the E / S2 eave corner
     v.x0, v.width = h0, (h1 - h0) * v.k
     tmp = Sheet()
     draw_view(tmp, v, title=False)
@@ -1034,20 +1034,25 @@ def sw_notch_body(m: Model, oy: float = 0.0, label: bool = True):
     ha, hb = sorted((v.h(pa), v.h(pb)))
     hdim(body, v, ha, hb, oy + 22, f'{fmt_fi(math.dist(pa, pb))} BD, stucco face',
          ext_from=oy)
+    sa, sb = m.face_s('S2', -ENV)                   # S2 seen obliquely
+    qa, qb = m.pt('S2', sa, -ENV), m.pt('S2', sb, -ENV)
     i = ring.index(south)
-    r6 = ring[i + 1] if v.h(ring[(i + 1) % len(ring)]) < h1 else ring[i - 1]
-    hdim(body, v, v.h(r6), h1, oy + 42, f'{fmt_fi(math.dist(r6, south))} BD eave')
+    r6 = min([ring[i - 1], ring[(i + 1) % len(ring)]], key=v.h)   # BD eave's other end
+    hdim(body, v, v.h(r6), v.h(south), oy + 40, f'{fmt_fi(math.dist(r6, south))} BD eave')
+    hdim(body, v, *sorted((v.h(qa), v.h(qb))), oy + 58,
+         f'S2 {fmt_fi(math.dist(qa, qb))} (oblique)', ext_from=oy)
     for p, z, lbl in ((pc, zc, f'{fmt_fi(zc)} T.O. roof at the cut'),
                       (south, m.tie_top(south), f'{fmt_fi(m.tie_top(south))} U/S panel')):
         level_dim(body, v, p, z, lbl)
     if label:
         title = 'SOUTHWEST ELEVATION AT NOTCH'
         x0 = v.ox
-        body.add(f'<rect x="{x0:.2f}" y="{oy + 50:.2f}" width="{len(title) * 14 * 0.72:.2f}" '
+        body.add(f'<rect x="{x0:.2f}" y="{oy + 66:.2f}" width="{len(title) * 14 * 0.72:.2f}" '
                  'height="16" fill="none" stroke="none"/>')   # room for the title
-        body.text(x0, oy + 64, title, size=14, weight='bold')
-        body.text(x0, oy + 77, 'looking NE, square to BD; cut at the NE / NT corner',
-                  size=10, fill='#444')
+        body.text(x0, oy + 80, title, size=14, weight='bold')
+        body.text(x0, oy + 94, 'looking NE, square to BD', size=9, fill='#444')
+        body.text(x0, oy + 108, 'cut at the NE / NT corner; S2 to its corner with E',
+                  size=9, fill='#444')
     return v, body
 
 

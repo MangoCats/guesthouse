@@ -1219,7 +1219,7 @@ def test_ansi_c_set(tmp_path):
         assert 'EAST ELEVATION AT NOTCH' in txt and 'CUT' in txt and 'D2-OE' in txt
     west = norm(doc[7].get_text())
     for txt in (west, comp):
-        assert 'SOUTHWEST ELEVATION AT NOTCH' in txt and 'BD eave' in txt
+        assert 'SOUTHWEST ELEVATION AT NOTCH' in txt and 'BD eave' in txt and 'S2 16' in txt
     assert 'W3-MB' in west and 'OPENINGS SEEN' in west and 'LEGEND' not in west
     for i in (0, 1, 2, 4, 5, 6, 7):                  # standard scales
         assert '1:36 on ANSI C' in norm(doc[i].get_text()), i
@@ -1370,8 +1370,9 @@ def test_partition_wedge_filled():
 
 def test_sw_notch_view_clipped():
     """Southwest elevation at the notch: viewer square to BD (outward
-    normal), drawing clipped between the NE / NT stucco corner and the roof's
-    southmost corner; clip_x keeps nothing outside that band."""
+    normal), drawing clipped at the NE / NT stucco corner and running on
+    past S2 to the roof's E / S2 eave corner; clip_x keeps nothing outside
+    its band."""
     import re
     import gen_elev as ge
     m = Model(design)
@@ -1379,6 +1380,9 @@ def test_sw_notch_view_clipped():
     n = m.geo['BD']['n']
     assert v.d == (-n[0], -n[1])
     assert abs(v.h(m.pt('NT', 2.0, -ge.ENV)) - v.x0) < 1e-9
+    from gen_cmu import roof_outline
+    assert abs(v.x0 + v.width - max(v.h(p) for p in roof_outline(m))) < 1e-9
+    assert any('S2 16' in e for e in body.el)
     clipped = ge.clip_x(['<polygon points="-5,0 5,0 5,5 -5,5" fill="#f00"/>',
                          '<polyline points="-5,1 15,1" stroke="#000"/>',
                          '<text x="20" y="0">X</text>'], 0, 10)
