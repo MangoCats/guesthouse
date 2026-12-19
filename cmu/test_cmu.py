@@ -1318,7 +1318,7 @@ def test_a102_course2_footing():
     for gone in ('KITCHEN', 'BEDROOM', 'ERV', 'D1 entry', 'AFF', "14'-0",
                  '>L1<', '>L4<', 'L7 beam', 'W1 counter', 'ext. shower'):
         assert gone not in svg, gone
-    assert '<g opacity="0.25">' in svg            # partitions 25% opaque
+    assert '#dcdcdc' in svg and '#f4f4f4' not in svg   # partitions: flat 25% tone
     it = next(i for i in m.items if i.label.startswith('W1 counter'))
     s0, s1 = m.item_span(it)
     ctr = gen_cmu.Svg(m).P(gen_cmu.band(m, it.run, s0, s1, it.n0, it.n1)[0])

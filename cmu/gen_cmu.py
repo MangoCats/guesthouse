@@ -462,16 +462,21 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
         v.pline(ro + ro[:1], stroke='#6a7a88', sw=0.7,   # polygon's closing side
                 extra='stroke-dasharray="14 4 2 4"')
 
-    # interior partitions
+    # interior partitions.  Faded (partition_opacity < 1): one flat colour,
+    # what the outlined wall gives at that opacity over white paper, so the
+    # walls and the joins between them read as one even tone
+    v.part_tone = None
     if partition_opacity < 1:
-        v.add(f'<g opacity="{partition_opacity:g}">')
+        a = partition_opacity
+        g = (1 - a) * 255 + a * 0x55            # '#555' outline layer on white
+        g = (1 - a) * g + a * 0xf4              # '#f4f4f4' fill layer over it
+        v.part_tone = '#{0:02x}{0:02x}{0:02x}'.format(round(g))
+        v.part_door = '#{0:02x}{0:02x}{0:02x}'.format(round((1 - a) * 255 + a * 0x99))
     for p in design.PARTITIONS:
         if clean and p.status == 'removed':
             continue
         draw_partition(v, p)
     draw_partition_joins(v)
-    if partition_opacity < 1:
-        v.add('</g>')
 
     # wall items (under walls; labels drawn later, on top)
     item_labels = []
@@ -831,7 +836,11 @@ def _hull(pts):
 
 def draw_partition_joins(v: Svg):
     """Fill the wedge between partitions meeting end to end at an angle."""
+    tone = getattr(v, 'part_tone', None)
     for poly, faces in partition_joins():
+        if tone:                                  # faded: one flat tone
+            v.poly(poly, fill=tone, stroke=tone, sw=0.8)
+            continue
         v.poly(poly, fill='#f4f4f4', stroke='#f4f4f4', sw=0.8)   # no seams
         for f in faces:
             v.pline(f, stroke='#555', sw=0.8, extra='stroke-linejoin="miter"')
@@ -866,6 +875,9 @@ def draw_partition(v: Svg, p):
         if p.status == 'removed':
             v.pline(sub, stroke=style[0], sw=p.t * S, extra=f'opacity="0.25"')
             v.pline(sub, stroke=style[0], sw=1, extra=style[1])
+        elif getattr(v, 'part_tone', None):       # faded: flat tone, no outline
+            v.pline(sub, stroke=v.part_tone, sw=p.t * S,
+                    extra='stroke-linejoin="miter" stroke-linecap="butt"')
         else:
             v.pline(sub, stroke=style[0], sw=p.t * S,
                     extra='stroke-linejoin="miter" stroke-linecap="butt"')
@@ -873,7 +885,8 @@ def draw_partition(v: Svg, p):
                     extra='stroke-linejoin="miter" stroke-linecap="butt"')
     for d0, d1 in p.doors:
         a, b = at(d0), at(d1)
-        v.pline([a, b], stroke='#999', sw=0.5, extra='stroke-dasharray="3 3"')
+        v.pline([a, b], stroke=getattr(v, 'part_door', None) if getattr(
+            v, 'part_tone', None) else '#999', sw=0.5, extra='stroke-dasharray="3 3"')
     if p.status == 'removed':
         v.text(at(cum[-1] / 2), f'REMOVED: {p.note}', size=8, fill=style[0],
                rot=upright(math.degrees(math.atan2(pts[-1][1] - pts[0][1],
