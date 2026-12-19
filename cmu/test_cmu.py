@@ -943,7 +943,7 @@ def test_living_twin_xl_daybed():
 def test_living_sofa_stockholm_square_to_e():
     """Living sofa: IKEA Stockholm (83 1/8 x 34 5/8, seat 62 1/4 x 23 1/4),
     front square to the E wall, back midway between the open D1 and half
-    bath leaves, clear of the ottoman and daybed."""
+    bath leaves, clear of the ottoman, daybed and panel clearance."""
     import gen_furnish as gf
     m = Model(design)
     sofa = [f for f in design.FIXTURES if f['kind'] == 'sofa']
@@ -958,11 +958,12 @@ def test_living_sofa_stockholm_square_to_e():
     hw, d = f['w'] / 2, f['d']
     pts = L.pts([(-hw, 0), (hw, 0), (hw, d), (-hw, d)])
     # back midpoint: middle of the line between the free edges of the D1
-    # and half bath leaves, each open 90 deg, slid 2.5" SE along its length
+    # and half bath leaves, each open 90 deg, slid 5.5" SE along its length
+    # and 6" back from the E wall
     mid = ((192 + 200) / 2, (278 + 188) / 2)
     u = (-fv[1], fv[0])                       # along the sofa, toward NW
-    assert o[0] - mid[0] == pytest.approx(-2.5 * u[0])
-    assert o[1] - mid[1] == pytest.approx(-2.5 * u[1])
+    assert o[0] - mid[0] == pytest.approx(-5.5 * u[0] - 6 * fv[0])
+    assert o[1] - mid[1] == pytest.approx(-5.5 * u[1] - 6 * fv[1])
     # the open D1 leaf (x = 192, y 278 - 320) clears the sofa
     hw_, d_ = f['w'] / 2, f['d']
     for i in range(43):
@@ -976,10 +977,29 @@ def test_living_sofa_stockholm_square_to_e():
     h = ot['w'] / 2
     for q in ((cx - h, cy - h), (cx - h, cy + h), (cx + h, cy - h), (cx + h, cy + h)):
         assert (q[0] - o[0]) * fv[0] + (q[1] - o[1]) * fv[1] - d >= 12
-    # daybed front line (44.75" off the P-LV-BR centreline, living side)
-    a = next(p for p in design.PARTITIONS if p.id == 'P-LV-BR').pts[0]
-    for p in pts:
-        assert (p[0] - a[0]) * -0.5 + (p[1] - a[1]) * math.sqrt(3) / 2 > 44.75
+    # clear of the daybed and the electrical panel working clearance
+    # (separating axis: some edge of one rectangle has the other wholly
+    # outside it)
+    def rect(fx):
+        o_, f_ = gf.frame(m, fx)
+        u_ = (-f_[1], f_[0])
+        h_, d__ = fx['w'] / 2, fx['d']
+        return [(o_[0] + u_[0] * s * h_ + f_[0] * t, o_[1] + u_[1] * s * h_ + f_[1] * t)
+                for s, t in ((-1, 0), (1, 0), (1, d__), (-1, d__))]
+
+    def apart(P, Q):
+        for A, B in ((P, Q), (Q, P)):
+            for i in range(4):
+                a_, b_ = A[i], A[(i + 1) % 4]
+                nx, ny = b_[1] - a_[1], a_[0] - b_[0]
+                sa = [(q[0] - a_[0]) * nx + (q[1] - a_[1]) * ny for q in A]
+                sb = [(q[0] - a_[0]) * nx + (q[1] - a_[1]) * ny for q in B]
+                if max(sa) <= 1e-9 < min(sb) or min(sa) >= -1e-9 > max(sb):
+                    return True
+        return False
+    for kind in ('daybed', 'clearance'):
+        other = next(x for x in design.FIXTURES if x['kind'] == kind)
+        assert apart(pts, rect(other)), kind
 
 
 def test_havberg_laundry_swap_office_door():
