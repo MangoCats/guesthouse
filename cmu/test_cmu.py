@@ -1248,8 +1248,8 @@ def test_elev_corner_joints_drawn():
 def test_running_bond_through_opening_bands():
     """Pieces cut off by an opening carry the wall's running bond: no head
     joint lines up with the one in the course below, apart from jambs, CIP
-    fill edges and OE's 8" from its N corner (88" = 5-1/2 blocks between two
-    alternating corners: one stacked joint is unavoidable)."""
+    fill edges.  (OE's stacked joint 8" from its N corner went with the
+    C_N2 corner flip: OE now lays 6 / 5 whole blocks.)"""
     m = Model(design)
     assert m.warnings == []
     def joints(lid, z):
@@ -1268,7 +1268,28 @@ def test_running_bond_through_opening_bands():
             for j in joints(lid, z - 8) & joints(lid, z):
                 if j not in edges:
                     stacked.add((lid, j))
-    assert stacked == {('OE', 80.0)}
+    assert stacked == set()
     # W3-MB on BD: sill and head courses no longer repeat
     assert not ({48.0, 64.0} & joints('BD', 40))
     assert not ({48.0, 64.0} & joints('BD', 72))
+
+
+def test_c_n2_flip_and_office_door_window_halves():
+    """C_N2 reversed: NT and OE lay whole blocks corner to corner (full
+    corner units).  From the office door (D2-OE) to the office window
+    (W3-OW) the one half block per course sits at the door in C1 and at the
+    window in C2."""
+    m = Model(design)
+    assert m.end_flip['NT'] == (False, True) and m.end_flip['OE'] == (True, False)
+    for c in (1, 2):
+        assert m.run_stats('NT', c)[0] == {'full': 4 + (c == 2), 'half': 0, 'cut': 0}
+        assert all(u.kind == 'full' for u in m._layout_run(m.by_id['OE'], c,
+                                                           lambda o: False)[0].units)
+    def halves(c):
+        out = []
+        for lid, lo, hi in (('OE', 48, 999), ('S', -99, 999), ('W', -99, 40)):
+            out += [(lid, u.s0, u.s1) for pc in m.layout[c][lid] for u in pc.units
+                    if u.kind == 'half' and u.s0 >= lo - 1e-6 and u.s1 <= hi + 1e-6]
+        return out
+    assert halves(1) == [('OE', 48.0, 56.0)]        # next to the door
+    assert halves(2) == [('W', 32.0, 40.0)]         # next to the window

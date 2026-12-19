@@ -27,8 +27,8 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 | S2 | South-east wall (bedroom / closet) | 16'-0" | 24.000 | 11/1/0 | 12/0/0 | - |  |
 | BD | Master bath diagonal | 6'-8" | 10.000 | 2/2/0 | 2/2/0 | - | 6'-11 5/16" at 45 deg -> 6'-8" (10 modules) at 141.4 deg (6.4 deg off 45): A6 / A7 R24 with NE 8" west; window and 40" block at the A7 end |
 | NE | Notch east wall (outdoor shower) | 3'-5 3/8" | 5.168 | 3/0/0 | 2/1/0 | 1.34 in | 3'-0" -> 3'-5 3/8": 8" west (K18 / K19), A6 / A7 R24, BD 6'-8" |
-| NT | Notch north wall (half-bath south wall) | 5'-4" | 8.000 | 4/1/0 | 4/1/0 | - | 5'-8" -> 5'-4" (8 modules): K19 8" west; half bath stays 7'-6" |
-| OE | Office east wall | 7'-4" | 11.000 | 3/1/0 | 2/3/0 | - | 7'-2" -> 7'-4" (8" module); half-bath shelf 1'-4" -> 1'-2" |
+| NT | Notch north wall (half-bath south wall) | 5'-4" | 8.000 | 4/0/0 | 5/0/0 | - | 5'-8" -> 5'-4" (8 modules): K19 8" west; half bath stays 7'-6" |
+| OE | Office east wall | 7'-4" | 11.000 | 3/2/0 | 3/0/0 | - | 7'-2" -> 7'-4" (8" module); half-bath shelf 1'-4" -> 1'-2" |
 | S | Office south wall | 11'-4" | 17.000 | 8/0/0 | 8/0/0 | - |  |
 
 ## Openings

@@ -68,7 +68,11 @@ interior block face.
 
 - A run that *ends* at a corner passes through in course 1. The run that
   *starts* there passes through in course 2. This gives running bond at every
-  corner.
+  corner. A `Corner(..., flip=True)` reverses that at one corner: C_N2 is
+  flipped so NT and OE lay whole blocks corner to corner.
+- A piece cut off by an opening starts with a full or half block so that its
+  joints continue the course laid unbroken (running bond through the opening
+  band).
 - Openings split a run into pieces. Each piece is laid from a corner if it has
   one, else from a jamb.
 - Where a piece meets a CIP curve, the block stops at the last whole 8" module
@@ -367,3 +371,4 @@ other within ±0.05", but some A100 dimension strings don't match:
 | (follow-up) Elevations: 24" "blocks" beside openings at run ends | **fixed** `gen_elev.joint_holes`: the lintel bearing (8" past each jamb) hid head joints from sill to lintel top; it now hides them only in the lintel course, so the half-block joint beside W1, D1, D2-OE, W2-LV/BR, W3-OW/K is drawn; RW1 no longer blanks joints around its ellipse |
 | (follow-up) South elevation: long blocks at both corners | **fixed** `gen_elev.course_joints`: only joints between blocks were drawn, not a course's first / last block end; at a corner the course that starts 8" in (past the perpendicular wall's block, seen end-on) now shows that joint, on every elevation |
 | (follow-up) Bond repeats a course north of W3-MB | **fixed** `_layout_piece(split=True)`: a piece cut off by an opening starts with a full or half block so its joints continue the course laid unbroken (was: full in bond 1, half in bond 2 wherever the piece started), so the sill / head courses no longer stack joints at W3-MB, HW1-4 or above D2-OE; course counts change on E (C1 10/3/0, C2 10/2/0) and OE (C2 2/3/0); OE keeps one stacked joint 8" from its N corner (88" = 5-1/2 blocks between alternating corners) |
+| (follow-up) Reverse the corner at C_N2; door-to-window run: one opening hosts the 8" block in C1, the other in C2 | **applied** `Corner('C_N2', flip=True)`: NT 4/0/0 C1, 5/0/0 C2 (no half block as the C_N2 corner unit); OE 6 / 5 whole blocks corner to corner (its stacked joint 8" from the N corner is gone), 3/2/0 and 3/0/0; D2-OE to W3-OW then has one half per course: beside the door in C1, beside the window in C2 |

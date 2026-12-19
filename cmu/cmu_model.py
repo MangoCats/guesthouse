@@ -67,6 +67,7 @@ class Corner:
     turn: str                     # 'R' (convex) or 'L' (concave)
     angle: float = 90.0
     name: str = ''
+    flip: bool = False            # reverse which run is through in course 1
 
 
 @dataclass
@@ -511,11 +512,14 @@ class Model:
         """For each Line, what is at its start and end: a corner or a tangent arc."""
         n = len(self.chain)
         self.ends = {}
+        self.end_flip = {}
         for i, e in enumerate(self.chain):
             if not isinstance(e, Line):
                 continue
             prev, nxt = self.chain[i - 1], self.chain[(i + 1) % n]
             self.ends[e.id] = (self._end_kind(prev), self._end_kind(nxt))
+            self.end_flip[e.id] = tuple(isinstance(c, Corner) and c.flip
+                                        for c in (prev, nxt))
 
     @staticmethod
     def _end_kind(e):
@@ -560,9 +564,10 @@ class Model:
         return (L - it.offset - it.length, L - it.offset)
 
     # ----- block layout -----------------------------------------------
-    def _through(self, end, course):
-        # run ENDING at a corner is through in course 1; STARTING run in course 2
-        return (end == 'end') == (course == 1)
+    def _through(self, end, course, flip=False):
+        # run ENDING at a corner is through in course 1; STARTING run in
+        # course 2 -- reversed at a Corner(flip=True)
+        return ((end == 'end') == (course == 1)) != bool(flip)
 
     def _layout_run(self, ln, course, splits=None):
         t = self.t
@@ -579,7 +584,8 @@ class Model:
                 base = 0.0 if tr == 'R' else (-t if end == 'start' else t)
                 if end == 'end':
                     base += L
-                through = self._through(end, course)
+                through = self._through(
+                    end, course, self.end_flip[ln.id][0 if end == 'start' else 1])
                 if not through:
                     base += t if end == 'start' else -t
                 lim.append(base)

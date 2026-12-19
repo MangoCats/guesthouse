@@ -356,10 +356,12 @@ def draw_plan_letter(m: Model, course: int, clean: bool = False) -> str:
     real = 72 / (S * k)                     # real inches per paper inch
     text(f'Scale 1:{real:.0f} on letter paper (use the scale bar). Plan north '
          'up: sheet axes, not true north.', 5.5, fill='#444')
-    text(f'Course {course}: ' + ('a run ENDING at a corner passes through.'
+    flips = [c.id for c in design.CHAIN if isinstance(c, Corner) and c.flip]
+    text(f'Course {course}: ' + ('a run ENDING at a corner passes through'
                                 if course == 1 else
-                                'a run STARTING at a corner passes through.')
-         + ' Runs go clockwise.', 5.5, fill='#444')
+                                'a run STARTING at a corner passes through')
+         + (f' (reversed at {", ".join(flips)})' if flips else '')
+         + '. Runs go clockwise.', 5.5, fill='#444')
     gap_(6)
     # north arrow + scale bar (5 ft at the letter scale)
     gap_(4)
@@ -1228,8 +1230,11 @@ def draw_panel(v: Svg, m: Model, course, kp):
            'dashed blue box L# = precast lintel (overhead)',
            size=9.5, anchor='start', px=True, fill='#444')
     y += 14
+    flips = [c.id for c in design.CHAIN if isinstance(c, Corner) and c.flip]
     v.text((x0, y), 'Course 1: run ENDING at a corner passes through; course 2: '
-           'run STARTING there passes through. Runs go clockwise.',
+           'run STARTING there passes through'
+           + (f' (reversed at {", ".join(flips)})' if flips else '')
+           + '. Runs go clockwise.',
            size=9.5, anchor='start', px=True, fill='#444')
     y += 30
 

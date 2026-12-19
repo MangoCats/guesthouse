@@ -153,7 +153,10 @@ CHAIN = [
     Corner('C_N1', 'L', name='Notch NE inside corner'),
     Line('NT', fi(5, 4), 'Notch north wall (half-bath south wall)',
          change='5\'-8" -> 5\'-4" (8 modules): K19 8" west; half bath stays 7\'-6"'),
-    Corner('C_N2', 'L', name='Notch NW inside corner'),
+    # flip: NT runs through in course 2, OE in course 1, so NT (64") and OE
+    # (88") both lay whole blocks corner to corner (no half block as the C_N2
+    # corner unit, no stacked joint 8" from OE's N corner)
+    Corner('C_N2', 'L', name='Notch NW inside corner', flip=True),
     Line('OE', fi(7, 4), 'Office east wall',
          change='7\'-2" -> 7\'-4" (8" module); half-bath shelf 1\'-4" -> 1\'-2"'),
     Corner('C_OSE', 'R', name='Office SE corner'),
