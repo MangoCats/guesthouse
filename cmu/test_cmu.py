@@ -1445,3 +1445,17 @@ def test_plan_poly_outline_closed():
     assert 'stroke="none"' in fill and line.startswith('<polyline')
     pts = re.search(r'points="([^"]*)"', line).group(1).split()
     assert len(pts) == 5 and pts[0] == pts[-1]
+
+
+def test_bedroom_width_in_line_with_master_bath_width():
+    import gen_cmu
+    """BEDROOM 13'-0" and the MASTER BATH width dimension share one line."""
+    m = Model(design)
+    u2 = (-math.sin(math.radians(30)), math.cos(math.radians(30)))
+    mb = [(a, b) for a, b, h in gen_cmu.extra_dims(m)
+          if abs(h - 30) < 1e-6 and 5 * 12 < math.dist(a, b) < 6 * 12]
+    assert len(mb) == 1
+    off = mb[0][0][0] * u2[0] + mb[0][0][1] * u2[1]
+    br = [r for r in gen_cmu.room_dims(m) if r[0] == 'BEDROOM' and r[1] == 30][0]
+    assert abs(br[2][0] * u2[0] + br[2][1] * u2[1] - off) < 0.01
+    assert gen_cmu.fmt_fi(math.dist(br[2], br[3])) == "13'-0\""
