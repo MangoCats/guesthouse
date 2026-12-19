@@ -241,12 +241,26 @@ def draw(m: Model, body_only=False):
         sh.add(f'<circle cx="{P_[0]:.2f}" cy="{P_[1]:.2f}" r="2.2" fill="#000"/>')
         c = (sum(xs) / len(xs), sum(ys) / len(ys))
         u = unit(c, p)
+        flip = body_only and math.dist(p, m.geo[d.STAKE_REF]['p']) < 36
+        if flip:
+            u = (-u[0], -u[1])     # tag outside the roof, clear of C_SE
         T = (P_[0] - u[0] * 8, P_[1] + u[1] * 8)
         anchor = 'end' if u[0] > 0.2 else 'start' if u[0] < -0.2 else 'middle'
         dy = 10 if u[1] > 0 else -12
+        if flip:                   # between the two dimension extension lines
+            T, anchor, dy = (P_[0] + 14, P_[1]), 'start', 2
         sh.text(T[0], T[1] + dy, rid, size=8.5, anchor=anchor, weight='bold')
         sh.text(T[0], T[1] + dy + 9, f'U/S {fmt_fi(m.tie_top(p))}', size=6.5,
                 anchor=anchor, fill='#444')
+
+    if body_only:      # A-103: the corner table's dx, dy origin
+        P_ = pl.P(m.geo[d.STAKE_REF]['p'])
+        sh.line([(P_[0] - 5, P_[1]), (P_[0] + 5, P_[1])], stroke='#000', sw=0.6)
+        sh.line([(P_[0], P_[1] - 5), (P_[0], P_[1] + 5)], stroke='#000', sw=0.6)
+        sh.add(f'<circle cx="{P_[0]:.2f}" cy="{P_[1]:.2f}" r="2.6" fill="none" '
+               'stroke="#000" stroke-width="0.6"/>')
+        sh.text(P_[0] - 6, P_[1] + 12, d.STAKE_REF, size=8, anchor='end',
+                weight='bold')
 
     # high / low marks
     P_ = pl.P(hi[0])

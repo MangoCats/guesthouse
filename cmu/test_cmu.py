@@ -1567,3 +1567,21 @@ def test_a103_corners_table(tmp_path):
     assert words[j:j + 3] == ['dx', 'dy', 'ROOF']          # table header row
     for r in ('R1', 'R6'):
         assert r in words[i:]
+
+
+def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
+    """ANSI C set: scale bars carry no ratio label in the drawing area (the
+    title strip's SCALE block gives it); A-103 marks C_SE, the corner
+    table's origin."""
+    import re
+    import fitz
+    import titleblock as tb
+    p = tmp_path / 'set.pdf'
+    tb.write_set(Model(design), str(p))
+    doc = fitz.open(str(p))
+    for i, pg in enumerate(doc):
+        for b in pg.get_text('blocks'):
+            if b[2] <= tb.DRAW.x1 + 1:
+                assert not re.search(r'1:\d+ on', b[4].replace('\xa0', ' ')), (i, b[4])
+    words = [w for w in doc[2].get_text('words') if w[2] <= tb.DRAW.x1]
+    assert any(w[4] == design.STAKE_REF for w in words)

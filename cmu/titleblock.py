@@ -455,10 +455,10 @@ def place_svg(page, svg, rect, min_pt=MIN_PT, align='center', k=None, out=None):
     return k
 
 
-def scale_bar(pen, x, y, k, feet=10, label=''):
+def scale_bar(pen, x, y, k, feet=10):
     """Graphic scale bar, left end at (x, y) (its baseline): `feet` one-foot
-    cells for k page pt per real inch, 0' and end labels above, `label`
-    to the right."""
+    cells for k page pt per real inch, 0' and end labels above.  No ratio
+    label: the SCALE block in the title strip gives it."""
     page, u = pen.page, pen.u
     ft = 12 * k
     step = 1 if feet <= 5 else 2
@@ -468,8 +468,6 @@ def scale_bar(pen, x, y, k, feet=10, label=''):
                        color=BLACK, fill=BLACK if i % 2 == 0 else None, width=0.5 * u)
     for i in (0, n):
         pen.text((x + i * ft * step, y - 7 * u), f"{i * step}'", MIN_PT, align='center')
-    if label:
-        pen.text((x + feet * ft + 8 * u, y), label, MIN_PT)
 
 
 def scale_text(k):
@@ -573,7 +571,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1'):
                         (x + 6 * U, y - 23 * U), (x, y - 18 * U)],
                        color=BLACK, fill=BLACK, width=0.6)
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
-    scale_bar(pen, x, y, gen_cmu.S * k, 10, scale_text(gen_cmu.S * k))
+    scale_bar(pen, x, y, gen_cmu.S * k, 10)
     return doc
 
 
@@ -638,7 +636,7 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
                         (x + 6 * U, y - 23 * U), (x, y - 18 * U)],
                        color=BLACK, fill=BLACK, width=0.6)
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
-    scale_bar(pen, x, y, gen_cmu.S * k, 10, scale_text(gen_cmu.S * k))
+    scale_bar(pen, x, y, gen_cmu.S * k, 10)
     return doc
 
 
@@ -700,7 +698,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
                        color=BLACK, fill=BLACK, width=0.6)
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
     kk = gen_roof.K * k
-    scale_bar(pen, x, y, kk, 10, scale_text(kk))
+    scale_bar(pen, x, y, kk, 10)
     return doc
 
 
@@ -738,7 +736,7 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
                         (x + 6 * U, y - 23 * U), (x, y - 18 * U)],
                        color=BLACK, fill=BLACK, width=0.6)
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
-    scale_bar(pen, x, y, gen_cmu.S * k, 10, scale_text(gen_cmu.S * k))
+    scale_bar(pen, x, y, gen_cmu.S * k, 10)
     if sh['overflow']:                  # strip full: the rest bottom right
         rest = notes_block(pen, fitz.Rect(d.x1 - 260 * U, d.y1 - 110 * U, d.x1 - g,
                                           d.y1 - g), sh['overflow'])
@@ -837,8 +835,7 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
         dd = math.hypot(dx, dy) or 1
         pen.text((c.x + 16 * U * dx / dd, c.y - 16 * U * dy / dd + 4 * U), sid, 10,
                  'tbb', color=(0.8, 0, 0), align='center')
-    scale_bar(pen, dr.x0 + 12 * U, dr.y1 - 12 * U, k, 10,
-              'outline: ' + scale_text(k))
+    scale_bar(pen, dr.x0 + 12 * U, dr.y1 - 12 * U, k, 10)
     return sh
 
 

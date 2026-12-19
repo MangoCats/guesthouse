@@ -1153,7 +1153,7 @@ def write_ansic(m: Model, doc, sheet_of=None):
     r = got['rect']
     by0 = svg_bbox(body.el)[1] - 4                  # body_svg pads 4
     page_y = lambda y: r.y0 + (y - by0) * k         # body y -> page y
-    scale_bar(pen, d.x0 + g, page_y(bar_y), k, 10, scale_text(k))
+    scale_bar(pen, d.x0 + g, page_y(bar_y), k, 10)
     nrect = fitz.Rect(r.x1 + 24 * U, d.y0 + g, d.x1 - g, d.y1 - g)
     ends = {}
     rest = notes_block(pen, nrect, list(sh['overflow']) + gnotes, out=ends)
@@ -1189,7 +1189,7 @@ def write_ansic(m: Model, doc, sheet_of=None):
         y = r.y1 + 18 * U
         extra = {'EAST': notch_section_body,        # + the elevation at the notch
                  'WEST': sw_notch_body}.get(name)
-        scale_bar(pen, d.x0 + g, y, k, 10, scale_text(k))
+        scale_bar(pen, d.x0 + g, y, k, 10)
         y += 10 * U
         nx = d.x0 + g
         if extra:                           # notch view at the left, notes beside it
