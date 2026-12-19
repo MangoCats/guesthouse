@@ -1056,6 +1056,9 @@ def sw_notch_body(m: Model, oy: float = 0.0, label: bool = True):
     return v, body
 
 
+A200_FF = {}     # A-200 page y: view -> (its FF, its notch view's FF); 'bar'
+
+
 def _fields(name, no, of, scale, title, sub):
     import datetime
     import titleblock as tb
@@ -1083,12 +1086,18 @@ def write_ansic(m: Model, doc, sheet_of=None):
     # composite: the four views stacked, notes to the right
     body = Sheet()
     cursor = 0.0
+    ff = {}                                         # view name: FF y (body)
+    bar_y = None                                    # scale bar, south / east gap
     for name in order:
         _, b0 = view_body(m, name, 0.0, label=True)
         _, t, _, bt = svg_bbox(b0.el)               # extents with FF at 0
         oy = cursor - t
+        ff[name] = oy
         body.el += view_body(m, name, oy, label=True)[1].el
         cursor = oy + bt + 14                       # 14" between views
+        if name == 'SOUTH':                         # room for the scale bar
+            bar_y = cursor + 12
+            cursor += 30
     gnotes = [('NOTES', notes(m))] + elev_legend()
     sh = tb.new_sheet(doc, _fields('ALL', ANSIC_NO['ALL'], sheet_of(0),
                                    f'1:{ANSIC_SCALE_ALL} on ANSI C', 'EXTERIOR ELEVATIONS',
@@ -1104,22 +1113,25 @@ def write_ansic(m: Model, doc, sheet_of=None):
     place_svg(page, svg, fitz.Rect(d.x0 + g, d.y0 + g, d.x0 + g + w * k, d.y1 - g),
               align='top', k=k, out=got)
     r = got['rect']
-    scale_bar(pen, d.x0 + g, min(r.y1 + 18 * U, d.y1 - g), k, 10, scale_text(k))
+    by0 = svg_bbox(body.el)[1] - 4                  # body_svg pads 4
+    page_y = lambda y: r.y0 + (y - by0) * k         # body y -> page y
+    scale_bar(pen, d.x0 + g, page_y(bar_y), k, 10, scale_text(k))
     nrect = fitz.Rect(r.x1 + 24 * U, d.y0 + g, d.x1 - g, d.y1 - g)
     ends = {}
     rest = notes_block(pen, nrect, list(sh['overflow']) + gnotes, out=ends)
     assert not rest, rest
     # the east elevation at the notch, under the notes, same scale
-    _, nb = notch_section_body(m)
-    got = {}
-    place_svg(page, body_svg(nb.el),
-              fitz.Rect(nrect.x0, ends['y'] + 24 * U, nrect.x1, d.y1 - g),
-              align='top', k=k, out=got)
-    # the southwest elevation at the notch (square to BD) under it
-    _, sb = sw_notch_body(m)
-    place_svg(page, body_svg(sb.el),
-              fitz.Rect(nrect.x0, got['rect'].y1 + 18 * U, nrect.x1, d.y1 - g),
-              align='top', k=k)
+    # the elevations at the notch, their FF level with the east / west views'
+    for fn, name in ((notch_section_body, 'EAST'), (sw_notch_body, 'WEST')):
+        _, nb = fn(m)
+        top = page_y(ff[name]) - (0 - (svg_bbox(nb.el)[1] - 4)) * k
+        assert top > ends['y'], (name, top, ends['y'])
+        got = {}
+        place_svg(page, body_svg(nb.el), fitz.Rect(nrect.x0, top, nrect.x1, d.y1 - g),
+                  align='top', k=k, out=got)
+        A200_FF[name] = (page_y(ff[name]),
+                         got['rect'].y0 + (0 - (svg_bbox(nb.el)[1] - 4)) * k)
+    A200_FF['bar'] = page_y(bar_y)
     for i, name in enumerate(order):
         v, body = view_body(m, name)
         secs, runs, ops = elev_sections(m, name, v)

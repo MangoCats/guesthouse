@@ -1217,6 +1217,11 @@ def test_ansi_c_set(tmp_path):
     assert '1:72 on ANSI C' in comp
     for txt in (east, comp):
         assert 'EAST ELEVATION AT NOTCH' in txt and 'CUT' in txt and 'D2-OE' in txt
+    for name in ('EAST', 'WEST'):        # A-200: notch views' FF level with theirs
+        a, b = gen_elev.A200_FF[name]
+        assert abs(a - b) < 0.01, (name, a, b)
+    east_ff, _ = gen_elev.A200_FF['EAST']
+    assert gen_elev.A200_FF['bar'] < east_ff      # scale bar above the east view
     west = norm(doc[7].get_text())
     for txt in (west, comp):
         assert 'SOUTHWEST ELEVATION AT NOTCH' in txt and 'BD eave' in txt and 'S2 16' in txt
