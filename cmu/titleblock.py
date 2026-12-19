@@ -360,7 +360,8 @@ def notes_block(pen, rect, sections, size=MIN_PT, cols=1, gap=12.0, out=None):
 
     for i, (head, paras) in enumerate(sections):
         hh = (sz + 2 * u + 3 * u) if head else 0.0
-        first = wrap_(paras[0]) if paras else []
+        first = (wrap_(paras[0]) if isinstance(paras[0], str) else ['', ''])\
+            if paras else []
         if not room(hh + lead * min(len(first), 2)):  # heading + 2 lines together
             return [(head, list(paras))] + list(sections[i + 1:])
         x = rect.x0 + col * (cw + gap * u)
@@ -369,6 +370,14 @@ def notes_block(pen, rect, sections, size=MIN_PT, cols=1, gap=12.0, out=None):
             pen.text((x, y), head, size + 1, 'tbb')
             y += 3 * u
         for j, p in enumerate(paras):
+            if not isinstance(p, str):             # ('table', cols, rows)
+                th = (len(p[2]) + 1) * sz * 1.5
+                if not room(th):
+                    return [(head, list(paras[j:]))] + list(sections[i + 1:])
+                x = rect.x0 + col * (cw + gap * u)
+                table_block(pen, x, y + 2 * u, None, p[1], p[2], size)
+                y += th + 6 * u
+                continue
             lines = wrap_(p)
             if not room(lead * min(len(lines), 2)):
                 return [(head, list(paras[j:]))] + list(sections[i + 1:])
@@ -646,12 +655,12 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     ring = roof_outline(m)
     hi, lo = roof_extremes(m)
     ref = m.geo[d.STAKE_REF]['p']
-    corners = []
+    rows, eaves = [], []
     for rid, p, desc in gen_roof.corners(m):
         z = m.tie_top(p)
-        corners.append(f'{rid} {desc.split(" eave")[0].replace(" / ", "/")}: '
-                       f'{fmt_fi(p[0] - ref[0])}, {fmt_fi(p[1] - ref[1])}; '
-                       f'{fmt_fi(z)} / {fmt_fi(z + d.ROOF_PANEL + d.ROOF_SEAM)}')
+        rows.append((rid, fmt_fi(p[0] - ref[0]), fmt_fi(p[1] - ref[1]),
+                     fmt_fi(z + d.ROOF_PANEL + d.ROOF_SEAM)))
+        eaves.append(f'{rid} {desc.split(" eave")[0].replace(" / ", "/")}')
     A = gen_roof.poly_area(ring) / 144
     f = math.sqrt(1 + d.ROOF_SLOPE ** 2)
     build = ' + '.join(f'{t:g}" {n}' for n, t in d.ROOF_LAYERS)
@@ -672,7 +681,10 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
                       'runs over to the BD eave line (roofs the notch); sharp eave '
                       'corners.',
                       f'High: {hi[2]}. Low: {lo[2]}.']),
-            ('CORNERS', [f'dx, dy from {d.STAKE_REF}; U/S panel / T.O. roof from FF'] + corners),
+            ('CORNERS', [f'dx, dy from {d.STAKE_REF}; ROOF: top of roof (seam) '
+                         'from FF.',
+                         ('table', ('', 'dx', 'dy', 'ROOF'), rows),
+                         'Eaves meeting at each corner: ' + ', '.join(eaves) + '.']),
             ('LEGEND', ['Heavy black: roof edge; dashed grey: stucco face below; '
                         'green: dimensions. Plan north is sheet up. Use the scale bar '
                         '(prints on 11x17 at 64.7%).'])])

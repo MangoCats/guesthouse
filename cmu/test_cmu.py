@@ -1550,3 +1550,20 @@ def test_undash_expands_dashes():
     pdf = fitz.open('pdf', fitz.open('svg', undash(svg).encode()).convert_to_pdf())
     n = sum(1 for dr in pdf[0].get_drawings() for it in dr['items'] if it[0] == 'l')
     assert n == 10
+
+
+def test_a103_corners_table(tmp_path):
+    """A-103 CORNERS: a ruled table (corner, dx, dy, top of roof), no
+    underside-of-panel column."""
+    import fitz
+    import titleblock as tb
+    doc = fitz.open()
+    tb.write_roof_sheet(Model(design), doc, '3 OF 8')
+    words = [w[4] for w in doc[0].get_text('words')]
+    txt = doc[0].get_text().replace('\xa0', ' ')
+    assert 'U/S panel / T.O. roof' not in txt
+    i = words.index('CORNERS')
+    j = words.index('dx', i)
+    assert words[j:j + 3] == ['dx', 'dy', 'ROOF']          # table header row
+    for r in ('R1', 'R6'):
+        assert r in words[i:]
