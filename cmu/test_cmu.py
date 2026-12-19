@@ -1486,12 +1486,17 @@ def test_wall_penetrations_on_elevations():
 
 
 def test_a104_wide_d1_swing():
-    """A-104 continues the D1 swing arc a further 45 deg (finer dashes);
+    """A-104 continues the D1 and half bath swing arcs a further 45 deg
+    (finer dashes);
     the letter furnished sheet and the other plans do not."""
     import gen_cmu
     import gen_furnish as gf
     m = Model(design)
-    assert design.WIDE_SWINGS == {'D1': 45}
+    assert design.WIDE_SWINGS == {'D1': 45, ('P-KIT-S', 1): 45}
+    ds = next(x for x in design.DOOR_SWINGS if (x['part'], x['door']) == ('P-KIT-S', 1))
+    (h, tip, arc), = gf.part_door_swing(ds, 90, 135, 7)
+    assert arc[0] == pytest.approx(tip)
+    assert all(math.dist(h, q) == pytest.approx(math.dist(h, tip)) for q in arc)
     o = next(x for x in m.openings if x.id == 'D1')
     hinge, pts = gen_cmu.door_swing(m, o, 90, 135, 7)
     w = o.leaf or (m.op_s['D1'][1] - m.op_s['D1'][0])
@@ -1502,7 +1507,7 @@ def test_a104_wide_d1_swing():
         v = gen_cmu.Svg(m)
         gf.draw_furnished_body(v, m, plain=plain)
         cnt[plain] = sum('stroke-dasharray="1.5 2"' in e for e in v.out)
-    assert cnt[True] - cnt[False] == 1
+    assert cnt[True] - cnt[False] == 2
 
 
 def test_undash_expands_dashes():

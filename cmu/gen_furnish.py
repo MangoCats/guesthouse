@@ -349,20 +349,31 @@ def draw_door(v: Svg, ds):
         v.pline([add(c, nrm, off + 3.5), add(add(c, u, r1 - r0), nrm, off + 3.5)],
                 stroke=C_OVER, sw=0.5, extra='stroke-dasharray="3 2"')
         return
+    for h, tip, arc in part_door_swing(ds, 0, 90):
+        v.pline([h, tip], stroke=C_FIX, sw=1.0)
+        v.pline(arc, stroke=C_FIX, sw=0.5, extra='stroke-dasharray="3 3"')
+
+
+def part_door_swing(ds, a0, a1, n=13):
+    """[(hinge, leaf tip open 90 deg, arc points a0..a1 deg)] per leaf of a
+    hinged interior door (design.DOOR_SWINGS entry)."""
+    p = part_by_id(ds['part'])
+    d0, d1 = sorted(p.doors)[ds['door']]
     hinges = [(d0, 1, d1 - d0 - 1)] if ds['hinge'] == 0 else \
         [(d1, -1, d1 - d0 - 1)] if ds['hinge'] == 1 else \
         [(d0, 1, (d1 - d0 - 1) / 2), (d1, -1, (d1 - d0 - 1) / 2)]
+    out = []
     for s, toward, leaf in hinges:
         c, u = part_at(p, s)
-        nrm = side_normal(u, side)
+        nrm = side_normal(u, ds['side'])
         h = add(c, nrm, p.t / 2)
-        v.pline([h, add(h, nrm, leaf)], stroke=C_FIX, sw=1.0)
         arc = []
-        for i in range(13):
-            a = math.radians(90 * i / 12)
+        for i in range(n):
+            a = math.radians(a0 + (a1 - a0) * i / max(n - 1, 1))
             arc.append(add(add(h, u, toward * leaf * math.cos(a)), nrm,
                            leaf * math.sin(a)))
-        v.pline(arc, stroke=C_FIX, sw=0.5, extra='stroke-dasharray="3 3"')
+        out.append((h, add(h, nrm, leaf), arc))
+    return out
 
 
 def fixture_order(fx):
@@ -387,10 +398,17 @@ def draw_furnished_body(v: Svg, m: Model, plain: bool = False):
     for ds in design.DOOR_SWINGS:
         draw_door(v, ds)
     if plain:      # A-104: wide-open swing past 90 deg, finer dashes
-        for oid, extra in getattr(design, 'WIDE_SWINGS', {}).items():
-            o = next(x for x in m.openings if x.id == oid)
-            v.pline(door_swing(m, o, 90, 90 + extra, 7)[1], stroke='#000',
-                    sw=0.5, extra='stroke-dasharray="1.5 2"')
+        for key, extra in getattr(design, 'WIDE_SWINGS', {}).items():
+            if isinstance(key, tuple):          # (partition, door index)
+                ds = next(x for x in design.DOOR_SWINGS
+                          if (x['part'], x['door']) == key)
+                arcs = [a for *_h, a in part_door_swing(ds, 90, 90 + extra, 7)]
+                col = C_FIX
+            else:                               # exterior door Opening id
+                o = next(x for x in m.openings if x.id == key)
+                arcs, col = [door_swing(m, o, 90, 90 + extra, 7)[1]], '#000'
+            for arc in arcs:
+                v.pline(arc, stroke=col, sw=0.5, extra='stroke-dasharray="1.5 2"')
     labels = getattr(design, 'FURNISHED_LABELS', {})
     for r in design.ROOMS:
         lb = labels.get(r.name, (r.x, r.y))

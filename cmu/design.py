@@ -487,9 +487,10 @@ FIXTURES = [
 # 'pair'; side = 'L' | 'R' of the polyline direction the leaf swings to;
 # leaf = opening - 1" (each leaf of a pair: (opening - 1") / 2).
 # kind 'barn': a surface sliding door on that side, parked toward park.
-# A-104: dashed continuation of an exterior door's swing arc past 90 deg
-# (degrees beyond open-square), to show a wide opening
-WIDE_SWINGS = {'D1': 45}
+# A-104: dashed continuation of a door's swing arc past 90 deg (degrees
+# beyond open-square), to show a wide opening.  Key: an exterior door
+# Opening id, or (partition, door index) of a DOOR_SWINGS entry
+WIDE_SWINGS = {'D1': 45, ('P-KIT-S', 1): 45}     # entry; half bath
 
 DOOR_SWINGS = [
     dict(part='P-KIT-S', door=0, hinge=0, side='L'),      # laundry: into kitchen
