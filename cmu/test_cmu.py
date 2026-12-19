@@ -1160,8 +1160,10 @@ def test_titleblock_ansi_c(tmp_path):
     import titleblock as tb
     m = Model(design)
     assert tb.DRAW.width == 16 * 72 and tb.DRAW.height == 16 * 72 and tb.STRIP_W == 4.5 * 72
+    rooms = fitz.open()
+    tb.write_rooms_sheet(m, rooms)
     for p in (tb.write_template(str(tmp_path / 't.pdf')),
-              tb.write_rooms_example(m, str(tmp_path / 'r.pdf'))):
+              tb.save(rooms, str(tmp_path / 'r.pdf'))):
         doc = fitz.open(p)
         pg = doc[0]
         assert (pg.rect.width, pg.rect.height) == (22 * 72, 17 * 72)
@@ -1182,35 +1184,34 @@ def test_titleblock_ansi_c(tmp_path):
         assert not big
 
 
-def test_elevations_ansi_c(tmp_path, monkeypatch):
-    """Five standard ANSI C elevation sheets: the four views at 1:36 and
-    the composite at 1:72; every one 22 x 17, text >= 8 pt printed on 11x17,
-    the drawing inside the drawing area, the walls / openings seen listed."""
+def test_ansi_c_set(tmp_path):
+    """The ANSI C drawing sheets are pages of one PDF, in sheet order: A-101
+    rooms plan, A-200 elevations (all four, 1:72), A-201..A-204 one view each
+    (1:36); every page 22 x 17, text >= 8 pt printed on 11x17, text inside
+    the drawing area or the title strip, sheet n OF 6."""
     import fitz
     import gen_elev
     import titleblock as tb
-    monkeypatch.setattr(gen_elev, 'OUT', str(tmp_path))
     m = Model(design)
-    ps = gen_elev.write_ansic(m)
+    doc = fitz.open(tb.write_set(m, str(tmp_path / tb.SET_NAME)))
     norm = lambda s: s.replace('\xa0', ' ').replace('\xad', '-')
-    names = [os.path.basename(p) for p in ps]
-    assert names == ['cmu_elevations_ansic.pdf'] + [
-        f'cmu_elev_{n}_ansic.pdf' for n in ('north', 'south', 'east', 'west')]
-    for p, no in zip(ps, ('A-200', 'A-201', 'A-202', 'A-203', 'A-204')):
-        doc = fitz.open(p)
-        pg = doc[0]
+    nos = ('A-101', 'A-200', 'A-201', 'A-202', 'A-203', 'A-204')
+    assert len(doc) == len(nos)
+    assert tb.min_font_pt(doc) >= 8 - 1e-3
+    for i, (pg, no) in enumerate(zip(doc, nos)):
         assert (pg.rect.width, pg.rect.height) == (22 * 72, 17 * 72)
-        assert tb.min_font_pt(doc) >= 8 - 1e-3
-        assert no in norm(pg.get_text())
+        txt = norm(pg.get_text())
+        assert no in txt and f'{i + 1} OF 6' in txt, no
         for b in pg.get_text('dict')['blocks']:
             for ln in b.get('lines', ()):
                 for s in ln['spans']:
                     if s['text'].strip():
                         o = fitz.Point(s['origin'])
                         assert tb.DRAW.contains(o) or tb.STRIP.contains(o), s['text']
-    east = norm(fitz.open(ps[3])[0].get_text())
+    east = norm(doc[4].get_text())
     assert '1:36 on ANSI C' in east and 'OPENINGS SEEN' in east and 'W2-BR (E)' in east
-    assert '1:72 on ANSI C' in norm(fitz.open(ps[0])[0].get_text())
+    assert '1:72 on ANSI C' in norm(doc[1].get_text())
+    assert 'ROOM' in norm(doc[0].get_text()) and 'PLAN N' in norm(doc[0].get_text())
     assert 'CHECK' not in ''.join(gen_elev.notes(m))      # L7 within 1/64"
 
 

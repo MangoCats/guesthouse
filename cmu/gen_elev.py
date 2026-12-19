@@ -836,43 +836,20 @@ def _fields(name, no, of, scale, title, sub):
                        'cmu/design.py.')
 
 
-def write_ansic(m: Model):
-    """The five standard ANSI C elevation sheets (titleblock.py): one per
-    projected view at 1:36, and all four stacked at 1:72."""
+def write_ansic(m: Model, doc, sheet_of=None):
+    """Append the five standard ANSI C elevation sheets (titleblock.py) to
+    doc: A-200 all four views stacked at 1:72, then A-201..A-204 one view
+    each at 1:36.  sheet_of(i) gives sheet i's 'n OF N' (i = 0 for A-200)."""
     import fitz
     import titleblock as tb
+    sheet_of = sheet_of or (lambda i: f'{i + 1} OF 5')
     from titleblock import body_svg, notes_block, place_svg, scale_bar, scale_text
     U = tb.U
-    out = []
     order = ['NORTH', 'SOUTH', 'EAST', 'WEST']
     view_note = ('VIEW', ['Viewed from the named plan side (sheet axes, not true '
                           'north). Heights from finished floor, FF = 0\'-0".',
                           'ANSI C sheet; prints on 11x17 at 64.7%: use the scale '
                           'bar. Text under 8 pt printed on 11x17 is set to 8 pt.'])
-    for i, name in enumerate(order):
-        v, body = view_body(m, name)
-        secs, runs, ops = elev_sections(m, name, v)
-        strip = [view_note] + [s for s in secs if not s[0].startswith(('WALLS', 'OPEN'))]
-        area = elev_legend() + [s for s in secs if s[0].startswith(('WALLS', 'OPEN'))]
-        doc = fitz.open()
-        sh = tb.new_sheet(doc, _fields(
-            name, ANSIC_NO[name], f'{i + 2} OF 5', f'1:{ANSIC_SCALE} on ANSI C',
-            f'{name} ELEVATION', 'CMU ADU, exterior'), notes=strip)
-        page, pen, d = sh['page'], sh['pen'], sh['draw']
-        g = 14 * U
-        k = 72 / ANSIC_SCALE
-        got = {}
-        place_svg(page, body_svg(body.el), fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g),
-                  align='top', k=k, out=got)
-        r = got['rect']
-        y = r.y1 + 18 * U
-        scale_bar(pen, d.x0 + g, y, k, 10, scale_text(k))
-        rest = notes_block(pen, fitz.Rect(d.x0 + g, y + 10 * U, d.x1 - g, d.y1 - g),
-                           list(sh['overflow']) + area, cols=2, gap=18)
-        assert not rest, (name, rest)
-        p = os.path.join(OUT, f'cmu_elev_{name.lower()}_ansic.pdf')
-        tb.save(doc, p)
-        out.append(p)
     # composite: the four views stacked, notes to the right
     body = Sheet()
     cursor = 0.0
@@ -882,9 +859,8 @@ def write_ansic(m: Model):
         oy = cursor - t
         body.el += view_body(m, name, oy, label=True)[1].el
         cursor = oy + bt + 14                       # 14" between views
-    doc = fitz.open()
     gnotes = [('NOTES', notes(m))] + elev_legend()
-    sh = tb.new_sheet(doc, _fields('ALL', ANSIC_NO['ALL'], '1 OF 5',
+    sh = tb.new_sheet(doc, _fields('ALL', ANSIC_NO['ALL'], sheet_of(0),
                                    f'1:{ANSIC_SCALE_ALL} on ANSI C', 'EXTERIOR ELEVATIONS',
                                    'CMU ADU: north, south, east, west'),
                       notes=[view_note])
@@ -902,12 +878,27 @@ def write_ansic(m: Model):
     rest = notes_block(pen, fitz.Rect(r.x1 + 24 * U, d.y0 + g, d.x1 - g, d.y1 - g),
                        list(sh['overflow']) + gnotes)
     assert not rest, rest
-    p = os.path.join(OUT, 'cmu_elevations_ansic.pdf')
-    tb.save(doc, p)
-    out.insert(0, p)
-    for p in out:
-        assert tb.min_font_pt(p) >= tb.MIN_PT - 1e-3, (p, tb.min_font_pt(p))
-    return out
+    for i, name in enumerate(order):
+        v, body = view_body(m, name)
+        secs, runs, ops = elev_sections(m, name, v)
+        strip = [view_note] + [s for s in secs if not s[0].startswith(('WALLS', 'OPEN'))]
+        area = elev_legend() + [s for s in secs if s[0].startswith(('WALLS', 'OPEN'))]
+        sh = tb.new_sheet(doc, _fields(
+            name, ANSIC_NO[name], sheet_of(i + 1), f'1:{ANSIC_SCALE} on ANSI C',
+            f'{name} ELEVATION', 'CMU ADU, exterior'), notes=strip)
+        page, pen, d = sh['page'], sh['pen'], sh['draw']
+        g = 14 * U
+        k = 72 / ANSIC_SCALE
+        got = {}
+        place_svg(page, body_svg(body.el), fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g),
+                  align='top', k=k, out=got)
+        r = got['rect']
+        y = r.y1 + 18 * U
+        scale_bar(pen, d.x0 + g, y, k, 10, scale_text(k))
+        rest = notes_block(pen, fitz.Rect(d.x0 + g, y + 10 * U, d.x1 - g, d.y1 - g),
+                           list(sh['overflow']) + area, cols=2, gap=18)
+        assert not rest, (name, rest)
+    return doc
 
 
 def write(m: Model | None = None):
@@ -921,8 +912,7 @@ def write(m: Model | None = None):
     doc = fitz.open('svg', svg.encode('utf-8'))
     pdf = fitz.open('pdf', doc.convert_to_pdf())
     pdf.save(os.path.join(OUT, 'cmu_elevations.pdf'))
-    write_letters(m)
-    write_ansic(m)
+    write_letters(m)          # ANSI C sheets: titleblock.write (one set PDF)
     return p
 
 

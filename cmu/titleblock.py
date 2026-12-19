@@ -476,9 +476,8 @@ def body_svg(elements, pad=4.0):
             + ''.join(elements) + '</g></svg>')
 
 
-def write_rooms_example(m, path):
-    """The rooms-dimension plan on the standard ANSI C sheet (a worked
-    example)."""
+def write_rooms_sheet(m, doc, sheet_of='1 OF 1'):
+    """Append A-101, the rooms-dimension plan, on the standard ANSI C sheet."""
     import datetime
     import design
     import gen_cmu
@@ -488,10 +487,9 @@ def write_rooms_example(m, path):
         ('grey', 'full block 8x8x16'), ('light blue', 'half block 8x8x8'),
         ('tan', 'cast-in-place concrete'), ('pink', 'insulation 1.5"'),
         ('dark grey', 'stucco 0.5"'))]
-    doc = fitz.open()
     sh = new_sheet(doc, dict(
         sheet_title='CMU PLAN: ROOM DIMENSIONS', sheet_sub='Block layout, course 1',
-        sheet_no='A-101', sheet_of='1 OF 1', date=datetime.date.today().isoformat(),
+        sheet_no='A-101', sheet_of=sheet_of, date=datetime.date.today().isoformat(),
         scale='SEE SCALE BAR',
         drawn='MangoCats', file='cmu/titleblock.py',
         source='Source: IFP 11.29.2026 A100 / A200 + changeNotes. Generated from '
@@ -519,12 +517,34 @@ def write_rooms_example(m, path):
                        color=BLACK, fill=BLACK, width=0.6)
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
     scale_bar(pen, x, y, gen_cmu.S * k, 5, scale_text(gen_cmu.S * k))
+    return doc
+
+
+SET_NAME = 'cmu_set_ansic.pdf'
+_OLD = ('cmu_rooms_ansic.pdf', 'cmu_elevations_ansic.pdf',
+        'cmu_elev_north_ansic.pdf', 'cmu_elev_south_ansic.pdf',
+        'cmu_elev_east_ansic.pdf', 'cmu_elev_west_ansic.pdf')
+
+
+def write_set(m, path):
+    """All ANSI C drawing sheets as pages of one PDF, in sheet order:
+    A-101 rooms plan, A-200 elevations (all four), A-201..A-204."""
+    import gen_elev
+    n = 6
+    doc = fitz.open()
+    write_rooms_sheet(m, doc, f'1 OF {n}')
+    gen_elev.write_ansic(m, doc, lambda i: f'{i + 2} OF {n}')
+    assert len(doc) == n
     return save(doc, path)
 
 
 def write(m):
-    """gen_cmu.py hook: the blank format and the rooms-plan example."""
+    """gen_cmu.py hook: the blank format and the ANSI C sheet set."""
     out = os.path.join(HERE, 'out')
     for p in (write_template(os.path.join(out, 'cmu_sheet_template_ansic.pdf')),
-              write_rooms_example(m, os.path.join(out, 'cmu_rooms_ansic.pdf'))):
+              write_set(m, os.path.join(out, SET_NAME))):
         assert min_font_pt(p) >= MIN_PT - 1e-3, (p, min_font_pt(p))
+    for f in _OLD:                       # superseded by the set
+        q = os.path.join(out, f)
+        if os.path.exists(q):
+            os.remove(q)
