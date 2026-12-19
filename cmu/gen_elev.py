@@ -829,9 +829,10 @@ def view_body(m: Model, name: str, oy: float = 0.0, label: bool = False):
 
 def _fields(name, no, of, scale, title, sub):
     import datetime
+    import titleblock as tb
     return dict(sheet_title=title, sheet_sub=sub, sheet_no=no, sheet_of=of,
                 scale=scale, date=datetime.date.today().isoformat(),
-                drawn='MangoCats', file='cmu/gen_elev.py',
+                drawn=tb.DRAWN_BY, file='cmu/gen_elev.py',
                 source='Source: IFP 11.29.2026 A300 + changeNotes. Generated from '
                        'cmu/design.py.')
 

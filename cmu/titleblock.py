@@ -63,11 +63,12 @@ _FONTS = {   # name: (Windows font file, built-in fallback)
     'mark': ('comicbd.ttf', 'hebo'),
 }
 
+DRAWN_BY = 'Claude Opus 5.5'     # DRAWN credit on every sheet
 DEFAULTS = dict(
     company='MangoCats',
     project=['Guest house (ADU), CMU option', '11910 Hood Landing Rd.'],
     sheet_title='SHEET TITLE', sheet_sub='', sheet_no='X-000', sheet_of='',
-    scale='AS NOTED', date='', drawn='', checked='', version='', file='',
+    scale='AS NOTED', date='', drawn=DRAWN_BY, checked='', version='', file='',
     source='', revisions=[], notes_title='NOTES',
 )
 
@@ -491,7 +492,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1'):
         sheet_title='CMU PLAN: ROOM DIMENSIONS', sheet_sub='Block layout, course 1',
         sheet_no='A-101', sheet_of=sheet_of, date=datetime.date.today().isoformat(),
         scale='SEE SCALE BAR',
-        drawn='MangoCats', file='cmu/titleblock.py',
+        drawn=DRAWN_BY, file='cmu/titleblock.py',
         source='Source: IFP 11.29.2026 A100 / A200 + changeNotes. Generated from '
                'cmu/design.py.',
         revisions=[('A', datetime.date.today().isoformat(), 'Standard 11x17 sheet'),
@@ -548,7 +549,7 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
     sh = new_sheet(doc, dict(
         sheet_title='CMU PLAN: COURSE 2 + FOOTING', sheet_sub='Block layout, course 2; footing',
         sheet_no='A-102', sheet_of=sheet_of, date=today, scale='SEE SCALE BAR',
-        drawn='MangoCats', file='cmu/titleblock.py',
+        drawn=DRAWN_BY, file='cmu/titleblock.py',
         source='Source: IFP 11.29.2026 A100 / A200 + foundation notes + '
                'changeNotes.',
         revisions=[('A', today, 'ANSI C sheet')]),
