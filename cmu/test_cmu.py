@@ -483,12 +483,15 @@ def test_room_dimension_sheet():
     assert 'font-size="22"' in svg and 'font-size="18"' in svg
 
 
-def test_mb_turning_circle():
-    """5'-0" turning circle in the master bath, back on the rooms view:
-    tangent to the bath-side faces of P-MB-N's north leg and its diagonal
-    (east) leg."""
+def test_mb_turning_circle(monkeypatch):
+    """5'-0" turning circle in the master bath (temporarily off the rooms
+    view): when enabled it is tangent to the bath-side faces of P-MB-N's
+    north leg and its diagonal (east) leg."""
     import gen_cmu
     m = Model(design)
+    assert design.TEMP_CIRCLES == []
+    assert 'turning circle' not in gen_cmu.draw_plan_letter(m, 1, clean=True)
+    monkeypatch.setattr(design, 'TEMP_CIRCLES', design.MB_TURNING_CIRCLE)
     (label, c, r), = gen_cmu.temp_circles(m)
     assert r == 30 and 'turning circle' in label
     p = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
