@@ -1186,32 +1186,39 @@ def test_titleblock_ansi_c(tmp_path):
 
 def test_ansi_c_set(tmp_path):
     """The ANSI C drawing sheets are pages of one PDF, in sheet order: A-101
-    rooms plan, A-102 course 2 + footing, A-200 elevations (all four, 1:72),
-    A-201..A-204 one view each (1:36); every page 22 x 17, text >= 8 pt
-    printed on 11x17, text inside the drawing area or the title strip, sheet
-    n OF 7."""
+    rooms plan, A-102 course 2 + footing, A-103 roof plan, A-200 elevations
+    (all four, 1:72), A-201..A-204 one view each (1:36); every page 22 x 17,
+    text >= 8 pt printed on 11x17, text inside the drawing area or the title
+    strip, sheet n OF 8.  A-200 and A-203 carry the east elevation cut at
+    mid NT (OE, south to the roof edge)."""
     import fitz
     import gen_elev
     import titleblock as tb
     m = Model(design)
     doc = fitz.open(tb.write_set(m, str(tmp_path / tb.SET_NAME)))
     norm = lambda s: s.replace('\xa0', ' ').replace('\xad', '-')
-    nos = ('A-101', 'A-102', 'A-200', 'A-201', 'A-202', 'A-203', 'A-204')
+    nos = ('A-101', 'A-102', 'A-103', 'A-200', 'A-201', 'A-202', 'A-203', 'A-204')
     assert len(doc) == len(nos)
     assert tb.min_font_pt(doc) >= 8 - 1e-3
     for i, (pg, no) in enumerate(zip(doc, nos)):
         assert (pg.rect.width, pg.rect.height) == (22 * 72, 17 * 72)
         txt = norm(pg.get_text())
-        assert no in txt and f'{i + 1} OF 7' in txt, no
+        assert no in txt and f'{i + 1} OF 8' in txt, no
         for b in pg.get_text('dict')['blocks']:
             for ln in b.get('lines', ()):
                 for s in ln['spans']:
                     if s['text'].strip():
                         o = fitz.Point(s['origin'])
                         assert tb.DRAW.contains(o) or tb.STRIP.contains(o), s['text']
-    east = norm(doc[5].get_text())
+    east = norm(doc[6].get_text())
     assert '1:36 on ANSI C' in east and 'OPENINGS SEEN' in east and 'W2-BR (E)' in east
-    assert '1:72 on ANSI C' in norm(doc[2].get_text())
+    comp = norm(doc[3].get_text())
+    assert '1:72 on ANSI C' in comp
+    for txt in (east, comp):
+        assert 'EAST ELEVATION AT NOTCH' in txt and 'CUT' in txt and 'D2-OE' in txt
+    roof = norm(doc[2].get_text())
+    assert 'ROOF PLAN' in roof and 'CORNERS' in roof and 'PLAN N' in roof
+    assert all(f'R{i}' in roof for i in range(1, 7)) and '1:36 on ANSI C' in roof
     assert 'ROOM' in norm(doc[0].get_text()) and 'PLAN N' in norm(doc[0].get_text())
     assert 'CHECK' not in ''.join(gen_elev.notes(m))      # L7 within 1/64"
 

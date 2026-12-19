@@ -319,7 +319,7 @@ def _strip(pen, f, notes):
                                       notes_r.y1), notes)
 
 
-def notes_block(pen, rect, sections, size=MIN_PT, cols=1, gap=12.0):
+def notes_block(pen, rect, sections, size=MIN_PT, cols=1, gap=12.0, out=None):
     """Write [(heading or None, [paragraph, ...]), ...] into rect at `size`
     (8 pt or more as printed on 11x17; the pen's u scales it to the page),
     flowing down `cols` columns.  Returns the sections, or the tails of
@@ -373,6 +373,8 @@ def notes_block(pen, rect, sections, size=MIN_PT, cols=1, gap=12.0):
                 pen.text((x, y), ln, size)
             y += 2 * u
         y += 4 * u
+    if out is not None:
+        out.update(y=y, col=col)
     return []
 
 
@@ -584,6 +586,64 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
     return doc
 
 
+def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
+    """Append A-103, the roof plan (gen_roof's plan body) on the standard
+    ANSI C sheet; corners and roof notes in the title strip."""
+    import datetime
+    import math
+    import design as d
+    import gen_roof
+    from cmu_model import fmt_fi
+    from gen_cmu import roof_outline
+    from gen_elev import roof_extremes
+    ring = roof_outline(m)
+    hi, lo = roof_extremes(m)
+    ref = m.geo[d.STAKE_REF]['p']
+    corners = []
+    for rid, p, desc in gen_roof.corners(m):
+        z = m.tie_top(p)
+        corners.append(f'{rid} {desc.split(" eave")[0].replace(" / ", "/")}: '
+                       f'{fmt_fi(p[0] - ref[0])}, {fmt_fi(p[1] - ref[1])}; '
+                       f'{fmt_fi(z)} / {fmt_fi(z + d.ROOF_PANEL + d.ROOF_SEAM)}')
+    A = gen_roof.poly_area(ring) / 144
+    f = math.sqrt(1 + d.ROOF_SLOPE ** 2)
+    build = ' + '.join(f'{t:g}" {n}' for n, t in d.ROOF_LAYERS)
+    today = datetime.date.today().isoformat()
+    sh = new_sheet(doc, dict(
+        sheet_title='ROOF PLAN', sheet_sub='CMU ADU, view from above the roof',
+        sheet_no='A-103', sheet_of=sheet_of, date=today, scale='SEE SCALE BAR',
+        drawn=DRAWN_BY, file='cmu/gen_roof.py',
+        source='Source: IFP 11.29.2026 A300 + changeNotes. Generated from '
+               'cmu/design.py.',
+        revisions=[('A', today, 'ANSI C sheet')]),
+        notes=[
+            ('ROOF', [f'{d.ROOF_SLOPE * 12:g}:12 monoslope, down to plan south; '
+                      f'{A:.1f} SF plan, {A * f:.1f} SF on the slope.',
+                      f'Panel {build} = {d.ROOF_PANEL:g}"; standing-seam metal '
+                      f'(~{d.ROOF_SEAM:g}" seams, drawn @ {gen_roof.SEAM_OC:g}" o.c.).',
+                      f'Overhang {d.ROOF_OVERHANG:g}" past the stucco face; S edge '
+                      'runs over to the BD eave line (roofs the notch); sharp eave '
+                      'corners.',
+                      f'High: {hi[2]}. Low: {lo[2]}.']),
+            ('CORNERS', [f'dx, dy from {d.STAKE_REF}; U/S panel / T.O. roof from FF'] + corners),
+            ('LEGEND', ['Heavy black: roof edge; dashed grey: stucco face below; '
+                        'green: dimensions. Plan north is sheet up. Use the scale bar '
+                        '(prints on 11x17 at 64.7%).'])])
+    page, pen = sh['page'], sh['pen']
+    dr = sh['draw']
+    g = 6 * U
+    k = place_svg(page, body_svg(gen_roof.draw(m, body_only=True)),
+                  fitz.Rect(dr.x0 + g, dr.y0 + g, dr.x1 - g, dr.y1 - 40 * U))
+    x, y = dr.x0 + 12 * U, dr.y1 - 12 * U
+    page.draw_polyline([(x, y - 18 * U), (x + 6 * U, y - 40 * U), (x + 12 * U, y - 18 * U),
+                        (x + 6 * U, y - 23 * U), (x, y - 18 * U)],
+                       color=BLACK, fill=BLACK, width=0.6)
+    pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
+    kk = gen_roof.K * k
+    scale_bar(pen, x + 70 * U, y, kk, 10, scale_text(kk))
+    return doc
+
+
 SET_NAME = 'cmu_set_ansic.pdf'
 _OLD = ('cmu_rooms_ansic.pdf', 'cmu_elevations_ansic.pdf',
         'cmu_elev_north_ansic.pdf', 'cmu_elev_south_ansic.pdf',
@@ -592,14 +652,15 @@ _OLD = ('cmu_rooms_ansic.pdf', 'cmu_elevations_ansic.pdf',
 
 def write_set(m, path):
     """All ANSI C drawing sheets as pages of one PDF, in sheet order:
-    A-101 rooms plan, A-102 course 2 + footing, A-200 elevations (all
-    four), A-201..A-204."""
+    A-101 rooms plan, A-102 course 2 + footing, A-103 roof plan, A-200
+    elevations (all four), A-201..A-204."""
     import gen_elev
-    n = 7
+    n = 8
     doc = fitz.open()
     write_rooms_sheet(m, doc, f'1 OF {n}')
     write_course2_sheet(m, doc, f'2 OF {n}')
-    gen_elev.write_ansic(m, doc, lambda i: f'{i + 3} OF {n}')
+    write_roof_sheet(m, doc, f'3 OF {n}')
+    gen_elev.write_ansic(m, doc, lambda i: f'{i + 4} OF {n}')
     assert len(doc) == n
     return save(doc, path)
 

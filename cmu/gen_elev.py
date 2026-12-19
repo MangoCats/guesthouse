@@ -827,6 +827,82 @@ def view_body(m: Model, name: str, oy: float = 0.0, label: bool = False):
     return v, body
 
 
+def notch_section_body(m: Model, oy: float = 0.0, label: bool = True):
+    """East elevation at the notch, cut at the middle of NT: looking west at
+    the office east wall (OE) with everything east of the cut removed; NT and
+    the roof drawn in section; from NT's interior face south to the roof
+    edge.  Plan inches, FF at y = oy.  Returns (view, body)."""
+    from gen_cmu import C_INSUL, C_STUCCO
+    d = design
+    t = m.t
+    L = m.geo['NT']['L']
+    xc = m.pt('NT', L / 2, 0)[0]                    # the cut plane (x)
+    v = View(m, 'EAST', VIEWS['EAST'], 0.0, oy, 1.0)
+    at = lambda y: (xc, y)
+    # roof south edge at the cut
+    ring = roof_outline(m)
+    ys = []
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        if (a[0] - xc) * (b[0] - xc) <= 0 and abs(b[0] - a[0]) > 1e-9:
+            ys.append(a[1] + (xc - a[0]) / (b[0] - a[0]) * (b[1] - a[1]))
+    y_s = min(ys)
+    nt = lambda n: m.pt('NT', L / 2, n)[1]          # NT faces along y at the cut
+    y_ext, y_ins, y_blk, y_int = nt(-ENV), nt(-d.INSUL_T), nt(0.0), nt(t)
+    v.x0, v.width = y_s, (y_int - y_s) * v.k
+    body = Sheet()
+    P = lambda y, z: v.P(at(y), z)
+    tz = lambda y: m.tie_top(at(y))
+    # OE beyond the cut (its full face: blocks, tie beam, door, lintel)
+    f = next(f for f in facets(m) if f.get('lid') == 'OE')
+    draw_facet(body, v, f)
+    # NT in section: stucco, insulation, block (to its top course), tie beam
+    s_nt = L / 2
+    ztop = m.cmu_top('NT', s_nt)
+    for y0, y1, col in ((y_ext, y_ins, C_STUCCO), (y_ins, y_blk, C_INSUL)):
+        body.poly([P(y0, 0), P(y1, 0), P(y1, tz(y1)), P(y0, tz(y0))], fill=col,
+                  stroke='#000', sw=0.6)
+    body.poly([P(y_blk, 0), P(y_int, 0), P(y_int, ztop), P(y_blk, ztop)],
+              fill='#d6d6d6', stroke='#000', sw=0.9)
+    for zc in range(int(MOD), int(ztop), int(MOD)):
+        body.line([P(y_blk, zc), P(y_int, zc)], stroke='#888', sw=0.4)
+    body.poly([P(y_blk, ztop), P(y_int, ztop), P(y_int, tz(y_int)),
+               P(y_blk, tz(y_blk))], fill=C_TIE, stroke='#000', sw=0.9)
+    # roof in section, NT interior face to the south edge
+    for z0, z1, col in ((0.0, d.ROOF_PANEL, C_ROOF),
+                        (d.ROOF_PANEL, d.ROOF_PANEL + d.ROOF_SEAM, C_METAL)):
+        body.poly([P(y_s, tz(y_s) + z0), P(y_int, tz(y_int) + z0),
+                   P(y_int, tz(y_int) + z1), P(y_s, tz(y_s) + z1)],
+                  fill=col, stroke='#000', sw=0.9)
+    # floor line, cut marks
+    body.line([P(y_s - 6, 0), P(y_int + 6, 0)], stroke='#333', sw=0.8,
+              extra='stroke-dasharray="6 3"')
+    zr = tz(y_int) + d.ROOF_PANEL + d.ROOF_SEAM
+    for z in (-6.0, zr + 6):
+        x, y = P(y_int, z)
+        body.line([(x - 5, y), (x + 5, y)], stroke='#000', sw=1.2)
+    body.text(*P(y_ins, zr + 12), 'CUT', size=7, anchor='middle', weight='bold')
+    # dimensions: heights at the cut, overhang, wall
+    y_oe = m.pt('OE', m.face_s('OE', -ENV)[1], -ENV)[1]   # OE south stucco face
+    hdim(body, v, y_oe, y_ext, oy + 20, f'{fmt_fi(y_ext - y_oe)} OE, stucco face',
+         ext_from=oy)
+    hdim(body, v, y_s, y_oe, oy + 34, '', ext_from=oy)
+    xa, _ = P(y_oe, 0)
+    body.text(xa + 4, oy + 36.5, f'{fmt_fi(y_oe - y_s)} overhang', size=7,
+              fill=C_DIM, weight='bold')
+    for yy, z, lbl in ((y_s, tz(y_s), f'{fmt_fi(tz(y_s))} U/S panel, S edge'),
+                       (y_int, zr, f'{fmt_fi(zr)} T.O. roof at NT')):
+        level_dim(body, v, at(yy), z, lbl)
+    if label:
+        title = 'EAST ELEVATION AT NOTCH'
+        x0 = P(y_s, 0)[0]
+        body.add(f'<rect x="{x0:.2f}" y="{oy + 42:.2f}" width="{len(title) * 14 * 0.72:.2f}" '
+                 'height="16" fill="none" stroke="none"/>')   # room for the title
+        body.text(x0, oy + 56, title, size=14, weight='bold')
+        body.text(P(y_s, 0)[0], oy + 69, 'cut at mid NT, looking west at OE',
+                  size=10, fill='#444')
+    return v, body
+
+
 def _fields(name, no, of, scale, title, sub):
     import datetime
     import titleblock as tb
@@ -876,9 +952,15 @@ def write_ansic(m: Model, doc, sheet_of=None):
               align='top', k=k, out=got)
     r = got['rect']
     scale_bar(pen, d.x0 + g, min(r.y1 + 18 * U, d.y1 - g), k, 10, scale_text(k))
-    rest = notes_block(pen, fitz.Rect(r.x1 + 24 * U, d.y0 + g, d.x1 - g, d.y1 - g),
-                       list(sh['overflow']) + gnotes)
+    nrect = fitz.Rect(r.x1 + 24 * U, d.y0 + g, d.x1 - g, d.y1 - g)
+    ends = {}
+    rest = notes_block(pen, nrect, list(sh['overflow']) + gnotes, out=ends)
     assert not rest, rest
+    # the east elevation at the notch, under the notes, same scale
+    _, nb = notch_section_body(m)
+    place_svg(page, body_svg(nb.el),
+              fitz.Rect(nrect.x0, ends['y'] + 24 * U, nrect.x1, d.y1 - g),
+              align='top', k=k)
     for i, name in enumerate(order):
         v, body = view_body(m, name)
         secs, runs, ops = elev_sections(m, name, v)
@@ -895,6 +977,12 @@ def write_ansic(m: Model, doc, sheet_of=None):
                   align='top', k=k, out=got)
         r = got['rect']
         y = r.y1 + 18 * U
+        if name == 'EAST':                  # + the east elevation at the notch
+            _, nb = notch_section_body(m)
+            got = {}
+            place_svg(page, body_svg(nb.el), fitz.Rect(d.x0 + g, y, d.x1 - g, d.y1 - g),
+                      align='top', k=k, out=got)
+            y = got['rect'].y1 + 18 * U
         scale_bar(pen, d.x0 + g, y, k, 10, scale_text(k))
         rest = notes_block(pen, fitz.Rect(d.x0 + g, y + 10 * U, d.x1 - g, d.y1 - g),
                            list(sh['overflow']) + area, cols=2, gap=18)
