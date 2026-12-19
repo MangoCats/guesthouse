@@ -942,7 +942,8 @@ def test_living_twin_xl_daybed():
 
 def test_living_sofa_stockholm_square_to_e():
     """Living sofa: IKEA Stockholm (83 1/8 x 34 5/8, seat 62 1/4 x 23 1/4),
-    front square to the E wall, clear of the D1 swing, ottoman and daybed."""
+    front square to the E wall, back midway between the open D1 and half
+    bath leaves, clear of the ottoman and daybed."""
     import gen_furnish as gf
     m = Model(design)
     sofa = [f for f in design.FIXTURES if f['kind'] == 'sofa']
@@ -956,18 +957,10 @@ def test_living_sofa_stockholm_square_to_e():
     L = gf.Local(o, fv)
     hw, d = f['w'] / 2, f['d']
     pts = L.pts([(-hw, 0), (hw, 0), (hw, d), (-hw, d)])
-    # D1 leaf open at x = 188.5 (hinge jamb): sofa entirely east of it
-    assert min(p[0] for p in pts) > 188.5
-    # 8" from the north interior walls: the N / NB inside corner (208, 320)
-    # is the nearest point, and it is 8" off the sofa's NW end edge
-    e = [(pts[i], pts[(i + 1) % 4]) for i in range(4)]
-
-    def sd(p, a_, b_):
-        dx, dy = b_[0] - a_[0], b_[1] - a_[1]
-        t_ = max(0, min(1, ((p[0] - a_[0]) * dx + (p[1] - a_[1]) * dy) / (dx * dx + dy * dy)))
-        return math.hypot(p[0] - a_[0] - t_ * dx, p[1] - a_[1] - t_ * dy)
-    assert min(sd((208, 320), a_, b_) for a_, b_ in e) == pytest.approx(8, abs=0.01)
-    assert all(p[1] < 320 - 8 + 1e-6 or p[0] > 208 + 8 - 1e-6 for p in pts)
+    # back midpoint: middle of the line between the free edges of the D1
+    # and half bath leaves, each open 90 deg
+    assert o[0] == pytest.approx(196) and o[1] == pytest.approx(233)
+    assert design.SOFA_BACK == ((192 + 200) / 2, (278 + 188) / 2)
     # ottoman: sofa front edge >= 12" from its nearest corner
     ot = next(x for x in design.FIXTURES if x['kind'] == 'ottoman')
     cx, cy = ot['at'][1], ot['at'][2]
