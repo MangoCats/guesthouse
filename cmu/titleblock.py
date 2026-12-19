@@ -733,11 +733,14 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
     return sh
 
 
+TAPE_SCALE = 60                  # A-105 stake outline at 1:60 on ANSI C
+
+
 def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
     """Append the corner-stake tape-distance table (gen_stakes) on the
     standard ANSI C sheet: the table fills the drawing area's width inside
-    1/2" borders (top, left, right); the labelled stake outline is scaled to
-    fit the space below it; stake descriptions in the title strip."""
+    1/2" borders (top, left, right); the labelled stake outline is centred in
+    the space below it at 1:60; stake descriptions in the title strip."""
     import datetime
     import math
     import design as d
@@ -752,7 +755,8 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
     today = datetime.date.today().isoformat()
     sh = new_sheet(doc, dict(
         sheet_title='CORNER STAKE TAPE DISTANCES', sheet_sub='Stucco face, corner to corner',
-        sheet_no='A-105', sheet_of=sheet_of, date=today, scale='SEE SCALE BAR',
+        sheet_no='A-105', sheet_of=sheet_of, date=today,
+        scale=f'1:{TAPE_SCALE} on ANSI C',
         drawn=DRAWN_BY, file='cmu/gen_stakes.py',
         source='Same points as out/cmu_stakes.pdf. Generated from cmu/design.py.',
         revisions=[('A', today, 'ANSI C sheet')]),
@@ -762,7 +766,7 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
                           f'stucco faces ({d.INSUL_T:g}" insulation + {d.STUCCO_T:g}" '
                           f'stucco = {env:g}" outside the block face).',
                           'Blue dashed: the extended faces, from the wall to the '
-                          'stake. Outline scaled to fit (scale bar); plan north up (sheet axes).'])])
+                          f'stake. Outline 1:{TAPE_SCALE} (scale bar); plan north up (sheet axes).'])])
     page, pen = sh['page'], sh['pen']
     dr = sh['draw']
     B = 36.0                                         # 1/2" borders
@@ -798,7 +802,9 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
     mnx, mxx = min(p[0] for p in pts), max(p[0] for p in pts)
     mny, mxy = min(p[1] for p in pts), max(p[1] for p in pts)
     pad = 30 * U                                     # room for the ST labels
-    k = min((rx1 - rx0 - 2 * pad) / (mxx - mnx), (ry1 - ry0 - 2 * pad) / (mxy - mny))
+    k = 72 / TAPE_SCALE                              # page pt per real inch
+    assert k <= min((rx1 - rx0 - 2 * pad) / (mxx - mnx),
+                    (ry1 - ry0 - 2 * pad) / (mxy - mny)), 'A-105 outline does not fit'
     ox = (rx0 + rx1) / 2 - (mnx + mxx) / 2 * k
     oy = (ry0 + ry1) / 2 + (mny + mxy) / 2 * k
     T = lambda p: fitz.Point(ox + p[0] * k, oy - p[1] * k)

@@ -1233,6 +1233,7 @@ def test_ansi_c_set(tmp_path):
         assert gone not in sup, gone             # A-104: plain walls, no wall text
     tape = norm(doc[9].get_text())       # supplement 2: tape distances + outline
     assert 'TAPE' in tape and 'DISTANCES' in tape and 'OF 8' not in tape
+    assert '1:60 on ANSI C' in tape
     import gen_stakes
     stc = gen_stakes.stakes(m, -(design.INSUL_T + design.STUCCO_T))
     assert fmt_fi(math.dist(stc['ST1'], stc['ST2'])) in tape
