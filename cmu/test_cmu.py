@@ -1228,3 +1228,18 @@ def test_elev_jamb_joints_drawn():
         assert not hidden(lid, s, z)
     assert hidden('N', 8, 80) and hidden('N', 48, 40)   # lintel course / opening
     assert not any(h for h in ge.joint_holes(m, 'B'))   # RW1: ellipse covers
+
+
+def test_elev_corner_joints_drawn():
+    """Elevations: at a corner the course that starts 8" in (past the
+    perpendicular wall's block end) has that joint drawn, so the corner shows
+    an 8" block end, not a 24" block."""
+    import gen_elev as ge
+    m = Model(design)
+    for lid in ('S', 'S2', 'W', 'E'):
+        L = m.lengths[lid]
+        assert any(abs(j - 8) < 1e-6 for j in ge.course_joints(m, lid, 0)) or \
+            any(abs(j - (L - 8)) < 1e-6 for j in ge.course_joints(m, lid, 0))
+        for z in (0, 8):
+            assert all(1e-6 < j < L - 1e-6 for j in ge.course_joints(m, lid, z))
+    assert 8 in ge.course_joints(m, 'S', 0) and 128 in ge.course_joints(m, 'S', 8)

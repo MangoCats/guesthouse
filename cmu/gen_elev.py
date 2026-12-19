@@ -100,6 +100,16 @@ class Sheet:
                 + '\n'.join(self.el) + '\n</svg>\n')
 
 
+def course_joints(m, lid, zc):
+    """Head-joint positions (s) in the course at zc on run lid: every block
+    end strictly inside the run, including a piece's first / last block end.
+    At a corner the course that stops 8" short of the run end butts the
+    perpendicular wall's block, seen end-on: that joint is drawn too."""
+    L = m.lengths[lid]
+    return {round(e, 4) for pc in m.course_pieces(lid, zc) for u in pc.units
+            for e in (u.s0, u.s1) if 1e-6 < e < L - 1e-6}
+
+
 def joint_holes(m, lid):
     """(s0, s1, z0, z1) boxes on run lid where head joints are not drawn:
     each opening from sill to head, and its precast lintel (8" bearing past
@@ -347,9 +357,7 @@ def draw_facet(sh: Sheet, v: View, f):
     # head joints (running bond), skipping openings and lintels
     holes = joint_holes(m, lid)
     for zc in range(0, int(zmax), int(MOD)):
-        joints = {round(u.s1, 4) for pc in m.course_pieces(lid, zc)
-                  for u in pc.units[:-1]} | {round(u.s0, 4)
-                  for pc in m.course_pieces(lid, zc) for u in pc.units[1:]}
+        joints = course_joints(m, lid, zc)
         for sj in sorted(joints):
             if not (f['sa'] + 1e-6 < sj < f['sb'] - 1e-6):
                 continue
