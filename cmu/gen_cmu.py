@@ -429,7 +429,9 @@ def draw_plan_letter(m: Model, course: int, clean: bool = False) -> str:
 def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
                    rooms: bool = True, roof: bool = True, footing=None,
                    erv: bool = True, op_labels: bool = True,
-                   footing_dims: bool = False):
+                   footing_dims: bool = False, lintel_tags: bool = True,
+                   item_text: bool = True, partition_opacity: float = 1.0,
+                   arc_label_out: float = 0.0):
     """The plan drawing itself (plan region of v, below v.top): walls,
     blocks, openings, labels, north arrow, scale bar.  Returns the stake
     points.  clean: no footing outline, module rulers, stake points, window
@@ -438,7 +440,10 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     roof=False: no roof edge.  footing: draw the footing outline (default:
     not clean).  erv=False: no ERV unit or its wall penetrations.
     op_labels=False: no door / window text.  footing_dims: footing width
-    (typical section) and overall outside dimensions."""
+    (typical section) and overall outside dimensions.  lintel_tags=False: no
+    L# / beam tags.  item_text=False: no wall-item text (counter, shower).
+    partition_opacity: interior partitions drawn at this opacity.
+    arc_label_out: move the Ax Rr labels this much further from the wall."""
     t = m.t
     v.marks = not clean               # magenta / Δ change marking
     # footing outline (dashed)
@@ -456,10 +461,14 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
                 extra='stroke-dasharray="14 4 2 4"')
 
     # interior partitions
+    if partition_opacity < 1:
+        v.add(f'<g opacity="{partition_opacity:g}">')
     for p in design.PARTITIONS:
         if clean and p.status == 'removed':
             continue
         draw_partition(v, p)
+    if partition_opacity < 1:
+        v.add('</g>')
 
     # wall items (under walls; labels drawn later, on top)
     item_labels = []
@@ -568,19 +577,21 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
             v.pline([m.pt(lid, j0, 1.5), m.pt(lid, j1, 1.5)], stroke=C_LINTEL,
                     sw=0.6, extra='stroke-dasharray="1.5 2"')
         j0, j1 = li['spans'][0]
-        v.text(m.pt(lid, (j0 + j1) / 2, t / 2), li['id'], size=8, fill=C_LINTEL,
-               rot=upright(m.geo[lid]['h']), dy=3, weight='bold')
+        if lintel_tags:
+            v.text(m.pt(lid, (j0 + j1) / 2, t / 2), li['id'], size=8, fill=C_LINTEL,
+                   rot=upright(m.geo[lid]['h']), dy=3, weight='bold')
 
     # tie-beam heads (beam drops to the head, no precast lintel)
     for bl in getattr(m, 'beam_lintels', []):
         lid = bl['run']
         v.poly(band(m, lid, bl['s0'], bl['s1']), stroke=C_CIP_LINE, sw=1.1,
                extra='stroke-dasharray="6 3"')
-        v.text(m.pt(lid, (bl['s0'] + bl['s1']) / 2, t / 2), f'{bl["id"]} beam',
-               size=8, fill=C_CIP_LINE, rot=upright(m.geo[lid]['h']), dy=3,
-               weight='bold')
+        if lintel_tags:
+            v.text(m.pt(lid, (bl['s0'] + bl['s1']) / 2, t / 2), f'{bl["id"]} beam',
+                   size=8, fill=C_CIP_LINE, rot=upright(m.geo[lid]['h']), dy=3,
+                   weight='bold')
 
-    for c, s, rot, col in item_labels:
+    for c, s, rot, col in (item_labels if item_text else ()):
         v.text(c, s, size=8, rot=rot, fill=col, dy=3)
 
     # labels: runs
@@ -606,7 +617,8 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
             ph = math.atan2(g['p0'][1] - g['c'][1], g['p0'][0] - g['c'][0])
             sg = -1 if e.turn == 'R' else 1
             phm = ph + sg * math.radians(e.sweep) / 2
-            rr = e.r + 12 if e.turn == 'R' else e.r - t - 12
+            rr = (e.r + 12 + arc_label_out if e.turn == 'R'
+                  else e.r - t - 12 - arc_label_out)
             p = (g['c'][0] + rr * math.cos(phm), g['c'][1] + rr * math.sin(phm))
             if clean or e.id not in dict(getattr(design, 'ANGLE_DIMS', ())):
                 v.text(p, f'{e.id} R{e.r:g}', size=9, fill='#6b5a2a', dy=3)

@@ -520,6 +520,9 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1'):
     return doc
 
 
+A102_ARC_OUT = 16.0     # arc labels clear of the footing (8" past the block)
+
+
 def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
     """Append A-102, the course 2 block layout with the foundation footing:
     no room labels / dimensions, ERV, door / window text or roof edge."""
@@ -529,7 +532,8 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
     v = gen_cmu.Svg(m)
     gen_cmu.draw_plan_body(v, m, 2, clean=True, rooms=False, roof=False,
                            footing=True, erv=False, op_labels=False,
-                           footing_dims=True)
+                           footing_dims=True, lintel_tags=False, item_text=False,
+                           partition_opacity=0.25, arc_label_out=A102_ARC_OUT)
     fo = (design.FOOTING_W - m.t) / 2
     x0, y0, x1, y1 = gen_cmu.footing_extents(m)
     legend = [f'{nm}: {desc}' for nm, desc in (
@@ -537,7 +541,8 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
         ('tan', 'cast-in-place concrete'), ('pink', 'insulation 1.5"'),
         ('dark grey', 'stucco 0.5"'),
         ('dashed', f'footing edges, {fo:g}" outside and inside the block faces'),
-        ('dashed blue box L#', 'precast lintel (overhead)'))]
+        ('dashed blue box', 'precast lintel (overhead)'),
+        ('faint', 'interior partitions (reference)'))]
     today = datetime.date.today().isoformat()
     sh = new_sheet(doc, dict(
         sheet_title='CMU PLAN: COURSE 2 + FOOTING', sheet_sub='Block layout, course 2; footing',

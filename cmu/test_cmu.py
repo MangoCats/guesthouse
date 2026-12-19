@@ -1308,13 +1308,16 @@ def test_a102_course2_footing():
     v = gen_cmu.Svg(m)
     gen_cmu.draw_plan_body(v, m, 2, clean=True, rooms=False, roof=False,
                            footing=True, erv=False, op_labels=False,
-                           footing_dims=True)
+                           footing_dims=True, lintel_tags=False, item_text=False,
+                           partition_opacity=0.25, arc_label_out=tb.A102_ARC_OUT)
     import html
     svg = html.unescape(''.join(v.out[:v.deco_from]))
     assert '14 4 2 4' not in svg                    # roof edge dash-dot
     assert svg.count('stroke-dasharray="8 5"') == 2  # footing, both edges
-    for gone in ('KITCHEN', 'BEDROOM', 'ERV', 'D1 entry', 'AFF', "14'-0"):
+    for gone in ('KITCHEN', 'BEDROOM', 'ERV', 'D1 entry', 'AFF', "14'-0",
+                 '>L1<', '>L4<', 'L7 beam', 'W1 counter', 'ext. shower'):
         assert gone not in svg, gone
+    assert '<g opacity="0.25">' in svg            # partitions 25% opaque
     assert '24" footing' in svg and 'outside to outside' in svg
     assert svg.count('>8"<') == 3
     x0, y0, x1, y1 = gen_cmu.footing_extents(m)
