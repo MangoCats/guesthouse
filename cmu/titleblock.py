@@ -68,7 +68,7 @@ PLAN_K = 72 / 36                 # plan sheets at 1:36: page pt per real inch
 PLAN_SCALE = '1:36 on ANSI C'
 DEFAULTS = dict(
     company='MangoCats',
-    project=['Guest house (ADU), CMU option', '11910 Hood Landing Rd.'],
+    project=['CMU ADU PDQ', '11910 Hood Landing Rd.'],
     sheet_title='SHEET TITLE', sheet_sub='', sheet_no='X-000', sheet_of='',
     scale='AS NOTED', date='', drawn=DRAWN_BY, checked='', version='', file='',
     source='', revisions=[], notes_title='NOTES',
