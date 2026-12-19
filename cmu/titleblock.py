@@ -698,7 +698,7 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
     import gen_cmu
     import gen_furnish
     v = gen_cmu.Svg(m)
-    gen_furnish.draw_furnished_body(v, m)
+    gen_furnish.draw_furnished_body(v, m, plain=True)
     today = datetime.date.today().isoformat()
     sh = new_sheet(doc, dict(
         sheet_title='CMU PLAN: FURNISHED', sheet_sub='Appliances, fixtures, doors',

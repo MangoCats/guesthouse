@@ -19,7 +19,7 @@ sys.path.insert(0, HERE)
 
 import design                                    # noqa: E402
 from cmu_model import Model, add, fmt_fi, hvec   # noqa: E402
-from gen_cmu import (LETTER_H, LETTER_MARGIN, LETTER_W, S, Svg,  # noqa: E402
+from gen_cmu import (C_FULL, LETTER_H, LETTER_MARGIN, LETTER_W, S, Svg,  # noqa: E402
                      draw_plan_body, svg_bbox, upright, wrap)
 
 OUT = os.path.join(HERE, 'out')
@@ -371,8 +371,15 @@ def fixture_order(fx):
            {'table': 2, 'pendant': 3, 'fan': 3, 'ms': 4}.get(fx['kind'], 1))
 
 
-def draw_furnished_body(v: Svg, m: Model):
-    draw_plan_body(v, m, 1, clean=True, rooms=False)
+def draw_furnished_body(v: Svg, m: Model, plain: bool = False):
+    """plain (A-104): no wall names / block counts, arc labels, lintel tags
+    or door text; every block and CIP piece in the full-block colour."""
+    if plain:
+        draw_plan_body(v, m, 1, clean=True, rooms=False, op_labels=False,
+                       lintel_tags=False, run_labels=False, arc_labels=False,
+                       one_fill=C_FULL)
+    else:
+        draw_plan_body(v, m, 1, clean=True, rooms=False)
     deco = v.out[v.deco_from:]
     v.out = v.out[:v.deco_from]
     for fx in sorted(design.FIXTURES, key=fixture_order):

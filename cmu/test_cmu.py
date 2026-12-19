@@ -1229,6 +1229,8 @@ def test_ansi_c_set(tmp_path):
     assert gen_elev.A200_FF['bar'] < east_ff      # scale bar above the east view
     sup = norm(doc[8].get_text())        # furnished plan, outside the numbering
     assert 'FURNISHED' in sup and 'OF 8' not in sup and 'KING' in sup and 'DOORS' in sup
+    for gone in ('R24', 'c1:', 'D1 entry 3', 'L4', 'L7 beam', 'W 28', 'S2 16'):
+        assert gone not in sup, gone             # A-104: plain walls, no wall text
     west = norm(doc[7].get_text())
     for txt in (west, comp):
         assert 'SOUTHWEST ELEVATION AT NOTCH' in txt and 'BD eave' in txt and 'S2 16' in txt
@@ -1401,3 +1403,24 @@ def test_sw_notch_view_clipped():
     xs = [float(x) for el in clipped
           for x in re.findall(r'(-?[\d.]+),', el)]
     assert len(clipped) == 2 and min(xs) >= 0 and max(xs) <= 10
+
+
+def test_furnished_plain_walls():
+    """A-104's plan (plain): every block / CIP piece in the full-block colour,
+    no wall names, arc labels, lintel tags or door text; the letter sheet
+    keeps its labels."""
+    import gen_cmu
+    import gen_furnish
+    m = Model(design)
+    v = gen_cmu.Svg(m)
+    gen_furnish.draw_furnished_body(v, m, plain=True)
+    svg = ''.join(v.out[:v.deco_from])
+    assert gen_cmu.C_HALF not in svg and gen_cmu.C_CIP not in svg
+    import html
+    import re
+    texts = ' | '.join(html.unescape(x) for x in re.findall(r'>([^<>]+)</text>', svg))
+    for gone in ('A1 R24', 'L4', 'D1 entry 3', '(19.00 x 8")'):
+        assert gone not in texts, gone
+    v2 = gen_cmu.Svg(m)
+    gen_furnish.draw_furnished_body(v2, m)
+    assert 'A1 R24' in ''.join(v2.out)

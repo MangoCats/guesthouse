@@ -431,7 +431,9 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
                    erv: bool = True, op_labels: bool = True,
                    footing_dims: bool = False, lintel_tags: bool = True,
                    item_text: bool = True, partition_opacity: float = 1.0,
-                   arc_label_out: float = 0.0, drop_items=()):
+                   arc_label_out: float = 0.0, drop_items=(),
+                   run_labels: bool = True, arc_labels: bool = True,
+                   one_fill: str | None = None):
     """The plan drawing itself (plan region of v, below v.top): walls,
     blocks, openings, labels, north arrow, scale bar.  Returns the stake
     points.  clean: no footing outline, module rulers, stake points, window
@@ -445,9 +447,13 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     partition_opacity: interior partitions drawn at this opacity.
     arc_label_out: move the Ax Rr labels this much further from the wall
     (a number for all arcs, or {arc id: inches}).  drop_items: wall items
-    (outline and text) whose label starts with any of these are left out."""
+    (outline and text) whose label starts with any of these are left out.
+    run_labels=False: no wall names / block counts.  arc_labels=False: no
+    Ax Rr labels or arc-centre marks.  one_fill: every block, half block,
+    cut and CIP piece (straight or arc) in this one colour."""
     t = m.t
     v.marks = not clean               # magenta / Δ change marking
+    v.one_fill = one_fill             # also the jamb pours (draw_opening)
     # footing outline (dashed)
     fo = (design.FOOTING_W - t) / 2
     if footing is None:
@@ -522,7 +528,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     for e in m.chain:
         if isinstance(e, Arc):
             inner, outer = arc_pts(m, e.id, 0), arc_pts(m, e.id, t)
-            v.poly(inner + outer[::-1], fill=C_CIP, stroke='none')
+            v.poly(inner + outer[::-1], fill=one_fill or C_CIP, stroke='none')
             faces += [(inner, '#000', 0.9), (outer, '#000', 0.9)]
             ends += [(inner[0], outer[0]), (inner[-1], outer[-1])]
 
@@ -532,13 +538,13 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
         L = m.geo[ln.id]['L']
         if ln.mat == 'CIP':
             s0, s1 = m.face_s(ln.id, 0)
-            piece(ln.id, s0, s1, C_CIP, '#000', 0.9)
+            piece(ln.id, s0, s1, one_fill or C_CIP, '#000', 0.9)
             continue
         for pc in m.layout[course][ln.id]:
             for a, b in pc.cip:
-                piece(ln.id, a, b, C_CIP, '#000', 0.9)
+                piece(ln.id, a, b, one_fill or C_CIP, '#000', 0.9)
             for u in pc.units:
-                col = {'full': C_FULL, 'half': C_HALF, 'cut': C_CUT}[u.kind]
+                col = one_fill or {'full': C_FULL, 'half': C_HALF, 'cut': C_CUT}[u.kind]
                 piece(ln.id, u.s0, u.s1, col, '#222', 0.7)
                 if u.kind == 'cut':
                     cut_labels.append((m.pt(ln.id, (u.s0 + u.s1) / 2, t / 2),
@@ -607,7 +613,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
         v.text(c, s, size=8, rot=rot, fill=col, dy=3)
 
     # labels: runs
-    for ln in m.lines:
+    for ln in m.lines if run_labels else ():
         g = m.geo[ln.id]
         L = g['L']
         sh = getattr(design, 'RUN_LABEL_SHIFT', {}).get(ln.id, 0.0)
@@ -623,7 +629,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
                rot=rot, fill=col, weight='bold', dy=4)
         v.text(m.pt(ln.id, L / 2, -33 - sh), flag, size=9, rot=rot, dy=3,
                fill='#a33' if 'cut' in flag else '#555')
-    for e in m.chain:
+    for e in m.chain if arc_labels else ():
         if isinstance(e, Arc):
             g = m.geo[e.id]
             ph = math.atan2(g['p0'][1] - g['c'][1], g['p0'][0] - g['c'][0])
@@ -1404,7 +1410,8 @@ def draw_opening(v: Svg, m: Model, o, label: bool = True):
     # cast jamb pours inside the masonry opening
     for a, b in ((j0, j0 + o.cast[0]), (j1 - o.cast[1], j1)):
         if b - a > 1e-6:
-            v.poly(band(m, lid, a, b), fill=C_CIP, stroke='#000', sw=0.9)
+            v.poly(band(m, lid, a, b), fill=getattr(v, 'one_fill', None) or C_CIP,
+                   stroke='#000', sw=0.9)
     j0, j1 = m.ro_s[o.id]
     if o.kind in ('window', 'round'):
         for n in (t / 2 - 1, t / 2 + 1):
