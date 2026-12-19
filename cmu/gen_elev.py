@@ -668,6 +668,26 @@ def elev_sections(m: Model, name: str, v: View):
     ops = [o for o in m.openings if o.run in runs and o.kind != 'penetration']
     ops.sort(key=lambda o: v.h(m.pt(o.run, sum(m.ro_s[o.id]) / 2, 0)))
     lines = []
+    for o, (oid, run, kind, wh, sill, hd, lin) in zip(ops, opening_rows(m, ops)):
+        lint = next((bl['id'] for bl in m.beam_lintels if o.id in bl['over']), None)
+        li = next((li['id'] for li in m.lintels if o.id in li['over']), None)
+        extra = (f'; tie beam {lint} is the lintel' if lint else
+                 f'; precast lintel {li}' if li else
+                 '; tie beam is the lintel' if o.high else '')
+        lines.append(f'- {oid} ({run}) {kind}: {wh} RO, sill {sill}, head {hd}'
+                     + extra)
+    if lines:
+        secs.append(('OPENINGS SEEN (left to right)', lines))
+    return secs, runs, ops
+
+
+OPENING_COLS = ('OPENING', 'WALL', 'TYPE', 'RO W x H', 'SILL', 'HEAD', 'LINTEL')
+
+
+def opening_rows(m: Model, ops):
+    """One row per opening, OPENING_COLS order: id, wall, type, rough
+    opening width x height, sill, head (from FF), lintel."""
+    rows = []
     for o in ops:
         r0_, r1_ = m.ro_s[o.id]
         sill = o.sill or 0.0
@@ -675,15 +695,11 @@ def elev_sections(m: Model, name: str, v: View):
         kind = 'high window' if o.high else o.kind
         lint = next((bl['id'] for bl in m.beam_lintels if o.id in bl['over']), None)
         li = next((li['id'] for li in m.lintels if o.id in li['over']), None)
-        extra = (f'; tie beam {lint} is the lintel' if lint else
-                 f'; precast lintel {li}' if li else
-                 '; tie beam is the lintel' if o.high else '')
-        lines.append(f'- {o.id} ({o.run}) {kind}: {fmt_fi(r1_ - r0_)} x '
-                     f'{fmt_fi(hd - sill)} RO, sill {fmt_fi(sill)}, head {fmt_fi(hd)}'
-                     + extra)
-    if lines:
-        secs.append(('OPENINGS SEEN (left to right)', lines))
-    return secs, runs, ops
+        lin = (f'tie beam {lint}' if lint else f'precast {li}' if li else
+               'tie beam' if o.high else '-')
+        rows.append((o.id, o.run, kind, f'{fmt_fi(r1_ - r0_)} x {fmt_fi(hd - sill)}',
+                     fmt_fi(sill), fmt_fi(hd), lin))
+    return rows
 
 
 LETTER_COL = 150          # pt: info column on the left of the letter sheets
@@ -895,7 +911,7 @@ def notch_section_body(m: Model, oy: float = 0.0, label: bool = True):
     if label:
         title = 'EAST ELEVATION AT NOTCH'
         x0 = P(y_s, 0)[0]
-        body.add(f'<rect x="{x0:.2f}" y="{oy + 42:.2f}" width="{len(title) * 14 * 0.72:.2f}" '
+        body.add(f'<rect x="{x0:.2f}" y="{oy + 42:.2f}" width="{_title_w(title):.2f}" '
                  'height="16" fill="none" stroke="none"/>')   # room for the title
         body.text(x0, oy + 56, title, size=14, weight='bold')
         body.text(P(y_s, 0)[0], oy + 69, 'cut at mid NT, looking west at OE',
@@ -993,6 +1009,13 @@ def clip_x(elements, x0, x1):
     return out
 
 
+def _title_w(s, size=14):
+    """Width of a bold Helvetica title (SVG units), for an invisible box
+    that keeps the title inside the cropped body (svg_bbox guesses)."""
+    import fitz
+    return fitz.Font('hebo').text_length(s, size) + 4
+
+
 def sw_notch_body(m: Model, oy: float = 0.0, label: bool = True):
     """Southwest elevation at the notch: looking square at the bath diagonal
     wall BD (along its inward normal), cut by a vertical plane through the
@@ -1047,7 +1070,7 @@ def sw_notch_body(m: Model, oy: float = 0.0, label: bool = True):
     if label:
         title = 'SOUTHWEST ELEVATION AT NOTCH'
         x0 = v.ox
-        body.add(f'<rect x="{x0:.2f}" y="{oy + 66:.2f}" width="{len(title) * 14 * 0.72:.2f}" '
+        body.add(f'<rect x="{x0:.2f}" y="{oy + 66:.2f}" width="{_title_w(title):.2f}" '
                  'height="16" fill="none" stroke="none"/>')   # room for the title
         body.text(x0, oy + 80, title, size=14, weight='bold')
         body.text(x0, oy + 94, 'looking NE, square to BD', size=9, fill='#444')
@@ -1137,7 +1160,7 @@ def write_ansic(m: Model, doc, sheet_of=None):
         secs, runs, ops = elev_sections(m, name, v)
         strip = [view_note] + [s for s in secs if not s[0].startswith(('WALLS', 'OPEN'))]
         legend = [] if name == 'WEST' else elev_legend()   # A-204: room for the notch view
-        area = legend + [s for s in secs if s[0].startswith(('WALLS', 'OPEN'))]
+        area = legend + [s for s in secs if s[0].startswith('WALLS')]
         sh = tb.new_sheet(doc, _fields(
             name, ANSIC_NO[name], sheet_of(i + 1), f'1:{ANSIC_SCALE} on ANSI C',
             f'{name} ELEVATION', 'CMU ADU, exterior'), notes=strip)
@@ -1161,7 +1184,13 @@ def write_ansic(m: Model, doc, sheet_of=None):
             got = {}
             place_svg(page, body_svg(nb.el), fitz.Rect(nx, y + 8 * U, nx + w, d.y1 - g),
                       align='top', k=k, out=got)
-            nx = got['rect'].x1 + 24 * U
+            nx = got['rect'].x1 + 14 * U
+        rows = opening_rows(m, ops)
+        if rows:                            # openings seen: a table, then the notes
+            tw, th = tb.table_block(pen, nx, y, 'OPENINGS SEEN (left to right)',
+                                    OPENING_COLS, rows)
+            assert nx + tw <= d.x1 - g + 0.5, (name, nx + tw, d.x1 - g)
+            y += th + 14 * U
         rest = notes_block(pen, fitz.Rect(nx, y, d.x1 - g, d.y1 - g),
                            list(sh['overflow']) + area, cols=2, gap=18)
         assert not rest, (name, rest)

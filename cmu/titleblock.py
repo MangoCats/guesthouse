@@ -380,6 +380,42 @@ def notes_block(pen, rect, sections, size=MIN_PT, cols=1, gap=12.0, out=None):
     return []
 
 
+def table_block(pen, x, y, head, cols, rows, size=MIN_PT, width=None):
+    """A ruled table at (x, y) (top left, page points): bold `head` above,
+    a bold header row, one row per entry; column widths fit the widest
+    cell (or are stretched to `width`).  Returns (width, height)."""
+    u = pen.u
+    sz = size * u
+    pad = 4 * u
+    lead = sz * 1.5
+    ws = [max(pen.width(str(r[i]), 'tbb' if r is cols else 'tb', sz)
+              for r in [cols] + list(rows)) + 2 * pad for i in range(len(cols))]
+    if width and width > sum(ws):
+        extra = (width - sum(ws)) / len(ws)
+        ws = [w + extra for w in ws]
+    W = sum(ws)
+    yy = y
+    if head:
+        yy += sz + 2 * u
+        pen.text((x, yy), head, size + 1, 'tbb')
+        yy += 4 * u
+    top = yy
+    for j, r in enumerate([cols] + list(rows)):
+        xx = x
+        for i, c in enumerate(r):
+            pen.text((xx + pad, yy + lead - (lead - sz) / 2 - 1.5 * u), str(c), size,
+                     'tbb' if j == 0 else 'tb')
+            xx += ws[i]
+        yy += lead
+        pen.line((x, yy), (x + W, yy), 0.8 if j == 0 else 0.4)
+    pen.line((x, top), (x + W, top), 0.8)
+    xx = x
+    for w in [0] + ws:
+        xx += w
+        pen.line((xx, top), (xx, yy), 0.4)
+    return W, yy - y
+
+
 def place_svg(page, svg, rect, min_pt=MIN_PT, align='center', k=None, out=None):
     """Place an SVG drawing (its own width / height) in rect on the ANSI C
     page, uniformly scaled: by k (page pt per SVG unit) when given, else to

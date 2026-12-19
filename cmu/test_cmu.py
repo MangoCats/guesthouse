@@ -1212,7 +1212,11 @@ def test_ansi_c_set(tmp_path):
                         o = fitz.Point(s['origin'])
                         assert tb.DRAW.contains(o) or tb.STRIP.contains(o), s['text']
     east = norm(doc[6].get_text())
-    assert '1:36 on ANSI C' in east and 'OPENINGS SEEN' in east and 'W2-BR (E)' in east
+    assert '1:36 on ANSI C' in east and 'OPENINGS SEEN' in east and 'W2-BR (E)' not in east
+    for pg in doc[4:]:                   # A-201..A-204: openings seen as a table
+        txt = norm(pg.get_text())
+        assert all(c in txt for c in gen_elev.OPENING_COLS)
+        assert 'RO, sill' not in txt
     comp = norm(doc[3].get_text())
     assert '1:72 on ANSI C' in comp
     for txt in (east, comp):
