@@ -1483,3 +1483,45 @@ def test_wall_penetrations_on_elevations():
     svg = ''.join(sh.el)
     assert svg.count('<ellipse') >= 2          # dryer + range vents on W
     assert 'DRYER' not in svg and 'RANGE' not in svg
+
+
+def test_a104_wide_d1_swing():
+    """A-104 continues the D1 swing arc a further 45 deg (finer dashes);
+    the letter furnished sheet and the other plans do not."""
+    import gen_cmu
+    import gen_furnish as gf
+    m = Model(design)
+    assert design.WIDE_SWINGS == {'D1': 45}
+    o = next(x for x in m.openings if x.id == 'D1')
+    hinge, pts = gen_cmu.door_swing(m, o, 90, 135, 7)
+    w = o.leaf or (m.op_s['D1'][1] - m.op_s['D1'][0])
+    assert all(math.dist(hinge, p) == pytest.approx(w) for p in pts)
+    assert pts[0] == pytest.approx(gen_cmu.door_swing(m, o, 0, 90)[1][-1])
+    cnt = {}
+    for plain in (True, False):
+        v = gen_cmu.Svg(m)
+        gf.draw_furnished_body(v, m, plain=plain)
+        cnt[plain] = sum('stroke-dasharray="1.5 2"' in e for e in v.out)
+    assert cnt[True] - cnt[False] == 1
+
+
+def test_undash_expands_dashes():
+    """MuPDF's SVG reader ignores stroke-dasharray: svgdash.undash turns a
+    dashed stroke into explicit dash pieces (fill kept separately)."""
+    from svgdash import undash
+    s = undash('<polyline points="0,0 10,0 10,10" fill="none" stroke="#000" '
+               'stroke-width="1" stroke-dasharray="3 2"/>')
+    assert 'dasharray' not in s
+    assert s.count('M') == 4 and 'M10,0 L10,3' in s
+    s = undash('<polygon points="0,0 9,0 9,9" fill="#fff" stroke="#000" '
+               'stroke-dasharray="4 3"/>')
+    assert s.startswith('<polygon') and 'stroke="none"' in s and '<path' in s
+    plain = '<line x1="0" y1="0" x2="5" y2="0" stroke="#000"/>'
+    assert undash(plain) == plain
+    import fitz
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="20">'
+           '<polyline points="0,10 100,10" fill="none" stroke="#000" '
+           'stroke-width="2" stroke-dasharray="6 4"/></svg>')
+    pdf = fitz.open('pdf', fitz.open('svg', undash(svg).encode()).convert_to_pdf())
+    n = sum(1 for dr in pdf[0].get_drawings() for it in dr['items'] if it[0] == 'l')
+    assert n == 10

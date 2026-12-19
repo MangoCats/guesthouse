@@ -20,7 +20,7 @@ sys.path.insert(0, HERE)
 import design                                    # noqa: E402
 from cmu_model import Model, add, fmt_fi, hvec   # noqa: E402
 from gen_cmu import (C_FULL, LETTER_H, LETTER_MARGIN, LETTER_W, S, Svg,  # noqa: E402
-                     draw_plan_body, svg_bbox, upright, wrap)
+                     door_swing, draw_plan_body, svg_bbox, upright, wrap)
 
 OUT = os.path.join(HERE, 'out')
 C_FIX = '#2a2a2a'                 # fixture linework
@@ -386,6 +386,11 @@ def draw_furnished_body(v: Svg, m: Model, plain: bool = False):
         draw_fixture(v, m, fx)
     for ds in design.DOOR_SWINGS:
         draw_door(v, ds)
+    if plain:      # A-104: wide-open swing past 90 deg, finer dashes
+        for oid, extra in getattr(design, 'WIDE_SWINGS', {}).items():
+            o = next(x for x in m.openings if x.id == oid)
+            v.pline(door_swing(m, o, 90, 90 + extra, 7)[1], stroke='#000',
+                    sw=0.5, extra='stroke-dasharray="1.5 2"')
     labels = getattr(design, 'FURNISHED_LABELS', {})
     for r in design.ROOMS:
         lb = labels.get(r.name, (r.x, r.y))
@@ -522,10 +527,11 @@ def draw_furnished_letter(m: Model) -> str:
 
 def write(m: Model | None = None):
     import fitz
+    from svgdash import undash
     m = m or Model(design)
     os.makedirs(OUT, exist_ok=True)
     svg = draw_furnished_letter(m)
-    doc = fitz.open('svg', svg.encode('utf-8'))
+    doc = fitz.open('svg', undash(svg).encode('utf-8'))
     p = os.path.join(OUT, 'cmu_plan_furnished_letter.pdf')
     fitz.open('pdf', doc.convert_to_pdf()).save(p)
     return p

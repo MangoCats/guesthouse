@@ -50,6 +50,7 @@ def a200_paths(region):
     """A200 linework as plan-coordinate polylines [(pts, width_pt)], only
     items wholly inside region (x0, y0, x1, y1, plan inches)."""
     import fitz
+    from svgdash import undash
     page = fitz.open(SRC)[PAGE]
     x0, y0, x1, y1 = region
 
@@ -84,6 +85,7 @@ def a200_paths(region):
 def a200_texts(region):
     """A200 text spans inside region: [(plan origin, text, size_in, angle)]."""
     import fitz
+    from svgdash import undash
     page = fitz.open(SRC)[PAGE]
     x0, y0, x1, y1 = region
     out = []
@@ -209,10 +211,11 @@ def write(m: Model | None = None):
         print('gen_overlay: source PDF not found, overlay skipped')
         return None
     import fitz
+    from svgdash import undash
     m = m or Model(design)
     os.makedirs(OUT, exist_ok=True)
     svg = draw_overlay_letter(m)
-    doc = fitz.open('svg', svg.encode('utf-8'))
+    doc = fitz.open('svg', undash(svg).encode('utf-8'))
     p = os.path.join(OUT, 'cmu_overlay_a200_letter.pdf')
     fitz.open('pdf', doc.convert_to_pdf()).save(p)
     return p

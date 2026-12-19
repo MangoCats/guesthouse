@@ -1385,6 +1385,28 @@ def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9):
                dy=-3, weight='bold', halo=True)
 
 
+def door_swing(m: Model, o, a0: float, a1: float, n: int = 13):
+    """(hinge, [leaf tip points]) of a door Opening's leaf swept from a0 to
+    a1 degrees (0 = closed, 90 = open square to the wall)."""
+    j0, j1 = m.op_s[o.id]
+    t = m.t
+    n_env = -(design.INSUL_T + design.STUCCO_T)
+    out = o.swing == 'out'
+    hs_ = j0 if o.hinge_end() == 'start' else j1
+    toward = 1 if hs_ == j0 else -1      # closed leaf runs toward the other jamb
+    w = o.leaf or (j1 - j0)
+    n_face = n_env if out else t         # frame at the face it swings to
+    sgn = -1 if out else 1               # +n = inward
+    hinge = m.pt(o.run, hs_, n_face)
+    nv, u = m.geo[o.run]['n'], m.geo[o.run]['u']
+    pts = []
+    for i in range(n):
+        a = math.radians(a0 + (a1 - a0) * i / max(n - 1, 1))
+        pts.append(add(add(hinge, u, toward * w * math.cos(a)), nv,
+                       sgn * w * math.sin(a)))
+    return hinge, pts
+
+
 def draw_opening(v: Svg, m: Model, o, label: bool = True):
     t = m.t
     lid = o.run
@@ -1426,22 +1448,10 @@ def draw_opening(v: Svg, m: Model, o, label: bool = True):
             v.pline([m.pt(lid, j0, n), m.pt(lid, j1, n)], stroke=col, sw=0.7,
                     extra=dash)
     else:   # door: leaf open 90 deg + swing arc (see Opening.hand / swing)
-        out = o.swing == 'out'
-        hs_ = j0 if o.hinge_end() == 'start' else j1
-        toward = 1 if hs_ == j0 else -1      # closed leaf runs toward the other jamb
-        w = o.leaf or (j1 - j0)
-        n_face = n_env if out else t         # frame at the face it swings to
-        sgn = -1 if out else 1               # +n = inward
-        hinge = m.pt(lid, hs_, n_face)
-        v.pline([hinge, m.pt(lid, hs_, n_face + sgn * w)], stroke=col, sw=1)
-        n_ = m.geo[lid]['n']
-        u = m.geo[lid]['u']
-        sw_pts = []
-        for i in range(13):
-            a = math.radians(90 * i / 12)
-            sw_pts.append(add(add(hinge, u, toward * w * math.cos(a)),
-                              n_, sgn * w * math.sin(a)))
-        v.pline(sw_pts, stroke=col, sw=0.5, extra='stroke-dasharray="3 3"')
+        hinge, leaf_end = door_swing(m, o, 90, 90)
+        v.pline([hinge, leaf_end[0]], stroke=col, sw=1)
+        v.pline(door_swing(m, o, 0, 90)[1], stroke=col, sw=0.5,
+                extra='stroke-dasharray="3 3"')
     hs = ''
     if o.sill is not None and o.head is not None:
         hs = f' | {o.sill:g}-{m.frame_head(o):g} AFF'
@@ -1740,17 +1750,18 @@ def main():
     m = Model(design)
     os.makedirs(OUT, exist_ok=True)
     import fitz
+    from svgdash import undash
     for c in (1, 2):
         svg = draw_plan(m, c)
         with open(os.path.join(OUT, f'cmu_plan_c{c}.svg'), 'w', encoding='utf-8') as f:
             f.write(svg)
-        doc = fitz.open('svg', svg.encode('utf-8'))
+        doc = fitz.open('svg', undash(svg).encode('utf-8'))
         fitz.open('pdf', doc.convert_to_pdf()).save(
             os.path.join(OUT, f'cmu_plan_c{c}.pdf'))
-        doc = fitz.open('svg', draw_plan_letter(m, c).encode('utf-8'))
+        doc = fitz.open('svg', undash(draw_plan_letter(m, c)).encode('utf-8'))
         fitz.open('pdf', doc.convert_to_pdf()).save(
             os.path.join(OUT, f'cmu_plan_c{c}_letter.pdf'))
-    doc = fitz.open('svg', draw_plan_letter(m, 1, clean=True).encode('utf-8'))
+    doc = fitz.open('svg', undash(draw_plan_letter(m, 1, clean=True)).encode('utf-8'))
     fitz.open('pdf', doc.convert_to_pdf()).save(
         os.path.join(OUT, 'cmu_plan_rooms_letter.pdf'))
     with open(os.path.join(OUT, 'cmu_report.md'), 'w', encoding='utf-8') as f:

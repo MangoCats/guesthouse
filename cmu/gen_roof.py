@@ -338,13 +338,14 @@ def roof_notes(m: Model, ring, hi, lo):
 
 def write(m: Model | None = None):
     import fitz
+    from svgdash import undash
     m = m or Model(design)
     os.makedirs(OUT, exist_ok=True)
     svg = draw(m)
     p = os.path.join(OUT, 'cmu_roof.svg')
     with open(p, 'w', encoding='utf-8') as f:
         f.write(svg)
-    doc = fitz.open('svg', svg.encode('utf-8'))
+    doc = fitz.open('svg', undash(svg).encode('utf-8'))
     pdf = fitz.open('pdf', doc.convert_to_pdf())
     pdf.save(os.path.join(OUT, 'cmu_roof.pdf'))
     return p

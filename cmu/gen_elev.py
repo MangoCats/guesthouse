@@ -811,10 +811,11 @@ def draw_elev_letter(m: Model, name: str, info: dict | None = None) -> str:
 def write_letters(m: Model):
     """cmu_elev_<view>_letter.pdf, one per projected view."""
     import fitz
+    from svgdash import undash
     out = []
     for name in VIEWS:
         svg = draw_elev_letter(m, name)
-        doc = fitz.open('svg', svg.encode('utf-8'))
+        doc = fitz.open('svg', undash(svg).encode('utf-8'))
         pdf = fitz.open('pdf', doc.convert_to_pdf())
         p = os.path.join(OUT, f'cmu_elev_{name.lower()}_letter.pdf')
         pdf.save(p)
@@ -1025,6 +1026,7 @@ def _title_w(s, size=14):
     """Width of a bold Helvetica title (SVG units), for an invisible box
     that keeps the title inside the cropped body (svg_bbox guesses)."""
     import fitz
+    from svgdash import undash
     return fitz.Font('hebo').text_length(s, size) + 4
 
 
@@ -1109,6 +1111,7 @@ def write_ansic(m: Model, doc, sheet_of=None):
     doc: A-200 all four views stacked at 1:72, then A-201..A-204 one view
     each at 1:36.  sheet_of(i) gives sheet i's 'n OF N' (i = 0 for A-200)."""
     import fitz
+    from svgdash import undash
     import titleblock as tb
     sheet_of = sheet_of or (lambda i: f'{i + 1} OF 5')
     from titleblock import body_svg, notes_block, place_svg, scale_bar, scale_text
@@ -1211,13 +1214,14 @@ def write_ansic(m: Model, doc, sheet_of=None):
 
 def write(m: Model | None = None):
     import fitz
+    from svgdash import undash
     m = m or Model(design)
     os.makedirs(OUT, exist_ok=True)
     svg = draw(m)
     p = os.path.join(OUT, 'cmu_elevations.svg')
     with open(p, 'w', encoding='utf-8') as f:
         f.write(svg)
-    doc = fitz.open('svg', svg.encode('utf-8'))
+    doc = fitz.open('svg', undash(svg).encode('utf-8'))
     pdf = fitz.open('pdf', doc.convert_to_pdf())
     pdf.save(os.path.join(OUT, 'cmu_elevations.pdf'))
     write_letters(m)          # ANSI C sheets: titleblock.write (one set PDF)

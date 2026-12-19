@@ -33,6 +33,7 @@ import re
 import subprocess
 
 import fitz
+from svgdash import undash  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BRAND = os.path.join(HERE, 'brand')
@@ -434,7 +435,7 @@ def place_svg(page, svg, rect, min_pt=MIN_PT, align='center', k=None, out=None):
     floor = min_pt * U / k + 1e-3
     svg = re.sub(r'font-size="([\d.]+)"',
                  lambda mm: f'font-size="{max(float(mm.group(1)), floor):.3f}"', svg)
-    src = fitz.open('pdf', fitz.open('svg', svg.encode('utf-8')).convert_to_pdf())
+    src = fitz.open('pdf', fitz.open('svg', undash(svg).encode('utf-8')).convert_to_pdf())
     pw, ph = w * k, h * k
     x0 = rect.x0 + (rect.width - pw) / 2
     y0 = rect.y0 + (rect.height - ph) / 2 if align == 'center' else rect.y0

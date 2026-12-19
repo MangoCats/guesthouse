@@ -325,7 +325,8 @@ def write(m: Model | None = None):
         f.write(build(m))
     try:
         import fitz                                    # PyMuPDF, optional
-        with fitz.open(svg_path) as d:
+        from svgdash import undash
+        with fitz.open('svg', undash(build(m)).encode('utf-8')) as d:
             pdf = d.convert_to_pdf()
         with open(os.path.join(OUT, 'cmu_stakes.pdf'), 'wb') as f:
             f.write(pdf)
