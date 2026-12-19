@@ -122,11 +122,13 @@ CHAIN = [
     Arc('A1', 24, 180, 'R', 'Water-heater bulb'),
     Line('WR', fi(1, 4), 'WH bulb return (block)',
          change='new: replaces the R16 curve K3-K5 with a square block corner'),
-    Corner('C_NW', 'L', name='WH bulb / north wall inside corner'),
+    # C_NW and C_NB reversed: N's C1 / C2 layouts swapped (WR and NB, whose
+    # other ends are CIP arcs, swap with it)
+    Corner('C_NW', 'L', name='WH bulb / north wall inside corner', flip=True),
     Line('N', fi(12, 8), 'North wall (W1 + front door D1)',
          change='10\'-10" -> 12\'-8" (19 modules): starts at the new square '
                 'corner; +6" for the 4\'-0" D1'),
-    Corner('C_NB', 'L', name='North wall / NE bump inside corner'),
+    Corner('C_NB', 'L', name='North wall / NE bump inside corner', flip=True),
     Line('NB', fi(1, 4), 'NE bump west return (block)',
          change='new: replaces the R16 curve K5-K7 with a square block corner'),
     Arc('A4', 24, 90, 'R', 'NE bump, west curve',

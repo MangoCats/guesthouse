@@ -68,7 +68,8 @@ interior block face.
 - A run that *ends* at a corner passes through in course 1. The run that
   *starts* there passes through in course 2. This gives running bond at every
   corner. A `Corner(..., flip=True)` reverses that at one corner: C_N2 is
-  flipped so NT and OE lay whole blocks corner to corner.
+  flipped so NT and OE lay whole blocks corner to corner; C_NW and C_NB are
+  flipped so WR, N and NB have their C1 / C2 layouts swapped.
 - A piece cut off by an opening starts with a full or half block so that its
   joints continue the course laid unbroken (running bond through the opening
   band).
@@ -385,3 +386,4 @@ other within ±0.05", but some A100 dimension strings don't match:
 | (follow-up) Southwest elevation at the notch on A-200 and A-204: square to BD, cut at the NE / NT outside corner to the south edge of the visible roof | **applied** `gen_elev.sw_notch_body`: viewer on BD's outward normal (looking NE), the full elevation clipped (`clip_x`) between a vertical cut plane through the NE / NT stucco corner (edge-on: dash-dot cut line, CUT) and the roof's southmost corner (S2 / BD eave); BD stucco face 6'-8" and BD eave dims, T.O. roof at the cut and U/S panel at the S2 / BD eave. A-200 under the east notch view (1:72); A-204 below the west elevation (1:36), its walls / openings seen beside the notch view (A-203 likewise); A-204 omits the legend (same as the other A-20x sheets) |
 | (follow-up) Southwest elevation at the notch sees S2 all the way to its corner with E | **applied** the view's right end is the roof's E / S2 eave corner (was the S2 / BD eave corner), so S2 shows to C_SE; dims BD stucco face, BD eave, S2 16'-2" stucco face (oblique) on staggered rows; subtitle on two lines |
 | (follow-up) A-200: FF of the east / east-notch and west / southwest-notch elevations level; 10' scale bar between the south and east elevations | **applied** each notch view is placed so its FF lands on the page y of its main view's FF (`A200_FF` records both); the stack leaves a 30" gap after the south view for the scale bar |
+| (follow-up) N wall only: swap the C1 / C2 block course layouts | **applied** `flip=True` at C_NW and C_NB: N is now C1 1 full / 4 half (runs through at both corners), C2 3 full / 0 half. WR and NB (CIP arcs at their other ends) swap with N, as asked; no other run changes |

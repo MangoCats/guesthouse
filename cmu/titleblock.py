@@ -571,7 +571,8 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
                 'Dowels, bars and stem per the IFP foundation details.']),
             ('COURSE 2', [
                 'Even courses: a run STARTING at a corner passes through '
-                '(reversed at C_N2). Wall labels give each run\'s block count.']),
+                f'(reversed at {", ".join(c.id for c in design.CHAIN if getattr(c, "flip", False))}). '
+                'Wall labels give each run\'s block count.']),
             ('NOTES', ['Plan north is sheet up, not true north.',
                        'ANSI C sheet; prints on 11x17 at 64.7%: use the scale bar.',
                        'Text under 8 pt printed on 11x17 is set to 8 pt.'])])

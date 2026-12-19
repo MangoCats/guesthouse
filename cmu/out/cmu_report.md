@@ -19,9 +19,9 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 | run | name | length | /8" | c1 full/half/cut | c2 full/half/cut | CIP fill | change |
 |---|---|---|---|---|---|---|---|
 | W | West wall (office / laundry / kitchen) | 28'-8" | 43.000 | 16/1/0 | 15/4/0 | - |  |
-| WR | WH bulb return (block) | 1'-4" | 2.000 | 1/1/0 | 1/0/0 | - | new: replaces the R16 curve K3-K5 with a square block corner |
-| N | North wall (W1 + front door D1) | 12'-8" | 19.000 | 3/0/0 | 1/4/0 | - | 10'-10" -> 12'-8" (19 modules): starts at the new square corner; +6" for the 4'-0" D1 |
-| NB | NE bump west return (block) | 1'-4" | 2.000 | 1/0/0 | 1/1/0 | - | new: replaces the R16 curve K5-K7 with a square block corner |
+| WR | WH bulb return (block) | 1'-4" | 2.000 | 1/0/0 | 1/1/0 | - | new: replaces the R16 curve K3-K5 with a square block corner |
+| N | North wall (W1 + front door D1) | 12'-8" | 19.000 | 1/4/0 | 3/0/0 | - | 10'-10" -> 12'-8" (19 modules): starts at the new square corner; +6" for the 4'-0" D1 |
+| NB | NE bump west return (block) | 1'-4" | 2.000 | 1/1/0 | 1/0/0 | - | new: replaces the R16 curve K5-K7 with a square block corner |
 | B | NE bump flat (block; round window RW1 above) | 4'-8" | 7.000 | 3/1/0 | 3/1/0 | - | PDF 3'-10 1/16" CIP -> 4'-8" CMU (+4" E shift, +16" A4 moved W, A5 R24, +1/4" to module, -8" for the wider D1) |
 | E | East wall (living / bedroom) | 27'-4" | 41.000 | 10/3/0 | 10/2/0 | - |  |
 | S2 | South-east wall (bedroom / closet) | 16'-0" | 24.000 | 11/1/0 | 12/0/0 | - |  |
