@@ -250,7 +250,13 @@ def test_d1_cast_jambs():
     for c in (1, 2):
         assert m.run_stats('N', c)[1] == []
     li = next(l for l in m.lintels if 'D1' in l['over'])
-    assert li['bearing'] == (8, 8) and li['notches'] == [(r0, r1)]
+    # notch = full 48" block opening between equal 8" bearings, not the RO;
+    # the 3.5" east jamb pour runs up into the notch to the frame head
+    assert li['bearing'] == (8, 8) and li['notches'] == [(j0, j1)]
+    assert (li['s0'], li['s1']) == (j0 - 8, j1 + 8)
+    assert m.frame_head(d1) == 82.5
+    d2 = next(l for l in m.lintels if 'D2-OE' in l['over'])
+    assert d2['notches'] == [m.op_s['D2-OE']] and d2['bearing'] == (8, 8)
 
 
 def test_roof_plane_and_high_windows():

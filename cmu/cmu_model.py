@@ -419,7 +419,9 @@ class Model:
                     id=f'L{n}', run=ln.id,
                     over=[o.id for _, o in g], s0=s0, s1=s1, length=s1 - s0,
                     bearing=(j0 - s0, s1 - j1),
-                    notches=[self.ro_s[o.id] for _, o in g if self.notch(o) > 0],
+                    # notch spans the full block (masonry) opening between
+                    # equal bearings; a jamb pour fills up into it
+                    notches=[self.op_s[o.id] for _, o in g if self.notch(o) > 0],
                     spans=[sp for sp, _ in g],
                     notch=max(self.notch(o) for _, o in g),
                     bottom=max(heads),

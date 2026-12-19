@@ -41,7 +41,9 @@ STUCCO_T = 0.5          # stucco over the insulation
 # window, which is above the plan cut and detailed at its elevation, and not
 # penetrations).  The lintel sits on the jamb block at the opening's `head`
 # and fills one 8" course.  Door lintels have a 2-1/2" recess (notch) in the
-# underside over the opening that takes the frame head, so a door's frame
+# underside across the full block opening, centred between equal bearings (a
+# stock piece); a jamb pour runs up into the notch.  The notch takes the
+# frame head, so a door's frame
 # head is head + LINTEL_NOTCH (80 + 2-1/2 = 82-1/2" AFF).  Window lintels are
 # flush: the rough opening tops out at head (80").
 # Openings whose block pier between them is shorter than 2 x bearing share
