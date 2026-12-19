@@ -253,6 +253,12 @@ OPENINGS = [
     Opening('ERV-OUT', 'S2', 'center', 0, 6, kind='penetration',
             label='ERV exhaust', note='midpoint of S2 (closet south wall); size TBD',
             change='new'),
+    # appliance vents, centred behind the dryer (course 2) and the range
+    # (course 10); size TBD
+    Opening('DRYER-VENT', 'W', 'start', 128 - 3, 6, kind='penetration',
+            course=2, note='centred behind the dryer; size TBD', change='new'),
+    Opening('RANGE-VENT', 'W', 'start', 261 - 3, 6, kind='penetration',
+            course=10, note='centred behind the range; size TBD', change='new'),
 ]
 
 # --------------------------------------------------------------------------

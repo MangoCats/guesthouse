@@ -1459,3 +1459,25 @@ def test_bedroom_width_in_line_with_master_bath_width():
     br = [r for r in gen_cmu.room_dims(m) if r[0] == 'BEDROOM' and r[1] == 30][0]
     assert abs(br[2][0] * u2[0] + br[2][1] * u2[1] - off) < 0.01
     assert gen_cmu.fmt_fi(math.dist(br[2], br[3])) == "13'-0\""
+
+
+def test_wall_penetrations_on_elevations():
+    """ERV inlet / exhaust in the top course under the tie beam; dryer vent
+    in course 2 and range vent in course 10, centred on their appliances;
+    each drawn as a plain circle (no label) on the elevations."""
+    import gen_elev as ge
+    m = Model(design)
+    ops = {o.id: o for o in m.openings if o.kind == 'penetration'}
+    assert set(ops) == {'ERV-IN', 'ERV-OUT', 'DRYER-VENT', 'RANGE-VENT'}
+    for k in ('ERV-IN', 'ERV-OUT'):
+        s0, s1 = m.op_s[k]
+        assert m.pen_z(ops[k]) == m.cmu_top(ops[k].run, (s0 + s1) / 2) - 4
+    assert m.pen_z(ops['DRYER-VENT']) == 12 and m.pen_z(ops['RANGE-VENT']) == 76
+    fx = {f['kind']: f for f in design.FIXTURES if f['kind'] in ('dryer', 'range')}
+    assert sum(m.op_s['DRYER-VENT']) / 2 == fx['dryer']['at'][2]
+    assert sum(m.op_s['RANGE-VENT']) / 2 == fx['range']['at'][2]
+    sh = ge.Sheet()
+    ge.draw_view(sh, ge.View(m, 'WEST', ge.VIEWS['WEST'], 0, 0, 1))
+    svg = ''.join(sh.el)
+    assert svg.count('<ellipse') >= 2          # dryer + range vents on W
+    assert 'DRYER' not in svg and 'RANGE' not in svg

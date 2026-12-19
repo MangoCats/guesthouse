@@ -589,7 +589,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
 
     # openings
     for o in m.openings:
-        if not erv and o.id.startswith('ERV'):
+        if not erv and (o.id.startswith('ERV') or o.kind == 'penetration'):
             continue
         draw_opening(v, m, o, label=op_labels and not (
             clean and o.kind in ('window', 'round')))

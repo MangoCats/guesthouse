@@ -50,6 +50,8 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 | HW4 | W | HW4 high | 2'-0" | 23'-4" - 25'-4" | 104.0 | 128.0 | new: high window | kitchen, north end |
 | ERV-IN | E | ERV inlet | 0'-6" | 25'-2" - 25'-8" |  |  | new | east end of bedroom closet; size TBD |
 | ERV-OUT | S2 | ERV exhaust | 0'-6" | 7'-9" - 8'-3" |  |  | new | midpoint of S2 (closet south wall); size TBD |
+| DRYER-VENT | W |  | 0'-6" | 10'-5" - 10'-11" |  |  | new | centred behind the dryer; size TBD |
+| RANGE-VENT | W |  | 0'-6" | 21'-6" - 22'-0" |  |  | new | centred behind the range; size TBD |
 
 "head" is the rough-opening head: lintel bearing height, plus the 2-1/2" lintel notch at doors.
 

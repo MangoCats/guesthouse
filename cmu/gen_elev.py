@@ -381,6 +381,18 @@ def draw_facet(sh: Sheet, v: View, f):
         sh.text(x, y - 3, f'{bl["id"]} beam {bl["depth"][0]:.2f}"+',
                 size=6, anchor='middle',
                 fill=C_WARN if bl['short'] > 1 / 64 else '#5a4310')
+    # wall penetrations: plain circles, centred in their block course
+    for o in m.openings:
+        if o.run != lid or o.kind != 'penetration':
+            continue
+        s0, s1 = m.op_s[o.id]
+        zc = m.pen_z(o)
+        c = P((s0 + s1) / 2, zc)
+        u = m.geo[lid]['u']
+        sx = abs(u[0] * v.r[0] + u[1] * v.r[1])
+        rx, ry = (s1 - s0) / 2 * sx * v.k, (s1 - s0) / 2 * v.k
+        sh.add(f'<ellipse cx="{c[0]:.2f}" cy="{c[1]:.2f}" rx="{rx:.2f}" '
+               f'ry="{ry:.2f}" fill="#fff" stroke="#000" stroke-width="0.8"/>')
     # openings
     for o in m.openings:
         if o.run != lid or o.kind == 'penetration':

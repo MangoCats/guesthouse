@@ -95,6 +95,9 @@ class Opening:
     # opening the courses are laid to; the frame rough opening is
     # width - cast[0] - cast[1].
     cast: tuple = (0.0, 0.0)
+    # penetrations only: block course (1 = bottom) the round hole is centred
+    # in; None = the top course, under the tie beam
+    course: int | None = None
     # high window: RO height; the model sets head = top of the block under
     # the tie beam at this opening (the tie beam is its lintel) and
     # sill = head - high.  Above the plan cut: does not split the courses.
@@ -556,6 +559,13 @@ class Model:
             c = L / 2 + o.offset
             return (c - o.width / 2, c + o.width / 2)
         raise ValueError(f'opening {o.id}: bad ref {o.ref!r}')
+
+    def pen_z(self, o):
+        """Centre height (AFF) of a penetration: mid-height of its course."""
+        if o.course is not None:
+            return (o.course - 0.5) * 8.0
+        s0, s1 = self.op_s[o.id]
+        return self.cmu_top(o.run, (s0 + s1) / 2) - 4.0
 
     def item_span(self, it):
         L = self.geo[it.run]['L']
