@@ -1199,12 +1199,13 @@ def test_ansi_c_set(tmp_path):
     doc = fitz.open(tb.write_set(m, str(tmp_path / tb.SET_NAME)))
     norm = lambda s: s.replace('\xa0', ' ').replace('\xad', '-')
     nos = ('A-101', 'A-102', 'A-103', 'A-200', 'A-201', 'A-202', 'A-203', 'A-204')
-    assert len(doc) == len(nos)
+    assert len(doc) == len(nos) + 1                  # + the furnished supplement
     assert tb.min_font_pt(doc) >= 8 - 1e-3
-    for i, (pg, no) in enumerate(zip(doc, nos)):
+    for i, (pg, no) in enumerate(zip(doc, nos + ('A-104',))):
         assert (pg.rect.width, pg.rect.height) == (22 * 72, 17 * 72)
         txt = norm(pg.get_text())
-        assert no in txt and f'{i + 1} OF 8' in txt, no
+        of = 'Supplement' if no == 'A-104' else f'{i + 1} OF 8'
+        assert no in txt and of in txt, no
         for b in pg.get_text('dict')['blocks']:
             for ln in b.get('lines', ()):
                 for s in ln['spans']:
@@ -1213,7 +1214,7 @@ def test_ansi_c_set(tmp_path):
                         assert tb.DRAW.contains(o) or tb.STRIP.contains(o), s['text']
     east = norm(doc[6].get_text())
     assert '1:36 on ANSI C' in east and 'OPENINGS SEEN' in east and 'W2-BR (E)' not in east
-    for pg in doc[4:]:                   # A-201..A-204: openings seen as a table
+    for pg in doc[4:8]:                  # A-201..A-204: openings seen as a table
         txt = norm(pg.get_text())
         assert all(c in txt for c in gen_elev.OPENING_COLS)
         assert 'RO, sill' not in txt
@@ -1226,6 +1227,8 @@ def test_ansi_c_set(tmp_path):
         assert abs(a - b) < 0.01, (name, a, b)
     east_ff, _ = gen_elev.A200_FF['EAST']
     assert gen_elev.A200_FF['bar'] < east_ff      # scale bar above the east view
+    sup = norm(doc[8].get_text())        # furnished plan, outside the numbering
+    assert 'FURNISHED' in sup and 'OF 8' not in sup and 'KING' in sup and 'DOORS' in sup
     west = norm(doc[7].get_text())
     for txt in (west, comp):
         assert 'SOUTHWEST ELEVATION AT NOTCH' in txt and 'BD eave' in txt and 'S2 16' in txt

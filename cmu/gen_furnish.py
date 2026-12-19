@@ -419,6 +419,23 @@ def doors_list(m: Model):
             for s in merged]
 
 
+KEY_LINES = ('REF refrigerator (counter depth)', 'DW dishwasher',
+             'W / D washer / dryer (front load)', 'WH water heater',
+             'hatched bar: wall mini-split head (high on the wall)',
+             'grey hatch: electrical panel working clearance, 30" W x 36" D',
+             'dashed: overhead (lintels, roof edge)',
+             'dashed arc: door swing')
+A700_LINES = ('Appliances, plumbing fixtures, furniture and door swings follow '
+              'IFP 11.29.2026 A700 (finish plan), refitted to this design\'s '
+              'rooms.',
+              'Kitchen as A700 (also 14\'-0" N-S), but a 44" round table and '
+              '4 chairs for the island, stools and pendants; sink on the W3 '
+              'window.',
+              'Master bath: curbless shower N end, lav on the BD pier, '
+              'toilet on S2, barn door.',
+              'Bed head on the living wall, clear of the door swing.')
+
+
 def draw_furnished_letter(m: Model) -> str:
     v = Svg(m)
     draw_furnished_body(v, m)
@@ -474,12 +491,7 @@ def draw_furnished_letter(m: Model) -> str:
                   f'text-anchor="middle">{i}\'</text>')
     gap_(8)
     text('KEY', 7.5, 'bold')
-    for s in ('REF refrigerator (counter depth)', 'DW dishwasher',
-              'W / D washer / dryer (front load)', 'WH water heater',
-              'hatched bar: wall mini-split head (high on the wall)',
-              'grey hatch: electrical panel working clearance, 30" W x 36" D',
-              'dashed: overhead (lintels, roof edge)',
-              'dashed arc: door swing'):
+    for s in KEY_LINES:
         text(s, 5.5, fill='#333')
         gap_(0.6)
     gap_(5)
@@ -489,15 +501,7 @@ def draw_furnished_letter(m: Model) -> str:
         gap_(0.6)
     gap_(5)
     text('FROM A700', 7.5, 'bold')
-    for s in ('Appliances, plumbing fixtures, furniture and door swings follow '
-              'IFP 11.29.2026 A700 (finish plan), refitted to this design\'s '
-              'rooms.',
-              'Kitchen as A700 (also 14\'-0" N-S), but a 44" round table and '
-              '4 chairs for the island, stools and pendants; sink on the W3 '
-              'window.',
-              'Master bath: curbless shower N end, lav on the BD pier, '
-              'toilet on S2, barn door.',
-              'Bed head on the living wall, clear of the door swing.'):
+    for s in A700_LINES:
         text(s, 5.3, fill='#333')
         gap_(1.5)
     gap_(6)

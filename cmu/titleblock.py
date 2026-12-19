@@ -262,8 +262,13 @@ def _strip(pen, f, notes):
     pen.fit(fitz.Rect(x0 + 3, r.y0 + 12, half - 3, r.y1), f['sheet_no'], 24, 'tbb',
             align=1)
     pen.label(fitz.Rect(half, r.y0, x1, r.y1), 'sheet')
-    pen.fit(fitz.Rect(half + 3, r.y0 + 16, x1 - 3, r.y1), f['sheet_of'], 14, 'tbb',
-            align=1)
+    sr = fitz.Rect(half + 3, r.y0 + 16, x1 - 3, r.y1)
+    # largest size <= 14 at which no word has to break (e.g. 'Supplement 1')
+    big = min(14.0, *((sr.width - 4) / pen.width(w_, 'tbb', 1.0)
+                      for w_ in f['sheet_of'].split()))
+    if big < 14:
+        sr.y0 -= 6
+    pen.fit(sr, f['sheet_of'], max(MIN_PT, big), 'tbb', align=1)
 
     r = box_up(58)                                         # sheet title
     pen.label(r, 'sheet title')
@@ -686,6 +691,48 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     return doc
 
 
+def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
+    """Append the furnished plan (gen_furnish's body: appliances, fixtures,
+    furniture, door swings) on the standard ANSI C sheet at 1:36."""
+    import datetime
+    import gen_cmu
+    import gen_furnish
+    v = gen_cmu.Svg(m)
+    gen_furnish.draw_furnished_body(v, m)
+    today = datetime.date.today().isoformat()
+    sh = new_sheet(doc, dict(
+        sheet_title='CMU PLAN: FURNISHED', sheet_sub='Appliances, fixtures, doors',
+        sheet_no='A-104', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
+        drawn=DRAWN_BY, file='cmu/gen_furnish.py',
+        source='Source: IFP 11.29.2026 A700 (finish plan) + changeNotes. '
+               'Generated from cmu/design.py.',
+        revisions=[('A', today, 'ANSI C sheet')]),
+        notes=[('KEY', list(gen_furnish.KEY_LINES)),
+               ('DOORS', gen_furnish.doors_list(m)),
+               ('FROM A700', list(gen_furnish.A700_LINES)),
+               ('NOTES', ['Supplement: not a numbered sheet of the set. Room '
+                          'dimensions on A-101.',
+                          'Plan north is sheet up, not true north. Use the scale bar '
+                          '(prints on 11x17 at 64.7%).'])])
+    page, pen = sh['page'], sh['pen']
+    d = sh['draw']
+    g = 6 * U
+    k = place_svg(page, body_svg(v.out[:v.deco_from]),
+                  fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g),
+                  k=PLAN_K / gen_cmu.S)
+    x, y = d.x0 + 12 * U, d.y1 - 12 * U
+    page.draw_polyline([(x, y - 18 * U), (x + 6 * U, y - 40 * U), (x + 12 * U, y - 18 * U),
+                        (x + 6 * U, y - 23 * U), (x, y - 18 * U)],
+                       color=BLACK, fill=BLACK, width=0.6)
+    pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
+    scale_bar(pen, x, y, gen_cmu.S * k, 10, scale_text(gen_cmu.S * k))
+    if sh['overflow']:                  # strip full: the rest bottom right
+        rest = notes_block(pen, fitz.Rect(d.x1 - 260 * U, d.y1 - 110 * U, d.x1 - g,
+                                          d.y1 - g), sh['overflow'])
+        assert not rest, rest
+    return sh
+
+
 SET_NAME = 'cmu_set_ansic.pdf'
 _OLD = ('cmu_rooms_ansic.pdf', 'cmu_elevations_ansic.pdf',
         'cmu_elev_north_ansic.pdf', 'cmu_elev_south_ansic.pdf',
@@ -695,7 +742,8 @@ _OLD = ('cmu_rooms_ansic.pdf', 'cmu_elevations_ansic.pdf',
 def write_set(m, path):
     """All ANSI C drawing sheets as pages of one PDF, in sheet order:
     A-101 rooms plan, A-102 course 2 + footing, A-103 roof plan, A-200
-    elevations (all four), A-201..A-204."""
+    elevations (all four), A-201..A-204; then the furnished plan A-104 as
+    "Supplement 1" (outside the n OF N numbering)."""
     import gen_elev
     n = 8
     doc = fitz.open()
@@ -703,7 +751,8 @@ def write_set(m, path):
     write_course2_sheet(m, doc, f'2 OF {n}')
     write_roof_sheet(m, doc, f'3 OF {n}')
     gen_elev.write_ansic(m, doc, lambda i: f'{i + 4} OF {n}')
-    assert len(doc) == n
+    write_furnished_sheet(m, doc, 'Supplement 1')     # not counted in n OF N
+    assert len(doc) == n + 1
     return save(doc, path)
 
 
