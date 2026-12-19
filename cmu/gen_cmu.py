@@ -443,7 +443,8 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     (typical section) and overall outside dimensions.  lintel_tags=False: no
     L# / beam tags.  item_text=False: no wall-item text (counter, shower).
     partition_opacity: interior partitions drawn at this opacity.
-    arc_label_out: move the Ax Rr labels this much further from the wall."""
+    arc_label_out: move the Ax Rr labels this much further from the wall
+    (a number for all arcs, or {arc id: inches})."""
     t = m.t
     v.marks = not clean               # magenta / Δ change marking
     # footing outline (dashed)
@@ -617,8 +618,9 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
             ph = math.atan2(g['p0'][1] - g['c'][1], g['p0'][0] - g['c'][0])
             sg = -1 if e.turn == 'R' else 1
             phm = ph + sg * math.radians(e.sweep) / 2
-            rr = (e.r + 12 + arc_label_out if e.turn == 'R'
-                  else e.r - t - 12 - arc_label_out)
+            out = (arc_label_out.get(e.id, 0.0) if isinstance(arc_label_out, dict)
+                   else arc_label_out)
+            rr = e.r + 12 + out if e.turn == 'R' else e.r - t - 12 - out
             p = (g['c'][0] + rr * math.cos(phm), g['c'][1] + rr * math.sin(phm))
             if clean or e.id not in dict(getattr(design, 'ANGLE_DIMS', ())):
                 v.text(p, f'{e.id} R{e.r:g}', size=9, fill='#6b5a2a', dy=3)

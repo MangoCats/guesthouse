@@ -520,7 +520,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1'):
     return doc
 
 
-A102_ARC_OUT = 16.0     # arc labels clear of the footing (8" past the block)
+A102_ARC_OUT = {a: 16.0 for a in ("A4", "A5", "A7")}   # clear of footing / dims
 
 
 def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
