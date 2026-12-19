@@ -100,6 +100,21 @@ class Sheet:
                 + '\n'.join(self.el) + '\n</svg>\n')
 
 
+def lintel_outline(m, li):
+    """Precast lintel outline in (s, z): the underside steps up by the notch
+    depth across each notched (door) rough opening, so a door lintel reads
+    as the notched section it is, not a plain 8" rectangle."""
+    z0, z1 = li['bottom'], li['bottom'] + design.LINTEL_H
+    n = li.get('notch', 0.0)
+    pts = [(li['s0'], z0)]
+    if n > 0:
+        for a, b in sorted(li['notches']):
+            a, b = max(a, li['s0']), min(b, li['s1'])
+            if b - a > 1e-6:
+                pts += [(a, z0), (a, z0 + n), (b, z0 + n), (b, z0)]
+    return pts + [(li['s1'], z0), (li['s1'], z1), (li['s0'], z1)]
+
+
 # --------------------------------------------------------------------------
 def facets(m: Model):
     """Exterior stucco-face facets: dicts with pa, pb (plan), nrm (outward),
@@ -386,7 +401,7 @@ def draw_facet(sh: Sheet, v: View, f):
         bad = li['tie_clear'] is not None and li['tie_clear'] < 0
         col = C_BAD if bad else C_LINTEL
         z0, z1 = li['bottom'], li['bottom'] + design.LINTEL_H
-        sh.poly([P(li['s0'], z0), P(li['s1'], z0), P(li['s1'], z1), P(li['s0'], z1)],
+        sh.poly([P(s, z) for s, z in lintel_outline(m, li)],
                 fill='none', stroke=col, sw=0.9 if bad else 0.6,
                 extra='stroke-dasharray="3 2"')
         if bad:
@@ -446,7 +461,7 @@ def draw_oe_detail(sh: Sheet, m: Model, ox, oy):
         bad = li['tie_clear'] < 0
         col = C_BAD if bad else C_LINTEL
         z0, z1 = li['bottom'], li['bottom'] + design.LINTEL_H
-        sh.poly([P(li['s0'], z0), P(li['s1'], z0), P(li['s1'], z1), P(li['s0'], z1)],
+        sh.poly([P(s, z) for s, z in lintel_outline(m, li)],
                 fill='#fbe3e3' if bad else 'none', stroke=col, sw=1.0)
         sh.text((X(li['s0']) + X(li['s1'])) / 2, Y(z0) - 8 * k / 2 + 3,
                 f'{li["id"]} precast 8x8, top {fmt_fi(z1)}', size=7,
