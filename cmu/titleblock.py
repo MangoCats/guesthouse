@@ -733,6 +733,96 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
     return sh
 
 
+def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
+    """Append the corner-stake tape-distance table (gen_stakes) on the
+    standard ANSI C sheet: the table fills the drawing area's width inside
+    1/2" borders (top, left, right); the labelled stake outline is scaled to
+    fit the space below it; stake descriptions in the title strip."""
+    import datetime
+    import math
+    import design as d
+    import gen_stakes
+    from cmu_model import fmt_fi
+    from gen_cmu import offset_outline
+    env = d.INSUL_T + d.STUCCO_T
+    stc = gen_stakes.stakes(m, -env)
+    ids = [s[0] for s in d.CORNER_STAKES]
+    desc = {s[0]: s[1] for s in d.CORNER_STAKES}
+    nbr = {frozenset(pr) for pr in zip(ids, ids[1:] + ids[:1])}
+    today = datetime.date.today().isoformat()
+    sh = new_sheet(doc, dict(
+        sheet_title='CORNER STAKE TAPE DISTANCES', sheet_sub='Stucco face, corner to corner',
+        sheet_no='A-105', sheet_of=sheet_of, date=today, scale='SEE SCALE BAR',
+        drawn=DRAWN_BY, file='cmu/gen_stakes.py',
+        source='Same points as out/cmu_stakes.pdf. Generated from cmu/design.py.',
+        revisions=[('A', today, 'ANSI C sheet')]),
+        notes=[('STAKES', [f'{sid}: {desc[sid]}' for sid in ids]),
+               ('NOTES', ['Bold = adjacent corners (perimeter).',
+                          'Each corner is the exact intersection of two extended '
+                          f'stucco faces ({d.INSUL_T:g}" insulation + {d.STUCCO_T:g}" '
+                          f'stucco = {env:g}" outside the block face).',
+                          'Blue dashed: the extended faces, from the wall to the '
+                          'stake. Outline scaled to fit (scale bar); plan north up (sheet axes).'])])
+    page, pen = sh['page'], sh['pen']
+    dr = sh['draw']
+    B = 36.0                                         # 1/2" borders
+    x0, y0 = dr.x0 + B, dr.y0 + B
+    W = dr.width - 2 * B
+    f = W / (50 + 72 * len(ids))                     # gen_stakes' proportions
+    cw0, cw, rh = 50 * f, 72 * f, 27 * f
+    blue, grey = (0.87, 0.90, 0.95), (0.93, 0.93, 0.93)
+    sz_h, sz = 11 * f / U, 9.5 * f / U               # 11x17 print points
+
+    def cell(x, y, w, fill, s, bold):
+        page.draw_rect(fitz.Rect(x, y, x + w, y + rh), color=(0.33, 0.33, 0.33),
+                       fill=fill, width=0.5 * U)
+        size = sz_h if bold == 'h' else sz
+        pen.text((x + w / 2, y + rh / 2 + size * U * 0.36), s, size,
+                 'tbb' if bold else 'tb', align='center')
+    cell(x0, y0, cw0, blue, '', 'h')
+    for j, b in enumerate(ids):
+        cell(x0 + cw0 + j * cw, y0, cw, blue, b, 'h')
+    for i, a in enumerate(ids):
+        yy = y0 + (i + 1) * rh
+        cell(x0, yy, cw0, blue, a, 'h')
+        for j, b in enumerate(ids):
+            v = '-' if a == b else fmt_fi(math.dist(stc[a], stc[b]))
+            cell(x0 + cw0 + j * cw, yy, cw, grey if a == b else None, v,
+                 frozenset((a, b)) in nbr)
+    # labelled outline, scaled to the space under the table
+    ry0 = y0 + (len(ids) + 1) * rh + 30 * U
+    ry1 = dr.y1 - B
+    rx0, rx1 = x0, x0 + W
+    outline = offset_outline(m, -env)
+    pts = outline + list(stc.values())
+    mnx, mxx = min(p[0] for p in pts), max(p[0] for p in pts)
+    mny, mxy = min(p[1] for p in pts), max(p[1] for p in pts)
+    pad = 30 * U                                     # room for the ST labels
+    k = min((rx1 - rx0 - 2 * pad) / (mxx - mnx), (ry1 - ry0 - 2 * pad) / (mxy - mny))
+    ox = (rx0 + rx1) / 2 - (mnx + mxx) / 2 * k
+    oy = (ry0 + ry1) / 2 + (mny + mxy) / 2 * k
+    T = lambda p: fitz.Point(ox + p[0] * k, oy - p[1] * k)
+    page.draw_polyline([T(p) for p in outline] + [T(outline[0])],
+                       color=(0.25, 0.25, 0.25), fill=grey, width=0.8 * U)
+    for sid, _, a_, b_ in d.CORNER_STAKES:
+        for r in (a_, b_):
+            q = gen_stakes.nearest_face_point(m, r, stc[sid], -env)
+            if math.dist(q, stc[sid]) > 0.5:
+                page.draw_line(T(q), T(stc[sid]), color=(0.12, 0.44, 0.82),
+                               width=0.7 * U, dashes=f'[{3 * U:.1f} {2 * U:.1f}] 0')
+    ccx, ccy = (mnx + mxx) / 2, (mny + mxy) / 2
+    for sid in ids:
+        c = T(stc[sid])
+        page.draw_circle(c, 2.6 * U, color=(0.8, 0, 0), fill=(0.8, 0, 0))
+        dx, dy = stc[sid][0] - ccx, stc[sid][1] - ccy
+        dd = math.hypot(dx, dy) or 1
+        pen.text((c.x + 16 * U * dx / dd, c.y - 16 * U * dy / dd + 4 * U), sid, 10,
+                 'tbb', color=(0.8, 0, 0), align='center')
+    scale_bar(pen, dr.x0 + 12 * U, dr.y1 - 12 * U, k, 10,
+              'outline: ' + scale_text(k))
+    return sh
+
+
 SET_NAME = 'cmu_set_ansic.pdf'
 _OLD = ('cmu_rooms_ansic.pdf', 'cmu_elevations_ansic.pdf',
         'cmu_elev_north_ansic.pdf', 'cmu_elev_south_ansic.pdf',
@@ -743,7 +833,8 @@ def write_set(m, path):
     """All ANSI C drawing sheets as pages of one PDF, in sheet order:
     A-101 rooms plan, A-102 course 2 + footing, A-103 roof plan, A-200
     elevations (all four), A-201..A-204; then the furnished plan A-104 as
-    "Supplement 1" (outside the n OF N numbering)."""
+    "Supplement 1" and the stake tape distances A-105 as "Supplement 2"
+    (both outside the n OF N numbering)."""
     import gen_elev
     n = 8
     doc = fitz.open()
@@ -752,7 +843,8 @@ def write_set(m, path):
     write_roof_sheet(m, doc, f'3 OF {n}')
     gen_elev.write_ansic(m, doc, lambda i: f'{i + 4} OF {n}')
     write_furnished_sheet(m, doc, 'Supplement 1')     # not counted in n OF N
-    assert len(doc) == n + 1
+    write_tape_sheet(m, doc, 'Supplement 2')
+    assert len(doc) == n + 2
     return save(doc, path)
 
 

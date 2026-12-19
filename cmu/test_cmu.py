@@ -1199,12 +1199,12 @@ def test_ansi_c_set(tmp_path):
     doc = fitz.open(tb.write_set(m, str(tmp_path / tb.SET_NAME)))
     norm = lambda s: s.replace('\xa0', ' ').replace('\xad', '-')
     nos = ('A-101', 'A-102', 'A-103', 'A-200', 'A-201', 'A-202', 'A-203', 'A-204')
-    assert len(doc) == len(nos) + 1                  # + the furnished supplement
+    assert len(doc) == len(nos) + 2                  # + supplements 1 and 2
     assert tb.min_font_pt(doc) >= 8 - 1e-3
-    for i, (pg, no) in enumerate(zip(doc, nos + ('A-104',))):
+    for i, (pg, no) in enumerate(zip(doc, nos + ('A-104', 'A-105'))):
         assert (pg.rect.width, pg.rect.height) == (22 * 72, 17 * 72)
         txt = norm(pg.get_text())
-        of = 'Supplement' if no == 'A-104' else f'{i + 1} OF 8'
+        of = 'Supplement' if no in ('A-104', 'A-105') else f'{i + 1} OF 8'
         assert no in txt and of in txt, no
         for b in pg.get_text('dict')['blocks']:
             for ln in b.get('lines', ()):
@@ -1231,6 +1231,12 @@ def test_ansi_c_set(tmp_path):
     assert 'FURNISHED' in sup and 'OF 8' not in sup and 'KING' in sup and 'DOORS' in sup
     for gone in ('R24', 'c1:', 'D1 entry 3', 'L4', 'L7 beam', 'W 28', 'S2 16'):
         assert gone not in sup, gone             # A-104: plain walls, no wall text
+    tape = norm(doc[9].get_text())       # supplement 2: tape distances + outline
+    assert 'TAPE' in tape and 'DISTANCES' in tape and 'OF 8' not in tape
+    import gen_stakes
+    stc = gen_stakes.stakes(m, -(design.INSUL_T + design.STUCCO_T))
+    assert fmt_fi(math.dist(stc['ST1'], stc['ST2'])) in tape
+    assert all(s[0] in tape for s in design.CORNER_STAKES)
     west = norm(doc[7].get_text())
     for txt in (west, comp):
         assert 'SOUTHWEST ELEVATION AT NOTCH' in txt and 'BD eave' in txt and 'S2 16' in txt
