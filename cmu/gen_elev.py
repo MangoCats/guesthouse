@@ -251,7 +251,7 @@ def draw_view(sh: Sheet, v: View, title: bool = True):
     hi, lo = roof_extremes(m)
     dims = {'NORTH': (hi,), 'SOUTH': (lo,), 'EAST': (hi, lo), 'WEST': (hi, lo)}
     short = {id(hi): 'T.O. roof', id(lo): 'U/S panel'}
-    for e in dims[v.name]:
+    for e in dims.get(v.name, ()):
         level_dim(sh, v, e[0], e[1], f'{fmt_fi(e[1])} {short[id(e)]}')
 
     # finished floor line + title
@@ -903,6 +903,154 @@ def notch_section_body(m: Model, oy: float = 0.0, label: bool = True):
     return v, body
 
 
+def _clip_poly(pts, x0, x1):
+    """Sutherland-Hodgman: the polygon pts clipped to x0 <= x <= x1."""
+    for edge, inside in ((x0, lambda p: p[0] >= x0 - 1e-9),
+                         (x1, lambda p: p[0] <= x1 + 1e-9)):
+        out = []
+        for i, q in enumerate(pts):
+            p = pts[i - 1]
+            if inside(q):
+                if not inside(p):
+                    out.append(_x_at(p, q, edge))
+                out.append(q)
+            elif inside(p):
+                out.append(_x_at(p, q, edge))
+        pts = out
+        if not pts:
+            break
+    return pts
+
+
+def _x_at(p, q, x):
+    t = (x - p[0]) / (q[0] - p[0])
+    return (x, p[1] + t * (q[1] - p[1]))
+
+
+def _clip_seg(p, q, x0, x1):
+    """The segment p-q clipped to x0 <= x <= x1, or None."""
+    if p[0] > q[0]:
+        p, q = q, p
+        r = _clip_seg(p, q, x0, x1)
+        return None if r is None else (r[1], r[0])
+    if q[0] < x0 - 1e-9 or p[0] > x1 + 1e-9:
+        return None
+    if p[0] < x0 and q[0] > p[0]:
+        p = _x_at(p, q, x0)
+    if q[0] > x1 and q[0] > p[0]:
+        q = _x_at(p, q, x1)
+    return p, q
+
+
+def clip_x(elements, x0, x1):
+    """SVG elements (polygon / polyline / text / ellipse, as Sheet makes
+    them) clipped to the band x0 <= x <= x1: polygons and closed outlines
+    by Sutherland-Hodgman, open polylines piecewise; text and ellipses kept
+    only when their anchor / centre is inside."""
+    import re
+    out = []
+    num = r'(-?[\d.]+)'
+    for el in elements:
+        mm = re.search(r'points="([^"]*)"', el)
+        if mm:
+            pts = [tuple(float(c) for c in pr.split(','))
+                   for pr in mm.group(1).split()]
+            closed = el.startswith('<polygon') or (
+                len(pts) > 2 and math.dist(pts[0], pts[-1]) < 1e-6)
+            if closed:
+                core = pts if el.startswith('<polygon') else pts[:-1]
+                c = _clip_poly(core, x0, x1)
+                if len(c) < 3:
+                    continue
+                if not el.startswith('<polygon'):
+                    c = c + c[:1]
+                pieces = [c]
+            else:
+                pieces, cur = [], []
+                for p, q in zip(pts, pts[1:]):
+                    r = _clip_seg(p, q, x0, x1)
+                    if r is None:
+                        if len(cur) > 1:
+                            pieces.append(cur)
+                        cur = []
+                        continue
+                    if cur and math.dist(cur[-1], r[0]) < 1e-6:
+                        cur.append(r[1])
+                    else:
+                        if len(cur) > 1:
+                            pieces.append(cur)
+                        cur = [r[0], r[1]]
+                if len(cur) > 1:
+                    pieces.append(cur)
+            for pc in pieces:
+                d = ' '.join(f'{x:.2f},{y:.2f}' for x, y in pc)
+                out.append(el[:mm.start(1)] + d + el[mm.end(1):])
+            continue
+        mm = re.search(r'<text x="' + num, el) or re.search(r'<ellipse cx="' + num, el)
+        if mm and not (x0 - 1e-6 <= float(mm.group(1)) <= x1 + 1e-6):
+            continue
+        out.append(el)
+    return out
+
+
+def sw_notch_body(m: Model, oy: float = 0.0, label: bool = True):
+    """Southwest elevation at the notch: looking square at the bath diagonal
+    wall BD (along its inward normal), cut by a vertical plane through the
+    NE / NT outside (stucco) corner, everything left of it removed, to the
+    south edge of the visible roof (its southmost corner, S2 / BD eave).
+    Plan inches, FF at y = oy.  Returns (view, body)."""
+    d = design
+    n = m.geo['BD']['n']                            # inward
+    v = View(m, 'SOUTHWEST', (-n[0], -n[1]), 0.0, oy, 1.0)
+    corner = m.pt('NT', m.face_s('NT', -ENV)[0], -ENV)   # NE / NT stucco corner
+    ring = roof_outline(m)
+    south = min(ring, key=lambda p: p[1])
+    h0, h1 = v.h(corner), v.h(south)
+    v.x0, v.width = h0, (h1 - h0) * v.k
+    tmp = Sheet()
+    draw_view(tmp, v, title=False)
+    body = Sheet()
+    body.el = clip_x([e for e in tmp.el if 'FF 0' not in e], v.ox, v.ox + v.width)
+
+    def on_line(h):                 # plan points where the roof edge meets h
+        hits = []
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            ha, hb = v.h(a), v.h(b)
+            if (ha - h) * (hb - h) <= 0 and abs(hb - ha) > 1e-9:
+                hits.append(lerp(a, b, (h - ha) / (hb - ha)))
+        return hits
+    top = d.ROOF_PANEL + d.ROOF_SEAM
+    pc = max(on_line(h0), key=m.tie_top)            # highest roof point at the cut
+    zc = m.tie_top(pc) + top
+    # cut line (the plane is edge-on) with marks and label
+    x, _ = v.P(corner, 0)
+    body.line([(x, oy + 6), (x, v.P(pc, zc)[1] - 6)], stroke='#000', sw=1.4,
+              extra='stroke-dasharray="10 3 2 3"')
+    body.text(x, v.P(pc, zc)[1] - 10, 'CUT', size=7, anchor='middle', weight='bold')
+    # dimensions: BD stucco face, BD eave, heights
+    L = m.geo['BD']['L']
+    sa, sb = m.face_s('BD', -ENV)
+    pa, pb = m.pt('BD', sa, -ENV), m.pt('BD', sb, -ENV)
+    ha, hb = sorted((v.h(pa), v.h(pb)))
+    hdim(body, v, ha, hb, oy + 22, f'{fmt_fi(math.dist(pa, pb))} BD, stucco face',
+         ext_from=oy)
+    i = ring.index(south)
+    r6 = ring[i + 1] if v.h(ring[(i + 1) % len(ring)]) < h1 else ring[i - 1]
+    hdim(body, v, v.h(r6), h1, oy + 42, f'{fmt_fi(math.dist(r6, south))} BD eave')
+    for p, z, lbl in ((pc, zc, f'{fmt_fi(zc)} T.O. roof at the cut'),
+                      (south, m.tie_top(south), f'{fmt_fi(m.tie_top(south))} U/S panel')):
+        level_dim(body, v, p, z, lbl)
+    if label:
+        title = 'SOUTHWEST ELEVATION AT NOTCH'
+        x0 = v.ox
+        body.add(f'<rect x="{x0:.2f}" y="{oy + 50:.2f}" width="{len(title) * 14 * 0.72:.2f}" '
+                 'height="16" fill="none" stroke="none"/>')   # room for the title
+        body.text(x0, oy + 64, title, size=14, weight='bold')
+        body.text(x0, oy + 77, 'looking NE, square to BD; cut at the NE / NT corner',
+                  size=10, fill='#444')
+    return v, body
+
+
 def _fields(name, no, of, scale, title, sub):
     import datetime
     import titleblock as tb
@@ -958,14 +1106,21 @@ def write_ansic(m: Model, doc, sheet_of=None):
     assert not rest, rest
     # the east elevation at the notch, under the notes, same scale
     _, nb = notch_section_body(m)
+    got = {}
     place_svg(page, body_svg(nb.el),
               fitz.Rect(nrect.x0, ends['y'] + 24 * U, nrect.x1, d.y1 - g),
+              align='top', k=k, out=got)
+    # the southwest elevation at the notch (square to BD) under it
+    _, sb = sw_notch_body(m)
+    place_svg(page, body_svg(sb.el),
+              fitz.Rect(nrect.x0, got['rect'].y1 + 18 * U, nrect.x1, d.y1 - g),
               align='top', k=k)
     for i, name in enumerate(order):
         v, body = view_body(m, name)
         secs, runs, ops = elev_sections(m, name, v)
         strip = [view_note] + [s for s in secs if not s[0].startswith(('WALLS', 'OPEN'))]
-        area = elev_legend() + [s for s in secs if s[0].startswith(('WALLS', 'OPEN'))]
+        legend = [] if name == 'WEST' else elev_legend()   # A-204: room for the notch view
+        area = legend + [s for s in secs if s[0].startswith(('WALLS', 'OPEN'))]
         sh = tb.new_sheet(doc, _fields(
             name, ANSIC_NO[name], sheet_of(i + 1), f'1:{ANSIC_SCALE} on ANSI C',
             f'{name} ELEVATION', 'CMU ADU, exterior'), notes=strip)
@@ -977,14 +1132,20 @@ def write_ansic(m: Model, doc, sheet_of=None):
                   align='top', k=k, out=got)
         r = got['rect']
         y = r.y1 + 18 * U
-        if name == 'EAST':                  # + the east elevation at the notch
-            _, nb = notch_section_body(m)
-            got = {}
-            place_svg(page, body_svg(nb.el), fitz.Rect(d.x0 + g, y, d.x1 - g, d.y1 - g),
-                      align='top', k=k, out=got)
-            y = got['rect'].y1 + 18 * U
+        extra = {'EAST': notch_section_body,        # + the elevation at the notch
+                 'WEST': sw_notch_body}.get(name)
         scale_bar(pen, d.x0 + g, y, k, 10, scale_text(k))
-        rest = notes_block(pen, fitz.Rect(d.x0 + g, y + 10 * U, d.x1 - g, d.y1 - g),
+        y += 10 * U
+        nx = d.x0 + g
+        if extra:                           # notch view at the left, notes beside it
+            _, nb = extra(m)
+            bx0, _, bx1, _ = svg_bbox(nb.el)
+            w = (bx1 - bx0 + 8) * k          # body_svg pads 4 a side
+            got = {}
+            place_svg(page, body_svg(nb.el), fitz.Rect(nx, y + 8 * U, nx + w, d.y1 - g),
+                      align='top', k=k, out=got)
+            nx = got['rect'].x1 + 24 * U
+        rest = notes_block(pen, fitz.Rect(nx, y, d.x1 - g, d.y1 - g),
                            list(sh['overflow']) + area, cols=2, gap=18)
         assert not rest, (name, rest)
     return doc

@@ -1190,7 +1190,8 @@ def test_ansi_c_set(tmp_path):
     (all four, 1:72), A-201..A-204 one view each (1:36); every page 22 x 17,
     text >= 8 pt printed on 11x17, text inside the drawing area or the title
     strip, sheet n OF 8.  A-200 and A-203 carry the east elevation cut at
-    mid NT (OE, south to the roof edge)."""
+    mid NT (OE, south to the roof edge); A-200 and A-204 the southwest
+    elevation square to BD, cut at the NE / NT corner."""
     import fitz
     import gen_elev
     import titleblock as tb
@@ -1216,6 +1217,10 @@ def test_ansi_c_set(tmp_path):
     assert '1:72 on ANSI C' in comp
     for txt in (east, comp):
         assert 'EAST ELEVATION AT NOTCH' in txt and 'CUT' in txt and 'D2-OE' in txt
+    west = norm(doc[7].get_text())
+    for txt in (west, comp):
+        assert 'SOUTHWEST ELEVATION AT NOTCH' in txt and 'BD eave' in txt
+    assert 'W3-MB' in west and 'OPENINGS SEEN' in west and 'LEGEND' not in west
     for i in (0, 1, 2, 4, 5, 6, 7):                  # standard scales
         assert '1:36 on ANSI C' in norm(doc[i].get_text()), i
     for pg in doc:                                   # 10' scale bar on every page
@@ -1361,3 +1366,22 @@ def test_partition_wedge_filled():
     u = ((p1[0] - p0[0]) / math.dist(p0, p1), (p1[1] - p0[1]) / math.dist(p0, p1))
     for q in (x, b):                                          # on LV-BR S face line
         assert ((q[0] - p0[0]) * -u[1] + (q[1] - p0[1]) * u[0]) == pytest.approx(-lv.t / 2)
+
+
+def test_sw_notch_view_clipped():
+    """Southwest elevation at the notch: viewer square to BD (outward
+    normal), drawing clipped between the NE / NT stucco corner and the roof's
+    southmost corner; clip_x keeps nothing outside that band."""
+    import re
+    import gen_elev as ge
+    m = Model(design)
+    v, body = ge.sw_notch_body(m, label=False)
+    n = m.geo['BD']['n']
+    assert v.d == (-n[0], -n[1])
+    assert abs(v.h(m.pt('NT', 2.0, -ge.ENV)) - v.x0) < 1e-9
+    clipped = ge.clip_x(['<polygon points="-5,0 5,0 5,5 -5,5" fill="#f00"/>',
+                         '<polyline points="-5,1 15,1" stroke="#000"/>',
+                         '<text x="20" y="0">X</text>'], 0, 10)
+    xs = [float(x) for el in clipped
+          for x in re.findall(r'(-?[\d.]+),', el)]
+    assert len(clipped) == 2 and min(xs) >= 0 and max(xs) <= 10
