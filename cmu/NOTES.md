@@ -1660,6 +1660,31 @@ The living and bedroom heads are still drawn 46".
   extensions. Nothing in the wall needs it. It would only be worth it if a
   3" stack had to share a bay with DE, or for an enclosure deeper than 4".
 
+## 2026-12-20 (15): data option 1, router on a shelf
+**Applied** (owner: option 1). The recessed data enclosure DE is gone; it
+was never sized for a router (most are 6-8" deep, and a metal can blocks
+WiFi).
+- **Router / switch** sits on a wall shelf in the bedroom notch, patched
+  into J1 (residence) and J2 (office), powered from receptacle 25.
+- **J1 J2 plate:** 5'-0" AFF, box on the S side of the middle stud of the
+  half bath / bedroom wall.
+- **Receptacle 25:** 5'-0" AFF, box on the N side of the S end stud. The
+  condensate drop passes behind it (2-1/2" box + 1.05" pipe in 5-1/2").
+- **Pull box PB:** 12" x 12" x 4", screw cover, recessed in the N stud bay,
+  centred 16" AFF. 12" is 8 x the 1-1/2" conduit (the straight-pull rule),
+  so future cables, such as the solar link, pull without a tight bend. The
+  conduit rises into its bottom; the J1 cable leaves through the middle stud
+  to the plate. The toilet cold drop passes behind it (4" + 5/8").
+- **J2-J3 cable** now starts at the J2 jack and rises in the S bay to the
+  half bath cove.
+- **Shelf:** top 4'-6" AFF, half way between the plate bottoms (4-1/2"
+  plates on the 5'-0" boxes: 57-3/4") and the 3-gang plate top (50-1/4").
+  About 16-1/2" long x 10" deep, on brackets screwed into the S end stud and
+  the middle stud. Shown dashed on the E-103 plan and in the elevation.
+- That leaves about 3-3/4" between the shelf and the plate bottoms: room
+  for a flat router and its patch cords; a router with upright antennas
+  stands in front of the plate.
+
 ## Open items (for the EOR / architect)
 
 - Vult, exposure, debris region; window and door DPs (A-601). W1 OXXO impact

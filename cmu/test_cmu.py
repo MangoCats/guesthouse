@@ -2023,7 +2023,7 @@ def test_dec20_11_outlets_closet_strip_s3():
     (down, ledge) replaces Ll; S-3 at the living NE corner via the E-wall cove."""
     import gen_sheets as gs
     m = Model(design)
-    assert gs.HB_REC_S == 6.0
+    assert gs.HB_REC_S == 2.5       # Dec 20 (15): N side of the S stud
     e_face = design.OE_X - design.WALL_T - design.INT_SKIM
     x_s = gs.where(m, ('run', 'S', 30))[0][0]
     x_n = gs.where(m, ('part', 'P-OFF-N', gs.OFF_REC30_S, 'R'))[0][0]
@@ -2074,12 +2074,12 @@ def test_dec20_12_hbe_stud_bays_fit():
             z0, z1 = sorted((p[1], q[1]))
             for bn, face, s0, s1, bz0, bz1, dep in boxes:
                 if s0 - od / 2 < s < s1 + od / 2 and z0 < bz1 and bz0 < z1:
-                    end = (bn.startswith('DE') and name == 'data conduit') or \
-                          (bn.startswith('DE') and name == 'J2-J3 cable') or \
-                          (bn.startswith('J1') and name == 'J1 J2 cable') or \
+                    end = (bn.startswith('PB') and name == 'data conduit') or \
+                          (bn.startswith('J1') and name == 'J2-J3 cable') or \
+                          (bn.startswith('J1') and name == 'J1 cable') or \
                           (bn.startswith('cond') and name == 'condensate')
                     assert end or dep + od <= D, (name, bn)
-    # the DE fills bay 1 and the conduit enters its bottom
+    # the pull box sits in a bay and the conduit enters its bottom
     de = boxes[0]
     assert de[3] - de[2] <= bays[0][1] - bays[0][0]
     assert de[2] < gs.DATA_ENC_S < de[3]
@@ -2099,3 +2099,22 @@ def test_dec20_13_barn_door_step():
     assert '5 BARN DOOR STEP' in t
     assert '3/8" step down at the barn door, beveled 1:2' in t
     assert '1/2" recommended' not in t
+
+
+def test_dec20_15_data_option1():
+    """Owner option 1: router outside on a shelf; J1 J2 on the S side of the
+    middle stud, receptacle 25 on the N side of the S stud (both 5'-0" AFF);
+    a 12" pull box at 16" AFF; shelf half way between the plate bottoms and
+    the 3-gang plate top."""
+    import gen_sheets as gs
+    m = Model(design)
+    it = gs.hbe_items(m)
+    bx = {b[0]: b for b in it['boxes']}
+    studs = gs.HBE_STUDS
+    assert bx['J1 J2 plate'][3] == pytest.approx(studs[1][0])      # S face, middle stud
+    assert bx['receptacle 25'][2] == pytest.approx(studs[0][1])    # N face, S stud
+    pb = bx['PB data pull box']
+    assert (pb[4] + pb[5]) / 2 == pytest.approx(16.0)
+    assert pb[3] - pb[2] >= 8 * 1.5 and pb[5] - pb[4] >= 8 * 1.5
+    assert pb[2] < gs.DATA_STUB_S - 0.95 and gs.DATA_STUB_S + 0.95 < pb[3]
+    assert gs.HBE_SHELF_Z == pytest.approx(54.0)
