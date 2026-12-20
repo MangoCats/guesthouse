@@ -460,3 +460,4 @@ other within ±0.05", but some A100 dimension strings don't match:
 | (2026-12-20, 15) Data option 1: router on a 4'-6" shelf; J1 J2 on the middle stud (S side), rec 25 on the S stud (N side), both 5'-0"; 12" x 12" x 4" pull box at 16" AFF replaces DE | **applied** — `DATA_PB_W/D`, `HBE_PB_Z`, `HBE_SHELF_*`, `DATA_JACK_S` 15, `HB_REC_S` 2.5; test `test_dec20_15_data_option1` |
 | (2026-12-20, 16) Receptacle 25 on P-HB-E made a 4-gang (four duplexes) | **applied** — `HB_REC_W/D`, `RECEPT_KIND`, receptacle kind '4g' ("25 4G" on E-101); E-101 note and legend |
 | (2026-12-20, 17) All office receptacles 4-gang | **applied** — `RECEPT_KIND` covers `OFFICE_RECEPT`; E-101 office note (split = top half of each duplex; S-wall masonry boxes) |
+| (2026-12-20, 18) Septic tank and drainfield in the SW corner on C-101 | **applied** — `gen_site.py` `SEPTIC_*`, `septic_facts`; 900 gal tank, six 3' trenches (188 SF), 5' setbacks; area table and notes; alternative layout in NOTES |

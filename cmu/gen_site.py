@@ -173,7 +173,7 @@ class View:
                                 fill_opacity=fill_opacity)
 
 
-def _text_along(pen, p, a, b, s, size, color, font='tb', off=4.0):
+def _text_along(pen, p, a, b, s, size, color, font='tb', off=4.0, bg=False):
     """s centred at page point p, rotated to read along a->b (page), offset
     `off` (11x17 pt) to the upper side."""
     ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
@@ -186,12 +186,20 @@ def _text_along(pen, p, a, b, s, size, color, font='tb', off=4.0):
     w = pen.width(s, font, size * pen.u)
     q = (p[0] + nx * off * pen.u - math.cos(r) * w / 2,
          p[1] + ny * off * pen.u - math.sin(r) * w / 2)
+    if bg:                                       # white box behind the text
+        hgt, pad = size * pen.u, 1.5 * pen.u
+        ex, ey = math.cos(r), math.sin(r)
+        c0 = (q[0] - ex * pad - nx * pad, q[1] - ey * pad - ny * pad)
+        box = [c0, (c0[0] + ex * (w + 2 * pad), c0[1] + ey * (w + 2 * pad))]
+        box += [(box[1][0] + nx * (hgt + 2 * pad), box[1][1] + ny * (hgt + 2 * pad)),
+                (c0[0] + nx * (hgt + 2 * pad), c0[1] + ny * (hgt + 2 * pad))]
+        pen.page.draw_polyline(box, color=None, fill=(1, 1, 1), closePath=True)
     pen.page.insert_text(q, s, fontname=pen.f[font][0], fontsize=size * pen.u,
                          color=color, morph=(fitz.Point(q), fitz.Matrix(1, 0, 0, 1, 0, 0)
                                              .prerotate(-ang)))
 
 
-def _dim(pen, a, b, s, color=BLUE, size=9, off=4.0, w=0.7):
+def _dim(pen, a, b, s, color=BLUE, size=9, off=4.0, w=0.7, bg=False):
     """Dimension line a-b (page points) with arrowheads and its text."""
     page = pen.page
     page.draw_line(a, b, color=color, width=w)
@@ -204,11 +212,152 @@ def _dim(pen, a, b, s, color=BLUE, size=9, off=4.0, w=0.7):
         page.draw_polyline([l, tip, r], color=color, fill=color, width=0.4,
                            closePath=True)
     mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-    _text_along(pen, mid, a, b, s, size, color, 'tbb', off)
+    _text_along(pen, mid, a, b, s, size, color, 'tbb', off, bg)
 
 
 def _ft(v):
     return f"{v:.1f}'"
+
+
+# ---------------------------------------------------------------- septic
+# OSTDS in the SW corner of the parcel.  Plan feet: x east, y north, the
+# office block SW corner at (0, 0).  Everything stays west of the W wall
+# stucco line extended (x <= -2") and south of the building's SW corner
+# (y <= -2"), 5' or more from the S and W property lines and from the
+# footing (62-6.005).  The trench rows are the largest set of 3'-0" wide
+# rectangular trenches, 2'-0" apart (62-6.014), that fit with the tank and
+# 1'-9" clear of it (no rule found; the OSTDS designer confirms); see
+# NOTES.md "Septic system (OSTDS)".
+SEPTIC_FLOW_GPD = 200          # 62-6.008 Table I: 2 BR / 751-1,200 SF
+SEPTIC_TANK_GAL = 900          # 62-6.008 Table II, 0-200 gpd
+SEPTIC_SETBACK = 5.0           # property lines, foundations (62-6.005)
+SEPTIC_TANK = (-6.0, -16.0, -0.667, -6.5)      # x0, y0, x1, y1: about 5'-4" x 9'-6"
+SEPTIC_DBOX = (-6.75, -18.75, -5.25, -17.25)   # distribution box
+TRENCH_W = 3.0
+TRENCH_GAP = 2.0
+SEPTIC_TRENCHES = (            # (y of the trench centreline, x west, x east)
+    (-2.0, -20.45, -5.7),
+    (-7.0, -19.0, -7.75),
+    (-12.0, -17.5, -7.75),
+    (-17.0, -15.75, -7.75),
+    (-22.0, -14.2, -0.2),
+    (-27.0, -12.7, -7.7),
+)
+# drainfield loading (62-6.008 Table III, gpd/SF) and treatment reductions
+SEPTIC_LOADING = (('slightly ltd (sand)', 0.80),
+                  ('moderately ltd', 0.65))
+SEPTIC_REDUCTIONS = (('conv.', 0.0), ('ATU 25%', 0.25),
+                     ('PBTS 30%', 0.30), ('PBTS 40%', 0.40))
+
+
+SEPTIC_NOTES = [
+    ('SEPTIC (OSTDS) NOTES', [
+        '1. Design flow 200 gpd (62-6.008 Table I). Precast concrete tank, 900 gal '
+        'min effective, two compartments (first 2/3), 40" min liquid depth '
+        '(62-6.013).',
+        '2. A conventional drainfield needs 250 to 308 SF and does not fit here. '
+        'The drawn trenches need a treatment unit credit: ATU in slightly limited '
+        'soil (25%) or PBTS (30% / 40%, 62-6.028).',
+        '3. 5\' min to property lines and footing (62-6.005); nothing built over '
+        'it. Existing well about 187\' away (75\' req). Water service 10\' clear.',
+        '4. Soil and seasonal high water evaluation first (trench bottom 24" above '
+        'it). Confirm no JEA sewer. Design and permit by others (DOH-Duval).']),
+]
+
+
+def _rect(r):
+    x0, y0, x1, y1 = r
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def septic_parts():
+    """Tank, D-box and trench rectangles, plan feet."""
+    trs = [_rect((x0, y - TRENCH_W / 2, x1, y + TRENCH_W / 2))
+           for y, x0, x1 in SEPTIC_TRENCHES]
+    return dict(tank=_rect(SEPTIC_TANK), dbox=_rect(SEPTIC_DBOX), trenches=trs)
+
+
+def septic_area():
+    """Trench bottom area (SF)."""
+    return sum(TRENCH_W * (x1 - x0) for _y, x0, x1 in SEPTIC_TRENCHES)
+
+
+def septic_required(loading, reduction):
+    """Required absorption area (SF) for the design flow."""
+    return SEPTIC_FLOW_GPD / loading * (1 - reduction)
+
+
+def _seg_dist(p, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    if dx * dx + dy * dy < 1e-12:
+        return math.hypot(p[0] - a[0], p[1] - a[1])
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+
+def _poly_dist(pa, pb):
+    """Least distance between two polygon outlines (vertices to edges both
+    ways; exact for non-crossing polygons)."""
+    out = float('inf')
+    for A, B in ((pa, pb), (pb, pa)):
+        for p in A:
+            for i in range(len(B)):
+                out = min(out, _seg_dist(p, B[i], B[(i + 1) % len(B)]))
+    return out
+
+
+def septic_facts(m, P=None):
+    """Setback check (feet) for the septic parts."""
+    P = P or Placement(m)
+    parts = septic_parts()
+    polys = [parts['tank'], parts['dbox']] + parts['trenches']
+    pts = [q for poly in polys for q in poly]
+    foot = [(x / 12, y / 12) for x, y in
+            gen_cmu.offset_outline(m, -(d.FOOTING_W - m.t) / 2)]
+    pg = lambda q: P((q[0] * 12, q[1] * 12))
+    to_line = lambda a, b: min(abs(_dist_line(pg(q), a, b)) for q in pts) / SURVEY_PT_FT
+    return dict(
+        to_south=to_line(LINE_TOP, LINE_BOT),
+        to_west=to_line(BOT_LEFT, LINE_BOT),
+        to_footing=min(_poly_dist(poly, foot) for poly in polys),
+        tank_to_trench=min(_poly_dist(parts['tank'], t) for t in parts['trenches']),
+        trench_gap=min(SEPTIC_TRENCHES[i][0] - SEPTIC_TRENCHES[i + 1][0]
+                       for i in range(len(SEPTIC_TRENCHES) - 1)) - TRENCH_W,
+        max_x=max(q[0] for q in pts), max_y=max(q[1] for q in pts),
+        area=septic_area(), parts=parts)
+
+
+def _septic_draw(pen, v, P, fx, label=True):
+    """Tank, D-box, trenches and building sewer in view v."""
+    sp = fx['parts']
+    pg = lambda q: P((q[0] * 12, q[1] * 12))
+    for t in sp['trenches']:
+        v.poly([pg(q) for q in t], color=BLUE, w=0.8 if label else 0.5,
+               fill=(0.85, 0.92, 1.0))
+    v.poly([pg(q) for q in sp['tank']], color=BLUE, w=1.0 if label else 0.6,
+           fill=(0.8, 0.8, 0.8))
+    if not label:
+        return
+    v.poly([pg(q) for q in sp['dbox']], color=BLUE, w=0.8, fill=(1, 1, 1))
+    x0, y0, x1, y1 = SEPTIC_TANK
+    cx = (x0 + x1) / 2
+    # tank baffle (two compartments, 2/3 : 1/3)
+    yb = y1 - (y1 - y0) * 2 / 3
+    pen.page.draw_line(v(pg((x0, yb))), v(pg((x1, yb))), color=BLUE, width=0.6)
+    # building sewer: cleanout 2'-6" outside the S wall near the SW corner,
+    # then to the tank inlet; tank outlet to the D-box
+    so = [(2.0, -0.167), (2.0, -2.5), (cx, y1)]
+    pen.page.draw_polyline([v(pg(q)) for q in so], color=BLUE, width=1.0,
+                           dashes='[6 2] 0')
+    pen.page.draw_circle(v(pg(so[1])), 2.5 * U, color=BLUE, fill=(1, 1, 1), width=0.7)
+    bx = (SEPTIC_DBOX[0] + SEPTIC_DBOX[2]) / 2, (SEPTIC_DBOX[1] + SEPTIC_DBOX[3]) / 2
+    pen.page.draw_line(v(pg((cx, y0))), v(pg((SEPTIC_DBOX[2], bx[1]))), color=BLUE,
+                       width=1.0)
+    # labels
+    c = v(pg((cx, (y0 + y1) / 2)))
+    for i, s_ in enumerate(('TANK', f'{SEPTIC_TANK_GAL} GAL', 'MIN')):
+        pen.text((c[0], c[1] - 6 * U + i * 9 * U), s_, 8, 'tbb' if i == 0 else 'tb',
+                 color=BLUE, align='center')
 
 
 def write_site_plan(m, doc, sheet_of):
@@ -254,6 +403,7 @@ def write_site_plan(m, doc, sheet_of):
     v1 = View(page, clip1, f1, (dr.x0 + g, dr.y0 + g + 16 * U))
     v1.base(src)
     v1.poly(fx['ring'], color=BLUE, w=1.4, fill=(0.75, 0.8, 1.0), fill_opacity=0.6)
+    _septic_draw(pen, v1, P, septic_facts(m, P), label=False)
     pen.text((v1.rect.x0, v1.rect.y0 - 5 * U), 'SITE PLAN, WHOLE PARCEL', 11, 'tbb')
     pen.text((v1.rect.x0 + pen.width('SITE PLAN, WHOLE PARCEL', 'tbb', 11 * U) + 8 * U,
               v1.rect.y0 - 5 * U), '1" = 40\' on ANSI C', 9)
@@ -299,13 +449,17 @@ def write_site_plan(m, doc, sheet_of):
                            f'{areas[0][1]:.0f} SF to stucco', '(950 SF max)')):
         pen.text((cc[0] - 14 * U, cc[1] - 14 * U + i * 12 * U), s, 9 if i else 10,
                  'tbb' if i == 0 else 'tb', color=BLUE, align='center')
+    # septic (OSTDS), SW corner: under the setback dimensions
+    sf = septic_facts(m, P)
+    _septic_draw(pen, v2, P, sf)
     # setback dimensions
     s2a, s2b = (P(m.pt('S2', s, -P.env)) for s in (0.0, m.geo['S2']['L']))
     for p in (s2a, P(m.pt('S2', 0.45 * m.geo['S2']['L'], -P.env))):
         q = _foot(p, LINE_TOP, LINE_BOT)
         _dim(pen, v2(p), v2(q), _ft(SITE_S_FT), off=4)
     nw = fx['near_w']
-    _dim(pen, v2(nw), v2(_foot(nw, BOT_LEFT, LINE_BOT)), _ft(fx['to_west']), off=4)
+    _dim(pen, v2(nw), v2(_foot(nw, BOT_LEFT, LINE_BOT)), _ft(fx['to_west']), off=-4,
+         bg=True)
     # residence: arrow toward the corner (off the enlarged window if needed)
     nr = fx['near_r']
     rr = RESIDENCE_LR
@@ -319,8 +473,9 @@ def write_site_plan(m, doc, sheet_of):
     _overall_dims(pen, v2, m, P, fx['ring'])
     # utilities, ODUs
     _utilities(pen, v2, m, P)
-    # N arrow (true north, survey) for view 2
-    _survey_north(page, pen, (v2.rect.x1 - 40 * U, v2.rect.y1 - 90 * U))
+    _septic_dims(pen, v2, m, P, sf)
+    # N arrow (true north, survey) for view 2, clear of the septic corner
+    _survey_north(page, pen, (v2.rect.x1 - 34 * U, (v2.rect.y0 + v2.rect.y1) / 2 + 40 * U))
     tb.scale_bar(pen, v2.rect.x0 + 10 * U, v2.rect.y1 - 10 * U, SURVEY_PT_FT * f2 / 12, 20)
 
     # ---- data table beside view 2 --------------------------------------
@@ -335,9 +490,31 @@ def write_site_plan(m, doc, sheet_of):
                 ('To W line', _ft(fx['to_west'])),
                 ('To residence', _ft(fx['to_residence'])),
                 ('Floor', 'FF 6" min above finished grade'),
-                ('Wind', 'Vult and exposure per EOR (see G-001)')]
-        tb.table_block(pen, tx, avail.y0 + 20 * U, 'SITE DATA', ['ITEM', 'VALUE'],
-                       rows, width=dr.x1 - g - tx)
+                ('Wind', 'Vult and exposure per EOR (see G-001)'),
+                ('Sewage', f'OSTDS (septic), {SEPTIC_FLOW_GPD} gpd design flow'),
+                ('Septic tank', f'{SEPTIC_TANK_GAL} gal min, precast concrete, 2 compartments'),
+                ('Drainfield', f'{len(SEPTIC_TRENCHES)} trenches, {sf["area"]:.0f} SF bottom')]
+        tw = dr.x1 - g - tx
+        _w, th = tb.table_block(pen, tx, avail.y0 + 20 * U, 'SITE DATA', ['ITEM', 'VALUE'],
+                                rows, width=tw)
+        # drainfield area required vs drawn
+        req = []
+        for soil, ld in SEPTIC_LOADING:
+            row = [soil]
+            for name, rd in SEPTIC_REDUCTIONS:
+                if rd == 0.25 and ld < 0.8:
+                    row.append('n/a')            # ATU credit: slightly limited only
+                    continue
+                a_ = septic_required(ld, rd)
+                row.append(f'{a_:.0f} ' + ('fits' if a_ <= sf['area'] + 1e-6 else 'no'))
+            req.append(row)
+        ty = avail.y0 + 20 * U + th + 20 * U
+        _w, th2 = tb.table_block(
+            pen, tx, ty, f'DRAINFIELD AREA REQUIRED, SF (drawn: {sf["area"]:.0f} SF)',
+            ['SOIL (TABLE III)'] + [n for n, _r in SEPTIC_REDUCTIONS], req, width=tw)
+        left = tb.notes_block(pen, fitz.Rect(tx, ty + th2 + 14 * U, dr.x1 - g, dr.y1 - g),
+                              SEPTIC_NOTES, cols=2)
+        assert not left, (left, ty + th2, dr.y1)
     # ---- legend beside view 1 -------------------------------------------
     lx, ly = v1.rect.x1 + 30 * U, v1.rect.y0 + 20 * U
     pen.text((lx, ly), 'LEGEND', 9, 'tbb')
@@ -349,6 +526,8 @@ def write_site_plan(m, doc, sheet_of):
             (INDIGO, 1.2, '[4 2] 0', 'D: data conduit to the residence, 12" E of W (E-103)'),
             (RED, 1.2, '[4 2] 0', 'E: electric service entry (underground trench)'),
             (BLUE, 0.6, None, 'ODU-1..3 mini-split outdoor units on pads (M-102)'),
+            (BLUE, 1.0, None, 'septic tank (grey) and drainfield trenches (blue), SW corner'),
+            (BLUE, 1.0, '[6 2] 0', 'building sewer, cleanout (o) outside the S wall'),
             (RED, 0.8, '[4 3] 0', 'limit of the enlarged view'))):
         y = ly + (i + 1) * 14 * U
         page.draw_line((lx, y - 3 * U), (lx + 30 * U, y - 3 * U), color=col,
@@ -487,3 +666,24 @@ def _clip_seg(a, b, r):
         if t0 > t1:
             return None
     return ((a[0] + t0 * dx, a[1] + t0 * dy), (a[0] + t1 * dx, a[1] + t1 * dy))
+
+
+def _septic_dims(pen, v, m, P, sf):
+    """Least setbacks: S line, W line, footing; trench width / spacing."""
+    pg = lambda q: P((q[0] * 12, q[1] * 12))
+    parts = sf['parts']
+    pts = [q for poly in [parts['tank']] + parts['trenches'] for q in poly]
+    for a, b, key in ((LINE_TOP, LINE_BOT, 'to_south'), (BOT_LEFT, LINE_BOT, 'to_west')):
+        q = min(pts, key=lambda q: abs(_dist_line(pg(q), a, b)))
+        _dim(pen, v(pg(q)), v(_foot(pg(q), a, b)), _ft(sf[key]), size=8, off=3)
+    # drainfield label, in the open ground west of the W wall, with a leader
+    y, x0, x1 = SEPTIC_TRENCHES[0]
+    tip = v(pg((x0 + 4.0, y)))
+    lab = (tip[0] - 123 * U, tip[1] + 14 * U)
+    l1 = f'{len(SEPTIC_TRENCHES)} trenches 3\'-0" wide,'
+    end = (lab[0] + pen.width(l1, 'tb', 8 * U) + 3 * U, lab[1] + 6.5 * U)
+    pen.page.draw_line(end, tip, color=BLUE, width=0.5)
+    for i, s_ in enumerate(('DRAINFIELD', f'{len(SEPTIC_TRENCHES)} trenches 3\'-0" wide,',
+                            '2\'-0" apart, ' + f'{sf["area"]:.0f} SF')):
+        pen.text((lab[0], lab[1] + i * 9.5 * U), s_, 8, 'tbb' if i == 0 else 'tb',
+                 color=BLUE)

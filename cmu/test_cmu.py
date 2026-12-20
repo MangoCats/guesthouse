@@ -2138,3 +2138,23 @@ def test_dec20_17_office_four_gang():
     import gen_sheets as gs
     kinds = {(w[1], w[2]): k for w, _c, k in gs.MEP_RECEPT}
     assert all(kinds[(w[1], w[2])] == '4g' for w, _c in gs.OFFICE_RECEPT)
+
+
+def test_dec20_18_septic_sw_corner():
+    """Septic tank + drainfield in the SW corner: west of the W wall stucco
+    line, south of the SW corner, 5' from property lines and footing,
+    trenches 3' wide 2' apart, area meets the ATU (25%) credit in sand."""
+    import gen_site
+    from cmu_model import Model
+    m = Model(design)
+    f = gen_site.septic_facts(m)
+    stucco = (design.INSUL_T + design.STUCCO_T) / 12
+    assert f['max_x'] <= -stucco + 1e-9
+    assert f['max_y'] <= -stucco + 1e-9
+    for k in ('to_south', 'to_west', 'to_footing'):
+        assert f[k] >= gen_site.SEPTIC_SETBACK, (k, f[k])
+    assert f['trench_gap'] >= 2.0 - 1e-9
+    assert f['tank_to_trench'] >= 1.75 - 1e-9
+    assert all(x1 > x0 for _y, x0, x1 in gen_site.SEPTIC_TRENCHES)
+    assert f['area'] >= gen_site.septic_required(0.80, 0.25)
+    assert f['area'] < gen_site.septic_required(0.80, 0.0)      # conventional: no
