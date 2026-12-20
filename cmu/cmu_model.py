@@ -11,7 +11,8 @@ up to two Line lengths may be left as SOLVE so the chain closes.  The
 building interior is on the RIGHT of the walk direction, so a right turn is a
 convex (outside) corner and a left turn is a concave (inside) corner.
 
-Block layout rules (nominal 8" module, 8x8x16 and 8x8x8 units):
+Block layout rules (nominal 8" module, 8x8x16 and 8x8x8 units; actual
+7-5/8" x 7-5/8" x 15-5/8" / 7-5/8" bodies with 3/8" joints, see _bodies):
   * Every straight CMU run is split into "pieces" by openings.
   * A piece is laid from its anchor end: a corner if it has one, else a jamb,
     else a CIP end (override with Line.anchor).
@@ -33,6 +34,7 @@ from dataclasses import dataclass, field, replace
 SOLVE = None          # use as a Line length to have the closure solver find it
 MOD = 8.0             # nominal block module (in)
 FULL = 2 * MOD        # nominal 16" stretcher
+JOINT = 0.375         # mortar joint; a unit's body is its module less one joint
 TOL = 0.05            # in; tolerance for "on module"
 
 
@@ -185,6 +187,16 @@ def rot(p, c, deg):
             c[1] + dx * math.sin(a) + dy * math.cos(a))
 
 
+def fmt_in(x, denom=16):
+    """Compact inches: 7 5/8" (block, footing, rough-opening sizes)."""
+    n = round(x * denom)
+    w, f = divmod(n, denom)
+    if not f:
+        return f'{w}"'
+    g = math.gcd(f, denom)
+    return (f'{w} ' if w else '') + f'{f // g}/{denom // g}"'
+
+
 def fmt_fi(inches, denom=16):
     """Format inches as ft-in with fractions, e.g. 3'-10 1/16"."""
     neg = inches < 0
@@ -210,13 +222,20 @@ def fmt_fi(inches, denom=16):
 # --------------------------------------------------------------------------
 @dataclass
 class Unit:
-    s0: float
+    s0: float                     # module slot (nominal, joint included)
     s1: float
     kind: str                     # 'full' | 'half' | 'cut'
+    b0: float = None              # the block itself (actual), slot less a joint
+    b1: float = None
 
     @property
     def length(self):
         return self.s1 - self.s0
+
+    @property
+    def body(self):
+        return (self.s0 if self.b0 is None else self.b0,
+                self.s1 if self.b1 is None else self.b1)
 
 
 @dataclass
@@ -227,6 +246,7 @@ class Piece:
     k1: str
     units: list
     cip: list                     # [(s0, s1)] CIP fill along this piece
+    spread: float = 0.0           # corner-to-corner: total head-joint change
 
 
 class Model:
@@ -268,6 +288,11 @@ class Model:
         self._course_cache = {}
         self._check_high()
         self.lintels = self._lintels()
+        # actual masonry openings (block jambs carry no joint into the
+        # opening: nominal + 3/8"); poured jambs / piers keep the formed size
+        self.mo_s = {o.id: self._mo_span(o) for o in self.openings}
+        self.ro_s = {o.id: (a + o.cast[0], b - o.cast[1])
+                     for o in self.openings for a, b in [self.mo_s[o.id]]}
 
     # ----- vertical: roof plane, tie beam, block tops --------------------
     def tie_top(self, p) -> float:
@@ -592,7 +617,7 @@ class Model:
         return ((end == 'end') == (course == 1)) != bool(flip)
 
     def _layout_run(self, ln, course, splits=None):
-        t = self.t
+        t = MOD                    # slot grid: a corner block's module is 8"
         L = self.geo[ln.id]['L']
         (k0, t0, a0), (k1, t1, a1) = self.ends[ln.id]
         # body extent of this course
@@ -698,7 +723,71 @@ class Model:
         cip = []
         if cmu < length - TOL:
             cip = [(s0 + cmu, s1)] if from_start else [(s0, s1 - cmu)]
-        return Piece(s0, s1, ka, kb, units, cip)
+        spread = self._bodies(ln, units, s0, s1, ka, kb, from_start)
+        return Piece(s0, s1, ka, kb, units, cip, spread)
+
+    def _corner_turn(self, ln, end):
+        return self.ends[ln.id][0 if end == 'start' else 1][1]
+
+    def _bodies(self, ln, units, s0, s1, ka, kb, from_start):
+        """Actual block extents (b0, b1) in each slot: the modular convention,
+        joints centred on the 8" grid, so a block-jambed masonry opening is
+        nominal + 3/8" and a block pier nominal - 3/8".  A corner face is
+        exact: a convex corner's block flush with the exterior face; at a
+        concave corner the through block flush with the other wall's inside
+        face, the stopping block one joint short of it.  That +/-3/16" is
+        spread over the piece's head joints toward a jamb or the other
+        corner; toward a pour the blocks just shift and the pour takes it.
+        Returns the total head-joint change: +3/8" convex-convex, -3/8"
+        concave-concave, else 0."""
+        J = JOINT
+        if not units:
+            return 0.0
+        for u in units:
+            u.b0, u.b1 = u.s0 + J / 2, u.s1 - J / 2
+        us = sorted(units, key=lambda u: u.s0)
+        d0 = d1 = 0.0
+        if ka == 'corner':
+            d0 = (J / 2) if self._corner_turn(ln, 'start') == 'L' else -J / 2
+        if kb == 'corner':
+            d1 = (-J / 2) if self._corner_turn(ln, 'end') == 'L' else J / 2
+        n = len(us)
+        if 'cip' in (ka, kb):                      # the pour takes the shift
+            n = 1
+        if n == 1:
+            k = d0 if ka == 'corner' else d1
+            for u in us[1:]:
+                u.b0, u.b1 = u.b0 + k, u.b1 + k
+            us[0].b0, us[0].b1 = us[0].b0 + k, us[0].b1 + k
+            if ka == 'corner' and kb == 'corner':
+                us[0].b1 += d1 - d0
+        else:
+            for i, u in enumerate(us):
+                k = d0 + (d1 - d0) * i / (n - 1)
+                u.b0, u.b1 = u.b0 + k, u.b1 + k
+        return (d1 - d0) if (ka == 'corner' and kb == 'corner') else 0.0
+
+    def _mo_span(self, o):
+        """Actual masonry opening (s0, s1): the faces of the jamb blocks
+        (bond 1, or the high-window layout), or the nominal face where the
+        jamb is poured."""
+        j0, j1 = self.op_s[o.id]
+        if o.kind in ('penetration', 'round'):
+            return (j0, j1)
+        a, b = j0 - MOD, j1 + MOD
+        for c in (1, 2):                    # the narrower of the two bonds
+            for pc in (self.layout_high if o.high else self.layout)[c].get(o.run, []):
+                if not pc.units:
+                    continue
+                if abs(pc.s1 - j0) < TOL:
+                    a = max(a, max(u.body[1] for u in pc.units))
+                if abs(pc.s0 - j1) < TOL:
+                    b = min(b, min(u.body[0] for u in pc.units))
+        if o.pier[0] > TOL or o.cast[0] > TOL or a < j0 - MOD + TOL:
+            a = j0
+        if o.pier[1] > TOL or o.cast[1] > TOL or b > j1 + MOD - TOL:
+            b = j1
+        return (a, b)
 
     # ----- summaries --------------------------------------------------
     def run_stats(self, lid, course):

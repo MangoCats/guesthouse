@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import design                                   # noqa: E402
-from cmu_model import (MOD, Arc, Corner, Line, Model, add, fmt_fi,  # noqa: E402
+from cmu_model import (MOD, Arc, Corner, Line, Model, add, fmt_fi, fmt_in,  # noqa: E402
                        hvec, right)
 
 OUT = os.path.join(HERE, 'out')
@@ -389,7 +389,7 @@ def draw_plan_letter(m: Model, course: int, clean: bool = False) -> str:
     gap_(8)
     text('LEGEND', 7.5, 'bold')
     gap_(2)
-    for c, lbl in [(C_FULL, 'full block 8x8x16'), (C_HALF, 'half block 8x8x8'),
+    for c, lbl in [(C_FULL, 'full block 8x8x16 (actual 7-5/8x7-5/8x15-5/8)'), (C_HALF, 'half block 8x8x8'),
                    (C_CUT, 'CUT block'), (C_CIP, 'cast-in-place'),
                    (C_INSUL, f'insulation {design.INSUL_T:g}"'),
                    (C_STUCCO, f'stucco {design.STUCCO_T:g}"')]:
@@ -561,7 +561,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
                 piece(ln.id, a, b, one_fill or C_CIP, '#000', 0.9)
             for u in pc.units:
                 col = one_fill or {'full': C_FULL, 'half': C_HALF, 'cut': C_CUT}[u.kind]
-                piece(ln.id, u.s0, u.s1, col, '#222', 0.7)
+                piece(ln.id, *u.body, col, '#222', 0.7)      # the actual block
                 if u.kind == 'cut':
                     cut_labels.append((m.pt(ln.id, (u.s0 + u.s1) / 2, t / 2),
                                        f'{u.length:.1f}', upright(m.geo[ln.id]['h'])))
@@ -812,7 +812,7 @@ FOOTING_SECTION_AT = ('W', 100.0)   # run, s: where the typical width is dimensi
 
 def draw_footing_dims(v: Svg, m: Model):
     """Footing dimensions: the typical width across one wall (edge of footing
-    to block face 8", wall 8", block face to edge 8"; 24" overall) and the
+    to block face, the 7-5/8" wall, block face to edge; 24" overall) and the
     overall outside extents, east-west and north-south."""
     t = m.t
     fo = (design.FOOTING_W - t) / 2
@@ -820,9 +820,11 @@ def draw_footing_dims(v: Svg, m: Model):
     g = m.geo[lid]
     u = g['u']
     pts = [m.pt(lid, s, n) for n in (-fo, 0.0, t, t + fo)]
-    for a, b in zip(pts, pts[1:]):
-        dim_line(v, a, b, (u[0] * 12, u[1] * 12), f'{math.dist(a, b):g}"',
-                 size=12, ext=False)
+    for a, b in zip(pts, pts[1:]):                 # too tight for 3 labels:
+        dim_line(v, a, b, (u[0] * 12, u[1] * 12), '', size=12, ext=False)
+    v.text(add(add(pts[0], u, 12), (-1, 0), 3),     # one label, outside (W)
+           ' + '.join(fmt_in(math.dist(a, b)) for a, b in zip(pts, pts[1:])),
+           size=12, anchor='end', fill=C_FTG, weight='bold', dy=4)
     dim_line(v, pts[0], pts[-1], (u[0] * 28, u[1] * 28),
              f'{design.FOOTING_W:g}" footing', size=12, ext=False)
     for p in pts:
@@ -1570,7 +1572,7 @@ def areas(m: Model):
         (f'TOTAL, to outside of stucco ({env:g}" outside block)',
          m.outline_area(-env) / 144),
         ('to exterior block face', m.outline_area(0) / 144),
-        (f'inside block face (interior, {m.t:g}" wall)', m.outline_area(m.t) / 144),
+        (f'inside block face (interior, {fmt_in(m.t)} wall)', m.outline_area(m.t) / 144),
     ]
 
 
@@ -1599,7 +1601,7 @@ def draw_panel(v: Svg, m: Model, course, kp):
     # legend
     v.text((x0, y + 12), 'LEGEND', size=13, anchor='start', weight='bold', px=True)
     y += 24
-    items = [(C_FULL, 'full block 8x8x16'), (C_HALF, 'half block 8x8x8'),
+    items = [(C_FULL, 'full block 8x8x16 (actual 7-5/8x7-5/8x15-5/8)'), (C_HALF, 'half block 8x8x8'),
              (C_CUT, 'CUT block'), (C_CIP, 'cast-in-place'),
              (C_INSUL, f'insulation {design.INSUL_T:g}"'),
              (C_STUCCO, f'stucco {design.STUCCO_T:g}"')]
@@ -1768,9 +1770,13 @@ def report(m: Model) -> str:
              f'{design.STUCCO_T:g}" stucco outside the block face. Stake-out '
              'points below are on the block face, not the stucco.\n')
     L.append('## Wall runs (exterior block face)\n')
+    L.append(f'Blocks are actual {fmt_in(m.t)} x {fmt_in(m.t)} x 15 5/8" with 3/8" '
+             'joints on the 8" module. "head joints": between two square corners '
+             'the exterior faces are held, so the run\'s joints open (convex - '
+             'convex) or close (concave - concave) by 3/8" in all.\n')
     L.append('| run | name | length | /8" | c1 full/half/cut | c2 full/half/cut '
-             '| CIP fill | change |')
-    L.append('|---|---|---|---|---|---|---|---|')
+             '| CIP fill | head joints | change |')
+    L.append('|---|---|---|---|---|---|---|---|---|')
     for ln in m.lines:
         Ln = m.geo[ln.id]['L']
         cells = []
@@ -1782,18 +1788,32 @@ def report(m: Model) -> str:
             st, cuts, cipl = m.run_stats(ln.id, c)
             cells.append(f'{st["full"]}/{st["half"]}/'
                          + ('+'.join(f'{x:.2f}"' for x in cuts) if cuts else '0'))
+        hj = []
+        for c in (1, 2):
+            for pc in (m.layout[c].get(ln.id, []) if ln.mat != 'CIP' else []):
+                nj = len(pc.units) - 1
+                if abs(pc.spread) > 1e-6 and nj > 0:
+                    sg = '+' if pc.spread > 0 else '-'
+                    hj.append(f'c{c} {sg}{fmt_in(abs(pc.spread))[:-1]}" / {nj} '
+                              f'({sg}{fmt_in(abs(pc.spread) / nj, 64)[:-1]}" ea)')
         L.append(f'| {ln.id} | {ln.name} | {fmt_fi(Ln)} | {Ln / MOD:.3f} | '
                  f'{cells[0]} | {cells[1]} | '
-                 f'{(f"{cipl:.2f} in" if cipl > 0.01 else "-")} | {ln.change} |')
+                 f'{(f"{cipl:.2f} in" if cipl > 0.01 else "-")} | '
+                 f'{"; ".join(hj) or "3/8\""} | {ln.change} |')
     L.append('\n## Openings\n')
-    L.append('| id | run | label | RO | jambs along run (s0-s1) | sill | head | '
+    L.append('"MO actual": between the actual jamb faces (block jambs: nominal + '
+             '3/8", the jamb blocks carrying no joint into the opening; poured '
+             'jambs as formed).\n')
+    L.append('| id | run | label | RO | MO actual | jambs along run (s0-s1) | sill | head | '
              'change | note |')
-    L.append('|---|---|---|---|---|---|---|---|---|')
+    L.append('|---|---|---|---|---|---|---|---|---|---|')
     for o in m.openings:
         j0, j1 = m.op_s[o.id]
+        a0, a1 = m.mo_s[o.id]
         L.append(f'| {o.id} | {o.run} | {o.label} | {fmt_fi(o.ro)}'
                  + (f' (masonry {fmt_fi(o.width)}, cast jambs {o.cast[0]:g}" + '
                     f'{o.cast[1]:g}")' if any(o.cast) else '') + ' | '
+                 f'{fmt_in(a1 - a0)} | '
                  f'{fmt_fi(j0)} - {fmt_fi(j1)} | {o.sill if o.sill is not None else ""} | '
                  f'{m.frame_head(o) if o.head is not None else ""} | {o.change} | {o.note} |')
     L.append('\n"head" is the rough-opening head: lintel bearing height, plus '

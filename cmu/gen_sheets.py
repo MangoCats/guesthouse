@@ -605,7 +605,7 @@ def schedule_rows(m: Model):
     for k in order:
         o = ops[k]
         loc, typ, note = WINDOWS[k]
-        j0, j1 = m.op_s[k]
+        j0, j1 = m.mo_s[k]                       # actual masonry opening
         r0, r1 = m.ro_s[k]
         sill = o.sill or 0.0
         head = m.frame_head(o)
@@ -1161,7 +1161,7 @@ def plumb_points(m: Model):
     # stud bay at the S2 wall (closet side; Dec 19 owner)
     g2 = m.geo['S2']
     s_j = ((d._L2B[0] - g2['p0'][0]) * g2['u'][0] + (d._L2B[1] - g2['p0'][1]) * g2['u'][1])
-    riser = add(d._L2B, d._L2U, -4.0)
+    riser = add(d._L2B, d._L2U, d.DT - 4.0)        # 4" in from the S2 block face
     pts = dict(
         wh=(24.0, 344.0), wh_in=(12.0, 336.0), shutoff=riser,
         svc=m.pt('S2', s_j, -env - 14), svc_j=m.pt('S2', s_j, 0.0),
@@ -1650,7 +1650,7 @@ def write_minisplit(m: Model, doc, sheet_of):
 # ==========================================================================
 def _mb_leg2_s(t):
     """s along P-MB-N's polyline for t along its bath / bedroom leg."""
-    return d.MB_Y - 96 + d.MB_CORNER[0] - d.MB_X + t
+    return d.MB_Y - d.NT_IN + d.MB_CORNER[0] - d.MB_X + t
 
 
 # panel circuits: (ckt, load, V, breaker, protection)
@@ -1877,7 +1877,7 @@ def strip_runs(m: Model):
     follows the 2:12 ceiling, STRIP_DROP below it."""
     W = m.geo['W']
     s_n = d.KIT_Y + d.T6 / 2 - W['p0'][1]                    # kitchen face of P-KIT-S
-    s_wh = 320 - d.INT_SKIM - W['p0'][1]
+    s_wh = d.N_IN - d.INT_SKIM - W['p0'][1]
     v0, v1 = m.op_s['RANGE-VENT']
     zw = lambda s: m.tie_top(m.pt('W', s, m.t_in)) - STRIP_DROP
     # kitchen W: one gap, at the range-hood sleeve (the strip passes over HW4)
@@ -1909,7 +1909,7 @@ def strip_pts(m: Model, wall, s, off):
 
 def _mb_leg1_s(x):
     """s along P-MB-N's polyline at plan x on its half bath / bath leg."""
-    return d.MB_Y - 96 + x - d.MB_X
+    return d.MB_Y - d.NT_IN + x - d.MB_X
 
 
 # Light fixtures: all on interior FRAME walls (none on the ceiling, none on

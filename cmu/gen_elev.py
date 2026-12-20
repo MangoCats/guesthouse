@@ -710,6 +710,9 @@ def elev_sections(m: Model, name: str, v: View):
 OPENING_COLS = ('OPENING', 'WALL', 'TYPE', 'RO W x H', 'SILL', 'HEAD', 'LINTEL')
 
 
+from cmu_model import fmt_in  # noqa: E402
+
+
 def opening_rows(m: Model, ops):
     """One row per opening, OPENING_COLS order: id, wall, type, rough
     opening width x height, sill, head (from FF), lintel."""
@@ -723,7 +726,7 @@ def opening_rows(m: Model, ops):
         li = next((li['id'] for li in m.lintels if o.id in li['over']), None)
         lin = (f'tie beam {lint}' if lint else f'precast {li}' if li else
                'tie beam' if o.high else '-')
-        rows.append((o.id, o.run, kind, f'{fmt_fi(r1_ - r0_)} x {fmt_fi(hd - sill)}',
+        rows.append((o.id, o.run, kind, f'{fmt_in(r1_ - r0_)} x {fmt_in(hd - sill)}',
                      fmt_fi(sill), fmt_fi(hd), lin))
     return rows
 

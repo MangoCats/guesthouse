@@ -539,7 +539,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1'):
     v = gen_cmu.Svg(m)
     gen_cmu.draw_plan_body(v, m, 1, clean=True)
     legend = [f'{nm}: {desc}' for nm, desc in (
-        ('grey', 'full block 8x8x16'), ('light blue', 'half block 8x8x8'),
+        ('grey', 'full block 8x8x16 (actual 7-5/8 x 7-5/8 x 15-5/8)'), ('light blue', 'half block 8x8x8'),
         ('tan', 'cast-in-place concrete'), ('pink', 'insulation 1.5"'),
         ('dark grey', 'stucco 0.5"'))]
     sh = new_sheet(doc, dict(
@@ -554,10 +554,14 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1'):
         notes=[
             ('LEGEND', legend + ['Green: clear room dimensions, block face / '
                                  'partition face to face (doorways counted as wall).']),
-            ('FLOOR AREA', ['925.5 SF total, to outside of stucco.',
-                            '901.8 SF to the exterior block face.',
-                            '808.5 SF inside the block face.']),
+            ('FLOOR AREA', [f'{m.outline_area(-design.INSUL_T - design.STUCCO_T) / 144:.1f} SF '
+                            'total, to outside of stucco.',
+                            f'{m.outline_area(0) / 144:.1f} SF to the exterior block face.',
+                            f'{m.outline_area(m.t) / 144:.1f} SF inside the block face.']),
             ('NOTES', ['Plan north is sheet up, not true north.',
+                       'Block: 8" module, actual 7-5/8" x 7-5/8" x 15-5/8" units '
+                       'with 3/8" joints; block-jambed masonry openings are '
+                       'nominal + 3/8" (cmu_report.md).',
                        'ANSI C sheet; prints on 11x17 at 64.7%: use the scale bar.',
                        'Text under 8 pt printed on 11x17 is set to 8 pt.'])])
     page, pen = sh['page'], sh['pen']
@@ -595,13 +599,14 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
                            footing_dims=True, lintel_tags=False, item_text=False,
                            partition_opacity=0.25, arc_label_out=A102_ARC_OUT,
                            drop_items=('W1 counter',))
+    from cmu_model import fmt_in
     fo = (design.FOOTING_W - m.t) / 2
     x0, y0, x1, y1 = gen_cmu.footing_extents(m)
     legend = [f'{nm}: {desc}' for nm, desc in (
-        ('grey', 'full block 8x8x16'), ('light blue', 'half block 8x8x8'),
+        ('grey', 'full block 8x8x16 (actual 7-5/8 x 7-5/8 x 15-5/8)'), ('light blue', 'half block 8x8x8'),
         ('tan', 'cast-in-place concrete'), ('pink', 'insulation 1.5"'),
         ('dark grey', 'stucco 0.5"'),
-        ('dashed', f'footing edges, {fo:g}" outside and inside the block faces'),
+        ('dashed', f'footing edges, {fmt_in(fo)} outside and inside the block faces'),
         ('dashed blue box', 'precast lintel (overhead)'),
         ('faint', 'interior partitions (reference)'))]
     today = datetime.date.today().isoformat()
@@ -616,8 +621,8 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
             ('LEGEND', legend),
             ('FOOTING', [
                 f'Continuous {design.FOOTING_W:g}" wide x 12" deep concrete strip '
-                f'footing centred under the {m.t:g}" CMU and the curved CIP walls: '
-                f'edge of footing {fo:g}" from each block face.',
+                f'footing centred under the {fmt_in(m.t)} CMU and the curved CIP walls: '
+                f'edge of footing {fmt_in(fo)} from each block face.',
                 'Follows all curves and returns; continuous below the door '
                 'openings. Footing and raised stem cast monolithically.',
                 f'Outside to outside: {gen_cmu.fmt_fi(x1 - x0)} E-W, '

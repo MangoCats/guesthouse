@@ -907,73 +907,83 @@ panel's stud bay.
   sleeve together on the S sheets.
 
 ### "Real" CMU sizes: corners, openings, wall thickness
-Actual units are 7-5/8" x 7-5/8" x 15-5/8" with 3/8" joints. The model uses
-nominal 8" modules and an 8" wall (`WALL_T` = 8.0) throughout.
+**Now modelled (2026-12-20):** `WALL_T` = 7.625, actual block bodies on the
+8" module. This replaces the round-4 estimate, which had one error: not
+every corner-to-corner run is short.
 
-**1. Runs between two square block corners are 3/8" short.**
-- There is no mortar joint on the outside end at a corner, so outside to
-  outside measures 8n − 3/8".
-- Only four runs have a square corner at both ends: N (12'-8"), NT
-  (5'-4"), OE (7'-4") and S (11'-4"). Every other run ends on a CIP arc or
-  pour, and the pour is formed to the staked line and takes up the joint.
-- In practice the mason spreads the 3/8" over the run's head joints, per
-  course: S has 8 joints (+3/64" each), N 9 (+3/64"), OE 5 (+5/64") and
-  NT 3 (+1/8"). All are inside the TMS 602 head-joint tolerance
-  (3/8" +3/8" / −1/4"); NT's 1/2" joints are the most visible.
-- This matters for the notch: W and NE are parallel straight walls, so the
-  S + NT shortfall (3/4" in plan E-W) cannot be absorbed by a pour. It has
-  to go into those 11 head joints (about +1/16" each), or NE moves 3/4" W,
-  which reshapes A7 / BD. OE's 3/8" (N-S) can go into NE's existing CIP
-  fill (1.34" → 1.72") instead, if NT drops 3/8".
-- **Recommendation:** keep the nominal exterior dimensions and stake-out
-  (A-105 does not change). Add a general note: "Corner-to-corner block runs
-  are dimensioned nominal; distribute the 3/8" in the head joints."
+**How the model lays real block:**
+- The exterior block face is still the stake line; nothing on A-105 moves.
+  The runs, the openings and the 8" courses stay on the module.
+- Each unit is its 8" / 16" slot less one 3/8" joint. The joints are centred
+  on the grid (the modular convention), so a block-jambed masonry opening is
+  nominal + 3/8" and a block pier nominal − 3/8".
+- At a square corner the face is exact:
+  - a convex (outside) corner's block is flush with the exterior face;
+  - at a concave (inside) corner the through block is flush with the other
+    wall's inside face, and the stopping block sits one joint short of it.
+  - The ±3/16" goes into that piece's head joints toward a jamb or the
+    other corner. Toward a pour, the blocks just shift and the pour takes it.
+- `cmu_report.md` lists every run's head joints and every opening's actual
+  masonry opening.
 
-**2. Masonry openings are 8n + 3/8".**
-- Every opening except D1 has block jambs: W1, W2-BR, W2-LV, W3-*, HW1–4,
-  D2-OE. Each real opening is 3/8" wider than its nominal width (W2 72" →
-  72-3/8"; HW 24" → 24-3/8").
-- Height: from a block-top sill to a lintel bedded on the jambs is also
-  about 8n + 3/8".
-- D1 (CIP pier and jamb pours) holds its formed width.
-- **For direct-mounted impact windows:** order the unit to the actual
-  opening less the maker's shim allowance, and check the larger shim gap
-  (about 3/16" more per side) against the product approval's maximum shim.
-  A-601 should say "MO = nominal + 3/8"" or list the actual openings.
+**1. Corner-to-corner runs.**
+- **S** (convex to convex, 11'-4"): its 7 head joints per course open
+  +3/64" each (3/8" in all). The run is 3/8" "short" in block, as estimated.
+- **NT** (concave to concave, 5'-4"): its joints close −1/8" (course 1, 3
+  joints) or −3/32" (course 2, 4 joints). That leaves 1/4"–9/32" joints,
+  inside TMS 602 (min 1/8"). Between two inside corners the run is 3/8"
+  *long* in block, not short.
+- **N** (concave to concave) is split by W1 / D1; D1's poured pier and jamb
+  pours take its 3/8".
+- **OE** (concave to convex) comes out even.
+- S's +3/8" and NT's −3/8" cancel E-W across the notch, so nothing has to
+  move. Moving OE 3/8" W (NT 5'-4 3/8", S 11'-3 5/8") would make every joint
+  in both exactly 3/8" if the mason prefers. That is a 3/8" stake change at
+  the two OE corners; not done.
 
-**3. Walls are 7-5/8" thick, not 8".**
-- If the exterior block face is held (it is the stake-out line), every
-  interior block face moves 3/8" into the room:
-  - each room between two block walls gains 3/4" (the office E-W 10'-0" →
-    10'-0 3/4");
-  - interior area inside the block goes from 808.5 to 812.8 SF (+4.3 SF,
-    from the about 138 ft of inside perimeter);
-  - the footprint and the RA-26-01 area do not change.
-- **CIP arcs and pours:** form them 7-5/8" too (inner form radius R − 7-5/8").
-  At 8" they leave a 3/8" step on the inside at every block-to-pour joint,
-  which a 1/4" skim coat can't hide.
-- **Frame partitions** that start "at the block face" (P-OFF-N, P-KIT-S,
-  P-WH at x 8; the master bath stub and the shower edge flush with the NE
-  face at x 208) start 3/8" further out. Framers measure from the real
-  wall, so that is harmless. The two flush details have to follow the real
-  face: the master bath stub and the WH wall plywood flush with the skim
-  coat.
+**2. Masonry openings** (cmu_report.md, "MO actual"):
+- Nominal + 3/8": W3-OW, W3-K, W2-BR, W2-LV, W3-MB, HW2, HW4.
+- Nominal + 3/16" (one jamb block right at a corner): D2-OE, HW1, HW3.
+- Nominal: W1 (corner side + D1 pier), D1 (poured), RW1 (round).
+- A-601 (rough opening and unit sizes) now follows these, so direct-mounted
+  units are ordered 3/8" wider than at 8". Heights are unchanged in the
+  model. A lintel bedded on the jamb blocks adds about 3/8" in the field;
+  check the shim allowance.
 
-**4. Courses don't change.**
-An 8" course includes the bed joint, so sills, heads, the tie beam and the
-lintel bearings (8" nominal) stay as drawn.
+**3. Walls 7-5/8" thick.**
+- Every inside block face is 3/8" further out. Room dimensions on A-101
+  (finish to finish):
 
-**What modelling it would take:**
-- `WALL_T` → 7.625 in design.py (it carries through `t_in` and the inner
-  arc radii), and re-deriving the about ten design.py positions written
-  as 8 / 208 (partition starts, `MB_X`, the shower edge, the WH wall,
-  casework).
-- The block layout learns the corner −3/8" and the jamb +3/8".
-- A-101 dimensions then show the real fractions, and the tests are updated.
+  | dimension | was (8" wall) | now |
+  |---|---|---|
+  | Office E-W | 9'-11 1/2" | 10'-0 1/4" |
+  | Office N-S | 7'-11 1/4" | 7'-11 5/8" |
+  | Laundry E-W | 9'-11 1/4" | 9'-11 5/8" |
+  | Half bath N-S | 4'-1 3/4" | 4'-2 1/8" |
+  | Kitchen N-S | 13'-11 1/4" | 13'-11 5/8" |
+  | Living E-W / N-S | 28'-7 15/16" / 17'-3 1/4" | 28'-8 3/4" / 17'-3 5/8" |
+  | Bedroom (30 deg) | 12'-11 1/4" | 12'-11 5/8" |
+  | Closet depth | 2'-3 1/4" | 2'-3 5/8" |
+  | WH E-W | 2'-7 1/2" | 2'-8 1/4" |
+  | MB window jamb to closet wall | 3'-3 5/8" | 3'-3 7/8" |
+  | MB width / depth | 5'-6 7/8" / 11'-6 7/8" | 5'-7 1/4" / 11'-7 5/16" |
+  | Living (B to half bath wall) | 14'-1 1/8" | 14'-1 7/16" |
 
-About a half-day change. The plans as drawn are buildable without it,
-given the general notes above.
-
+  Partition-to-partition dimensions do not change (half bath E-W 7'-5",
+  bedroom 11'-8", laundry 3'-0").
+- Interior area: 808.5 → 812.8 SF. The footprint (925.5 / 901.8 SF) and the
+  RA-26-01 area do not change.
+- Partitions that end on a block face now end on the real face: P-OFF-N,
+  P-KIT-S and P-WH at x 7-5/8"; P-HALL-E and the master bath stub at the NT
+  face; P-LV-BR, P-CLO and the bath / closet leg run 3/8" further to the E
+  and S2 faces.
+  - The master bath stub and the shower edge stay flush with the NE skim
+    face. The WH wall's plywood stays flush with the N skim face.
+  - The laundry doors and the bath doors keep their places on the ground;
+    the closet doors are re-centred.
+- Arcs are modelled 7-5/8" thick too (inner radius R − 7-5/8"). Form them
+  that way so there is no step at the block joints.
+- The 24" footing stays centred under the wall: 8-3/16" each side (A-102).
 ---
 
 ## Open items (for the EOR / architect)
@@ -1002,8 +1012,8 @@ given the general notes above.
 - Electric: outdoor emergency disconnect (NEC 230.85 / 225.41) with COJ; if
   required, re-space the ODUs to clear its working space at the P-LV-BR / E
   junction. Coordinate the conduit sweep, line-set sleeve and footing.
-- Real CMU sizes: general notes (corner runs nominal, head joints absorb
-  3/8"; MO = nominal + 3/8"); CIP formed 7-5/8"; decide whether to model
-  `WALL_T` 7-5/8".
+- Real CMU (modelled 2026-12-20): CIP arcs and pours formed 7-5/8"; window
+  orders to the actual masonry openings (cmu_report.md); optional OE 3/8" W
+  for exact joints in S / NT.
 - Site plan, wall section, structural (S) sheets, product approval list
   and energy forms still to come (see the sheet set review).

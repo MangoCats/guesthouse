@@ -10,48 +10,52 @@ Chain closure error: 2.60e-14 in.  Solved lengths: E = 27'-4" (328.000"), S2 = 1
 |---|---|
 | TOTAL, to outside of stucco (2" outside block) | 925.5 |
 | to exterior block face | 901.8 |
-| inside block face (interior, 8" wall) | 808.5 |
+| inside block face (interior, 7 5/8" wall) | 812.8 |
 
 Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-out points below are on the block face, not the stucco.
 
 ## Wall runs (exterior block face)
 
-| run | name | length | /8" | c1 full/half/cut | c2 full/half/cut | CIP fill | change |
-|---|---|---|---|---|---|---|---|
-| W | West wall (office / laundry / kitchen) | 28'-8" | 43.000 | 16/1/0 | 15/4/0 | - |  |
-| WR | WH bulb return (block) | 1'-4" | 2.000 | 1/0/0 | 1/1/0 | - | new: replaces the R16 curve K3-K5 with a square block corner |
-| N | North wall (W1 + front door D1) | 12'-8" | 19.000 | 1/2/0 | 2/0/0 | - | 10'-10" -> 12'-8" (19 modules): starts at the new square corner; +6" for the 4'-0" D1 |
-| NB | NE bump west return (block) | 1'-4" | 2.000 | 1/1/0 | 1/0/0 | - | new: replaces the R16 curve K5-K7 with a square block corner |
-| B | NE bump flat (block; round window RW1 above) | 4'-8" | 7.000 | 3/1/0 | 3/1/0 | - | PDF 3'-10 1/16" CIP -> 4'-8" CMU (+4" E shift, +16" A4 moved W, A5 R24, +1/4" to module, -8" for the wider D1) |
-| E | East wall (living / bedroom) | 27'-4" | 41.000 | 10/3/0 | 10/2/0 | - |  |
-| S2 | South-east wall (bedroom / closet) | 16'-0" | 24.000 | 11/1/0 | 12/0/0 | - |  |
-| BD | Master bath diagonal | 6'-8" | 10.000 | 2/2/0 | 2/2/0 | - | 6'-11 5/16" at 45 deg -> 6'-8" (10 modules) at 141.4 deg (6.4 deg off 45): A6 / A7 R24 with NE 8" west; window and 40" block at the A7 end |
-| NE | Notch east wall (outdoor shower) | 3'-5 3/8" | 5.168 | 3/0/0 | 2/1/0 | 1.34 in | 3'-0" -> 3'-5 3/8": 8" west (K18 / K19), A6 / A7 R24, BD 6'-8" |
-| NT | Notch north wall (half-bath south wall) | 5'-4" | 8.000 | 4/0/0 | 5/0/0 | - | 5'-8" -> 5'-4" (8 modules): K19 8" west; half bath stays 7'-6" |
-| OE | Office east wall | 7'-4" | 11.000 | 3/2/0 | 3/0/0 | - | 7'-2" -> 7'-4" (8" module); half-bath shelf 1'-4" -> 1'-2" |
-| S | Office south wall | 11'-4" | 17.000 | 8/0/0 | 8/0/0 | - |  |
+Blocks are actual 7 5/8" x 7 5/8" x 15 5/8" with 3/8" joints on the 8" module. "head joints": between two square corners the exterior faces are held, so the run's joints open (convex - convex) or close (concave - concave) by 3/8" in all.
+
+| run | name | length | /8" | c1 full/half/cut | c2 full/half/cut | CIP fill | head joints | change |
+|---|---|---|---|---|---|---|---|---|
+| W | West wall (office / laundry / kitchen) | 28'-8" | 43.000 | 16/1/0 | 15/4/0 | - | 3/8" |  |
+| WR | WH bulb return (block) | 1'-4" | 2.000 | 1/0/0 | 1/1/0 | - | 3/8" | new: replaces the R16 curve K3-K5 with a square block corner |
+| N | North wall (W1 + front door D1) | 12'-8" | 19.000 | 1/2/0 | 2/0/0 | - | 3/8" | 10'-10" -> 12'-8" (19 modules): starts at the new square corner; +6" for the 4'-0" D1 |
+| NB | NE bump west return (block) | 1'-4" | 2.000 | 1/1/0 | 1/0/0 | - | 3/8" | new: replaces the R16 curve K5-K7 with a square block corner |
+| B | NE bump flat (block; round window RW1 above) | 4'-8" | 7.000 | 3/1/0 | 3/1/0 | - | 3/8" | PDF 3'-10 1/16" CIP -> 4'-8" CMU (+4" E shift, +16" A4 moved W, A5 R24, +1/4" to module, -8" for the wider D1) |
+| E | East wall (living / bedroom) | 27'-4" | 41.000 | 10/3/0 | 10/2/0 | - | 3/8" |  |
+| S2 | South-east wall (bedroom / closet) | 16'-0" | 24.000 | 11/1/0 | 12/0/0 | - | 3/8" |  |
+| BD | Master bath diagonal | 6'-8" | 10.000 | 2/2/0 | 2/2/0 | - | 3/8" | 6'-11 5/16" at 45 deg -> 6'-8" (10 modules) at 141.4 deg (6.4 deg off 45): A6 / A7 R24 with NE 8" west; window and 40" block at the A7 end |
+| NE | Notch east wall (outdoor shower) | 3'-5 3/8" | 5.168 | 3/0/0 | 2/1/0 | 1.34 in | 3/8" | 3'-0" -> 3'-5 3/8": 8" west (K18 / K19), A6 / A7 R24, BD 6'-8" |
+| NT | Notch north wall (half-bath south wall) | 5'-4" | 8.000 | 4/0/0 | 5/0/0 | - | c1 -3/8" / 3 (-1/8" ea); c2 -3/8" / 4 (-3/32" ea) | 5'-8" -> 5'-4" (8 modules): K19 8" west; half bath stays 7'-6" |
+| OE | Office east wall | 7'-4" | 11.000 | 3/2/0 | 3/0/0 | - | 3/8" | 7'-2" -> 7'-4" (8" module); half-bath shelf 1'-4" -> 1'-2" |
+| S | Office south wall | 11'-4" | 17.000 | 8/0/0 | 8/0/0 | - | c1 +3/8" / 7 (+3/64" ea); c2 +3/8" / 7 (+3/64" ea) |  |
 
 ## Openings
 
-| id | run | label | RO | jambs along run (s0-s1) | sill | head | change | note |
-|---|---|---|---|---|---|---|---|---|
-| W3-OW | W | W3 office W | 2'-8" | 3'-4" - 6'-0" | 24 | 80.0 | RO 3'-0" -> 2'-8"; 3'-2" -> 3'-4" from S block face |  |
-| W3-K | W | W3 kitchen | 3'-4" | 17'-4" - 20'-8" | 48 | 80.0 | RO 3'-0" -> 3'-4"; 11'-8" -> 11'-4" above office window |  |
-| W1 | N | W1 | 5'-4" | 1'-4" - 6'-8" | 40 | 80.0 | RO sill 40" AFF; add counter; 8" west (16" pier to D1); 6'-0" -> 5'-4": 8" more wall on the west side | 24" deep counter, top @ 42" AFF, 2" inside interior face |
-| D1 | N | D1 entry | 3'-8 1/2" (masonry 4'-0", cast jambs 2" + 1.5") | 8'-0" - 12'-0" | 0 | 82.5 | 3'-6" RO -> 4'-0" masonry / 3'-8 1/2" RO, cast jambs; 18" poured pier W1 / D1 (same ROs) | 4'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east (hinge side, hinges on the pour face) -> 44.5" RO for a 42" door; the 16" block pier to W1 and the 2" west pour are one 18" poured pier (W1 RO to D1 RO); insulation and stucco run across the pours |
-| RW1 | B | 24" round fixed | 2'-0" | 1'-4" - 3'-4" | 120.0 | 144.0 | new | centered on flat; high: top ~12-16" below interior ceiling; block wall now: opening + support detailed at its elevation |
-| W2-BR | E | W2 bedroom | 6'-0" | 14'-8" - 20'-8" | 24 | 80.0 | 6'-9" -> 6'-8" from S block face |  |
-| W2-LV | E | W2 living | 6'-0" | 1'-4" - 7'-4" | 24 | 80.0 | 8'-0 1/2" -> 7'-4" from bedroom window |  |
-| W3-MB | BD | W3 master bath | 2'-8" | 0'-8" - 3'-4" | 40 | 80.0 | RO 3'-0" -> 2'-8"; 40" block to the N curve, 8" block + 0.32" CIP to the S curve |  |
-| D2-OE | OE | D2 office E | 2'-8" | 1'-4" - 4'-0" | 0 | 82.5 | W3 window -> 30" door, RH outswing (same RO and position) | 30" door in the old W3 2'-8" RO; opens into the notch, hinges on the north jamb |
-| HW1 | N | HW1 high | 2'-0" | 1'-4" - 3'-4" | 112.0 | 136.0 | new: high window |  |
-| HW2 | N | HW2 high | 2'-0" | 5'-4" - 7'-4" | 112.0 | 136.0 | new: high window |  |
-| HW3 | N | HW3 high | 2'-0" | 9'-4" - 11'-4" | 112.0 | 136.0 | new: high window |  |
-| HW4 | W | HW4 high | 2'-0" | 23'-4" - 25'-4" | 104.0 | 128.0 | new: high window | kitchen, north end |
-| ERV-IN | E | ERV inlet | 0'-6" | 25'-2" - 25'-8" |  |  | new | east end of bedroom closet; size TBD |
-| ERV-OUT | S2 | ERV exhaust | 0'-6" | 9'-9" - 10'-3" |  |  | new; moved 24" SW for the 10' intake separation | centred on a block, 2'-0" SW of the S2 midpoint: >= 10'-0" from ERV-IN; size TBD |
-| DRYER-VENT | W |  | 0'-6" | 10'-5" - 10'-11" |  |  | new | centred behind the dryer; size TBD |
-| RANGE-VENT | W |  | 0'-6" | 19'-8" - 20'-2" |  |  | new; raised to course 16 and 22" S (Dec 19) | 6" sleeve cast in the tie beam, 3'-0" clear of W3-K and HW4 (both operable); hood duct jogs 22" S |
+"MO actual": between the actual jamb faces (block jambs: nominal + 3/8", the jamb blocks carrying no joint into the opening; poured jambs as formed).
+
+| id | run | label | RO | MO actual | jambs along run (s0-s1) | sill | head | change | note |
+|---|---|---|---|---|---|---|---|---|---|
+| W3-OW | W | W3 office W | 2'-8" | 32 3/8" | 3'-4" - 6'-0" | 24 | 80.0 | RO 3'-0" -> 2'-8"; 3'-2" -> 3'-4" from S block face |  |
+| W3-K | W | W3 kitchen | 3'-4" | 40 3/8" | 17'-4" - 20'-8" | 48 | 80.0 | RO 3'-0" -> 3'-4"; 11'-8" -> 11'-4" above office window |  |
+| W1 | N | W1 | 5'-4" | 64" | 1'-4" - 6'-8" | 40 | 80.0 | RO sill 40" AFF; add counter; 8" west (16" pier to D1); 6'-0" -> 5'-4": 8" more wall on the west side | 24" deep counter, top @ 42" AFF, 2" inside interior face |
+| D1 | N | D1 entry | 3'-8 1/2" (masonry 4'-0", cast jambs 2" + 1.5") | 48" | 8'-0" - 12'-0" | 0 | 82.5 | 3'-6" RO -> 4'-0" masonry / 3'-8 1/2" RO, cast jambs; 18" poured pier W1 / D1 (same ROs) | 4'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east (hinge side, hinges on the pour face) -> 44.5" RO for a 42" door; the 16" block pier to W1 and the 2" west pour are one 18" poured pier (W1 RO to D1 RO); insulation and stucco run across the pours |
+| RW1 | B | 24" round fixed | 2'-0" | 24" | 1'-4" - 3'-4" | 120.0 | 144.0 | new | centered on flat; high: top ~12-16" below interior ceiling; block wall now: opening + support detailed at its elevation |
+| W2-BR | E | W2 bedroom | 6'-0" | 72 3/8" | 14'-8" - 20'-8" | 24 | 80.0 | 6'-9" -> 6'-8" from S block face |  |
+| W2-LV | E | W2 living | 6'-0" | 72 3/8" | 1'-4" - 7'-4" | 24 | 80.0 | 8'-0 1/2" -> 7'-4" from bedroom window |  |
+| W3-MB | BD | W3 master bath | 2'-8" | 32 3/8" | 0'-8" - 3'-4" | 40 | 80.0 | RO 3'-0" -> 2'-8"; 40" block to the N curve, 8" block + 0.32" CIP to the S curve |  |
+| D2-OE | OE | D2 office E | 2'-8" | 32 3/16" | 1'-4" - 4'-0" | 0 | 82.5 | W3 window -> 30" door, RH outswing (same RO and position) | 30" door in the old W3 2'-8" RO; opens into the notch, hinges on the north jamb |
+| HW1 | N | HW1 high | 2'-0" | 24 3/16" | 1'-4" - 3'-4" | 112.0 | 136.0 | new: high window |  |
+| HW2 | N | HW2 high | 2'-0" | 24 3/8" | 5'-4" - 7'-4" | 112.0 | 136.0 | new: high window |  |
+| HW3 | N | HW3 high | 2'-0" | 24 3/16" | 9'-4" - 11'-4" | 112.0 | 136.0 | new: high window |  |
+| HW4 | W | HW4 high | 2'-0" | 24 3/8" | 23'-4" - 25'-4" | 104.0 | 128.0 | new: high window | kitchen, north end |
+| ERV-IN | E | ERV inlet | 0'-6" | 6" | 25'-2" - 25'-8" |  |  | new | east end of bedroom closet; size TBD |
+| ERV-OUT | S2 | ERV exhaust | 0'-6" | 6" | 9'-9" - 10'-3" |  |  | new; moved 24" SW for the 10' intake separation | centred on a block, 2'-0" SW of the S2 midpoint: >= 10'-0" from ERV-IN; size TBD |
+| DRYER-VENT | W |  | 0'-6" | 6" | 10'-5" - 10'-11" |  |  | new | centred behind the dryer; size TBD |
+| RANGE-VENT | W |  | 0'-6" | 6" | 19'-8" - 20'-2" |  |  | new; raised to course 16 and 22" S (Dec 19) | 6" sleeve cast in the tie beam, 3'-0" clear of W3-K and HW4 (both operable); hood duct jogs 22" S |
 
 "head" is the rough-opening head: lintel bearing height, plus the 2-1/2" lintel notch at doors.
 

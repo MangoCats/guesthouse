@@ -32,7 +32,17 @@ def blk(n):
     return n * 8.0
 
 
-WALL_T = 8.0            # nominal 8" CMU (7-5/8" actual + 3/8" joint)
+WALL_T = 7.625          # ACTUAL 8" CMU: 7-5/8" block (8" module = block + 3/8"
+                        # joint).  Runs, openings and courses stay on the 8"
+                        # module; the exterior block face is the stake line,
+                        # so every interior block face sits 7-5/8" in from it.
+# Interior block faces of the straight runs used to place partitions and
+# casework (exterior faces: W x 0, N y 328, NT y 88, NE x 200)
+W_IN = 0.0 + WALL_T             # W wall inside face (x)
+N_IN = 328.0 - WALL_T           # N wall inside face (y)
+NT_IN = 88.0 + WALL_T           # notch N wall (half bath S wall) inside face (y)
+NE_IN = 200.0 + WALL_T          # notch E wall inside face (x)
+DT = 8.0 - WALL_T               # how much further out a face is than at 8"
 FOOTING_W = 24.0        # continuous footing, centered under the wall (A100 note 6)
 INSUL_T = 1.5           # exterior rigid insulation, outside the block face
 STUCCO_T = 0.5          # stucco over the insulation
@@ -323,12 +333,16 @@ DOOR_RO_EXTRA = 1.5
 # smoke alarm goes W of the door, >= 36" from it (NFPA 72)
 OFFICE_HEAD_S = 90.0
 HB_DOOR_RO_E = 226.25 - T6 / 2 - TOILET_D          # x of the RO east end
-HB_DOOR = (HB_DOOR_RO_E - DOOR_RO_EXTRA / 2 - 8 - 37, HB_DOOR_RO_E - DOOR_RO_EXTRA / 2 - 8)
+HB_DOOR = (HB_DOOR_RO_E - DOOR_RO_EXTRA / 2 - W_IN - 37, HB_DOOR_RO_E - DOOR_RO_EXTRA / 2 - W_IN)
+# laundry doors: measured from the partitions' W ends (the W block face);
+# + DT keeps them where they were with the 8" wall
+LAUNDRY_DOOR = (41.5 + DT, 78.5 + DT)
 # master bath N wall (half bath / master bath): 107.75 -> 108.75 (Dec 19,
 # 1" north).  The bath / bedroom leg keeps its line (60 deg off plan E,
 # parallel to E) and its barn door keeps its place on the ground.
 MB_Y = 108.75
 _L2A, _L2B = (251.557, 107.75), (316.362, -4.452)     # bath / bedroom leg line
+# (_L2B: the S2 inside face at 8"; the leg runs on DT to the 7-5/8" face)
 _L2L = math.dist(_L2A, _L2B)
 _L2U = ((_L2B[0] - _L2A[0]) / _L2L, (_L2B[1] - _L2A[1]) / _L2L)
 _L2T = (MB_Y - _L2A[1]) / _L2U[1]                     # < 0: corner moves back
@@ -340,36 +354,38 @@ LV_P0, LV_U = (232.817, 149.618), (math.cos(math.radians(30)), math.sin(math.rad
 _lam = (KIT_Y + T6 / 2 - (LV_P0[1] + LV_U[0] * T6 / 2)) / LV_U[1]
 KIT_E = LV_P0[0] - LV_U[1] * T6 / 2 + LV_U[0] * _lam
 # master bath stub: bath face flush with the NE wall's skim face (x 208)
-MB_X = 208.0 + INT_SKIM - T6 / 2
+MB_X = NE_IN + INT_SKIM - T6 / 2
 # Partitions butting another partition end on its finish (plywood) face.
 PARTITIONS = [
-    Partition('P-OFF-N', [(8, 106.75), (130.75 - T6 / 2, 106.75)], T6,
-              doors=[(41.5, 78.5)], note='office / laundry'),
-    Partition('P-HALL-E', [(130.75, 96), (130.75, KIT_Y - T6 / 2)], T6, status='changed',
+    Partition('P-OFF-N', [(W_IN, 106.75), (130.75 - T6 / 2, 106.75)], T6,
+              doors=[LAUNDRY_DOOR], note='office / laundry'),
+    Partition('P-HALL-E', [(130.75, NT_IN), (130.75, KIT_Y - T6 / 2)], T6, status='changed',
               note='starts at notch wall interior face, now 2" further north'),
-    Partition('P-KIT-S', [(8, KIT_Y), (KIT_E, KIT_Y)], T6,
-              doors=[(41.5, 78.5), HB_DOOR], note='kitchen / laundry, half bath'),
+    Partition('P-KIT-S', [(W_IN, KIT_Y), (KIT_E, KIT_Y)], T6,
+              doors=[LAUNDRY_DOOR, HB_DOOR], note='kitchen / laundry, half bath'),
     Partition('P-HB-E', [(226.25, MB_Y + T6 / 2), (226.25, KIT_Y - T6 / 2)], T6,
               status='changed',
               note='half bath east wall, +4" east'),
-    Partition('P-MB-N', [(MB_X, 96), (MB_X, MB_Y), MB_CORNER, _L2B], T6,
-              doors=[tuple(MB_Y - 96 + MB_CORNER[0] - MB_X + t for t in MB_DOOR)],
+    Partition('P-MB-N', [(MB_X, NT_IN), (MB_X, MB_Y), MB_CORNER,
+                         (_L2B[0] + _L2U[0] * DT, _L2B[1] + _L2U[1] * DT)], T6,
+              doors=[tuple(MB_Y - NT_IN + MB_CORNER[0] - MB_X + t for t in MB_DOOR)],
               status='changed', note='stub 8" west with NE (bath face flush with '
                                      'the NE inside face, x 208); N leg longer, '
                                      'bath/bedroom leg and its door unmoved; ends at '
                                      'the S2 interior face'),
-    Partition('P-LV-BR', [LV_P0, (366.041, 226.532)], T6,
+    Partition('P-LV-BR', [LV_P0, (366.041 + LV_U[0] * DT, 226.532 + LV_U[1] * DT)], T6,
               doors=[(4.30, 41.30)], note='living / bedroom'),
     # (its W end on the bath wall's bedroom plywood face, doors centred)
-    Partition('P-CLO', [(438.810, 100.535),
+    Partition('P-CLO', [(438.810 + LV_U[0] * DT, 100.535 + LV_U[1] * DT),
                         (303.882 + 0.5 * math.cos(math.radians(30)),
                          22.643 + 0.5 * math.sin(math.radians(30)))], T4,
-              doors=[(11.15, 72.15), (83.15, 144.15)], status='changed',
+              doors=[(11.15 + DT / 2, 72.15 + DT / 2), (83.15 + DT / 2, 144.15 + DT / 2)],
+              status='changed',
               note='bedroom closet front; follows S2 and E (N 12\'-8" moved them), '
                    'doors centered'),
     # studs inset so the kitchen plywood face is flush with the N wall's
-    # skim-coat face (y 320 - INT_SKIM)
-    Partition('P-WH', [(8, 320 - INT_SKIM + T6 / 2), (40, 320 - INT_SKIM + T6 / 2)],
+    # skim-coat face (y N_IN - INT_SKIM)
+    Partition('P-WH', [(W_IN, N_IN - INT_SKIM + T6 / 2), (40, N_IN - INT_SKIM + T6 / 2)],
               T6, status='changed',
               note='WH enclosure: square end against the new block return WR; '
                    '2x6, kitchen plywood face flush with the N wall skim face; '
@@ -424,11 +440,11 @@ EXTRA_DIMS = [
 
 DIM_X_W = 93.89       # office / laundry / kitchen N-S dimensions line up here
 # living (middle of B, parallel to E), bedroom and closet depth dimensions on
-# one line: its coordinate along the 30 deg room axis (B middle = (252, 360))
-DIM_30_E = 252 * math.cos(math.radians(30)) + (360 - INT_SKIM) * math.sin(math.radians(30))
+# one line: its coordinate along the 30 deg room axis (B middle = (252, 368 - WALL_T))
+DIM_30_E = 252 * math.cos(math.radians(30)) + (368 - WALL_T - INT_SKIM) * math.sin(math.radians(30))
 # bedroom width on the same line as the master bath width (middle of A7's
 # inside face, parallel to S2): its coordinate across the 30 deg room axis
-DIM_30_N = -70.4116        # (-70.393 before the 1/4" skim coat)
+DIM_30_N = -70.3834        # (-70.4116 with an 8" wall; -70.393 before the skim coat)
 ROOMS = [
     Room('OFFICE', 64, 52, d_at=DIM_X_W), Room('LAUNDRY', 68, 128, d_at=DIM_X_W),
     Room('HALF BATH', 178, 128, d_at=137),
@@ -492,7 +508,7 @@ FIXTURES = [
     # freestanding stainless work table (30" x 36", undershelf, 4" backsplash:
     # e.g. Regency Spec Line 600TSSB3036S) lifted out for WH access
     dict(kind='counter', at=('xy', 20, 234), face=0, w=99, d=24),
-    dict(kind='worktable', at=('xy', 8.25 + 15, 301.5), face=0, w=36, d=30,
+    dict(kind='worktable', at=('xy', W_IN + INT_SKIM + 15, 301.5), face=0, w=36, d=30,
          label='SS TABLE'),
     dict(kind='ref', at=('run', 'W', 168), w=30, d=27, label='REF'),
     dict(kind='dw', at=('run', 'W', 199.5), w=24, d=24, label='DW'),
@@ -568,8 +584,8 @@ FIXTURES = [
     # drain: 3" wide trench unit, 3" south of the bath N wall face (y 105:
     # P-MB-N leg 1), from the NE face (x 208) to the bath face of the bath /
     # bedroom wall (P-MB-N leg 2, side R) at the trench's north edge
-    dict(kind='shower', pts=[(208.0 + INT_SKIM, 50.4), (240.6, 50.4), SHOWER_END],
-         trench=dict(north=MB_Y - T6 / 2, off=3.0, w=3.0, west=208.0 + INT_SKIM,
+    dict(kind='shower', pts=[(NE_IN + INT_SKIM, 50.4), (240.6, 50.4), SHOWER_END],
+         trench=dict(north=MB_Y - T6 / 2, off=3.0, w=3.0, west=NE_IN + INT_SKIM,
                      east=('P-MB-N', 2, 'R')),
          label='SHOWER', label_at=(234, 78)),
     dict(kind='lav', at=('run', 'BD', BD_LEN - 20), w=22, d=18),   # mid 40" pier
