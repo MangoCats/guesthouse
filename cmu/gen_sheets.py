@@ -1157,8 +1157,14 @@ def plumb_points(m: Model):
     wc_mb = at_run(m, 'S2', d.MB_TOILET_S + 6, 6)[0]
     hx = 130.75                                       # P-HALL-E stud bay
     x_sh = 212.0                                      # down the shower's W edge
+    # water service: underground, rising in the P-MB-N bath / bedroom leg's last
+    # stud bay at the S2 wall (closet side; Dec 19 owner)
+    g2 = m.geo['S2']
+    s_j = ((d._L2B[0] - g2['p0'][0]) * g2['u'][0] + (d._L2B[1] - g2['p0'][1]) * g2['u'][1])
+    riser = add(d._L2B, d._L2U, -4.0)
     pts = dict(
-        wh=(24.0, 344.0), shutoff=(12.0, 336.0), svc=(-30.0, 336.0),
+        wh=(24.0, 344.0), wh_in=(12.0, 336.0), shutoff=riser,
+        svc=m.pt('S2', s_j, -env - 14), svc_j=m.pt('S2', s_j, 0.0),
         sink=(16.0, 228.0), dw=(16.0, 199.5), ref=(16.0, 168.0),
         laundry=(hx, 128.0), wc_hb=(219.0, d.MB_Y + d.T6 / 2 + 18 + 6),
         shower=(216.0, d.MB_Y), xshower=m.pt('NE', m.geo['NE']['L'] - 10.5, -env - 3),
@@ -1176,7 +1182,9 @@ def plumb_lines(m: Model):
     H = list(tr)
     R = offset_pline(tr, PIPE_OFF)
     C = offset_pline(tr, -PIPE_OFF)
-    C = [pts['shutoff'], (C[0][0] - 4, pts['shutoff'][1])] + C[1:]
+    # cold: service riser (S2) -> under the master bath -> trunk -> WH inlet;
+    # listed from the WH end so the branch indices match the hot trunk
+    C = [pts['wh_in'], (C[0][0] - 4, pts['wh_in'][1])] + C[1:] + [pts['shutoff']]
     br = []
     # kitchen: sink H/C, DW off the hot, ice maker cold
     for key, kinds in (('sink', 'HC'), ('dw', 'H'), ('ref', 'C')):
@@ -1199,8 +1207,9 @@ def plumb_lines(m: Model):
     q = pts['xshower']
     br.append(('H', [(H[4][0], q[1] + 1.5), (q[0], q[1] + 1.5)]))
     br.append(('C', [(C[5][0], q[1] - 1.5), (q[0], q[1] - 1.5)]))
-    # master bath toilet + the S2 hose bibb, cold
-    br.append(('C', [C[-1], pts['wc_mb'], pts['hb2']]))
+    # master bath toilet + the S2 hose bibb, cold, off the service riser
+    br.append(('C', [pts['shutoff'], pts['wc_mb']]))
+    br.append(('C', [pts['shutoff'], pts['hb2']]))
     # W hose bibb, cold
     br.append(('C', [(C[2][0], pts['hb1'][1]), pts['hb1']]))
     return dict(H=H, R=R, C=C, br=br, pts=pts)
@@ -1232,7 +1241,8 @@ def write_plumbing(m: Model, doc, sheet_of):
     v.pline(L_['C'], stroke=C_CW, sw=2.4, extra='stroke-linejoin="round"')
     v.pline(L_['H'], stroke=C_HW, sw=2.4, extra='stroke-linejoin="round"')
     v.pline(L_['R'], stroke=C_RC, sw=1.8, extra='stroke-dasharray="7 4" stroke-linejoin="round"')
-    v.pline([pts['svc'], pts['shutoff']], stroke=C_CW, sw=2.4)
+    v.pline([pts['svc'], pts['svc_j'], pts['shutoff']], stroke=C_CW, sw=2.4,
+            extra='stroke-dasharray="10 3"')
     # risers / stops at the fixtures
     def dot(p, col, r=1.8):
         v.add(f'<circle cx="{v.X(p[0]):.2f}" cy="{v.Y(p[1]):.2f}" r="{r * S:.2f}" '
@@ -1247,8 +1257,9 @@ def write_plumbing(m: Model, doc, sheet_of):
     v.add(f'<circle cx="{v.X(pump[0]):.2f}" cy="{v.Y(pump[1]):.2f}" r="{3.2 * S:.2f}" '
           f'fill="{C_RC}" stroke="#000" stroke-width="0.8"/>')
     for p_, q_, txt, col, anc in (
-            (pts['svc'], (-36, 352), 'water service from the\nmain house, 1"; main\n'
-             'shutoff in the WH closet', C_CW, 'end'),
+            (pts['svc'], (372, 4), 'WATER SERVICE 1", underground\nfrom the main house; rises in\n'
+             'the bath / closet wall at S2;\nmain shutoff, closet access panel', C_CW, 'start'),
+            (pts['wh_in'], (-36, 352), 'WH cold inlet + stop', C_CW, 'end'),
             (pump, (64, 312), 'recirc pump + check valve on the\nreturn; expansion tank; '
              'T&P to outside', C_RC, 'start'),
             (pts['sink'], (64, 236), 'kitchen sink H/C\n(DW off the hot stop)', '#333', 'start'),
@@ -1260,7 +1271,7 @@ def write_plumbing(m: Model, doc, sheet_of):
              'start'),
             (pts['xshower'], (194, 60), 'ext. shower H/C\n(optional)', '#333', 'end'),
             (pts['lav_mb'], (196, -30), 'MB lav H/C:\nEND OF THE RECIRC LOOP', C_RC, 'end'),
-            (pts['wc_mb'], (330, -40), 'MB toilet C + hose bibb HB-2', '#333', 'start'),
+            (pts['wc_mb'], (300, -62), 'MB toilet C + hose bibb HB-2', '#333', 'start'),
             (pts['hb1'], (-40, 286), 'HB-1 hose bibb', '#333', 'end')):
         callout(v, p_, q_, txt, col, anc)
     sh = new_sheet(doc, fields('P-101', sheet_of, 'PLUMBING: WATER SUPPLY',
@@ -1270,9 +1281,12 @@ def write_plumbing(m: Model, doc, sheet_of):
                     'shutoff. Magenta dot: recirc pump. Drain / waste / vent: A-501 '
                     '(shower); DWV plan to follow.']),
         ('ROUTING', [
-            'Under the slab in continuous lengths (no joints below the slab), sleeved '
-            'through footings and walls (FBC-P 305). Risers in frame walls or under '
-            'casework, none in the CMU; hose bibbs, ext. shower through sleeves.',
+            'Service enters under the S2 footing at the closet / master bath wall and '
+            'rises in that wall\'s last stud bay: main shutoff (+ PRV if > 80 psi, '
+            'FBC-P 604.8) behind a screwed plywood access panel on the closet side.',
+            'Trunks under the slab in continuous lengths (no joints below the slab), '
+            'sleeved through footings and walls (FBC-P 305). Risers in frame walls or '
+            'under casework, none in the CMU. Frame-wall routing option: NOTES.md.',
             'PEX-A (ASTM F876 / F877): 1" service, 3/4" trunks, 1/2" / 3/8" branches '
             '(FBC-P 604, ~16 WSFU; confirm with service length and pressure).']),
         ('RECIRCULATION', [
@@ -1710,6 +1724,27 @@ MEP_ALARMS = [(('part', 'P-LV-BR', 95, 'R'), 'S'),
               (('part', 'P-OFF-N', d.OFFICE_HEAD_S - 23 - ALARM_HEAD_CLEAR - 3, 'R'), 'S'),
               (('run', 'N', 144), 'S/CO')]
 PANEL_S = 153.3 - d.DAYBED_W - 15          # P-LV-BR, living face (A700 position)
+SVC_OFF = 14.0                             # under-slab conduit: off the P-LV-BR centreline,
+                                           # clear of its 16" thickened-slab footing
+
+
+def elec_service(m: Model):
+    """Underground electric service / feeder (Dec 19 owner): trench to the
+    P-LV-BR / E junction, under the footing, under the slab beside P-LV-BR
+    to directly below the panel, up into the panel's stud bay."""
+    lv = gf.part_by_id('P-LV-BR')
+    A, B = lv.pts
+    L = math.dist(A, B)
+    u = ((B[0] - A[0]) / L, (B[1] - A[1]) / L)
+    nl = gf.side_normal(u, 'L')                         # living side (panel face)
+    g = m.geo['E']
+    s_j = (B[0] - g['p0'][0]) * g['u'][0] + (B[1] - g['p0'][1]) * g['u'][1]
+    env = d.INSUL_T + d.STUCCO_T
+    out = m.pt('E', s_j, -env - 8)                 # from the trench, behind ODU-1
+    c, _u = gf.part_at(lv, PANEL_S)
+    pts = [out, add(m.pt('E', s_j, 0.0), nl, SVC_OFF),
+           add(c, nl, SVC_OFF), c]
+    return dict(pts=pts, s_j=s_j, run_ft=pline_len(pts) / 12)
 
 
 def circuits():
@@ -1755,6 +1790,13 @@ def write_electrical(m: Model, doc, sheet_of):
     cl = [add(f0, u, -15), add(f0, u, 15), add(add(f0, u, 15), nl, 36), add(add(f0, u, -15), nl, 36)]
     v.poly(cl, fill='none', stroke=C_EL, sw=0.8, extra='stroke-dasharray="4 3"')
     callout(v, add(f0, nl, 18), (262, 262), 'PANEL\n30" x 36" clear', C_EL, 'end')
+    es = elec_service(m)
+    v.pline(es['pts'], stroke=C_EL, sw=2.0, extra='stroke-dasharray="10 3 2 3"')
+    q0 = es['pts'][-1]
+    v.add(f'<circle cx="{v.X(q0[0]):.2f}" cy="{v.Y(q0[1]):.2f}" r="{2.2 * S:.2f}" '
+          f'fill="{C_EL}" stroke="#000" stroke-width="0.8"/>')
+    callout(v, es['pts'][0], (397, 198), 'U/G ELECTRIC SERVICE / FEEDER:\nunder the footing at '
+            'P-LV-BR / E,\nconduit under the slab, up\ninto the panel bay', C_EL, 'start')
     callout(v, add(svc, tuple(-c for c in m.geo['E']['n']), 10), (478, 150),
             'ODU disconnects (240 V)\n+ service GFCI (26)', C_EL, 'start')
     rows = circuits()
@@ -1789,7 +1831,10 @@ def write_electrical(m: Model, doc, sheet_of):
             'dual-function (DF) breakers where both apply. Tamper-resistant (406.12).']),
         ('SERVICE', ['Feeder from the main house or a separate service (NEC 220.82 load '
                      'calc.); 125 A, 30 spaces (28 used; 27, 29 spare); panel in the 2x6 '
-                     'living / bedroom wall.'])])
+                     'living / bedroom wall.',
+                     'Underground to the P-LV-BR / E junction; conduit under the footing '
+                     'and slab (NEC 230.6), up into the panel bay, not through the bearing '
+                     'studs. Outdoor disconnect: NOTES.md.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     g = 8 * U
     cols = ('CKT', 'LOAD', 'BREAKER', 'PROTECTION')
@@ -1876,7 +1921,7 @@ WALL_LIGHTS = [
     (('part', 'P-KIT-S', 100, 'R'), 'Lh'),                    # laundry
     (('part', 'P-HALL-E', 32, 'R'), 'Vi'),                    # half bath vanity
     (('part', 'P-MB-N', _mb_leg1_s(222.0), 'R'), 'Wk'),       # shower, wet-rated, high
-    (('part', 'P-MB-N', _mb_leg2_s(100.0), 'R'), 'Lj'),       # master bath
+    (('part', 'P-MB-N', _mb_leg2_s(112.0), 'R'), 'Lj'),       # master bath, S of the switch
     (('part', 'P-CLO', 77.65, 'L'), 'Ll'),                    # closet, over the mullion
 ]
 
@@ -1917,7 +1962,7 @@ def write_lighting(m: Model, doc, sheet_of):
           (('part', 'P-HB-E', 26, 'R'), '$e'), (('part', 'P-OFF-N', 36, 'R'), '$f'),
           (('run', 'OE', 54), '$g'), (('part', 'P-KIT-S', 84, 'R'), '$h'),
           (('part', 'P-KIT-S', d.HB_DOOR[1] + d.DOOR_RO_EXTRA / 2 + 5, 'R'), '$i'),
-          (('part', 'P-MB-N', _mb_leg2_s(d.MB_DOOR[0] - 6), 'R'), '$j $k'),
+          (('part', 'P-MB-N', _mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k'),   # S side, clear of the shower
           (('part', 'P-CLO', 76, 'R'), '$l')]
     for spec, lab in sw:
         p, n = where(m, spec)

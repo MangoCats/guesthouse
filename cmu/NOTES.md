@@ -767,6 +767,213 @@ A-103 roof plan, A-201 to A-205 elevations, A-301 wall section, A-401
 enlarged baths, A-501 details, A-601 schedules, P-101 / P-201, M-101 /
 M-102, E-101 / E-102, then the reference sheets.
 
+## Answers to the 2026-12-19 questions (round 4)
+
+### Water service location
+The cold supply now enters underground at the closet / master bath wall
+(P-MB-N, bath / bedroom leg) where it meets S2 (P-101):
+
+- It runs under the S2 footing in a sleeve and rises in that wall's last
+  stud bay, which faces the closet.
+- The main shutoff (and a PRV if street pressure is over 80 psi) sits behind
+  a screwed plywood access panel on the closet side.
+- The master bath toilet and the S2 hose bibb tee off right at the riser.
+  The cold main then runs under the master bath to join the trunk corridor
+  and ends at the water heater's cold inlet. Its stop and expansion tank
+  stay at the heater.
+
+### Supply and recirculation piping inside the frame walls?
+It works for part of the route. A **hybrid** is the practical answer.
+
+**Code limits on boring studs (FBC-R R602.6):**
+- Bearing walls (P-KIT-S, P-LV-BR, 2x6): holes up to 40% of the stud depth,
+  2-3/16". Up to 60% (3-5/16") in doubled studs, no more than two
+  successive doubled studs.
+- Non-bearing 2x6 walls (P-MB-N, P-HB-E, P-HALL-E, P-OFF-N): up to 60%,
+  3-5/16".
+- The 2x4 closet wall (P-CLO): 2-1/8" maximum, so it is not a good pipe
+  wall.
+- Every hole stays 5/8" from the stud face. A steel shield plate is needed
+  where pipe is closer than 1-1/4" to the face (FBC-R P2603.2.1).
+- Top plates cut more than 50% need a 16 ga strap (R602.6.1).
+
+**What fits:** insulated 3/4" PEX (R-3 required on the hot and the return)
+is about 1-7/8" OD. That is one pipe per hole even in a bearing stud, so
+hot, return and cold take three holes per stud at staggered heights. That
+is allowed; keep the holes in a line so the pipes pull straight.
+
+**For it:**
+- No joints under the slab, and there's less pipe to sleeve under the
+  bearing-wall footings.
+- The plywood wall skins are screwed, so any run can be reached without
+  demolition. That is a real advantage over drywall.
+- The runs are shorter, and the walls are conditioned space, so no freeze
+  concern.
+
+**Against it:**
+- **Door openings break every wall.** P-KIT-S (bearing) has two doors
+  (laundry, half bath). Pipes cannot pass through a bearing header, so each
+  door means either an over-header crossing or a short loop under the slab.
+  - Over the header: possible only if the EOR sizes a shallow header with
+    room below the top plates. It makes high points that trap air in the
+    recirc loop, so a purge or air vent is needed.
+  - Under the slab: a continuous PEX U in a sleeve, the simpler and quieter
+    choice.
+- **Many fixtures sit on CMU walls:** the kitchen sink, DW, ice maker and
+  water heater (W / N block), the master bath lav (BD pier) and the master
+  bath toilet (S2). They still need floor stubs or runs exposed inside the
+  casework.
+- **The half bath's S wall is block (the notch).** The only frame path from
+  the laundry to the master bath is P-KIT-S to P-HB-E, across the bearing
+  half bath door header.
+- Water hammer and flow noise carry more through wood studs than through a
+  slab. Use isolating clamps.
+- A leak in a wall stays hidden longer. Put expansion fittings (PEX-A) only
+  at the fixtures, never in a closed bay.
+
+**Recommended:**
+- Keep the long trunk WH - kitchen - laundry under the slab (P-101 as
+  drawn).
+- Run in the walls where frame walls connect without a door:
+  - service riser up the closet / bath leg;
+  - shower valve feed along leg 1;
+  - half bath toilet in P-HB-E;
+  - washer box and half bath lav in P-HALL-E.
+- Where a frame-wall run meets a door, drop under the slab in a sleeve
+  rather than crossing a bearing header.
+
+### Refrigerant line sets inside the frame walls?
+Through a few studs, yes. As the main route, no.
+
+**Size of each system's bundle:**
+- Two insulated copper lines, roughly 1/4" + 3/8" (9k) or 1/4" + 1/2"
+  (12k), each about 1-1/4" to 1-5/8" OD.
+- Plus a 5/8" to 3/4" condensate line and a 14/4 control cable.
+
+In a bearing 2x6 stud that takes two or three holes per system. Three
+systems need six to nine holes per stud, in walls that already carry
+power, low-voltage and (if chosen) water.
+
+**Problems:**
+- Soft copper with factory insulation has to be fed straight through a line
+  of holes. That's practical over a few studs and very hard over 15–20 ft
+  without kinking or tearing the insulation.
+- No flare joints in a closed wall: braze, or use a continuous line set.
+- The condensate needs a steady 1/8"–1/4" per ft of fall through every stud.
+- P-LV-BR, the obvious wall, is now the electric service and panel wall too.
+- **LS-3** (office, about 48 ft) would cross both bearing door headers in
+  P-KIT-S. That's not practical in the wall.
+
+**Recommended:** keep what M-102 shows:
+- exterior line-hide to the sleeve at 8'-4" AFF;
+- the bedroom cove box (it doubles as the LED ledge);
+- soffits or chases for the horizontal runs;
+- short vertical drops inside a wall only at each head.
+
+If LS-3 stays awkward, moving ODU-3 to the OE or S wall cuts it to about
+15 ft and keeps it out of the interior walls. Under-slab line sets in a
+sleeve are possible but not recommended: water in the sleeve soaks the
+insulation, and a leak can't be reached.
+
+### E-102 master bath switches
+`$j $k` moved to the S side of the barn door opening on the bath face. The
+N side is the shower's end of the wall. `Lj` moved 1 ft further S to stay
+clear of it.
+
+### Electric service at the bedroom / living wall and the E wall (E-101)
+Shown on E-101: underground trench to the P-LV-BR / E junction, conduit
+under the footing, then under the slab beside (not inside) the P-LV-BR
+thickened footing to directly below the panel, sweeping up into the
+panel's stud bay.
+
+- **Why under the slab rather than through the wall:**
+  - Conductors under at least 2" of concrete below the building count as
+    outside the building (NEC 230.6). The panel can then be about 8 ft
+    from the entry without arguing "nearest the point of entrance".
+  - Six bearing studs are not bored for a 1-1/4"–1-1/2" conduit or a large
+    SER cable.
+- **Outdoor emergency disconnect:** NEC 2023 calls for one outdoors at a
+  one-family dwelling (230.85 for a service, 225.41 for a feeder). Confirm
+  with COJ how they apply it to a feeder-supplied ADU. If one is needed:
+  - The obvious spot, the E wall at the junction, is behind ODU-1, which
+    would sit in the disconnect's 30" x 36" working space (NEC 110.26).
+  - **Options:** move ODU-2 and ODU-3 NW about 18" to open a 30" bay at
+    the junction for the disconnect and the service GFCI; or put the
+    disconnect at the main house end, if COJ accepts that.
+  - Inside, the panel then becomes a subpanel: neutral and ground separate.
+- **A crowded corner:** the line-set riser and sleeve (E s 160), the ODU-1
+  disconnect and the condensate drop are all within about 2 ft of the
+  junction. Lay out the conduit sweep, the line-set sleeve and the footing
+  sleeve together on the S sheets.
+
+### "Real" CMU sizes: corners, openings, wall thickness
+Actual units are 7-5/8" x 7-5/8" x 15-5/8" with 3/8" joints. The model uses
+nominal 8" modules and an 8" wall (`WALL_T` = 8.0) throughout.
+
+**1. Runs between two square block corners are 3/8" short.**
+- There is no mortar joint on the outside end at a corner, so outside to
+  outside measures 8n − 3/8".
+- Only four runs have a square corner at both ends: N (12'-8"), NT
+  (5'-4"), OE (7'-4") and S (11'-4"). Every other run ends on a CIP arc or
+  pour, and the pour is formed to the staked line and takes up the joint.
+- In practice the mason spreads the 3/8" over the run's head joints, per
+  course: S has 8 joints (+3/64" each), N 9 (+3/64"), OE 5 (+5/64") and
+  NT 3 (+1/8"). All are inside the TMS 602 head-joint tolerance
+  (3/8" +3/8" / −1/4"); NT's 1/2" joints are the most visible.
+- This matters for the notch: W and NE are parallel straight walls, so the
+  S + NT shortfall (3/4" in plan E-W) cannot be absorbed by a pour. It has
+  to go into those 11 head joints (about +1/16" each), or NE moves 3/4" W,
+  which reshapes A7 / BD. OE's 3/8" (N-S) can go into NE's existing CIP
+  fill (1.34" → 1.72") instead, if NT drops 3/8".
+- **Recommendation:** keep the nominal exterior dimensions and stake-out
+  (A-105 does not change). Add a general note: "Corner-to-corner block runs
+  are dimensioned nominal; distribute the 3/8" in the head joints."
+
+**2. Masonry openings are 8n + 3/8".**
+- Every opening except D1 has block jambs: W1, W2-BR, W2-LV, W3-*, HW1–4,
+  D2-OE. Each real opening is 3/8" wider than its nominal width (W2 72" →
+  72-3/8"; HW 24" → 24-3/8").
+- Height: from a block-top sill to a lintel bedded on the jambs is also
+  about 8n + 3/8".
+- D1 (CIP pier and jamb pours) holds its formed width.
+- **For direct-mounted impact windows:** order the unit to the actual
+  opening less the maker's shim allowance, and check the larger shim gap
+  (about 3/16" more per side) against the product approval's maximum shim.
+  A-601 should say "MO = nominal + 3/8"" or list the actual openings.
+
+**3. Walls are 7-5/8" thick, not 8".**
+- If the exterior block face is held (it is the stake-out line), every
+  interior block face moves 3/8" into the room:
+  - each room between two block walls gains 3/4" (the office E-W 10'-0" →
+    10'-0 3/4");
+  - interior area inside the block goes from 808.5 to 812.8 SF (+4.3 SF,
+    from the about 138 ft of inside perimeter);
+  - the footprint and the RA-26-01 area do not change.
+- **CIP arcs and pours:** form them 7-5/8" too (inner form radius R − 7-5/8").
+  At 8" they leave a 3/8" step on the inside at every block-to-pour joint,
+  which a 1/4" skim coat can't hide.
+- **Frame partitions** that start "at the block face" (P-OFF-N, P-KIT-S,
+  P-WH at x 8; the master bath stub and the shower edge flush with the NE
+  face at x 208) start 3/8" further out. Framers measure from the real
+  wall, so that is harmless. The two flush details have to follow the real
+  face: the master bath stub and the WH wall plywood flush with the skim
+  coat.
+
+**4. Courses don't change.**
+An 8" course includes the bed joint, so sills, heads, the tie beam and the
+lintel bearings (8" nominal) stay as drawn.
+
+**What modelling it would take:**
+- `WALL_T` → 7.625 in design.py (it carries through `t_in` and the inner
+  arc radii), and re-deriving the about ten design.py positions written
+  as 8 / 208 (partition starts, `MB_X`, the shower edge, the WH wall,
+  casework).
+- The block layout learns the corner −3/8" and the jamb +3/8".
+- A-101 dimensions then show the real fractions, and the tests are updated.
+
+About a half-day change. The plans as drawn are buildable without it,
+given the general notes above.
+
 ---
 
 ## Open items (for the EOR / architect)
@@ -790,5 +997,13 @@ M-102, E-101 / E-102, then the reference sheets.
   "nonabsorbent" shower floor (R307.2).
 - Master bath step-down at the barn door: 1/4" vs 1/2" beveled (owner).
 - P-101: water service source and size from the main house; DWV plan.
+- Water service: sleeve under the S2 footing at the closet / bath wall;
+  confirm street pressure (PRV if > 80 psi).
+- Electric: outdoor emergency disconnect (NEC 230.85 / 225.41) with COJ; if
+  required, re-space the ODUs to clear its working space at the P-LV-BR / E
+  junction. Coordinate the conduit sweep, line-set sleeve and footing.
+- Real CMU sizes: general notes (corner runs nominal, head joints absorb
+  3/8"; MO = nominal + 3/8"); CIP formed 7-5/8"; decide whether to model
+  `WALL_T` 7-5/8".
 - Site plan, wall section, structural (S) sheets, product approval list
   and energy forms still to come (see the sheet set review).

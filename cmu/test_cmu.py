@@ -1711,3 +1711,22 @@ def test_dec19b_doors_alarms_lights_plumbing(tmp_path):
     assert nos.index('P-101') == nos.index('A-601') + 1
     L = gs.plumb_lines(m)
     assert L['H'][-1] == L['pts']['lav_mb']             # the loop ends at the MB lav
+
+
+def test_dec19c_services_switch():
+    """Water service rises in the closet / bath wall at S2; electric service
+    enters at the P-LV-BR / E junction and runs under the slab to the panel;
+    $j $k on the S side of the barn door."""
+    import gen_sheets as gs
+    import gen_furnish as gf
+    m = Model(design)
+    L = gs.plumb_lines(m)
+    sh = L['pts']['shutoff']
+    assert math.dist(sh, design._L2B) == pytest.approx(4.0)
+    assert L['C'][-1] == sh and L['C'][0] == L['pts']['wh_in']
+    es = gs.elec_service(m)
+    lv = gf.part_by_id('P-LV-BR')
+    assert es['pts'][-1] == gf.part_at(lv, gs.PANEL_S)[0]
+    assert math.dist(m.pt('E', es['s_j'], m.t_in), lv.pts[1]) < 0.1
+    src = open(os.path.join(os.path.dirname(__file__), 'gen_sheets.py'), encoding='utf-8').read()
+    assert "_mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k'" in src

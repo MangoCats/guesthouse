@@ -439,3 +439,7 @@ other within ±0.05", but some A100 dimension strings don't match:
 | (2026-12-19, 3) Plumbing sheet: cold / hot runs, recirculating hot loop to the MB sink | **applied** — new P-101 (`plumb_lines`, fixture supply schedule, loop schematic) |
 | (2026-12-19, 3) FF 6"+ above grade | **applied** — G-001; NOTES.md |
 | (2026-12-19, 3) Questions: MB step-down, sloped liner under polished concrete, sheet ordering | **answered** — NOTES.md |
+| (2026-12-19, 4) E-102: `$j $k` to the other side of the barn door opening | **applied** — S side of the opening on the bath face (the N side is the shower end); `Lj` moved 1 ft S |
+| (2026-12-19, 4) Cold supply enters underground at the closet / master bath wall and S2 | **applied** — P-101: service under the S2 footing, riser + main shutoff in the leg's last stud bay (closet access panel); MB toilet + HB-2 off the riser; cold main runs to the WH inlet |
+| (2026-12-19, 4) Electric service from a trench at the bedroom / living wall and E | **applied** — E-101: conduit under the footing, under the slab beside the P-LV-BR footing, up into the panel bay (`elec_service`); outdoor-disconnect question in NOTES.md |
+| (2026-12-19, 4) Questions: piping and line sets in the frame walls; real CMU sizes | **answered** — NOTES.md (hybrid piping; line sets stay in line-hide / cove / soffits; corner runs 8n − 3/8", MO 8n + 3/8", 7-5/8" walls: interior +3/8" per block face, +4.3 SF) |
