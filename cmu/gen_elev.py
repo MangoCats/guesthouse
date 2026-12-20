@@ -418,12 +418,25 @@ def draw_facet(sh: Sheet, v: View, f):
                 (a < r0 < b) or (a < r1 < b) else o.head
             sh.poly([P(a, 0), P(b, 0), P(b, top), P(a, top)],
                     fill=C_CIP, stroke='#555', sw=0.4)
-        if o.kind == 'window' and not o.high and (r1 - r0) > 48:
-            mid = (r0 + r1) / 2
-            sh.line([P(mid, sill), P(mid, head)], stroke=col, sw=0.5)
-        if o.high:
-            sh.line([P(r0, sill), P((r0 + r1) / 2, head), P(r1, sill)],
-                    stroke=col, sw=0.5)
+        if o.kind == 'window':                 # operation marks as A-601
+            import gen_sheets
+            typ = gen_sheets.WINDOWS.get(o.id, ('', 'fixed', ''))[1]
+            flip = P(r0, 0)[0] > P(r1, 0)[0]       # run s grows to the viewer's left
+            Q = lambda fx, fz: P(r1 - fx * (r1 - r0) if flip else r0 + fx * (r1 - r0),
+                                 sill + fz * (head - sill))
+
+            def ln(pts, kind):
+                if kind == 'swing':
+                    sh.line(pts, stroke=col, sw=0.5, extra='stroke-dasharray="3 2"')
+                elif kind == 'arrow':
+                    sh.line(pts, stroke=col, sw=0.5)
+                    (ax, ay), (bx, by) = pts
+                    sg = 1 if bx > ax else -1
+                    sh.line([(bx - sg * 2, by - 1.2), (bx, by), (bx - sg * 2, by + 1.2)],
+                            stroke=col, sw=0.5)
+                else:
+                    sh.line(pts, stroke=col, sw=0.9 if kind == 'meet' else 0.5)
+            gen_sheets.window_glyph(typ, Q, ln)
         lx, ly = P((r0 + r1) / 2, sill)
         sh.text(lx, ly - 3, o.id, size=6.5, anchor='middle', fill=col)
     # precast lintels
@@ -838,6 +851,9 @@ def elev_legend():
                         '- dashed blue: precast lintel (red = cuts into the min. '
                         'tie beam)',
                         '- heavy dark blue: high window (head at the tie beam)',
+                        '- windows as A-601, seen from outside: dashed V = operating '
+                        'sash, apex on the hinge side (awning: hinged at the head); '
+                        'arrows = sliding sash; no marks = fixed',
                         '- green: dimensions (from FF)'])]
 
 

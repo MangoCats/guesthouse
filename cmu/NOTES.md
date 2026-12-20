@@ -94,10 +94,10 @@ liner in a pre-sloped slab recess, polished to match. Plan for it:
 - no curing compound that blocks the densifier.
 
 ### Finished floor height
-The finished floor (FF) is 5"–7" above the adjacent finished grade. Paved
-landings outside D1 and D2 sit about 4" below FF and slope away at 1/4" per
-ft. IFP S100 note 7 (16"–24") does not apply. Details are in the answer
-further down.
+The finished floor (FF) is **at least 6" above the adjacent finished
+grade** (revised from 5"–7"). Paved landings outside D1 and D2 sit about 4"
+below FF and slope away at 1/4" per ft. IFP S100 note 7 (16"–24") does not
+apply. Details are in the answer further down.
 
 ---
 
@@ -323,7 +323,8 @@ As of 2026-12-19 (2), the shower edge (the start of the slope) meets the
 bath / bedroom wall **flush with the barn door's N jamb**, and the door hangs
 on the bedroom side. Do these (A-501):
 
-- (a) aim the showerhead or hand shower on the NE wall E-W, away from the door;
+- (a) put the showerhead or hand shower on the N frame wall (P-MB-N), aimed
+  S, away from the door (P-101: the NE wall is block);
 - (b) add a 34"–36" fixed glass panel on the shower edge;
 - (c) slope the polished bath floor 1/8"/ft back to the shower, with a 1/4"
   beveled threshold at the barn door.
@@ -397,20 +398,21 @@ Feasible, with these cautions:
   drain if the chosen unit needs one (HRVs do, most ERVs do not). Duct OA
   and EA with insulated, vapor-retarded flex or rigid duct (M-101).
 
-### Floor height: 16"–24" (IFP) replaced by 5"–7"
+### Floor height: 16"–24" (IFP) replaced by 6" min.
 The 16"–24" came only from **IFP S100 general note 7**, which is not to be
-relied on. The owner's target is **FF 5"–7" above finished grade**, with
+relied on. The owner's target is **FF at least 6" above finished grade**
+(first 5"–7", raised to 6"+ on 2026-12-19), with
 paved surfaces outside the doors about 4" below FF, sloping away at 1/4"
 per ft. That works if these are met:
 
 - **Termites and foam (FBC-R R318.4).** All of Florida is a "very heavy"
   termite area, so the exterior EPS must stop at least 6" above exposed
-  earth. With grade 6"–7" below FF, the foam and its weep screed can stop at
-  about floor level. If grade comes up to FF − 5", stop the foam 1" above
-  FF. Below the foam, a cementitious finish (under 5/8") goes directly on
-  the slab edge. Keep the termite inspection gap visible.
+  earth. With grade 6" or more below FF, the foam and its weep screed can
+  stop at floor level everywhere. Below the foam, a cementitious finish
+  (under 5/8") goes directly on the slab edge. Keep the termite inspection
+  gap visible.
 - **Stucco weep screed (R703.7.2.1):** 4" above earth, 2" above paving. Both
-  are met at FF − 1" with grade at FF − 5" or lower and paving at FF − 4".
+  are met at FF − 1" with grade at FF − 6" or lower and paving at FF − 4".
 - **Drainage (R401.3):** soil falls 6" in the first 10 ft. Paving within
   10 ft slopes at least 2% away; 1/4" per ft is 2.1%.
 - **Door landings.** D1 (the required egress door) swings in, so a landing
@@ -419,7 +421,7 @@ per ft. That works if these are met:
   passes at both. It also keeps wind-driven rain out, at the cost of one
   step at each door.
 - **Flood zone.** Still check the FEMA FIRM panel. If the site is in a
-  mapped flood zone, BFE + 1 ft governs over 5"–7" (R322).
+  mapped flood zone, BFE + 1 ft governs over the 6" (R322).
 
 ### King bed: what said 13 3/4" each side?
 A stale figure in `README.md`, from an earlier bed position. It was not
@@ -525,9 +527,11 @@ to 12" below the ceiling. The catch is the roof: a 2:12 ceiling is "sloped"
 of the high side**.
 
 - **Bedroom:** the frame wall P-LV-BR is its high side. Wall-mounted at s
-  130 (above the strip, about 7 ft from the head): **OK.**
-- **Office:** the frame wall P-OFF-N is its high side. Wall-mounted, 40"
-  from the head: **OK.**
+  95, between the two living-wall receptacles, 47" past the head's edge:
+  **OK.**
+- **Office:** the frame wall P-OFF-N is its high side. Wall-mounted just W
+  of the door, 36"+ from the head's edge (the head moved to the E end of the
+  wall, 2026-12-19): **OK.**
 - **Living:** its frame walls (P-LV-BR, P-HB-E) are on the **low** side, so
   a frame-wall mount does not meet the sloped-ceiling rule. **Put it on the
   N block wall,** high, near the NE corner, about 14 ft from the bedroom door
@@ -562,9 +566,10 @@ Done on M-102:
   P-LV-BR junction, then through a sleeve at 8'-4" AFF into the bedroom cove
   box (the LED ledge, E-102).
   - LS-1 is about 22 ft and LS-2 about 26 ft.
-  - **LS-3 to the office is about 50 ft.** That is near the limit of many
-    9k units (50–65 ft). Check the chosen model. An ODU on the S or OE wall
-    would cut it to about 15 ft if that becomes an issue.
+  - **LS-3 to the office is about 48 ft** (the office head now sits at the E
+    end of P-OFF-N). That is near the limit of many 9k units (50–65 ft).
+    Check the chosen model. An ODU on the S or OE wall would cut it to
+    about 15 ft if that becomes an issue.
 - **Power:** three 240 V circuits, a disconnect at each unit, and one
   service GFCI between ODU-2 and ODU-1.
 
@@ -577,26 +582,190 @@ Done on E-101. The receptacles are:
 - two on the laundry-wall cabinet.
 
 Circuits K-A, K-B and K-C (2 / 4 / 6) carry two receptacles each, and
-neighbours are on different circuits. The panel grows to 30 spaces (24
-used), 125 A assumed.
+neighbours are on different circuits. The panel is 30 spaces (28 used
+after the office / bedroom split, 27 and 29 spare), 125 A assumed.
 
 ### Lighting
-Done on E-102:
+Done on E-102 (revised 2026-12-19):
 
-- **Up-facing LED strips at 9'-0" AFF** on the kitchen W wall and the living
-  E wall, each in an aluminum channel on a 7" cove ledge.
-  - The kitchen strip breaks at HW4.
-  - The ceiling above the strip is 1'-1" (kitchen S end) to 3'-10" (living
-    N end).
-- **Bedroom strip** on the bedroom face of P-LV-BR, 1'-0" below the ceiling,
-  rising with the roof (9'-4 3/4" to 10'-1" AFF).
-  - It stops short of the bedroom mini-split head, which occupies that
-    height over the door.
-  - Its cove box also hides the line sets.
-- **Other fixtures, first pass:** a kitchen pendant, surface lights in the
-  office, laundry, half bath, master bath and closet, a wet-rated shower
-  light, vanity lights, and exterior lights at D1 and D2. Switches are at
-  the doors, with 3-ways for the great-room strips.
+- **Every LED strip 1'-0" below the ceiling,** following the 2:12 roof:
+  kitchen W wall (9'-1" to 11'-5" AFF), living E wall (11'-10" to 10'-2"),
+  and the bedroom face of P-LV-BR (9'-5" to 10'-1"). Aluminum channel on a
+  7" cove ledge (block walls) or the line-set cove box (bedroom).
+  - The kitchen strip has one gap, 2" each side of the range-hood sleeve
+    (the strip would cross the duct at about 10'-3"). It runs on over HW4,
+    2-1/2" to 6-1/2" above its head, the ledge anchored to the tie beam.
+  - The bedroom strip stops short of the bedroom mini-split head.
+- **No ceiling fixtures:** nothing cuts the SIP's MgO face. Every fixture is
+  on an interior frame wall: Lc over the laundry-wall cabinet (the kitchen
+  table pendant is dropped), Lf office, Lh laundry, Vi half bath vanity, Lj
+  master bath (bath wall), Wk wet-rated over the shower trench on the
+  shower's N frame wall, Ll closet (over the mullion).
+- **Exceptions:** the code-required lights at D1 and D2 (Xd, Xg) are on
+  the CMU outside, on mounting blocks through the foam / stucco. The master
+  bath lav sits on the CMU pier; any mirror light there is plug-in or an
+  owner option (a box cored in the block).
+
+## Answers to the 2026-12-19 questions (round 3)
+
+### Office smoke alarm closer to the door?
+There was one reason not to: the office mini-split head sat **directly over
+the door** (P-OFF-N s 37–83). NFPA 72 keeps smoke alarms at least 36" from
+forced-air supply and return openings, measured to the nearest edge, and a
+ductless head is both. Moving the alarm toward the door moved it toward the
+head; even the old spot was only about 17" from the head's edge.
+
+Fixed on E-101 / M-102: the office head moved to the **E end** of P-OFF-N
+(s 67–113, 6" off the half bath wall), and the alarm now sits **just W of
+the door**, 36"+ from the head's edge. The W end stays clear for the T-1
+transfer grille (M-101). LS-3 got shorter (about 48 ft).
+
+### Master bath: minimum step down at a level lip under the barn door
+Incidental spray reaches the doorway as droplets and a thin film, roughly
+1/16"–1/8" deep before it runs. A lip only has to be taller than that film.
+
+- **1/4" is the reasonable minimum.** It holds back incidental spray and
+  drips, and it is the most ADA allows as a plain vertical edge (ADA 303.2).
+- **1/2" with a 1:2 bevel is the better choice:** twice the margin, and
+  still within ADA 303.3 (beveled, up to 1/2"). Anything taller is a step
+  (trip hazard; a ramp if accessibility is ever wanted).
+- **The lip is level along the door line; the bath floor still falls** 1/8"
+  per ft toward the shower, so water that gets past the shower edge runs
+  away from the lip, not along it.
+- A lip does not contain a flood from a blocked drain. The trench, its trap
+  primer and the slope do that job.
+- In polished concrete, form the lip in the pour (screed rail at the door
+  line) and protect the edge: a stainless or aluminum transition profile
+  set in the pour resists chipping better than a polished arris.
+
+### A-501: slope the slab bottom instead of the stair step?
+**Yes, done on A-501 section 2.** The stair step under the recess edge was
+worse than it looked: the slab's re-entrant top corner (the recess step)
+sat right over the bottom's outside corner, leaving a **2" neck** of
+concrete there, the place a crack starts. The section now holds the recess
+depth for 2-3/16" past the edge line, then rises at 45 deg to the normal 4"
+bottom. That keeps 4" minimum around the corner, is easy to shape in the
+fill (a sloped cut, not a vertical one that sloughs), and the vapor
+retarder lies over it without a sharp fold to tear.
+
+### The sloped liner under polished concrete: pros, cons, regulation
+**What it is:** the slab recess is pre-sloped, a PVC liner goes on it, and
+a 2"+ concrete topping is placed and polished over the liner. Water that
+soaks through the topping runs on the liner to the drain's weep holes.
+
+**Pros**
+
+- One continuous polished-concrete floor, the look the owner wants, with
+  no tile or grout.
+- Real waterproofing below the finish, which the polished slab alone does
+  not give.
+- No curb; the liner and slope do the containment.
+
+**Cons**
+
+- **The topping is an unbonded overlay.** It needs 2" minimum (2-1/2"–3"
+  is safer), fiber or mesh, and careful curing; it can curl and crack.
+- **It will not match the main slab.** A thin topping polishes to a
+  different aggregate exposure and color. Plan it as a deliberate contrast,
+  or test panels first.
+- **Slip resistance.** A high polish is slick when wet. Hone the shower
+  floor (do not polish it to a gloss) and use a slip-resistant sealer;
+  target a wet DCOF of 0.42+ (ANSI A326.3).
+- **Concrete is porous even when sealed.** Water sits on the liner; weep
+  holes must stay open (pea gravel or a weep protector at the drain). Reseal
+  every year or two.
+- **Repair is destructive:** a liner leak means breaking out the topping.
+
+**Regulation**
+
+- FBC-P 417.5.2 requires a lined floor under a built-in-place shower (only
+  prefabricated receptors are exempt), with listed liner materials (PVC,
+  CPE or a listed liquid membrane), sloped 1/4" per ft to the weep holes,
+  and turned up 2" above the finished threshold. A curbless shower has no
+  threshold: the turn-up at the edge is an **alternate method the plumbing
+  inspector has to accept** (FBC 104.11).
+- The liner gets its own inspection and a 24 h flood test before the
+  topping goes on. Schedule it.
+- FBC-R R307.2 wants nonabsorbent shower floors. Sealed polished concrete
+  is arguably that, but it is the inspector's call. Have the sealer's data
+  sheet ready.
+- The trench drain must be designed for a liner (a clamping ring or a
+  bonding flange with weep holes); a plain topping drain is not acceptable.
+- **Alternative:** a bonded liquid membrane (ANSI A118.10) on the pre-slope
+  under a bonded topping. It is thinner and fixes the overlay, but the
+  topping must then be bonded and the membrane listed for it. Ask the drain
+  and membrane makers for a system.
+
+### Elevation window types (A-200 to A-204)
+Fixed. The elevations now draw each window as A-601 does: twin casement
+W2-BR with both sashes hinged outboard, fixed single-lite W2-LV, W1 as
+fixed / slide / slide / fixed with arrows, awning marks on HW1–HW4 and W3-K,
+casements at W3-OW and W3-MB. The legend explains the marks.
+
+### Half bath door
+Moved 5-3/4" west: the east end of its rough opening (opening + 3/4") now
+lines up with the front of the 28" elongated toilet. The laundry-wall
+cabinet is shortened to 64" so the door casing clears it.
+
+### P-101: water supply and hot-water recirculation
+New sheet. The 3/4" hot trunk runs under the slab from the water heater
+past the kitchen sink (DW off its hot stop), the washer box and half bath
+lav (back to back in one stud bay), the shower valve (and the optional
+exterior shower), and ends at the master bath lav. A 1/2" dedicated return
+runs back to a pump and check valve at the water heater (loop about 85 ft).
+Demand activation (buttons at the kitchen sink and master bath lav) meets
+FBC-EC R403.5.1.1 and uses the least energy. All runs are under the slab in
+continuous lengths; risers come up in frame walls or under casework. The
+shower valve moved to the shower's N frame wall (P-MB-N), aimed S, away
+from the barn door, because the NE wall is block.
+
+### Sheet set ordering and missing sheets
+**Ordering.** The set follows the US National CAD Standard order: G, then
+(missing) C and S, then A, P, M, E. Within A, the NCS series are A-1 plans,
+A-2 elevations, A-3 sections, A-4 enlarged plans / interior elevations,
+A-5 details, A-6 schedules. Notes:
+
+- A-502 (grab-bar blocking, bath wall elevations) is an A-4 sheet; A-501
+  (shower) fits A-5. Renumber A-502 to A-401.
+- A-200 (all four elevations) duplicates A-201–A-204; fine as a key sheet,
+  but A-200 is not a usual number. Use A-201 for it and shift, or drop it.
+- The footing content on A-102 and the roof panel specification on A-103
+  are structural. They belong on S sheets sealed by the EOR.
+- The supplements A-104 (furnished plan) and A-105 (stake distances) sit
+  out of sequence. Move them to an unnumbered reference section (X-1, X-2)
+  or leave them out of the permit set; stake distances belong with the site
+  plan or survey.
+
+**Sheets a COJ residential permit / bid package normally also has:**
+
+- **Site plan** (C-101 or A-001), from the survey: property lines,
+  setbacks, the main house and distance between buildings, utilities (water,
+  sewer or septic, electric feeder route), driveway and fire access,
+  impervious area, flood zone and FIRM panel, grading and drainage arrows.
+- **General notes / design criteria** (G-002): the wind design data FBC
+  requires on the drawings (Vult, risk category, exposure, enclosure,
+  components-and-cladding pressures), termite protection (R318), and the
+  **product approval list** (Florida Product Approval numbers for windows,
+  doors, roof panels, roofing, stucco and foam).
+- **Structural** (S-001 notes, S-101 foundation plan, S-201 roof framing /
+  panel layout with the aluminum notch beam, S-501 details: footings,
+  bearing wall, lintels, tie beam, vertical reinforcing, uplift
+  connections), sealed.
+- **Building / wall section** (A-301): slab, footing, CMU, foam, stucco,
+  tie beam, panel connection and overhang in one cut. Plan reviewers expect
+  at least one.
+- **Plumbing DWV riser / isometric** (P-201).
+- **Electrical riser and load calculation** (on E-101 or E-001).
+- **Energy compliance** (FBC-EC Form R405 or prescriptive R402) and Manual
+  J / S / D: submittals rather than sheets.
+- An interior door and room finish schedule (the bid package needs it more
+  than the permit).
+
+**A suggested order:** G-001 cover, G-002 notes / criteria / approvals,
+C-101 site plan, S-001 to S-501, A-101 floor plan, A-102 masonry courses,
+A-103 roof plan, A-201 to A-205 elevations, A-301 wall section, A-401
+enlarged baths, A-501 details, A-601 schedules, P-101 / P-201, M-101 /
+M-102, E-101 / E-102, then the reference sheets.
 
 ---
 
@@ -611,8 +780,15 @@ Done on E-102:
   geotech (presumptive 1,500 psf).
 - Range-vent sleeve in the tie beam (EOR).
 - Recessed lintels: precast or cast in place. Curved-wall forming.
-- FEMA FIRM check (flood zone could override FF 5"–7").
+- FEMA FIRM check (flood zone could override FF 6" min.).
 - Curbless shower liner detail: AHJ acceptance (A-501).
 - Condensate to the shower trap-primer tap: COJ plumbing acceptance.
-- Manual J / S for the three mini-splits; check LS-3 against the maker's
-  maximum length. ERV model selection and balancing.
+- Manual J / S for the three mini-splits; check LS-3 (~48 ft) against the
+  maker's maximum length. ERV model selection and balancing.
+- Sloped liner under the polished topping: plumbing inspector to accept the
+  liner method, the curbless 2" turn-up, and the sealed concrete as the
+  "nonabsorbent" shower floor (R307.2).
+- Master bath step-down at the barn door: 1/4" vs 1/2" beveled (owner).
+- P-101: water service source and size from the main house; DWV plan.
+- Site plan, wall section, structural (S) sheets, product approval list
+  and energy forms still to come (see the sheet set review).

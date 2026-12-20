@@ -1671,3 +1671,43 @@ def test_dec19_mep_and_shower_geometry():
     assert hb - (design.MB_Y + design.T6 / 2) >= 15
     assert (design.KIT_Y - design.T6 / 2) - hb >= 15
     assert max(gs.ls_lengths(m).values()) < 65
+
+
+def test_dec19b_doors_alarms_lights_plumbing(tmp_path):
+    """Half bath door RO east end on the toilet front; smoke alarms >= 36"
+    from each head's EDGE and clear of receptacles; office / bedroom on two
+    circuits each, one of each on the shared wall; strips 1'-0" below the
+    ceiling; fixtures only on frame walls; P-101 in the set after A-601."""
+    import gen_sheets as gs
+    import gen_furnish as gf
+    m = Model(design)
+    d0, d1 = sorted(gf.part_by_id('P-KIT-S').doors)[1]
+    ro_e = 8 + d1 + design.DOOR_RO_EXTRA / 2
+    assert ro_e == pytest.approx(226.25 - design.T6 / 2 - design.TOILET_D)
+    # alarm-to-head clearance, edge to edge along the same wall
+    off = next(s for (k, pid, s, _sd), _t in gs.MEP_ALARMS if k == 'part' and pid == 'P-OFF-N')
+    assert (design.OFFICE_HEAD_S - 23) - (off + 2.5) >= 36
+    br = next(s for (k, pid, s, _sd), _t in gs.MEP_ALARMS if k == 'part' and pid == 'P-LV-BR')
+    assert br - 2.5 - (22.8 + 23) >= 36
+    for spec, _t in gs.MEP_ALARMS:                     # no receptacle under an alarm
+        p, _n = gs.where(m, spec)
+        for rs, _c, _k in [r for r in gs.MEP_RECEPT if r[0][0] != 'ext']:
+            assert math.dist(p, gs.where(m, rs)[0]) > 12, (spec, rs)
+    for rec, walls in ((gs.OFFICE_RECEPT, ('P-OFF-N', 'S')),
+                       (gs.BEDROOM_RECEPT, ('P-LV-BR',))):
+        cs = [c for _w, c in rec]
+        assert len(set(cs)) == 2 and all(cs.count(c) == 2 for c in set(cs))
+        for wl in walls:
+            on = {c for w, c in rec if w[1] == wl}
+            assert len(on) == 2, (wl, on)
+    assert all(w[0] == 'part' for w, _c in gs.BEDROOM_RECEPT)
+    for name, wall, s0, s1, zf in gs.strip_runs(m):
+        for s in (s0, s1):
+            c = (m.tie_top(m.pt(wall, s, m.t_in)) if wall in m.geo else
+                 m.tie_top(gf.part_at(gf.part_by_id(wall), s)[0]))
+            assert c - zf(s) == pytest.approx(gs.STRIP_DROP)
+    assert all(spec[0] == 'part' for spec, _t in gs.WALL_LIGHTS)
+    nos = [n for n, _t in gs.SHEETS]
+    assert nos.index('P-101') == nos.index('A-601') + 1
+    L = gs.plumb_lines(m)
+    assert L['H'][-1] == L['pts']['lav_mb']             # the loop ends at the MB lav

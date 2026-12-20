@@ -882,7 +882,8 @@ def write_set(m, path):
     """All ANSI C drawing sheets as pages of one PDF, in sheet order
     (gen_sheets.SHEETS): G-001 cover, A-101 rooms plan, A-102 course 2 +
     footing, A-103 roof plan, A-200 elevations (all four), A-201..A-204,
-    A-501 shower, A-502 grab-bar blocking, A-601 schedule, M-101 ERV, M-102
+    A-501 shower, A-502 grab-bar blocking, A-601 schedule, P-101 water supply,
+    M-101 ERV, M-102
     mini-split, E-101 electrical, E-102 lighting; then the furnished plan A-104 as
     "Supplement 1" and the stake tape distances A-105 as "Supplement 2"
     (both outside the n OF N numbering)."""
@@ -897,7 +898,7 @@ def write_set(m, path):
     write_roof_sheet(m, doc, of(4))
     gen_elev.write_ansic(m, doc, lambda i: of(i + 5))
     for i, w in enumerate((gs.write_shower, gs.write_grab_bars, gs.write_schedule,
-                           gs.write_erv, gs.write_minisplit, gs.write_electrical,
+                           gs.write_plumbing, gs.write_erv, gs.write_minisplit, gs.write_electrical,
                            gs.write_lighting)):
         sheets.append(w(m, doc, of(10 + i)))
     for sh in sheets:                   # strip notes that did not fit were placed

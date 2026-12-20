@@ -312,6 +312,18 @@ WALL_ITEMS = [
 # finished thickness: 2x6 / 2x4 studs + PLY_T plywood each face
 T6, T4 = 5.5 + 2 * PLY_T, 3.5 + 2 * PLY_T
 KIT_Y = 149.25                       # kitchen / laundry N wall
+# half bath door (Dec 19, 2): the east end of its rough opening lines up with
+# the front of the elongated toilet on P-HB-E (TOILET_D from the plywood
+# face).  Interior door openings are drawn at leaf + 1"; a prehung 36" unit's
+# rough opening is DOOR_RO_EXTRA wider (3/4" each side).
+TOILET_D = 28.0                      # elongated toilet, tank back to bowl front
+DOOR_RO_EXTRA = 1.5
+# office mini-split head centre on P-OFF-N: at its E end, 6" off the half bath
+# wall (s 0-119.5), clear of the T-1 transfer grille at the W end; the office
+# smoke alarm goes W of the door, >= 36" from it (NFPA 72)
+OFFICE_HEAD_S = 90.0
+HB_DOOR_RO_E = 226.25 - T6 / 2 - TOILET_D          # x of the RO east end
+HB_DOOR = (HB_DOOR_RO_E - DOOR_RO_EXTRA / 2 - 8 - 37, HB_DOOR_RO_E - DOOR_RO_EXTRA / 2 - 8)
 # master bath N wall (half bath / master bath): 107.75 -> 108.75 (Dec 19,
 # 1" north).  The bath / bedroom leg keeps its line (60 deg off plan E,
 # parallel to E) and its barn door keeps its place on the ground.
@@ -336,7 +348,7 @@ PARTITIONS = [
     Partition('P-HALL-E', [(130.75, 96), (130.75, KIT_Y - T6 / 2)], T6, status='changed',
               note='starts at notch wall interior face, now 2" further north'),
     Partition('P-KIT-S', [(8, KIT_Y), (KIT_E, KIT_Y)], T6,
-              doors=[(41.5, 78.5), (155, 192)], note='kitchen / laundry, half bath'),
+              doors=[(41.5, 78.5), HB_DOOR], note='kitchen / laundry, half bath'),
     Partition('P-HB-E', [(226.25, MB_Y + T6 / 2), (226.25, KIT_Y - T6 / 2)], T6,
               status='changed',
               note='half bath east wall, +4" east'),
@@ -493,7 +505,10 @@ FIXTURES = [
            at=('xy', KIT_TABLE[0] + KIT_CHAIR_R * math.cos(math.radians(h)),
                KIT_TABLE[1] + KIT_CHAIR_R * math.sin(math.radians(h))))
       for h in (45, 135, 225, 315)],
-    dict(kind='cab', at=('part', 'P-KIT-S', 114.5, 'L'), w=67, d=18),
+    # cabinet counter: W end fixed (s 81), E end 3-1/2" short of the half bath
+    # door RO so the door casing clears it
+    dict(kind='cab', at=('part', 'P-KIT-S', (81 + HB_DOOR[0] - DOOR_RO_EXTRA / 2 - 3.5) / 2, 'L'),
+         w=HB_DOOR[0] - DOOR_RO_EXTRA / 2 - 3.5 - 81, d=18),
     # living
     # sofa: IKEA Stockholm 3-seat, 83 1/8" W x 34 5/8" D, seat 62 1/4" W x
     # 23 1/4" D; faces square to the E wall (front heading 30, its long side
@@ -530,7 +545,8 @@ FIXTURES = [
     # P-LV-BR: centre 22.80)
     dict(kind='ms', at=('part', 'P-LV-BR', 22.8, 'L'), w=46, d=9),
     dict(kind='ms', at=('part', 'P-LV-BR', 22.8, 'R'), w=46, d=9),
-    dict(kind='ms', at=('part', 'P-OFF-N', 60, 'R'), w=46, d=9),
+    # office head at the E end of P-OFF-N (OFFICE_HEAD_S)
+    dict(kind='ms', at=('part', 'P-OFF-N', OFFICE_HEAD_S, 'R'), w=46, d=9),
     # bedroom: king sleigh bed (frame overall KING_BED_W x KING_BED_L, 76 x 80
     # mattress), head on the living wall, its west side 2" east of the
     # bedroom door's east jamb (41.3" along P-LV-BR; E wall face at 153.8")
@@ -543,7 +559,7 @@ FIXTURES = [
     dict(kind='washer', at=('part', 'P-HALL-E', 32, 'L'), w=26, d=27, label='W'),
     # half bath
     dict(kind='lav', at=('part', 'P-HALL-E', 32, 'R'), w=20, d=17),
-    dict(kind='toilet', at=('part', 'P-HB-E', 18, 'L'), w=19, d=28),
+    dict(kind='toilet', at=('part', 'P-HB-E', 18, 'L'), w=19, d=TOILET_D),
     # master bath: curbless shower in the north end (edge line from the NE
     # face to the bath / bedroom wall, as A700), lav on BD's 40" pier,
     # toilet on S2: centre 18" from the bath face of the bath / closet wall
@@ -557,7 +573,7 @@ FIXTURES = [
                      east=('P-MB-N', 2, 'R')),
          label='SHOWER', label_at=(234, 78)),
     dict(kind='lav', at=('run', 'BD', BD_LEN - 20), w=22, d=18),   # mid 40" pier
-    dict(kind='toilet', at=('run', 'S2', MB_TOILET_S, MB_TOILET_GAP), w=19, d=28),
+    dict(kind='toilet', at=('run', 'S2', MB_TOILET_S, MB_TOILET_GAP), w=19, d=TOILET_D),
     # office
     dict(kind='desk', at=('run', 'S', 68), w=84, d=30),
     dict(kind='deskchair', at=('xy', 68, 52), face=-90, w=24, d=24),
