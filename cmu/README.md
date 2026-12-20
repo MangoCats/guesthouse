@@ -461,3 +461,4 @@ other within ±0.05", but some A100 dimension strings don't match:
 | (2026-12-20, 16) Receptacle 25 on P-HB-E made a 4-gang (four duplexes) | **applied** — `HB_REC_W/D`, `RECEPT_KIND`, receptacle kind '4g' ("25 4G" on E-101); E-101 note and legend |
 | (2026-12-20, 17) All office receptacles 4-gang | **applied** — `RECEPT_KIND` covers `OFFICE_RECEPT`; E-101 office note (split = top half of each duplex; S-wall masonry boxes) |
 | (2026-12-20, 18) Septic tank and drainfield in the SW corner on C-101 | **applied** — `gen_site.py` `SEPTIC_*`, `septic_facts`; 900 gal tank, six 3' trenches (188 SF), 5' setbacks; area table and notes; alternative layout in NOTES |
+| (2026-12-20, 19) Septic redesigned: trenches parallel to the 275.08' line, ATU tank | **applied** — `SEPTIC_ROWS` / `SEPTIC_TANK_ST` in the W-line frame (`septic_frame`, `Placement.inv`); Jet J-500CF in AA Precast 16-065-J05-C4; 3 trenches, 202.5 SF; tank sizes and setbacks researched (NOTES) |

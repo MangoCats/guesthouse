@@ -1703,65 +1703,89 @@ tags them "4G".
 ## Septic system (OSTDS), SW corner (C-101)
 
 Placed within the limits you set: nothing east of the W wall stucco line
-extended, nothing north of the building's SW corner, and the 62-6.005
-setbacks. Values below are from `gen_site.py` (`SEPTIC_*`, `septic_facts`).
+extended, nothing north of the building's SW corner. Values below are from
+`gen_site.py` (`SEPTIC_*`, `septic_facts`). Rule text is 62-6 F.A.C. as
+amended effective 6/8/2026 unless noted.
 
+### As drawn (redesign, trenches parallel to the 275.08' W line)
 - **Design flow:** 200 gpd (62-6.008 Table I: 2 bedrooms counting the office,
   or 751-1,200 SF; the footprint is 925.7 SF to stucco).
-- **Tank:** 900 gal minimum effective capacity (Table II, 0-200 gpd), precast
-  concrete, two compartments, the first at least 2/3. Liquid depth 40" to 84"
-  (62-6.013); 62-6.013 sets no length-to-width ratio. The drawn outline
-  (5'-4" x 9'-6") is generous: at 40" liquid that tank holds more than 900 gal.
-- **Drainfield as drawn:** six standard trenches 3'-0" wide with 2'-0" between
-  sidewalls (62-6.014 allows 24" for trenches wider than 12"), running E-W in
-  the plan grid. 188.25 SF of trench bottom. Tank to trench 1'-9" (no rule
-  found; the designer confirms).
-- **Setbacks drawn:** 5.0' to the 216.73' S line, 5.0' to the 275.08' W line,
-  5.0' to the footing. The survey's 1-1/4" well (on the 216.73' line, 29.2'
-  from the SE corner) is about 187' away; 75' is required for a private
-  potable well. Neighbours' wells, swales (15' from design high water) and
-  the water service (10', or sleeved) still need checking.
-- **Sizing (62-6.008 Table III loading; 62-6.012 / 62-6.028 credits):**
+- **Treatment:** aerobic treatment unit (ATU), basis Jet J-500CF (NSF 245)
+  in AA Precast (Jacksonville) concrete tank 16-065-J05-C4: 1,167 gal
+  effective, 60" x 120-3/8" top exterior (DEP ATU tank list, 9/24/2026). The
+  list names no separate pretreatment tank for the J-500CF (it does for the
+  J-1000CF and larger). Or equal. An ATU needs an operating permit and a
+  maintenance contract.
+- **Drainfield:** three trenches 3'-0" wide, 2'-0" between sidewalls
+  (62-6.014: 24" for trenches wider than 12"), parallel to the W line:
+  30'-6", 27'-9" and 9'-3" long, 202.5 SF of bottom. The ATU sits at the
+  north end of the inner row, 1'-11" clear of the trenches, with its inlet
+  near the building's SW corner and its outlet to a distribution box.
+- **Setbacks drawn:** 5.0' to the 216.73' S line, 5.1' to the 275.08' W line,
+  5.1' to the footing.
+- **Sizing:** the drawn 202.5 SF meets the ATU credit in slightly limited
+  soil (187.5 SF) and a 40% PBTS credit in moderately limited soil
+  (184.6 SF); it does not meet PBTS 30% in moderately limited soil
+  (215.4 SF). Only one credit applies (62-6.008).
 
   | Soil | conventional | ATU 25% | PBTS 30% | PBTS 40% |
   |---|---|---|---|---|
   | slightly limited (sand, 0.80 gpd/SF) | 250 | 187.5 | 175 | 150 |
   | moderately limited (0.65 gpd/SF) | 308 | n/a | 215 | 185 |
 
-  **A conventional system does not fit within these limits.** The drawn
-  188 SF needs a treatment-unit credit: an ATU in slightly limited soil, or
-  a PBTS. Only one credit applies (62-6.008).
-- **Before design:** soil evaluation for texture (loading) and the seasonal
-  high water table; trench bottom 24" min above it. If the water table is
-  high, a mound or filled system needs 4' shoulders and will not fit here.
-  Confirm JEA central sewer is not available (F.S. 381.00655). Design and
-  permit by a licensed contractor or engineer through DOH-Duval / FDEP.
+### Why not a conventional septic tank and drainfield
+A conventional field needs 250 SF (sand) to 308 SF. Even with no tank in
+the corner, three parallel trenches reach only 249.75 SF. With a septic tank
+in the corner (tanks from DEP's HS20 concrete list, 10/9/2026; exterior
+width x length):
 
-### Alternative: trenches parallel to the 275.08' W line
-
-With the trenches turned to run along the W property line (about 17 deg off
-the plan grid) the same corner holds three long trenches instead of six
-short ones:
-
-| Tank (outside plan) | Liquid depth for 900 gal | Trench bottom |
+| Tank | Gallons, liquid depth | Trench bottom left |
 |---|---|---|
-| none (tank elsewhere) | | 249.75 SF (30'-6", 27'-9", 25'-0") |
-| 5'-4" x 9'-6" (as drawn now) | 33" (deeper to reach 40") | 201 SF |
-| 4'-6" x 8'-6" | about 45" | 217.5 SF |
-| 4'-0" x 7'-6" | about 59" | 220.5 SF |
+| 54" x 84" (13-094-52, Medley; smallest listed 900 gal) | 900, 61.5" | 222 SF |
+| 48" x 136" (16-065-04, AA Precast, Jacksonville) | 1,101, 40" | 208.5 SF |
+| 66" x 96" (13-045-31; typical 900 gal) | 900, 51" | 205.5 SF |
+| 60" x 108" (13-094-53; typical 1,050 gal) | 1,050, 55.5" | 205.5 SF |
 
-- The narrow tank sits at the north end of the third (easternmost) trench,
-  right at the building's SW corner, so the building sewer is short.
-- 217.5 SF meets the ATU credit in sand with margin, and PBTS 30% even in
-  moderately limited soil (215 SF). Three long trenches also distribute more
-  evenly than six short ones.
-- No length-to-width limit applies, so a 4'-6" x 8'-6" tank is a compliant
-  shape if a Florida-approved model exists at that size (check the DEP
-  approved tank list); two single-compartment tanks in series (2/3 + 1/3)
-  are also allowed.
-- If the tank could sit just north of the SW corner beside the office W wall
-  (outside your current limit), the three trenches reach about 250 SF, the
-  conventional minimum in sand.
+None reaches 250, and a plain septic tank earns no drainfield credit, so a
+treatment unit is needed anyway. A single-tank ATU replaces the septic
+tank. A smaller ATU tank (AquaKlear AK500C in Florida Septic tank
+01-011-AK5-C4, 50" x 89-1/2", 640 gal) would leave 220.5 SF, enough for PBTS
+30% in moderately limited soil, but its listing doesn't confirm whether it
+needs a pretreatment tank, and its maker is in Hawthorne.
+
+Common tank sizes: the HS20 list's 900 gal concrete tanks are 54"x84",
+66"x96" and 70"x97"; 1,050 gal tanks are 60"x108", 66"x110", 70"x103",
+66"x114" and 66"x123". DEP's lists online are only the HS20 (traffic-rated)
+and ATU tank lists; the full approved-tank list was not available.
+
+### Setbacks (62-6.005, effective 6/8/2026)
+- 5' from property lines (tank and drainfield alike); the exceptions are
+  lines on utility easements without underground utilities, and recorded
+  shared-system easements. Effluent lines of Sch 40 PVC: 2'.
+- 5' from building foundations and pool walls; nothing under buildings, and
+  no drainfield under sidewalks, decks or patios.
+- Private potable well 75'; public wells 100' / 200'; non-potable well 50'.
+  The survey's 1-1/4" well (on the 216.73' line, 29.2' from the SE corner)
+  is about 187' away. **Neighbours' wells within 75' of the drainfield
+  would block this location; check both adjoining lots.**
+- Potable water lines 10' (or sleeved / Sch 40), never within 24"; lines
+  within 5' not below the absorption surface. Storm sewer 10' (5' min).
+- Surface water 75'; swale, retention and dry-ditch design high water 15';
+  groundwater interceptor drains 15'.
+- Unobstructed area at least 1.5 times the required absorption area,
+  contiguous, in addition to the setbacks; soil between trenches counts.
+  The corner holds about 450 SF less the tank (about 400 SF), against 281 SF
+  for the ATU-credit area.
+- Lot flow: 1,500 gpd/acre with a private well (1,830 gpd for 1.22 ac),
+  2,500 with public water; the residence plus 200 gpd for the ADU must fit.
+- Duval adds no different property-line distance that I found; the permit
+  is through DOH-Duval / FDEP.
+
+### Before design
+Soil evaluation for texture (loading rate) and the seasonal high water
+table; trench bottom 24" min above it. If the water table is high, a mound
+or filled system needs 4' shoulders and will not fit here. Confirm JEA
+central sewer is not available (F.S. 381.00655).
 
 ## Open items (for the EOR / architect)
 
@@ -1773,8 +1797,8 @@ short ones:
 - Bearing-wall thickened slab and headers (S-101); footing and stem per the
   geotech (presumptive 1,500 psf).
 - Range-vent sleeve in the tie beam (EOR).
-- Septic: soil / seasonal high water evaluation, JEA sewer availability, OSTDS
-  design and DOH-Duval permit; choose E-W or W-line-parallel trenches (C-101).
+- Septic: soil / seasonal high water evaluation, neighbours' wells within 75',
+  JEA sewer availability, ATU selection, OSTDS design and DOH-Duval permit (C-101).
 - Recessed lintels: precast or cast in place. Curved-wall forming.
 - FEMA FIRM check (flood zone could override FF 6" min.).
 - Curbless shower liner detail: AHJ acceptance (A-501).

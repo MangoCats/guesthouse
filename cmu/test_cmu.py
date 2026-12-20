@@ -2155,6 +2155,6 @@ def test_dec20_18_septic_sw_corner():
         assert f[k] >= gen_site.SEPTIC_SETBACK, (k, f[k])
     assert f['trench_gap'] >= 2.0 - 1e-9
     assert f['tank_to_trench'] >= 1.75 - 1e-9
-    assert all(x1 > x0 for _y, x0, x1 in gen_site.SEPTIC_TRENCHES)
+    assert all(L >= 5.0 for _t, _s, L in gen_site.SEPTIC_ROWS)
     assert f['area'] >= gen_site.septic_required(0.80, 0.25)
     assert f['area'] < gen_site.septic_required(0.80, 0.0)      # conventional: no
