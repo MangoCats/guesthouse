@@ -947,7 +947,7 @@ every corner-to-corner run is short.
 - S's +3/8" and NT's −3/8" cancel E-W across the notch, so nothing has to
   move. Moving OE 3/8" W (NT 5'-4 3/8", S 11'-3 5/8") would make every joint
   in both exactly 3/8" if the mason prefers. That is a 3/8" stake change at
-  the two OE corners; not done.
+  the two OE corners. **Done 2026-12-20; see "Office east wall 3/8" west" below.**
 
 **2. Masonry openings** (cmu_report.md, "MO actual"):
 - Nominal + 3/8": W3-OW, W3-K, W2-BR, W2-LV, W3-MB, HW2, HW4.
@@ -1240,6 +1240,27 @@ other.
 | Water along the walls | ran N along both walls | water on the W side meets the NE wall and runs N along it to the trench's W end: membrane lap and corner detailing matter more there |
 | Lav | clear of the shower | front corner about 1" over the edge (wall-hung: OK); splash from the lav lands on shower floor, harmless |
 
+## Office east wall 3/8" west (2026-12-20)
+**Applied (owner: yes).**
+- **What moved:** the office east wall (OE) exterior face moved from x 11'-4"
+  to 11'-3 5/8" (`OE_X` in design.py). OE itself is unchanged at 7'-4".
+- **Runs:** NT 5'-4" -> 5'-4 3/8"; S 11'-4" -> 11'-3 5/8". Every head joint
+  in both, in both courses, is now exactly 3/8". S had been spreading +3/8"
+  (about 3/64" per joint, open) and NT -3/8" (1/4"-9/32" joints).
+- **Model:** a corner-to-corner run within one joint of the 8" module keeps
+  its nominal block count; its far corner face takes the difference
+  (`_layout_piece` / `_bodies` in cmu_model.py). No run has a head-joint
+  spread any more.
+- **Stakes:** only K20 (notch NW inside corner) and K21 (office SE corner)
+  move, 3/8" west. Every other corner and the E / S2 closure are unchanged.
+- **Rooms:**
+  - The office E-W and laundry E-W go from 10'-0 1/4" to 9'-11 7/8".
+  - The laundry / half bath wall (P-HALL-E) follows the office face, so it
+    stays flush. The half bath keeps 7'-6", so the half bath / bedroom wall
+    (P-HB-E) and the half bath door also move 3/8" west.
+- **Areas:** interior 812.8 -> 812.6 SF; exterior block face 901.8 -> 901.5
+  SF. The footprint shrinks by about 0.2 SF, still inside RA-26-01.
+
 ## Open items (for the EOR / architect)
 
 - Vult, exposure, debris region; window and door DPs (A-601). W1 OXXO impact
@@ -1269,8 +1290,7 @@ other.
   at the P-LV-BR / E entry. Coordinate the conduit sweep, line-set sleeve and
   footing.
 - Real CMU (modelled 2026-12-20): CIP arcs and pours formed 7-5/8"; window
-  orders to the actual masonry openings (cmu_report.md); optional OE 3/8" W
-  for exact joints in S / NT.
+  orders to the actual masonry openings (cmu_report.md).
 - Site plan (C-101) is on the old survey: a current survey with the ADU
   staked, flood zone / FIRM panel, drainfield and septic setbacks (FDOH) and
   impervious area are still needed. Wall section (A-301), S-001 notes and

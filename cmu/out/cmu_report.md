@@ -8,9 +8,9 @@ Chain closure error: 2.60e-14 in.  Solved lengths: E = 27'-4" (328.000"), S2 = 1
 
 | measured to | area (SF) |
 |---|---|
-| TOTAL, to outside of stucco (2" outside block) | 925.5 |
-| to exterior block face | 901.8 |
-| inside block face (interior, 7 5/8" wall) | 812.8 |
+| TOTAL, to outside of stucco (2" outside block) | 925.3 |
+| to exterior block face | 901.5 |
+| inside block face (interior, 7 5/8" wall) | 812.6 |
 
 Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-out points below are on the block face, not the stucco.
 
@@ -29,9 +29,9 @@ Blocks are actual 7 5/8" x 7 5/8" x 15 5/8" with 3/8" joints on the 8" module. "
 | S2 | South-east wall (bedroom / closet) | 16'-0" | 24.000 | 11/1/0 | 12/0/0 | - | 3/8" |  |
 | BD | Master bath diagonal | 6'-8" | 10.000 | 2/2/0 | 2/2/0 | - | 3/8" | 6'-11 5/16" at 45 deg -> 6'-8" (10 modules) at 141.4 deg (6.4 deg off 45): A6 / A7 R24 with NE 8" west; window and 40" block at the A7 end |
 | NE | Notch east wall (outdoor shower) | 3'-5 3/8" | 5.168 | 3/0/0 | 2/1/0 | 1.34 in | 3/8" | 3'-0" -> 3'-5 3/8": 8" west (K18 / K19), A6 / A7 R24, BD 6'-8" |
-| NT | Notch north wall (half-bath south wall) | 5'-4" | 8.000 | 4/0/0 | 5/0/0 | - | c1 -3/8" / 3 (-1/8" ea); c2 -3/8" / 4 (-3/32" ea) | 5'-8" -> 5'-4" (8 modules): K19 8" west; half bath stays 7'-6" |
+| NT | Notch north wall (half-bath south wall) | 5'-4 3/8" | 8.047 | 4/0/0 | 5/0/0 | - | 3/8" | 5'-8" -> 5'-4" (8 modules): K19 8" west; half bath stays 7'-6"; +3/8" (OE 3/8" W) for 3/8" head joints in real block |
 | OE | Office east wall | 7'-4" | 11.000 | 3/2/0 | 3/0/0 | - | 3/8" | 7'-2" -> 7'-4" (8" module); half-bath shelf 1'-4" -> 1'-2" |
-| S | Office south wall | 11'-4" | 17.000 | 8/0/0 | 8/0/0 | - | c1 +3/8" / 7 (+3/64" ea); c2 +3/8" / 7 (+3/64" ea) |  |
+| S | Office south wall | 11'-3 5/8" | 16.953 | 8/0/0 | 8/0/0 | - | 3/8" | 11'-4" -> 11'-3 5/8": OE 3/8" W for 3/8" head joints in real block |
 
 ## Openings
 
@@ -99,6 +99,6 @@ Relative to `C_SE`. dx = plan east, dy = plan north (sheet axes, not true north)
 | K17 | C:A7 | arc center, R=2'-0" ext. | -20'-0 13/16" | -2'-1 5/16" | -20.0654 | -2.1073 | 20.1757 |
 | K18 | T:A7/NE | tangent point | -22'-0 13/16" | -2'-1 5/16" | -22.0654 | -2.1073 | 22.1658 |
 | K19 | C_N1 | Notch NE inside corner | -22'-0 13/16" | 1'-4 1/16" | -22.0654 | 1.3380 | 22.1059 |
-| K20 | C_N2 | Notch NW inside corner | -27'-4 13/16" | 1'-4 1/16" | -27.3987 | 1.3380 | 27.4314 |
-| K21 | C_OSE | Office SE corner | -27'-4 13/16" | -5'-11 15/16" | -27.3987 | -5.9953 | 28.0470 |
+| K20 | C_N2 | Notch NW inside corner | -27'-5 3/16" | 1'-4 1/16" | -27.4300 | 1.3380 | 27.4626 |
+| K21 | C_OSE | Office SE corner | -27'-5 3/16" | -5'-11 15/16" | -27.4300 | -5.9953 | 28.0775 |
 | K22 | C_SW | SW corner (office) - origin | -38'-8 13/16" | -5'-11 15/16" | -38.7321 | -5.9953 | 39.1933 |

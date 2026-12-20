@@ -682,6 +682,15 @@ class Model:
         anchor_kind = ka if from_start else kb
         far_kind = kb if from_start else ka
         length = s1 - s0
+        # corner-to-corner run set off the 8" module by up to one joint (Dec 20:
+        # S - 3/8", NT + 3/8"): lay the nominal module count, then let the
+        # corner faces take the difference so every head joint is 3/8"
+        dev = 0.0
+        if ka == 'corner' and kb == 'corner' and not split:
+            nom = round(length / MOD) * MOD
+            if TOL < abs(length - nom) <= JOINT + TOL:
+                dev = length - nom
+                length = nom
         if far_kind == 'cip':
             cmu = math.floor((length + TOL) / MOD) * MOD
         else:
@@ -712,24 +721,30 @@ class Model:
             first = False
         units = []
         pos = 0.0
+        n0 = s0 if from_start else s1 - length       # nominal start
         for u in sizes:
             kind = ('full' if abs(u - FULL) < TOL else
                     'half' if abs(u - MOD) < TOL else 'cut')
             if from_start:
-                units.append(Unit(s0 + pos, s0 + pos + u, kind))
+                units.append(Unit(n0 + pos, n0 + pos + u, kind))
             else:
                 units.append(Unit(s1 - pos - u, s1 - pos, kind))
             pos += u
         cip = []
         if cmu < length - TOL:
             cip = [(s0 + cmu, s1)] if from_start else [(s0, s1 - cmu)]
-        spread = self._bodies(ln, units, s0, s1, ka, kb, from_start)
+        spread = self._bodies(ln, units, s0, s1, ka, kb, from_start, dev=dev)
+        if dev:                     # slots onto the real run: joint centres
+            us = sorted(units, key=lambda u: u.s0)
+            for a, b in zip(us, us[1:]):
+                a.s1 = b.s0 = (a.b1 + b.b0) / 2
+            us[0].s0, us[-1].s1 = s0, s1
         return Piece(s0, s1, ka, kb, units, cip, spread)
 
     def _corner_turn(self, ln, end):
         return self.ends[ln.id][0 if end == 'start' else 1][1]
 
-    def _bodies(self, ln, units, s0, s1, ka, kb, from_start):
+    def _bodies(self, ln, units, s0, s1, ka, kb, from_start, dev=0.0):
         """Actual block extents (b0, b1) in each slot: the modular convention,
         joints centred on the 8" grid, so a block-jambed masonry opening is
         nominal + 3/8" and a block pier nominal - 3/8".  A corner face is
@@ -739,7 +754,9 @@ class Model:
         spread over the piece's head joints toward a jamb or the other
         corner; toward a pour the blocks just shift and the pour takes it.
         Returns the total head-joint change: +3/8" convex-convex, -3/8"
-        concave-concave, else 0."""
+        concave-concave, else 0; dev (a corner run off the module, its slots
+        laid nominal from s0 or s1) moves the far corner face by dev, so
+        S - 3/8" and NT + 3/8" come out 0."""
         J = JOINT
         if not units:
             return 0.0
@@ -751,6 +768,10 @@ class Model:
             d0 = (J / 2) if self._corner_turn(ln, 'start') == 'L' else -J / 2
         if kb == 'corner':
             d1 = (-J / 2) if self._corner_turn(ln, 'end') == 'L' else J / 2
+        if from_start:
+            d1 += dev
+        else:
+            d0 -= dev
         n = len(us)
         if 'cip' in (ka, kb):                      # the pour takes the shift
             n = 1

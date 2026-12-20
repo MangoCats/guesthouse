@@ -139,6 +139,12 @@ A7_SWEEP = 120.0 - A6_SWEEP
 BD_LEN = fi(6, 8)                # 10 modules; 6'-11 5/16" in the PDF
 NE_LEN = 41.34394070793499       # 3'-5 3/8": K18 (A7 tangent) -> K19 (y 88)
 
+# office E wall exterior face (x): 3/8" W of the 8" module (Dec 20, owner):
+# S runs between two outside corners (its block came out 3/8" short) and NT
+# between two inside corners (3/8" long), so S - 3/8" and NT + 3/8" make every
+# head joint in both exactly 3/8"; NE, E, S2 and the footprint W of OE stay put
+OE_X = 136.0 - 0.375
+
 CHAIN = [
     Line('W', fi(28, 8), 'West wall (office / laundry / kitchen)'),
     Arc('A1', 24, 180, 'R', 'Water-heater bulb'),
@@ -175,8 +181,9 @@ CHAIN = [
     Line('NE', NE_LEN, 'Notch east wall (outdoor shower)',
          change='3\'-0" -> 3\'-5 3/8": 8" west (K18 / K19), A6 / A7 R24, BD 6\'-8"'),
     Corner('C_N1', 'L', name='Notch NE inside corner'),
-    Line('NT', fi(5, 4), 'Notch north wall (half-bath south wall)',
-         change='5\'-8" -> 5\'-4" (8 modules): K19 8" west; half bath stays 7\'-6"'),
+    Line('NT', 200.0 - OE_X, 'Notch north wall (half-bath south wall)',
+         change='5\'-8" -> 5\'-4" (8 modules): K19 8" west; half bath stays 7\'-6"; '
+                '+3/8" (OE 3/8" W) for 3/8" head joints in real block'),
     # flip: NT runs through in course 2, OE in course 1, so NT (64") and OE
     # (88") both lay whole blocks corner to corner (no half block as the C_N2
     # corner unit, no stacked joint 8" from OE's N corner)
@@ -184,7 +191,8 @@ CHAIN = [
     Line('OE', fi(7, 4), 'Office east wall',
          change='7\'-2" -> 7\'-4" (8" module); half-bath shelf 1\'-4" -> 1\'-2"'),
     Corner('C_OSE', 'R', name='Office SE corner'),
-    Line('S', fi(11, 4), 'Office south wall'),
+    Line('S', OE_X, 'Office south wall',
+         change='11\'-4" -> 11\'-3 5/8": OE 3/8" W for 3/8" head joints in real block'),
     Corner('C_SW', 'R', name='SW corner (office) - origin'),
 ]
 
@@ -334,7 +342,7 @@ DOOR_RO_EXTRA = 1.5
 OFFICE_HEAD_S = 90.0
 # laundry / half bath wall (Dec 20 owner): its laundry / office face flush
 # with the office's E wall finish (OE inside face less the skim coat)
-HALL_X = 136.0 - WALL_T - INT_SKIM + T6 / 2
+HALL_X = OE_X - WALL_T - INT_SKIM + T6 / 2
 # half bath / bedroom wall (Dec 20 owner): half bath 7'-6" finish to finish
 HB_W = 90.0
 HB_E_X = HALL_X + T6 + HB_W

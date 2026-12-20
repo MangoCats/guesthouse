@@ -471,9 +471,9 @@ def test_room_dimension_sheet():
     dims = {(n, round(ax) % 180): math.dist(a, b)
             for n, ax, a, b in gen_cmu.room_dims(m)}
     t, t6, sk = m.t, design.T6, design.INT_SKIM
-    # office: W / OE interior skim faces (8.25 .. 127.75); S face to P-OFF-N
+    # office: W / OE interior skim faces (7.875 .. 127.75); S face to P-OFF-N
     # plywood face
-    assert dims[('OFFICE', 0)] == pytest.approx(136 - 2 * t - 2 * sk)   # 7-5/8" block
+    assert dims[('OFFICE', 0)] == pytest.approx(design.OE_X - 2 * t - 2 * sk)   # 7-5/8" block
     off_n = next(p for p in design.PARTITIONS if p.id == 'P-OFF-N')
     assert dims[('OFFICE', 90)] == pytest.approx(off_n.pts[0][1] - t6 / 2 - t - sk,
                                                  abs=0.01)
@@ -611,7 +611,7 @@ def test_room_targets_dec17b():
     # Dec 20: laundry W skim face to P-HALL-E, flush with the office E finish;
     # half bath 7'-6" finish to finish
     assert dims[('LAUNDRY', 0)] == pytest.approx(
-        (136 - design.WALL_T - design.INT_SKIM) - (design.W_IN + design.INT_SKIM), abs=0.01)
+        (design.OE_X - design.WALL_T - design.INT_SKIM) - (design.W_IN + design.INT_SKIM), abs=0.01)
     assert dims[('HALF BATH', 0)] == pytest.approx(90.0, abs=0.01)
     assert dims[('BEDROOM', 30)] == pytest.approx(156 - 0.75 + design.DT, abs=0.02)
     assert dims[('CLOSET', 120)] == pytest.approx(28 - 0.75 + design.DT, abs=0.01)
@@ -1108,7 +1108,7 @@ def test_overlay_a200_registration():
             for pts, _ in paths)
     assert has_seg((0, 0), (0, 344))          # W exterior face, 28'-8"
     assert has_seg((136.04, 0), (0, 0), tol=0.1)   # S exterior face, 11'-4"
-    assert m.geo['W']['L'] == 344 and m.geo['S']['L'] == 136
+    assert m.geo['W']['L'] == 344 and m.geo['S']['L'] == design.OE_X == 135.625
     info = {}
     go.draw_overlay_letter(m, info)
     assert info['paths'] > 1000 and info['texts'] > 50
@@ -1128,7 +1128,7 @@ def test_ne_8in_west_a7_r24_bd_solved():
     fixed = {'K1': (0, 344), 'K3': (48, 344), 'K4': (48, 328), 'K5': (200, 328),
              'K8': (224, 368), 'K9': (280, 368), 'K11': (300.785, 356),
              'K12': (464.785, 71.944), 'K13': (298.508, -24.056),
-             'K20': (136, 88), 'K21': (136, 0), 'K22': (0, 0)}
+             'K20': (design.OE_X, 88), 'K21': (design.OE_X, 0), 'K22': (0, 0)}
     for k, p in fixed.items():
         assert kp[k] == pytest.approx(p, abs=1e-3), k
     assert kp['K19'] == pytest.approx((200, 88), abs=1e-9)
@@ -1137,7 +1137,7 @@ def test_ne_8in_west_a7_r24_bd_solved():
     assert m.by_id['A6'].r == 24
     assert m.lengths['BD'] == 80                                     # 6'-8"
     assert m.lengths['NE'] == pytest.approx(41.3439, abs=1e-3)       # 3'-5 3/8"
-    assert m.lengths['NT'] == 64
+    assert m.lengths['NT'] == 64 + 0.375                            # OE 3/8" W (Dec 20)
     assert m.closure_error() < 1e-9
     assert m.lengths['E'] == pytest.approx(328) and m.lengths['S2'] == pytest.approx(192)
     p = {q.id: q for q in design.PARTITIONS}
@@ -1351,7 +1351,8 @@ def test_elev_corner_joints_drawn():
             any(abs(j - (L - 8)) < 1e-6 for j in ge.course_joints(m, lid, 0))
         for z in (0, 8):
             assert all(1e-6 < j < L - 1e-6 for j in ge.course_joints(m, lid, z))
-    assert 8 in ge.course_joints(m, 'S', 0) and 128 in ge.course_joints(m, 'S', 8)
+    assert 8 in ge.course_joints(m, 'S', 0) and \
+        round(m.lengths['S'] - 8, 4) in ge.course_joints(m, 'S', 8)
 
 
 def test_running_bond_through_opening_bands():
@@ -1745,8 +1746,9 @@ def test_real_cmu_7_5_8():
     """Actual 7-5/8" block on the 8" module: walls 7-5/8" thick from the held
     exterior face; bodies 15-5/8" / 7-5/8"; block-jambed openings nominal +
     3/8" (or +3/16" where a jamb block sits right at a corner); corner-to-
-    corner runs: S (convex-convex) +3/8", NT (concave-concave) -3/8" spread
-    over the head joints; partitions follow the real inside faces."""
+    corner runs S (convex-convex) and NT (concave-concave) set 3/8" off the
+    module (OE 3/8" W, Dec 20) so every head joint in them is exactly 3/8";
+    partitions follow the real inside faces."""
     m = Model(design)
     assert m.t == design.WALL_T == pytest.approx(7.625)
     for c in (1, 2):
@@ -1755,7 +1757,8 @@ def test_real_cmu_7_5_8():
                 us = sorted(pc.units, key=lambda u: u.s0)
                 for u in us:
                     b0, b1 = u.body
-                    assert b1 - b0 == pytest.approx(u.length - 0.375, abs=1e-9), (lid, u)
+                    want = {'full': 15.625, 'half': 7.625}.get(u.kind, u.length - 0.375)
+                    assert b1 - b0 == pytest.approx(want, abs=1e-9), (lid, u)
                 for a, b in zip(us, us[1:]):
                     j = b.body[0] - a.body[1]
                     assert 0.125 <= j <= 0.75, (lid, c, j)       # TMS 602
@@ -1767,13 +1770,17 @@ def test_real_cmu_7_5_8():
                          pytest.approx(0.375)), (o.id, extra)
     sp = {(lid, c): pc.spread for c in (1, 2) for lid, pcs in m.layout[c].items()
           for pc in pcs if abs(pc.spread) > 1e-9}
-    assert {k[0] for k in sp} == {'S', 'NT'}
-    assert all(v == pytest.approx(0.375) for k, v in sp.items() if k[0] == 'S')
-    assert all(v == pytest.approx(-0.375) for k, v in sp.items() if k[0] == 'NT')
+    assert not sp, sp
+    for c in (1, 2):
+        for lid in ('S', 'NT'):
+            for pc in m.layout[c][lid]:
+                us = sorted(pc.units, key=lambda u: u.s0)
+                for a, b in zip(us, us[1:]):
+                    assert b.body[0] - a.body[1] == pytest.approx(0.375, abs=1e-9)
     P = {p.id: p for p in design.PARTITIONS}
     assert P['P-OFF-N'].pts[0][0] == P['P-KIT-S'].pts[0][0] == design.WALL_T
     assert P['P-MB-N'].pts[0][1] == 88 + design.WALL_T
-    assert m.outline_area(m.t) / 144 == pytest.approx(812.8, abs=0.05)
+    assert m.outline_area(m.t) / 144 == pytest.approx(812.6, abs=0.05)
 
 
 def test_dec20_site_routing_strips():
@@ -1831,7 +1838,7 @@ def test_dec20b_cove_piping_erv_walls():
     side = lambda p: (B[0] - A[0]) * (p[1] - A[1]) - (B[1] - A[1]) * (p[0] - A[0])
     assert side(r['s2'][0]) < 0 < side(r['s3'][0])           # bedroom / living sides
     hall, hbe = gf.part_by_id('P-HALL-E'), gf.part_by_id('P-HB-E')
-    assert hall.pts[0][0] - hall.t / 2 == pytest.approx(136 - design.WALL_T - design.INT_SKIM)
+    assert hall.pts[0][0] - hall.t / 2 == pytest.approx(design.OE_X - design.WALL_T - design.INT_SKIM)
     assert (hbe.pts[0][0] - hbe.t / 2) - (hall.pts[0][0] + hall.t / 2) == pytest.approx(90)
 
 
