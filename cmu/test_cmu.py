@@ -1711,10 +1711,11 @@ def test_dec19b_doors_alarms_lights_plumbing(tmp_path):
     # high on the W wall, >= 36" from the head's W edge, within 36" of the
     # high side (P-OFF-N)
     assert design.OFFICE_HEAD_S == pytest.approx(sum(design.LAUNDRY_DOOR) / 2)
-    hp, hn = gs.at_part('P-OFF-N', design.OFFICE_HEAD_S - 23, 'R')
-    ap, _an = gs.where(m, ('run', 'W', gs.OFFICE_ALARM_S))
-    assert math.dist(hp, ap) - 2.5 >= 36
-    assert hp[1] - ap[1] <= 36
+    hp, hn = gs.at_part('P-OFF-N', design.OFFICE_HEAD_S - design.OFFICE_HEAD_W / 2, 'R')
+    ap, _an = gs.where(m, ('part', 'P-OFF-N', gs.OFFICE_ALARM_S, 'R'))
+    assert design.OFFICE_HEAD_W == 34.0
+    assert math.dist(hp, ap) - gs.ALARM_DIA / 2 == pytest.approx(36)
+    assert gs.OFFICE_ALARM_S - gs.ALARM_DIA / 2 >= design.INT_SKIM   # clear of the W wall finish
     br = next(sp[2] for sp, _t in gs.MEP_ALARMS if sp[0] == 'part' and sp[1] == 'P-LV-BR')
     assert br - 2.5 - (22.8 + 23) >= 36
     for spec, _t in gs.MEP_ALARMS:                     # no receptacle under an alarm

@@ -473,3 +473,4 @@ other within ±0.05", but some A100 dimension strings don't match:
 | (2026-12-20, 9) Half bath LED cove (strip m) on P-KIT-S, switch $m beside $i; J2-J3 cable through it | **applied** — `strip_runs` HALF BATH, `HB_COVE_OFF`, `data_service` office route |
 | (2026-12-20, 9) Laundry: Lh centred over the kitchen door + a second over the office door, both $h | **applied** — `WALL_LIGHTS` (`LAUNDRY_DOOR_C`) |
 | (2026-12-20, 9) Office: Lf out; $f / $n switch half of 30 (N wall) / 28 (S wall). Bedroom: $p / $q switch half of 18 (closet) / 25 (living wall); 25 off the bath wall onto the bedroom face of P-HB-E | **applied** — `SWITCHED_RECEPT`, `receptacle(half=)`, `HB_REC_S` |
+| (2026-12-20, 10) Office head drawn 34" centred on the door; office smoke alarm onto the frame wall (P-OFF-N W end, 36" from the head) | **applied** — `OFFICE_HEAD_W`, `OFFICE_ALARM_S` computed, `ALARM_DIA`; receptacle 28 on P-OFF-N s 10 -> 18 |

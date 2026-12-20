@@ -362,10 +362,11 @@ HB_DOOR = (HB_DOOR_RO_E - DOOR_RO_EXTRA / 2 - W_IN - 37, HB_DOOR_RO_E - DOOR_RO_
 LAUNDRY_DOOR = (41.5 + DT, 78.5 + DT)
 # office mini-split head centre on P-OFF-N (Dec 20 (2), owner): back over the
 # office / laundry door's centre.  Heads sit centred over doors: clear access
-# for filters and service, nothing furnished under them.  (Dec 19 had moved it
-# to s 90 only to fit the smoke alarm by the door; the alarm now goes high on
-# the W wall, within 3'-0" of the high side, >= 36" from the head.)
+# for filters and service, nothing furnished under them.  Drawn 34" wide; the
+# office smoke alarm is high on P-OFF-N's office face at its W end, 36" clear
+# of the head's W edge (Dec 20 (10) owner).
 OFFICE_HEAD_S = (LAUNDRY_DOOR[0] + LAUNDRY_DOOR[1]) / 2
+OFFICE_HEAD_W = 34.0
 # master bath N wall (half bath / master bath): 107.75 -> 108.75 (Dec 19,
 # 1" north).  The bath / bedroom leg keeps its line (60 deg off plan E,
 # parallel to E) and its barn door keeps its place on the ground.
@@ -614,8 +615,9 @@ FIXTURES = [
     # P-LV-BR: centre 22.80)
     dict(kind='ms', at=('part', 'P-LV-BR', 22.8, 'L'), w=46, d=9),
     dict(kind='ms', at=('part', 'P-LV-BR', 22.8, 'R'), w=46, d=9),
-    # office head at the E end of P-OFF-N (OFFICE_HEAD_S)
-    dict(kind='ms', at=('part', 'P-OFF-N', OFFICE_HEAD_S, 'R'), w=46, d=9),
+    # office head centred over the office / laundry door (OFFICE_HEAD_S),
+    # drawn 34" wide (Dec 20 (10) owner; typical 9k heads are 31"-33")
+    dict(kind='ms', at=('part', 'P-OFF-N', OFFICE_HEAD_S, 'R'), w=OFFICE_HEAD_W, d=9),
     # bedroom: king sleigh bed (frame overall KING_BED_W x KING_BED_L, 76 x 80
     # mattress), head on the living wall, its west side 2" east of the
     # bedroom door's east jamb (41.3" along P-LV-BR; E wall face at 153.8")

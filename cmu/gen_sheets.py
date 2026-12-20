@@ -1894,7 +1894,7 @@ KITCHEN_COUNTER = [
     (('part', 'P-KIT-S', 140, 'L'), '6'),
 ]
 # office: two circuits, each on the laundry wall (P-OFF-N) and on the S wall
-OFFICE_RECEPT = [(('part', 'P-OFF-N', 10, 'R'), '28'), (('part', 'P-OFF-N', 112, 'R'), '30'),
+OFFICE_RECEPT = [(('part', 'P-OFF-N', 18, 'R'), '28'), (('part', 'P-OFF-N', 112, 'R'), '30'),
                  (('run', 'S', 30), '30'), (('run', 'S', 106), '28')]
 # bedroom: two circuits, each on the living wall (P-LV-BR) and on one of the
 # other two frame walls: 18 on the closet front (E corner), 25 on the bedroom
@@ -1927,19 +1927,17 @@ MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     (('part', 'P-WH', 30, 'L'), '5-7', '240'),
 ]
 # smoke / CO alarms (E-103), all wall-mounted high (top 4"-12" below the
-# ceiling, within 36" of its high side): bedroom on its frame wall P-LV-BR
-# (>= 36" past the bedroom head, s 0-46); office and living on block walls.
-# NFPA 72 29.11.3.4(4): >= 36" from a supply outlet.  The office head (over
-# the door, mid P-OFF-N) and ERV supply S-1 (office NE corner) leave no spot
-# on P-OFF-N 36" from both, so the office alarm is on the W block wall.  The
-# living room's frame walls are on the LOW side of the 2:12 ceiling.
+# ceiling, within 36" of its high side): bedroom and office on their frame
+# walls (P-LV-BR, P-OFF-N), living on the N block wall (the living room's
+# frame walls are on the LOW side of the 2:12 ceiling).  NFPA 72
+# 29.11.3.4(4): >= 36" from a supply outlet (heads, ERV supplies), edge to edge.
 ALARM_HEAD_CLEAR = 36.0
-# office smoke alarm: high on the W block wall (box in a grouted cell), 15-1/2"
-# S of the office / laundry wall: within 3'-0" of the high side of the 2:12
-# ceiling, N of W3-OW, >= 36" from the office head (centred over the door)
-OFFICE_ALARM_S = 88.0
+ALARM_DIA = 5.5                     # typical hardwired alarm
+# office (Dec 20 (10) owner): P-OFF-N office face, W end: the 34" head centred
+# over the door leaves 36" to the alarm's E edge
+OFFICE_ALARM_S = (d.OFFICE_HEAD_S - d.OFFICE_HEAD_W / 2 - ALARM_HEAD_CLEAR - ALARM_DIA / 2)
 MEP_ALARMS = [(('part', 'P-LV-BR', 95, 'R'), 'S'),
-              (('run', 'W', OFFICE_ALARM_S), 'S'),    # office: high on the W wall (Dec 20 (2))
+              (('part', 'P-OFF-N', OFFICE_ALARM_S, 'R'), 'S'),   # office: frame wall, W end
               (('run', 'N', 144), 'S/CO')]
 PANEL_S = 153.3 - d.DAYBED_W - 15          # P-LV-BR, living face (A700 position)
 SVC_OFF = 14.0                             # under-slab conduit: off the P-LV-BR centreline,
@@ -2163,8 +2161,8 @@ def write_alarms_data(m: Model, doc, sheet_of):
             'J3 office data\n(under ERV supply S-1)', C_DATA, 'middle')
     lab = {'P-LV-BR': ('BEDROOM S: high on the\nliving wall, >= 36" from\nthe head',
                        (326, 238), 'end'),
-           'W': ('OFFICE S: high on the W\nblock wall, >= 36" from the\nhead and S-1',
-                 (20, 60), 'start'),
+           'P-OFF-N': ('OFFICE S: high on the\nlaundry wall, 36" from\nthe 34" head',
+                       (20, 60), 'start'),
            'N': ('LIVING S/CO: high on the\nN block wall', (250, 300), 'middle')}
     for spec, tag in MEP_ALARMS:
         p, n = where(m, spec)
@@ -2178,12 +2176,12 @@ def write_alarms_data(m: Model, doc, sheet_of):
                     'cable.']),
         ('ALARMS', [
             'Wall-mounted, top 4"-12" below the ceiling, within 36" of the high side of '
-            'the 2:12 ceiling (NFPA 72 17.7.3.2.4, 29.11.3.4). Bedroom on its frame '
-            'wall (living wall); office high on the W block wall (box in a grouted '
-            'cell); living on the N block wall (its frame walls are on the low side).',
-            'Each >= 36" from a supply outlet (NFPA 72 29.11.3.4(4)): mini-split heads '
-            'and ERV supplies. In the office the head (over the door) and S-1 (NE '
-            'corner) leave no such spot on the frame walls.',
+            'the 2:12 ceiling (NFPA 72 17.7.3.2.4, 29.11.3.4). Bedroom and office on '
+            'their frame walls (living wall; laundry wall, W end); living on the N '
+            'block wall (its frame walls are on the low side).',
+            'Each >= 36" from a supply outlet, edge to edge (NFPA 72 29.11.3.4(4)): '
+            'mini-split heads and ERV supplies. The office spot assumes a head no '
+            'wider than 34" centred on the door: re-check with the chosen unit.',
             'Hardwired on circuit 20, battery backup, interconnected, photoelectric '
             '(FBC-R R314); >= 6 ft from the range. CO is not required in an '
             'all-electric dwelling without an attached garage (R315): S/CO voluntary.']),

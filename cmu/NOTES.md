@@ -1518,6 +1518,26 @@ corner would clear). The W block wall at s 88 is 36"+ from both and still
 within 36" of the ceiling's high side, so the alarm stays there; the E-101
 "frame walls" wording that contradicted the drawing is corrected on E-103.
 
+**Superseded (2026-12-20, 10):** the office head is now drawn 34" wide
+(typical 9k heads are 31"-33"; owner), centred on the office door. That
+leaves room at P-OFF-N's W end: the office alarm is now on the office face
+of the laundry wall, centred 4-5/8" from the W block face (its W edge about
+1-5/8" off the skim coat), its E edge exactly 36" from the head's W edge.
+Receptacle 28 on that wall moved from s 10 to s 18 so it is not under the
+alarm. If the chosen office head is wider than 34", re-check this spot.
+
+### Typical head widths (wall-mounted, single zone)
+| Size | Example | Width |
+|---|---|---|
+| 9k | Mitsubishi MSZ-GS09NA | 31-7/16" |
+| 9k | Fujitsu ASU9RLF1 | 33-1/16" |
+| 12k | Mitsubishi MSZ-GS12NA | 31-7/16" (same cabinet as the 9k) |
+| 12k | Fujitsu ASU12RLF1 | about 33" (same cabinet as the 9k) |
+| 18k | Mitsubishi MSZ-GS18NA | 36-5/16" |
+| 18k | Fujitsu ASU18RLF / RLXFW | 39-1/4" |
+
+The living and bedroom heads are still drawn 46".
+
 ## Open items (for the EOR / architect)
 
 - Vult, exposure, debris region; window and door DPs (A-601). W1 OXXO impact
@@ -1540,6 +1560,8 @@ within 36" of the ceiling's high side, so the alarm stays there; the E-101
 - Master bath step-down at the barn door: 1/4" vs 1/2" beveled (owner).
 - P-101: water service source and size from the main house; DWV plan.
 - Panel leg balance: bedroom B on 25 shares leg A with 18 (consider 27).
+- Office smoke alarm assumes an office head <= 34" wide: re-check with the
+  chosen unit.
 - Water service: sleeve under the S2 footing at the closet / bath wall;
   confirm street pressure (PRV if > 80 psi).
 - Electric: drawn with the feeder disconnect at the primary residence (the
