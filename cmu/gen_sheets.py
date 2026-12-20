@@ -419,6 +419,7 @@ SHEETS = [                                            # (no, title) in set order
     ('A-501', 'Details: curbless shower slab depression + under-slab drain'),
     ('A-601', 'Window and door schedule'),
     ('P-101', 'Plumbing: water supply, cold / hot, hot-water recirculation'),
+    ('P-102', 'Plumbing: drain, waste + vent, cleanouts, building sewer'),
     ('M-101', 'Mechanical: ERV ducting'),
     ('M-102', 'Mechanical: three mini-splits, line sets, condensate'),
     ('E-101', 'Electrical: panel, receptacles, GFCI / AFCI'),
@@ -826,7 +827,7 @@ def write_shower(m: Model, doc, sheet_of):
             'Trench 3", 2" outlet at the W end, clamping liner flange + weep holes. 2" P-trap '
             'below the slab with a 1/2" trap-primer tap: living / bedroom mini-split '
             'condensate via an air-gap box (M-102). Trap arm 1/4"/ft, 8\'-0" max to '
-            'the vent (FBC-P 906.1): AAV in the N wall or a roof boot.',
+            'the vent (FBC-P 909.1): V2 2" in the N wall, about 8" away (P-102).',
             'Pressure-balance / thermostatic valve (FBC-P 424.3).'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     g = 20 * U
@@ -1458,7 +1459,7 @@ def write_plumbing(m: Model, doc, sheet_of):
                                'Cold, hot + hot-water recirculation loop'), notes=[
         ('LEGEND', ['Red hot; dashed magenta recirc return; blue cold; gold halo in '
                     'the LED cove boxes; grey halo under the slab. Circle: stop at a fixture. Bow tie: main shutoff. Dot: '
-                    'recirc pump. DWV: A-501 (shower); DWV plan to follow.']),
+                    'recirc pump. DWV: P-102; shower drain A-501.']),
         ('ROUTING', [
             'Service: under the S2 footing, up the closet / bath wall\'s last stud bay; '
             'main shutoff (+ PRV if > 80 psi) behind a closet access panel.',
@@ -1514,6 +1515,231 @@ def write_plumbing(m: Model, doc, sheet_of):
     place_det(sh, det, rd, 'HOT-WATER LOOP', 'Not to scale', align='top')
     overflow_box(pen, sh, fitz.Rect(dr.x0 + 205 * U, dr.y1 - 76 * U, dr.x1 - 2 * g - tw,
                                     dr.y1 - g), cols=2)
+    return sh
+
+
+# ==========================================================================
+# P-102 drain, waste and vent (DWV)
+# ==========================================================================
+C_DWV, C_VNT, C_CO = '#5d4037', '#2e7d32', '#000000'
+DWV_MAIN_Y = 124.0        # main E-W run under the half bath + laundry (N of the HB WC
+                          # junction, 17" S of the P-KIT-S thickened footing)
+DWV_MAIN_X = 24.0         # main N-S run under the office, clear of the W footing
+DWV_EAST_X = 224.0        # MB run N, clear of the NE footing (8-3/16" + 8")
+DWV_V1_T = 105.0          # V1 along P-MB-N leg 2 from its N end (bay N of the service riser)
+DWV_SLOPE = 0.25          # in. per ft
+DWV_INV0 = 10.0           # upstream invert (V1 base), in. below FF
+DWV_FIXTURES = [   # (fixture, trap, fixture drain, DFU private, vent) FBC-P 709.1, 909.1
+    ('Kitchen sink + DW (air gap)', '1-1/2"', '2"', 2, 'AAV-K, wall box in P-KIT-W'),
+    ('Clothes washer (standpipe)', '2"', '2"', 2, 'V3 2" common, P-HALL-E'),
+    ('Half bath lavatory', '1-1/4"', '1-1/2"', 1, 'V3 (back to back)'),
+    ('Half bath toilet', 'integral', '3"', 3, 'wet vented by the shower arm (V2)'),
+    ('Shower, trench drain', '2"', '2"', 2, 'V2 2" individual, P-MB-N'),
+    ('Master bath lavatory', '1-1/4"', '1-1/2"', 1, 'AAV-MB under the lav (CMU pier)'),
+    ('Master bath toilet', 'integral', '3"', 3, 'V1 2", P-MB-N'),
+    ('WH pan + T&P', '-', '3/4" indirect', 0, 'to daylight, W wall'),
+    ('Mini-split condensate (3)', '-', 'indirect', 0, 'M-102'),
+]
+
+
+def dwv_routes(m: Model):
+    """Under-slab drains (plan in.), vents, AAVs and cleanouts for P-102.
+    One 3" building drain: from V1 at the master bath toilet NW beside BD,
+    N past the shower, W under the half bath and laundry (y = DWV_MAIN_Y),
+    S under the office (x = DWV_MAIN_X) and out under the S wall to the
+    C-101 cleanout 2'-6" outside (2'-0" E of the SW corner)."""
+    env = d.INSUL_T + d.STUCCO_T
+    mb = gf.part_by_id('P-MB-N')
+    A, B = mb.pts[2], mb.pts[3]
+    L2 = math.dist(A, B)
+    u2 = ((B[0] - A[0]) / L2, (B[1] - A[1]) / L2)
+    v1 = add(A, u2, DWV_V1_T)
+    fx = {f.get('label', f['kind']) + str(i): f for i, f in enumerate(d.FIXTURES)}
+    def fpt(kind, n, back=None):
+        f = [f for f in d.FIXTURES if f['kind'] == kind][n]
+        o, fr = gf.frame(m, f)
+        return add(o, fr, f['d'] / 2 if back is None else back)
+    wc_mb = fpt('toilet', 1, 12.0)                      # 12" rough-in
+    wc_hb = fpt('toilet', 0, 12.0)
+    lav_mb = fpt('lav', 1, 5.0)
+    lav_hb = fpt('lav', 0, 5.0)
+    washer = at_part('P-HALL-E', 32, 'L', 1)[0]
+    tx0, ty0, tx1, ty1 = gf.trench_box([f for f in d.FIXTURES if f['kind'] == 'shower'][0]['trench'])
+    trap = (tx0 + 2.0, (ty0 + ty1) / 2)                 # shower outlet, W end (A-501)
+    kw = gf.part_by_id('P-KIT-W')
+    xk = kw.pts[0][0]
+    sink_y = d.KIT_SINK_S - 22.5 + 1.5 + 9.0           # bowl centre (S end)
+    x, y = DWV_MAIN_X, DWV_MAIN_Y
+    xe = DWV_EAST_X
+    a1 = (wc_mb[0] - 1.5, v1[1] + (wc_mb[0] - 1.5 - v1[0]) * (38.0 - v1[1]) / (240.0 - v1[0]))
+    main = [v1, a1, (240.0, 38.0), (xe, 52.0), (xe, y), (x, y), (x, -env), (x, -30.0)]
+    v2 = (208.5, d.MB_Y)
+    v3 = (d.HALL_X, lav_hb[1])
+    wcj = (v2[0], y)                                    # J: arm + HB WC + MB run -> main
+    shower = [trap, (v2[0], v2[1] - 3.25), wcj]
+    br = dict(
+        wc_mb=[wc_mb, a1], lav_mb=[lav_mb, (240.0, 38.0)],
+        wc_hb=[wc_hb, wcj], shower=shower,
+        v3=[v3, (v3[0], y)],
+        kitchen=[(xk + 2.0, sink_y), (x, sink_y - 8.0), (x, y)])
+    pan = [(13.0, 338.0), (-env - 8.0, 338.0)]          # WH pan + T&P to daylight
+    vents = dict(V1=v1, V2=v2, V3=v3)
+    aav = {'AAV-K': (xk, sink_y), 'AAV-MB': lav_mb}
+    co = {'CO-1': (x, -30.0), 'CO-2': (64.0, y), 'CO-3': (232.0, 45.0)}   # CO-2 clear of the dryer
+    return dict(main=main, br=br, pan=pan, vents=vents, aav=aav, co=co, trap=trap,
+                washer=washer, lav_hb=lav_hb, wc_hb=wc_hb, wc_mb=wc_mb, lav_mb=lav_mb,
+                sink=(xk + 2.0, sink_y), wcj=wcj)
+
+
+def dwv_facts(m: Model):
+    """Lengths, fall and inverts of the 3" building drain; VTR clearances
+    to operable openings (FBC-P 903.5: 10' horizontal or 3' above the head)."""
+    r = dwv_routes(m)
+    run = pline_len(r['main'][:-1])                    # to the stucco face
+    fall = run / 12 * DWV_SLOPE
+    ops = {o.id: o for o in d.OPENINGS}
+    vtr = {}
+    for k, p in r['vents'].items():
+        zt = m.tie_top(p) + d.ROOF_PANEL + 6.0
+        worst = None
+        for o in d.OPENINGS:
+            if o.kind not in ('window', 'door') or o.id in ('W2-LV', 'RW1'):
+                continue
+            s0, s1 = m.op_s[o.id]
+            a, b = m.pt(o.run, s0, 0.0), m.pt(o.run, s1, 0.0)
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)))
+            dist = math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+            head = o.head if o.head is not None else m.tie_top(a)
+            if dist < 120.0:
+                need = head + 36.0 - (m.tie_top(p) + d.ROOF_PANEL)   # above the roof
+                if worst is None or need > worst[2]:
+                    worst = (o.id, dist, need)
+        vtr[k] = dict(z_top=zt, worst=worst)
+    dfu = sum(f[3] for f in DWV_FIXTURES)
+    return dict(run=run, fall=fall, inv_up=DWV_INV0, inv_out=DWV_INV0 + fall, vtr=vtr,
+                dfu=dfu, routes=r)
+
+
+def write_dwv(m: Model, doc, sheet_of):
+    f = dwv_facts(m)
+    r = f['routes']
+    v = plan_base(m)
+    halo = 'stroke-linejoin="round" stroke-opacity="0.6"'
+    v.pline(r['main'], stroke='#bbbbbb', sw=8.0, extra=halo)
+    for k, pl in r['br'].items():
+        if k != 'v3':
+            v.pline(pl, stroke='#bbbbbb', sw=6.0, extra=halo)
+    v.pline(r['main'][:-2], stroke=C_DWV, sw=2.6, extra='stroke-linejoin="round"')
+    v.pline(r['main'][-3:], stroke=C_DWV, sw=2.6, extra='stroke-dasharray="9 3"')
+    for k, pl in r['br'].items():
+        v.pline(pl, stroke=C_DWV, sw=1.8 if k in ('lav_mb', 'kitchen', 'v3') else 2.2,
+                extra='stroke-linejoin="round"')
+    v.pline(r['pan'], stroke=C_SA, sw=1.0, extra='stroke-dasharray="4 2"')
+    # condensate (M-102): office head -> washer box; living + bedroom -> air gap -> trap primer
+    ls = ls_routes(m)
+    for pl in (ls['c_of'], ls['c_lb'], [ls['ag'], (ls['ag'][0], r['trap'][1] + 3), r['trap']]):
+        v.pline(pl, stroke=C_SA, sw=0.9, extra='stroke-dasharray="3 2" stroke-linejoin="round"')
+    # vents (circle + V), AAVs (square), cleanouts (filled circle in a ring)
+    def ring(p, rr, fill, col, sw=1.3):
+        v.add(f'<circle cx="{v.X(p[0]):.2f}" cy="{v.Y(p[1]):.2f}" r="{rr * S:.2f}" '
+              f'fill="{fill}" stroke="{col}" stroke-width="{sw}"/>')
+    for k, p in r['vents'].items():
+        ring(p, 2.6, '#fff', C_VNT, 1.6)
+        ring(p, 1.0, C_VNT, C_VNT, 0.6)
+    for k, p in r['aav'].items():
+        v.poly([add(p, (-2.2, -2.2)), add(p, (2.2, -2.2)), add(p, (2.2, 2.2)), add(p, (-2.2, 2.2))],
+               fill='#fff', stroke=C_VNT, sw=1.4)
+    for k, p in r['co'].items():
+        ring(p, 2.6, '#fff', C_CO, 1.2)
+        ring(p, 1.3, C_CO, C_CO, 0.6)
+    ring(r['trap'], 1.8, '#fff', C_DWV, 1.2)
+    vt = f['vtr']
+    for p_, q_, txt, col, anc in (
+            (r['vents']['V1'], (360, -6), 'V1 2" VTR in P-MB-N:\nMB toilet; terminal 12"\n'
+             'above the roof (W3-MB)', C_VNT, 'start'),
+            (r['vents']['V2'], (262, 150), 'V2 2" VTR: shower arm;\nwet-vents the HB toilet', C_VNT,
+             'start'),
+            (r['vents']['V3'], (150, 196), 'V3 2" VTR in P-HALL-E: washer\n+ HB lav, back to back',
+             C_VNT, 'start'),
+            (r['aav']['AAV-K'], (64, 250), 'AAV-K in a louvred wall box\n(P-KIT-W), 4" over the '
+             'trap\narm; DW via air gap', C_VNT, 'start'),
+            (r['aav']['AAV-MB'], (196, -30), 'AAV-MB under the MB lav\n(CMU pier)', C_VNT, 'end'),
+            (r['co']['CO-1'], (40, -40), 'CO-1 2-way cleanout to grade;\n'
+             'building sewer 4" to the\nseptic tank (C-101)', C_CO, 'start'),
+            (r['co']['CO-2'], (64, 94), 'CO-2 floor cleanout (laundry,\nwye on the main), flush cover', C_CO, 'start'),
+            (r['co']['CO-3'], (128, 24), 'CO-3 floor cleanout\n(MB, dry floor), flush cover', C_CO, 'end'),
+            ((DWV_MAIN_X, 60.0), (30, 52), '3" building drain under the\nslab, 1/4"/ft: W under the\nlaundry + half bath, S under\nthe office', C_DWV,
+             'start'),
+            (r['trap'], (232, 64), 'shower trap 2"', C_DWV, 'start'),
+            (r['wc_hb'], (262, 170), 'HB toilet 3"', C_DWV, 'start'),
+            (r['wc_mb'], (300, -62), 'MB toilet 3"', C_DWV, 'start'),
+            (r['pan'][1], (-20, 358), 'WH pan + T&P\n3/4" to daylight,\n6-24" above grade',
+             C_SA, 'end'),
+            (ls['ag'], (300, 132), 'condensate (M-102): living + BR\nheads -> air gap -> '
+             'shower\ntrap primer; office head ->\nwasher box port', C_SA, 'start')):
+        callout(v, p_, q_, txt, col, anc)
+    sh = new_sheet(doc, fields('P-102', sheet_of, 'PLUMBING: DRAIN, WASTE + VENT',
+                               'Drains, vents, cleanouts, sewer'), notes=[
+        ('LEGEND', ['Brown: drain under the slab (grey halo); dashed: building sewer. '
+                    'Green circle: vent through roof (VTR); square: AAV. Ring: cleanout. '
+                    'Dashed blue: indirect waste / condensate.']),
+        ('BUILDING DRAIN', [
+            f'3", {f["run"] / 12:.0f} ft at {DWV_SLOPE:g}"/ft ({f["fall"]:.1f}" fall): invert '
+            f'~{f["inv_up"]:.0f}" below FF at V1, ~{f["inv_out"]:.0f}" at the S wall (1/8"/ft '
+            'allowed for 3", FBC-P 704.1). Out under the S wall 2\'-0" E of the SW corner '
+            '(S-101 sleeve) to CO-1 + the C-101 sewer.',
+            f'{f["dfu"]} DFU (709.1); 3" carries 42 at 1/4"/ft (710.1). Clear of footing '
+            'bearing planes (307.5) or sleeved.']),
+        ('VENTS', [
+            '2" VTRs in frame walls only: V1 MB WC; V2 shower arm, HB WC joins at its end '
+            '(wet vent, 912); V3 washer + HB lav (common, 908). AAVs (918) at the kitchen '
+            'sink (VTR there < 10\' from HW4) and MB lav (CMU pier).',
+            'VTRs 6" above the roof, V1 12" (W3-MB, 903.5); > 10\' from the ERV intake.']),
+        ('CLEANOUTS + TEST', [
+            'CO-1 at the sewer junction; CO-2, CO-3 in the floor, flush brass, none in the '
+            'shower (708: < 40 ft apart). PVC Sch 40 DWV; 10 ft head / 5 psi test before the pour (312).'])])
+    page, pen, dr = sh['page'], sh['pen'], sh['draw']
+    rows = [(a, b, c, str(dd), e) for a, b, c, dd, e in DWV_FIXTURES]
+    rows.append(('TOTAL', '', '', str(f['dfu']), '3" building drain, 4" sewer'))
+    cols = ('FIXTURE', 'TRAP', 'DRAIN', 'DFU', 'VENT')
+    band = table_h(len(rows)) + 14 * U
+    place_plan(sh, v, extra_bottom=band)
+    g = 8 * U
+    tw = sum(max(pen.width(str(rr[i]), 'tbb' if rr is cols else 'tb', 8 * U)
+                 for rr in [cols] + rows) + 8 * U for i in range(len(cols)))
+    table_block(pen, dr.x1 - g - tw, dr.y1 - band, 'FIXTURE DRAIN + VENT SCHEDULE', cols, rows,
+                size=8)
+    # stack / riser schematic: building drain left (downstream) to right
+    det = Det(60, Q=10)
+    items = [('CO-1', 'to tank', None), ('KITCHEN', '+ DW', 'AAV'),
+             ('WASHER', '+ HB lav', 'V3'), ('SHOWER', '+ HB WC', 'V2'),
+             ('MB LAV', '', 'AAV'), ('MB WC', '', 'V1')]
+    sp, base, roof = 64, 0.0, 34.0
+    xe = (len(items) - 1) * sp
+    det.line([(0, base), (xe + 10, base)], stroke=C_DWV, sw=16)
+    det.line([(-20, base), (0, base)], stroke=C_DWV, sw=16, extra='stroke-dasharray="30 10"')
+    det.line([(sp - 20, roof), (xe + 20, roof)], stroke='#888', sw=4)
+    det.text((sp - 24, roof - 1.5), 'ROOF', 8, fill='#888', anchor='end')
+    for i, (t1, t2, vt_) in enumerate(items):
+        xx = i * sp
+        if vt_ is None:
+            det.line([(xx, base), (xx, base + 9)], stroke=C_CO, sw=9)
+        elif vt_ == 'AAV':
+            det.line([(xx, base), (xx, base + 16)], stroke=C_VNT, sw=7)
+            det.rect(xx - 3, base + 16, xx + 3, base + 22, fill='#fff', stroke=C_VNT, sw=7)
+            det.text((xx + 5, base + 17), 'AAV', 8, fill=C_VNT, weight='bold')
+        else:
+            det.line([(xx, base), (xx, roof + 5)], stroke=C_VNT, sw=10)
+            det.text((xx + 2.5, roof + 6), f'{vt_} 2"', 8, fill=C_VNT, weight='bold')
+        if vt_ is not None:
+            det.line([(xx - 10, base + 7), (xx - 10, base + 2), (xx - 4, base)], stroke=C_DWV,
+                     sw=7)
+        det.text((xx, base - 8), t1, 8, anchor='middle', weight='bold')
+        if t2:
+            det.text((xx, base - 16), t2, 8, anchor='middle')
+    rd = fitz.Rect(dr.x0 + 10 * U, dr.y1 - band, dr.x1 - 2 * g - tw, dr.y1 - 60 * U)
+    place_det(sh, det, rd, 'STACK + VENT DIAGRAM', 'Not to scale', align='top')
     return sh
 
 

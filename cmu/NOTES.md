@@ -783,7 +783,7 @@ A-5 details, A-6 schedules. Notes:
 - **Building / wall section** (A-301): slab, footing, CMU, foam, stucco,
   tie beam, panel connection and overhang in one cut. Plan reviewers expect
   at least one.
-- **Plumbing DWV riser / isometric** (P-201).
+- **Plumbing DWV riser / isometric**: done as P-102 (plan + stack diagram).
 - **Electrical riser and load calculation** (on E-101 or E-001).
 - **Energy compliance** (FBC-EC Form R405 or prescriptive R402) and Manual
   J / S / D: submittals rather than sheets.
@@ -1652,9 +1652,8 @@ The living and bedroom heads are still drawn 46".
   R602.6) and leave 1-3/4" or more to each face, so no nail plates are
   needed at the bores. Keep them about 1-1/2" apart vertically (drawn at
   102", 98-1/2", 95" and 92").
-- Not drawn yet: the half bath toilet's vent (DWV is an open item). A 2"
-  vent (2-3/8" OD) fits a 2x6 easily; run it in bay 1 (about 10" from the S
-  end), clear of the DE bay.
+- The half bath toilet's vent: none in this wall. It is wet vented by the
+  shower arm (V2 in P-MB-N, P-102).
 - 2x8 would add 1-3/4" to the wall (8-1/4" finished). The half bath is held
   at 7'-6", so the bedroom would lose it, and the door jambs need
   extensions. Nothing in the wall needs it. It would only be worth it if a
@@ -1699,6 +1698,59 @@ tags them "4G".
   A 4-gang box (about 7-1/2" wide) spans a web, so the mason cuts the face
   shell and web there and grouts around the box.
 - Load: 16 duplexes on the two office circuits is fine for desk use.
+
+## Drain, waste and vent (P-102, 2026-12-20 (21))
+
+A first-pass DWV plan for the plumber and plan reviewer. Sizes and DFU are
+from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
+
+- **One 3" building drain**, about 40 ft from the master bath toilet
+  to the S wall, at 1/4"/ft (10.1" fall; invert about 10" below FF at the
+  upstream end, about 20" at the S wall). 1/8"/ft is allowed for 3" (704.1)
+  if the septic tank inlet needs the sewer shallower.
+  - Route: from V1 NW beside BD (MB toilet, MB lav), N under the shower
+    (clear of the NE footing by 8"), W under the half bath and laundry
+    17" S of the P-KIT-S thickened footing, S under the office 8" clear of
+    the W footing, out under the S wall 2'-0" E of the SW corner: the C-101
+    cleanout and building sewer, unchanged.
+  - The kitchen branch (2") runs S along the same line from the sink.
+- **Vents: three 2" VTRs, all in frame walls, nothing in the CMU.**
+  - V1, P-MB-N (bath/bedroom wall), one stud bay N of the service riser:
+    the MB toilet. It is 4.3' from W3-MB (operable casement), so FBC-P 903.5
+    needs it 3' above that window's head: it terminates 12" above the roof
+    (6" would leave it about 7" short).
+  - V2, P-MB-N at the shower: the shower trap arm (about 8"). The half bath
+    toilet joins the shower arm downstream of V2: a horizontal wet vent
+    serving two bathroom groups (912). This is how the half bath toilet is
+    vented; nothing goes in the crowded half bath / bedroom wall (P-HB-E).
+  - V3, P-HALL-E: washer standpipe and half bath lav, back to back on one
+    common vent (908).
+- **AAVs (ASSE 1051, FBC-P 918)** where no frame wall works:
+  - Kitchen sink: a roof vent above the kitchen W wall would be within 10'
+    of HW4 (operable awning) and not 3' above it. AAV-K sits in a louvred
+    wall box in the P-KIT-W furring under the sink, 4" above the trap arm.
+    The DW drains through an air gap fitting (802.1.6) to the sink tailpiece.
+  - Master bath lav on the CMU pier: AAV-MB on the trap arm under the lav.
+    If a visible AAV is unwanted, a small vanity or trap cover hides it.
+  - Both need to stay accessible; at least one VTR exists (918).
+- **Cleanouts (708)**: CO-1 two-way to grade outside the S wall (the
+  drain / sewer junction, also on C-101); CO-2 flush floor cleanout in the
+  laundry on a wye in the main, clear of the dryer; CO-3 flush floor cleanout
+  in the master bath on dry floor in front of the lav (none in the sloped
+  shower floor). No two are more than 40 ft apart along the drain.
+- **Indirect waste**: WH pan and T&P 3/4" through the W wall to daylight,
+  6-24" above grade (504.6, 504.7); mini-split condensate as on M-102
+  (office head to the washer box port; living and bedroom heads to the
+  air-gap box, then the shower trap primer).
+- **Checks before the pour**: 10 ft head or 5 psi air test (312), sleeves
+  through the S wall footing (S-101), termite treatment at penetrations, and
+  pipe kept out of the footings' bearing planes (307.5). The shower trap sits
+  at the NE / NT footing corner: set it above the footing or have the EOR
+  step the footing there.
+- **Open**: the plumber may prefer a second VTR over AAV-K (a vent rising
+  at or S of y = 150" in P-KIT-W clears HW4, but the 1-1/2" trap arm would
+  be about 6' long in a 2x4 furring wall). Building sewer size and inlet
+  depth per the septic designer (4" assumed).
 
 ## Septic system (OSTDS), SW corner (C-101)
 
@@ -1816,7 +1868,10 @@ central sewer is not available (F.S. 381.00655).
 - Sloped liner under the polished topping: plumbing inspector to accept the
   liner method, the curbless 2" turn-up, and the sealed concrete as the
   "nonabsorbent" shower floor (R307.2).
-- P-101: water service source and size from the main house; DWV plan.
+- P-101: water service source and size from the main house.
+- P-102: plumber to confirm AAV-K vs a second VTR, the shower trap at the
+  NE / NT footing corner (EOR), and the sewer size / tank inlet depth with
+  the septic designer.
 - Panel leg balance: bedroom B on 25 shares leg A with 18 (consider 27).
 - Office smoke alarm assumes an office head <= 34" wide: re-check with the
   chosen unit.

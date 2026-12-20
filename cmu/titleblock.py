@@ -1197,7 +1197,7 @@ def write_set(m, path):
     write_roof_sheet(m, doc, of(7))
     gen_elev.write_ansic(m, doc, lambda i: of(i + 8))
     for i, w in enumerate((gs.write_grab_bars, gs.write_shower, gs.write_schedule,
-                           gs.write_plumbing, gs.write_erv, gs.write_minisplit,
+                           gs.write_plumbing, gs.write_dwv, gs.write_erv, gs.write_minisplit,
                            gs.write_electrical, gs.write_lighting,
                            gs.write_alarms_data)):
         sheets.append(w(m, doc, of(13 + i)))

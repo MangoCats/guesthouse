@@ -2161,3 +2161,52 @@ def test_dec20_18_septic_sw_corner():
     parts = f['parts']
     assert max(q[0] for q in parts['tank'] + parts['dbox']) <= -stucco
     assert f['area'] >= gen_site.septic_required(0.80, 0.0)
+
+
+def test_dec20_19_dwv_plan():
+    """P-102: one 3" building drain out at the C-101 cleanout, every VTR in a
+    frame wall and clear of operable openings, trap arms and cleanout
+    spacing within FBC-P limits."""
+    import math
+    import gen_furnish as gf
+    import gen_sheets as gs
+    import gen_site
+    nos = [n for n, _ in gs.SHEETS]
+    assert nos.index('P-102') == nos.index('P-101') + 1
+    m = Model(design)
+    f = gs.dwv_facts(m)
+    r = f['routes']
+    assert f['dfu'] == 14 and f['dfu'] <= 42
+    # exits under the S wall where C-101's building sewer starts (2.0 ft E, CO 2.5 ft out)
+    assert r['main'][-2][0] == r['main'][-1][0] == 24.0 and r['main'][-1][1] == -30.0
+    assert r['co']['CO-1'] == (24.0, -30.0)
+    def seg_d(p, a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)))
+        return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+    for vid, pid in (('V1', 'P-MB-N'), ('V2', 'P-MB-N'), ('V3', 'P-HALL-E')):
+        part = gf.part_by_id(pid)
+        dmin = min(seg_d(r['vents'][vid], a, b) for a, b in zip(part.pts, part.pts[1:]))
+        assert dmin <= part.t / 2 - 1.19, (vid, dmin)           # 2-3/8" OD inside the wall
+    # terminals: 6" above the roof unless an operable opening within 10' needs more;
+    # V1 is drawn at 12"
+    for vid, v in f['vtr'].items():
+        need = v['worst'][2] if v['worst'] else -99
+        assert need <= (12.0 if vid == 'V1' else 6.0), (vid, v['worst'])
+    # trap arms: shower 2" to V2 <= 8'; HB WC to the wet vent <= 12'
+    assert gs.pline_len(r['br']['shower'][:2]) <= 96
+    assert gs.pline_len(r['br']['wc_hb']) <= 144
+    # cleanouts <= 40 ft apart along the drain (FBC-P 708)
+    main = r['main']
+    def along(p):
+        s = 0.0
+        for a, b in zip(main, main[1:]):
+            if seg_d(p, a, b) < 0.5:
+                return s + math.dist(a, p)
+            s += math.dist(a, b)
+        raise AssertionError(p)
+    cs = sorted(along(r['co'][k]) for k in r['co'])
+    assert all(b - a <= 480 for a, b in zip(cs, cs[1:]))
+    assert gs.pline_len(main) - cs[-1] <= 480
+    # no cleanout in the shower's sloped floor
+    assert r['co']['CO-3'][1] < 47.0
