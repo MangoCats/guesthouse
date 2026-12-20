@@ -608,8 +608,11 @@ def test_room_targets_dec17b():
             for n, ax, a, b in gen_cmu.room_dims(m)}
     # stud / block targets, less the finishes (1/2" plywood, 1/4" skim)
     assert dims[('BEDROOM', 120)] == pytest.approx(141 - 1.0, abs=0.01)   # partition to partition
-    assert dims[('LAUNDRY', 0)] == pytest.approx(120 - 0.75 + design.DT, abs=0.01)
-    assert dims[('HALF BATH', 0)] == pytest.approx(90 - 1.0, abs=0.01)
+    # Dec 20: laundry W skim face to P-HALL-E, flush with the office E finish;
+    # half bath 7'-6" finish to finish
+    assert dims[('LAUNDRY', 0)] == pytest.approx(
+        (136 - design.WALL_T - design.INT_SKIM) - (design.W_IN + design.INT_SKIM), abs=0.01)
+    assert dims[('HALF BATH', 0)] == pytest.approx(90.0, abs=0.01)
     assert dims[('BEDROOM', 30)] == pytest.approx(156 - 0.75 + design.DT, abs=0.02)
     assert dims[('CLOSET', 120)] == pytest.approx(28 - 0.75 + design.DT, abs=0.01)
     P = {p.id: p for p in design.PARTITIONS}
@@ -1140,7 +1143,7 @@ def test_ne_8in_west_a7_r24_bd_solved():
     p = {q.id: q for q in design.PARTITIONS}
     assert p['P-MB-N'].pts[0][0] + p['P-MB-N'].t / 2 == pytest.approx(design.NE_IN + design.INT_SKIM)
     he, hb = p['P-HALL-E'], p['P-HB-E']
-    assert (hb.pts[0][0] - hb.t / 2) - (he.pts[0][0] + he.t / 2) == pytest.approx(89)
+    assert (hb.pts[0][0] - hb.t / 2) - (he.pts[0][0] + he.t / 2) == pytest.approx(90)
 
 
 def test_angle_dims_a5_a6_a7():
@@ -1689,7 +1692,7 @@ def test_dec19b_doors_alarms_lights_plumbing(tmp_path):
     m = Model(design)
     d0, d1 = sorted(gf.part_by_id('P-KIT-S').doors)[1]
     ro_e = design.W_IN + d1 + design.DOOR_RO_EXTRA / 2
-    assert ro_e == pytest.approx(226.25 - design.T6 / 2 - design.TOILET_D)
+    assert ro_e == pytest.approx(design.HB_E_X - design.T6 / 2 - design.TOILET_D)
     # alarm-to-head clearance, edge to edge along the same wall
     off = next(s for (k, pid, s, _sd), _t in gs.MEP_ALARMS if k == 'part' and pid == 'P-OFF-N')
     assert (design.OFFICE_HEAD_S - 23) - (off + 2.5) >= 36
@@ -1806,3 +1809,27 @@ def test_dec20_site_routing_strips():
     nos = [n for n, _ in gs.SHEETS]
     assert 'A-200' not in nos and 'A-502' not in nos and nos[1] == 'C-101'
     assert [n for n, _ in gs.SUPPLEMENTS] == ['X-1', 'X-2']
+
+
+def test_dec20b_cove_piping_erv_walls():
+    """P-101 hot trunk runs in the kitchen W and P-KIT-S cove boxes; M-101
+    second supply branch up the bedroom E wall to S-2 (bedroom N end) and
+    S-3 (living), three dampers, no closet-wall register; P-HALL-E's
+    laundry / office face flush with the office E finish; half bath 7'-6"."""
+    import gen_furnish as gf
+    import gen_sheets as gs
+    m = Model(design)
+    L = gs.plumb_lines(m)
+    c0, c1 = L['cove']
+    kit = gf.part_by_id('P-KIT-S')
+    assert L['H'][c1][1] == pytest.approx(kit.pts[0][1] + kit.t / 2 + gs.PIPE_COVE)
+    assert L['H'][c0][1] < m.op_s['RANGE-VENT'][0]           # into the cove S of the sleeve
+    r = gs.erv_routes(m)
+    assert 'br' not in r and set(r['dampers']) == {'D1', 'D2', 'D3'}
+    lv = gf.part_by_id('P-LV-BR')
+    A, B = lv.pts
+    side = lambda p: (B[0] - A[0]) * (p[1] - A[1]) - (B[1] - A[1]) * (p[0] - A[0])
+    assert side(r['s2'][0]) < 0 < side(r['s3'][0])           # bedroom / living sides
+    hall, hbe = gf.part_by_id('P-HALL-E'), gf.part_by_id('P-HB-E')
+    assert hall.pts[0][0] - hall.t / 2 == pytest.approx(136 - design.WALL_T - design.INT_SKIM)
+    assert (hbe.pts[0][0] - hbe.t / 2) - (hall.pts[0][0] + hall.t / 2) == pytest.approx(90)

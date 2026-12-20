@@ -1028,6 +1028,9 @@ plan used): the whole parcel at 1" = 40' and the ADU at 1" = 10'.
   area.
 
 ### P-101: supply lines in the frame walls
+*(Superseded later on 2026-12-20: the lines now ride the LED cove boxes
+where a cove runs. See "2026-12-20 questions (2)".)*
+
 Drawn as asked. Hot, return and cold run side by side in the 2x6 cripple
 space above the door headers:
 - WH, then P-WH;
@@ -1117,6 +1120,90 @@ Partly, and it's a good idea where a cove exists:
   bays or a small chase on the laundry face, then through P-OFF-N to the
   office head at its E end.
 - Nothing crosses a ceiling. Lengths are about 23 / 23 / 46 ft.
+
+## Answers to the 2026-12-20 questions (2)
+
+### A-501: slope the shower floor along the bath / bedroom wall instead of plan north?
+**Recommendation: no, keep the fall toward the trench at the N wall.**
+- **The door end would be the low end.** A trench along the bath / bedroom
+  wall would run from the N wall down to the barn door's N jamb. The floor's
+  low line, where water collects and travels, would end at the door
+  opening.
+- **Today the jamb is the high point.** The curbless edge meets the wall at
+  the jamb at FF, and water there runs north, away from the door.
+- **The curbless edge would sit beside the trench.** The diagonal edge runs
+  from the jamb back toward the west wall. With the fall toward the wall,
+  that edge would no longer be on the uphill side. Its east end would sit
+  right beside the trench, so the shortest, steepest run would be at the
+  door.
+- **The spray already falls on the trench.** The showerhead and hand shower
+  are on the N frame wall, aimed south over the trench.
+- **The cost of the current layout is a warped floor.** The fall is about
+  0.30"/ft at the west wall and 0.43"/ft at the jamb (both within 1/4" to
+  1/2"/ft). That's normal with a linear drain and an angled edge: screed
+  from the trench to the edge line.
+
+A trench along the bath / bedroom wall only makes sense if the entry or door
+is at the wall's far (north) end.
+
+### P-101: lines in the LED cove boxes where possible
+Redrawn. The trunk now runs:
+1. WH, then P-WH.
+2. Down the kitchen W furring P-KIT-W, in the wall, past the range-hood
+   sleeve. The cove has its gap there.
+3. Out into the **kitchen W cove** south of the sleeve.
+4. Around the corner into the **P-KIT-S kitchen cove**, over the laundry and
+   half bath doors.
+5. Through P-KIT-S and down P-HB-E (frame wall).
+6. West in P-MB-N leg 1 past the shower valve.
+7. Under the slab only for the master bath lav and the exterior shower.
+
+The cold comes the same way from the service riser: up the bath / closet
+leg, over the barn door, then P-HB-E. The drops go to:
+- the sink, DW and ice maker, down the P-KIT-W furring;
+- the washer and half bath lav, through P-KIT-S into P-HALL-E.
+
+The cove pieces have a gold halo on P-101.
+
+Notes for the cove:
+- The kitchen W wall's "cove" is a 7" ledge. It needs a fascia, or a box
+  like P-KIT-S, to hide the pipes.
+- Keep the water in its own compartment, with no fittings inside the box.
+- Insulate the cold line.
+- Fit an air vent at the loop's high point.
+- The P-KIT-S cove also carries LS-3 east of P-HALL-E, so the box there is
+  about 2" deeper.
+- The living cove (P-LV-BR) carries no water because no fixture is on it.
+
+### M-101: supply to the living area along the bedroom E wall
+The closet-wall bedroom register is gone. A **5" supply branch** leaves a
+wye at the ERV. It crosses the closet inboard of the unit, passes through
+P-CLO, and runs north along the bedroom E wall in a soffit over the W2-BR
+head (bottom 7'-6" min.). Along the way:
+- **S-2** feeds the bedroom at its **north end**, about 20" south of
+  P-LV-BR.
+- The duct then turns along P-LV-BR and passes through it about 16" from
+  the E wall. **S-3** feeds the living area there, below the line-set cove
+  box.
+
+Balancing dampers:
+- **D-1** on the office main;
+- **D-2** at the S-2 tap;
+- **D-3** on the living run.
+
+Start at about 13 / 13 / 14 cfm (office / bedroom / living) of the 40 cfm
+continuous, and set them at commissioning. Where the branch crosses the OA
+duct at the closet corner, both sit in the closet soffit, one above the
+other.
+
+### Wall moves
+- **Laundry / half bath wall (P-HALL-E):** moved 5/8" east. Its laundry /
+  office face is now flush with the office E wall's skim-coat face (x
+  128-1/8"). The laundry is now 10'-0 1/4", the same as the office.
+- **Half bath / bedroom wall (P-HB-E):** moved 1-5/8" east (centre x
+  227-7/8"), so the **half bath is 7'-6" finish to finish**. The half bath
+  door still ends at the front of the elongated toilet, so it moved 1-5/8"
+  east too.
 
 ---
 

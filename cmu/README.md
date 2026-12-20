@@ -450,3 +450,7 @@ other within ±0.05", but some A100 dimension strings don't match:
 | (2026-12-20, 2) E-102: Lc → strip a on P-KIT-S; strip b along the living face of P-LV-BR | **applied** — `strip_runs` KITCHEN S / LIVING LV, `STRIP_SIDE`, `STRIP_SWITCH`; Lc removed |
 | (2026-12-20, 2) M-102: line sets in the living-side cove; LS-3 via the kitchen cove and P-HALL-E | **applied** — `LS_RISER_S` 134; `ls_routes` |
 | (2026-12-20, 2) E-101: disconnect at the primary residence, ODU-shift option; ODU height question | **applied** — SERVICE notes; answers in NOTES.md |
+| (2026-12-20, 3) A-501: slope along the bath / bedroom wall? | **answered** — keep the fall to the N-wall trench (NOTES.md) |
+| (2026-12-20, 3) P-101 lines in the LED cove boxes where possible, else frame walls | **applied** — trunk via P-KIT-W past the hood sleeve, the kitchen W cove and the P-KIT-S cove (`PIPE_COVE`, gold halo), then P-HB-E / P-MB-N; under-slab leg to the MB lav only |
+| (2026-12-20, 3) M-101: supply along the bedroom E wall to the living area; dampers; bedroom supply at the N end, none on the closet wall | **applied** — `erv_routes` `ebr` (5"), S-2 / S-3, D-1..D-3; closet-wall branch removed |
+| (2026-12-20, 3) P-HALL-E laundry / office face flush with the office E finish; half bath 7'-6" | **applied** — `HALL_X`, `HB_W`, `HB_E_X` in design.py; half bath door follows the toilet |

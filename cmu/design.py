@@ -332,7 +332,13 @@ DOOR_RO_EXTRA = 1.5
 # wall (s 0-119.5), clear of the T-1 transfer grille at the W end; the office
 # smoke alarm goes W of the door, >= 36" from it (NFPA 72)
 OFFICE_HEAD_S = 90.0
-HB_DOOR_RO_E = 226.25 - T6 / 2 - TOILET_D          # x of the RO east end
+# laundry / half bath wall (Dec 20 owner): its laundry / office face flush
+# with the office's E wall finish (OE inside face less the skim coat)
+HALL_X = 136.0 - WALL_T - INT_SKIM + T6 / 2
+# half bath / bedroom wall (Dec 20 owner): half bath 7'-6" finish to finish
+HB_W = 90.0
+HB_E_X = HALL_X + T6 + HB_W
+HB_DOOR_RO_E = HB_E_X - T6 / 2 - TOILET_D          # x of the RO east end
 HB_DOOR = (HB_DOOR_RO_E - DOOR_RO_EXTRA / 2 - W_IN - 37, HB_DOOR_RO_E - DOOR_RO_EXTRA / 2 - W_IN)
 # laundry doors: measured from the partitions' W ends (the W block face);
 # + DT keeps them where they were with the 8" wall
@@ -357,15 +363,15 @@ KIT_E = LV_P0[0] - LV_U[1] * T6 / 2 + LV_U[0] * _lam
 MB_X = NE_IN + INT_SKIM - T6 / 2
 # Partitions butting another partition end on its finish (plywood) face.
 PARTITIONS = [
-    Partition('P-OFF-N', [(W_IN, 106.75), (130.75 - T6 / 2, 106.75)], T6,
+    Partition('P-OFF-N', [(W_IN, 106.75), (HALL_X - T6 / 2, 106.75)], T6,
               doors=[LAUNDRY_DOOR], note='office / laundry'),
-    Partition('P-HALL-E', [(130.75, NT_IN), (130.75, KIT_Y - T6 / 2)], T6, status='changed',
-              note='starts at notch wall interior face, now 2" further north'),
+    Partition('P-HALL-E', [(HALL_X, NT_IN), (HALL_X, KIT_Y - T6 / 2)], T6, status='changed',
+              note='laundry / office face flush with the office E wall finish'),
     Partition('P-KIT-S', [(W_IN, KIT_Y), (KIT_E, KIT_Y)], T6,
               doors=[LAUNDRY_DOOR, HB_DOOR], note='kitchen / laundry, half bath'),
-    Partition('P-HB-E', [(226.25, MB_Y + T6 / 2), (226.25, KIT_Y - T6 / 2)], T6,
+    Partition('P-HB-E', [(HB_E_X, MB_Y + T6 / 2), (HB_E_X, KIT_Y - T6 / 2)], T6,
               status='changed',
-              note='half bath east wall, +4" east'),
+              note='half bath east wall: half bath 7\'-6" wide'),
     Partition('P-MB-N', [(MB_X, NT_IN), (MB_X, MB_Y), MB_CORNER,
                          (_L2B[0] + _L2U[0] * DT, _L2B[1] + _L2U[1] * DT)], T6,
               doors=[tuple(MB_Y - NT_IN + MB_CORNER[0] - MB_X + t for t in MB_DOOR)],
