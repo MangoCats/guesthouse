@@ -1919,15 +1919,17 @@ def test_dec20_6_data_line():
 
 
 def test_dec20_6_notch_screen():
-    """X-3: the 36" screen door centred between the stucco faces under the
-    aluminum beam; beam top on the roof bearing plane."""
+    """X-3: the 36" screen door under the aluminum beam, 2'-0" W fixed screen
+    panel (owner), the E panel the rest; beam top on the roof bearing plane."""
     import gen_notch as gn
     import gen_sheets as gs
     import titleblock as tb
     m = Model(design)
     fx = gn.screen_facts(m)
-    assert fx['side'][0] == pytest.approx(fx['side'][1])
-    assert fx['side'][0] * 2 + gn.SCREEN_DOOR_W == pytest.approx(fx['clear'])
+    assert fx['side'][0] == pytest.approx(24.0) == pytest.approx(gn.SCREEN_W_SIDE)
+    assert fx['side'][1] > fx['side'][0]
+    assert (gn.ELEV_SCALE, gn.KEY_SCALE) == (18, 36)
+    assert fx['side'][0] + fx['side'][1] + gn.SCREEN_DOOR_W == pytest.approx(fx['clear'])
     assert fx['top'] == pytest.approx(m.tie_top((fx['xc'], tb.notch_beam(m)[0][1])))
     assert fx['us'] == pytest.approx(fx['top'] - gn.NOTCH_BEAM_D)
     assert fx['transom'] > 0                          # the door fits under the beam

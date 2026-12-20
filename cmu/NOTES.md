@@ -1327,8 +1327,11 @@ jacks J1-J3), P-101 (the stub beside the water entry) and S-101 (sleeve note).
     which is 7'-6 1/2" above the notch landing (4" below FF).
   - The 12" roof eave hides the top 3" of the beam in elevation.
 - **Clear width** between the stucco faces at the beam line: 8'-2 1/8".
-- **Screen door:** 36" x 6'-8", centred, with **2'-7 1/16"** from each side
-  of the door to the stucco face (the visible beam ends).
+- **Screen door:** 36" x 6'-8". The W fixed screen panel is **2'-0"** (W
+  stucco face, the visible beam end, to the door); the E fixed panel is
+  **3'-2 1/8"** (owner, 2026-12-20 (7); first drawn centred, 2'-7 1/16" each
+  side).
+- **Scales:** elevation 1:18, key plan 1:36, a 10' scale bar for each.
 - **Above the door:** the head-to-beam transom is 10 1/2".
 - **Frame:** posts scribed to the angled BD face, a 2'-0" kick rail and kick
   panel, and screen transom.

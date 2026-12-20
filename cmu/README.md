@@ -458,6 +458,7 @@ other within ±0.05", but some A100 dimension strings don't match:
 | (2026-12-20, 5) Move the office east wall 3/8" W so the S and NT head joints are all exactly 3/8" | **applied** — `OE_X` (S 11'-3 5/8", NT 5'-4 3/8"); corner runs off the module by one joint keep their nominal block count (`cmu_model._layout_piece`); K20 / K21 3/8" W; office and laundry 9'-11 7/8" |
 | (2026-12-20, 6) Data line D to the residence: conduit 12" E of the water, enclosure DE in the bedroom notch, J1 / J2 on P-HB-E, J3 under S-1; future solar link; pull tape | **applied** — `data_service` / `draw_data` (E-101), D marker (C-101), stub (P-101), SLEEVES note (S-101); NOTES.md |
 | (2026-12-20, 6) X-3: notch S elevation, future screen wall and centred 36" screen door under the aluminum beam | **applied** — new `gen_notch.py`; reference sheet X-3 |
+| (2026-12-20, 7) X-3: elevation 1:18, key plan 1:36, 10' scale bars on both; W fixed screen 2'-0" | **applied** — `ELEV_SCALE`, `SCREEN_W_SIDE` (E panel 3'-2 1/8") |
 | (2026-12-20, 6) Closet 2'-4", bedroom 11'-8" deep and 13'-0" wide (walls moved, not rotated) | **applied** — `CLO_SHIFT`, `BR_W_SHIFT`, `LV_P0` in design.py |
 | (2026-12-20, 6) A6 radius replaced by a sharp CIP corner; S2 and BD +8" each | **applied** — `A6_CIP` legs (S2C / BDC, `C_A6`); S2 16'-8", BD 7'-4"; mitred CIP drawing; roof edges merged |
 | (2026-12-20, 6) MB toilet at a normal offset from the flat S2 face | **applied** — 12" rough-in (`MB_TOILET_GAP` 1") |

@@ -6,7 +6,8 @@ The beam runs due plan east from the office's SE block corner, 4" in from
 the S wall's block face, to the master bath block face (BD).  Its top is the
 roof bearing plane there (Model.tie_top); its depth is NOTCH_BEAM_D (about
 10", EOR to size).  The screen wall stands under the beam, between the two
-stucco faces; the door is centred in that clear width.  Heights from FF; the
+stucco faces; the door is set SCREEN_W_SIDE from the W stucco face (the W
+fixed screen panel), the E panel takes the rest.  Heights from FF; the
 notch landing is NOTCH_LANDING below FF (C-101 GRADES).
 
 Run from gen_cmu.py via titleblock.write_set; plan inches, page points.
@@ -30,7 +31,8 @@ SCREEN_DOOR_W = 36.0         # screen door leaf
 SCREEN_DOOR_H = 80.0         # 6'-8" leaf, from the landing
 SCREEN_POST = 2.0            # aluminum frame members (2x2 posts / rails, drawn)
 KICK_H = 24.0                # kick rail top above the landing (side panels)
-ELEV_SCALE, KEY_SCALE = 16, 36
+ELEV_SCALE, KEY_SCALE = 18, 36
+SCREEN_W_SIDE = 24.0        # W fixed screen panel, stucco face to the door (owner)
 
 C_STUC = (0.94, 0.91, 0.84)
 C_BEYOND = (0.90, 0.90, 0.90)
@@ -49,7 +51,7 @@ def screen_facts(m):
     sw, se = xs[0], xs[-1]                      # stucco faces at the beam line
     clear = se - sw
     xc = (sw + se) / 2
-    door = (xc - SCREEN_DOOR_W / 2, xc + SCREEN_DOOR_W / 2)
+    door = (sw + SCREEN_W_SIDE, sw + SCREEN_W_SIDE + SCREEN_DOOR_W)
     top = m.tie_top((xc, by))                   # beam top = roof bearing plane
     us = top - NOTCH_BEAM_D
     return dict(beam=((bx0, by), (bx1, by)), sw=sw, se=se, clear=clear, xc=xc,
@@ -99,7 +101,7 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
                          'below, screen transom over the header. Fiberglass or '
                          'no-see-um mesh; removable spline panels ease storm prep.']),
         ('DOOR', [f'{SCREEN_DOOR_W:g}" x {fmt_fi(SCREEN_DOOR_H)} aluminum screen door, '
-                  'centred in the clear width between the stucco faces; swings out '
+                  f'{fmt_fi(SCREEN_W_SIDE)} from the W stucco face (W fixed panel); swings out '
                   '(drawn hinged W), closer, latch; hand to suit.']),
         ('LANDING', [f'Notch landing about {NOTCH_LANDING:g}" below FF, sloping 1/4" '
                      'per foot S (out of the notch); the bottom rail follows it.'])])
@@ -168,9 +170,8 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
     page.draw_polyline([(X(dx1 - 0.5), Z(zh - 1)), (X(dx0 + 0.5), Z((zl + zh) / 2)),
                         (X(dx1 - 0.5), Z(zl + 1))], color=(0.3, 0.3, 0.3), width=0.5,
                        dashes='[5 3] 0')
-    pen.text((X(fx['xc']), Z(zh - 8)), f'{SCREEN_DOOR_W:g}" SCREEN DOOR', 8, 'tbb',
+    pen.text((X((dx0 + dx1) / 2), Z(zh - 8)), f'{SCREEN_DOOR_W:g}" SCREEN DOOR', 8, 'tbb',
              align='center')
-    pen.text((X(fx['xc']), Z(zh - 8) + 10 * U), 'centred', 8, align='center')
 
     # dimensions
     dim = lambda a, b, s, off=4.0: gen_site._dim(pen, a, b, s, color=C_DIM, size=9, off=off)
@@ -209,7 +210,7 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
     pen.text((ex0, yC + 34 * U), 'SOUTH ELEVATION AT THE NOTCH', 12, 'tbb')
     pen.text((ex0, yC + 48 * U), f'1:{ELEV_SCALE} on ANSI C; looking plan north; '
              'potential future screen wall', 9)
-    tb.scale_bar(pen, ex0, yC + 72 * U, k, 4)
+    tb.scale_bar(pen, ex0, yC + 72 * U, k, 10)
     y_tab = yC + 92 * U
 
     # ---- key plan, 1:36 ----------------------------------------------------
@@ -258,11 +259,12 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
     kb = PX((win.x0, win.y0))
     pen.text((kx0, kb[1] + 18 * U), 'KEY PLAN', 12, 'tbb')
     pen.text((kx0, kb[1] + 32 * U), f'1:{KEY_SCALE} on ANSI C; plan north up', 9)
+    tb.scale_bar(pen, kx0, kb[1] + 56 * U, k2, 10)
     page.draw_rect(fitz.Rect(PX((win.x0, win.y1)), PX((win.x1, win.y0))), color=(0.6, 0.6, 0.6),
                    width=0.4)
     # summary table under the key plan
     rows = [('Clear width (stucco to stucco)', fmt_fi(fx['clear'])),
-            ('Screen door (centred)', f'{SCREEN_DOOR_W:g}" x {fmt_fi(SCREEN_DOOR_H)}'),
+            ('Screen door', f'{SCREEN_DOOR_W:g}" x {fmt_fi(SCREEN_DOOR_H)}'),
             ('Door to W stucco / beam end', fmt_fi(fx['side'][0])),
             ('Door to E stucco / beam end', fmt_fi(fx['side'][1])),
             ('Landing to beam underside', fmt_fi(fx['clear_h'])),
