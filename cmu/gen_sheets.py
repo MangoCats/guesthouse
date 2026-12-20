@@ -1966,9 +1966,11 @@ BEDROOM_RECEPT = [(('part', 'P-LV-BR', 47, 'R'), '18'), (('part', 'P-LV-BR', 134
 # 210.70(A)(1) Ex. 1); the bedroom's $p / $q switch 18 (closet) / 25 (living)
 SWITCHED_RECEPT = {('P-OFF-N', OFF_REC30_S): 'f', ('S', 106): 'n',
                    ('P-CLO', 5): 'p', ('P-LV-BR', 134): 'q'}
-RECEPT_KIND = {('P-HB-E', HB_REC_S): '4g'}      # multi-gang receptacles
+# 4-gang receptacles (four duplexes): bedroom 25 (Dec 20 (16)) and every office
+# receptacle (Dec 20 (17)); on a split one, the top half of each duplex is switched
+RECEPT_KIND = {('P-HB-E', HB_REC_S): '4g', **{(w[1], w[2]): '4g' for w, _c in OFFICE_RECEPT}}
 MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
-    *[(w, c, '') for w, c in OFFICE_RECEPT],
+    *[(w, c, RECEPT_KIND.get((w[1], w[2]), '')) for w, c in OFFICE_RECEPT],
     (('run', 'W', 128), '9-11', '240'),
     (('part', 'P-HALL-E', 14, 'L'), '12', ''),
     (('part', 'P-HALL-E', 20, 'R'), '14', ''),
@@ -2164,7 +2166,9 @@ def write_electrical(m: Model, doc, sheet_of):
         ('OFFICE + BEDROOM', [
             'Office: circuits 28 + 30, one of each on the laundry wall and on the S '
             'wall (boxes set in the block). No light fixture: $f switches half of 30 '
-            '(N wall), $n half of 28 (S wall), NEC 210.70(A)(1) Ex. 1.',
+            '(N wall), $n half of 28 (S wall), NEC 210.70(A)(1) Ex. 1. All four are '
+            '4-gang (on a split one the top half of each duplex is switched); the S-wall '
+            'ones are masonry boxes set as the block is laid.',
             'Bedroom: circuits 18 + 25, one of each on the living wall; 18 on the '
             'closet front (E corner), 25 on the half bath wall (a 4-gang at its S end, '
             '5\'-0" AFF; it also powers the router on the shelf: E-103). $p switches half of '

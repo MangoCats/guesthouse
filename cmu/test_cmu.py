@@ -2131,3 +2131,10 @@ def test_dec20_16_rec25_four_gang():
     assert r[3] < bx['J1 J2 plate'][2]
     assert ('P-HB-E', gs.HB_REC_S) in gs.RECEPT_KIND
     assert any(k == '4g' for _w, _c, k in gs.MEP_RECEPT)
+
+
+def test_dec20_17_office_four_gang():
+    """Every office receptacle is a 4-gang."""
+    import gen_sheets as gs
+    kinds = {(w[1], w[2]): k for w, _c, k in gs.MEP_RECEPT}
+    assert all(kinds[(w[1], w[2])] == '4g' for w, _c in gs.OFFICE_RECEPT)

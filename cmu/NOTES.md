@@ -1689,6 +1689,17 @@ WiFi).
   for a flat router and its patch cords; a router with upright antennas
   stands in front of the plate.
 
+## 2026-12-20 (17): office receptacles 4-gang
+**Applied.** All four office receptacles (28 and 30, one of each on the
+laundry wall and on the S block wall) are 4-gang, four duplexes each; E-101
+tags them "4G".
+- On the split ones (30/f, 28/n) the top half of each duplex is on the
+  switch, so half the outlets still follow $f / $n.
+- The two on the S wall are 4-gang masonry boxes, set as the block is laid.
+  A 4-gang box (about 7-1/2" wide) spans a web, so the mason cuts the face
+  shell and web there and grouts around the box.
+- Load: 16 duplexes on the two office circuits is fine for desk use.
+
 ## Open items (for the EOR / architect)
 
 - Vult, exposure, debris region; window and door DPs (A-601). W1 OXXO impact
