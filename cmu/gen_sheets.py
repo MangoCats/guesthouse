@@ -745,6 +745,8 @@ SHOWER_PITCH = 5 / 16        # in/ft: one plane, falling parallel to the bath /
                               # bedroom wall (FBC-P 417.4 1/4"-1/2"; 1/16" margin)
 STRIP_PITCH = 0.125           # the 3" strip N of the trench falls to the grate
 SLAB_T = 4.0
+MB_STEP = 0.375               # bath floor below the bedroom at the barn door (owner, Dec 20)
+MB_BEVEL = 2 * MB_STEP        # 1:2 bevel (ADA 303.3)
 # subgrade under the recess edge: the slab bottom holds the recess depth for
 # BOTTOM_SET past the edge line, then rises at 45 deg to the normal 4" bottom,
 # so the slab is >= 4" thick around the re-entrant corner (a vertical step
@@ -800,10 +802,11 @@ def write_shower(m: Model, doc, sheet_of):
             f'3" strip N of the trench falls {fin(STRIP_PITCH)} to the grate (a flat '
             'strip holds water at the wall); a wall-flange trench tight to the N wall '
             'removes the strip.',
-            'Edge line: from the barn door\'s N jamb, 15 deg off plan E-W (half way '
-            'between square to the bath / bedroom wall and E-W), to the block face. '
+            'Edge line: from the barn door\'s N jamb, 15 deg off plan E-W, to the '
+            'block face. '
             'Recess = the shower area N of it; sawcut + sealant joint on the line.',
-            'Bath floor: the polished slab, sloped 1/8"/ft back to the shower edge.',
+            'Bath floor: polished slab, 3/8" below the bedroom at the barn door '
+            '(detail 5), sloped 1/8"/ft to the shower edge.',
             'Shower walls: cement / foam board, not plywood (R702.4.2); membrane to '
             '72" (R307.2), lapped over the liner.']),
         ('LINER (FBC-P 417.5.2)', [
@@ -900,7 +903,7 @@ def write_shower(m: Model, doc, sheet_of):
                       (add(w_, nb, 6), (296, 16), 'slab recess = shower area (dashed)'),
                       (arr, (296, 44), f'one plane, {fin(SHOWER_PITCH)}/ft fall'),
                       (pts[-1], (296, 72), 'edge FF 0, from the jamb'),
-                      (door_mid, (296, 58), 'barn door opening'),
+                      (door_mid, (296, 58), 'barn door: 3/8" beveled step down (5)'),
                       (add(w_, nb, 30), (296, 30), 'contours: fall below FF (dashed)')):
         a_, b_ = T(p), T(q)
         page.draw_line(a_, b_, color=(0.25, 0.25, 0.25), width=0.5 * U)
@@ -972,7 +975,7 @@ def write_shower(m: Model, doc, sheet_of):
              extra='stroke-dasharray="2 1.5"')
     det.text((-3.5, 17.5), 'N WALL', 8, anchor='middle')
     det.dim((tx1, 0), (xe, 0), (0, 5), fmt_fi(xe - tx1))
-    keys = [((xe, 0), 'FF 0 at the shower edge: flush, curbless; sawcut + sealant joint'),
+    keys = [((xe, 0), 'Bath FF 0 at the shower edge: flush, curbless; sawcut + sealant joint'),
             ((tx1 + (xe - tx1) * 0.55, fin_z(tx1 + (xe - tx1) * 0.55)),
              f'polished topping {fin(TOP_T)} min., one plane {fin(SHOWER_PITCH)}/ft (no tile)'),
             ((oc_x, zt), f'trench 3", grate {fin(-zt)} below FF here ({fin(ge)} E, {fin(gw)} W); '
@@ -1021,11 +1024,41 @@ def write_shower(m: Model, doc, sheet_of):
                  ((168, 0), (180, -16))):
         det.line([a, b], stroke='#c0392b', sw=1.4)
     det.line([(84, 17), (84, 7)], stroke='#0d7a8a', sw=1.4, extra='stroke-dasharray="3 2"')
-    rd = fitz.Rect(dr.x0 + dr.width * 0.53, dr.y0 + dr.height * 0.36, dr.x1 - g,
-                   dr.y0 + dr.height * 0.50)
+    rd = fitz.Rect(dr.x0 + dr.width * 0.53, dr.y0 + dr.height * 0.405, dr.x1 - g,
+                   dr.y0 + dr.height * 0.525)
     place_det(sh, det, rd, '3  SHOWER DRAIN SCHEMATIC', 'Not to scale', align='top')
+
+    # ---- (5) the barn door step (owner, Dec 20: 3/8", beveled)
+    det = Det(6, Q=10)
+    z_b = lambda x: -MB_STEP - max(0.0, x - MB_BEVEL) * 0.125 / 12
+    top5 = [(-10.0, 0.0), (0.0, 0.0), (MB_BEVEL, -MB_STEP), (6.0, z_b(6.0))]
+    det.poly(top5 + [(6.0, -2.6), (-10.0, -2.6)], fill='#d8d8d8', stroke='none')
+    det.line(top5, stroke='#000', sw=1.6)
+    det.line([(0.0, 0.0), (MB_BEVEL, -MB_STEP)], stroke='#555', sw=3.0)     # edge profile
+    for x0_ in (-10.0, 6.0):                                                   # break lines
+        det.line([(x0_, 0.2), (x0_, -2.8)], stroke='#555', sw=0.6, extra='stroke-dasharray="3 2"')
+    det.line([(-10.0, -2.6), (6.0, -2.6)], stroke='#555', sw=0.6, extra='stroke-dasharray="6 3"')
+    det.line([(-6.5, 3.2), (-6.5, 0.0)], stroke='#888', sw=0.6, extra='stroke-dasharray="3 2"')
+    det.line([(0.0, 3.2), (0.0, 0.0)], stroke='#888', sw=0.6, extra='stroke-dasharray="3 2"')
+    det.rect(-8.75, 0.5, -7.0, 3.2, fill='#f3e3c3', stroke='#8e5a2b', sw=0.8)  # door leaf
+    det.text((-3.25, 2.2), 'opening', 7.5, anchor='middle', fill='#555')
+    det.text((-8.5, -1.6), 'BEDROOM', 7.5, weight='bold')
+    det.text((0.8, -1.9), 'BATH', 7.5, weight='bold')
+    keys5 = [((-7.9, 0.5), 'Barn door, 1/2" over bedroom FF'),
+             ((-3.0, 0.0), 'Bedroom FF through the opening'),
+             ((MB_BEVEL / 2, -MB_STEP / 2), '3/8" step, 1:2 bevel (ADA 303.3)'),
+             ((0.15, -0.1), 'Edge profile in the pour'),
+             ((4.5, z_b(4.5)), 'Bath FF, 1/8"/ft to the shower'),
+             ((2.0, -1.4), 'One pour, step form at the door')]
+    for i, (p_, txt) in enumerate(keys5):
+        zt_ = 3.0 - i * 1.15
+        det.line([p_, (7.0, zt_)], stroke='#333', sw=0.5)
+        det.text((7.4, zt_ - 0.3), txt, 7.5)
+    rs5 = fitz.Rect(dr.x0 + dr.width * 0.53, dr.y0 + dr.height * 0.27, dr.x1 - g,
+                    dr.y0 + dr.height * 0.40)
+    place_det(sh, det, rs5, '5  BARN DOOR STEP', '1:6 on ANSI C (2" = 1\'-0")', align='top')
     rest = notes_block(pen, fitz.Rect(dr.x0 + dr.width * 0.53, dr.y0 + g,
-                                      dr.x1 - g, dr.y0 + dr.height * 0.36), [
+                                      dr.x1 - g, dr.y0 + dr.height * 0.27), [
         ('4  HOW FAR FROM THE BARN DOOR?', [
             'No code sets a distance for a curbless shower; water stays in by spray '
             'control and slope, not distance alone.',
@@ -1039,9 +1072,8 @@ def write_shower(m: Model, doc, sheet_of):
             'Options: (a) showerhead / hand shower on the N frame wall aimed S, away '
             'from the door (P-101); (b) a fixed glass panel 34"-36" long on the edge from the bath / '
             'bedroom wall; (c) the polished bath floor sloped 1/8"/ft to the shower, '
-            'with a beveled step down at the barn door: 1/2" recommended, 1/4" '
-            'minimum (owner to choose; both within ADA 303). (b) + (c) is the '
-            'reliable combination.'])], size=8.5)
+            'with a 3/8" step down at the barn door, beveled 1:2 (detail 5; ADA '
+            '303.3). (b) + (c) is the reliable combination.'])], size=8.5)
     assert not rest, rest
     overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.74, dr.y1 - 90 * U, dr.x1 - g, dr.y1 - g))
     return sh

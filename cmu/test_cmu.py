@@ -2083,3 +2083,19 @@ def test_dec20_12_hbe_stud_bays_fit():
     de = boxes[0]
     assert de[3] - de[2] <= bays[0][1] - bays[0][0]
     assert de[2] < gs.DATA_ENC_S < de[3]
+
+
+def test_dec20_13_barn_door_step():
+    """Owner: the master bath step at the barn door is 3/8", beveled 1:2,
+    shown on A-501 (detail 5, plan 1, option c)."""
+    import re
+    import fitz
+    import gen_sheets as gs
+    assert gs.MB_STEP == pytest.approx(0.375)
+    assert gs.MB_BEVEL == pytest.approx(0.75)
+    doc = fitz.open()
+    gs.write_shower(Model(design), doc, '14 OF 21')
+    t = re.sub(r'\s+', ' ', doc[0].get_text().replace('\xad', '-').replace('\xa0', ' '))
+    assert '5 BARN DOOR STEP' in t
+    assert '3/8" step down at the barn door, beveled 1:2' in t
+    assert '1/2" recommended' not in t

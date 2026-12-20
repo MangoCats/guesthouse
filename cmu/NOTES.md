@@ -639,6 +639,14 @@ the door**, 36"+ from the head's edge. The W end stays clear for the T-1
 transfer grille (M-101). LS-3 got shorter (about 48 ft).
 
 ### Master bath: minimum step down at a level lip under the barn door
+**Settled (owner, 2026-12-20): 3/8", with a 1:2 bevel (3/4" run).** It is
+drawn as A-501 detail 5. The bath floor is 3/8" below the bedroom at the
+bath face of the door opening; the floor inside the opening stays at the
+bedroom level, under the barn door. The bath floor is level along the door
+line and falls 1/8"/ft to the shower edge, and A-501's shower depths are
+measured from that bath FF. A 3/8" beveled change is within ADA 303.3. The
+reasoning below is kept for the record.
+
 Incidental spray reaches the doorway as droplets and a thin film, roughly
 1/16"–1/8" deep before it runs. A lip only has to be taller than that film.
 
@@ -1593,8 +1601,8 @@ The living and bedroom heads are still drawn 46".
     the actual masonry opening, as A-601 does, and D2 is named D2-OE.
   - Elevations: the low tie-beam point is the sharp S2 / BD (CIP) corner,
     not the A6 curve.
-  - A-501 option (c): a beveled step down at the barn door, 1/2"
-    recommended, 1/4" minimum. **Still your choice.**
+  - A-501 option (c): a beveled step down at the barn door. Settled since
+    at 3/8" (see the step-down section).
   - E-101: receptacle 25 on the half bath wall sits below DE and powers the
     router.
   - S-201 revision text shortened; X-1 kitchen depth is computed (13'-11
@@ -1638,7 +1646,6 @@ The living and bedroom heads are still drawn 46".
 - Sloped liner under the polished topping: plumbing inspector to accept the
   liner method, the curbless 2" turn-up, and the sealed concrete as the
   "nonabsorbent" shower floor (R307.2).
-- Master bath step-down at the barn door: 1/4" vs 1/2" beveled (owner).
 - P-101: water service source and size from the main house; DWV plan.
 - Panel leg balance: bedroom B on 25 shares leg A with 18 (consider 27).
 - Office smoke alarm assumes an office head <= 34" wide: re-check with the
