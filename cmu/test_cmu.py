@@ -2043,3 +2043,43 @@ def test_dec20_11_outlets_closet_strip_s3():
     assert sE(r['s3'][0]) == pytest.approx(gs.ERV_S3_S)
     assert gs.ERV_S3_S < m.op_s['W2-LV'][0]
     assert gs.STRIP_OFF['LIVING E'] == gs.ERV_COVE_D - 1.5
+
+
+def test_dec20_12_hbe_stud_bays_fit():
+    """Review item 11: everything in P-HB-E fits its stud bays."""
+    import gen_sheets as gs
+    m = Model(design)
+    it = gs.hbe_items(m)
+    D = gs.HBE_STUD_D
+    studs = gs.HBE_STUDS
+    bays = [(a[1], b[0]) for a, b in zip(studs, studs[1:])]
+    boxes = it['boxes']
+    for name, face, s0, s1, z0, z1, dep in boxes:
+        assert any(b0 <= s0 and s1 <= b1 for b0, b1 in bays), name   # inside a bay
+        assert dep <= D, name
+    # no two boxes collide: same face overlapping, or opposite faces too deep
+    for i, a in enumerate(boxes):
+        for b in boxes[i + 1:]:
+            ov = a[2] < b[3] and b[2] < a[3] and a[4] < b[5] and b[4] < a[5]
+            if ov:
+                assert a[1] != b[1] and a[6] + b[6] <= D, (a[0], b[0])
+    # vertical runs: clear of studs; where they pass a box, box + pipe fit the depth
+    for name, kind, pts, od in it['runs']:
+        for p, q in zip(pts, pts[1:]):
+            if abs(p[0] - q[0]) > 1e-6:
+                assert od <= gs.HBE_BORE_MAX - 0.125, name             # bored, 60% rule
+                continue
+            s = p[0]
+            assert not any(a - od / 2 < s < b + od / 2 for a, b in studs), name
+            z0, z1 = sorted((p[1], q[1]))
+            for bn, face, s0, s1, bz0, bz1, dep in boxes:
+                if s0 - od / 2 < s < s1 + od / 2 and z0 < bz1 and bz0 < z1:
+                    end = (bn.startswith('DE') and name == 'data conduit') or \
+                          (bn.startswith('DE') and name == 'J2-J3 cable') or \
+                          (bn.startswith('J1') and name == 'J1 J2 cable') or \
+                          (bn.startswith('cond') and name == 'condensate')
+                    assert end or dep + od <= D, (name, bn)
+    # the DE fills bay 1 and the conduit enters its bottom
+    de = boxes[0]
+    assert de[3] - de[2] <= bays[0][1] - bays[0][0]
+    assert de[2] < gs.DATA_ENC_S < de[3]

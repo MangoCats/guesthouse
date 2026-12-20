@@ -435,8 +435,8 @@ def draw_plan_letter(m: Model, course: int, clean: bool = False) -> str:
     if clean:
         lines = [ln for ln in lines if not ln.startswith(
             ('Δ', 'red dashed', 'blue ticks', 'dashed grey', 'K#'))]
-        lines.append('green: clear room dimensions, block face / partition '
-                     'face to face (doorways counted as wall)')
+        lines.append('green: clear room dimensions, finish face to finish '
+                     'face (doorways counted as wall)')
     for lbl in lines:
         text(lbl, 5.5, fill='#333')
         gap_(0.8)
@@ -1169,7 +1169,8 @@ def inside_ring(p, ring):
 
 
 def room_dims(m: Model, lsize: float = 11):
-    """Clear room dimensions (block face / partition face to face) along
+    """Clear room dimensions (finish face to finish face: skim coat on block,
+    plywood on studs) along
     each room's axes (Room.axis; plan east / north by default), measured on
     lines just off the room label: [(room, heading, p0, p1)].  Labels in
     parentheses (exterior) are skipped."""
@@ -1604,7 +1605,8 @@ def draw_opening(v: Svg, m: Model, o, label: bool = True):
                               ((o.pier[0], o.cast[0], 'W' if lid == 'N' else 'start'),
                                (o.pier[1], o.cast[1], 'E' if lid == 'N' else 'end'))
                               if a) + ')'
-    lbl = f'{o.label}  {fmt_fi(o.ro)}{mo}{hs}' + ('  Δ' if o.change and v.marks else '')
+    a0, a1 = m.mo_s[o.id]                 # actual masonry opening (A-601)
+    lbl = f'{o.label}  {fmt_fi(a1 - a0)}{mo}{hs}' + ('  Δ' if o.change and v.marks else '')
     n_lbl = t + 10 if o.kind != 'door' else (t + 10 if o.swing == 'out' else -44)
     if o.high and o.kind != 'round':      # overhead: compact, further inside
         lbl = f'{o.id} high {fmt_fi(o.ro)} | {o.sill:g}-{o.head:g}' + \
@@ -1821,9 +1823,9 @@ def report(m: Model) -> str:
              'points below are on the block face, not the stucco.\n')
     L.append('## Wall runs (exterior block face)\n')
     L.append(f'Blocks are actual {fmt_in(m.t)} x {fmt_in(m.t)} x 15 5/8" with 3/8" '
-             'joints on the 8" module. "head joints": between two square corners '
-             'the exterior faces are held, so the run\'s joints open (convex - '
-             'convex) or close (concave - concave) by 3/8" in all.\n')
+             'joints on the 8" module. "head joints": a run between two square '
+             'corners keeps its nominal block count and its far corner takes the '
+             'difference, so every joint is 3/8".\n')
     L.append('| run | name | length | /8" | c1 full/half/cut | c2 full/half/cut '
              '| CIP fill | head joints | change |')
     L.append('|---|---|---|---|---|---|---|---|---|')

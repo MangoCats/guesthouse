@@ -278,7 +278,7 @@ def roof_extremes(m: Model):
     zh = m.tie_top(ph) + d.ROOF_PANEL + d.ROOF_SEAM
     zl = m.tie_top(pl)
     return ((ph, zh, f'{fmt_fi(zh)} top of roof (seam), N edge'),
-            (pl, zl, f'{fmt_fi(zl)} underside of roof panel, S2 / BD eave corner (A6)'))
+            (pl, zl, f'{fmt_fi(zl)} underside of roof panel, S2 / BD eave corner (CIP corner)'))
 
 
 def level_dim(sh: Sheet, v, p, z, label):
@@ -555,8 +555,8 @@ def notes(m: Model):
         f'TIE BEAM: CIP. S wall: block {fmt_fi(d.S_WALL_CMU)} (10 courses) + '
         f'{fmt_fi(beam)} beam = {fmt_fi(d.S_WALL_CMU + beam)}; {d.TIE_MIN:g}" min. '
         'elsewhere. Heights at the exterior block face.',
-        f'Tie-beam top (exterior block face): low {fmt_fi(lo)} (A6, master '
-        f'bath S curve), high {fmt_fi(hi)} (B).',
+        f'Tie-beam top (exterior block face): low {fmt_fi(lo)} (master bath S '
+        f'corner, CIP), high {fmt_fi(hi)} (B).',
         'Block stops at the highest course leaving the minimum beam, stepping '
         'at module joints; beam (tan) fills to the roof plane.',
         'High windows HW1-4 + RW1: head at the block top, tie beam is the lintel; '
@@ -665,9 +665,9 @@ def elev_sections(m: Model, name: str, v: View):
     beam = getattr(d, 'S_WALL_TIE', d.TIE_MIN)
     secs = [('HEIGHTS (from FF)', ['- ' + s for s in (
         f'Top of roof (seam), N edge: {fmt_fi(hi[1])}',
-        f'Underside of roof panel, lowest (S2 / BD eave corner, A6): '
+        f'Underside of roof panel, lowest (S2 / BD eave corner, CIP corner): '
         f'{fmt_fi(lo[1])}',
-        f'Tie-beam top at the exterior block face: {fmt_fi(tlo)} low (A6) '
+        f'Tie-beam top at the exterior block face: {fmt_fi(tlo)} low (S2 / BD corner) '
         f'to {fmt_fi(thi)} high (B)',
         f'S wall: block {fmt_fi(d.S_WALL_CMU)} (10 courses) + {fmt_fi(beam)} '
         f'CIP tie beam = {fmt_fi(d.S_WALL_CMU + beam)}',

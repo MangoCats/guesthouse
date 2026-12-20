@@ -28,10 +28,11 @@ C_EL, C_LS, C_ALM = '#a0306a', '#0d7a8a', '#d14d00'
 C_DATA = '#3f51b5'                              # data / low voltage (E-103, C-101)
 
 
-def fields(no, of, title, sub, scale=PLAN_SCALE, revs=None):
+def fields(no, of, title, sub, scale=PLAN_SCALE, revs=None, file='cmu/gen_sheets.py'):
     return dict(sheet_title=title, sheet_sub=sub, sheet_no=no, sheet_of=of,
-                date=TODAY, scale=scale, drawn=DRAWN_BY, file='cmu/gen_sheets.py',
-                source=SRC, revisions=revs or [('A', TODAY, 'First issue')])
+                date=TODAY, scale=scale, drawn=DRAWN_BY, file=file,
+                source=SRC.replace('cmu/gen_sheets.py', file),
+                revisions=revs or [('A', TODAY, 'First issue')])
 
 
 def north_arrow(page, pen, dr, k=None):
@@ -488,7 +489,8 @@ def write_cover(m: Model, doc, sheet_of):
         'National Electrical Code 2023 (NFPA 70), as adopted with the FBC 9th Ed.',
         'Florida Fire Prevention Code, 9th Edition (2026).',
         'If the application is filed BEFORE 2026-12-31 the 8th Edition (2023) '
-        'FBC applies: confirm the edition with COJ Building Inspection at submittal.',
+        'FBC applies. Some jurisdictions announce 2027-01-01 for the 9th Edition: '
+        'confirm the edition and date with COJ Building Inspection at submittal.',
         'Accessibility: FBC-Accessibility / ADA not applicable (General Note 2).']),
         ('DESIGN CRITERIA', [
         'Risk Category II. Exposure: B or C per EOR.',
@@ -1037,7 +1039,8 @@ def write_shower(m: Model, doc, sheet_of):
             'Options: (a) showerhead / hand shower on the N frame wall aimed S, away '
             'from the door (P-101); (b) a fixed glass panel 34"-36" long on the edge from the bath / '
             'bedroom wall; (c) the polished bath floor sloped 1/8"/ft to the shower, '
-            'with a 1/4" beveled threshold at the barn door. (b) + (c) is the '
+            'with a beveled step down at the barn door: 1/2" recommended, 1/4" '
+            'minimum (owner to choose; both within ADA 303). (b) + (c) is the '
             'reliable combination.'])], size=8.5)
     assert not rest, rest
     overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.74, dr.y1 - 90 * U, dr.x1 - g, dr.y1 - g))
@@ -2110,7 +2113,8 @@ def write_electrical(m: Model, doc, sheet_of):
             'wall (boxes set in the block). No light fixture: $f switches half of 30 '
             '(N wall), $n half of 28 (S wall), NEC 210.70(A)(1) Ex. 1.',
             'Bedroom: circuits 18 + 25, one of each on the living wall; 18 on the '
-            'closet front (E corner), 25 on the half bath wall. $p switches half of '
+            'closet front (E corner), 25 on the half bath wall (6" N of its S end, '
+            'below DE; it also powers the router: E-103). $p switches half of '
             '18 (closet), $q half of 25 (living wall). None on CMU walls.']),
         ('PROTECTION (NEC 2023)', [
             'GFCI: baths, kitchen incl. 240 V, laundry, outdoors, DW, outdoor HVAC '
@@ -2150,6 +2154,103 @@ def write_electrical(m: Model, doc, sheet_of):
     overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.775, dr.y0 + g, dr.x1 - g,
                                     dr.y0 + dr.height * 0.37))
     return sh
+
+
+# P-HB-E stud-bay check (review item 11): everything in the 34" half bath /
+# bedroom wall, as s along the wall from its S end (P-MB-N) and z AFF.
+HBE_STUD_D = 5.5                 # 2x6
+HBE_STUDS = [(0.0, 1.5), (16.0, 17.5), (32.5, 34.0)]
+HBE_BORE_MAX = 0.6 * HBE_STUD_D  # FBC-R R602.6(2), non-bearing stud
+HBE_SW_S = 26.0                  # the $e $p $q gang (E-102)
+HBE_PIPE_Z = (100.0, 98.0, 96.0)          # H, R, C bored through, high
+HBE_COND_Z = 92.0                # condensate enters at the N end, falls 1/4"/ft
+
+
+def hbe_items(m: Model):
+    """Boxes [(name, face, s0, s1, z0, z1, depth)] (face 'B' bedroom, 'H' half
+    bath, depth from that face) and runs [(name, kind, pts, od)] in P-HB-E."""
+    hbe = gf.part_by_id('P-HB-E')
+    y0 = hbe.pts[0][1]
+    pts = plumb_points(m)[0]
+    s_wc = pts['wc_hb'][1] - y0                        # half bath toilet stop
+    ag = ls_routes(m)['ag']
+    s_cd = ag[1] + 2 - y0                              # condensate drop
+    de0, de1 = DATA_ENC_S - 7.125, DATA_ENC_S + 7.125
+    boxes = [('DE data enclosure', 'B', de0, de1, 24.0, 45.5, 3.625),
+             ('receptacle 25', 'B', HB_REC_S - 1.0, HB_REC_S + 1.0, 14.5, 17.5, 2.5),
+             ('J1 J2 plate', 'B', DATA_JACK_S - 1.0, DATA_JACK_S + 1.0, 14.5, 17.5, 1.5),
+             ('$e $p $q 3-gang', 'B', HBE_SW_S - 2.875, HBE_SW_S + 2.875, 46.25, 49.75, 3.5),
+             ('condensate air gap', 'H', s_cd - 1.25, s_cd + 2.75, 4.0, 10.0, 3.0)]
+    zc = HBE_COND_Z - (34.0 - s_cd) / 48.0
+    runs = [('H', 'H', [(0.0, HBE_PIPE_Z[0]), (34.0, HBE_PIPE_Z[0])], 0.875),
+            ('R', 'R', [(0.0, HBE_PIPE_Z[1]), (34.0, HBE_PIPE_Z[1])], 0.625),
+            ('C', 'C', [(0.0, HBE_PIPE_Z[2]), (34.0, HBE_PIPE_Z[2])], 0.875),
+            ('toilet cold', 'C', [(s_wc, HBE_PIPE_Z[2]), (s_wc, 8.0)], 0.625),
+            ('condensate', 'K', [(34.0, HBE_COND_Z), (s_cd, zc), (s_cd, 10.0)], 1.05),
+            ('data conduit', 'D', [(DATA_ENC_S, 0.0), (DATA_ENC_S, 24.0)], 1.9),
+            ('J2-J3 cable', 'd', [(DATA_ENC_S + 3.0, 45.5), (DATA_ENC_S + 3.0, 104.0),
+                                  (34.0, 104.0)], 0.3),
+            ('J1 J2 cable', 'd', [(de1, 30.0), (DATA_JACK_S, 30.0),
+                                  (DATA_JACK_S, 17.5)], 0.3)]
+    return dict(boxes=boxes, runs=runs, s_wc=s_wc, s_cd=s_cd)
+
+
+def hbe_elev(m: Model):
+    """Det: P-HB-E from the bedroom, studs, boxes and runs, numbered key."""
+    it = hbe_items(m)
+    hbe = gf.part_by_id('P-HB-E')
+    ceil = lambda s: m.tie_top(gf.part_at(hbe, s)[0])
+    det = Det(36, Q=10)
+    det.rect(-6, -2, 40, 0, fill='#d9d9d9', stroke='#555', sw=0.6)         # slab
+    det.line([(-6, ceil(0)), (40, ceil(0) + 46 * (ceil(34) - ceil(0)) / 34)],
+             stroke='#555', sw=0.8)                                           # panel
+    det.poly([(0, ceil(0) - 3), (34, ceil(34) - 3), (34, ceil(34)), (0, ceil(0))],
+             fill='#f3e3c3', stroke='#8e5a2b', sw=0.6)                        # top plates
+    det.rect(0, 0, 34, 1.5, fill='#f3e3c3', stroke='#8e5a2b', sw=0.6)
+    for a, b in HBE_STUDS:
+        det.poly([(a, 1.5), (b, 1.5), (b, ceil(b) - 3), (a, ceil(a) - 3)],
+                 fill='#f3e3c3', stroke='#8e5a2b', sw=0.6)
+    col = {'H': C_HW, 'R': C_RC, 'C': C_CW, 'K': C_LS, 'D': C_DATA, 'd': C_DATA}
+    for name, kind, pts, od in it['runs']:
+        extra = 'stroke-dasharray="6 4"' if kind in 'Rd' else ''
+        det.line(pts, stroke=col[kind], sw=2.4 if od > 1 else 1.4, extra=extra)
+    for name, face, s0, s1, z0, z1, dep in it['boxes']:
+        c = C_DATA if name[0] in 'DJ' else (C_LS if 'air' in name else C_EL)
+        det.rect(s0, z0, s1, z1, fill='#fff' if face == 'B' else 'none', stroke=c,
+                 sw=1.0, extra='' if face == 'B' else 'stroke-dasharray="3 2"')
+    key = [((22.0, 104.0), 'J2-J3 cable up from DE, then N to the half bath LED cove (plan above)'),
+           ((10.0, HBE_PIPE_Z[1]), 'H, R, C bored high: 1" holes at mid-stud, under the '
+            '60% limit for a non-bearing 2x6 (3.3"); nail plates within 1-1/4" of a face'),
+           ((it['s_cd'], 70.0), 'Condensate 3/4" PVC (M-102) falls 1/4"/ft to the S end, '
+            'drops behind DE: 3-5/8" DE + 1.05" pipe fit in the 5-1/2" stud'),
+           ((HBE_SW_S + 2.875, 48.0), '$e $p $q 3-gang box, 48" AFF (E-102)'),
+           ((15.875, 40.0), 'DE 14-1/4" x 21" x 3-5/8" fills bay 1 (14-1/2"), 24"-45-1/2" '
+            'AFF; duplex inside on circuit 25'),
+           ((it['s_wc'], 30.0), 'Half bath toilet cold drop: passes behind the 3-gang '
+            '(3-1/2" box + 5/8" PEX in 5-1/2"), 1" clear of the J1 J2 plate'),
+           ((DATA_JACK_S + 1.0, 16.0), 'J1 J2 plate, 16" AFF; cable from DE through the '
+            'middle stud'),
+           ((HB_REC_S + 1.0, 16.0), 'Receptacle 25, 16" AFF, 6" N of the S end; feeds the '
+            'duplex in DE'),
+           ((DATA_ENC_S + 0.95, 6.0), '1-1/2" data conduit up from the slab into the DE '
+            'bottom, 0.8" clear of the receptacle box'),
+           ((it['s_cd'] + 2.75, 7.0), 'Condensate air gap, half bath face, low (box 4" x 6" '
+            'x 3"), to the shower trap primer under the slab')]
+    import textwrap
+    xb = 44.0
+    for i, (p, txt) in enumerate(key):
+        zb = 116 - i * 12.6
+        det.line([p, (xb - 3.2, zb)], stroke='#333', sw=0.5)
+        det.out.append(f'<circle cx="{xb * 10:.2f}" cy="{-zb * 10:.2f}" r="32" '
+                       f'fill="#fff" stroke="#333" stroke-width="0.8"/>')
+        det.text((xb, zb - 1.6), str(i + 1), 7.5, anchor='middle', weight='bold')
+        lines = textwrap.wrap(txt, 104)
+        for k, ln in enumerate(lines):
+            det.text((xb + 6, zb - 1.6 + (len(lines) - 1) * 2.9 - k * 5.8), ln, 7.5)
+    det.dim((0, 0), (34, 0), (0, -10), "2'-10\"")
+    det.dim((1.5, 0), (16, 0), (0, -4), '14-1/2"')
+    det.text((-6, ceil(0) + 4), 'Panel underside', 7.5, fill='#555')
+    return det
 
 
 def write_alarms_data(m: Model, doc, sheet_of):
@@ -2207,10 +2308,17 @@ def write_alarms_data(m: Model, doc, sheet_of):
             'switch in DE.',
             'Later: an ADU solar export-limit link to the residence (no back-feed to '
             'the JEA grid) + room for two more such cables.'])])
-    place_plan(sh, v)
-    pen, dr = sh['pen'], sh['draw']
+    dr = sh['draw']
+    g, band = 6 * U, 208 * U                     # bottom band: the P-HB-E elevation
+    place_plan(sh, v, extra_bottom=band)
+    pen = sh['pen']
     overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.74, dr.y0 + 8 * U,
                                     dr.x1 - 8 * U, dr.y0 + dr.height * 0.30))
+    place_det(sh, hbe_elev(m), fitz.Rect(dr.x0 + 200 * U, dr.y1 - band, dr.x1 - g,
+                                         dr.y1 - g),
+              'P-HB-E STUD BAYS (half bath / bedroom wall, from the bedroom; '
+              'half bath face boxes dashed)',
+              'Same scale as the plan', align='top')
     return sh
 
 

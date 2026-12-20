@@ -83,7 +83,7 @@ def rgb(h):
 
 def git_version():
     try:
-        return subprocess.run(['git', 'describe', '--always'], cwd=HERE,
+        return subprocess.run(['git', 'describe', '--always', '--dirty=+'], cwd=HERE,
                               capture_output=True, text=True, timeout=10
                               ).stdout.strip()
     except Exception:
@@ -379,7 +379,9 @@ def notes_block(pen, rect, sections, size=MIN_PT, cols=1, gap=12.0, out=None):
                 y += th + 6 * u
                 continue
             lines = wrap_(p)
-            if not room(lead * min(len(lines), 2)):
+            # short paragraphs (<= 4 lines) stay whole; longer ones may split
+            # after their first 2 lines
+            if not room(lead * (len(lines) if len(lines) <= 4 else 2)):
                 return [(head, list(paras[j:]))] + list(sections[i + 1:])
             x = rect.x0 + col * (cw + gap * u)
             for k, ln in enumerate(lines):
@@ -552,8 +554,9 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1'):
         revisions=[('A', datetime.date.today().isoformat(), 'Standard 11x17 sheet'),
                    ('B', datetime.date.today().isoformat(), 'ANSI C sheet')]),
         notes=[
-            ('LEGEND', legend + ['Green: clear room dimensions, block face / '
-                                 'partition face to face (doorways counted as wall).']),
+            ('LEGEND', legend + ['Green: clear room dimensions, '
+                                 'finish face to finish face: skim coat on block, plywood on '
+                                 'studs (doorways counted as wall).']),
             ('FLOOR AREA', [f'{m.outline_area(-design.INSUL_T - design.STUCCO_T) / 144:.1f} SF '
                             'total, to outside of stucco.',
                             f'{m.outline_area(0) / 144:.1f} SF to the exterior block face.',
@@ -652,9 +655,9 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
                 'Even courses: a run STARTING at a corner passes through '
                 f'(reversed at {", ".join(c.id for c in design.CHAIN if getattr(c, "flip", False))}). '
                 'Wall labels give each run\'s block count.',
-                'Joints 3/8" on the 8" module; between two square corners the '
-                'head joints open or close (S +3/8", NT -3/8" in all: '
-                'cmu_report.md). Footing: S-101.']),
+                'Head joints 3/8" on the 8" module throughout; S and NT keep their '
+                'nominal block counts, every joint exactly 3/8" (cmu_report.md). '
+                'Footing: S-101.']),
             ('NOTES', ['Plan north is sheet up, not true north.',
                        'ANSI C sheet; prints on 11x17 at 64.7%: use the scale bar.'])])
     assert not sh['overflow'], sh['overflow']
@@ -772,7 +775,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
                 'the laundry, half bath and bedroom doors. EOR to confirm.']),
             ('SLEEVES', [
                 'Under the footing, before the pour: water 1" (S2, bath / closet wall), '
-                'data 1-1/2" PVC 12" E of it (E-103), electric feeder at P-LV-BR / E. '
+                'data 1-1/2" PVC 12" E of it (E-103), electric feeder at P-LV-BR / E.',
                 'Sleeves 2 sizes up, sealed; none through the thickened slab.']),
             ('EOR', ['Structural first pass: the EOR confirms sizes, reinforcing and '
                      'connections and seals. Plan north is sheet up.']),
@@ -935,7 +938,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
         sheet_no='S-201', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu/titleblock.py',
         source='Source: Innova SIP data + changeNotes. First pass for the EOR.',
-        revisions=[('A', today, 'ANSI C sheet (panel spec from A-103)')]),
+        revisions=[('A', today, 'Spec moved from A-103')]),
         notes=[
             ('ROOF PANEL', panel),
             ('BEARING + BEAM', [

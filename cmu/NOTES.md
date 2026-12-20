@@ -62,8 +62,9 @@ Decision pending. Either way, the EOR confirms bearing (8" minimum each end)
 and depth under the tie beam.
 
 ### Curved concrete walls: forming method to be decided
-The R24 / R16 curves (A1, A4, A5, A6, A7) are drawn as cast in place. Two
-ways to form them:
+The R24 curves (A1, A4, A5, A7) are drawn as cast in place. A6 is now a
+sharp cast-in-place corner (2026-12-20 (6)), formed with plain plywood. Two
+ways to form the curves:
 
 - **Sonotube halves or quarters** (48" outer / 32" inner tubes, concentric).
   Cheap and stock. The thin walls need bracing and spacers, and each pour
@@ -247,7 +248,16 @@ block with the tie beam as the window head (as drawn) is structurally
 simpler.
 
 ### Master bath toilet clearance
-With the toilet centred 18" from the master bath / closet wall's finish face
+**Current (2026-12-20 review):** A6 is now a sharp corner, so the BD wall
+beside the toilet is straight. The toilet sits at a normal 12" rough-in
+from the S2 finish face, centred 18" from the bath / closet wall. From the
+centreline to the BD finish face it is **15.0" at the tank back**, rising to
+**18" at 9" forward**, so the 15" side clearance is met everywhere. A-101
+now gives 3'-3 1/2" (W3-MB S jamb), and A-401 shows the barn door opening
+ending 3'-7 5/16" from S2. The rest of this section is **superseded**: it
+was computed with the old A6 curve and a 2-1/16" tank gap.
+
+*Superseded:* with the toilet centred 18" from the master bath / closet wall's finish face
 (`MB_TOILET_S` = 188 along S2), the tank back must sit **2-1/16" off the
 flat S2 finish face** to keep 1" clear of the curved A6 / BD side.
 
@@ -529,9 +539,9 @@ of the high side**.
 - **Bedroom:** the frame wall P-LV-BR is its high side. Wall-mounted at s
   95, between the two living-wall receptacles, 47" past the head's edge:
   **OK.**
-- **Office:** the frame wall P-OFF-N is its high side. Wall-mounted just W
-  of the door, 36"+ from the head's edge (the head moved to the E end of the
-  wall, 2026-12-19): **OK.**
+- **Office:** the frame wall P-OFF-N is its high side. The 34" head is
+  centred over the office door; the alarm is on the office face at the W
+  end, its edge 36" from the head's edge (2026-12-20 (10)): **OK.**
 - **Living:** its frame walls (P-LV-BR, P-HB-E) are on the **low** side, so
   a frame-wall mount does not meet the sloped-ceiling rule. **Put it on the
   N block wall,** high, near the NE corner, about 14 ft from the bedroom door
@@ -566,8 +576,8 @@ Done on M-102:
   P-LV-BR junction, then through a sleeve at 8'-4" AFF into the bedroom cove
   box (the LED ledge, E-102).
   - LS-1 is about 22 ft and LS-2 about 26 ft.
-  - **LS-3 to the office is about 48 ft** (the office head now sits at the E
-    end of P-OFF-N). That is near the limit of many 9k units (50–65 ft).
+  - **LS-3 to the office is about 47 ft** (to the office head centred over
+    the office door, M-102). That is near the limit of many 9k units (50–65 ft).
     Check the chosen model. An ODU on the S or OE wall would cut it to
     about 15 ft if that becomes an issue.
 - **Power:** three 240 V circuits, a disconnect at each unit, and one
@@ -612,6 +622,11 @@ Done on E-102 (revised 2026-12-19):
 ## Answers to the 2026-12-19 questions (round 3)
 
 ### Office smoke alarm closer to the door?
+**Superseded (2026-12-20 (10)):** the office head is back over the door,
+drawn 34" wide, and the alarm is on the office face of P-OFF-N at its W
+end, 36" from the head. See "Office smoke alarm off the frame wall: the code
+reason". The history below is kept for the record.
+
 There was one reason not to: the office mini-split head sat **directly over
 the door** (P-OFF-N s 37–83). NFPA 72 keeps smoke alarms at least 36" from
 forced-air supply and return openings, measured to the nearest edge, and a
@@ -867,7 +882,7 @@ power, low-voltage and (if chosen) water.
 - No flare joints in a closed wall: braze, or use a continuous line set.
 - The condensate needs a steady 1/8"–1/4" per ft of fall through every stud.
 - P-LV-BR, the obvious wall, is now the electric service and panel wall too.
-- **LS-3** (office, about 48 ft) would cross both bearing door headers in
+- **LS-3** (office, about 47 ft) would cross both bearing door headers in
   P-KIT-S. That's not practical in the wall.
 
 **Recommended:** keep what M-102 shows:
@@ -1101,10 +1116,10 @@ Partly, and it's a good idea where a cove exists:
 
 ### E-102 strips
 - Lc is gone. **Strip a** now continues along the whole kitchen face of
-  P-KIT-S, 1'-0" below the ceiling (18'-6 11/16"), on the same 3-way switch
+  P-KIT-S, 1'-0" below the ceiling (18'-5 15/16"), on the same 3-way switch
   as the kitchen W strip.
 - **Strip b** now continues along the whole living face of P-LV-BR, also
-  1'-0" below the ceiling (12'-8 3/16"), to the corner where it meets strip
+  1'-0" below the ceiling (12'-8 7/8"), to the corner where it meets strip
   a. It stays on b's switch.
 - The strips cross over the door heads. The living-side cove box carries
   the line sets.
@@ -1118,8 +1133,8 @@ Partly, and it's a good idea where a cove exists:
 - **LS-3** continues W in the kitchen cove on P-KIT-S (strip a) to the
   laundry / half bath wall P-HALL-E. It runs down that 4' wall, in its 2x6
   bays or a small chase on the laundry face, then through P-OFF-N to the
-  office head at its E end.
-- Nothing crosses a ceiling. Lengths are about 23 / 23 / 46 ft.
+  office head, centred over the office door (2026-12-20 (10)).
+- Nothing crosses a ceiling. Lengths are about 23 / 23 / 47 ft.
 
 ## Answers to the 2026-12-20 questions (2)
 
@@ -1201,7 +1216,8 @@ other.
 ### Wall moves
 - **Laundry / half bath wall (P-HALL-E):** moved 5/8" east. Its laundry /
   office face is now flush with the office E wall's skim-coat face (x
-  128-1/8"). The laundry is now 10'-0 1/4", the same as the office.
+  128-1/8"). The laundry was then 10'-0 1/4", the same as the office; it is
+  9'-11 7/8" since the office east wall moved 3/8" west.
 - **Half bath / bedroom wall (P-HB-E):** moved 1-5/8" east (centre x
   227-7/8"), so the **half bath is 7'-6" finish to finish**. The half bath
   door still ends at the front of the elongated toilet, so it moved 1-5/8"
@@ -1210,7 +1226,8 @@ other.
 ---
 
 ## A-501: one plane falling along the bath / bedroom wall (2026-12-20)
-**Applied.**
+**Superseded** by the 15° shower edge (2026-12-20 (6), "Shower edge rotated
+15°"). Kept for the comparison.
 - **Edge line.** The edge runs square to the bath / bedroom wall from the
   barn door's N jamb, across to the block finish face. Square off the jamb,
   that line lands on the SW (BD) wall about 3" past the A7 curve, not on the
@@ -1258,8 +1275,8 @@ other.
   - The laundry / half bath wall (P-HALL-E) follows the office face, so it
     stays flush. The half bath keeps 7'-6", so the half bath / bedroom wall
     (P-HB-E) and the half bath door also move 3/8" west.
-- **Areas:** interior 812.8 -> 812.6 SF; exterior block face 901.8 -> 901.5
-  SF. The footprint shrinks by about 0.2 SF, still inside RA-26-01.
+- **Areas:** interior 812.8 -> 812.6 SF (812.8 SF again since the sharp A6
+  corner); exterior block face 901.8 -> 901.5 SF. The footprint shrinks by about 0.2 SF, still inside RA-26-01.
 
 ## 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen
 
@@ -1569,6 +1586,39 @@ The living and bedroom heads are still drawn 46".
   - The line sets rise into the P-LV-BR cove box at the same corner: run
     them inboard of the duct (field coordination).
 
+## Review findings addressed (2026-12-20 (12))
+- **Sheets:**
+  - A-102 says every head joint is 3/8" (S and NT included).
+  - A-101: the legend says finish face to finish face. Opening labels give
+    the actual masonry opening, as A-601 does, and D2 is named D2-OE.
+  - Elevations: the low tie-beam point is the sharp S2 / BD (CIP) corner,
+    not the A6 curve.
+  - A-501 option (c): a beveled step down at the barn door, 1/2"
+    recommended, 1/4" minimum. **Still your choice.**
+  - E-101: receptacle 25 on the half bath wall sits below DE and powers the
+    router.
+  - S-201 revision text shortened; X-1 kitchen depth is computed (13'-11
+    5/8"); X-3 and C-101 name their own generator.
+  - G-001: the 9th Edition date is 2026-12-31 per the FBC, but some
+    jurisdictions announce 2027-01-01. Confirm with COJ.
+  - Notes: a paragraph of 4 lines or fewer is never split across the notes
+    column and the overflow box (S-101 SLEEVES).
+- **P-HB-E stud bays (E-103):** a new elevation of the 34" half bath /
+  bedroom wall from the bedroom. Everything fits its two bays:
+  - bay 1: DE (14-1/4" in the 14-1/2" bay, 24"-45-1/2" AFF), receptacle 25
+    below it, the data conduit into the DE bottom, the condensate drop behind
+    DE (3-5/8" + 1.05" in 5-1/2") to an air gap box low on the half bath
+    face;
+  - bay 2: J1 J2 at 16" AFF, the $e $p $q 3-gang at 48", and the half bath
+    toilet cold drop behind the 3-gang (3-1/2" + 5/8").
+  - H, R and C cross high through 1" bored holes, well under the 60% limit
+    for a non-bearing 2x6. A test checks the fit.
+- **VERSION:** a build from uncommitted edits shows `+` after the commit id;
+  the set is rebuilt after each commit so the issued PDF names its commit.
+- **NOTES / README:** the toilet clearance, the earlier shower plane, the
+  alarm and office head answers, LS-3 (about 47 ft), curved forming (no A6)
+  and the old room / strip values are updated or marked superseded.
+
 ## Open items (for the EOR / architect)
 
 - Vult, exposure, debris region; window and door DPs (A-601). W1 OXXO impact
@@ -1583,7 +1633,7 @@ The living and bedroom heads are still drawn 46".
 - FEMA FIRM check (flood zone could override FF 6" min.).
 - Curbless shower liner detail: AHJ acceptance (A-501).
 - Condensate to the shower trap-primer tap: COJ plumbing acceptance.
-- Manual J / S for the three mini-splits; check LS-3 (~46 ft) against the
+- Manual J / S for the three mini-splits; check LS-3 (~47 ft) against the
   maker's maximum length. ERV model selection and balancing.
 - Sloped liner under the polished topping: plumbing inspector to accept the
   liner method, the curbless 2" turn-up, and the sealed concrete as the

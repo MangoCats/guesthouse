@@ -549,7 +549,9 @@ KEY_LINES = ('REF refrigerator (counter depth)', 'DW dishwasher',
 A700_LINES = ('Appliances, plumbing fixtures, furniture and door swings follow '
               'IFP 11.29.2026 A700 (finish plan), refitted to this design\'s '
               'rooms.',
-              'Kitchen as A700 (also 14\'-0" N-S), but a 44" round table and '
+              f'Kitchen as A700 (about 14\'-0" N-S; here '
+              f'{fmt_fi((design.N_IN - design.INT_SKIM) - (design.KIT_Y + design.T6 / 2))} '
+              'finish to finish), but a 44" round table and '
               '4 chairs for the island, stools and pendants; sink on the W3 '
               'window.',
               'Master bath: curbless shower N end, lav on the BD pier, '

@@ -275,7 +275,7 @@ OPENINGS = [
             change='RO 3\'-0" -> 2\'-8"; 40" block to the N curve, 16" block + '
                    'the CIP leg to the sharp S corner'),
     Opening('D2-OE', 'OE', 'end', fi(3, 4), fi(2, 8), kind='door', sill=0, head=80,
-            label='D2 office E', hand='RH', swing='out', leaf=fi(2, 6),
+            label='D2-OE office E', hand='RH', swing='out', leaf=fi(2, 6),
             note='30" door in the old W3 2\'-8" RO; opens into the notch, '
                  'hinges on the north jamb',
             change='W3 window -> 30" door, RH outswing (same RO and position)'),

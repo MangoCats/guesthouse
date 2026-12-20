@@ -16,7 +16,7 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 
 ## Wall runs (exterior block face)
 
-Blocks are actual 7 5/8" x 7 5/8" x 15 5/8" with 3/8" joints on the 8" module. "head joints": between two square corners the exterior faces are held, so the run's joints open (convex - convex) or close (concave - concave) by 3/8" in all.
+Blocks are actual 7 5/8" x 7 5/8" x 15 5/8" with 3/8" joints on the 8" module. "head joints": a run between two square corners keeps its nominal block count and its far corner takes the difference, so every joint is 3/8".
 
 | run | name | length | /8" | c1 full/half/cut | c2 full/half/cut | CIP fill | head joints | change |
 |---|---|---|---|---|---|---|---|---|
@@ -49,7 +49,7 @@ Blocks are actual 7 5/8" x 7 5/8" x 15 5/8" with 3/8" joints on the 8" module. "
 | W2-BR | E | W2 bedroom | 6'-0" | 72 3/8" | 14'-8" - 20'-8" | 24 | 80.0 | 6'-9" -> 6'-8" from S block face |  |
 | W2-LV | E | W2 living | 6'-0" | 72 3/8" | 1'-4" - 7'-4" | 24 | 80.0 | 8'-0 1/2" -> 7'-4" from bedroom window |  |
 | W3-MB | BD | W3 master bath | 2'-8" | 32 3/8" | 1'-4" - 4'-0" | 40 | 80.0 | RO 3'-0" -> 2'-8"; 40" block to the N curve, 16" block + the CIP leg to the sharp S corner |  |
-| D2-OE | OE | D2 office E | 2'-8" | 32 3/16" | 1'-4" - 4'-0" | 0 | 82.5 | W3 window -> 30" door, RH outswing (same RO and position) | 30" door in the old W3 2'-8" RO; opens into the notch, hinges on the north jamb |
+| D2-OE | OE | D2-OE office E | 2'-8" | 32 3/16" | 1'-4" - 4'-0" | 0 | 82.5 | W3 window -> 30" door, RH outswing (same RO and position) | 30" door in the old W3 2'-8" RO; opens into the notch, hinges on the north jamb |
 | HW1 | N | HW1 high | 2'-0" | 24 3/16" | 1'-4" - 3'-4" | 112.0 | 136.0 | new: high window |  |
 | HW2 | N | HW2 high | 2'-0" | 24 3/8" | 5'-4" - 7'-4" | 112.0 | 136.0 | new: high window |  |
 | HW3 | N | HW3 high | 2'-0" | 24 3/16" | 9'-4" - 11'-4" | 112.0 | 136.0 | new: high window |  |

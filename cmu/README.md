@@ -191,56 +191,32 @@ sheet's "approximately 892 SF".
 
 ## What the model shows right now
 
-- **Every changed opening lands on the 8" module** from its block corner
-  (W3s at 3'-4"; kitchen W3 at 17'-4"; W2s at 6'-8" / 20'-0" from the SE corner).
-  Sills of 24/40/48" and heads of 80" are whole courses.
-- **No sawn block anywhere.** The PDF's NT (notch north wall = half-bath
-  south wall) was 5'-8" = 10.5 modules. It is now 6'-0". The extra 4" widens
-  the half bath and the flat with the round window (B), so the master bath,
-  bedroom and east wall all shift 4" east unchanged.
-- **B is now 4'-8" of block**: 7 modules, no fill. B was 5'-3 3/4" CIP,
-  then 5'-4" CMU (that extra 1/4" moved K9-K13 east), then 4'-8". The round
-  window RW1 stays centered on B. It is above the plan cut, so it doesn't
-  split the courses drawn here. Its opening and support in the block wall
-  are to be detailed at its elevation.
-- **CIP fill** (block → curve transitions): E 0 (27'-4", 41 modules),
-  S2 0 (16'-0", 24 modules), BD 0.32" (a sliver at K15, the A6 end), NE 0.
-  No sawing is needed if the curved pours extend into the straights by these
-  amounts.
-- **Master bath wall (K13-K18)**: NE (K18-K19) is 4'-0" with K19 fixed.
-  - A6 and A7 are now both R24 outside (see the change table); originally
-    A6 R20 / 69.07° and A7 R15 / 50.93°.
-  - BD is 6'-8 5/16" (80.32"): 0.32" CIP sliver at K15, 8" block, the 2'-8"
-    window (placed from BD's north end, so its lintel bears on block), 40"
-    block. No cut block. BD sits at about 141° (6° off the 45° diagonal).
-  - History: the sweeps were first solved with E and S2 held (BD 6'-8 1/2").
-    BD then went to 6'-0", then 6'-8" (8" of block south of the window),
-    then 6'-8 5/16" to put E on module.
-  - Latest: N went to 12'-8", which moved K5-K12 2" west with B and E
-    unchanged. The A6 / A7 split and the BD sliver were re-solved so S2 is
-    exactly 16'-0" with K18 / K19 fixed.
-  - The closet front `P-CLO`, the end of `P-MB-N` and the end of `P-LV-BR`
-    follow E and S2. The closet keeps its depth and its front is 1.73"
-    shorter, with the doors re-centered.
-  - The derived values are hardcoded in `design.py` (`A6_SWEEP`, `BD_LEN`,
-    A7 radius).
-- Both R16 concave curves on the north side are now square block corners
-  with 1'-4" block returns: WR at the water-heater bulb and NB at the NE
-  bump. The WH enclosure wall ends square against WR. The north wall is
-  12'-8" (19 modules): 16" pier at K4, W1 (5'-4"), 16" pier, D1 (4'-0"),
-  then an 8" pier into the NB corner. Every block piece is on module.
-- **D1 entry**: a true 4'-0" (3 x 16") block opening.
-  - The west (latch) jamb is block.
-  - A 3.5" cast-in-place pour (`Opening.cast`) forms the east (hinge) jamb.
-  - The frame rough opening is 44.5", right for a 3'-6" door, drawn LH
-    inswing.
-  - Insulation and stucco run across the pour, so they are cut only at the
-    44.5" RO.
-  - Lintel L4 bears 8" on block at each end, and its 2-1/2" recess spans
-    the RO.
-- The remaining CIP curves pair up with stock Sonotube sizes: R24 outside /
-  R16 inside = 48" / 32" tubes (A1, A4, A5, and the bath curves A6 / A7,
-  now R24 as well). Sonotube vs braced radius forms is still open
+Current values (2026-12-20 review). `out/cmu_report.md` is regenerated
+with every build and is the authority for every number; this section is a
+summary.
+
+- **Areas:** 925.7 SF to outside of stucco, 901.9 SF to the exterior block
+  face, 812.8 SF inside the block (7-5/8" real block).
+- **Runs** (exterior block face): W 28'-8", N 12'-8", B 4'-8", E 27'-4",
+  S2 16'-8", BD 7'-4", NE 3'-5 3/8", NT 5'-4 3/8", OE 7'-4", S 11'-3 5/8";
+  WR and NB are 1'-4" square block returns. E and S2 are solved for
+  closure.
+- **Corners:** A1, A4, A5 and A7 are R24 (outside) cast-in-place curves.
+  A6, the master bath S corner, is a **sharp cast-in-place corner**: S2
+  and BD each run 8" of block further into it, with two 8 3/8" poured legs
+  (S2C, BDC).
+- **Head joints:** 3/8" everywhere. Runs between two square corners keep
+  their nominal block counts; OE moved 3/8" west so S and NT come out exact.
+- **No sawn block.** Every opening lands on the 8" module from its block
+  corner; sills of 24 / 40 / 48" and heads of 80" are whole courses.
+- **D1 entry:** a 4'-0" masonry opening with poured jambs (2" W, 1-1/2" E,
+  hinge side) for a 44-1/2" RO and a 3'-6" door. The pier between W1 and D1
+  is one **18" poured pier** (the old 16" block pier plus the 2" west jamb
+  pour). Lintel L4 has the 2-1/2" door recess.
+- **Openings:** the actual masonry opening is nominal + 3/8" at block jambs
+  (+3/16" where one jamb is a corner block); A-601 and the elevations give
+  the actual sizes.
+- **Forming:** Sonotube vs braced radius forms for the curves is still open
   (NOTES.md).
 
 ## Change notes → model status
@@ -477,3 +453,5 @@ other within ±0.05", but some A100 dimension strings don't match:
 | (2026-12-20, 11) Rec 25 6" N of P-HB-E's S end; rec 30/f on the laundry wall at the S-wall 30's offset from the office E wall; rec 28 back to s 10; $g into the $f $n gang | **applied** — `HB_REC_S`, `OFF_REC30_S`; alarm/receptacle overlap test dropped (different sheets) |
 | (2026-12-20, 11) Closet: Ll -> down-firing LED strip l under a 6" x 3/4" ceiling ledge, 4" off the wall | **applied** — `strip_runs` CLOSET, `CLO_LEDGE_W/T`, `STRIP_BELOW`; E-102 CLOSET LEDGE detail |
 | (2026-12-20, 11) M-101: S-3 supply run on through the living E-wall cove (strip b) to the living NE corner | **applied** — `erv_routes` (`ERV_S3_END_S`, `ERV_S3_S`, `ERV_D3_N`); living cove outline; strip b at the cove front edge |
+| (2026-12-20, 12) Review findings: A-102 joints, A-101 legend + actual MO labels (D2-OE), elevation A6 wording, A-501 step-down 1/2" rec., E-101 rec 25 note, S-201 rev, X-1 kitchen, X-3 / C-101 source line, G-001 date caveat, notes keep short paragraphs whole, version marks uncommitted builds | **applied** — see NOTES "Review findings addressed"; README "What the model shows right now" refreshed |
+| (2026-12-20, 12) P-HB-E stud-bay elevation on E-103 (DE, rec 25, J1 J2, 3-gang, H/R/C, condensate, toilet drop, conduit, air gap) | **applied** — `hbe_items`, `hbe_elev`; test `test_dec20_12_hbe_stud_bays_fit` |

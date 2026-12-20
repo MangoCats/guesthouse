@@ -82,8 +82,8 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
     sh = tb.new_sheet(doc, dict(
         gs.fields('X-3', sheet_of, 'NOTCH: FUTURE SCREEN WALL',
                   'S elevation under the aluminum beam',
-                  scale=f'1:{ELEV_SCALE}, 1:{KEY_SCALE} on ANSI C'),
-        file='cmu/gen_notch.py'), notes=[
+                  scale=f'1:{ELEV_SCALE}, 1:{KEY_SCALE} on ANSI C',
+                  file='cmu/gen_notch.py')), notes=[
         ('STATUS', ['Reference only: a POTENTIAL future screen wall closing the notch '
                     'under the planned aluminum beam. Not in the permit scope; if '
                     'added, it is its own permit (FBC-B 2002.4 screen enclosure, wind '

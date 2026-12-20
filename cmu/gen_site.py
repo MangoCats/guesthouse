@@ -220,7 +220,7 @@ def write_site_plan(m, doc, sheet_of):
     sh = tb.new_sheet(doc, gs.fields(
         'C-101', sheet_of, 'SITE PLAN',
         'Parcel, setbacks, building placement',
-        scale='1"=40\', 1"=10\''), notes=[
+        scale='1"=40\', 1"=10\'', file='cmu/gen_site.py'), notes=[
         ('BASE', ['Boundary survey of the parcel (site/site_survey.pdf), '
                   'originally at 1"=30\', shown here at 1"=40\'. Property-line bearings, '
                   'easements and existing improvements are as surveyed; a current '
