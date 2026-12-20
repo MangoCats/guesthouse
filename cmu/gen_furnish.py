@@ -87,6 +87,68 @@ def trench_box(t):
     return t['west'], yn - t['w'], x1, yn
 
 
+SHOWER_FACE_RUNS = ('BD', 'A7', 'NE')       # the master bath's block face, CW
+
+
+def room_face(m: Model, runs=SHOWER_FACE_RUNS, n_arc=12):
+    """Finish-face polyline (block + skim) along the given runs, in walk order."""
+    out = []
+    for lid in runs:
+        g = m.geo[lid]
+        if 'c' in g:                                  # arc: convex corner, R - t_in
+            c, r = g['c'], g['r'] - m.t_in
+            a0 = math.atan2(g['p0'][1] - c[1], g['p0'][0] - c[0])
+            a1 = math.atan2(g['p1'][1] - c[1], g['p1'][0] - c[0])
+            da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
+            out += [(c[0] + r * math.cos(a0 + da * i / n_arc),
+                     c[1] + r * math.sin(a0 + da * i / n_arc)) for i in range(n_arc + 1)]
+        else:
+            out += [m.pt(lid, 0.0, m.t_in), m.pt(lid, g['L'], m.t_in)]
+    return out
+
+
+def shower_edge(m: Model, fx):
+    """Curbless shower edge (Dec 20): from fx['edge_from'] (the barn door's N
+    jamb on the bath face of P-MB-N leg 2) square to that leg, across the
+    bath to the block finish face.  Returns ([wall end, jamb end], face index
+    of the hit, unit vector along the leg (toward the door))."""
+    pid, leg = fx['edge_square_to']
+    p = part_by_id(pid)
+    a, b = p.pts[leg], p.pts[leg + 1]
+    L = math.dist(a, b)
+    u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    nb = (u[1], -u[0])                                # into the bath
+    e = fx['edge_from']
+    face = room_face(m)
+    best = None
+    for i, (q0, q1) in enumerate(zip(face, face[1:])):
+        dx, dy = q1[0] - q0[0], q1[1] - q0[1]
+        den = nb[0] * dy - nb[1] * dx
+        if abs(den) < 1e-12:
+            continue
+        wx, wy = q0[0] - e[0], q0[1] - e[1]
+        t = (wx * dy - wy * dx) / den
+        k = (wx * nb[1] - wy * nb[0]) / den
+        if t > 0 and -1e-9 <= k <= 1 + 1e-9 and (best is None or t < best[0]):
+            best = (t, i)
+    t, i = best
+    return [add(e, nb, t), e], i, u
+
+
+def shower_ring(m: Model, fx, y_top):
+    """Shower area outline: the edge, the block face back to y_top (the bath
+    N wall face) and the leg 2 face from y_top down to the jamb."""
+    (w, e), i, u = shower_edge(m, fx)
+    face = room_face(m)
+    path = [w] + [q for q in face[i + 1:] if q[1] < y_top]
+    path.append((path[-1][0], y_top))
+    pid, leg = fx['edge_square_to']
+    p = part_by_id(pid)
+    q = add(p.pts[leg], (u[1], -u[0]), p.t / 2)
+    path.append((q[0] + (y_top - q[1]) * u[0] / u[1], y_top))
+    return path + [e]
+
+
 class Local:
     """Local fixture coordinates: x across (-w/2..w/2), y depth from the
     back (0..d) toward the front."""
@@ -136,7 +198,7 @@ def closed(v: Svg, pts, fill='#fff', stroke=C_FIX, sw=SW_FIX, extra=''):
 def draw_fixture(v: Svg, m: Model, fx):
     k = fx['kind']
     if k == 'shower':
-        v.pline(fx['pts'], stroke=C_FIX, sw=1.1)
+        v.pline(shower_edge(m, fx)[0], stroke=C_FIX, sw=1.1)
         x0, y0, x1, y1 = trench_box(fx['trench'])
         closed(v, rect(x0, y0, x1, y1), sw=0.7)
         n = max(int((x1 - x0) / 1.5), 2)              # grate slots

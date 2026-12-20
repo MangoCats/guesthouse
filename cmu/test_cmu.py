@@ -1833,3 +1833,27 @@ def test_dec20b_cove_piping_erv_walls():
     hall, hbe = gf.part_by_id('P-HALL-E'), gf.part_by_id('P-HB-E')
     assert hall.pts[0][0] - hall.t / 2 == pytest.approx(136 - design.WALL_T - design.INT_SKIM)
     assert (hbe.pts[0][0] - hbe.t / 2) - (hall.pts[0][0] + hall.t / 2) == pytest.approx(90)
+
+
+def test_dec20c_shower_plane_square_edge():
+    """Shower edge runs square to P-MB-N leg 2 from the barn door's N jamb to
+    the block finish face; the floor is one plane falling along leg 2, so the
+    grate is lower at the W end (longer run) than at the E end."""
+    import gen_furnish as gf
+    import gen_sheets as gs
+    from cmu_model import add
+    from gen_cmu import inside_ring, offset_outline
+    m = Model(design)
+    f = gs.shower_facts(m)
+    w, e = f['pts']
+    A, B, u = f['leg2']
+    assert abs((w[0] - e[0]) * u[0] + (w[1] - e[1]) * u[1]) < 1e-6   # square to leg 2
+    assert abs(f['gap']) < 1e-6                                     # at the N jamb
+    # wall end on the block finish face (BD, just past the A7 curve)
+    g = m.geo['BD']
+    dn = (w[0] - g['p0'][0]) * g['n'][0] + (w[1] - g['p0'][1]) * g['n'][1]
+    assert dn == pytest.approx(m.t_in, abs=1e-6)
+    assert inside_ring(add(w, (e[0] - w[0], e[1] - w[1]), 0.01), offset_outline(m, m.t))
+    gw, ge = f['grate']
+    assert gw > ge > 0 and 0.25 < gs.SHOWER_PITCH <= 0.5
+    assert f['run'](e) == pytest.approx(0.0) and f['drop'](w) == pytest.approx(0.0)

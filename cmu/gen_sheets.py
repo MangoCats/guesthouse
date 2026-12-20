@@ -730,7 +730,8 @@ def write_schedule(m: Model, doc, sheet_of):
 # A-501 curbless shower
 # ==========================================================================
 TOP_T = 2.0                   # polished concrete topping over the liner (min.)
-TRENCH_DROP = 1.25            # grate top below FF (the shower edge)
+SHOWER_PITCH = 5 / 16        # in/ft: one plane, falling parallel to the bath /
+                              # bedroom wall (FBC-P 417.4 1/4"-1/2"; 1/16" margin)
 STRIP_PITCH = 0.125           # the 3" strip N of the trench falls to the grate
 SLAB_T = 4.0
 # subgrade under the recess edge: the slab bottom holds the recess depth for
@@ -742,6 +743,10 @@ BOTTOM_SET = 4.0 * math.sqrt(2) - 4.0 + 0.5        # 2.16": 4" min. at the corne
 
 
 def shower_facts(m: Model):
+    """Dec 20 layout: the edge runs square to P-MB-N leg 2 from the barn
+    door's N jamb to the block face; the floor is one plane falling at
+    SHOWER_PITCH along leg 2 (toward plan NNW) to the trench, so the trench
+    grate falls west (longer run on the west) to the outlet at its W end."""
     mb = gf.part_by_id('P-MB-N')
     A, B = mb.pts[2], mb.pts[3]
     L2 = math.dist(A, B)
@@ -749,21 +754,28 @@ def shower_facts(m: Model):
     pre = sum(math.dist(mb.pts[i], mb.pts[i + 1]) for i in range(2))
     d0, d1 = (s - pre for s in mb.doors[0])
     sh = next(f for f in d.FIXTURES if f['kind'] == 'shower')
-    e = sh['pts'][-1]
+    (w, e), _i, _u = gf.shower_edge(m, sh)
     te = (e[0] - A[0]) * u[0] + (e[1] - A[1]) * u[1]
     tb = gf.trench_box(sh['trench'])
-    far = max(tb[1] - p[1] for p in sh['pts'])
-    near = tb[1] - sh['pts'][-1][1]
-    return dict(door=(d0, d1), edge_end=te, gap=d0 - te, trench=tb, pts=sh['pts'],
-                far=far, near=near, leg2=(A, B, u))
+    yF = d.MB_Y - mb.t / 2
+    down = (-u[0], -u[1])                     # fall direction, along leg 2
+
+    def run(p):                               # horizontal run from the edge line
+        return (p[0] - e[0]) * down[0] + (p[1] - e[1]) * down[1]
+
+    def drop(p):
+        return SHOWER_PITCH * run(p) / 12
+    return dict(door=(d0, d1), edge_end=te, gap=d0 - te, trench=tb, pts=[w, e],
+                ring=gf.shower_ring(m, sh, yF), run=run, drop=drop, down=down,
+                grate=(drop((tb[0], tb[1])), drop((tb[2], tb[1]))), leg2=(A, B, u),
+                yF=yF)
 
 
 def write_shower(m: Model, doc, sheet_of):
     f = shower_facts(m)
     x0, y0, x1, y1 = f['trench']
-    sl_far = TRENCH_DROP / (f['far'] / 12)
-    sl_near = TRENCH_DROP / (f['near'] / 12)
-    assert 0.25 <= sl_far <= sl_near <= 0.5, (sl_far, sl_near)   # FBC-P 417.4
+    gw, ge = f['grate']                       # grate below FF: W end, E end
+    assert 0.25 < SHOWER_PITCH <= 0.5 and gw > ge > 0             # FBC-P 417.4
     assert abs(f['gap']) < 0.01, f['gap']          # edge flush with the barn door jamb
     sh = new_sheet(doc, fields('A-501', sheet_of, 'CURBLESS SHOWER',
                                'Polished concrete floor, liner, trench drain',
@@ -771,14 +783,16 @@ def write_shower(m: Model, doc, sheet_of):
         ('SHOWER FLOOR', [
             f'Polished, sealed concrete (no tile): a {fin(TOP_T)} min. topping over a '
             'PVC liner in a pre-sloped slab recess.',
-            f'Sloped to the trench {sl_far:.2f}"/ft (W) to {sl_near:.2f}"/ft (at the '
-            'door jamb), FBC-P 417.4 1/4"-1/2"/ft; edge flush with the bath floor '
-            f'(FF 0), grate {fin(TRENCH_DROP)} below FF.',
+            f'One plane falling {fin(SHOWER_PITCH)}/ft parallel to the bath / bedroom '
+            'wall (FBC-P 417.4 1/4"-1/2"/ft) from the edge line (FF 0) to the trench. '
+            f'The grate follows the floor: {fin(ge)} below FF at the E end, {fin(gw)} '
+            'at the W end; the trench body falls W to its outlet.',
             f'3" strip N of the trench falls {fin(STRIP_PITCH)} to the grate (a flat '
             'strip holds water at the wall); a wall-flange trench tight to the N wall '
             'removes the strip.',
-            'Recess = the shower area: it starts on the edge line, flush with the '
-            'barn door\'s N jamb; sawcut + sealant joint on that line.',
+            'Edge line: square to the bath / bedroom wall from the barn door\'s N jamb '
+            'to the block face (on BD, just past the curve). Recess = the shower area '
+            'N of it; sawcut + sealant joint on the line.',
             'Bath floor: the polished slab, sloped 1/8"/ft back to the shower edge.',
             'Shower walls: cement / foam board, not plywood (R702.4.2); membrane to '
             '72" (R307.2), lapped over the liner.']),
@@ -788,7 +802,7 @@ def write_shower(m: Model, doc, sheet_of):
             'topping. Curbless: no threshold to rise 2" above; the bath floor '
             'sloping back stands in for it (AHJ to accept).']),
         ('DRAIN', [
-            'Trench 3", 2" outlet, clamping liner flange + weep holes. 2" P-trap '
+            'Trench 3", 2" outlet at the W end, clamping liner flange + weep holes. 2" P-trap '
             'below the slab with a 1/2" trap-primer tap: living / bedroom mini-split '
             'condensate via an air-gap box (M-102). Trap arm 1/4"/ft, 8\'-0" max to '
             'the vent (FBC-P 906.1): AAV in the N wall or a roof boot.',
@@ -808,24 +822,58 @@ def write_shower(m: Model, doc, sheet_of):
     v = plan_base(m, kinds=('shower', 'toilet', 'lav'), labels=False)
     v2 = gen_cmu.Svg(m)
     pts = f['pts']
-    ring = [(pts[0][0], yF)] + list(pts) + [on_face(yF)]     # recess = shower area
+    ring = f['ring']                          # recess = shower area
+    dn = f['down']
+    nb = (dn[1], -dn[0])                      # along the edge, toward the jamb
     v2.poly(ring, fill='#fdf1d8', stroke='#b07800', sw=1.4, extra='stroke-dasharray="8 4"')
+    # contours (dashed) every 1/2" of fall, inside the shower S of the trench
+    w_, e_ = pts
+    for zc in (0.5, 1.0):
+        rc = zc * 12 / SHOWER_PITCH
+        o = add(w_, dn, rc)
+        segs, cur = [], []
+        for i in range(0, 1201):
+            q = add(o, nb, -40 + i * 0.1)
+            if gen_cmu.inside_ring(q, ring) and q[1] < y0 - 0.3:
+                cur.append(q)
+            elif cur:
+                segs.append(cur)
+                cur = []
+        if cur:
+            segs.append(cur)
+        for sg in segs:
+            if len(sg) > 20:
+                v2.pline([sg[0], sg[-1]], stroke='#1f6fd1', sw=0.7,
+                         extra='stroke-dasharray="3 3"')
+        if segs:
+            lg = max(segs, key=len)
+            v2.text(lg[len(lg) // 2], f'-{fin(zc)}', size=8, fill='#1f6fd1',
+                    anchor='middle', dy=-2)
     v2.poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], fill='#555', stroke='#000', sw=0.8)
-    for xa, ya in ((220, 58), (240, 62), (258, 74)):
-        v2.pline([(xa, ya), (xa, y0 - 5)], stroke='#1f6fd1', sw=1.2)
-        v2.poly([(xa, y0 - 2.5), (xa - 2, y0 - 8), (xa + 2, y0 - 8)], fill='#1f6fd1',
-                stroke='none')
-    for xa in (224, 252):                     # the strip N of the trench falls to it
+    for fr in (0.55, 0.75, 0.9):              # fall arrows, parallel to the leg
+        p0_ = add(w_, (e_[0] - w_[0], e_[1] - w_[1]), fr)
+        p1_ = add(p0_, dn, (y0 - 5 - p0_[1]) / dn[1])
+        tip = add(p0_, dn, (y0 - 1.5 - p0_[1]) / dn[1])
+        v2.pline([add(p0_, dn, 2), p1_], stroke='#1f6fd1', sw=1.2)
+        v2.poly([tip, add(add(tip, dn, -6), nb, 2), add(add(tip, dn, -6), nb, -2)],
+                fill='#1f6fd1', stroke='none')
+    v2.pline([(x1 - 4, y1 + 1.2), (x0 + 12, y1 + 1.2)], stroke='#1f6fd1', sw=0.8)
+    v2.poly([(x0 + 9, y1 + 1.2), (x0 + 13, y1 + 2.4), (x0 + 13, y1)], fill='#1f6fd1',
+            stroke='none')                    # the trench falls W to the outlet
+    for xa in (226, 244):                     # the strip N of the trench falls to it
         v2.pline([(xa, yF - 0.4), (xa, y1 + 0.6)], stroke='#1f6fd1', sw=1.0)
-    oc = ((x0 + x1) / 2 - 8, (y0 + y1) / 2)
+    oc = (x0 + 8, (y0 + y1) / 2)              # outlet near the low (W) end
     v2.add(f'<circle cx="{v2.X(oc[0]):.1f}" cy="{v2.Y(oc[1]):.1f}" r="{1.6 * S:.1f}" '
            'fill="#fff" stroke="#c0392b" stroke-width="1.2"/>')
     v2.pline([oc, (oc[0], d.MB_Y)], stroke='#c0392b', sw=1.2, extra='stroke-dasharray="5 3"')
-    XS = 236.0                                # section cut 2
-    v2.pline([(XS, yF + 9), (XS, pts[0][1] - 22)], stroke='#000', sw=1.0,
-             extra='stroke-dasharray="14 4 3 4"')
-    for yy in (yF + 9, pts[0][1] - 22):
-        v2.text((XS + 4, yy), '2', size=12, weight='bold', anchor='start', dy=4)
+    # section cut 2: through the outlet, parallel to the leg (true slope)
+    up = (-dn[0], -dn[1])
+    c_n = add(oc, dn, (yF - oc[1]) / dn[1])   # on the N wall face
+    xe_cut = f['run'](c_n)                    # cut length to the edge line
+    c_a, c_b = add(c_n, dn, -9), add(c_n, up, xe_cut + 8)
+    v2.pline([c_a, c_b], stroke='#000', sw=1.0, extra='stroke-dasharray="14 4 3 4"')
+    for q in (c_a, c_b):
+        v2.text(add(q, (1, 0), 4), '2', size=12, weight='bold', anchor='start', dy=4)
     els = v.out[:v.deco_from] + v2.out
     bx = (196, -32, 372, 124)
     k24 = (72 / 24) / S
@@ -836,13 +884,14 @@ def write_shower(m: Model, doc, sheet_of):
     T = lambda p: fitz.Point(pr.x0 + (v.X(p[0]) - v.X(bx[0])) * k24,
                              pr.y0 + (v.Y(p[1]) - v.Y(bx[3])) * k24)
     door_mid = add(A, u, (f['door'][0] + f['door'][1]) / 2)
-    for p, q, txt in (((x1 - 4, y1 - 1.5), (296, 118), 'trench drain 3" (grate)'),
-                      ((oc[0], d.MB_Y), (296, 108), '2" outlet; vent in N wall'),
-                      ((pts[1][0] - 6, pts[1][1] + 1), (296, 30),
-                       'slab recess = shower area (dashed)'),
-                      ((240, 66), (296, 44), 'slope to trench (arrows)'),
-                      (pts[-1], (296, 72), 'edge meets the wall at the door jamb'),
-                      (door_mid, (296, 58), 'barn door opening')):
+    arr = add(add(w_, (e_[0] - w_[0], e_[1] - w_[1]), 0.75), dn, 20)
+    for p, q, txt in (((x1 - 4, y1 - 1.5), (296, 118), f'trench 3", grate -{fin(ge)} (E end)'),
+                      ((oc[0], d.MB_Y), (296, 108), f'2" outlet, grate -{fin(gw)} (W end)'),
+                      (add(w_, nb, 6), (296, 16), 'slab recess = shower area (dashed)'),
+                      (arr, (296, 44), f'one plane, falls {fin(SHOWER_PITCH)}/ft along the wall'),
+                      (pts[-1], (296, 72), 'edge FF 0, square off the jamb'),
+                      (door_mid, (296, 58), 'barn door opening'),
+                      (add(w_, nb, 30), (296, 30), 'contours: fall below FF (dashed)')):
         a_, b_ = T(p), T(q)
         page.draw_line(a_, b_, color=(0.25, 0.25, 0.25), width=0.5 * U)
         page.draw_circle(a_, 1.4 * U, color=(0.25, 0.25, 0.25), fill=(0.25, 0.25, 0.25))
@@ -850,13 +899,13 @@ def write_shower(m: Model, doc, sheet_of):
     pen.text((pr.x0, pr.y1 + 14 * U), '1  MASTER BATH: SHOWER PLAN', 10, 'tbb')
     pen.text((pr.x0, pr.y1 + 26 * U), '1:24 on ANSI C (1/2" = 1\'-0"); plan north up', 8)
 
-    # ---- (2) section N-S at XS, 1:8, numbered callouts + key
+    # ---- (2) section along the fall at cut 2, 1:8, numbered callouts + key
     det = Det(8, Q=10)
-    X = lambda y: yF - y                      # inches S of the N wall face
+    X = lambda y: (yF - y) / dn[1]            # along the cut from the N wall face
     tx0, tx1 = X(y1), X(y0)                   # trench N / S edges
-    xe = X(pts[0][1] if XS <= pts[1][0] else pts[1][1])     # shower edge
+    xe = xe_cut                               # shower edge (FF 0)
     xend = xe + 12
-    zt = -TRENCH_DROP                         # grate top / topping at the trench
+    zt = -SHOWER_PITCH * (xe - tx1) / 12      # grate top / topping at the trench
 
     def fin_z(x):                             # finished surface
         if x <= tx0:
@@ -864,7 +913,7 @@ def write_shower(m: Model, doc, sheet_of):
         if x < tx1:
             return zt
         if x <= xe:
-            return zt + (x - tx1) / (xe - tx1) * TRENCH_DROP
+            return zt + (x - tx1) * SHOWER_PITCH / 12
         return 0.0
     xs = [0.0, tx0, tx1, xe]
     top = [(x, fin_z(x)) for x in xs]
@@ -915,8 +964,9 @@ def write_shower(m: Model, doc, sheet_of):
     det.dim((tx1, 0), (xe, 0), (0, 5), fmt_fi(xe - tx1))
     keys = [((xe, 0), 'FF 0 at the shower edge: flush, curbless; sawcut + sealant joint'),
             ((tx1 + (xe - tx1) * 0.55, fin_z(tx1 + (xe - tx1) * 0.55)),
-             f'polished concrete topping {fin(TOP_T)} min., sloped to the trench (no tile)'),
-            ((oc_x, zt), f'trench drain 3", grate {fin(TRENCH_DROP)} below FF; clamping liner flange'),
+             f'polished topping {fin(TOP_T)} min., one plane {fin(SHOWER_PITCH)}/ft (no tile)'),
+            ((oc_x, zt), f'trench 3", grate {fin(-zt)} below FF here ({fin(ge)} E, {fin(gw)} W); '
+             'liner clamp flange'),
             ((tx0 / 2, fin_z(tx0 / 2)), f'3" strip N of the trench falls {fin(STRIP_PITCH)} to the grate'),
             ((tx1 + (xe - tx1) * 0.35, rec[2][1] + (rec[3][1] - rec[2][1]) * 0.35 + 0.06),
              'PVC liner on the pre-sloped slab recess; up the wall and the edge step'),
@@ -938,8 +988,9 @@ def write_shower(m: Model, doc, sheet_of):
                   for j in range(16)], fill='#fff', stroke='#333', sw=0.8)
         det.text((bub[0], bub[1] - 0.9), str(i + 1), 7.5, anchor='middle', weight='bold')
     rs = fitz.Rect(dr.x0 + g, dr.y0 + dr.height * 0.53, dr.x0 + dr.width * 0.72, dr.y1 - g)
-    place_det(sh, det, rs, '2  SECTION N-S THROUGH SHOWER + TRENCH',
-              '1:8 on ANSI C (1-1/2" = 1\'-0"); at the cut on plan 1', align='top')
+    place_det(sh, det, rs, '2  SECTION THROUGH SHOWER + TRENCH, ALONG THE FALL',
+              '1:8 on ANSI C (1-1/2" = 1\'-0"); cut 2 on plan 1, through the outlet, '
+              'parallel to the bath / bedroom wall', align='top')
     rest = notes_block(pen, fitz.Rect(dr.x0 + dr.width * 0.74, dr.y0 + dr.height * 0.53,
                                       dr.x1 - g, dr.y1 - g),
                        [('SECTION KEY', [f'{i + 1}  {t}' for i, (_p, t) in enumerate(keys)])])
@@ -971,9 +1022,10 @@ def write_shower(m: Model, doc, sheet_of):
             'Rule of thumb for an open (doorless, screenless) shower: keep the spray '
             'zone >= 5\'-0" from any opening or water-sensitive finish, with the floor '
             'sloping to the drain over that whole run.',
-            'Here the shower edge meets the bath / bedroom wall at the barn door\'s N '
-            'jamb, and the door hangs on the bedroom side: water on the floor at the '
-            'jamb runs toward the bedroom unless the bath floor slopes back.',
+            'Here the shower edge runs square off the barn door\'s N jamb, so the '
+            'whole opening is outside the shower and the floor falls away from it '
+            'along the wall; the door hangs on the bedroom side, so the bath floor '
+            'must still slope back to the edge.',
             'Options: (a) showerhead / hand shower on the N frame wall aimed S, away '
             'from the door (P-101); (b) a fixed glass panel 34"-36" long on the edge from the bath / '
             'bedroom wall; (c) the polished bath floor sloped 1/8"/ft to the shower, '

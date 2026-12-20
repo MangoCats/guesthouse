@@ -1124,7 +1124,9 @@ Partly, and it's a good idea where a cove exists:
 ## Answers to the 2026-12-20 questions (2)
 
 ### A-501: slope the shower floor along the bath / bedroom wall instead of plan north?
-**Recommendation: no, keep the fall toward the trench at the N wall.**
+*Superseded 2026-12-20: I misread the question; see "A-501: one plane falling along the bath / bedroom wall" below. The trench stays at the N wall.*
+
+**Recommendation (withdrawn): no, keep the fall toward the trench at the N wall.**
 - **The door end would be the low end.** A trench along the bath / bedroom
   wall would run from the N wall down to the barn door's N jamb. The floor's
   low line, where water collects and travels, would end at the door
@@ -1206,6 +1208,37 @@ other.
   east too.
 
 ---
+
+## A-501: one plane falling along the bath / bedroom wall (2026-12-20)
+**Applied.**
+- **Edge line.** The edge runs square to the bath / bedroom wall from the
+  barn door's N jamb, across to the block finish face. Square off the jamb,
+  that line lands on the SW (BD) wall about 3" past the A7 curve, not on the
+  notch (NE) wall, so the shower area now takes in the curved corner. The
+  lav's front NW corner overhangs the edge by about 1". It's wall-hung, so
+  that's no conflict.
+- **Floor.** One flat plane, falling 5/16"/ft parallel to the bath / bedroom
+  wall. That's 1/16" above the 1/4" code minimum, for finishing tolerance.
+  The edge line is the FF 0 contour.
+- **Trench.** It stays 3" off the N wall. The plane crosses it at an angle:
+  the run from the edge is about 41" at the E end and about 62-1/2" at the
+  W end. So the grate falls west, from 1-1/16" below FF at the E end to
+  1-5/8" at the W end. The outlet moves to the W (low) end; the 3" strip N
+  of the trench still falls 1/8" to the grate.
+- **Section 2** now cuts through the outlet parallel to the wall, so it
+  shows the true fall. The plan shows contours at -1/2" and -1".
+
+### Compared with the previous layout (angled edge, fall due north)
+| | Previous: warped floor, fall N | Now: one plane, fall along the wall |
+|---|---|---|
+| Forming / finishing | warped: pitch varies 0.30-0.43"/ft; harder to screed and polish | flat plane, one pitch; screed rails square to the wall; easiest to polish |
+| At the barn door | edge met the wall at the jamb; the steepest fall (0.43"/ft) was right at the door | the whole door opening is outside the shower; the floor falls away from the jamb along the wall |
+| Edge line | angled, close to the wall at the jamb | straight and square to the wall: a simpler sawcut / sealant joint |
+| Shower area | smaller (south edge about 4'-7" from the N wall face) | larger: takes in the curved SW corner, to about 6'-1" from the N wall face at the SW corner; more recess and topping |
+| Trench | level grate, outlet mid-length | grate falls 9/16" over its 43" (the body is set sloped); outlet at the W end; the W end is lowest |
+| Depth | grate 1-1/4" below FF | grate 1-1/16" to 1-5/8" below FF: about 3/8" deeper at the W end (deeper recess there) |
+| Water along the walls | ran N along both walls | water on the W side meets the NE wall and runs N along it to the trench's W end: membrane lap and corner detailing matter more there |
+| Lav | clear of the shower | front corner about 1" over the edge (wall-hung: OK); splash from the lav lands on shower floor, harmless |
 
 ## Open items (for the EOR / architect)
 

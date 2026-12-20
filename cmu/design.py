@@ -590,7 +590,10 @@ FIXTURES = [
     # drain: 3" wide trench unit, 3" south of the bath N wall face (y 105:
     # P-MB-N leg 1), from the NE face (x 208) to the bath face of the bath /
     # bedroom wall (P-MB-N leg 2, side R) at the trench's north edge
-    dict(kind='shower', pts=[(NE_IN + INT_SKIM, 50.4), (240.6, 50.4), SHOWER_END],
+    # edge (Dec 20): square to the bath / bedroom leg from the barn door's N
+    # jamb, across to the block face (lands on BD just past the A7 curve);
+    # the floor is one plane falling parallel to that leg to the trench
+    dict(kind='shower', edge_from=SHOWER_END, edge_square_to=('P-MB-N', 2),
          trench=dict(north=MB_Y - T6 / 2, off=3.0, w=3.0, west=NE_IN + INT_SKIM,
                      east=('P-MB-N', 2, 'R')),
          label='SHOWER', label_at=(234, 78)),
