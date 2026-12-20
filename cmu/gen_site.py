@@ -224,13 +224,18 @@ def write_site_plan(m, doc, sheet_of):
         ('BASE', ['Boundary survey of the parcel (site/site_survey.pdf), '
                   'originally at 1"=30\', shown here at 1"=40\'. Property-line bearings, '
                   'easements and existing improvements are as surveyed; a current '
-                  'survey with the ADU staked is to be provided for the permit.']),
+                  'boundary survey showing the proposed ADU is to be provided as the '
+                  'permit requires.']),
         ('PLACEMENT', [f'S2 (the flat bedroom / closet / master bath wall) stucco '
                        f'face parallel to the 216.73\' south line, {_ft(SITE_S_FT)} '
                        f'from it. Nearest stucco to the 275.08\' west line '
                        f'{_ft(SITE_W_FT)}. As approved in RA-26-01 (11.5\' / 25.5\').',
-                       'Stake the block corners from X-2 (tape distances); '
-                       'dimensions on this sheet are to the stucco face.']),
+                       'Dimensions on this sheet are to the stucco face (2" outside '
+                       'the block).',
+                       'STAKING: a Florida-licensed surveyor stakes the exterior '
+                       'block-face corners from the S-101 building layout table after '
+                       'permit; check by taping the diagonals. A form-board survey '
+                       'confirms the setbacks before the footing pour.']),
         ('GRADES', ['Finished floor 6" minimum above finished grade at the walls. '
                     'Landings outside D1 and D2-OE about 4" below finished floor, '
                     'sloping away 1/4" per foot. Grade slopes away from the '

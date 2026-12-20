@@ -662,6 +662,74 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
     return doc
 
 
+LAYOUT_SKIP = ('T:W/A1', 'T:A1/WR', 'T:NB/A4', 'T:A4/B', 'T:B/A5', 'T:A7/NE')
+
+
+def layout_points(m):
+    """S-101 building layout table: the exterior block-face key points (the
+    K-numbers of out/cmu_points.csv), E / N in plan inches from K22 (office
+    SW block corner).  Corners carry their interior angle, arc centres their
+    radius; tangent points that sit square off an arc centre (along a plan
+    axis) are left out.  Returns [(K, kid, (E, N), note, label_dir)]."""
+    import math
+    import gen_cmu
+    from cmu_model import Arc, Corner
+    kp = gen_cmu.stake_points(m)
+    org = next(p for kid, _, p, _, _ in kp if kid == 'C_SW')
+    chain = m.chain
+    idx = {e.id: i for i, e in enumerate(chain)}
+
+    def unit(a, b):
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        return ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    rows = []
+    for i, (kid, desc, p, r, _) in enumerate(kp):
+        if kid in LAYOUT_SKIP or kid.startswith('J:'):      # CIP legs: on the plan
+            continue
+        q = (p[0] - org[0], p[1] - org[1])
+        if kid.startswith('C:'):
+            rows.append((f'K{i + 1}', kid, q, f'{kid[2:]} ctr, R {gen_cmu.fmt_fi(r)}', None))
+            continue
+        if kid.startswith('C_'):
+            j = idx[kid]
+            a, b = chain[j - 1], chain[(j + 1) % len(chain)]
+            ua, ub = m.geo[a.id]['u'], m.geo[b.id]['u']
+            cr = ua[0] * ub[1] - ua[1] * ub[0]
+            ang = 180 + math.degrees(math.atan2(cr, ua[0] * ub[0] + ua[1] * ub[1]))
+            d = (ub[0] - ua[0], ub[1] - ua[1])
+            sg = 1 if cr < 0 else -1                       # right turn: convex
+            L = math.hypot(*d)
+            rows.append((f'K{i + 1}', kid, q, f'{ang:.2f}\u00b0',
+                         (sg * d[0] / L, sg * d[1] / L)))
+            continue
+        # tangent point: label square in from the wall ahead
+        nxt = kid.split(':')[1].split('/')[1]
+        n = m.geo[nxt]['n'] if 'n' in m.geo[nxt] else None
+        if n is None:                                      # an arc ahead
+            prv = kid.split(':')[1].split('/')[0]
+            n = m.geo[prv]['n']
+        rows.append((f'K{i + 1}', kid, q, 'tangent', n))
+    return rows
+
+
+def _layout_marks(v, rows):
+    """Red K-number marks at the layout points, spliced into the plan body
+    (before its north arrow / scale bar)."""
+    import gen_cmu
+    head, tail = v.out[:v.deco_from], v.out[v.deco_from:]
+    v.out = head
+    for k, kid, q, _, dr in rows:
+        if dr is None:
+            continue
+        v.add(f'<circle cx="{v.X(q[0]):.1f}" cy="{v.Y(q[1]):.1f}" r="2.4" '
+              f'fill="#fff" stroke="#c00" stroke-width="1"/>')
+        off = 22 if kid.startswith('C_') else 16
+        v.text((q[0] + dr[0] * off, q[1] + dr[1] * off), k, size=9, fill='#c00',
+               weight='bold', dy=3)
+    v.deco_from = len(v.out)
+    v.out += tail
+
+
 def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     """Append S-101, the foundation plan: perimeter footing (dashed edges,
     typical width, overall), the interior bearing-wall thickened slab, over
@@ -671,6 +739,8 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     import gen_cmu
     from cmu_model import fmt_in
     v = _course2_body(m, footing=True)
+    rows = layout_points(m)
+    _layout_marks(v, rows)
     fo = (design.FOOTING_W - m.t) / 2
     x0, y0, x1, y1 = gen_cmu.footing_extents(m)
     legend = [f'{nm}: {desc}' for nm, desc in _base_legend(m) + [
@@ -705,12 +775,30 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
                 'data 1-1/2" PVC 12" E of it (E-101), electric feeder at P-LV-BR / E. '
                 'Sleeves 2 sizes up, sealed; none through the thickened slab.']),
             ('EOR', ['Structural first pass: the EOR confirms sizes, reinforcing and '
-                     'connections and seals. Plan north is sheet up.'])])
-    _place_plan_centred(sh, v, PLAN_K / gen_cmu.S)
+                     'connections and seals. Plan north is sheet up.']),
+            ('LAYOUT', [
+                'Table: E / N from K22 (office SW block corner), plan axes; K12-K14 '
+                '(S2) parallel to the S property line (C-101). Radii to the block '
+                'face; other tangent points lie square off the arc centres.'])])
     import gen_sheets as gs
     d = sh['draw']
+    pen = sh['pen']
+    # building layout table, top left (two halves side by side)
+    tx, ty = d.x0 + 8 * U, d.y0 + 8 * U
+    fmt = gen_cmu.fmt_fi
+    body = [(k, fmt(q[0]), fmt(q[1]), note) for k, _, q, note, _ in rows]
+    half = (len(body) + 1) // 2
+    cols = ('PT', 'E', 'N', 'ANGLE / R')
+    w1, h1 = table_block(pen, tx, ty, 'BUILDING LAYOUT: EXTERIOR BLOCK FACE',
+                         cols, body[:half])
+    w2, h2 = table_block(pen, tx + w1 + 10 * U, ty, ' ', cols, body[half:])
+    assert tx + w1 + 10 * U + w2 < d.x1 - 300 * U - 6 * U, 'layout table too wide'
+    g = 6 * U
+    ny = ty + max(h1, h2)
+    _place_plan_centred(sh, v, PLAN_K / gen_cmu.S,
+                        rect=fitz.Rect(d.x0 + g, ny + 3 * U, d.x1 - g, d.y1 - 22 * U))
     gs.overflow_box(sh['pen'], sh, fitz.Rect(d.x1 - 300 * U, d.y0 + 8 * U,
-                                             d.x1 - 8 * U, d.y0 + 90 * U))
+                                             d.x1 - 8 * U, ny))
     return doc
 
 
@@ -1012,7 +1100,9 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
                           f'stucco faces ({d.INSUL_T:g}" insulation + {d.STUCCO_T:g}" '
                           f'stucco = {env:g}" outside the block face).',
                           'Blue dashed: the extended faces, from the wall to the '
-                          f'stake. Outline 1:{TAPE_SCALE} (scale bar); plan north up (sheet axes).'])])
+                          f'stake. Outline 1:{TAPE_SCALE} (scale bar); plan north up (sheet axes).',
+                          'Field aid only. The permit layout is the S-101 table '
+                          '(exterior block face, K-numbers).'])])
     page, pen = sh['page'], sh['pen']
     dr = sh['draw']
     B = 36.0                                         # 1/2" borders

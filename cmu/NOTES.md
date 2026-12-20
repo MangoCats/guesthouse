@@ -1445,6 +1445,34 @@ along the bedroom E wall between the living and closet walls. It carries
 the 5" insulated ERV supply (S-2 in its front face) and a continuation of
 strip **e**, switched with e. See the E-102 cove details.
 
+## Permit set without the X sheets (2026-12-20)
+
+The X sheets (X-1 furnished plan, X-2 stake tape distances, X-3 notch screen
+wall) stay at the end of the set PDF for now; a truncated PDF without them
+will be made for submission / bid. No permit sheet refers to them.
+
+- **Why the layout moved to S-101:** no permit sheet gave the wall angles,
+  so the non-square walls (E, S2, BD) were not fixed by the A-101 / S-101
+  dimensions alone. X-2's tape table was the only place the outline closed
+  in numbers.
+- **S-101 building layout table:** exterior block-face points by their
+  K-numbers (as in `out/cmu_points.csv`), E / N on plan axes from K22, the
+  office SW block corner. Corners carry interior angles, arcs their centre
+  and radius (R 2'-0" at the block face). Tangent points that sit square
+  off an arc centre along a plan axis are left out (K1, K3, K6, K8, K9,
+  K18), as are the CIP leg joints K13 / K15 (the plan notes the 8 3/8"
+  legs). K12-K14 is the S2 face, set parallel to the south property line.
+  Red K marks on the plan locate each listed point.
+- **C-101:** BASE now asks for a current boundary survey showing the
+  proposed ADU, as the permit requires. PLACEMENT says a Florida-licensed
+  surveyor stakes the block-face corners from the S-101 table after permit,
+  checks the diagonals, and a form-board survey confirms setbacks before the
+  footing pour.
+- **X-2** is a field aid: still stucco-face stakes ST1-ST9, with a note that
+  the permit layout is the S-101 table. This settles review item 5's
+  reference face for the permit set (block face); ST vs K naming remains
+  only between X-2 and the permit sheets.
+
 ## Open items (for the EOR / architect)
 
 - Vult, exposure, debris region; window and door DPs (A-601). W1 OXXO impact

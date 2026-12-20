@@ -1964,3 +1964,26 @@ def test_dec20_6_plumbing_kitchen_doors_cove():
     assert gs.STRIP_SWITCH['BEDROOM E'] == 'e'
     b0, b1 = gs.bedroom_e_span(m)
     assert b1 - b0 > 100
+
+
+def test_dec20_8_s101_layout_table():
+    """S-101 carries the building layout (block face, from K22); no permit
+    sheet points at an X- reference sheet."""
+    import re
+    import fitz
+    import gen_sheets as gs
+    import titleblock as tb
+    m = Model(design)
+    rows = tb.layout_points(m)
+    ks = [r[0] for r in rows]
+    assert ks[-1] == 'K22' and rows[-1][2] == pytest.approx((0.0, 0.0))
+    assert not any(r[1].startswith('J:') for r in rows)
+    corners = {r[1]: r[3] for r in rows if r[1].startswith('C_')}
+    assert corners['C_SW'] == '90.00\u00b0' and corners['C_NW'] == '270.00\u00b0'
+    assert {r[1] for r in rows if r[1].startswith('C:')} == {'C:A1', 'C:A4', 'C:A5', 'C:A7'}
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
+    n = len(gs.SHEETS)
+    for pg in list(doc)[1:n]:
+        t = pg.get_text().replace('\xad', '-')
+        assert not re.search(r'\bX-[0-9]', t), pg.number
+    assert 'BUILDING LAYOUT' in doc[2].get_text().replace('\xa0', ' ')

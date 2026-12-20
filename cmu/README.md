@@ -467,3 +467,4 @@ other within ±0.05", but some A100 dimension strings don't match:
 | (2026-12-20, 6) Office head back over the office door; heads-over-doors note | **applied** — `OFFICE_HEAD_S`; office alarm on the W block wall (`OFFICE_ALARM_S`) |
 | (2026-12-20, 6) Half bath door hinged W (sink side), into the kitchen | **applied** — `DOOR_SWINGS` hinge 0 |
 | (2026-12-20, 6) Bedroom E-wall cove for the ERV supply + strip e | **applied** — `ERV_COVE_D` x `ERV_COVE_H` (10" x 9"), E-102 cove detail, M-101 S-2 in the cove |
+| (2026-12-20, 8) Permit set self-contained: S-101 building layout table (block face, K-numbers from K22, interior angles, arc centres); C-101 staking note without X-2 | **applied** — `titleblock.layout_points`; X sheets stay at the end of the PDF, not referenced from permit sheets |
