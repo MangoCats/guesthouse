@@ -1326,7 +1326,8 @@ def test_ansi_c_set(tmp_path):
     assert 'Fixed, single lite' in sched
     assert 'polished' in T('A-501').lower() and 'primer' in T('A-501')
     assert all(f'ODU-{i}' in T('M-102') for i in (1, 2, 3))
-    assert all(k in T('E-101') for k in ('K-A', 'K-B', 'K-C', 'S/CO'))
+    assert all(k in T('E-101') for k in ('K-A', 'K-B', 'K-C'))
+    assert 'S/CO' in T('E-103') and 'S/CO' not in T('E-101')
     assert 'up-light strip' in T('E-102') and 'LED STRIPS' in T('E-102')
     assert '1:72 on ANSI C' in cover
     assert "10'" in [norm(w[4]) for w in P['G-001'].get_text('words')]
@@ -1987,3 +1988,32 @@ def test_dec20_8_s101_layout_table():
         t = pg.get_text().replace('\xad', '-')
         assert not re.search(r'\bX-[0-9]', t), pg.number
     assert 'BUILDING LAYOUT' in doc[2].get_text().replace('\xa0', ' ')
+
+
+def test_dec20_8_electrical_round():
+    """G-001 index lists only numbered sheets; E-103 alarms + data; split
+    receptacles; rec 25 on P-HB-E; strip m in the half bath; laundry lights
+    over both doors; no office fixture; J2-J3 through the half bath cove."""
+    import gen_sheets as gs
+    m = Model(design)
+    assert [n for n, _ in gs.SHEETS][-3:] == ['E-101', 'E-102', 'E-103']
+    assert ('P-HB-E', gs.HB_REC_S, 'R') == tuple(
+        w[1:] for w, c in gs.BEDROOM_RECEPT if c == '25' and w[1] != 'P-LV-BR')[0]
+    assert set(gs.SWITCHED_RECEPT.values()) == {'f', 'n', 'p', 'q'}
+    rec = {(w[1], w[2]): c for w, c, _k in gs.MEP_RECEPT}
+    assert rec[('P-OFF-N', 112)] == '30' and rec[('S', 106)] == '28'
+    assert rec[('P-CLO', 5)] == '18' and rec[('P-LV-BR', 134)] == '25'
+    tags = [t for _w, t in gs.WALL_LIGHTS]
+    assert 'Lf' not in tags and tags.count('Lh') == 2
+    lh = [w for w, t in gs.WALL_LIGHTS if t == 'Lh']
+    c = sum(design.LAUNDRY_DOOR) / 2
+    assert {(w[1], w[3]) for w in lh} == {('P-KIT-S', 'R'), ('P-OFF-N', 'L')}
+    assert all(w[2] == pytest.approx(c) for w in lh)
+    runs = {r[0]: r for r in gs.strip_runs(m)}
+    hb = runs['HALF BATH']
+    assert hb[1] == 'P-KIT-S' and gs.STRIP_SWITCH['HALF BATH'] == 'm'
+    x0 = design.PARTITIONS[2].pts[0][0]
+    assert hb[2] + x0 > design.HALL_X and hb[3] + x0 < design.HB_E_X
+    ds = gs.data_service(m)
+    yc = design.KIT_Y - design.T6 / 2 - gs.HB_COVE_OFF
+    assert any(abs(p[1] - yc) < 1e-6 for p in ds['office'])

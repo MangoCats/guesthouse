@@ -772,7 +772,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
                 'the laundry, half bath and bedroom doors. EOR to confirm.']),
             ('SLEEVES', [
                 'Under the footing, before the pour: water 1" (S2, bath / closet wall), '
-                'data 1-1/2" PVC 12" E of it (E-101), electric feeder at P-LV-BR / E. '
+                'data 1-1/2" PVC 12" E of it (E-103), electric feeder at P-LV-BR / E. '
                 'Sleeves 2 sizes up, sealed; none through the thickened slab.']),
             ('EOR', ['Structural first pass: the EOR confirms sizes, reinforcing and '
                      'connections and seals. Plan north is sheet up.']),
@@ -1176,7 +1176,7 @@ def write_set(m, path):
     S-201 roof framing, A-101 rooms plan, A-102 course 2, A-103 roof plan,
     A-201 elevations (all four), A-202..A-205, A-401 enlarged baths, A-501
     shower, A-601 schedule, P-101 water supply, M-101 ERV, M-102 mini-split,
-    E-101 power, E-102 lighting; then the reference sheets X-1 (furnished
+    E-101 power, E-102 lighting, E-103 alarms + data; then the reference sheets X-1 (furnished
     plan), X-2 (stake tape distances) and X-3 (notch screen wall), outside
     the n OF N numbering."""
     import gen_elev
@@ -1195,7 +1195,8 @@ def write_set(m, path):
     gen_elev.write_ansic(m, doc, lambda i: of(i + 8))
     for i, w in enumerate((gs.write_grab_bars, gs.write_shower, gs.write_schedule,
                            gs.write_plumbing, gs.write_erv, gs.write_minisplit,
-                           gs.write_electrical, gs.write_lighting)):
+                           gs.write_electrical, gs.write_lighting,
+                           gs.write_alarms_data)):
         sheets.append(w(m, doc, of(13 + i)))
     for sh in sheets:                   # strip notes that did not fit were placed
         assert not sh['overflow'], sh['overflow']

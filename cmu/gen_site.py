@@ -40,7 +40,7 @@ SITE_W_FT = 25.5                # nearest stucco to the 275.08' line
 BLUE = (0, 0, 0.6)              # proposed work
 RED = (0.75, 0, 0)
 GREEN = (0, 0.45, 0)
-INDIGO = (0.25, 0.32, 0.71)      # data (E-101)
+INDIGO = (0.25, 0.32, 0.71)      # data (E-103)
 
 
 def _unit(a, b):
@@ -346,7 +346,7 @@ def write_site_plan(m, doc, sheet_of):
             (BLUE, 1.4, None, 'proposed ADU, stucco face'),
             ((0.3, 0.3, 0.3), 0.5, None, 'CMU wall (block face to inside face)'),
             (GREEN, 1.2, '[4 2] 0', 'W: water service entry (underground, from the residence)'),
-            (INDIGO, 1.2, '[4 2] 0', 'D: data conduit to the residence, 12" E of W (E-101)'),
+            (INDIGO, 1.2, '[4 2] 0', 'D: data conduit to the residence, 12" E of W (E-103)'),
             (RED, 1.2, '[4 2] 0', 'E: electric service entry (underground trench)'),
             (BLUE, 0.6, None, 'ODU-1..3 mini-split outdoor units on pads (M-102)'),
             (RED, 0.8, '[4 3] 0', 'limit of the enlarged view'))):

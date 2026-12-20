@@ -1473,6 +1473,51 @@ will be made for submission / bid. No permit sheet refers to them.
   reference face for the permit set (block face); ST vs K naming remains
   only between X-2 and the permit sheets.
 
+## Electrical round (2026-12-20, 9)
+
+- **G-001:** the sheet index lists the 21 numbered sheets only.
+- **E-103 (new): alarms + data,** moved off E-101. E-101 is now power only
+  (title "ELECTRICAL: POWER").
+- **Half bath cove (strip m):** on the half bath face of P-KIT-S, top 1'-0"
+  below the ceiling, from the half bath / laundry wall to the half bath /
+  bedroom wall (7'-4"). Switch $m beside $i (Vi and $i unchanged). The
+  J2-J3 data cable runs up P-HB-E from DE, W along this cove, then down the
+  half bath / laundry wall to J3.
+- **Laundry:** Lh centred over the kitchen door (laundry face of P-KIT-S)
+  and a second Lh centred over the office door (laundry face of P-OFF-N),
+  both on $h.
+- **Office:** Lf removed. $f switches half of receptacle 30 (N wall) and a
+  new $n beside it switches half of 28 (S wall). NEC 210.70(A)(1) Exception
+  No. 1 allows a switched receptacle in place of the lighting outlet in a
+  habitable room (not kitchens or baths), so the office still complies.
+- **Bedroom:** $p and $q join $e on P-HB-E: $p switches half of 18 (closet
+  front), $q half of 25 (living wall). The other circuit-25 receptacle moved
+  from the bath / bedroom wall to the bedroom face of P-HB-E (s 30, under
+  the switches, N of the data jacks).
+- **Split receptacle symbol:** half filled; tag = circuit / switch (30/f).
+
+### Why office circuit B is 30, not 27
+No code reason; it was numbered when the office was split. In a split-phase
+panel each row of two spaces alternates bus legs (1-2 leg A, 3-4 leg B, ...):
+28 is on leg B (row 14), 30 on leg A (row 15), so the office's two circuits
+are on opposite legs. 27 would share row 14 with 28 (same leg). The bedroom
+pair is not split that way: 18 (row 9) and 25 (row 13) are both leg A;
+renumbering bedroom B to 27 (leg B) would match the office. Leg balancing is
+the electrician's call; this is a first-pass schedule.
+
+### Office smoke alarm off the frame wall: the code reason
+NFPA 72 (adopted through FBC-R R314.3) 29.11.3.4(4): a smoke alarm is not to
+be within an approximately 36" horizontal path of a supply register of a
+forced-air heating or cooling system, nor in its direct airflow. Both the
+office mini-split head (centred over the office door, mid P-OFF-N) and the
+ERV supply S-1 (office NE corner, on the half bath / laundry wall) count.
+On P-OFF-N there is no point 36" from the head that is also 36" from S-1:
+the E end is within inches of S-1, and the W end is within 36" of the head
+(with the 46" head drawn; with a ~31" head only the last ~9" at the W block
+corner would clear). The W block wall at s 88 is 36"+ from both and still
+within 36" of the ceiling's high side, so the alarm stays there; the E-101
+"frame walls" wording that contradicted the drawing is corrected on E-103.
+
 ## Open items (for the EOR / architect)
 
 - Vult, exposure, debris region; window and door DPs (A-601). W1 OXXO impact
@@ -1494,6 +1539,7 @@ will be made for submission / bid. No permit sheet refers to them.
   "nonabsorbent" shower floor (R307.2).
 - Master bath step-down at the barn door: 1/4" vs 1/2" beveled (owner).
 - P-101: water service source and size from the main house; DWV plan.
+- Panel leg balance: bedroom B on 25 shares leg A with 18 (consider 27).
 - Water service: sleeve under the S2 footing at the closet / bath wall;
   confirm street pressure (PRV if > 80 psi).
 - Electric: drawn with the feeder disconnect at the primary residence (the

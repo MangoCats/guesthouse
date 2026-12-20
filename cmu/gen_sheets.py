@@ -1,6 +1,6 @@
 """Added ANSI C sheets (Dec 19): G-001 cover, A-501 curbless shower, A-502
 grab-bar blocking, A-601 window / door schedule, M-101 ERV ducting, M-102
-mini-split, E-101 power + alarms.  Each writer appends one page to a
+mini-split, E-101 power, E-102 lighting, E-103 alarms + data.  Each writer appends one page to a
 PyMuPDF document; titleblock.write_set calls them in sheet order.
 
 First-pass MEP layouts: symbol positions are listed in this file (MEP_*),
@@ -25,7 +25,7 @@ PX8 = MIN_PT * U / (PLAN_K / S)          # plan px for 8 pt printed on 11x17
 
 C_SA, C_RA, C_OA, C_EA, C_TR = '#1f6fd1', '#c0392b', '#2e8b57', '#8e5a2b', '#7d3cb5'
 C_EL, C_LS, C_ALM = '#a0306a', '#0d7a8a', '#d14d00'
-C_DATA = '#3f51b5'                              # data / low voltage (E-101, C-101)
+C_DATA = '#3f51b5'                              # data / low voltage (E-103, C-101)
 
 
 def fields(no, of, title, sub, scale=PLAN_SCALE, revs=None):
@@ -161,15 +161,21 @@ def callout(v, p, q, txt, col='#333', anchor='start', size=None):
                dy=sz * 0.35 + i * sz * 1.15, halo=True)
 
 
-def receptacle(v, p, n, tag='', col=C_EL, kind='duplex', toff=13.5):
+def receptacle(v, p, n, tag='', col=C_EL, kind='duplex', toff=13.5, half=''):
     """Duplex receptacle symbol on the wall face at p, its tag toff along n
-    (negative: behind the wall, with a leader)."""
+    (negative: behind the wall, with a leader).  half = switch letter: a
+    split receptacle, its outer half (filled) on that wall switch."""
     c = add(p, n, 4.0)
     r = 3.2 * S
     x, y = v.X(c[0]), v.Y(c[1])
     v.add(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="#fff" '
           f'stroke="{col}" stroke-width="1.2"/>')
     u = (n[1], -n[0])
+    if half:
+        v.poly([add(add(c, u, 3.2 * math.cos(math.pi * i / 12)), n,
+                    3.2 * math.sin(math.pi * i / 12)) for i in range(13)],
+               fill=col, stroke='none', extra='fill-opacity="0.45"')
+        tag = f'{tag}/{half}' if tag else half
     for sg in (-1, 1):                              # the two prongs
         a = add(add(c, u, -2.4), n, sg * 1.0)
         b = add(add(c, u, 2.4), n, sg * 1.0)
@@ -406,8 +412,9 @@ SHEETS = [                                            # (no, title) in set order
     ('P-101', 'Plumbing: water supply, cold / hot, hot-water recirculation'),
     ('M-101', 'Mechanical: ERV ducting'),
     ('M-102', 'Mechanical: three mini-splits, line sets, condensate'),
-    ('E-101', 'Electrical: panel, receptacles, GFCI / AFCI, alarms'),
+    ('E-101', 'Electrical: panel, receptacles, GFCI / AFCI'),
     ('E-102', 'Electrical: lighting, LED cove strips, switching'),
+    ('E-103', 'Electrical: smoke / CO alarms, data'),
 ]
 SUPPLEMENTS = [('X-1', 'Reference: furnished plan'),            # unnumbered
                ('X-2', 'Reference: corner stake tape distances'),
@@ -503,8 +510,7 @@ def write_cover(m: Model, doc, sheet_of):
         ybot = max(ybot, o['y'])
     # sheet index under the text columns, left; key plan right
     yi = ybot + 24 * U
-    rows = [(n, t, str(i + 1)) for i, (n, t) in enumerate(SHEETS)] + \
-           [(n, t, '-') for n, t in SUPPLEMENTS]
+    rows = [(n, t, str(i + 1)) for i, (n, t) in enumerate(SHEETS)]   # X sheets: not listed
     table_block(pen, x0, yi, 'SHEET INDEX', ('SHEET', 'TITLE', 'NO.'), rows, size=8.5)
     v = gen_cmu.Svg(m)
     gen_cmu.draw_plan_body(v, m, 1, clean=True, rooms=False, op_labels=False,
@@ -1362,7 +1368,7 @@ def write_plumbing(m: Model, doc, sheet_of):
     v.pline(L_['H'], stroke=C_HW, sw=1.8, extra='stroke-linejoin="round"')
     v.pline(L_['R'], stroke=C_RC, sw=1.4, extra='stroke-dasharray="7 4" stroke-linejoin="round"')
     v.pline(data_service(m)['pts'][:2], stroke=C_DATA, sw=1.4,
-            extra='stroke-dasharray="7 2 1.5 2"')                # data stub (E-101)
+            extra='stroke-dasharray="7 2 1.5 2"')                # data stub (E-103)
     v.pline([pts['svc'], pts['svc_j'], pts['shutoff']], stroke=C_CW, sw=2.4,
             extra='stroke-dasharray="10 3"')
     # risers / stops at the fixtures
@@ -1401,7 +1407,7 @@ def write_plumbing(m: Model, doc, sheet_of):
             (pts['xshower'], (194, 60), 'ext. shower H/C\n(optional)', '#333', 'end'),
             (pts['lav_mb'], (196, -30), 'MB lav H/C:\nEND OF THE RECIRC LOOP', C_RC, 'end'),
             (pts['wc_mb'], (300, -62), 'MB toilet C + hose bibb HB-2', '#333', 'start'),
-            (data_service(m)['pts'][0], (345, -46), 'D: data conduit, 12" E (E-101)',
+            (data_service(m)['pts'][0], (345, -46), 'D: data conduit, 12" E (E-103)',
              C_DATA, 'start'),
             (pts['hb1'], (-40, 300), 'HB-1 hose bibb\n(fed in the WH room)', '#333', 'end')):
         callout(v, p_, q_, txt, col, anc)
@@ -1847,7 +1853,7 @@ def write_minisplit(m: Model, doc, sheet_of):
 
 
 # ==========================================================================
-# E-101 power + alarms
+# E-101 power (E-103 alarms + data)
 # ==========================================================================
 def _mb_leg2_s(t):
     """s along P-MB-N's polyline for t along its bath / bedroom leg."""
@@ -1891,10 +1897,17 @@ KITCHEN_COUNTER = [
 OFFICE_RECEPT = [(('part', 'P-OFF-N', 10, 'R'), '28'), (('part', 'P-OFF-N', 112, 'R'), '30'),
                  (('run', 'S', 30), '30'), (('run', 'S', 106), '28')]
 # bedroom: two circuits, each on the living wall (P-LV-BR) and on one of the
-# other two frame walls (closet front at the E corner, bath / bedroom wall)
+# other two frame walls: 18 on the closet front (E corner), 25 on the bedroom
+# face of the half bath wall P-HB-E (Dec 20 (8) owner: off the bath wall)
+HB_REC_S = 30.0                 # P-HB-E s: N of the data jacks, under the switches
 BEDROOM_RECEPT = [(('part', 'P-LV-BR', 47, 'R'), '18'), (('part', 'P-LV-BR', 134, 'R'), '25'),
                   (('part', 'P-CLO', 5, 'R'), '18'),
-                  (('part', 'P-MB-N', None, 'L'), '25')]      # s filled in below
+                  (('part', 'P-HB-E', HB_REC_S, 'R'), '25')]
+# split receptacles, one half on a wall switch (E-102): (wall, s) -> switch.
+# The office has no light fixture: $f / $n switch receptacles 30 / 28 (NEC
+# 210.70(A)(1) Ex. 1); the bedroom's $p / $q switch 18 (closet) / 25 (living)
+SWITCHED_RECEPT = {('P-OFF-N', 112): 'f', ('S', 106): 'n',
+                   ('P-CLO', 5): 'p', ('P-LV-BR', 134): 'q'}
 MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     *[(w, c, '') for w, c in OFFICE_RECEPT],
     (('run', 'W', 128), '9-11', '240'),
@@ -1906,20 +1919,20 @@ MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     (('part', 'P-KIT-S', 212, 'L'), '16', ''),
     (('run', 'N', 128), '16', ''), (('run', 'B', 8), '16', ''),
     (('run', 'E', 105), '16', ''), (('part', 'P-LV-BR', 120, 'L'), '16', ''),
-    *[((w[0], w[1], w[2] if w[2] is not None else _mb_leg2_s(20), w[3]), c, '')
-      for w, c in BEDROOM_RECEPT],
+    *[(w, c, '') for w, c in BEDROOM_RECEPT],
     (('run', 'S2', 64), '24', ''),
     (('run', 'BD', 74), '14', ''),
     (('ext', 'N', 152 - 6, 3), '26', ''),
     (('ext', 'OE', 8, 3), '26', ''),
     (('part', 'P-WH', 30, 'L'), '5-7', '240'),
 ]
-# smoke / CO alarms, all wall-mounted high (top 4"-12" below the ceiling):
-# bedroom and office on their frame walls (each room's high side), living on
-# the N block wall (its frame walls are on the LOW side of the 2:12 ceiling)
-# bedroom alarm >= 36" past the bedroom head (P-LV-BR s 0-46), between the
-# two living-wall receptacles; office alarm just W of the office door, >= 36"
-# from the office head (moved to the E end of P-OFF-N)
+# smoke / CO alarms (E-103), all wall-mounted high (top 4"-12" below the
+# ceiling, within 36" of its high side): bedroom on its frame wall P-LV-BR
+# (>= 36" past the bedroom head, s 0-46); office and living on block walls.
+# NFPA 72 29.11.3.4(4): >= 36" from a supply outlet.  The office head (over
+# the door, mid P-OFF-N) and ERV supply S-1 (office NE corner) leave no spot
+# on P-OFF-N 36" from both, so the office alarm is on the W block wall.  The
+# living room's frame walls are on the LOW side of the 2:12 ceiling.
 ALARM_HEAD_CLEAR = 36.0
 # office smoke alarm: high on the W block wall (box in a grouted cell), 15-1/2"
 # S of the office / laundry wall: within 3'-0" of the high side of the 2:12
@@ -1958,6 +1971,7 @@ DATA_ENC_S = 8.75       # P-HB-E s of the enclosure centre (first 14-1/2" stud b
 DATA_JACK_S = 22.0      # P-HB-E s of the 2-port plate J1 (residence) + J2 (office)
 DATA_OFFICE_S = 4.0     # P-HALL-E s of J3 (office face, under ERV supply S-1)
 DATA_CONDUIT = '1-1/2"'
+HB_COVE_OFF = 3.0       # J2-J3 cable: in the half bath cove, off the P-KIT-S face
 
 
 def data_service(m: Model):
@@ -1965,8 +1979,9 @@ def data_service(m: Model):
     residence, into the slab 12" E of the water riser (the closet end of the
     bath / bedroom leg of P-MB-N, which is square to S2), straight under the
     slab beside that leg to the bedroom notch, up into the data enclosure DE
-    in P-HB-E's bedroom face.  J3 (office) is fed from DE through the half
-    bath soffit (with the ERV supply) and down P-HALL-E."""
+    in P-HB-E's bedroom face.  J3 (office) is fed from DE up P-HB-E into the
+    half bath LED cove (strip m, on P-KIT-S), W along it, and down P-HALL-E
+    (Dec 20 (8) owner)."""
     env = d.INSUL_T + d.STUCCO_T
     g2 = m.geo['S2']
     s_w = ((d._L2B[0] - g2['p0'][0]) * g2['u'][0] + (d._L2B[1] - g2['p0'][1]) * g2['u'][1])
@@ -1982,7 +1997,8 @@ def data_service(m: Model):
     j3 = at_part('P-HALL-E', DATA_OFFICE_S, 'L')
     hall = gf.part_by_id('P-HALL-E')
     hx = hall.pts[0][0]
-    office = [add(stub, u, 3.0), (hx, stub[1] + 3.0), (hx, j3[0][1]), j3[0]]
+    yc = d.KIT_Y - d.T6 / 2 - HB_COVE_OFF                 # in the half bath cove
+    office = [add(stub, u, 3.0), (stub[0], yc), (hx, yc), (hx, j3[0][1]), j3[0]]
     return dict(pts=pts, s_d=s_d, s_w=s_w, stub=stub, u=u, nb=nb, t=hbe.t,
                 j12=j12, j3=j3, office=office, run_ft=pline_len(pts[1:]) / 12)
 
@@ -2032,7 +2048,8 @@ def write_electrical(m: Model, doc, sheet_of):
     for spec, tag, kind in MEP_RECEPT:
         p, n = where(m, spec)
         receptacle(v, p, n, tag, kind=kind,
-                   toff=out_w if spec[:2] == ('run', 'W') else 13.5)
+                   toff=out_w if spec[:2] == ('run', 'W') else 13.5,
+                   half=SWITCHED_RECEPT.get((spec[1], spec[2]), ''))
     for p, n, tag in odu_disc(m):
         receptacle(v, p, n, tag, kind='240', toff=ODU_STANDOFF + ODU_D + 12)
     env = d.INSUL_T + d.STUCCO_T
@@ -2042,10 +2059,6 @@ def write_electrical(m: Model, doc, sheet_of):
     for oid, _r, s0, s1 in odus(m):                    # the ODUs, faint
         v.poly(gen_cmu.band(m, 'E', s0, s1, -env - ODU_STANDOFF, -env - ODU_STANDOFF - ODU_D),
                fill='none', stroke='#999', sw=0.8, extra='stroke-dasharray="4 3"')
-    for spec, tag in MEP_ALARMS:
-        p, n = where(m, spec)
-        v.pline([p, add(p, n, 4)], stroke=C_ALM, sw=1.2)
-        alarm(v, add(p, n, 4 + alarm_r(tag)), tag)
     # panel
     lv = gf.part_by_id('P-LV-BR')
     c, u = gf.part_at(lv, PANEL_S)
@@ -2064,26 +2077,17 @@ def write_electrical(m: Model, doc, sheet_of):
           f'fill="{C_EL}" stroke="#000" stroke-width="0.8"/>')
     callout(v, es['pts'][0], (353, 261), 'U/G ELECTRIC FEEDER:\nunder the footing and\nslab at P-LV-BR / E,\n'
             'up into the panel bay', C_EL, 'end')
-    ds = draw_data(v, m)
-    callout(v, add(ds['stub'], ds['nb'], 4), (330, 160),
-            'DATA ENCLOSURE DE:\nconduit stub, J1 residence,\nJ2 to J3 office; router /\n'
-            'switch shelf; rec. 25 inside', C_DATA, 'start')
-    callout(v, along(ds['pts'], 0.05)[0], (268, -10),
-            f'U/G DATA {DATA_CONDUIT} PVC\nfrom the residence, 12" E\nof the water; pull tape in',
-            C_DATA, 'end')
-    callout(v, add(ds['j3'][0], ds['j3'][1], 4), (72, 34),
-            'J3 office data\n(under S-1; cable via\nthe half bath soffit)', C_DATA, 'middle')
     callout(v, add(svc, tuple(-c for c in m.geo['E']['n']), 10), (478, 150),
             'ODU disconnects (240 V)\n+ service GFCI (26)', C_EL, 'start')
     rows = circuits()
-    sh = new_sheet(doc, fields('E-101', sheet_of, 'ELECTRICAL: POWER + ALARMS',
-                               'Panel, receptacles, GFCI / AFCI, smoke / CO'), notes=[
+    sh = new_sheet(doc, fields('E-101', sheet_of, 'ELECTRICAL: POWER',
+                               'Panel, receptacles, GFCI / AFCI'), notes=[
         ('LEGEND', ['Circle with two bars: duplex receptacle, tagged with its panel '
-                    'circuit (W-wall tags outside the wall). Triangle: 240 V outlet / '
-                    'disconnect. Diamond: data jack (J1-J3), DE: data enclosure. '
-                    'K-A / K-B / K-C: kitchen circuits 2 / 4 / 6. S: smoke '
-                    'alarm, S/CO: combination, wall-mounted high. Black box: panel, '
-                    'dashed: 30" x 36" working space (NEC 110.26).']),
+                    'circuit (W-wall tags outside the wall). Half filled: split '
+                    'receptacle, one half on a wall switch (30/f: circuit 30, switch $f, '
+                    'E-102). Triangle: 240 V outlet / disconnect. K-A / K-B / K-C: '
+                    'kitchen circuits 2 / 4 / 6. Black box: panel, dashed: 30" x 36" '
+                    'working space (NEC 110.26). Alarms and data: E-103.']),
         ('KITCHEN COUNTERS', [
             'Six counter-level GFCI receptacles on three 20 A circuits (K-A 2, K-B 4, '
             'K-C 6; two each, neighbours on different circuits): by the sink, over the '
@@ -2091,23 +2095,15 @@ def write_electrical(m: Model, doc, sheet_of):
             'laundry-wall cabinet. NEC 210.11(C)(1), 210.52(C).']),
         ('OFFICE + BEDROOM', [
             'Office: circuits 28 + 30, one of each on the laundry wall and on the S '
-            'wall (boxes set in the block).',
+            'wall (boxes set in the block). No light fixture: $f switches half of 30 '
+            '(N wall), $n half of 28 (S wall), NEC 210.70(A)(1) Ex. 1.',
             'Bedroom: circuits 18 + 25, one of each on the living wall; 18 on the '
-            'closet front (E corner), 25 on the bath wall. None on CMU walls.']),
-        ('ALARMS', [
-            'Wall-mounted, top 4"-12" below the ceiling, within 36" of the high side of '
-            'the 2:12 ceiling (NFPA 72): bedroom, office on their frame walls, >= 36" '
-            'from the heads; living on the N block wall (its frame walls are low).',
-            'Hardwired, battery backup, interconnected, photoelectric (R314); >= 6 ft '
-            'from the range. CO not required all-electric (R315): S/CO voluntary.']),
+            'closet front (E corner), 25 on the half bath wall. $p switches half of '
+            '18 (closet), $q half of 25 (living wall). None on CMU walls.']),
         ('PROTECTION (NEC 2023)', [
             'GFCI: baths, kitchen incl. 240 V, laundry, outdoors, DW, outdoor HVAC '
             '(210.8). AFCI: 120 V 15 / 20 A outlets in habitable rooms, kitchen, '
             'laundry, closets (210.12); DF breakers where both. TR (406.12).']),
-        ('DATA (D)', [
-            f'{DATA_CONDUIT} PVC from the residence, 12" E of the water, under the slab '
-            'to DE; own conduit; pull tape left in. Cat 6 now (J1, J2-J3); later a '
-            'solar export-limit link + 2 spare. NOTES.md.']),
         ('SERVICE', ['Feeder from the residence (220.82 load calc.); 125 A, 30 '
                      'spaces, panel in P-LV-BR; underground at the P-LV-BR / E '
                      'junction, up into the panel bay.',
@@ -2141,6 +2137,68 @@ def write_electrical(m: Model, doc, sheet_of):
         x -= 12 * U
     overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.775, dr.y0 + g, dr.x1 - g,
                                     dr.y0 + dr.height * 0.37))
+    return sh
+
+
+def write_alarms_data(m: Model, doc, sheet_of):
+    """E-103: smoke / CO alarms and the data service (out of E-101)."""
+    v = plan_base(m)
+    for spec, tag in MEP_ALARMS:
+        p, n = where(m, spec)
+        v.pline([p, add(p, n, 4)], stroke=C_ALM, sw=1.2)
+        alarm(v, add(p, n, 4 + alarm_r(tag)), tag)
+    ds = draw_data(v, m)
+    callout(v, add(ds['stub'], ds['nb'], 4), (330, 160),
+            'DATA ENCLOSURE DE:\nconduit stub, router /\nswitch shelf, receptacle\n'
+            'inside (circuit 25)', C_DATA, 'start')
+    callout(v, add(ds['j12'][0], ds['j12'][1], 4), (300, 122),
+            'J1 to the residence,\nJ2 to J3 (office)', C_DATA, 'start')
+    callout(v, along(ds['pts'], 0.05)[0], (268, -10),
+            f'U/G DATA {DATA_CONDUIT} PVC\nfrom the residence, 12" E\nof the water; pull tape in',
+            C_DATA, 'end')
+    callout(v, along(ds['office'], 0.45)[0], (150, 190),
+            'J2-J3 cable: up P-HB-E, W in the\nhalf bath LED cove (strip m),\n'
+            'down the half bath / laundry wall', C_DATA, 'middle')
+    callout(v, add(ds['j3'][0], ds['j3'][1], 4), (92, 20),
+            'J3 office data\n(under ERV supply S-1)', C_DATA, 'middle')
+    lab = {'P-LV-BR': ('BEDROOM S: high on the\nliving wall, >= 36" from\nthe head',
+                       (326, 238), 'end'),
+           'W': ('OFFICE S: high on the W\nblock wall, >= 36" from the\nhead and S-1',
+                 (20, 60), 'start'),
+           'N': ('LIVING S/CO: high on the\nN block wall', (250, 300), 'middle')}
+    for spec, tag in MEP_ALARMS:
+        p, n = where(m, spec)
+        txt, q, anc = lab[spec[1]]
+        callout(v, add(p, n, 4 + 2 * alarm_r(tag)), q, txt, C_ALM, anc)
+    sh = new_sheet(doc, fields('E-103', sheet_of, 'ELECTRICAL: ALARMS + DATA',
+                               'Smoke / CO alarms, data service'), notes=[
+        ('LEGEND', ['S: smoke alarm, S/CO: combination smoke / CO, wall-mounted high. '
+                    'Diamond: data jack (J1-J3); DE: data enclosure (recessed, P-HB-E '
+                    'bedroom face). Dash-dot: underground data conduit; dotted: J2-J3 '
+                    'cable.']),
+        ('ALARMS', [
+            'Wall-mounted, top 4"-12" below the ceiling, within 36" of the high side of '
+            'the 2:12 ceiling (NFPA 72 17.7.3.2.4, 29.11.3.4). Bedroom on its frame '
+            'wall (living wall); office high on the W block wall (box in a grouted '
+            'cell); living on the N block wall (its frame walls are on the low side).',
+            'Each >= 36" from a supply outlet (NFPA 72 29.11.3.4(4)): mini-split heads '
+            'and ERV supplies. In the office the head (over the door) and S-1 (NE '
+            'corner) leave no such spot on the frame walls.',
+            'Hardwired on circuit 20, battery backup, interconnected, photoelectric '
+            '(FBC-R R314); >= 6 ft from the range. CO is not required in an '
+            'all-electric dwelling without an attached garage (R315): S/CO voluntary.']),
+        ('DATA (D)', [
+            f'{DATA_CONDUIT} PVC from the residence, 12" E of the water entry, under '
+            'the footing and slab to DE; its own conduit, sweeps, pull tape left in.',
+            'Now: Cat 6, J1 to the residence; J2 to J3 in the office (cable up P-HB-E, W '
+            'in the half bath LED cove, down the half bath / laundry wall). Router / '
+            'switch in DE.',
+            'Later: an ADU solar export-limit link to the residence (no back-feed to '
+            'the JEA grid) + room for two more such cables.'])])
+    place_plan(sh, v)
+    pen, dr = sh['pen'], sh['draw']
+    overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.74, dr.y0 + 8 * U,
+                                    dr.x1 - 8 * U, dr.y0 + dr.height * 0.30))
     return sh
 
 
@@ -2198,13 +2256,18 @@ def strip_runs(m: Model):
     # strip e continued on the bedroom E-wall ERV cove (Dec 20 (2))
     b0, b1 = bedroom_e_span(m)
     runs.append(('BEDROOM E', 'E', b0 + 1.0, b1 - 1.0, ze))
+    # strip m (Dec 20 (8) owner): half bath face of P-KIT-S, P-HALL-E to
+    # P-HB-E finish faces; it also carries the J2-J3 data cable (E-103)
+    x0 = kit.pts[0][0]
+    runs.append(('HALF BATH', 'P-KIT-S', d.HALL_X + d.T6 / 2 - x0 + 1.0,
+                 d.HB_E_X - d.T6 / 2 - x0 - 1.0, z_part('P-KIT-S')))
     return runs
 
 
 # strips on the L side of their partition (default R)
 STRIP_SIDE = {'KITCHEN S': 'L', 'LIVING LV': 'L'}
 STRIP_SWITCH = {'KITCHEN W': 'a', 'KITCHEN S': 'a', 'LIVING E': 'b', 'LIVING LV': 'b',
-                'BEDROOM': 'e', 'BEDROOM E': 'e'}
+                'BEDROOM': 'e', 'BEDROOM E': 'e', 'HALF BATH': 'm'}
 STRIP_OFF = {'BEDROOM E': ERV_COVE_D - 1.5}     # strip at the cove's front edge
 
 
@@ -2224,9 +2287,12 @@ def _mb_leg1_s(x):
 # Light fixtures: all on interior FRAME walls (none on the ceiling, none on
 # the CMU), except the two code-required exterior door lights.  (where,
 # tag): the first letter is the type, the rest its switch.
+LAUNDRY_DOOR_C = (d.LAUNDRY_DOOR[0] + d.LAUNDRY_DOOR[1]) / 2
 WALL_LIGHTS = [
-    (('part', 'P-OFF-N', 100, 'R'), 'Lf'),                    # office, under the head
-    (('part', 'P-KIT-S', 100, 'R'), 'Lh'),                    # laundry
+    # office: no fixture (Dec 20 (8) owner): $f / $n switch receptacle halves
+    # laundry: one over each door, both on $h (Dec 20 (8) owner)
+    (('part', 'P-KIT-S', LAUNDRY_DOOR_C, 'R'), 'Lh'),         # over the kitchen door
+    (('part', 'P-OFF-N', LAUNDRY_DOOR_C, 'L'), 'Lh'),         # over the office door
     (('part', 'P-HALL-E', 32, 'R'), 'Vi'),                    # half bath vanity
     (('part', 'P-MB-N', _mb_leg1_s(222.0), 'R'), 'Wk'),       # shower, wet-rated, high
     (('part', 'P-MB-N', _mb_leg2_s(112.0), 'R'), 'Lj'),       # master bath, S of the switch
@@ -2245,13 +2311,19 @@ def write_lighting(m: Model, doc, sheet_of):
         v.pline(pts, stroke='#e0a000', sw=5.0, extra='stroke-linecap="butt"')
         v.pline(pts, stroke='#7a5200', sw=1.0, extra='stroke-dasharray="6 3"')
         rows.append((name, s1 - s0, zf(s0), zf(s1)))
+        if name == 'HALF BATH':                  # its cove box: ledge outline
+            sd = STRIP_SIDE.get(name, 'R')
+            v.poly([strip_pts(m, wall, s0, 0, sd), strip_pts(m, wall, s1, 0, sd),
+                    strip_pts(m, wall, s1, LEDGE, sd), strip_pts(m, wall, s0, LEDGE, sd)],
+                   fill='none', stroke='#7a5200', sw=0.7, extra='stroke-dasharray="3 2"')
     # merge the kitchen W pieces in the table
     kw = [r for r in rows if r[0] == 'KITCHEN W']
     rows = [('KITCHEN W', kw[0][1] + kw[1][1], kw[0][2],
              kw[1][3])] + [r for r in rows if r[0] != 'KITCHEN W']
     label = {'KITCHEN W': 'a: kitchen W (2 pcs)', 'KITCHEN S': 'a: P-KIT-S',
              'LIVING E': 'b: living E', 'LIVING LV': 'b: P-LV-BR liv.',
-             'BEDROOM': 'e: P-LV-BR bed.', 'BEDROOM E': 'e: bedroom E (ERV cove)'}
+             'BEDROOM': 'e: P-LV-BR bed.', 'BEDROOM E': 'e: bedroom E (ERV cove)',
+             'HALF BATH': 'm: half bath (P-KIT-S)'}
     rows = sorted([(label[r[0]],) + tuple(r[1:]) for r in rows], key=lambda r: r[0][0])
     rows = [(n_, fmt_fi(L_), f'{fmt_fi(z0)} - {fmt_fi(z1)}',
              f'{fmt_fi(z0 + STRIP_DROP)} - {fmt_fi(z1 + STRIP_DROP)}')
@@ -2273,9 +2345,9 @@ def write_lighting(m: Model, doc, sheet_of):
         v.text(add(p, n, 10), tag, size=PX8, fill='#7a5200', weight='bold', dy=4, halo=True)
     # switches: (where, label)
     sw = [(('run', 'N', 84), '$3a $3b $d HW'), (('part', 'P-KIT-S', 84, 'L'), '$3a $3b'),
-          (('part', 'P-HB-E', 26, 'R'), '$e'), (('part', 'P-OFF-N', 36, 'R'), '$f'),
+          (('part', 'P-HB-E', 26, 'R'), '$e $p $q'), (('part', 'P-OFF-N', 36, 'R'), '$f $n'),
           (('run', 'OE', 54), '$g'), (('part', 'P-KIT-S', 84, 'R'), '$h'),
-          (('part', 'P-KIT-S', d.HB_DOOR[1] + d.DOOR_RO_EXTRA / 2 + 5, 'R'), '$i'),
+          (('part', 'P-KIT-S', d.HB_DOOR[1] + d.DOOR_RO_EXTRA / 2 + 5, 'R'), '$i $m'),
           (('part', 'P-MB-N', _mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k'),   # S side, clear of the shower
           (('part', 'P-CLO', 76, 'R'), '$l')]
     for spec, lab in sw:
@@ -2289,20 +2361,23 @@ def write_lighting(m: Model, doc, sheet_of):
         if name == 'KITCHEN S':
             mid = strip_pts(m, wall, 190.0, 4.0, 'L')
         q = {'KITCHEN W': (64, 200), 'KITCHEN S': (150, 190), 'LIVING E': (300, 300),
-             'LIVING LV': (262, 232), 'BEDROOM': (318, 186), 'BEDROOM E': (470, 150)}[name]
+             'LIVING LV': (262, 232), 'BEDROOM': (318, 186), 'BEDROOM E': (470, 150),
+             'HALF BATH': (168, 66)}[name]
         txt = {'KITCHEN W': 'a: up-light strip, 1\'-0"\nbelow the ceiling',
                'KITCHEN S': 'a: strip continues along\nP-KIT-S (switched with a)',
                'LIVING E': 'b: up-light strip, 1\'-0"\nbelow the ceiling',
                'LIVING LV': 'b: continues along P-LV-BR\n(cove box: line sets, M-102)',
                'BEDROOM': 'e: up-light strip, 1\'-0"\nbelow the ceiling',
-               'BEDROOM E': 'e: continues on the bedroom\nE-wall cove (ERV supply, M-101)'}[name]
+               'BEDROOM E': 'e: continues on the bedroom\nE-wall cove (ERV supply, M-101)',
+               'HALF BATH': 'm: half bath cove ($m),\n1\'-0" below the ceiling;\ncarries J2-J3 data'}[name]
         callout(v, mid, q, txt, '#7a5200', 'start')
     sh = new_sheet(doc, fields('E-102', sheet_of, 'ELECTRICAL: LIGHTING',
                                'LED cove strips, fixtures, switching'), notes=[
         ('LEGEND', ['Gold band: LED up-light strip in a cove ledge. Half-round: L wall '
                     'light (sconce), W wet-rated; rectangle: V vanity / X exterior. The '
-                    'letter after it is its switch: $a .. $l ($3 = 3-way). HW: keypad '
-                    'for the motorized high windows.']),
+                    'letter after it is its switch: $a .. $q ($3 = 3-way). $f $n $p $q '
+                    'switch split receptacles (E-101). HW: keypad for the motorized '
+                    'high windows.']),
         ('FIXTURES', [
             'No ceiling lights: no boxes in the SIP panels. Every fixture is on an '
             'interior FRAME wall, except the code-required exterior door lights Xd / Xg '
@@ -2310,12 +2385,17 @@ def write_lighting(m: Model, doc, sheet_of):
             'No pendant; Lc replaced by strip a. '
             'Master bath: Lj on the bath wall + Wk (wet-rated, high) on the shower\'s '
             'N wall; the lav is on the CMU pier, so any mirror light there is plug-in '
-            '/ owner option. Half bath: vanity light Vi.']),
+            '/ owner option. Half bath: vanity light Vi ($i) + strip m ($m). Laundry: '
+            'Lh over each door, both on $h. Office: no fixture; $f / $n switch half of '
+            'receptacles 30 / 28 (NEC 210.70(A)(1) Ex. 1). Bedroom: $p / $q switch '
+            'half of 18 / 25.']),
         ('STRIPS', [
             'a: kitchen W wall + the kitchen face of P-KIT-S; b: living E wall + the '
             'living face of P-LV-BR, meeting a at the P-KIT-S / P-LV-BR corner; e: the '
             'bedroom face of P-LV-BR, then the bedroom E wall on the ERV cove '
-            f'({fin(ERV_COVE_D)} x {fin(ERV_COVE_H)}, 5" supply in it, M-101). All up-facing, 1\'-0" below the ceiling, '
+            f'({fin(ERV_COVE_D)} x {fin(ERV_COVE_H)}, 5" supply in it, M-101); m: the half '
+            'bath face of P-KIT-S (also carries the J2-J3 data cable, E-103). All '
+            'up-facing, 1\'-0" below the ceiling, '
             f'following the 2:12 roof, in an aluminum channel on a {fin(LEDGE)} cove '
             'ledge, or on the living cove box (P-LV-BR, it carries the line sets).',
             f'Kitchen strip: one gap, {fin(STRIP_GAP)} each side of the range-hood '
@@ -2380,5 +2460,5 @@ def write_lighting(m: Model, doc, sheet_of):
     place_det(sh, det, rd, 'COVE DETAILS', '1:16 on ANSI C', align='top',
               title_x=dr.x0 + 280 * U)          # clear of the plan scale bar
     overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.76, dr.y0 + g, dr.x1 - g,
-                                    dr.y0 + dr.height * 0.28))
+                                    dr.y0 + dr.height * 0.36))
     return sh
