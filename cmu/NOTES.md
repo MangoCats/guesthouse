@@ -1612,7 +1612,8 @@ The living and bedroom heads are still drawn 46".
   - Notes: a paragraph of 4 lines or fewer is never split across the notes
     column and the overflow box (S-101 SLEEVES).
 - **P-HB-E stud bays (E-103):** a new elevation of the 34" half bath /
-  bedroom wall from the bedroom. Everything fits its two bays:
+  bedroom wall from the bedroom (rearranged in (14), below). Everything
+  fit its two bays:
   - bay 1: DE (14-1/4" in the 14-1/2" bay, 24"-45-1/2" AFF), receptacle 25
     below it, the data conduit into the DE bottom, the condensate drop behind
     DE (3-5/8" + 1.05" in 5-1/2") to an air gap box low on the half bath
@@ -1626,6 +1627,38 @@ The living and bedroom heads are still drawn 46".
 - **NOTES / README:** the toilet clearance, the earlier shower plane, the
   alarm and office head answers, LS-3 (about 47 ft), curved forming (no A6)
   and the old room / strip values are updated or marked superseded.
+
+## 2026-12-20 (14): P-HB-E rearranged, wall depth
+**Applied** on the E-103 elevation and plan:
+- The J1 J2 plate and receptacle 25 are at **5'-0" AFF** (centres).
+- The data enclosure DE moved to the **N stud bay** (bay 2, 15" wide),
+  5'-4" to 7'-1 1/2" AFF, above the plate. The conduit rises at the N side
+  of that bay (`DATA_STUB_S`), 0.7" clear of the $e $p $q gang, into the DE
+  bottom. Receptacle 25 (bay 1) feeds the duplex in DE through the middle
+  stud.
+- "Panel underside" now runs along the 2:12 line; the 14-1/2" and 2'-10"
+  labels sit left of their dimension lines.
+- The hot and recirc lines are drawn insulated: R-3 is required on
+  recirculating hot water piping (FBC-Energy R403.5.3), which makes them
+  about 1-7/8" and 1-5/8" OD. That applies along the whole P-101 loop, not
+  just here.
+
+### Is a 2x6 deep enough here, or 2x8 (7-1/4")?
+**2x6 is enough as drawn.**
+- Deepest stacks: DE 3-5/8" + the 5/8" toilet cold drop behind it =
+  4-1/4" of 5-1/2"; the 3-gang 3-1/2" + the drop = 4-1/8".
+- Bores through the middle stud: H 2", R 1-3/4", C 1", condensate 1-1/4".
+  All are under the 3.3" limit (60% of 5-1/2", non-bearing stud, FBC-R
+  R602.6) and leave 1-3/4" or more to each face, so no nail plates are
+  needed at the bores. Keep them about 1-1/2" apart vertically (drawn at
+  102", 98-1/2", 95" and 92").
+- Not drawn yet: the half bath toilet's vent (DWV is an open item). A 2"
+  vent (2-3/8" OD) fits a 2x6 easily; run it in bay 1 (about 10" from the S
+  end), clear of the DE bay.
+- 2x8 would add 1-3/4" to the wall (8-1/4" finished). The half bath is held
+  at 7'-6", so the bedroom would lose it, and the door jambs need
+  extensions. Nothing in the wall needs it. It would only be worth it if a
+  3" stack had to share a bay with DE, or for an enclosure deeper than 4".
 
 ## Open items (for the EOR / architect)
 

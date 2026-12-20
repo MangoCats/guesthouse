@@ -343,8 +343,9 @@ class Det:
                         f'text-anchor="{anchor}" fill="{fill}" font-weight="{weight}"'
                         f'{tr}>{escape(s)}</text>')
 
-    def dim(self, a, b, off, txt, col='#0b5d3b'):
-        """Dimension a -> b offset by vector off (inches), text above."""
+    def dim(self, a, b, off, txt, col='#0b5d3b', at='mid'):
+        """Dimension a -> b offset by vector off (inches), text above (at='mid')
+        or beyond its start, in line (at='start': horizontal dims only)."""
         pa, pb = add(a, off), add(b, off)
         L = math.hypot(*off) or 1.0
         o = (off[0] / L, off[1] / L)
@@ -362,6 +363,11 @@ class Det:
         if h > 90.01 or h < -89.99:
             h += 180
         nrm = (-math.sin(math.radians(h)), math.cos(math.radians(h)))
+        if at == 'start':
+            q = add(pa, u, -1.2 * self.fs(8) / 8 * 8 / self.Q)
+            self.text((q[0], q[1] - 0.35 * self.fs(8) / self.Q), txt, 8, anchor='end',
+                      fill=col, weight='bold')
+            return
         mid = add(((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2), nrm, 0.35 * self.fs(8) / self.Q)
         self.text(mid, txt, 8, anchor='middle', fill=col, weight='bold', rot=h)
 
@@ -2014,7 +2020,8 @@ def elec_service(m: Model):
 
 # Data (Dec 20 (3) owner): a hardwired link to the primary residence.
 DATA_EAST = 12.0        # conduit enters 12" E of the water riser (closet side of S2)
-DATA_ENC_S = 8.75       # P-HB-E s of the enclosure centre (first 14-1/2" stud bay)
+DATA_ENC_S = 25.0       # P-HB-E s of the enclosure centre (N stud bay, Dec 20 (14))
+DATA_STUB_S = 30.5      # P-HB-E s where the conduit rises (N side of that bay)
 DATA_JACK_S = 22.0      # P-HB-E s of the 2-port plate J1 (residence) + J2 (office)
 DATA_OFFICE_S = 4.0     # P-HALL-E s of J3 (office face, under ERV supply S-1)
 DATA_CONDUIT = '1-1/2"'
@@ -2037,7 +2044,8 @@ def data_service(m: Model):
     up = tuple(-c for c in d._L2U)                    # along the leg, S2 -> MB_CORNER
     top = add(add(d._L2B, east, DATA_EAST), up, math.dist(d._L2B, d.MB_CORNER))
     hbe = gf.part_by_id('P-HB-E')
-    stub, u = gf.part_at(hbe, DATA_ENC_S)
+    stub, u = gf.part_at(hbe, DATA_STUB_S)
+    enc = gf.part_at(hbe, DATA_ENC_S)[0]
     nb = gf.side_normal(u, 'R')                        # bedroom (notch) face
     pts = [m.pt('S2', s_d, -env - 30), m.pt('S2', s_d, 0.0), top, stub]
     j12 = at_part('P-HB-E', DATA_JACK_S, 'R')
@@ -2045,8 +2053,8 @@ def data_service(m: Model):
     hall = gf.part_by_id('P-HALL-E')
     hx = hall.pts[0][0]
     yc = d.KIT_Y - d.T6 / 2 - HB_COVE_OFF                 # in the half bath cove
-    office = [add(stub, u, 3.0), (stub[0], yc), (hx, yc), (hx, j3[0][1]), j3[0]]
-    return dict(pts=pts, s_d=s_d, s_w=s_w, stub=stub, u=u, nb=nb, t=hbe.t,
+    office = [add(enc, u, 3.0), (enc[0], yc), (hx, yc), (hx, j3[0][1]), j3[0]]
+    return dict(pts=pts, s_d=s_d, s_w=s_w, stub=stub, enc=enc, u=u, nb=nb, t=hbe.t,
                 j12=j12, j3=j3, office=office, run_ft=pline_len(pts[1:]) / 12)
 
 
@@ -2066,7 +2074,7 @@ def draw_data(v, m, labels=True):
     v.pline(ds['pts'], stroke=C_DATA, sw=1.6, extra='stroke-dasharray="7 2 1.5 2"')
     v.pline(ds['office'], stroke=C_DATA, sw=0.9, extra='stroke-dasharray="2 2"')
     c, u, nb, t = ds['stub'], ds['u'], ds['nb'], ds['t']
-    f = add(c, nb, t / 2)                              # bedroom face
+    f = add(ds['enc'], nb, t / 2)                      # bedroom face
     q = [add(f, u, -7.1), add(f, u, 7.1), add(add(f, u, 7.1), nb, -3.6),
          add(add(f, u, -7.1), nb, -3.6)]
     v.poly(q, fill='#dfe3f6', stroke=C_DATA, sw=1.0)
@@ -2146,7 +2154,7 @@ def write_electrical(m: Model, doc, sheet_of):
             '(N wall), $n half of 28 (S wall), NEC 210.70(A)(1) Ex. 1.',
             'Bedroom: circuits 18 + 25, one of each on the living wall; 18 on the '
             'closet front (E corner), 25 on the half bath wall (6" N of its S end, '
-            'below DE; it also powers the router: E-103). $p switches half of '
+            '5\'-0" AFF; it also powers the router in DE: E-103). $p switches half of '
             '18 (closet), $q half of 25 (living wall). None on CMU walls.']),
         ('PROTECTION (NEC 2023)', [
             'GFCI: baths, kitchen incl. 240 V, laundry, outdoors, DW, outdoor HVAC '
@@ -2194,7 +2202,9 @@ HBE_STUD_D = 5.5                 # 2x6
 HBE_STUDS = [(0.0, 1.5), (16.0, 17.5), (32.5, 34.0)]
 HBE_BORE_MAX = 0.6 * HBE_STUD_D  # FBC-R R602.6(2), non-bearing stud
 HBE_SW_S = 26.0                  # the $e $p $q gang (E-102)
-HBE_PIPE_Z = (100.0, 98.0, 96.0)          # H, R, C bored through, high
+HBE_PIPE_Z = (102.0, 98.5, 95.0)          # H, R, C bored through, high
+HBE_DEV_Z = 60.0                 # J1 J2 plate + receptacle 25 centres (Dec 20 (14))
+HBE_DE_Z = 64.0                  # DE bottom, above the plate
 HBE_COND_Z = 92.0                # condensate enters at the N end, falls 1/4"/ft
 
 
@@ -2208,22 +2218,25 @@ def hbe_items(m: Model):
     ag = ls_routes(m)['ag']
     s_cd = ag[1] + 2 - y0                              # condensate drop
     de0, de1 = DATA_ENC_S - 7.125, DATA_ENC_S + 7.125
-    boxes = [('DE data enclosure', 'B', de0, de1, 24.0, 45.5, 3.625),
-             ('receptacle 25', 'B', HB_REC_S - 1.0, HB_REC_S + 1.0, 14.5, 17.5, 2.5),
-             ('J1 J2 plate', 'B', DATA_JACK_S - 1.0, DATA_JACK_S + 1.0, 14.5, 17.5, 1.5),
+    zd, ze = HBE_DEV_Z, HBE_DE_Z
+    boxes = [('DE data enclosure', 'B', de0, de1, ze, ze + 21.5, 3.625),
+             ('receptacle 25', 'B', HB_REC_S - 1.0, HB_REC_S + 1.0, zd - 1.5, zd + 1.5, 2.5),
+             ('J1 J2 plate', 'B', DATA_JACK_S - 1.0, DATA_JACK_S + 1.0, zd - 1.5, zd + 1.5, 1.5),
              ('$e $p $q 3-gang', 'B', HBE_SW_S - 2.875, HBE_SW_S + 2.875, 46.25, 49.75, 3.5),
              ('condensate air gap', 'H', s_cd - 1.25, s_cd + 2.75, 4.0, 10.0, 3.0)]
     zc = HBE_COND_Z - (34.0 - s_cd) / 48.0
-    runs = [('H', 'H', [(0.0, HBE_PIPE_Z[0]), (34.0, HBE_PIPE_Z[0])], 0.875),
-            ('R', 'R', [(0.0, HBE_PIPE_Z[1]), (34.0, HBE_PIPE_Z[1])], 0.625),
+    # H and R carry R-3 insulation (FBC-E R403.5.3, recirculating): 1/2" wall
+    runs = [('H', 'H', [(0.0, HBE_PIPE_Z[0]), (34.0, HBE_PIPE_Z[0])], 1.875),
+            ('R', 'R', [(0.0, HBE_PIPE_Z[1]), (34.0, HBE_PIPE_Z[1])], 1.625),
             ('C', 'C', [(0.0, HBE_PIPE_Z[2]), (34.0, HBE_PIPE_Z[2])], 0.875),
             ('toilet cold', 'C', [(s_wc, HBE_PIPE_Z[2]), (s_wc, 8.0)], 0.625),
             ('condensate', 'K', [(34.0, HBE_COND_Z), (s_cd, zc), (s_cd, 10.0)], 1.05),
-            ('data conduit', 'D', [(DATA_ENC_S, 0.0), (DATA_ENC_S, 24.0)], 1.9),
-            ('J2-J3 cable', 'd', [(DATA_ENC_S + 3.0, 45.5), (DATA_ENC_S + 3.0, 104.0),
-                                  (34.0, 104.0)], 0.3),
-            ('J1 J2 cable', 'd', [(de1, 30.0), (DATA_JACK_S, 30.0),
-                                  (DATA_JACK_S, 17.5)], 0.3)]
+            ('data conduit', 'D', [(DATA_STUB_S, 0.0), (DATA_STUB_S, ze)], 1.9),
+            ('J2-J3 cable', 'd', [(DATA_ENC_S + 3.0, ze + 21.5), (DATA_ENC_S + 3.0, 106.0),
+                                  (34.0, 106.0)], 0.3),
+            ('J1 J2 cable', 'd', [(DATA_JACK_S, ze), (DATA_JACK_S, zd + 1.5)], 0.3),
+            ('rec 25 to DE', 'e', [(HB_REC_S, zd + 1.5), (HB_REC_S, ze + 4.0),
+                                   (de0, ze + 4.0)], 0.4)]
     return dict(boxes=boxes, runs=runs, s_wc=s_wc, s_cd=s_cd)
 
 
@@ -2234,7 +2247,8 @@ def hbe_elev(m: Model):
     ceil = lambda s: m.tie_top(gf.part_at(hbe, s)[0])
     det = Det(36, Q=10)
     det.rect(-6, -2, 40, 0, fill='#d9d9d9', stroke='#555', sw=0.6)         # slab
-    det.line([(-6, ceil(0)), (40, ceil(0) + 46 * (ceil(34) - ceil(0)) / 34)],
+    sl = (ceil(34) - ceil(0)) / 34
+    det.line([(-46, ceil(0) - 46 * sl), (35, ceil(0) + 35 * sl)],
              stroke='#555', sw=0.8)                                           # panel
     det.poly([(0, ceil(0) - 3), (34, ceil(34) - 3), (34, ceil(34)), (0, ceil(0))],
              fill='#f3e3c3', stroke='#8e5a2b', sw=0.6)                        # top plates
@@ -2242,46 +2256,49 @@ def hbe_elev(m: Model):
     for a, b in HBE_STUDS:
         det.poly([(a, 1.5), (b, 1.5), (b, ceil(b) - 3), (a, ceil(a) - 3)],
                  fill='#f3e3c3', stroke='#8e5a2b', sw=0.6)
-    col = {'H': C_HW, 'R': C_RC, 'C': C_CW, 'K': C_LS, 'D': C_DATA, 'd': C_DATA}
+    col = {'H': C_HW, 'R': C_RC, 'C': C_CW, 'K': C_LS, 'D': C_DATA, 'd': C_DATA, 'e': C_EL}
     for name, kind, pts, od in it['runs']:
-        extra = 'stroke-dasharray="6 4"' if kind in 'Rd' else ''
+        extra = 'stroke-dasharray="6 4"' if kind in 'Rde' else ''
         det.line(pts, stroke=col[kind], sw=2.4 if od > 1 else 1.4, extra=extra)
     for name, face, s0, s1, z0, z1, dep in it['boxes']:
         c = C_DATA if name[0] in 'DJ' else (C_LS if 'air' in name else C_EL)
         det.rect(s0, z0, s1, z1, fill='#fff' if face == 'B' else 'none', stroke=c,
                  sw=1.0, extra='' if face == 'B' else 'stroke-dasharray="3 2"')
-    key = [((22.0, 104.0), 'J2-J3 cable up from DE, then N to the half bath LED cove (plan above)'),
-           ((10.0, HBE_PIPE_Z[1]), 'H, R, C bored high: 1" holes at mid-stud, under the '
-            '60% limit for a non-bearing 2x6 (3.3"); nail plates within 1-1/4" of a face'),
-           ((it['s_cd'], 70.0), 'Condensate 3/4" PVC (M-102) falls 1/4"/ft to the S end, '
-            'drops behind DE: 3-5/8" DE + 1.05" pipe fit in the 5-1/2" stud'),
+    ze, zd = HBE_DE_Z, HBE_DEV_Z
+    key = [((31.0, 106.0), 'J2-J3 cable up from DE, then N to the half bath LED cove (plan above)'),
+           ((10.0, HBE_PIPE_Z[1]), 'H, R, C bored high: H and R with R-3 insulation (FBC-E '
+            'R403.5.3) in 2" and 1-3/4" holes, C in 1"; under the 3.3" (60%) limit, 1-3/4" '
+            'from each face'),
+           ((DATA_ENC_S + 7.125, ze + 16.0), 'DE 14-1/4" x 21" x 3-5/8" in bay 2 (15"), '
+            f'{fmt_fi(ze)} to {fmt_fi(ze + 21.5)} AFF; duplex inside, fed from receptacle 25'),
+           ((it['s_cd'], 75.0), 'Condensate 3/4" PVC (M-102) falls 1/4"/ft to the S end, '
+            'drops in bay 1 to the air gap'),
+           ((DATA_JACK_S - 1.0, zd), 'J1 J2 plate, 5\'-0" AFF, under DE; cable straight up '
+            'into DE'),
+           ((HB_REC_S + 1.0, zd), 'Receptacle 25, 5\'-0" AFF, 6" N of the S end'),
            ((HBE_SW_S + 2.875, 48.0), '$e $p $q 3-gang box, 48" AFF (E-102)'),
-           ((15.875, 40.0), 'DE 14-1/4" x 21" x 3-5/8" fills bay 1 (14-1/2"), 24"-45-1/2" '
-            'AFF; duplex inside on circuit 25'),
-           ((it['s_wc'], 30.0), 'Half bath toilet cold drop: passes behind the 3-gang '
-            '(3-1/2" box + 5/8" PEX in 5-1/2"), 1" clear of the J1 J2 plate'),
-           ((DATA_JACK_S + 1.0, 16.0), 'J1 J2 plate, 16" AFF; cable from DE through the '
-            'middle stud'),
-           ((HB_REC_S + 1.0, 16.0), 'Receptacle 25, 16" AFF, 6" N of the S end; feeds the '
-            'duplex in DE'),
-           ((DATA_ENC_S + 0.95, 6.0), '1-1/2" data conduit up from the slab into the DE '
-            'bottom, 0.8" clear of the receptacle box'),
+           ((it['s_wc'], 30.0), 'Half bath toilet cold drop behind the 3-gang and DE '
+            '(3-5/8" + 5/8" = 4-1/4" of 5-1/2"), 1" clear of the J1 J2 plate'),
+           ((DATA_STUB_S + 0.95, 20.0), '1-1/2" data conduit up the N side of bay 2 into '
+            'the DE bottom, 0.7" clear of the 3-gang'),
            ((it['s_cd'] + 2.75, 7.0), 'Condensate air gap, half bath face, low (box 4" x 6" '
             'x 3"), to the shower trap primer under the slab')]
     import textwrap
     xb = 44.0
     for i, (p, txt) in enumerate(key):
-        zb = 116 - i * 12.6
+        zb = 114 - i * 12.3
         det.line([p, (xb - 3.2, zb)], stroke='#333', sw=0.5)
         det.out.append(f'<circle cx="{xb * 10:.2f}" cy="{-zb * 10:.2f}" r="32" '
                        f'fill="#fff" stroke="#333" stroke-width="0.8"/>')
         det.text((xb, zb - 1.6), str(i + 1), 7.5, anchor='middle', weight='bold')
-        lines = textwrap.wrap(txt, 104)
+        lines = textwrap.wrap(txt, 88)
         for k, ln in enumerate(lines):
             det.text((xb + 6, zb - 1.6 + (len(lines) - 1) * 2.9 - k * 5.8), ln, 7.5)
-    det.dim((0, 0), (34, 0), (0, -10), "2'-10\"")
-    det.dim((1.5, 0), (16, 0), (0, -4), '14-1/2"')
-    det.text((-6, ceil(0) + 4), 'Panel underside', 7.5, fill='#555')
+    det.dim((0, 0), (34, 0), (0, -10.5), "2'-10\"", at='start')
+    det.dim((1.5, 0), (16, 0), (0, -3.5), '14-1/2"', at='start')
+    ang = math.degrees(math.atan2(ceil(34) - ceil(0), 34.0))
+    det.text((-2.0, ceil(0) - 2.0 * sl - 5.0), 'Panel underside', 7.5, anchor='end',
+             fill='#555', rot=ang)                     # under the line, left of the wall
     return det
 
 
@@ -2293,7 +2310,7 @@ def write_alarms_data(m: Model, doc, sheet_of):
         v.pline([p, add(p, n, 4)], stroke=C_ALM, sw=1.2)
         alarm(v, add(p, n, 4 + alarm_r(tag)), tag)
     ds = draw_data(v, m)
-    callout(v, add(ds['stub'], ds['nb'], 4), (330, 160),
+    callout(v, add(ds['enc'], ds['nb'], 4), (330, 160),
             'DATA ENCLOSURE DE:\nconduit stub, router /\nswitch shelf, receptacle\n'
             'inside (circuit 25)', C_DATA, 'start')
     callout(v, add(ds['j12'][0], ds['j12'][1], 4), (300, 122),
@@ -2346,11 +2363,11 @@ def write_alarms_data(m: Model, doc, sheet_of):
     pen = sh['pen']
     overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.74, dr.y0 + 8 * U,
                                     dr.x1 - 8 * U, dr.y0 + dr.height * 0.30))
-    place_det(sh, hbe_elev(m), fitz.Rect(dr.x0 + 200 * U, dr.y1 - band, dr.x1 - g,
+    place_det(sh, hbe_elev(m), fitz.Rect(dr.x0 + 230 * U, dr.y1 - band, dr.x1 - g,
                                          dr.y1 - g),
               'P-HB-E STUD BAYS (half bath / bedroom wall, from the bedroom; '
               'half bath face boxes dashed)',
-              'Same scale as the plan', align='top')
+              'Same scale as the plan', align='top', title_x=dr.x0 + 200 * U)
     return sh
 
 
