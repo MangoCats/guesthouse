@@ -186,6 +186,13 @@ def draw_fixture(v: Svg, m: Model, fx):
                    rot=upright(math.degrees(math.atan2(L.a[1], L.a[0]))))
     elif k in ('counter', 'cab', 'island'):
         P(rect(-hw, 0, hw, d), sw=0.8)
+    elif k == 'worktable':            # freestanding stainless table: legs dashed
+        P(rect(-hw, 0, hw, d), sw=0.8)
+        Ln([(-hw, 1.5), (hw, 1.5)], sw=0.4)                 # 4" backsplash
+        for x in (-hw + 1.5, hw - 1.5):
+            for y in (2.5, d - 1.5):
+                circle(x, y, 0.8, sw=0.5)
+        label(fx.get('label'))
     elif k in ('ref', 'dw'):
         P(rect(-hw, 0, hw, d))
         Ln([(-hw, d - 2), (hw, d - 2)])

@@ -275,8 +275,16 @@ OPENINGS = [
     # (course 10); size TBD
     Opening('DRYER-VENT', 'W', 'start', 128 - 3, 6, kind='penetration',
             course=2, note='centred behind the dryer; size TBD', change='new'),
-    Opening('RANGE-VENT', 'W', 'start', 261 - 3, 6, kind='penetration',
-            course=10, note='centred behind the range; size TBD', change='new'),
+    # range hood vent (Dec 19): HW4 above the range is now an operable
+    # awning, so the vent must clear BOTH W3-K (s 208-248, head 80") and HW4
+    # (s 280-304, sill 104") by 3'-0" (FBC-R M1504.3): s 236-242 (38" from
+    # HW4's S jamb), course 16 (120-128" AFF, 40" over W3-K's head): a 6"
+    # sleeve cast in the tie beam (block tops out at 120" here; EOR).  The
+    # hood duct rises behind the range and jogs 22" S to it.
+    Opening('RANGE-VENT', 'W', 'start', 236, 6, kind='penetration',
+            course=16, note='6" sleeve cast in the tie beam, 3\'-0" clear of '
+                            'W3-K and HW4 (both operable); hood duct jogs 22" S',
+            change='new; raised to course 16 and 22" S (Dec 19)'),
 ]
 
 # --------------------------------------------------------------------------
@@ -303,7 +311,17 @@ WALL_ITEMS = [
 # --------------------------------------------------------------------------
 # finished thickness: 2x6 / 2x4 studs + PLY_T plywood each face
 T6, T4 = 5.5 + 2 * PLY_T, 3.5 + 2 * PLY_T
-KIT_Y, MB_Y = 149.25, 107.75          # kitchen / laundry, master bath N walls
+KIT_Y = 149.25                       # kitchen / laundry N wall
+# master bath N wall (half bath / master bath): 107.75 -> 108.75 (Dec 19,
+# 1" north).  The bath / bedroom leg keeps its line (60 deg off plan E,
+# parallel to E) and its barn door keeps its place on the ground.
+MB_Y = 108.75
+_L2A, _L2B = (251.557, 107.75), (316.362, -4.452)     # bath / bedroom leg line
+_L2L = math.dist(_L2A, _L2B)
+_L2U = ((_L2B[0] - _L2A[0]) / _L2L, (_L2B[1] - _L2A[1]) / _L2L)
+_L2T = (MB_Y - _L2A[1]) / _L2U[1]                     # < 0: corner moves back
+MB_CORNER = (_L2A[0] + _L2U[0] * _L2T, MB_Y)
+MB_DOOR = (47.773 - _L2T, 84.773 - _L2T)              # barn door, from MB_CORNER
 # living / bedroom wall: start and direction (30 deg).  The kitchen wall runs
 # east until its living (north) face meets this wall's living face.
 LV_P0, LV_U = (232.817, 149.618), (math.cos(math.radians(30)), math.sin(math.radians(30)))
@@ -322,9 +340,8 @@ PARTITIONS = [
     Partition('P-HB-E', [(226.25, MB_Y + T6 / 2), (226.25, KIT_Y - T6 / 2)], T6,
               status='changed',
               note='half bath east wall, +4" east'),
-    Partition('P-MB-N', [(MB_X, 96), (MB_X, MB_Y), (251.557, MB_Y),
-                         (316.362, -4.452)], T6,
-              doors=[(105.83 + 205.25 - MB_X, 142.83 + 205.25 - MB_X)],
+    Partition('P-MB-N', [(MB_X, 96), (MB_X, MB_Y), MB_CORNER, _L2B], T6,
+              doors=[tuple(MB_Y - 96 + MB_CORNER[0] - MB_X + t for t in MB_DOOR)],
               status='changed', note='stub 8" west with NE (bath face flush with '
                                      'the NE inside face, x 208); N leg longer, '
                                      'bath/bedroom leg and its door unmoved; ends at '
@@ -451,11 +468,20 @@ SOFA_AT = (SOFA_BACK[0] + math.cos(math.radians(30)) * SOFA_D / 2,
 # master bath toilet: s along S2 (its centreline 18" from the bath face of
 # P-MB-N leg 2) and the gap behind it (back of tank to the S2 skim face)
 MB_TOILET_S = 188.0
+# shower edge end: on the bath face of the bath / bedroom leg, flush with the
+# barn door opening's N jamb (Dec 19; was 3" short of it)
+SHOWER_END = (MB_CORNER[0] + _L2U[0] * MB_DOOR[0] + _L2U[1] * T6 / 2,
+              MB_CORNER[1] + _L2U[1] * MB_DOOR[0] - _L2U[0] * T6 / 2)
 MB_TOILET_GAP = 2.0 + 1 / 16
 FIXTURES = [
     # kitchen (A700's kitchen is also 14'-0" N-S: same fit, from the west
     # block face, the 3.5" furring wall P-KIT-W being gone)
-    dict(kind='counter', at=('xy', 20, 252), face=0, w=135, d=24),
+    # W counter y 184.5-283.5; the last 36" in front of the WH wall is a
+    # freestanding stainless work table (30" x 36", undershelf, 4" backsplash:
+    # e.g. Regency Spec Line 600TSSB3036S) lifted out for WH access
+    dict(kind='counter', at=('xy', 20, 234), face=0, w=99, d=24),
+    dict(kind='worktable', at=('xy', 8.25 + 15, 301.5), face=0, w=36, d=30,
+         label='SS TABLE'),
     dict(kind='ref', at=('run', 'W', 168), w=30, d=27, label='REF'),
     dict(kind='dw', at=('run', 'W', 199.5), w=24, d=24, label='DW'),
     dict(kind='sink2', at=('run', 'W', 228), w=33, d=24),   # on the W3 kitchen window
@@ -526,7 +552,7 @@ FIXTURES = [
     # drain: 3" wide trench unit, 3" south of the bath N wall face (y 105:
     # P-MB-N leg 1), from the NE face (x 208) to the bath face of the bath /
     # bedroom wall (P-MB-N leg 2, side R) at the trench's north edge
-    dict(kind='shower', pts=[(208.0 + INT_SKIM, 50.4), (240.6, 50.4), (271.14, 67.345)],
+    dict(kind='shower', pts=[(208.0 + INT_SKIM, 50.4), (240.6, 50.4), SHOWER_END],
          trench=dict(north=MB_Y - T6 / 2, off=3.0, w=3.0, west=208.0 + INT_SKIM,
                      east=('P-MB-N', 2, 'R')),
          label='SHOWER', label_at=(234, 78)),

@@ -51,7 +51,7 @@ Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-o
 | ERV-IN | E | ERV inlet | 0'-6" | 25'-2" - 25'-8" |  |  | new | east end of bedroom closet; size TBD |
 | ERV-OUT | S2 | ERV exhaust | 0'-6" | 9'-9" - 10'-3" |  |  | new; moved 24" SW for the 10' intake separation | centred on a block, 2'-0" SW of the S2 midpoint: >= 10'-0" from ERV-IN; size TBD |
 | DRYER-VENT | W |  | 0'-6" | 10'-5" - 10'-11" |  |  | new | centred behind the dryer; size TBD |
-| RANGE-VENT | W |  | 0'-6" | 21'-6" - 22'-0" |  |  | new | centred behind the range; size TBD |
+| RANGE-VENT | W |  | 0'-6" | 19'-8" - 20'-2" |  |  | new; raised to course 16 and 22" S (Dec 19) | 6" sleeve cast in the tie beam, 3'-0" clear of W3-K and HW4 (both operable); hood duct jogs 22" S |
 
 "head" is the rough-opening head: lintel bearing height, plus the 2-1/2" lintel notch at doors.
 

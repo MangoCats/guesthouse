@@ -33,13 +33,14 @@ blocks all three:
 - a level 30" x 30" working space in front of the controls;
 - no other appliance or construction in the way.
 
-**Conflict.** The W-wall counter (24" deep) runs right up to P-WH and covers
-24" of the wall's 32" width (x 8 to 32). The only clear strip left is 8"
-(x 32 to 40), so the counter sits in front of the panel. Fix options:
-
-- stop the counter 30" short of P-WH;
-- make the last 30" a removable or rolling base cabinet;
-- add a second, full-height panel from the bulb side.
+**Resolved (2026-12-19, 2).** The last 36" of the W counter, in front of the
+WH wall, is a freestanding stainless work table: 30" deep x 36" wide, with an
+undershelf and a 4" backsplash (for example Regency Spec Line 600TSSB3036S).
+The fixed counter stops at y 283.5. To service the heater, lift the table
+out, then unscrew the panel. That leaves the full 32" wall and a 30" x 36"
+clear floor in front of it. The table is movable furniture, not permanent
+construction, so M1305.1 is met. The inspector may want to see that it is
+not fastened down. HW4's motorized awning sits above the table.
 
 Also route the T&P discharge and a drain pan (P2801.6) out of the bulb. A
 heat-pump water heater needs a large air volume or ducting. A resistance
@@ -78,6 +79,25 @@ door opens from the laundry. D2 opens to the notch. Nobody needs to pass
 through it to reach another room. That is why it has no turning space or
 pull-side clearance like a main route. The 2026-12-19 review raised this as
 an accessibility gap; the owner accepts it.
+
+### High N wall stays block
+The N wall stays CMU up to the tie beam, as drawn, with the tie beam as the
+head of HW1–HW3. The steel-stud pony wall discussed below is not pursued.
+
+### Interior floors: polished concrete
+Every interior floor is the slab itself, polished and sealed, with no tile.
+That includes the curbless shower (A-501): a 2" concrete topping over a PVC
+liner in a pre-sloped slab recess, polished to match. Plan for it:
+
+- control-joint layout on the plans before the pour;
+- slab protection through construction;
+- no curing compound that blocks the densifier.
+
+### Finished floor height
+The finished floor (FF) is 5"–7" above the adjacent finished grade. Paved
+landings outside D1 and D2 sit about 4" below FF and slope away at 1/4" per
+ft. IFP S100 note 7 (16"–24") does not apply. Details are in the answer
+further down.
 
 ---
 
@@ -136,30 +156,27 @@ listing for this panel, and FL 16979's scope must be checked. Two ways out:
 
 A-103 notes this.
 
-### Range hood vent placement
-**Current conflict.** RANGE-VENT sits at W s 258–264, course 10 (72"–80"
-AFF). That is 10" from the operable W3-K awning jamb (s 248, head 80").
-M1504.3 asks for 3 ft from operable openings. HW4 above is fixed, so it does
-not count.
+### Range hood vent placement (resolved 2026-12-19, 2)
+The first conflict was the vent at W s 258–264, course 10: 10" from the
+operable W3-K. Then HW4, directly above the range, became an operable
+(motorized) awning. FBC-R M1504.3 wants 3 ft from both.
 
-Options:
+Between W3-K (s ≤ 248, head 80") and HW4 (s ≥ 280, sill 104") there are only
+32" of wall, so no vent height at s 258–264 can clear both. **As drawn now:**
+the vent sits at **s 236–242, course 16 (120"–128" AFF)**:
 
-1. **Raise the vent** to a high course, about 116" AFF (s 258–264). That puts
-   it about 37" diagonally from W3-K's head corner. The hood duct rises in a
-   chase above the hood. This is the simplest compliant change and keeps the
-   range where it is.
-2. **Slide the range north** so the vent's near edge is at s ≥ 284 (range
-   centre about 287"). That leaves about 22" of counter between the range and
-   P-WH. The vent can stay low (it sits below the fixed HW4).
-3. **Make W3-K fixed.** The 3 ft rule then no longer applies, but the sink
-   window loses its ventilation.
-4. **A listed ductless (recirculating) hood** (M1503.1 exception) plus kitchen
-   exhaust of 25 cfm continuous from the ERV (M1505.4.4). No wall vent at
-   all. Pick up the ERV exhaust away from the range: grease fouls ERV cores.
-5. **A roof jack through the SIP.** Possible, but it penetrates the panel and
-   the roof covering. Needs an Innova detail. Least preferred.
+- 38" from HW4's S jamb;
+- 41" above W3-K's head.
 
-Recommendation: 1, or 4 if a ducted hood is not wanted.
+The block tops out at 120" there, so the vent is a 6" sleeve cast in the tie
+beam (EOR to approve the sleeve). The hood duct rises behind the range and
+jogs 22" S to the sleeve, behind the 9'-0" cove ledge (E-102).
+
+Alternatives if the sleeve is not wanted:
+
+- a listed ductless hood plus ERV kitchen exhaust (M1503.1 exception);
+- a roof jack (needs an Innova detail);
+- making HW4 fixed again, then the vent can go at s 258–264, course 15.
 
 ### ERV exhaust location (done)
 ERV-OUT moved to S2 s = 120, the first block-cell centre on S2 that clears
@@ -234,22 +251,48 @@ With the toilet centred 18" from the master bath / closet wall's finish face
 (`MB_TOILET_S` = 188 along S2), the tank back must sit **2-1/16" off the
 flat S2 finish face** to keep 1" clear of the curved A6 / BD side.
 
+The bath / closet wall is **parallel** to the toilet axis, perpendicular to
+S2. Earlier A-502 text said it ran 30° off the axis; that was wrong and is
+corrected.
+
+**Clearance from the centreline to the curved wall**, measured from the S2
+finish face:
+
+| Forward of the tank back | From the S2 face | To the curved wall |
+|---|---|---|
+| 0 (tank back) | 2-1/16" | 11-9/16" |
+| 1" | 3-1/16" | 13-1/8" |
+| 2" | 4-1/16" | 14-3/8" |
+| **3"** | 5-1/16" | **15-7/16"** |
+| 5" | 7-1/16" | 17-1/16" |
+| 9" | 11-1/16" | 19" |
+| 15-3/8" (W3-MB jamb) | 17-7/16" | **21-5/8"** |
+| 28" (bowl front) | 30-1/16" | 26-1/2" |
+
+**The A-101 3'-3 5/8" dimension and the "15" from about 3" forward" claim
+are both correct.** They measure different points.
+
+- The 3'-3 5/8" runs from W3-MB's S jamb (the interior corner of the
+  window, on BD) parallel to S2 to the bath / closet wall face. That jamb
+  is 17-7/16" in front of the S2 face, about 15-3/8" in front of the tank
+  back. There the centreline-to-wall distance is 39-5/8" − 18" = 21-5/8".
+- The 15" figure is measured **3" forward of the back of the tank**, where
+  the curve is 15-7/16" from the centreline.
+
 Does that address the concerns?
 
-- **Sides:** FBC-P 405.3.1 asks for 15" from the centreline to any side
-  obstruction. The curve is 11.8" from the centreline at the tank back,
-  17.2" at 5" forward, and 19" or more from 9" forward. The bowl and seat
-  zone clear 15" from about 3" forward. Only the tank corner sits closer.
-  Most inspectors measure at the bowl. Getting a full 15" at the tank back
-  needs about a 4-1/2" gap.
-- **Front:** 48.6" to the lav (21" required). The other side is 18" to the
-  wall (15" required).
+- **Sides:** FBC-P 405.3.1 asks for 15" from the centreline to a side wall.
+  The bowl and seat zone clear it from 3" forward of the tank back. Only the
+  tank's back corner is closer (11-9/16"). Most inspectors measure at the
+  bowl. Getting a full 15" at the tank back needs about a 4-1/2" gap. The
+  other side is 18" (the bath / closet wall).
+- **Front:** 48.6" to the lav (21" required).
 - **Rough-in:** 12" + 2-1/16" means a 14" rough-in toilet, a 12" toilet on a
   2" furred ledge, or an offset flange.
-- **Grab bars:** the bath / closet wall runs 30° off the toilet axis, and
-  the barn door opening ends 43" from S2. A 42" side bar (12" to 54" from
-  the rear wall) does not fit. Use a swing-up bar on S2 (A-502). This is
-  voluntary.
+- **Grab bars (2026-12-19, 2):** no 42" side bar. It is not wanted, and the
+  barn door opening ends 3'-6 15/16" from S2. A **24" side bar** on the bath
+  / closet wall, 12"–36" from S2, fits clear of the opening. A rear bar on
+  S2 is optional. The half bath gets a 24" side bar too (A-502).
 
 ### Wind speed for 11910 Hood Landing Rd (32258)
 The **120 mph** figure matches the FBC 2007 Duval County wind map
@@ -272,16 +315,18 @@ and state it with the exposure category on S100 / G-001.
 
 ### Curbless shower: how far from the barn door is "safe"?
 No code sets a distance. Water stays in through spray direction, floor slope
-and (optionally) a glass panel. A common rule of thumb for an open shower is
+and, optionally, a glass panel. A common rule of thumb for an open shower is
 5 ft or more from the spray to any opening or water-sensitive finish, with
-the floor sloping to the drain the whole way. Here the shower edge ends
-**about 3" from the barn door's N jamb**, and the door hangs on the bedroom
-side. Do these (A-501):
+the floor sloping to the drain the whole way.
+
+As of 2026-12-19 (2), the shower edge (the start of the slope) meets the
+bath / bedroom wall **flush with the barn door's N jamb**, and the door hangs
+on the bedroom side. Do these (A-501):
 
 - (a) aim the showerhead or hand shower on the NE wall E-W, away from the door;
 - (b) add a 34"–36" fixed glass panel on the shower edge;
-- (c) slope the whole bath floor 1/8"/ft to the shower, with the membrane
-  carried to a 1/4" beveled threshold at the barn door.
+- (c) slope the polished bath floor 1/8"/ft back to the shower, with a 1/4"
+  beveled threshold at the barn door.
 
 (b) and (c) together is the reliable combination.
 
@@ -324,6 +369,13 @@ Good options here:
 Keep 1/8" per foot fall all the way. Do not use a condensate pump unless the
 fall cannot be had. Pumps are noisy, a problem in a quiet office.
 
+**As drawn now (M-102):**
+
+- Office head: to the washer box condensate port.
+- Living and bedroom heads: to an air gap in an access box on the half bath
+  face of the master bath N wall, then to the shower trap's primer tap
+  (answer below).
+
 ### Hanging the ERV from the closet roof, access panel hinged at the rear
 Feasible, with these cautions:
 
@@ -341,29 +393,33 @@ Feasible, with these cautions:
   filters and core. Check the unit's own access side (filters often slide
   out of one end) and keep its required service clearance (typically 24"–30")
   in front of that side. Filter changes are every 3–6 months.
-- **Other:** a receptacle within reach (E-101 circuit 18). Fit a condensate
+- **Other:** a receptacle within reach (E-101 circuit 24). Fit a condensate
   drain if the chosen unit needs one (HRVs do, most ERVs do not). Duct OA
   and EA with insulated, vapor-retarded flex or rigid duct (M-101).
 
-### What says the floor sits 16"–24" above grade, and why would you want that?
-Only **IFP S100 general note 7**, part of the reference set that is not to be
-relied on. Nothing in the ANSI C set fixes the floor height above grade
-(the elevations measure from FF). Reasons a designer might want it:
+### Floor height: 16"–24" (IFP) replaced by 5"–7"
+The 16"–24" came only from **IFP S100 general note 7**, which is not to be
+relied on. The owner's target is **FF 5"–7" above finished grade**, with
+paved surfaces outside the doors about 4" below FF, sloping away at 1/4"
+per ft. That works if these are met:
 
-1. **Flood zone:** Hood Landing Rd is near the St. Johns River. If the FEMA
-   FIRM shows a flood zone (AE / X-shaded), FF must be at BFE + 1 ft
-   (R322). Check the FIRM panel first; this alone can set the floor height.
-2. **Drainage:** grade must fall 6" in the first 10 ft (R401.3), and the
-   stucco weep screed must be 4" above soil or 2" above paving
-   (R703.7.2.1).
-3. **Termites:** Florida requires an inspection gap and treated soil (R318).
-   A raised slab edge keeps the gap visible.
-
-The cost is two to three steps at D1 and D2 (7-3/4" max risers, landings per
-R311.3), or a 16–24 ft ramp at 1:12. That works against the curbless and
-low-threshold intent. Recommendation: set FF from the FIRM and survey
-(likely 8"–12" above finished grade) and record it on G-001 and the
-elevations.
+- **Termites and foam (FBC-R R318.4).** All of Florida is a "very heavy"
+  termite area, so the exterior EPS must stop at least 6" above exposed
+  earth. With grade 6"–7" below FF, the foam and its weep screed can stop at
+  about floor level. If grade comes up to FF − 5", stop the foam 1" above
+  FF. Below the foam, a cementitious finish (under 5/8") goes directly on
+  the slab edge. Keep the termite inspection gap visible.
+- **Stucco weep screed (R703.7.2.1):** 4" above earth, 2" above paving. Both
+  are met at FF − 1" with grade at FF − 5" or lower and paving at FF − 4".
+- **Drainage (R401.3):** soil falls 6" in the first 10 ft. Paving within
+  10 ft slopes at least 2% away; 1/4" per ft is 2.1%.
+- **Door landings.** D1 (the required egress door) swings in, so a landing
+  up to 7-3/4" below the threshold is allowed (R311.3.1 exception). D2 is
+  not the required egress door, so 7-3/4" is allowed (R311.3.2). A 4" drop
+  passes at both. It also keeps wind-driven rain out, at the cost of one
+  step at each door.
+- **Flood zone.** Still check the FEMA FIRM panel. If the site is in a
+  mapped flood zone, BFE + 1 ft governs over 5"–7" (R322).
 
 ### King bed: what said 13 3/4" each side?
 A stale figure in `README.md`, from an earlier bed position. It was not
@@ -374,16 +430,189 @@ route. The east side is about 25". The 36" bedroom door does line up with a
 
 ---
 
+## Answers to the 2026-12-19 follow-up questions
+
+### W2-LV as one fixed impact lite (6'-0" x 4'-8" RO): feasible?
+Yes. A 71-1/2" x 55-1/2" unit is about 28 SF of glass. That is well within
+what impact-rated fixed (direct-set) windows are approved for. Many Florida
+product approvals for fixed impact units run to 6 ft x 8 ft or more. Large
+fixed lites also tend to carry high design pressures, because no sash or
+meeting rail weakens them.
+
+- **The rating to check is the DP, not "120 mph".** The EOR's components-
+  and-cladding pressure for a wall zone on a one-story house at 130–140 mph
+  is likely around DP 40–50. Confirm that the chosen approval (Pella
+  Impervia fixed, or equal) lists this size at that DP **and** a direct-to-
+  masonry installation.
+- **Weight and handling:** laminated impact IG at this size runs about
+  250–300 lb with the frame. Set it with a glass lifter or three people.
+- **Glass:** laminated outer lite (large-missile), low-e, tempered or heat-
+  strengthened per the approval. Safety glazing applies anyway because the
+  sill is under 18" above the floor and the lite is over 9 SF (R308.4.3);
+  laminated glass qualifies.
+- **Lead time and cost:** a single big fixed lite is usually cheaper than a
+  mulled casement / fixed / casement unit. Replacement after damage means
+  one large lite.
+
+### W1 as fixed / slide / slide / fixed (OXXO), meeting in the middle with no bar?
+Possible, with caveats:
+
+- **"No central bar":** OXXO has no fixed centre mullion. The two sliding
+  sashes meet and latch at an **interlock**. When closed, their two meeting
+  stiles still read as one vertical member, about 2"–3" wide in impact
+  frames. When open, the centre is fully clear.
+- **Clear opening:** the two centre sashes slide behind the fixed ones, so
+  about half the width opens. At 64" overall each panel is about 16" wide,
+  giving about 28"–30" clear, minus frames.
+- **Availability:** impact-rated OXXO is common in sliding glass *doors*. In
+  impact *windows*, most lines offer XO / OX / XOX only. Check whether
+  Impervia, or an equal (PGT, CGI, ES), has an OXXO window approval at 64" x
+  40" at the needed DP. Small, narrow panels may be below a line's minimum
+  size.
+- **Alternatives:**
+  - XOX (two end sashes slide toward the middle; the centre is fixed);
+  - a single XO with a 32" opening;
+  - an impact-rated folding window system that opens fully (check
+    availability and approvals).
+
+  For a pass-through counter, XO or XOX is the most available impact option.
+- **Counter:** the sill track sits on the counter, which runs through. Keep
+  the sill pan and weeps clear of the mahogany.
+
+A-601 now lists W1 as OXXO, with this check noted.
+
+### HW1–HW4 as motorized awnings
+Done on A-601. Things this changes:
+
+- **Operable now,** so they count as "openings" for exhaust terminations.
+  That forced the range vent move above. The ERV terminations on E / S2 are
+  far from them.
+- **Power and controls:** a low-voltage operator per unit, a keypad by D1
+  (E-102 "HW"), and a rain sensor that closes them. Circuit 24 (E-101).
+- **Approvals:** the awning approval must cover impact and DP at 24" x 24",
+  direct to masonry, with the operator fitted.
+- **Ventilation:** high operable windows on the N wall plus the low E / W
+  windows give useful stack ventilation in mild weather.
+
+### Living / bedroom mini-split condensate into the shower trench
+**Practical, and worthwhile here, done indirectly.** As drawn (M-102), the
+condensate runs from both heads in P-LV-BR to its W end, then down P-HB-E to
+an **air-gap fitting in an access box** on the half bath face of the master
+bath N wall. From there a 1/2" line in a sleeve under the slab reaches the
+**trap-primer tap** of the shower's 2" P-trap (A-501). The air gap makes it
+an indirect connection (FBC-M 307.2), and the trap stays primed.
+
+- **The real benefit:** a guest ADU may stand empty for weeks, and a trench
+  drain trap that dries out lets sewer gas in. Cooling runs most of the year
+  in Jacksonville, so the heads make condensate even with nobody showering.
+- **Limits:**
+  - heat pumps make no condensate in heating mode, so in winter the trap
+    relies on use (or a primer valve);
+  - the sleeve and tap must be set before the slab pour;
+  - the air-gap box must stay accessible;
+  - insulate the cold condensate line inside the walls so it does not sweat.
+- **Not recommended:** discharging visibly onto the shower floor. It
+  stains, grows slime at the outlet, and needs a membrane penetration at
+  floor level.
+- **Fallback:** the half bath lav tailpiece, about the same distance. Confirm
+  with COJ plumbing review: trap-primer connections fed by condensate are
+  accepted by some jurisdictions and not others.
+
+### Smoke / CO alarms high on the interior frame walls instead of the ceiling?
+**Mostly yes.** NFPA 72 allows wall mounting with the top of the alarm 4"
+to 12" below the ceiling. The catch is the roof: a 2:12 ceiling is "sloped"
+(more than 1 in 8), and on a sloped ceiling the alarm belongs **within 36"
+of the high side**.
+
+- **Bedroom:** the frame wall P-LV-BR is its high side. Wall-mounted at s
+  130 (above the strip, about 7 ft from the head): **OK.**
+- **Office:** the frame wall P-OFF-N is its high side. Wall-mounted, 40"
+  from the head: **OK.**
+- **Living:** its frame walls (P-LV-BR, P-HB-E) are on the **low** side, so
+  a frame-wall mount does not meet the sloped-ceiling rule. **Put it on the
+  N block wall,** high, near the NE corner, about 14 ft from the bedroom door
+  (21 ft max). Use a box cast in the tie beam or cored, or surface raceway.
+  Or use the ceiling within 36" of the N wall.
+- **All locations:**
+  - at least 36" from the mini-split heads and supply registers;
+  - photoelectric alarms at least 6 ft from the range (R314.3.3);
+  - hardwired, interconnected, battery backup (R314).
+
+  E-101 shows all three on walls.
+- **Why walls help:** no boxes cut into the SIP's MgO face, and no wiring
+  chases in the panels.
+
+### A-501: should the 3" strip N of the trench slope into the drain?
+Yes. A flat strip between the wall and the grate holds a film of water
+against the wall and the membrane lap. Pitch it 1/8" over its 3" (the
+1/2"-per-ft maximum) down to the grate; A-501 section 2 now shows this.
+Even better is a wall-flange trench set tight to the N wall: the strip
+disappears and the liner turns up behind the flange. Worth pricing with the
+drain choice.
+
+### Three mini-split systems with the ODUs on the E wall
+Done on M-102:
+
+- **Units:** ODU-1 (bedroom) starts 6" NW of the W2-BR NW jamb, then ODU-2
+  (living) and ODU-3 (office), each 32" long with 12" between them. ODU-3
+  sits under W2-LV, which is fixed.
+- **Height:** unit tops are about 25" above grade, below the open casement
+  sashes (about 30") and the W2-LV sill.
+- **Line sets:** in exterior line-hide behind the units to a riser by the
+  P-LV-BR junction, then through a sleeve at 8'-4" AFF into the bedroom cove
+  box (the LED ledge, E-102).
+  - LS-1 is about 22 ft and LS-2 about 26 ft.
+  - **LS-3 to the office is about 50 ft.** That is near the limit of many
+    9k units (50–65 ft). Check the chosen model. An ODU on the S or OE wall
+    would cut it to about 15 ft if that becomes an issue.
+- **Power:** three 240 V circuits, a disconnect at each unit, and one
+  service GFCI between ODU-2 and ODU-1.
+
+### Kitchen: six counter-level GFCI receptacles on three 20 A circuits
+Done on E-101. The receptacles are:
+
+- W counter, S of the sink;
+- over the SS table;
+- both ends of the W1 counter;
+- two on the laundry-wall cabinet.
+
+Circuits K-A, K-B and K-C (2 / 4 / 6) carry two receptacles each, and
+neighbours are on different circuits. The panel grows to 30 spaces (24
+used), 125 A assumed.
+
+### Lighting
+Done on E-102:
+
+- **Up-facing LED strips at 9'-0" AFF** on the kitchen W wall and the living
+  E wall, each in an aluminum channel on a 7" cove ledge.
+  - The kitchen strip breaks at HW4.
+  - The ceiling above the strip is 1'-1" (kitchen S end) to 3'-10" (living
+    N end).
+- **Bedroom strip** on the bedroom face of P-LV-BR, 1'-0" below the ceiling,
+  rising with the roof (9'-4 3/4" to 10'-1" AFF).
+  - It stops short of the bedroom mini-split head, which occupies that
+    height over the door.
+  - Its cove box also hides the line sets.
+- **Other fixtures, first pass:** a kitchen pendant, surface lights in the
+  office, laundry, half bath, master bath and closet, a wet-rated shower
+  light, vanity lights, and exterior lights at D1 and D2. Switches are at
+  the doors, with 3-ways for the great-room strips.
+
+---
+
 ## Open items (for the EOR / architect)
 
-- Vult, exposure, debris region; window and door DPs (A-601).
+- Vult, exposure, debris region; window and door DPs (A-601). W1 OXXO impact
+  approval at its size; W2-LV fixed-lite approval at the DP.
 - Innova roof engineering: spans, splines, uplift; the aluminum notch beam
   (not yet drawn).
 - Thermal barrier under the MgO face (NFPA 275 listing or gypsum).
 - Bearing-wall thickened slab and headers (A-102); footing and stem per the
   geotech (presumptive 1,500 psf).
-- Range vent option (above). WH access vs the W counter (above).
+- Range-vent sleeve in the tie beam (EOR).
 - Recessed lintels: precast or cast in place. Curved-wall forming.
-- FF elevation from the FIRM and survey.
-- Lighting and switching (E-101, next pass); Manual J / S for the
-  mini-split; ERV model selection and balancing.
+- FEMA FIRM check (flood zone could override FF 5"–7").
+- Curbless shower liner detail: AHJ acceptance (A-501).
+- Condensate to the shower trap-primer tap: COJ plumbing acceptance.
+- Manual J / S for the three mini-splits; check LS-3 against the maker's
+  maximum length. ERV model selection and balancing.

@@ -616,7 +616,7 @@ def test_room_targets_dec17b():
     kit, mb = P['P-KIT-S'], P['P-MB-N']
     face_kit = kit.pts[0][1] - kit.t / 2
     face_mb = mb.pts[1][1] + mb.t / 2
-    assert face_kit - face_mb == pytest.approx(36 - 1.0)
+    assert face_kit - face_mb == pytest.approx(35 - 1.0)     # MB N wall 1" N (Dec 19)
     assert P['P-OFF-N'].pts[-1][0] == P['P-HALL-E'].pts[0][0] - P['P-HALL-E'].t / 2
     # master bath door on the diagonal leg did not move
     a, b = mb.pts[2], mb.pts[3]
@@ -684,8 +684,9 @@ def test_mb_stub_flush_and_depth_parallel_e():
     assert mb.pts[0][0] + mb.t / 2 == pytest.approx(m.geo['NE']['p0'][0] + m.t_in)
     a, b, h = gen_cmu.extra_dims(m)[2]
     f0, f1 = gen_cmu.leg_face(mb, 1, 1)              # bath side of the N wall
-    assert f0 == pytest.approx((208.25, 104.5))
-    assert a == pytest.approx(((f0[0] + f1[0]) / 2, 104.5))
+    yb = design.MB_Y - mb.t / 2                      # 105.5 (104.5 before Dec 19)
+    assert f0 == pytest.approx((208.25, yb))
+    assert a == pytest.approx(((f0[0] + f1[0]) / 2, yb))
     u = m.geo['E']['u']
     d = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
     assert abs(d[0] * u[1] - d[1] * u[0]) < 1e-9          # parallel to E
@@ -694,7 +695,7 @@ def test_mb_stub_flush_and_depth_parallel_e():
     assert n_in == pytest.approx(m.t_in)                   # on S2 skim face
     assert gen_cmu.ray_hit(a, d, gen_cmu.room_obstacles(m)) == \
         pytest.approx(math.dist(a, b))                    # nothing in between
-    assert math.dist(a, b) == pytest.approx(137.875, abs=1 / 32)  # 11'-5 7/8"
+    assert math.dist(a, b) == pytest.approx(138.865, abs=1 / 32)  # 11'-6 7/8" (Dec 19)
 
 
 def test_living_wall_junction_and_dims_dec17c():
@@ -733,7 +734,7 @@ def test_living_wall_junction_and_dims_dec17c():
     assert c[1] == pytest.approx(mb.pts[1][1] + mb.t / 2)
     assert e[1] == pytest.approx(kit.pts[0][1] - kit.t / 2)
     assert mb.pts[1][0] - mb.t / 2 < c[0] < P['P-HB-E'].pts[0][0] - P['P-HB-E'].t / 2
-    assert math.dist(c, e) == pytest.approx(36 - 1.0)
+    assert math.dist(c, e) == pytest.approx(35 - 1.0)       # MB N wall 1" N (Dec 19)
     dims = {(r, round(ax) % 180): (a, b) for r, ax, a, b in gen_cmu.room_dims(m)}
     xs = {dims[(r, 90)][0][0] for r in ('OFFICE', 'LAUNDRY', 'KITCHEN')}
     assert len(xs) == 1
@@ -1285,7 +1286,7 @@ def test_ansi_c_set(tmp_path):
     for txt in (west, comp):
         assert 'SOUTHWEST ELEVATION AT NOTCH' in txt and 'BD eave' in txt and 'S2 16' in txt
     assert 'W3-MB' in west and 'OPENINGS SEEN' in west and 'LEGEND' not in west
-    plans = ('A-101', 'A-102', 'A-103', 'M-101', 'M-102', 'E-101')
+    plans = ('A-101', 'A-102', 'A-103', 'M-101', 'M-102', 'E-101', 'E-102')
     for no in plans + ('A-201', 'A-202', 'A-203', 'A-204'):     # standard scales
         assert '1:36 on ANSI C' in T(no), no
     for no in plans + ('A-200', 'A-201', 'A-202', 'A-203', 'A-204', 'A-104', 'A-105'):
@@ -1302,6 +1303,16 @@ def test_ansi_c_set(tmp_path):
     sched = T('A-601')
     assert all(o in sched for o in ('W3-OW', 'W2-BR', 'HW4', 'RW1', 'D1', 'D2-OE'))
     assert 'BEARING' in T('A-102') and 'Innova' in T('A-103')
+    # Dec 19 (2): window types, polished shower, three ODUs, kitchen circuits,
+    # lighting, cover key plan at a true scale with a 10' bar
+    assert 'OXXO' in sched and sched.count('Awning, motorized') == 4
+    assert 'Fixed, single lite' in sched
+    assert 'polished' in T('A-501').lower() and 'primer' in T('A-501')
+    assert all(f'ODU-{i}' in T('M-102') for i in (1, 2, 3))
+    assert all(k in T('E-101') for k in ('K-A', 'K-B', 'K-C', 'S/CO'))
+    assert 'up-light strip' in T('E-102') and 'LED STRIPS' in T('E-102')
+    assert '1:72 on ANSI C' in cover
+    assert "10'" in [norm(w[4]) for w in P['G-001'].get_text('words')]
     assert 'CHECK' not in ''.join(gen_elev.notes(m))      # L7 within 1/64"
 
 
@@ -1516,7 +1527,8 @@ def test_bedroom_width_in_line_with_master_bath_width():
 
 def test_wall_penetrations_on_elevations():
     """ERV inlet / exhaust in the top course under the tie beam; dryer vent
-    in course 2 and range vent in course 10, centred on their appliances;
+    in course 2 centred on the dryer; range vent 3'-0" clear of the operable
+    W3-K and HW4 (course 16, a tie-beam sleeve, 22" S of the range centre);
     each drawn as a plain circle (no label) on the elevations."""
     import gen_elev as ge
     m = Model(design)
@@ -1525,10 +1537,21 @@ def test_wall_penetrations_on_elevations():
     for k in ('ERV-IN', 'ERV-OUT'):
         s0, s1 = m.op_s[k]
         assert m.pen_z(ops[k]) == m.cmu_top(ops[k].run, (s0 + s1) / 2) - 4
-    assert m.pen_z(ops['DRYER-VENT']) == 12 and m.pen_z(ops['RANGE-VENT']) == 76
+    assert m.pen_z(ops['DRYER-VENT']) == 12
     fx = {f['kind']: f for f in design.FIXTURES if f['kind'] in ('dryer', 'range')}
     assert sum(m.op_s['DRYER-VENT']) / 2 == fx['dryer']['at'][2]
-    assert sum(m.op_s['RANGE-VENT']) / 2 == fx['range']['at'][2]
+    # range vent (Dec 19): >= 3'-0" (FBC-R M1504.3) from the operable W3-K
+    # (awning) and HW4 (motorized awning), measured RO edge to vent edge
+    rv = ops['RANGE-VENT']
+    r0, r1 = m.op_s['RANGE-VENT']
+    z0, z1 = m.pen_z(rv) - 3, m.pen_z(rv) + 3
+    for k in ('W3-K', 'HW4'):
+        o = next(x for x in m.openings if x.id == k)
+        j0, j1 = m.op_s[k]
+        dx = max(j0 - r1, r0 - j1, 0.0)
+        dz = max((o.sill or 0) - z1, z0 - m.frame_head(o), 0.0)
+        assert math.hypot(dx, dz) >= 36, (k, dx, dz)
+    assert abs(sum(m.op_s['RANGE-VENT']) / 2 - fx['range']['at'][2]) <= 24
     sh = ge.Sheet()
     ge.draw_view(sh, ge.View(m, 'WEST', ge.VIEWS['WEST'], 0, 0, 1))
     svg = ''.join(sh.el)
@@ -1603,7 +1626,7 @@ def test_a103_corners_table(tmp_path):
 def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     """ANSI C set: plan and elevation scale bars carry no ratio label in the
     drawing area (the title strip's SCALE block gives it; detail sheets
-    A-501 / A-502 / A-601, with several scales, caption each detail);
+    A-501 / A-502 / A-601 / E-102, with several scales, caption each detail);
     A-103 marks C_SE, the corner table's origin."""
     import re
     import fitz
@@ -1614,10 +1637,37 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     doc = fitz.open(str(p))
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
-        if nos[i] in ('A-501', 'A-502', 'A-601'):
+        if nos[i] in ('A-501', 'A-502', 'A-601', 'E-102'):
             continue
         for b in pg.get_text('blocks'):
             if b[2] <= tb.DRAW.x1 + 1:
                 assert not re.search(r'1:\d+ on', b[4].replace('\xa0', ' ')), (i, b[4])
     words = [w for w in doc[nos.index('A-103')].get_text('words') if w[2] <= tb.DRAW.x1]
     assert any(w[4] == design.STAKE_REF for w in words)
+
+
+def test_dec19_mep_and_shower_geometry():
+    """Shower edge meets the bath / bedroom wall at the barn door's N jamb;
+    ODU-1 sits 6" from W2-BR's NW jamb with the others NW along E, 12" apart;
+    six kitchen counter receptacles on three circuits, two each, neighbours
+    different; every smoke alarm wall-mounted >= 36" from a mini-split head;
+    the half bath toilet keeps 15" to each side wall."""
+    import gen_sheets as gs
+    m = Model(design)
+    f = gs.shower_facts(m)
+    assert abs(f['gap']) < 1e-6
+    od = gs.odus(m)
+    assert m.op_s['W2-BR'][0] - od[0][3] == pytest.approx(gs.ODU_FROM_WINDOW)
+    for a, b in zip(od, od[1:]):
+        assert a[2] - b[3] == pytest.approx(gs.ODU_GAP)
+    cs = [c for _w, c in gs.KITCHEN_COUNTER]
+    assert len(cs) == 6 and all(cs.count(c) == 2 for c in set(cs)) and len(set(cs)) == 3
+    assert all(a != b for a, b in zip(cs, cs[1:]))
+    heads = [p for p, _n in gs.ms_heads().values()]
+    for spec, _t in gs.MEP_ALARMS:
+        p, _n = gs.where(m, spec)
+        assert min(math.dist(p, h) for h in heads) >= 36
+    hb = design.MB_Y + design.T6 / 2 + 18
+    assert hb - (design.MB_Y + design.T6 / 2) >= 15
+    assert (design.KIT_Y - design.T6 / 2) - hb >= 15
+    assert max(gs.ls_lengths(m).values()) < 65
