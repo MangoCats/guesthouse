@@ -2023,7 +2023,7 @@ def test_dec20_11_outlets_closet_strip_s3():
     (down, ledge) replaces Ll; S-3 at the living NE corner via the E-wall cove."""
     import gen_sheets as gs
     m = Model(design)
-    assert gs.HB_REC_S == 2.5       # Dec 20 (15): N side of the S stud
+    assert gs.HB_REC_S == pytest.approx(1.5 + gs.HB_REC_W / 2)   # N side of the S stud
     e_face = design.OE_X - design.WALL_T - design.INT_SKIM
     x_s = gs.where(m, ('run', 'S', 30))[0][0]
     x_n = gs.where(m, ('part', 'P-OFF-N', gs.OFF_REC30_S, 'R'))[0][0]
@@ -2118,3 +2118,16 @@ def test_dec20_15_data_option1():
     assert pb[3] - pb[2] >= 8 * 1.5 and pb[5] - pb[4] >= 8 * 1.5
     assert pb[2] < gs.DATA_STUB_S - 0.95 and gs.DATA_STUB_S + 0.95 < pb[3]
     assert gs.HBE_SHELF_Z == pytest.approx(54.0)
+
+
+def test_dec20_16_rec25_four_gang():
+    """Receptacle 25 is a 4-gang on the N side of the S stud; the condensate
+    drop still fits behind it."""
+    import gen_sheets as gs
+    m = Model(design)
+    bx = {b[0]: b for b in gs.hbe_items(m)['boxes']}
+    r = bx['receptacle 25']
+    assert r[3] - r[2] == pytest.approx(7.5) and r[2] == pytest.approx(1.5)
+    assert r[3] < bx['J1 J2 plate'][2]
+    assert ('P-HB-E', gs.HB_REC_S) in gs.RECEPT_KIND
+    assert any(k == '4g' for _w, _c, k in gs.MEP_RECEPT)

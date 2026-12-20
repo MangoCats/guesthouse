@@ -1668,8 +1668,12 @@ WiFi).
   into J1 (residence) and J2 (office), powered from receptacle 25.
 - **J1 J2 plate:** 5'-0" AFF, box on the S side of the middle stud of the
   half bath / bedroom wall.
-- **Receptacle 25:** 5'-0" AFF, box on the N side of the S end stud. The
-  condensate drop passes behind it (2-1/2" box + 1.05" pipe in 5-1/2").
+- **Receptacle 25:** 5'-0" AFF, box on the N side of the S end stud. Made a
+  **4-gang** (four duplexes) in (16): about 7-1/2" wide x 3-1/2" deep, s
+  1-1/2" to 9" from the S end, still clear of the J1 J2 plate. The
+  condensate drop passes behind it (3-1/2" box + 1.05" pipe in 5-1/2"). One
+  20 A circuit (25) feeds all eight outlets, enough for a router, switch,
+  modem and chargers; E-101 tags it "25 4G".
 - **Pull box PB:** 12" x 12" x 4", screw cover, recessed in the N stud bay,
   centred 16" AFF. 12" is 8 x the 1-1/2" conduit (the straight-pull rule),
   so future cables, such as the solar link, pull without a tight bend. The
