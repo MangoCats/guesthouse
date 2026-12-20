@@ -2141,20 +2141,23 @@ def test_dec20_17_office_four_gang():
 
 
 def test_dec20_18_septic_sw_corner():
-    """Septic tank + drainfield in the SW corner: west of the W wall stucco
-    line, south of the SW corner, 5' from property lines and footing,
-    trenches 3' wide 2' apart, area meets the ATU (25%) credit in sand."""
+    """Septic tank + nested L trenches in the SW corner: south of the SW
+    corner, 5' from property lines and footing, trenches 3' wide 2' apart,
+    first S leg 20', 2nd and 3rd 2' shorter (tree roots), W legs west of the
+    W wall line, conventional area for sand (250 SF)."""
     import gen_site
     from cmu_model import Model
     m = Model(design)
     f = gen_site.septic_facts(m)
     stucco = (design.INSUL_T + design.STUCCO_T) / 12
-    assert f['max_x'] <= -stucco + 1e-9
     assert f['max_y'] <= -stucco + 1e-9
     for k in ('to_south', 'to_west', 'to_footing'):
-        assert f[k] >= gen_site.SEPTIC_SETBACK, (k, f[k])
-    assert f['trench_gap'] >= 2.0 - 1e-9
-    assert f['tank_to_trench'] >= 1.75 - 1e-9
-    assert all(L >= 5.0 for _t, _s, L in gen_site.SEPTIC_ROWS)
-    assert f['area'] >= gen_site.septic_required(0.80, 0.25)
-    assert f['area'] < gen_site.septic_required(0.80, 0.0)      # conventional: no
+        assert f[k] >= gen_site.SEPTIC_SETBACK - 1e-6, (k, f[k])
+    assert f['trench_gap'] >= 2.0 - 1e-6
+    assert f['tank_to_trench'] >= 1.75 - 1e-6
+    ls = gen_site.SEPTIC_LS
+    assert ls[0][1] == 20.0 and ls[1][1] == ls[0][1] - 2 and ls[2][1] == ls[1][1]
+    # everything but the S legs stays west of the W wall line
+    parts = f['parts']
+    assert max(q[0] for q in parts['tank'] + parts['dbox']) <= -stucco
+    assert f['area'] >= gen_site.septic_required(0.80, 0.0)
