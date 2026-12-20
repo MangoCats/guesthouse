@@ -199,6 +199,24 @@ def roof_segments(m: Model):
             pa['pts'] = pa['pts'][:-1] + [x]
             pb['pts'] = [x] + pb['pts'][1:]
             del segs[i]
+    # collinear neighbouring edges (a wall and its CIP leg into a sharp
+    # corner, e.g. S2 + S2C): one edge, named for the longer
+    i = 0
+    while len(segs) > 2 and i < len(segs):
+        a, b = segs[i], segs[(i + 1) % len(segs)]
+        if a['kind'] == b['kind'] == 'line':
+            (p0, p1), (q0, q1) = a['pts'], b['pts']
+            ua = (p1[0] - p0[0], p1[1] - p0[1])
+            ub = (q1[0] - q0[0], q1[1] - q0[1])
+            la, lb = math.hypot(*ua), math.hypot(*ub)
+            if (la > 1e-9 and lb > 1e-9 and math.dist(p1, q0) < 1e-6
+                    and abs(ua[0] * ub[1] - ua[1] * ub[0]) < 1e-9 * la * lb
+                    and ua[0] * ub[0] + ua[1] * ub[1] > 0):
+                a['pts'] = [p0, q1]
+                a['id'] = a['id'] if la >= lb else b['id']
+                del segs[(i + 1) % len(segs)]
+                continue
+        i += 1
     return segs
 
 
@@ -212,6 +230,15 @@ def roof_outline(m: Model):
     if math.dist(out[0], out[-1]) < 1e-6:
         out.pop()
     return out
+
+
+def _cip_corner(m, e):
+    """Ids of the CIP Lines on both sides of Corner e, or () if not both CIP."""
+    i = m.chain.index(e)
+    a, b = m.chain[i - 1], m.chain[(i + 1) % len(m.chain)]
+    if isinstance(a, Line) and isinstance(b, Line) and a.mat == b.mat == 'CIP':
+        return (a.id, b.id)
+    return ()
 
 
 def band(m, lid, s0, s1, n0=0.0, n1=None):
@@ -553,8 +580,18 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     for ln in m.lines:
         L = m.geo[ln.id]['L']
         if ln.mat == 'CIP':
-            s0, s1 = m.face_s(ln.id, 0)
-            piece(ln.id, s0, s1, one_fill or C_CIP, '#000', 0.9)
+            # mitred at a corner (a sharp CIP corner reads as one pour): the
+            # exterior and interior faces each end on the corner bisector
+            (a0, b0), (a1, b1) = m.face_s(ln.id, 0), m.face_s(ln.id, t)
+            v.poly([m.pt(ln.id, a0, 0), m.pt(ln.id, b0, 0), m.pt(ln.id, b1, t),
+                    m.pt(ln.id, a1, t)], fill=one_fill or C_CIP, stroke='none')
+            faces.append(([m.pt(ln.id, a0, 0), m.pt(ln.id, b0, 0)], '#000', 0.9))
+            faces.append(([m.pt(ln.id, a1, t), m.pt(ln.id, b1, t)], '#000', 0.9))
+            (k0, _, _), (k1, _, _) = m.ends[ln.id]
+            if k0 != 'corner':
+                ends.append((m.pt(ln.id, a0, 0), m.pt(ln.id, a1, t)))
+            if k1 != 'corner':
+                ends.append((m.pt(ln.id, b0, 0), m.pt(ln.id, b1, t)))
             continue
         for pc in m.layout[course][ln.id]:
             for a, b in pc.cip:
@@ -637,6 +674,8 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
         rot = upright(g['h'])
         flag = run_flag(m, ln, course)
         col = C_CHANGE if ln.change and v.marks else '#0b3d91'
+        if ln.mat == 'CIP' and L < 12:   # a sharp CIP corner's leg: one corner label
+            continue
         if L < 100:     # short run: compact label, details in the table
             v.text(m.pt(ln.id, L / 2, -13 - sh), f'{ln.id} {fmt_fi(L)}', size=9,
                    rot=rot, fill=col, weight='bold', dy=3)
@@ -645,6 +684,17 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
                rot=rot, fill=col, weight='bold', dy=4)
         v.text(m.pt(ln.id, L / 2, -33 - sh), flag, size=9, rot=rot, dy=3,
                fill='#a33' if 'cut' in flag else '#555')
+    for e in m.chain if run_labels else ():
+        if isinstance(e, Corner) and e.id in m.geo and _cip_corner(m, e):
+            legs = [ln for ln in m.lines if ln.mat == 'CIP' and ln.id in _cip_corner(m, e)]
+            # outside the block run that leads into the corner, near its end:
+            # clear of the corner's own dimension / footing lines (S-101)
+            i = m.chain.index(e)
+            run = next(x for x in reversed(m.chain[:i]) if hasattr(x, 'mat') and x.mat != 'CIP')
+            gr = m.geo[run.id]
+            v.text(m.pt(run.id, gr['L'] - 26, -22),
+                   f'CIP corner (legs {fmt_fi(m.geo[legs[0].id]["L"])})', size=9,
+                   rot=upright(gr['h']), fill='#7a5200', weight='bold', dy=3)
     for e in m.chain if arc_labels else ():
         if isinstance(e, Arc):
             g = m.geo[e.id]

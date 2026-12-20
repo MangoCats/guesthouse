@@ -107,17 +107,25 @@ def room_face(m: Model, runs=SHOWER_FACE_RUNS, n_arc=12):
     return out
 
 
-def shower_edge(m: Model, fx):
-    """Curbless shower edge (Dec 20): from fx['edge_from'] (the barn door's N
-    jamb on the bath face of P-MB-N leg 2) square to that leg, across the
-    bath to the block finish face.  Returns ([wall end, jamb end], face index
-    of the hit, unit vector along the leg (toward the door))."""
+def _leg(fx):
     pid, leg = fx['edge_square_to']
     p = part_by_id(pid)
     a, b = p.pts[leg], p.pts[leg + 1]
     L = math.dist(a, b)
-    u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
-    nb = (u[1], -u[0])                                # into the bath
+    return p, leg, ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+
+
+def shower_edge(m: Model, fx):
+    """Curbless shower edge: from fx['edge_from'] (the barn door's N jamb on
+    the bath face of P-MB-N leg 2) across the bath to the block finish face.
+    Square to the leg, then turned clockwise about the jamb by fx['edge_rot']
+    of the way to plan E-W (Dec 20: 1/2, splitting the difference).  Returns
+    ([wall end, jamb end], face index of the hit, fall: the unit vector
+    square to the edge pointing into the shower, the floor's fall direction)."""
+    _p, _leg_i, u = _leg(fx)
+    a0 = math.atan2(-u[0], u[1])                      # square to the leg, into the bath
+    a = a0 + fx.get('edge_rot', 0.0) * ((math.pi - a0 + math.pi) % (2 * math.pi) - math.pi)
+    nb = (math.cos(a), math.sin(a))
     e = fx['edge_from']
     face = room_face(m)
     best = None
@@ -132,18 +140,18 @@ def shower_edge(m: Model, fx):
         if t > 0 and -1e-9 <= k <= 1 + 1e-9 and (best is None or t < best[0]):
             best = (t, i)
     t, i = best
-    return [add(e, nb, t), e], i, u
+    fall = (nb[1], -nb[0])                            # right of the W-going edge: N side
+    return [add(e, nb, t), e], i, fall
 
 
 def shower_ring(m: Model, fx, y_top):
     """Shower area outline: the edge, the block face back to y_top (the bath
     N wall face) and the leg 2 face from y_top down to the jamb."""
-    (w, e), i, u = shower_edge(m, fx)
+    (w, e), i, _fall = shower_edge(m, fx)
     face = room_face(m)
     path = [w] + [q for q in face[i + 1:] if q[1] < y_top]
     path.append((path[-1][0], y_top))
-    pid, leg = fx['edge_square_to']
-    p = part_by_id(pid)
+    p, leg, u = _leg(fx)
     q = add(p.pts[leg], (u[1], -u[0]), p.t / 2)
     path.append((q[0] + (y_top - q[1]) * u[0] / u[1], y_top))
     return path + [e]
@@ -264,6 +272,19 @@ def draw_fixture(v: Svg, m: Model, fx):
         for x in (-w / 4, w / 4):
             for y in (d * 0.3, d * 0.68):
                 circle(x, y, w * 0.13 if y < d / 2 else w * 0.11)
+    elif k == 'sink1':                # fabricated 1-bowl sink, drainboard on the right
+        bl, ex = fx.get('bowl', 18.0), 1.5               # bowl L-R; end / back rims
+        P(rect(-hw, 0, hw, d), sw=0.6)
+        Ln([(-hw, 1.5), (hw, 1.5)], sw=0.4)              # backsplash
+        x0 = -hw + ex
+        P(rrect(x0, 3, x0 + bl, 3 + bl, 1.5), sw=0.6)    # 18 x 18 bowl
+        circle(x0 + bl / 2, 3 + bl / 2, 1.3)             # 1-1/2" basket drain
+        for dx in (-4, 4):                               # 8" faucet centres
+            circle(x0 + bl / 2 + dx, 2.3, 0.6, sw=0.4)
+        for i in range(1, 6):                            # drainboard ribs
+            y = 3 + (d - 6) * i / 6
+            Ln([(x0 + bl + 2.5, y), (hw - ex - 1, y)], sw=0.3)
+        Ln([(x0 + bl + 1, 3), (x0 + bl + 1, d - 3)], sw=0.4)
     elif k == 'sink2':
         P(rect(-hw, 2, hw, d - 1), sw=0.6)
         bw = (w - 6) / 2

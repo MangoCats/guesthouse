@@ -1261,12 +1261,193 @@ other.
 - **Areas:** interior 812.8 -> 812.6 SF; exterior block face 901.8 -> 901.5
   SF. The footprint shrinks by about 0.2 SF, still inside RA-26-01.
 
+## 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen
+
+### Data service (D): hardwired link to the primary residence
+**Applied** on C-101 (D marker and legend), E-101 (conduit, enclosure DE,
+jacks J1-J3), P-101 (the stub beside the water entry) and S-101 (sleeve note).
+- **Route.** An underground conduit runs from the residence and enters
+  under the S2 footing **12" east of the water riser**, on the closet side
+  of the bath / bedroom wall. That wall is square to S2, so the conduit runs
+  straight under the slab, 12" off the wall's centreline, for about 14 ft.
+  At the bedroom notch it turns west and stubs up into the data enclosure
+  DE, in the first stud bay of the half bath / bedroom wall (P-HB-E). It
+  stays east of the wall, so it is clear of the shower recess and the
+  master bath drains.
+- **Conduit.** 1-1/2" Sch 40 PVC (1-1/4" is the minimum), 18" cover, long
+  sweeps (24"+ radius), at most 360 degrees of bends between DE and the
+  residence end. A 1-1/2" conduit holds the first Cat 6 cable, the future
+  solar link and two more cables of similar size at a fill that still
+  pulls easily. Keep it in its own conduit, away from the power feeder
+  (NEC 800.133), about 12" from the electric trench, and 12" from the water
+  line as drawn.
+- **Pull tape.** A footage-marked pull tape (mule tape) stays in the conduit
+  at all times, tied off at both ends. Every new cable is pulled in with a
+  fresh tape behind it, so a tape is always left in. A steel fish tape is
+  not left in conduits: it rusts and is costly. A tape does the same job.
+- **Now.**
+  - One outdoor / wet-location-rated Cat 6 cable (underground conduit is a
+    wet location, NEC 300.5(B)) from the residence to jack **J1** in DE.
+  - A second Cat 6 from **J2** in DE to **J3**, the office jack on the
+    office face of P-HALL-E under the ERV supply S-1. It runs up P-HB-E,
+    across the half bath soffit with the ERV supply, and down P-HALL-E,
+    about 10 ft plus the drops.
+  - The switch / WiFi router sits on a shelf on or beside DE and patches J1
+    and J2.
+  - DE is a 14" plastic structured-media enclosure. Plastic lets WiFi
+    through; a metal can blocks it. It has a receptacle on circuit 25
+    inside.
+  - Keep the shelf under 8" deep: the bedroom door parks in the notch when
+    it is open. Fit a door stop.
+  - "Cat 6e" is a marketing name, not a TIA category: specify Cat 6, or
+    Cat 6A for 10 Gb.
+- **Lightning and ground potential.** A copper data cable between two
+  buildings can carry surges. Put an Ethernet surge protector, bonded to
+  each building's grounding electrode system, at each end. Alternatively,
+  pull a fiber pair with media converters, which avoids the issue.
+- **Future solar link.** The ADU is fed as a feeder from the residence
+  (E-101), so ADU-roof PV already serves the residence's loads before
+  anything reaches JEA. Preventing back-feed is an export-limiting /
+  non-export control: a current sensor at the residence's service sends a
+  signal to the ADU inverter(s), a listed Power Control System (NEC 705.13).
+  The data conduit carries that signal cable or network link.
+  - JEA's interconnection rules still apply to any grid-parallel inverter,
+    including non-export systems. Confirm the application path with JEA
+    before buying equipment.
+  - Power conductors never share this conduit.
+- **Spare.** Room for two more cables of the same size.
+
+### X-3: south elevation of the notch, future screen wall (reference)
+**Applied** (new sheet X-3, `gen_notch.py`).
+- **Beam** (`titleblock.notch_beam`, also on S-201):
+  - Aluminum, about 10" deep (EOR to size), 4" in from the S block face.
+  - 8'-7 5/16" from the office SE block corner to the BD block face; it
+    bears in the walls.
+  - Top = the roof bearing plane, 8'-0 1/2" AFF; underside 7'-2 1/2" AFF,
+    which is 7'-6 1/2" above the notch landing (4" below FF).
+  - The 12" roof eave hides the top 3" of the beam in elevation.
+- **Clear width** between the stucco faces at the beam line: 8'-2 1/8".
+- **Screen door:** 36" x 6'-8", centred, with **2'-7 1/16"** from each side
+  of the door to the stucco face (the visible beam ends).
+- **Above the door:** the head-to-beam transom is 10 1/2".
+- **Frame:** posts scribed to the angled BD face, a 2'-0" kick rail and kick
+  panel, and screen transom.
+- **Permit:** this is a potential future addition, outside the permit scope.
+  If built, it is its own permit (FBC-B 2002.4 screen enclosures; wind loads
+  per ASCE 7 at the site Vult).
+
+### Interior wall moves (A-101 and every plan)
+**Applied.** Walls moved without rotating:
+- **Closet / bedroom wall (P-CLO):** moved 3/8" toward the living room, so
+  the closet is 2'-4" deep.
+- **Bedroom / living wall (P-LV-BR):** moved 3/8" toward the living room, so
+  the bedroom stays 11'-8" deep. The living room is 28'-8 3/4" x 17'-3 5/8".
+- **Bedroom / master bath wall (the bath / bedroom leg of P-MB-N):** moved
+  3/8" into the bath, so the bedroom is **13'-0"** wide. The barn door,
+  closet front and closet doors follow.
+- **Master bath toilet:** set back to a normal **12" rough-in** from the
+  finished flat S2 face, with the tank about 1" off the wall
+  (`MB_TOILET_GAP`).
+
+### A6: sharp cast-in-place corner instead of the R24 arc
+**Applied.**
+- **Block:** S2 and BD each run one more 8" module into the corner: S2 is
+  16'-8" and BD is 7'-4".
+- **Corner:** a poured, sharp corner with legs 0'-8 3/8" each side joins
+  them (labelled on A-101 / A-102 / S-101). The interior angle is about 111
+  degrees.
+  - Form it with plywood and chamfer strip, or leave it sharp under the
+    stucco.
+  - Lap the bond-beam steel through the corner and grout the two end cells
+    with it.
+- **Footprint:** about +0.4 SF (925.7 SF to stucco), still within RA-26-01.
+- **Other effects:**
+  - The roof keeps six eave corners.
+  - The ERV exhaust hood keeps its position on the ground.
+  - The W3-MB window and the corner stake (K13, now on the S2 face 8" past
+    the old tangent) are updated.
+
+### A-501: shower edge rotated 15 degrees, with the fall square to it
+**Applied** to A-501 and every plan that shows the shower (X-1 and the
+P / M / E plans).
+- **Rotation:** the edge pivots on its point at the barn door's N jamb (the
+  bath face of the bath / bedroom wall). It turns clockwise by half of the
+  turn that would make it plan E-W: from square to the wall (30 degrees off
+  E-W) to **15 degrees off E-W**.
+- **Where it lands:** the W end now meets the **flat NE wall**, 5/8" above
+  the start of the A7 curve. Before, it met BD about 3" past the curve.
+- **Fall:** one plane, 5/16"/ft, **square to the new edge**, heading 15
+  degrees W of plan N (before, parallel to the wall).
+- **Trench:** it stays put; its grate now falls W from **1"** below FF at
+  the E end to **1-5/16"** at the W end, 5/16" over 43" (before, 9/16"). The
+  outlet stays at the W end.
+- **Shower depth** from the N wall face at the W side is 4'-10" (before
+  6'-1"). Along the bath / bedroom wall it is unchanged, because the pivot
+  is at the jamb.
+
+| | Previous: edge square to the wall, fall along it | Now: edge 15 degrees off E-W, fall square to it |
+|---|---|---|
+| Where the W end lands | on BD past the A7 curve: the sloped floor and the membrane turn-up wrapped the curved corner | on the flat NE wall: a straight wall-to-edge junction; the curved corner stays flat, dry floor at FF 0 |
+| Sloped area / recess | larger (to 6'-1" at the W side) | smaller (to 4'-10"): less recess, topping and membrane; more flat floor by the toilet and lav |
+| Depth | grate 1-1/16" to 1-5/8" | grate 1" to 1-5/16": about 5/16" shallower at the W end, an easier 4" minimum slab under the recess |
+| Trench body | set sloped 9/16" over 43" | 5/16" over 43": closer to level, easier on drains that limit body slope |
+| Lav | front corner about 1" over the edge | clear of the shower; splash toward the lav lands on flat floor (no drainage there), so aim the head N-S |
+| At the jamb | square corner (90 degrees): simple sawcut and edge strip | 75-degree acute corner on the shower side: fit the metal edge strip; an unprotected acute corner chips more easily |
+| Layout | screed rails parallel to the wall | screed rails at 15 degrees to the walls: one more layout line |
+| Fall at the door wall | parallel to the wall | about 15 degrees into the wall: water near the wall runs along it to the trench. The wall N of the jamb is solid, and the door opening stays upslope, outside the shower |
+| Membrane | turn-up around the curve | turn-up ends at the NE / A7 tangent: detail the termination at the tangent |
+
+On balance the new orientation is simpler to build and shallower. The cost
+is a smaller wet area and the acute corner at the jamb.
+
+### P-101: HB-1 and the kitchen drop
+**Applied.**
+- **HB-1** is at W s 27'-8", the middle of the first full 8" module whose
+  inside face is entirely north of the WH wall's WH-room face. It is fed
+  inside the WH room.
+- **Kitchen:** one H and one C drop just S of W3-K (s 17'-0"). Flex
+  connectors run along the wall to the sink, the DW (H) and the ice maker
+  (C). The three separate drops are gone.
+
+### Kitchen sink: Advance Tabco FS-1-1818-24R
+**Applied** (`sink1` in gen_furnish / design.py):
+- **Unit:** 45" x 24", one 18 x 18 x 14 bowl at the S (left) end, 24" right
+  drainboard, 8-1/2" backsplash, 8" faucet centres, 1-1/2" basket drain, on
+  its own legs (43" to the top of the splash).
+- **Layout** (W wall s): DW 15'-4 1/2" to 17'-4 1/2", sink 17'-4 1/2" to
+  21'-1 1/2" (under W3-K), range 21'-1 1/2" to 23'-7 1/2". The range moved
+  7 1/2" N, so the hood duct jogs 2'-6" S to the existing range-vent
+  sleeve.
+- **Rim height:** the maker doesn't state the bowl rim height. Check it
+  against the counter and the window sill.
+
+### M-102: why the office head moved, and back over the door
+- **Why it moved:** the head had moved off the office door centre (to s
+  7'-6") in the earlier round only to make room for the smoke alarm by the
+  door. There was no other reason.
+- **Now:** it is **back over the office door centre**, and the office smoke
+  alarm went high on the W block wall instead: within 36" of the ceiling's
+  high side, at least 36" from the head.
+- **Why over doors:** heads are centred over doors on purpose. Filters and
+  service are reached from a clear floor, never over furniture, and the
+  door wall rarely gets tall furniture.
+
+### Half bath door
+Hinged on the W (sink) side, still swinging into the kitchen. The wider
+swing it needed is dropped, so only D1 keeps one.
+
+### M-101 / E-102: bedroom E-wall cove
+A larger cove, 10" deep x 9" tall with its top 1' below the ceiling, runs
+along the bedroom E wall between the living and closet walls. It carries
+the 5" insulated ERV supply (S-2 in its front face) and a continuation of
+strip **e**, switched with e. See the E-102 cove details.
+
 ## Open items (for the EOR / architect)
 
 - Vult, exposure, debris region; window and door DPs (A-601). W1 OXXO impact
   approval at its size; W2-LV fixed-lite approval at the DP.
 - Innova roof engineering: spans, splines, uplift; the aluminum notch beam
-  (not yet drawn).
+  (S-201, X-3: EOR to size it and its bearing pockets).
 - Thermal barrier under the MgO face (NFPA 275 listing or gypsum).
 - Bearing-wall thickened slab and headers (S-101); footing and stem per the
   geotech (presumptive 1,500 psf).
@@ -1296,3 +1477,6 @@ other.
   impervious area are still needed. Wall section (A-301), S-001 notes and
   S-501 details, the G-002 product approval list and energy forms are still
   to come.
+- Data conduit (E-101): JEA interconnection path for the future non-export
+  solar link; surge protection or fiber between the buildings.
+- Sharp CIP corner at A6: forming and bond-beam lap (EOR).

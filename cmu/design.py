@@ -137,6 +137,14 @@ START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north
 A6_SWEEP = 68.61596050941358     # was 75
 A7_SWEEP = 120.0 - A6_SWEEP
 BD_LEN = fi(6, 8)                # 10 modules; 6'-11 5/16" in the PDF
+# Dec 20 (owner): the A6 R24 curve -> a sharp cast-in-place corner.  S2 and BD
+# keep their lines; each runs on to the intersection of the two exterior
+# faces (A6's tangent length T past the old tangent points).  The block in
+# each goes A6_BLOCK (8", one module) further; the rest of T on each side is
+# a CIP leg poured with the corner (the corner itself turns A6_SWEEP).
+A6_T = 24 * math.tan(math.radians(A6_SWEEP / 2))     # 16.38": old tangent -> corner
+A6_BLOCK = 8.0
+A6_CIP = A6_T - A6_BLOCK                             # 8.38" CIP leg each side
 NE_LEN = 41.34394070793499       # 3'-5 3/8": K18 (A7 tangent) -> K19 (y 88)
 
 # office E wall exterior face (x): 3/8" W of the 8" module (Dec 20, owner):
@@ -171,11 +179,15 @@ CHAIN = [
     Line('E', SOLVE, 'East wall (living / bedroom)'),
     Corner('C_SE', 'R', name='SE corner (bedroom) - stake reference'),
     Line('S2', SOLVE, 'South-east wall (bedroom / closet)'),
-    Arc('A6', 24, A6_SWEEP, 'R', 'Master bath south curve',
-        change='R20 75 deg -> R24 (48"/32" tube forms), sweep to suit'),
-    Line('BD', BD_LEN, 'Master bath diagonal',
+    Line('S2C', A6_CIP, 'S2 CIP leg at the master bath S corner', mat='CIP',
+         change='new: A6 R24 curve -> sharp CIP corner (S2 block +8")'),
+    Corner('C_A6', 'R', angle=A6_SWEEP, name='Master bath S corner (CIP, sharp)'),
+    Line('BDC', A6_CIP, 'BD CIP leg at the master bath S corner', mat='CIP',
+         change='new: A6 R24 curve -> sharp CIP corner (BD block +8")'),
+    Line('BD', BD_LEN + A6_BLOCK, 'Master bath diagonal',
          change='6\'-11 5/16" at 45 deg -> 6\'-8" (10 modules) at 141.4 deg (6.4 deg off 45): '
-                'A6 / A7 R24 with NE 8" west; window and 40" block at the A7 end'),
+                'A6 / A7 R24 with NE 8" west; window and 40" block at the A7 end; '
+                '+8" block into the sharp CIP S corner (Dec 20): 7\'-4"'),
     Arc('A7', 24, A7_SWEEP, 'R', 'Master bath north curve',
         change='R20 45 deg -> R24 (48"/32" tube forms), sweep to suit'),
     Line('NE', NE_LEN, 'Notch east wall (outdoor shower)',
@@ -260,8 +272,8 @@ OPENINGS = [
             change='8\'-0 1/2" -> 7\'-4" from bedroom window'),
     Opening('W3-MB', 'BD', 'end', fi(3, 4), fi(2, 8), sill=40, head=80,
             label='W3 master bath',
-            change='RO 3\'-0" -> 2\'-8"; 40" block to the N curve, 8" block + '
-                   '0.32" CIP to the S curve'),
+            change='RO 3\'-0" -> 2\'-8"; 40" block to the N curve, 16" block + '
+                   'the CIP leg to the sharp S corner'),
     Opening('D2-OE', 'OE', 'end', fi(3, 4), fi(2, 8), kind='door', sill=0, head=80,
             label='D2 office E', hand='RH', swing='out', leaf=fi(2, 6),
             note='30" door in the old W3 2\'-8" RO; opens into the notch, '
@@ -285,7 +297,7 @@ OPENINGS = [
             change='new'),
     # exhaust: the first block centre SW of the S2 midpoint at >= 10'-0"
     # (plan) from ERV-IN, FBC-R M1504.3 (s 120 of 192: 10'-2" from ERV-IN)
-    Opening('ERV-OUT', 'S2', 'center', 24, 6, kind='penetration',
+    Opening('ERV-OUT', 'S2', 'center', 24 - A6_BLOCK / 2, 6, kind='penetration',
             label='ERV exhaust', note='centred on a block, 2\'-0" SW of the S2 '
                                       'midpoint: >= 10\'-0" from ERV-IN; size TBD',
             change='new; moved 24" SW for the 10\' intake separation'),
@@ -298,10 +310,11 @@ OPENINGS = [
     # (s 280-304, sill 104") by 3'-0" (FBC-R M1504.3): s 236-242 (38" from
     # HW4's S jamb), course 16 (120-128" AFF, 40" over W3-K's head): a 6"
     # sleeve cast in the tie beam (block tops out at 120" here; EOR).  The
-    # hood duct rises behind the range and jogs 22" S to it.
+    # hood duct rises behind the range and jogs 2'-6" S to it (range at s
+    # 268.5 since Dec 20 (2)).
     Opening('RANGE-VENT', 'W', 'start', 236, 6, kind='penetration',
             course=16, note='6" sleeve cast in the tie beam, 3\'-0" clear of '
-                            'W3-K and HW4 (both operable); hood duct jogs 22" S',
+                            'W3-K and HW4 (both operable); hood duct jogs 2\'-6" S',
             change='new; raised to course 16 and 22" S (Dec 19)'),
 ]
 
@@ -336,10 +349,6 @@ KIT_Y = 149.25                       # kitchen / laundry N wall
 # rough opening is DOOR_RO_EXTRA wider (3/4" each side).
 TOILET_D = 28.0                      # elongated toilet, tank back to bowl front
 DOOR_RO_EXTRA = 1.5
-# office mini-split head centre on P-OFF-N: at its E end, 6" off the half bath
-# wall (s 0-119.5), clear of the T-1 transfer grille at the W end; the office
-# smoke alarm goes W of the door, >= 36" from it (NFPA 72)
-OFFICE_HEAD_S = 90.0
 # laundry / half bath wall (Dec 20 owner): its laundry / office face flush
 # with the office's E wall finish (OE inside face less the skim coat)
 HALL_X = OE_X - WALL_T - INT_SKIM + T6 / 2
@@ -351,11 +360,29 @@ HB_DOOR = (HB_DOOR_RO_E - DOOR_RO_EXTRA / 2 - W_IN - 37, HB_DOOR_RO_E - DOOR_RO_
 # laundry doors: measured from the partitions' W ends (the W block face);
 # + DT keeps them where they were with the 8" wall
 LAUNDRY_DOOR = (41.5 + DT, 78.5 + DT)
+# office mini-split head centre on P-OFF-N (Dec 20 (2), owner): back over the
+# office / laundry door's centre.  Heads sit centred over doors: clear access
+# for filters and service, nothing furnished under them.  (Dec 19 had moved it
+# to s 90 only to fit the smoke alarm by the door; the alarm now goes high on
+# the W wall, within 3'-0" of the high side, >= 36" from the head.)
+OFFICE_HEAD_S = (LAUNDRY_DOOR[0] + LAUNDRY_DOOR[1]) / 2
 # master bath N wall (half bath / master bath): 107.75 -> 108.75 (Dec 19,
 # 1" north).  The bath / bedroom leg keeps its line (60 deg off plan E,
 # parallel to E) and its barn door keeps its place on the ground.
 MB_Y = 108.75
-_L2A, _L2B = (251.557, 107.75), (316.362, -4.452)     # bath / bedroom leg line
+# Dec 20 (owner): bedroom 13'-0" wide finish to finish: the bath / bedroom leg
+# moves BR_W_SHIFT toward the bath, square to itself (rotation kept; its barn
+# door moves with it).  Closet 2'-4" deep: the closet front moves CLO_SHIFT
+# toward the bedroom, and the living / bedroom wall the same, so the bedroom
+# keeps 11'-8" (rotations kept).
+BR_W_SHIFT = 156.0 - 155.62598771414454
+CLO_SHIFT = 28.0 - 27.62469445581978
+_C30, _S30 = math.cos(math.radians(30)), math.sin(math.radians(30))
+_TO_BATH = (-_C30, -_S30)                             # square to the leg
+_TO_LV = (-_S30, _C30)                                # square to P-LV-BR / P-CLO
+_L2A, _L2B = ((251.557 + _TO_BATH[0] * BR_W_SHIFT, 107.75 + _TO_BATH[1] * BR_W_SHIFT),
+              (316.362 + _TO_BATH[0] * BR_W_SHIFT, -4.452 + _TO_BATH[1] * BR_W_SHIFT))
+# bath / bedroom leg line
 # (_L2B: the S2 inside face at 8"; the leg runs on DT to the 7-5/8" face)
 _L2L = math.dist(_L2A, _L2B)
 _L2U = ((_L2B[0] - _L2A[0]) / _L2L, (_L2B[1] - _L2A[1]) / _L2L)
@@ -364,7 +391,10 @@ MB_CORNER = (_L2A[0] + _L2U[0] * _L2T, MB_Y)
 MB_DOOR = (47.773 - _L2T, 84.773 - _L2T)              # barn door, from MB_CORNER
 # living / bedroom wall: start and direction (30 deg).  The kitchen wall runs
 # east until its living (north) face meets this wall's living face.
-LV_P0, LV_U = (232.817, 149.618), (math.cos(math.radians(30)), math.sin(math.radians(30)))
+LV_U = (_C30, _S30)
+# moved CLO_SHIFT square to itself, then slid along itself back to y 149.618
+LV_P0 = (232.817 + _TO_LV[0] * CLO_SHIFT - LV_U[0] * _TO_LV[1] * CLO_SHIFT / LV_U[1],
+         149.618)
 _lam = (KIT_Y + T6 / 2 - (LV_P0[1] + LV_U[0] * T6 / 2)) / LV_U[1]
 KIT_E = LV_P0[0] - LV_U[1] * T6 / 2 + LV_U[0] * _lam
 # master bath stub: bath face flush with the NE wall's skim face (x 208)
@@ -387,13 +417,17 @@ PARTITIONS = [
                                      'the NE inside face, x 208); N leg longer, '
                                      'bath/bedroom leg and its door unmoved; ends at '
                                      'the S2 interior face'),
-    Partition('P-LV-BR', [LV_P0, (366.041 + LV_U[0] * DT, 226.532 + LV_U[1] * DT)], T6,
+    Partition('P-LV-BR', [LV_P0, (366.041 + LV_U[0] * DT + _TO_LV[0] * CLO_SHIFT,
+                              226.532 + LV_U[1] * DT + _TO_LV[1] * CLO_SHIFT)], T6,
               doors=[(4.30, 41.30)], note='living / bedroom'),
     # (its W end on the bath wall's bedroom plywood face, doors centred)
-    Partition('P-CLO', [(438.810 + LV_U[0] * DT, 100.535 + LV_U[1] * DT),
-                        (303.882 + 0.5 * math.cos(math.radians(30)),
-                         22.643 + 0.5 * math.sin(math.radians(30)))], T4,
-              doors=[(11.15 + DT / 2, 72.15 + DT / 2), (83.15 + DT / 2, 144.15 + DT / 2)],
+    Partition('P-CLO', [(438.810 + LV_U[0] * DT + _TO_LV[0] * CLO_SHIFT,
+                         100.535 + LV_U[1] * DT + _TO_LV[1] * CLO_SHIFT),
+                        (303.882 + 0.5 * _C30 + _TO_LV[0] * CLO_SHIFT + _TO_BATH[0] * BR_W_SHIFT,
+                         22.643 + 0.5 * _S30 + _TO_LV[1] * CLO_SHIFT + _TO_BATH[1] * BR_W_SHIFT)],
+              T4,
+              doors=[(11.15 + DT / 2 + BR_W_SHIFT / 2, 72.15 + DT / 2 + BR_W_SHIFT / 2),
+                     (83.15 + DT / 2 + BR_W_SHIFT / 2, 144.15 + DT / 2 + BR_W_SHIFT / 2)],
               status='changed',
               note='bedroom closet front; follows S2 and E (N 12\'-8" moved them), '
                    'doors centered'),
@@ -421,7 +455,7 @@ BEARING_FTG_W, BEARING_FTG_D = 16.0, 12.0
 # room-side faces of two partition legs (partition id, leg index along pts).
 # Angular dimensions (arc sweep) on the course 1 / 2 plans: (arc id,
 # dimension-arc radius past the exterior block face).
-ANGLE_DIMS = (('A5', 22), ('A6', 22), ('A7', 9))
+ANGLE_DIMS = (('A5', 22), ('A7', 9))
 
 # Temporarily off (Dec 18): restore by assigning TEMP_CIRCLES = MB_TURNING_CIRCLE.
 MB_TURNING_CIRCLE = [
@@ -509,12 +543,13 @@ SOFA_AT = (SOFA_BACK[0] + math.cos(math.radians(30)) * SOFA_D / 2,
            SOFA_BACK[1] + math.sin(math.radians(30)) * SOFA_D / 2)
 # master bath toilet: s along S2 (its centreline 18" from the bath face of
 # P-MB-N leg 2) and the gap behind it (back of tank to the S2 skim face)
-MB_TOILET_S = 188.0
+MB_TOILET_S = 188.0 + BR_W_SHIFT      # follows the bath / closet leg (Dec 20)
 # shower edge end: on the bath face of the bath / bedroom leg, flush with the
 # barn door opening's N jamb (Dec 19; was 3" short of it)
 SHOWER_END = (MB_CORNER[0] + _L2U[0] * MB_DOOR[0] + _L2U[1] * T6 / 2,
               MB_CORNER[1] + _L2U[1] * MB_DOOR[0] - _L2U[0] * T6 / 2)
-MB_TOILET_GAP = 2.0 + 1 / 16
+MB_TOILET_GAP = 1.0     # Dec 20: S corner now sharp: normal 1" tank-to-wall (12" rough-in)
+KIT_DW_S, KIT_SINK_S, KIT_RANGE_S = 196.5, 231.0, 268.5   # W run s (centres)
 FIXTURES = [
     # kitchen (A700's kitchen is also 14'-0" N-S: same fit, from the west
     # block face, the 3.5" furring wall P-KIT-W being gone)
@@ -525,9 +560,13 @@ FIXTURES = [
     dict(kind='worktable', at=('xy', W_IN + INT_SKIM + 15, 301.5), face=0, w=36, d=30,
          label='SS TABLE'),
     dict(kind='ref', at=('run', 'W', 168), w=30, d=27, label='REF'),
-    dict(kind='dw', at=('run', 'W', 199.5), w=24, d=24, label='DW'),
-    dict(kind='sink2', at=('run', 'W', 228), w=33, d=24),   # on the W3 kitchen window
-    dict(kind='range', at=('run', 'W', 261), w=30, d=25),
+    # Dec 20 (2): DW 24 + sink 45 + range 30 fill the 99" counter (s 184.5-283.5).
+    # Sink: fabricated 1-compartment, 24" right drainboard (Advance Tabco
+    # FS-1-1818-24R: 45 x 24, 18 x 18 x 14 bowl at the S / left end, 8"
+    # faucet centres, 8-1/2" backsplash, SS legs); bowl and drainboard under W3-K
+    dict(kind='dw', at=('run', 'W', KIT_DW_S), w=24, d=24, label='DW'),
+    dict(kind='sink1', at=('run', 'W', KIT_SINK_S), w=45, d=24, bowl=18.0),
+    dict(kind='range', at=('run', 'W', KIT_RANGE_S), w=30, d=25),
     # 44" round table (was A700's 72 x 42 island + 3 stools), same centre;
     # 4 chairs (18" W x 20" D) NE / NW / SW / SE, seat front 4" under the top
     dict(kind='table', at=('xy', *KIT_TABLE), face=0, w=KIT_TABLE_D, d=KIT_TABLE_D),
@@ -594,14 +633,16 @@ FIXTURES = [
     # face to the bath / bedroom wall, as A700), lav on BD's 40" pier,
     # toilet on S2: centre 18" from the bath face of the bath / closet wall
     # (P-MB-N leg 2), held MB_TOILET_GAP off the S2 finish face so its back
-    # SW corner clears the A6 curve by 1" (cmu/NOTES.md)
+    # tank 1" off the wall (12" rough-in): the S corner is sharp now (Dec 20)
     # drain: 3" wide trench unit, 3" south of the bath N wall face (y 105:
     # P-MB-N leg 1), from the NE face (x 208) to the bath face of the bath /
     # bedroom wall (P-MB-N leg 2, side R) at the trench's north edge
     # edge (Dec 20): square to the bath / bedroom leg from the barn door's N
     # jamb, across to the block face (lands on BD just past the A7 curve);
     # the floor is one plane falling parallel to that leg to the trench
-    dict(kind='shower', edge_from=SHOWER_END, edge_square_to=('P-MB-N', 2),
+    # Dec 20 (2): edge turned clockwise about the jamb half way to plan E-W
+    # (edge_rot 0.5); the floor falls square to the turned edge
+    dict(kind='shower', edge_from=SHOWER_END, edge_square_to=('P-MB-N', 2), edge_rot=0.5,
          trench=dict(north=MB_Y - T6 / 2, off=3.0, w=3.0, west=NE_IN + INT_SKIM,
                      east=('P-MB-N', 2, 'R')),
          label='SHOWER', label_at=(234, 78)),
@@ -622,11 +663,13 @@ FIXTURES = [
 # A-104: dashed continuation of a door's swing arc past 90 deg (degrees
 # beyond open-square), to show a wide opening.  Key: an exterior door
 # Opening id, or (partition, door index) of a DOOR_SWINGS entry
-WIDE_SWINGS = {'D1': 45, ('P-KIT-S', 1): 45}     # entry; half bath
+# (half bath: hinged W since Dec 20 (2); the kitchen counter W of it stops the
+# leaf at 90 deg, so no wide swing)
+WIDE_SWINGS = {'D1': 45}                          # entry
 
 DOOR_SWINGS = [
     dict(part='P-KIT-S', door=0, hinge=0, side='L'),      # laundry: into kitchen
-    dict(part='P-KIT-S', door=1, hinge=1, side='L'),      # half bath: into kitchen
+    dict(part='P-KIT-S', door=1, hinge=0, side='L'),      # half bath: W (sink) hinge, into kitchen
     dict(part='P-OFF-N', door=0, hinge=1, side='L'),      # office: east hinge, into laundry
     dict(part='P-LV-BR', door=0, hinge=1, side='R'),      # bedroom: into bedroom, hinged E
     dict(part='P-CLO', door=0, hinge='pair', side='R'),   # closet: pairs into bedroom

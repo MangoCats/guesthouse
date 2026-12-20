@@ -40,6 +40,7 @@ SITE_W_FT = 25.5                # nearest stucco to the 275.08' line
 BLUE = (0, 0, 0.6)              # proposed work
 RED = (0.75, 0, 0)
 GREEN = (0, 0.45, 0)
+INDIGO = (0.25, 0.32, 0.71)      # data (E-101)
 
 
 def _unit(a, b):
@@ -340,6 +341,7 @@ def write_site_plan(m, doc, sheet_of):
             (BLUE, 1.4, None, 'proposed ADU, stucco face'),
             ((0.3, 0.3, 0.3), 0.5, None, 'CMU wall (block face to inside face)'),
             (GREEN, 1.2, '[4 2] 0', 'W: water service entry (underground, from the residence)'),
+            (INDIGO, 1.2, '[4 2] 0', 'D: data conduit to the residence, 12" E of W (E-101)'),
             (RED, 1.2, '[4 2] 0', 'E: electric service entry (underground trench)'),
             (BLUE, 0.6, None, 'ODU-1..3 mini-split outdoor units on pads (M-102)'),
             (RED, 0.8, '[4 3] 0', 'limit of the enlarged view'))):
@@ -439,13 +441,16 @@ def _marker(pen, v, p, out, tag, col):
 
 
 def _utilities(pen, v, m, P):
-    """Water (S2) and electric (E) service entries, ODUs on E."""
+    """Water + data (S2) and electric (E) service entries, ODUs on E."""
     env = d.INSUL_T + d.STUCCO_T
     # water: the P-MB-N bath / bedroom leg meets S2
     g = m.geo['S2']
     px = d._L2B
     s_w = (px[0] - g['p0'][0]) * g['u'][0] + (px[1] - g['p0'][1]) * g['u'][1]
     _marker(pen, v, P(m.pt('S2', s_w, -env)), P(m.pt('S2', s_w, -env - 40)), 'W', GREEN)
+    # data: 12" E of the water (S2 runs E -> W), stub splayed E to clear W's tag
+    s_d = s_w - gs.DATA_EAST
+    _marker(pen, v, P(m.pt('S2', s_d, -env)), P(m.pt('S2', s_d - 30, -env - 40)), 'D', INDIGO)
     # electric: P-LV-BR meets E
     e = m.geo['E']
     B = gs.gf.part_by_id('P-LV-BR').pts[1]

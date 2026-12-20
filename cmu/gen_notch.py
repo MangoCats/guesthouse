@@ -1,0 +1,275 @@
+"""X-3 (reference): south elevation of the exterior notch with a potential
+future screen wall and a 36" screen door under the planned aluminum beam
+(titleblock.notch_beam), plus a key plan.
+
+The beam runs due plan east from the office's SE block corner, 4" in from
+the S wall's block face, to the master bath block face (BD).  Its top is the
+roof bearing plane there (Model.tie_top); its depth is NOTCH_BEAM_D (about
+10", EOR to size).  The screen wall stands under the beam, between the two
+stucco faces; the door is centred in that clear width.  Heights from FF; the
+notch landing is NOTCH_LANDING below FF (C-101 GRADES).
+
+Run from gen_cmu.py via titleblock.write_set; plan inches, page points.
+"""
+import math
+
+import fitz
+
+import design as d
+import gen_cmu
+import gen_sheets as gs
+import gen_site
+import titleblock as tb
+from cmu_model import fmt_fi
+from titleblock import BLACK, U
+
+NOTCH_BEAM_D = 10.0          # aluminum beam depth (planned, ~10"; EOR)
+NOTCH_BEAM_W = 4.0           # its width in plan (drawn)
+NOTCH_LANDING = 4.0          # notch landing below FF
+SCREEN_DOOR_W = 36.0         # screen door leaf
+SCREEN_DOOR_H = 80.0         # 6'-8" leaf, from the landing
+SCREEN_POST = 2.0            # aluminum frame members (2x2 posts / rails, drawn)
+KICK_H = 24.0                # kick rail top above the landing (side panels)
+ELEV_SCALE, KEY_SCALE = 16, 36
+
+C_STUC = (0.94, 0.91, 0.84)
+C_BEYOND = (0.90, 0.90, 0.90)
+C_ALU = (0.70, 0.74, 0.80)
+C_SCREEN = (0.88, 0.93, 0.97)
+C_ROOFC = (0.55, 0.55, 0.58)
+C_DIM = (0, 0, 0.6)
+ENV = d.INSUL_T + d.STUCCO_T
+
+
+def screen_facts(m):
+    """Plan / height facts for the screen wall under the notch beam."""
+    (bx0, by), (bx1, _) = tb.notch_beam(m)
+    ring = gen_cmu.offset_outline(m, -ENV)
+    xs = sorted(x for x in _cross_x(ring, by) if bx0 - 12 < x < bx1 + 12)
+    sw, se = xs[0], xs[-1]                      # stucco faces at the beam line
+    clear = se - sw
+    xc = (sw + se) / 2
+    door = (xc - SCREEN_DOOR_W / 2, xc + SCREEN_DOOR_W / 2)
+    top = m.tie_top((xc, by))                   # beam top = roof bearing plane
+    us = top - NOTCH_BEAM_D
+    return dict(beam=((bx0, by), (bx1, by)), sw=sw, se=se, clear=clear, xc=xc,
+                door=door, side=(door[0] - sw, se - door[1]), top=top, us=us,
+                landing=-NOTCH_LANDING, clear_h=us + NOTCH_LANDING,
+                transom=us - (SCREEN_DOOR_H - NOTCH_LANDING),
+                beam_len=bx1 - bx0)
+
+
+def _cross_x(ring, y):
+    out = []
+    for i in range(len(ring)):
+        a, b = ring[i], ring[(i + 1) % len(ring)]
+        if (a[1] - y) * (b[1] - y) <= 0 and a[1] != b[1]:
+            out.append(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]))
+    return out
+
+
+def write_notch_screen(m, doc, sheet_of='Reference'):
+    """Append X-3; returns the sheet dict."""
+    fx = screen_facts(m)
+    sw, se, (dx0, dx1) = fx['sw'], fx['se'], fx['door']
+    top, us, zl = fx['top'], fx['us'], fx['landing']
+    zh = zl + SCREEN_DOOR_H                       # door head
+    eave_y = -ENV - d.ROOF_OVERHANG               # eave line, straight across the notch
+    z_eave = m.tie_top((fx['xc'], eave_y))        # panel underside at the eave
+    z_fas = z_eave + d.ROOF_PANEL
+    sh = tb.new_sheet(doc, dict(
+        gs.fields('X-3', sheet_of, 'NOTCH: FUTURE SCREEN WALL',
+                  'S elevation under the aluminum beam',
+                  scale=f'1:{ELEV_SCALE}, 1:{KEY_SCALE} on ANSI C'),
+        file='cmu/gen_notch.py'), notes=[
+        ('STATUS', ['Reference only: a POTENTIAL future screen wall closing the notch '
+                    'under the planned aluminum beam. Not in the permit scope; if '
+                    'added, it is its own permit (FBC-B 2002.4 screen enclosure, wind '
+                    'loads per ASCE 7 at the site Vult).']),
+        ('BEAM', [f'Aluminum, about {NOTCH_BEAM_D:g}" deep (EOR sizes it and its '
+                  f'bearing), due plan E from the office SE block corner to the BD '
+                  f'block face, {fmt_fi(fx["beam_len"])} block face to block face, 4" '
+                  'in from the S block face; shown on S-201.',
+                  f'Top = roof bearing plane, {fmt_fi(top)} AFF; underside '
+                  f'{fmt_fi(us)} AFF, {fmt_fi(fx["clear_h"])} above the landing.']),
+        ('SCREEN WALL', [f'Aluminum frame ({SCREEN_POST:g}" members drawn): posts '
+                         'against the stucco (sealed, scribed to the angled BD face), '
+                         f'door jamb posts, a header at the {fmt_fi(SCREEN_DOOR_H)} door '
+                         f'head, a kick rail {fmt_fi(KICK_H)} up with a solid kick panel '
+                         'below, screen transom over the header. Fiberglass or '
+                         'no-see-um mesh; removable spline panels ease storm prep.']),
+        ('DOOR', [f'{SCREEN_DOOR_W:g}" x {fmt_fi(SCREEN_DOOR_H)} aluminum screen door, '
+                  'centred in the clear width between the stucco faces; swings out '
+                  '(drawn hinged W), closer, latch; hand to suit.']),
+        ('LANDING', [f'Notch landing about {NOTCH_LANDING:g}" below FF, sloping 1/4" '
+                     'per foot S (out of the notch); the bottom rail follows it.'])])
+    page, pen, dr = sh['page'], sh['pen'], sh['draw']
+    g = 14 * U
+
+    # ---- elevation, 1:12: plan x across, z up -------------------------------
+    k = 72 / ELEV_SCALE
+    xl, xr = sw - 24, se + 24                    # 2' of each wall beyond the notch
+    z_top = z_fas + d.ROOF_SEAM
+    ox = dr.x0 + g + 80 * U                      # room for the vertical dims
+    oy = dr.y0 + g + 30 * U + (z_top + 4) * k    # page y of FF
+    X = lambda x: ox + (x - xl) * k
+    Z = lambda z: oy - z * k
+
+    def rect(x0, z0, x1, z1, fill=None, col=BLACK, w=0.6, dash=None):
+        page.draw_rect(fitz.Rect(X(x0), Z(z1), X(x1), Z(z0)), color=col, fill=fill,
+                       width=w, dashes=dash)
+
+    # beyond: the NT wall and the NE / A7 faces, seen through the screen
+    rect(sw, zl, se, us, fill=C_BEYOND, col=(0.6, 0.6, 0.6), w=0.4)
+    page.draw_line((X(200 - ENV), Z(zl)), (X(200 - ENV), Z(us)), color=(0.55, 0.55, 0.55),
+                   width=0.5)
+    pen.text((X(sw + 6), Z(us - 14)), 'NT wall beyond', 8, color=(0.4, 0.4, 0.4))
+    pen.text((X(200 - ENV + 4), Z(us - 14)), 'NE / A7 beyond', 8, color=(0.4, 0.4, 0.4))
+    # walls either side (stucco faces), up to the panel underside
+    for x0, x1, lbl in ((xl, sw, ('office', 'S wall', '(stucco)')),
+                        (se, xr, ('master bath', 'BD wall', '(stucco)'))):
+        rect(x0, zl - 8, x1, z_eave, fill=C_STUC, w=0.8)
+        for i, t_ in enumerate(lbl):
+            pen.text((X((x0 + x1) / 2), Z(44) + i * 10 * U), t_, 8, align='center')
+    # landing slab + FF
+    rect(xl - 6, zl - 8, xr + 6, zl, fill=(0.85, 0.85, 0.85), w=0.8)
+    page.draw_line((X(xl - 6), Z(0)), (X(xr + 6), Z(0)), color=(0.3, 0.3, 0.3), width=0.6,
+                   dashes='[6 3] 0')
+    pen.text((X(xr + 8), Z(0) + 3 * U), 'FF 0\'-0"', 8)
+    pen.text((X(xr + 8), Z(zl) + 9 * U), f'landing -{NOTCH_LANDING:g}"', 8)
+    # beam: visible between the stucco faces, hidden ends (bearing) and top
+    bx0, bx1 = fx['beam'][0][0], fx['beam'][1][0]
+    rect(sw, us, se, min(top, z_eave), fill=C_ALU, w=1.0)
+    rect(bx0, us, bx1, top, col=BLACK, w=0.6, dash='[4 2] 0')
+    pen.text((X(fx['xc']), Z(us + 2.5)), f'ALUMINUM BEAM ~{NOTCH_BEAM_D:g}" (EOR)', 8, 'tbb',
+             align='center')
+    # roof eave (fascia + seam), straight across the notch
+    rect(xl - 12, z_eave, xr + 12, z_fas, fill=C_ROOFC, w=0.8)
+    rect(xl - 12, z_fas, xr + 12, z_top, fill=(0.75, 0.75, 0.78), w=0.6)
+    pen.text((X(xl - 10), Z(z_fas) - 3 * U), f'roof eave, {d.ROOF_OVERHANG:g}" past the '
+             'stucco (straight across the notch)', 8)
+    # screen frame
+    p = SCREEN_POST
+    for x0, x1 in ((sw, dx0), (dx1, se)):        # side panels
+        rect(x0, zl, x1, KICK_H + zl, fill=(0.80, 0.80, 0.80), w=0.4)   # kick panel
+        rect(x0, KICK_H + zl, x1, zh, fill=C_SCREEN, w=0.4)
+    rect(sw, zh, se, us, fill=C_SCREEN, w=0.4)                         # transom
+    for x0 in (sw, dx0 - p, dx1, se - p):                               # posts
+        rect(x0, zl, x0 + p, us, fill=(0.6, 0.63, 0.68), w=0.6)
+    for z0 in (zl, KICK_H + zl - p / 2, zh, us - p):                    # rails
+        for x0, x1 in ((sw, dx0), (dx1, se)):
+            rect(x0, z0, x1, z0 + p, fill=(0.6, 0.63, 0.68), w=0.5)
+    rect(dx0, zh, dx1, zh + p, fill=(0.6, 0.63, 0.68), w=0.5)         # door header
+    # door leaf: stiles, push bar, kick plate, latch; swing (apex = hinge, W)
+    rect(dx0 + 0.25, zl + 0.5, dx1 - 0.25, zh - 0.25, fill=C_SCREEN, w=1.0)
+    rect(dx0 + 0.25, zl + 0.5, dx1 - 0.25, zl + 10, fill=(0.80, 0.80, 0.80), w=0.5)
+    rect(dx0 + 0.25, zl + 34, dx1 - 0.25, zl + 38, fill=(0.6, 0.63, 0.68), w=0.5)
+    page.draw_circle((X(dx1 - 3), Z(zl + 38)), 1.6 * k / 2, color=BLACK, fill=BLACK)
+    page.draw_polyline([(X(dx1 - 0.5), Z(zh - 1)), (X(dx0 + 0.5), Z((zl + zh) / 2)),
+                        (X(dx1 - 0.5), Z(zl + 1))], color=(0.3, 0.3, 0.3), width=0.5,
+                       dashes='[5 3] 0')
+    pen.text((X(fx['xc']), Z(zh - 8)), f'{SCREEN_DOOR_W:g}" SCREEN DOOR', 8, 'tbb',
+             align='center')
+    pen.text((X(fx['xc']), Z(zh - 8) + 10 * U), 'centred', 8, align='center')
+
+    # dimensions
+    dim = lambda a, b, s, off=4.0: gen_site._dim(pen, a, b, s, color=C_DIM, size=9, off=off)
+    yA, yB, yC = Z(zl - 8) + 18 * U, Z(zl - 8) + 40 * U, Z(zl - 8) + 62 * U
+    for x in (sw, se):
+        page.draw_line((X(x), Z(zl - 8) + 4 * U), (X(x), yC + 4 * U), color=C_DIM, width=0.4)
+    for x in (dx0, dx1):
+        page.draw_line((X(x), Z(zl)), (X(x), yA + 4 * U), color=C_DIM, width=0.4)
+    dim((X(sw), yA), (X(dx0), yA), fmt_fi(fx['side'][0]))
+    dim((X(dx0), yA), (X(dx1), yA), fmt_fi(SCREEN_DOOR_W))
+    dim((X(dx1), yA), (X(se), yA), fmt_fi(fx['side'][1]))
+    dim((X(sw), yB), (X(se), yB), f'{fmt_fi(fx["clear"])} clear, stucco face to stucco face '
+        '(beam\'s open span)')
+    for x in (bx0, bx1):
+        page.draw_line((X(x), Z(us)), (X(x), yC + 4 * U), color=C_DIM, width=0.4,
+                       dashes='[2 2] 0')
+    dim((X(bx0), yC), (X(bx1), yC), f'{fmt_fi(fx["beam_len"])} beam, block face to block '
+        'face (bearing ends in the walls)')
+    xa, xb = X(xl) - 22 * U, X(xl) - 76 * U
+    for z in (zl, zh, us, top):
+        page.draw_line((xa - 4 * U, Z(z)), (X(xl), Z(z)), color=C_DIM, width=0.4)
+    page.draw_line((xb - 4 * U, Z(zl)), (xa, Z(zl)), color=C_DIM, width=0.4)
+    page.draw_line((xb - 4 * U, Z(us)), (xa, Z(us)), color=C_DIM, width=0.4)
+    dim((xa, Z(zl)), (xa, Z(zh)), f'{fmt_fi(SCREEN_DOOR_H)} door')
+    for z0, z1, lbl in ((zh, us, fmt_fi(fx['transom'])),          # short: text level
+                        (us, top, f'{NOTCH_BEAM_D:g}" beam')):
+        dim((xa, Z(z0)), (xa, Z(z1)), '')
+        pen.text((xa - 3 * U, (Z(z0) + Z(z1)) / 2 + 3 * U), lbl, 9, 'tbb', color=C_DIM,
+                 align='right')
+    dim((xb, Z(zl)), (xb, Z(us)), f'{fmt_fi(fx["clear_h"])} landing to beam')
+    for z, lbl in ((us, f'{fmt_fi(us)} AFF U/S beam'), (top, f'{fmt_fi(top)} AFF T.O. beam')):
+        page.draw_line((X(se), Z(z)), (X(xr + 6), Z(z)), color=C_DIM, width=0.4,
+                       dashes='[2 2] 0')
+        pen.text((X(xr + 8), Z(z) + 3 * U), lbl, 8, color=C_DIM)
+    ex0 = dr.x0 + g
+    pen.text((ex0, yC + 34 * U), 'SOUTH ELEVATION AT THE NOTCH', 12, 'tbb')
+    pen.text((ex0, yC + 48 * U), f'1:{ELEV_SCALE} on ANSI C; looking plan north; '
+             'potential future screen wall', 9)
+    tb.scale_bar(pen, ex0, yC + 72 * U, k, 4)
+    y_tab = yC + 92 * U
+
+    # ---- key plan, 1:36 ----------------------------------------------------
+    k2 = 72 / KEY_SCALE
+    win = fitz.Rect(sw - 30, -36, se + 40, 96)      # plan window (y up)
+    kx0 = dr.x1 - g - win.width * k2
+    ky0 = Z(zl - 8) + 30 * U
+    assert kx0 > X(bx1) + 20 * U, 'key plan runs into the elevation dims'
+    PX = lambda p: (kx0 + (p[0] - win.x0) * k2, ky0 + (win.y1 - p[1]) * k2)
+    for off, col, w in ((-ENV, BLACK, 0.8), (0.0, (0.4, 0.4, 0.4), 0.5),
+                        (m.t, BLACK, 0.8)):
+        ring = gen_cmu.offset_outline(m, off)
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            seg = gen_site._clip_seg(a, b, win)
+            if seg:
+                page.draw_line(PX(seg[0]), PX(seg[1]), color=col, width=w)
+    (b0, b1) = fx['beam']
+    q = [PX((b0[0], b0[1] - NOTCH_BEAM_W / 2)), PX((b1[0], b1[1] + NOTCH_BEAM_W / 2))]
+    page.draw_rect(fitz.Rect(q[0][0], q[1][1], q[1][0], q[0][1]), color=BLACK, fill=C_ALU,
+                   width=0.6, dashes='[3 2] 0')
+    by = b0[1]
+    for x0, x1 in ((sw, dx0), (dx1, se)):
+        page.draw_line(PX((x0, by)), PX((x1, by)), color=(0.1, 0.3, 0.6), width=1.6)
+    hinge = PX((dx0, by))
+    r = SCREEN_DOOR_W * k2
+    page.draw_line(hinge, PX((dx0, by - SCREEN_DOOR_W)), color=BLACK, width=0.8)
+    arc = [PX((dx0 + SCREEN_DOOR_W * math.sin(math.radians(a)),
+               by - SCREEN_DOOR_W * math.cos(math.radians(a)))) for a in range(0, 91, 6)]
+    page.draw_polyline(arc, color=BLACK, width=0.5, dashes='[3 2] 0')
+    ey = eave_y
+    page.draw_line(PX((win.x0, ey)), PX((win.x1, ey)), color=(0.4, 0.4, 0.4), width=0.6,
+                   dashes='[6 3] 0')
+    for p_, s_, al in (((sw - 15, 60), 'OFFICE', 'center'),
+                       ((168, 50), 'NOTCH (exterior)', 'center'),
+                       ((se + 22, 40), 'MASTER', 'center'),
+                       ((se + 22, 30), 'BATH', 'center'),
+                       ((win.x0 + 4, ey - 6), 'roof eave', 'left'),
+                       ((fx['xc'], by + 6), 'beam + screen wall', 'center')):
+        pen.text(PX(p_), s_, 8, 'tbb' if s_.isupper() else 'tb', align=al)
+    # view arrow (looking north)
+    ax, ay = PX((fx['xc'], win.y0 + 4))
+    page.draw_line((ax, ay), (ax, ay - 16 * U), color=BLACK, width=1.0)
+    page.draw_polyline([(ax - 4 * U, ay - 10 * U), (ax, ay - 16 * U), (ax + 4 * U, ay - 10 * U)],
+                       color=BLACK, fill=BLACK, width=0.5, closePath=True)
+    pen.text((ax + 6 * U, ay - 4 * U), 'elevation, looking N', 8)
+    kb = PX((win.x0, win.y0))
+    pen.text((kx0, kb[1] + 18 * U), 'KEY PLAN', 12, 'tbb')
+    pen.text((kx0, kb[1] + 32 * U), f'1:{KEY_SCALE} on ANSI C; plan north up', 9)
+    page.draw_rect(fitz.Rect(PX((win.x0, win.y1)), PX((win.x1, win.y0))), color=(0.6, 0.6, 0.6),
+                   width=0.4)
+    # summary table under the key plan
+    rows = [('Clear width (stucco to stucco)', fmt_fi(fx['clear'])),
+            ('Screen door (centred)', f'{SCREEN_DOOR_W:g}" x {fmt_fi(SCREEN_DOOR_H)}'),
+            ('Door to W stucco / beam end', fmt_fi(fx['side'][0])),
+            ('Door to E stucco / beam end', fmt_fi(fx['side'][1])),
+            ('Landing to beam underside', fmt_fi(fx['clear_h'])),
+            ('Door head to beam underside', fmt_fi(fx['transom'])),
+            ('Beam top / underside AFF', f'{fmt_fi(top)} / {fmt_fi(us)}'),
+            ('Beam, block face to block face', fmt_fi(fx['beam_len']))]
+    tw, th = tb.table_block(pen, ex0, y_tab, 'SCREEN WALL DATA', ['ITEM', 'VALUE'], rows)
+    assert y_tab + th <= dr.y1 - g and ex0 + tw < kx0 - 10 * U, (y_tab + th, tw)
+    gs.overflow_box(pen, sh, fitz.Rect(ex0 + tw + 20 * U, y_tab, kx0 - 20 * U, dr.y1 - g))
+    return sh

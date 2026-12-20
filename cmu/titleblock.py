@@ -700,6 +700,10 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
                 'below the slab, 2-#5 cont., #5 L-bars into the perimeter footing; '
                 '2x6 @ 16", double top plate, PT sill; headers (2-2x10 min.) at '
                 'the laundry, half bath and bedroom doors. EOR to confirm.']),
+            ('SLEEVES', [
+                'Under the footing, before the pour: water 1" (S2, bath / closet wall), '
+                'data 1-1/2" PVC 12" E of it (E-101), electric feeder at P-LV-BR / E. '
+                'Sleeves 2 sizes up, sealed; none through the thickened slab.']),
             ('EOR', ['Structural first pass: the EOR confirms sizes, reinforcing and '
                      'connections and seals. Plan north is sheet up.'])])
     _place_plan_centred(sh, v, PLAN_K / gen_cmu.S)
@@ -1083,7 +1087,8 @@ def write_set(m, path):
     A-201 elevations (all four), A-202..A-205, A-401 enlarged baths, A-501
     shower, A-601 schedule, P-101 water supply, M-101 ERV, M-102 mini-split,
     E-101 power, E-102 lighting; then the reference sheets X-1 (furnished
-    plan) and X-2 (stake tape distances), outside the n OF N numbering."""
+    plan), X-2 (stake tape distances) and X-3 (notch screen wall), outside
+    the n OF N numbering."""
     import gen_elev
     import gen_sheets as gs
     import gen_site
@@ -1106,6 +1111,9 @@ def write_set(m, path):
         assert not sh['overflow'], sh['overflow']
     write_furnished_sheet(m, doc, 'Reference')     # not counted in n OF N
     write_tape_sheet(m, doc, 'Reference')
+    import gen_notch
+    ns = gen_notch.write_notch_screen(m, doc, 'Reference')
+    assert not ns['overflow'], ns['overflow']
     assert len(doc) == n + len(gs.SUPPLEMENTS)
     for pg, (no, _) in zip(doc, gs.SHEETS + gs.SUPPLEMENTS):
         assert no in pg.get_text().replace('\xad', '-'), (no, pg.number)
