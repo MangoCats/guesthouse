@@ -1718,10 +1718,7 @@ def test_dec19b_doors_alarms_lights_plumbing(tmp_path):
     assert gs.OFFICE_ALARM_S - gs.ALARM_DIA / 2 >= design.INT_SKIM   # clear of the W wall finish
     br = next(sp[2] for sp, _t in gs.MEP_ALARMS if sp[0] == 'part' and sp[1] == 'P-LV-BR')
     assert br - 2.5 - (22.8 + 23) >= 36
-    for spec, _t in gs.MEP_ALARMS:                     # no receptacle under an alarm
-        p, _n = gs.where(m, spec)
-        for rs, _c, _k in [r for r in gs.MEP_RECEPT if r[0][0] != 'ext']:
-            assert math.dist(p, gs.where(m, rs)[0]) > 12, (spec, rs)
+    # (alarms are on E-103, receptacles on E-101: no longer checked for overlap)
     for rec, walls in ((gs.OFFICE_RECEPT, ('P-OFF-N', 'S')),
                        (gs.BEDROOM_RECEPT, ('P-LV-BR',))):
         cs = [c for _w, c in rec]
@@ -1734,7 +1731,7 @@ def test_dec19b_doors_alarms_lights_plumbing(tmp_path):
         for s in (s0, s1):
             c = (m.tie_top(m.pt(wall, s, m.t_in)) if wall in m.geo else
                  m.tie_top(gf.part_at(gf.part_by_id(wall), s)[0]))
-            assert c - zf(s) == pytest.approx(gs.STRIP_DROP)
+            assert c - zf(s) == pytest.approx(gs.STRIP_BELOW.get(name, gs.STRIP_DROP))
     assert all(spec[0] == 'part' for spec, _t in gs.WALL_LIGHTS)
     nos = [n for n, _t in gs.SHEETS]
     assert nos.index('P-101') == nos.index('A-601') + 1
@@ -2002,7 +1999,7 @@ def test_dec20_8_electrical_round():
         w[1:] for w, c in gs.BEDROOM_RECEPT if c == '25' and w[1] != 'P-LV-BR')[0]
     assert set(gs.SWITCHED_RECEPT.values()) == {'f', 'n', 'p', 'q'}
     rec = {(w[1], w[2]): c for w, c, _k in gs.MEP_RECEPT}
-    assert rec[('P-OFF-N', 112)] == '30' and rec[('S', 106)] == '28'
+    assert rec[('P-OFF-N', gs.OFF_REC30_S)] == '30' and rec[('S', 106)] == '28'
     assert rec[('P-CLO', 5)] == '18' and rec[('P-LV-BR', 134)] == '25'
     tags = [t for _w, t in gs.WALL_LIGHTS]
     assert 'Lf' not in tags and tags.count('Lh') == 2
@@ -2018,3 +2015,31 @@ def test_dec20_8_electrical_round():
     ds = gs.data_service(m)
     yc = design.KIT_Y - design.T6 / 2 - gs.HB_COVE_OFF
     assert any(abs(p[1] - yc) < 1e-6 for p in ds['office'])
+
+
+def test_dec20_11_outlets_closet_strip_s3():
+    """Rec 25 6" N of P-HB-E's S end; 30 on P-OFF-N at the same offset from
+    the office E wall finish as 30 on S; $g in the office gang; closet strip l
+    (down, ledge) replaces Ll; S-3 at the living NE corner via the E-wall cove."""
+    import gen_sheets as gs
+    m = Model(design)
+    assert gs.HB_REC_S == 6.0
+    e_face = design.OE_X - design.WALL_T - design.INT_SKIM
+    x_s = gs.where(m, ('run', 'S', 30))[0][0]
+    x_n = gs.where(m, ('part', 'P-OFF-N', gs.OFF_REC30_S, 'R'))[0][0]
+    assert e_face - x_n == pytest.approx(e_face - x_s)
+    assert 'Ll' not in [t for _w, t in gs.WALL_LIGHTS]
+    runs = {r[0]: r for r in gs.strip_runs(m)}
+    cl = runs['CLOSET']
+    assert cl[1] == 'P-CLO' and gs.STRIP_SWITCH['CLOSET'] == 'l'
+    import gen_furnish as gf
+    p_ = gf.part_at(gf.part_by_id('P-CLO'), 50)[0]
+    assert cl[4](50) == pytest.approx(m.tie_top(p_) - 0.75)
+    assert gs.STRIP_OFF['CLOSET'] == 4.0 and gs.CLO_LEDGE_W == 6.0
+    r = gs.erv_routes(m)
+    ge = m.geo['E']
+    sE = lambda q: (q[0] - ge['p0'][0]) * ge['u'][0] + (q[1] - ge['p0'][1]) * ge['u'][1]
+    assert sE(r['ebr'][-1]) == pytest.approx(gs.ERV_S3_END_S)
+    assert sE(r['s3'][0]) == pytest.approx(gs.ERV_S3_S)
+    assert gs.ERV_S3_S < m.op_s['W2-LV'][0]
+    assert gs.STRIP_OFF['LIVING E'] == gs.ERV_COVE_D - 1.5

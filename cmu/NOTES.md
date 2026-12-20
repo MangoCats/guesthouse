@@ -1523,8 +1523,9 @@ within 36" of the ceiling's high side, so the alarm stays there; the E-101
 leaves room at P-OFF-N's W end: the office alarm is now on the office face
 of the laundry wall, centred 4-5/8" from the W block face (its W edge about
 1-5/8" off the skim coat), its E edge exactly 36" from the head's W edge.
-Receptacle 28 on that wall moved from s 10 to s 18 so it is not under the
-alarm. If the chosen office head is wider than 34", re-check this spot.
+(Receptacle 28 briefly moved to s 18 to stay clear of the alarm; it is back
+at s 10, since alarms and receptacles are now on different sheets.) If the
+chosen office head is wider than 34", re-check this spot.
 
 ### Typical head widths (wall-mounted, single zone)
 | Size | Example | Width |
@@ -1537,6 +1538,36 @@ alarm. If the chosen office head is wider than 34", re-check this spot.
 | 18k | Fujitsu ASU18RLF / RLXFW | 39-1/4" |
 
 The living and bedroom heads are still drawn 46".
+
+## 2026-12-20 (11): outlets, switches, closet strip, living supply
+
+- **Receptacle 25 (bedroom):** on the bedroom face of P-HB-E, 6" N of the
+  wall's S end. That is inside the data enclosure DE's stud bay
+  (s 1-5/8 to 15-7/8): mount DE above the receptacle box, or put the box in
+  DE's bottom, as the electrician prefers.
+- **Receptacle 30/f (office):** on the laundry wall at the same offset W of
+  the office E wall finish as the other 30 on the S wall (22-1/8").
+  Receptacle 28 is back at s 10 (alarms are now on E-103, receptacles on
+  E-101).
+- **$g** (exterior light Xg at D2-OE) joins the office gang: $f $n $g on
+  P-OFF-N by the laundry door.
+- **Closet strip l (replaces Ll):** a down-firing LED strip across the
+  closet face of P-CLO, under a 6" x 3/4" ledge flush with the ceiling, the
+  strip 4" off the wall, on $l. NEC 410.16(C)(2): an enclosed (diffused)
+  channel at least 6" from the storage space; the storage space stops at
+  the highest rod or shelf (or 6 ft), well below the ceiling. E-102 has a
+  CLOSET LEDGE detail and an LED STRIPS row.
+- **S-3 living supply (M-101):** the 5" branch no longer turns W along the
+  bedroom face of P-LV-BR. It runs straight on N along the E wall, through
+  P-LV-BR at the E wall, in a living E-wall cove (same 10" x 9" section as
+  the bedroom's, strip b on its front edge), to S-3 in the cove face at the
+  living room's NE corner (12" from the A5 tangent, above W2-LV). D-3 is 8"
+  N of the S-2 tap. The cove bottom stays above 9'-6" AFF, clear of
+  W2-LV's 6'-8" head.
+  - The pass through P-LV-BR is a framed opening in the bearing wall:
+    header per the EOR.
+  - The line sets rise into the P-LV-BR cove box at the same corner: run
+    them inboard of the duct (field coordination).
 
 ## Open items (for the EOR / architect)
 
@@ -1562,6 +1593,9 @@ The living and bedroom heads are still drawn 46".
 - Panel leg balance: bedroom B on 25 shares leg A with 18 (consider 27).
 - Office smoke alarm assumes an office head <= 34" wide: re-check with the
   chosen unit.
+- P-LV-BR framed opening for the 5" SA at the E wall (header, EOR); line
+  sets inboard of the duct at that corner.
+- Bedroom receptacle 25 shares DE's stud bay: box below the enclosure.
 - Water service: sleeve under the S2 footing at the closet / bath wall;
   confirm street pressure (PRV if > 80 psi).
 - Electric: drawn with the feeder disconnect at the primary residence (the
