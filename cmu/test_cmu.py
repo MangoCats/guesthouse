@@ -1222,12 +1222,12 @@ def test_titleblock_ansi_c(tmp_path):
 def test_ansi_c_set(tmp_path):
     """The ANSI C drawing sheets are pages of one PDF, in sheet order
     (gen_sheets.SHEETS: G-001 cover, A-101 rooms plan, A-102 course 2 +
-    footing, A-103 roof plan, A-200 elevations (all four, 1:72), A-201..A-204
-    one view each (1:36), A-501, A-502, A-601, M-101, M-102, E-101), then
-    supplements A-104 and A-105; every page 22 x 17, text >= 8 pt printed on
+    footing, A-103 roof plan, A-201 elevations (all four, 1:72), A-202..A-205
+    one view each (1:36), A-501, A-401, A-601, M-101, M-102, E-101), then
+    supplements X-1 and X-2; every page 22 x 17, text >= 8 pt printed on
     11x17, text inside the drawing area or the title strip, sheet n OF N.
-    A-200 and A-203 carry the east elevation cut at mid NT (OE, south to the
-    roof edge); A-200 and A-204 the southwest elevation square to BD, cut at
+    A-201 and A-204 carry the east elevation cut at mid NT (OE, south to the
+    roof edge); A-201 and A-205 the southwest elevation square to BD, cut at
     the NE / NT corner."""
     import fitz
     import gen_elev
@@ -1238,16 +1238,17 @@ def test_ansi_c_set(tmp_path):
     norm = lambda s: s.replace('\xa0', ' ').replace('\xad', '-')
     nos = tuple(no for no, _ in gs.SHEETS)
     N = len(nos)
-    assert nos[:9] == ('G-001', 'A-101', 'A-102', 'A-103', 'A-200', 'A-201', 'A-202',
-                       'A-203', 'A-204')
+    assert nos[:12] == ('G-001', 'C-101', 'S-101', 'S-201', 'A-101', 'A-102', 'A-103',
+                        'A-201', 'A-202', 'A-203', 'A-204', 'A-205')
+    assert nos[12:14] == ('A-401', 'A-501')
     assert len(doc) == N + 2                         # + supplements 1 and 2
     assert tb.min_font_pt(doc) >= 8 - 1e-3
     P = {}
-    for i, (pg, no) in enumerate(zip(doc, nos + ('A-104', 'A-105'))):
+    for i, (pg, no) in enumerate(zip(doc, nos + ('X-1', 'X-2'))):
         P[no] = pg
         assert (pg.rect.width, pg.rect.height) == (22 * 72, 17 * 72)
         txt = norm(pg.get_text())
-        of = 'Supplement' if no in ('A-104', 'A-105') else f'{i + 1} OF {N}'
+        of = 'Reference' if no in ('X-1', 'X-2') else f'{i + 1} OF {N}'
         assert no in txt and of in txt, no
         for b in pg.get_text('dict')['blocks']:
             for ln in b.get('lines', ()):
@@ -1256,40 +1257,40 @@ def test_ansi_c_set(tmp_path):
                         o = fitz.Point(s['origin'])
                         assert tb.DRAW.contains(o) or tb.STRIP.contains(o), (no, s['text'])
     T = lambda no: norm(P[no].get_text())
-    east = T('A-203')
+    east = T('A-204')
     assert '1:36 on ANSI C' in east and 'OPENINGS SEEN' in east and 'W2-BR (E)' not in east
-    for no in ('A-201', 'A-202', 'A-203', 'A-204'):   # openings seen as a table
+    for no in ('A-202', 'A-203', 'A-204', 'A-205'):   # openings seen as a table
         txt = T(no)
         assert all(c in txt for c in gen_elev.OPENING_COLS)
         assert 'RO, sill' not in txt
-    comp = T('A-200')
+    comp = T('A-201')
     assert '1:72 on ANSI C' in comp
     for txt in (east, comp):
         assert 'EAST ELEVATION AT NOTCH' in txt and 'CUT' in txt and 'D2-OE' in txt
-    for name in ('EAST', 'WEST'):        # A-200: notch views' FF level with theirs
+    for name in ('EAST', 'WEST'):        # A-201: notch views' FF level with theirs
         a, b = gen_elev.A200_FF[name]
         assert abs(a - b) < 0.01, (name, a, b)
     east_ff, _ = gen_elev.A200_FF['EAST']
     assert gen_elev.A200_FF['bar'] < east_ff      # scale bar above the east view
-    sup = T('A-104')                     # furnished plan, outside the numbering
+    sup = T('X-1')                     # furnished plan, outside the numbering
     assert 'FURNISHED' in sup and f'OF {N}' not in sup and 'KING' in sup and 'DOORS' in sup
     for gone in ('R24', 'c1:', 'D1 entry 3', 'L4', 'L7 beam', 'W 28', 'S2 16'):
-        assert gone not in sup, gone             # A-104: plain walls, no wall text
-    tape = T('A-105')                    # supplement 2: tape distances + outline
+        assert gone not in sup, gone             # X-1: plain walls, no wall text
+    tape = T('X-2')                    # supplement 2: tape distances + outline
     assert 'TAPE' in tape and 'DISTANCES' in tape and f'OF {N}' not in tape
     assert '1:60 on ANSI C' in tape
     import gen_stakes
     stc = gen_stakes.stakes(m, -(design.INSUL_T + design.STUCCO_T))
     assert fmt_fi(math.dist(stc['ST1'], stc['ST2'])) in tape
     assert all(s[0] in tape for s in design.CORNER_STAKES)
-    west = T('A-204')
+    west = T('A-205')
     for txt in (west, comp):
         assert 'SOUTHWEST ELEVATION AT NOTCH' in txt and 'BD eave' in txt and 'S2 16' in txt
     assert 'W3-MB' in west and 'OPENINGS SEEN' in west and 'LEGEND' not in west
-    plans = ('A-101', 'A-102', 'A-103', 'M-101', 'M-102', 'E-101', 'E-102')
-    for no in plans + ('A-201', 'A-202', 'A-203', 'A-204'):     # standard scales
+    plans = ('S-101', 'S-201', 'A-101', 'A-102', 'A-103', 'M-101', 'M-102', 'E-101', 'E-102')
+    for no in plans + ('A-202', 'A-203', 'A-204', 'A-205'):     # standard scales
         assert '1:36 on ANSI C' in T(no), no
-    for no in plans + ('A-200', 'A-201', 'A-202', 'A-203', 'A-204', 'A-104', 'A-105'):
+    for no in plans + ('A-201', 'A-202', 'A-203', 'A-204', 'A-205', 'X-1', 'X-2'):
         ws = [norm(w[4]) for w in P[no].get_text('words')]    # 10' scale bar
         assert "10'" in ws and "5'" not in ws, no
     roof = T('A-103')
@@ -1302,7 +1303,9 @@ def test_ansi_c_set(tmp_path):
     assert 'PRIVATE SINGLE-FAMILY ADU' in cover and 'do not apply' in cover
     sched = T('A-601')
     assert all(o in sched for o in ('W3-OW', 'W2-BR', 'HW4', 'RW1', 'D1', 'D2-OE'))
-    assert 'BEARING' in T('A-102') and 'Innova' in T('A-103')
+    assert 'BEARING' in T('S-101') and 'Innova' in T('S-201') and 'S-201' in T('A-103')
+    site = T('C-101')                    # site plan on the survey
+    assert "11.5'" in site and "25.5'" in site and 'RA-26-01' in site
     # Dec 19 (2): window types, polished shower, three ODUs, kitchen circuits,
     # lighting, cover key plan at a true scale with a 10' bar
     assert 'OXXO' in sched and sched.count('Awning, motorized') == 4
@@ -1433,8 +1436,11 @@ def test_a102_course2_footing():
     assert x0 == pytest.approx(-(design.FOOTING_W - design.WALL_T) / 2) and y0 < -8
     doc = fitz.open()
     tb.write_course2_sheet(m, doc, '2 OF 7')
+    tb.write_foundation_sheet(m, doc, '3 OF 7')
     txt = doc[0].get_text().replace('\xa0', ' ').replace('\xad', '-')
-    assert 'A-102' in txt and '12" deep' in txt and 'c2:' in txt
+    assert 'A-102' in txt and 'c2:' in txt and 'FOOTING' not in txt
+    txt = doc[1].get_text().replace('\xa0', ' ').replace('\xad', '-')
+    assert 'S-101' in txt and '24" x 12"' in txt and 'BEARING' in txt
 
 
 def test_partition_wedge_filled():
@@ -1477,7 +1483,7 @@ def test_sw_notch_view_clipped():
 
 
 def test_furnished_plain_walls():
-    """A-104's plan (plain): every block / CIP piece in the full-block colour,
+    """X-1's plan (plain): every block / CIP piece in the full-block colour,
     no wall names, arc labels, lintel tags or door text; the letter sheet
     keeps its labels."""
     import gen_cmu
@@ -1560,7 +1566,7 @@ def test_wall_penetrations_on_elevations():
 
 
 def test_a104_wide_d1_swing():
-    """A-104 continues the D1 and half bath swing arcs a further 45 deg
+    """X-1 continues the D1 and half bath swing arcs a further 45 deg
     (finer dashes);
     the letter furnished sheet and the other plans do not."""
     import gen_cmu
@@ -1626,7 +1632,7 @@ def test_a103_corners_table(tmp_path):
 def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     """ANSI C set: plan and elevation scale bars carry no ratio label in the
     drawing area (the title strip's SCALE block gives it; detail sheets
-    A-501 / A-502 / A-601 / E-102, with several scales, caption each detail);
+    A-501 / A-401 / A-601 / E-102, with several scales, caption each detail);
     A-103 marks C_SE, the corner table's origin."""
     import re
     import fitz
@@ -1637,7 +1643,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     doc = fitz.open(str(p))
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
-        if nos[i] in ('A-501', 'A-502', 'A-601', 'E-102'):
+        if nos[i] in ('A-501', 'A-401', 'A-601', 'E-102'):
             continue
         for b in pg.get_text('blocks'):
             if b[2] <= tb.DRAW.x1 + 1:
@@ -1765,3 +1771,38 @@ def test_real_cmu_7_5_8():
     assert P['P-OFF-N'].pts[0][0] == P['P-KIT-S'].pts[0][0] == design.WALL_T
     assert P['P-MB-N'].pts[0][1] == 88 + design.WALL_T
     assert m.outline_area(m.t) / 144 == pytest.approx(812.8, abs=0.05)
+
+
+def test_dec20_site_routing_strips():
+    """C-101: S2 stucco face 11.5' from the 216.73' line, nearest stucco 25.5'
+    from the 275.08' line.  Line sets ride the living cove (P-LV-BR living
+    face), LS-3 the kitchen cove then P-HALL-E.  Hot trunk in the frame walls
+    until the MB lav leg.  Lc replaced by strip a on P-KIT-S; strip b on the
+    living face of P-LV-BR; sheets renumbered."""
+    import gen_furnish as gf
+    import gen_site
+    import gen_sheets as gs
+    m = Model(design)
+    fx = gen_site.placement_facts(m)
+    assert all(v == pytest.approx(gen_site.SITE_S_FT) for v in fx['s2_to_south'])
+    assert fx['to_west'] == pytest.approx(gen_site.SITE_W_FT)
+    assert 15 < fx['to_residence'] < 25
+    r = gs.ls_routes(m)
+    lv = gf.part_by_id('P-LV-BR')
+    hall = gf.part_by_id('P-HALL-E')
+    A, B = lv.pts
+    side = lambda p: (B[0] - A[0]) * (p[1] - A[1]) - (B[1] - A[1]) * (p[0] - A[0])
+    for key in ('br', 'lv', 'of'):
+        assert side(r[key][1]) > 0                       # living (L) side cove
+    assert any(abs(p[0] - hall.pts[0][0]) < 1e-6 for p in r['of'])
+    L = gs.plumb_lines(m)
+    kit = gf.part_by_id('P-KIT-S')
+    assert any(abs(p[1] - kit.pts[0][1]) < 1e-6 for p in L['H'][:L['n_wall']])
+    assert L['H'][-1] == L['pts']['lav_mb']
+    names = {n for n, *_ in gs.strip_runs(m)}
+    assert {'KITCHEN S', 'LIVING LV'} <= names
+    assert gs.STRIP_SWITCH['KITCHEN S'] == 'a' and gs.STRIP_SWITCH['LIVING LV'] == 'b'
+    assert all(t != 'Lc' for _s, t in gs.WALL_LIGHTS)
+    nos = [n for n, _ in gs.SHEETS]
+    assert 'A-200' not in nos and 'A-502' not in nos and nos[1] == 'C-101'
+    assert [n for n, _ in gs.SUPPLEMENTS] == ['X-1', 'X-2']

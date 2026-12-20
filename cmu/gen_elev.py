@@ -842,8 +842,8 @@ def write_letters(m: Model):
 
 ANSIC_SCALE = 36          # individual ANSI C sheets: 1:36 (1" = 3'-0")
 ANSIC_SCALE_ALL = 72      # composite: 1:72 (1/6" = 1'-0"), the four stacked
-ANSIC_NO = {'ALL': 'A-200', 'NORTH': 'A-201', 'SOUTH': 'A-202', 'EAST': 'A-203',
-            'WEST': 'A-204'}
+ANSIC_NO = {'ALL': 'A-201', 'NORTH': 'A-202', 'SOUTH': 'A-203', 'EAST': 'A-204',
+            'WEST': 'A-205'}
 
 
 def elev_legend():
@@ -1113,7 +1113,7 @@ def sw_notch_body(m: Model, oy: float = 0.0, label: bool = True):
     return v, body
 
 
-A200_FF = {}     # A-200 page y: view -> (its FF, its notch view's FF); 'bar'
+A200_FF = {}     # A-201 page y: view -> (its FF, its notch view's FF); 'bar'
 
 
 def _fields(name, no, of, scale, title, sub):
@@ -1128,8 +1128,8 @@ def _fields(name, no, of, scale, title, sub):
 
 def write_ansic(m: Model, doc, sheet_of=None):
     """Append the five standard ANSI C elevation sheets (titleblock.py) to
-    doc: A-200 all four views stacked at 1:72, then A-201..A-204 one view
-    each at 1:36.  sheet_of(i) gives sheet i's 'n OF N' (i = 0 for A-200)."""
+    doc: A-201 all four views stacked at 1:72, then A-202..A-205 one view
+    each at 1:36.  sheet_of(i) gives sheet i's 'n OF N' (i = 0 for A-201)."""
     import fitz
     from svgdash import undash
     import titleblock as tb
@@ -1194,7 +1194,7 @@ def write_ansic(m: Model, doc, sheet_of=None):
         v, body = view_body(m, name)
         secs, runs, ops = elev_sections(m, name, v)
         strip = [view_note] + [s for s in secs if not s[0].startswith(('WALLS', 'OPEN'))]
-        legend = [] if name == 'WEST' else elev_legend()   # A-204: room for the notch view
+        legend = [] if name == 'WEST' else elev_legend()   # A-205: room for the notch view
         area = legend + [s for s in secs if s[0].startswith('WALLS')]
         sh = tb.new_sheet(doc, _fields(
             name, ANSIC_NO[name], sheet_of(i + 1), f'1:{ANSIC_SCALE} on ANSI C',

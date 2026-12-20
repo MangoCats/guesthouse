@@ -137,7 +137,7 @@ Options, roughly in order of preference:
    aluminum from concrete and steel (coating or gasket) against galvanic and
    alkali attack.
 
-**Specified on A-103:** the Innova 10-1/4" panel (12 mm MgO + 9-1/4" EPS II
+**Specified on S-201 (was A-103):** the Innova 10-1/4" panel (12 mm MgO + 9-1/4" EPS II
 + 1/2" CDX). That is about R-38 / U-0.028 with lumber splines, and it meets
 the FBC-Energy 9th Ed. climate zone 2 ceiling requirement (R-38 / U-0.030).
 The 10-1/4" passes energy on its own. Span adequacy is confirmed only by
@@ -154,7 +154,7 @@ listing for this panel, and FL 16979's scope must be checked. Two ways out:
   naming the MgO face as the thermal barrier;
 - add 1/2" gypsum board (or a listed MgO or cement board) under the panels.
 
-A-103 notes this.
+S-201 notes this.
 
 ### Range hood vent placement (resolved 2026-12-19, 2)
 The first conflict was the vent at W s 258–264, course 10: 10" from the
@@ -252,7 +252,7 @@ With the toilet centred 18" from the master bath / closet wall's finish face
 flat S2 finish face** to keep 1" clear of the curved A6 / BD side.
 
 The bath / closet wall is **parallel** to the toilet axis, perpendicular to
-S2. Earlier A-502 text said it ran 30° off the axis; that was wrong and is
+S2. Earlier A-502 (now A-401) text said it ran 30° off the axis; that was wrong and is
 corrected.
 
 **Clearance from the centreline to the curved wall**, measured from the S2
@@ -292,7 +292,7 @@ Does that address the concerns?
 - **Grab bars (2026-12-19, 2):** no 42" side bar. It is not wanted, and the
   barn door opening ends 3'-6 15/16" from S2. A **24" side bar** on the bath
   / closet wall, 12"–36" from S2, fits clear of the opening. A rear bar on
-  S2 is optional. The half bath gets a 24" side bar too (A-502).
+  S2 is optional. The half bath gets a 24" side bar too (A-401).
 
 ### Wind speed for 11910 Hood Landing Rd (32258)
 The **120 mph** figure matches the FBC 2007 Duval County wind map
@@ -425,7 +425,7 @@ per ft. That works if these are met:
 
 ### King bed: what said 13 3/4" each side?
 A stale figure in `README.md`, from an earlier bed position. It was not
-measured from the current plan. In the current furnished plan (A-104), the
+measured from the current plan. In the current furnished plan (X-1, was A-104), the
 corridor on the west (door) side is **about 44"**, which meets a 36"
 route. The east side is about 25". The 36" bedroom door does line up with a
 36" route down one side of the bed. README corrected.
@@ -592,13 +592,16 @@ Done on E-102 (revised 2026-12-19):
   kitchen W wall (9'-1" to 11'-5" AFF), living E wall (11'-10" to 10'-2"),
   and the bedroom face of P-LV-BR (9'-5" to 10'-1"). Aluminum channel on a
   7" cove ledge (block walls) or the line-set cove box (bedroom).
+  *(Superseded 2026-12-20: strip a also runs the kitchen face of P-KIT-S, strip
+  b the living face of P-LV-BR, and the line-set cove box is on the living
+  side. See the 2026-12-20 answers.)*
   - The kitchen strip has one gap, 2" each side of the range-hood sleeve
     (the strip would cross the duct at about 10'-3"). It runs on over HW4,
     2-1/2" to 6-1/2" above its head, the ledge anchored to the tie beam.
   - The bedroom strip stops short of the bedroom mini-split head.
 - **No ceiling fixtures:** nothing cuts the SIP's MgO face. Every fixture is
-  on an interior frame wall: Lc over the laundry-wall cabinet (the kitchen
-  table pendant is dropped), Lf office, Lh laundry, Vi half bath vanity, Lj
+  on an interior frame wall: Lc over the laundry-wall cabinet (replaced by
+  strip a on 2026-12-20; the kitchen table pendant is dropped), Lf office, Lh laundry, Vi half bath vanity, Lj
   master bath (bath wall), Wk wet-rated over the shower trench on the
   shower's N frame wall, Ll closet (over the mullion).
 - **Exceptions:** the code-required lights at D1 and D2 (Xd, Xg) are on
@@ -696,7 +699,7 @@ soaks through the topping runs on the liner to the drain's weep holes.
   topping must then be bonded and the membrane listed for it. Ask the drain
   and membrane makers for a system.
 
-### Elevation window types (A-200 to A-204)
+### Elevation window types (A-201 to A-205, then A-200 to A-204)
 Fixed. The elevations now draw each window as A-601 does: twin casement
 W2-BR with both sashes hinged outboard, fixed single-lite W2-LV, W1 as
 fixed / slide / slide / fixed with arrows, awning marks on HW1–HW4 and W3-K,
@@ -720,6 +723,9 @@ shower valve moved to the shower's N frame wall (P-MB-N), aimed S, away
 from the barn door, because the NE wall is block.
 
 ### Sheet set ordering and missing sheets
+*(Applied 2026-12-20: the renumbering below is done, and C-101, S-101 and
+S-201 exist. See the 2026-12-20 answers.)*
+
 **Ordering.** The set follows the US National CAD Standard order: G, then
 (missing) C and S, then A, P, M, E. Within A, the NCS series are A-1 plans,
 A-2 elevations, A-3 sections, A-4 enlarged plans / interior elevations,
@@ -866,7 +872,9 @@ power, low-voltage and (if chosen) water.
 
 **Recommended:** keep what M-102 shows:
 - exterior line-hide to the sleeve at 8'-4" AFF;
-- the bedroom cove box (it doubles as the LED ledge);
+- the cove box along P-LV-BR (it doubles as the LED ledge; moved to the
+  living side on 2026-12-20, with LS-3 continuing in the kitchen cove on
+  P-KIT-S and down P-HALL-E);
 - soffits or chases for the horizontal runs;
 - short vertical drops inside a wall only at each head.
 
@@ -912,7 +920,7 @@ panel's stud bay.
 every corner-to-corner run is short.
 
 **How the model lays real block:**
-- The exterior block face is still the stake line; nothing on A-105 moves.
+- The exterior block face is still the stake line; nothing on X-2 (was A-105) moves.
   The runs, the openings and the 8" courses stay on the module.
 - Each unit is its 8" / 16" slot less one 3/8" joint. The joints are centred
   on the grid (the modular convention), so a block-jambed masonry opening is
@@ -983,7 +991,133 @@ every corner-to-corner run is short.
     the closet doors are re-centred.
 - Arcs are modelled 7-5/8" thick too (inner radius R − 7-5/8"). Form them
   that way so there is no step at the block joints.
-- The 24" footing stays centred under the wall: 8-3/16" each side (A-102).
+- The 24" footing stays centred under the wall: 8-3/16" each side (S-101).
+## Answers to the 2026-12-20 questions
+
+### Sheet renumbering (applied)
+The set is now 20 numbered sheets plus two reference sheets:
+
+| Was | Now |
+|---|---|
+| A-102 footing | **S-101** foundation plan (footing, bearing-wall footing) |
+| A-103 roof panel spec | **S-201** roof framing (panel spec, bearing lines, spans, notch beam) |
+| A-102 | A-102 masonry plan, course 2, without the footing |
+| A-200 / A-201..A-204 | **A-201** key elevations / A-202..A-205 |
+| A-502 | **A-401** enlarged baths (grab-bar blocking) |
+| A-104 / A-105 | **X-1** furnished plan / **X-2** stake tape distances ("Reference", outside n OF N) |
+| (new) | **C-101** site plan |
+
+Order: G-001, C-101, S-101, S-201, A-101, A-102, A-103, A-201..A-205,
+A-401, A-501, A-601, P-101, M-101, M-102, E-101, E-102, then X-1, X-2. The S
+sheets are first passes for the EOR to complete and seal.
+
+### C-101 site plan
+Drawn on the boundary survey (`site/site_survey.pdf`, the base the RA-26-01
+plan used): the whole parcel at 1" = 40' and the ADU at 1" = 10'.
+- **S2's stucco face is parallel to the 216.73' (south) line, 11.5' from
+  it.** The building then slides along that line until its nearest stucco
+  point is **25.5' from the 275.08' (west) line**, the same offsets as the
+  RA plan.
+- The nearest point is then **about 19.1' from the residence corner** (the
+  RA plan showed 18.6' for the earlier outline).
+- Overall stucco extents and the water (W) and electric (E) entry points
+  are marked, along with the ODUs on the E wall.
+- **Still needed for the permit:** a current survey with the ADU staked, the
+  flood zone and FIRM panel, the drainfield and septic setbacks (FDOH; the RA
+  plan's "new drainfield" location isn't carried over), and the impervious
+  area.
+
+### P-101: supply lines in the frame walls
+Drawn as asked. Hot, return and cold run side by side in the 2x6 cripple
+space above the door headers:
+- WH, then P-WH;
+- down the kitchen W furring (P-KIT-W);
+- E along P-KIT-S, over the laundry and half bath doors;
+- down P-HB-E;
+- W along P-MB-N leg 1, past the shower valve.
+
+The cold also runs from the service riser at S2 up the bath / closet leg,
+over the barn door, to the same corner. Each fixture gets a one-bay drop.
+Only the master bath lav (on the CMU pier) and the exterior shower are fed
+under the slab, by one continuous leg. That leg is shaded grey on the sheet.
+
+What it takes:
+- Bored holes per FBC-R R602.6: 40% of a bearing stud (P-KIT-S is bearing,
+  2.2" in a 2x6) and 60% in non-bearing walls. Stagger the holes and keep
+  them 5/8" from the edges. Steel plates wherever a pipe is within 1-1/4" of
+  a face.
+- PEX-A pulls through a line of holes easily, unlike copper line sets.
+
+**Could the lines run high in the LED cove box and drop where needed?**
+Partly, and it's a good idea where a cove exists:
+- **Where it works:** along the kitchen face of P-KIT-S (strip a) and the
+  living face of P-LV-BR (strip b). Those two runs cover the kitchen, the
+  laundry / half bath (one drop down P-HALL-E) and the corner where P-HB-E
+  heads to the bath. No studs are bored along the run, and everything stays
+  reachable.
+- **Where it doesn't:** the kitchen W wall's cove is on the block. The sink
+  drop has to come down the P-KIT-W furring, which it already does. The
+  bath leg (P-HB-E and P-MB-N) has no cove, so those runs stay in the walls
+  as drawn.
+- **Single hot drop with a recirculating loop:** fine. The loop stays high,
+  and each fixture gets one hot drop of about 7–8 ft. A drop that length in
+  1/2" PEX holds about 0.08 gal, so the wait for hot water is a second or
+  two.
+- **Cautions:**
+  - Air collects at the high points. Put an air vent or purge tee at the
+    top of the loop so the recirculation pump doesn't air-lock.
+  - Insulate the cold line too. Florida summer humidity condenses on it
+    above an LED driver.
+  - Keep water and the LED / driver in separate compartments of the box, and
+    keep fittings out of the box.
+  - The cove box gets about 2" deeper where it carries both the line sets
+    and the pipes (P-KIT-S E part and P-LV-BR).
+
+### E-101: service disconnect
+- **Drawn for now:** the feeder's disconnect is at the primary residence,
+  at its service equipment, which includes the outdoor emergency disconnect
+  NEC 230.85 requires for a dwelling service. The ADU panel's main breaker
+  is the building disconnect, inside, at the point of entry (NEC 225.31 /
+  225.32).
+- **Option:** if COJ wants an outside disconnect on the ADU (for example a
+  separate service, or a local amendment), it goes at the U/G entry where
+  P-LV-BR meets the E wall. That spot is behind ODU-1. Shifting ODU-1..3
+  about 3 ft NW clears the 30" wide x 36" deep working space (110.26).
+
+### Typical ODU height (6,000–12,000 BTU single-zone)
+- **9k and 12k units:** most single-zone outdoor units at this size are
+  about **21–22" tall, 31–33" wide and 11–12" deep**. The Mitsubishi
+  MUZ-GS12NA is about 21-5/8" x 31-1/2" x 11-1/4", about 79 lb. Fujitsu and
+  Daikin 9k / 12k units are similar.
+- **6k units:** single-zone 6k outdoor units are uncommon. Mitsubishi's 6k
+  wall head is multi-zone only, and its smallest single-zone ODU is the 9k
+  in the same ~21-5/8" cabinet. Plan on the 9k cabinet even for the office.
+- On a 3–4" pad, or a 12" stand, the top is about 25–34" above grade. M-102
+  assumes ~25" (below the casement sashes and the W2-LV sill). Check the
+  chosen model's submittal.
+
+### E-102 strips
+- Lc is gone. **Strip a** now continues along the whole kitchen face of
+  P-KIT-S, 1'-0" below the ceiling (18'-6 11/16"), on the same 3-way switch
+  as the kitchen W strip.
+- **Strip b** now continues along the whole living face of P-LV-BR, also
+  1'-0" below the ceiling (12'-8 3/16"), to the corner where it meets strip
+  a. It stays on b's switch.
+- The strips cross over the door heads. The living-side cove box carries
+  the line sets.
+
+### M-102 line sets
+- All three line sets enter through the sleeve just N of the P-LV-BR / E
+  junction (riser at E s = 134"). They rise in the corner into the
+  **living-side** cove box with strip b.
+- **LS-1** passes through P-LV-BR at the back-to-back heads to the bedroom
+  head. **LS-2** drops to the living head.
+- **LS-3** continues W in the kitchen cove on P-KIT-S (strip a) to the
+  laundry / half bath wall P-HALL-E. It runs down that 4' wall, in its 2x6
+  bays or a small chase on the laundry face, then through P-OFF-N to the
+  office head at its E end.
+- Nothing crosses a ceiling. Lengths are about 23 / 23 / 46 ft.
+
 ---
 
 ## Open items (for the EOR / architect)
@@ -993,14 +1127,14 @@ every corner-to-corner run is short.
 - Innova roof engineering: spans, splines, uplift; the aluminum notch beam
   (not yet drawn).
 - Thermal barrier under the MgO face (NFPA 275 listing or gypsum).
-- Bearing-wall thickened slab and headers (A-102); footing and stem per the
+- Bearing-wall thickened slab and headers (S-101); footing and stem per the
   geotech (presumptive 1,500 psf).
 - Range-vent sleeve in the tie beam (EOR).
 - Recessed lintels: precast or cast in place. Curved-wall forming.
 - FEMA FIRM check (flood zone could override FF 6" min.).
 - Curbless shower liner detail: AHJ acceptance (A-501).
 - Condensate to the shower trap-primer tap: COJ plumbing acceptance.
-- Manual J / S for the three mini-splits; check LS-3 (~48 ft) against the
+- Manual J / S for the three mini-splits; check LS-3 (~46 ft) against the
   maker's maximum length. ERV model selection and balancing.
 - Sloped liner under the polished topping: plumbing inspector to accept the
   liner method, the curbless 2" turn-up, and the sealed concrete as the
@@ -1009,11 +1143,16 @@ every corner-to-corner run is short.
 - P-101: water service source and size from the main house; DWV plan.
 - Water service: sleeve under the S2 footing at the closet / bath wall;
   confirm street pressure (PRV if > 80 psi).
-- Electric: outdoor emergency disconnect (NEC 230.85 / 225.41) with COJ; if
-  required, re-space the ODUs to clear its working space at the P-LV-BR / E
-  junction. Coordinate the conduit sweep, line-set sleeve and footing.
+- Electric: drawn with the feeder disconnect at the primary residence (the
+  ADU main breaker is the building disconnect). If COJ wants an outside
+  disconnect on the ADU, shift the ODUs ~3 ft NW to clear its working space
+  at the P-LV-BR / E entry. Coordinate the conduit sweep, line-set sleeve and
+  footing.
 - Real CMU (modelled 2026-12-20): CIP arcs and pours formed 7-5/8"; window
   orders to the actual masonry openings (cmu_report.md); optional OE 3/8" W
   for exact joints in S / NT.
-- Site plan, wall section, structural (S) sheets, product approval list
-  and energy forms still to come (see the sheet set review).
+- Site plan (C-101) is on the old survey: a current survey with the ADU
+  staked, flood zone / FIRM panel, drainfield and septic setbacks (FDOH) and
+  impervious area are still needed. Wall section (A-301), S-001 notes and
+  S-501 details, the G-002 product approval list and energy forms are still
+  to come.

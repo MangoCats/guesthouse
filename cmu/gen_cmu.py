@@ -822,16 +822,16 @@ def draw_footing_dims(v: Svg, m: Model):
     pts = [m.pt(lid, s, n) for n in (-fo, 0.0, t, t + fo)]
     for a, b in zip(pts, pts[1:]):                 # too tight for 3 labels:
         dim_line(v, a, b, (u[0] * 12, u[1] * 12), '', size=12, ext=False)
-    v.text(add(add(pts[0], u, 12), (-1, 0), 3),     # one label, outside (W)
+    v.text(add(add(pts[-1], u, 12), (1, 0), 3),     # one label, inside the room
            ' + '.join(fmt_in(math.dist(a, b)) for a, b in zip(pts, pts[1:])),
-           size=12, anchor='end', fill=C_FTG, weight='bold', dy=4)
+           size=12, anchor='start', fill=C_FTG, weight='bold', dy=4)
     dim_line(v, pts[0], pts[-1], (u[0] * 28, u[1] * 28),
              f'{design.FOOTING_W:g}" footing', size=12, ext=False)
     for p in pts:
         v.pline([add(p, u, 2), add(p, u, 31)], stroke=C_FTG, sw=0.5)
     x0, y0, x1, y1 = footing_extents(m)
     ring = offset_outline(m, -fo)
-    gap = 30.0                           # tight: A-102 fits at 1:36
+    gap = 14.0                           # tight: S-101 fits at 1:36
     # extension lines from the footing's extreme points to the dimension lines
     west = min(ring, key=lambda p: (p[0], p[1]))
     east = max(ring, key=lambda p: (p[0], -p[1]))
