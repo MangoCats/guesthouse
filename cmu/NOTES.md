@@ -1813,6 +1813,50 @@ table:
   site (redoximorphic features), and may fall anywhere in or outside this
   range.
 
+### Alternative: ATU with a drip field (2026-12-20, preliminary)
+Rule references are 62-6 F.A.C. (10/04/2024 text). Working hypothesis until
+the cedar, the corners and the soil borings are surveyed; the septic designer
+(an engineer, for drip) chooses.
+- **Train, from the house:** ATU tank near the SW building corner (single
+  precast tank: settling, aeration with a small blower, clarifier; e.g. Jet
+  J-500CF, 5'-0" x 10'-0 3/8", 1,167 gal; ADU minimum 400 gpd treatment,
+  62-6.012 Table IV; tank still 5' from property lines and the footing) ->
+  visual + audible alarm and a 4" sampling port (62-6.012(2)) -> pump chamber
+  (in the ATU tank or separate) with disc filter, timed dosing and automatic
+  line flushing -> drip field.
+- **Drip field (62-6.009(5)):** engineer-designed; lines 2' apart, emitters
+  2' apart, 6-12" cover, continuous loop, air-release valve at the high
+  point. Area as for an ATU: **188 SF** in sand (25% off 250, 62-6.012(2)(h)),
+  counted to 1' beyond the outer lines; about 9 lines x 20 ft.
+  **Setbacks 2' from property lines and foundations**, measured from the
+  emitter lines: the zone within the owner's limits grows from about 450 to
+  about 618 SF.
+- **Water table:** the 24" separation is measured from the emitter. Water
+  table 30": emitters 6" below grade, in-ground, fill 18" past the lines.
+  **21" (typical): emitters 3" above grade, a low mound about 10-12" high**
+  (18" shoulder past the outer lines, then 2:1), about 400-450 SF overall,
+  fits. 12": mound about 18-20" high.
+- **Compared with a filled trench system:** trench bottoms need the 24", so
+  fill is about 2 ft high with a 4' shoulder past the trenches and slopes
+  (62-6.009(3)(f)): about 900-1,000 SF overall even with the ATU's 188 SF of
+  trench. Does not fit. An ATU with trenches or a bed has the same problem.
+- **PBTS** (e.g. a recirculating media filter): higher treatment, 30-40%
+  reductions, engineer and operating permit; worth it if nitrogen limits
+  apply. **Nitrogen-reducing media layers** only where a nutrient BMAP
+  requires them; the designer confirms whether this part of the Lower St.
+  Johns basin does (the permit application must say so).
+- **Owner obligations:** biennial operating permit, a maintenance contract
+  with an approved entity, inspections (no occupancy without them; a few
+  hundred dollars a year); power for the blower and pump (about 1-3 kWh/day,
+  its own circuit; no treatment in an outage). Installed cost typically about
+  1.5-2.5x a conventional system.
+- **Cedar:** drip lines are shallow and narrow, often plowed in; they bend
+  around roots and cut far fewer than trenches. A mound over roots still
+  harms them, so the shallow, low-fill case is best for the tree.
+- **S2 tank idea:** the 5'-wide ATU tank needs the house about 15' from the
+  S line (15'-6" if measured to the footing); the pump line to the drip field
+  can be any length.
+
 ### Earlier concept (superseded on C-101): nested L trenches, 900 gal tank
 - **Design flow:** 200 gpd (62-6.008 Table I: 2 bedrooms counting the office,
   or 751-1,200 SF; the footprint is 925.7 SF to stucco).
