@@ -1892,8 +1892,8 @@ def write_erv(m: Model, doc, sheet_of):
     cv = gen_cmu.band(m, 'E', b0, b1, m.t_in, m.t_in + ERV_COVE_D)
     v.pline(cv + [cv[0]], stroke='#7a5200', sw=1.0, extra='stroke-dasharray="5 3"')
     # living E-wall cove (Dec 20 (11)): same section, strip b on it
-    l0, l1 = next((r_[2], r_[3]) for r_ in strip_runs(m) if r_[0] == 'LIVING E')
-    cv = gen_cmu.band(m, 'E', l0 - 2, l1 + 2, m.t_in, m.t_in + ERV_COVE_D)
+    l0 = next(r_[2] for r_ in strip_runs(m) if r_[0] == 'LIVING E')
+    cv = gen_cmu.band(m, 'E', l0 - 2, living_e_face_s(m), m.t_in, m.t_in + ERV_COVE_D)
     v.pline(cv + [cv[0]], stroke='#7a5200', sw=1.0, extra='stroke-dasharray="5 3"')
     duct(v, r['oa'], 6, C_OA)
     duct(v, r['ea'], 6, C_EA)
@@ -2712,11 +2712,8 @@ def strip_runs(m: Model):
             ('KITCHEN W', 'W', v1 + STRIP_GAP, s_wh, zw)]
     # living: E wall from the A5 tangent to the living face of P-LV-BR
     lv = gf.part_by_id('P-LV-BR')
-    E = m.geo['E']
-    p_lv = add(lv.pts[1], gf.side_normal(gf.part_at(lv, 1)[1], 'L'), lv.t / 2)
-    s_lv = (p_lv[0] - E['p0'][0]) * E['u'][0] + (p_lv[1] - E['p0'][1]) * E['u'][1]
     ze = lambda s: m.tie_top(m.pt('E', s, m.t_in)) - STRIP_DROP
-    runs.append(('LIVING E', 'E', 4.0, s_lv - 2, ze))
+    runs.append(('LIVING E', 'E', 4.0, living_e_face_s(m) - 2, ze))
     def z_part(pid):
         def z(sp):
             return m.tie_top(gf.part_at(gf.part_by_id(pid), sp)[0]) - STRIP_DROP
@@ -2745,7 +2742,37 @@ def strip_runs(m: Model):
     clo = gf.part_by_id('P-CLO')
     zc = lambda sp: m.tie_top(gf.part_at(clo, sp)[0]) - CLO_LEDGE_T
     runs.append(('CLOSET', 'P-CLO', 1.0, math.dist(*clo.pts) - 1.0, zc))
-    return runs
+    return join_strip_corners(m, runs)
+
+
+def living_e_face_s(m: Model):
+    """s on the E run where the living face of P-LV-BR meets it."""
+    lv = gf.part_by_id('P-LV-BR')
+    E = m.geo['E']
+    p_lv = add(lv.pts[1], gf.side_normal(gf.part_at(lv, 1)[1], 'L'), lv.t / 2)
+    return (p_lv[0] - E['p0'][0]) * E['u'][0] + (p_lv[1] - E['p0'][1]) * E['u'][1]
+
+
+def strip_line(m: Model, name, wall):
+    """A strip's centreline in plan: (point at s = 0, plan offset per unit s)."""
+    sd, off = STRIP_SIDE.get(name, 'R'), STRIP_OFF.get(name, 4.0)
+    a0, a1 = strip_pts(m, wall, 0.0, off, sd), strip_pts(m, wall, 1.0, off, sd)
+    return a0, (a1[0] - a0[0], a1[1] - a0[1])
+
+
+def join_strip_corners(m: Model, runs):
+    """Trim / extend the two strips at each STRIP_JOINS corner so they end
+    where their centrelines cross: they meet at the corner, neither runs past."""
+    runs = [list(r) for r in runs]
+    for (na, ea), (nb, eb) in STRIP_JOINS:
+        ra = next(r for r in runs if r[0] == na)     # KITCHEN W: its first (S) piece
+        rb = next(r for r in runs if r[0] == nb)
+        (a0, da), (b0, db) = strip_line(m, na, ra[1]), strip_line(m, nb, rb[1])
+        det = da[0] * -db[1] - da[1] * -db[0]
+        rx, ry = b0[0] - a0[0], b0[1] - a0[1]
+        ra[2 + ea] = (rx * -db[1] - ry * -db[0]) / det
+        rb[2 + eb] = (da[0] * ry - da[1] * rx) / det
+    return [tuple(r) for r in runs]
 
 
 # strips on the L side of their partition (default R)
@@ -2756,6 +2783,10 @@ STRIP_SWITCH = {'KITCHEN W': 'a', 'KITCHEN S': 'a', 'LIVING E': 'b', 'LIVING LV'
 STRIP_OFF = {'BEDROOM E': ERV_COVE_D - 1.5, 'LIVING E': ERV_COVE_D - 1.5,
              'CLOSET': CLO_STRIP_OFF}
 STRIP_BELOW = {'CLOSET': CLO_LEDGE_T}          # below the ceiling (else STRIP_DROP)
+# square corners where one switch's strips turn: ((name, end), (name, end)),
+# end 0 = s0, 1 = s1; they meet on their centrelines (join_strip_corners)
+STRIP_JOINS = [(('KITCHEN W', 0), ('KITCHEN S', 0)), (('LIVING E', 1), ('LIVING LV', 1)),
+               (('BEDROOM', 1), ('BEDROOM E', 0))]
 
 
 def strip_pts(m: Model, wall, s, off, side='R'):
@@ -2790,12 +2821,25 @@ def write_lighting(m: Model, doc, sheet_of):
     v = plan_base(m)
     runs = strip_runs(m)
     rows = []
+    lines = []
     for name, wall, s0, s1, zf in runs:
         sd = STRIP_SIDE.get(name, 'R')
         pts = [strip_pts(m, wall, s0 + (s1 - s0) * i / 12, STRIP_OFF.get(name, 4.0), sd)
                for i in range(13)]
         v.pline(pts, stroke='#e0a000', sw=5.0, extra='stroke-linecap="butt"')
+        lines.append(pts)
+    for (na, ea), (nb, eb) in STRIP_JOINS:      # mitre the band at each square corner
+        ra = next(r for r in runs if r[0] == na)
+        rb = next(r for r in runs if r[0] == nb)
+        def near(r, e):
+            sd, off = STRIP_SIDE.get(r[0], 'R'), STRIP_OFF.get(r[0], 4.0)
+            return strip_pts(m, r[1], r[2 + e] + (6.0 if e == 0 else -6.0), off, sd)
+        c = strip_pts(m, ra[1], ra[2 + ea], STRIP_OFF.get(na, 4.0), STRIP_SIDE.get(na, 'R'))
+        v.pline([near(ra, ea), c, near(rb, eb)], stroke='#e0a000', sw=5.0,
+                extra='stroke-linecap="butt" stroke-linejoin="miter"')
+    for pts in lines:
         v.pline(pts, stroke='#7a5200', sw=1.0, extra='stroke-dasharray="6 3"')
+    for name, wall, s0, s1, zf in runs:
         rows.append((name, s1 - s0, zf(s0), zf(s1)))
         if name in ('HALF BATH', 'CLOSET'):      # its ledge, dashed outline
             sd = STRIP_SIDE.get(name, 'R')

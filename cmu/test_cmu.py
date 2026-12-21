@@ -2244,3 +2244,22 @@ def test_dec20_27_under_slab_clear_of_footing():
         assert min(seg_d(p, *mb_run) for p in samples(pl)) > 1.75 + 0.31 + 1.0
         assert min(seg_d(r['co']['CO-3'], a, b) for a, b in zip(pl, pl[1:])) > 6.0
         assert min(seg_d(r['trap'], a, b) for a, b in zip(pl, pl[1:])) > gs.TRAP_R + 0.31 + 2.0
+
+
+def test_dec20_29_strip_corners_meet():
+    """E-102: strips a, b and e meet at their square corners on their
+    centrelines; neither runs past the other."""
+    import gen_sheets as gs
+    m = Model(design)
+    runs = gs.strip_runs(m)
+    assert len(gs.STRIP_JOINS) == 3
+    for (na, ea), (nb, eb) in gs.STRIP_JOINS:
+        ra = next(r for r in runs if r[0] == na)
+        rb = next(r for r in runs if r[0] == nb)
+        assert gs.STRIP_SWITCH[na] == gs.STRIP_SWITCH[nb]
+        pa = gs.strip_pts(m, ra[1], ra[2 + ea], gs.STRIP_OFF.get(na, 4.0), gs.STRIP_SIDE.get(na, 'R'))
+        pb = gs.strip_pts(m, rb[1], rb[2 + eb], gs.STRIP_OFF.get(nb, 4.0), gs.STRIP_SIDE.get(nb, 'R'))
+        assert math.dist(pa, pb) < 1e-6, (na, nb)
+        (_a0, da), (_b0, db) = gs.strip_line(m, na, ra[1]), gs.strip_line(m, nb, rb[1])
+        assert abs(da[0] * db[0] + da[1] * db[1]) < 1e-6              # square
+        assert ra[3] > ra[2] and rb[3] > rb[2]
