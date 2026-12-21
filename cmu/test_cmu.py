@@ -2328,3 +2328,22 @@ def test_dec20_33_valve_dryer_rec28():
     p28, _ = gs.where(m, s_wall)
     o28, _ = gs.where(m, ('part', 'P-OFF-N', gs.OFF_REC28_S, 'R'))
     assert o28[0] == pytest.approx(p28[0])
+
+
+def test_dec20_a601_hinge_side_matches_plan():
+    """A-601 unit elevations (seen from outside) put each door's hinge on the
+    side the plan hinges it: D1 on the E pour = the viewer's left."""
+    import gen_cmu
+    import gen_sheets as gs
+    m = Model(design)
+    doors = [o for o in m.openings if o.kind == 'door']
+    assert doors
+    for o in doors:
+        hinge, _ = gen_cmu.door_swing(m, o, 0, 90)
+        j0, j1 = m.op_s[o.id]
+        c = m.pt(o.run, (j0 + j1) / 2, m.t)
+        n = m.geo[o.run]['n']                      # inward: the outside view
+        right = (n[1], -n[0])
+        on_right = (hinge[0] - c[0]) * right[0] + (hinge[1] - c[1]) * right[1] > 0
+        assert gs.elev_hinge_right(o) == on_right, o.id
+    assert not gs.elev_hinge_right(next(o for o in doors if o.id == 'D1'))

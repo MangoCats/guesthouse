@@ -568,7 +568,7 @@ def write_site_plan(m, doc, sheet_of):
             ((0.3, 0.3, 0.3), 0.5, None, 'CMU wall (block face to inside face)'),
             (GREEN, 1.2, '[4 2] 0', 'W: water service entry (underground, from the residence)'),
             (INDIGO, 1.2, '[4 2] 0', 'D: data conduit to the residence, 12" E of W (E-103)'),
-            (RED, 1.2, '[4 2] 0', 'E: electric service entry (underground trench)'),
+            (RED, 1.2, '[4 2] 0', 'E: electric feeder entry (underground, from the residence)'),
             (BLUE, 0.6, None, 'ODU-1..3 mini-split outdoor units on pads (M-102)'),
             (BLUE, 1.0, '[5 2] 0', 'OSTDS zone (hatched): septic tank + drainfield by others'),
             (BLUE, 1.0, '[6 2] 0', 'building sewer from cleanout CO-1 (o) to the zone'),

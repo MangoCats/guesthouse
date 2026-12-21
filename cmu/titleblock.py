@@ -362,7 +362,10 @@ def notes_block(pen, rect, sections, size=MIN_PT, cols=1, gap=12.0, out=None):
         hh = (sz + 2 * u + 3 * u) if head else 0.0
         first = (wrap_(paras[0]) if isinstance(paras[0], str) else ['', ''])\
             if paras else []
-        if not room(hh + lead * min(len(first), 2)):  # heading + 2 lines together
+        # the heading keeps company with what its first paragraph needs: all of
+        # it if short (<= 4 lines, never split), else its first 2 lines
+        need = len(first) if len(first) <= 4 else 2
+        if not room(hh + lead * need):
             return [(head, list(paras))] + list(sections[i + 1:])
         x = rect.x0 + col * (cw + gap * u)
         if head:
@@ -775,14 +778,15 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
                 'the laundry, half bath and bedroom doors. EOR to confirm.']),
             ('SLEEVES', [
                 'Under the footing, before the pour: water 1" (S2, bath / closet wall), '
-                'data 1-1/2" PVC 12" E of it (E-103), electric feeder at P-LV-BR / E.',
-                'Sleeves 2 sizes up, sealed; none through the thickened slab.']),
-            ('EOR', ['Structural first pass: the EOR confirms sizes, reinforcing and '
-                     'connections and seals. Plan north is sheet up.']),
+                'data 1-1/2" 12" E of it, feeder at P-LV-BR / E, 3" drain 2\'-0" E of '
+                'the SW corner, ext. shower H + C (NE).',
+                'Sleeves 2 sizes up, sealed; none through the thickened slab but the '
+                'feeder sweep (EOR).']),
             ('LAYOUT', [
-                'Table: E / N from K22 (office SW block corner), plan axes; K12-K14 '
-                '(S2) parallel to the S property line (C-101). Radii to the block '
-                'face; other tangent points lie square off the arc centres.'])])
+                'E / N from K22 (office SW block corner), north up; K12-K14 (S2) // '
+                'the S property line (C-101). Radii to the block face; tangent points '
+                'square off the arc centres. First pass: the EOR confirms sizes, '
+                'reinforcing, connections and seals.'])])
     import gen_sheets as gs
     d = sh['draw']
     pen = sh['pen']
@@ -801,7 +805,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     _place_plan_centred(sh, v, PLAN_K / gen_cmu.S,
                         rect=fitz.Rect(d.x0 + g, ny + 3 * U, d.x1 - g, d.y1 - 22 * U))
     gs.overflow_box(sh['pen'], sh, fitz.Rect(d.x1 - 300 * U, d.y0 + 8 * U,
-                                             d.x1 - 8 * U, ny))
+                                             d.x1 - 8 * U, ny), cols=2)
     return doc
 
 

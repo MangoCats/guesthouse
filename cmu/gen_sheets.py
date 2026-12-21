@@ -14,7 +14,7 @@ import fitz
 import design as d
 import gen_cmu
 import gen_furnish as gf
-from cmu_model import Model, add, fmt_fi
+from cmu_model import Model, add, fmt_fi, fmt_in
 from titleblock import (BLACK, DRAWN_BY, MIN_PT, PLAN_K, PLAN_SCALE, U, body_svg,
                         new_sheet, notes_block, place_svg, scale_bar, table_block)
 
@@ -81,6 +81,13 @@ def plan_base(m: Model, kinds=BASE_FIX, labels=True):
             v.text(lb[:2], r.name, size=15, fill='#9a9a9a', weight='bold', rot=rot, dy=5)
     v.deco_from = len(v.out)
     return v
+
+
+def elev_hinge_right(o):
+    """A-601 unit elevation (seen from outside): is the door's hinge jamb on
+    the right?  The run's start jamb is on your right (the clockwise walk
+    runs to your left), so 'start' hinges draw right."""
+    return o.hinge_end() == 'start'
 
 
 def at_run(m, run, s, off=0.0):
@@ -558,8 +565,9 @@ WINDOWS = {   # mark: (location, type / operation, notes)
     'W3-K': ('Kitchen, W (sink)', 'Awning', 'operable; over the sink'),
     'W1': ('Kitchen, N (counter)', 'OXXO slider, pass-thru',
            'fixed / slide / slide / fixed: the two centre sashes meet and latch '
-           'at an interlock, no fixed centre mullion; counter runs through, '
-           'sill = counter (verify an impact OXXO approval at this size, NOTES.md)'),
+           'at an interlock, no fixed centre mullion; the counter (top 42" AFF) runs '
+           'through over the 40" RO sill (verify an impact OXXO approval at this size, '
+           'NOTES.md)'),
     'W2-BR': ('Bedroom, E wall', 'Twin casement, EGRESS',
               'each sash >= 5.7 SF net clear, >= 20" W, >= 24" H; sill 24" AFF'),
     'W2-LV': ('Living, E wall', 'Fixed, single lite',
@@ -704,7 +712,7 @@ def write_schedule(m: Model, doc, sheet_of):
         typ = WINDOWS[k][1].lower()
         dash = 'stroke-dasharray="6 4"'
         if o.kind == 'door':
-            hinge_r = (o.hinge_end() == 'end')      # seen from outside
+            hinge_r = elev_hinge_right(o)
             hx = x + (W if hinge_r else 0)
             ox = x + (0 if hinge_r else W)
             det.line(P([(ox, 0), (hx, H / 2), (ox, H)]), stroke='#555', sw=0.6, extra=dash)
@@ -730,6 +738,14 @@ def write_schedule(m: Model, doc, sheet_of):
     rem = [f'{k}: {WINDOWS[k][2]}' for k, *_r in rows if not k.startswith('HW')]
     rem.insert(6, 'HW1-HW4: awning, motorized (low-voltage operator, remote + wall '
                   'control, rain sensor closes them); the tie beam (TB) is the lintel')
+    # a jamb whose only block is set flush with an inside corner face has no
+    # head joint to take the 3/16" in alternate courses: that MO is narrower
+    hw = {k: m.mo_s[k][1] - m.mo_s[k][0] for k, *_r in rows if k.startswith('HW')}
+    narrow = [k for k in hw if hw[k] < max(hw.values()) - 1e-6]
+    if narrow:
+        rem.insert(7, f'{", ".join(narrow)}: MO {fmt_in(max(hw.values()) - min(hw.values()))} '
+                      'narrower: the one block between the jamb and the inside corner is '
+                      'set flush with the corner in alternate courses')
     rem.append('MO masonry opening; RO frame rough opening (inside any CIP jamb '
                'pour); UNIT = RO - 1/2"; TB tie beam; AFF above finished floor')
     ry = dr.y0 + g + h + 16 * U
@@ -838,11 +854,10 @@ def write_shower(m: Model, doc, sheet_of):
             'topping. Curbless: no threshold to rise 2" above; the bath floor '
             'sloping back stands in for it (AHJ to accept).']),
         ('DRAIN', [
-            f'Trench 3", 2" outlet {fin(SHOWER_OUTLET_IN)} from the W end, clear of the '
-            'footing; liner clamp flange + weep holes. 2" P-trap below the slab, 1/2" '
-            'primer tap: living / bedroom mini-split condensate via an air-gap box (M-102). '
-            f'Trap arm 1/4"/ft to V2 in the N wall, about {fin(arm)} (8\'-0" max, FBC-P '
-            '909.1; P-102).',
+            f'Trench 3", 2" outlet {fin(SHOWER_OUTLET_IN)} from the W end, off the '
+            'footing; clamp flange + weeps. 2" P-trap below the slab; its 1/2" primer '
+            'tap takes the living / bedroom condensate (M-102).',
+            f'Trap arm 1/4"/ft to V2, about {fin(arm)} (8\'-0" max, 909.1; P-102).',
             'Pressure-balance / thermostatic valve (FBC-P 424.3).'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     g = 20 * U
@@ -927,7 +942,7 @@ def write_shower(m: Model, doc, sheet_of):
     arr = add(add(w_, (e_[0] - w_[0], e_[1] - w_[1]), 0.75), dn, 20)
     for p, q, txt in (((x1 - 4, y1 - 1.5), (296, 118), f'trench 3", grate -{fin(ge)} (E end)'),
                       ((oc[0], d.MB_Y), (296, 108),
-                       f'2" outlet, grate -{fin(f["drop"]((oc[0], y1)))}'),
+                       f'2" outlet, grate -{fin(f["drop"]((oc[0], y0)))}'),   # S edge, as gw / ge
                       (add(w_, nb, 6), (296, 16), 'slab recess = shower area (dashed)'),
                       (arr, (296, 44), f'one plane, {fin(SHOWER_PITCH)}/ft fall'),
                       (pts[-1], (296, 72), 'edge FF 0, from the jamb'),
@@ -1017,7 +1032,7 @@ def write_shower(m: Model, doc, sheet_of):
              f'45 deg from {fin(BOTTOM_SET)} past it: 4" min. around the corner'),
             ((oc_x + 3, zb - 11), '2" P-trap below the slab, 1/2" trap-primer tap'),
             ((-3, zb - 14), 'condensate from the air-gap box (M-102) to the primer tap'),
-            ((oc_x + 18, zb - 7.2), '2" trap arm 1/4"/ft, <= 8 ft to the vent / AAV'),
+            ((oc_x + 18, zb - 7.2), '2" trap arm 1/4"/ft, <= 8 ft to V2 (2" VTR, P-102)'),
             ((xend - 6, -SLAB_T - 0.15), '4" slab (polished) on 10 mil vapor retarder')]
     offs = [(3, 6), (8, 9), (2, 11), (-10, 0), (6, -5), (4, 3), (4, -6), (-6, -3),
             (0, -4), (3, -5), (4, -4)]
@@ -1040,7 +1055,7 @@ def write_shower(m: Model, doc, sheet_of):
     # ---- (3) drain schematic + (4) the door question
     det = Det(36, Q=10)
     bx_ = [(0, 0, 'TRENCH DRAIN 3"', '2" outlet'), (60, 0, '2" P-TRAP', 'primer tap'),
-           (120, 0, 'TRAP ARM 2"', '<= 8 ft, 1/4"/ft'), (180, 16, 'VENT', 'AAV in N wall / roof boot'),
+           (120, 0, 'TRAP ARM 2"', '<= 8 ft, 1/4"/ft'), (180, 16, 'VENT V2', '2" VTR in the N wall (P-102)'),
            (180, -16, 'BUILDING DRAIN', 'to sewer / septic'),
            (60, 24, 'AIR GAP (box)', 'condensate, M-102')]
     for x, y, t1, t2 in bx_:
@@ -1165,7 +1180,8 @@ def write_grab_bars(m: Model, doc, sheet_of):
             'Voluntary accessibility (G-001 note 2): blocking now so bars can be '
             'added later without opening walls.',
             'Solid 2x10 (or 2x12) blocking, flat between studs, flush with the stud '
-            'face, centred at 34" AFF (covers 30"-40") along every bath wall shown; '
+            'face, centred at 34" AFF (a 2x10 spans about 29-3/8" to 38-5/8") along '
+            'every bath wall shown; '
             'in the shower add a 2x10 band at 60"-84" (hand-shower slide bar) and '
             'full-height 2x6 blocking at the corners.',
             'Bars and fasteners for 250 lbf in any direction (ADA 609.8 basis), '
@@ -1178,12 +1194,12 @@ def write_grab_bars(m: Model, doc, sheet_of):
         ('RELATED', [
             'Shower walls: cement board / foam tile board in place of the 1/2" plywood '
             '(R702.4.2) over the blocking.',
-            'Controls on the shower side wall near the entry, 38"-48" AFF; hand '
+            'Shower valve on the N frame wall (detail 2, P-101), 38"-48" AFF; hand '
             'shower on a slide bar, 59" hose (ADA 608.6 basis).',
-            f'MB toilet: the bath / closet wall is parallel to the toilet axis, 18" '
-            f'from its centreline; the barn door opening ends {fin(MB_DOOR_FROM_S2)} '
-            'from S2. Side bar 24", 12"-36" from S2 (detail 1): a 42" bar is not '
-            'wanted (voluntary). Rear bar on S2 optional (detail 3).',
+            f'MB toilet: the bath / closet wall is parallel to its axis, 18" from the '
+            f'centreline; the barn door opening ends {fin(MB_DOOR_FROM_S2)} from S2. '
+            'Side bar 24", 12"-36" from S2 (detail 1; no 42" bar). Rear bar on S2 '
+            'optional (detail 3).',
             f'Half bath toilet: {fin(HB_SIDES[0])} / {fin(HB_SIDES[1])} to the side '
             'walls (15" min., FBC-P 405.3.1); 24" side bar (detail 5).'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
@@ -2513,8 +2529,9 @@ def write_electrical(m: Model, doc, sheet_of):
         ('SERVICE', ['Feeder from the residence (220.82 load calc.); 125 A, 30 '
                      'spaces, panel in P-LV-BR; underground at the P-LV-BR / E '
                      'junction, up into the panel bay.',
-                     'Disconnect at the residence for now (225.31); option: ODUs NW '
-                     '~3 ft, disconnect on the ADU.'])])
+                     'Building disconnect: the ADU panel\'s main breaker, at the '
+                     'point of entry (225.31 / 225.32); feeder breaker at the '
+                     'residence. Option: outdoor disconnect on the ADU, ODUs NW ~3 ft.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     g = 8 * U
     cols = ('CKT', 'LOAD', 'BREAKER', 'PROTECTION')
@@ -2985,15 +3002,13 @@ def write_lighting(m: Model, doc, sheet_of):
             'receptacles 30 / 28 (NEC 210.70(A)(1) Ex. 1). Bedroom: $p / $q switch '
             'half of 18 / 25.']),
         ('STRIPS', [
-            'a: kitchen W wall + the kitchen face of P-KIT-S; b: living E wall (on '
-            'its cove, which carries the S-3 supply, M-101) + the '
-            'living face of P-LV-BR, meeting a at the P-KIT-S / P-LV-BR corner; e: the '
-            'bedroom face of P-LV-BR, then the bedroom E wall on the ERV cove '
-            f'({fin(ERV_COVE_D)} x {fin(ERV_COVE_H)}, 5" supply in it, M-101); m: the half '
-            'bath face of P-KIT-S (also carries the J2-J3 data cable, E-103). All '
-            'up-facing (except l), 1\'-0" below the ceiling, '
-            f'following the 2:12 roof, in an aluminum channel on a {fin(LEDGE)} cove '
-            'ledge, or on the living cove box (P-LV-BR, it carries the line sets).',
+            'a: kitchen W wall + the kitchen face of P-KIT-S; b: the living E-wall '
+            'cove (S-3 supply, M-101) + the living face of P-LV-BR, meeting a at the '
+            'corner; e: the bedroom face of P-LV-BR + the bedroom E-wall ERV cove '
+            f'({fin(ERV_COVE_D)} x {fin(ERV_COVE_H)}, 5" supply, M-101); m: the half bath '
+            'face of P-KIT-S (J2-J3 cable, E-103). All up-facing (except l), 1\'-0" '
+            f'below the ceiling, following the 2:12 roof, in an aluminum channel on a '
+            f'{fin(LEDGE)} ledge or a cove box.',
             f'Kitchen strip: one gap, {fin(STRIP_GAP)} each side of the range-hood '
             'sleeve (it would cross the duct); it runs on over HW4 (2-1/2" to 6-1/2" '
             'above its head, ledge anchored to the tie beam). The living cove box on '
