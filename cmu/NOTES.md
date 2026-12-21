@@ -1774,6 +1774,45 @@ building sewer runs from CO-1 (P-102) to the zone edge.
   of the drawn trenches and tank. Conclusions on the drainfield are on hold
   until the tree and the building corners are surveyed.
 
+### Wet-season water table: preliminary estimate (2026-12-20, public data)
+Not a soil evaluation. From the USDA soil survey (SSURGO, via Soil Data
+Access) at the geocoded address (30.1555 N, 81.5990 W); the house, the SW
+corner and the ground around them are all in one map unit.
+- **Map unit 2, Albany fine sand, 0-5% slopes.** Albany 86%: somewhat poorly
+  drained, hydrologic group A/D. Wet-season high water table **typically 21"
+  (53 cm) below natural grade, range 12"-30" (30-76 cm)**, listed wet January
+  to October.
+- Layers: 0-50" fine sand (about 95% sand, very permeable; Table III sand,
+  0.80 gpd/SF trench); 50-63" fine sandy loam; below 63" sandy clay loam.
+- Minor soils (14%): Mascotte, Sapelo, Pelham (poorly drained, water table
+  near the surface) and Blanton (better drained). A poorly drained pocket
+  under the drainfield would put the water table near the surface.
+- Ground: USGS 3DEP about 24.9 ft NAVD88 at the house, 25.0 ft at the SW
+  corner; flat.
+
+With 24" required between the drainfield bottom and the wet-season water
+table:
+
+| Water table | Drainfield bottom | Top of system (12" stone + 6" cover) |
+|---|---|---|
+| 30" (best) | 6" below grade | about 12" above grade |
+| **21" (typical)** | **3" above grade** | **about 21-24" above grade** |
+| 12" (worst) | 12" above grade | about 30"+ above grade |
+
+- At the typical value the drainfield is a **filled system** about 2 ft high.
+  The fill's shoulder and side slopes widen the footprint well beyond the
+  trenches; whether that fits the SW corner's setbacks (and what it does to
+  the cedar's roots) is for the septic designer.
+- **A pump is likely.** With FF only 6-7" above grade the building drain
+  leaves below grade and the tank outlet is about 15-17" below grade, under a
+  raised drainfield: a pump tank with an alarm. With a pump, a longer pipe
+  from the tank to the drainfield costs little extra.
+- Alternatives to ask about: a higher floor (also helps any flood-zone
+  requirement), or an approved system permitted with less separation.
+- The permit value comes from the soil evaluator's borings at the drainfield
+  site (redoximorphic features), and may fall anywhere in or outside this
+  range.
+
 ### Earlier concept (superseded on C-101): nested L trenches, 900 gal tank
 - **Design flow:** 200 gpd (62-6.008 Table I: 2 bedrooms counting the office,
   or 751-1,200 SF; the footprint is 925.7 SF to stucco).
