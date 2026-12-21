@@ -2228,7 +2228,8 @@ KITCHEN_COUNTER = [
 # 30 on the laundry wall: the same offset W of the office E wall finish as
 # 30 on the S wall (S s 30 from the office SE block corner), Dec 20 (11)
 OFF_REC30_S = d.OE_X - 30 - d.W_IN
-OFFICE_RECEPT = [(('part', 'P-OFF-N', 10, 'R'), '28'), (('part', 'P-OFF-N', OFF_REC30_S, 'R'), '30'),
+OFFICE_RECEPT = [(('part', 'P-OFF-N', 8, 'R'), '28'),   # 2" W of 10: J3 E of it (Dec 20 (32))
+                 (('part', 'P-OFF-N', OFF_REC30_S, 'R'), '30'),
                  (('run', 'S', 30), '30'), (('run', 'S', 106), '28')]
 # bedroom: two circuits, each on the living wall (P-LV-BR) and on one of the
 # other two frame walls: 18 on the closet front (E corner), 25 on the bedroom
@@ -2314,7 +2315,10 @@ DATA_JACK_S = 15.0      # P-HB-E s of the 3-port plate J1 (residence) + J2 (offi
 DATA_J5_S = 206.0       # P-KIT-S s of J5, living face, 6" W of receptacle 25 (Dec 20 (31))
 DATA_J5_Z = RECEPT_Z[('P-KIT-S', 212)]   # J5 AFF: with its receptacle
 DATA_J4_Z = 60.5        # J4-J5 cable: N out of the J box through P-HB-E's studs
-DATA_OFFICE_S = 4.0     # P-HALL-E s of J3 (office face, under ERV supply S-1)
+# J3 (Dec 20 (32) owner): office face of the office / laundry wall P-OFF-N,
+# 1'-0" from the W wall finish, 16" AFF (P-OFF-N s from the W block face)
+DATA_J3_S = d.INT_SKIM + 12.0
+DATA_J3_Z = 16.0
 DATA_CONDUIT = '1-1/2"'
 HB_COVE_OFF = 3.0       # J2-J3 cable: in the half bath cove, off the P-KIT-S face
 
@@ -2325,8 +2329,9 @@ def data_service(m: Model):
     bath / bedroom leg of P-MB-N, which is square to S2), straight under the
     slab beside that leg to the bedroom notch, up into the pull box PB
     in P-HB-E's bedroom face.  J3 (office) is fed from J2 up P-HB-E into the
-    half bath LED cove (strip m, on P-KIT-S), W along it, and down P-HALL-E
-    (Dec 20 (8) owner)."""
+    half bath LED cove (strip m, on P-KIT-S), W along it, down P-HALL-E to
+    the office / laundry wall, W inside it over the office door header and
+    down to J3 (Dec 20 (8), (32) owner)."""
     env = d.INSUL_T + d.STUCCO_T
     g2 = m.geo['S2']
     s_w = ((d._L2B[0] - g2['p0'][0]) * g2['u'][0] + (d._L2B[1] - g2['p0'][1]) * g2['u'][1])
@@ -2340,11 +2345,12 @@ def data_service(m: Model):
     nb = gf.side_normal(u, 'R')                        # bedroom (notch) face
     pts = [m.pt('S2', s_d, -env - 30), m.pt('S2', s_d, 0.0), top, stub]
     j12 = at_part('P-HB-E', DATA_JACK_S, 'R')
-    j3 = at_part('P-HALL-E', DATA_OFFICE_S, 'L')
+    j3 = at_part('P-OFF-N', DATA_J3_S, 'R')
     hall = gf.part_by_id('P-HALL-E')
     hx = hall.pts[0][0]
     yc = d.KIT_Y - d.T6 / 2 - HB_COVE_OFF                 # in the half bath cove
-    office = [j12[0], (j12[0][0], yc), (hx, yc), (hx, j3[0][1]), j3[0]]
+    yo = gf.part_by_id('P-OFF-N').pts[0][1]               # in the office / laundry wall
+    office = [j12[0], (j12[0][0], yc), (hx, yc), (hx, yo), (j3[0][0], yo), j3[0]]
     # J4 -> J5 (Dec 20 (31)): N through P-HB-E's studs, into P-KIT-S, W to J5
     j5 = at_part('P-KIT-S', DATA_J5_S, 'L')
     hb_x, ky = hbe.pts[0][0], gf.part_by_id('P-KIT-S').pts[0][1]
@@ -2382,14 +2388,14 @@ def router_shelf(m: Model):
                 legs=(math.dist(pts[0], pts[1]), math.dist(pts[0], pts[3])))
 
 
-def data_jack(v, p, n, tag, col=C_DATA, toff=10.0):
-    """Data outlet: a filled diamond on the wall face, tag along n."""
+def data_jack(v, p, n, tag, col=C_DATA, toff=10.0, tu=0.0):
+    """Data outlet: a filled diamond on the wall face, tag along n (tu: slid along the wall)."""
     c = add(p, n, 3.2)
     u = (n[1], -n[0])
     v.poly([add(c, n, 2.6), add(c, u, 2.6), add(c, n, -2.6), add(c, u, -2.6)],
            fill=col, stroke='#000', sw=0.6)
     if tag:
-        v.text(add(p, n, toff), tag, size=PX8, fill=col, dy=4, halo=True)
+        v.text(add(add(p, n, toff), u, tu), tag, size=PX8, fill=col, dy=4, halo=True)
 
 
 def draw_data(v, m, labels=True):
@@ -2409,7 +2415,7 @@ def draw_data(v, m, labels=True):
     v.add(f'<circle cx="{v.X(c[0]):.2f}" cy="{v.Y(c[1]):.2f}" r="{1.6 * S:.2f}" '
           f'fill="{C_DATA}" stroke="#000" stroke-width="0.6"/>')
     data_jack(v, *ds['j12'], 'J1 J2 J4' if labels else '', toff=12.0)
-    data_jack(v, *ds['j3'], 'J3' if labels else '', toff=9.0)
+    data_jack(v, *ds['j3'], 'J3' if labels else '', toff=6.0, tu=-8.0)   # E of the alarm
     data_jack(v, *ds['j5'], 'J5' if labels else '', toff=9.0)
     return ds
 
@@ -2673,10 +2679,10 @@ def write_alarms_data(m: Model, doc, sheet_of):
             f'U/G DATA {DATA_CONDUIT} PVC\nfrom the residence, 12" E\nof the water; pull tape in',
             C_DATA, 'end')
     callout(v, along(ds['office'], 0.45)[0], (150, 190),
-            'J2-J3 cable: up P-HB-E, W in the\nhalf bath LED cove (strip m),\n'
-            'down the half bath / laundry wall', C_DATA, 'middle')
-    callout(v, add(ds['j3'][0], ds['j3'][1], 4), (92, 20),
-            'J3 office data\n(under ERV supply S-1)', C_DATA, 'middle')
+            'J2-J3 cable: up P-HB-E, W in the\nhalf bath LED cove (strip m), down\n'
+            'P-HALL-E, W in the office wall\nover the door header', C_DATA, 'middle')
+    callout(v, add(ds['j3'][0], ds['j3'][1], 4), (60, 34),
+            'J3 office data, 16" AFF,\n1\'-0" from the W wall', C_DATA, 'middle')
     callout(v, add(ds['j5'][0], ds['j5'][1], 4), (196, 214),
             'J5 (TV), 4\'-6" AFF, beside\nreceptacle 25 (E-101)', C_DATA, 'middle')
     lab = {'P-LV-BR': ('BEDROOM S: high on the\nliving wall, >= 36" from\nthe head',
@@ -2709,9 +2715,9 @@ def write_alarms_data(m: Model, doc, sheet_of):
             f'{DATA_CONDUIT} PVC from the residence, 12" E of the water entry, under '
             'the footing and slab to the pull box PB; its own conduit, sweeps, pull '
             'tape left in.',
-            'Now: Cat 6. J1 to the residence; J2 to J3 (office: up P-HB-E, W in the half '
-            'bath cove, down the laundry wall); J4 to J5 (TV, P-KIT-S living face, '
-            '4\'-6"). Router / switch on the triangular shelf, on receptacle 25.',
+            'Now: Cat 6. J1 to the residence; J2 to J3 (office, 16": up P-HB-E, W in the '
+            'half bath cove, down P-HALL-E, W in the office wall over the door); J4 to J5 '
+            '(TV, P-KIT-S, 4\'-6"). Router / switch on the triangular shelf, on 25.',
             'Later: an ADU solar export-limit link to the residence (no back-feed to '
             'the JEA grid) + room for two more such cables.'])])
     dr = sh['draw']

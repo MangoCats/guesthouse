@@ -84,8 +84,8 @@ after the office / bedroom split, 27 and 29 spare), 125 A assumed.
 - **Half bath cove (strip m):** on the half bath face of P-KIT-S, top 1'-0"
   below the ceiling, from the half bath / laundry wall to the half bath /
   bedroom wall (7'-4"). Switch $m beside $i (Vi and $i unchanged). The
-  J2-J3 data cable runs up P-HB-E from DE, W along this cove, then down the
-  half bath / laundry wall to J3.
+  J2-J3 data cable runs up P-HB-E from DE, W along this cove, down the
+  half bath / laundry wall and W in the office / laundry wall to J3 (32).
 - **Laundry:** Lh centred over the kitchen door (laundry face of P-KIT-S)
   and a second Lh centred over the office door (laundry face of P-OFF-N),
   both on $h.
@@ -270,9 +270,10 @@ jacks J1-J5), P-101 (the stub beside the water entry) and S-101 (sleeve note).
   - One outdoor / wet-location-rated Cat 6 cable (underground conduit is a
     wet location, NEC 300.5(B)) from the residence to jack **J1** in DE.
   - A second Cat 6 from **J2** in DE to **J3**, the office jack on the
-    office face of P-HALL-E under the ERV supply S-1. It runs up P-HB-E,
-    across the half bath soffit with the ERV supply, and down P-HALL-E,
-    about 10 ft plus the drops.
+    office face of the office / laundry wall (P-OFF-N), 1'-0" from the W
+    wall, 16" AFF (since (32); it was on P-HALL-E under the ERV supply
+    S-1). It runs up P-HB-E, across the half bath cove, down P-HALL-E and
+    W in P-OFF-N over the office door header, about 22 ft plus the drops.
   - The switch / WiFi router sits on a shelf on or beside DE and patches J1
     and J2.
   - DE is a 14" plastic structured-media enclosure. Plastic lets WiFi
@@ -383,6 +384,20 @@ WiFi).
   circuit 16 to **25** and up to **4'-6" AFF**; E-101 tags it "25 +54"". Circuit
   25 now has the bedroom living-wall receptacle, the router 2-gang and this
   one: still one 20 A AFCI circuit with light loads.
+
+## 2026-12-20 (32): J3 to the office / laundry wall
+**Applied** (owner).
+- **J3** moved from the office face of P-HALL-E (under S-1) to the office
+  face of the office / laundry wall P-OFF-N, centred **1'-0" from the W
+  wall's finish face, 16" AFF** (`DATA_J3_S`, `DATA_J3_Z`).
+- **Cable:** from J2 up P-HB-E, W in the half bath cove (strip m), down
+  P-HALL-E to the top plate height of the office door header, then W in
+  P-OFF-N over the header and down the W bay to J3. The door sits between
+  P-HALL-E and J3, so the cable has to pass over it.
+- **Receptacle 28** on P-OFF-N moved 2" W, from s 10" to 8": its 2-gang box
+  (4") would otherwise overlap J3's 1-gang box. The boxes now have about
+  2" between them. The office smoke alarm is high on the same wall end; J3
+  at 16" does not conflict with it.
 
 ## History (superseded)
 

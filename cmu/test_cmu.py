@@ -1890,7 +1890,7 @@ def test_dec20c_shower_plane_square_edge():
 def test_dec20_6_data_line():
     """Data conduit (Dec 20 (6) owner): enters 12" E of the water riser, runs
     under the slab square to S2 (beside the bath / bedroom wall), stubs up in
-    P-HB-E; J3 on the office face of P-HALL-E under S-1."""
+    P-HB-E; J3 on the office face of P-OFF-N, 1'-0" from the W wall (Dec 20 (32))."""
     import gen_furnish as gf
     import gen_sheets as gs
     m = Model(design)
@@ -1911,9 +1911,17 @@ def test_dec20_6_data_line():
     j3, n3 = ds['j3']
     hall = gf.part_by_id('P-HALL-E')
     off_n = gf.part_by_id('P-OFF-N')
-    assert n3 == pytest.approx((-1.0, 0.0))          # office (W) face
-    assert j3[1] < off_n.pts[0][1] - off_n.t / 2     # S of the office / laundry wall
-    assert abs(j3[1] - 99.75) < 1.0                  # under S-1
+    assert n3 == pytest.approx((0.0, -1.0))          # office (S) face of P-OFF-N
+    assert j3[1] == pytest.approx(off_n.pts[0][1] - off_n.t / 2)
+    assert j3[0] - (design.W_IN + design.INT_SKIM) == pytest.approx(12.0)
+    assert gs.DATA_J3_Z == 16.0
+    off = ds['office']
+    assert off[-1] == j3 and off[-2][1] == pytest.approx(off_n.pts[0][1])   # in the wall
+    d0, d1 = off_n.doors[0]
+    assert off_n.pts[0][0] + d0 > j3[0]              # W of the office door: over its header
+    # receptacle 28 (2-gang, 4") clear of J3's 1-gang box (2")
+    s28 = next(w[2] for w, c in gs.OFFICE_RECEPT if w[1] == 'P-OFF-N' and c == '28')
+    assert (gs.DATA_J3_S - 1.0) - (s28 + 2.0) >= 1.0
     assert stub[1] > design.MB_Y                     # in the notch, N of the bath
 
 
