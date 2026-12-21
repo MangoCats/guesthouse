@@ -2622,9 +2622,9 @@ def hbe_elev(m: Model):
     zd, zp = HBE_DEV_Z, HBE_PB_Z
     key = [((DATA_JACK_S + 0.5, 85.0), 'J2-J3 cable from J2 up bay 1, then N to the half bath '
             'LED cove (plan above)'),
-           ((10.0, HBE_PIPE_Z[1]), 'H, R, C bored high: H and R with R-3 insulation (FBC-E '
-            'R403.5.3) in 2" and 1-3/4" holes, C in 1"; under the 3.3" (60%) limit, 1-3/4" '
-            'from each face'),
+           ((10.0, HBE_PIPE_Z[1]), 'Water supply (PEX, P-101) bored high: H hot, R hot water recirc '
+            'return, C cold. H, R: R-3 insulation (FBC-E R403.5.3), 2" and 1-3/4" holes; C 1"; '
+            '< 60%, 1-3/4" from faces'),
            ((it['s_cd'], 75.0), 'Condensate 3/4" PVC (M-102) falls 1/4"/ft to the S end, '
             'drops in bay 1 behind receptacle 25 (3-1/2" + 1.05") to the air gap'),
            ((DATA_JACK_S, zd), 'J1 J2 J4 plate, 5\'-0" AFF, box on the S side of the middle '
