@@ -1278,7 +1278,9 @@ def plumb_points(m: Model):
     indices cove[0]..cove[1] are in the cove boxes."""
     env = d.INSUL_T + d.STUCCO_T
     lav_mb = at_run(m, 'BD', d.BD_LEN - 20, 4)[0]
-    wc_mb = at_run(m, 'S2', d.MB_TOILET_S + 6, 6)[0]
+    # tank supply 6" to the LEFT of the bowl centre as you face the toilet
+    # (fill valve side), which on S2 is toward the service riser (-s)
+    wc_mb = at_run(m, 'S2', d.MB_TOILET_S - 6, 6)[0]
     kw = gf.part_by_id('P-KIT-W')
     kit = gf.part_by_id('P-KIT-S')
     hall = gf.part_by_id('P-HALL-E')
@@ -1450,7 +1452,8 @@ def write_plumbing(m: Model, doc, sheet_of):
              'start'),
             (pts['xshower'], (194, 60), 'ext. shower H/C\n(optional)', '#333', 'end'),
             (pts['lav_mb'], (196, -30), 'MB lav H/C:\nEND OF THE RECIRC LOOP', C_RC, 'end'),
-            (pts['wc_mb'], (300, -62), 'MB toilet C + hose bibb HB-2', '#333', 'start'),
+            (pts['wc_mb'], (282, -54), 'MB toilet C', '#333', 'end'),
+            (pts['hb2'], (328, -60), 'HB-2 hose bibb', '#333', 'start'),
             (data_service(m)['pts'][0], (345, -46), 'D: data conduit, 12" E (E-103)',
              C_DATA, 'start'),
             (pts['hb1'], (-40, 300), 'HB-1 hose bibb\n(fed in the WH room)', '#333', 'end')):
