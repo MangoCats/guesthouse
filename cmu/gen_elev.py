@@ -395,6 +395,10 @@ def draw_facet(sh: Sheet, v: View, f):
         rx, ry = (s1 - s0) / 2 * sx * v.k, (s1 - s0) / 2 * v.k
         sh.add(f'<ellipse cx="{c[0]:.2f}" cy="{c[1]:.2f}" rx="{rx:.2f}" '
                f'ry="{ry:.2f}" fill="#fff" stroke="#000" stroke-width="0.8"/>')
+        # label right of the circle, dropped below it (clear of the tie beam)
+        # unless the penetration is low on the wall
+        sh.text(c[0] + rx + 1.5, c[1] + (2 if zc < 30 else ry + 6), o.id, size=5.5,
+                anchor='start', fill='#000')
     # openings
     for o in m.openings:
         if o.run != lid or o.kind == 'penetration':
@@ -410,6 +414,7 @@ def draw_facet(sh: Sheet, v: View, f):
             rx, ry = (r1 - r0) / 2 * sx * v.k, (head - sill) / 2 * v.k
             sh.add(f'<ellipse cx="{c[0]:.2f}" cy="{c[1]:.2f}" rx="{rx:.2f}" '
                    f'ry="{ry:.2f}" fill="#fff" stroke="{col}" stroke-width="1"/>')
+            sh.text(c[0], c[1] + 2.3, o.id, size=6.5, anchor='middle', fill=col)
             continue
         rect = [P(r0, sill), P(r1, sill), P(r1, head), P(r0, head)]
         sh.poly(rect, fill='#fff', stroke=col, sw=1.0 if o.high else 0.8)
@@ -853,7 +858,10 @@ def elev_legend():
                         '- grey: roof panel', '- blue-grey: standing-seam metal',
                         '- dashed blue: precast lintel (red = cuts into the min. '
                         'tie beam)',
-                        '- heavy dark blue: high window (head at the tie beam)',
+                        '- heavy dark blue: high window (head at the tie beam); '
+                        'circle RW1: round window',
+                        '- small circles: wall penetrations (ERV-IN / ERV-OUT, '
+                        'DRYER-VENT, RANGE-VENT)',
                         '- windows as A-601, seen from outside: dashed V = operating '
                         'sash, apex on the hinge side (awning: hinged at the head); '
                         'arrows = sliding sash; no marks = fixed',

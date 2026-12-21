@@ -264,7 +264,7 @@ def draw(m: Model, body_only=False):
 
     # high / low marks
     P_ = pl.P(hi[0])
-    sh.text(P_[0] + 60, P_[1] + 14, 'HIGH (N edge): ' + hi[2], size=8,
+    sh.text(P_[0] + 60, P_[1] + 14, 'HIGH: ' + hi[2], size=8,
             fill='#b00', weight='bold')
     P_ = pl.P(lo[0])
     sh.text(P_[0] + 22, P_[1] + 28, 'LOW: ' + lo[2], size=8, fill='#b00',

@@ -422,8 +422,8 @@ SHEETS = [                                            # (no, title) in set order
     ('A-203', 'South elevation'),
     ('A-204', 'East elevation'),
     ('A-205', 'West elevation'),
-    ('A-401', 'Enlarged baths: grab-bar blocking + wall elevations'),
-    ('A-501', 'Details: curbless shower slab depression + under-slab drain'),
+    ('A-401', 'Grab-bar blocking: bath wall elevations, blocking + backing'),
+    ('A-501', 'Curbless shower: polished concrete floor, liner, trench drain'),
     ('A-601', 'Window and door schedule'),
     ('P-101', 'Plumbing: water supply, cold / hot, hot-water recirculation'),
     ('P-102', 'Plumbing: drain, waste + vent, cleanouts, building sewer'),
@@ -527,9 +527,11 @@ def write_cover(m: Model, doc, sheet_of):
         assert not rest, rest
         ybot = max(ybot, o['y'])
     # sheet index under the text columns, left; key plan right
-    yi = ybot + 24 * U
-    rows = [(n, t, str(i + 1)) for i, (n, t) in enumerate(SHEETS)]   # X sheets: not listed
-    table_block(pen, x0, yi, 'SHEET INDEX', ('SHEET', 'TITLE', 'NO.'), rows, size=8.5)
+    yi = ybot + 12 * U
+    rows = [(n, t, str(i + 1)) for i, (n, t) in enumerate(SHEETS)]
+    rows += [(n, t, 'ref.') for n, t in SUPPLEMENTS]     # unnumbered, for reference
+    _w, hi = table_block(pen, x0, yi, 'SHEET INDEX', ('SHEET', 'TITLE', 'NO.'), rows, size=8)
+    assert yi + hi < sh['draw'].y1 - 4 * U, 'sheet index runs off the sheet'
     v = gen_cmu.Svg(m)
     gen_cmu.draw_plan_body(v, m, 1, clean=True, rooms=False, op_labels=False,
                            lintel_tags=False, run_labels=False, arc_labels=False,
@@ -1599,9 +1601,9 @@ DWV_FIXTURES = [   # (fixture, trap, fixture drain, DFU private, vent) FBC-P 709
     ('Clothes washer (standpipe)', '2"', '2"', 2, 'V3 2" common, P-HALL-E'),
     ('Half bath lavatory', '1-1/4"', '1-1/2"', 1, 'V3 (back to back)'),
     ('Half bath toilet', 'integral', '3"', 3, 'wet vented by the shower arm (V2)'),
-    ('Shower, trench drain', '2"', '2"', 2, 'V2 2" individual, P-MB-N'),
+    ('Shower, trench drain', '2"', '2"', 2, 'V2 2" individual, shower N wall'),
     ('Master bath lavatory', '1-1/4"', '1-1/2"', 1, 'AAV-MB under the lav (CMU pier)'),
-    ('Master bath toilet', 'integral', '3"', 3, 'V1 2", P-MB-N'),
+    ('Master bath toilet', 'integral', '3"', 3, 'V1 2", bath / closet wall'),
     ('WH pan + T&P', '-', '3/4" indirect', 0, 'to daylight, W wall'),
     ('Mini-split condensate (3)', '-', 'indirect', 0, 'M-102'),
 ]
@@ -1724,8 +1726,8 @@ def write_dwv(m: Model, doc, sheet_of):
     ring(r['trap'], 1.8, '#fff', C_DWV, 1.2)
     vt = f['vtr']
     for p_, q_, txt, col, anc in (
-            (r['vents']['V1'], (360, -6), 'V1 2" VTR in P-MB-N:\nMB toilet; terminal 12"\n'
-             'above the roof (W3-MB)', C_VNT, 'start'),
+            (r['vents']['V1'], (360, -6), 'V1 2" VTR in the bath / closet\nwall (P-MB-N): MB toilet;\n'
+             'terminal 12" above the roof (W3-MB)', C_VNT, 'start'),
             (r['vents']['V2'], (262, 150), 'V2 2" VTR: shower arm;\nwet-vents the HB toilet', C_VNT,
              'start'),
             (r['vents']['V3'], (150, 196), 'V3 2" VTR in P-HALL-E: washer\n+ HB lav, back to back',
@@ -1924,7 +1926,8 @@ def write_erv(m: Model, doc, sheet_of):
         v.pline([add(dp, nn, -3.6), add(dp, nn, 3.6)], stroke='#000', sw=1.6)
         v.add(f'<circle cx="{v.X(dp[0]):.2f}" cy="{v.Y(dp[1]):.2f}" r="{0.9 * S:.2f}" '
               f'fill="#000"/>')
-        v.text(add(dp, nn, 8), tag, size=PX8, fill='#000', weight='bold', dy=4, halo=True)
+        v.text(add(dp, nn, 8), f'{tag[0]}-{tag[1:]}', size=PX8, fill='#000', weight='bold',
+               dy=4, halo=True)
     duct(v, r['tr'], 6, C_TR, dash=True)
     # terminals
     hoods = {}

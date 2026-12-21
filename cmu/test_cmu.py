@@ -1551,7 +1551,7 @@ def test_wall_penetrations_on_elevations():
     """ERV inlet / exhaust in the top course under the tie beam; dryer vent
     in course 2 centred on the dryer; range vent 3'-0" clear of the operable
     W3-K and HW4 (course 16, a tie-beam sleeve, <= 2'-6" S of the range centre);
-    each drawn as a plain circle (no label) on the elevations."""
+    each drawn as a circle labelled with its id on the elevations (Dec 20 review)."""
     import gen_elev as ge
     m = Model(design)
     ops = {o.id: o for o in m.openings if o.kind == 'penetration'}
@@ -1578,7 +1578,7 @@ def test_wall_penetrations_on_elevations():
     ge.draw_view(sh, ge.View(m, 'WEST', ge.VIEWS['WEST'], 0, 0, 1))
     svg = ''.join(sh.el)
     assert svg.count('<ellipse') >= 2          # dryer + range vents on W
-    assert 'DRYER' not in svg and 'RANGE' not in svg
+    assert 'DRYER-VENT' in svg and 'RANGE-VENT' in svg
 
 
 def test_a104_wide_d1_swing():
