@@ -2187,7 +2187,8 @@ def test_dec20_19_dwv_plan():
         need = v['worst'][2] if v['worst'] else -99
         assert need <= (12.0 if vid == 'V1' else 6.0), (vid, v['worst'])
     # trap arms: shower 2" to V2 <= 8'; HB WC to the wet vent <= 12'
-    assert gs.pline_len(r['br']['shower'][:2]) <= 96
+    assert r['br']['shower'][2] == r['vents']['V2']
+    assert gs.pline_len(r['br']['shower'][:3]) <= 96
     assert gs.pline_len(r['br']['wc_hb']) <= 144
     # cleanouts <= 40 ft apart along the drain (FBC-P 708)
     main = r['main']
@@ -2203,3 +2204,36 @@ def test_dec20_19_dwv_plan():
     assert gs.pline_len(main) - cs[-1] <= 480
     # no cleanout in the shower's sloped floor
     assert r['co']['CO-3'][1] < 47.0
+
+
+def test_dec20_27_under_slab_clear_of_footing():
+    """P-101 / P-102 / A-501: the MB lav supply leg (H, R, C) and the shower
+    trap and arm stay FTG_CLEAR off the perimeter footing's inside edge; the
+    supply leg crosses neither the building drain's MB run nor CO-3; A-501's
+    outlet is P-102's trap."""
+    import gen_sheets as gs
+    m = Model(design)
+    ring = gs.ftg_inner(m)
+
+    def samples(pl, n=40):
+        for a, b in zip(pl, pl[1:]):
+            for i in range(n + 1):
+                yield (a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)
+
+    def seg_d(p, a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)))
+        return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+    L = gs.plumb_lines(m)
+    for pl in L['slab']:                                 # 1/2" PEX: OD ~5/8"
+        assert min(gs.ftg_clear(ring, p, 0.31) for p in samples(pl)) >= gs.FTG_CLEAR
+    r = gs.dwv_routes(m)
+    assert r['trap'] == gs.shower_outlet()
+    assert gs.ftg_clear(ring, r['trap'], gs.TRAP_R) >= gs.FTG_CLEAR
+    assert min(gs.ftg_clear(ring, p, 1.19) for p in samples(r['br']['shower'][:3])) >= gs.FTG_CLEAR
+    mb_run = r['main'][2:4]                              # lav junction N to the E-W run
+    for pl in L['slab']:
+        assert min(seg_d(p, *mb_run) for p in samples(pl)) > 1.75 + 0.31 + 1.0
+        assert min(seg_d(r['co']['CO-3'], a, b) for a, b in zip(pl, pl[1:])) > 6.0
+        assert min(seg_d(r['trap'], a, b) for a, b in zip(pl, pl[1:])) > gs.TRAP_R + 0.31 + 2.0

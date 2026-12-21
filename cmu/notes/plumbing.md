@@ -20,6 +20,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - A-501: slope the slab bottom instead of the stair step?
 - The sloped liner under polished concrete: pros, cons, regulation
 - A-501: shower edge rotated 15 degrees, with the fall square to it
+- Under-slab pipes off the footing (2026-12-20 (27))
 - History (superseded): P-101: supply lines in the frame walls; A-501: slope the shower floor along the bath / bedroom wall instead of plan north?; A-501: one plane falling along the bath / bedroom wall (2026-12-20); Compared with the previous layout (angled edge, fall due north)
 
 ## P-101: water supply and hot-water recirculation
@@ -173,7 +174,8 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
   upstream end, about 20" at the S wall). 1/8"/ft is allowed for 3" (704.1)
   if the septic tank inlet needs the sewer shallower.
   - Route: from V1 NW beside BD (MB toilet, MB lav), N under the shower
-    (clear of the NE footing by 8"), W under the half bath and laundry
+    from the MB lav junction at x 20'-0" (E of the shower trap and the MB lav
+    supply leg; 2026-12-20 (27)), W under the half bath and laundry
     17" S of the P-KIT-S thickened footing, S under the office 8" clear of
     the W footing, out under the S wall 2'-0" E of the SW corner: the C-101
     cleanout and building sewer, unchanged.
@@ -183,7 +185,8 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
     the MB toilet. It is 4.3' from W3-MB (operable casement), so FBC-P 903.5
     needs it 3' above that window's head: it terminates 12" above the roof
     (6" would leave it about 7" short).
-  - V2, P-MB-N at the shower: the shower trap arm (about 8"). The half bath
+  - V2, P-MB-N at the shower: the shower trap arm (about 1'-8": N from the
+    trap, then W under the N wall). The half bath
     toilet joins the shower arm downstream of V2: a horizontal wet vent
     serving two bathroom groups (912). This is how the half bath toilet is
     vented; nothing goes in the crowded half bath / bedroom wall (P-HB-E).
@@ -396,7 +399,7 @@ P / M / E plans).
   degrees W of plan N (before, parallel to the wall).
 - **Trench:** it stays put; its grate now falls W from **1"** below FF at
   the E end to **1-5/16"** at the W end, 5/16" over 43" (before, 9/16"). The
-  outlet stays at the W end.
+  outlet stayed at the W end (moved 12-1/2" E in round 27, off the footing).
 - **Shower depth** from the N wall face at the W side is 4'-10" (before
   6'-1"). Along the bath / bedroom wall it is unchanged, because the pivot
   is at the jamb.
@@ -415,6 +418,31 @@ P / M / E plans).
 
 On balance the new orientation is simpler to build and shallower. The cost
 is a smaller wet area and the acute corner at the jamb.
+
+## Under-slab pipes off the footing (2026-12-20 (27))
+*From: owner review of P-101: the MB lav supply appeared to cross the footing*
+**Applied.** The perimeter footing is 24" wide, centred on the block, so its
+inside edge is 15-13/16" in from the exterior block face. Under-slab pipes
+now keep 3" (`FTG_CLEAR`) clear of that edge; only pipes that have to leave
+the building cross it, square to it and sleeved (FBC-P 307.5).
+- **Before:** the MB lav H / R / C ran under the slab at x 17'-6" to 17'-10"
+  beside the shower, 2" to 5" inside the footing edge, for about 5 ft along
+  the NE wall, then on the footing around A7 to stubs 4" off the BD face. The
+  shower trap sat at the trench's W end, over the NE / NT corner footing.
+- **Shower outlet (A-501, P-102):** 12-1/2" from the trench's W end; the
+  2" trap hub is 3" clear of the footing. The trench body falls to the
+  outlet from both ends; the grate still follows the floor plane (lowest at
+  the W end). The trap arm runs N to the wall line, then W under the N wall
+  to V2, about 1'-8" (8'-0" max).
+- **MB lav supply (P-101):** straight down P-HB-E under the slab at x
+  18'-11 1/2" (the shower valve is now a short tee W in P-MB-N leg 1), then
+  diagonally to stubs inside the vanity, 6" SE of the lav centre and
+  14-1/8" off the BD finish face. It crosses the 1-1/2" lav drain once.
+- **Building drain (P-102):** its N run moved from x 18'-8" to x 20'-0",
+  straight up from the lav junction, so neither the trap nor the supply leg
+  crosses it. CO-3 moved onto it at the bend, still on dry floor.
+- **Still over the footing (open, NOTES.md):** the MB lav drain drop and
+  the kitchen sink drain drop.
 
 ## History (superseded)
 

@@ -143,9 +143,12 @@ apply. Details are in the answer further down.
   liner method, the curbless 2" turn-up, and the sealed concrete as the
   "nonabsorbent" shower floor (R307.2).
 - P-101: water service source and size from the main house.
-- P-102: plumber to confirm AAV-K vs a second VTR, the shower trap at the
-  NE / NT footing corner (EOR), and the sewer size / tank inlet depth with
-  the septic designer.
+- P-102: plumber to confirm AAV-K vs a second VTR and the sewer size / tank
+  inlet depth with the septic designer. The shower trap is off the footing
+  now (2026-12-20 (27)); check its depth against the footing's 45-degree
+  bearing plane once S-101 sets the footing depth (FBC-P 307.5). Still over
+  the footing: the MB lav drain drop (5" off the BD face) and the kitchen
+  sink drain drop (beside the W wall).
 - Panel leg balance: bedroom B on 25 shares leg A with 18 (consider 27).
 - Office smoke alarm assumes an office head <= 34" wide: re-check with the
   chosen unit.

@@ -762,6 +762,19 @@ MB_BEVEL = 2 * MB_STEP        # 1:2 bevel (ADA 303.3)
 # under the edge would leave a 2" neck) and the vapor retarder has no sharp
 # corner to tear on
 BOTTOM_SET = 4.0 * math.sqrt(2) - 4.0 + 0.5        # 2.16": 4" min. at the corner
+# Shower outlet (and the 2" P-trap under it) 12-1/2" from the trench's W end:
+# the trap hub stays FTG_CLEAR off the NE footing's inside edge (at the W end
+# it sat over the NE / NT corner footing).  The trench body falls to it from
+# both ends; the grate still follows the floor plane (lowest at the W end).
+SHOWER_OUTLET_IN = 12.5
+TRAP_R = 1.5                                         # 2" PVC trap hub, half its OD
+
+
+def shower_outlet():
+    """Plan point of the shower trench outlet = the 2" P-trap inlet."""
+    sh = next(f for f in d.FIXTURES if f['kind'] == 'shower')
+    tx0, ty0, _tx1, ty1 = gf.trench_box(sh['trench'])
+    return (tx0 + SHOWER_OUTLET_IN, (ty0 + ty1) / 2)
 
 
 def shower_facts(m: Model):
@@ -795,6 +808,7 @@ def shower_facts(m: Model):
 def write_shower(m: Model, doc, sheet_of):
     f = shower_facts(m)
     x0, y0, x1, y1 = f['trench']
+    arm = round(pline_len(dwv_routes(m)['br']['shower'][:3]))   # trap to V2
     gw, ge = f['grate']                       # grate below FF: W end, E end
     assert 0.25 < SHOWER_PITCH <= 0.5 and gw > ge > 0             # FBC-P 417.4
     assert abs(f['gap']) < 0.01, f['gap']          # edge flush with the barn door jamb
@@ -807,7 +821,7 @@ def write_shower(m: Model, doc, sheet_of):
             f'One plane falling {fin(SHOWER_PITCH)}/ft square to the edge line (FBC-P '
             '417.4 1/4"-1/2"/ft) from the edge (FF 0) to the trench. '
             f'The grate follows the floor: {fin(ge)} below FF at the E end, {fin(gw)} '
-            'at the W end; the trench body falls W to its outlet.',
+            'at the W end; the trench body falls to its outlet from both ends.',
             f'3" strip N of the trench falls {fin(STRIP_PITCH)} to the grate (a flat '
             'strip holds water at the wall); a wall-flange trench tight to the N wall '
             'removes the strip.',
@@ -824,10 +838,11 @@ def write_shower(m: Model, doc, sheet_of):
             'topping. Curbless: no threshold to rise 2" above; the bath floor '
             'sloping back stands in for it (AHJ to accept).']),
         ('DRAIN', [
-            'Trench 3", 2" outlet at the W end, clamping liner flange + weep holes. 2" P-trap '
-            'below the slab with a 1/2" trap-primer tap: living / bedroom mini-split '
-            'condensate via an air-gap box (M-102). Trap arm 1/4"/ft, 8\'-0" max to '
-            'the vent (FBC-P 909.1): V2 2" in the N wall, about 8" away (P-102).',
+            f'Trench 3", 2" outlet {fin(SHOWER_OUTLET_IN)} from the W end, clear of the '
+            'footing; liner clamp flange + weep holes. 2" P-trap below the slab, 1/2" '
+            'primer tap: living / bedroom mini-split condensate via an air-gap box (M-102). '
+            f'Trap arm 1/4"/ft to V2 in the N wall, about {fin(arm)} (8\'-0" max, FBC-P '
+            '909.1; P-102).',
             'Pressure-balance / thermostatic valve (FBC-P 424.3).'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     g = 20 * U
@@ -879,12 +894,15 @@ def write_shower(m: Model, doc, sheet_of):
         v2.pline([add(p0_, dn, 2), p1_], stroke='#1f6fd1', sw=1.2)
         v2.poly([tip, add(add(tip, dn, -6), nb, 2), add(add(tip, dn, -6), nb, -2)],
                 fill='#1f6fd1', stroke='none')
-    v2.pline([(x1 - 4, y1 + 1.2), (x0 + 12, y1 + 1.2)], stroke='#1f6fd1', sw=0.8)
-    v2.poly([(x0 + 9, y1 + 1.2), (x0 + 13, y1 + 2.4), (x0 + 13, y1)], fill='#1f6fd1',
-            stroke='none')                    # the trench falls W to the outlet
+    oc = shower_outlet()                      # outlet, clear of the NE footing
+    v2.pline([(x1 - 4, y1 + 1.2), (oc[0] + 4, y1 + 1.2)], stroke='#1f6fd1', sw=0.8)
+    v2.poly([(oc[0] + 1, y1 + 1.2), (oc[0] + 5, y1 + 2.4), (oc[0] + 5, y1)], fill='#1f6fd1',
+            stroke='none')                    # the trench body falls to the outlet
+    v2.pline([(x0 + 1, y1 + 1.2), (oc[0] - 4, y1 + 1.2)], stroke='#1f6fd1', sw=0.8)
+    v2.poly([(oc[0] - 1, y1 + 1.2), (oc[0] - 5, y1 + 2.4), (oc[0] - 5, y1)], fill='#1f6fd1',
+            stroke='none')                    # ... from both ends
     for xa in (226, 244):                     # the strip N of the trench falls to it
         v2.pline([(xa, yF - 0.4), (xa, y1 + 0.6)], stroke='#1f6fd1', sw=1.0)
-    oc = (x0 + 8, (y0 + y1) / 2)              # outlet near the low (W) end
     v2.add(f'<circle cx="{v2.X(oc[0]):.1f}" cy="{v2.Y(oc[1]):.1f}" r="{1.6 * S:.1f}" '
            'fill="#fff" stroke="#c0392b" stroke-width="1.2"/>')
     v2.pline([oc, (oc[0], d.MB_Y)], stroke='#c0392b', sw=1.2, extra='stroke-dasharray="5 3"')
@@ -894,8 +912,8 @@ def write_shower(m: Model, doc, sheet_of):
     xe_cut = f['run'](c_n)                    # cut length to the edge line
     c_a, c_b = add(c_n, dn, -9), add(c_n, up, xe_cut + 8)
     v2.pline([c_a, c_b], stroke='#000', sw=1.0, extra='stroke-dasharray="14 4 3 4"')
-    for q in (c_a, c_b):
-        v2.text(add(q, (1, 0), 4), '2', size=12, weight='bold', anchor='start', dy=4)
+    for q, k, anc in ((c_a, -4, 'end'), (c_b, 4, 'start')):   # c_a's left: clear of the contours
+        v2.text(add(q, (1, 0), k), '2', size=12, weight='bold', anchor=anc, dy=4)
     els = v.out[:v.deco_from] + v2.out
     bx = (196, -40, 372, 124)
     k24 = (72 / 24) / S
@@ -908,7 +926,8 @@ def write_shower(m: Model, doc, sheet_of):
     door_mid = add(A, u, (f['door'][0] + f['door'][1]) / 2)
     arr = add(add(w_, (e_[0] - w_[0], e_[1] - w_[1]), 0.75), dn, 20)
     for p, q, txt in (((x1 - 4, y1 - 1.5), (296, 118), f'trench 3", grate -{fin(ge)} (E end)'),
-                      ((oc[0], d.MB_Y), (296, 108), f'2" outlet, grate -{fin(gw)} (W end)'),
+                      ((oc[0], d.MB_Y), (296, 108),
+                       f'2" outlet, grate -{fin(f["drop"]((oc[0], y1)))}'),
                       (add(w_, nb, 6), (296, 16), 'slab recess = shower area (dashed)'),
                       (arr, (296, 44), f'one plane, {fin(SHOWER_PITCH)}/ft fall'),
                       (pts[-1], (296, 72), 'edge FF 0, from the jamb'),
@@ -1233,6 +1252,26 @@ def write_grab_bars(m: Model, doc, sheet_of):
 C_HW, C_CW, C_RC = '#c0392b', '#1f6fd1', '#b03a7a'
 PIPE_OFF = 1.6                       # hot / cold / return side by side in a 2x6 wall (plan in.)
 PIPE_COVE = 3.0                      # hot line in a cove box: off the wall finish face
+FTG_CLEAR = 3.0                      # under-slab pipe (its outside) to the footing's inside
+                                     # edge, min.: no pipe on or in the footing (FBC-P 307.5)
+
+
+def ftg_inner(m: Model):
+    """The perimeter footing's inside edge, a closed ring (plan in.):
+    FOOTING_W centred under the block, 8-3/16" inside the block's inside face."""
+    return gen_cmu.offset_outline(m, m.t + (d.FOOTING_W - m.t) / 2)
+
+
+def ftg_clear(ring, p, r=0.0):
+    """Clearance (in.) from a pipe of radius r at p to the footing's inside
+    edge (ring from ftg_inner): + inside the footing edge, <= 0 over it."""
+    def seg(a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L2 = dx * dx + dy * dy or 1.0
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
+        return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+    dmin = min(seg(a, b) for a, b in zip(ring, ring[1:] + ring[:1]))
+    return (dmin if gen_cmu.inside_ring(p, ring) else -dmin) - r
 
 
 def offset_pline(pts, off):
@@ -1271,13 +1310,18 @@ def plumb_points(m: Model):
     S of the range-hood sleeve, the kitchen face of P-KIT-S), otherwise in
     the frame walls: WH -> P-WH -> the kitchen W furring P-KIT-W past the
     hood sleeve -> out into the kitchen W cove -> E in the P-KIT-S cove (over
-    the laundry and half bath doors) -> through P-KIT-S, down P-HB-E -> W in
-    P-MB-N leg 1 (shower valve) -> under the slab beside the shower to the
-    master bath lav on the CMU pier (loop end).  Returns (pts, trunk, n_wall,
+    the laundry and half bath doors) -> through P-KIT-S, down P-HB-E (the
+    shower valve teed off W in P-MB-N leg 1) -> straight on under the slab,
+    E of the shower trap and FTG_CLEAR off the footing, to the master bath
+    lav on the CMU pier (loop end), stubbing up inside its vanity.  Returns (pts, trunk, n_wall,
     cove): trunk[:n_wall] is above the slab, the rest under it; trunk
     indices cove[0]..cove[1] are in the cove boxes."""
     env = d.INSUL_T + d.STUCCO_T
-    lav_mb = at_run(m, 'BD', d.BD_LEN - 20, 4)[0]
+    # MB lav stubs, inside the vanity: 6" SE of the lav centre (its drain runs
+    # NE from the centre to the main), far enough off BD that the H / C / R
+    # bundle stays FTG_CLEAR off the footing
+    ftg_in = m.t + (d.FOOTING_W - m.t) / 2
+    lav_mb = at_run(m, 'BD', d.BD_LEN - 26, ftg_in + FTG_CLEAR + 2 * PIPE_OFF - m.t_in)[0]
     # tank supply 6" to the LEFT of the bowl centre as you face the toilet
     # (fill valve side), which on S2 is toward the service riser (-s)
     wc_mb = at_run(m, 'S2', d.MB_TOILET_S - 6, 6)[0]
@@ -1288,7 +1332,7 @@ def plumb_points(m: Model):
     wh_w = gf.part_by_id('P-WH')
     xk, yk = kw.pts[0][0], kit.pts[0][1]
     hx, ex, my = hall.pts[0][0], hbe.pts[0][0], d.MB_Y
-    x_sh = 212.0                                      # beside the shower's W edge
+    x_sh = ex                         # under-slab leg: straight down from P-HB-E
     g2 = m.geo['S2']
     s_j = ((d._L2B[0] - g2['p0'][0]) * g2['u'][0] + (d._L2B[1] - g2['p0'][1]) * g2['u'][1])
     riser = add(d._L2B, d._L2U, d.DT - 4.0)        # 4" in from the S2 block face
@@ -1313,9 +1357,8 @@ def plumb_points(m: Model):
     yc = yk + kit.t / 2 + PIPE_COVE                    # kitchen cove, off P-KIT-S
     pts.update(xc=xc, yc=yc, yv=yv)
     trunk = [(24.0, 333.0), (24.0, wh_w.pts[0][1]), (xk, wh_w.pts[0][1] - 2), (xk, yv),
-             (xc, yv), (xc, yc), (ex, yc), (ex, yk), (ex, my), (x_sh, my), (x_sh, 46.0),
-             lav_mb]
-    return pts, trunk, 10, (4, 6)
+             (xc, yv), (xc, yc), (ex, yc), (ex, yk), (ex, my), (x_sh, 40.0), lav_mb]
+    return pts, trunk, 9, (4, 6)
 
 
 def plumb_lines(m: Model):
@@ -1358,24 +1401,24 @@ def plumb_lines(m: Model):
     br.append(('C', [(hx + 2, yc - o), (hx + 2, yk), (q[0] + 2, q[1])]))
     # half bath toilet, cold, off P-HB-E
     br.append(('C', [(ex - o, pts['wc_hb'][1]), pts['wc_hb']]))
-    # shower valve on P-MB-N leg 1 (the trunk passes it)
+    # shower valve on P-MB-N leg 1: H + C teed off W from the P-HB-E corner
     q = pts['shower']
-    br.append(('H', [(q[0], my), (q[0], q[1] + 3)]))
-    # cold to the shower, the ext. shower and the MB lav: W from P-HB-E in
-    # leg 1, then under the slab with the hot
-    cl = offset_pline([(ex, my), (pts['x_sh'], my), (pts['x_sh'], 46.0), pts['lav_mb']], -o)
-    br.append(('C', cl[:2]))
-    br.append(('C', [(q[0], cl[0][1]), (q[0], q[1] + 3)]))
-    # optional exterior shower through the NE wall (under the slab)
+    br.append(('H', [(ex, my), (q[0], my), (q[0], q[1] + 3)]))
+    br.append(('C', [(ex - o, my + o), (q[0], my + o), (q[0], q[1] + 3)]))
+    # cold to the ext. shower and the MB lav: under the slab with the hot,
+    # straight down from P-HB-E
+    cl = offset_pline([(ex, my), (pts['x_sh'], 40.0), pts['lav_mb']], -o)
+    # optional exterior shower through the NE wall: the only under-slab pipes
+    # that cross the footing, square to it and sleeved
     q = pts['xshower']
     br.append(('H', [(pts['x_sh'], q[1] + 1.5), (q[0], q[1] + 1.5)]))
-    br.append(('C', [(cl[2][0], q[1] - 1.5), (q[0], q[1] - 1.5)]))
+    br.append(('C', [(cl[1][0], q[1] - 1.5), (q[0], q[1] - 1.5)]))
     # master bath toilet + the S2 hose bibb, cold, off the service riser
     br.append(('C', [pts['shutoff'], pts['wc_mb']]))
     br.append(('C', [pts['shutoff'], pts['hb2']]))
     # W hose bibb HB-1, cold, through the W wall in the WH room off the WH inlet
     br.append(('C', [pts['wh_in'], (pts['wh_in'][0], pts['hb1'][1]), pts['hb1']]))
-    slab = [H[nw - 1:], R[nw - 1:], cl[1:]]
+    slab = [H[nw - 1:], R[nw - 1:], cl]
     return dict(H=H, R=R, C=C, br=br, pts=pts, slab=slab, cl=cl, n_wall=nw, cove=cove,
                 flex=flex)
 
@@ -1440,7 +1483,8 @@ def write_plumbing(m: Model, doc, sheet_of):
             (pts['wh_in'], (-36, 352), 'WH cold inlet + stop', C_CW, 'end'),
             ((60.0, pts['yc']), (64, 196), 'H + R + C in the cove boxes\n(E-102), over the doors',
              '#333', 'start'),
-            ((pts['x_sh'], 70.0), (150, 40), 'under the slab to the\nMB lav (grey)', '#333', 'end'),
+            ((pts['x_sh'], 64.0), (150, 40), 'under the slab to the\nMB lav (grey), 3" min.\n'
+             'clear of the footing', '#333', 'end'),
             (pump, (64, 312), 'recirc pump + check valve on the\nreturn; expansion tank; '
              'T&P to outside', C_RC, 'start'),
             (pts['kdrop'], (64, 236), 'kitchen H + C: ONE drop S of W3-K;\nflex (dashed) to '
@@ -1476,7 +1520,7 @@ def write_plumbing(m: Model, doc, sheet_of):
             'vent at the loop high point. Wall holes per R602.6, plates within '
             '1-1/4" of a face. Nothing in the CMU.',
             'Under the slab only to the MB lav (CMU pier) and ext. shower: continuous, '
-            'no joints, sleeved. PEX-A: 1" service, 3/4" trunks, 1/2" / 3/8" branches '
+            'sleeved, 3" off the footing (ext. shower crosses it square). PEX-A: 1" service, 3/4" trunks, 1/2" / 3/8" branches '
             '(~16 WSFU).']),
         ('RECIRCULATION', [
             'Hot trunk WH - kitchen - washer + HB lav - shower - MB lav (loop end); 1/2" '
@@ -1528,7 +1572,8 @@ C_DWV, C_VNT, C_CO = '#5d4037', '#2e7d32', '#000000'
 DWV_MAIN_Y = 124.0        # main E-W run under the half bath + laundry (N of the HB WC
                           # junction, 17" S of the P-KIT-S thickened footing)
 DWV_MAIN_X = 24.0         # main N-S run under the office, clear of the W footing
-DWV_EAST_X = 224.0        # MB run N, clear of the NE footing (8-3/16" + 8")
+DWV_EAST_X = 240.0        # MB run N from the lav junction: E of the shower trap and the
+                          # MB lav supply leg (P-101), so neither crosses it
 DWV_V1_T = 105.0          # V1 along P-MB-N leg 2 from its N end (bay N of the service riser)
 DWV_SLOPE = 0.25          # in. per ft
 DWV_INV0 = 10.0           # upstream invert (V1 base), in. below FF
@@ -1567,19 +1612,18 @@ def dwv_routes(m: Model):
     lav_mb = fpt('lav', 1, 5.0)
     lav_hb = fpt('lav', 0, 5.0)
     washer = at_part('P-HALL-E', 32, 'L', 1)[0]
-    tx0, ty0, tx1, ty1 = gf.trench_box([f for f in d.FIXTURES if f['kind'] == 'shower'][0]['trench'])
-    trap = (tx0 + 2.0, (ty0 + ty1) / 2)                 # shower outlet, W end (A-501)
+    trap = shower_outlet()                              # A-501, clear of the footing
     kw = gf.part_by_id('P-KIT-W')
     xk = kw.pts[0][0]
     sink_y = d.KIT_SINK_S - 22.5 + 1.5 + 9.0           # bowl centre (S end)
     x, y = DWV_MAIN_X, DWV_MAIN_Y
     xe = DWV_EAST_X
     a1 = (wc_mb[0] - 1.5, v1[1] + (wc_mb[0] - 1.5 - v1[0]) * (38.0 - v1[1]) / (240.0 - v1[0]))
-    main = [v1, a1, (240.0, 38.0), (xe, 52.0), (xe, y), (x, y), (x, -env), (x, -30.0)]
+    main = [v1, a1, (xe, 38.0), (xe, y), (x, y), (x, -env), (x, -30.0)]
     v2 = (208.5, d.MB_Y)
     v3 = (d.HALL_X, lav_hb[1])
     wcj = (v2[0], y)                                    # J: arm + HB WC + MB run -> main
-    shower = [trap, (v2[0], v2[1] - 3.25), wcj]
+    shower = [trap, (trap[0], v2[1]), v2, wcj]          # N, then W under the N wall
     br = dict(
         wc_mb=[wc_mb, a1], lav_mb=[lav_mb, (240.0, 38.0)],
         wc_hb=[wc_hb, wcj], shower=shower,
@@ -1588,7 +1632,7 @@ def dwv_routes(m: Model):
     pan = [(13.0, 338.0), (-env - 8.0, 338.0)]          # WH pan + T&P to daylight
     vents = dict(V1=v1, V2=v2, V3=v3)
     aav = {'AAV-K': (xk, sink_y), 'AAV-MB': lav_mb}
-    co = {'CO-1': (x, -30.0), 'CO-2': (64.0, y), 'CO-3': (232.0, 45.0)}   # CO-2 clear of the dryer
+    co = {'CO-1': (x, -30.0), 'CO-2': (64.0, y), 'CO-3': (xe, 44.0)}   # CO-2 clear of the dryer
     return dict(main=main, br=br, pan=pan, vents=vents, aav=aav, co=co, trap=trap,
                 washer=washer, lav_hb=lav_hb, wc_hb=wc_hb, wc_mb=wc_mb, lav_mb=lav_mb,
                 sink=(xk + 2.0, sink_y), wcj=wcj)
@@ -1674,7 +1718,7 @@ def write_dwv(m: Model, doc, sheet_of):
             (r['co']['CO-3'], (128, 24), 'CO-3 floor cleanout\n(MB, dry floor), flush cover', C_CO, 'end'),
             ((DWV_MAIN_X, 60.0), (30, 52), '3" building drain under the\nslab, 1/4"/ft: W under the\nlaundry + half bath, S under\nthe office', C_DWV,
              'start'),
-            (r['trap'], (232, 64), 'shower trap 2"', C_DWV, 'start'),
+            (r['trap'], (246, 68), 'shower trap 2"', C_DWV, 'start'),
             (r['wc_hb'], (262, 170), 'HB toilet 3"', C_DWV, 'start'),
             (r['wc_mb'], (300, -62), 'MB toilet 3"', C_DWV, 'start'),
             (r['pan'][1], (-20, 358), 'WH pan + T&P\n3/4" to daylight,\n6-24" above grade',
