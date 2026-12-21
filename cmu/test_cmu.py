@@ -2111,7 +2111,7 @@ def test_dec20_15_data_option1():
     it = gs.hbe_items(m)
     bx = {b[0]: b for b in it['boxes']}
     studs = gs.HBE_STUDS
-    assert bx['J1 J2 plate'][3] == pytest.approx(studs[1][0])      # S face, middle stud
+    assert bx['J1 J2 J4 plate'][3] == pytest.approx(studs[1][0])      # S face, middle stud
     assert bx['receptacle 25'][2] == pytest.approx(studs[0][1])    # N face, S stud
     pb = bx['PB data pull box']
     assert (pb[4] + pb[5]) / 2 == pytest.approx(16.0)
@@ -2128,7 +2128,7 @@ def test_dec20_16_rec25_two_gang():
     bx = {b[0]: b for b in gs.hbe_items(m)['boxes']}
     r = bx['receptacle 25']
     assert r[3] - r[2] == pytest.approx(4.0) and r[2] == pytest.approx(1.5)
-    assert r[3] < bx['J1 J2 plate'][2]
+    assert r[3] < bx['J1 J2 J4 plate'][2]
     assert ('P-HB-E', gs.HB_REC_S) in gs.RECEPT_KIND
     assert any(k == '2g' for _w, _c, k in gs.MEP_RECEPT)
     assert not any(k == '4g' for _w, _c, k in gs.MEP_RECEPT)
@@ -2264,3 +2264,37 @@ def test_dec20_29_strip_corners_meet():
         (_a0, da), (_b0, db) = gs.strip_line(m, na, ra[1]), gs.strip_line(m, nb, rb[1])
         assert abs(da[0] * db[0] + da[1] * db[1]) < 1e-3              # square (to 0.06 deg)
         assert ra[3] > ra[2] and rb[3] > rb[2]
+
+
+def test_dec20_31_triangular_shelf_j4_j5():
+    """Router shelf triangular, front edge on the bed / bath wall's bedroom
+    face line (parallel to E); J4 on the J box to J5 on P-KIT-S's living face
+    between the half bath and bedroom doors at 4'-6"; the old 16 receptacle
+    there is on 25 at 4'-6"."""
+    import gen_furnish as gf
+    import gen_sheets as gs
+    m = Model(design)
+    rs = gs.router_shelf(m)
+    p0, p1, p2, p3 = rs['pts']
+    e = m.geo['E']['u']
+    fx, fy = p2[0] - p1[0], p2[1] - p1[1]
+    assert abs(fx * e[1] - fy * e[0]) < 1e-3 * math.hypot(fx, fy)   # front edge // E
+    mb = gf.part_by_id('P-MB-N')
+    a, b = mb.pts[2], mb.pts[3]
+    L = math.dist(a, b)
+    u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    d_ = (p1[0] - a[0]) * -u[1] + (p1[1] - a[1]) * u[0]           # p1 on leg 2's face line
+    assert abs(abs(d_) - mb.t / 2) < 1e-6
+    assert rs['s'][0] == pytest.approx(0.0) and 30 < rs['s'][1] <= 34.0
+    ds = gs.data_service(m)
+    kit = gf.part_by_id('P-KIT-S')
+    x0 = kit.pts[0][0]
+    assert design.HB_DOOR[1] < gs.DATA_J5_S < 212 < math.dist(*kit.pts)
+    assert ds['j5'][0][1] > kit.pts[0][1]                          # living (N) face
+    assert gs.DATA_J5_Z == 54.0 and gs.RECEPT_Z[('P-KIT-S', 212)] == 54.0
+    rec = {(w[1], w[2]): c for w, c, _k in gs.MEP_RECEPT}
+    assert rec[('P-KIT-S', 212)] == '25'
+    it = gs.hbe_items(m)
+    assert 'J1 J2 J4 plate' in {b[0] for b in it['boxes']}
+    assert any(r[0] == 'J4-J5 cable' for r in it['runs'])
+    assert ds['tv'][0] == ds['j12'][0] and ds['tv'][-1] == ds['j5'][0]

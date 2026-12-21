@@ -2207,7 +2207,7 @@ CIRCUITS = [
     ('12', 'Washer', '120 V', '20 A', 'DF GFCI/AFCI'),
     ('14', 'Bathrooms (both)', '120 V', '20 A', 'GFCI'),
     ('16', 'Living, kitchen general', '120 V', '20 A', 'AFCI'),
-    ('18, 25', 'Bedroom (A, B)', '120 V', '20 A each', 'AFCI'),
+    ('18, 25', 'Bedroom (A, B); 25 + J5 rec.', '120 V', '20 A each', 'AFCI'),
     ('28, 30', 'Office (A, B)', '120 V', '20 A each', 'AFCI'),
     ('20', 'Lighting + smoke alarms', '120 V', '15 A', 'AFCI'),
     ('22', 'LED cove strips (E-102)', '120 V', '15 A', 'AFCI'),
@@ -2247,6 +2247,8 @@ SWITCHED_RECEPT = {('P-OFF-N', OFF_REC30_S): 'f', ('S', 106): 'n',
 # (Dec 20 (30); asked as "4-gang" in (16) / (17), meaning two duplexes); on a
 # split one, the top half of each duplex is switched
 RECEPT_KIND = {('P-HB-E', HB_REC_S): '2g', **{(w[1], w[2]): '2g' for w, _c in OFFICE_RECEPT}}
+# receptacles not at the standard height: (wall, s) -> centre AFF (E-101 tag "+54\"")
+RECEPT_Z = {('P-KIT-S', 212): 54.0}    # beside J5 (Dec 20 (31))
 MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     *[(w, c, RECEPT_KIND.get((w[1], w[2]), '')) for w, c in OFFICE_RECEPT],
     (('run', 'W', 128), '9-11', '240'),
@@ -2255,7 +2257,7 @@ MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     (('run', 'W', 168), '8', ''), (('run', 'W', 216), '10', ''),
     (('run', 'W', d.KIT_RANGE_S), '1-3', '240'),
     *[(w, 'K-' + 'ABC'[('2', '4', '6').index(c)], '') for w, c in KITCHEN_COUNTER],
-    (('part', 'P-KIT-S', 212, 'L'), '16', ''),
+    (('part', 'P-KIT-S', 212, 'L'), '25', ''),   # living face, beside J5 (Dec 20 (31))
     (('run', 'N', 128), '16', ''), (('run', 'B', 8), '16', ''),
     (('run', 'E', 105), '16', ''), (('part', 'P-LV-BR', 120, 'L'), '16', ''),
     *[(w, c, RECEPT_KIND.get((w[1], w[2]), '')) for w, c in BEDROOM_RECEPT],
@@ -2307,8 +2309,11 @@ DATA_EAST = 12.0        # conduit enters 12" E of the water riser (closet side o
 DATA_ENC_S = 25.5       # P-HB-E s of the pull box PB centre (N stud bay, Dec 20 (15))
 DATA_PB_W, DATA_PB_D = 12.0, 4.0    # PB 12" x 12" x 4" screw cover (8 x 1-1/2" trade size)
 DATA_STUB_S = 30.0      # P-HB-E s where the conduit rises into the PB bottom
-DATA_JACK_S = 15.0      # P-HB-E s of the 2-port plate J1 (residence) + J2 (office):
-                        # box on the S side of the middle stud (Dec 20 (15))
+DATA_JACK_S = 15.0      # P-HB-E s of the 3-port plate J1 (residence) + J2 (office)
+                        # + J4 (to J5): box on the S side of the middle stud (Dec 20 (15))
+DATA_J5_S = 206.0       # P-KIT-S s of J5, living face, 6" W of receptacle 25 (Dec 20 (31))
+DATA_J5_Z = RECEPT_Z[('P-KIT-S', 212)]   # J5 AFF: with its receptacle
+DATA_J4_Z = 60.5        # J4-J5 cable: N out of the J box through P-HB-E's studs
 DATA_OFFICE_S = 4.0     # P-HALL-E s of J3 (office face, under ERV supply S-1)
 DATA_CONDUIT = '1-1/2"'
 HB_COVE_OFF = 3.0       # J2-J3 cable: in the half bath cove, off the P-KIT-S face
@@ -2340,8 +2345,41 @@ def data_service(m: Model):
     hx = hall.pts[0][0]
     yc = d.KIT_Y - d.T6 / 2 - HB_COVE_OFF                 # in the half bath cove
     office = [j12[0], (j12[0][0], yc), (hx, yc), (hx, j3[0][1]), j3[0]]
+    # J4 -> J5 (Dec 20 (31)): N through P-HB-E's studs, into P-KIT-S, W to J5
+    j5 = at_part('P-KIT-S', DATA_J5_S, 'L')
+    hb_x, ky = hbe.pts[0][0], gf.part_by_id('P-KIT-S').pts[0][1]
+    tv = [j12[0], (hb_x, j12[0][1]), (hb_x, ky), (j5[0][0], ky), j5[0]]
     return dict(pts=pts, s_d=s_d, s_w=s_w, stub=stub, enc=enc, u=u, nb=nb, t=hbe.t,
-                j12=j12, j3=j3, office=office, run_ft=pline_len(pts[1:]) / 12)
+                j12=j12, j3=j3, j5=j5, office=office, tv=tv,
+                run_ft=pline_len(pts[1:]) / 12)
+
+
+def _x_lines(p, u, q, w):
+    """Intersection of the lines p + t u and q + r w."""
+    det = u[0] * -w[1] - u[1] * -w[0]
+    t = ((q[0] - p[0]) * -w[1] - (q[1] - p[1]) * -w[0]) / det
+    return (p[0] + u[0] * t, p[1] + u[1] * t)
+
+
+def router_shelf(m: Model):
+    """Router / switch shelf (Dec 20 (31) owner): triangular, filling the
+    bedroom notch between P-HB-E and P-MB-N leg 1, its front edge flush with
+    the bedroom face of the bath / bedroom leg (leg 2, parallel to the E wall)
+    carried on NW; the tip stops square on P-LV-BR's bedroom face.  Returns
+    the plan polygon (corner, along leg 1, front edge at P-LV-BR, along
+    P-HB-E) and its s span on P-HB-E from the S end."""
+    def face(pid, i, side):
+        p = gf.part_by_id(pid)
+        a, b = p.pts[i], p.pts[i + 1]
+        L = math.dist(a, b)
+        u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+        return add(a, gf.side_normal(u, side), p.t / 2), u
+    hb, l1, l2, lv = (face('P-HB-E', 0, 'R'), face('P-MB-N', 1, 'L'),
+                      face('P-MB-N', 2, 'L'), face('P-LV-BR', 0, 'R'))
+    pts = [_x_lines(*hb, *l1), _x_lines(*l1, *l2), _x_lines(*l2, *lv), _x_lines(*lv, *hb)]
+    y0 = gf.part_by_id('P-HB-E').pts[0][1]
+    return dict(pts=pts, s=(pts[0][1] - y0, pts[3][1] - y0),
+                legs=(math.dist(pts[0], pts[1]), math.dist(pts[0], pts[3])))
 
 
 def data_jack(v, p, n, tag, col=C_DATA, toff=10.0):
@@ -2357,23 +2395,22 @@ def data_jack(v, p, n, tag, col=C_DATA, toff=10.0):
 def draw_data(v, m, labels=True):
     """The data conduit, pull box PB, jacks and router shelf on a plan."""
     ds = data_service(m)
+    sp = router_shelf(m)['pts']                         # router shelf (dashed), under the rest
+    v.poly(sp, fill='#f1e6d2', stroke=C_DATA, sw=0.8, extra='stroke-dasharray="3 2"')
     v.pline(ds['pts'], stroke=C_DATA, sw=1.6, extra='stroke-dasharray="7 2 1.5 2"')
     v.pline(ds['office'], stroke=C_DATA, sw=0.9, extra='stroke-dasharray="2 2"')
+    v.pline(ds['tv'], stroke=C_DATA, sw=0.9, extra='stroke-dasharray="2 2"')
     c, u, nb, t = ds['stub'], ds['u'], ds['nb'], ds['t']
     f = add(ds['enc'], nb, t / 2)                      # bedroom face
     w2 = DATA_PB_W / 2
     q = [add(f, u, -w2), add(f, u, w2), add(add(f, u, w2), nb, -DATA_PB_D),
          add(add(f, u, -w2), nb, -DATA_PB_D)]
     v.poly(q, fill='#dfe3f6', stroke=C_DATA, sw=1.0)
-    hbe = gf.part_by_id('P-HB-E')                      # router shelf (dashed)
-    f0 = add(gf.part_at(hbe, HBE_SHELF_S[0])[0], nb, t / 2)
-    f1 = add(gf.part_at(hbe, HBE_SHELF_S[1])[0], nb, t / 2)
-    v.pline([f0, add(f0, nb, HBE_SHELF_D), add(f1, nb, HBE_SHELF_D), f1], stroke=C_DATA,
-            sw=0.8, extra='stroke-dasharray="3 2"')
     v.add(f'<circle cx="{v.X(c[0]):.2f}" cy="{v.Y(c[1]):.2f}" r="{1.6 * S:.2f}" '
           f'fill="{C_DATA}" stroke="#000" stroke-width="0.6"/>')
-    data_jack(v, *ds['j12'], 'J1 J2' if labels else '', toff=12.0)
+    data_jack(v, *ds['j12'], 'J1 J2 J4' if labels else '', toff=12.0)
     data_jack(v, *ds['j3'], 'J3' if labels else '', toff=9.0)
+    data_jack(v, *ds['j5'], 'J5' if labels else '', toff=9.0)
     return ds
 
 
@@ -2394,6 +2431,9 @@ def write_electrical(m: Model, doc, sheet_of):
     out_w = -(m.t_in + d.INSUL_T + d.STUCCO_T + 9)     # W wall tags: outside the wall
     for spec, tag, kind in MEP_RECEPT:
         p, n = where(m, spec)
+        z = RECEPT_Z.get((spec[1], spec[2]))
+        if z:
+            tag = f'{tag} +{z:g}"'
         receptacle(v, p, n, tag, kind=kind,
                    toff=out_w if spec[:2] == ('run', 'W') else 13.5,
                    half=SWITCHED_RECEPT.get((spec[1], spec[2]), ''))
@@ -2450,7 +2490,9 @@ def write_electrical(m: Model, doc, sheet_of):
             'Bedroom: circuits 18 + 25, one of each on the living wall; 18 on the '
             'closet front (E corner), 25 on the half bath wall (a 2-gang at its S end, '
             '5\'-0" AFF; it also powers the router on the shelf: E-103). $p switches half of '
-            '18 (closet), $q half of 25 (living wall). None on CMU walls.']),
+            '18 (closet), $q half of 25 (living wall). None on CMU walls. 25 also '
+            'feeds the living-face receptacle between the half bath and bedroom doors, '
+            '+54" beside J5 (E-103).']),
         ('PROTECTION (NEC 2023)', [
             'GFCI: baths, kitchen incl. 240 V, laundry, outdoors, DW, outdoor HVAC '
             '(210.8). AFCI: 120 V 15 / 20 A outlets in habitable rooms, kitchen, '
@@ -2504,7 +2546,7 @@ HBE_SW_Z = 48.0
 # router shelf (Dec 20 (15)): top half way between the plate bottoms (4-1/2"
 # plates on the 5'-0" boxes) and the 3-gang plate top
 HBE_SHELF_Z = ((HBE_DEV_Z - 2.25) + (HBE_SW_Z + 2.25)) / 2
-HBE_SHELF_S, HBE_SHELF_D, HBE_SHELF_T = (0.5, 17.0), 10.0, 0.75
+HBE_SHELF_T = 0.75               # shelf plan: router_shelf (triangular, Dec 20 (31))
 HBE_COND_Z = 92.0                # condensate enters at the N end, falls 1/4"/ft
 
 
@@ -2523,7 +2565,8 @@ def hbe_items(m: Model):
     boxes = [('PB data pull box', 'B', de0, de1, pb0, pb1, DATA_PB_D),
              ('receptacle 25', 'B', HB_REC_S - HB_REC_W / 2, HB_REC_S + HB_REC_W / 2,
               zd - 1.875, zd + 1.875, HB_REC_D),
-             ('J1 J2 plate', 'B', DATA_JACK_S - 1.0, DATA_JACK_S + 1.0, zd - 1.5, zd + 1.5, 1.5),
+             ('J1 J2 J4 plate', 'B', DATA_JACK_S - 1.0, DATA_JACK_S + 1.0, zd - 1.5, zd + 1.5,
+              1.5),
              ('$e $p $q 3-gang', 'B', HBE_SW_S - 2.875, HBE_SW_S + 2.875, HBE_SW_Z - 1.75,
               HBE_SW_Z + 1.75, 3.5),
              ('condensate air gap', 'H', s_cd - 1.25, s_cd + 2.75, 4.0, 10.0, 3.0)]
@@ -2538,7 +2581,8 @@ def hbe_items(m: Model):
             ('J1 cable', 'd', [(de0, pb1 - 2.0), (DATA_JACK_S - 0.5, pb1 - 2.0),
                                (DATA_JACK_S - 0.5, zd - 1.5)], 0.3),
             ('J2-J3 cable', 'd', [(DATA_JACK_S + 0.5, zd + 1.5), (DATA_JACK_S + 0.5, 106.0),
-                                  (34.0, 106.0)], 0.3)]
+                                  (34.0, 106.0)], 0.3),
+            ('J4-J5 cable', 'd', [(DATA_JACK_S + 1.0, DATA_J4_Z), (34.0, DATA_J4_Z)], 0.3)]
     return dict(boxes=boxes, runs=runs, s_wc=s_wc, s_cd=s_cd)
 
 
@@ -2566,7 +2610,8 @@ def hbe_elev(m: Model):
         c = C_DATA if name[0] in 'PJ' else (C_LS if 'air' in name else C_EL)
         det.rect(s0, z0, s1, z1, fill='#fff' if face == 'B' else 'none', stroke=c,
                  sw=1.0, extra='' if face == 'B' else 'stroke-dasharray="3 2"')
-    det.rect(HBE_SHELF_S[0], HBE_SHELF_Z - HBE_SHELF_T, HBE_SHELF_S[1], HBE_SHELF_Z,
+    rs = router_shelf(m)
+    det.rect(rs['s'][0], HBE_SHELF_Z - HBE_SHELF_T, rs['s'][1], HBE_SHELF_Z,
              fill='#c8a06a', stroke='#7a5a2b', sw=0.8)                  # router shelf
     zd, zp = HBE_DEV_Z, HBE_PB_Z
     key = [((DATA_JACK_S + 0.5, 85.0), 'J2-J3 cable from J2 up bay 1, then N to the half bath '
@@ -2576,13 +2621,13 @@ def hbe_elev(m: Model):
             'from each face'),
            ((it['s_cd'], 75.0), 'Condensate 3/4" PVC (M-102) falls 1/4"/ft to the S end, '
             'drops in bay 1 behind receptacle 25 (3-1/2" + 1.05") to the air gap'),
-           ((DATA_JACK_S, zd), 'J1 J2 plate, 5\'-0" AFF, box on the S side of the middle '
-            'stud'),
+           ((DATA_JACK_S, zd), 'J1 J2 J4 plate, 5\'-0" AFF, box on the S side of the middle '
+            'stud; J4\'s cable N through the studs at 5\'-0", into P-KIT-S, W to J5'),
            ((HB_REC_S - 1.0, zd), 'Receptacle 25: 2-gang (two duplexes), 5\'-0" AFF, '
             'box on the N side of the S stud; powers the router and its gear'),
-           ((9.0, HBE_SHELF_Z), f'Router / switch shelf, top {fmt_fi(HBE_SHELF_Z)} AFF (half '
-            'way between the plate bottoms and the 3-gang plate top), about 16-1/2" x 10", '
-            'brackets into the S and middle studs'),
+           ((9.0, HBE_SHELF_Z), f'Router / switch shelf, triangular, top {fmt_fi(HBE_SHELF_Z)} '
+            f'AFF; front edge flush with the bed / bath wall\'s bedroom face; '
+            f'{fin(rs["legs"][1])} x {fin(rs["legs"][0])}, cleats on both walls'),
            ((HBE_SW_S + 2.875, HBE_SW_Z), '$e $p $q 3-gang box, 48" AFF (E-102)'),
            ((it['s_wc'], 36.0), 'Half bath toilet cold drop behind the 3-gang and PB '
             '(4" + 5/8" of 5-1/2")'),
@@ -2621,7 +2666,8 @@ def write_alarms_data(m: Model, doc, sheet_of):
             'DATA PULL BOX PB:\n12" x 12" x 4", 16" AFF;\nthe conduit ends here',
             C_DATA, 'start')
     callout(v, add(ds['j12'][0], ds['j12'][1], 4), (300, 122),
-            'J1 to the residence, J2 to J3\n(office); router shelf below\n(dashed, 54" AFF)',
+            'J1 to the residence, J2 to J3\n(office), J4 to J5; router\nshelf below '
+            '(dashed, 54" AFF)',
             C_DATA, 'start')
     callout(v, along(ds['pts'], 0.05)[0], (268, -10),
             f'U/G DATA {DATA_CONDUIT} PVC\nfrom the residence, 12" E\nof the water; pull tape in',
@@ -2631,6 +2677,8 @@ def write_alarms_data(m: Model, doc, sheet_of):
             'down the half bath / laundry wall', C_DATA, 'middle')
     callout(v, add(ds['j3'][0], ds['j3'][1], 4), (92, 20),
             'J3 office data\n(under ERV supply S-1)', C_DATA, 'middle')
+    callout(v, add(ds['j5'][0], ds['j5'][1], 4), (196, 214),
+            'J5 (TV), 4\'-6" AFF, beside\nreceptacle 25 (E-101)', C_DATA, 'middle')
     lab = {'P-LV-BR': ('BEDROOM S: high on the\nliving wall, >= 36" from\nthe head',
                        (326, 238), 'end'),
            'P-OFF-N': ('OFFICE S: high on the\nlaundry wall, 36" from\nthe 34" head',
@@ -2643,9 +2691,9 @@ def write_alarms_data(m: Model, doc, sheet_of):
     sh = new_sheet(doc, fields('E-103', sheet_of, 'ELECTRICAL: ALARMS + DATA',
                                'Smoke / CO alarms, data service'), notes=[
         ('LEGEND', ['S: smoke alarm, S/CO: combination smoke / CO, wall-mounted high. '
-                    'Diamond: data jack (J1-J3); PB: data pull box (recessed, P-HB-E '
+                    'Diamond: data jack (J1-J5); PB: data pull box (recessed, P-HB-E '
                     'bedroom face). Dash-dot: underground data conduit; dotted: J2-J3 '
-                    'cable.']),
+                    'and J4-J5 cables.']),
         ('ALARMS', [
             'Wall-mounted, top 4"-12" below the ceiling, within 36" of the high side of '
             'the 2:12 ceiling (NFPA 72 17.7.3.2.4, 29.11.3.4). Bedroom and office on '
@@ -2661,9 +2709,9 @@ def write_alarms_data(m: Model, doc, sheet_of):
             f'{DATA_CONDUIT} PVC from the residence, 12" E of the water entry, under '
             'the footing and slab to the pull box PB; its own conduit, sweeps, pull '
             'tape left in.',
-            'Now: Cat 6, J1 to the residence; J2 to J3 in the office (cable up P-HB-E, W '
-            'in the half bath LED cove, down the half bath / laundry wall). Router / '
-            'switch on the wall shelf under J1 J2, on receptacle 25.',
+            'Now: Cat 6. J1 to the residence; J2 to J3 (office: up P-HB-E, W in the half '
+            'bath cove, down the laundry wall); J4 to J5 (TV, P-KIT-S living face, '
+            '4\'-6"). Router / switch on the triangular shelf, on receptacle 25.',
             'Later: an ADU solar export-limit link to the residence (no back-feed to '
             'the JEA grid) + room for two more such cables.'])])
     dr = sh['draw']

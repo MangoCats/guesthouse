@@ -21,6 +21,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - 2026-12-20 (14): P-HB-E rearranged, wall depth
 - Is a 2x6 deep enough here, or 2x8 (7-1/4")?
 - 2026-12-20 (15): data option 1, router on a shelf
+- 2026-12-20 (31): triangular router shelf; J4 to J5 (TV)
 - History (superseded): Office smoke alarm closer to the door?
 
 ## Electric service at the bedroom / living wall and the E wall (E-101)
@@ -245,7 +246,7 @@ chosen office head is wider than 34", re-check this spot.
 ## Data service (D): hardwired link to the primary residence
 *From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
 **Applied** on C-101 (D marker and legend), E-101 (conduit, enclosure DE,
-jacks J1-J3), P-101 (the stub beside the water entry) and S-101 (sleeve note).
+jacks J1-J5), P-101 (the stub beside the water entry) and S-101 (sleeve note).
 - **Route.** An underground conduit runs from the residence and enters
   under the S2 footing **12" east of the water riser**, on the closet side
   of the bath / bedroom wall. That wall is square to S2, so the conduit runs
@@ -278,7 +279,8 @@ jacks J1-J3), P-101 (the stub beside the water entry) and S-101 (sleeve note).
     through; a metal can blocks it. It has a receptacle on circuit 25
     inside.
   - Keep the shelf under 8" deep: the bedroom door parks in the notch when
-    it is open. Fit a door stop.
+    it is open. Fit a door stop. (Superseded: the door is hinged at its E
+    end now and opens away from the notch; the shelf is triangular, (31).)
   - "Cat 6e" is a marketing name, not a TIA category: specify Cat 6, or
     Cat 6A for 10 Gb.
 - **Lightning and ground potential.** A copper data cable between two
@@ -352,11 +354,35 @@ WiFi).
   half bath cove.
 - **Shelf:** top 4'-6" AFF, half way between the plate bottoms (4-1/2"
   plates on the 5'-0" boxes: 57-3/4") and the 3-gang plate top (50-1/4").
-  About 16-1/2" long x 10" deep, on brackets screwed into the S end stud and
-  the middle stud. Shown dashed on the E-103 plan and in the elevation.
+  Triangular since (31), below; it was about 16-1/2" long x 10" deep.
+  Shown dashed on the E-103 plan and in the elevation.
 - That leaves about 3-3/4" between the shelf and the plate bottoms: room
   for a flat router and its patch cords; a router with upright antennas
   stands in front of the plate.
+
+## 2026-12-20 (31): triangular router shelf; J4 to J5 (TV)
+**Applied** (owner).
+- **Shelf:** triangular, filling the bedroom notch between the half bath /
+  bedroom wall (P-HB-E) and the master bath N wall (P-MB-N leg 1). Its front
+  edge is flush with the bedroom face of the bath / bedroom wall (leg 2,
+  parallel to the E wall) carried on NW; the tip stops square on the living /
+  bedroom wall's face, so the outline is a triangle with a 2" end. About
+  33" along P-HB-E x 21-3/4" along leg 1; top still 4'-6" AFF. Cleats on
+  both walls carry it (`router_shelf`).
+  - The bedroom door is hinged at its E end: its swing passes about 5-1/2"
+    outside the shelf's tip, and the front edge is about 5-1/2" W of the
+    opening.
+  - Over the $e $p $q gang (48") the shelf is about 6-3/4" deep, 3-1/2"
+    above the plate: the switches stay reachable.
+- **J4** joins J1 and J2 on the 5'-0" plate (3-port). Its Cat 6 runs N out of
+  the box through P-HB-E's middle and N studs at 5'-0", into the bearing wall
+  P-KIT-S at the corner, and W to **J5** on P-KIT-S's living face, between
+  the half bath and bedroom doors, 6" W of the receptacle there, **4'-6" AFF**
+  (a TV spot). Bored holes are well under the 40% limit in the bearing wall.
+- **That receptacle** (P-KIT-S living face, between the doors) moved from
+  circuit 16 to **25** and up to **4'-6" AFF**; E-101 tags it "25 +54"". Circuit
+  25 now has the bedroom living-wall receptacle, the router 2-gang and this
+  one: still one 20 A AFCI circuit with light loads.
 
 ## History (superseded)
 
