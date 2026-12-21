@@ -1,0 +1,142 @@
+# Interiors: finishes, rooms, bath clearances
+
+Master bath toilet, king bed, W1 mahogany counter, half bath door, interior wall moves.
+
+Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
+
+## Contents
+- Master bath toilet clearance
+- King bed: what said 13 3/4" each side?
+- W1 counter of solid 8/4 mahogany with marine varnish
+- Half bath door
+- Half bath door
+- Wall moves
+- Interior wall moves (A-101 and every plan)
+
+## Master bath toilet clearance
+*From: Answers to the 2026-12-19 questions*
+**Current (2026-12-20 review):** A6 is now a sharp corner, so the BD wall
+beside the toilet is straight. The toilet sits at a normal 12" rough-in
+from the S2 finish face, centred 18" from the bath / closet wall. From the
+centreline to the BD finish face it is **15.0" at the tank back**, rising to
+**18" at 9" forward**, so the 15" side clearance is met everywhere. A-101
+now gives 3'-3 1/2" (W3-MB S jamb), and A-401 shows the barn door opening
+ending 3'-7 5/16" from S2. The rest of this section is **superseded**: it
+was computed with the old A6 curve and a 2-1/16" tank gap.
+
+*Superseded:* with the toilet centred 18" from the master bath / closet wall's finish face
+(`MB_TOILET_S` = 188 along S2), the tank back must sit **2-1/16" off the
+flat S2 finish face** to keep 1" clear of the curved A6 / BD side.
+
+The bath / closet wall is **parallel** to the toilet axis, perpendicular to
+S2. Earlier A-502 (now A-401) text said it ran 30° off the axis; that was wrong and is
+corrected.
+
+**Clearance from the centreline to the curved wall**, measured from the S2
+finish face:
+
+| Forward of the tank back | From the S2 face | To the curved wall |
+|---|---|---|
+| 0 (tank back) | 2-1/16" | 11-9/16" |
+| 1" | 3-1/16" | 13-1/8" |
+| 2" | 4-1/16" | 14-3/8" |
+| **3"** | 5-1/16" | **15-7/16"** |
+| 5" | 7-1/16" | 17-1/16" |
+| 9" | 11-1/16" | 19" |
+| 15-3/8" (W3-MB jamb) | 17-7/16" | **21-5/8"** |
+| 28" (bowl front) | 30-1/16" | 26-1/2" |
+
+**The A-101 3'-3 5/8" dimension and the "15" from about 3" forward" claim
+are both correct.** They measure different points.
+
+- The 3'-3 5/8" runs from W3-MB's S jamb (the interior corner of the
+  window, on BD) parallel to S2 to the bath / closet wall face. That jamb
+  is 17-7/16" in front of the S2 face, about 15-3/8" in front of the tank
+  back. There the centreline-to-wall distance is 39-5/8" − 18" = 21-5/8".
+- The 15" figure is measured **3" forward of the back of the tank**, where
+  the curve is 15-7/16" from the centreline.
+
+Does that address the concerns?
+
+- **Sides:** FBC-P 405.3.1 asks for 15" from the centreline to a side wall.
+  The bowl and seat zone clear it from 3" forward of the tank back. Only the
+  tank's back corner is closer (11-9/16"). Most inspectors measure at the
+  bowl. Getting a full 15" at the tank back needs about a 4-1/2" gap. The
+  other side is 18" (the bath / closet wall).
+- **Front:** 48.6" to the lav (21" required).
+- **Rough-in:** 12" + 2-1/16" means a 14" rough-in toilet, a 12" toilet on a
+  2" furred ledge, or an offset flange.
+- **Grab bars (2026-12-19, 2):** no 42" side bar. It is not wanted, and the
+  barn door opening ends 3'-6 15/16" from S2. A **24" side bar** on the bath
+  / closet wall, 12"–36" from S2, fits clear of the opening. A rear bar on
+  S2 is optional. The half bath gets a 24" side bar too (A-401).
+
+## King bed: what said 13 3/4" each side?
+*From: Answers to the 2026-12-19 questions*
+A stale figure in `README.md`, from an earlier bed position. It was not
+measured from the current plan. In the current furnished plan (X-1, was A-104), the
+corridor on the west (door) side is **about 44"**, which meets a 36"
+route. The east side is about 25". The 36" bedroom door does line up with a
+36" route down one side of the bed. README corrected.
+
+---
+
+## W1 counter of solid 8/4 mahogany with marine varnish
+*From: Answers to the 2026-12-19 questions*
+Workable, with care:
+
+- **Movement:** a 24"+ wide slab of 8/4 mahogany moves about 1/8"–1/4" across
+  the grain between Florida's wet and dry seasons. Fix it at one line (the
+  window sill / wall line) with slotted fasteners elsewhere. Never trap it
+  in the masonry RO.
+- **Through-wall:** a single slab spanning inside to outside sees two climates.
+  Cupping and checks start at the wall line. Two pieces, one inside and one
+  outside, butted at the window frame with a sealant joint and the outer
+  piece sloped about 1/4" per foot, are more durable and easier to replace.
+- **Finish:** marine spar varnish (or an epoxy sealer with a UV-stable
+  varnish) on all six faces, end grain flooded. The exterior part, even
+  under partial cover facing north, needs a light sand and recoat every
+  12–24 months. The interior part lasts many years.
+- **Water:** cut a drip kerf under the exterior edge. Seal the sill
+  interface with flashing under the counter and the window sill pan.
+- **Species:** genuine (Honduran) mahogany is scarce and CITES-listed. Sapele
+  or khaya are the usual substitutes, similar but with more interlocked
+  grain.
+
+## Half bath door
+*From: Answers to the 2026-12-19 questions (round 3)*
+Moved 5-3/4" west: the east end of its rough opening (opening + 3/4") now
+lines up with the front of the 28" elongated toilet. The laundry-wall
+cabinet is shortened to 64" so the door casing clears it.
+
+## Half bath door
+*From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
+Hinged on the W (sink) side, still swinging into the kitchen. The wider
+swing it needed is dropped, so only D1 keeps one.
+
+## Wall moves
+*From: Answers to the 2026-12-20 questions (2)*
+- **Laundry / half bath wall (P-HALL-E):** moved 5/8" east. Its laundry /
+  office face is now flush with the office E wall's skim-coat face (x
+  128-1/8"). The laundry was then 10'-0 1/4", the same as the office; it is
+  9'-11 7/8" since the office east wall moved 3/8" west.
+- **Half bath / bedroom wall (P-HB-E):** moved 1-5/8" east (centre x
+  227-7/8"), so the **half bath is 7'-6" finish to finish**. The half bath
+  door still ends at the front of the elongated toilet, so it moved 1-5/8"
+  east too.
+
+---
+
+## Interior wall moves (A-101 and every plan)
+*From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
+**Applied.** Walls moved without rotating:
+- **Closet / bedroom wall (P-CLO):** moved 3/8" toward the living room, so
+  the closet is 2'-4" deep.
+- **Bedroom / living wall (P-LV-BR):** moved 3/8" toward the living room, so
+  the bedroom stays 11'-8" deep. The living room is 28'-8 3/4" x 17'-3 5/8".
+- **Bedroom / master bath wall (the bath / bedroom leg of P-MB-N):** moved
+  3/8" into the bath, so the bedroom is **13'-0"** wide. The barn door,
+  closet front and closet doors follow.
+- **Master bath toilet:** set back to a normal **12" rough-in** from the
+  finished flat S2 face, with the tank about 1" off the wall
+  (`MB_TOILET_GAP`).

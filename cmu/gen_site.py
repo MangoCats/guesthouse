@@ -234,7 +234,7 @@ def _ft(v):
 # W wall line and south of the SW corner line (the owner's limits).  The
 # septic tank, distribution box and drainfield inside it are designed and
 # permitted by others after the soil evaluation; the trench concepts studied
-# are in NOTES.md "Septic system (OSTDS)".
+# are in notes/site-septic.md.
 
 
 SEPTIC_FLOW_GPD = 200          # 62-6.008 Table I: 2 BR / 751-1,200 SF

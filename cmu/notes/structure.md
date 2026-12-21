@@ -1,0 +1,187 @@
+# Structure: block, corners, roof panels
+
+Real 7-5/8" block, the office east wall move, the A6 corner, Innova roof panels.
+
+Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
+
+## Contents
+- "Real" CMU sizes: corners, openings, wall thickness
+- Office east wall 3/8" west (2026-12-20)
+- A6: sharp cast-in-place corner instead of the R24 arc
+- Innova roof panels: are the span and spline data enough?
+- Do the Innova MgO faces have a documented 15-minute thermal barrier?
+
+## "Real" CMU sizes: corners, openings, wall thickness
+*From: Answers to the 2026-12-19 questions (round 4)*
+**Now modelled (2026-12-20):** `WALL_T` = 7.625, actual block bodies on the
+8" module. This replaces the round-4 estimate, which had one error: not
+every corner-to-corner run is short.
+
+**How the model lays real block:**
+- The exterior block face is still the stake line; nothing on X-2 (was A-105) moves.
+  The runs, the openings and the 8" courses stay on the module.
+- Each unit is its 8" / 16" slot less one 3/8" joint. The joints are centred
+  on the grid (the modular convention), so a block-jambed masonry opening is
+  nominal + 3/8" and a block pier nominal − 3/8".
+- At a square corner the face is exact:
+  - a convex (outside) corner's block is flush with the exterior face;
+  - at a concave (inside) corner the through block is flush with the other
+    wall's inside face, and the stopping block sits one joint short of it.
+  - The ±3/16" goes into that piece's head joints toward a jamb or the
+    other corner. Toward a pour, the blocks just shift and the pour takes it.
+- `cmu_report.md` lists every run's head joints and every opening's actual
+  masonry opening.
+
+**1. Corner-to-corner runs.**
+- **S** (convex to convex, 11'-4"): its 7 head joints per course open
+  +3/64" each (3/8" in all). The run is 3/8" "short" in block, as estimated.
+- **NT** (concave to concave, 5'-4"): its joints close −1/8" (course 1, 3
+  joints) or −3/32" (course 2, 4 joints). That leaves 1/4"–9/32" joints,
+  inside TMS 602 (min 1/8"). Between two inside corners the run is 3/8"
+  *long* in block, not short.
+- **N** (concave to concave) is split by W1 / D1; D1's poured pier and jamb
+  pours take its 3/8".
+- **OE** (concave to convex) comes out even.
+- S's +3/8" and NT's −3/8" cancel E-W across the notch, so nothing has to
+  move. Moving OE 3/8" W (NT 5'-4 3/8", S 11'-3 5/8") would make every joint
+  in both exactly 3/8" if the mason prefers. That is a 3/8" stake change at
+  the two OE corners. **Done 2026-12-20; see "Office east wall 3/8" west" below.**
+
+**2. Masonry openings** (cmu_report.md, "MO actual"):
+- Nominal + 3/8": W3-OW, W3-K, W2-BR, W2-LV, W3-MB, HW2, HW4.
+- Nominal + 3/16" (one jamb block right at a corner): D2-OE, HW1, HW3.
+- Nominal: W1 (corner side + D1 pier), D1 (poured), RW1 (round).
+- A-601 (rough opening and unit sizes) now follows these, so direct-mounted
+  units are ordered 3/8" wider than at 8". Heights are unchanged in the
+  model. A lintel bedded on the jamb blocks adds about 3/8" in the field;
+  check the shim allowance.
+
+**3. Walls 7-5/8" thick.**
+- Every inside block face is 3/8" further out. Room dimensions on A-101
+  (finish to finish):
+
+  | dimension | was (8" wall) | now |
+  |---|---|---|
+  | Office E-W | 9'-11 1/2" | 10'-0 1/4" |
+  | Office N-S | 7'-11 1/4" | 7'-11 5/8" |
+  | Laundry E-W | 9'-11 1/4" | 9'-11 5/8" |
+  | Half bath N-S | 4'-1 3/4" | 4'-2 1/8" |
+  | Kitchen N-S | 13'-11 1/4" | 13'-11 5/8" |
+  | Living E-W / N-S | 28'-7 15/16" / 17'-3 1/4" | 28'-8 3/4" / 17'-3 5/8" |
+  | Bedroom (30 deg) | 12'-11 1/4" | 12'-11 5/8" |
+  | Closet depth | 2'-3 1/4" | 2'-3 5/8" |
+  | WH E-W | 2'-7 1/2" | 2'-8 1/4" |
+  | MB window jamb to closet wall | 3'-3 5/8" | 3'-3 7/8" |
+  | MB width / depth | 5'-6 7/8" / 11'-6 7/8" | 5'-7 1/4" / 11'-7 5/16" |
+  | Living (B to half bath wall) | 14'-1 1/8" | 14'-1 7/16" |
+
+  Partition-to-partition dimensions do not change (half bath E-W 7'-5",
+  bedroom 11'-8", laundry 3'-0").
+- Interior area: 808.5 → 812.8 SF. The footprint (925.5 / 901.8 SF) and the
+  RA-26-01 area do not change.
+- Partitions that end on a block face now end on the real face: P-OFF-N,
+  P-KIT-S and P-WH at x 7-5/8"; P-HALL-E and the master bath stub at the NT
+  face; P-LV-BR, P-CLO and the bath / closet leg run 3/8" further to the E
+  and S2 faces.
+  - The master bath stub and the shower edge stay flush with the NE skim
+    face. The WH wall's plywood stays flush with the N skim face.
+  - The laundry doors and the bath doors keep their places on the ground;
+    the closet doors are re-centred.
+- Arcs are modelled 7-5/8" thick too (inner radius R − 7-5/8"). Form them
+  that way so there is no step at the block joints.
+- The 24" footing stays centred under the wall: 8-3/16" each side (S-101).
+
+## Office east wall 3/8" west (2026-12-20)
+**Applied (owner: yes).**
+- **What moved:** the office east wall (OE) exterior face moved from x 11'-4"
+  to 11'-3 5/8" (`OE_X` in design.py). OE itself is unchanged at 7'-4".
+- **Runs:** NT 5'-4" -> 5'-4 3/8"; S 11'-4" -> 11'-3 5/8". Every head joint
+  in both, in both courses, is now exactly 3/8". S had been spreading +3/8"
+  (about 3/64" per joint, open) and NT -3/8" (1/4"-9/32" joints).
+- **Model:** a corner-to-corner run within one joint of the 8" module keeps
+  its nominal block count; its far corner face takes the difference
+  (`_layout_piece` / `_bodies` in cmu_model.py). No run has a head-joint
+  spread any more.
+- **Stakes:** only K20 (notch NW inside corner) and K21 (office SE corner)
+  move, 3/8" west. Every other corner and the E / S2 closure are unchanged.
+- **Rooms:**
+  - The office E-W and laundry E-W go from 10'-0 1/4" to 9'-11 7/8".
+  - The laundry / half bath wall (P-HALL-E) follows the office face, so it
+    stays flush. The half bath keeps 7'-6", so the half bath / bedroom wall
+    (P-HB-E) and the half bath door also move 3/8" west.
+- **Areas:** interior 812.8 -> 812.6 SF (812.8 SF again since the sharp A6
+  corner); exterior block face 901.8 -> 901.5 SF. The footprint shrinks by about 0.2 SF, still inside RA-26-01.
+
+## A6: sharp cast-in-place corner instead of the R24 arc
+*From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
+**Applied.**
+- **Block:** S2 and BD each run one more 8" module into the corner: S2 is
+  16'-8" and BD is 7'-4".
+- **Corner:** a poured, sharp corner with legs 0'-8 3/8" each side joins
+  them (labelled on A-101 / A-102 / S-101). The interior angle is about 111
+  degrees.
+  - Form it with plywood and chamfer strip, or leave it sharp under the
+    stucco.
+  - Lap the bond-beam steel through the corner and grout the two end cells
+    with it.
+- **Footprint:** about +0.4 SF (925.7 SF to stucco), still within RA-26-01.
+- **Other effects:**
+  - The roof keeps six eave corners.
+  - The ERV exhaust hood keeps its position on the ground.
+  - The W3-MB window and the corner stake (K13, now on the S2 face 8" past
+    the old tangent) are updated.
+
+## Innova roof panels: are the span and spline data enough?
+*From: Answers to the 2026-12-19 questions*
+No. Innova's site (innovapanel.com, plywood SIP page) lists the build-ups:
+
+- 12 mm MgO interior face;
+- EPS Type II core (1.35 pcf, about R-4.0 per inch);
+- 1/2" CDX top, nominal 6-1/2" to 12-1/4".
+
+It also cites Florida Product Approval FL 16979. It publishes **no roof span
+or load tables and no spline capacities**. With the bearing walls added, the
+longest clear span (panels running N-S) is **about 17'-7"**, from the
+P-KIT-S / P-LV-BR bearing line to the N wall face over the kitchen and
+living. Spans elsewhere are 14' to 17'. Wind uplift at 130+ mph Vult also
+governs the panel-to-tie-beam connections.
+
+Options, roughly in order of preference:
+
+1. **Ask Innova for project engineering**: stamped shop drawings with spans,
+   spline type and spacing, and fasteners and uplift connectors to the tie
+   beam. This is the normal route for SIP roofs, and the EOR reviews it.
+2. **Stronger splines** at the 4 ft joints: double 2x or LVL, or an I-joist
+   spline (the panel becomes a stressed skin over joists at 4 ft). Steel
+   tube splines are another option. Surface (plywood strip) splines add no
+   bending strength.
+3. **A thicker panel**: 12-1/4" if Innova offers it in this build-up. It
+   gains both stiffness and R-value.
+4. **A mid-span beam** perpendicular to the panels (glulam or steel), on
+   posts or pockets in the CMU. It cuts the 17'-7" span to about 9'.
+5. **The aluminum notch beam** (planned, not yet drawn). About 10" deep,
+   across the notch from the office S wall face due E to the master bath
+   (BD) wall face. It carries the panel ends over the notch. Size it with
+   Innova / the EOR. Detail its bearing on both CMU faces, and isolate the
+   aluminum from concrete and steel (coating or gasket) against galvanic and
+   alkali attack.
+
+**Specified on S-201 (was A-103):** the Innova 10-1/4" panel (12 mm MgO + 9-1/4" EPS II
++ 1/2" CDX). That is about R-38 / U-0.028 with lumber splines, and it meets
+the FBC-Energy 9th Ed. climate zone 2 ceiling requirement (R-38 / U-0.030).
+The 10-1/4" passes energy on its own. Span adequacy is confirmed only by
+option 1.
+
+## Do the Innova MgO faces have a documented 15-minute thermal barrier?
+*From: Answers to the 2026-12-19 questions*
+Not that I could find. R316.4 requires foam plastic to be separated from the
+interior by an approved 15-minute thermal barrier. That means 1/2" gypsum
+board, or a material tested to NFPA 275. MgO board is noncombustible and
+many MgO boards pass NFPA 275. Innova publishes no NFPA 275 report or
+listing for this panel, and FL 16979's scope must be checked. Two ways out:
+
+- get Innova's NFPA 275 test or an evaluation report (ICC-ES or similar)
+  naming the MgO face as the thermal barrier;
+- add 1/2" gypsum board (or a listed MgO or cement board) under the panels.
+
+S-201 notes this.

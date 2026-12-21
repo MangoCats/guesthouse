@@ -91,7 +91,7 @@ TIE_MIN = 12.0          # CIP tie beam, minimum depth everywhere
 # placeholder).  12 mm MgO interior face, EPS Type II (1.35 pcf, R-4.0/in)
 # core, 1/2" CDX plywood top: ~R-38 (FBC-EC 9th prescriptive ceiling, CZ2)
 # with the skins and air films; spans and splines per the panel engineer
-# (cmu/NOTES.md, A-103).
+# (cmu/notes/structure.md, A-103).
 ROOF_LAYERS = [('MgO 12 mm', 0.47), ('EPS II core', 9.28), ('CDX plywood', 0.5)]
 ROOF_PANEL = sum(t for _, t in ROOF_LAYERS)        # 10.25"
 ROOF_SEAM = 1.5         # standing-seam metal on top (seam height, assumed)

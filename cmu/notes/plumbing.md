@@ -1,0 +1,528 @@
+# Plumbing: supply, DWV, shower
+
+Water service, supply and recirculation routing, kitchen sink, drain/waste/vent, condensate, curbless shower, step-down, sloped liner.
+
+Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
+
+## Contents
+- P-101: water supply and hot-water recirculation
+- Water service location
+- Supply and recirculation piping inside the frame walls?
+- P-101: lines in the LED cove boxes where possible
+- P-101: HB-1 and the kitchen drop
+- Kitchen sink: Advance Tabco FS-1-1818-24R
+- Drain, waste and vent (P-102, 2026-12-20 (21))
+- Mini-split condensate into the interior drain stacks?
+- Living / bedroom mini-split condensate into the shower trench
+- Curbless shower: how far from the barn door is "safe"?
+- A-501: should the 3" strip N of the trench slope into the drain?
+- Master bath: minimum step down at a level lip under the barn door
+- A-501: slope the slab bottom instead of the stair step?
+- The sloped liner under polished concrete: pros, cons, regulation
+- A-501: shower edge rotated 15 degrees, with the fall square to it
+- History (superseded): P-101: supply lines in the frame walls; A-501: slope the shower floor along the bath / bedroom wall instead of plan north?; A-501: one plane falling along the bath / bedroom wall (2026-12-20); Compared with the previous layout (angled edge, fall due north)
+
+## P-101: water supply and hot-water recirculation
+*From: Answers to the 2026-12-19 questions (round 3)*
+New sheet. The 3/4" hot trunk runs under the slab from the water heater
+past the kitchen sink (DW off its hot stop), the washer box and half bath
+lav (back to back in one stud bay), the shower valve (and the optional
+exterior shower), and ends at the master bath lav. A 1/2" dedicated return
+runs back to a pump and check valve at the water heater (loop about 85 ft).
+Demand activation (buttons at the kitchen sink and master bath lav) meets
+FBC-EC R403.5.1.1 and uses the least energy. All runs are under the slab in
+continuous lengths; risers come up in frame walls or under casework. The
+shower valve moved to the shower's N frame wall (P-MB-N), aimed S, away
+from the barn door, because the NE wall is block.
+
+## Water service location
+*From: Answers to the 2026-12-19 questions (round 4)*
+The cold supply now enters underground at the closet / master bath wall
+(P-MB-N, bath / bedroom leg) where it meets S2 (P-101):
+
+- It runs under the S2 footing in a sleeve and rises in that wall's last
+  stud bay, which faces the closet.
+- The main shutoff (and a PRV if street pressure is over 80 psi) sits behind
+  a screwed plywood access panel on the closet side.
+- The master bath toilet and the S2 hose bibb tee off right at the riser.
+  The cold main then runs under the master bath to join the trunk corridor
+  and ends at the water heater's cold inlet. Its stop and expansion tank
+  stay at the heater.
+
+## Supply and recirculation piping inside the frame walls?
+*From: Answers to the 2026-12-19 questions (round 4)*
+It works for part of the route. A **hybrid** is the practical answer.
+
+**Code limits on boring studs (FBC-R R602.6):**
+- Bearing walls (P-KIT-S, P-LV-BR, 2x6): holes up to 40% of the stud depth,
+  2-3/16". Up to 60% (3-5/16") in doubled studs, no more than two
+  successive doubled studs.
+- Non-bearing 2x6 walls (P-MB-N, P-HB-E, P-HALL-E, P-OFF-N): up to 60%,
+  3-5/16".
+- The 2x4 closet wall (P-CLO): 2-1/8" maximum, so it is not a good pipe
+  wall.
+- Every hole stays 5/8" from the stud face. A steel shield plate is needed
+  where pipe is closer than 1-1/4" to the face (FBC-R P2603.2.1).
+- Top plates cut more than 50% need a 16 ga strap (R602.6.1).
+
+**What fits:** insulated 3/4" PEX (R-3 required on the hot and the return)
+is about 1-7/8" OD. That is one pipe per hole even in a bearing stud, so
+hot, return and cold take three holes per stud at staggered heights. That
+is allowed; keep the holes in a line so the pipes pull straight.
+
+**For it:**
+- No joints under the slab, and there's less pipe to sleeve under the
+  bearing-wall footings.
+- The plywood wall skins are screwed, so any run can be reached without
+  demolition. That is a real advantage over drywall.
+- The runs are shorter, and the walls are conditioned space, so no freeze
+  concern.
+
+**Against it:**
+- **Door openings break every wall.** P-KIT-S (bearing) has two doors
+  (laundry, half bath). Pipes cannot pass through a bearing header, so each
+  door means either an over-header crossing or a short loop under the slab.
+  - Over the header: possible only if the EOR sizes a shallow header with
+    room below the top plates. It makes high points that trap air in the
+    recirc loop, so a purge or air vent is needed.
+  - Under the slab: a continuous PEX U in a sleeve, the simpler and quieter
+    choice.
+- **Many fixtures sit on CMU walls:** the kitchen sink, DW, ice maker and
+  water heater (W / N block), the master bath lav (BD pier) and the master
+  bath toilet (S2). They still need floor stubs or runs exposed inside the
+  casework.
+- **The half bath's S wall is block (the notch).** The only frame path from
+  the laundry to the master bath is P-KIT-S to P-HB-E, across the bearing
+  half bath door header.
+- Water hammer and flow noise carry more through wood studs than through a
+  slab. Use isolating clamps.
+- A leak in a wall stays hidden longer. Put expansion fittings (PEX-A) only
+  at the fixtures, never in a closed bay.
+
+**Recommended:**
+- Keep the long trunk WH - kitchen - laundry under the slab (P-101 as
+  drawn).
+- Run in the walls where frame walls connect without a door:
+  - service riser up the closet / bath leg;
+  - shower valve feed along leg 1;
+  - half bath toilet in P-HB-E;
+  - washer box and half bath lav in P-HALL-E.
+- Where a frame-wall run meets a door, drop under the slab in a sleeve
+  rather than crossing a bearing header.
+
+## P-101: lines in the LED cove boxes where possible
+*From: Answers to the 2026-12-20 questions (2)*
+Redrawn. The trunk now runs:
+1. WH, then P-WH.
+2. Down the kitchen W furring P-KIT-W, in the wall, past the range-hood
+   sleeve. The cove has its gap there.
+3. Out into the **kitchen W cove** south of the sleeve.
+4. Around the corner into the **P-KIT-S kitchen cove**, over the laundry and
+   half bath doors.
+5. Through P-KIT-S and down P-HB-E (frame wall).
+6. West in P-MB-N leg 1 past the shower valve.
+7. Under the slab only for the master bath lav and the exterior shower.
+
+The cold comes the same way from the service riser: up the bath / closet
+leg, over the barn door, then P-HB-E. The drops go to:
+- the sink, DW and ice maker, down the P-KIT-W furring;
+- the washer and half bath lav, through P-KIT-S into P-HALL-E.
+
+The cove pieces have a gold halo on P-101.
+
+Notes for the cove:
+- The kitchen W wall's "cove" is a 7" ledge. It needs a fascia, or a box
+  like P-KIT-S, to hide the pipes.
+- Keep the water in its own compartment, with no fittings inside the box.
+- Insulate the cold line.
+- Fit an air vent at the loop's high point.
+- The P-KIT-S cove also carries LS-3 east of P-HALL-E, so the box there is
+  about 2" deeper.
+- The living cove (P-LV-BR) carries no water because no fixture is on it.
+
+## P-101: HB-1 and the kitchen drop
+*From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
+**Applied.**
+- **HB-1** is at W s 27'-8", the middle of the first full 8" module whose
+  inside face is entirely north of the WH wall's WH-room face. It is fed
+  inside the WH room.
+- **Kitchen:** one H and one C drop just S of W3-K (s 17'-0"). Flex
+  connectors run along the wall to the sink, the DW (H) and the ice maker
+  (C). The three separate drops are gone.
+
+## Kitchen sink: Advance Tabco FS-1-1818-24R
+*From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
+**Applied** (`sink1` in gen_furnish / design.py):
+- **Unit:** 45" x 24", one 18 x 18 x 14 bowl at the S (left) end, 24" right
+  drainboard, 8-1/2" backsplash, 8" faucet centres, 1-1/2" basket drain, on
+  its own legs (43" to the top of the splash).
+- **Layout** (W wall s): DW 15'-4 1/2" to 17'-4 1/2", sink 17'-4 1/2" to
+  21'-1 1/2" (under W3-K), range 21'-1 1/2" to 23'-7 1/2". The range moved
+  7 1/2" N, so the hood duct jogs 2'-6" S to the existing range-vent
+  sleeve.
+- **Rim height:** the maker doesn't state the bowl rim height. Check it
+  against the counter and the window sill.
+
+## Drain, waste and vent (P-102, 2026-12-20 (21))
+
+A first-pass DWV plan for the plumber and plan reviewer. Sizes and DFU are
+from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
+
+- **One 3" building drain**, about 40 ft from the master bath toilet
+  to the S wall, at 1/4"/ft (10.1" fall; invert about 10" below FF at the
+  upstream end, about 20" at the S wall). 1/8"/ft is allowed for 3" (704.1)
+  if the septic tank inlet needs the sewer shallower.
+  - Route: from V1 NW beside BD (MB toilet, MB lav), N under the shower
+    (clear of the NE footing by 8"), W under the half bath and laundry
+    17" S of the P-KIT-S thickened footing, S under the office 8" clear of
+    the W footing, out under the S wall 2'-0" E of the SW corner: the C-101
+    cleanout and building sewer, unchanged.
+  - The kitchen branch (2") runs S along the same line from the sink.
+- **Vents: three 2" VTRs, all in frame walls, nothing in the CMU.**
+  - V1, P-MB-N (bath/bedroom wall), one stud bay N of the service riser:
+    the MB toilet. It is 4.3' from W3-MB (operable casement), so FBC-P 903.5
+    needs it 3' above that window's head: it terminates 12" above the roof
+    (6" would leave it about 7" short).
+  - V2, P-MB-N at the shower: the shower trap arm (about 8"). The half bath
+    toilet joins the shower arm downstream of V2: a horizontal wet vent
+    serving two bathroom groups (912). This is how the half bath toilet is
+    vented; nothing goes in the crowded half bath / bedroom wall (P-HB-E).
+  - V3, P-HALL-E: washer standpipe and half bath lav, back to back on one
+    common vent (908).
+- **AAVs (ASSE 1051, FBC-P 918)** where no frame wall works:
+  - Kitchen sink: a roof vent above the kitchen W wall would be within 10'
+    of HW4 (operable awning) and not 3' above it. AAV-K sits in a louvred
+    wall box in the P-KIT-W furring under the sink, 4" above the trap arm.
+    The DW drains through an air gap fitting (802.1.6) to the sink tailpiece.
+  - Master bath lav on the CMU pier: AAV-MB on the trap arm under the lav.
+    If a visible AAV is unwanted, a small vanity or trap cover hides it.
+  - Both need to stay accessible; at least one VTR exists (918).
+- **Cleanouts (708)**: CO-1 two-way to grade outside the S wall (the
+  drain / sewer junction, also on C-101); CO-2 flush floor cleanout in the
+  laundry on a wye in the main, clear of the dryer; CO-3 flush floor cleanout
+  in the master bath on dry floor in front of the lav (none in the sloped
+  shower floor). No two are more than 40 ft apart along the drain.
+- **Indirect waste**: WH pan and T&P 3/4" through the W wall to daylight,
+  6-24" above grade (504.6, 504.7); mini-split condensate as on M-102
+  (office head to the washer box port; living and bedroom heads to the
+  air-gap box, then the shower trap primer).
+- **Checks before the pour**: 10 ft head or 5 psi air test (312), sleeves
+  through the S wall footing (S-101), termite treatment at penetrations, and
+  pipe kept out of the footings' bearing planes (307.5). The shower trap sits
+  at the NE / NT footing corner: set it above the footing or have the EOR
+  step the footing there.
+- **Open**: the plumber may prefer a second VTR over AAV-K (a vent rising
+  at or S of y = 150" in P-KIT-W clears HW4, but the 1-1/2" trap arm would
+  be about 6' long in a 2x4 furring wall). Building sewer size and inlet
+  depth per the septic designer (4" assumed).
+
+## Mini-split condensate into the interior drain stacks?
+*From: Answers to the 2026-12-19 questions*
+Practical, with conditions. FBC-M 307.2 allows condensate into the sanitary
+system only by an **indirect connection** (air gap or air break into a trapped
+and vented receptor) or another method allowed by FBC-P 314. A direct, trapped
+connection to a stack is a problem. In heating season (no condensate) the
+trap dries out and lets sewer gas back to the head.
+
+Good options here:
+
+- the office head down the P-OFF-N wall to a **combination washer box with
+  a condensate port**;
+- the living / bedroom heads down the 2x6 P-LV-BR wall to the half bath lav
+  tailpiece (where the AHJ allows it);
+- either one through a waterless trap valve.
+
+Keep 1/8" per foot fall all the way. Do not use a condensate pump unless the
+fall cannot be had. Pumps are noisy, a problem in a quiet office.
+
+**As drawn now (M-102):**
+
+- Office head: to the washer box condensate port.
+- Living and bedroom heads: to an air gap in an access box on the half bath
+  face of the master bath N wall, then to the shower trap's primer tap
+  (answer below).
+
+## Living / bedroom mini-split condensate into the shower trench
+*From: Answers to the 2026-12-19 follow-up questions*
+**Practical, and worthwhile here, done indirectly.** As drawn (M-102), the
+condensate runs from both heads in P-LV-BR to its W end, then down P-HB-E to
+an **air-gap fitting in an access box** on the half bath face of the master
+bath N wall. From there a 1/2" line in a sleeve under the slab reaches the
+**trap-primer tap** of the shower's 2" P-trap (A-501). The air gap makes it
+an indirect connection (FBC-M 307.2), and the trap stays primed.
+
+- **The real benefit:** a guest ADU may stand empty for weeks, and a trench
+  drain trap that dries out lets sewer gas in. Cooling runs most of the year
+  in Jacksonville, so the heads make condensate even with nobody showering.
+- **Limits:**
+  - heat pumps make no condensate in heating mode, so in winter the trap
+    relies on use (or a primer valve);
+  - the sleeve and tap must be set before the slab pour;
+  - the air-gap box must stay accessible;
+  - insulate the cold condensate line inside the walls so it does not sweat.
+- **Not recommended:** discharging visibly onto the shower floor. It
+  stains, grows slime at the outlet, and needs a membrane penetration at
+  floor level.
+- **Fallback:** the half bath lav tailpiece, about the same distance. Confirm
+  with COJ plumbing review: trap-primer connections fed by condensate are
+  accepted by some jurisdictions and not others.
+
+## Curbless shower: how far from the barn door is "safe"?
+*From: Answers to the 2026-12-19 questions*
+No code sets a distance. Water stays in through spray direction, floor slope
+and, optionally, a glass panel. A common rule of thumb for an open shower is
+5 ft or more from the spray to any opening or water-sensitive finish, with
+the floor sloping to the drain the whole way.
+
+As of 2026-12-19 (2), the shower edge (the start of the slope) meets the
+bath / bedroom wall **flush with the barn door's N jamb**, and the door hangs
+on the bedroom side. Do these (A-501):
+
+- (a) put the showerhead or hand shower on the N frame wall (P-MB-N), aimed
+  S, away from the door (P-101: the NE wall is block);
+- (b) add a 34"–36" fixed glass panel on the shower edge;
+- (c) slope the polished bath floor 1/8"/ft back to the shower, with a 1/4"
+  beveled threshold at the barn door.
+
+(b) and (c) together is the reliable combination.
+
+## A-501: should the 3" strip N of the trench slope into the drain?
+*From: Answers to the 2026-12-19 follow-up questions*
+Yes. A flat strip between the wall and the grate holds a film of water
+against the wall and the membrane lap. Pitch it 1/8" over its 3" (the
+1/2"-per-ft maximum) down to the grate; A-501 section 2 now shows this.
+Even better is a wall-flange trench set tight to the N wall: the strip
+disappears and the liner turns up behind the flange. Worth pricing with the
+drain choice.
+
+## Master bath: minimum step down at a level lip under the barn door
+*From: Answers to the 2026-12-19 questions (round 3)*
+**Settled (owner, 2026-12-20): 3/8", with a 1:2 bevel (3/4" run).** It is
+drawn as A-501 detail 5. The bath floor is 3/8" below the bedroom at the
+bath face of the door opening; the floor inside the opening stays at the
+bedroom level, under the barn door. The bath floor is level along the door
+line and falls 1/8"/ft to the shower edge, and A-501's shower depths are
+measured from that bath FF. A 3/8" beveled change is within ADA 303.3. The
+reasoning below is kept for the record.
+
+Incidental spray reaches the doorway as droplets and a thin film, roughly
+1/16"–1/8" deep before it runs. A lip only has to be taller than that film.
+
+- **1/4" is the reasonable minimum.** It holds back incidental spray and
+  drips, and it is the most ADA allows as a plain vertical edge (ADA 303.2).
+- **1/2" with a 1:2 bevel is the better choice:** twice the margin, and
+  still within ADA 303.3 (beveled, up to 1/2"). Anything taller is a step
+  (trip hazard; a ramp if accessibility is ever wanted).
+- **The lip is level along the door line; the bath floor still falls** 1/8"
+  per ft toward the shower, so water that gets past the shower edge runs
+  away from the lip, not along it.
+- A lip does not contain a flood from a blocked drain. The trench, its trap
+  primer and the slope do that job.
+- In polished concrete, form the lip in the pour (screed rail at the door
+  line) and protect the edge: a stainless or aluminum transition profile
+  set in the pour resists chipping better than a polished arris.
+
+## A-501: slope the slab bottom instead of the stair step?
+*From: Answers to the 2026-12-19 questions (round 3)*
+**Yes, done on A-501 section 2.** The stair step under the recess edge was
+worse than it looked: the slab's re-entrant top corner (the recess step)
+sat right over the bottom's outside corner, leaving a **2" neck** of
+concrete there, the place a crack starts. The section now holds the recess
+depth for 2-3/16" past the edge line, then rises at 45 deg to the normal 4"
+bottom. That keeps 4" minimum around the corner, is easy to shape in the
+fill (a sloped cut, not a vertical one that sloughs), and the vapor
+retarder lies over it without a sharp fold to tear.
+
+## The sloped liner under polished concrete: pros, cons, regulation
+*From: Answers to the 2026-12-19 questions (round 3)*
+**What it is:** the slab recess is pre-sloped, a PVC liner goes on it, and
+a 2"+ concrete topping is placed and polished over the liner. Water that
+soaks through the topping runs on the liner to the drain's weep holes.
+
+**Pros**
+
+- One continuous polished-concrete floor, the look the owner wants, with
+  no tile or grout.
+- Real waterproofing below the finish, which the polished slab alone does
+  not give.
+- No curb; the liner and slope do the containment.
+
+**Cons**
+
+- **The topping is an unbonded overlay.** It needs 2" minimum (2-1/2"–3"
+  is safer), fiber or mesh, and careful curing; it can curl and crack.
+- **It will not match the main slab.** A thin topping polishes to a
+  different aggregate exposure and color. Plan it as a deliberate contrast,
+  or test panels first.
+- **Slip resistance.** A high polish is slick when wet. Hone the shower
+  floor (do not polish it to a gloss) and use a slip-resistant sealer;
+  target a wet DCOF of 0.42+ (ANSI A326.3).
+- **Concrete is porous even when sealed.** Water sits on the liner; weep
+  holes must stay open (pea gravel or a weep protector at the drain). Reseal
+  every year or two.
+- **Repair is destructive:** a liner leak means breaking out the topping.
+
+**Regulation**
+
+- FBC-P 417.5.2 requires a lined floor under a built-in-place shower (only
+  prefabricated receptors are exempt), with listed liner materials (PVC,
+  CPE or a listed liquid membrane), sloped 1/4" per ft to the weep holes,
+  and turned up 2" above the finished threshold. A curbless shower has no
+  threshold: the turn-up at the edge is an **alternate method the plumbing
+  inspector has to accept** (FBC 104.11).
+- The liner gets its own inspection and a 24 h flood test before the
+  topping goes on. Schedule it.
+- FBC-R R307.2 wants nonabsorbent shower floors. Sealed polished concrete
+  is arguably that, but it is the inspector's call. Have the sealer's data
+  sheet ready.
+- The trench drain must be designed for a liner (a clamping ring or a
+  bonding flange with weep holes); a plain topping drain is not acceptable.
+- **Alternative:** a bonded liquid membrane (ANSI A118.10) on the pre-slope
+  under a bonded topping. It is thinner and fixes the overlay, but the
+  topping must then be bonded and the membrane listed for it. Ask the drain
+  and membrane makers for a system.
+
+## A-501: shower edge rotated 15 degrees, with the fall square to it
+*From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
+**Applied** to A-501 and every plan that shows the shower (X-1 and the
+P / M / E plans).
+- **Rotation:** the edge pivots on its point at the barn door's N jamb (the
+  bath face of the bath / bedroom wall). It turns clockwise by half of the
+  turn that would make it plan E-W: from square to the wall (30 degrees off
+  E-W) to **15 degrees off E-W**.
+- **Where it lands:** the W end now meets the **flat NE wall**, 5/8" above
+  the start of the A7 curve. Before, it met BD about 3" past the curve.
+- **Fall:** one plane, 5/16"/ft, **square to the new edge**, heading 15
+  degrees W of plan N (before, parallel to the wall).
+- **Trench:** it stays put; its grate now falls W from **1"** below FF at
+  the E end to **1-5/16"** at the W end, 5/16" over 43" (before, 9/16"). The
+  outlet stays at the W end.
+- **Shower depth** from the N wall face at the W side is 4'-10" (before
+  6'-1"). Along the bath / bedroom wall it is unchanged, because the pivot
+  is at the jamb.
+
+| | Previous: edge square to the wall, fall along it | Now: edge 15 degrees off E-W, fall square to it |
+|---|---|---|
+| Where the W end lands | on BD past the A7 curve: the sloped floor and the membrane turn-up wrapped the curved corner | on the flat NE wall: a straight wall-to-edge junction; the curved corner stays flat, dry floor at FF 0 |
+| Sloped area / recess | larger (to 6'-1" at the W side) | smaller (to 4'-10"): less recess, topping and membrane; more flat floor by the toilet and lav |
+| Depth | grate 1-1/16" to 1-5/8" | grate 1" to 1-5/16": about 5/16" shallower at the W end, an easier 4" minimum slab under the recess |
+| Trench body | set sloped 9/16" over 43" | 5/16" over 43": closer to level, easier on drains that limit body slope |
+| Lav | front corner about 1" over the edge | clear of the shower; splash toward the lav lands on flat floor (no drainage there), so aim the head N-S |
+| At the jamb | square corner (90 degrees): simple sawcut and edge strip | 75-degree acute corner on the shower side: fit the metal edge strip; an unprotected acute corner chips more easily |
+| Layout | screed rails parallel to the wall | screed rails at 15 degrees to the walls: one more layout line |
+| Fall at the door wall | parallel to the wall | about 15 degrees into the wall: water near the wall runs along it to the trench. The wall N of the jamb is solid, and the door opening stays upslope, outside the shower |
+| Membrane | turn-up around the curve | turn-up ends at the NE / A7 tangent: detail the termination at the tangent |
+
+On balance the new orientation is simpler to build and shallower. The cost
+is a smaller wet area and the acute corner at the jamb.
+
+## History (superseded)
+
+### P-101: supply lines in the frame walls
+*From: Answers to the 2026-12-20 questions*
+*(Superseded later on 2026-12-20: the lines now ride the LED cove boxes
+where a cove runs. See "P-101: lines in the LED cove boxes where possible" above.)*
+
+Drawn as asked. Hot, return and cold run side by side in the 2x6 cripple
+space above the door headers:
+- WH, then P-WH;
+- down the kitchen W furring (P-KIT-W);
+- E along P-KIT-S, over the laundry and half bath doors;
+- down P-HB-E;
+- W along P-MB-N leg 1, past the shower valve.
+
+The cold also runs from the service riser at S2 up the bath / closet leg,
+over the barn door, to the same corner. Each fixture gets a one-bay drop.
+Only the master bath lav (on the CMU pier) and the exterior shower are fed
+under the slab, by one continuous leg. That leg is shaded grey on the sheet.
+
+What it takes:
+- Bored holes per FBC-R R602.6: 40% of a bearing stud (P-KIT-S is bearing,
+  2.2" in a 2x6) and 60% in non-bearing walls. Stagger the holes and keep
+  them 5/8" from the edges. Steel plates wherever a pipe is within 1-1/4" of
+  a face.
+- PEX-A pulls through a line of holes easily, unlike copper line sets.
+
+**Could the lines run high in the LED cove box and drop where needed?**
+Partly, and it's a good idea where a cove exists:
+- **Where it works:** along the kitchen face of P-KIT-S (strip a) and the
+  living face of P-LV-BR (strip b). Those two runs cover the kitchen, the
+  laundry / half bath (one drop down P-HALL-E) and the corner where P-HB-E
+  heads to the bath. No studs are bored along the run, and everything stays
+  reachable.
+- **Where it doesn't:** the kitchen W wall's cove is on the block. The sink
+  drop has to come down the P-KIT-W furring, which it already does. The
+  bath leg (P-HB-E and P-MB-N) has no cove, so those runs stay in the walls
+  as drawn.
+- **Single hot drop with a recirculating loop:** fine. The loop stays high,
+  and each fixture gets one hot drop of about 7–8 ft. A drop that length in
+  1/2" PEX holds about 0.08 gal, so the wait for hot water is a second or
+  two.
+- **Cautions:**
+  - Air collects at the high points. Put an air vent or purge tee at the
+    top of the loop so the recirculation pump doesn't air-lock.
+  - Insulate the cold line too. Florida summer humidity condenses on it
+    above an LED driver.
+  - Keep water and the LED / driver in separate compartments of the box, and
+    keep fittings out of the box.
+  - The cove box gets about 2" deeper where it carries both the line sets
+    and the pipes (P-KIT-S E part and P-LV-BR).
+
+### A-501: slope the shower floor along the bath / bedroom wall instead of plan north?
+*From: Answers to the 2026-12-20 questions (2)*
+*Superseded 2026-12-20: I misread the question; see "A-501: one plane falling along the bath / bedroom wall" below. The trench stays at the N wall.*
+
+**Recommendation (withdrawn): no, keep the fall toward the trench at the N wall.**
+- **The door end would be the low end.** A trench along the bath / bedroom
+  wall would run from the N wall down to the barn door's N jamb. The floor's
+  low line, where water collects and travels, would end at the door
+  opening.
+- **Today the jamb is the high point.** The curbless edge meets the wall at
+  the jamb at FF, and water there runs north, away from the door.
+- **The curbless edge would sit beside the trench.** The diagonal edge runs
+  from the jamb back toward the west wall. With the fall toward the wall,
+  that edge would no longer be on the uphill side. Its east end would sit
+  right beside the trench, so the shortest, steepest run would be at the
+  door.
+- **The spray already falls on the trench.** The showerhead and hand shower
+  are on the N frame wall, aimed south over the trench.
+- **The cost of the current layout is a warped floor.** The fall is about
+  0.30"/ft at the west wall and 0.43"/ft at the jamb (both within 1/4" to
+  1/2"/ft). That's normal with a linear drain and an angled edge: screed
+  from the trench to the edge line.
+
+A trench along the bath / bedroom wall only makes sense if the entry or door
+is at the wall's far (north) end.
+
+### A-501: one plane falling along the bath / bedroom wall (2026-12-20)
+**Superseded** by the 15° shower edge (2026-12-20 (6), "Shower edge rotated
+15°"). Kept for the comparison.
+- **Edge line.** The edge runs square to the bath / bedroom wall from the
+  barn door's N jamb, across to the block finish face. Square off the jamb,
+  that line lands on the SW (BD) wall about 3" past the A7 curve, not on the
+  notch (NE) wall, so the shower area now takes in the curved corner. The
+  lav's front NW corner overhangs the edge by about 1". It's wall-hung, so
+  that's no conflict.
+- **Floor.** One flat plane, falling 5/16"/ft parallel to the bath / bedroom
+  wall. That's 1/16" above the 1/4" code minimum, for finishing tolerance.
+  The edge line is the FF 0 contour.
+- **Trench.** It stays 3" off the N wall. The plane crosses it at an angle:
+  the run from the edge is about 41" at the E end and about 62-1/2" at the
+  W end. So the grate falls west, from 1-1/16" below FF at the E end to
+  1-5/8" at the W end. The outlet moves to the W (low) end; the 3" strip N
+  of the trench still falls 1/8" to the grate.
+- **Section 2** now cuts through the outlet parallel to the wall, so it
+  shows the true fall. The plan shows contours at -1/2" and -1".
+
+### Compared with the previous layout (angled edge, fall due north)
+*From: A-501: one plane falling along the bath / bedroom wall (2026-12-20)*
+| | Previous: warped floor, fall N | Now: one plane, fall along the wall |
+|---|---|---|
+| Forming / finishing | warped: pitch varies 0.30-0.43"/ft; harder to screed and polish | flat plane, one pitch; screed rails square to the wall; easiest to polish |
+| At the barn door | edge met the wall at the jamb; the steepest fall (0.43"/ft) was right at the door | the whole door opening is outside the shower; the floor falls away from the jamb along the wall |
+| Edge line | angled, close to the wall at the jamb | straight and square to the wall: a simpler sawcut / sealant joint |
+| Shower area | smaller (south edge about 4'-7" from the N wall face) | larger: takes in the curved SW corner, to about 6'-1" from the N wall face at the SW corner; more recess and topping |
+| Trench | level grate, outlet mid-length | grate falls 9/16" over its 43" (the body is set sloped); outlet at the W end; the W end is lowest |
+| Depth | grate 1-1/4" below FF | grate 1-1/16" to 1-5/8" below FF: about 3/8" deeper at the W end (deeper recess there) |
+| Water along the walls | ran N along both walls | water on the W side meets the NE wall and runs N along it to the trench's W end: membrane lap and corner detailing matter more there |
+| Lav | clear of the shower | front corner about 1" over the edge (wall-hung: OK); splash from the lav lands on shower floor, harmless |

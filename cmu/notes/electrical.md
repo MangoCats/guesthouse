@@ -1,0 +1,378 @@
+# Electrical: power, lighting, alarms, data
+
+Service and disconnect, receptacles and circuits, switches, lighting strips, smoke/CO alarms, data line and P-HB-E.
+
+Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
+
+## Contents
+- Electric service at the bedroom / living wall and the E wall (E-101)
+- E-101: service disconnect
+- Kitchen: six counter-level GFCI receptacles on three 20 A circuits
+- Electrical round (2026-12-20, 9)
+- Why office circuit B is 30, not 27
+- 2026-12-20 (11): outlets, switches, closet strip, living supply
+- 2026-12-20 (17): office receptacles 4-gang
+- E-102 master bath switches
+- Lighting
+- E-102 strips
+- Smoke / CO alarms high on the interior frame walls instead of the ceiling?
+- Office smoke alarm off the frame wall: the code reason
+- Data service (D): hardwired link to the primary residence
+- 2026-12-20 (14): P-HB-E rearranged, wall depth
+- Is a 2x6 deep enough here, or 2x8 (7-1/4")?
+- 2026-12-20 (15): data option 1, router on a shelf
+- History (superseded): Office smoke alarm closer to the door?
+
+## Electric service at the bedroom / living wall and the E wall (E-101)
+*From: Answers to the 2026-12-19 questions (round 4)*
+Shown on E-101: underground trench to the P-LV-BR / E junction, conduit
+under the footing, then under the slab beside (not inside) the P-LV-BR
+thickened footing to directly below the panel, sweeping up into the
+panel's stud bay.
+
+- **Why under the slab rather than through the wall:**
+  - Conductors under at least 2" of concrete below the building count as
+    outside the building (NEC 230.6). The panel can then be about 8 ft
+    from the entry without arguing "nearest the point of entrance".
+  - Six bearing studs are not bored for a 1-1/4"–1-1/2" conduit or a large
+    SER cable.
+- **Outdoor emergency disconnect:** NEC 2023 calls for one outdoors at a
+  one-family dwelling (230.85 for a service, 225.41 for a feeder). Confirm
+  with COJ how they apply it to a feeder-supplied ADU. If one is needed:
+  - The obvious spot, the E wall at the junction, is behind ODU-1, which
+    would sit in the disconnect's 30" x 36" working space (NEC 110.26).
+  - **Options:** move ODU-2 and ODU-3 NW about 18" to open a 30" bay at
+    the junction for the disconnect and the service GFCI; or put the
+    disconnect at the main house end, if COJ accepts that.
+  - Inside, the panel then becomes a subpanel: neutral and ground separate.
+- **A crowded corner:** the line-set riser and sleeve (E s 160), the ODU-1
+  disconnect and the condensate drop are all within about 2 ft of the
+  junction. Lay out the conduit sweep, the line-set sleeve and the footing
+  sleeve together on the S sheets.
+
+## E-101: service disconnect
+*From: Answers to the 2026-12-20 questions*
+- **Drawn for now:** the feeder's disconnect is at the primary residence,
+  at its service equipment, which includes the outdoor emergency disconnect
+  NEC 230.85 requires for a dwelling service. The ADU panel's main breaker
+  is the building disconnect, inside, at the point of entry (NEC 225.31 /
+  225.32).
+- **Option:** if COJ wants an outside disconnect on the ADU (for example a
+  separate service, or a local amendment), it goes at the U/G entry where
+  P-LV-BR meets the E wall. That spot is behind ODU-1. Shifting ODU-1..3
+  about 3 ft NW clears the 30" wide x 36" deep working space (110.26).
+
+## Kitchen: six counter-level GFCI receptacles on three 20 A circuits
+*From: Answers to the 2026-12-19 follow-up questions*
+Done on E-101. The receptacles are:
+
+- W counter, S of the sink;
+- over the SS table;
+- both ends of the W1 counter;
+- two on the laundry-wall cabinet.
+
+Circuits K-A, K-B and K-C (2 / 4 / 6) carry two receptacles each, and
+neighbours are on different circuits. The panel is 30 spaces (28 used
+after the office / bedroom split, 27 and 29 spare), 125 A assumed.
+
+## Electrical round (2026-12-20, 9)
+
+- **G-001:** the sheet index lists the 21 numbered sheets only.
+- **E-103 (new): alarms + data,** moved off E-101. E-101 is now power only
+  (title "ELECTRICAL: POWER").
+- **Half bath cove (strip m):** on the half bath face of P-KIT-S, top 1'-0"
+  below the ceiling, from the half bath / laundry wall to the half bath /
+  bedroom wall (7'-4"). Switch $m beside $i (Vi and $i unchanged). The
+  J2-J3 data cable runs up P-HB-E from DE, W along this cove, then down the
+  half bath / laundry wall to J3.
+- **Laundry:** Lh centred over the kitchen door (laundry face of P-KIT-S)
+  and a second Lh centred over the office door (laundry face of P-OFF-N),
+  both on $h.
+- **Office:** Lf removed. $f switches half of receptacle 30 (N wall) and a
+  new $n beside it switches half of 28 (S wall). NEC 210.70(A)(1) Exception
+  No. 1 allows a switched receptacle in place of the lighting outlet in a
+  habitable room (not kitchens or baths), so the office still complies.
+- **Bedroom:** $p and $q join $e on P-HB-E: $p switches half of 18 (closet
+  front), $q half of 25 (living wall). The other circuit-25 receptacle moved
+  from the bath / bedroom wall to the bedroom face of P-HB-E (s 30, under
+  the switches, N of the data jacks).
+- **Split receptacle symbol:** half filled; tag = circuit / switch (30/f).
+
+## Why office circuit B is 30, not 27
+*From: Electrical round (2026-12-20, 9)*
+No code reason; it was numbered when the office was split. In a split-phase
+panel each row of two spaces alternates bus legs (1-2 leg A, 3-4 leg B, ...):
+28 is on leg B (row 14), 30 on leg A (row 15), so the office's two circuits
+are on opposite legs. 27 would share row 14 with 28 (same leg). The bedroom
+pair is not split that way: 18 (row 9) and 25 (row 13) are both leg A;
+renumbering bedroom B to 27 (leg B) would match the office. Leg balancing is
+the electrician's call; this is a first-pass schedule.
+
+## 2026-12-20 (11): outlets, switches, closet strip, living supply
+
+- **Receptacle 25 (bedroom):** on the bedroom face of P-HB-E, 6" N of the
+  wall's S end. That is inside the data enclosure DE's stud bay
+  (s 1-5/8 to 15-7/8): mount DE above the receptacle box, or put the box in
+  DE's bottom, as the electrician prefers.
+- **Receptacle 30/f (office):** on the laundry wall at the same offset W of
+  the office E wall finish as the other 30 on the S wall (22-1/8").
+  Receptacle 28 is back at s 10 (alarms are now on E-103, receptacles on
+  E-101).
+- **$g** (exterior light Xg at D2-OE) joins the office gang: $f $n $g on
+  P-OFF-N by the laundry door.
+- **Closet strip l (replaces Ll):** a down-firing LED strip across the
+  closet face of P-CLO, under a 6" x 3/4" ledge flush with the ceiling, the
+  strip 4" off the wall, on $l. NEC 410.16(C)(2): an enclosed (diffused)
+  channel at least 6" from the storage space; the storage space stops at
+  the highest rod or shelf (or 6 ft), well below the ceiling. E-102 has a
+  CLOSET LEDGE detail and an LED STRIPS row.
+- **S-3 living supply (M-101):** the 5" branch no longer turns W along the
+  bedroom face of P-LV-BR. It runs straight on N along the E wall, through
+  P-LV-BR at the E wall, in a living E-wall cove (same 10" x 9" section as
+  the bedroom's, strip b on its front edge), to S-3 in the cove face at the
+  living room's NE corner (12" from the A5 tangent, above W2-LV). D-3 is 8"
+  N of the S-2 tap. The cove bottom stays above 9'-6" AFF, clear of
+  W2-LV's 6'-8" head.
+  - The pass through P-LV-BR is a framed opening in the bearing wall:
+    header per the EOR.
+  - The line sets rise into the P-LV-BR cove box at the same corner: run
+    them inboard of the duct (field coordination).
+
+## 2026-12-20 (17): office receptacles 4-gang
+**Applied.** All four office receptacles (28 and 30, one of each on the
+laundry wall and on the S block wall) are 4-gang, four duplexes each; E-101
+tags them "4G".
+- On the split ones (30/f, 28/n) the top half of each duplex is on the
+  switch, so half the outlets still follow $f / $n.
+- The two on the S wall are 4-gang masonry boxes, set as the block is laid.
+  A 4-gang box (about 7-1/2" wide) spans a web, so the mason cuts the face
+  shell and web there and grouts around the box.
+- Load: 16 duplexes on the two office circuits is fine for desk use.
+
+## E-102 master bath switches
+*From: Answers to the 2026-12-19 questions (round 4)*
+`$j $k` moved to the S side of the barn door opening on the bath face. The
+N side is the shower's end of the wall. `Lj` moved 1 ft further S to stay
+clear of it.
+
+## Lighting
+*From: Answers to the 2026-12-19 follow-up questions*
+Done on E-102 (revised 2026-12-19):
+
+- **Every LED strip 1'-0" below the ceiling,** following the 2:12 roof:
+  kitchen W wall (9'-1" to 11'-5" AFF), living E wall (11'-10" to 10'-2"),
+  and the bedroom face of P-LV-BR (9'-5" to 10'-1"). Aluminum channel on a
+  7" cove ledge (block walls) or the line-set cove box (bedroom).
+  *(Superseded 2026-12-20: strip a also runs the kitchen face of P-KIT-S, strip
+  b the living face of P-LV-BR, and the line-set cove box is on the living
+  side. See the 2026-12-20 answers.)*
+  - The kitchen strip has one gap, 2" each side of the range-hood sleeve
+    (the strip would cross the duct at about 10'-3"). It runs on over HW4,
+    2-1/2" to 6-1/2" above its head, the ledge anchored to the tie beam.
+  - The bedroom strip stops short of the bedroom mini-split head.
+- **No ceiling fixtures:** nothing cuts the SIP's MgO face. Every fixture is
+  on an interior frame wall: Lc over the laundry-wall cabinet (replaced by
+  strip a on 2026-12-20; the kitchen table pendant is dropped), Lf office, Lh laundry, Vi half bath vanity, Lj
+  master bath (bath wall), Wk wet-rated over the shower trench on the
+  shower's N frame wall, Ll closet (over the mullion).
+- **Exceptions:** the code-required lights at D1 and D2 (Xd, Xg) are on
+  the CMU outside, on mounting blocks through the foam / stucco. The master
+  bath lav sits on the CMU pier; any mirror light there is plug-in or an
+  owner option (a box cored in the block).
+
+## E-102 strips
+*From: Answers to the 2026-12-20 questions*
+- Lc is gone. **Strip a** now continues along the whole kitchen face of
+  P-KIT-S, 1'-0" below the ceiling (18'-5 15/16"), on the same 3-way switch
+  as the kitchen W strip.
+- **Strip b** now continues along the whole living face of P-LV-BR, also
+  1'-0" below the ceiling (12'-8 7/8"), to the corner where it meets strip
+  a. It stays on b's switch.
+- The strips cross over the door heads. The living-side cove box carries
+  the line sets.
+
+## Smoke / CO alarms high on the interior frame walls instead of the ceiling?
+*From: Answers to the 2026-12-19 follow-up questions*
+**Mostly yes.** NFPA 72 allows wall mounting with the top of the alarm 4"
+to 12" below the ceiling. The catch is the roof: a 2:12 ceiling is "sloped"
+(more than 1 in 8), and on a sloped ceiling the alarm belongs **within 36"
+of the high side**.
+
+- **Bedroom:** the frame wall P-LV-BR is its high side. Wall-mounted at s
+  95, between the two living-wall receptacles, 47" past the head's edge:
+  **OK.**
+- **Office:** the frame wall P-OFF-N is its high side. The 34" head is
+  centred over the office door; the alarm is on the office face at the W
+  end, its edge 36" from the head's edge (2026-12-20 (10)): **OK.**
+- **Living:** its frame walls (P-LV-BR, P-HB-E) are on the **low** side, so
+  a frame-wall mount does not meet the sloped-ceiling rule. **Put it on the
+  N block wall,** high, near the NE corner, about 14 ft from the bedroom door
+  (21 ft max). Use a box cast in the tie beam or cored, or surface raceway.
+  Or use the ceiling within 36" of the N wall.
+- **All locations:**
+  - at least 36" from the mini-split heads and supply registers;
+  - photoelectric alarms at least 6 ft from the range (R314.3.3);
+  - hardwired, interconnected, battery backup (R314).
+
+  E-101 shows all three on walls.
+- **Why walls help:** no boxes cut into the SIP's MgO face, and no wiring
+  chases in the panels.
+
+## Office smoke alarm off the frame wall: the code reason
+*From: Electrical round (2026-12-20, 9)*
+NFPA 72 (adopted through FBC-R R314.3) 29.11.3.4(4): a smoke alarm is not to
+be within an approximately 36" horizontal path of a supply register of a
+forced-air heating or cooling system, nor in its direct airflow. Both the
+office mini-split head (centred over the office door, mid P-OFF-N) and the
+ERV supply S-1 (office NE corner, on the half bath / laundry wall) count.
+On P-OFF-N there is no point 36" from the head that is also 36" from S-1:
+the E end is within inches of S-1, and the W end is within 36" of the head
+(with the 46" head drawn; with a ~31" head only the last ~9" at the W block
+corner would clear). The W block wall at s 88 is 36"+ from both and still
+within 36" of the ceiling's high side, so the alarm stays there; the E-101
+"frame walls" wording that contradicted the drawing is corrected on E-103.
+
+**Superseded (2026-12-20, 10):** the office head is now drawn 34" wide
+(typical 9k heads are 31"-33"; owner), centred on the office door. That
+leaves room at P-OFF-N's W end: the office alarm is now on the office face
+of the laundry wall, centred 4-5/8" from the W block face (its W edge about
+1-5/8" off the skim coat), its E edge exactly 36" from the head's W edge.
+(Receptacle 28 briefly moved to s 18 to stay clear of the alarm; it is back
+at s 10, since alarms and receptacles are now on different sheets.) If the
+chosen office head is wider than 34", re-check this spot.
+
+## Data service (D): hardwired link to the primary residence
+*From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
+**Applied** on C-101 (D marker and legend), E-101 (conduit, enclosure DE,
+jacks J1-J3), P-101 (the stub beside the water entry) and S-101 (sleeve note).
+- **Route.** An underground conduit runs from the residence and enters
+  under the S2 footing **12" east of the water riser**, on the closet side
+  of the bath / bedroom wall. That wall is square to S2, so the conduit runs
+  straight under the slab, 12" off the wall's centreline, for about 14 ft.
+  At the bedroom notch it turns west and stubs up into the data enclosure
+  DE, in the first stud bay of the half bath / bedroom wall (P-HB-E). It
+  stays east of the wall, so it is clear of the shower recess and the
+  master bath drains.
+- **Conduit.** 1-1/2" Sch 40 PVC (1-1/4" is the minimum), 18" cover, long
+  sweeps (24"+ radius), at most 360 degrees of bends between DE and the
+  residence end. A 1-1/2" conduit holds the first Cat 6 cable, the future
+  solar link and two more cables of similar size at a fill that still
+  pulls easily. Keep it in its own conduit, away from the power feeder
+  (NEC 800.133), about 12" from the electric trench, and 12" from the water
+  line as drawn.
+- **Pull tape.** A footage-marked pull tape (mule tape) stays in the conduit
+  at all times, tied off at both ends. Every new cable is pulled in with a
+  fresh tape behind it, so a tape is always left in. A steel fish tape is
+  not left in conduits: it rusts and is costly. A tape does the same job.
+- **Now.**
+  - One outdoor / wet-location-rated Cat 6 cable (underground conduit is a
+    wet location, NEC 300.5(B)) from the residence to jack **J1** in DE.
+  - A second Cat 6 from **J2** in DE to **J3**, the office jack on the
+    office face of P-HALL-E under the ERV supply S-1. It runs up P-HB-E,
+    across the half bath soffit with the ERV supply, and down P-HALL-E,
+    about 10 ft plus the drops.
+  - The switch / WiFi router sits on a shelf on or beside DE and patches J1
+    and J2.
+  - DE is a 14" plastic structured-media enclosure. Plastic lets WiFi
+    through; a metal can blocks it. It has a receptacle on circuit 25
+    inside.
+  - Keep the shelf under 8" deep: the bedroom door parks in the notch when
+    it is open. Fit a door stop.
+  - "Cat 6e" is a marketing name, not a TIA category: specify Cat 6, or
+    Cat 6A for 10 Gb.
+- **Lightning and ground potential.** A copper data cable between two
+  buildings can carry surges. Put an Ethernet surge protector, bonded to
+  each building's grounding electrode system, at each end. Alternatively,
+  pull a fiber pair with media converters, which avoids the issue.
+- **Future solar link.** The ADU is fed as a feeder from the residence
+  (E-101), so ADU-roof PV already serves the residence's loads before
+  anything reaches JEA. Preventing back-feed is an export-limiting /
+  non-export control: a current sensor at the residence's service sends a
+  signal to the ADU inverter(s), a listed Power Control System (NEC 705.13).
+  The data conduit carries that signal cable or network link.
+  - JEA's interconnection rules still apply to any grid-parallel inverter,
+    including non-export systems. Confirm the application path with JEA
+    before buying equipment.
+  - Power conductors never share this conduit.
+- **Spare.** Room for two more cables of the same size.
+
+## 2026-12-20 (14): P-HB-E rearranged, wall depth
+**Applied** on the E-103 elevation and plan:
+- The J1 J2 plate and receptacle 25 are at **5'-0" AFF** (centres).
+- The data enclosure DE moved to the **N stud bay** (bay 2, 15" wide),
+  5'-4" to 7'-1 1/2" AFF, above the plate. The conduit rises at the N side
+  of that bay (`DATA_STUB_S`), 0.7" clear of the $e $p $q gang, into the DE
+  bottom. Receptacle 25 (bay 1) feeds the duplex in DE through the middle
+  stud.
+- "Panel underside" now runs along the 2:12 line; the 14-1/2" and 2'-10"
+  labels sit left of their dimension lines.
+- The hot and recirc lines are drawn insulated: R-3 is required on
+  recirculating hot water piping (FBC-Energy R403.5.3), which makes them
+  about 1-7/8" and 1-5/8" OD. That applies along the whole P-101 loop, not
+  just here.
+
+## Is a 2x6 deep enough here, or 2x8 (7-1/4")?
+*From: 2026-12-20 (14): P-HB-E rearranged, wall depth*
+**2x6 is enough as drawn.**
+- Deepest stacks: DE 3-5/8" + the 5/8" toilet cold drop behind it =
+  4-1/4" of 5-1/2"; the 3-gang 3-1/2" + the drop = 4-1/8".
+- Bores through the middle stud: H 2", R 1-3/4", C 1", condensate 1-1/4".
+  All are under the 3.3" limit (60% of 5-1/2", non-bearing stud, FBC-R
+  R602.6) and leave 1-3/4" or more to each face, so no nail plates are
+  needed at the bores. Keep them about 1-1/2" apart vertically (drawn at
+  102", 98-1/2", 95" and 92").
+- The half bath toilet's vent: none in this wall. It is wet vented by the
+  shower arm (V2 in P-MB-N, P-102).
+- 2x8 would add 1-3/4" to the wall (8-1/4" finished). The half bath is held
+  at 7'-6", so the bedroom would lose it, and the door jambs need
+  extensions. Nothing in the wall needs it. It would only be worth it if a
+  3" stack had to share a bay with DE, or for an enclosure deeper than 4".
+
+## 2026-12-20 (15): data option 1, router on a shelf
+**Applied** (owner: option 1). The recessed data enclosure DE is gone; it
+was never sized for a router (most are 6-8" deep, and a metal can blocks
+WiFi).
+- **Router / switch** sits on a wall shelf in the bedroom notch, patched
+  into J1 (residence) and J2 (office), powered from receptacle 25.
+- **J1 J2 plate:** 5'-0" AFF, box on the S side of the middle stud of the
+  half bath / bedroom wall.
+- **Receptacle 25:** 5'-0" AFF, box on the N side of the S end stud. Made a
+  **4-gang** (four duplexes) in (16): about 7-1/2" wide x 3-1/2" deep, s
+  1-1/2" to 9" from the S end, still clear of the J1 J2 plate. The
+  condensate drop passes behind it (3-1/2" box + 1.05" pipe in 5-1/2"). One
+  20 A circuit (25) feeds all eight outlets, enough for a router, switch,
+  modem and chargers; E-101 tags it "25 4G".
+- **Pull box PB:** 12" x 12" x 4", screw cover, recessed in the N stud bay,
+  centred 16" AFF. 12" is 8 x the 1-1/2" conduit (the straight-pull rule),
+  so future cables, such as the solar link, pull without a tight bend. The
+  conduit rises into its bottom; the J1 cable leaves through the middle stud
+  to the plate. The toilet cold drop passes behind it (4" + 5/8").
+- **J2-J3 cable** now starts at the J2 jack and rises in the S bay to the
+  half bath cove.
+- **Shelf:** top 4'-6" AFF, half way between the plate bottoms (4-1/2"
+  plates on the 5'-0" boxes: 57-3/4") and the 3-gang plate top (50-1/4").
+  About 16-1/2" long x 10" deep, on brackets screwed into the S end stud and
+  the middle stud. Shown dashed on the E-103 plan and in the elevation.
+- That leaves about 3-3/4" between the shelf and the plate bottoms: room
+  for a flat router and its patch cords; a router with upright antennas
+  stands in front of the plate.
+
+## History (superseded)
+
+### Office smoke alarm closer to the door?
+*From: Answers to the 2026-12-19 questions (round 3)*
+**Superseded (2026-12-20 (10)):** the office head is back over the door,
+drawn 34" wide, and the alarm is on the office face of P-OFF-N at its W
+end, 36" from the head. See "Office smoke alarm off the frame wall: the code
+reason" above. The history below is kept for the record.
+
+There was one reason not to: the office mini-split head sat **directly over
+the door** (P-OFF-N s 37–83). NFPA 72 keeps smoke alarms at least 36" from
+forced-air supply and return openings, measured to the nearest edge, and a
+ductless head is both. Moving the alarm toward the door moved it toward the
+head; even the old spot was only about 17" from the head's edge.
+
+Fixed on E-101 / M-102: the office head moved to the **E end** of P-OFF-N
+(s 67–113, 6" off the half bath wall), and the alarm now sits **just W of
+the door**, 36"+ from the head's edge. The W end stays clear for the T-1
+transfer grille (M-101). LS-3 got shorter (about 48 ft).

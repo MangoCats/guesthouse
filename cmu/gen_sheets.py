@@ -1756,7 +1756,7 @@ ERV_S2_FROM_TURN = 20.0   # S-2 bedroom register: S of the turn at P-LV-BR
 
 def erv_routes(m: Model):
     """Duct centrelines (plan inches): OA, EA, SA main + bedroom branch, RA,
-    passive transfer.  See cmu/NOTES.md for the reasoning."""
+    passive transfer.  See cmu/notes/mechanical.md for the reasoning."""
     mb = gf.part_by_id('P-MB-N')
     A, B = mb.pts[2], mb.pts[3]
     L2 = math.dist(A, B)
