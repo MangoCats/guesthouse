@@ -399,6 +399,17 @@ WiFi).
   2" between them. The office smoke alarm is high on the same wall end; J3
   at 16" does not conflict with it.
 
+## 2026-12-20 (33): dryer receptacle to the laundry; office 28 off the W wall
+**Applied** (owner).
+- **Dryer receptacle 9-11** (240 V, 30 A) moved from the W block wall behind
+  the dryer to the **laundry face of the office / laundry wall P-OFF-N**,
+  8" from the W wall's block face, beside the dryer's S side, in the W stud
+  bay (`DRYER_REC_S`). A frame wall takes the box without a masonry cut.
+- **Receptacle 28** on the office face of P-OFF-N moved to **22"** off the W
+  block face (`OFF_REC28_S`), the same as 28/n on the S wall. That supersedes
+  the 2" shift in (32): J3 (s 12-1/4") is now W of it with room to spare, and
+  it is not back to back with the dryer receptacle (14" apart).
+
 ## History (superseded)
 
 ### Office smoke alarm closer to the door?

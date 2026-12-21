@@ -1345,7 +1345,8 @@ def plumb_points(m: Model):
         sink=(16.0, d.KIT_SINK_S - 22.5 + 1.5 + 9.0), dw=(16.0, d.KIT_DW_S),
         ref=(16.0, 168.0),
         laundry=(hx, 128.0), wc_hb=(ex - d.T6 / 2 - 4, d.MB_Y + d.T6 / 2 + 18 + 6),
-        shower=(216.0, d.MB_Y), xshower=m.pt('NE', m.geo['NE']['L'] - 10.5, -env - 3),
+        shower=(216.0, d.MB_Y - d.T6 / 2 + 0.5),   # valve at the shower (S) face of P-MB-N
+        xshower=m.pt('NE', m.geo['NE']['L'] - 10.5, -env - 3),
         lav_mb=lav_mb, wc_mb=wc_mb,
         # HB-1 (Dec 20 (2)): mid the first full 8" module whose inside face is
         # all inside the WH room (N of P-WH's WH-side face), fed in the WH room
@@ -1403,8 +1404,8 @@ def plumb_lines(m: Model):
     br.append(('C', [(ex - o, pts['wc_hb'][1]), pts['wc_hb']]))
     # shower valve on P-MB-N leg 1: H + C teed off W from the P-HB-E corner
     q = pts['shower']
-    br.append(('H', [(ex, my), (q[0], my), (q[0], q[1] + 3)]))
-    br.append(('C', [(ex - o, my + o), (q[0], my + o), (q[0], q[1] + 3)]))
+    br.append(('H', [(ex, my), (q[0] + o, my), (q[0] + o, q[1])]))       # C W of H: no crossing
+    br.append(('C', [(ex - o, my + o), (q[0] - o, my + o), (q[0] - o, q[1])]))
     # cold to the ext. shower and the MB lav: under the slab with the hot,
     # straight down from P-HB-E
     cl = offset_pline([(ex, my), (pts['x_sh'], 40.0), pts['lav_mb']], -o)
@@ -2228,7 +2229,10 @@ KITCHEN_COUNTER = [
 # 30 on the laundry wall: the same offset W of the office E wall finish as
 # 30 on the S wall (S s 30 from the office SE block corner), Dec 20 (11)
 OFF_REC30_S = d.OE_X - 30 - d.W_IN
-OFFICE_RECEPT = [(('part', 'P-OFF-N', 8, 'R'), '28'),   # 2" W of 10: J3 E of it (Dec 20 (32))
+# 28 on P-OFF-N sits as far off the W wall as 28 on the S wall (S s 106: 22"
+# off the W block face), Dec 20 (33); J3 (s 12-1/4") is W of it
+OFF_REC28_S = 22.0
+OFFICE_RECEPT = [(('part', 'P-OFF-N', OFF_REC28_S, 'R'), '28'),
                  (('part', 'P-OFF-N', OFF_REC30_S, 'R'), '30'),
                  (('run', 'S', 30), '30'), (('run', 'S', 106), '28')]
 # bedroom: two circuits, each on the living wall (P-LV-BR) and on one of the
@@ -2249,10 +2253,13 @@ SWITCHED_RECEPT = {('P-OFF-N', OFF_REC30_S): 'f', ('S', 106): 'n',
 # split one, the top half of each duplex is switched
 RECEPT_KIND = {('P-HB-E', HB_REC_S): '2g', **{(w[1], w[2]): '2g' for w, _c in OFFICE_RECEPT}}
 # receptacles not at the standard height: (wall, s) -> centre AFF (E-101 tag "+54\"")
-RECEPT_Z = {('P-KIT-S', 212): 54.0}    # beside J5 (Dec 20 (31))
+RECEPT_Z = {('P-KIT-S', 212): 54.0}
+# dryer receptacle on the laundry face of P-OFF-N, beside the dryer's S side,
+# in the W stud bay (J3 on the office face is 4-1/4" E of it)
+DRYER_REC_S = 8.0    # beside J5 (Dec 20 (31))
 MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     *[(w, c, RECEPT_KIND.get((w[1], w[2]), '')) for w, c in OFFICE_RECEPT],
-    (('run', 'W', 128), '9-11', '240'),
+    (('part', 'P-OFF-N', DRYER_REC_S, 'L'), '9-11', '240'),   # laundry face, Dec 20 (33)
     (('part', 'P-HALL-E', 14, 'L'), '12', ''),
     (('part', 'P-HALL-E', 20, 'R'), '14', ''),
     (('run', 'W', 168), '8', ''), (('run', 'W', 216), '10', ''),

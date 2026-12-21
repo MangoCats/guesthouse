@@ -1921,7 +1921,7 @@ def test_dec20_6_data_line():
     assert off_n.pts[0][0] + d0 > j3[0]              # W of the office door: over its header
     # receptacle 28 (2-gang, 4") clear of J3's 1-gang box (2")
     s28 = next(w[2] for w, c in gs.OFFICE_RECEPT if w[1] == 'P-OFF-N' and c == '28')
-    assert (gs.DATA_J3_S - 1.0) - (s28 + 2.0) >= 1.0
+    assert abs(gs.DATA_J3_S - s28) - (1.0 + 2.0) >= 1.0
     assert stub[1] > design.MB_Y                     # in the notch, N of the bath
 
 
@@ -2306,3 +2306,25 @@ def test_dec20_31_triangular_shelf_j4_j5():
     assert 'J1 J2 J4 plate' in {b[0] for b in it['boxes']}
     assert any(r[0] == 'J4-J5 cable' for r in it['runs'])
     assert ds['tv'][0] == ds['j12'][0] and ds['tv'][-1] == ds['j5'][0]
+
+
+def test_dec20_33_valve_dryer_rec28():
+    """P-101 shower valve on the shower face of P-MB-N; dryer receptacle on the
+    laundry face of P-OFF-N; office 28 on P-OFF-N as far off the W wall as 28
+    on the S wall."""
+    import gen_sheets as gs
+    m = Model(design)
+    mbn = gs.gf.part_by_id('P-MB-N')
+    q = gs.plumb_points(m)[0]['shower']
+    assert mbn.pts[1][1] - mbn.t / 2 <= q[1] < mbn.pts[1][1]          # S (shower) half
+    br = [pl for k, pl in gs.plumb_lines(m)['br']
+          if pl[-1][1] == q[1] and abs(pl[-1][0] - q[0]) < 2.0]
+    assert len(br) == 2                                                # H and C stubs
+    dr = [w for w, c, k in gs.MEP_RECEPT if c == '9-11']
+    assert dr == [('part', 'P-OFF-N', gs.DRYER_REC_S, 'L')]
+    p, n = gs.where(m, dr[0])
+    assert n == pytest.approx((0.0, 1.0))                              # laundry (N) face
+    s_wall = next(w for w, c in gs.OFFICE_RECEPT if w[1] == 'S' and c == '28')
+    p28, _ = gs.where(m, s_wall)
+    o28, _ = gs.where(m, ('part', 'P-OFF-N', gs.OFF_REC28_S, 'R'))
+    assert o28[0] == pytest.approx(p28[0])
