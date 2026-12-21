@@ -2120,24 +2120,25 @@ def test_dec20_15_data_option1():
     assert gs.HBE_SHELF_Z == pytest.approx(54.0)
 
 
-def test_dec20_16_rec25_four_gang():
-    """Receptacle 25 is a 4-gang on the N side of the S stud; the condensate
-    drop still fits behind it."""
+def test_dec20_16_rec25_two_gang():
+    """Receptacle 25 is a 2-gang (two duplexes, Dec 20 (30)) on the N side of
+    the S stud; the condensate drop still fits behind it."""
     import gen_sheets as gs
     m = Model(design)
     bx = {b[0]: b for b in gs.hbe_items(m)['boxes']}
     r = bx['receptacle 25']
-    assert r[3] - r[2] == pytest.approx(7.5) and r[2] == pytest.approx(1.5)
+    assert r[3] - r[2] == pytest.approx(4.0) and r[2] == pytest.approx(1.5)
     assert r[3] < bx['J1 J2 plate'][2]
     assert ('P-HB-E', gs.HB_REC_S) in gs.RECEPT_KIND
-    assert any(k == '4g' for _w, _c, k in gs.MEP_RECEPT)
+    assert any(k == '2g' for _w, _c, k in gs.MEP_RECEPT)
+    assert not any(k == '4g' for _w, _c, k in gs.MEP_RECEPT)
 
 
-def test_dec20_17_office_four_gang():
-    """Every office receptacle is a 4-gang."""
+def test_dec20_17_office_two_gang():
+    """Every office receptacle is a 2-gang (two duplexes)."""
     import gen_sheets as gs
     kinds = {(w[1], w[2]): k for w, _c, k in gs.MEP_RECEPT}
-    assert all(kinds[(w[1], w[2])] == '4g' for w, _c in gs.OFFICE_RECEPT)
+    assert all(kinds[(w[1], w[2])] == '2g' for w, _c in gs.OFFICE_RECEPT)
 
 
 def test_dec20_18_septic_sw_corner():

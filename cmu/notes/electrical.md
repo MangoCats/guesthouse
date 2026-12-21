@@ -11,7 +11,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - Electrical round (2026-12-20, 9)
 - Why office circuit B is 30, not 27
 - 2026-12-20 (11): outlets, switches, closet strip, living supply
-- 2026-12-20 (17): office receptacles 4-gang
+- 2026-12-20 (17): office receptacles 2-gang (were 4-gang until (30))
 - E-102 master bath switches
 - Lighting
 - E-102 strips
@@ -138,16 +138,17 @@ the electrician's call; this is a first-pass schedule.
   - The line sets rise into the P-LV-BR cove box at the same corner: run
     them inboard of the duct (field coordination).
 
-## 2026-12-20 (17): office receptacles 4-gang
+## 2026-12-20 (17): office receptacles 2-gang (were 4-gang until (30))
 **Applied.** All four office receptacles (28 and 30, one of each on the
-laundry wall and on the S block wall) are 4-gang, four duplexes each; E-101
-tags them "4G".
+laundry wall and on the S block wall) are 2-gang, two duplexes each; E-101
+tags them "2G". (Drawn as 4-gang, four duplexes, until (30): the owner's
+"4 gang" meant two duplexes.)
 - On the split ones (30/f, 28/n) the top half of each duplex is on the
   switch, so half the outlets still follow $f / $n.
-- The two on the S wall are 4-gang masonry boxes, set as the block is laid.
-  A 4-gang box (about 7-1/2" wide) spans a web, so the mason cuts the face
-  shell and web there and grouts around the box.
-- Load: 16 duplexes on the two office circuits is fine for desk use.
+- The two on the S wall are 2-gang masonry boxes, set as the block is laid.
+  A 2-gang box (about 4" wide x 3-1/2" deep) fits in one cell: the mason
+  cuts the face shell there and grouts around the box.
+- Load: 8 duplexes on the two office circuits is fine for desk use.
 
 ## E-102 master bath switches
 *From: Answers to the 2026-12-19 questions (round 4)*
@@ -337,11 +338,11 @@ WiFi).
 - **J1 J2 plate:** 5'-0" AFF, box on the S side of the middle stud of the
   half bath / bedroom wall.
 - **Receptacle 25:** 5'-0" AFF, box on the N side of the S end stud. Made a
-  **4-gang** (four duplexes) in (16): about 7-1/2" wide x 3-1/2" deep, s
-  1-1/2" to 9" from the S end, still clear of the J1 J2 plate. The
-  condensate drop passes behind it (3-1/2" box + 1.05" pipe in 5-1/2"). One
-  20 A circuit (25) feeds all eight outlets, enough for a router, switch,
-  modem and chargers; E-101 tags it "25 4G".
+  **2-gang** (two duplexes; drawn 4-gang from (16) until (30)): about 4"
+  wide x 3-1/2" deep, s 1-1/2" to 5-1/2" from the S end, clear of the J1 J2
+  plate. The condensate drop passes behind it (3-1/2" box + 1.05" pipe in
+  5-1/2"). One 20 A circuit (25) feeds all four outlets, enough for a
+  router, switch, modem and chargers; E-101 tags it "25 2G".
 - **Pull box PB:** 12" x 12" x 4", screw cover, recessed in the N stud bay,
   centred 16" AFF. 12" is 8 x the 1-1/2" conduit (the straight-pull rule),
   so future cables, such as the solar link, pull without a tight bend. The

@@ -177,8 +177,8 @@ def receptacle(v, p, n, tag='', col=C_EL, kind='duplex', toff=13.5, half=''):
                     3.2 * math.sin(math.pi * i / 12)) for i in range(13)],
                fill=col, stroke='none', extra='fill-opacity="0.45"')
         tag = f'{tag}/{half}' if tag else half
-    if kind == '4g':                                # 4-gang: four duplexes
-        tag = f'{tag} 4G'
+    if kind == '2g':                                # 2-gang: two duplexes
+        tag = f'{tag} 2G'
     for sg in (-1, 1):                              # the two prongs
         a = add(add(c, u, -2.4), n, sg * 1.0)
         b = add(add(c, u, 2.4), n, sg * 1.0)
@@ -2233,7 +2233,7 @@ OFFICE_RECEPT = [(('part', 'P-OFF-N', 10, 'R'), '28'), (('part', 'P-OFF-N', OFF_
 # bedroom: two circuits, each on the living wall (P-LV-BR) and on one of the
 # other two frame walls: 18 on the closet front (E corner), 25 on the bedroom
 # face of the half bath wall P-HB-E (Dec 20 (8) owner: off the bath wall)
-HB_REC_W, HB_REC_D = 7.5, 3.5   # 25 is a 4-gang (four duplexes), Dec 20 (16)
+HB_REC_W, HB_REC_D = 4.0, 3.5   # 25 is a 2-gang (two duplexes), Dec 20 (30)
 HB_REC_S = 1.5 + HB_REC_W / 2   # P-HB-E s: box on the N side of the S end stud (Dec 20 (15))
 BEDROOM_RECEPT = [(('part', 'P-LV-BR', 47, 'R'), '18'), (('part', 'P-LV-BR', 134, 'R'), '25'),
                   (('part', 'P-CLO', 5, 'R'), '18'),
@@ -2243,9 +2243,10 @@ BEDROOM_RECEPT = [(('part', 'P-LV-BR', 47, 'R'), '18'), (('part', 'P-LV-BR', 134
 # 210.70(A)(1) Ex. 1); the bedroom's $p / $q switch 18 (closet) / 25 (living)
 SWITCHED_RECEPT = {('P-OFF-N', OFF_REC30_S): 'f', ('S', 106): 'n',
                    ('P-CLO', 5): 'p', ('P-LV-BR', 134): 'q'}
-# 4-gang receptacles (four duplexes): bedroom 25 (Dec 20 (16)) and every office
-# receptacle (Dec 20 (17)); on a split one, the top half of each duplex is switched
-RECEPT_KIND = {('P-HB-E', HB_REC_S): '4g', **{(w[1], w[2]): '4g' for w, _c in OFFICE_RECEPT}}
+# 2-gang receptacles (two duplexes): bedroom 25 and every office receptacle
+# (Dec 20 (30); asked as "4-gang" in (16) / (17), meaning two duplexes); on a
+# split one, the top half of each duplex is switched
+RECEPT_KIND = {('P-HB-E', HB_REC_S): '2g', **{(w[1], w[2]): '2g' for w, _c in OFFICE_RECEPT}}
 MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     *[(w, c, RECEPT_KIND.get((w[1], w[2]), '')) for w, c in OFFICE_RECEPT],
     (('run', 'W', 128), '9-11', '240'),
@@ -2431,7 +2432,7 @@ def write_electrical(m: Model, doc, sheet_of):
         ('LEGEND', ['Circle with two bars: duplex receptacle, tagged with its panel '
                     'circuit (W-wall tags outside the wall). Half filled: split '
                     'receptacle, one half on a wall switch (30/f: circuit 30, switch $f, '
-                    'E-102). 4G: 4-gang, four duplexes. Triangle: 240 V outlet / '
+                    'E-102). 2G: 2-gang, two duplexes. Triangle: 240 V outlet / '
                     'disconnect. K-A / K-B / K-C: '
                     'kitchen circuits 2 / 4 / 6. Black box: panel, dashed: 30" x 36" '
                     'working space (NEC 110.26). Alarms and data: E-103.']),
@@ -2444,10 +2445,10 @@ def write_electrical(m: Model, doc, sheet_of):
             'Office: circuits 28 + 30, one of each on the laundry wall and on the S '
             'wall (boxes set in the block). No light fixture: $f switches half of 30 '
             '(N wall), $n half of 28 (S wall), NEC 210.70(A)(1) Ex. 1. All four are '
-            '4-gang (on a split one the top half of each duplex is switched); the S-wall '
+            '2-gang (on a split one the top half of each duplex is switched); the S-wall '
             'ones are masonry boxes set as the block is laid.',
             'Bedroom: circuits 18 + 25, one of each on the living wall; 18 on the '
-            'closet front (E corner), 25 on the half bath wall (a 4-gang at its S end, '
+            'closet front (E corner), 25 on the half bath wall (a 2-gang at its S end, '
             '5\'-0" AFF; it also powers the router on the shelf: E-103). $p switches half of '
             '18 (closet), $q half of 25 (living wall). None on CMU walls.']),
         ('PROTECTION (NEC 2023)', [
@@ -2577,7 +2578,7 @@ def hbe_elev(m: Model):
             'drops in bay 1 behind receptacle 25 (3-1/2" + 1.05") to the air gap'),
            ((DATA_JACK_S, zd), 'J1 J2 plate, 5\'-0" AFF, box on the S side of the middle '
             'stud'),
-           ((HB_REC_S - 1.0, zd), 'Receptacle 25: 4-gang (four duplexes), 5\'-0" AFF, '
+           ((HB_REC_S - 1.0, zd), 'Receptacle 25: 2-gang (two duplexes), 5\'-0" AFF, '
             'box on the N side of the S stud; powers the router and its gear'),
            ((9.0, HBE_SHELF_Z), f'Router / switch shelf, top {fmt_fi(HBE_SHELF_Z)} AFF (half '
             'way between the plate bottoms and the 3-gang plate top), about 16-1/2" x 10", '
