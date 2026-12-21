@@ -2232,6 +2232,13 @@ def test_dec20_27_under_slab_clear_of_footing():
     assert r['trap'] == gs.shower_outlet()
     assert gs.ftg_clear(ring, r['trap'], gs.TRAP_R) >= gs.FTG_CLEAR
     assert min(gs.ftg_clear(ring, p, 1.19) for p in samples(r['br']['shower'][:3])) >= gs.FTG_CLEAR
+    # fixture drain drops: MB lav 1-1/2" (OD 1.9"), kitchen sink 2" (OD 2-3/8")
+    assert gs.ftg_clear(ring, r['br']['lav_mb'][0], 0.95) >= gs.FTG_CLEAR
+    assert gs.ftg_clear(ring, r['br']['kitchen'][0], 1.19) >= gs.FTG_CLEAR
+    assert r['aav']['AAV-K'] == r['br']['kitchen'][0] == r['sink']
+    assert r['aav']['AAV-MB'] == r['br']['lav_mb'][0]
+    for k, rr in (('lav_mb', 0.95), ('kitchen', 1.19)):
+        assert min(gs.ftg_clear(ring, p, rr) for p in samples(r['br'][k])) >= gs.FTG_CLEAR
     mb_run = r['main'][2:4]                              # lav junction N to the E-W run
     for pl in L['slab']:
         assert min(seg_d(p, *mb_run) for p in samples(pl)) > 1.75 + 0.31 + 1.0

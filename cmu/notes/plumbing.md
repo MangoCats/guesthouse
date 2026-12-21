@@ -194,11 +194,13 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
     common vent (908).
 - **AAVs (ASSE 1051, FBC-P 918)** where no frame wall works:
   - Kitchen sink: a roof vent above the kitchen W wall would be within 10'
-    of HW4 (operable awning) and not 3' above it. AAV-K sits in a louvred
-    wall box in the P-KIT-W furring under the sink, 4" above the trap arm.
+    of HW4 (operable awning) and not 3' above it. AAV-K sits in the sink
+    base on the riser over the drain tee, 4" above the trap arm (it was in a
+    louvred wall box in the P-KIT-W furring until the drop moved off the
+    footing, 2026-12-20 (28)).
     The DW drains through an air gap fitting (802.1.6) to the sink tailpiece.
-  - Master bath lav on the CMU pier: AAV-MB on the trap arm under the lav.
-    If a visible AAV is unwanted, a small vanity or trap cover hides it.
+  - Master bath lav on the CMU pier: AAV-MB on the riser over the drain tee
+    in the vanity, the drop 12" off the BD face (2026-12-20 (28)).
   - Both need to stay accessible; at least one VTR exists (918).
 - **Cleanouts (708)**: CO-1 two-way to grade outside the S wall (the
   drain / sewer junction, also on C-101); CO-2 flush floor cleanout in the
@@ -441,8 +443,13 @@ the building cross it, square to it and sleeved (FBC-P 307.5).
 - **Building drain (P-102):** its N run moved from x 18'-8" to x 20'-0",
   straight up from the lav junction, so neither the trap nor the supply leg
   crosses it. CO-3 moved onto it at the bend, still on dry floor.
-- **Still over the footing (open, NOTES.md):** the MB lav drain drop and
-  the kitchen sink drain drop.
+- **Fixture drain drops (round 28):** the MB lav drop moved from 5" to 12"
+  off the BD finish face, in the vanity with AAV-MB over its tee. The
+  kitchen sink drop moved from inside the P-KIT-W furring (x 11-3/4") to x
+  20", 8" in front of the furring in the sink base, with AAV-K on its riser
+  there instead of in the wall box: a vent run back to the wall would be a
+  horizontal dry vent below the sink's flood rim. Both drops are now 3"
+  clear of the footing.
 
 ## History (superseded)
 

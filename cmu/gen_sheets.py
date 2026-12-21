@@ -1578,7 +1578,7 @@ DWV_V1_T = 105.0          # V1 along P-MB-N leg 2 from its N end (bay N of the s
 DWV_SLOPE = 0.25          # in. per ft
 DWV_INV0 = 10.0           # upstream invert (V1 base), in. below FF
 DWV_FIXTURES = [   # (fixture, trap, fixture drain, DFU private, vent) FBC-P 709.1, 909.1
-    ('Kitchen sink + DW (air gap)', '1-1/2"', '2"', 2, 'AAV-K, wall box in P-KIT-W'),
+    ('Kitchen sink + DW (air gap)', '1-1/2"', '2"', 2, 'AAV-K in the sink base'),
     ('Clothes washer (standpipe)', '2"', '2"', 2, 'V3 2" common, P-HALL-E'),
     ('Half bath lavatory', '1-1/4"', '1-1/2"', 1, 'V3 (back to back)'),
     ('Half bath toilet', 'integral', '3"', 3, 'wet vented by the shower arm (V2)'),
@@ -1609,13 +1609,17 @@ def dwv_routes(m: Model):
         return add(o, fr, f['d'] / 2 if back is None else back)
     wc_mb = fpt('toilet', 1, 12.0)                      # 12" rough-in
     wc_hb = fpt('toilet', 0, 12.0)
-    lav_mb = fpt('lav', 1, 5.0)
+    # MB lav: trap arm to a tee in the vanity, AAV-MB above it, the drop
+    # 12" off the BD face: FTG_CLEAR off the footing (at 5" it was on it)
+    lav_mb = fpt('lav', 1, 12.0)
     lav_hb = fpt('lav', 0, 5.0)
     washer = at_part('P-HALL-E', 32, 'L', 1)[0]
     trap = shower_outlet()                              # A-501, clear of the footing
-    kw = gf.part_by_id('P-KIT-W')
-    xk = kw.pts[0][0]
     sink_y = d.KIT_SINK_S - 22.5 + 1.5 + 9.0           # bowl centre (S end)
+    # kitchen: tee + AAV-K in the sink base, the drop FTG_CLEAR + the 2"
+    # pipe off the W footing (in the furring wall it was on the footing)
+    ftg_in = m.t + (d.FOOTING_W - m.t) / 2
+    sink_x = ftg_in + FTG_CLEAR + 1.2                  # 2" PVC: 2-3/8" OD
     x, y = DWV_MAIN_X, DWV_MAIN_Y
     xe = DWV_EAST_X
     a1 = (wc_mb[0] - 1.5, v1[1] + (wc_mb[0] - 1.5 - v1[0]) * (38.0 - v1[1]) / (240.0 - v1[0]))
@@ -1628,14 +1632,14 @@ def dwv_routes(m: Model):
         wc_mb=[wc_mb, a1], lav_mb=[lav_mb, (240.0, 38.0)],
         wc_hb=[wc_hb, wcj], shower=shower,
         v3=[v3, (v3[0], y)],
-        kitchen=[(xk + 2.0, sink_y), (x, sink_y - 8.0), (x, y)])
+        kitchen=[(sink_x, sink_y), (x, sink_y - (x - sink_x)), (x, y)])
     pan = [(13.0, 338.0), (-env - 8.0, 338.0)]          # WH pan + T&P to daylight
     vents = dict(V1=v1, V2=v2, V3=v3)
-    aav = {'AAV-K': (xk, sink_y), 'AAV-MB': lav_mb}
+    aav = {'AAV-K': (sink_x, sink_y), 'AAV-MB': lav_mb}
     co = {'CO-1': (x, -30.0), 'CO-2': (64.0, y), 'CO-3': (xe, 44.0)}   # CO-2 clear of the dryer
     return dict(main=main, br=br, pan=pan, vents=vents, aav=aav, co=co, trap=trap,
                 washer=washer, lav_hb=lav_hb, wc_hb=wc_hb, wc_mb=wc_mb, lav_mb=lav_mb,
-                sink=(xk + 2.0, sink_y), wcj=wcj)
+                sink=(sink_x, sink_y), wcj=wcj)
 
 
 def dwv_facts(m: Model):
@@ -1709,8 +1713,8 @@ def write_dwv(m: Model, doc, sheet_of):
              'start'),
             (r['vents']['V3'], (150, 196), 'V3 2" VTR in P-HALL-E: washer\n+ HB lav, back to back',
              C_VNT, 'start'),
-            (r['aav']['AAV-K'], (64, 250), 'AAV-K in a louvred wall box\n(P-KIT-W), 4" over the '
-             'trap\narm; DW via air gap', C_VNT, 'start'),
+            (r['aav']['AAV-K'], (64, 250), 'AAV-K in the sink base, 4"\nover the trap arm; '
+             'DW via\nair gap', C_VNT, 'start'),
             (r['aav']['AAV-MB'], (196, -30), 'AAV-MB under the MB lav\n(CMU pier)', C_VNT, 'end'),
             (r['co']['CO-1'], (40, -40), 'CO-1 2-way cleanout to grade;\n'
              'building sewer 4" to the\nseptic tank (C-101)', C_CO, 'start'),
