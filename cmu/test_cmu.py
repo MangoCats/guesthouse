@@ -2141,27 +2141,20 @@ def test_dec20_17_office_four_gang():
 
 
 def test_dec20_18_septic_sw_corner():
-    """Septic tank + nested L trenches in the SW corner: south of the SW
-    corner, 5' from property lines and footing, trenches 3' wide 2' apart,
-    first S leg 20', 2nd and 3rd 2' shorter (tree roots), W legs west of the
-    W wall line, conventional area for sand (250 SF)."""
+    """C-101 shows an OSTDS zone (design by others) in the SW corner: 5' from
+    both property lines and the footing, west of the W wall line, south of
+    the SW corner, big enough for the sand drainfield plus its 1.5x open
+    ground; no tank or trenches drawn."""
     import gen_site
     from cmu_model import Model
     m = Model(design)
-    f = gen_site.septic_facts(m)
+    f = gen_site.zone_facts(m)
     stucco = (design.INSUL_T + design.STUCCO_T) / 12
-    assert f['max_y'] <= -stucco + 1e-9
+    assert f['max_y'] <= -stucco + 1e-9 and f['max_x'] <= -stucco + 1e-9
     for k in ('to_south', 'to_west', 'to_footing'):
         assert f[k] >= gen_site.SEPTIC_SETBACK - 1e-6, (k, f[k])
-    assert f['trench_gap'] >= 2.0 - 1e-6
-    assert f['tank_to_trench'] >= 1.75 - 1e-6
-    ls = gen_site.SEPTIC_LS
-    assert ls[0][1] == 20.0 and ls[1][1] == ls[0][1] - 2 and ls[2][1] == ls[1][1]
-    # everything but the S legs stays west of the W wall line
-    parts = f['parts']
-    assert max(q[0] for q in parts['tank'] + parts['dbox']) <= -stucco
-    assert f['area'] >= gen_site.septic_required(0.80, 0.0)
-
+    assert f['area'] >= gen_site.UNOBSTRUCTED * gen_site.septic_required(0.80, 0.0)
+    assert not hasattr(gen_site, 'SEPTIC_LS') and not hasattr(gen_site, 'SEPTIC_TANK')
 
 def test_dec20_19_dwv_plan():
     """P-102: one 3" building drain out at the C-101 cleanout, every VTR in a

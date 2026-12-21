@@ -1754,12 +1754,27 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
 
 ## Septic system (OSTDS), SW corner (C-101)
 
-Placed within the limits you set: nothing east of the W wall stucco line
-extended, nothing north of the building's SW corner. Values below are from
-`gen_site.py` (`SEPTIC_*`, `septic_facts`). Rule text is 62-6 F.A.C. as
-amended effective 6/8/2026 unless noted.
+### As drawn now (2026-12-20 (22)): OSTDS zone, design by others
+C-101 shows only a hatched **OSTDS zone**: the ground 5' or more inside the
+216.73' S line and the 275.08' W line, 5' or more from the footing
+(62-6.005(2)), west of the W wall line and south of the SW corner line.
+About 450 SF (`gen_site.ostds_zone`, `zone_facts`). The septic tank,
+distribution box and drainfield are designed and permitted by others
+(DOH-Duval) after the soil and wet-season water table evaluation. The
+building sewer runs from CO-1 (P-102) to the zone edge.
+- The zone holds the drainfield, its 1.5x unobstructed ground
+  (62-6.005(4): contiguous to the drainfield and in addition to the
+  setbacks) and the tank. Sand, conventional: 250 / 375 SF, fits;
+  moderately limited soil conventional 308 / 462 SF does not; with an ATU
+  or PBTS it does (C-101 table).
+- Why a zone, not a layout: the nested L trenches below are 47.5', 31.4'
+  and 8.1' long, against 62-6.014(5)(i) ("as near as practical, the same
+  length"); and an existing cedar (79" circumference, 25" DBH) appears to
+  stand about 5' inside the W line near the SW corner line, within 6-14'
+  of the drawn trenches and tank. Conclusions on the drainfield are on hold
+  until the tree and the building corners are surveyed.
 
-### As drawn: nested L trenches, conventional 900 gal tank
+### Earlier concept (superseded on C-101): nested L trenches, 900 gal tank
 - **Design flow:** 200 gpd (62-6.008 Table I: 2 bedrooms counting the office,
   or 751-1,200 SF; the footprint is 925.7 SF to stucco).
 - **Tank:** 900 gal precast, two compartments, 54" x 84" top exterior, 61.5"
@@ -1856,7 +1871,8 @@ central sewer is not available (F.S. 381.00655).
 - Bearing-wall thickened slab and headers (S-101); footing and stem per the
   geotech (presumptive 1,500 psf).
 - Range-vent sleeve in the tie beam (EOR).
-- Septic: soil / seasonal high water evaluation, neighbours' wells within 75',
+- Septic: survey the cedar W of the building (trunk, DBH, dripline) and the
+  staked corners before any drainfield layout; soil / seasonal high water evaluation, neighbours' wells within 75',
   JEA sewer availability, bent-trench acceptance, OSTDS design and DOH-Duval
   permit (C-101).
 - Recessed lintels: precast or cast in place. Curved-wall forming.
