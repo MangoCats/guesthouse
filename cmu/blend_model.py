@@ -757,22 +757,25 @@ def fixture_solids(fx):
                 b('steel', -hw, y0, hw, d, 2, 27.5), b('steel', -hw, y0, hw, d, 28, fx['h']),
                 b('dark', xa, d, xb, d + fx['handle'], 32, 60),
                 b('dark', -hw + 2, d, hw - 2, d + fx['handle'], 24, 25.2)]
+    if k == 'counter':                # over the dishwasher: a top on two end panels
+        return [b('wood', -hw, 0, hw, d, 34.5, 36), b('wood', -hw, 0, -hw + 0.75, d - 2, 0, 34.5),
+                b('wood', hw - 0.75, 0, hw, d - 2, 0, 34.5)]
     if k in ('dw', 'washer', 'dryer', 'cab', 'range'):
-        h = {'washer': 39, 'dryer': 39}.get(k, 36)
+        h = {'washer': 39, 'dryer': 39, 'dw': 34, 'range': fx.get('h')}.get(k, 36)
         out = [b('wood' if k == 'cab' else 'steel' if k in ('dw', 'range') else 'white',
                  -hw, 0, hw, d, 0, h)]
         if k == 'range':
-            out += [c('dark', x, y, w * 0.12, h, h + 0.5) for x in (-w / 4, w / 4)
-                    for y in (d * 0.3, d * 0.68)]
+            out += [c('dark', x - hw, y, dia / 2, h, h + 0.06) for x, y, dia in fx['elements']]
+            out.append(b('dark', -hw + 2, d, hw - 2, d + fx['handle'], 28.5, 29.7))
         return out
     if k == 'sink1':
         bl, x0 = fx['bowl'], -hw + 1.5
         x1, y0, y1 = x0 + bl, 3.0, 3.0 + bl
-        return [b('steel', -hw, 0, x0, d, 34.5, 36), b('steel', x1, 0, hw, d, 34.5, 36),
-                b('steel', x0, 0, x1, y0, 34.5, 36), b('steel', x0, y1, x1, d, 34.5, 36),
-                b('steel', -hw, 0, hw, 1.5, 36, 44.5), b('steel', x0 - 0.2, y0 - 0.2, x1 + 0.2, y1 + 0.2, 21.8, 22),
-                b('steel', x0 - 0.2, y0 - 0.2, x0, y1 + 0.2, 22, 34.5), b('steel', x1, y0 - 0.2, x1 + 0.2, y1 + 0.2, 22, 34.5),
-                b('steel', x0, y0 - 0.2, x1, y0, 22, 34.5), b('steel', x0, y1, x1, y1 + 0.2, 22, 34.5)] + legs('steel', 34.5)
+        return [b('steel', -hw, 0, x0, d, 35.5, 37), b('steel', x1, 0, hw, d, 35.5, 37),
+                b('steel', x0, 0, x1, y0, 35.5, 37), b('steel', x0, y1, x1, d, 35.5, 37),
+                b('steel', -hw, 0, hw, 1.5, 37, 43), b('steel', x0 - 0.2, y0 - 0.2, x1 + 0.2, y1 + 0.2, 20.5, 20.7),
+                b('steel', x0 - 0.2, y0 - 0.2, x0, y1 + 0.2, 20.7, 35.5), b('steel', x1, y0 - 0.2, x1 + 0.2, y1 + 0.2, 20.7, 35.5),
+                b('steel', x0, y0 - 0.2, x1, y0, 20.7, 35.5), b('steel', x0, y1, x1, y1 + 0.2, 20.7, 35.5)] + legs('steel', 35.5)
     if k == 'lav' and fx['style'] == 'pedestal':
         px, pw, p0, p1 = fx['ped']
         bx, by, bw, bd = fx['bowl']
@@ -836,7 +839,7 @@ def fixture_solids(fx):
 
 
 # envelope only (the fixtures inside it are drawn), or not an object
-NOT_SOLID = ('counter', 'clearance')
+NOT_SOLID = ('clearance',)
 
 
 def fixtures(sc):

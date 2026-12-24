@@ -174,12 +174,12 @@ Notes for the cove:
 - **Unit:** 45" x 24", one 18 x 18 x 14 bowl at the S (left) end, 24" right
   drainboard, 8-1/2" backsplash, 8" faucet centres, 1-1/2" basket drain, on
   its own legs (43" to the top of the splash).
-- **Layout** (W wall s): DW 15'-7 1/4" to 17'-7 1/4", sink 17'-7 1/4" to
-  21'-4 1/4" (bowl under W3-K), range 21'-4 1/4" to 23'-10 1/4" (all 2 3/4" N
-  since the wider refrigerator, 2026-12-24). The hood duct jogs 2'-8 1/4" S to the existing range-vent
+- **Layout** (W wall s, owner 2026-12-24, 1" between): counter over the DW
+  15'-10 1/2" to 18'-4 1/2", sink 18'-5 1/2" to 22'-2 1/2" (bowl under W3-K),
+  range 22'-3 1/2" to 24'-9 1/2". The hood duct jogs 3'-7 1/2" S to the existing range-vent
   sleeve.
-- **Rim height:** the maker doesn't state the bowl rim height. Check it
-  against the counter and the window sill.
+- **Rim height:** 37" AFF working height (maker's FS series sheet); 43" to the
+  top of the splash. Check both against the window sill.
 
 ## Drain, waste and vent (P-102, 2026-12-20 (21))
 

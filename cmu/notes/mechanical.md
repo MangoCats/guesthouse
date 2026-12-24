@@ -64,7 +64,8 @@ the vent sits at **s 236–242, course 16 (120"–128" AFF)**:
 
 The block tops out at 120" there, so the vent is a 6" sleeve cast in the tie
 beam (EOR to approve the sleeve). The hood duct rises behind the range and
-jogs 22" S to the sleeve, behind the 9'-0" cove ledge (E-102).
+jogs 3'-7 1/2" S to the sleeve (range moved N, 2026-12-24). HW4 is now right
+above the range, so the jog has to be below its 104" sill.
 
 Alternatives if the sleeve is not wanted:
 

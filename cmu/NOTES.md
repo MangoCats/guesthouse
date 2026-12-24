@@ -51,13 +51,20 @@ blocks all three:
 - a level 30" x 30" working space in front of the controls;
 - no other appliance or construction in the way.
 
-**Resolved (2026-12-19, 2; table 33" wide since 2026-12-24).** The last 33" of the W counter, in front of the
-WH wall, is a freestanding stainless work table: 30" deep x 33" wide, with an
-undershelf and a 4" backsplash (made to width; stock tables come 30" or 36").
-The fixed counter stops at y 286.25. To service the heater, lift the table
-out, then unscrew the panel. That leaves the full 32" wall and a 30" x 33"
-clear floor in front of it. The table is movable furniture, not permanent
-construction, so M1305.1 is met. The inspector may want to see that it is
+**Reopened (2026-12-24): working space.** With the kitchen as the owner laid it
+out on 2026-12-24, only 22-5/8" is left between the range and the WH wall, so
+lifting the table out no longer gives the 30" x 30" level working space: the
+range must be pulled out too, and a range is "another appliance" in the way.
+The AHJ has to accept that, or about 7-1/2" must be found in the W run (a 24"
+counter over the DW gives 6"; 2" instead of 4-1/4" beside the refrigerator, at
+the cost of the handle's clearance, 2-1/4").
+
+Otherwise as settled 2026-12-19 (2): the last piece of the W run, in front of the
+WH wall, is a freestanding stainless work table: 30" deep x 22" wide, with an
+undershelf and a 4" backsplash (made to width).
+The range stops at y 297.5. To service the heater, lift the table
+out, then unscrew the panel. That leaves the full 32" wall clear
+(floor: see above). The table is movable furniture, not permanent construction. The inspector may want to see that it is
 not fastened down. HW4's motorized awning sits above the table.
 
 Also route the T&P discharge and a drain pan (P2801.6) out of the bulb. A
@@ -197,12 +204,18 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   Framer: 1-1/4" hole if the full-height corner blocking runs past it.
   Waterproofer: collar in the wall membrane, sealant at the tile. Reasons:
   notes/plumbing.md.
-- Refrigerator (owner, 2026-12-24): LG LRDCS2603S, 32-3/4" wide, 1" clear each
-  side, 2" behind (LG's minimum), 69-7/8" to the top hinge. It ships hinged on
-  the right: have the door reversed to the left (S) hinge. LG lists 2" beside
-  the case for the door edge and 4-1/4" for the handle at 90 deg open; with 1"
-  to the kitchen S wall the door stops short of 90 deg. Check in the store
-  that the drawers pull out at that angle. Its door and D4 cannot both be open.
+- Refrigerator (owner, 2026-12-24): LG LRDCS2603S, 32-3/4" wide, 1" to the
+  counter, 4-1/4" to the kitchen S wall, 2" behind (LG's minimum), 69-7/8" to the top hinge. It ships hinged on
+  the right: have the door reversed to the left (S) hinge. The 4-1/4" is
+  LG's clearance for the handle at 90 deg open (2" for the door edge alone).
+  Its door and D4 cannot both be open.
+- Rest of the kitchen W wall (owner, 2026-12-24), S to N, 1" between: DW under a
+  30" x 28" counter; Advance Tabco FS-1-1818-24R sink (45" x 24", rim 37" AFF);
+  Frigidaire Gallery GCFI3060BF induction range (30" x 26", 28-1/2" with the
+  handle, 240 V, 40 A minimum, anti-tip bracket); SS table 22". The maker of
+  the sink lists +/- 1/2" on its length: measure it before setting the range.
+  The hood duct now jogs 3'-7-1/2" S to its sleeve and has to do it below HW4's
+  sill (104" AFF), since HW4 is right above the range (range vent still open).
 - Outdoor shower stays where it is (owner, 2026-12-24), 23-1/4" S of the pipe: its
   lines run 45 deg down the stucco, then plumb to the controls (44" above FF,
   so about 48" above a landing 4" below FF). Fixture still to be chosen.

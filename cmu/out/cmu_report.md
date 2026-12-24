@@ -60,7 +60,7 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 | ERV-OUT | S2 | ERV exhaust | 6" | 6" | 9'-9" - 10'-3" |  |  | new; moved 24" SW for the 10' intake separation | centred on a block, 2'-0" SW of the S2 midpoint: >= 10'-0" from ERV-IN; size TBD |
 | SHWR-PIPE | NE |  | 4" | 4" | 3'-5 1/4" - 3'-9 1/4" |  |  | new | 4" sleeve for the 3" overhead shower pipe |
 | DRYER-VENT | W |  | 6" | 6" | 10'-5" - 10'-11" |  |  | new | centred behind the dryer; size TBD |
-| RANGE-VENT | W |  | 6" | 6" | 19'-8" - 20'-2" |  |  | new; raised to course 16 and 22" S (Dec 19) | final config. TBD; drawn as a 6" sleeve in the tie beam, 3'-0" clear of W3-K and HW4; hood duct jogs 2'-8-1/4" S |
+| RANGE-VENT | W |  | 6" | 6" | 19'-8" - 20'-2" |  |  | new; raised to course 16 and 22" S (Dec 19) | final config. TBD; drawn as a 6" sleeve in the tie beam, 3'-0" clear of W3-K and HW4; hood duct jogs 3'-7-1/2" S |
 
 "head" is the rough-opening head: lintel bearing height, plus the 2-1/2" lintel notch at doors.
 
