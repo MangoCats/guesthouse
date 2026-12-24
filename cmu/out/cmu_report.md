@@ -8,9 +8,9 @@ Chain closure error: 9.22e-14 in.  Solved lengths: E = 27'-4" (328.000"), S2 = 1
 
 | measured to | area (SF) |
 |---|---|
-| TOTAL, to outside of stucco (2" outside block) | 925.8 |
-| to exterior block face | 902.0 |
-| inside block face (interior, 7 5/8" wall) | 812.8 |
+| TOTAL, to outside of stucco (2" outside block) | 930.0 |
+| to exterior block face | 905.9 |
+| inside block face (interior, 7 5/8" wall) | 815.8 |
 
 Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-out points below are on the block face, not the stucco.
 
@@ -20,9 +20,10 @@ Blocks are actual 7 5/8" x 7 5/8" x 15 5/8" with 3/8" joints on the 8" module. "
 
 | run | name | length | /8" | c1 full/half/cut | c2 full/half/cut | CIP fill | head joints | change |
 |---|---|---|---|---|---|---|---|---|
-| W | West wall (office / laundry / kitchen) | 28'-8" | 43.000 | 16/1/0 | 15/4/0 | - | 3/8" |  |
-| WR | WH bulb return (block) | 1'-4" | 2.000 | 1/0/0 | 1/1/0 | - | 3/8" | new: replaces the R16 curve K3-K5 with a square block corner |
-| N | North wall (W1 + front door D1) | 12'-8" | 19.000 | 1/2/0 | 2/0/0 | - | 3/8" | 10'-10" -> 12'-8" (19 modules): starts at the new square corner; +6" for the 4'-0" D1 |
+| W | West wall (office / laundry / kitchen / WH alcove) | 30'-8" | 46.000 | 17/1/0 | 17/3/0 | - | 3/8" | HPWH option 1: 28'-8" -> 30'-8", replaces the A1 curve |
+| WN | WH alcove north wall (block) | 4'-8" | 7.000 | 3/0/0 | 3/0/0 | - | c1 +3/8" / 2 (+3/16" ea); c2 +3/8" / 2 (+3/16" ea) | HPWH option 1: replaces the A1 R24 curve; 4'-0" -> 4'-8" (8" E) |
+| WR | WH alcove east return (block) | 3'-4" | 5.000 | 3/0/0 | 2/0/0 | - | 3/8" | HPWH option 1: 8" E; 1'-4" -> 3'-4" |
+| N | North wall (W1 + front door D1) | 12'-0" | 18.000 | 0/2/0 | 2/0/0 | - | 3/8" | HPWH option 1: 12'-8" -> 12'-0" (18 modules), the alcove takes 8" at its W end; W1, D1 and HW1-HW3 unmoved |
 | NB | NE bump west return (block) | 1'-4" | 2.000 | 1/1/0 | 1/0/0 | - | 3/8" | new: replaces the R16 curve K5-K7 with a square block corner |
 | B | NE bump flat (block; round window RW1 above) | 4'-8" | 7.000 | 3/1/0 | 3/1/0 | - | 3/8" | PDF 3'-10 1/16" CIP -> 4'-8" CMU (+4" E shift, +16" A4 moved W, A5 R24, +1/4" to module, -8" for the wider D1) |
 | E | East wall (living / bedroom) | 27'-4" | 41.000 | 10/3/0 | 10/2/0 | - | 3/8" |  |
@@ -45,16 +46,16 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 |---|---|---|---|---|---|---|---|---|---|
 | W3-OW | W | W3 office W | 32 3/8" | 32 3/8" | 3'-3 13/16" - 6'-0 3/16" | 24 | 80.0 | RO 3'-0" -> 2'-8"; 3'-2" -> 3'-4" from S block face |  |
 | W3-K | W | W3 kitchen | 40 3/8" | 40 3/8" | 18'-7 13/16" - 22'-0 3/16" | 48 | 80.0 | RO 3'-0" -> 3'-4"; 16" N (Dec 24), centred on the sink: 12'-8" above office window |  |
-| W1 | N | W1 | 64" | 64" | 1'-4" - 6'-8" | 40 | 80.0 | RO sill 40" AFF; add counter; 8" west (16" pier to D1); 6'-0" -> 5'-4": 8" more wall on the west side | 24" deep counter, top @ 42" AFF, 2" inside interior face |
-| D1 | N | D1 entry | 48" | 44 1/2" (cast jambs 2" + 1.5") | 8'-0" - 12'-0" | 0 | 82.5 | 3'-6" RO -> 4'-0" masonry / 3'-8 1/2" RO, cast jambs; 18" poured pier W1 / D1 (same ROs) | 4'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east (hinge side, hinges on the pour face) -> 44.5" RO for a 42" door; the 16" block pier to W1 and the 2" west pour are one 18" poured pier (W1 RO to D1 RO); insulation and stucco run across the pours |
+| W1 | N | W1 | 64" | 64" | 0'-8" - 6'-0" | 40 | 80.0 | RO sill 40" AFF; add counter; 8" west (16" pier to D1); 6'-0" -> 5'-4": 8" more wall on the west side | 24" deep counter, top @ 42" AFF, 2" inside interior face |
+| D1 | N | D1 entry | 48" | 44 1/2" (cast jambs 2" + 1.5") | 7'-4" - 11'-4" | 0 | 82.5 | 3'-6" RO -> 4'-0" masonry / 3'-8 1/2" RO, cast jambs; 18" poured pier W1 / D1 (same ROs) | 4'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east (hinge side, hinges on the pour face) -> 44.5" RO for a 42" door; the 16" block pier to W1 and the 2" west pour are one 18" poured pier (W1 RO to D1 RO); insulation and stucco run across the pours |
 | RW1 | B | 24" round fixed | 24" | 24" | 1'-4" - 3'-4" | 120.0 | 144.0 | new | centered on flat; high: top ~12-16" below interior ceiling; block wall now: opening + support detailed at its elevation |
 | W2-BR | E | W2 bedroom | 72 3/8" | 72 3/8" | 14'-7 13/16" - 20'-8 3/16" | 24 | 80.0 | 6'-9" -> 6'-8" from S block face |  |
 | W2-LV | E | W2 living | 72 3/8" | 72 3/8" | 1'-3 13/16" - 7'-4 3/16" | 24 | 80.0 | 8'-0 1/2" -> 7'-4" from bedroom window |  |
 | W3-MB | BD | W3 master bath | 32 3/8" | 32 3/8" | 0'-7 13/16" - 3'-4 3/16" | 40 | 80.0 | RO 3'-0" -> 2'-8"; 56" block to the N corner, 8" block to the S corner (both sharp CIP) |  |
 | D2-OE | OE | D2-OE office E | 32 3/16" | 32 3/16" | 1'-4" - 4'-0 3/16" | 0 | 82.5 | W3 window -> 30" door, RH outswing (same RO and position) | 30" door in the old W3 2'-8" RO; opens into the notch, hinges on the north jamb |
-| HW1 | N | HW1 high | 24 3/16" | 24 3/16" | 1'-4" - 3'-4 3/16" | 112.0 | 136.0 | new: high window |  |
-| HW2 | N | HW2 high | 24 3/8" | 24 3/8" | 5'-3 13/16" - 7'-4 3/16" | 112.0 | 136.0 | new: high window |  |
-| HW3 | N | HW3 high | 24 3/16" | 24 3/16" | 9'-3 13/16" - 11'-4" | 112.0 | 136.0 | new: high window |  |
+| HW1 | N | HW1 high | 24 3/16" | 24 3/16" | 0'-8" - 2'-8 3/16" | 112.0 | 136.0 | new: high window |  |
+| HW2 | N | HW2 high | 24 3/8" | 24 3/8" | 4'-7 13/16" - 6'-8 3/16" | 112.0 | 136.0 | new: high window |  |
+| HW3 | N | HW3 high | 24 3/16" | 24 3/16" | 8'-7 13/16" - 10'-8" | 112.0 | 136.0 | new: high window |  |
 | ERV-IN | E | ERV inlet | 6" | 6" | 25'-2" - 25'-8" |  |  | new | east end of bedroom closet; size TBD |
 | ERV-OUT | S2 | ERV exhaust | 6" | 6" | 9'-9" - 10'-3" |  |  | new; moved 24" SW for the 10' intake separation | centred on a block, 2'-0" SW of the S2 midpoint: >= 10'-0" from ERV-IN; size TBD |
 | SHWR-PIPE | NE |  | 4" | 4" | 3'-5 1/4" - 3'-9 1/4" |  |  | new | 4" sleeve for the 3" overhead shower pipe |
@@ -71,8 +72,8 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 |---|---|---|---|---|---|---|---|---|---|
 | L1 | W | W3-OW | 4'-0" | 2'-8" - 6'-8" | 8" / 8" | 80" | 0" | 80" |  |
 | L2 | W | W3-K | 4'-8" | 18'-0" - 22'-8" | 8" / 8" | 80" | 0" | 80" |  |
-| L3 | N | W1 | 6'-8" | 0'-8" - 7'-4" | 8" / 8" | 80" | 0" | 80" |  |
-| L4 | N | D1 | 5'-4" | 7'-4" - 12'-8" | 8" / 8" | 80" | 2.5" | 82.5" |  |
+| L3 | N | W1 | 6'-8" | 0'-0" - 6'-8" | 8" / 8" | 80" | 0" | 80" |  |
+| L4 | N | D1 | 5'-4" | 6'-8" - 12'-0" | 8" / 8" | 80" | 2.5" | 82.5" |  |
 | L5 | E | W2-LV | 7'-4" | 0'-8" - 8'-0" | 8" / 8" | 80" | 0" | 80" |  |
 | L6 | E | W2-BR | 7'-4" | 14'-0" - 21'-4" | 8" / 8" | 80" | 0" | 80" |  |
 | L8 | OE | D2-OE | 4'-0" | 0'-8" - 4'-8" | 8" / 8" | 80" | 2.5" | 82.5" |  |
@@ -84,25 +85,24 @@ Relative to `C_SE`. dx = plan east, dy = plan north (sheet axes, not true north)
 
 | K# | id | description | dx | dy | dx (ft) | dy (ft) | dist (ft) |
 |---|---|---|---|---|---|---|---|
-| K1 | T:W/A1 | tangent point | -38'-8 13/16" | 22'-8 1/16" | -38.7321 | 22.6714 | 44.8794 |
-| K2 | C:A1 | arc center, R=2'-0" ext. | -36'-8 13/16" | 22'-8 1/16" | -36.7321 | 22.6714 | 43.1652 |
-| K3 | T:A1/WR | tangent point | -34'-8 13/16" | 22'-8 1/16" | -34.7321 | 22.6714 | 41.4766 |
-| K4 | C_NW | WH bulb / north wall inside corner | -34'-8 13/16" | 21'-4 1/16" | -34.7321 | 21.3380 | 40.7631 |
-| K5 | C_NB | North wall / NE bump inside corner | -22'-0 13/16" | 21'-4 1/16" | -22.0654 | 21.3380 | 30.6952 |
-| K6 | T:NB/A4 | tangent point | -22'-0 13/16" | 22'-8 1/16" | -22.0654 | 22.6714 | 31.6366 |
-| K7 | C:A4 | arc center, R=2'-0" ext. | -20'-0 13/16" | 22'-8 1/16" | -20.0654 | 22.6714 | 30.2756 |
-| K8 | T:A4/B | tangent point | -20'-0 13/16" | 24'-8 1/16" | -20.0654 | 24.6714 | 31.8009 |
-| K9 | T:B/A5 | tangent point | -15'-4 13/16" | 24'-8 1/16" | -15.3987 | 24.6714 | 29.0826 |
-| K10 | C:A5 | arc center, R=2'-0" ext. | -15'-4 13/16" | 22'-8 1/16" | -15.3987 | 22.6714 | 27.4064 |
-| K11 | T:A5/E | tangent point | -13'-8" | 23'-8 1/16" | -13.6667 | 23.6714 | 27.3333 |
-| K12 | C_SE | SE corner (bedroom) - stake reference | 0'-0" | 0'-0" | 0.0000 | 0.0000 | 0.0000 |
-| K13 | J:S2/S2C | line joint | -14'-5 3/16" | -8'-4" | -14.4338 | -8.3333 | 16.6667 |
-| K14 | C_A6 | Master bath S corner (CIP, sharp) | -15'-0 7/16" | -8'-8 3/16" | -15.0383 | -8.6824 | 17.3647 |
-| K15 | J:BDC/BD | line joint | -15'-5 3/4" | -8'-3 15/16" | -15.4804 | -8.3292 | 17.5789 |
-| K16 | J:BD/BDN | line joint | -21'-8 3/4" | -3'-4 1/16" | -21.7312 | -3.3365 | 21.9858 |
-| K17 | C_A7 | Master bath N corner (CIP, sharp) | -22'-0 13/16" | -3'-0 13/16" | -22.0654 | -3.0695 | 22.2779 |
-| K18 | J:NEC/NE | line joint | -22'-0 13/16" | -2'-7 15/16" | -22.0654 | -2.6620 | 22.2254 |
-| K19 | C_N1 | Notch NE inside corner | -22'-0 13/16" | 1'-4 1/16" | -22.0654 | 1.3380 | 22.1059 |
-| K20 | C_N2 | Notch NW inside corner | -27'-5 3/16" | 1'-4 1/16" | -27.4300 | 1.3380 | 27.4626 |
-| K21 | C_OSE | Office SE corner | -27'-5 3/16" | -5'-11 15/16" | -27.4300 | -5.9953 | 28.0775 |
-| K22 | C_SW | SW corner (office) - origin | -38'-8 13/16" | -5'-11 15/16" | -38.7321 | -5.9953 | 39.1933 |
+| K1 | C_WHW | WH alcove NW corner | -38'-8 13/16" | 24'-8 1/16" | -38.7321 | 24.6714 | 45.9222 |
+| K2 | C_WHE | WH alcove NE corner | -34'-0 13/16" | 24'-8 1/16" | -34.0654 | 24.6714 | 42.0610 |
+| K3 | C_NW | WH alcove / north wall inside corner | -34'-0 13/16" | 21'-4 1/16" | -34.0654 | 21.3380 | 40.1965 |
+| K4 | C_NB | North wall / NE bump inside corner | -22'-0 13/16" | 21'-4 1/16" | -22.0654 | 21.3380 | 30.6952 |
+| K5 | T:NB/A4 | tangent point | -22'-0 13/16" | 22'-8 1/16" | -22.0654 | 22.6714 | 31.6366 |
+| K6 | C:A4 | arc center, R=2'-0" ext. | -20'-0 13/16" | 22'-8 1/16" | -20.0654 | 22.6714 | 30.2756 |
+| K7 | T:A4/B | tangent point | -20'-0 13/16" | 24'-8 1/16" | -20.0654 | 24.6714 | 31.8009 |
+| K8 | T:B/A5 | tangent point | -15'-4 13/16" | 24'-8 1/16" | -15.3987 | 24.6714 | 29.0826 |
+| K9 | C:A5 | arc center, R=2'-0" ext. | -15'-4 13/16" | 22'-8 1/16" | -15.3987 | 22.6714 | 27.4064 |
+| K10 | T:A5/E | tangent point | -13'-8" | 23'-8 1/16" | -13.6667 | 23.6714 | 27.3333 |
+| K11 | C_SE | SE corner (bedroom) - stake reference | 0'-0" | 0'-0" | 0.0000 | 0.0000 | 0.0000 |
+| K12 | J:S2/S2C | line joint | -14'-5 3/16" | -8'-4" | -14.4338 | -8.3333 | 16.6667 |
+| K13 | C_A6 | Master bath S corner (CIP, sharp) | -15'-0 7/16" | -8'-8 3/16" | -15.0383 | -8.6824 | 17.3647 |
+| K14 | J:BDC/BD | line joint | -15'-5 3/4" | -8'-3 15/16" | -15.4804 | -8.3292 | 17.5789 |
+| K15 | J:BD/BDN | line joint | -21'-8 3/4" | -3'-4 1/16" | -21.7312 | -3.3365 | 21.9858 |
+| K16 | C_A7 | Master bath N corner (CIP, sharp) | -22'-0 13/16" | -3'-0 13/16" | -22.0654 | -3.0695 | 22.2779 |
+| K17 | J:NEC/NE | line joint | -22'-0 13/16" | -2'-7 15/16" | -22.0654 | -2.6620 | 22.2254 |
+| K18 | C_N1 | Notch NE inside corner | -22'-0 13/16" | 1'-4 1/16" | -22.0654 | 1.3380 | 22.1059 |
+| K19 | C_N2 | Notch NW inside corner | -27'-5 3/16" | 1'-4 1/16" | -27.4300 | 1.3380 | 27.4626 |
+| K20 | C_OSE | Office SE corner | -27'-5 3/16" | -5'-11 15/16" | -27.4300 | -5.9953 | 28.0775 |
+| K21 | C_SW | SW corner (office) - origin | -38'-8 13/16" | -5'-11 15/16" | -38.7321 | -5.9953 | 39.1933 |

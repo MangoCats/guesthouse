@@ -37,6 +37,20 @@ Ed. (NFPA 1) 18.2.3.2.2. Every part of the ADU's exterior wall should be
 within 150 ft of the driveway along a walkable route. Confirm that on the
 site plan. If it fails, the AHJ may ask for an extension or a turnaround.
 
+### HPWH option 1: square alcove (branch HPWH only)
+2026-12-24 (72). The alcove's R24 curve is now square block, 8" wider to the E:
+4'-8" x 3'-4" outside; inside 3'-4 1/4" wide x 2'-9 1/2" deep behind P-WH. Its N
+face stays at y 368. Windows, doors, vents and fixtures did not move; N is 12'-0"
+and starts at x 56 (`N_X0`), so the pier W of W1 is 8" instead of 16" (EOR: L3's
+W bearing is that 8" beside the corner). WN is between two outside corners and
+takes up 3/8": 1/2" head joints. Area 930.0 SF to stucco (was 925.8; RA-26-01 max
+950). Stake points: K1-K4 are the alcove; the old K4-K22 are now K3-K21.
+The heater drawn is still the 22" placeholder. For a ducted 80 gal unit (LG
+APHWC801L, 22-7/8" square, exhaust at the back) the alcove is still under LG's
+listed clearances: ~47" wide and ~43" deep.
+Intake under the B ceiling (owner): to move air across the room, so the cold
+exhaust near the refrigerator does not short-cut back to the intake.
+
 ### Water heater access
 The water heater is reached through a removable panel in the wall between
 the WH enclosure and the kitchen (P-WH). The panel is the plywood skin,
@@ -57,11 +71,10 @@ does not count as movable: FBC-P 502.5 (9th Ed.) wants access without removing
 rule in the model code; Florida text to be checked). But the 30" x 30" is
 measured in front of the heater's control side, not from the wall. The heater's
 front is 35-1/2" from the range, so the space fits if it may run through the
-wall. The opening is 30-3/4" clear and 7'-0" high, to the floor, no sill plate,
-controls facing the kitchen. Each jamb is a 5/4 board (1" net) on the bare block:
-2x studs would leave 29-3/4". Skin on the kitchen side only. The pipes cross above
+wall. The opening is 37-3/4" clear (30-3/4" on main) and 7'-0" high, to the floor, no sill plate,
+controls facing the kitchen. Each jamb is a 2x6 on the bare block. Skin on the kitchen side only. The pipes cross above
 the header. The disconnect moved off P-WH to a flush box in the WR block wall
-(corner block: mason / EOR to pick a cell with no bar). A heater wider than 22"
+(near the corner: mason / EOR to pick a cell with no bar). A heater wider than 22"
 uses up the 5-1/2" spare before the range.
 
 Otherwise as settled 2026-12-19 (2): the last piece of the W run, in front of the

@@ -202,8 +202,8 @@ def fmt_in(x, denom=16):
 
 def fmt_fi(inches, denom=16):
     """Format inches as ft-in with fractions, e.g. 3'-10 1/16"."""
-    neg = inches < 0
     v = round(abs(inches) * denom) / denom
+    neg = inches < 0 and v > 0
     ft = int(v // 12)
     rem = v - ft * 12
     whole = int(rem)

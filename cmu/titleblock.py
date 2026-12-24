@@ -738,12 +738,12 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
     return doc
 
 
-LAYOUT_SKIP = ('T:W/A1', 'T:A1/WR', 'T:NB/A4', 'T:A4/B', 'T:B/A5')
+LAYOUT_SKIP = ('T:NB/A4', 'T:A4/B', 'T:B/A5')
 
 
 def layout_points(m):
     """S-101 building layout table: the exterior block-face key points (the
-    K-numbers of out/cmu_points.csv), E / N in plan inches from K22 (office
+    K-numbers of out/cmu_points.csv), E / N in plan inches from K21 (office
     SW block corner).  Corners carry their interior angle, arc centres their
     radius; tangent points that sit square off an arc centre (along a plan
     axis) are left out.  Returns [(K, kid, (E, N), note, label_dir)]."""
@@ -861,7 +861,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
                 'Sleeves 2 sizes up, sealed; none through the thickened slab but the '
                 'feeder sweep (EOR).']),
             ('LAYOUT', [
-                'E / N from K22 (office SW block corner), north up; K12-K14 (S2) // '
+                'E / N from K21 (office SW block corner), north up; K11-K13 (S2) // '
                 'the S property line (C-101). Radii to the block face; tangent points '
                 'square off the arc centres. First pass: the EOR confirms sizes, '
                 'reinforcing, connections and seals.'])])

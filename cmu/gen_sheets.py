@@ -786,9 +786,10 @@ def wh_panel_facts():
     wh = next(f for f in d.FIXTURES if f['kind'] == 'wh')
     cx, front = wh['at'][1], wh['at'][2] - wh['d'] / 2
     x0, x1 = (p.pts[0][0] + s for s in p.panel)
+    sx = min(max(cx, x0 + d.WH_SPACE / 2), x1 - d.WH_SPACE / 2)    # space centre, in the opening
     return dict(open=(x0, x1), front=front, cx=cx, heater=wh,
                 y=(p.pts[0][1] - p.t / 2, p.pts[0][1] + p.t / 2),
-                space=(cx - d.WH_SPACE / 2, front - d.WH_SPACE, cx + d.WH_SPACE / 2, front),
+                space=(sx - d.WH_SPACE / 2, front - d.WH_SPACE, sx + d.WH_SPACE / 2, front),
                 range_n=d.KIT_RANGE_S + d.RANGE['w'] / 2)
 
 
@@ -821,22 +822,21 @@ def wh_panel_det(m: Model):
             ((30, H + 0.75), 81, ['2x6 header, flat, on the jambs']),
             ((X1 - e, 66), 69, ['1/2" plywood panel (dashed), kitchen', 'side only: one piece, screwed to the',
                                 'jambs + header, not glued or caulked;', '1x4 stiffeners on its back']),
-            (((b + X1) / 2, 40), 41, ['jamb each side: 5/4 x 6 (1" net)', 'board anchored to the bare block,',
-                                      'no skim behind it; 2x studs would', 'leave under 30"']),
+            (((b + X1) / 2, 40), 41, ['jamb each side: 2x6 stud anchored', 'to the bare block, no skim behind it']),
             ((b - 5, 0), 10, ['NO SILL PLATE: slab and floor finish', 'run through level'])):
         det.leader(p, (tx, z), lines[0])
         for i, t_ in enumerate(lines[1:]):
             det.text((tx + 1.0, z - 4.6 * (i + 1) - 1.2), t_, 8, fill='#333')
     det.text((X0 - 7.6, Z + 3), 'FROM THE KITCHEN, PANEL OFF', 8, weight='bold')
     # plan, y shifted under the elevation
-    top = 357.0
+    top = d.WH_N - 7.0
     o = -14.0 - top
     Y = lambda y: y + o
     w0, w1 = f['y']
     r1 = f['range_n']
     lo = r1 - 5.0
     det.rect(X0 - 7.625, Y(lo), X0, Y(top), fill='#e4e4e4', stroke='#555', sw=0.6)
-    det.poly([(X1, Y(w0 + d.INT_SKIM)), (X1 + 7.625, Y(w0 + d.INT_SKIM)), (X1 + 7.625, Y(344)), (X1, Y(344))],
+    det.poly([(X1, Y(w0 + d.INT_SKIM)), (X1 + 7.625, Y(w0 + d.INT_SKIM)), (X1 + 7.625, Y(top)), (X1, Y(top))],
              fill='#e4e4e4', stroke='#555', sw=0.6)
     for x0, x1 in ((X0, a), (b, X1)):
         det.rect(x0, Y(w0 + d.PLY_T), x1, Y(w1), fill=WOOD, stroke=EDGE, sw=0.8)
@@ -851,8 +851,8 @@ def wh_panel_det(m: Model):
     det.poly([(f['cx'] + R * math.cos(math.pi * i / 24), Y(cy + R * math.sin(math.pi * i / 24)))
               for i in range(48)], fill='#fff', stroke='#000', sw=1.0)
     det.text((f['cx'], Y(cy) - 1.5), f'WH {fin(2 * R)}', 8, anchor='middle')
-    det.text((f['cx'], Y(sy0 + 9)), f'{d.WH_SPACE:g}" x {d.WH_SPACE:g}"', 8, anchor='middle', weight='bold', fill='#2e7d32')
-    det.text((f['cx'], Y(sy0 + 4.2)), 'working space', 8, anchor='middle', fill='#2e7d32')
+    det.text(((sx0 + sx1) / 2, Y(sy0 + 9)), f'{d.WH_SPACE:g}" x {d.WH_SPACE:g}"', 8, anchor='middle', weight='bold', fill='#2e7d32')
+    det.text(((sx0 + sx1) / 2, Y(sy0 + 4.2)), 'working space', 8, anchor='middle', fill='#2e7d32')
     det.dim((X0, Y(r1)), (X0, Y(f['front'])), (-11, 0), fin(f['front'] - r1))
     for p, z, lines in (
             ((f['cx'] + 6, Y(f['front'] + 1.8)), Y(350), ['heater: controls face the kitchen;', 'choose 22" dia. or less, or re-check']),
@@ -2942,8 +2942,8 @@ CIRCUITS = [
 KITCHEN_COUNTER = [
     (('run', 'W', d.KIT_DW_S - 6.5), '2'),              # W counter, S of the sink (over DW)
     (('run', 'W', d.KIT_SST_S), '4'),             # over the SS work table
-    (('run', 'N', 8), '6'),                   # W1 counter, W end
-    (('run', 'N', 88), '2'),                  # W1 counter, E end (18" poured pier)
+    (('run', 'N', 56 - d.N_X0), '6'),                   # W1 counter, W end
+    (('run', 'N', 136 - d.N_X0), '2'),                  # W1 counter, E end (18" poured pier)
     (('part', 'P-KIT-S', 100, 'L'), '4'),     # cabinet counter on the laundry wall
     (('part', 'P-KIT-S', 140, 'L'), '6'),
 ]
@@ -3016,14 +3016,14 @@ MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     (('run', 'W', d.KIT_RANGE_S), '1-3', '240'),
     *[(w, 'K-' + 'ABC'[('2', '4', '6').index(c)], '') for w, c in KITCHEN_COUNTER],
     (('part', 'P-KIT-S', 212, 'L'), '27', ''),   # living face, beside J5 (Dec 20 (31))
-    (('run', 'N', 128), '16', ''), (('run', 'B', 8), '16', ''),
+    (('run', 'N', 176 - d.N_X0), '16', ''), (('run', 'B', 8), '16', ''),
     (('run', 'E', 105), '16', ''), (('part', 'P-LV-BR', 120, 'L'), '16', ''),
     *[(w, c, RECEPT_KIND.get((w[1], w[2]), '')) for w, c in BEDROOM_RECEPT],
     (('run', 'S2', 64), '24', ''),
     (('run', 'BD', d.MB_LAV_S + 17), '14', ''),
-    (('ext', 'N', 152 - 6, 3), '26', ''),
+    (('ext', 'N', 200 - d.N_X0 - 6, 3), '26', ''),
     (('ext', 'OE', 8, 3), '26', ''),
-    (('run', 'WR', 12), '5-7', '240'),       # flush in the block: P-WH is the access panel
+    (('run', 'WR', d.WH_N - 332), '5-7', '240'),       # flush in the block: P-WH is the access panel
 ]
 # smoke / CO alarms (E-103), all wall-mounted high (top 4"-12" below the
 # ceiling, within 36" of its high side): bedroom and office on their frame
@@ -3037,7 +3037,7 @@ ALARM_DIA = 5.5                     # typical hardwired alarm
 OFFICE_ALARM_S = (d.OFFICE_HEAD_S - d.OFFICE_HEAD_W / 2 - ALARM_HEAD_CLEAR - ALARM_DIA / 2)
 MEP_ALARMS = [(('part', 'P-LV-BR', 95, 'R'), 'S'),
               (('part', 'P-OFF-N', OFFICE_ALARM_S, 'R'), 'S'),   # office: frame wall, W end
-              (('run', 'N', 144), 'S/CO')]
+              (('run', 'N', 192 - d.N_X0), 'S/CO')]
 PANEL_S = 153.3 - d.DAYBED_W - 15          # P-LV-BR, living face
 SVC_OFF = 14.0                             # under-slab conduit: off the P-LV-BR centreline,
                                            # clear of its 16" thickened-slab footing
@@ -3810,7 +3810,7 @@ def write_lighting(m: Model, doc, sheet_of):
             for n_, L_, z0, z1 in rows]
     env = d.INSUL_T + d.STUCCO_T
     walls = [(where(m, spec, 1), tag) for spec, tag in WALL_LIGHTS] + \
-            [((m.pt('N', 96 - 10, -env - 1), (0, 1)), 'Xd'),
+            [((m.pt('N', 144 - d.N_X0 - 10, -env - 1), (0, 1)), 'Xd'),
              ((m.pt('OE', 88 - 40 - 32 - 8, -env - 1), (1, 0)), 'Xg')]
     for (p, n), tag in walls:
         u = (n[1], -n[0])
@@ -3824,7 +3824,7 @@ def write_lighting(m: Model, doc, sheet_of):
                     add(add(p, u, -4), n, 3)], fill='#fff6d8', stroke='#7a5200', sw=1.4)
         v.text(add(p, n, 10), tag, size=PX8, fill='#7a5200', weight='bold', dy=4, halo=True)
     # switches: (where, label)
-    sw = [(('run', 'N', 84), '$3a $3b $d HW'), (('part', 'P-KIT-S', SW_D4_S, 'L'), '$3a $3b'),
+    sw = [(('run', 'N', 132 - d.N_X0), '$3a $3b $d HW'), (('part', 'P-KIT-S', SW_D4_S, 'L'), '$3a $3b'),
           (('part', 'P-HB-E', 26, 'R'), '$e $p $q'), (('part', 'P-OFF-N', SW_D3_S, 'R'), '$f $n $g'),
           (('part', 'P-KIT-S', SW_D4_S, 'R'), '$h'),
           (('part', 'P-KIT-S', d.HB_DOOR[1] + d.DOOR_RO_EXTRA / 2 + 5, 'R'), '$i $m'),

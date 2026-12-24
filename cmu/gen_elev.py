@@ -571,11 +571,11 @@ def draw_oe_detail(sh: Sheet, m: Model, ox, oy):
         sh.line([(X(sb) - 10, Y(z)), (X(sa) + 6, Y(z))], stroke='#888', sw=0.4,
                 extra='stroke-dasharray="2 2"')
         sh.text(X(sa) + 8, Y(z) + 3, lbl, size=7, fill='#555')
-    sh.text(X(sa), oy + 12, 'N (K20) ->', size=7, anchor='end', fill='#555')
-    sh.text(X(sb), oy + 12, '<- S (K21)', size=7, fill='#555')
+    sh.text(X(sa), oy + 12, 'N (K19) ->', size=7, anchor='end', fill='#555')
+    sh.text(X(sb), oy + 12, '<- S (K20)', size=7, fill='#555')
     sh.text(X(sb), oy + 30, 'OFFICE EAST WALL (OE) from the notch', size=11,
             weight='bold')
-    sh.text(X(sb), oy + 42, '1/4" = 1\'-0"; S end on the left, N end (K20) on '
+    sh.text(X(sb), oy + 42, '1/4" = 1\'-0"; S end on the left, N end (K19) on '
             'the right', size=8, fill='#444')
 
 

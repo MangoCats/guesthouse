@@ -130,7 +130,7 @@ heights are taken at the exterior block face.
 - **Roof edge** (`gen_cmu.roof_outline`): 12" past the stucco face, with two
   exceptions:
   - N: a straight edge 12" beyond B, running straight across N from the W
-    rake (a square NW corner over the A1 bulb) to K9.
+    rake (over the WH alcove's NW corner) to K8.
   - S: the S-wall eave runs straight east until it meets the BD eave line,
     so the notch is roofed over.
 

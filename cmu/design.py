@@ -103,7 +103,7 @@ ROOF_STRAIGHT = [('W', 'B'), ('BD', 'S')]
 ROOF_SHARP = True       # eave corners over the curved walls: straight edges
                         # run on to a sharp corner (no rounded eaves)
 # plan run labels moved further out (in) where the roof edge runs close
-RUN_LABEL_SHIFT = {'S': 6, 'BD': 17}
+RUN_LABEL_SHIFT = {'S': 6, 'BD': 17, 'WN': 10}
 # sharp CIP corner labels: centre this far back from the block run's end (default 26)
 CIP_LABEL_BACK = {'C_A7': 42}       # clear of the notch room name
 
@@ -166,17 +166,28 @@ NEC_CIP = NE_LEN + A7_T - NE_BLOCK                   # 4.89" NE leg at A7
 # head joint in both exactly 3/8"; NE, E, S2 and the footprint W of OE stay put
 OE_X = 136.0 - 0.375
 
+# HPWH option 1 (Dec 24, owner): the water heater alcove is square block, not
+# an R24 CIP curve, and 8" wider to the E.  Its N face stays on the old curve's
+# top (y 368, the line of B).  N_X0: plan x of N's start; things on N are placed
+# at plan x - N_X0, so they stay put.
+WH_N = fi(30, 8)              # y of the alcove's N face: 46 modules
+N_X0 = 56.0                   # was 48
+
 CHAIN = [
-    Line('W', fi(28, 8), 'West wall (office / laundry / kitchen)'),
-    Arc('A1', 24, 180, 'R', 'Water-heater bulb'),
-    Line('WR', fi(1, 4), 'WH bulb return (block)',
-         change='new: replaces the R16 curve K3-K5 with a square block corner'),
-    # C_NW and C_NB reversed: N's C1 / C2 layouts swapped (WR and NB, whose
-    # other ends are CIP arcs, swap with it)
-    Corner('C_NW', 'L', name='WH bulb / north wall inside corner', flip=True),
-    Line('N', fi(12, 8), 'North wall (W1 + front door D1)',
-         change='10\'-10" -> 12\'-8" (19 modules): starts at the new square '
-                'corner; +6" for the 4\'-0" D1'),
+    Line('W', WH_N, 'West wall (office / laundry / kitchen / WH alcove)',
+         change='HPWH option 1: 28\'-8" -> 30\'-8", replaces the A1 curve'),
+    Corner('C_WHW', 'R', name='WH alcove NW corner', flip=True),
+    Line('WN', N_X0, 'WH alcove north wall (block)',
+         change='HPWH option 1: replaces the A1 R24 curve; 4\'-0" -> 4\'-8" (8" E)'),
+    Corner('C_WHE', 'R', name='WH alcove NE corner', flip=True),
+    Line('WR', WH_N - 328.0, 'WH alcove east return (block)',
+         change='HPWH option 1: 8" E; 1\'-4" -> 3\'-4"'),
+    # corner flips chosen for the bond: W, WN, WR and N lay with no cut block
+    # and no stacked joint, WN and WR all full blocks
+    Corner('C_NW', 'L', name='WH alcove / north wall inside corner', flip=False),
+    Line('N', 200.0 - N_X0, 'North wall (W1 + front door D1)',
+         change='HPWH option 1: 12\'-8" -> 12\'-0" (18 modules), the alcove takes 8" at its '
+                'W end; W1, D1 and HW1-HW3 unmoved'),
     Corner('C_NB', 'L', name='North wall / NE bump inside corner', flip=True),
     Line('NB', fi(1, 4), 'NE bump west return (block)',
          change='new: replaces the R16 curve K5-K7 with a square block corner'),
@@ -234,7 +245,7 @@ STAKE_REF = 'C_SE'
 # or 'ARC@heading' (tangent to the arc where the clockwise walk has that
 # heading).  (id, description, ref_a, ref_b)
 CORNER_STAKES = [
-    ('ST1', 'NW: west wall x top of WH bulb', 'W', 'A1@0'),
+    ('ST1', 'NW: WH alcove NW corner', 'W', 'WN'),
     ('ST2', 'NE: bump flat x east wall', 'B', 'E'),
     ('ST3', 'SE: east wall x south-east wall (bedroom)', 'E', 'S2'),
     ('ST4', 'master bath S: SE wall x bath diagonal', 'S2', 'BD'),
@@ -264,11 +275,11 @@ OPENINGS = [
             sill=48, head=80, label='W3 kitchen',
             change='RO 3\'-0" -> 3\'-4"; 16" N (Dec 24), centred on the sink: '
                    '12\'-8" above office window'),
-    Opening('W1', 'N', 'start', fi(1, 4), fi(5, 4), sill=40, head=80, label='W1',
+    Opening('W1', 'N', 'start', 64 - N_X0, fi(5, 4), sill=40, head=80, label='W1',
             note='24" deep counter, top @ 42" AFF, 2" inside interior face',
             change='RO sill 40" AFF; add counter; 8" west (16" pier to D1); '
                    '6\'-0" -> 5\'-4": 8" more wall on the west side'),
-    Opening('D1', 'N', 'start', fi(8, 0), fi(4, 0), kind='door', sill=0, head=80,
+    Opening('D1', 'N', 'start', 144 - N_X0, fi(4, 0), kind='door', sill=0, head=80,
             label='D1 entry', hand='LH', swing='in', leaf=fi(3, 6),
             cast=(2.0, 1.5), pier=(fi(1, 4), 0.0),
             note='4\'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east '
@@ -301,11 +312,11 @@ OPENINGS = [
     # head just below the tie beam (the beam is their lintel).  Three evenly
     # spaced (48" centers) and centered on N (HW4, on W, dropped Dec 24).
     # Jambs on the 8" module.
-    Opening('HW1', 'N', 'start', fi(1, 4), fi(2, 0), high=24, label='HW1 high',
+    Opening('HW1', 'N', 'start', 64 - N_X0, fi(2, 0), high=24, label='HW1 high',
             change='new: high window'),
-    Opening('HW2', 'N', 'start', fi(5, 4), fi(2, 0), high=24, label='HW2 high',
+    Opening('HW2', 'N', 'start', 112 - N_X0, fi(2, 0), high=24, label='HW2 high',
             change='new: high window'),
-    Opening('HW3', 'N', 'start', fi(9, 4), fi(2, 0), high=24, label='HW3 high',
+    Opening('HW3', 'N', 'start', 160 - N_X0, fi(2, 0), high=24, label='HW3 high',
             change='new: high window'),
     # ERV wall penetrations: duct size and exact positions TBD
     Opening('ERV-IN', 'E', 'end', 20, 6, kind='penetration',
@@ -347,9 +358,9 @@ WALL_ITEMS = [
                   'box\'s E part (the closet depth dimension crosses its W part); Panasonic '
                   'FV-11ES1, 38 x 15 (basis of design), named in the M-101 notes',
              change='new'),
-    WallItem('CTR', 'N', 'start', fi(1, 4), fi(5, 4), -14, WALL_T + 2,
+    WallItem('CTR', 'N', 'start', 64 - N_X0, fi(5, 4), -14, WALL_T + 2,
              label='W1 counter 24" deep @ 42"',
-             change='new; follows W1 (5\'-4" from 1\'-4")'),
+             change='new; follows W1'),
     WallItem('SHWR', 'NE', 'end', 3 + 16, 18, -8, -2, label='ext. shower',   # 16" S (Dec 24)
              lbl_at=(-8, -22)),                  # out in the notch, S of the NE dim
 ]
@@ -429,9 +440,10 @@ KIT_E = LV_P0[0] - LV_U[1] * T6 / 2 + LV_U[0] * _lam
 MB_X = NE_IN + INT_SKIM - T6 / 2
 # Water heater access (Dec 24, owner): the opening in P-WH is >= 30" clear, to the
 # floor, no sill plate, so the 30" x 30" working space in front of the heater runs
-# through the wall.  1" net jamb boards on the bare block: 2x studs leave 29-3/4".
-WH_E_IN = 48.0 - WALL_T       # inside block face of WR (x)
-WH_JAMB = 1.0                 # 5/4 board
+# through the wall.  With the wider alcove (HPWH option 1) ordinary 2x6 jamb studs
+# on the bare block leave 37-3/4".
+WH_E_IN = N_X0 - WALL_T       # inside block face of WR (x)
+WH_JAMB = 1.5                 # 2x6 stud
 WH_PANEL_H = 84.0             # underside of the header
 WH_SPACE = 30.0               # working space, square (M1305.1, FBC-P 502.5)
 # Partitions butting another partition end on its finish (plywood) face.
@@ -544,7 +556,7 @@ ROOMS = [
     Room('OFFICE', 64, 52, d_at=DIM_X_W), Room('LAUNDRY', 68, 128, d_at=DIM_X_W),
     Room('HALF BATH', 178, 128, d_at=137),
     Room('KITCHEN', 66, 236, dims='d', d_at=DIM_X_W), Room('LIVING', 256, 290, d_at=226.25, w_at=250.42), Room('BEDROOM', 309.1, 131.3, 30, d_at=DIM_30_E, w_at=DIM_30_N),
-    Room('CLOSET', 378.35, 43.64, 30, dims='d', d_at=DIM_30_E, rot=True), Room('MASTER BATH', 255, 31, dims=''), Room('WH', 24, 340),
+    Room('CLOSET', 378.35, 43.64, 30, dims='d', d_at=DIM_30_E, rot=True), Room('MASTER BATH', 255, 31, dims=''), Room('WH', 24, 340, d_at=40),
     Room('(ext. notch)', 172, 22),
 ]
 
