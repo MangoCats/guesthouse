@@ -25,7 +25,7 @@ Blocks are actual 7 5/8" x 7 5/8" x 15 5/8" with 3/8" joints on the 8" module. "
 | WR | WH alcove east return (block) | 4'-0" | 6.000 | 3/0/0 | 3/0/0 | - | 3/8" | HPWH option 1: 8" E; 1'-4" -> 3'-4" -> 4'-0" |
 | N | North wall (W1 + front door D1) | 12'-0" | 18.000 | 0/2/0 | 2/0/0 | - | 3/8" | HPWH option 1: 12'-8" -> 12'-0" (18 modules), the alcove takes 8" at its W end; W1, D1 and HW1-HW3 unmoved |
 | NB | NE bump west return (block) | 4'-0" | 6.000 | 3/0/0 | 3/0/0 | - | 3/8" | replaces the R16 curve K5-K7 with a square block corner; 1'-4" -> 3'-4": the A4 R24 curve is a square block corner too; -> 4'-0" (B 8" N) |
-| B | NE bump flat (block; round window RW1 above) | 6'-8" | 10.000 | 5/0/0 | 4/1/0 | - | 3/8" | PDF 3'-10 1/16" CIP -> 4'-8" CMU -> 6'-8" (10 modules) from the square corner to the sharp CIP corner; 8" N; RW1 at the same plan x |
+| B | NE bump flat (block; round window RW1 above) | 6'-8" | 10.000 | 5/0/0 | 4/1/0 | - | 3/8" | PDF 3'-10 1/16" CIP -> 4'-8" CMU -> 6'-8" (10 modules) from the square corner to the sharp CIP corner; 8" N; RW1 centred to the nearest block |
 | BC | B CIP leg at the NE bump / east wall corner | 0'-9 1/4" | 1.155 | CIP | CIP | - | 3/8" | new: A5 R24 curve -> sharp CIP corner |
 | EC | E CIP leg at the NE bump / east wall corner | 0'-7 1/8" | 0.887 | CIP | CIP | - | 3/8" | new: A5 R24 curve -> sharp CIP corner (E block +16") |
 | E | East wall (living / bedroom) | 28'-8" | 43.000 | 11/3/0 | 11/2/0 | - | 3/8" |  |
@@ -50,7 +50,7 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 | W3-K | W | W3 kitchen | 40 3/8" | 40 3/8" | 18'-7 13/16" - 22'-0 3/16" | 48 | 80.0 | RO 3'-0" -> 3'-4"; 16" N (Dec 24), centred on the sink: 12'-8" above office window |  |
 | W1 | N | W1 | 64" | 64" | 0'-8" - 6'-0" | 40 | 80.0 | RO sill 40" AFF; add counter; 8" west (16" pier to D1); 6'-0" -> 5'-4": 8" more wall on the west side | 24" deep counter, top @ 42" AFF, 2" inside interior face |
 | D1 | N | D1 entry | 48" | 44 1/2" (cast jambs 2" + 1.5") | 7'-4" - 11'-4" | 0 | 82.5 | 3'-6" RO -> 4'-0" masonry / 3'-8 1/2" RO, cast jambs; 18" poured pier W1 / D1 (same ROs) | 4'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east (hinge side, hinges on the pour face) -> 44.5" RO for a 42" door; the 16" block pier to W1 and the 2" west pour are one 18" poured pier (W1 RO to D1 RO); insulation and stucco run across the pours |
-| RW1 | B | 24" round fixed | 24" | 24" | 3'-4" - 5'-4" | 120.0 | 144.0 | new | centred at plan x 252 (unmoved); high: top ~12-16" below interior ceiling; block wall now: opening + support detailed at its elevation |
+| RW1 | B | 24" round fixed | 24" | 24" | 2'-8" - 4'-8" | 120.0 | 144.0 | new | on the block module nearest the middle of B; high: top ~12-16" below interior ceiling; block wall now: opening + support detailed at its elevation |
 | W2-BR | E | W2 bedroom | 72 3/8" | 72 3/8" | 15'-11 13/16" - 22'-0 3/16" | 24 | 80.0 | 6'-9" -> 6'-8" from S block face |  |
 | W2-LV | E | W2 living | 72 3/8" | 72 3/8" | 2'-7 13/16" - 8'-8 3/16" | 24 | 80.0 | 8'-0 1/2" -> 7'-4" from bedroom window |  |
 | W3-MB | BD | W3 master bath | 32 3/8" | 32 3/8" | 0'-7 13/16" - 3'-4 3/16" | 40 | 80.0 | RO 3'-0" -> 2'-8"; 56" block to the N corner, 8" block to the S corner (both sharp CIP) |  |

@@ -208,7 +208,10 @@ def test_bath_wall_rework():
     outline, E exactly on module."""
     m = Model(design)
     assert m.by_id['B'].mat == 'CMU' and m.lengths['B'] == 80
-    assert m.pt('B', sum(m.op_s['RW1']) / 2) == pytest.approx((252, 376))
+    j0, j1 = m.op_s['RW1']                      # round window: jambs on the 8" module,
+    mid = (m.lengths['B'] + m.lengths['BC']) / 2  # no module position nearer the middle
+    assert j0 % 8 == 0 and j1 - j0 == 24 and abs((j0 + j1) / 2 - mid) < 4
+    assert m.pt('B', (j0 + j1) / 2) == pytest.approx((244, 376))
     assert m.lengths['E'] == pytest.approx(344, abs=1e-9)
     assert m.lengths['S2'] == pytest.approx(192 + design.A6_BLOCK, abs=1e-9)   # +8" into the sharp corner
     assert m.lengths['N'] == 144 and m.lengths['WN'] == 56 and m.lengths['WR'] == 48
@@ -740,7 +743,7 @@ def test_living_wall_junction_and_dims_dec17c():
     ex = gen_cmu.extra_dims(m)
     (a, b, h), (c, e, h2) = ex[3], ex[4]
     g = m.geo['B']
-    assert a == pytest.approx((252, g['p0'][1] - m.t_in))       # under RW1
+    assert a == pytest.approx((252, g['p0'][1] - m.t_in))       # the dimension's place on B
     assert gen_cmu.seg_dist(b, *lv.pts) == pytest.approx(lv.t / 2)
     uE = m.geo['E']['u']                                # parallel to E
     dd = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))

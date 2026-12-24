@@ -88,7 +88,8 @@ inside 3'-4 1/4" x 3'-5 1/2". Numbers in the two sections above are before this 
   of WN and B and 8" over the high windows. 1'-2" of roof past it. Pour it with the
   tie beam. **EOR:** size, bars (top bars lapped into WN and B), uplift anchors.
   Finish as modelled: foam + stucco on the N face, stucco only on the soffit and back.
-- RW1 kept its plan x: now 7 3/8" E of the middle of B's outside face. The living cove
+- RW1 is on the block module nearest the middle of B (76): 2'-8" from the square corner to
+  its W edge, centre 5/8" W of the middle of the outside face, 2 1/4" W inside. The living cove
   stops about 1'-8 1/2" short of the inside corner. Living receptacles: 14'-8" apart.
 
 ### Water heater access

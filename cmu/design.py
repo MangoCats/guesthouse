@@ -214,7 +214,7 @@ CHAIN = [
     # B: 5'-3 3/4" CIP flat in the PDF, then 4'-8" of CMU between the curves
     Line('B', B_BLOCK, 'NE bump flat (block; round window RW1 above)',
          change='PDF 3\'-10 1/16" CIP -> 4\'-8" CMU -> 6\'-8" (10 modules) from the '
-                'square corner to the sharp CIP corner; 8" N; RW1 at the same plan x'),
+                'square corner to the sharp CIP corner; 8" N; RW1 centred to the nearest block'),
     Line('BC', BC_CIP, 'B CIP leg at the NE bump / east wall corner', mat='CIP',
          change='new: A5 R24 curve -> sharp CIP corner'),
     Corner('C_A5', 'R', angle=60.0, name='NE bump / east wall corner (CIP, sharp)'),
@@ -309,9 +309,9 @@ OPENINGS = [
                  'across the pours',
             change='3\'-6" RO -> 4\'-0" masonry / 3\'-8 1/2" RO, cast jambs; '
                    '18" poured pier W1 / D1 (same ROs)'),
-    Opening('RW1', 'B', 'start', 240 - B_X0, 24, kind='round', label='24" round fixed',
+    Opening('RW1', 'B', 'start', blk(4), 24, kind='round', label='24" round fixed',
             high=24,
-            note='centred at plan x 252 (unmoved); high: top ~12-16" below interior ceiling; '
+            note='on the block module nearest the middle of B; high: top ~12-16" below interior ceiling; '
                  'block wall now: opening + support detailed at its elevation',
             change='new'),
     Opening('W2-BR', 'E', 'end', fi(6, 8), fi(6, 0), sill=24, head=80,
@@ -560,13 +560,13 @@ EXTRA_DIMS = [
     dict(part=('P-MB-N', 1), parallel='E',
          to='S2'),                # master bath depth: middle of N wall -> S2 inside
     dict(run='B', s=252 - B_X0, face='in', parallel='E',
-         to=('P-LV-BR', 0)),      # B inside, under RW1's centre -> living / bedroom wall
+         to=('P-LV-BR', 0)),      # from B's inside face at plan x 252 -> living / bedroom wall
     dict(span=(217, 128), heading=90),    # master bath N wall -> half bath / living
                                           # wall, mid of the N wall's half bath face
 ]
 
 DIM_X_W = 93.89       # office / laundry / kitchen N-S dimensions line up here
-# living (B under RW1, parallel to E), bedroom and closet depth dimensions on
+# living (from B, parallel to E), bedroom and closet depth dimensions on
 # one line: its coordinate along the 30 deg room axis (from (252, WH_N - WALL_T))
 DIM_30_E = 252 * math.cos(math.radians(30)) + (WH_N - WALL_T - INT_SKIM) * math.sin(math.radians(30))
 # bedroom width on the same line as the master bath width (the BD / NE corner's
