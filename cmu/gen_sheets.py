@@ -592,7 +592,6 @@ WINDOWS = {   # mark: (location, type / operation, notes)
     'HW1': ('Kitchen, N wall, high', 'Awning, motorized', 'tie beam is the lintel'),
     'HW2': ('Living, N wall, high', 'Awning, motorized', 'tie beam is the lintel'),
     'HW3': ('Living, N wall, high', 'Awning, motorized', 'tie beam is the lintel'),
-    'HW4': ('Kitchen, W wall, high', 'Awning, motorized', 'tie beam is the lintel'),
     'RW1': ('Living, NE bump, high', 'Fixed round (special)',
             'opening + support at its elevation'),
     'D1': ('Living, N: ENTRY', 'FG prehung, 42" slab, LH in',
@@ -645,7 +644,7 @@ def schedule_rows(m: Model):
             lint[o] = f'{bl["id"]} (TB)'
     rows = []
     order = ['W3-OW', 'W3-K', 'W1', 'W2-BR', 'W2-LV', 'W3-MB', 'HW1', 'HW2', 'HW3',
-             'HW4', 'RW1', 'D1', 'D2-OE']
+             'RW1', 'D1', 'D2-OE']
     ops = {o.id: o for o in m.openings}
     for k in order:
         o = ops[k]
@@ -750,7 +749,7 @@ def write_schedule(m: Model, doc, sheet_of):
         det.text((x + W / 2, y0 - 29), f'x {fmt_fi(H)}', 8, anchor='middle')
         x += max(W, 34) + 22
     rem = [f'{k}: {WINDOWS[k][2]}' for k, *_r in rows if not k.startswith('HW')]
-    rem.insert(6, 'HW1-HW4: awning, motorized (low-voltage operator, remote + wall '
+    rem.insert(6, 'HW1-HW3: awning, motorized (low-voltage operator, remote + wall '
                   'control, rain sensor closes them); the tie beam (TB) is the lintel')
     # a jamb whose only block is set flush with an inside corner face has no
     # head joint to take the 3/16" in alternate courses: that MO is narrower
@@ -2011,7 +2010,7 @@ def write_dwv(m: Model, doc, sheet_of):
         ('VENTS', [
             '2" VTRs in frame walls only: V1 MB WC; V2 shower arm, HB WC joins at its end '
             '(wet vent, 912); V3 washer + HB lav (common, 908). AAVs (918) at the kitchen '
-            'sink (VTR there < 10\' from HW4) and MB lav (CMU pier).',
+            'sink (VTR there < 10\' from HW1) and MB lav (CMU pier).',
             'VTRs 6" above the roof, V1 12" (W3-MB, 903.5); > 10\' from the ERV intake.']),
         ('CLEANOUTS + TEST', [
             'CO-1 at the sewer junction; CO-2, CO-3 in the floor, flush brass, none in the '
@@ -3569,7 +3568,7 @@ def strip_runs(m: Model):
     s_wh = d.N_IN - d.INT_SKIM - W['p0'][1]
     v0, v1 = m.op_s['RANGE-VENT']
     zw = lambda s: m.tie_top(m.pt('W', s, m.t_in)) - STRIP_DROP
-    # kitchen W: one gap, at the range-hood sleeve (the strip passes over HW4)
+    # kitchen W: one gap, at the range-hood sleeve
     runs = [('KITCHEN W', 'W', s_n, v0 - STRIP_GAP, zw),
             ('KITCHEN W', 'W', v1 + STRIP_GAP, s_wh, zw)]
     # living: E wall from the A5 tangent to the living face of P-LV-BR
@@ -3797,8 +3796,7 @@ def write_lighting(m: Model, doc, sheet_of):
             f'below the ceiling, following the 2:12 roof, in an aluminum channel on a '
             f'{fin(LEDGE)} ledge or a cove box.',
             f'Kitchen strip: one gap, {fin(STRIP_GAP)} each side of the range-hood '
-            'sleeve (it would cross the duct); it runs on over HW4 (2-1/2" to 6-1/2" '
-            'above its head, ledge anchored to the tie beam). The living cove box on '
+            'sleeve (it would cross the duct). The living cove box on '
             'P-LV-BR and the kitchen cove on P-KIT-S (W to P-HALL-E) house the line '
             'sets (M-102); the kitchen W and P-KIT-S coves also carry the water lines '
             '(P-101). Strips cross over the door heads.',

@@ -50,7 +50,7 @@ every corner-to-corner run is short.
   the two OE corners. **Done 2026-12-20; see "Office east wall 3/8" west" below.**
 
 **2. Masonry openings** (cmu_report.md, "MO actual"):
-- Nominal + 3/8": W3-OW, W3-K, W2-BR, W2-LV, W3-MB, HW2, HW4.
+- Nominal + 3/8": W3-OW, W3-K, W2-BR, W2-LV, W3-MB, HW2.
 - Nominal + 3/16" (one jamb block right at a corner): D2-OE, HW1, HW3.
 - Nominal: W1 (corner side + D1 pier), D1 (poured), RW1 (round).
 - A-601 (rough opening and unit sizes) now follows these, so direct-mounted

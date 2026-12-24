@@ -56,22 +56,24 @@ operable W3-K. Then HW4, directly above the range, became an operable
 (motorized) awning. FBC-R M1504.3 wants 3 ft from both.
 
 Between W3-K (s ≤ 248, head 80") and HW4 (s ≥ 280, sill 104") there are only
-32" of wall, so no vent height at s 258–264 can clear both. **As drawn now:**
+32" of wall, so no vent height at s 258–264 can clear both. 
+**Since 2026-12-24** HW4 is gone and W3-K is at s 224–264, so the reason for
+the jog is gone too: a vent straight behind the range (s about 282, course 15,
+112"–120" AFF, in plain block) is 3 ft from W3-K. Not drawn yet.
+
+**As drawn now:**
 the vent sits at **s 236–242, course 16 (120"–128" AFF)**:
 
-- 38" from HW4's S jamb;
-- 41" above W3-K's head.
+- 41" above W3-K's head (the window is now partly below it).
 
 The block tops out at 120" there, so the vent is a 6" sleeve cast in the tie
 beam (EOR to approve the sleeve). The hood duct rises behind the range and
-jogs 3'-7 1/2" S to the sleeve (range moved N, 2026-12-24). HW4 is now right
-above the range, so the jog has to be below its 104" sill.
+jogs 3'-7 1/2" S to the sleeve (range moved N, 2026-12-24).
 
 Alternatives if the sleeve is not wanted:
 
 - a listed ductless hood plus ERV kitchen exhaust (M1503.1 exception);
-- a roof jack (needs an Innova detail);
-- making HW4 fixed again, then the vent can go at s 258–264, course 15.
+- a roof jack (needs an Innova detail).
 
 ## Three mini-split systems with the ODUs on the E wall
 *From: Answers to the 2026-12-19 follow-up questions*

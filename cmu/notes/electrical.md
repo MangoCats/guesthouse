@@ -181,8 +181,7 @@ Done on E-102 (revised 2026-12-19):
   b the living face of P-LV-BR, and the line-set cove box is on the living
   side. See the 2026-12-20 answers.)*
   - The kitchen strip has one gap, 2" each side of the range-hood sleeve
-    (the strip would cross the duct at about 10'-3"). It runs on over HW4,
-    2-1/2" to 6-1/2" above its head, the ledge anchored to the tie beam.
+    (the strip would cross the duct at about 10'-3").
   - The bedroom strip stops short of the bedroom mini-split head.
 - **No ceiling fixtures:** nothing cuts the SIP's MgO face. Every fixture is
   on an interior frame wall: Lc over the laundry-wall cabinet (replaced by

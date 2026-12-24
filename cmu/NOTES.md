@@ -65,7 +65,7 @@ undershelf and a 4" backsplash (made to width).
 The range stops at y 297.5. To service the heater, lift the table
 out, then unscrew the panel. That leaves the full 32" wall clear
 (floor: see above). The table is movable furniture, not permanent construction. The inspector may want to see that it is
-not fastened down. HW4's motorized awning sits above the table.
+not fastened down.
 
 Also route the T&P discharge and a drain pan (P2801.6) out of the bulb. A
 heat-pump water heater needs a large air volume or ducting. A resistance
@@ -214,8 +214,10 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   Frigidaire Gallery GCFI3060BF induction range (30" x 26", 28-1/2" with the
   handle, 240 V, 40 A minimum, anti-tip bracket); SS table 22". The maker of
   the sink lists +/- 1/2" on its length: measure it before setting the range.
-  The hood duct now jogs 3'-7-1/2" S to its sleeve and has to do it below HW4's
-  sill (104" AFF), since HW4 is right above the range (range vent still open).
+  The hood duct now jogs 3'-7-1/2" S to its sleeve (range vent still open).
+- HW4 (high window, W wall) dropped and W3-K moved 16" N, centred on the sink
+  (owner, 2026-12-24). With HW4 gone the range vent could go straight out
+  behind the range, in block (notes/mechanical.md).
 - Outdoor shower stays where it is (owner, 2026-12-24), 23-1/4" S of the pipe: its
   lines run 45 deg down the stucco, then plumb to the controls (44" above FF,
   so about 48" above a landing 4" below FF). Fixture still to be chosen.
@@ -245,7 +247,7 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
 - ERV: basis of design Panasonic FV-11ES1 (M-101); confirm or substitute,
   and balance at commissioning.
 - Range vent: design in flux, final configuration TBD. Drawn as a 6" sleeve
-  cast in the tie beam, 3' from W3-K and HW4 (A-201..A-205); alternatives in
+  cast in the tie beam, 3' from W3-K (A-201..A-205); alternatives in
   notes/mechanical.md. EOR if it stays in the tie beam.
 
 **Electrical and data**

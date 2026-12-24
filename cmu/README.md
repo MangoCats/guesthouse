@@ -148,11 +148,11 @@ heights are taken at the exterior block face.
   (`Model.cmu_top`).
 - **High windows** (`Opening.high`, from the "Elevation with high windows"
   sheet): 2'-0" squares HW1-HW3, evenly spaced on 48" centers and centered
-  on N, and HW4 on W at the kitchen's north end, plus the 24" round RW1 on
+  on N, plus the 24" round RW1 on
   B. Each head sits at the top of the block, so the tie beam is its lintel:
-  HW1-3 at 9'-4" to 11'-4", HW4 at 8'-8" to 10'-8", RW1 at 10'-0" to 12'-0".
+  HW1-3 at 9'-4" to 11'-4", RW1 at 10'-0" to 12'-0".
 - **High windows on the block module.** The square windows' jambs sit on the
-  8" module: N at 16/40, 64/88 and 112/136, and W at 280/304, all from the
+  8" module: N at 16/40, 64/88 and 112/136, all from the
   run start. The courses they pass through break at them with whole and
   half blocks only, in both bonds (`Model.course_pieces`). A jamb off the
   module raises a warning. The elevations draw the running-bond head joints

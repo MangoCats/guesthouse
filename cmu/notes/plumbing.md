@@ -164,7 +164,7 @@ Notes for the cove:
 - **HB-1** is at W s 27'-8", the middle of the first full 8" module whose
   inside face is entirely north of the WH wall's WH-room face. It is fed
   inside the WH room.
-- **Kitchen:** one H and one C drop just S of W3-K (s 17'-0"). Flex
+- **Kitchen:** one H and one C drop just S of W3-K (s 18'-4" since 2026-12-24). Flex
   connectors run along the wall to the sink, the DW (H) and the ice maker
   (C). The three separate drops are gone.
 
@@ -175,7 +175,7 @@ Notes for the cove:
   drainboard, 8-1/2" backsplash, 8" faucet centres, 1-1/2" basket drain, on
   its own legs (43" to the top of the splash).
 - **Layout** (W wall s, owner 2026-12-24, 1" between): counter over the DW
-  15'-10 1/2" to 18'-4 1/2", sink 18'-5 1/2" to 22'-2 1/2" (bowl under W3-K),
+  15'-10 1/2" to 18'-4 1/2", sink 18'-5 1/2" to 22'-2 1/2" (W3-K centred on it),
   range 22'-3 1/2" to 24'-9 1/2". The hood duct jogs 3'-7 1/2" S to the existing range-vent
   sleeve.
 - **Rim height:** 37" AFF working height (maker's FS series sheet); 43" to the
@@ -211,7 +211,7 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
     common vent (908).
 - **AAVs (ASSE 1051, FBC-P 918)** where no frame wall works:
   - Kitchen sink: a roof vent above the kitchen W wall would be within 10'
-    of HW4 (operable awning) and not 3' above it. AAV-K sits in the sink
+    of HW1 (operable awning; HW4 until it was dropped) and not 3' above it. AAV-K sits in the sink
     base on the riser over the drain tee, 4" above the trap arm (it was in a
     louvred wall box in the P-KIT-W furring until the drop moved off the
     footing, 2026-12-20 (28)).
@@ -236,7 +236,7 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
   off the NE / NT corner footing since 2026-12-20 (27) (2" hub 3" clear of
   its edge); check its depth against the footing's bearing plane.
 - **Open**: the plumber may prefer a second VTR over AAV-K (a vent rising
-  at or S of y = 150" in P-KIT-W clears HW4, but the 1-1/2" trap arm would
+  at or S of y = 150" in P-KIT-W clears the high windows, but the 1-1/2" trap arm would
   be about 6' long in a 2x4 furring wall). Building sewer size and inlet
   depth per the septic designer (4" assumed).
 

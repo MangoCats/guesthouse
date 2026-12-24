@@ -603,7 +603,7 @@ def notes(m: Model):
         f'corner, CIP), high {fmt_fi(hi)} (B).',
         'Block stops at the highest course leaving the minimum beam, stepping '
         'at module joints; beam (tan) fills to the roof plane.',
-        'High windows HW1-4 + RW1: head at the block top, tie beam is the lintel; '
+        'High windows HW1-3 + RW1: head at the block top, tie beam is the lintel; '
         'square HW jambs on the 8" block module (no cuts).',
         f'L8 (D2 office door) / L1: lintel top {fmt_fi(l8["bottom"] + d.LINTEL_H)}, '
         f'clearance under the {d.TIE_MIN:g}" min. beam {l8["tie_clear"]:+.2f}" '

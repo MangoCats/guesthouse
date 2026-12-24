@@ -10,7 +10,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - High N wall: steel-stud, cement-board "pony wall" for HW1–HW3?
 - W2-LV as one fixed impact lite (6'-0" x 4'-8" RO): feasible?
 - W1 as fixed / slide / slide / fixed (OXXO), meeting in the middle with no bar?
-- HW1–HW4 as motorized awnings
+- HW1–HW3 as motorized awnings
 - Elevation window types (A-201 to A-205, then A-200 to A-204)
 - X-3: south elevation of the notch, future screen wall (reference)
 
@@ -131,9 +131,9 @@ Possible, with caveats:
 
 A-601 now lists W1 as OXXO, with this check noted.
 
-## HW1–HW4 as motorized awnings
+## HW1–HW3 as motorized awnings
 *From: Answers to the 2026-12-19 follow-up questions*
-Done on A-601. Things this changes:
+Done on A-601 (HW4, on the W wall, was dropped 2026-12-24). Things this changes:
 
 - **Operable now,** so they count as "openings" for exhaust terminations.
   That forced the range vent move above. The ERV terminations on E / S2 are
@@ -149,7 +149,7 @@ Done on A-601. Things this changes:
 *From: Answers to the 2026-12-19 questions (round 3)*
 Fixed. The elevations now draw each window as A-601 does: twin casement
 W2-BR with both sashes hinged outboard, fixed single-lite W2-LV, W1 as
-fixed / slide / slide / fixed with arrows, awning marks on HW1–HW4 and W3-K,
+fixed / slide / slide / fixed with arrows, awning marks on HW1–HW3 and W3-K,
 casements at W3-OW and W3-MB. The legend explains the marks.
 
 ## X-3: south elevation of the notch, future screen wall (reference)

@@ -291,13 +291,13 @@ def test_roof_plane_and_high_windows():
             assert z % 8 == 0
             assert m.tie_top(m.pt(ln.id, s)) - z >= design.TIE_MIN - 1e-9
     hw = {o.id: o for o in m.openings if o.high}
-    assert set(hw) == {'HW1', 'HW2', 'HW3', 'HW4', 'RW1'}
+    assert set(hw) == {'HW1', 'HW2', 'HW3', 'RW1'}
     for o in hw.values():
         j0, j1 = m.op_s[o.id]
         assert o.head == min(m.cmu_top(o.run, s) for s in (j0 + 0.01, j1 - 0.01))
         assert o.head - o.sill == o.high
         assert not m.has_lintel(o)
-    assert [hw[k].head for k in ('HW1', 'HW2', 'HW3', 'HW4')] == [136, 136, 136, 128]
+    assert [hw[k].head for k in ('HW1', 'HW2', 'HW3')] == [136, 136, 136]
     for o in hw.values():          # high windows don't split the plan courses
         for c in (1, 2):
             assert m.run_stats(o.run, c)[1] == []
@@ -441,7 +441,7 @@ def test_elevation_sheet(tmp_path):
     svg = gen_elev.draw(m)
     doc = fitz.open('svg', svg.encode('utf-8'))
     assert len(doc) == 1 and doc[0].rect.width == 1224
-    assert 'NORTH ELEVATION' in svg and 'HW4' in svg and 'L8' in svg
+    assert 'NORTH ELEVATION' in svg and 'HW3' in svg and 'HW4' not in svg and 'L8' in svg
 
 
 def test_plan_letter_sheets():
@@ -1331,13 +1331,13 @@ def test_ansi_c_set(tmp_path):
     assert all(no in cover for no in nos)             # sheet index
     assert 'PRIVATE SINGLE-FAMILY ADU' in cover and 'do not apply' in cover
     sched = T('A-601')
-    assert all(o in sched for o in ('W3-OW', 'W2-BR', 'HW4', 'RW1', 'D1', 'D2-OE'))
+    assert all(o in sched for o in ('W3-OW', 'W2-BR', 'HW3', 'RW1', 'D1', 'D2-OE'))
     assert 'BEARING' in T('S-101') and 'Innova' in T('S-201') and 'S-201' in T('A-103')
     site = T('C-101')                    # site plan on the survey
     assert "11.5'" in site and "25.5'" in site and 'RA-26-01' in site
     # Dec 19 (2): window types, polished shower, three ODUs, kitchen circuits,
     # lighting, cover key plan at a true scale with a 10' bar
-    assert 'OXXO' in sched and sched.count('Awning, motorized') == 4
+    assert 'OXXO' in sched and sched.count('Awning, motorized') == 3
     assert 'Fixed, single lite' in sched
     assert 'polished' in T('A-501').lower() and 'primer' in T('A-501')
     assert all(f'ODU-{i}' in T('M-102') for i in (1, 2, 3))
@@ -1359,7 +1359,7 @@ def test_elev_jamb_joints_drawn():
         return any(a - 1e-6 <= s <= b + 1e-6 and z0 - 1e-6 <= z < z1 - 1e-6
                    for a, b, z0, z1 in ge.joint_holes(m, lid))
     for lid, s, z in (('N', 8, 40), ('N', 152, 8), ('OE', 8, 24),
-                      ('E', 168, 32), ('W', 32, 24), ('W', 256, 56)):
+                      ('E', 168, 32), ('W', 32, 24), ('W', 272, 56)):
         assert not hidden(lid, s, z)
     assert hidden('N', 8, 80) and hidden('N', 48, 40)   # lintel course / opening
     assert hidden('N', 88, 8)                         # W1 / D1 poured pier
@@ -1565,7 +1565,7 @@ def test_bedroom_width_in_line_with_master_bath_width():
 def test_wall_penetrations_on_elevations():
     """ERV inlet / exhaust in the top course under the tie beam; dryer vent
     in course 2 centred on the dryer; range vent 3'-0" clear of the operable
-    W3-K and HW4 (course 16, a tie-beam sleeve, <= 3'-8" S of the range centre);
+    W3-K (course 16, a tie-beam sleeve, <= 3'-8" S of the range centre);
     each drawn as a circle labelled with its id on the elevations (Dec 20 review)."""
     import gen_elev as ge
     m = Model(design)
@@ -1578,11 +1578,11 @@ def test_wall_penetrations_on_elevations():
     fx = {f['kind']: f for f in design.FIXTURES if f['kind'] in ('dryer', 'range')}
     assert sum(m.op_s['DRYER-VENT']) / 2 == fx['dryer']['at'][2]
     # range vent (Dec 19): >= 3'-0" (FBC-R M1504.3) from the operable W3-K
-    # (awning) and HW4 (motorized awning), measured RO edge to vent edge
+    # (awning), measured RO edge to vent edge
     rv = ops['RANGE-VENT']
     r0, r1 = m.op_s['RANGE-VENT']
     z0, z1 = m.pen_z(rv) - 3, m.pen_z(rv) + 3
-    for k in ('W3-K', 'HW4'):
+    for k in ('W3-K',):
         o = next(x for x in m.openings if x.id == k)
         j0, j1 = m.op_s[k]
         dx = max(j0 - r1, r0 - j1, 0.0)
@@ -1976,8 +1976,8 @@ def test_dec20_6_plumbing_kitchen_doors_cove():
     sink = next(f for f in design.FIXTURES if f['kind'] == 'sink1')
     assert (sink['w'], sink['d'], sink['bowl']) == (45, 24, 18.0)
     a, b = design.KIT_SINK_S - 22.5, design.KIT_SINK_S + 22.5
-    assert m.op_s['W3-K'][0] < a + 1.5 and a + 19.5 < m.op_s['W3-K'][1] < b      # the bowl under it
-    assert abs(a + 10.5 - sum(m.op_s['W3-K']) / 2) < 6
+    assert m.op_s['W3-K'][0] <= a + 2.5 and a + 19.5 < m.op_s['W3-K'][1] < b      # the bowl under it
+    assert design.KIT_SINK_S == pytest.approx(sum(m.op_s['W3-K']) / 2, abs=0.5)      # centred
     # half bath door: hinged W, into the kitchen
     hb = next(s_ for s_ in design.DOOR_SWINGS if s_['part'] == 'P-KIT-S' and s_['door'] == 1)
     assert hb['hinge'] == 0 and hb['side'] == 'L'

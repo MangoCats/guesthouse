@@ -260,9 +260,10 @@ OPENINGS = [
     Opening('W3-OW', 'W', 'start', fi(3, 4), fi(2, 8), sill=24, head=80,
             label='W3 office W',
             change='RO 3\'-0" -> 2\'-8"; 3\'-2" -> 3\'-4" from S block face'),
-    Opening('W3-K', 'W', 'start', fi(3, 4) + fi(2, 8) + fi(11, 4), fi(3, 4),
+    Opening('W3-K', 'W', 'start', fi(3, 4) + fi(2, 8) + fi(12, 8), fi(3, 4),
             sill=48, head=80, label='W3 kitchen',
-            change='RO 3\'-0" -> 3\'-4"; 11\'-8" -> 11\'-4" above office window'),
+            change='RO 3\'-0" -> 3\'-4"; 16" N (Dec 24), centred on the sink: '
+                   '12\'-8" above office window'),
     Opening('W1', 'N', 'start', fi(1, 4), fi(5, 4), sill=40, head=80, label='W1',
             note='24" deep counter, top @ 42" AFF, 2" inside interior face',
             change='RO sill 40" AFF; add counter; 8" west (16" pier to D1); '
@@ -298,16 +299,14 @@ OPENINGS = [
             change='W3 window -> 30" door, RH outswing (same RO and position)'),
     # High windows (Elevation-with-high-windows sheet): 2'-0" square fixed,
     # head just below the tie beam (the beam is their lintel).  Three evenly
-    # spaced (48" centers) and centered on N; one on W at the kitchen's
-    # north end.  Jambs on the 8" module.
+    # spaced (48" centers) and centered on N (HW4, on W, dropped Dec 24).
+    # Jambs on the 8" module.
     Opening('HW1', 'N', 'start', fi(1, 4), fi(2, 0), high=24, label='HW1 high',
             change='new: high window'),
     Opening('HW2', 'N', 'start', fi(5, 4), fi(2, 0), high=24, label='HW2 high',
             change='new: high window'),
     Opening('HW3', 'N', 'start', fi(9, 4), fi(2, 0), high=24, label='HW3 high',
             change='new: high window'),
-    Opening('HW4', 'W', 'start', fi(23, 4), fi(2, 0), high=24, label='HW4 high',
-            note='kitchen, north end', change='new: high window'),
     # ERV wall penetrations: duct size and exact positions TBD
     Opening('ERV-IN', 'E', 'end', 20, 6, kind='penetration',
             label='ERV inlet', note='east end of bedroom closet; size TBD',
@@ -328,16 +327,15 @@ OPENINGS = [
             course=11, note='4" sleeve for the 3" overhead shower pipe', change='new'),
     Opening('DRYER-VENT', 'W', 'start', 128 - 3, 6, kind='penetration',
             course=2, note='centred behind the dryer; size TBD', change='new'),
-    # range hood vent (Dec 19): HW4 above the range is now an operable
-    # awning, so the vent must clear BOTH W3-K (s 208-248, head 80") and HW4
-    # (s 280-304, sill 104") by 3'-0" (FBC-R M1504.3): s 236-242 (38" from
-    # HW4's S jamb), course 16 (120-128" AFF, 40" over W3-K's head): a 6"
+    # range hood vent (placeholder, final TBD; Dec 19, when it had to clear both
+    # W3-K (then s 208-248; s 224-264 since Dec 24), head 80", and HW4, dropped Dec 24
+    # (s 280-304), by 3'-0" (FBC-R M1504.3)): s 236-242, course 16 (120-128" AFF, 40" over W3-K's head): a 6"
     # sleeve cast in the tie beam (block tops out at 120" here; EOR).  The
-    # hood duct rises behind the range and jogs 3'-7-1/2" S to it, below HW4's sill
+    # hood duct rises behind the range and jogs 3'-7-1/2" S to it
     # (range at s 282.5 since Dec 24).
     Opening('RANGE-VENT', 'W', 'start', 236, 6, kind='penetration',
             course=16, note='final config. TBD; drawn as a 6" sleeve in the tie beam, '
-                            '3\'-0" clear of W3-K and HW4; hood duct jogs 3\'-7-1/2" S',
+                            '3\'-0" clear of W3-K; hood duct jogs 3\'-7-1/2" S',
             change='new; raised to course 16 and 22" S (Dec 19)'),
 ]
 

@@ -44,7 +44,7 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 | id | run | label | MO | RO | jambs along run (s0-s1) | sill | head | change | note |
 |---|---|---|---|---|---|---|---|---|---|
 | W3-OW | W | W3 office W | 32 3/8" | 32 3/8" | 3'-3 13/16" - 6'-0 3/16" | 24 | 80.0 | RO 3'-0" -> 2'-8"; 3'-2" -> 3'-4" from S block face |  |
-| W3-K | W | W3 kitchen | 40 3/8" | 40 3/8" | 17'-3 13/16" - 20'-8 3/16" | 48 | 80.0 | RO 3'-0" -> 3'-4"; 11'-8" -> 11'-4" above office window |  |
+| W3-K | W | W3 kitchen | 40 3/8" | 40 3/8" | 18'-7 13/16" - 22'-0 3/16" | 48 | 80.0 | RO 3'-0" -> 3'-4"; 16" N (Dec 24), centred on the sink: 12'-8" above office window |  |
 | W1 | N | W1 | 64" | 64" | 1'-4" - 6'-8" | 40 | 80.0 | RO sill 40" AFF; add counter; 8" west (16" pier to D1); 6'-0" -> 5'-4": 8" more wall on the west side | 24" deep counter, top @ 42" AFF, 2" inside interior face |
 | D1 | N | D1 entry | 48" | 44 1/2" (cast jambs 2" + 1.5") | 8'-0" - 12'-0" | 0 | 82.5 | 3'-6" RO -> 4'-0" masonry / 3'-8 1/2" RO, cast jambs; 18" poured pier W1 / D1 (same ROs) | 4'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east (hinge side, hinges on the pour face) -> 44.5" RO for a 42" door; the 16" block pier to W1 and the 2" west pour are one 18" poured pier (W1 RO to D1 RO); insulation and stucco run across the pours |
 | RW1 | B | 24" round fixed | 24" | 24" | 1'-4" - 3'-4" | 120.0 | 144.0 | new | centered on flat; high: top ~12-16" below interior ceiling; block wall now: opening + support detailed at its elevation |
@@ -55,12 +55,11 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 | HW1 | N | HW1 high | 24 3/16" | 24 3/16" | 1'-4" - 3'-4 3/16" | 112.0 | 136.0 | new: high window |  |
 | HW2 | N | HW2 high | 24 3/8" | 24 3/8" | 5'-3 13/16" - 7'-4 3/16" | 112.0 | 136.0 | new: high window |  |
 | HW3 | N | HW3 high | 24 3/16" | 24 3/16" | 9'-3 13/16" - 11'-4" | 112.0 | 136.0 | new: high window |  |
-| HW4 | W | HW4 high | 24 3/8" | 24 3/8" | 23'-3 13/16" - 25'-4 3/16" | 104.0 | 128.0 | new: high window | kitchen, north end |
 | ERV-IN | E | ERV inlet | 6" | 6" | 25'-2" - 25'-8" |  |  | new | east end of bedroom closet; size TBD |
 | ERV-OUT | S2 | ERV exhaust | 6" | 6" | 9'-9" - 10'-3" |  |  | new; moved 24" SW for the 10' intake separation | centred on a block, 2'-0" SW of the S2 midpoint: >= 10'-0" from ERV-IN; size TBD |
 | SHWR-PIPE | NE |  | 4" | 4" | 3'-5 1/4" - 3'-9 1/4" |  |  | new | 4" sleeve for the 3" overhead shower pipe |
 | DRYER-VENT | W |  | 6" | 6" | 10'-5" - 10'-11" |  |  | new | centred behind the dryer; size TBD |
-| RANGE-VENT | W |  | 6" | 6" | 19'-8" - 20'-2" |  |  | new; raised to course 16 and 22" S (Dec 19) | final config. TBD; drawn as a 6" sleeve in the tie beam, 3'-0" clear of W3-K and HW4; hood duct jogs 3'-7-1/2" S |
+| RANGE-VENT | W |  | 6" | 6" | 19'-8" - 20'-2" |  |  | new; raised to course 16 and 22" S (Dec 19) | final config. TBD; drawn as a 6" sleeve in the tie beam, 3'-0" clear of W3-K; hood duct jogs 3'-7-1/2" S |
 
 "head" is the rough-opening head: lintel bearing height, plus the 2-1/2" lintel notch at doors.
 
@@ -71,7 +70,7 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 | id | run | over | length | s0 - s1 along run | bearing start / end | bears at (AFF) | notch | RO head (AFF) | note |
 |---|---|---|---|---|---|---|---|---|---|
 | L1 | W | W3-OW | 4'-0" | 2'-8" - 6'-8" | 8" / 8" | 80" | 0" | 80" |  |
-| L2 | W | W3-K | 4'-8" | 16'-8" - 21'-4" | 8" / 8" | 80" | 0" | 80" |  |
+| L2 | W | W3-K | 4'-8" | 18'-0" - 22'-8" | 8" / 8" | 80" | 0" | 80" |  |
 | L3 | N | W1 | 6'-8" | 0'-8" - 7'-4" | 8" / 8" | 80" | 0" | 80" |  |
 | L4 | N | D1 | 5'-4" | 7'-4" - 12'-8" | 8" / 8" | 80" | 2.5" | 82.5" |  |
 | L5 | E | W2-LV | 7'-4" | 0'-8" - 8'-0" | 8" / 8" | 80" | 0" | 80" |  |
