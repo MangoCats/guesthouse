@@ -8,6 +8,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - C-101 site plan
 - Septic system (OSTDS), SW corner (C-101)
 - As drawn now (2026-12-20 (22)): OSTDS zone, design by others
+- 2026-12-24: design in flux; high-capacity chambers likely; the cedar taped
 - Wet-season water table: preliminary estimate (2026-12-20, public data)
 - Alternative: ATU with a drip field (2026-12-20, preliminary)
 - Commonly available tank sizes
@@ -48,12 +49,42 @@ building sewer runs from CO-1 (P-102) to the zone edge.
   setbacks) and the tank. Sand, conventional: 250 / 375 SF, fits;
   moderately limited soil conventional 308 / 462 SF does not; with an ATU
   or PBTS it does (C-101 table).
-- Why a zone, not a layout: the nested L trenches below are 47.5', 31.4'
+- Why a zone, not a layout: the nested L trenches below (History, superseded; bent trenches no longer pursued) are 47.5', 31.4'
   and 8.1' long, against 62-6.014(5)(i) ("as near as practical, the same
   length"); and an existing cedar (79" circumference, 25" DBH) appears to
   stand about 5' inside the W line near the SW corner line, within 6-14'
   of the drawn trenches and tank. Conclusions on the drainfield are on hold
-  until the tree and the building corners are surveyed.
+  until the tree and the building corners are surveyed. **Updated
+  2026-12-24:** the cedar is now taped (next section); it stands outside the
+  zone.
+
+## 2026-12-24: design in flux; high-capacity chambers likely; the cedar taped
+*From: owner, 2026-12-24*
+- **Design still in flux,** by the septic designer and DOH-Duval. The
+  bent / nested-L trench concept (History) is dropped; nothing here assumes a
+  trench layout.
+- **Likely: high-capacity chambers.** Chamber products are credited by their
+  DOH approval with more absorption area than they physically occupy, which
+  is what this small corner needs. Candidates: ADS / Infiltrator Quick4 Plus
+  High Capacity, Infiltrator Low Profile chambers, Prinsco chambers. The
+  credit, row count and spacing, any pump, and the fill come from the
+  product approval and the designer, after the soil and seasonal high water
+  evaluation.
+- **Cedar (owner tape, notes/trees.md):** 79" circumference (25.1" DBH),
+  trunk surface 6'-6" from the 275.08' W line and 45' from the 216.73' S line
+  (measured along the W line, 7'-6" in). That puts the trunk centre about
+  21.9' W and 9.3' N of the office SW block corner, about 9-1/2' outside the
+  450 SF zone and 21.7' from the stucco. Its protection zone still matters:
+
+  | Protection radius | Zone left | Note |
+  |---|---|---|
+  | 10 ft | 447 SF | |
+  | 15 ft | 410 SF | |
+  | 20 ft | 338 SF | under the 375 SF conventional sand needs with its 1.5x |
+  | 25 ft (1 ft per inch of DBH, a rule of thumb) | 255 SF | only the 40% reduced types fit |
+
+  The dripline (the usual measure) is not taped yet. A survey of the tree
+  and the staked corners confirms the tape.
 
 ## Wet-season water table: preliminary estimate (2026-12-20, public data)
 *From: Septic system (OSTDS), SW corner (C-101)*
@@ -180,7 +211,8 @@ ratio, only a liquid depth of 40" to 84".
 Soil evaluation for texture (loading rate) and the seasonal high water
 table; trench bottom 24" min above it. If the water table is high, a mound
 or filled system needs 4' shoulders and will not fit here. Confirm JEA
-central sewer is not available (F.S. 381.00655).
+central sewer is not available (F.S. 381.00655). Chamber credit (above)
+from the chosen product's DOH approval.
 
 ## History (superseded)
 

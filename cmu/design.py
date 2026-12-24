@@ -313,8 +313,8 @@ OPENINGS = [
     # hood duct rises behind the range and jogs 2'-6" S to it (range at s
     # 268.5 since Dec 20 (2)).
     Opening('RANGE-VENT', 'W', 'start', 236, 6, kind='penetration',
-            course=16, note='6" sleeve cast in the tie beam, 3\'-0" clear of '
-                            'W3-K and HW4 (both operable); hood duct jogs 2\'-6" S',
+            course=16, note='final config. TBD; drawn as a 6" sleeve in the tie beam, '
+                            '3\'-0" clear of W3-K and HW4; hood duct jogs 2\'-6" S',
             change='new; raised to course 16 and 22" S (Dec 19)'),
 ]
 

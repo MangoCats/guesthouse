@@ -37,27 +37,27 @@ Blocks are actual 7 5/8" x 7 5/8" x 15 5/8" with 3/8" joints on the 8" module. "
 
 ## Openings
 
-"MO actual": between the actual jamb faces (block jambs: nominal + 3/8", the jamb blocks carrying no joint into the opening; poured jambs as formed).
+Actual openings only. MO: between the actual jamb faces (a block jamb carries no joint into the opening; poured jambs as formed). RO: the MO less any cast jamb pours. Jambs: the actual jamb faces along the run.
 
-| id | run | label | RO | MO actual | jambs along run (s0-s1) | sill | head | change | note |
+| id | run | label | MO | RO | jambs along run (s0-s1) | sill | head | change | note |
 |---|---|---|---|---|---|---|---|---|---|
-| W3-OW | W | W3 office W | 2'-8" | 32 3/8" | 3'-4" - 6'-0" | 24 | 80.0 | RO 3'-0" -> 2'-8"; 3'-2" -> 3'-4" from S block face |  |
-| W3-K | W | W3 kitchen | 3'-4" | 40 3/8" | 17'-4" - 20'-8" | 48 | 80.0 | RO 3'-0" -> 3'-4"; 11'-8" -> 11'-4" above office window |  |
-| W1 | N | W1 | 5'-4" | 64" | 1'-4" - 6'-8" | 40 | 80.0 | RO sill 40" AFF; add counter; 8" west (16" pier to D1); 6'-0" -> 5'-4": 8" more wall on the west side | 24" deep counter, top @ 42" AFF, 2" inside interior face |
-| D1 | N | D1 entry | 3'-8 1/2" (masonry 4'-0", cast jambs 2" + 1.5") | 48" | 8'-0" - 12'-0" | 0 | 82.5 | 3'-6" RO -> 4'-0" masonry / 3'-8 1/2" RO, cast jambs; 18" poured pier W1 / D1 (same ROs) | 4'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east (hinge side, hinges on the pour face) -> 44.5" RO for a 42" door; the 16" block pier to W1 and the 2" west pour are one 18" poured pier (W1 RO to D1 RO); insulation and stucco run across the pours |
-| RW1 | B | 24" round fixed | 2'-0" | 24" | 1'-4" - 3'-4" | 120.0 | 144.0 | new | centered on flat; high: top ~12-16" below interior ceiling; block wall now: opening + support detailed at its elevation |
-| W2-BR | E | W2 bedroom | 6'-0" | 72 3/8" | 14'-8" - 20'-8" | 24 | 80.0 | 6'-9" -> 6'-8" from S block face |  |
-| W2-LV | E | W2 living | 6'-0" | 72 3/8" | 1'-4" - 7'-4" | 24 | 80.0 | 8'-0 1/2" -> 7'-4" from bedroom window |  |
-| W3-MB | BD | W3 master bath | 2'-8" | 32 3/8" | 1'-4" - 4'-0" | 40 | 80.0 | RO 3'-0" -> 2'-8"; 40" block to the N curve, 16" block + the CIP leg to the sharp S corner |  |
-| D2-OE | OE | D2-OE office E | 2'-8" | 32 3/16" | 1'-4" - 4'-0" | 0 | 82.5 | W3 window -> 30" door, RH outswing (same RO and position) | 30" door in the old W3 2'-8" RO; opens into the notch, hinges on the north jamb |
-| HW1 | N | HW1 high | 2'-0" | 24 3/16" | 1'-4" - 3'-4" | 112.0 | 136.0 | new: high window |  |
-| HW2 | N | HW2 high | 2'-0" | 24 3/8" | 5'-4" - 7'-4" | 112.0 | 136.0 | new: high window |  |
-| HW3 | N | HW3 high | 2'-0" | 24 3/16" | 9'-4" - 11'-4" | 112.0 | 136.0 | new: high window |  |
-| HW4 | W | HW4 high | 2'-0" | 24 3/8" | 23'-4" - 25'-4" | 104.0 | 128.0 | new: high window | kitchen, north end |
-| ERV-IN | E | ERV inlet | 0'-6" | 6" | 25'-2" - 25'-8" |  |  | new | east end of bedroom closet; size TBD |
-| ERV-OUT | S2 | ERV exhaust | 0'-6" | 6" | 9'-9" - 10'-3" |  |  | new; moved 24" SW for the 10' intake separation | centred on a block, 2'-0" SW of the S2 midpoint: >= 10'-0" from ERV-IN; size TBD |
-| DRYER-VENT | W |  | 0'-6" | 6" | 10'-5" - 10'-11" |  |  | new | centred behind the dryer; size TBD |
-| RANGE-VENT | W |  | 0'-6" | 6" | 19'-8" - 20'-2" |  |  | new; raised to course 16 and 22" S (Dec 19) | 6" sleeve cast in the tie beam, 3'-0" clear of W3-K and HW4 (both operable); hood duct jogs 2'-6" S |
+| W3-OW | W | W3 office W | 32 3/8" | 32 3/8" | 3'-3 13/16" - 6'-0 3/16" | 24 | 80.0 | RO 3'-0" -> 2'-8"; 3'-2" -> 3'-4" from S block face |  |
+| W3-K | W | W3 kitchen | 40 3/8" | 40 3/8" | 17'-3 13/16" - 20'-8 3/16" | 48 | 80.0 | RO 3'-0" -> 3'-4"; 11'-8" -> 11'-4" above office window |  |
+| W1 | N | W1 | 64" | 64" | 1'-4" - 6'-8" | 40 | 80.0 | RO sill 40" AFF; add counter; 8" west (16" pier to D1); 6'-0" -> 5'-4": 8" more wall on the west side | 24" deep counter, top @ 42" AFF, 2" inside interior face |
+| D1 | N | D1 entry | 48" | 44 1/2" (cast jambs 2" + 1.5") | 8'-0" - 12'-0" | 0 | 82.5 | 3'-6" RO -> 4'-0" masonry / 3'-8 1/2" RO, cast jambs; 18" poured pier W1 / D1 (same ROs) | 4'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east (hinge side, hinges on the pour face) -> 44.5" RO for a 42" door; the 16" block pier to W1 and the 2" west pour are one 18" poured pier (W1 RO to D1 RO); insulation and stucco run across the pours |
+| RW1 | B | 24" round fixed | 24" | 24" | 1'-4" - 3'-4" | 120.0 | 144.0 | new | centered on flat; high: top ~12-16" below interior ceiling; block wall now: opening + support detailed at its elevation |
+| W2-BR | E | W2 bedroom | 72 3/8" | 72 3/8" | 14'-7 13/16" - 20'-8 3/16" | 24 | 80.0 | 6'-9" -> 6'-8" from S block face |  |
+| W2-LV | E | W2 living | 72 3/8" | 72 3/8" | 1'-3 13/16" - 7'-4 3/16" | 24 | 80.0 | 8'-0 1/2" -> 7'-4" from bedroom window |  |
+| W3-MB | BD | W3 master bath | 32 3/8" | 32 3/8" | 1'-3 13/16" - 4'-0 3/16" | 40 | 80.0 | RO 3'-0" -> 2'-8"; 40" block to the N curve, 16" block + the CIP leg to the sharp S corner |  |
+| D2-OE | OE | D2-OE office E | 32 3/16" | 32 3/16" | 1'-4" - 4'-0 3/16" | 0 | 82.5 | W3 window -> 30" door, RH outswing (same RO and position) | 30" door in the old W3 2'-8" RO; opens into the notch, hinges on the north jamb |
+| HW1 | N | HW1 high | 24 3/16" | 24 3/16" | 1'-4" - 3'-4 3/16" | 112.0 | 136.0 | new: high window |  |
+| HW2 | N | HW2 high | 24 3/8" | 24 3/8" | 5'-3 13/16" - 7'-4 3/16" | 112.0 | 136.0 | new: high window |  |
+| HW3 | N | HW3 high | 24 3/16" | 24 3/16" | 9'-3 13/16" - 11'-4" | 112.0 | 136.0 | new: high window |  |
+| HW4 | W | HW4 high | 24 3/8" | 24 3/8" | 23'-3 13/16" - 25'-4 3/16" | 104.0 | 128.0 | new: high window | kitchen, north end |
+| ERV-IN | E | ERV inlet | 6" | 6" | 25'-2" - 25'-8" |  |  | new | east end of bedroom closet; size TBD |
+| ERV-OUT | S2 | ERV exhaust | 6" | 6" | 9'-9" - 10'-3" |  |  | new; moved 24" SW for the 10' intake separation | centred on a block, 2'-0" SW of the S2 midpoint: >= 10'-0" from ERV-IN; size TBD |
+| DRYER-VENT | W |  | 6" | 6" | 10'-5" - 10'-11" |  |  | new | centred behind the dryer; size TBD |
+| RANGE-VENT | W |  | 6" | 6" | 19'-8" - 20'-2" |  |  | new; raised to course 16 and 22" S (Dec 19) | final config. TBD; drawn as a 6" sleeve in the tie beam, 3'-0" clear of W3-K and HW4; hood duct jogs 2'-6" S |
 
 "head" is the rough-opening head: lintel bearing height, plus the 2-1/2" lintel notch at doors.
 

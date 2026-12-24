@@ -122,51 +122,82 @@ apply. Details are in the answer further down.
 
 ## Open items (for the EOR / architect)
 
+Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
+
+**Structure and envelope**
 - Vult, exposure, debris region; window and door DPs (A-601). W1 OXXO impact
   approval at its size; W2-LV fixed-lite approval at the DP.
 - Innova roof engineering: spans, splines, uplift; the aluminum notch beam
   (S-201, X-3: EOR to size it and its bearing pockets).
-- Thermal barrier under the MgO face (NFPA 275 listing or gypsum).
+- Thermal barrier under the MgO face: no NFPA 275 listing found; add 1/2"
+  gypsum or obtain one (S-201, FBC-R R316.4).
 - Bearing-wall thickened slab and headers (S-101); footing and stem per the
-  geotech (presumptive 1,500 psf).
-- Range-vent sleeve in the tie beam (EOR).
-- Septic: survey the cedar W of the building (trunk, DBH, dripline) and the
-  staked corners before any drainfield layout; soil / seasonal high water evaluation, neighbours' wells within 75',
-  JEA sewer availability, bent-trench acceptance, OSTDS design and DOH-Duval
-  permit (C-101).
-- Recessed lintels: precast or cast in place. Curved-wall forming.
-- FEMA FIRM check (flood zone could override FF 6" min.).
-- Curbless shower liner detail: AHJ acceptance (A-501).
-- Condensate to the shower trap-primer tap: COJ plumbing acceptance.
-- Manual J / S for the three mini-splits; check LS-3 (~47 ft) against the
-  maker's maximum length. ERV model selection and balancing.
-- Sloped liner under the polished topping: plumbing inspector to accept the
-  liner method, the curbless 2" turn-up, and the sealed concrete as the
-  "nonabsorbent" shower floor (R307.2).
-- P-101: water service source and size from the main house.
+  geotech (presumptive 1,500 psf). The feeder conduit sweep at the panel is
+  the only crossing S-101 allows beside the P-LV-BR thickened footing: EOR to
+  accept it (S-101, E-101).
+- P-LV-BR framed opening for the 5" SA at the E wall (header, EOR); line
+  sets inboard of the duct at that corner (M-101).
+- Recessed lintels: precast or cast in place. Curved-wall forming. (Both
+  "to be decided" above.)
+- Sharp CIP corner at A6: forming and bond-beam lap (EOR).
+- Windows and doors: order to the A-601 MO / RO columns (actual masonry
+  openings; field-measure before ordering). CIP arcs and pours formed 7-5/8".
+
+**Site and septic**
+- Site plan (C-101) is on the old survey: a current survey locating the
+  staked ADU corners, the FEMA flood zone / FIRM panel (a flood zone
+  could override the FF 6" minimum), drainfield and septic setbacks (FDOH)
+  and impervious area are still needed.
+- Septic (C-101): design in flux, by others (DOH-Duval permit). Likely
+  high-capacity chambers, e.g. ADS / Infiltrator Quick4 Plus High Capacity,
+  Infiltrator Low Profile or Prinsco chambers, which DOH product approvals
+  credit with more absorption area than they occupy. Still needed: soil /
+  seasonal high water evaluation, neighbours' wells within 75', confirm no
+  JEA sewer, and the cedar's protection zone. The cedar is taped (25.1" DBH,
+  trunk about 6'-6" from the W line and 45' from the S line: about 9-1/2'
+  outside the zone); its dripline is not measured yet (notes/trees.md,
+  notes/site-septic.md).
+
+**Plumbing**
+- Water service (P-101): source and size at the main house (1" drawn);
+  confirm street pressure (PRV if > 80 psi). The S2 footing sleeve is drawn
+  (S-101).
 - P-102: plumber to confirm AAV-K vs a second VTR and the sewer size / tank
   inlet depth with the septic designer. The shower trap is off the footing
   now (2026-12-20 (27)); check its depth against the footing's 45-degree
   bearing plane once S-101 sets the footing depth (FBC-P 307.5).
-- Panel leg balance: bedroom B on 25 shares leg A with 18 (consider 27).
-- Office smoke alarm assumes an office head <= 34" wide: re-check with the
-  chosen unit.
-- P-LV-BR framed opening for the 5" SA at the E wall (header, EOR); line
-  sets inboard of the duct at that corner.
-- Water service: sleeve under the S2 footing at the closet / bath wall;
-  confirm street pressure (PRV if > 80 psi).
+- Curbless shower (A-501): plumbing inspector / AHJ to accept the sloped PVC
+  liner under the polished topping, the curbless 2" turn-up, and the sealed
+  concrete as the "nonabsorbent" shower floor (R307.2).
+- Condensate to the shower trap-primer tap: COJ plumbing acceptance (M-102,
+  A-501).
+- P-HALL-E stud bays (M-102): plumber / HVAC to confirm V3 beside the washer
+  box (4-1/2" left for its 2-3/8" OD), the bare 5" S-1 duct in its 6-3/8"
+  bay, and the LS-3 / Cat 6 bores passing V3.
+
+**Mechanical**
+- Manual J / S for the three mini-splits; check LS-3 (~47 ft) against the
+  maker's maximum length (M-102).
+- ERV: basis of design Panasonic FV-11ES1 (M-101); confirm or substitute,
+  and balance at commissioning.
+- Range vent: design in flux, final configuration TBD. Drawn as a 6" sleeve
+  cast in the tie beam, 3' from W3-K and HW4 (A-201..A-205); alternatives in
+  notes/mechanical.md. EOR if it stays in the tie beam.
+
+**Electrical and data**
 - Electric: drawn with the feeder disconnect at the primary residence (the
   ADU main breaker is the building disconnect). If COJ wants an outside
   disconnect on the ADU, shift the ODUs ~3 ft NW to clear its working space
   at the P-LV-BR / E entry. Coordinate the conduit sweep, line-set sleeve and
   footing.
-- Real CMU (modelled 2026-12-20): CIP arcs and pours formed 7-5/8"; window
-  orders to the actual masonry openings (cmu_report.md).
-- Site plan (C-101) is on the old survey: a current survey with the ADU
-  staked, flood zone / FIRM panel, drainfield and septic setbacks (FDOH) and
-  impervious area are still needed. Wall section (A-301), S-001 notes and
-  S-501 details, the G-002 product approval list and energy forms are still
-  to come.
+- Office smoke alarm assumes an office head <= 34" wide: re-check with the
+  chosen unit (E-103).
 - Data conduit (E-103): JEA interconnection path for the future non-export
   solar link; surge protection or fiber between the buildings.
-- Sharp CIP corner at A6: forming and bond-beam lap (EOR).
+
+**Sheets still to come**
+- Wall section (A-301), S-001 notes and S-501 details, the G-002 product
+  approval list and energy forms.
+
+Closed 2026-12-24: panel leg balance (bedroom B is now circuit 27,
+notes/electrical.md); the P-HALL-E crowding check (drawn on M-102).

@@ -35,8 +35,8 @@ def fields(no, of, title, sub, scale=PLAN_SCALE, revs=None, file='cmu/gen_sheets
                 revisions=revs or [('A', TODAY, 'First issue')])
 
 
-def north_arrow(page, pen, dr, k=None):
-    x, y = dr.x0 + 12 * U, dr.y1 - 12 * U
+def north_arrow(page, pen, dr, k=None, at=None):
+    x, y = at or (dr.x0 + 12 * U, dr.y1 - 12 * U)
     page.draw_polyline([(x, y - 18 * U), (x + 6 * U, y - 40 * U), (x + 12 * U, y - 18 * U),
                         (x + 6 * U, y - 23 * U), (x, y - 18 * U)],
                        color=BLACK, fill=BLACK, width=0.6)
@@ -252,7 +252,7 @@ def place_ink(page, src, ink, k, rect, halign='center', valign='center'):
     return r
 
 
-def place_plan(sh, v, extra_bottom=0.0, rect=None, valign='center'):
+def place_plan(sh, v, extra_bottom=0.0, rect=None, valign='center', arrow_at=None):
     """The plan at 1:36, centred in the drawing area (less extra_bottom) on
     its inked extent, so the white space is even on both sides."""
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
@@ -260,7 +260,7 @@ def place_plan(sh, v, extra_bottom=0.0, rect=None, valign='center'):
     src, ink, k = plan_ink(v)
     rect = rect or fitz.Rect(dr.x0 + g, dr.y0 + g, dr.x1 - g, dr.y1 - g - extra_bottom)
     sh['plan_rect'] = place_ink(page, src, ink, k, rect, valign=valign)
-    north_arrow(page, pen, dr, S * k)
+    north_arrow(page, pen, dr, S * k, at=arrow_at)
     return k
 
 
@@ -393,12 +393,13 @@ class Det:
         return body_svg(self.out, pad=6.0)
 
 
-def place_det(sh, det, rect, title, scale_txt, align='center', title_x=None):
+def place_det(sh, det, rect, title, scale_txt, align='center', title_x=None,
+              halign='center'):
     """A detail in rect with its title (and scale) under it."""
     page, pen = sh['page'], sh['pen']
     r = fitz.Rect(rect.x0, rect.y0, rect.x1, rect.y1 - 26 * U)
     out = {}
-    place_svg(page, det.svg(), r, k=det.k, align=align, out=out)
+    place_svg(page, det.svg(), r, k=det.k, align=align, out=out, halign=halign)
     pr = out['rect']
     y = pr.y1 + 14 * U
     tx = pr.x0 if title_x is None else max(pr.x0, title_x)
@@ -429,7 +430,7 @@ SHEETS = [                                            # (no, title) in set order
     ('P-101', 'Plumbing: water supply, cold / hot, hot-water recirculation'),
     ('P-102', 'Plumbing: drain, waste + vent, cleanouts, building sewer'),
     ('M-101', 'Mechanical: ERV ducting'),
-    ('M-102', 'Mechanical: three mini-splits, line sets, condensate'),
+    ('M-102', 'Mechanical: three mini-splits, line sets, condensate; P-HALL-E stud bays'),
     ('E-101', 'Electrical: panel, receptacles, GFCI / AFCI'),
     ('E-102', 'Electrical: lighting, LED cove strips, switching'),
     ('E-103', 'Electrical: smoke / CO alarms, data'),
@@ -1655,7 +1656,7 @@ def dwv_routes(m: Model):
     a1 = (wc_mb[0] - 1.5, v1[1] + (wc_mb[0] - 1.5 - v1[0]) * (38.0 - v1[1]) / (240.0 - v1[0]))
     main = [v1, a1, (xe, 38.0), (xe, y), (x, y), (x, -env), (x, -30.0)]
     v2 = (208.5, d.MB_Y)
-    v3 = (d.HALL_X, lav_hb[1])
+    v3 = (d.HALL_X, d.NT_IN + PHE_V3_S)                # beside the washer box (M-102)
     wcj = (v2[0], y)                                    # J: arm + HB WC + MB run -> main
     shower = [trap, (trap[0], v2[1]), v2, wcj]          # N, then W under the N wall
     br = dict(
@@ -1741,7 +1742,7 @@ def write_dwv(m: Model, doc, sheet_of):
              'terminal 12" above the roof (W3-MB)', C_VNT, 'start'),
             (r['vents']['V2'], (262, 150), 'V2 2" VTR: shower arm;\nwet-vents the HB toilet', C_VNT,
              'start'),
-            (r['vents']['V3'], (150, 196), 'V3 2" VTR in P-HALL-E: washer\n+ HB lav, back to back',
+            (r['vents']['V3'], (150, 196), 'V3 2" VTR in P-HALL-E: washer\n+ HB lav, back to back (M-102)',
              C_VNT, 'start'),
             (r['aav']['AAV-K'], (64, 250), 'AAV-K in the sink base, 4"\nover the trap arm; '
              'DW via\nair gap', C_VNT, 'start'),
@@ -2015,7 +2016,9 @@ def write_erv(m: Model, doc, sheet_of):
             'screens.']),
         ('TERMINATIONS', [
             f'EA hood {fmt_fi(sep)} from the OA hood (>= 10\'-0", M1504.3); >= 3\'-0" '
-            'from operable openings and the property line.']),
+            'from operable openings and the property line.',
+            'Range hood vent (RANGE-VENT, kitchen W wall): final configuration TBD; '
+            'drawn on the elevations as a 6" sleeve in the tie beam.']),
         ('DOORS + ERV', ['Half bath door louvered or with a grille (>= 30 sq in); the '
                          'barn door vents at its edges. ERV (basis of design Panasonic '
                          'FV-11ES1, 38" x 15"; final model and balancing open) hung from '
@@ -2197,9 +2200,9 @@ def write_minisplit(m: Model, doc, sheet_of):
             'corner into the living cove box along P-LV-BR (strip b, E-102). LS-1 '
             'passes through P-LV-BR at the back-to-back heads; LS-2 drops to the '
             'living head. LS-3 continues W in the kitchen cove on P-KIT-S (strip a) to '
-            'P-HALL-E, down that wall (in its 2x6 stud bays or a small chase on the '
-            'laundry face) and through P-OFF-N to the office head. Nothing crosses a '
-            'ceiling.',
+            'P-HALL-E, along it high in its 2x6 stud bays (P-HALL-E STUD BAYS, this '
+            'sheet) and through P-OFF-N over the door header to the office head. Nothing '
+            'crosses a ceiling.',
             f'Lengths ~{lens["BEDROOM"]:.0f} / {lens["LIVING"]:.0f} / {lens["OFFICE"]:.0f} '
             'ft: check LS-3 against the maker\'s maximum (often 50-65 ft for 9k units).']),
         ('CONDENSATE (indirect)', [
@@ -2211,10 +2214,18 @@ def write_minisplit(m: Model, doc, sheet_of):
         ('ELECTRICAL', ['Three 240 V circuits (E-101); a disconnect within sight of each '
                         'ODU (NEC 440.14); one GFCI service receptacle within 25 ft '
                         '(210.63); GFCI per 210.8(F) unless amended.'])])
-    place_plan(sh, v)
+    dr, g, band = sh['draw'], 6 * U, 228 * U     # bottom band: the P-HALL-E elevation
+    # north arrow + scale bar above the notes box: the band's W end holds the detail
+    place_plan(sh, v, extra_bottom=band, valign='top',
+               arrow_at=(dr.x0 + 446 * U, dr.y1 - 140 * U))
+    assert sh['plan_rect'].y0 >= dr.y0, ('M-102 plan above the drawing area', sh['plan_rect'])
     # E of the building's S tip (the master bath corner reaches down to here)
-    overflow_box(sh['pen'], sh, fitz.Rect(sh['draw'].x0 + 440 * U, sh['draw'].y1 - 128 * U,
-                                          sh['draw'].x1 - 8 * U, sh['draw'].y1 - 8 * U))
+    overflow_box(sh['pen'], sh, fitz.Rect(dr.x0 + 440 * U, dr.y1 - 128 * U,
+                                          dr.x1 - 8 * U, dr.y1 - 8 * U))
+    place_det(sh, phe_elev(m), fitz.Rect(dr.x0 + g, dr.y1 - band, dr.x0 + 434 * U,
+                                         dr.y1 - g),
+              'P-HALL-E STUD BAYS', 'Laundry / half bath wall from the half bath; laundry / '
+              'office face boxes dashed; plan scale', align='top', halign='left')
     return sh
 
 
@@ -2242,7 +2253,7 @@ CIRCUITS = [
     ('12', 'Washer', '120 V', '20 A', 'DF GFCI/AFCI'),
     ('14', 'Bathrooms (both)', '120 V', '20 A', 'GFCI'),
     ('16', 'Living, kitchen general', '120 V', '20 A', 'AFCI'),
-    ('18, 25', 'Bedroom (A, B); 25 + J5 rec.', '120 V', '20 A each', 'AFCI'),
+    ('18, 27', 'Bedroom (A, B); 27 + J5 rec.', '120 V', '20 A each', 'AFCI'),
     ('28, 30', 'Office (A, B)', '120 V', '20 A each', 'AFCI'),
     ('20', 'Lighting + smoke alarms', '120 V', '15 A', 'AFCI'),
     ('22', 'LED cove strips (E-102)', '120 V', '15 A', 'AFCI'),
@@ -2270,19 +2281,19 @@ OFFICE_RECEPT = [(('part', 'P-OFF-N', OFF_REC28_S, 'R'), '28'),
                  (('part', 'P-OFF-N', OFF_REC30_S, 'R'), '30'),
                  (('run', 'S', 30), '30'), (('run', 'S', 106), '28')]
 # bedroom: two circuits, each on the living wall (P-LV-BR) and on one of the
-# other two frame walls: 18 on the closet front (E corner), 25 on the bedroom
+# other two frame walls: 18 on the closet front (E corner), 27 on the bedroom
 # face of the half bath wall P-HB-E (Dec 20 (8) owner: off the bath wall)
-HB_REC_W, HB_REC_D = 4.0, 3.5   # 25 is a 2-gang (two duplexes), Dec 20 (30)
+HB_REC_W, HB_REC_D = 4.0, 3.5   # 27 is a 2-gang (two duplexes), Dec 20 (30)
 HB_REC_S = 1.5 + HB_REC_W / 2   # P-HB-E s: box on the N side of the S end stud (Dec 20 (15))
-BEDROOM_RECEPT = [(('part', 'P-LV-BR', 47, 'R'), '18'), (('part', 'P-LV-BR', 134, 'R'), '25'),
+BEDROOM_RECEPT = [(('part', 'P-LV-BR', 47, 'R'), '18'), (('part', 'P-LV-BR', 134, 'R'), '27'),
                   (('part', 'P-CLO', 5, 'R'), '18'),
-                  (('part', 'P-HB-E', HB_REC_S, 'R'), '25')]
+                  (('part', 'P-HB-E', HB_REC_S, 'R'), '27')]
 # split receptacles, one half on a wall switch (E-102): (wall, s) -> switch.
 # The office has no light fixture: $f / $n switch receptacles 30 / 28 (NEC
-# 210.70(A)(1) Ex. 1); the bedroom's $p / $q switch 18 (closet) / 25 (living)
+# 210.70(A)(1) Ex. 1); the bedroom's $p / $q switch 18 (closet) / 27 (living)
 SWITCHED_RECEPT = {('P-OFF-N', OFF_REC30_S): 'f', ('S', 106): 'n',
                    ('P-CLO', 5): 'p', ('P-LV-BR', 134): 'q'}
-# 2-gang receptacles (two duplexes): bedroom 25 and every office receptacle
+# 2-gang receptacles (two duplexes): bedroom 27 and every office receptacle
 # (Dec 20 (30); asked as "4-gang" in (16) / (17), meaning two duplexes); on a
 # split one, the top half of each duplex is switched
 RECEPT_KIND = {('P-HB-E', HB_REC_S): '2g', **{(w[1], w[2]): '2g' for w, _c in OFFICE_RECEPT}}
@@ -2291,15 +2302,38 @@ RECEPT_Z = {('P-KIT-S', 212): 54.0}
 # dryer receptacle on the laundry face of P-OFF-N, beside the dryer's S side,
 # in the W stud bay (J3 on the office face is 4-1/4" E of it)
 DRYER_REC_S = 8.0    # beside J5 (Dec 20 (31))
+# P-HALL-E stud bays (review group 5): the 4'-2 3/8" laundry / half bath wall,
+# 2x6, non-bearing, s from its S end (the notch N wall) and z AFF; drawn on
+# M-102.  Studs frame a 14-1/2" plumbing bay around the washer box / HB lav
+# (both centred s 32) and two backers take the P-OFF-N junction.
+PHE_L = d.KIT_Y - d.T6 / 2 - d.NT_IN
+PHE_OFF0 = 106.75 - d.T6 / 2 - d.NT_IN           # P-OFF-N faces on P-HALL-E's W face
+PHE_OFF1 = 106.75 + d.T6 / 2 - d.NT_IN
+PHE_STUDS = [(0.0, 1.5), (PHE_OFF0, PHE_OFF0 + 1.5), (PHE_OFF1 - 1.5, PHE_OFF1),
+             (24.25, 25.75), (40.25, 41.75), (PHE_L - 1.5, PHE_L)]
+PHE_STUD_D = 5.5
+PHE_BORE_MAX = 0.6 * PHE_STUD_D                   # FBC-R R602.6(2), non-bearing
+PHE_BOX = (27.0, 37.0, 37.5, 46.5, 3.625)          # washer box s0, s1, z0, z1, depth
+PHE_TRAP_Z = 12.0                                  # washer trap 6"-18" AFF (FBC-P 802.4.3)
+PHE_LAV_ARM_Z, PHE_LAV_STOP_Z = 18.0, 21.0
+PHE_V3_S, PHE_V3_OD = 38.5, 2.375                  # 2" PVC, beside the box
+PHE_H_Z, PHE_C_Z = 106.0, 104.0                    # from the kitchen cove, high
+PHE_J23_Z, PHE_LS_Z = 102.0, 99.0
+PHE_COND_Z = 92.0                                  # office condensate enters at P-OFF-N
+PHE_COND_S = 27.75                                 # its drop into the box (S of H / C)
+PHE_SA_Z = 96.0                                    # 5" SA to S-1, centre (M-101)
+PHE_REC12_S, PHE_REC12_Z = 17.5, 42.0              # washer receptacle, laundry face
+PHE_REC14_S, PHE_REC14_Z = 20.0, 40.0              # HB lav GFCI, half bath face
+PHE_VI_Z = 80.0
 MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     *[(w, c, RECEPT_KIND.get((w[1], w[2]), '')) for w, c in OFFICE_RECEPT],
     (('part', 'P-OFF-N', DRYER_REC_S, 'L'), '9-11', '240'),   # laundry face, Dec 20 (33)
-    (('part', 'P-HALL-E', 14, 'L'), '12', ''),
-    (('part', 'P-HALL-E', 20, 'R'), '14', ''),
+    (('part', 'P-HALL-E', PHE_REC12_S, 'L'), '12', ''),   # off the P-OFF-N junction
+    (('part', 'P-HALL-E', PHE_REC14_S, 'R'), '14', ''),
     (('run', 'W', 168), '8', ''), (('run', 'W', 216), '10', ''),
     (('run', 'W', d.KIT_RANGE_S), '1-3', '240'),
     *[(w, 'K-' + 'ABC'[('2', '4', '6').index(c)], '') for w, c in KITCHEN_COUNTER],
-    (('part', 'P-KIT-S', 212, 'L'), '25', ''),   # living face, beside J5 (Dec 20 (31))
+    (('part', 'P-KIT-S', 212, 'L'), '27', ''),   # living face, beside J5 (Dec 20 (31))
     (('run', 'N', 128), '16', ''), (('run', 'B', 8), '16', ''),
     (('run', 'E', 105), '16', ''), (('part', 'P-LV-BR', 120, 'L'), '16', ''),
     *[(w, c, RECEPT_KIND.get((w[1], w[2]), '')) for w, c in BEDROOM_RECEPT],
@@ -2353,7 +2387,7 @@ DATA_PB_W, DATA_PB_D = 12.0, 4.0    # PB 12" x 12" x 4" screw cover (8 x 1-1/2" 
 DATA_STUB_S = 30.0      # P-HB-E s where the conduit rises into the PB bottom
 DATA_JACK_S = 15.0      # P-HB-E s of the 3-port plate J1 (residence) + J2 (office)
                         # + J4 (to J5): box on the S side of the middle stud (Dec 20 (15))
-DATA_J5_S = 206.0       # P-KIT-S s of J5, living face, 6" W of receptacle 25 (Dec 20 (31))
+DATA_J5_S = 206.0       # P-KIT-S s of J5, living face, 6" W of receptacle 27 (Dec 20 (31))
 DATA_J5_Z = RECEPT_Z[('P-KIT-S', 212)]   # J5 AFF: with its receptacle
 DATA_J4_Z = 60.5        # J4-J5 cable: N out of the J box through P-HB-E's studs
 # J3 (Dec 20 (32) owner): office face of the office / laundry wall P-OFF-N,
@@ -2535,10 +2569,10 @@ def write_electrical(m: Model, doc, sheet_of):
             '(N wall), $n half of 28 (S wall), NEC 210.70(A)(1) Ex. 1. All four are '
             '2-gang (on a split one the top half of each duplex is switched); the S-wall '
             'ones are masonry boxes set as the block is laid.',
-            'Bedroom: circuits 18 + 25, one of each on the living wall; 18 on the '
-            'closet front (E corner), 25 on the half bath wall (a 2-gang at its S end, '
+            'Bedroom: circuits 18 + 27, one of each on the living wall; 18 on the '
+            'closet front (E corner), 27 on the half bath wall (a 2-gang at its S end, '
             '5\'-0" AFF; it also powers the router on the shelf: E-103). $p switches half of '
-            '18 (closet), $q half of 25 (living wall). None on CMU walls. 25 also '
+            '18 (closet), $q half of 27 (living wall). None on CMU walls. 27 also '
             'feeds the living-face receptacle between the half bath and bedroom doors, '
             '+54" beside J5 (E-103).']),
         ('PROTECTION (NEC 2023)', [
@@ -2589,7 +2623,7 @@ HBE_STUDS = [(0.0, 1.5), (16.0, 17.5), (32.5, 34.0)]
 HBE_BORE_MAX = 0.6 * HBE_STUD_D  # FBC-R R602.6(2), non-bearing stud
 HBE_SW_S = 26.0                  # the $e $p $q gang (E-102)
 HBE_PIPE_Z = (102.0, 98.5, 95.0)          # H, R, C bored through, high
-HBE_DEV_Z = 60.0                 # J1 J2 plate + receptacle 25 centres (Dec 20 (14))
+HBE_DEV_Z = 60.0                 # J1 J2 plate + receptacle 27 centres (Dec 20 (14))
 HBE_PB_Z = 16.0                  # pull box centre AFF (Dec 20 (15))
 HBE_SW_Z = 48.0
 # router shelf (Dec 20 (15)): top half way between the plate bottoms (4-1/2"
@@ -2612,7 +2646,7 @@ def hbe_items(m: Model):
     zd, zp = HBE_DEV_Z, HBE_PB_Z
     pb0, pb1 = zp - DATA_PB_W / 2, zp + DATA_PB_W / 2
     boxes = [('PB data pull box', 'B', de0, de1, pb0, pb1, DATA_PB_D),
-             ('receptacle 25', 'B', HB_REC_S - HB_REC_W / 2, HB_REC_S + HB_REC_W / 2,
+             ('receptacle 27', 'B', HB_REC_S - HB_REC_W / 2, HB_REC_S + HB_REC_W / 2,
               zd - 1.875, zd + 1.875, HB_REC_D),
              ('J1 J2 J4 plate', 'B', DATA_JACK_S - 1.0, DATA_JACK_S + 1.0, zd - 1.5, zd + 1.5,
               1.5),
@@ -2669,10 +2703,10 @@ def hbe_elev(m: Model):
             'return, C cold. H, R: R-3 insulation (FBC-E R403.5.3), 2" and 1-3/4" holes; C 1"; '
             '< 60%, 1-3/4" from faces'),
            ((it['s_cd'], 75.0), 'Condensate 3/4" PVC (M-102) falls 1/4"/ft to the S end, '
-            'drops in bay 1 behind receptacle 25 (3-1/2" + 1.05") to the air gap'),
+            'drops in bay 1 behind receptacle 27 (3-1/2" + 1.05") to the air gap'),
            ((DATA_JACK_S, zd), 'J1 J2 J4 plate, 5\'-0" AFF, box on the S side of the middle '
             'stud; J4\'s cable N through the studs at 5\'-0", into P-KIT-S, W to J5'),
-           ((HB_REC_S - 1.0, zd), 'Receptacle 25: 2-gang (two duplexes), 5\'-0" AFF, '
+           ((HB_REC_S - 1.0, zd), 'Receptacle 27: 2-gang (two duplexes), 5\'-0" AFF, '
             'box on the N side of the S stud; powers the router and its gear'),
            ((9.0, HBE_SHELF_Z), f'Router / switch shelf, triangular, top {fmt_fi(HBE_SHELF_Z)} '
             f'AFF; front edge flush with the bed / bath wall\'s bedroom face; '
@@ -2703,6 +2737,125 @@ def hbe_elev(m: Model):
     return det
 
 
+def phe_items(m: Model):
+    """Boxes [(name, face, s0, s1, z0, z1, depth)] (face 'H' half bath, 'L'
+    laundry / office; depth from that face) and runs [(name, kind, pts, od)]
+    in P-HALL-E, s from its S end, z AFF (review group 5)."""
+    L, o0, o1 = PHE_L, PHE_OFF0, PHE_OFF1
+    jo = (o0 + o1) / 2                                  # P-OFF-N centre on the W face
+    b0, b1, bz0, bz1, bd = PHE_BOX
+    sa = 99.75 - d.NT_IN                                # SA centre s (M-101)
+    boxes = [('washer box', 'L', b0, b1, bz0, bz1, bd),
+             ('receptacle 12', 'L', PHE_REC12_S - 1.0, PHE_REC12_S + 1.0,
+              PHE_REC12_Z - 1.5, PHE_REC12_Z + 1.5, 3.0),
+             ('receptacle 14', 'H', PHE_REC14_S - 1.0, PHE_REC14_S + 1.0,
+              PHE_REC14_Z - 1.5, PHE_REC14_Z + 1.5, 3.0),
+             ('Vi box', 'H', 30.0, 34.0, PHE_VI_Z - 2.0, PHE_VI_Z + 2.0, 1.5),
+             ('S-1 register', 'L', sa - 2.5, sa + 2.5, PHE_SA_Z - 2.5, PHE_SA_Z + 2.5, 0.0)]
+    zc = PHE_COND_Z - (PHE_COND_S - o1) / 48.0          # 1/4"/ft toward the box
+    runs = [('SA 5"', 'S', [(sa, PHE_SA_Z)], 5.0),
+            ('H', 'H', [(L, PHE_H_Z), (29.0, PHE_H_Z), (29.0, bz1)], 0.625),
+            ('C', 'C', [(L, PHE_C_Z), (35.0, PHE_C_Z), (35.0, bz1)], 0.625),
+            ('lav H', 'H', [(29.0, bz1 + 4.0), (28.0, bz1 + 2.0), (28.0, PHE_LAV_STOP_Z)], 0.5),
+            ('lav C', 'C', [(35.0, bz1 + 4.0), (36.0, bz1 + 2.0), (36.0, PHE_LAV_STOP_Z)], 0.5),
+            ('J2-J3 cable', 'd', [(L, PHE_J23_Z), (jo, PHE_J23_Z)], 0.3),
+            ('LS-3', 'K', [(L, PHE_LS_Z), (jo, PHE_LS_Z)], 1.4),
+            ('condensate', 'k', [(o1, PHE_COND_Z), (PHE_COND_S, zc), (PHE_COND_S, bz1)], 1.05),
+            ('standpipe', 'W', [((b0 + b1) / 2, bz0), ((b0 + b1) / 2, PHE_TRAP_Z),
+                                (PHE_V3_S, PHE_TRAP_Z - 1.0)], 2.375),
+            ('lav arm', 'W', [(32.0, PHE_LAV_ARM_Z), (PHE_V3_S, PHE_LAV_ARM_Z - 0.4)], 1.9),
+            ('drain', 'W', [(PHE_V3_S, PHE_LAV_ARM_Z), (PHE_V3_S, 0.0)], 2.375),
+            ('V3', 'V', [(PHE_V3_S, PHE_LAV_ARM_Z), (PHE_V3_S, 130.0)], PHE_V3_OD)]
+    return dict(boxes=boxes, runs=runs, sa=sa, jo=jo)
+
+
+def phe_elev(m: Model):
+    """Det: P-HALL-E from the half bath, studs, boxes and runs, numbered key."""
+    it = phe_items(m)
+    hall = gf.part_by_id('P-HALL-E')
+    L = PHE_L
+    ceil = lambda s: m.tie_top(gf.part_at(hall, min(max(s, 0.0), L))[0])
+    det = Det(36, Q=10)
+    det.rect(-6, -2, L + 6, 0, fill='#d9d9d9', stroke='#555', sw=0.6)      # slab
+    sl = (ceil(L) - ceil(0)) / L
+    det.line([(-6, ceil(0) - 6 * sl), (L + 1, ceil(0) + (L + 1) * sl)],
+             stroke='#555', sw=0.8)                                         # panel
+    det.poly([(0, ceil(0) - 3), (L, ceil(L) - 3), (L, ceil(L)), (0, ceil(0))],
+             fill='#f3e3c3', stroke='#8e5a2b', sw=0.6)                      # top plates
+    det.rect(0, 0, L, 1.5, fill='#f3e3c3', stroke='#8e5a2b', sw=0.6)
+    for a, b in PHE_STUDS:
+        det.poly([(a, 1.5), (b, 1.5), (b, ceil(b) - 3), (a, ceil(a) - 3)],
+                 fill='#f3e3c3', stroke='#8e5a2b', sw=0.6)
+    col = {'H': C_HW, 'C': C_CW, 'K': C_LS, 'k': C_LS, 'd': C_DATA, 'W': C_DWV,
+           'V': C_VNT, 'S': C_SA}
+    v3_top = ceil(PHE_V3_S) + 1.0
+    for name, kind, pts, od in it['runs']:
+        if kind == 'S':                                   # duct through the wall: circle
+            c = pts[0]
+            det.out.append(f'<circle cx="{c[0] * 10:.2f}" cy="{-c[1] * 10:.2f}" '
+                           f'r="{od / 2 * 10:.2f}" fill="#eaf1fb" stroke="{C_SA}" '
+                           f'stroke-width="1.2"/>')
+            continue
+        if kind == 'V':
+            pts = [pts[0], (pts[1][0], v3_top)]
+        sw = 2.8 if od >= 1.9 else (1.8 if od > 1 else 1.2)
+        extra = 'stroke-dasharray="6 4"' if kind == 'd' else ''
+        det.line(pts, stroke=col[kind], sw=sw, extra=extra)
+    for name, face, s0, s1, z0, z1, dep in it['boxes']:
+        c = C_SA if name.startswith('S-1') else (C_DWV if 'washer' in name else C_EL)
+        det.rect(s0, z0, s1, z1, fill='#fff' if face == 'H' else 'none', stroke=c,
+                 sw=1.0, extra='' if face == 'H' else 'stroke-dasharray="3 2"')
+    b0, b1, bz0, bz1, bd = PHE_BOX
+    zo = (ceil(PHE_OFF0) - 3 + 1.5) / 2
+    det.rect(PHE_OFF0, 1.5, PHE_OFF1, ceil(PHE_OFF1) - 3, fill='none', stroke='#8e5a2b',
+             sw=0.5, extra='stroke-dasharray="2 2"')     # P-OFF-N behind (W face)
+    bay = PHE_STUDS[4][0] - PHE_STUDS[3][1]
+    key = [((it['sa'], PHE_SA_Z + 2.5), f'S-1 supply: 5" SA through bay 1, '
+            f'{fin(PHE_OFF0 - 1.5)} clear: bare duct only, wrap stopped at the faces; '
+            'register on the office face (M-101)'),
+           ((it['jo'], zo + 20), 'P-OFF-N meets the W face: two backer studs; LS-3, the '
+            'J2-J3 cable and the office condensate turn W between them'),
+           ((44.0, PHE_LS_Z), f'LS-3 (M-102) + J2-J3 Cat 6 (E-103): S high from the coves, '
+            f'W over the office door header; holes <= {fin(PHE_BORE_MAX)} (R602.6), on the '
+            'laundry side of V3'),
+           ((44.0, PHE_H_Z), 'H + C (P-101) from the kitchen cove, S above the line set, '
+            f'down to the box valves; HB lav H / C behind the box ({fin(PHE_STUD_D - bd)} '
+            f'left) to stops {fmt_fi(PHE_LAV_STOP_Z)} AFF'),
+           (((b0 + b1) / 2, bz1), f'Washer box {fin(b1 - b0)} x {fin(bz1 - bz0)} x '
+            f'{fin(bd)}, laundry face, top {fmt_fi(bz1)} AFF; 2" standpipe to the trap '
+            f'{fmt_fi(PHE_TRAP_Z)} AFF (FBC-P 802.4.3)'),
+           ((PHE_COND_S, 70.0), 'Office head condensate 3/4" (M-102): in P-OFF-N, N at '
+            '1/4"/ft, down into the box condensate port (air gap)'),
+           ((PHE_V3_S, 70.0), f'V3 2" (P-102), washer + HB lav common vent (908): beside '
+            f'the box, {fin(bay - (b1 - b0))} left in the {fin(bay)} bay for its '
+            f'{fin(PHE_V3_OD)} OD'),
+           ((32.0, PHE_LAV_ARM_Z), f'HB lav 1-1/2" trap arm {fmt_fi(PHE_LAV_ARM_Z)} AFF into '
+            'V3; 2" drain to the 3" main under the slab (P-102)'),
+           ((PHE_REC12_S, PHE_REC12_Z), f'Receptacle 12 (washer, laundry face) '
+            f'{fmt_fi(PHE_REC12_Z)}, clear of P-OFF-N; 14 (HB GFCI, half bath face) '
+            f'{fmt_fi(PHE_REC14_Z)} (E-101)'),
+           ((32.0, PHE_VI_Z), f'Vi vanity light over the lav, {fmt_fi(PHE_VI_Z)} AFF (E-102)')]
+    import textwrap
+    xb, zb = L + 10.0, ceil(L) + 4.0
+    for i, (p, txt) in enumerate(key):
+        lines = textwrap.wrap(txt, 78)
+        h = max(len(lines), 2) * 6.2 + 1.0          # row pitch follows its line count
+        zb -= h / 2
+        det.line([p, (xb - 3.2, zb)], stroke='#333', sw=0.5)
+        det.out.append(f'<circle cx="{xb * 10:.2f}" cy="{-zb * 10:.2f}" r="32" '
+                       f'fill="#fff" stroke="#333" stroke-width="0.8"/>')
+        det.text((xb, zb - 1.6), str(i + 1), 7.5, anchor='middle', weight='bold')
+        for k_, ln in enumerate(lines):
+            det.text((xb + 6, zb - 1.6 + (len(lines) - 1) * 3.1 - k_ * 6.2), ln, 7.5)
+        zb -= h / 2
+    assert zb > -20.0, ('P-HALL-E key runs below the dimensions', zb)
+    det.dim((0, 0), (L, 0), (0, -18.5), fmt_fi(L))
+    det.dim((PHE_STUDS[3][1], 0), (PHE_STUDS[4][0], 0), (0, -9.0), fin(bay))   # under the slab
+    ang = math.degrees(math.atan2(ceil(L) - ceil(0), L))
+    det.text((2.0, ceil(2.0) + 1.5), 'Panel underside', 7.5, fill='#555', rot=ang)
+    return det
+
+
 def write_alarms_data(m: Model, doc, sheet_of):
     """E-103: smoke / CO alarms and the data service (out of E-101)."""
     # BEDROOM in the open, clear of the J1 J2 J4 callout and the data conduit
@@ -2728,7 +2881,7 @@ def write_alarms_data(m: Model, doc, sheet_of):
     callout(v, add(ds['j3'][0], ds['j3'][1], 4), (60, 34),
             'J3 office data, 16" AFF,\n1\'-0" from the W wall', C_DATA, 'middle')
     callout(v, add(ds['j5'][0], ds['j5'][1], 4), (196, 214),
-            'J5 (TV), 4\'-6" AFF, beside\nreceptacle 25 (E-101)', C_DATA, 'middle')
+            'J5 (TV), 4\'-6" AFF, beside\nreceptacle 27 (E-101)', C_DATA, 'middle')
     lab = {'P-LV-BR': ('BEDROOM S: high on the\nliving wall, >= 36" from\nthe head',
                        (326, 238), 'end'),
            'P-OFF-N': ('OFFICE S: high on the\nlaundry wall, 36" from\nthe 34" head',
@@ -2761,7 +2914,7 @@ def write_alarms_data(m: Model, doc, sheet_of):
             'tape left in.',
             'Now: Cat 6. J1 to the residence; J2 to J3 (office, 16": up P-HB-E, W in the '
             'half bath cove, down P-HALL-E, W in the office wall over the door); J4 to J5 '
-            '(TV, P-KIT-S, 4\'-6"). Router / switch on the triangular shelf, on 25.',
+            '(TV, P-KIT-S, 4\'-6"). Router / switch on the triangular shelf, on 27.',
             'Later: an ADU solar export-limit link to the residence (no back-feed to '
             'the JEA grid) + room for two more such cables.'])])
     dr = sh['draw']
@@ -3020,7 +3173,7 @@ def write_lighting(m: Model, doc, sheet_of):
             '/ owner option. Closet: strip l. Half bath: vanity light Vi ($i) + strip m ($m). Laundry: '
             'Lh over each door, both on $h. Office: no fixture; $f / $n switch half of '
             'receptacles 30 / 28 (NEC 210.70(A)(1) Ex. 1). Bedroom: $p / $q switch '
-            'half of 18 / 25.']),
+            'half of 18 / 27.']),
         ('STRIPS', [
             'a: kitchen W wall + the kitchen face of P-KIT-S; b: the living E-wall '
             'cove (S-3 supply, M-101) + the living face of P-LV-BR, meeting a at the '

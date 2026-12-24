@@ -7,7 +7,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 ## Contents
 - ERV exhaust location (done)
 - Hanging the ERV from the closet roof, access panel hinged at the rear
-- Range hood vent placement (resolved 2026-12-19, 2)
+- Range hood vent placement (2026-12-19, 2; final configuration TBD)
 - Three mini-split systems with the ODUs on the E wall
 - Refrigerant line sets inside the frame walls?
 - Typical ODU height (6,000–12,000 BTU single-zone)
@@ -45,8 +45,12 @@ Feasible, with these cautions:
   drain if the chosen unit needs one (HRVs do, most ERVs do not). Duct OA
   and EA with insulated, vapor-retarded flex or rigid duct (M-101).
 
-## Range hood vent placement (resolved 2026-12-19, 2)
+## Range hood vent placement (2026-12-19, 2; final configuration TBD)
 *From: Answers to the 2026-12-19 questions*
+**Reopened (2026-12-24, owner):** the range vent design is in flux; its final
+configuration is TBD. The set still draws the tie-beam sleeve below as a
+placeholder.
+
 The first conflict was the vent at W s 258–264, course 10: 10" from the
 operable W3-K. Then HW4, directly above the range, became an operable
 (motorized) awning. FBC-R M1504.3 wants 3 ft from both.

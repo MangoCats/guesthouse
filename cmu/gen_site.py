@@ -250,16 +250,16 @@ SEPTIC_REDUCTIONS = (('conv.', 0.0), ('ATU 25%', 0.25),
 
 SEPTIC_NOTES = [
     ('OSTDS ZONE NOTES', [
-        '1. OSTDS zone only: septic tank, distribution box and drainfield are '
-        'designed and permitted by others (DOH-Duval, Chapter 62-6) after the '
-        'soil and wet-season water table evaluation. Design flow 200 gpd '
-        '(62-6.008 Table I). Confirm no JEA sewer.',
+        '1. OSTDS zone only: tank and drainfield by others (DOH-Duval, 62-6) '
+        'after the soil and water table evaluation; design in flux, '
+        'high-capacity chambers likely. 200 gpd (62-6.008). Confirm no JEA sewer.',
         '2. Zone: 5\' min. inside both property lines and from the footing '
         '(62-6.005), W of the W wall line, S of the SW corner: ZONE SF for the '
         'drainfield, its 1.5x unobstructed area (62-6.005(4)) and the tank. '
         'Nothing built or paved over it.',
-        '3. Existing cedar W of the building, location to be surveyed: its tree '
-        'protection zone may reduce the usable area. Survey well about 187\' '
+        '3. Cedar, 25" DBH, taped 6\'-6" in from the W line: about 9-1/2\' '
+        'outside the zone; its protection zone may cut into it (survey to '
+        'confirm). Survey well about 187\' '
         'away; check neighbours\' wells (75\').',
         '4. Building sewer 4" from CO-1 (P-102) to the tank in the zone. Potable '
         'water lines 10\' from the system unless Sch 40 / sleeved (62-6.005(2)(b)).']),

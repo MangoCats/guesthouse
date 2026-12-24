@@ -437,7 +437,8 @@ def table_block(pen, x, y, head, cols, rows, size=MIN_PT, width=None):
     return W, yy - y
 
 
-def place_svg(page, svg, rect, min_pt=MIN_PT, align='center', k=None, out=None):
+def place_svg(page, svg, rect, min_pt=MIN_PT, align='center', k=None, out=None,
+              halign='center'):
     """Place an SVG drawing (its own width / height) in rect on the ANSI C
     page, uniformly scaled: by k (page pt per SVG unit) when given, else to
     fit.  Centred across; vertically centred, or at the top (align='top').
@@ -452,7 +453,7 @@ def place_svg(page, svg, rect, min_pt=MIN_PT, align='center', k=None, out=None):
                  lambda mm: f'font-size="{max(float(mm.group(1)), floor):.3f}"', svg)
     src = fitz.open('pdf', fitz.open('svg', undash(svg).encode('utf-8')).convert_to_pdf())
     pw, ph = w * k, h * k
-    x0 = rect.x0 + (rect.width - pw) / 2
+    x0 = rect.x0 if halign == 'left' else rect.x0 + (rect.width - pw) / 2
     y0 = rect.y0 + (rect.height - ph) / 2 if align == 'center' else rect.y0
     r = fitz.Rect(x0, y0, x0 + pw, y0 + ph)
     page.show_pdf_page(r, src, 0)

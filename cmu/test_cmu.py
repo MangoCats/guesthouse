@@ -1998,17 +1998,17 @@ def test_dec20_8_s101_layout_table():
 
 def test_dec20_8_electrical_round():
     """G-001 index lists only numbered sheets; E-103 alarms + data; split
-    receptacles; rec 25 on P-HB-E; strip m in the half bath; laundry lights
+    receptacles; rec 27 on P-HB-E; strip m in the half bath; laundry lights
     over both doors; no office fixture; J2-J3 through the half bath cove."""
     import gen_sheets as gs
     m = Model(design)
     assert [n for n, _ in gs.SHEETS][-3:] == ['E-101', 'E-102', 'E-103']
     assert ('P-HB-E', gs.HB_REC_S, 'R') == tuple(
-        w[1:] for w, c in gs.BEDROOM_RECEPT if c == '25' and w[1] != 'P-LV-BR')[0]
+        w[1:] for w, c in gs.BEDROOM_RECEPT if c == '27' and w[1] != 'P-LV-BR')[0]
     assert set(gs.SWITCHED_RECEPT.values()) == {'f', 'n', 'p', 'q'}
     rec = {(w[1], w[2]): c for w, c, _k in gs.MEP_RECEPT}
     assert rec[('P-OFF-N', gs.OFF_REC30_S)] == '30' and rec[('S', 106)] == '28'
-    assert rec[('P-CLO', 5)] == '18' and rec[('P-LV-BR', 134)] == '25'
+    assert rec[('P-CLO', 5)] == '18' and rec[('P-LV-BR', 134)] == '27'
     tags = [t for _w, t in gs.WALL_LIGHTS]
     assert 'Lf' not in tags and tags.count('Lh') == 2
     lh = [w for w, t in gs.WALL_LIGHTS if t == 'Lh']
@@ -2026,7 +2026,7 @@ def test_dec20_8_electrical_round():
 
 
 def test_dec20_11_outlets_closet_strip_s3():
-    """Rec 25 6" N of P-HB-E's S end; 30 on P-OFF-N at the same offset from
+    """Rec 27 6" N of P-HB-E's S end; 30 on P-OFF-N at the same offset from
     the office E wall finish as 30 on S; $g in the office gang; closet strip l
     (down, ledge) replaces Ll; S-3 at the living NE corner via the E-wall cove."""
     import gen_sheets as gs
@@ -2111,7 +2111,7 @@ def test_dec20_13_barn_door_step():
 
 def test_dec20_15_data_option1():
     """Owner option 1: router outside on a shelf; J1 J2 on the S side of the
-    middle stud, receptacle 25 on the N side of the S stud (both 5'-0" AFF);
+    middle stud, receptacle 27 on the N side of the S stud (both 5'-0" AFF);
     a 12" pull box at 16" AFF; shelf half way between the plate bottoms and
     the 3-gang plate top."""
     import gen_sheets as gs
@@ -2120,7 +2120,7 @@ def test_dec20_15_data_option1():
     bx = {b[0]: b for b in it['boxes']}
     studs = gs.HBE_STUDS
     assert bx['J1 J2 J4 plate'][3] == pytest.approx(studs[1][0])      # S face, middle stud
-    assert bx['receptacle 25'][2] == pytest.approx(studs[0][1])    # N face, S stud
+    assert bx['receptacle 27'][2] == pytest.approx(studs[0][1])    # N face, S stud
     pb = bx['PB data pull box']
     assert (pb[4] + pb[5]) / 2 == pytest.approx(16.0)
     assert pb[3] - pb[2] >= 8 * 1.5 and pb[5] - pb[4] >= 8 * 1.5
@@ -2128,13 +2128,13 @@ def test_dec20_15_data_option1():
     assert gs.HBE_SHELF_Z == pytest.approx(54.0)
 
 
-def test_dec20_16_rec25_two_gang():
-    """Receptacle 25 is a 2-gang (two duplexes, Dec 20 (30)) on the N side of
+def test_dec20_16_rec27_two_gang():
+    """Receptacle 27 is a 2-gang (two duplexes, Dec 20 (30)) on the N side of
     the S stud; the condensate drop still fits behind it."""
     import gen_sheets as gs
     m = Model(design)
     bx = {b[0]: b for b in gs.hbe_items(m)['boxes']}
-    r = bx['receptacle 25']
+    r = bx['receptacle 27']
     assert r[3] - r[2] == pytest.approx(4.0) and r[2] == pytest.approx(1.5)
     assert r[3] < bx['J1 J2 J4 plate'][2]
     assert ('P-HB-E', gs.HB_REC_S) in gs.RECEPT_KIND
@@ -2278,7 +2278,7 @@ def test_dec20_31_triangular_shelf_j4_j5():
     """Router shelf triangular, front edge on the bed / bath wall's bedroom
     face line (parallel to E); J4 on the J box to J5 on P-KIT-S's living face
     between the half bath and bedroom doors at 4'-6"; the old 16 receptacle
-    there is on 25 at 4'-6"."""
+    there is on 27 at 4'-6"."""
     import gen_furnish as gf
     import gen_sheets as gs
     m = Model(design)
@@ -2301,7 +2301,7 @@ def test_dec20_31_triangular_shelf_j4_j5():
     assert ds['j5'][0][1] > kit.pts[0][1]                          # living (N) face
     assert gs.DATA_J5_Z == 54.0 and gs.RECEPT_Z[('P-KIT-S', 212)] == 54.0
     rec = {(w[1], w[2]): c for w, c, _k in gs.MEP_RECEPT}
-    assert rec[('P-KIT-S', 212)] == '25'
+    assert rec[('P-KIT-S', 212)] == '27'
     it = gs.hbe_items(m)
     assert 'J1 J2 J4 plate' in {b[0] for b in it['boxes']}
     assert any(r[0] == 'J4-J5 cable' for r in it['runs'])
@@ -2347,3 +2347,45 @@ def test_dec20_a601_hinge_side_matches_plan():
         on_right = (hinge[0] - c[0]) * right[0] + (hinge[1] - c[1]) * right[1] > 0
         assert gs.elev_hinge_right(o) == on_right, o.id
     assert not gs.elev_hinge_right(next(o for o in doors if o.id == 'D1'))
+
+
+def test_dec20_39_panel_legs_balanced():
+    """Bedroom B is circuit 27 (was 25): the 120 V circuits split evenly
+    between the bus legs (rows alternate legs, two spaces a row)."""
+    import gen_sheets as gs
+    leg = lambda n: 'A' if ((n + 1) // 2) % 2 == 1 else 'B'
+    singles = [int(c) for row in gs.CIRCUITS if '-' not in row[0]
+               for c in row[0].split(',')]
+    assert 27 in singles and 25 not in singles
+    a = sum(leg(n) == 'A' for n in singles)
+    assert a == len(singles) - a, singles
+    assert not [c for _w, c, _k in gs.MEP_RECEPT if c == '25']
+
+
+def test_dec20_39_phall_e_stud_bays():
+    """P-HALL-E (M-102): boxes clear of the studs, V3 beside the washer box,
+    the 5" SA inside bay 1, receptacle 12 off the P-OFF-N junction, bores
+    within 60% of the 2x6, washer trap / standpipe within FBC-P 802.4.3."""
+    import gen_sheets as gs
+    m = Model(design)
+    it = gs.phe_items(m)
+    studs = gs.PHE_STUDS
+    hits = lambda a, b: any(a < s1 and b > s0 for s0, s1 in studs)
+    for name, face, s0, s1, z0, z1, dep in it['boxes']:
+        assert not hits(s0, s1), name
+        assert dep <= gs.PHE_STUD_D, name
+    b0, b1, bz0, bz1, bd = gs.PHE_BOX
+    v0, v1 = gs.PHE_V3_S - gs.PHE_V3_OD / 2, gs.PHE_V3_S + gs.PHE_V3_OD / 2
+    assert v0 > b1 and not hits(v0, v1)                      # beside the box, in the bay
+    sa = it['sa']
+    assert studs[0][1] < sa - 2.5 and sa + 2.5 < studs[1][0]  # 5" duct in bay 1
+    r12 = (gs.PHE_REC12_S - 1.0, gs.PHE_REC12_S + 1.0)
+    assert r12[0] > gs.PHE_OFF1                               # laundry face, past P-OFF-N
+    for name, kind, pts, od in it['runs']:
+        if kind in 'KkdHC' and len({p[1] for p in pts}) == 1:  # horizontal: bored
+            assert od <= gs.PHE_BORE_MAX, name
+    assert 6.0 <= gs.PHE_TRAP_Z <= 18.0
+    assert 18.0 <= bz0 - gs.PHE_TRAP_Z <= 42.0
+    assert gs.PHE_L == pytest.approx(design.KIT_Y - design.T6 / 2 - design.NT_IN)
+    rec = {w[1:3]: c for w, c, _k in gs.MEP_RECEPT}
+    assert rec[('P-HALL-E', gs.PHE_REC12_S)] == '12'

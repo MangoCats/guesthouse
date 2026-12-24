@@ -1740,30 +1740,31 @@ def draw_panel(v: Svg, m: Model, course, kp):
     y += 18
 
     # openings table
-    v.text((x0, y), 'OPENINGS (nominal RO; offsets on exterior block face)',
-           size=13, anchor='start', weight='bold', px=True)
+    v.text((x0, y), 'OPENINGS (actual masonry openings; jamb faces along the run, '
+           'exterior block face)', size=13, anchor='start', weight='bold', px=True)
     y += 18
-    W2 = [70, 34, 150, 62, 80, 70, 70, 470]
-    row(['id', 'run', 'label', 'RO', 'offset', 'sill', 'head', 'change / note'],
+    W2 = [70, 34, 150, 70, 70, 120, 70, 70, 330]
+    row(['id', 'run', 'label', 'MO', 'RO', 'jambs (s)', 'sill', 'head', 'change / note'],
         W2, y, weight='bold')
     y += 15
     for o in m.openings:
-        off = f'{o.ref[0]}+{fmt_fi(o.offset)}' if o.ref != 'center' else 'ctr'
+        a0, a1 = m.mo_s[o.id]
+        r0, r1 = m.ro_s[o.id]
         sill = '' if o.sill is None else f'{o.sill:g}" ({o.sill / MOD:g}c)'
         fh = m.frame_head(o)
         head = '' if o.head is None else (
             f'{fh:g}" ({o.head / MOD:g}c+{fh - o.head:g})' if fh != o.head
             else f'{o.head:g}" ({o.head / MOD:g}c)')
-        row([o.id, o.run, o.label, fmt_fi(o.ro) + ('*' if any(o.cast) else ''),
-             off, sill, head,
-             (o.change or o.note)[:78]], W2, y,
+        row([o.id, o.run, o.label, fmt_fi(a1 - a0), fmt_fi(r1 - r0) + ('*' if any(o.cast) else ''),
+             f'{fmt_fi(a0)} - {fmt_fi(a1)}', sill, head,
+             (o.change or o.note)[:54]], W2, y,
             fill=C_CHANGE if o.change else '#111', size=9.5)
         y += 13.5
     y += 6
     v.text((x0, y), '(Nc) = height in 8" courses above the finished-floor datum '
            '(floor-to-coursing relationship not yet defined); head = RO head, '
            '(Nc+2.5) = lintel bearing course + door-lintel notch; '
-           'RO* = frame RO inside cast jamb pours (masonry opening is wider)', size=9,
+           'MO = between the actual jamb faces; RO* = MO less the cast jamb pours', size=9,
            anchor='start', px=True, fill='#555')
     y += 26
 
@@ -1877,20 +1878,19 @@ def report(m: Model) -> str:
                  f'{(f"{cipl:.2f} in" if cipl > 0.01 else "-")} | '
                  f'{"; ".join(hj) or "3/8\""} | {ln.change} |')
     L.append('\n## Openings\n')
-    L.append('"MO actual": between the actual jamb faces (block jambs: nominal + '
-             '3/8", the jamb blocks carrying no joint into the opening; poured '
-             'jambs as formed).\n')
-    L.append('| id | run | label | RO | MO actual | jambs along run (s0-s1) | sill | head | '
+    L.append('Actual openings only. MO: between the actual jamb faces (a block jamb '
+             'carries no joint into the opening; poured jambs as formed). RO: the MO '
+             'less any cast jamb pours. Jambs: the actual jamb faces along the run.\n')
+    L.append('| id | run | label | MO | RO | jambs along run (s0-s1) | sill | head | '
              'change | note |')
     L.append('|---|---|---|---|---|---|---|---|---|---|')
     for o in m.openings:
-        j0, j1 = m.op_s[o.id]
         a0, a1 = m.mo_s[o.id]
-        L.append(f'| {o.id} | {o.run} | {o.label} | {fmt_fi(o.ro)}'
-                 + (f' (masonry {fmt_fi(o.width)}, cast jambs {o.cast[0]:g}" + '
-                    f'{o.cast[1]:g}")' if any(o.cast) else '') + ' | '
-                 f'{fmt_in(a1 - a0)} | '
-                 f'{fmt_fi(j0)} - {fmt_fi(j1)} | {o.sill if o.sill is not None else ""} | '
+        r0, r1 = m.ro_s[o.id]
+        L.append(f'| {o.id} | {o.run} | {o.label} | {fmt_in(a1 - a0)} | {fmt_in(r1 - r0)}'
+                 + (f' (cast jambs {o.cast[0]:g}" + {o.cast[1]:g}")' if any(o.cast) else '')
+                 + ' | '
+                 f'{fmt_fi(a0)} - {fmt_fi(a1)} | {o.sill if o.sill is not None else ""} | '
                  f'{m.frame_head(o) if o.head is not None else ""} | {o.change} | {o.note} |')
     L.append('\n"head" is the rough-opening head: lintel bearing height, plus '
              'the 2-1/2" lintel notch at doors.')

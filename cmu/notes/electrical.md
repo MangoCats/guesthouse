@@ -24,6 +24,8 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - 2026-12-20 (31): triangular router shelf; J4 to J5 (TV)
 - 2026-12-20 (32): J3 to the office / laundry wall
 - 2026-12-20 (33): dryer receptacle to the laundry; office 28 off the W wall
+- 2026-12-24: bedroom B on circuit 27
+- 2026-12-24: P-HALL-E stud bays (M-102); washer receptacle 12 moved
 - History (superseded): Office smoke alarm closer to the door?
 
 ## Electric service at the bedroom / living wall and the E wall (E-101)
@@ -47,6 +49,9 @@ panel's stud bay.
   - **Options:** move ODU-2 and ODU-3 NW about 18" to open a 30" bay at
     the junction for the disconnect and the service GFCI; or put the
     disconnect at the main house end, if COJ accepts that.
+    **Superseded ("E-101: service disconnect", below):** with the ODUs as
+    laid out on M-102, clearing the 30" x 36" working space takes shifting
+    ODU-1..3 about 3 ft NW (the figure NOTES.md uses), not 18".
   - Inside, the panel then becomes a subpanel: neutral and ground separate.
 - **A crowded corner:** the line-set riser and sleeve (E s 134, `LS_RISER_S`), the ODU-1
   disconnect and the condensate drop are all within about 2 ft of the
@@ -111,6 +116,8 @@ are on opposite legs. 27 would share row 14 with 28 (same leg). The bedroom
 pair is not split that way: 18 (row 9) and 25 (row 13) are both leg A;
 renumbering bedroom B to 27 (leg B) would match the office. Leg balancing is
 the electrician's call; this is a first-pass schedule.
+**Applied 2026-12-24 (owner):** bedroom B is now circuit 27; see "2026-12-24:
+bedroom B on circuit 27".
 
 ## 2026-12-20 (11): outlets, switches, closet strip, living supply
 
@@ -286,7 +293,7 @@ the route and conduit below still hold.
   - The switch / WiFi router sits on a shelf on or beside DE and patches J1
     and J2.
   - DE is a 14" plastic structured-media enclosure. Plastic lets WiFi
-    through; a metal can blocks it. It has a receptacle on circuit 25
+    through; a metal can blocks it. It has a receptacle on circuit 25 (27 since 2026-12-24)
     inside.
   - Keep the shelf under 8" deep: the bedroom door parks in the notch when
     it is open. Fit a door stop. (Superseded: the door is hinged at its E
@@ -418,6 +425,26 @@ WiFi).
   block face (`OFF_REC28_S`), the same as 28/n on the S wall. That supersedes
   the 2" shift in (32): J3 (s 12-1/4") is now W of it with room to spare, and
   it is not back to back with the dryer receptacle (14" apart).
+
+## 2026-12-24: bedroom B on circuit 27
+**Applied** (owner: leg balancing). Bedroom B moved from circuit 25 (row 13,
+leg A) to 27 (row 14, leg B). The 120 V circuits now split 8 / 8: leg A 2, 6,
+10, 14, 18, 22, 26, 30; leg B 4, 8, 12, 16, 20, 24, 27, 28 (it was 9 / 7).
+Circuit 27 carries what 25 did: the bedroom living-wall receptacle ($q half),
+the router 2-gang on P-HB-E at 5'-0" and the J5 receptacle on P-KIT-S at
+4'-6". Sections above that say "25" for the bedroom circuit now read 27.
+
+## 2026-12-24: P-HALL-E stud bays (M-102); washer receptacle 12 moved
+**Applied** (review group 5). A stud-bay elevation of the laundry / half bath
+wall P-HALL-E is on M-102, like the P-HB-E one on E-103 (`phe_items`,
+`phe_elev`). Electrical items in it:
+- **Receptacle 12** (washer) moved from s 14 to **s 17-1/2**, 42" AFF: at s 14
+  its box sat on the P-OFF-N junction (the office / laundry wall meets
+  P-HALL-E's W face at s 7-7/8 to 14-3/8). Receptacle 14 (half bath GFCI)
+  stays at s 20, 40" AFF, on the other face.
+- The J2-J3 Cat 6 runs high along P-HALL-E with LS-3, then W into P-OFF-N
+  between the junction backer studs.
+- Vi (vanity light) is over the lav at 6'-8".
 
 ## History (superseded)
 
