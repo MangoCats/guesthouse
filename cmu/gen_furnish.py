@@ -88,7 +88,7 @@ def trench_box(t):
     return t['west'], yn - t['w'], x1, yn
 
 
-SHOWER_FACE_RUNS = ('BD', 'A7', 'NE')       # the master bath's block face, CW
+SHOWER_FACE_RUNS = ('BD', 'BDN', 'NEC', 'NE')       # the master bath's block face, CW
 
 
 def room_face(m: Model, runs=SHOWER_FACE_RUNS, n_arc=12):

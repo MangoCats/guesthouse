@@ -104,6 +104,8 @@ ROOF_SHARP = True       # eave corners over the curved walls: straight edges
                         # run on to a sharp corner (no rounded eaves)
 # plan run labels moved further out (in) where the roof edge runs close
 RUN_LABEL_SHIFT = {'S': 6, 'BD': 17}
+# sharp CIP corner labels: centre this far back from the block run's end (default 26)
+CIP_LABEL_BACK = {'C_A7': 42}       # clear of the notch room name
 
 # Chain walk starts here, walking CLOCKWISE (building interior on the right).
 START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north
@@ -145,7 +147,18 @@ BD_LEN = fi(6, 8)                # 10 modules; 6'-11 5/16" in the PDF
 A6_T = 24 * math.tan(math.radians(A6_SWEEP / 2))     # 16.38": old tangent -> corner
 A6_BLOCK = 8.0
 A6_CIP = A6_T - A6_BLOCK                             # 8.38" CIP leg each side
-NE_LEN = 41.34394070793499       # 3'-5 3/8": K18 (A7 tangent) -> K19 (y 88)
+NE_LEN = 41.34394070793499       # 3'-5 3/8": the old A7 tangent -> K19 (y 88)
+# Dec 24 (owner): the A7 R24 curve -> a sharp cast-in-place corner too, both
+# wall lines unmoved.  BD is 8'-0" and NE 4'-0" of whole blocks.  BD's block
+# (with its window) sits BD_SHIFT nearer the A6 corner than centring A6 would
+# put it: half the 3 3/16" of BD's inside face that is poured there, which
+# opens the BD / NE corner.
+A7_T = 24 * math.tan(math.radians(A7_SWEEP / 2))     # 11.55": old tangent -> corner
+BD_BLOCK, NE_BLOCK = fi(8, 0), fi(4, 0)
+BD_SHIFT = (A6_CIP - WALL_T * math.tan(math.radians(A6_SWEEP / 2))) / 2      # 1.59"
+BDC_CIP = A6_CIP - BD_SHIFT                          # 6.79" BD leg at A6
+BDN_CIP = BD_LEN + A6_BLOCK + A7_T + BD_SHIFT - BD_BLOCK     # 5.13" BD leg at A7
+NEC_CIP = NE_LEN + A7_T - NE_BLOCK                   # 4.89" NE leg at A7
 
 # office E wall exterior face (x): 3/8" W of the 8" module (Dec 20, owner):
 # S runs between two outside corners (its block came out 3/8" short) and NT
@@ -182,16 +195,20 @@ CHAIN = [
     Line('S2C', A6_CIP, 'S2 CIP leg at the master bath S corner', mat='CIP',
          change='new: A6 R24 curve -> sharp CIP corner (S2 block +8")'),
     Corner('C_A6', 'R', angle=A6_SWEEP, name='Master bath S corner (CIP, sharp)'),
-    Line('BDC', A6_CIP, 'BD CIP leg at the master bath S corner', mat='CIP',
+    Line('BDC', BDC_CIP, 'BD CIP leg at the master bath S corner', mat='CIP',
          change='new: A6 R24 curve -> sharp CIP corner (BD block +8")'),
-    Line('BD', BD_LEN + A6_BLOCK, 'Master bath diagonal',
+    Line('BD', BD_BLOCK, 'Master bath diagonal',
          change='6\'-11 5/16" at 45 deg -> 6\'-8" (10 modules) at 141.4 deg (6.4 deg off 45): '
                 'A6 / A7 R24 with NE 8" west; window and 40" block at the A7 end; '
-                '+8" block into the sharp CIP S corner (Dec 20): 7\'-4"'),
-    Arc('A7', 24, A7_SWEEP, 'R', 'Master bath north curve',
-        change='R20 45 deg -> R24 (48"/32" tube forms), sweep to suit'),
-    Line('NE', NE_LEN, 'Notch east wall (outdoor shower)',
-         change='3\'-0" -> 3\'-5 3/8": 8" west (K18 / K19), A6 / A7 R24, BD 6\'-8"'),
+                '+8" block into the sharp CIP S corner (Dec 20), +8" into the sharp '
+                'CIP N corner (Dec 24): 8\'-0"'),
+    Line('BDN', BDN_CIP, 'BD CIP leg at the master bath N corner', mat='CIP',
+         change='new: A7 curve -> sharp CIP corner (BD block +8")'),
+    Corner('C_A7', 'R', angle=A7_SWEEP, name='Master bath N corner (CIP, sharp)'),
+    Line('NEC', NEC_CIP, 'NE CIP leg at the master bath N corner', mat='CIP',
+         change='new: A7 curve -> sharp CIP corner (NE block to 4\'-0")'),
+    Line('NE', NE_BLOCK, 'Notch east wall (outdoor shower)',
+         change='3\'-0" -> 4\'-0" (6 modules): 8" west (K19); sharp CIP N corner'),
     Corner('C_N1', 'L', name='Notch NE inside corner'),
     Line('NT', 200.0 - OE_X, 'Notch north wall (half-bath south wall)',
          change='5\'-8" -> 5\'-4" (8 modules): K19 8" west; half bath stays 7\'-6"; '
@@ -270,10 +287,10 @@ OPENINGS = [
     Opening('W2-LV', 'E', 'end', fi(6, 8) + fi(6, 0) + fi(7, 4), fi(6, 0),
             sill=24, head=80, label='W2 living',
             change='8\'-0 1/2" -> 7\'-4" from bedroom window'),
-    Opening('W3-MB', 'BD', 'end', fi(4, 0), fi(2, 8), sill=40, head=80,
+    Opening('W3-MB', 'BD', 'end', fi(4, 8), fi(2, 8), sill=40, head=80,
             label='W3 master bath',
-            change='RO 3\'-0" -> 2\'-8"; 48" block to the N curve, 8" block + '
-                   'the CIP leg to the sharp S corner'),
+            change='RO 3\'-0" -> 2\'-8"; 56" block to the N corner, 8" block '
+                   'to the S corner (both sharp CIP)'),
     Opening('D2-OE', 'OE', 'end', fi(3, 4), fi(2, 8), kind='door', sill=0, head=80,
             label='D2-OE office E', hand='RH', swing='out', leaf=fi(2, 6),
             note='30" door in the old W3 2\'-8" RO; opens into the notch, '
@@ -459,11 +476,11 @@ BEARING_FTG_W, BEARING_FTG_D = 16.0, 12.0
 # room-side faces of two partition legs (partition id, leg index along pts).
 # Angular dimensions (arc sweep) on the course 1 / 2 plans: (arc id,
 # dimension-arc radius past the exterior block face).
-ANGLE_DIMS = (('A5', 22), ('A7', 9))
+ANGLE_DIMS = (('A5', 22),)
 
 # Drawn on X-4 only.  Off the rooms view since Dec 18: restore there by assigning
 # TEMP_CIRCLES = MB_TURNING_CIRCLE.
-MB_LAV_S = BD_LEN - 23   # master bath lav centre along BD: 3/8" clear of the circle
+MB_LAV_S = BD_LEN - 23 + BD_SHIFT    # master bath lav centre along BD: 3/8" clear of the circle
 MB_TURNING_CIRCLE = [
     dict(label='5\'-0" turning circle', d=60.0, room='MASTER BATH',
          tangent=(('run', 'NE'), ('P-MB-N', 2))),      # W block wall, E (diagonal) wall
@@ -473,7 +490,7 @@ TEMP_CIRCLES = []
 # Extra dimension lines on the rooms view: from a corner of an opening's
 # rough opening (jamb 'start' | 'end' in run order, face 'in' = interior
 # block face | 'out'), from the middle of a run's face (run id, face), from
-# the middle of a corner arc (arc id, face), or
+# the middle of a corner arc (arc id, face) or a corner's point (corner id, face), or
 # from the middle of a partition leg face (part=(id, leg index)),
 # parallel to a wall run, to the near face of a partition leg (partition
 # id, leg index along pts) or the interior face of a run (run id).  Or a
@@ -482,8 +499,8 @@ TEMP_CIRCLES = []
 EXTRA_DIMS = [
     dict(opening='W3-MB', jamb='start', face='in', parallel='S2',
          to=('P-MB-N', 2)),       # master bath window SE corner -> bath/closet wall
-    dict(arc='A7', face='in', parallel='S2',
-         to=('P-MB-N', 2)),       # master bath width: middle of A7 -> bath/closet wall
+    dict(corner='C_A7', face='in', parallel='S2',
+         to=('P-MB-N', 2)),       # master bath width: inside BD / NE corner -> bath/closet wall
     dict(part=('P-MB-N', 1), parallel='E',
          to='S2'),                # master bath depth: middle of N wall -> S2 inside
     dict(run='B', face='in', parallel='E',
@@ -496,9 +513,9 @@ DIM_X_W = 93.89       # office / laundry / kitchen N-S dimensions line up here
 # living (middle of B, parallel to E), bedroom and closet depth dimensions on
 # one line: its coordinate along the 30 deg room axis (B middle = (252, 368 - WALL_T))
 DIM_30_E = 252 * math.cos(math.radians(30)) + (368 - WALL_T - INT_SKIM) * math.sin(math.radians(30))
-# bedroom width on the same line as the master bath width (middle of A7's
+# bedroom width on the same line as the master bath width (the BD / NE corner's
 # inside face, parallel to S2): its coordinate across the 30 deg room axis
-DIM_30_N = -70.3834        # (-70.4116 with an 8" wall; -70.393 before the skim coat)
+DIM_30_N = -70.2505        # (-70.3834 at the middle of the old A7 curve)
 ROOMS = [
     Room('OFFICE', 64, 52, d_at=DIM_X_W), Room('LAUNDRY', 68, 128, d_at=DIM_X_W),
     Room('HALF BATH', 178, 128, d_at=137),
@@ -645,7 +662,7 @@ FIXTURES = [
     # P-MB-N leg 1), from the NE face (x 208) to the bath face of the bath /
     # bedroom wall (P-MB-N leg 2, side R) at the trench's north edge
     # edge (Dec 20): square to the bath / bedroom leg from the barn door's N
-    # jamb, across to the block face (lands on BD just past the A7 curve);
+    # jamb, across to the block face (lands on NE just past the BD corner);
     # the floor is one plane falling parallel to that leg to the trench
     # Dec 20 (2): edge turned clockwise about the jamb half way to plan E-W
     # (edge_rot 0.5); the floor falls square to the turned edge

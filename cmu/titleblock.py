@@ -624,7 +624,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
     return doc
 
 
-A102_ARC_OUT = {a: 16.0 for a in ("A4", "A5", "A7")}   # clear of footing / dims
+A102_ARC_OUT = {a: 16.0 for a in ("A4", "A5")}   # clear of footing / dims
 
 
 def _place_plan_centred(sh, v, k, rect=None):
@@ -702,7 +702,7 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
     return doc
 
 
-LAYOUT_SKIP = ('T:W/A1', 'T:A1/WR', 'T:NB/A4', 'T:A4/B', 'T:B/A5', 'T:A7/NE')
+LAYOUT_SKIP = ('T:W/A1', 'T:A1/WR', 'T:NB/A4', 'T:A4/B', 'T:B/A5')
 
 
 def layout_points(m):
@@ -798,7 +798,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
             ('LEGEND', legend),
             ('FOOTING', [
                 f'Continuous {design.FOOTING_W:g}" x 12" strip footing centred under the '
-                f'{fmt_in(m.t)} CMU and the curved CIP walls; follows every curve and '
+                f'{fmt_in(m.t)} CMU and the CIP curves and corners; follows every curve and '
                 'return, continuous under the doors; footing and stem monolithic.',
                 f'Outside to outside: {gen_cmu.fmt_fi(x1 - x0)} E-W, '
                 f'{gen_cmu.fmt_fi(y1 - y0)} N-S. 1,500 psf presumptive. Dowels, '
@@ -901,7 +901,7 @@ def roof_spans(m):
 def notch_beam(m):
     """The planned aluminum beam over the notch: due plan east from the
     office's SE block corner, 4" in from the S wall face, to the master bath
-    block face (A7 / BD)."""
+    block face (BD, at its sharp N corner)."""
     import gen_cmu
     y = 4.0
     x0 = m.geo['OE']['p1'][0]

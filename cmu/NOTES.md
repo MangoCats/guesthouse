@@ -80,9 +80,9 @@ Decision pending. Either way, the EOR confirms bearing (8" minimum each end)
 and depth under the tie beam.
 
 ### Curved concrete walls: forming method to be decided
-The R24 curves (A1, A4, A5, A7) are drawn as cast in place. A6 is now a
-sharp cast-in-place corner (2026-12-20 (6)), formed with plain plywood. Two
-ways to form the curves:
+The R24 curves (A1, A4, A5) are drawn as cast in place. Both master bath
+corners (A6, 2026-12-20 (6); A7, 2026-12-24) are now sharp cast-in-place
+corners, formed with plain plywood. Two ways to form the curves:
 
 - **Sonotube halves or quarters** (48" outer / 32" inner tubes, concentric).
   Cheap and stock. The thin walls need bracing and spacers, and each pour
@@ -139,7 +139,12 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   sets inboard of the duct at that corner (M-101).
 - Recessed lintels: precast or cast in place. Curved-wall forming. (Both
   "to be decided" above.)
-- Sharp CIP corner at A6: forming and bond-beam lap (EOR).
+- Sharp CIP corners at A6 and A7: forming, corner bars, bond-beam lap (EOR).
+  The blocks are only 2 3/4" apart at the inside of A7 (S-101).
+- L7, the tie beam over W3-MB, is 12.00" deep at the S jamb: exactly the 12"
+  minimum, no tolerance. The owner accepts it (2026-12-24). If anyone
+  objects, raise the whole roof plane 1/4" (`S_WALL_TIE` in design.py). The S jamb
+  pier is one half block per course: EOR to confirm it (S-201, A-201).
 - Windows and doors: order to the A-601 MO / RO columns (actual masonry
   openings; field-measure before ordering). CIP arcs and pours formed 7-5/8".
 

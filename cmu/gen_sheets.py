@@ -2340,7 +2340,7 @@ MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     (('run', 'E', 105), '16', ''), (('part', 'P-LV-BR', 120, 'L'), '16', ''),
     *[(w, c, RECEPT_KIND.get((w[1], w[2]), '')) for w, c in BEDROOM_RECEPT],
     (('run', 'S2', 64), '24', ''),
-    (('run', 'BD', 74), '14', ''),
+    (('run', 'BD', d.MB_LAV_S + 17), '14', ''),
     (('ext', 'N', 152 - 6, 3), '26', ''),
     (('ext', 'OE', 8, 3), '26', ''),
     (('part', 'P-WH', 30, 'L'), '5-7', '240'),

@@ -1129,12 +1129,12 @@ def sw_notch_body(m: Model, oy: float = 0.0, label: bool = True):
     body.line([(x, oy + 6), (x, v.P(pc, zc)[1] - 6)], stroke='#000', sw=1.4,
               extra='stroke-dasharray="10 3 2 3"')
     body.text(x, v.P(pc, zc)[1] - 10, 'CUT', size=7, anchor='middle', weight='bold')
-    # dimensions: BD stucco face, BD eave, heights
+    # dimensions: BD block (between its CIP corners), BD eave, heights
     L = m.geo['BD']['L']
     sa, sb = m.face_s('BD', -ENV)
     pa, pb = m.pt('BD', sa, -ENV), m.pt('BD', sb, -ENV)
     ha, hb = sorted((v.h(pa), v.h(pb)))
-    hdim(body, v, ha, hb, oy + 22, f'{fmt_fi(math.dist(pa, pb))} BD, stucco face',
+    hdim(body, v, ha, hb, oy + 22, f'{fmt_fi(math.dist(pa, pb))} BD, block',
          ext_from=oy)
     sa, sb = m.face_s('S2', -ENV)                   # S2 seen obliquely
     qa, qb = m.pt('S2', sa, -ENV), m.pt('S2', sb, -ENV)

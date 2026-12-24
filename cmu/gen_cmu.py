@@ -720,8 +720,9 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
             i = m.chain.index(e)
             run = next(x for x in reversed(m.chain[:i]) if hasattr(x, 'mat') and x.mat != 'CIP')
             gr = m.geo[run.id]
-            v.text(m.pt(run.id, gr['L'] - 26, -22),
-                   f'CIP corner (legs {fmt_fi(m.geo[legs[0].id]["L"])})', size=9,
+            ll = ' / '.join(fmt_fi(m.geo[ln.id]['L']).replace("0'-", '') for ln in legs)
+            v.text(m.pt(run.id, gr['L'] - design.CIP_LABEL_BACK.get(e.id, 26), -22),
+                   f'CIP corner (legs {ll})', size=9,
                    rot=upright(gr['h']), fill='#7a5200', weight='bold', dy=3)
     for e in m.chain if arc_labels else ():
         if isinstance(e, Arc):
@@ -1425,7 +1426,7 @@ def leg_face(p, k, side):
 
 def extra_dims(m: Model):
     """design.EXTRA_DIMS solved: [(p0, p1, heading)].  Start: an opening RO
-    corner, the middle of a run face, the middle of a corner arc, or the
+    corner, the middle of a run face, the middle of a corner arc, a corner, or the
     middle of a partition leg face (whichever face gives the shorter line).  End: the near face of a
     partition leg, or the interior block face of a run."""
     parts = {p.id: p for p in design.PARTITIONS}
@@ -1446,7 +1447,12 @@ def extra_dims(m: Model):
             out.append(((p[0] - uu[0] * back, p[1] - uu[1] * back),
                         (p[0] + uu[0] * fwd, p[1] + uu[1] * fwd), d['heading']))
             continue
-        if 'arc' in d:                  # from the middle of a corner arc
+        if 'corner' in d:               # from a corner's point on a face
+            i = [e.id for e in m.chain].index(d['corner'])
+            ln = m.chain[i - 1].id
+            off = m.t_in if d['face'] == 'in' else 0.0
+            starts = [m.pt(ln, m.face_s(ln, off)[1], off)]
+        elif 'arc' in d:                # from the middle of a corner arc
             g = m.geo[d['arc']]
             c = g['c']
             a0 = math.atan2(g['p0'][1] - c[1], g['p0'][0] - c[0])

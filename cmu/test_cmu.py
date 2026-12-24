@@ -204,9 +204,9 @@ def test_precast_lintels():
 
 
 def test_bath_wall_rework():
-    """NE 3'-5 3/8" (K18 / K19 8" west, A6 / A7 R24), B 4'-8" CMU, BD exactly
-    6'-8" (8" block, window, 40" block, no CIP) with no cut block; E and S2
-    close the outline, E exactly on module."""
+    """B 4'-8" CMU, BD 8'-0" (8" block, window, 56" block) and NE 4'-0" of
+    whole blocks between sharp CIP corners, no cut block; E and S2 close the
+    outline, E exactly on module."""
     m = Model(design)
     assert m.by_id['B'].mat == 'CMU' and m.lengths['B'] == 56
     rw = m.op_s['RW1']                          # round window centered on B
@@ -215,14 +215,14 @@ def test_bath_wall_rework():
     assert m.lengths['S2'] == pytest.approx(192 + design.A6_BLOCK, abs=1e-9)   # +8" into the sharp corner
     assert m.lengths['N'] == 152
     L = m.lengths['BD']
-    assert m.op_s['W3-MB'] == pytest.approx((L - 80, L - 48))   # 8" S (Dec 24)
+    assert m.op_s['W3-MB'] == pytest.approx((8, 40))
     assert m.geo['C_N1']['p'] == pytest.approx((200, 88), abs=1e-9)
-    assert m.geo['NE']['p0'] == pytest.approx((200, 46.656), abs=1e-3)
+    assert m.geo['NE']['p0'] == pytest.approx((200, 40), abs=1e-9)
     for c in (1, 2):
         st, cuts, fill = m.run_stats('BD', c)
-        assert cuts == [] and 16 * st['full'] + 8 * st['half'] in (56, 64)
-        assert fill == 0 and L == 88                         # +8" into the sharp S corner
-        assert m.run_stats('NE', c)[2] == pytest.approx(1.3439, abs=1e-3)
+        assert cuts == [] and 16 * st['full'] + 8 * st['half'] == 64
+        assert fill == 0 and L == 96                         # +8" into each sharp corner
+        assert m.run_stats('NE', c)[1:] == ([], 0) and m.lengths['NE'] == 48
         assert m.run_stats('E', c)[2] == pytest.approx(0, abs=1e-9)
     for lid in ('E', 'S2'):
         assert all(m.run_stats(lid, c)[1] == [] for c in (1, 2)), lid
@@ -318,9 +318,9 @@ def test_l8_tie_beam_clearance():
 
 def test_l7_tie_beam_lintel():
     """W3-MB: the tie beam drops to the 80" head and is the lintel; L7
-    keeps its number (D2's stays L8).  With the window 8" S (Dec 24) the beam
-    over the head is 12.17" at the S jamb (meets the 12" minimum) to 15.50"
-    at the N."""
+    keeps its number (D2's stays L8).  With BD at 8'-0" (Dec 24) the beam
+    over the head is 12.00" at the S jamb (just the 12" minimum, accepted by
+    the owner) to 15.33" at the N."""
     m = Model(design)
     assert sorted(l['id'] for l in m.lintels) == ['L1', 'L2', 'L3', 'L4', 'L5',
                                                     'L6', 'L8']
@@ -329,9 +329,9 @@ def test_l7_tie_beam_lintel():
     j0, j1 = m.op_s['W3-MB']
     assert (bl['s0'], bl['s1']) == (j0, j1)
     assert bl['depth'][0] == pytest.approx(m.tie_top(m.pt('BD', j0)) - 80)
-    assert bl['depth'] == (pytest.approx(12.17, abs=0.01),     # window 8" S
-                           pytest.approx(15.50, abs=0.01))
-    assert bl['depth'][0] >= design.TIE_MIN - 1 / 64 and bl['short'] < 1 / 64  # 11.999" after BD 6'-8"
+    assert bl['depth'] == (pytest.approx(12.002, abs=0.001),
+                           pytest.approx(15.330, abs=0.001))
+    assert bl['depth'][0] >= design.TIE_MIN and bl['short'] <= 0
     assert not m.warnings
     w = next(o for o in m.openings if o.id == 'W3-MB')
     assert not m.has_lintel(w) and m.frame_head(w) == 80
@@ -566,7 +566,7 @@ def test_partition_moves_dec17():
 
 def test_extra_dim_mb_window_to_closet_wall():
     """W3-MB RO SE corner (interior block face) parallel to S2 to the bath
-    side of the bath / closet wall (P-MB-N diagonal leg): 3'-2 1/4"."""
+    side of the bath / closet wall (P-MB-N diagonal leg): 3'-0"."""
     import math
     import gen_cmu
     m = Model(design)
@@ -579,7 +579,7 @@ def test_extra_dim_mb_window_to_closet_wall():
     mb = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
     assert gen_cmu.seg_dist(b, mb.pts[2], mb.pts[3]) == pytest.approx(mb.t / 2)
     assert mb.pts[3][1] < b[1] < 23.9                     # the closet stretch
-    assert fmt_fi(math.dist(a, b)) == '3\'-0 9/16"'        # leg 3/8" toward the bath (Dec 20 (2))
+    assert fmt_fi(math.dist(a, b)) == '3\'-0"'
 
 
 def test_bedroom_13ft():
@@ -664,10 +664,10 @@ def test_living_ns_dim_b_to_half_bath_wall():
     assert math.dist(a, b) == pytest.approx(208 - 0.75 + design.DT)
 
 
-def test_mb_width_from_a7_parallel_s2():
+def test_mb_width_from_n_corner_parallel_s2():
     """Closet 13'-0" width and the plan-east master bath width are gone;
-    the master bath width runs parallel to S2 from the middle of the A7
-    interior face to the bath side of the bath / closet wall."""
+    the master bath width runs parallel to S2 from the inside BD / NE
+    corner to the bath side of the bath / closet wall."""
     import math
     import gen_cmu
     m = Model(design)
@@ -675,18 +675,17 @@ def test_mb_width_from_a7_parallel_s2():
     assert ('CLOSET', 30) not in keys and ('CLOSET', 120) in keys
     assert not any(k[0] == 'MASTER BATH' for k in keys)   # extra dims now
     a, b, h = gen_cmu.extra_dims(m)[1]
-    g = m.geo['A7']
-    assert math.dist(a, g['c']) == pytest.approx(g['rin'] - design.INT_SKIM)
-    # the middle of the arc: equidistant from its two ends
-    ra = lambda p: math.atan2(p[1] - g['c'][1], p[0] - g['c'][0])
-    assert abs(ra(a) - ra(g['p0'])) == pytest.approx(
-        abs((ra(g['p1']) - ra(a) + math.pi) % (2 * math.pi) - math.pi))
+    for lid in ('BD', 'NE'):                    # on both finish faces
+        g = m.geo[lid]
+        assert sum((a[i] - g['p0'][i]) * g['n'][i] for i in (0, 1)) == pytest.approx(m.t_in)
+    k = -math.sin(math.radians(30)), math.cos(math.radians(30))
+    assert a[0] * k[0] + a[1] * k[1] == pytest.approx(design.DIM_30_N, abs=1e-3)
     u = m.geo['S2']['u']
     d = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
     assert abs(d[0] * u[1] - d[1] * u[0]) < 1e-9          # parallel to S2
     mb = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
     assert gen_cmu.seg_dist(b, mb.pts[2], mb.pts[3]) == pytest.approx(mb.t / 2)
-    assert math.dist(a, b) == pytest.approx(67.248 - design.BR_W_SHIFT, abs=1 / 32)    # 5'-6 7/8"
+    assert math.dist(a, b) == pytest.approx(68.624, abs=1 / 32)    # 5'-8 5/8"
 
 
 def test_mb_stub_flush_and_depth_parallel_e():
@@ -1135,10 +1134,9 @@ def test_overlay_a200_registration():
     assert 'overlay on' in pg.get_text()
 
 
-def test_ne_8in_west_a7_r24_bd_solved():
-    """K18 / K19 and the master bath / half bath stub 8" west, A6 / A7 R24,
-    BD exactly 6'-8" (A6 / A7 split solved); K1-K13 and K20-K22 unchanged;
-    half bath 7'-6" E-W."""
+def test_mb_sharp_corners_bd_ne_lines_kept():
+    """Both master bath corners are sharp CIP; the BD and NE lines, K1-K13 and
+    K19-K22 stay where the R24 curves had them; half bath 7'-6" E-W."""
     from gen_cmu import stake_points
     m = Model(design)
     kp = {f'K{i + 1}': p for i, (_, _, p, _, _) in enumerate(stake_points(m))}
@@ -1151,11 +1149,21 @@ def test_ne_8in_west_a7_r24_bd_solved():
     for k, p in fixed.items():
         assert kp[k] == pytest.approx(p, abs=1e-3), k
     assert kp['K19'] == pytest.approx((200, 88), abs=1e-9)
-    assert kp['K18'][0] == pytest.approx(200, abs=1e-9)
-    assert m.by_id['A7'].r == 24
-    assert 'A6' not in m.by_id and m.by_id['S2C'].mat == m.by_id['BDC'].mat == 'CIP'
-    assert m.lengths['BD'] == 88                                     # 7'-4"
-    assert m.lengths['NE'] == pytest.approx(41.3439, abs=1e-3)       # 3'-5 3/8"
+    assert kp['K18'] == pytest.approx((200, 40), abs=1e-9)           # NE block end
+    # BD still runs from K14 through the old A7 tangent point (209.022, 27.904)
+    assert kp['K14'] == pytest.approx((284.325, -32.245), abs=1e-3)
+    g = m.geo['BD']
+    assert (209.0217 - g['p0'][0]) * g['n'][0] + (27.9035 - g['p0'][1]) * g['n'][1] == \
+        pytest.approx(0, abs=2e-3)
+    assert not {'A6', 'A7'} & set(m.by_id)
+    assert all(m.by_id[k].mat == 'CIP' for k in ('S2C', 'BDC', 'BDN', 'NEC'))
+    assert m.lengths['BD'] == 96 and m.lengths['NE'] == 48
+    # BD_SHIFT is half of the inside face poured on BD's side of the S corner
+    # with BD centred there
+    t6 = math.tan(math.radians(design.A6_SWEEP / 2))
+    assert m.lengths['BDC'] - m.t * t6 == pytest.approx(design.BD_SHIFT)
+    # the block ends stay apart at the inside of the BD / NE corner
+    assert math.dist(m.pt('BD', 96, m.t), m.pt('NE', 0, m.t)) > 2.25
     assert m.lengths['NT'] == 64 + 0.375                            # OE 3/8" W (Dec 20)
     assert m.closure_error() < 1e-9
     assert m.lengths['E'] == pytest.approx(328) and m.lengths['S2'] == pytest.approx(200)
@@ -1165,13 +1173,13 @@ def test_ne_8in_west_a7_r24_bd_solved():
     assert (hb.pts[0][0] - hb.t / 2) - (he.pts[0][0] + he.t / 2) == pytest.approx(90)
 
 
-def test_angle_dims_a5_a6_a7():
-    """Course 1 / 2 plans dimension the A5, A6 and A7 sweeps; the dimension
+def test_angle_dims_a5():
+    """Course 1 / 2 plans dimension the A5 sweep; the dimension
     arc spans exactly the arc's tangent points; the rooms view has none."""
     import gen_cmu
     m = Model(design)
     ad = {aid: (c, ph, rd, sw) for aid, c, ph, rd, sw in gen_cmu.angle_dims(m)}
-    assert set(ad) == {'A5', 'A7'}            # A6 is a sharp CIP corner (Dec 20 (2))
+    assert set(ad) == {'A5'}                  # A6 and A7 are sharp CIP corners
     for aid, (c, (ph0, ph1), rd, sw) in ad.items():
         g = m.geo[aid]
         assert sw == m.by_id[aid].sweep
@@ -1183,9 +1191,8 @@ def test_angle_dims_a5_a6_a7():
         assert rd > m.by_id[aid].r
     for course in (1, 2):
         svg = gen_cmu.draw_plan_letter(m, course)
-        for s in ('A5 R24  60.00°', 'A7 R24  51.38°'):
-            assert s in svg
-    assert '51.38°' not in gen_cmu.draw_plan_letter(m, 1, clean=True)
+        assert 'A5 R24  60.00°' in svg
+    assert '60.00°' not in gen_cmu.draw_plan_letter(m, 1, clean=True)
 
 
 def test_kitchen_round_table_four_chairs():
@@ -1400,7 +1407,7 @@ def test_running_bond_through_opening_bands():
                     stacked.add((lid, j))
     assert stacked == set()
     # W3-MB on BD: sill and head courses no longer repeat
-    assert not ({64.0, 80.0} & joints('BD', 40))     # BD +8" at its S end (Dec 20 (2))
+    assert not ({64.0, 80.0} & joints('BD', 40))     # BD +8" at each end
     assert not ({64.0, 80.0} & joints('BD', 72))
 
 
@@ -1885,7 +1892,7 @@ def test_dec20c_shower_plane_square_edge():
     dn_ = f['down']
     assert abs(dn_[0] * (w[0] - e[0]) + dn_[1] * (w[1] - e[1])) < 1e-6 and dn_[1] > 0
     assert abs(f['gap']) < 1e-6                                     # at the N jamb
-    # wall end on the block finish face (now the flat NE wall, above A7)
+    # wall end on the block finish face (the flat NE wall, above the BD corner)
     g = m.geo['NE']
     dn = (w[0] - g['p0'][0]) * g['n'][0] + (w[1] - g['p0'][1]) * g['n'][1]
     assert dn == pytest.approx(m.t_in, abs=1e-6)
@@ -1995,7 +2002,7 @@ def test_dec20_8_s101_layout_table():
     assert not any(r[1].startswith('J:') for r in rows)
     corners = {r[1]: r[3] for r in rows if r[1].startswith('C_')}
     assert corners['C_SW'] == '90.00\u00b0' and corners['C_NW'] == '270.00\u00b0'
-    assert {r[1] for r in rows if r[1].startswith('C:')} == {'C:A1', 'C:A4', 'C:A5', 'C:A7'}
+    assert {r[1] for r in rows if r[1].startswith('C:')} == {'C:A1', 'C:A4', 'C:A5'}
     doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
     n = len(gs.SHEETS)
     for pg in list(doc)[1:n]:

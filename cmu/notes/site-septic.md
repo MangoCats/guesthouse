@@ -219,7 +219,7 @@ from the chosen product's DOH approval.
 ### Earlier concept (superseded on C-101): nested L trenches, 900 gal tank
 *From: Septic system (OSTDS), SW corner (C-101)*
 - **Design flow:** 200 gpd (62-6.008 Table I: 2 bedrooms counting the office,
-  or 751-1,200 SF; the footprint is 925.7 SF to stucco).
+  or 751-1,200 SF; the footprint is 925.8 SF to stucco).
 - **Tank:** 900 gal precast, two compartments, 54" x 84" top exterior, 61.5"
   liquid depth (DEP HS20 list tank 13-094-52D-C4, the smallest listed
   900 gal tank), or equal. It sits at the north end of the inner L, 1'-9"

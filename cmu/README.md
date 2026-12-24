@@ -162,7 +162,7 @@ heights are taken at the exterior block face.
 - **L7 is the tie beam** (`TIE_LINTEL`; `Model.beam_lintels`). The master
   bath window W3-MB has no precast lintel: the beam drops to its 6'-8" head.
   It keeps the number L7, so D2's lintel stays L8.
-  - Over the head the beam is 12.17" deep at the S jamb and 15.50" at the
+  - Over the head the beam is 12.00" deep at the S jamb and 15.33" at the
     N jamb (12" minimum). Before the 0.15" raise it was 11.85". The model
     warns if it drops under the minimum.
 - **Roof heights** (green dimensions on the elevations, from FF):
@@ -204,16 +204,16 @@ Current values (2026-12-20 review). `out/cmu_report.md` is regenerated
 with every build and is the authority for every number; this section is a
 summary.
 
-- **Areas:** 925.7 SF to outside of stucco, 901.9 SF to the exterior block
+- **Areas:** 925.8 SF to outside of stucco, 902.0 SF to the exterior block
   face, 812.8 SF inside the block (7-5/8" real block).
 - **Runs** (exterior block face): W 28'-8", N 12'-8", B 4'-8", E 27'-4",
-  S2 16'-8", BD 7'-4", NE 3'-5 3/8", NT 5'-4 3/8", OE 7'-4", S 11'-3 5/8";
+  S2 16'-8", BD 8'-0", NE 4'-0", NT 5'-4 3/8", OE 7'-4", S 11'-3 5/8";
   WR and NB are 1'-4" square block returns. E and S2 are solved for
   closure.
-- **Corners:** A1, A4, A5 and A7 are R24 (outside) cast-in-place curves.
-  A6, the master bath S corner, is a **sharp cast-in-place corner**: S2
-  and BD each run 8" of block further into it, with two 8 3/8" poured legs
-  (S2C, BDC).
+- **Corners:** A1, A4 and A5 are R24 (outside) cast-in-place curves.
+  Both master bath corners are **sharp cast-in-place corners**: A6 (S), with
+  poured legs of 8 3/8" (S2C) and 6 13/16" (BDC), and A7 (N), with 5 1/8"
+  (BDN) and 4 7/8" (NEC).
 - **Head joints:** 3/8" everywhere. Runs between two square corners keep
   their nominal block counts; OE moved 3/8" west so S and NT come out exact.
 - **No sawn block.** Every opening lands on the 8" module from its block

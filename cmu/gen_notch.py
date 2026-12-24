@@ -121,12 +121,12 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
         page.draw_rect(fitz.Rect(X(x0), Z(z1), X(x1), Z(z0)), color=col, fill=fill,
                        width=w, dashes=dash)
 
-    # beyond: the NT wall and the NE / A7 faces, seen through the screen
+    # beyond: the NT wall and the NE / BD faces, seen through the screen
     rect(sw, zl, se, us, fill=C_BEYOND, col=(0.6, 0.6, 0.6), w=0.4)
     page.draw_line((X(200 - ENV), Z(zl)), (X(200 - ENV), Z(us)), color=(0.55, 0.55, 0.55),
                    width=0.5)
     pen.text((X(sw + 6), Z(us - 14)), 'NT wall beyond', 8, color=(0.4, 0.4, 0.4))
-    pen.text((X(200 - ENV + 4), Z(us - 14)), 'NE / A7 beyond', 8, color=(0.4, 0.4, 0.4))
+    pen.text((X(200 - ENV + 4), Z(us - 14)), 'NE wall beyond', 8, color=(0.4, 0.4, 0.4))
     # walls either side (stucco faces), up to the panel underside
     for x0, x1, lbl in ((xl, sw, ('office', 'S wall', '(stucco)')),
                         (se, xr, ('master bath', 'BD wall', '(stucco)'))):

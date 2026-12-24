@@ -188,7 +188,7 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
   - The kitchen branch (2") runs S along the same line from the sink.
 - **Vents: three 2" VTRs, all in frame walls, nothing in the CMU.**
   - V1, P-MB-N (bath/bedroom wall), one stud bay N of the service riser:
-    the MB toilet. It is 4.2' from W3-MB (operable casement), so FBC-P 903.5
+    the MB toilet. It is 3.6' from W3-MB (operable casement), so FBC-P 903.5
     needs it 3' above that window's head: it terminates 12" above the roof
     (6" would leave it about 7" short).
   - V2, P-MB-N at the shower: the shower trap arm (about 1'-8": N from the
@@ -402,7 +402,8 @@ P / M / E plans).
   turn that would make it plan E-W: from square to the wall (30 degrees off
   E-W) to **15 degrees off E-W**.
 - **Where it lands:** the W end now meets the **flat NE wall**, 5/8" above
-  the start of the A7 curve. Before, it met BD about 3" past the curve.
+  the start of the A7 curve (a sharp corner since 2026-12-24; the edge now
+  lands 8 3/8" N of it). Before, it met BD about 3" past the curve.
 - **Fall:** one plane, 5/16"/ft, **square to the new edge**, heading 15
   degrees W of plan N (before, parallel to the wall).
 - **Trench:** it stays put; its grate now falls W from **1"** below FF at
@@ -422,7 +423,7 @@ P / M / E plans).
 | At the jamb | square corner (90 degrees): simple sawcut and edge strip | 75-degree acute corner on the shower side: fit the metal edge strip; an unprotected acute corner chips more easily |
 | Layout | screed rails parallel to the wall | screed rails at 15 degrees to the walls: one more layout line |
 | Fall at the door wall | parallel to the wall | about 15 degrees into the wall: water near the wall runs along it to the trench. The wall N of the jamb is solid, and the door opening stays upslope, outside the shower |
-| Membrane | turn-up around the curve | turn-up ends at the NE / A7 tangent: detail the termination at the tangent |
+| Membrane | turn-up around the curve | turn-up ends on the flat NE wall, 8 3/8" N of the sharp BD / NE corner: detail the termination there |
 
 On balance the new orientation is simpler to build and shallower. The cost
 is a smaller wet area and the acute corner at the jamb.

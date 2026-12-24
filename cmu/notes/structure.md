@@ -1,6 +1,6 @@
 # Structure: block, corners, roof panels
 
-Real 7-5/8" block, the office east wall move, the A6 corner, Innova roof panels.
+Real 7-5/8" block, the office east wall move, the A6 and A7 corners, Innova roof panels.
 
 Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
 
@@ -11,6 +11,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - Innova roof panels: are the span and spline data enough?
 - Do the Innova MgO faces have a documented 15-minute thermal barrier?
 - 2026-12-24: master bath window W3-MB moved 8" S
+- 2026-12-24: A7 also a sharp cast-in-place corner, BD 8'-0"
 
 ## "Real" CMU sizes: corners, openings, wall thickness
 *From: Answers to the 2026-12-19 questions (round 4)*
@@ -117,8 +118,9 @@ every corner-to-corner run is short.
 *From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
 **Applied.**
 - **Block:** S2 and BD each run one more 8" module into the corner: S2 is
-  16'-8" and BD is 7'-4".
-- **Corner:** a poured, sharp corner with legs 0'-8 3/8" each side joins
+  16'-8" and BD is 7'-4" (8'-0" since 2026-12-24, below).
+- **Corner:** a poured, sharp corner with legs 0'-8 3/8" each side
+  (BD's is 6 13/16" since 2026-12-24) joins
   them (labelled on A-101 / A-102 / S-101). The interior angle is about 111
   degrees.
   - Form it with plywood and chamfer strip, or leave it sharp under the
@@ -196,3 +198,35 @@ S-201 notes this.
   the N, against the 12" minimum. The window cannot go farther S without
   raising the roof plane or lowering the head.
 - Every BD course is still whole and half blocks, no cuts.
+- Pier and L7 numbers here are superseded by the next section.
+
+## 2026-12-24: A7 also a sharp cast-in-place corner, BD 8'-0"
+*From: owner, 2026-12-24*
+**Applied.** The R24 curve between BD and NE is replaced by a sharp poured
+corner. Neither wall line moves.
+- **Block:** BD 7'-4" -> 8'-0", NE 3'-5 3/8" -> 4'-0", whole and half blocks,
+  no cuts, no poured fill in NE. A full 16" more on BD does not fit: the
+  sharp corner is only 11 9/16" past BD's old end.
+- **BD's block sits 1 9/16" nearer the toilet corner** (`BD_SHIFT`, half of
+  the inside face poured there). That opens the A7 corner. Poured legs,
+  outside face, and clear distance between block ends:
+
+| Corner | Legs | Outside | Middle | Inside |
+|---|---|---|---|---|
+| A6 (toilet), 111.4 degrees | 8 3/8" / 6 13/16" | 12.9" | 8.6" | 4.3" |
+| A7 (BD / NE), 128.6 degrees | 5 1/8" / 4 7/8" | 9.4" | 6.1" | 2.8" |
+
+- **Pour:** tight at the inside of A7. Small-aggregate, flowable mix, well
+  consolidated. EOR to confirm the corner bars, cover and bond-beam lap.
+- **Inside corners stay sharp.** Two bevelled plywood strips form them. A
+  radius within the pour could only be about 2" to 2 1/2", and more means
+  plaster build-up over the block. A 3/4" to 1" cove strip, or a cove in the
+  skim coat, is a cheap option if easier cleaning is wanted. Mesh the skim
+  coat over the block / concrete joints.
+- **Window W3-MB** stays one half block from the S corner, so it moves
+  1 9/16" S with the block. The N pier is 56".
+- **L7 is 12.00" deep at the S jamb**, 15.33" at the N: exactly the 12"
+  minimum. The owner accepts it; the fallback, if anyone objects, is to raise
+  the whole roof plane 1/4".
+- The lav stays where it was in plan, 3/8" clear of the turning circle.
+  Footprint about +0.1 SF (925.8 SF to stucco).
