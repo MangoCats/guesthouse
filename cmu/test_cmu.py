@@ -2600,3 +2600,25 @@ def test_outdoor_shower_shutoffs():
     assert m.pt('NE', m.geo['NE']['L'] - mid, 0)[1] == pytest.approx(gs.plumb_points(m)[0]['xshower'][1])
     assert mid == 28                                    # not moved: 16" S of the pipe
     assert [n for n, _ in gs.SHEETS].index('P-103') == [n for n, _ in gs.SHEETS].index('P-102') + 1
+
+
+def test_catch_box_drain():
+    """P-103 detail 5: the shutoffs' catch box fits the access bay with an air
+    gap under both drain tubes; its spout lands on the trench grate, its mouth
+    twice the pipe's bore or more above FF (where the curbless shower
+    overflows), its stub above the liner; under 1 cup per valve."""
+    import gen_sheets as gs
+    m = Model(design)
+    t0, t1, z0, rim = gs.XS_BOX
+    assert gs.XS_ACCESS[0] <= t0 and t1 <= gs.XS_ACCESS[1]
+    assert gs.XS_PORT_Z - rim >= 1.5 and gs.XS_PORT_Z < gs.XS_Z['C']
+    t, p = gs.spout_point()
+    assert t0 < t < t1
+    x0, y0, x1, y1 = gs.gf.trench_box(next(f for f in design.FIXTURES
+                                           if f['kind'] == 'shower')['trench'])
+    r = gs.XS_SPOUT['od'] / 2
+    assert x0 + r < p[0] < x1 - r and y0 + r < p[1] < y1 - r
+    assert gs.XS_SPOUT['mouth'] >= 2 * 0.75
+    assert gs.XS_SPOUT['z'] - r > 6.0                      # above a 6" liner turn-up
+    assert z0 - gs.XS_SPOUT['z'] + gs.XS_SPOUT['out'] + 6 < 54             # no trap needed
+    assert all(0.7 < c < 1.0 for c in gs.drain_cups(m).values())

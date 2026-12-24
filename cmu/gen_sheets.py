@@ -1915,6 +1915,10 @@ XS_RUN_Z = {'H': 82.0, 'C': 74.0}                  # from the up legs S to the p
 MIX_RUN_Z = 78.0
 XSH_Z = 44.0                                       # outdoor controls AFF
 XSH_CC = 8.0                                       # their inlets, centre to centre
+XS_BOX = (2.75, 9.75, 38.5, 41.25)                 # catch box t0, t1, bottom, rim
+XS_PORT_Z = 42.9                                   # mouths of both drain tubes
+XS_SPOUT = dict(z=8.0, mouth=6.0, out=1.5, od=1.05)     # its 3/4" drain's spout: stub centre
+                                                   # and mouth AFF, off the bath face
 MB2_STUDS = ((-1.4, 0.1), (0.6, 2.1), (16.6, 18.1), (32.6, 34.1), (46.14, 47.64))
 
 
@@ -1939,6 +1943,24 @@ def shower_piping(m: Model):
     return dict(tp=tp, ext=out, yc=yc)
 
 
+def spout_point():
+    """(t, plan point) of the catch box spout: over the middle of the trench's
+    width, XS_SPOUT['out'] off the bath face of P-MB-N leg 2."""
+    sh = next(f for f in d.FIXTURES if f['kind'] == 'shower')
+    _x0, y0, _x1, y1 = gf.trench_box(sh['trench'])
+    n = d.T6 / 2 + XS_SPOUT['out']
+    t = ((y0 + y1) / 2 - d.MB_CORNER[1] - n * MB_NB[1]) / d._L2U[1]
+    return t, add(add(d.MB_CORNER, d._L2U, t), MB_NB, n)
+
+
+def drain_cups(m: Model):
+    """Cups each stop-and-drain valve lets out: 1/2" PEX (0.92 gal/100 ft)
+    from the valve up to the high point at the overhead pipe."""
+    tp = shower_piping(m)['tp']
+    return {k_: (XS_RUN_Z[k_] - XS_Z[k_] + tp[k_] - XS_LOOP[k_][1]
+                 + d.SHOWER_PIPE['z'] - XS_RUN_Z[k_]) / 12 * 0.0092 * 16 for k_ in 'HC'}
+
+
 def write_shower_piping(m: Model, doc, sheet_of):
     f = shower_piping(m)
     pp = d.SHOWER_PIPE
@@ -1950,26 +1972,31 @@ def write_shower_piping(m: Model, doc, sheet_of):
                                scale='As noted'), notes=[
         ('OUTDOOR SHOWER SHUTOFFS', [
             f'Two 1/2" quarter-turn stop-and-drain valves, hot {XS_Z["H"]:g}" and cold '
-            f'{XS_Z["C"]:g}" AFF, tagged, behind an 8" x 12" flush access door in the bedroom '
-            f'face, in the {fin(lt0 - bed0)} the open barn door leaves bare; hinged on the '
-            'corner side.',
-            'Valves within 3" of the bedroom face: the grab-bar blocking is on the bath side.',
+            f'{XS_Z["C"]:g}" AFF, tagged, behind an 8" x 12" flush access door in the '
+            f'{fin(lt0 - bed0)} of bedroom wall the open barn door leaves bare.',
             'Keep closed when not in use: an open outdoor mixer can cross hot and cold.']),
         ('FREEZE DRAIN-DOWN', [
-            'Close both valves, open the outdoor controls, then open the two drain ports '
-            '(1/2 cup each). High point at the pipe\'s frame-wall end: lines fall '
+            'Close both valves, open the outdoor controls, then both drain ports: under 1 cup '
+            'each, into the catch box. High point at the pipe\'s frame-wall end: lines fall '
             'both ways from it.']),
+        ('CATCH BOX + DRAIN', [
+            'Open-top box under the valves, also catches drips (not a burst). Each port has its '
+            'own tube, ending 1-1/2" above the rim: air gap; hot and cold stay apart.',
+            f'3/4" drain, no trap, to a turned-down spout, mouth {XS_SPOUT["mouth"]:g}" above FF over the '
+            'trench grate (detail 5). Not below the grate: that has no air gap, cuts the '
+            'liner and hides a leak.',
+            'FBC-P 802.1.3, 802.3.1 (2023 text; verify 9th Ed.). Plumber / AHJ to accept the '
+            'shower as receptor.']),
         ('OVERHEAD PIPE', [
             f'{pp["od"]:g}" metal tube, centre {fmt_fi(pp["z"])} AFF, square to the block wall. '
             'EOR: tube, end fixings, block sleeve, about 300 lb hanging load. No pipe joints '
             'inside; outdoor lines insulated.']),
         ('OUTDOOR RUN', [
-            'On the stucco, 45 deg down from the sleeve, then plumb to the controls. Copper or '
-            'stainless (no PEX in sunlight), insulated, UV jacket, clamps on standoffs.',
-            'Seal the sleeve and slope it out. Backflow protection on the outdoor and hand '
-            'showers.']),
-        ('RELATED', ['Plan P-101; blocking + bars A-401; floor A-501. Stud layout assumed: keep '
-                     'the access and pipe bays clear.'])])
+            'On the stucco, 45 deg down, then plumb to the controls: copper or stainless (no PEX in '
+            'sunlight), insulated, UV jacket, standoff clamps. Seal the sleeve, slope it out. '
+            'Backflow protection on the outdoor and hand showers.']),
+        ('RELATED', ['P-101 plan, A-401 bars, A-501 floor. Stud layout assumed: keep the access '
+                     'and pipe bays clear.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     ceil = lambda t: m.tie_top(add(d.MB_CORNER, d._L2U, t))
     WOOD = dict(fill='#f3e3c3', stroke='#8e5a2b', sw=0.7)
@@ -2019,6 +2046,11 @@ def write_shower_piping(m: Model, doc, sheet_of):
     R(sv - 3, sv + 3, 41, 47, fill='#fff', stroke='#333', sw=1.0)
     R(a0, a1, az0, az1, fill='none', stroke='#000', sw=2.0)
     R(lt0, lt1, 0.5, 86, fill='none', stroke='#555', sw=1.2, extra='stroke-dasharray="12 5 3 5"')
+    ts = spout_point()[0]
+    det.line([(X(ts), XS_BOX[2]), (X(ts), XS_SPOUT['z'])], stroke=C_DWV, sw=2.4)
+    R(*XS_BOX, fill='#fff', stroke=C_DWV, sw=1.4)
+    det.out.append(f'<circle cx="{X(ts) * 10:.1f}" cy="{-XS_SPOUT["z"] * 10:.1f}" r="8" fill="#fff" '
+                   f'stroke="{C_DWV}" stroke-width="1.6"/>')
     xr = X(bed0) + 6
     for p, z, ls in (
             ((bed0 + 1, zt['R']), 103, ['H, R (recirc), C high in the wall,', 'from the half bath wall (P-101)']),
@@ -2027,7 +2059,8 @@ def write_shower_piping(m: Model, doc, sheet_of):
             ((a0, 51.5), 60, ['8" x 12" flush access door,', 'hinged on this side']),
             ((xm, XS_Z['H']), 48, [f'HOT shutoff {XS_Z["H"]:g}" AFF']),
             ((xm, XS_Z['C']), 39, [f'COLD shutoff {XS_Z["C"]:g}" AFF']),
-            ((lt0, 24), 27, ['barn door leaf, open', f'(dash-dot); {fin(lt0 - bed0)} of', 'wall left bare'])
+            ((lt0, 27), 30, ['barn door leaf, open', f'(dash-dot); {fin(lt0 - bed0)} of', 'wall left bare']),
+            ((ts, 16), 12, ['catch box, 3/4" drain to', 'above the trench (5)'])
             ):
         det.leader((X(p[0]), p[1]), (xr, z), ls[0])
         for i, s in enumerate(ls[1:], 1):
@@ -2045,11 +2078,11 @@ def write_shower_piping(m: Model, doc, sheet_of):
     det.dim((X(j), 0), (X(lt0), 0), (0, -6.5), 'open barn door')
 
     # ---- 2: the access door opening, enlarged
-    d2 = Det(4, Q=10)
-    d2.tick = 0.3
+    d2 = Det(6, Q=10)
+    d2.tick = 0.45
     Y = lambda t: a1 - t
     for t0, t1 in ((0.6, 2.1),):
-        d2.rect(Y(t1), az0 - 2, Y(t0), az1 + 2, **WOOD)
+        d2.rect(Y(t1), az0 - 4.7, Y(t0), az1 + 2, **WOOD)
     d2.rect(0, az0, a1 - a0, az1, fill='#fafafa', stroke='#000', sw=2.0)
     for k_ in 'HC':
         dn, up = XS_LOOP[k_]
@@ -2060,12 +2093,20 @@ def write_shower_piping(m: Model, doc, sheet_of):
         d2.rect(Y(xm) - 1.2, z - 0.55, Y(xm) + 1.2, z + 0.55, fill='#fff', stroke=COL[k_], sw=2.0)
         d2.rect(Y(xm) - 0.9, z + 0.75, Y(xm) + 0.9, z + 1.1, fill=COL[k_], stroke='none')   # lever
         d2.rect(Y(xm) - 0.2, z + 0.55, Y(xm) + 0.2, z + 0.75, fill=COL[k_], stroke='none')
-        d2.rect(Y(xm) - 0.95, z - 1.1, Y(xm) - 0.35, z - 0.55, fill='#fff', stroke='#333', sw=1.4)
-        d2.leader((Y(xm) + 0.6, z), (a1 - a0 + 3.2, z + 1.4),
+        xp = Y(xm) - (0.65 if k_ == 'C' else 1.75)           # hot's tube passes beside the cold valve
+        d2.line([(Y(xm) - 0.65, z - 0.55), (Y(xm) - 0.65, z - 0.9), (xp, z - 0.9), (xp, XS_PORT_Z)],
+                stroke='#333', sw=3.0, extra='stroke-linejoin="round"')
+        d2.leader((Y(xm) + 0.6, z), (a1 - a0 + 3.2, z + 1.8),
                   ('HOT' if k_ == 'H' else 'COLD') + f', {z:g}" AFF')
-    d2.leader((Y(xm) - 0.65, XS_Z['C'] - 0.85), (a1 - a0 + 3.2, az0 - 0.4), 'drain port, outlet side')
-    d2.leader((Y(1.4), az1 + 1), (a1 - a0 + 3.2, az1 + 0.9), 'corner studs; door hinges this side')
-    d2.dim((0, az0), (a1 - a0, az0), (0, -1.6), fin(a1 - a0))
+    d2.rect(Y(XS_BOX[1]), XS_BOX[2], Y(XS_BOX[0]), XS_BOX[3], fill='#e8f1ee', stroke=C_DWV, sw=2.0)
+    ts = spout_point()[0]
+    d2.line([(Y(ts), XS_BOX[2]), (Y(ts), XS_BOX[2] - 2.2)], stroke=C_DWV, sw=5.0)
+    d2.leader((Y(xm) - 0.65, XS_PORT_Z + 0.1), (a1 - a0 + 3.2, 43.4), 'drain tubes, 1-1/2" over')
+    d2.text((a1 - a0 + 3.6, 42.0), 'the box rim', 8, fill='#333')
+    d2.leader((Y(4.0), 39.6), (a1 - a0 + 3.2, 39.4), 'catch box, rim at the sill')
+    d2.leader((Y(ts), XS_BOX[2] - 1.6), (a1 - a0 + 3.2, 36.6), '3/4" drain (detail 5)')
+    d2.leader((Y(1.4), az1 + 1), (a1 - a0 + 3.2, az1 + 1.2), 'corner studs, hinge side')
+    d2.dim((0, az0 - 4.7), (a1 - a0, az0 - 4.7), (0, -1.9), fin(a1 - a0))
     d2.dim((0, az0), (0, az1), (-1.2, 0), fin(az1 - az0))
 
     # ---- 3: outside, the notch's E wall (NE) looking E, N at left
@@ -2147,17 +2188,61 @@ def write_shower_piping(m: Model, doc, sheet_of):
     d4.text((-6, 40), 'NOTCH', 8, anchor='middle', fill='#555', rot=90)
     d4.text(((xa + hx) / 2 - fx, 20), 'SHOWER', 8, anchor='middle', fill='#555')
 
-    mid, ym = dr.x0 + dr.width * 0.55, dr.y0 + dr.height * 0.58
+    # ---- 5: section square to that wall at the spout: bath left, bedroom right
+    d5 = Det(12, Q=10)
+    h = d.T6 / 2
+    ge = shower_facts(m)['grate'][1]                       # grate below FF at this end
+    bx, sp = h - 3.6, XS_SPOUT                             # drain line off the wall centre
+    d5.rect(-h, -4, 10, 0, fill='#d8d8d8', stroke='#555', sw=0.7)
+    d5.rect(-13, -4, -h, -ge, fill='#9aa3ab', stroke='#000', sw=0.8)
+    d5.line([(-13, -ge), (-h, -ge)], sw=2.2)
+    for a_, b_ in ((-h, -h + 0.5), (h - 0.5, h)):
+        if a_ < 0:
+            d5.rect(a_, 0, b_, 57, fill='#ececec', stroke='#555', sw=0.6)
+        else:
+            d5.rect(a_, 0, b_, az0, fill='#ececec', stroke='#555', sw=0.6)
+            d5.rect(a_, az1, b_, 57, fill='#ececec', stroke='#555', sw=0.6)
+    d5.rect(-h + 0.5, 0, h - 0.5, 1.5, **WOOD)
+    d5.rect(-h + 0.5, 30, -h + 2.0, 40, fill='#f6d7a7', stroke='#b07800', sw=0.7)
+    d5.line([(h + 0.1, az0), (h + 0.1, az1)], sw=2.0)       # access door
+    for k_ in 'HC':
+        d5.out.append(f'<circle cx="{(h - 2.0) * 10:.1f}" cy="{-XS_Z[k_] * 10:.1f}" r="8" fill="#fff" '
+                      f'stroke="{COL[k_]}" stroke-width="2"/>')
+    d5.rect(h - 4.0, XS_BOX[2], h - 0.6, XS_BOX[3], fill='#e8f1ee', stroke=C_DWV, sw=1.4)
+    xo = -h - sp['out']
+    d5.line([(bx, XS_BOX[2]), (bx, sp['z'] + 0.4), (xo, sp['z']), (xo, sp['mouth'])], stroke=C_DWV,
+            sw=4.5, extra='stroke-linejoin="round"')
+    d5.line([(xo, sp['mouth'] - 0.5), (xo, -ge)], stroke=C_DWV, sw=1.0, extra='stroke-dasharray="3 3"')
+    d5.line([(-h - 0.12, -ge), (-h - 0.12, 3)], stroke='#c0392b', sw=2.4)       # liner turn-up
+    d5.dim((-10.5, 0), (-10.5, sp['mouth']), (-0.001, 0), f'{sp["mouth"]:g}"')
+    d5.line([(-13, 0), (-h, 0)], stroke='#0b5d3b', sw=0.6, extra='stroke-dasharray="5 3"')
+    d5.text((-8.5, 34), 'BATH', 8, anchor='middle', fill='#555')
+    for p, z_, ls in (((h - 2.0, 47), 52, ['valves, access door']),
+                      ((h - 1.5, 40), 42, ['catch box']),
+                      ((-h + 1.2, 36), 34, ['bar blocking']),
+                      ((bx, 22), 25, ['3/4" drain']),
+                      ((-h, sp['z']), 16, ['sealed pipe collar in', 'the wall membrane']),
+                      ((-h - 0.12, 2.6), 7, ['liner stops below it'])):
+        d5.leader(p, (h + 5, z_), ls[0])
+        for i, s_t in enumerate(ls[1:], 1):
+            d5.text((h + 5.4, z_ - 0.5 - 2.5 * i), s_t, 8, fill='#333')
+    d5.text((-13, -7), f'trench grate, {fin(ge)} below FF', 8, fill='#333')
+
+    mid, ym = dr.x0 + dr.width * 0.55, dr.y0 + dr.height * 0.555
     lx, rx = dr.x0 + 10 * U, mid + 8 * U
     place_det(sh, det, fitz.Rect(lx, dr.y0 + 12 * U, mid, ym),
               '1  BATH / BEDROOM WALL FROM THE BEDROOM, FACE REMOVED',
               '1:16 on ANSI C (3/4" = 1\'-0"); N at right', align='top', title_x=lx)
     place_det(sh, d3, fitz.Rect(rx, dr.y0 + 12 * U, dr.x1 - 8 * U, ym),
               '3  NOTCH E WALL (NE), LOOKING E', '1:16 on ANSI C (3/4" = 1\'-0"); N at left', align='top')
-    place_det(sh, d2, fitz.Rect(lx, ym + 6 * U, mid, dr.y1 - 8 * U),
-              '2  SHUTOFFS, ACCESS DOOR OPEN', '1:4 on ANSI C (3" = 1\'-0")', align='top')
+    place_det(sh, d2, fitz.Rect(lx + 4 * U, ym + 6 * U, lx + 209 * U, dr.y1 - 8 * U),
+              '2  SHUTOFFS, DOOR OPEN', '1:6 on ANSI C (2" = 1\'-0")', align='top', halign='left',
+              title_x=lx + 4 * U)
+    place_det(sh, d5, fitz.Rect(lx + 212 * U, ym + 6 * U, mid + 6 * U, dr.y1 - 8 * U),
+              '5  CATCH BOX DRAIN', '1:12 on ANSI C (1" = 1\'-0"); looking N', align='top')
     place_det(sh, d4, fitz.Rect(rx, ym + 6 * U, dr.x1 - 8 * U, dr.y1 - 8 * U),
               '4  SECTION ALONG THE OVERHEAD PIPE, LOOKING N', '1:24 on ANSI C (1/2" = 1\'-0")', align='top')
+    overflow_box(pen, sh, fitz.Rect(lx + 4 * U, dr.y1 - 119 * U, lx + 204 * U, dr.y1 - 4 * U))
     return sh
 
 # ==========================================================================

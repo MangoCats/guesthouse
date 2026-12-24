@@ -14,6 +14,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - Drain, waste and vent (P-102, 2026-12-20 (21))
 - Mini-split condensate into the interior drain stacks?
 - Living / bedroom mini-split condensate into the shower trench
+- Shutoff catch box: where its drain ends
 - Curbless shower: how far from the barn door is "safe"?
 - A-501: should the 3" strip N of the trench slope into the drain?
 - Master bath: minimum step down at a level lip under the barn door
@@ -582,3 +583,39 @@ is at the wall's far (north) end.
 | Depth | grate 1-1/4" below FF | grate 1-1/16" to 1-5/8" below FF: about 3/8" deeper at the W end (deeper recess there) |
 | Water along the walls | ran N along both walls | water on the W side meets the NE wall and runs N along it to the trench's W end: membrane lap and corner detailing matter more there |
 | Lav | clear of the shower | front corner about 1" over the edge (wall-hung: OK); splash from the lav lands on shower floor, harmless |
+
+## Shutoff catch box: where its drain ends
+*From: owner question, 2026-12-24 (P-103 detail 5)*
+**Low, but above the grate:** a turned-down spout, mouth 6" above FF, stub
+centre 8" AFF.
+
+| End point | Verdict |
+|---|---|
+| Below the grate | No. It is an air break, not an air gap: the outlet sits below the level the shower overflows at. The pipe would pass through the liner, soap scum and drain backup can reach it, and a weeping valve goes unseen |
+| Low, above the grate | **Yes.** Air gap, hole above the liner, little splash, drips in view |
+| High on the wall | Air gap too, but gains nothing: more splash, a pipe at body height, and 30"-40" AFF is grab-bar blocking |
+
+What it rests on (Florida Building Code, Plumbing, 2023 8th Ed., read on
+UpCodes 2026-12-24; the set is on the 9th Ed., so the plumber verifies):
+- 802.1.3: relief valves and the like that discharge *potable* water to the
+  drainage system go through an indirect waste pipe with an **air gap**. A
+  drain port is not named; it is treated the same way here.
+- 802.3.1: the gap is at least twice the pipe's effective opening, measured to
+  the receptor's flood level rim: 1-1/2" for a 3/4" pipe. A curbless shower
+  overflows at its edge, FF 0, **not at the grate**. 6" is well over.
+- 802.3: a trap is needed only over 30" horizontal or 54" total. This run is
+  about 3 ft, so none.
+- 802.4: a receptor may not be in a concealed space. The catch box is a drip
+  box behind an access door, with no direct drain connection; AHJ to agree.
+- Whether a shower may be a waste receptor: ch. 8 does not say. AHJ to accept.
+- The drain tubes end 1-1/2" above the box rim: twice a 1/2" opening, plus
+  margin for the wall beside it (the air gap table itself was not legible in
+  the source; verify).
+- The liner turns up at least 2" above the finished threshold and is not
+  pierced lower than 1" above it (from a summary of section 421, not read word
+  for word). On A-501 the liner stops 2"+ above FF; one published curbless
+  practice runs it 6" up, which the 8" stub also clears.
+
+**Water let out:** under 1 cup per valve (hot 0.77, cold 0.85), from 1/2" PEX
+at 0.92 gal per 100 ft over 5.2 ft and 5.8 ft. The earlier "1/2 cup" was low.
+The box catches drips and drain-down, not a burst.
