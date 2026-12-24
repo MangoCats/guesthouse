@@ -2397,3 +2397,25 @@ def test_dec20_39_phall_e_stud_bays():
     assert gs.PHE_L == pytest.approx(design.KIT_Y - design.T6 / 2 - design.NT_IN)
     rec = {w[1:3]: c for w, c, _k in gs.MEP_RECEPT}
     assert rec[('P-HALL-E', gs.PHE_REC12_S)] == '12'
+
+
+def test_x4_shower_clearance_sheet():
+    """X-4: A-101 with the room dimensions in one 25% group and the 5'-0"
+    circle at full strength; A-101 itself has neither."""
+    import fitz
+    import gen_cmu
+    import titleblock as tb
+    m = Model(design)
+    v = gen_cmu.Svg(m)
+    gen_cmu.draw_plan_body(v, m, 1, clean=True, dim_opacity=0.25,
+                           circles=design.MB_TURNING_CIRCLE)
+    a, b = v.out.index('<g opacity="0.25">'), v.out.index('</g>')
+    grp, rest = ''.join(v.out[a:b]), ''.join(v.out[:a] + v.out[b + 1:])
+    assert gen_cmu.C_ROOMDIM in grp and gen_cmu.C_ROOMDIM not in rest
+    assert 'turning circle' in rest and 'turning circle' not in grp
+    doc = fitz.open()
+    tb.write_rooms_sheet(m, doc)
+    tb.write_clearance_sheet(m, doc)
+    a101, x4 = (p.get_text().replace('\xa0', ' ').replace('\xad', '-') for p in doc)
+    assert 'A-101' in a101 and 'turning circle' not in a101
+    assert 'X-4' in x4 and 'turning circle' in x4 and "28'-8 3/4" in x4

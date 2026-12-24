@@ -461,7 +461,8 @@ BEARING_FTG_W, BEARING_FTG_D = 16.0, 12.0
 # dimension-arc radius past the exterior block face).
 ANGLE_DIMS = (('A5', 22), ('A7', 9))
 
-# Temporarily off (Dec 18): restore by assigning TEMP_CIRCLES = MB_TURNING_CIRCLE.
+# Drawn on X-4 only.  Off the rooms view since Dec 18: restore there by assigning
+# TEMP_CIRCLES = MB_TURNING_CIRCLE.
 MB_TURNING_CIRCLE = [
     dict(label='5\'-0" turning circle', d=60.0, room='MASTER BATH',
          tangent=(('P-MB-N', 1), ('P-MB-N', 2))),      # N wall, E (diagonal) wall

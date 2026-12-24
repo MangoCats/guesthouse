@@ -86,7 +86,7 @@ after the office / bedroom split, 27 and 29 spare), 125 A assumed.
 ## Electrical round (2026-12-20, 9)
 
 - **G-001:** the sheet index lists the 21 numbered sheets only. (Now 22,
-  with X-1..X-3 listed as ref. since 2026-12-20 (35).)
+  with the X sheets listed as ref. since 2026-12-20 (35).)
 - **E-103 (new): alarms + data,** moved off E-101. E-101 is now power only
   (title "ELECTRICAL: POWER").
 - **Half bath cove (strip m):** on the half bath face of P-KIT-S, top 1'-0"

@@ -127,13 +127,13 @@ when this renumbering was applied; P-102, E-103 and X-3 came later):
 
 Order: G-001, C-101, S-101, S-201, A-101, A-102, A-103, A-201..A-205,
 A-401, A-501, A-601, P-101, P-102, M-101, M-102, E-101, E-102, E-103, then
-X-1, X-2, X-3. The S
+X-1, X-2, X-3, X-4. The S
 sheets are first passes for the EOR to complete and seal.
 
 ## Permit set without the X sheets (2026-12-20)
 
 The X sheets (X-1 furnished plan, X-2 stake tape distances, X-3 notch screen
-wall) stay at the end of the set PDF for now; a truncated PDF without them
+wall, X-4 A-101 with the 5'-0" shower clearance circle) stay at the end of the set PDF for now; a truncated PDF without them
 will be made for submission / bid. No permit sheet refers to them.
 
 - **Why the layout moved to S-101:** no permit sheet gave the wall angles,
