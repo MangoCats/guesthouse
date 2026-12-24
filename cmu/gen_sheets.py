@@ -2672,7 +2672,7 @@ def ls_routes(m: Model):
     corner = (c8[0] + (ky - c8[1]) / lu[1] * lu[0], ky)
     hx = hall.pts[0][0]
     # LS-3: down P-HALL-E, then W inside P-OFF-N (non-bearing: over a flat
-    # header at the office door) to the head centred over that door
+    # header at the office door) to the head over that door
     offn = gf.part_by_id('P-OFF-N').pts[0][1]
     of = [pen_in, cove(s_end, 8), corner, (hx, ky), (hx, kit.pts[0][1]),
           (hx, offn), (off_h[0], offn), off_h]
@@ -2769,7 +2769,7 @@ def write_minisplit(m: Model, doc, sheet_of):
             'ODU-2 living, ODU-3 office. Heads: living + bedroom back to back over the '
             'bedroom door (P-LV-BR), office over the office door (P-OFF-N). Size by '
             'Manual J / S (est. 9k / 12k / 9k BTU).',
-            'Heads are centred over doors on purpose: a clear, unfurnished spot for '
+            'Heads are over doors on purpose: a clear, unfurnished spot for '
             'filter cleaning and service, with nothing set under them.',
             f'ODUs on the E wall going NW from W2-BR: ODU-1 {fin(ODU_FROM_WINDOW)} from '
             f'the W2-BR NW jamb, {fin(ODU_GAP)} between units; ODU-3 under W2-LV '
@@ -3485,7 +3485,7 @@ def write_alarms_data(m: Model, doc, sheet_of):
             'block wall (its frame walls are on the low side).',
             'Each >= 36" from a supply outlet, edge to edge (NFPA 72 29.11.3.4(4)): '
             'mini-split heads and ERV supplies. The office spot assumes a head no '
-            'wider than 34" centred on the door: re-check with the chosen unit.',
+            'wider than 34" placed as on M-102: re-check with the chosen unit.',
             'Hardwired on circuit 20, battery backup, interconnected, photoelectric '
             '(FBC-R R314); >= 6 ft from the range. CO is not required in an '
             'all-electric dwelling without an attached garage (R315): S/CO voluntary.']),
@@ -3639,11 +3639,15 @@ def _mb_leg1_s(x):
 # the CMU), except the two code-required exterior door lights.  (where,
 # tag): the first letter is the type, the rest its switch.
 LAUNDRY_DOOR_C = (d.LAUNDRY_DOOR[0] + d.LAUNDRY_DOOR[1]) / 2
+OFFICE_DOOR_C = (d.OFFICE_DOOR[0] + d.OFFICE_DOOR[1]) / 2
+# switch boxes beside D4 (E, both faces) and D3 (W, office): clear of the RO studs
+SW_D4_S = d.LAUNDRY_DOOR[1] + d.DOOR_RO_EXTRA / 2 + 4.375
+SW_D3_S = d.OFFICE_DOOR[0] - d.DOOR_RO_EXTRA / 2 - 5.125
 WALL_LIGHTS = [
     # office: no fixture (Dec 20 (8) owner): $f / $n switch receptacle halves
     # laundry: one over each door, both on $h (Dec 20 (8) owner)
     (('part', 'P-KIT-S', LAUNDRY_DOOR_C, 'R'), 'Lh'),         # over the kitchen door
-    (('part', 'P-OFF-N', LAUNDRY_DOOR_C, 'L'), 'Lh'),         # over the office door
+    (('part', 'P-OFF-N', OFFICE_DOOR_C, 'L'), 'Lh'),         # over the office door
     (('part', 'P-HALL-E', 32, 'R'), 'Vi'),                    # half bath vanity
     (('part', 'P-MB-N', _mb_leg1_s(222.0), 'R'), 'Wk'),       # shower, wet-rated, high
     (('part', 'P-MB-N', _mb_leg2_s(112.0), 'R'), 'Lj'),       # master bath, S of the switch
@@ -3709,9 +3713,9 @@ def write_lighting(m: Model, doc, sheet_of):
                     add(add(p, u, -4), n, 3)], fill='#fff6d8', stroke='#7a5200', sw=1.4)
         v.text(add(p, n, 10), tag, size=PX8, fill='#7a5200', weight='bold', dy=4, halo=True)
     # switches: (where, label)
-    sw = [(('run', 'N', 84), '$3a $3b $d HW'), (('part', 'P-KIT-S', 84, 'L'), '$3a $3b'),
-          (('part', 'P-HB-E', 26, 'R'), '$e $p $q'), (('part', 'P-OFF-N', 36, 'R'), '$f $n $g'),
-          (('part', 'P-KIT-S', 84, 'R'), '$h'),
+    sw = [(('run', 'N', 84), '$3a $3b $d HW'), (('part', 'P-KIT-S', SW_D4_S, 'L'), '$3a $3b'),
+          (('part', 'P-HB-E', 26, 'R'), '$e $p $q'), (('part', 'P-OFF-N', SW_D3_S, 'R'), '$f $n $g'),
+          (('part', 'P-KIT-S', SW_D4_S, 'R'), '$h'),
           (('part', 'P-KIT-S', d.HB_DOOR[1] + d.DOOR_RO_EXTRA / 2 + 5, 'R'), '$i $m'),
           (('part', 'P-MB-N', _mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k'),   # S side, clear of the shower
           (('part', 'P-CLO', 76, 'R'), '$l')]

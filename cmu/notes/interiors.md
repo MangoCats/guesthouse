@@ -32,6 +32,12 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - **Half bath door:** moved 2-1/2" W (`HB_DOOR_OFF`, 30-1/2" from the E wall
   finish) so the E end of its rough opening lines up with the toilet front
   again. The laundry-wall cabinet is 2-1/2" shorter to keep the casing clear.
+- **Laundry doors (58, 59):** in the 9'-11 7/8" between the W wall and the half
+  bath wall, D4 (laundry / kitchen) is 2" E of centre and D3 (office /
+  laundry) 2" W. Switches and lights follow; the laundry-wall cabinet's W end
+  moved 1-13/16" E with D4. The office mini-split head stays put, over D3's
+  opening but 2-3/16" E of its centre: the smoke alarm needs 36" from it and
+  is already at the W wall.
 - **Door openings:** A-104 gives every opening's width and position
   (`gen_sheets.door_openings`).
 - **Rear grab bars (A-401, future):** drawn with the top at 36", which leaves

@@ -186,7 +186,8 @@ other.
 - **Why it moved:** the head had moved off the office door centre (to s
   7'-6") in the earlier round only to make room for the smoke alarm by the
   door. There was no other reason.
-- **Now:** it is **back over the office door centre**, and the office smoke
+- **Now:** it is **back over the office door** (centred on it until D3 moved
+  2-3/16" W, 2026-12-24; the head stayed for the alarm's 36"), and the office smoke
   alarm went high on the W block wall instead: within 36" of the ceiling's
   high side, at least 36" from the head. **Superseded (2026-12-20 (10)):**
   with the head drawn 34" wide the alarm is on the office face of the

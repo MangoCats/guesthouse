@@ -383,13 +383,19 @@ HB_DOOR_RO_E = HB_E_X - T6 / 2 - HB_DOOR_OFF          # x of the RO east end
 HB_DOOR = (HB_DOOR_RO_E - DOOR_RO_EXTRA / 2 - W_IN - 37, HB_DOOR_RO_E - DOOR_RO_EXTRA / 2 - W_IN)
 # laundry doors: measured from the partitions' W ends (the W block face);
 # + DT keeps them where they were with the 8" wall
-LAUNDRY_DOOR = (41.5 + DT, 78.5 + DT)
+# Dec 24 (3) owner: each off the centre of the W wall / half bath wall space
+# (finish to finish): D4 laundry / kitchen 2" E of it, D3 office / laundry 2" W
+_LAUN_C = (INT_SKIM + HALL_X - T6 / 2 - W_IN) / 2
+LAUNDRY_DOOR = (_LAUN_C + 2 - 18.5, _LAUN_C + 2 + 18.5)          # D4
+OFFICE_DOOR = (_LAUN_C - 2 - 18.5, _LAUN_C - 2 + 18.5)           # D3
 # office mini-split head centre on P-OFF-N (Dec 20 (2), owner): back over the
 # office / laundry door's centre.  Heads sit centred over doors: clear access
 # for filters and service, nothing furnished under them.  Drawn 34" wide; the
 # office smoke alarm is high on P-OFF-N's office face at its W end, 36" clear
 # of the head's W edge (Dec 20 (10) owner).
-OFFICE_HEAD_S = (LAUNDRY_DOOR[0] + LAUNDRY_DOOR[1]) / 2
+# Dec 24 (3): stays put (2-3/16" E of D3's centre, still over its opening):
+# farther W the alarm would run into the W wall.
+OFFICE_HEAD_S = 60.0 + DT
 OFFICE_HEAD_W = 34.0
 # master bath N wall (half bath / master bath): 107.75 -> 108.75 (Dec 19,
 # 1" north).  The bath / bedroom leg keeps its line (60 deg off plan E,
@@ -427,7 +433,7 @@ MB_X = NE_IN + INT_SKIM - T6 / 2
 # Partitions butting another partition end on its finish (plywood) face.
 PARTITIONS = [
     Partition('P-OFF-N', [(W_IN, 106.75), (HALL_X - T6 / 2, 106.75)], T6,
-              doors=[LAUNDRY_DOOR], note='office / laundry'),
+              doors=[OFFICE_DOOR], note='office / laundry'),
     Partition('P-HALL-E', [(HALL_X, NT_IN), (HALL_X, KIT_Y - T6 / 2)], T6, status='changed',
               note='laundry / office face flush with the office E wall finish'),
     Partition('P-KIT-S', [(W_IN, KIT_Y), (KIT_E, KIT_Y)], T6,
@@ -606,6 +612,7 @@ MB_SINK = dict(kind='lav', style='pedestal', w=22, d=15, h=33.25,
                url='https://www.lowes.com/pd/Miuara-22-in-x-15-in-Vitreous-China-White-'
                    'Pedestal-Sink-Combo-for-Bathroom-or-Laundry-or-Aisle-or-Restroom-or-'
                    'Outdoor-1-Faucet-Hole-and-1-Overflow-Hole/106261074')
+CAB_W = LAUNDRY_DOOR[1] + DOOR_RO_EXTRA / 2 + 1.375     # laundry-wall cabinet, W end
 # Both toilets (Dec 24, owner): Glacier Bay N2428E-17, from the maker's
 # dimensioned photo.  Printed there: 18" wide tank, 29.5" overall depth, 32.8"
 # overall height, floor to rim 17", seat 0.5", 12" rough-in; trip lever at the
@@ -639,10 +646,10 @@ FIXTURES = [
            at=('xy', KIT_TABLE[0] + KIT_CHAIR_R * math.cos(math.radians(h)),
                KIT_TABLE[1] + KIT_CHAIR_R * math.sin(math.radians(h))))
       for h in (45, 135, 225, 315)],
-    # cabinet counter: W end fixed (s 81), E end 3-1/2" short of the half bath
+    # cabinet counter: W end CAB_W (1-3/8" off D4's RO), E end 3-1/2" short of the half bath
     # door RO so the door casing clears it
-    dict(kind='cab', at=('part', 'P-KIT-S', (81 + HB_DOOR[0] - DOOR_RO_EXTRA / 2 - 3.5) / 2, 'L'),
-         w=HB_DOOR[0] - DOOR_RO_EXTRA / 2 - 3.5 - 81, d=18),
+    dict(kind='cab', at=('part', 'P-KIT-S', (CAB_W + HB_DOOR[0] - DOOR_RO_EXTRA / 2 - 3.5) / 2, 'L'),
+         w=HB_DOOR[0] - DOOR_RO_EXTRA / 2 - 3.5 - CAB_W, d=18),
     # living
     # sofa: IKEA Stockholm 3-seat, 83 1/8" W x 34 5/8" D, seat 62 1/4" W x
     # 23 1/4" D; faces square to the E wall (front heading 30, its long side
@@ -679,7 +686,7 @@ FIXTURES = [
     # P-LV-BR: centre 22.80)
     dict(kind='ms', at=('part', 'P-LV-BR', 22.8, 'L'), w=46, d=9),
     dict(kind='ms', at=('part', 'P-LV-BR', 22.8, 'R'), w=46, d=9),
-    # office head centred over the office / laundry door (OFFICE_HEAD_S),
+    # office head over the office / laundry door (OFFICE_HEAD_S),
     # drawn 34" wide (Dec 20 (10) owner; typical 9k heads are 31"-33")
     dict(kind='ms', at=('part', 'P-OFF-N', OFFICE_HEAD_S, 'R'), w=OFFICE_HEAD_W, d=9),
     # bedroom: king sleigh bed (frame overall KING_BED_W x KING_BED_L, 76 x 80

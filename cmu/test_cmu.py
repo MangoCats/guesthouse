@@ -1722,10 +1722,11 @@ def test_dec19b_doors_alarms_lights_plumbing(tmp_path):
     ro_e = design.W_IN + d1 + design.DOOR_RO_EXTRA / 2
     assert ro_e == pytest.approx(design.HB_E_X - design.T6 / 2 - design.TOILET_GAP - design.TOILET['d'])
     # alarm-to-head clearance, edge to edge along the same wall
-    # office: head centred over the office / laundry door (Dec 20 (2)); alarm
+    # office: head over the office / laundry door (Dec 20 (2)); alarm
     # high on the W wall, >= 36" from the head's W edge, within 36" of the
     # high side (P-OFF-N)
-    assert design.OFFICE_HEAD_S == pytest.approx(sum(design.LAUNDRY_DOOR) / 2)
+    assert design.OFFICE_DOOR[0] - 0.75 <= design.OFFICE_HEAD_S - 17
+    assert design.OFFICE_HEAD_S + 17 <= design.OFFICE_DOOR[1] + 0.75        # within D3's RO
     hp, hn = gs.at_part('P-OFF-N', design.OFFICE_HEAD_S - design.OFFICE_HEAD_W / 2, 'R')
     ap, _an = gs.where(m, ('part', 'P-OFF-N', gs.OFFICE_ALARM_S, 'R'))
     assert design.OFFICE_HEAD_W == 34.0
@@ -1980,7 +1981,8 @@ def test_dec20_6_plumbing_kitchen_doors_cove():
     hb = next(s_ for s_ in design.DOOR_SWINGS if s_['part'] == 'P-KIT-S' and s_['door'] == 1)
     assert hb['hinge'] == 0 and hb['side'] == 'L'
     # office head centred over the office door
-    assert design.OFFICE_HEAD_S == pytest.approx(sum(design.LAUNDRY_DOOR) / 2)
+    assert design.OFFICE_DOOR[0] - 0.75 <= design.OFFICE_HEAD_S - 17
+    assert design.OFFICE_HEAD_S + 17 <= design.OFFICE_DOOR[1] + 0.75        # within D3's RO
     # bedroom E-wall cove: larger than the others, strip e
     assert gs.ERV_COVE_D > 11 - 1e-9 - 1 and gs.ERV_COVE_H > 6
     assert gs.STRIP_SWITCH['BEDROOM E'] == 'e'
@@ -2027,9 +2029,9 @@ def test_dec20_8_electrical_round():
     tags = [t for _w, t in gs.WALL_LIGHTS]
     assert 'Lf' not in tags and tags.count('Lh') == 2
     lh = [w for w, t in gs.WALL_LIGHTS if t == 'Lh']
-    c = sum(design.LAUNDRY_DOOR) / 2
+    c = {'P-KIT-S': sum(design.LAUNDRY_DOOR) / 2, 'P-OFF-N': sum(design.OFFICE_DOOR) / 2}
     assert {(w[1], w[3]) for w in lh} == {('P-KIT-S', 'R'), ('P-OFF-N', 'L')}
-    assert all(w[2] == pytest.approx(c) for w in lh)
+    assert all(w[2] == pytest.approx(c[w[1]]) for w in lh)
     runs = {r[0]: r for r in gs.strip_runs(m)}
     hb = runs['HALF BATH']
     assert hb[1] == 'P-KIT-S' and gs.STRIP_SWITCH['HALF BATH'] == 'm'
@@ -2591,6 +2593,8 @@ def test_door_plan():
     span = lambda k: ops[k]['refs'][1] - ops[k]['refs'][0]
     assert span('D5') == pytest.approx(design.HB_W)
     assert [span('D3'), span('D4')] == pytest.approx([119.875] * 2)              # office, laundry
+    ctr = lambda k: (sum(ops[k]['s']) - sum(ops[k]['refs'])) / 2
+    assert (ctr('D4'), ctr('D3')) == (pytest.approx(2), pytest.approx(-2))  # owner, Dec 24
     assert ops['D8']['s'][1] < ops['D7']['s'][0]                           # E pair first
     assert ops['D7']['refs'][1] - ops['D8']['refs'][0] == pytest.approx(156, abs=0.05)
     assert ops['D5']['refs'][1] - ops['D5']['s'][1] == pytest.approx(
