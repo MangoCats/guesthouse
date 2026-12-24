@@ -22,6 +22,8 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - Is a 2x6 deep enough here, or 2x8 (7-1/4")?
 - 2026-12-20 (15): data option 1, router on a shelf
 - 2026-12-20 (31): triangular router shelf; J4 to J5 (TV)
+- 2026-12-20 (32): J3 to the office / laundry wall
+- 2026-12-20 (33): dryer receptacle to the laundry; office 28 off the W wall
 - History (superseded): Office smoke alarm closer to the door?
 
 ## Electric service at the bedroom / living wall and the E wall (E-101)
@@ -46,7 +48,7 @@ panel's stud bay.
     the junction for the disconnect and the service GFCI; or put the
     disconnect at the main house end, if COJ accepts that.
   - Inside, the panel then becomes a subpanel: neutral and ground separate.
-- **A crowded corner:** the line-set riser and sleeve (E s 160), the ODU-1
+- **A crowded corner:** the line-set riser and sleeve (E s 134, `LS_RISER_S`), the ODU-1
   disconnect and the condensate drop are all within about 2 ft of the
   junction. Lay out the conduit sweep, the line-set sleeve and the footing
   sleeve together on the S sheets.
@@ -78,13 +80,14 @@ after the office / bedroom split, 27 and 29 spare), 125 A assumed.
 
 ## Electrical round (2026-12-20, 9)
 
-- **G-001:** the sheet index lists the 21 numbered sheets only.
+- **G-001:** the sheet index lists the 21 numbered sheets only. (Now 22,
+  with X-1..X-3 listed as ref. since 2026-12-20 (35).)
 - **E-103 (new): alarms + data,** moved off E-101. E-101 is now power only
   (title "ELECTRICAL: POWER").
 - **Half bath cove (strip m):** on the half bath face of P-KIT-S, top 1'-0"
   below the ceiling, from the half bath / laundry wall to the half bath /
   bedroom wall (7'-4"). Switch $m beside $i (Vi and $i unchanged). The
-  J2-J3 data cable runs up P-HB-E from DE, W along this cove, down the
+  J2-J3 data cable runs up P-HB-E from the J2 jack (from DE until (15)), W along this cove, down the
   half bath / laundry wall and W in the office / laundry wall to J3 (32).
 - **Laundry:** Lh centred over the kitchen door (laundry face of P-KIT-S)
   and a second Lh centred over the office door (laundry face of P-OFF-N),
@@ -114,11 +117,13 @@ the electrician's call; this is a first-pass schedule.
 - **Receptacle 25 (bedroom):** on the bedroom face of P-HB-E, 6" N of the
   wall's S end. That is inside the data enclosure DE's stud bay
   (s 1-5/8 to 15-7/8): mount DE above the receptacle box, or put the box in
-  DE's bottom, as the electrician prefers.
+  DE's bottom, as the electrician prefers. **Superseded:** DE was removed
+  in (15) (router shelf, J1 J2 plate); this receptacle 25 is now the
+  router 2-gang at 5'-0" AFF, clear of the J1 J2 plate.
 - **Receptacle 30/f (office):** on the laundry wall at the same offset W of
   the office E wall finish as the other 30 on the S wall (22-1/8").
   Receptacle 28 is back at s 10 (alarms are now on E-103, receptacles on
-  E-101).
+  E-101). **Superseded:** 28 is now 22" off the W block face, (33).
 - **$g** (exterior light Xg at D2-OE) joins the office gang: $f $n $g on
   P-OFF-N by the laundry door.
 - **Closet strip l (replaces Ll):** a down-firing LED strip across the
@@ -240,13 +245,17 @@ leaves room at P-OFF-N's W end: the office alarm is now on the office face
 of the laundry wall, centred 4-5/8" from the W block face (its W edge about
 1-5/8" off the skim coat), its E edge exactly 36" from the head's W edge.
 (Receptacle 28 briefly moved to s 18 to stay clear of the alarm; it is back
-at s 10, since alarms and receptacles are now on different sheets.) If the
+at s 10, since alarms and receptacles are now on different sheets; since
+(33) it is 22" off the W block face.) If the
 chosen office head is wider than 34", re-check this spot.
 
 ## Data service (D): hardwired link to the primary residence
 *From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
 **Applied** on C-101 (D marker and legend), E-101 (conduit, enclosure DE,
 jacks J1-J5), P-101 (the stub beside the water entry) and S-101 (sleeve note).
+**Superseded in part:** the data drawings moved to E-103 (alarms + data), and
+the enclosure DE was replaced by the router shelf and the J1 J2 plate in (15);
+the route and conduit below still hold.
 - **Route.** An underground conduit runs from the residence and enters
   under the S2 footing **12" east of the water riser**, on the closet side
   of the bath / bedroom wall. That wall is square to S2, so the conduit runs

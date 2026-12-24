@@ -35,6 +35,10 @@ FBC-EC R403.5.1.1 and uses the least energy. All runs are under the slab in
 continuous lengths; risers come up in frame walls or under casework. The
 shower valve moved to the shower's N frame wall (P-MB-N), aimed S, away
 from the barn door, because the NE wall is block.
+**Superseded (2026-12-20 questions (2)):** the trunk now runs high, in the
+frame walls and LED cove boxes, and goes under the slab only for the MB lav
+and the exterior shower (see "P-101: lines in the LED cove boxes where
+possible"); the loop is about 92 ft (P-101).
 
 ## Water service location
 *From: Answers to the 2026-12-19 questions (round 4)*
@@ -48,7 +52,9 @@ The cold supply now enters underground at the closet / master bath wall
 - The master bath toilet and the S2 hose bibb tee off right at the riser.
   The cold main then runs under the master bath to join the trunk corridor
   and ends at the water heater's cold inlet. Its stop and expansion tank
-  stay at the heater.
+  stay at the heater. **Superseded:** the cold now rises at the riser, runs
+  up the bath / closet leg, over the barn door and through P-HB-E with the
+  hot (see the cove section); nothing runs under the master bath.
 
 ## Supply and recirculation piping inside the frame walls?
 *From: Answers to the 2026-12-19 questions (round 4)*
@@ -169,8 +175,8 @@ Notes for the cove:
 A first-pass DWV plan for the plumber and plan reviewer. Sizes and DFU are
 from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
 
-- **One 3" building drain**, about 40 ft from the master bath toilet
-  to the S wall, at 1/4"/ft (10.1" fall; invert about 10" below FF at the
+- **One 3" building drain**, about 41 ft from the master bath toilet
+  to the S wall, at 1/4"/ft (10.3" fall; invert about 10" below FF at the
   upstream end, about 20" at the S wall). 1/8"/ft is allowed for 3" (704.1)
   if the septic tank inlet needs the sewer shallower.
   - Route: from V1 NW beside BD (MB toilet, MB lav), N under the shower
@@ -213,9 +219,9 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
   air-gap box, then the shower trap primer).
 - **Checks before the pour**: 10 ft head or 5 psi air test (312), sleeves
   through the S wall footing (S-101), termite treatment at penetrations, and
-  pipe kept out of the footings' bearing planes (307.5). The shower trap sits
-  at the NE / NT footing corner: set it above the footing or have the EOR
-  step the footing there.
+  pipe kept out of the footings' bearing planes (307.5). The shower trap is
+  off the NE / NT corner footing since 2026-12-20 (27) (2" hub 3" clear of
+  its edge); check its depth against the footing's bearing plane.
 - **Open**: the plumber may prefer a second VTR over AAV-K (a vent rising
   at or S of y = 150" in P-KIT-W clears HW4, but the 1-1/2" trap arm would
   be about 6' long in a 2x4 furring wall). Building sewer size and inlet

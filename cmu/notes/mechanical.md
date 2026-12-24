@@ -81,6 +81,9 @@ Done on M-102:
   P-LV-BR junction, then through a sleeve at 8'-4" AFF into the bedroom cove
   box (the LED ledge, E-102).
   - LS-1 is about 22 ft and LS-2 about 26 ft.
+  - **Superseded (M-102 line sets, below):** the sleeve leads into the
+    **living-side** cove box (strip b), not the bedroom cove; LS-1 / LS-2
+    are about 23 / 23 ft.
   - **LS-3 to the office is about 47 ft** (to the office head centred over
     the office door, M-102). That is near the limit of many 9k units (50–65 ft).
     Check the chosen model. An ODU on the S or OE wall would cut it to
@@ -160,7 +163,9 @@ head (bottom 7'-6" min.). Along the way:
   P-LV-BR.
 - The duct then turns along P-LV-BR and passes through it about 16" from
   the E wall. **S-3** feeds the living area there, below the line-set cove
-  box.
+  box. **Superseded (M-101 as drawn):** past P-LV-BR the branch runs N in
+  the living E-wall cove section (strip b on its front edge), and S-3 is in
+  the cove face at the living room's **NE corner** (`ERV_S3_S`).
 
 Balancing dampers:
 - **D-1** on the office main;
@@ -179,7 +184,10 @@ other.
   door. There was no other reason.
 - **Now:** it is **back over the office door centre**, and the office smoke
   alarm went high on the W block wall instead: within 36" of the ceiling's
-  high side, at least 36" from the head.
+  high side, at least 36" from the head. **Superseded (2026-12-20 (10)):**
+  with the head drawn 34" wide the alarm is on the office face of the
+  laundry wall P-OFF-N at its W end (E-103; electrical.md, "Office smoke
+  alarm off the frame wall").
 - **Why over doors:** heads are centred over doors on purpose. Filters and
   service are reached from a clear floor, never over furniture, and the
   door wall rarely gets tall furniture.

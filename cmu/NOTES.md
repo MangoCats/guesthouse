@@ -152,7 +152,6 @@ apply. Details are in the answer further down.
   chosen unit.
 - P-LV-BR framed opening for the 5" SA at the E wall (header, EOR); line
   sets inboard of the duct at that corner.
-- Bedroom receptacle 25 shares DE's stud bay: box below the enclosure.
 - Water service: sleeve under the S2 footing at the closet / bath wall;
   confirm street pressure (PRV if > 80 psi).
 - Electric: drawn with the feeder disconnect at the primary residence (the
@@ -167,6 +166,6 @@ apply. Details are in the answer further down.
   impervious area are still needed. Wall section (A-301), S-001 notes and
   S-501 details, the G-002 product approval list and energy forms are still
   to come.
-- Data conduit (E-101): JEA interconnection path for the future non-export
+- Data conduit (E-103): JEA interconnection path for the future non-export
   solar link; surge protection or fiber between the buildings.
 - Sharp CIP corner at A6: forming and bond-beam lap (EOR).

@@ -8,8 +8,8 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - Master bath toilet clearance
 - King bed: what said 13 3/4" each side?
 - W1 counter of solid 8/4 mahogany with marine varnish
-- Half bath door
-- Half bath door
+- Half bath door: position (round 3)
+- Half bath door: hinge side
 - Wall moves
 - Interior wall moves (A-101 and every plan)
 
@@ -103,13 +103,16 @@ Workable, with care:
   or khaya are the usual substitutes, similar but with more interlocked
   grain.
 
-## Half bath door
+## Half bath door: position (round 3)
 *From: Answers to the 2026-12-19 questions (round 3)*
 Moved 5-3/4" west: the east end of its rough opening (opening + 3/4") now
 lines up with the front of the 28" elongated toilet. The laundry-wall
 cabinet is shortened to 64" so the door casing clears it.
+**Superseded in part:** the door later moved 1-5/8" E with P-HB-E (see
+"Wall moves"), still ending at the toilet front, and is hinged on the W
+(next section).
 
-## Half bath door
+## Half bath door: hinge side
 *From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
 Hinged on the W (sink) side, still swinging into the kitchen. The wider
 swing it needed is dropped, so only D1 keeps one.

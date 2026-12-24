@@ -112,7 +112,8 @@ M-102, E-101 / E-102, then the reference sheets.
 
 ## Sheet renumbering (applied)
 *From: Answers to the 2026-12-20 questions*
-The set is now 20 numbered sheets plus two reference sheets:
+The set is now 22 numbered sheets plus three reference sheets (it was 20 + 2
+when this renumbering was applied; P-102, E-103 and X-3 came later):
 
 | Was | Now |
 |---|---|
@@ -125,7 +126,8 @@ The set is now 20 numbered sheets plus two reference sheets:
 | (new) | **C-101** site plan |
 
 Order: G-001, C-101, S-101, S-201, A-101, A-102, A-103, A-201..A-205,
-A-401, A-501, A-601, P-101, M-101, M-102, E-101, E-102, then X-1, X-2. The S
+A-401, A-501, A-601, P-101, P-102, M-101, M-102, E-101, E-102, E-103, then
+X-1, X-2, X-3. The S
 sheets are first passes for the EOR to complete and seal.
 
 ## Permit set without the X sheets (2026-12-20)
