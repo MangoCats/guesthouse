@@ -289,7 +289,19 @@ def draw_fixture(v: Svg, m: Model, fx):
             for y in (2.5, d - 1.5):
                 circle(x, y, 0.8, sw=0.5)
         label(fx.get('label'))
-    elif k in ('ref', 'dw'):
+    elif k == 'ref':                  # case, door, handle; the door's swing dashed
+        y0, y1, s_ = fx['gap'], fx['gap'] + fx['case_d'], -1 if fx['hinge'] == 'left' else 1
+        P(rect(-hw, y0, hw, y1))
+        P(rect(-hw, y1, hw, d))
+        xa, xb = sorted((-s_ * (hw - 1), -s_ * (hw - 2.2)))
+        P(rect(xa, d, xb, d + fx['handle']), sw=0.5)
+        r = fx['gap'] + fx['open_d'] - y1
+        a1 = math.degrees(math.asin((d - y1) / r))
+        Ln([(s_ * hw, d), (s_ * hw, y1 + r)] + [
+            (s_ * hw - s_ * r * math.sin(math.radians(t)), y1 + r * math.cos(math.radians(t)))
+            for t in [(90 - a1) * i / 16 for i in range(17)]], sw=0.5, extra='stroke-dasharray="3 3"')
+        label(fx.get('label'), y=(y0 + y1) / 2)
+    elif k == 'dw':
         P(rect(-hw, 0, hw, d))
         Ln([(-hw, d - 2), (hw, d - 2)])
         label(fx.get('label'))
@@ -662,7 +674,7 @@ def doors_list(m: Model):
             for s in merged]
 
 
-KEY_LINES = ('REF refrigerator (counter depth)', 'DW dishwasher',
+KEY_LINES = ('REF refrigerator (dashed: its door swing)', 'DW dishwasher',
              'W / D washer / dryer (front load)', 'WH water heater',
              'hatched bar: wall mini-split head (high on the wall)',
              'grey hatch: electrical panel working clearance, 30" W x 36" D',
@@ -671,6 +683,7 @@ KEY_LINES = ('REF refrigerator (counter depth)', 'DW dishwasher',
 SINK_LINK = 'open the product page'
 TOILET_LINK = 'open the toilet page'
 HB_SINK_LINK = 'open the sink page'
+REF_LINK = 'open the refrigerator page'
 FIXTURE_LINES = ('Kitchen: '
                  f'{fmt_fi((design.N_IN - design.INT_SKIM) - (design.KIT_Y + design.T6 / 2))} '
                  'N-S, finish to finish; 44" round table and 4 chairs; sink on '
@@ -680,6 +693,7 @@ FIXTURE_LINES = ('Kitchen: '
                  f'Master bath sink: Miuara 22" x 15" pedestal: {SINK_LINK}. '
                  f'Half bath sink: Swiss Madison SM-WS325: {HB_SINK_LINK}. '
                  f'Both toilets: Glacier Bay N2428E-17: {TOILET_LINK}. '
+                 f'Refrigerator: LG LRDCS2603S, hinged left: {REF_LINK}. '
                  'The drawn ones link too.',
                  'Bed head on the living wall, clear of the door swing.')
 

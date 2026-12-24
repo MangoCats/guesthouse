@@ -51,11 +51,11 @@ blocks all three:
 - a level 30" x 30" working space in front of the controls;
 - no other appliance or construction in the way.
 
-**Resolved (2026-12-19, 2).** The last 36" of the W counter, in front of the
-WH wall, is a freestanding stainless work table: 30" deep x 36" wide, with an
-undershelf and a 4" backsplash (for example Regency Spec Line 600TSSB3036S).
-The fixed counter stops at y 283.5. To service the heater, lift the table
-out, then unscrew the panel. That leaves the full 32" wall and a 30" x 36"
+**Resolved (2026-12-19, 2; table 33" wide since 2026-12-24).** The last 33" of the W counter, in front of the
+WH wall, is a freestanding stainless work table: 30" deep x 33" wide, with an
+undershelf and a 4" backsplash (made to width; stock tables come 30" or 36").
+The fixed counter stops at y 286.25. To service the heater, lift the table
+out, then unscrew the panel. That leaves the full 32" wall and a 30" x 33"
 clear floor in front of it. The table is movable furniture, not permanent
 construction, so M1305.1 is met. The inspector may want to see that it is
 not fastened down. HW4's motorized awning sits above the table.
@@ -197,6 +197,12 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   Framer: 1-1/4" hole if the full-height corner blocking runs past it.
   Waterproofer: collar in the wall membrane, sealant at the tile. Reasons:
   notes/plumbing.md.
+- Refrigerator (owner, 2026-12-24): LG LRDCS2603S, 32-3/4" wide, 1" clear each
+  side, 2" behind (LG's minimum), 69-7/8" to the top hinge. It ships hinged on
+  the right: have the door reversed to the left (S) hinge. LG lists 2" beside
+  the case for the door edge and 4-1/4" for the handle at 90 deg open; with 1"
+  to the kitchen S wall the door stops short of 90 deg. Check in the store
+  that the drawers pull out at that angle. Its door and D4 cannot both be open.
 - Outdoor shower stays where it is (owner, 2026-12-24), 23-1/4" S of the pipe: its
   lines run 45 deg down the stucco, then plumb to the controls (44" above FF,
   so about 48" above a landing 4" below FF). Fixture still to be chosen.

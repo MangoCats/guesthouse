@@ -750,9 +750,16 @@ def fixture_solids(fx):
     if k == 'worktable':
         return [b('steel', -hw, 0, hw, d, 34.5, 36), b('steel', -hw, 0, hw, 1.5, 36, 40),
                 b('steel', -hw + 1, 1, hw - 1, d - 1, 10, 11)] + legs('steel', 34.5)
-    if k in ('ref', 'dw', 'washer', 'dryer', 'cab', 'range'):
-        h = {'ref': 70, 'washer': 39, 'dryer': 39}.get(k, 36)
-        out = [b('wood' if k == 'cab' else 'steel' if k in ('ref', 'dw', 'range') else 'white',
+    if k == 'ref':
+        y0, s = fx['gap'] + fx['case_d'], 1 if fx['hinge'] == 'left' else -1      # handles' side
+        xa, xb = sorted((s * (hw - 1), s * (hw - 2.2)))
+        return [b('steel', -hw, fx['gap'], hw, y0, 0, fx['case_h']),
+                b('steel', -hw, y0, hw, d, 2, 27.5), b('steel', -hw, y0, hw, d, 28, fx['h']),
+                b('dark', xa, d, xb, d + fx['handle'], 32, 60),
+                b('dark', -hw + 2, d, hw - 2, d + fx['handle'], 24, 25.2)]
+    if k in ('dw', 'washer', 'dryer', 'cab', 'range'):
+        h = {'washer': 39, 'dryer': 39}.get(k, 36)
+        out = [b('wood' if k == 'cab' else 'steel' if k in ('dw', 'range') else 'white',
                  -hw, 0, hw, d, 0, h)]
         if k == 'range':
             out += [c('dark', x, y, w * 0.12, h, h + 0.5) for x in (-w / 4, w / 4)

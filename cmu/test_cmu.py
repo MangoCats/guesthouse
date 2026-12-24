@@ -1565,7 +1565,7 @@ def test_bedroom_width_in_line_with_master_bath_width():
 def test_wall_penetrations_on_elevations():
     """ERV inlet / exhaust in the top course under the tie beam; dryer vent
     in course 2 centred on the dryer; range vent 3'-0" clear of the operable
-    W3-K and HW4 (course 16, a tie-beam sleeve, <= 2'-6" S of the range centre);
+    W3-K and HW4 (course 16, a tie-beam sleeve, <= 2'-9" S of the range centre);
     each drawn as a circle labelled with its id on the elevations (Dec 20 review)."""
     import gen_elev as ge
     m = Model(design)
@@ -1588,7 +1588,7 @@ def test_wall_penetrations_on_elevations():
         dx = max(j0 - r1, r0 - j1, 0.0)
         dz = max((o.sill or 0) - z1, z0 - m.frame_head(o), 0.0)
         assert math.hypot(dx, dz) >= 36, (k, dx, dz)
-    assert abs(sum(m.op_s['RANGE-VENT']) / 2 - fx['range']['at'][2]) <= 30   # 2'-6" jog (Dec 20)
+    assert abs(sum(m.op_s['RANGE-VENT']) / 2 - fx['range']['at'][2]) <= 33   # 2'-8-1/4" jog (Dec 24)
     sh = ge.Sheet()
     ge.draw_view(sh, ge.View(m, 'WEST', ge.VIEWS['WEST'], 0, 0, 1))
     svg = ''.join(sh.el)
@@ -1976,7 +1976,7 @@ def test_dec20_6_plumbing_kitchen_doors_cove():
     sink = next(f for f in design.FIXTURES if f['kind'] == 'sink1')
     assert (sink['w'], sink['d'], sink['bowl']) == (45, 24, 18.0)
     a, b = design.KIT_SINK_S - 22.5, design.KIT_SINK_S + 22.5
-    assert a < m.op_s['W3-K'][0] + 1 and b > m.op_s['W3-K'][1] - 1
+    assert m.op_s['W3-K'][0] < a + 1.5 and a + 19.5 < m.op_s['W3-K'][1] < b      # the bowl under it
     # half bath door: hinged W, into the kitchen
     hb = next(s_ for s_ in design.DOOR_SWINGS if s_['part'] == 'P-KIT-S' and s_['door'] == 1)
     assert hb['hinge'] == 0 and hb['side'] == 'L'
@@ -2691,6 +2691,34 @@ def test_supply_turns_down_n_of_barn_door():
         assert abs((p[0] - c[0]) * u[1] - (p[1] - c[1]) * u[0]) + 0.31 < 2.75      # in the 2x6
         t = (p[0] - c[0]) * u[0] + (p[1] - c[1]) * u[1]
         assert 3.0 + 1.0 < design.MB_DOOR[0] - t < 3.0 + 14.5        # one bay past king + jack
+
+
+def test_refrigerator_lg():
+    """LG LRDCS2603S: the maker's sizes, 2" behind, 1" to the kitchen S wall and
+    to the counter, hinged on the left (S); the run from it to the WH wall fits
+    with the narrowed work table; a link on every sheet that draws it."""
+    import fitz
+    import gen_furnish as gf
+    m, F = Model(design), design.FRIDGE
+    assert (F['w'], F['gap'], F['case_d'], F['d'], F['handle'], F['h']) == (32.75, 2, 29, 35, 1.875, 69.875)
+    fx = {f['kind']: f for f in design.FIXTURES if f['kind'] in ('ref', 'dw', 'counter', 'range', 'worktable')}
+    L = gf.Local(*gf.frame(m, fx['ref']))
+    (xs, ys), (_xn, yn) = L(-F['w'] / 2, 0), L(F['w'] / 2, 0)
+    assert xs == pytest.approx(design.W_IN + design.INT_SKIM) and F['hinge'] == 'left' and ys < yn
+    assert ys - (design.KIT_Y + design.T6 / 2) == pytest.approx(1)
+    c, t = fx['counter'], fx['worktable']
+    c0, c1 = c['at'][2] - c['w'] / 2, c['at'][2] + c['w'] / 2
+    assert c0 - yn == pytest.approx(1) and fx['dw']['at'][2] - 12 == pytest.approx(c0)
+    assert fx['range']['at'][2] + 15 == pytest.approx(c1) == pytest.approx(t['at'][2] - t['w'] / 2)
+    wh = gf.part_by_id('P-WH')
+    assert 0.25 <= wh.pts[0][1] - wh.t / 2 - (t['at'][2] + t['w'] / 2) <= 1.5
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
+    n = {}
+    for pg in doc:
+        for q in pg.get_links():
+            n.setdefault(q.get('uri'), set()).add(pg.number)
+    # wherever the dishwasher's neighbour is drawn, the half bath sink is too
+    assert len(n[F['url']]) >= 5 and n[F['url']] == n[design.HB_SINK['url']]
 
 
 def test_overhead_shower_pipe():

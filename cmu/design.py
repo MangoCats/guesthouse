@@ -333,11 +333,11 @@ OPENINGS = [
     # (s 280-304, sill 104") by 3'-0" (FBC-R M1504.3): s 236-242 (38" from
     # HW4's S jamb), course 16 (120-128" AFF, 40" over W3-K's head): a 6"
     # sleeve cast in the tie beam (block tops out at 120" here; EOR).  The
-    # hood duct rises behind the range and jogs 2'-6" S to it (range at s
-    # 268.5 since Dec 20 (2)).
+    # hood duct rises behind the range and jogs 2'-8-1/4" S to it (range at s
+    # 271.25 since the wider refrigerator, Dec 24).
     Opening('RANGE-VENT', 'W', 'start', 236, 6, kind='penetration',
             course=16, note='final config. TBD; drawn as a 6" sleeve in the tie beam, '
-                            '3\'-0" clear of W3-K and HW4; hood duct jogs 2\'-6" S',
+                            '3\'-0" clear of W3-K and HW4; hood duct jogs 2\'-8-1/4" S',
             change='new; raised to course 16 and 22" S (Dec 19)'),
 ]
 
@@ -592,7 +592,22 @@ MB_TOILET_S = 188.0 + BR_W_SHIFT      # follows the bath / closet leg (Dec 20)
 SHOWER_END = (MB_CORNER[0] + _L2U[0] * MB_DOOR[0] + _L2U[1] * T6 / 2,
               MB_CORNER[1] + _L2U[1] * MB_DOOR[0] - _L2U[0] * T6 / 2)
 TOILET_GAP = 1.0        # both toilets: back of tank to the finish face (12" rough-in)
-KIT_DW_S, KIT_SINK_S, KIT_RANGE_S = 196.5, 231.0, 268.5   # W run s (centres)
+# Refrigerator (Dec 24, owner): LG LRDCS2603S, from LG's builder sheet (10/23):
+# 32-3/4" wide; case 29" deep, 33" with the door, 34-7/8" with the handle;
+# 68-5/8" case, 69-7/8" to the top hinge; 2" behind; 62-3/4" deep with the door
+# open 90 deg.  (LG's manual: 34" with the door, 63-1/4" open.)  Shipped hinged
+# on the right; the door is reversed to hinge on the LEFT (S) (manual p. 18-20).
+# 1" clear each side (owner).  d: wall to the door face, the 2" included.
+FRIDGE = dict(kind='ref', w=32.75, d=35.0, gap=2.0, case_d=29.0, handle=1.875, open_d=62.75,
+              h=69.875, case_h=68.625, side=1.0, hinge='left', label='REF',
+              name='LG LRDCS2603S, 25.5 cu ft, bottom freezer, ice maker',
+              url='https://www.lowes.com/pd/LG-25-5-cu-ft-Bottom-Freezer-Refrigerator-with-Ice-Maker-'
+                  'Fingerprint-Resistant-Printproof-Stainless-Steel-ENERGY-STAR/1002543648')
+KIT_REF_S = KIT_Y + T6 / 2 + FRIDGE['side'] + FRIDGE['w'] / 2          # W run s (centres)
+KIT_CTR_S = KIT_REF_S + FRIDGE['w'] / 2 + FRIDGE['side']               # counter's S end, 187.25
+KIT_DW_S, KIT_SINK_S, KIT_RANGE_S = KIT_CTR_S + 12.0, KIT_CTR_S + 46.5, KIT_CTR_S + 84.0
+KIT_TABLE_W = 33.0      # SS work table, N of the range (36" until the wider refrigerator)
+KIT_SST_S = KIT_CTR_S + 99.0 + KIT_TABLE_W / 2
 # Overhead shower pipe (Dec 24, owner): a 3" metal tube, plan E-W (square to the
 # NE block wall) from the bath / bedroom wall to NE, centred z AFF, mid-course
 # 11.  It carries the mixed line to a straight-down showerhead (centre x,
@@ -650,14 +665,14 @@ TOILET = dict(kind='toilet', w=18.0, d=29.5, h=32.8, rim_z=17.0, seat=0.5, rough
                   'Single-Flush-Elongated-Toilet-in-White-Seat-Included-N2428E-17/336961030')
 FIXTURES = [
     # kitchen, from the west block face
-    # W counter y 184.5-283.5; the last 36" in front of the WH wall is a
-    # freestanding stainless work table (30" x 36", undershelf, 4" backsplash:
-    # e.g. Regency Spec Line 600TSSB3036S) lifted out for WH access
-    dict(kind='counter', at=('xy', 20, 234), face=0, w=99, d=24),
-    dict(kind='worktable', at=('xy', W_IN + INT_SKIM + 15, 301.5), face=0, w=36, d=30,
+    # W counter y 187.25-286.25; the last 33" in front of the WH wall is a
+    # freestanding stainless work table (30" x 33", undershelf, 4" backsplash:
+    # made to width, or a stock 30" x 30") lifted out for WH access
+    dict(kind='counter', at=('xy', 20, KIT_CTR_S + 49.5), face=0, w=99, d=24),
+    dict(kind='worktable', at=('xy', W_IN + INT_SKIM + 15, KIT_SST_S), face=0, w=KIT_TABLE_W, d=30,
          label='SS TABLE'),
-    dict(kind='ref', at=('run', 'W', 168), w=30, d=27, label='REF'),
-    # Dec 20 (2): DW 24 + sink 45 + range 30 fill the 99" counter (s 184.5-283.5).
+    dict(FRIDGE, at=('run', 'W', KIT_REF_S)),
+    # Dec 20 (2): DW 24 + sink 45 + range 30 fill the 99" counter (KIT_CTR_S on).
     # Sink: fabricated 1-compartment, 24" right drainboard (Advance Tabco
     # FS-1-1818-24R: 45 x 24, 18 x 18 x 14 bowl at the S / left end, 8"
     # faucet centres, 8-1/2" backsplash, SS legs); bowl and drainboard under W3-K

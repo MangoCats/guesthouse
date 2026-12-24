@@ -1157,6 +1157,7 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
         assert not rest, rest
     for words, fx in ((gen_furnish.SINK_LINK, gen_furnish.design.MB_SINK),
                       (gen_furnish.HB_SINK_LINK, gen_furnish.design.HB_SINK),
+                      (gen_furnish.REF_LINK, gen_furnish.design.FRIDGE),
                       (gen_furnish.TOILET_LINK, gen_furnish.design.TOILET)):
         hits = page.search_for(words)                 # the note's words link too
         assert hits, words

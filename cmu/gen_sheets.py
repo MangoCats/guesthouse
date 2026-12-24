@@ -1576,7 +1576,7 @@ def plumb_points(m: Model):
         # sink (bowl centre), DW (H) and ice maker (C)
         kdrop=(12.0, m.op_s['W3-K'][0] - 4.0),
         sink=(16.0, d.KIT_SINK_S - 22.5 + 1.5 + 9.0), dw=(16.0, d.KIT_DW_S),
-        ref=(16.0, 168.0),
+        ref=(16.0, d.KIT_REF_S),
         laundry=(hx, 128.0), wc_hb=(ex - d.T6 / 2 - 4, d.MB_Y + d.T6 / 2 + 18 + 6),
         shower=add(add(corner, d._L2U, shower_valve()[0]), MB_NB, d.T6 / 2 - 0.5),
         hand=add(add(corner, d._L2U, shower_valve()[0] + HAND_S), MB_NB, d.T6 / 2 - 0.5),
@@ -2851,8 +2851,8 @@ CIRCUITS = [
 # 6 counter-level GFCI receptacles on 3 circuits, neighbours on different
 # circuits: (where, circuit)
 KITCHEN_COUNTER = [
-    (('run', 'W', 190), '2'),                 # W counter, S of the sink (over DW)
-    (('run', 'W', 301.5), '4'),               # over the SS work table
+    (('run', 'W', d.KIT_DW_S - 6.5), '2'),              # W counter, S of the sink (over DW)
+    (('run', 'W', d.KIT_SST_S), '4'),             # over the SS work table
     (('run', 'N', 8), '6'),                   # W1 counter, W end
     (('run', 'N', 88), '2'),                  # W1 counter, E end (18" poured pier)
     (('part', 'P-KIT-S', 100, 'L'), '4'),     # cabinet counter on the laundry wall
@@ -2923,7 +2923,7 @@ MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     (('part', 'P-OFF-N', DRYER_REC_S, 'L'), '9-11', '240'),   # laundry face, Dec 20 (33)
     (('part', 'P-HALL-E', PHE_REC12_S, 'L'), '12', ''),   # off the P-OFF-N junction
     (('part', 'P-HALL-E', PHE_REC14_S, 'R'), '14', ''),
-    (('run', 'W', 168), '8', ''), (('run', 'W', 216), '10', ''),
+    (('run', 'W', d.KIT_REF_S), '8', ''), (('run', 'W', 216), '10', ''),
     (('run', 'W', d.KIT_RANGE_S), '1-3', '240'),
     *[(w, 'K-' + 'ABC'[('2', '4', '6').index(c)], '') for w, c in KITCHEN_COUNTER],
     (('part', 'P-KIT-S', 212, 'L'), '27', ''),   # living face, beside J5 (Dec 20 (31))
