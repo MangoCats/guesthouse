@@ -26,6 +26,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - 2026-12-20 (33): dryer receptacle to the laundry; office 28 off the W wall
 - 2026-12-24: bedroom B on circuit 27
 - 2026-12-24: P-HALL-E stud bays (M-102); washer receptacle 12 moved
+- Solar battery (ESS) location: outside on S2, the south wall
 - History (superseded): Office smoke alarm closer to the door?
 
 ## Electric service at the bedroom / living wall and the E wall (E-101)
@@ -444,6 +445,56 @@ wall P-HALL-E is on M-102, like the P-HB-E one on E-103 (`phe_items`,
 - The J2-J3 Cat 6 runs high along P-HALL-E with LS-3, then W into P-OFF-N
   between the junction backer studs.
 - Vi (vanity light) is over the lav at 6'-8".
+
+## Solar battery (ESS) location: outside on S2, the south wall
+*From: 2026-12-24 (77), branch HPWH. Siting study only: nothing is drawn, no battery is chosen.*
+
+Example unit: Tesla Powerwall 3, 43.5" x 24" x 7.6", 291 lb installed (272.5 lb bare).
+"South wall" here is run S2 (bedroom / closet), parallel to the south property line.
+
+**Current best option: outside on S2, between its E corner and the ERV exhaust
+(ERV-OUT, s 117 to 123).**
+- S2 has no doors or windows. The nearest window, W2-BR, is around the corner, 6'-8"
+  along E.
+- Block to mount to, and fairly close to the panel in P-LV-BR.
+- Reserve about 3'-0" of wall and 3'-0" clear in front (NEC 110.26). Run an empty conduit
+  to the panel, placed before the slab pour.
+- It faces nearly true south: give it a sunshade.
+- **To confirm:** equipment allowed in the 11.5' setback (COJ); clearance to the ERV
+  exhaust; anchorage through the foam and stucco (EOR / maker). Tesla's block detail is
+  four 3/8" anchors, 2-3/4" embedment (Titen HD), 2,000 psi block, not in mortar joints,
+  12" or more from the wall edge.
+
+**Not in the water heater alcove:**
+- Width: 40-1/4" less the battery's 7-5/8" leaves 32-5/8"; a GE GeoSpring 50 (the
+  current favourite, not chosen) needs 38" with its side clearances.
+- No room for the 36" working space or the 12" airflow space in front. The range is
+  22-5/8" from P-WH.
+- Not over the heater: the feet can be at most 45" above the floor.
+- The alcove is about 140 cu ft. Tesla asks for a room of 5.25' x 5.25' x 8' (220 cu ft)
+  or the same volume, and warns against mounting near heating equipment.
+- It opens to the kitchen. Tesla bars habitable spaces and interior hallways.
+- FBC-R R328 allows enclosed utility closets (40 kWh, UL 9540), but the 9th Ed. wants a
+  smoke or heat detector and a solid or 20-minute, self-closing door; the removable P-WH
+  panel is neither.
+
+**Other places looked at**
+- Main house or its detached garage: also strong, since the house feeds the ADU and one
+  battery could back up both. The house wiring needs review.
+- Outside on E: only 7'-4" between the W2-LV and W2-BR openings, about 15" left after
+  3'-0" to each, and the ODUs are on that wall. The 3'-0" rule is the usual model-code
+  figure; not confirmed in the Florida text.
+- Laundry: perhaps allowed, but it uses floor and wall space and brings the detector and
+  door rules.
+
+**Second story, for reference:** Tesla's pages say nothing against an upper floor.
+Studs at 12" to 17" take the bracket with four #14 screws, 2-1/2" into the wood. The 45" cap
+seems to be from the floor below the unit (reason not given). Only in a non-habitable
+room such as storage; floor framing to be checked.
+
+Sources: Tesla Energy Library, Powerwall 3 installation manual (clearances, wall bracket
+anchoring, specifications) and system design guide; FBC-R chapter 3, 8th and 9th Ed., from
+search extracts. Check both against the current text before permit.
 
 ## History (superseded)
 

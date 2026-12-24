@@ -18,7 +18,7 @@ The notes are split by topic. Read this index first, then the one topic file a q
 | [notes/envelope.md](notes/envelope.md) | Direct-mounted windows and foam/stucco, bucks vs direct mounting, the N high wall, window types, the notch screen wall. |
 | [notes/plumbing.md](notes/plumbing.md) | Water service, supply and recirculation routing, kitchen sink, drain/waste/vent, condensate, curbless shower, step-down, sloped liner. |
 | [notes/mechanical.md](notes/mechanical.md) | ERV location and hanging, range hood, mini-split systems, line sets, ODU and head sizes, supply routing, coves. |
-| [notes/electrical.md](notes/electrical.md) | Service and disconnect, receptacles and circuits, switches, lighting strips, smoke/CO alarms, data line and P-HB-E. |
+| [notes/electrical.md](notes/electrical.md) | Service and disconnect, receptacles and circuits, switches, lighting strips, smoke/CO alarms, data line and P-HB-E, solar battery location. |
 | [notes/interiors.md](notes/interiors.md) | Master bath toilet, king bed, W1 mahogany counter, half bath door, interior wall moves. |
 | [notes/trees.md](notes/trees.md) | Trees near the ADU: species, trunk size (dbh) and field tape distances to the property lines and the stakes. |
 
@@ -318,6 +318,10 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   chosen unit (E-103).
 - Data conduit (E-103): JEA interconnection path for the future non-export
   solar link; surge protection or fiber between the buildings.
+- Solar battery, if one is added (branch HPWH, not drawn): best option so far is outside on
+  the south wall (S2), between the E corner and the ERV exhaust; not in the water heater
+  alcove. Reserve the wall and a conduit to the panel before the slab pour; COJ to confirm
+  the setback, EOR the anchorage (notes/electrical.md).
 
 **Sheets still to come**
 - Wall section (A-301), S-001 notes and S-501 details, the G-002 product
