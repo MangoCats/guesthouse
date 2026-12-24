@@ -166,7 +166,7 @@ The only legitimate use of these hardcoded modules outside of seeding is:
 
 ## Workflow
 - After each successful (as determined by passing of all tests) completed request, always: `git commit -a -m "<summary>"` then `python gen_all.py` to regenerate all SVGs.  summary shall be 25 words or less, and shall not include "Co-Authored-By: Claude".
-- **CMU exception:** when a request changes only `cmu/`, do not run `gen_all.py` (it makes no CMU drawings). Run `python -m pytest cmu/test_cmu.py -q`, commit as above, then `python cmu/gen_cmu.py`, which builds only `cmu/out/cmu_set_ansic.pdf`, `cmu_report.md` and `cmu_points.csv`. Use `--all` only when the standalone CMU drawings are asked for.
+- **CMU exception:** when a request changes only `cmu/`, do not run `gen_all.py` (it makes no CMU drawings). Run `python -m pytest cmu/test_cmu.py -q`, commit as above, then `python cmu/gen_cmu.py`, which builds only `cmu/out/cmu_set_ansic.pdf`, `cmu_report.md`, `cmu_points.csv` and `cmu_overlay_a200_letter.pdf`. Use `--all` only when the standalone CMU drawings are asked for.
 - `gen_all.py` reads the DB (`app/adu.db`) and uses in-process generation for all supported scripts; survey and SCAD scripts without in-process handlers fall back to subprocess (uses `floorplan/constants.py` as reference — acceptable since those scripts derive geometry from survey traversal / 3D model parameters, not DB formulas).
 - Outline geometry lives in `floorplan/geometry.py` (seed/reference); live outline in the DB `outline_chain` table
 - Interior layout (rooms, furniture) lives in `floorplan/layout.py` (seed/reference only; app uses DB formulas)

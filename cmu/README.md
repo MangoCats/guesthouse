@@ -10,8 +10,9 @@ the rest of the repo (the legacy curved-wall DB / generators).
 
 ## Files
 
-`gen_cmu.py` writes only `cmu_set_ansic.pdf`, `cmu_report.md` and
-`cmu_points.csv`. Every other `out/` file below is a standalone drawing the set
+`gen_cmu.py` writes only `cmu_set_ansic.pdf`, `cmu_report.md`,
+`cmu_points.csv` and `cmu_overlay_a200_letter.pdf` (a separate sheet, not in
+the set). Every other `out/` file below is a standalone drawing the set
 does not use, written only by `gen_cmu.py --all`.
 
 | file | what |
@@ -44,7 +45,7 @@ does not use, written only by `gen_cmu.py --all`.
 | `out/cmu_roof.svg` / `.pdf` | **Roof plan**, 11x17 at 1/4" = 1'-0": roof edge over the walls below, edge / overall / overhang dimensions, sharp eave corners R1-R6 with coordinates and heights, roof area |
 
 ```
-python cmu/gen_cmu.py                 # out/: the set, cmu_report.md, cmu_points.csv
+python cmu/gen_cmu.py                 # out/: the set, cmu_report.md, cmu_points.csv, A200 overlay
 python cmu/gen_cmu.py --all           # also the standalone drawings (not in the set)
 python -m pytest cmu/test_cmu.py -q   # not collected by the root pytest config
 ```

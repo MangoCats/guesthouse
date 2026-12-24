@@ -8,9 +8,11 @@ Outputs (cmu/out/):
     cmu_report.md      run / opening schedules, cut-block and CIP-fill
                        summary, stake-out coordinates
     cmu_points.csv     stake-out key points (exterior block face)
+    cmu_overlay_a200_letter.pdf  rooms plan with IFP A200 over it in red
+                       (skipped without the IFP PDF in cmu/)
 
 --all adds the drawings the set does not use: plan, letter, elevation, roof,
-stake, tape, overlay and blank-format files (write_extras).
+stake, tape and blank-format files (write_extras).
 """
 from __future__ import annotations
 
@@ -1939,11 +1941,10 @@ def report(m: Model) -> str:
 
 def write_extras(m: Model):
     """--all: the standalone drawings outside the ANSI C set (plans, elevations,
-    roof, stakes, furnished, overlay, blank sheet format)."""
+    roof, stakes, furnished, blank sheet format)."""
     import fitz
     import gen_elev
     import gen_furnish
-    import gen_overlay
     import gen_roof
     import gen_stakes
     import titleblock
@@ -1961,7 +1962,7 @@ def write_extras(m: Model):
     doc = fitz.open('svg', undash(draw_plan_letter(m, 1, clean=True)).encode('utf-8'))
     fitz.open('pdf', doc.convert_to_pdf()).save(
         os.path.join(OUT, 'cmu_plan_rooms_letter.pdf'))
-    for g in (gen_stakes, gen_elev, gen_roof, gen_furnish, gen_overlay):
+    for g in (gen_stakes, gen_elev, gen_roof, gen_furnish):
         g.write(m)
     titleblock.write_blank(m)
 
@@ -1992,8 +1993,10 @@ def main(argv=None):
         print(f'  area {sf:8.1f} SF  {lbl}')
     for w in m.warnings:
         print('WARNING:', w)
+    import gen_overlay
     import titleblock
     titleblock.write(m)
+    gen_overlay.write(m)                 # skipped without the (untracked) IFP PDF
     if args.all:
         write_extras(m)
     print('wrote', OUT)
