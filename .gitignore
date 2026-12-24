@@ -8,3 +8,4 @@ __pycache__/
 adu.egg-info/
 .git_describe
 nul
+cmu/out/*.blend

@@ -1,0 +1,927 @@
+"""3D scene of the CMU ADU, derived from design.py: pure Python, no Blender.
+
+build(m) turns a cmu_model.Model into a list of solids (vertices and faces in
+plan INCHES, z = 0 at the finished floor, same axes and origin as design.py).
+gen_blend.py hands the list to Blender.
+
+Nothing about the building is redrawn here.  Runs, courses, openings,
+lintels, block tops, the tie-beam plane and the roof edge come from
+cmu_model / gen_cmu; doors, fixtures, the notch beam, the outdoor units and
+the parcel from design.py and the sheet generators.  Edit the design, run
+gen_blend.py again, and the model follows.  The few heights the 2D set does
+not record are the ASSUMED table below.
+"""
+import math
+import re
+
+import design
+import gen_cmu
+import gen_furnish as gf
+import gen_notch
+import gen_roof
+import gen_sheets as gs
+import gen_site
+import titleblock as tb
+from cmu_model import JOINT, MOD, Arc, Corner, Line, Model, add, right
+
+ENV = design.INSUL_T + design.STUCCO_T
+TOL_C = 0.05                       # in; a run end, along s
+TOP = math.inf                     # z level: the roof bearing plane
+
+# Not fixed by design.py or the drawing set.  Everything here is a drawing
+# assumption, listed in the README and stored on the Blender scene.
+ASSUMED = dict(
+    grade=-6.0,                    # FF "at least 6 in. above grade" (notes/code-permit.md)
+    footing_h=12.0,                # 24" x 12" strip footing (S-101) ...
+    footing_top=-10.0,             # ... its depth is the EOR's: 4 in. of cover here
+    int_door_h=80.0,               # interior leaves 6'-8"
+    int_door_ro_h=82.0,
+    window_frame_d=3.25, window_frame_w=2.0,
+    head_z=92.0, head_h=12.0,      # mini-split wall heads
+    erv_z=(72.0, 90.0),            # ERV cabinet
+    odu_top=25.0, odu_pad=3.0,     # above grade (notes/mechanical.md)
+    landing=(60.0, 48.0),          # paved landing at each outside door, 4" below FF
+    seam_w=0.75,
+    edge_metal=0.1,                # flashing over the roof panel's cut edge
+)
+
+F, M_, C, E_, B_, R, P_, O, X, Q, S = COLLECTIONS = (
+    '01 Foundation', '02 Masonry', '03 Cast concrete', '04 Envelope finishes',
+    '05 Notch beam', '06 Roof', '07 Partitions', '08 Windows and doors',
+    '09 Fixtures and furniture', '10 Equipment', '11 Site')
+
+
+# --------------------------------------------------------------------------
+# Meshes
+# --------------------------------------------------------------------------
+class Mesh:
+    def __init__(self):
+        self.verts, self.faces, self._ix = [], [], {}
+
+    def v(self, p):
+        """Index of point p, shared by the faces of one solid."""
+        k = tuple(round(c, 5) for c in p)
+        if k not in self._ix:
+            self._ix[k] = len(self.verts)
+            self.verts.append(tuple(p))
+        return self._ix[k]
+
+    def face(self, pts):
+        ids = []
+        for p in pts:
+            i = self.v(p)
+            if not ids or ids[-1] != i:
+                ids.append(i)
+        if len(ids) > 1 and ids[0] == ids[-1]:
+            ids.pop()
+        if len(ids) > 2:
+            self.faces.append(ids)
+
+    def join(self, other):
+        n = len(self.verts)              # separate island: no shared vertices
+        self.verts += other.verts
+        self.faces += [[i + n for i in f] for f in other.faces]
+        return self
+
+    def volume(self):
+        out = 0.0
+        for f in self.faces:
+            a = self.verts[f[0]]
+            for i in range(1, len(f) - 1):
+                b, c = self.verts[f[i]], self.verts[f[i + 1]]
+                out += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0])
+                        + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6
+        return out
+
+    def open_edges(self):
+        """Directed edges without a partner (0 = closed, consistently wound)."""
+        n = {}
+        for f in self.faces:
+            for a, b in zip(f, f[1:] + f[:1]):
+                n[a, b] = n.get((a, b), 0) + 1
+        return sum(1 for (a, b), k in n.items() if n.get((b, a), 0) != k)
+
+
+class Band:
+    """A straight vertical slab in run coordinates: s along u, n across
+    (right of u), z up.  Its ends may be mitred: end s shifts m0 / m1 per
+    inch of n, as Model.face_s does at a corner."""
+
+    def __init__(self, o, u, s0, s1, m0=0.0, m1=0.0):
+        self.o, self.u, self.n = o, u, right(u)
+        self.s0, self.s1, self.m0, self.m1 = s0, s1, m0, m1
+
+    def at(self, s, n):
+        if abs(s - self.s0) < 1e-7:
+            s += self.m0 * n
+        elif abs(s - self.s1) < 1e-7:
+            s += self.m1 * n
+        return add(add(self.o, self.u, s), self.n, n)
+
+
+def cut_levels(ivals, z0, z1):
+    out = []
+    for a, b in ivals:
+        if a < min(b, z0):
+            out.append((a, min(b, z0)))
+        if max(a, z1) < b:
+            out.append((max(a, z1), b))
+    return out
+
+
+def extrude(band, n0, n1, column, breaks=(), holes=(), plane=None):
+    """Closed solid of the band between offsets n0 and n1.  column(s) is the
+    list of solid (z0, z1) levels at s (TOP = the roof plane), constant
+    between breaks; holes = [(s0, s1, z0, z1)] are cut out."""
+    bs = sorted({band.s0, band.s1} | {b for b in (*breaks, *(h[0] for h in holes),
+                                                   *(h[1] for h in holes))
+                                      if band.s0 + 1e-6 < b < band.s1 - 1e-6})
+    cols = []
+    for a, b in zip(bs, bs[1:]):
+        mid = (a + b) / 2
+        c = [tuple(i) for i in column(mid)]
+        for h0, h1, z0, z1 in holes:
+            if h0 < mid < h1:
+                c = cut_levels(c, z0, z1)
+        cols.append(sorted(c))
+    i = 1                                   # merge equal neighbours
+    while i < len(cols):
+        if cols[i] == cols[i - 1]:
+            del cols[i], bs[i]
+        else:
+            i += 1
+    me = Mesh()
+
+    def V(s, n, z):
+        p = band.at(s, n)
+        return (*p, plane(p) if z == TOP else z)
+    levels = []                             # z levels on each interface
+    for k in range(len(bs)):
+        near = (cols[k - 1] if k else []) + (cols[k] if k < len(cols) else [])
+        levels.append(sorted({z for iv in near for z in iv}))
+    for k, col in enumerate(cols):
+        a, b = bs[k], bs[k + 1]
+        for lo, hi in col:
+            loop = [(b, z) for z in levels[k + 1] if lo <= z <= hi] + \
+                   [(a, z) for z in reversed(levels[k]) if lo <= z <= hi]
+            me.face([V(s, n1, z) for s, z in loop])
+            me.face([V(s, n0, z) for s, z in reversed(loop)])
+            me.face([V(a, n0, lo), V(b, n0, lo), V(b, n1, lo), V(a, n1, lo)])
+            me.face([V(a, n1, hi), V(b, n1, hi), V(b, n0, hi), V(a, n0, hi)])
+    solid = lambda col, z0, z1: any(a <= z0 and z1 <= b for a, b in col)
+    for k, s in enumerate(bs):
+        A, B = (cols[k - 1] if k else []), (cols[k] if k < len(cols) else [])
+        for z0, z1 in zip(levels[k], levels[k][1:]):
+            ina, inb = solid(A, z0, z1), solid(B, z0, z1)
+            if ina == inb:
+                continue
+            q = [V(s, n0, z0), V(s, n1, z0), V(s, n1, z1), V(s, n0, z1)]
+            me.face(q if inb else q[::-1])
+    return me
+
+
+def box(band, s0, s1, n0, n1, z0, z1):
+    b = Band(band.o, band.u, s0, s1)
+    return extrude(b, n0, n1, lambda s: [(z0, z1)])
+
+
+def prism(poly, lo, hi):
+    """Vertical prism on a plan polygon; lo / hi a height or a function of p."""
+    a = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(poly, poly[1:] + poly[:1]))
+    poly = list(poly) if a > 0 else list(poly)[::-1]
+    z = lambda f, p: f(p) if callable(f) else f
+    b, t = [(*p, z(lo, p)) for p in poly], [(*p, z(hi, p)) for p in poly]
+    me = Mesh()
+    me.face(b[::-1])
+    me.face(t)
+    for i in range(len(poly)):
+        j = (i + 1) % len(poly)
+        me.face([b[i], b[j], t[j], t[i]])
+    return me
+
+
+def tube(p, q, r, n=24, r_in=0.0):
+    """Cylinder (or pipe, r_in > 0) from point p to point q."""
+    ax = [b - a for a, b in zip(p, q)]
+    L = math.hypot(*ax)
+    ax = [c / L for c in ax]
+    ref = (0, 0, 1) if abs(ax[2]) < 0.9 else (1, 0, 0)
+    cr = lambda a, b: (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
+                       a[0] * b[1] - a[1] * b[0])
+    e1 = cr(ref, ax)
+    k = math.hypot(*e1)
+    e1 = [c / k for c in e1]
+    e2 = cr(ax, e1)
+    ring = lambda c, rr: [tuple(c[i] + rr * (math.cos(2 * math.pi * j / n) * e1[i]
+                                             + math.sin(2 * math.pi * j / n) * e2[i])
+                                for i in range(3)) for j in range(n)]
+    me = Mesh()
+    a, b = ring(p, r), ring(q, r)
+    ai, bi = (ring(p, r_in), ring(q, r_in)) if r_in else (None, None)
+    if not r_in:
+        me.face(a[::-1])
+        me.face(b)
+    for i in range(n):
+        j = (i + 1) % n
+        me.face([a[i], a[j], b[j], b[i]])
+        if r_in:
+            me.face([ai[j], ai[i], bi[i], bi[j]])
+            me.face([a[j], a[i], ai[i], ai[j]])
+            me.face([b[i], b[j], bi[j], bi[i]])
+    return me
+
+
+def poly_area(pts):
+    return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))) / 2
+
+
+# --------------------------------------------------------------------------
+def clean_ring(pts, tol=1e-6):
+    """Closed polygon without repeated or collinear points (either would
+    leave a gap when Blender triangulates it)."""
+    out = list(pts)
+    i = 0
+    while i < len(out) and len(out) > 3:
+        a, b, c = out[i - 1], out[i], out[(i + 1) % len(out)]
+        L = math.dist(a, c)
+        if (math.dist(a, b) < 1e-4 or L > 0 and
+                abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / L < tol):
+            del out[i]
+            i = max(i - 2, 0)
+        else:
+            i += 1
+    return out
+
+
+class Scene:
+    def __init__(self, m):
+        self.m, self.objects, self.cutters = m, [], {}
+
+    def add(self, name, coll, mat, mesh, cut=(), smooth=False, origin=None, rot=0.0, **props):
+        if mesh.faces:
+            self.objects.append(dict(name=name, coll=coll, mat=mat, verts=mesh.verts,
+                                     faces=mesh.faces, cut=list(cut), smooth=smooth,
+                                     origin=origin, rot=rot, props=props, mesh=mesh))
+
+    def plate(self, name, coll, mat, outer, lo, hi, holes=(), **props):
+        """Plan polygon with holes between the planes lo and hi, each
+        (a, b, c): z = a + b x + c y (parallel).  Triangulated in Blender."""
+        assert lo[1:] == hi[1:], name
+        outer, holes = clean_ring(outer), [clean_ring(h) for h in holes]
+        vol = (poly_area(outer) - sum(poly_area(h) for h in holes)) * (hi[0] - lo[0])
+        self.objects.append(dict(name=name, coll=coll, mat=mat, props=props, plate=dict(
+            outer=outer, holes=holes, lo=tuple(lo), hi=tuple(hi), volume=vol)))
+
+    def named(self, prefix):
+        return [o for o in self.objects if o['name'].startswith(prefix)]
+
+    def volume(self, prefix):
+        return sum(o['mesh'].volume() for o in self.named(prefix) if 'mesh' in o)
+
+
+class Span:
+    """Consecutive collinear chain Lines (a block run and its poured legs) as
+    one band, with the openings of all of them in its s."""
+
+    def __init__(self, m, lines):
+        self.lids = [ln.id for ln in lines]
+        g = m.geo[lines[0].id]
+        self.off, L = {}, 0.0
+        for ln in lines:
+            self.off[ln.id] = L
+            L += m.geo[ln.id]['L']
+        a, b = m.face_s(lines[0].id, 1.0)[0], m.face_s(lines[-1].id, 1.0)[1]
+        self.band = Band(g['p0'], g['u'], 0.0, L, a, b - m.geo[lines[-1].id]['L'])
+        self.name = max(lines, key=lambda ln: m.geo[ln.id]['L']).id
+        self.ops = []                          # frame rough openings (s0, s1, sill, head)
+        self.pens = []
+        for o in m.openings:
+            if o.run in self.off:
+                k = self.off[o.run]
+                if o.kind in ('penetration', 'round'):
+                    self.pens.append(o.id)
+                else:
+                    s0, s1 = m.ro_s[o.id]
+                    self.ops.append((s0 + k, s1 + k, o.sill or 0.0, m.frame_head(o)))
+
+
+def spans(m):
+    """The chain as [Span | Arc]."""
+    out, cur = [], []
+    for e in [*m.chain, None]:
+        if isinstance(e, Line):
+            cur.append(e)
+            continue
+        if cur:
+            out.append(Span(m, cur))
+            cur = []
+        if isinstance(e, Arc):
+            out.append(e)
+    return out
+
+
+def line_band(m, lid):
+    L = m.geo[lid]['L']
+    a, b = m.face_s(lid, 1.0)
+    return Band(m.geo[lid]['p0'], m.geo[lid]['u'], 0.0, L, a, b - L)
+
+
+def arc_solid(m, aid, n0, n1, lo, hi):
+    k = max(12, int(m.by_id[aid].sweep / 3))
+    z = lambda lev, p: m.tie_top(p) if lev == TOP else lev
+    out, inn = gen_cmu.arc_pts(m, aid, n0, k), gen_cmu.arc_pts(m, aid, n1, k)
+    ring = out + inn[::-1]
+    return prism(ring, lo, (lambda p: z(hi, p)) if hi == TOP else hi)
+
+
+def minus(a, b, cuts, tol=0.5):
+    """Interval (a, b) less the intervals cuts, slivers dropped."""
+    out = [(a, b)]
+    for c, d in cuts:
+        out = [iv for x, y in out for iv in ((x, min(y, c)), (max(x, d), y)) if iv[1] > iv[0]]
+    return [(x, y) for x, y in out if y - x > tol]
+
+
+# --------------------------------------------------------------------------
+def cutters(sc):
+    """Round openings and penetrations: cylinders Blender subtracts from
+    every wall layer they pass through."""
+    m = sc.m
+    for o in m.openings:
+        if o.kind in ('penetration', 'round'):
+            s0, s1 = m.op_s[o.id]
+            z = (o.sill + o.head) / 2 if o.kind == 'round' else m.pen_z(o)
+            p, q = m.pt(o.run, (s0 + s1) / 2, -ENV - 3), m.pt(o.run, (s0 + s1) / 2, m.t_in + 3)
+            r = (s1 - s0) / 2
+            me = tube((*p, z), (*q, z), r, 64 if o.kind == 'round' else 32)
+            sc.cutters[o.id] = dict(run=o.run, s=(s0 + s1) / 2, z=z, r=r,
+                                    verts=me.verts, faces=me.faces)
+
+
+def hits(sc, lid, s0, s1, z0, z1):
+    """Cutter that touches the box (run lid), or None."""
+    for k, c in sc.cutters.items():
+        if c['run'] == lid:
+            ds = max(s0 - c['s'], 0, c['s'] - s1)
+            dz = max(z0 - c['z'], 0, c['z'] - z1)
+            if math.hypot(ds, dz) < c['r']:
+                return k
+    return None
+
+
+def masonry(sc, recess=0.25):
+    """Every block of every course (Model.course_pieces, the layout the
+    elevations draw), its mortar, the lintels and the poured fills."""
+    m = sc.m
+    J = JOINT
+    for ln in m.lines:
+        if ln.mat != 'CMU':
+            continue
+        lid, L = ln.id, m.geo[ln.id]['L']
+        band = line_band(m, lid)
+        cells = [(i * MOD, min((i + 1) * MOD, L)) for i in range(math.ceil(L / MOD - 1e-9))]
+        tops = [m.cmu_top(lid, (a + b) / 2) for a, b in cells]
+        block, mortar, fill, cut = Mesh(), Mesh(), Mesh(), {}
+        count = 0
+
+        def put(kind, s0, s1, n0, n1, z0, z1):
+            b = box(band, s0, s1, n0, n1, z0, z1)
+            k = hits(sc, lid, s0, s1, z0, z1)
+            if k:                                 # apart: only these get the boolean
+                cut.setdefault((k, kind), Mesh()).join(b)
+            else:
+                (block if kind == 'block' else mortar).join(b)
+        for z0 in range(0, int(max(tops)), int(MOD)):
+            gone = []                             # no block here in this course
+            for i, ((a, b), t) in enumerate(zip(cells, tops)):
+                if t < z0 + MOD - 1e-6:           # under the stepped tie beam
+                    gone.append((-MOD if i == 0 else a, b + (MOD if i == len(cells) - 1 else 0)))
+            gone += [(b['s0'], b['s1']) for b in m.beam_lintels
+                     if b['run'] == lid and z0 >= b['bottom'] - 1e-6]
+            lint = [(li['s0'] - J, li['s1'] + J) for li in m.lintels
+                    if li['run'] == lid and abs(li['bottom'] - z0) < 1e-6]
+            for pc in m.course_pieces(lid, z0):
+                bodies = sorted(b for u in pc.units for b in minus(*u.body, gone + lint))
+                count += len(bodies)
+                for b0, b1 in bodies:
+                    put('block', b0, b1, 0.0, m.t, z0 + J, z0 + MOD)
+                    put('mortar', b0, b1, recess, m.t - recess, z0, z0 + J)
+                for (_, a1), (b0, _) in zip(bodies, bodies[1:]):
+                    if 0.01 < b0 - a1 < 2 * J:
+                        put('mortar', a1, b0, recess, m.t - recess, z0, z0 + MOD)
+                # a course stopping at a corner: the joint against the other wall
+                if bodies and pc.k0 == 'corner' and pc.s0 > -TOL_C and (
+                        pc.s0 > TOL_C or m._corner_turn(ln, 'start') == 'L'):
+                    b0 = bodies[0][0]
+                    put('mortar', b0 - J, b0, recess, m.t - recess, z0, z0 + MOD)
+                if bodies and pc.k1 == 'corner' and pc.s1 < L + TOL_C and (
+                        pc.s1 < L - TOL_C or m._corner_turn(ln, 'end') == 'L'):
+                    b1 = bodies[-1][1]
+                    put('mortar', b1, b1 + J, recess, m.t - recess, z0, z0 + MOD)
+                for a, b in pc.cip:
+                    for c0, c1 in minus(a, b, gone + lint, 0.02):
+                        fill.join(box(band, c0, c1, 0.0, m.t, z0, z0 + MOD))
+        sc.add(f'CMU {lid}', M_, 'block', block, run=lid, blocks=count, length_in=L,
+               source=ln.name)
+        sc.add(f'Mortar {lid}', M_, 'mortar', mortar, run=lid)
+        for (k, kind), me in cut.items():
+            sc.add(f'{"CMU" if kind == "block" else "Mortar"} {lid} cut at {k}', M_, kind, me,
+                   cut=[k], run=lid)
+        sc.add(f'CIP fill {lid}', C, 'concrete', fill, run=lid)
+        # tie beam: from the stepped block top (or the head it forms) to the roof
+        beams = [(b['s0'], b['s1'], b['bottom']) for b in m.beam_lintels if b['run'] == lid]
+
+        def col(s):
+            for a, b, z in beams:
+                if a < s < b:
+                    return [(z, TOP)]
+            return [(m.cmu_top(lid, s), TOP)]
+        k = [c for c in sc.cutters if sc.cutters[c]['run'] == lid]
+        k = [c for c in k if sc.cutters[c]['z'] + sc.cutters[c]['r'] > m.cmu_top(lid, sc.cutters[c]['s'])]
+        sc.add(f'Tie beam {lid}', C, 'tie', extrude(
+            band, 0.0, m.t, col, [c for ab in cells for c in ab] + [s for b in beams for s in b[:2]],
+            plane=m.tie_top), cut=k, run=lid)
+    for li in m.lintels:
+        n, over = li['notch'], [x for x in li['notches']]
+        sc.add(f'Lintel {li["id"]}', M_, 'lintel', extrude(
+            Band(m.geo[li['run']]['p0'], m.geo[li['run']]['u'], li['s0'], li['s1']), 0.0, m.t,
+            lambda s: [(li['bottom'] + (n if any(a < s < b for a, b in over) else 0.0),
+                        li['bottom'] + design.LINTEL_H)], [s for ab in over for s in ab]),
+            over=', '.join(li['over']), run=li['run'])
+    for o in m.openings:                          # poured piers and jambs
+        for a, b in m.cip_s[o.id]:
+            j0, j1 = m.op_s[o.id]
+            sc.add(f'Poured jamb {o.id} {"start" if a < (j0 + j1) / 2 else "end"}', C, 'concrete',
+                   extrude(Band(m.geo[o.run]['p0'], m.geo[o.run]['u'], a, b), 0.0, m.t,
+                           lambda s: [(0.0, m.frame_head(o) if j0 < s < j1 else o.head)],
+                           [j0, j1]), opening=o.id)
+
+
+def cast_walls(sc):
+    """Arcs, and the poured legs that meet at each sharp corner."""
+    m = sc.m
+    for i, e in enumerate(m.chain):
+        if isinstance(e, Arc):
+            sc.add(f'CIP wall {e.id}', C, 'concrete', arc_solid(m, e.id, 0.0, m.t, 0.0, TOP),
+                   smooth=True, radius_in=e.r, sweep_deg=e.sweep, source=e.name)
+        elif isinstance(e, Corner) and gen_cmu._cip_corner(m, e):
+            me = Mesh()
+            for lid in gen_cmu._cip_corner(m, e):
+                me.join(extrude(line_band(m, lid), 0.0, m.t, lambda s: [(0.0, TOP)],
+                                plane=m.tie_top))
+            sc.add(f'CIP corner {e.id}', C, 'concrete', me, source=e.name)
+
+
+def polyline_bands(pts):
+    """[(Band, s at its start)] of a polyline, mitred at the bends; s runs on
+    along the whole polyline."""
+    legs = []
+    for a, b in zip(pts, pts[1:]):
+        L = math.dist(a, b)
+        legs.append((a, ((b[0] - a[0]) / L, (b[1] - a[1]) / L), L))
+    out, cum = [], 0.0
+    turn = lambda u, v: math.tan(math.atan2(u[0] * v[1] - u[1] * v[0],
+                                            u[0] * v[0] + u[1] * v[1]) / 2)
+    for i, (a, u, L) in enumerate(legs):
+        m0 = -turn(legs[i - 1][1], u) if i else 0.0
+        m1 = turn(u, legs[i + 1][1]) if i + 1 < len(legs) else 0.0
+        out.append(Band(add(a, u, -cum), u, cum, cum + L, m0, m1))
+        cum += L
+    return out
+
+
+def foundation(sc):
+    m, A = sc.m, ASSUMED
+    fo = (design.FOOTING_W - m.t) / 2
+    ft, fb = A['footing_top'], A['footing_top'] - A['footing_h']
+    foot, stem = Mesh(), Mesh()
+    for e in spans(m):
+        for me, n0, n1, z0, z1 in ((foot, -fo, m.t + fo, fb, ft), (stem, 0.0, m.t, ft, 0.0)):
+            me.join(arc_solid(m, e.id, n0, n1, z0, z1) if isinstance(e, Arc) else
+                    extrude(e.band, n0, n1, lambda s: [(z0, z1)]))
+    sc.add('Perimeter footing', F, 'concrete', foot, width_in=design.FOOTING_W)
+    sc.add('Stem', F, 'concrete', stem)
+    me = Mesh()
+    w = design.BEARING_FTG_W / 2
+    for b in polyline_bands(gen_cmu.bearing_line(m)):
+        me.join(extrude(b, -w, w, lambda s: [(-gs.SLAB_T - design.BEARING_FTG_D, -gs.SLAB_T)]))
+    sc.add('Bearing-wall footing', F, 'concrete', me, width_in=design.BEARING_FTG_W)
+    # slab, with the curbless shower's sloped floor and trench drain
+    f = gs.shower_facts(m)
+    ring, e = f['ring'], f['pts'][1]
+    k = gs.SHOWER_PITCH / 12
+    dx, dy = f['down']
+    fall = (k * (dx * e[0] + dy * e[1]), -k * dx, -k * dy)     # z = -pitch x run
+    low = (fall[0] - gs.TOP_T - gs.SLAB_T, *fall[1:])
+    sc.plate('Slab on grade', F, 'slab', gen_cmu.offset_outline(m, m.t), (-gs.SLAB_T, 0, 0),
+             (0, 0, 0), [ring])
+    x0, y0, x1, y1 = f['trench']
+    tr = [(x0 + 0.1, y0), (x1 - 0.1 - (y1 - y0) * 0.6, y0), (x1 - 0.1, y1), (x0 + 0.1, y1)]
+    sc.plate('Shower floor', F, 'slab', ring, low, fall, [tr], pitch_in_per_ft=gs.SHOWER_PITCH)
+    sc.plate('Shower trench drain', F, 'steel', tr, (fall[0] - 2.75, *fall[1:]),
+             (fall[0] - 0.1, *fall[1:]))
+
+
+def envelope(sc):
+    """Foam, stucco and the interior skim coat, cut at the frame openings."""
+    m = sc.m
+    t = m.t
+    ends = []                                     # partition ends butting a wall
+    for p in design.PARTITIONS:
+        if p.status != 'removed':
+            for q, r in ((p.pts[0], p.pts[1]), (p.pts[-1], p.pts[-2])):
+                d = math.dist(q, r)
+                ends.append((q, ((q[0] - r[0]) / d, (q[1] - r[1]) / d), p.t / 2))
+    for name, mat, n0, n1 in (('Insulation', 'foam', -design.INSUL_T, 0.0),
+                              ('Stucco', 'stucco', -ENV, -design.INSUL_T),
+                              ('Interior skim', 'skim', t, m.t_in)):
+        for e in spans(m):
+            if isinstance(e, Arc):
+                sc.add(f'{name} {e.id}', E_, mat, arc_solid(m, e.id, n0, n1, 0.0, TOP), smooth=True)
+                continue
+            holes = list(e.ops)
+            r = design.STUCCO_T                # stucco returns into the reveals, over the foam
+            wide = [(a - r, b + r, z0 - r if z0 > 0 else z0, z1 + r) for a, b, z0, z1 in e.ops]
+            if name == 'Insulation':
+                holes = wide
+            if name == 'Interior skim':
+                b = e.band
+                for q, u, h in ends:
+                    w = (q[0] - b.o[0], q[1] - b.o[1])
+                    s, n = w[0] * b.u[0] + w[1] * b.u[1], w[0] * b.n[0] + w[1] * b.n[1]
+                    if (abs(n - t) < 0.5 and u[0] * b.n[0] + u[1] * b.n[1] < -0.99
+                            and -t < s < b.s1 + t):
+                        holes.append((s - h, s + h, 0.0, TOP))
+            sc.add(f'{name} {e.name}', E_, mat, extrude(e.band, n0, n1, lambda s: [(0.0, TOP)],
+                                                        holes=holes, plane=m.tie_top), cut=e.pens)
+            if name == 'Stucco':
+                me = Mesh()
+                for (a, b, z0, z1), (c, d, y0, y1) in zip(e.ops, wide):
+                    me.join(extrude(Band(e.band.o, e.band.u, c, d), n1, 0.0, lambda s: [(y0, y1)],
+                                    holes=[(a, b, z0, z1)]))
+                sc.add(f'Stucco reveals {e.name}', E_, mat, me)
+
+
+def roof(sc):
+    m = sc.m
+    ring = gen_cmu.roof_outline(m)
+    a = m.tie_top((0.0, 0.0))
+    c = design.ROOF_SLOPE
+    pl = lambda dz: (a + dz, 0.0, c)
+    z = 0.0
+    for (name, t), mat in zip(design.ROOF_LAYERS, ('mgo', 'foam', 'plywood')):
+        sc.plate(f'Roof {name}', R, mat, ring, pl(z), pl(z + t), thickness_in=t)
+        z += t
+    sc.plate('Roof metal pan', R, 'metal', ring, pl(z), pl(z + 0.05))
+    k = clean_ring(ring)                          # clockwise: outside is on the left
+    k = k if sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(k, k[1:] + k[:1])) < 0 else k[::-1]
+    edge = []
+    for p, q, w in zip(k[-1:] + k[:-1], k, k[1:] + k[:1]):
+        edge.append(gen_cmu.offset_pline([p, q, w], ASSUMED['edge_metal'])[1])
+    sc.plate('Roof edge metal', R, 'metal', edge, pl(0), pl(z + 0.05), [ring])
+    seams, w = Mesh(), ASSUMED['seam_w'] / 2
+    top = lambda dz: lambda p: m.tie_top(p) + dz
+    for x, y0, y1 in gen_roof.seam_lines(ring):
+        seams.join(prism([(x - w, y0), (x + w, y0), (x + w, y1), (x - w, y1)],
+                         top(z + 0.05), top(z + design.ROOF_SEAM)))
+    sc.add('Standing seams', R, 'metal', seams, spacing_in=gen_roof.SEAM_OC)
+    (x0, y), (x1, _) = tb.notch_beam(m)
+    h, dz = gen_notch.NOTCH_BEAM_W / 2, gen_notch.NOTCH_BEAM_D
+    sc.add('Aluminum notch beam', B_, 'aluminum', prism(
+        [(x0, y - h), (x1, y - h), (x1, y + h), (x0, y + h)], m.tie_top((x0, y)) - dz, m.tie_top),
+        depth_in=dz, status='planned; EOR to size')
+
+
+# --------------------------------------------------------------------------
+def partition_bands(m):
+    """{partition id: [Band]}, each s as the doors are given (along the
+    polyline from its first point), mitred where two partitions meet end to
+    end at an angle (the bearing line's bend)."""
+    live = [p for p in design.PARTITIONS if p.status != 'removed']
+    out = {p.id: polyline_bands(p.pts) for p in live}
+    for p in live:
+        for q in live:
+            a, b = out[p.id][-1], out[q.id][0]
+            if p is q or math.dist(p.pts[-1], q.pts[0]) > 3.0 or p.t != q.t:
+                continue
+            cr = a.u[0] * b.u[1] - a.u[1] * b.u[0]
+            if abs(cr) < 0.05:
+                continue
+            x = gen_cmu._line_x(p.pts[-1], a.u, q.pts[0], b.u)
+            k = math.tan(math.atan2(cr, a.u[0] * b.u[0] + a.u[1] * b.u[1]) / 2)
+            a.s1, a.m1 = (x[0] - a.o[0]) * a.u[0] + (x[1] - a.o[1]) * a.u[1], k
+            b.s0, b.m0 = (x[0] - b.o[0]) * b.u[0] + (x[1] - b.o[1]) * b.u[1], -k
+    return out
+
+
+def leaf(sc, name, hinge, u, nrm, w, h, t, angle, z0=0.5, **props):
+    """Door leaf as its own object, origin on the hinge: closed along u with
+    its face on the hinge line and its body away from nrm, the side it
+    swings to; then turned angle degrees that way."""
+    side = 1 if u[0] * nrm[1] - u[1] * nrm[0] > 0 else -1
+    q = [(0, 0), (w, 0), (w, -side * t), (0, -side * t)]
+    pts = [(u[0] * x - u[1] * y, u[1] * x + u[0] * y) for x, y in q]
+    sc.add(name, O, 'door', prism(pts, z0, z0 + h), origin=(*hinge, 0.0), rot=side * angle, **props)
+
+
+def partitions(sc, open_deg):
+    m, A = sc.m, ASSUMED
+    bands = partition_bands(m)
+    swings = {(d['part'], d['door']): d for d in design.DOOR_SWINGS}
+    for p in design.PARTITIONS:
+        if p.id not in bands:
+            continue
+        holes = []
+        h, ply = p.t / 2, design.PLY_T
+        for i, (d0, d1) in enumerate(sorted(p.doors)):
+            ds = swings.get((p.id, i), {})
+            barn = ds.get('kind') == 'barn'
+            e = 0.0 if barn else design.DOOR_RO_EXTRA / 2
+            holes.append((d0 - e, d1 + e, 0.0, A['int_door_ro_h']))
+            b = next(b for b in bands[p.id] if b.s0 - 1e-6 <= d0 and d1 <= b.s1 + 1e-6)
+            H, tag = A['int_door_h'], f'{p.id} door {i + 1}'
+            jt = 1.0 if not barn else 0.75
+            sc.add(f'Frame {tag}', O, 'frame', extrude(
+                Band(b.o, b.u, d0 - e, d1 + e), -h - 0.25, h + 0.25,
+                lambda s: [(0.0, A['int_door_ro_h'])],
+                holes=[(d0 - e + jt, d1 + e - jt, 0.0, A['int_door_ro_h'] - jt)]))
+            if not ds:
+                continue
+            c0, u = gf.part_at(p, d0)
+            nrm = gf.side_normal(u, ds['side'])
+            if barn:
+                w = d1 - d0
+                a0, a1 = gs.barn_leaf() if ds.get('park', 0) == 0 else (d1 - 1, d1 + w + 1)
+                sg = 1 if ds['side'] == 'R' else -1
+                n = sorted((sg * (h + 0.75), sg * (h + 2.5)))
+                sc.add(f'Door {tag} (barn, parked)', O, 'door', box(b, a0, a1, *n, 0.5, H + 2.5))
+                sc.add(f'Barn rail {tag}', O, 'steel', box(
+                    b, min(a0, d0), max(a1, d1), *n, H + 2.5, H + 4.5))
+                continue
+            for k, (hinge, tip, _) in enumerate(gf.part_door_swing(ds, 0, 0)):
+                toward = 1 if (ds['hinge'] == 0 or (ds['hinge'] == 'pair' and k == 0)) else -1
+                leaf(sc, f'Door {tag}' + (f' leaf {k + 1}' if ds['hinge'] == 'pair' else ''),
+                     hinge, (u[0] * toward, u[1] * toward), nrm, math.dist(hinge, tip), H, 1.375,
+                     open_deg, partition=p.id)
+        for nm, mat, n0, n1 in (('studs', 'stud', ply - h, h - ply), ('plywood L', 'plywood', -h, ply - h),
+                                ('plywood R', 'plywood', h - ply, h)):
+            me = Mesh()
+            for b in bands[p.id]:
+                me.join(extrude(b, n0, n1, lambda s: [(0.0, TOP)], plane=m.tie_top,
+                                holes=[(a, c, z0, z1) for a, c, z0, z1 in holes
+                                       if b.s0 < (a + c) / 2 < b.s1]))
+            sc.add(f'{p.id} {nm}', P_, mat, me, note=p.note,
+                   bearing=p.id in design.BEARING_WALLS)
+
+
+def openings(sc):
+    """Windows (frame flush with the exterior block face, mullions as the
+    schedule's operation) and the two outside doors, closed."""
+    m, A = sc.m, ASSUMED
+    fd, fw = A['window_frame_d'], A['window_frame_w']
+    counters = []
+    for it in m.items:
+        z = re.search(r'top @ (\d+)" AFF', next((o.note for o in m.openings if o.run == it.run
+                                                 and o.label and it.label.startswith(o.id)), ''))
+        if z:
+            counters.append((it, m.item_span(it), float(z.group(1))))
+    for it, (s0, s1), z in counters:
+        g = m.geo[it.run]
+        sc.add(it.label.split(' @')[0], X, 'mahogany', box(Band(g['p0'], g['u'], 0, 1), s0, s1,
+                                                           it.n0, it.n1, z - 2.0, z))
+    for o in m.openings:
+        if o.kind == 'penetration':
+            continue
+        r0, r1 = m.ro_s[o.id]
+        g = m.geo[o.run]
+        base = Band(g['p0'], g['u'], 0.0, 1.0)
+        head, sill = m.frame_head(o), o.sill or 0.0
+        if o.kind == 'round':
+            c, r = (r0 + r1) / 2, (r1 - r0) / 2 - 0.25
+            z = (sill + head) / 2
+            P = lambda n: (*m.pt(o.run, c, n), z)
+            sc.add(f'Window {o.id} frame', O, 'frame', tube(P(0), P(fd), r, 64, r - fw), smooth=True)
+            sc.add(f'Window {o.id} glass', O, 'glass', tube(P(1.2), P(2.0), r - fw, 64), smooth=True)
+            continue
+        if o.kind == 'window':
+            for it, (a, b), z in counters:       # the counter runs through over the sill
+                if it.run == o.run and a < (r0 + r1) / 2 < b and sill <= z < head:
+                    sill = z
+            s0, s1, z0, z1 = r0 + 0.25, r1 - 0.25, sill + 0.25, head - 0.25
+            typ, bars = gs.WINDOWS[o.id][1], []
+            gs.window_glyph(typ, lambda fx, fz: s1 - fx * (s1 - s0),     # left to right from outside
+                            lambda pts, kind: bars.append(pts[0]) if kind in ('mull', 'meet') else None)
+            edge = [s0, *sorted(bars), s1]
+            lites = [(a + (fw if i == 0 else fw / 2), b - (fw if i == len(edge) - 2 else fw / 2),
+                      z0 + fw, z1 - fw) for i, (a, b) in enumerate(zip(edge, edge[1:]))]
+            sc.add(f'Window {o.id} frame', O, 'frame', extrude(
+                Band(g['p0'], g['u'], s0, s1), 0.0, fd, lambda s: [(z0, z1)], holes=lites),
+                type=typ, width_in=s1 - s0, height_in=z1 - z0)
+            me = Mesh()
+            for a, b, c, e in lites:
+                me.join(box(base, a, b, 1.2, 2.0, c, e))
+            sc.add(f'Window {o.id} glass', O, 'glass', me)
+            continue
+        out = o.swing == 'out'
+        n0, n1 = (-ENV, 3.0) if out else (2.0, m.t)
+        w = o.leaf or r1 - r0 - 2.5
+        j = (r1 - r0 - w) / 2
+        sc.add(f'Door {o.id} frame', O, 'frame', extrude(
+            Band(g['p0'], g['u'], r0, r1), n0, n1, lambda s: [(0.0, head)],
+            holes=[(r0 + j, r1 - j, 0.0, head - 1.5)]))
+        hinge_s, tw = (r0 + j, 1) if o.hinge_end() == 'start' else (r1 - j, -1)
+        sg = -1 if out else 1
+        leaf(sc, f'Door {o.id}', m.pt(o.run, hinge_s, n0 if out else n1),
+             (g['u'][0] * tw, g['u'][1] * tw), (g['n'][0] * sg, g['n'][1] * sg),
+             w, 80.0, 1.75, 0.0, swing=f'{o.hand} {o.swing}swing')
+
+
+# --------------------------------------------------------------------------
+def fixture_solids(fx):
+    """[(material, kind, args)] massing of a fixture in its own frame (x
+    across, y out from its back).  Plan sizes are design.FIXTURES'; heights
+    are design's where given (toilet, sinks), typical otherwise."""
+    k, w, d = fx['kind'], fx['w'], fx['d']
+    hw = w / 2
+    b = lambda mat, x0, y0, x1, y1, z0, z1: (mat, gf.rect(x0, y0, x1, y1), z0, z1)
+    c = lambda mat, x, y, r, z0, z1: (mat, gf.ellipse(x, y, r, r), z0, z1)
+    legs = lambda mat, z, i=2.0, s=0.8: [c(mat, x, y, s, 0, z) for x in (-hw + i, hw - i)
+                                         for y in (i, d - i)]
+    if k == 'worktable':
+        return [b('steel', -hw, 0, hw, d, 34.5, 36), b('steel', -hw, 0, hw, 1.5, 36, 40),
+                b('steel', -hw + 1, 1, hw - 1, d - 1, 10, 11)] + legs('steel', 34.5)
+    if k in ('ref', 'dw', 'washer', 'dryer', 'cab', 'range'):
+        h = {'ref': 70, 'washer': 39, 'dryer': 39}.get(k, 36)
+        out = [b('wood' if k == 'cab' else 'steel' if k in ('ref', 'dw', 'range') else 'white',
+                 -hw, 0, hw, d, 0, h)]
+        if k == 'range':
+            out += [c('dark', x, y, w * 0.12, h, h + 0.5) for x in (-w / 4, w / 4)
+                    for y in (d * 0.3, d * 0.68)]
+        return out
+    if k == 'sink1':
+        bl, x0 = fx['bowl'], -hw + 1.5
+        x1, y0, y1 = x0 + bl, 3.0, 3.0 + bl
+        return [b('steel', -hw, 0, x0, d, 34.5, 36), b('steel', x1, 0, hw, d, 34.5, 36),
+                b('steel', x0, 0, x1, y0, 34.5, 36), b('steel', x0, y1, x1, d, 34.5, 36),
+                b('steel', -hw, 0, hw, 1.5, 36, 44.5), b('steel', x0 - 0.2, y0 - 0.2, x1 + 0.2, y1 + 0.2, 21.8, 22),
+                b('steel', x0 - 0.2, y0 - 0.2, x0, y1 + 0.2, 22, 34.5), b('steel', x1, y0 - 0.2, x1 + 0.2, y1 + 0.2, 22, 34.5),
+                b('steel', x0, y0 - 0.2, x1, y0, 22, 34.5), b('steel', x0, y1, x1, y1 + 0.2, 22, 34.5)] + legs('steel', 34.5)
+    if k == 'lav' and fx['style'] == 'pedestal':
+        px, pw, p0, p1 = fx['ped']
+        bx, by, bw, bd = fx['bowl']
+        return [('white', gf.pedestal_rim(fx), fx['h'] - 6.5, fx['h']),
+                ('white', gf.rrect(px - hw - pw / 2, p0, px - hw + pw / 2, p1, 1.2), 0, fx['h'] - 6.5),
+                ('grey', gf.ellipse(bx - hw, by, bw / 2, bd / 2), fx['h'], fx['h'] + 0.06),
+                c('steel', fx['faucet'][0] - hw, fx['faucet'][1], 0.7, fx['h'], fx['h'] + 6)]
+    if k == 'lav':
+        bx, by, dia = fx['bowl']
+        return [('white', gf.offset_rim(fx), fx['rim'] - fx['h'], fx['rim']),
+                c('grey', bx - hw, by, dia / 2, fx['rim'], fx['rim'] + 0.06),
+                c('steel', fx['faucet'][0] - hw, fx['faucet'][1], 0.7, fx['rim'], fx['rim'] + 6)]
+    if k == 'toilet':
+        fw_, fl = fx['foot']
+        y0, rz, td, h = fx['tank_d'] - 1.1, fx['rim_z'], fx['tank_d'], fx['h']
+        return [('white', gf.rrect(-fw_ / 2, y0, fw_ / 2, y0 + fl, 3), 0, rz - 6),
+                ('white', gf.toilet_seat(fx, 0.6), rz - 6, rz), ('white', gf.toilet_seat(fx), rz, rz + fx['seat']),
+                b('white', -fw_ / 2, 1.2, fw_ / 2, td + 5, rz - 6, rz - 0.5),
+                b('white', -hw + 0.4, 0.4, hw - 0.4, td - 0.4, fx['tank_z'], h - 1.5),
+                b('white', -hw, 0, hw, td, h - 1.5, h)]
+    if k == 'bed':
+        mw, ml = fx['mattress']
+        e = (d - ml) / 2
+        pw = (mw - 8) / 2
+        return [b('wood', -hw, 0, hw, e - 0.1, 0, 50), b('wood', -hw, d - e + 0.1, hw, d, 0, 32),
+                b('wood', -hw + 1, e - 0.1, hw - 1, d - e + 0.1, 6, 14), b('fabric', -mw / 2, e, mw / 2, e + ml, 14, 26)] + [
+                ('white', gf.rrect(x, e + 3, x + pw, e + 15, 3), 26, 30) for x in (-mw / 2 + 3, 1)]
+    if k == 'daybed':
+        bk, fr = fx['back'], fx['front']
+        ml = fx['mattress'][1]
+        a = (w - ml) / 2
+        x0 = -ml / 2 + 2 if fx.get('pillow', 1) < 0 else ml / 2 - 17
+        return [b('wood', -hw, 0, hw, bk, 0, 36), b('wood', -hw, bk, -hw + a, d, 0, 30),
+                b('wood', hw - a, bk, hw, d, 0, 30), b('wood', -hw + a, bk, hw - a, d, 6, 12),
+                b('fabric', -ml / 2, bk, ml / 2, d - fr, 12, 20), ('white', gf.rrect(x0, bk + 3, x0 + 15, d - fr - 3, 3), 20, 24)]
+    if k in ('sofa', 'armchair'):
+        sw, sd = fx['seat']
+        a, bk = max((w - sw) / 2, 0.4), d - sd
+        arm, back = (25, 31) if k == 'sofa' else (17, 38)
+        return [('fabric', gf.rrect(-hw, 0, hw, bk, 3), 3, back), b('fabric', -hw, bk, -hw + a, d, 3, arm),
+                b('fabric', hw - a, bk, hw, d, 3, arm)] + [
+                b('fabric', -sw / 2 + sw * i / fx.get('seats', 1) + 0.2, bk, -sw / 2 + sw * (i + 1) / fx.get('seats', 1) - 0.2, d, 3, 16.5)
+                for i in range(fx.get('seats', 1))]
+    if k == 'ottoman':
+        return [('fabric', gf.rrect(-hw, 0, hw, d, 2), 3, 16)]
+    if k == 'table':
+        return [c('wood', 0, d / 2, hw, 28.75, 30), c('wood', 0, d / 2, 2.5, 1, 28.75), c('wood', 0, d / 2, 12, 0, 1)]
+    if k == 'chair':
+        return [('wood', gf.rrect(-hw, 2, hw, d, 2), 17, 18), b('wood', -hw + 1, 0.5, hw - 1, 1.8, 0, 34)] + [
+                c('wood', x, d - 2, 0.8, 0, 17) for x in (-hw + 2, hw - 2)]
+    if k == 'desk':
+        return [b('wood', -hw, 0, hw, d, 28.75, 30)] + legs('steel', 28.75)
+    if k == 'deskchair':
+        return [('fabric', gf.rrect(-hw * 0.7, 5, hw * 0.7, d - 1, 4), 16, 19), c('dark', 0, d / 2 + 2, 1.2, 2, 16),
+                ('fabric', gf.rrect(-hw * 0.8, 2, hw * 0.8, 5, 1.4), 20, 38), c('dark', 0, d / 2 + 2, 10, 0, 2)]
+    if k == 'wh':
+        return [c('white', 0, d / 2, hw, 0, 60)]
+    if k == 'ms':
+        return [b('white', -hw, 0, hw, d, ASSUMED['head_z'], ASSUMED['head_z'] + ASSUMED['head_h'])]
+    return None
+
+
+# envelope only (the fixtures inside it are drawn), or not an object
+NOT_SOLID = ('counter', 'clearance')
+
+
+def fixtures(sc):
+    m = sc.m
+    n = {}
+    for fx in design.FIXTURES:
+        k = fx['kind']
+        if k in NOT_SOLID:
+            continue
+        n[k] = n.get(k, 0) + 1
+        name = f'{k} {n[k]}'
+        if k == 'shower':
+            pp = fx['pipe']
+            xa, xb = gf.pipe_ends(m)
+            y, z, r = pp['y'], pp['z'], pp['od'] / 2
+            hx, dia = pp['head']
+            sc.add('Overhead shower pipe', X, 'steel', tube((xa, y, z), (xb, y, z), r), smooth=True)
+            sc.add('Overhead shower head', X, 'steel', tube((hx, y, z - r - 1.5), (hx, y, z - r), dia / 2, 40)
+                   .join(tube((hx, y, z - r), (hx, y, z - r + 0.4), 0.75)))
+            continue
+        o, f = gf.frame(m, fx)
+        L = gf.Local(o, f)
+        if k == 'arclamp':
+            p, q = L(0, fx['d'] / 2), fx['to']
+            me = tube((*p, 0), (*p, 1.5), fx['w'] / 2).join(tube((*p, 1.5), (*p, 70), 0.6))
+            me.join(tube((*p, 70), (*q, 78), 0.5)).join(tube((*q, 70), (*q, 78), 4.2))
+            sc.add(name, X, 'steel', me, smooth=True)
+            continue
+        parts = fixture_solids(fx)
+        if parts is None:
+            raise ValueError(f'no 3D form for fixture kind {k!r}: add it to fixture_solids')
+        by = {}
+        for mat, poly, z0, z1 in parts:
+            by.setdefault(mat, Mesh()).join(prism(L.pts(poly), z0, z1))
+        for mat, me in by.items():
+            sc.add(name if len(by) == 1 else f'{name} {mat}', Q if k in ('ms', 'wh') else X, mat, me,
+                   product=fx.get('name') or fx.get('label') or k)
+
+
+def equipment(sc):
+    m, A = sc.m, ASSUMED
+    for it in m.items:
+        s0, s1 = m.item_span(it)
+        g = m.geo[it.run]
+        b = Band(g['p0'], g['u'], 0.0, 1.0)
+        if it.id == 'ERV':
+            sc.add('ERV', Q, 'white', box(b, s0, s1, it.n0 + design.INT_SKIM, it.n1, *A['erv_z']), note=it.note)
+        elif it.id == 'SHWR':
+            p, q = m.pt(it.run, (s0 + s1) / 2, -4.5), m.pt(it.run, (s0 + s1) / 2, -14.0)
+            z = design.SHOWER_PIPE['z']
+            sc.add('Exterior shower', Q, 'steel', tube((*p, 40), (*p, z), 0.6).join(
+                tube((*p, z), (*q, z), 0.5)).join(tube((*q, z - 2), (*q, z - 0.5), 4)), smooth=True)
+    g = m.geo['E']
+    b = Band(g['p0'], g['u'], 0.0, 1.0)
+    n1 = -ENV - gs.ODU_STANDOFF
+    n0 = n1 - gs.ODU_D
+    z = A['grade']
+    for name, serves, s0, s1 in gs.odus(m):
+        sc.add(name, Q, 'white', box(b, s0, s1, n0, n1, z + A['odu_pad'], z + A['odu_top']), serves=serves)
+        sc.add(f'{name} pad', Q, 'concrete', box(b, s0 - 2, s1 + 2, n0 - 2, n1 + 2, z, z + A['odu_pad']))
+
+
+def site(sc):
+    m, A = sc.m, ASSUMED
+    P = gen_site.Placement(m)
+    parcel = [P.inv(q) for q in (gen_site.LINE_TOP, gen_site.LINE_BOT, gen_site.BOT_LEFT, gen_site.TL_251)]
+    g = A['grade']
+    sc.plate('Ground (survey parcel)', S, 'grass', parcel, (g - 2, 0, 0), (g, 0, 0),
+             [gen_cmu.offset_outline(m, 0.0)])
+    w, d = A['landing']
+    for o in m.openings:
+        if o.kind == 'door':
+            s = sum(m.ro_s[o.id]) / 2
+            b = Band(m.geo[o.run]['p0'], m.geo[o.run]['u'], 0.0, 1.0)
+            sc.add(f'Landing {o.id}', S, 'concrete', box(b, s - w / 2, s + w / 2, -d - 0.01, -0.01, g,
+                                                         -gen_notch.NOTCH_LANDING))
+
+
+def build(m=None, open_deg=90.0, recess=0.25):
+    m = m or Model(design)
+    sc = Scene(m)
+    cutters(sc)
+    foundation(sc)
+    masonry(sc, recess)
+    cast_walls(sc)
+    envelope(sc)
+    roof(sc)
+    partitions(sc, open_deg)
+    openings(sc)
+    fixtures(sc)
+    equipment(sc)
+    site(sc)
+    names = [o['name'] for o in sc.objects]
+    assert len(set(names)) == len(names), 'duplicate object names'
+    return sc

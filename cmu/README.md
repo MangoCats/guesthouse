@@ -39,6 +39,7 @@ does not use, written only by `gen_cmu.py --all`.
 | `out/cmu_stakes.svg` / `.pdf` | **Corner-stake sheet**, 11x17 at 3/16" = 1'-0": the 9 requested corners as exact intersections of the extended wall faces (`CORNER_STAKES` in `design.py`), at the stucco face, with a full corner-to-corner tape-distance table and the movement vs. the PDF |
 | `out/cmu_tape_distances.pdf` | The corner-to-corner tape-distance table on its own (8.5x11 landscape) |
 | `gen_elev.py` | Elevation sheet generator (also run by `gen_cmu.py --all`; the set uses its drawing code) |
+| `blend_model.py`, `gen_blend.py` | **3D model**: `blend_model.py` turns the design into solids (plain Python), `gen_blend.py` has headless Blender write `out/cmu_adu.blend` (see "3D model" below) |
 | `gen_roof.py` | Roof plan generator (also run by `gen_cmu.py --all`; the set uses its drawing code) |
 | `out/cmu_elevations.svg` / `.pdf` | **Exterior elevations**, 11x17 at 3/16" = 1'-0": N / S / E / W projected views with the stepped block tops, the CIP tie beam, roof panel and standing seam on the roof outline, top-of-roof / lowest-panel-underside dimensions, running-bond joints, openings, high windows and precast lintels (red where they cut into the minimum tie beam), plus the office east wall (OE) seen from the notch at 1/4" = 1'-0" |
 | `out/cmu_elev_north_letter.pdf` / `_south_` / `_east_` / `_west_` | One **letter-landscape elevation** per projected view (`draw_elev_letter`): the view, with its roof-height dims and overall stucco-face and eave-to-eave dims, scaled uniformly to fill the space inside 1/2" margins right of an information column (about 1:63 to 1:70). The column holds the title, scale and scale bar, heights from FF, roof build-up, overall dims, walls and openings seen (RO, sill, head, lintel), and the legend; no titles on the drawing itself. |
@@ -47,6 +48,7 @@ does not use, written only by `gen_cmu.py --all`.
 ```
 python cmu/gen_cmu.py                 # out/: the set, cmu_report.md, cmu_points.csv, A200 overlay
 python cmu/gen_cmu.py --all           # also the standalone drawings (not in the set)
+python cmu/gen_blend.py               # out/cmu_adu.blend (needs Blender); --render: PNG views
 python -m pytest cmu/test_cmu.py -q   # not collected by the root pytest config
 ```
 
@@ -179,6 +181,35 @@ heights are taken at the exterior block face.
     underside and top-of-roof heights.
   - Plan area 1143.6 SF (1159.4 SF on the slope).
   - Standing seams are drawn with the slope at 16" o.c. (illustrative).
+
+## 3D model (Blender)
+
+`python cmu/gen_blend.py` rebuilds `out/cmu_adu.blend` from `design.py`; no
+modelling is done by hand, so re-run it after a design edit (and don't edit
+the .blend: the next run replaces it). It is not part of `gen_cmu.py`. The
+.blend is not tracked in git. Blender comes from `$BLENDER_EXE` or the newest
+one installed.
+
+- **From the same code as the drawings:** every block of every course
+  (`Model.course_pieces`), mortar, lintels, stepped tie beam, poured curves /
+  corners / jambs, foam, stucco, skim coat, roof layers and outline, notch
+  beam, footings, slab, shower fall, partitions, doors, windows (mullions per
+  A-601), fixtures, outdoor units, parcel.
+- **Scene:** 1 unit = 1 foot (imperial), z = 0 at FF, +Y plan north, origin at
+  the SW block corner. Eleven numbered collections; view layers *Complete*,
+  *Structure only* and *Interior (roof off)*; seven cameras. Interior doors
+  are open 90 deg (`--doors DEG`) and every leaf turns about its hinge.
+- **Assumed:** heights the design does not record are in
+  `blend_model.ASSUMED` (footing depth, interior door heads, window frame
+  size, mini-split and ERV heights, landings, roof edge metal). Furniture and
+  appliance heights are typical (`fixture_solids`).
+- **Simplified:** blocks are solid (no cells, grout or rebar); partitions are
+  a solid stud core with plywood skins (no studs, plates or headers).
+- **Not modelled:** pipes, ducts, wiring, line sets, light coves, the range
+  hood, trees, the X-3 screen wall.
+- **Checks:** the build fails if any solid is open or inside out, or a round
+  opening is not cut; `test_cmu.py` also balances the wall volume.
+- A new `FIXTURES` kind needs a form in `fixture_solids` (the build says so).
 
 ## Exterior envelope and floor area
 

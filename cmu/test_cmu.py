@@ -2767,3 +2767,55 @@ def test_catch_box_drain():
     assert z + r < 30 and z - r >= 2 * 0.75 and z0 - z > 6
     assert 0 < gs.XS_SPOUT['proud'] <= 0.5
     assert all(0.6 < c < 1.0 for c in gs.drain_cups(m).values())
+
+
+# ---------------------------------------------------------------- 3D model
+def test_blend_solids_closed_and_wall_volume_balances():
+    """Every solid is closed and faces outward, and block + mortar + pours +
+    lintels fill the wall (its own outline x height, less the openings)."""
+    import blend_model as bm
+    sc = bm.build(recess=0.0)
+    m = sc.m
+    for o in sc.objects:
+        if 'mesh' in o:
+            assert o['mesh'].open_edges() == 0 and o['mesh'].volume() > 0, o['name']
+    wall = sum(bm.arc_solid(m, e.id, 0, m.t, 0, bm.TOP).volume() if isinstance(e, Arc) else
+               bm.extrude(e.band, 0, m.t, lambda s: [(0, bm.TOP)], holes=e.ops,
+                          plane=m.tie_top).volume() for e in bm.spans(m))
+    parts = sum(sc.volume(k) for k in ('CMU', 'Mortar', 'CIP', 'Tie beam', 'Lintel', 'Poured'))
+    assert parts == pytest.approx(wall, rel=0.002)
+
+
+def test_blend_heights_match_the_elevations():
+    import blend_model as bm
+    import gen_elev
+    sc = bm.build()
+    (_, zh, _), (_, zl, _) = gen_elev.roof_extremes(sc.m)
+    seams = max(v[2] for v in sc.named('Standing seams')[0]['verts'])
+    assert zh - 0.05 < seams <= zh + 1e-6
+    p = sc.named('Roof MgO')[0]['plate']
+    assert min(p['lo'][0] + p['lo'][2] * y for _, y in p['outer']) == pytest.approx(zl)
+    assert {o['props']['over'] for o in sc.named('Lintel')} == {
+        ', '.join(li['over']) for li in sc.m.lintels}
+
+
+def test_blend_follows_a_design_edit(monkeypatch):
+    """Move a window one module in design.OPENINGS: its frame moves with it."""
+    from dataclasses import replace
+    import blend_model as bm
+    y = lambda sc: min(v[1] for v in sc.named('Window W3-OW frame')[0]['verts'])
+    y0 = y(bm.build())
+    monkeypatch.setattr(design, 'OPENINGS', [
+        replace(o, offset=o.offset + 8) if o.id == 'W3-OW' else o for o in design.OPENINGS])
+    assert y(bm.build()) == pytest.approx(y0 + 8)
+
+
+def test_blend_file_builds(tmp_path):
+    """Headless Blender: solids stay closed after the round cuts (generate
+    exits on any problem)."""
+    import gen_blend
+    if not gen_blend.find_blender():
+        pytest.skip('Blender not installed')
+    f = tmp_path / 'adu.blend'
+    out = gen_blend.generate(path=str(f))
+    assert f.stat().st_size > 100_000 and out['problems'] == [] and out['cut'] > 0
