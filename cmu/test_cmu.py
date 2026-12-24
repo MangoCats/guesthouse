@@ -2697,7 +2697,8 @@ def test_overhead_shower_pipe():
     """The overhead pipe runs plan E-W (square to NE) in one block course
     under the tie beam; its head is midway between its ends and leaves
     6'-8" under it; the outdoor shower's H + C run inside it, none
-    under the slab; the hand shower is 12" N of the valve."""
+    under the slab; the hand shower is 12" S of the valve, on
+    the shower side of the barn door."""
     import gen_sheets as gs
     gf = gs.gf
     m = Model(design)
@@ -2721,6 +2722,9 @@ def test_overhead_shower_pipe():
         assert abs(pl[0][1] - pp['y']) + 0.31 < pp['od'] / 2 and pl[0][1] == pl[1][1]
         assert pl[-1][1] == pytest.approx(L['pts']['xshower'][1])
     assert math.dist(L['pts']['shower'], L['pts']['hand']) == pytest.approx(12)
+    assert L['pts']['hand'][1] < L['pts']['shower'][1]
+    ht = gs.shower_valve()[0] + gs.HAND_S
+    assert ht < design.MB_DOOR[0] - 6 and all(ht < a - 1 or ht > b + 1 for a, b in gs.MB2_STUDS)
 
 
 def test_outdoor_shower_shutoffs():

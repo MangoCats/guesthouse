@@ -185,7 +185,8 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
 - Outdoor shower shutoffs (P-103, owner 2026-12-24): hot 50" and cold 44" AFF
   behind an 8" x 12" access door in the bedroom face, in the 13" the open
   barn door leaves bare. Plumber: stop-and-drain valves, tagged; lay the bay
-  out with the hand shower and the grab-bar blocking behind it. Framer: keep
+  out with the grab-bar blocking behind it (the hand shower is now S of the
+  shower valve, owner, 2026-12-24). Framer: keep
   that stud bay clear, and the next one S, which the overhead pipe now shares
   with the shower valve (stud layout assumed).
 - Catch box under those shutoffs (P-103, owner 2026-12-24): 3/4" drain, sloped

@@ -304,7 +304,8 @@ on the bedroom side. Do these (A-501):
 
 - (a) spray away from the door: since 2026-12-24 an overhead head in the
   middle of the shower, straight down, about 28" from the shower edge, and a
-  hand shower beside the valve (before, on the N frame wall, aimed S);
+  hand shower on a slide bar 12" S of the valve, about 12" from the barn door
+  opening: park it aimed N or down (before, on the N frame wall, aimed S);
 - (b) add a 34"–36" fixed glass panel on the shower edge;
 - (c) slope the polished bath floor 1/8"/ft back to the shower, with a 1/4"
   beveled threshold at the barn door.

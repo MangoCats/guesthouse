@@ -1367,7 +1367,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
             'Shower walls: cement board / foam tile board in place of the 1/2" plywood '
             '(R702.4.2) over the blocking.',
             'Shower valve on the bath / bedroom wall, mid-shower (detail 1, P-101), 38"-48" AFF; '
-            'hand shower 12" N of it on a slide bar, 59" hose (ADA 608.6 basis).',
+            'hand shower 12" S (right) of it on a slide bar, 59" hose (ADA 608.6 basis).',
             f'MB toilet: the bath / closet wall is parallel to its axis, 18" from the '
             f'centreline; the barn door opening ends {fin(MB_DOOR_FROM_S2)} from S2. '
             'Side bar 24", 12"-36" from S2 (detail 1; no 42" bar). Rear bar on S2 '
@@ -1406,7 +1406,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
         ('wc', L2 - d.TOILET_GAP, 'side', 'toilet'),
         ('bar', L2 - 36, L2 - 12, 34.5, '24" side bar'),
         ('vbar', 6, 36, 72, ''), ('text', 10, 75, 'vertical bar'),
-        ('vbar', sv - HAND_N, 48, 66, 'hand shower'),
+        ('vbar', sv + HAND_S, 48, 66, ''), ('text', 22, 55, 'hand shower'),
         ('block', ps - 5, ps + 5, 79.5, 88.5, ''),   # solid blocking, overhead pipe
         ('fix', ps - 1.75, ps + 1.75, 82.5, 85.5, ''), ('text', ps - 4, 90, 'overhead pipe'),
         ('block', sv - 10, sv + 10, 40, 48, ''),     # valve backing
@@ -1462,7 +1462,7 @@ DOOR_BAY = 7.5                       # riser N of the barn door RO: king + jack 
                                      # + half the bundle + room to work
 MB_NB = (d._L2U[1], -d._L2U[0])      # out of the bath / bedroom wall into the bath
 MB_FACE_Y = d.MB_Y - d.T6 / 2        # bath face of the master bath N wall
-HAND_N = 12.0                        # hand shower slide bar, N of the valve
+HAND_S = 12.0                        # hand shower slide bar, S (right) of the valve (Dec 24, owner)
 XSHOWER_S = 3 + 16 + 9               # ext. shower valve: SHWR's centre, off the notch corner
 PIPE_COVE = 3.0                      # hot line in a cove box: off the wall finish face
 FTG_CLEAR = 3.0                      # under-slab pipe (its outside) to the footing's inside
@@ -1579,7 +1579,7 @@ def plumb_points(m: Model):
         ref=(16.0, 168.0),
         laundry=(hx, 128.0), wc_hb=(ex - d.T6 / 2 - 4, d.MB_Y + d.T6 / 2 + 18 + 6),
         shower=add(add(corner, d._L2U, shower_valve()[0]), MB_NB, d.T6 / 2 - 0.5),
-        hand=add(add(corner, d._L2U, shower_valve()[0] - HAND_N), MB_NB, d.T6 / 2 - 0.5),
+        hand=add(add(corner, d._L2U, shower_valve()[0] + HAND_S), MB_NB, d.T6 / 2 - 0.5),
         xstop=add(add(corner, d._L2U, sum(XS_ACCESS[:2]) / 2), MB_NB, -d.T6 / 2),
         xshower=m.pt('NE', m.geo['NE']['L'] - XSHOWER_S, -env - 3),
         lav_mb=lav_mb, lav_q=lav_q, turn=turn, hbe2=corner, wc_mb=wc_mb,
@@ -1653,7 +1653,7 @@ def plumb_lines(m: Model):
         return add(p_, d._L2U, (y - p_[1]) / d._L2U[1])
     for k_, dn, dy, dx in (('H', 0.0, 1.0, -1.25), ('C', o, -1.0, 1.25)):
         br.append((k_, [in_leg2(y0 + dy, dn), (q[0] + dx, y0 + dy), (q[0] + dx, q[1])]))
-    # mixed water: the valve to the overhead head, and to the hand shower N of it
+    # mixed water: the valve to the overhead head, and to the hand shower S of it
     vq, dn = pts['shower'], d.T6 / 2 - 0.5
     mix = [[vq, in_leg2(y0, dn), (d.SHOWER_PIPE['head'][0], y0)], [vq, pts['hand']]]
     # master bath toilet + the S2 hose bibb, cold, off the service riser
@@ -1755,7 +1755,7 @@ def write_plumbing(m: Model, doc, sheet_of):
              '#333', 'start'),
             (pts['wc_hb'], (262, 160), 'HB toilet C', '#333', 'start'),
             (pts['xstop'], (296, 149), 'ext. shower shutoffs H, C behind an\naccess door, bedroom face (P-103)', '#333', 'start'),
-            (pts['shower'], (290, 131), 'shower valve; mixed (purple) to\nthe hand shower 12" N and to the\noverhead pipe + head', '#333',
+            (pts['shower'], (290, 131), 'shower valve; mixed (purple) to\nthe hand shower 12" S and to the\noverhead pipe + head', '#333',
              'start'),
             (pts['xshower'], (182, 44), 'ext. shower H/C (optional):\nvia the overhead pipe,\nthen 45 deg down (P-103)', '#333', 'end'),
             (pts['lav_mb'], (196, -8), 'MB pedestal sink H/C:\nEND OF THE RECIRC LOOP', C_RC, 'end'),
@@ -2194,7 +2194,7 @@ def write_shower_piping(m: Model, doc, sheet_of):
     for k_, o in (('H', -PIPE_OFF), ('C', PIPE_OFF)):
         L([(sv + o, zt[k_]), (sv + o, 46)], k_, 2.0)
     L([(sv, 46), (sv, MIX_RUN_Z), (tp['M'], MIX_RUN_Z), (tp['M'], pp['z'])], 'M')
-    L([(sv, 46), (sv - HAND_N, 46)], 'M')
+    L([(sv, 46), (sv + HAND_S, 46)], 'M')
     for k_ in 'HC':
         dn, up = XS_LOOP[k_]
         L([(dn, zt[k_]), (dn, XS_Z[k_]), (up, XS_Z[k_]), (up, XS_RUN_Z[k_]),
@@ -2203,7 +2203,7 @@ def write_shower_piping(m: Model, doc, sheet_of):
         R(xm - 1.2, xm + 1.2, XS_Z[k_] - 0.7, XS_Z[k_] + 0.7, fill='#fff', stroke=COL[k_], sw=1.4)
     det.out.append(f'<circle cx="{X(tp["M"]) * 10:.1f}" cy="{-pp["z"] * 10:.1f}" '
                    f'r="{pp["od"] * 5:.1f}" fill="none" stroke="#000" stroke-width="1.4"/>')
-    det.out.append(f'<circle cx="{X(sv - HAND_N) * 10:.1f}" cy="-460" r="7" fill="#fff" '
+    det.out.append(f'<circle cx="{X(sv + HAND_S) * 10:.1f}" cy="-460" r="7" fill="#fff" '
                    f'stroke="{C_MIX}" stroke-width="1.6"/>')
     R(sv - 3, sv + 3, 41, 47, fill='#fff', stroke='#333', sw=1.0)
     R(a0, a1, az0, az1, fill='none', stroke='#000', sw=2.0)
@@ -2231,7 +2231,7 @@ def write_shower_piping(m: Model, doc, sheet_of):
             ((tp['M'], pp['z'] + 1.5), 98, ['overhead pipe', f'{fmt_fi(pp["z"])} AFF, blocking', 'on the bath side']),
             ((turn, 66), 70, ['H, R, C down to', 'the slab']),
             ((sv, 44), 44, ['shower valve,', 'bath side; mixed', 'lines purple']),
-            ((sv - HAND_N, 46), 22, ['hand shower', 'outlet, bath', 'side'])):
+            ((sv + HAND_S, 46), 22, ['hand shower', 'outlet, bath', 'side'])):
         det.leader((X(p[0]), p[1]), (-3, z), ls[0], anchor='end')
         for i, s in enumerate(ls[1:], 1):
             det.text((-3.4, z - 0.5 - 3.3 * i), s, 8, anchor='end', fill='#333')
