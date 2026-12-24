@@ -1256,7 +1256,7 @@ def write_set(m, path):
     (gen_sheets.SHEETS): G-001 cover, C-101 site plan, S-101 foundation,
     S-201 roof framing, A-101 rooms plan, A-102 course 2, A-103 roof plan,
     A-201 elevations (all four), A-202..A-205, A-401 enlarged baths, A-501
-    shower, A-601 schedule, P-101 water supply, M-101 ERV, M-102 mini-split,
+    shower, A-601 schedule, P-101 water supply, P-102 DWV, P-103 shower piping, M-101 ERV, M-102 mini-split,
     E-101 power, E-102 lighting, E-103 alarms + data; then the reference sheets X-1 (furnished
     plan), X-2 (stake tape distances), X-3 (notch screen wall) and X-4 (A-101 with the
     shower clearance circle), outside
@@ -1276,7 +1276,7 @@ def write_set(m, path):
     write_roof_sheet(m, doc, of(7))
     gen_elev.write_ansic(m, doc, lambda i: of(i + 8))
     for i, w in enumerate((gs.write_grab_bars, gs.write_shower, gs.write_schedule,
-                           gs.write_plumbing, gs.write_dwv, gs.write_erv, gs.write_minisplit,
+                           gs.write_plumbing, gs.write_dwv, gs.write_shower_piping, gs.write_erv, gs.write_minisplit,
                            gs.write_electrical, gs.write_lighting,
                            gs.write_alarms_data)):
         sheets.append(w(m, doc, of(13 + i)))

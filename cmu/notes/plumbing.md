@@ -136,7 +136,9 @@ Redrawn. The trunk now runs:
 8. Under the slab only from there to the master bath sink.
 9. The exterior shower tees off in the bath / bedroom leg into the overhead
    shower pipe (`SHOWER_PIPE`, 2026-12-24), through the NE block in course 11,
-   then S on the wall face. Nothing for it goes under the slab now.
+   then 45 deg down the wall face to its controls. Nothing for it goes under
+   the slab now. Its two shutoffs are in the same leg, behind an access door
+   in the bedroom face just N of the parked barn door; elevations on P-103.
 
 The cold comes the same way from the service riser: up the bath / closet
 leg, over the barn door, then P-HB-E. The drops go to:

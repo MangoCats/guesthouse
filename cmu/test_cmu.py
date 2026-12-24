@@ -1674,7 +1674,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     doc = fitz.open(str(p))
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
-        if nos[i] in ('A-501', 'A-401', 'A-601', 'E-102', 'X-3'):
+        if nos[i] in ('A-501', 'A-401', 'A-601', 'P-103', 'E-102', 'X-3'):
             continue
         for b in pg.get_text('blocks'):
             if b[2] <= tb.DRAW.x1 + 1:
@@ -2577,3 +2577,26 @@ def test_overhead_shower_pipe():
         assert abs(pl[0][1] - pp['y']) + 0.31 < pp['od'] / 2 and pl[0][1] == pl[1][1]
         assert pl[-1][1] == pytest.approx(L['pts']['xshower'][1])
     assert math.dist(L['pts']['shower'], L['pts']['hand']) == pytest.approx(12)
+
+
+def test_outdoor_shower_shutoffs():
+    """P-103: the shutoffs (hot 50", cold 44" AFF) sit behind an access door
+    wholly on the bedroom face the parked barn door leaves bare, between the
+    corner studs and the leaf; outside, both lines run 45 deg down from the
+    overhead pipe, never up, and end at the outdoor shower where it stands."""
+    import gen_sheets as gs
+    m = Model(design)
+    t0, t1, z0, z1 = gs.XS_ACCESS
+    leaf = gs.barn_leaf()[0]
+    assert gs.XS_Z == {'H': 50.0, 'C': 44.0}
+    assert all(z0 + 2 < z < z1 - 2 for z in gs.XS_Z.values())
+    assert t1 < leaf and leaf + 1.876 == pytest.approx(13.03, abs=0.05)
+    assert all(b <= t0 or a >= t1 for a, b in gs.MB2_STUDS)
+    f = gs.shower_piping(m)
+    for k, pl in f['ext'].items():
+        (a, za), (b, zb), (c, zc) = pl
+        assert b - a == pytest.approx(za - zb) and b > a and zb > zc and c == b
+    mid = (f['ext']['H'][-1][0] + f['ext']['C'][-1][0]) / 2
+    assert m.pt('NE', m.geo['NE']['L'] - mid, 0)[1] == pytest.approx(gs.plumb_points(m)[0]['xshower'][1])
+    assert mid == 28                                    # not moved: 16" S of the pipe
+    assert [n for n, _ in gs.SHEETS].index('P-103') == [n for n, _ in gs.SHEETS].index('P-102') + 1

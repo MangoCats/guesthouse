@@ -179,9 +179,14 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   tie beam. Plumber: three lines in it (mixed, plus insulated H + C for the
   outdoor shower), no joints inside, sloped out, indoor stops and a
   drain-down; backflow protection on both hand / outdoor showers.
-- Owner: the pipe comes out 16" N of the outdoor shower's centre, exactly
-  where the fixture was centred before it moved 16" S. Moving it back would
-  avoid the exposed run on the wall face.
+- Outdoor shower shutoffs (P-103, owner 2026-12-24): hot 50" and cold 44" AFF
+  behind an 8" x 12" access door in the bedroom face, in the 13" the open
+  barn door leaves bare. Plumber: stop-and-drain valves, tagged; lay the bay
+  out with the hand shower and the grab-bar blocking behind it. Framer: keep
+  that stud bay and the overhead pipe's bay clear (stud layout assumed).
+- Outdoor shower stays where it is (owner, 2026-12-24), 16" S of the pipe: its
+  lines run 45 deg down the stucco, then plumb to the controls (44" above FF,
+  so about 48" above a landing 4" below FF). Fixture still to be chosen.
 - The sink is modelled from the maker's dimensioned photo; check the parts
   scaled off it (rim curve, bowl, hole positions) against the sink itself
   before rough-in. Its two optional wall-mount holes are at about 30-1/2" AFF
