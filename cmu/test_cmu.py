@@ -2536,6 +2536,47 @@ def test_mb_sink_links_in_set():
     assert max(len(rs) for rs in got.values()) >= 2       # X-1: the sink and the note
 
 
+def test_hb_sink_model_and_links():
+    """Half bath sink: SM-WS325 from its spec sheet, bowl N of centre with the
+    drain on the plumbing bay (s 32); inside the wall, clear of the door
+    opening and >= 21" from the toilet; bolts on blocking or a stud, the
+    blocking out of the plumbing bay; PDF links wherever the toilets are drawn
+    in plan, on M-102's stud bays and in X-1's note."""
+    import fitz
+    import gen_furnish as gf
+    import gen_sheets as gs
+    m, K = Model(design), design.HB_SINK
+    assert (K['w'], K['d'], K['h']) == (29.9375, 17.75, 5.125)
+    x, y, dia = K['bowl']
+    assert (x - dia / 2, y - dia / 2) == pytest.approx((9.8125, 1.75))
+    fx = next(f for f in design.FIXTURES if f.get('url') == K['url'])
+    o, n = gf.frame(m, fx)
+    p = gf.Local(o, n).pts([(K['drain'][0] - K['w'] / 2, K['drain'][1])])[0]
+    assert p[1] == pytest.approx(design.NT_IN + 32) and n[0] == pytest.approx(1)
+    rim = gf.Local(o, n).pts(gf.offset_rim(fx))
+    assert max(q[0] for q in rim) - o[0] == pytest.approx(17.75)
+    assert min(q[1] for q in rim) > design.NT_IN + design.INT_SKIM
+    assert max(q[1] for q in rim) < design.KIT_Y - design.T6 / 2 - 4
+    d5 = next(q for q in gs.door_openings(m) if q['mark'] == 'D5')
+    assert max(q[0] for q in rim) < design.W_IN + d5['s'][0] - 2
+    wc = next(f for f in design.FIXTURES if f['kind'] == 'toilet')
+    wo, wn = gf.frame(m, wc)
+    assert wo[0] + wn[0] * wc['d'] - max(q[0] for q in rim) >= 21
+    ok = [*gs.PHE_SINK_BLK, *gs.PHE_STUDS]
+    for bx, bz in K['bolts']:
+        s = gs.PHE_SINK_S + bx
+        assert any(a <= s <= b for a, b in ok)
+        assert gs.PHE_SINK_BLK_Z[0] + 1.5 < bz < gs.PHE_SINK_BLK_Z[1] - 1.5
+    bay = gs.PHE_STUDS[3][1], gs.PHE_STUDS[4][0]
+    assert all(b <= bay[0] or a >= bay[1] for a, b in gs.PHE_SINK_BLK)
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
+    nos = [no for no, _ in gs.SHEETS]
+    cnt = {i: sum(q.get('uri') == K['url'] for q in pg.get_links()) for i, pg in enumerate(doc)}
+    for no in ('P-101', 'P-102', 'M-101', 'E-101', 'E-102', 'E-103'):
+        assert cnt[nos.index(no)] == 1, no
+    assert cnt[nos.index('M-102')] == 2 and cnt[len(nos)] == 2 and cnt[len(nos) + 3] == 1
+
+
 def test_toilets_model_and_links():
     """Both toilets are the N2428E-17 (18 x 29.5 x 32.8, rim 17 + 1/2 seat),
     1" off the wall with the drain 12" from the finish face; a PDF link over

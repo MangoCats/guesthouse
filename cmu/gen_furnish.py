@@ -335,6 +335,12 @@ def draw_fixture(v: Svg, m: Model, fx):
         P(ellipse(bx - hw, by, bw / 2, bd / 2), fill='none', sw=0.6)
         for x, y, dia in (fx['faucet'], fx['drain']):
             circle(x - hw, y, dia / 2, sw=0.5)
+    elif k == 'lav' and fx.get('style') == 'offset':
+        bx, by, dia = fx['bowl']
+        P(offset_rim(fx))
+        circle(bx - hw, by, dia / 2, sw=0.6)
+        for x, y, dd in (fx['faucet'], fx['drain']):
+            circle(x - hw, y, dd / 2, sw=0.5)
     elif k == 'lav':
         P(rrect(-hw, 0, hw, d, 4))
         P(ellipse(0, d * 0.55, hw * 0.7, d * 0.32), sw=0.6)
@@ -664,16 +670,30 @@ KEY_LINES = ('REF refrigerator (counter depth)', 'DW dishwasher',
              'dashed arc: door swing')
 SINK_LINK = 'open the product page'
 TOILET_LINK = 'open the toilet page'
+HB_SINK_LINK = 'open the sink page'
 FIXTURE_LINES = ('Kitchen: '
                  f'{fmt_fi((design.N_IN - design.INT_SKIM) - (design.KIT_Y + design.T6 / 2))} '
                  'N-S, finish to finish; 44" round table and 4 chairs; sink on '
                  'the W3 window.',
                  'Master bath: curbless shower N end, pedestal sink on the BD '
                  'pier, toilet on S2, barn door.',
-                 f'Master bath sink: {design.MB_SINK["name"]}: {SINK_LINK}.',
-                 f'Both toilets: Glacier Bay N2428E-17: {TOILET_LINK}. In the PDF '
-                 'the drawn sink and toilets link too.',
+                 f'Master bath sink: Miuara 22" x 15" pedestal: {SINK_LINK}. '
+                 f'Half bath sink: Swiss Madison SM-WS325: {HB_SINK_LINK}. '
+                 f'Both toilets: Glacier Bay N2428E-17: {TOILET_LINK}. '
+                 'The drawn ones link too.',
                  'Bed head on the living wall, clear of the door swing.')
+
+
+def offset_rim(fx, n=24):
+    """Offset-bowl sink outline (local x, y): the straight part, shelf_d deep,
+    with the round bowl's rim standing proud of its front."""
+    hw, sd = fx['w'] / 2, fx['shelf_d']
+    bx, by, _dia = fx['bowl']
+    bx, ro = bx - hw, fx['d'] - by
+    a0 = math.asin((sd - by) / ro)
+    arc = [a0 + (math.pi - 2 * a0) * i / n for i in range(n + 1)]
+    return [(-hw, 0), (hw, 0), (hw, sd),
+            *[(bx + ro * math.cos(a), by + ro * math.sin(a)) for a in arc], (-hw, sd)]
 
 
 def toilet_seat(fx, inset=0.0, n=16):

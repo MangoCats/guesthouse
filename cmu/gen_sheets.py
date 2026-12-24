@@ -1876,7 +1876,7 @@ def dwv_routes(m: Model):
     # crossed square and sleeved (EOR to approve)
     lav_mb = at_run(m, 'BD', d.MB_PED_S, MB_DROP_Y)[0]
     lav_q = at_run(m, 'BD', d.MB_PED_S, 12.0)[0]
-    lav_hb = fpt('lav', 0, 5.0)
+    lav_hb = at_part('P-HALL-E', d.HB_DRAIN_S, 'R', 5.0)[0]
     washer = at_part('P-HALL-E', 32, 'L', 1)[0]
     trap = shower_outlet()                              # A-501, clear of the footing
     sink_y = d.KIT_SINK_S - 22.5 + 1.5 + 9.0           # bowl centre (S end)
@@ -2906,6 +2906,11 @@ PHE_SA_Z = 96.0                                    # 5" SA to S-1, centre (M-101
 PHE_REC12_S, PHE_REC12_Z = 17.5, 42.0              # washer receptacle, laundry face
 PHE_REC14_S, PHE_REC14_Z = 20.0, 40.0              # HB lav GFCI, half bath face
 PHE_VI_Z = 80.0
+# half bath sink (wall hung, 44 lb): s of its left end; 2x8 blocking flat on the
+# half bath face behind its two bolts, in the bays beside the plumbing bay
+PHE_SINK_S = d.HB_DRAIN_S - d.HB_SINK['drain'][0]
+PHE_SINK_BLK = ((PHE_STUDS[2][1], PHE_STUDS[3][0]), (PHE_STUDS[4][1], PHE_STUDS[5][0]))
+PHE_SINK_BLK_Z = (28.0, 35.25)
 MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     *[(w, c, RECEPT_KIND.get((w[1], w[2]), '')) for w, c in OFFICE_RECEPT],
     (('part', 'P-OFF-N', DRYER_REC_S, 'L'), '9-11', '240'),   # laundry face, Dec 20 (33)
@@ -3367,6 +3372,9 @@ def phe_elev(m: Model):
     for a, b in PHE_STUDS:
         det.poly([(a, 1.5), (b, 1.5), (b, ceil(b) - 3), (a, ceil(a) - 3)],
                  fill='#f3e3c3', stroke='#8e5a2b', sw=0.6)
+    for a, b in PHE_SINK_BLK:                                # sink blocking
+        det.rect(a, PHE_SINK_BLK_Z[0], b, PHE_SINK_BLK_Z[1], fill='#f6d7a7', stroke='#b07800',
+                 sw=0.6)
     col = {'H': C_HW, 'C': C_CW, 'K': C_LS, 'k': C_LS, 'd': C_DATA, 'W': C_DWV,
            'V': C_VNT, 'S': C_SA}
     v3_top = ceil(PHE_V3_S) + 1.0
@@ -3386,6 +3394,17 @@ def phe_elev(m: Model):
         c = C_SA if name.startswith('S-1') else (C_DWV if 'washer' in name else C_EL)
         det.rect(s0, z0, s1, z1, fill='#fff' if face == 'H' else 'none', stroke=c,
                  sw=1.0, extra='' if face == 'H' else 'stroke-dasharray="3 2"')
+    sk, x0 = d.HB_SINK, PHE_SINK_S                          # the sink, in front of the wall
+    x1, z0, z1 = x0 + sk['w'], sk['rim'] - sk['h'], sk['rim']
+    det.rect(x0, z0, x1, z1, fill='none', stroke='#222', sw=0.9)
+    bx, ro = x0 + sk['bowl'][0], sk['d'] - sk['bowl'][1]
+    for x in (bx - ro, bx + ro):
+        det.line([(x, z0), (x, z1)], stroke='#222', sw=0.5)
+    for x, z in sk['bolts']:
+        det.line([(x0 + x - 1, z), (x0 + x + 1, z)], stroke='#222', sw=0.8)
+        det.line([(x0 + x, z - 1), (x0 + x, z + 1)], stroke='#222', sw=0.8)
+    det.out.append('<g class="fixlink" data-url="{}" data-box="{:.2f},{:.2f},{:.2f},{:.2f}"></g>'
+                   .format(sk['url'], x0 * det.Q, -z1 * det.Q, x1 * det.Q, -z0 * det.Q))
     b0, b1, bz0, bz1, bd = PHE_BOX
     zo = (ceil(PHE_OFF0) - 3 + 1.5) / 2
     det.rect(PHE_OFF0, 1.5, PHE_OFF1, ceil(PHE_OFF1) - 3, fill='none', stroke='#8e5a2b',
@@ -3415,7 +3434,10 @@ def phe_elev(m: Model):
            ((PHE_REC12_S, PHE_REC12_Z), f'Receptacle 12 (washer, laundry face) '
             f'{fmt_fi(PHE_REC12_Z)}, clear of P-OFF-N; 14 (HB GFCI, half bath face) '
             f'{fmt_fi(PHE_REC14_Z)} (E-101)'),
-           ((32.0, PHE_VI_Z), f'Vi vanity light over the lav, {fmt_fi(PHE_VI_Z)} AFF (E-102)')]
+           ((PHE_SINK_BLK[0][0] + 7.0, 30.0), f'HB sink SM-WS325 (wall hung, 44 lb): rim '
+            f'{fmt_fi(sk["rim"])} AFF; 2x8 blocking behind its bolts (+), '
+            f'{fin(sk["bolts"][1][0] - sk["bolts"][0][0])} apart; Vi light {fmt_fi(PHE_VI_Z)} '
+            'AFF over the bowl (E-102)')]
     import textwrap
     xb, zb = L + 10.0, ceil(L) + 4.0
     for i, (p, txt) in enumerate(key):

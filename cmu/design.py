@@ -612,6 +612,22 @@ MB_SINK = dict(kind='lav', style='pedestal', w=22, d=15, h=33.25,
                url='https://www.lowes.com/pd/Miuara-22-in-x-15-in-Vitreous-China-White-'
                    'Pedestal-Sink-Combo-for-Bathroom-or-Laundry-or-Aisle-or-Restroom-or-'
                    'Outdoor-1-Faucet-Hole-and-1-Overflow-Hole/106261074')
+# Half bath sink (Dec 24, owner): Swiss Madison Chateau SM-WS325, wall hung,
+# from the maker's spec sheet.  Printed there: 29-15/16 x 17-3/4 x 5-1/8, bowl
+# 15-3/4 dia. (1-3/4" off the wall, 9-13/16" from the left end), 1-3/4" drain,
+# 1-3/8" faucet hole (edges 2-3/4" off the wall, 3-1/8" from the right end),
+# two wall bolts 24-7/16" apart, 44 lb.  The drain is printed 11-5/8" off the
+# wall; the bowl's own figures make it 9-5/8" (the sheet's drawing and the
+# product photo scale to 9-1/2" and 9"): 9-5/8" used.  Scaled: the depth of
+# the straight part, the bolts' ends and height.  rim: AFF, 34" is the ADA
+# maximum (voluntary).  (x, y) as MB_SINK: the shelf is on the left (S).
+HB_SINK = dict(kind='lav', style='offset', w=29.9375, d=17.75, h=5.125, rim=34.0,
+               shelf_d=13.9, bowl=(17.6875, 9.625, 15.75),            # centre x, y; dia.
+               faucet=(26.125, 3.4375, 1.375), drain=(17.6875, 9.625, 1.75),
+               bolts=((2.8, 31.8), (27.2375, 31.8)),                  # x, AFF
+               name='Swiss Madison Chateau SM-WS325, wall mount, white',
+               url='https://www.fergusonhome.com/product/summary/1871600')
+HB_DRAIN_S = 32.0         # its drain, along P-HALL-E: on the washer box / lav stud bay's centre
 CAB_W = LAUNDRY_DOOR[1] + DOOR_RO_EXTRA / 2 + 1.375     # laundry-wall cabinet, W end
 # Both toilets (Dec 24, owner): Glacier Bay N2428E-17, from the maker's
 # dimensioned photo.  Printed there: 18" wide tank, 29.5" overall depth, 32.8"
@@ -700,7 +716,8 @@ FIXTURES = [
     dict(kind='dryer', at=('run', 'W', 128), w=26, d=27, label='D'),
     dict(kind='washer', at=('part', 'P-HALL-E', 32, 'L'), w=26, d=27, label='W'),
     # half bath
-    dict(kind='lav', at=('part', 'P-HALL-E', 32, 'R'), w=20, d=17),
+    dict(HB_SINK, at=('part', 'P-HALL-E',
+                      HB_DRAIN_S - HB_SINK['drain'][0] + HB_SINK['w'] / 2, 'R')),
     dict(TOILET, at=('part', 'P-HB-E', 18, 'L', TOILET_GAP)),
     # master bath: curbless shower in the north end (edge line from the NE
     # face to the bath / bedroom wall), pedestal sink on BD's N pier,

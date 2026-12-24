@@ -29,6 +29,16 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
   master bath drain at 13" and the half bath tank touching the wall.
 - **Clearances in front:** 30-1/2" to the master bath sink (21" required);
   39" from the front to the 5' turning circle.
+- **Half bath sink (60):** Swiss Madison Chateau SM-WS325, wall hung
+  (`design.HB_SINK`): 29-15/16" x 17-3/4" x 5-1/8", 44 lb, shelf on the left
+  (S), 15-3/4" bowl and the faucet on the right (N). Sizes are the maker's spec
+  sheet's. **Check on the unit:** the sheet prints the drain 11-5/8" off the
+  wall, but its bowl figures make it 9-5/8" (used); an older sheet gives a
+  14-3/16" bowl. Scaled: the straight part's depth (13.9") and the bolts.
+  The drain stays on the plumbing bay's centre, so no pipe moves in the wall. The
+  sink ends 6" from the kitchen wall and stands 3-1/4" short of D5's opening;
+  41-3/4" to the toilet. Rim 34" AFF (assumed: the ADA maximum); 2x8 blocking
+  behind both bolts, clear of the pipes (M-102 stud-bay detail).
 - **Half bath door:** moved 2-1/2" W (`HB_DOOR_OFF`, 30-1/2" from the E wall
   finish) so the E end of its rough opening lines up with the toilet front
   again. The laundry-wall cabinet is 2-1/2" shorter to keep the casing clear.
