@@ -164,16 +164,19 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   notes/site-septic.md).
 
 **Plumbing**
-- Master bath pedestal sink (P-101, P-102): there is no cabinet to hide the
-  pipes. The H / C stubs rise 14" off the wall in front of the pedestal, the
-  drain drop and AAV-MB 12" off it beside the pedestal, to stay off the
-  footing. Options: leave them exposed; cross the footing, sleeved, and come
-  up in the pedestal's open back, a 4-1/2" channel (EOR); or use a small
-  vanity. Owner and plumber to choose.
+- **EOR to approve:** the master bath sink's pipes rise inside its pedestal
+  (S-101, P-101, P-102). The 1-1/2" drain crosses the BD footing square,
+  sleeved, and rises 3.4" off the wall, about 4-1/2" inside the footing's
+  edge. The supply risers, 8-1/2" off the wall, just clear that edge.
+- Plumber to confirm the trap, tee, AAV-MB and three 1/2" risers fit the
+  pedestal's 4-1/2" channel, with the AAV reachable from the side.
+- The supply lines and the ext. shower branch cross the 3" building drain
+  under the slab: plumber to set the depths (the ext. shower branch also
+  passes under the shower recess).
 - The sink is modelled from the maker's dimensioned photo; check the parts
   scaled off it (rim curve, bowl, hole positions) against the sink itself
-  before rough-in. Its two optional wall-mount holes land about 3" and 3-1/2"
-  either side of the head joint in course 4, at about 30-1/2" AFF.
+  before rough-in. Its two optional wall-mount holes are at about 30-1/2" AFF
+  (course 4): the one over the pedestal lands on a head joint there.
 - Water service (P-101): source and size at the main house (1" drawn);
   confirm street pressure (PRV if > 80 psi). The S2 footing sleeve is drawn
   (S-101).

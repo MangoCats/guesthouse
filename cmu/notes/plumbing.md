@@ -128,7 +128,11 @@ Redrawn. The trunk now runs:
    half bath doors.
 5. Through P-KIT-S and down P-HB-E (frame wall).
 6. West in P-MB-N leg 1 past the shower valve.
-7. Under the slab only for the master bath lav and the exterior shower.
+7. On in P-MB-N (leg 1 E, then the bath / bedroom leg S) to the stud bay N
+   of the barn door, 7-1/2" off its rough opening (2026-12-24; before, down at
+   the foot of P-HB-E). The exterior shower tees off in that bay.
+8. Under the slab only from there to the master bath sink and the exterior
+   shower.
 
 The cold comes the same way from the service riser: up the bath / closet
 leg, over the barn door, then P-HB-E. The drops go to:
@@ -207,7 +211,8 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
     The DW drains through an air gap fitting (802.1.6) to the sink tailpiece.
   - Master bath lav on the CMU pier: AAV-MB on the riser over the drain tee,
     the drop 12" off the BD face (2026-12-20 (28)). Since 2026-12-24 the sink
-    is a pedestal: the tee and AAV stand exposed, beside the pedestal (S).
+    is a pedestal: the tee and AAV stand behind it, the drop 3.4" off the BD
+    face, over the footing (EOR to approve).
   - Both need to stay accessible; at least one VTR exists (918).
 - **Cleanouts (708)**: CO-1 two-way to grade outside the S wall (the
   drain / sewer junction, also on C-101); CO-2 flush floor cleanout in the
@@ -444,10 +449,11 @@ the building cross it, square to it and sleeved (FBC-P 307.5).
   outlet from both ends; the grate still follows the floor plane (lowest at
   the W end). The trap arm runs N to the wall line, then W under the N wall
   to V2, about 1'-8" (8'-0" max).
-- **MB lav supply (P-101):** straight down P-HB-E under the slab at x
+- **MB lav supply (P-101; superseded 2026-12-24, see step 7 of the cove
+  route):** straight down P-HB-E under the slab at x
   18'-11 1/2" (the shower valve is now a short tee W in P-MB-N leg 1), then
-  diagonally to stubs 14-1/8" off the BD finish face, in front of the
-  sink's pedestal and exposed (2026-12-24; before, in a vanity).
+  diagonally to stubs 14-1/8" off the BD finish face, in a vanity. Now the
+  stubs rise inside the sink's pedestal, 8-1/2" off the finish face.
 - **Building drain (P-102):** its N run moved from x 18'-8" to x 20'-0",
   straight up from the lav junction, so neither the trap nor the supply leg
   crosses it. CO-3 moved onto it at the bend, still on dry floor.

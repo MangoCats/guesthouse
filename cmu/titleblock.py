@@ -801,6 +801,13 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     v = _course2_body(m, footing=True)
     rows = layout_points(m)
     _layout_marks(v, rows)
+    import gen_sheets as gs
+    tail = v.out[v.deco_from:]                    # the MB sink drain, for the EOR
+    del v.out[v.deco_from:]
+    gs.callout(v, gs.eor_mark(v, m, 1.0), (268, 50), 'EOR TO APPROVE:\nsink drain at the\n'
+               'footing (P-102)', gs.C_EOR)
+    v.deco_from = len(v.out)
+    v.out += tail
     fo = (design.FOOTING_W - m.t) / 2
     x0, y0, x1, y1 = gen_cmu.footing_extents(m)
     legend = [f'{nm}: {desc}' for nm, desc in _base_legend(m) + [
@@ -833,7 +840,8 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
             ('SLEEVES', [
                 'Under the footing, before the pour: water 1" (S2, bath / closet wall), '
                 'data 1-1/2" 12" E of it, feeder at P-LV-BR / E, 3" drain 2\'-0" E of '
-                'the SW corner, ext. shower H + C (NE).',
+                'the SW corner, ext. shower H + C (NE). EOR TO APPROVE: MB sink drain '
+                '1-1/2" over / through the footing at BD, up inside the pedestal (P-102).',
                 'Sleeves 2 sizes up, sealed; none through the thickened slab but the '
                 'feeder sweep (EOR).']),
             ('LAYOUT', [

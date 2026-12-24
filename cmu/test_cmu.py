@@ -2233,7 +2233,8 @@ def test_dec20_19_dwv_plan():
 def test_dec20_27_under_slab_clear_of_footing():
     """P-101 / P-102 / A-501: the MB lav supply leg (H, R, C) and the shower
     trap and arm stay FTG_CLEAR off the perimeter footing's inside edge; the
-    supply leg crosses neither the building drain's MB run nor CO-3; A-501's
+    supply leg stays off CO-3 and the trap; at the MB sink only the last leg,
+    square to BD, comes nearer (EOR); A-501's
     outlet is P-102's trap."""
     import gen_sheets as gs
     m = Model(design)
@@ -2251,21 +2252,22 @@ def test_dec20_27_under_slab_clear_of_footing():
 
     L = gs.plumb_lines(m)
     for pl in L['slab']:                                 # 1/2" PEX: OD ~5/8"
-        assert min(gs.ftg_clear(ring, p, 0.31) for p in samples(pl)) >= gs.FTG_CLEAR
+        assert min(gs.ftg_clear(ring, p, 0.31) for p in samples(pl[:-1])) >= gs.FTG_CLEAR
+        assert gs.ftg_clear(ring, pl[-1], 0.31) > 0                # the risers clear its edge
     r = gs.dwv_routes(m)
     assert r['trap'] == gs.shower_outlet()
     assert gs.ftg_clear(ring, r['trap'], gs.TRAP_R) >= gs.FTG_CLEAR
     assert min(gs.ftg_clear(ring, p, 1.19) for p in samples(r['br']['shower'][:3])) >= gs.FTG_CLEAR
     # fixture drain drops: MB lav 1-1/2" (OD 1.9"), kitchen sink 2" (OD 2-3/8")
-    assert gs.ftg_clear(ring, r['br']['lav_mb'][0], 0.95) >= gs.FTG_CLEAR
+    # (the MB one is over the footing, inside the pedestal: EOR to approve)
+    assert gs.ftg_clear(ring, r['br']['lav_mb'][0], 0.95) < 0
     assert gs.ftg_clear(ring, r['br']['kitchen'][0], 1.19) >= gs.FTG_CLEAR
     assert r['aav']['AAV-K'] == r['br']['kitchen'][0] == r['sink']
     assert r['aav']['AAV-MB'] == r['br']['lav_mb'][0]
     for k, rr in (('lav_mb', 0.95), ('kitchen', 1.19)):
-        assert min(gs.ftg_clear(ring, p, rr) for p in samples(r['br'][k])) >= gs.FTG_CLEAR
-    mb_run = r['main'][2:4]                              # lav junction N to the E-W run
+        pl = r['br'][k][1:] if k == 'lav_mb' else r['br'][k]
+        assert min(gs.ftg_clear(ring, p, rr) for p in samples(pl)) >= gs.FTG_CLEAR
     for pl in L['slab']:
-        assert min(seg_d(p, *mb_run) for p in samples(pl)) > 1.75 + 0.31 + 1.0
         assert min(seg_d(r['co']['CO-3'], a, b) for a, b in zip(pl, pl[1:])) > 6.0
         assert min(seg_d(r['trap'], a, b) for a, b in zip(pl, pl[1:])) > gs.TRAP_R + 0.31 + 2.0
 
@@ -2471,8 +2473,8 @@ def test_x1_bath_window_sightlines():
 
 def test_mb_lav_clears_turning_circle():
     """The master bath pedestal sink (22 x 15) clears the 5'-0" circle on
-    X-4, stays off the window's rough opening, and is centred on the 16"
-    block N of the window's 8" jamb block (A-101)."""
+    X-4 and stays off the window's rough opening; its pipes rise inside the
+    pedestal."""
     import gen_cmu
     import gen_furnish as gf
     m = Model(design)
@@ -2487,15 +2489,21 @@ def test_mb_lav_clears_turning_circle():
     assert max(ys) == pytest.approx(15, abs=0.05)
     import gen_sheets as gs                       # pipes: under the bowl, off the pedestal
     px, pw, _p0, p1 = fx['ped']
-    drop, stub = gs.dwv_routes(m)['lav_mb'], gs.plumb_points(m)[0]['lav_mb']
-    assert gen_cmu.inside_ring(drop, q) and gen_cmu.inside_ring(stub, q)
-    assert gs.mb_sink_s(px - pw / 2) - gs.mb_sink_s(2.7) > 0.95 + 1
-    assert math.dist(drop, stub) > 4
+    L = gs.plumb_lines(m)
+    bd = m.geo['BD']
+    at = lambda p: (sum((p[i] - bd['p0'][i]) * bd['u'][i] for i in (0, 1)) - design.MB_PED_S,
+                    sum((p[i] - bd['p0'][i]) * bd['n'][i] for i in (0, 1)) - m.t_in)
+    for pl in L['slab']:                          # in the 4-1/2" channel, inside the front
+        s_, y_ = at(pl[-1])
+        assert abs(s_) + 0.31 < 2.25 and _p0 < y_ < p1 - 0.31 - 0.5
+        assert at(pl[-2])[0] == pytest.approx(s_)                       # square to BD
+    s_, y_ = at(gs.dwv_routes(m)['lav_mb'])
+    assert abs(s_) < 1e-6 and 0.95 + 0.5 < y_ < _p0
     gap = min(gen_cmu.seg_dist(c, a, b) for a, b in zip(q, q[1:] + q[:1])) - r
     assert gap > 0.375
-    pc = next(p for p in m.course_pieces('BD', 48) if p.s0 >= m.op_s['W3-MB'][1])
-    assert [u.kind for u in pc.units[:2]] == ['half', 'full']
-    assert design.MB_LAV_S == (pc.units[1].s0 + pc.units[1].s1) / 2
+    # the pedestal, not the sink overall, is centred 16" N of the window RO
+    assert design.MB_PED_S == pytest.approx(m.ro_s['W3-MB'][1] + 16)
+    assert gs.mb_sink_s(fx['ped'][0]) == pytest.approx(design.MB_PED_S)
     assert design.MB_LAV_S - w > m.ro_s['W3-MB'][1] + 4
 
 
@@ -2522,3 +2530,25 @@ def test_mb_sink_links_in_set():
     big = [max(rs, key=lambda r: r.height) for rs in got.values()]
     assert all(any(b.width == pytest.approx(w * 72 / k, abs=0.3) for k in (24, 36)) for b in big)
     assert max(len(rs) for rs in got.values()) >= 2       # X-1: the sink and the note
+
+
+def test_supply_turns_down_n_of_barn_door():
+    """P-101: H, R and C run in P-MB-N leg 2 to the stud bay N of the barn
+    door and turn down there; the ext. shower's H + C tee off in that bay;
+    the fixture is 16" S of its first place, its valve on its centre."""
+    import gen_sheets as gs
+    m = Model(design)
+    L = gs.plumb_lines(m)
+    mb = gs.gf.part_by_id('P-MB-N')
+    c, u = mb.pts[2], design._L2U
+    t = lambda p: (p[0] - c[0]) * u[0] + (p[1] - c[1]) * u[1]
+    off = lambda p: abs((p[0] - c[0]) * u[1] - (p[1] - c[1]) * u[0])
+    tees = [pl[0] for k, pl in L['br'] if abs(pl[-1][0] - L['pts']['xshower'][0]) < 1e-6]
+    assert len(tees) == 2
+    for p in [pl[0] for pl in L['slab']] + tees:
+        assert off(p) + 0.31 < 2.75                                  # inside the 2x6
+        assert 3.0 + 1.0 < design.MB_DOOR[0] - t(p) < 3.0 + 14.5     # one bay past king + jack
+    it = next(i for i in design.WALL_ITEMS if i.id == 'SHWR')
+    assert it.offset == 19
+    s = m.geo['NE']['L'] - it.offset - it.length / 2
+    assert L['pts']['xshower'][1] == pytest.approx(m.pt('NE', s, 0)[1])

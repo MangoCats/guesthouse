@@ -349,8 +349,8 @@ WALL_ITEMS = [
     WallItem('CTR', 'N', 'start', fi(1, 4), fi(5, 4), -14, WALL_T + 2,
              label='W1 counter 24" deep @ 42"',
              change='new; follows W1 (5\'-4" from 1\'-4")'),
-    WallItem('SHWR', 'NE', 'end', 3, 18, -8, -2, label='ext. shower',
-             lbl_at=(-24, -22)),                 # out in the notch, S of the NE dim
+    WallItem('SHWR', 'NE', 'end', 3 + 16, 18, -8, -2, label='ext. shower',   # 16" S (Dec 24)
+             lbl_at=(-8, -22)),                  # out in the notch, S of the NE dim
 ]
 
 # --------------------------------------------------------------------------
@@ -480,7 +480,9 @@ ANGLE_DIMS = (('A5', 22),)
 
 # Drawn on X-4 only.  Off the rooms view since Dec 18: restore there by assigning
 # TEMP_CIRCLES = MB_TURNING_CIRCLE.
-MB_LAV_S = 40 + 8 + 16 / 2   # master bath lav centre along BD: the 16" block N of the window's 8" jamb block
+MB_PED_S = 40 + 3 / 16 + 16   # master bath sink: its PEDESTAL's centre along BD, 16" N of the
+                              # W3-MB rough opening (40 nominal + 3/16"); owner, Dec 24
+MB_LAV_S = MB_PED_S - 7.95 + 22 / 2     # the sink's overall centre (MB_SINK: ped, w)
 MB_TURNING_CIRCLE = [
     dict(label='5\'-0" turning circle', d=60.0, room='MASTER BATH',
          tangent=(('run', 'NE'), ('P-MB-N', 2))),      # W block wall, E (diagonal) wall
