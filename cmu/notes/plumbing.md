@@ -622,6 +622,6 @@ UpCodes 2026-12-24; the set is on the 9th Ed., so the plumber verifies):
 - The 1/4" lip keeps drips off the grout joint; slope the pipe out so splash
   cannot run back to the box.
 
-**Water let out:** under 1 cup per valve (hot 0.65, cold 0.74), from 1/2" PEX
-at 0.92 gal per 100 ft over 4.4 ft and 5.0 ft. The earlier "1/2 cup" was low.
+**Water let out:** under 1 cup per valve (hot 0.66, cold 0.75), from 1/2" PEX
+at 0.92 gal per 100 ft over 4.5 ft and 5.1 ft. The earlier "1/2 cup" was low.
 The box catches drips and drain-down, not a burst.

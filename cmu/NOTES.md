@@ -173,11 +173,13 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
 - The sink's supply lines cross the 3" building drain under the slab: plumber
   to set the depths.
 - Overhead shower pipe (P-101, A-401): 3" stainless or powder-coated tube at
-  7'-0" AFF, 4'-5" long, head midway (moved 8" N, owner, 2026-12-24).
+  7'-0" AFF, 4'-5-5/8" long, head midway (moved 7-1/4" N, owner, 2026-12-24).
   EOR: design it and both ends for about 300 lb (someone will hang from it): solid blocking in the frame wall, grouted
   cells in the NE block, where its 4" sleeve is in course 11, just under the
-  tie beam and only 4" (centre) from the notch's inside corner: EOR to check
-  it against that corner's grout and bars. Plumber: three lines in it (mixed, plus insulated H + C for the
+  tie beam and 4-3/4" (centre) from the notch's inside corner: within one cell of
+  the corner block, no web cut (1-1/4" end web assumed; mason to check the
+  block), 3/4" clear of the notch N wall's stucco. EOR to check it against
+  that corner's grout and bars. Plumber: three lines in it (mixed, plus insulated H + C for the
   outdoor shower), no joints inside, sloped out, indoor stops and a
   drain-down; backflow protection on both hand / outdoor showers.
 - Outdoor shower shutoffs (P-103, owner 2026-12-24): hot 50" and cold 44" AFF
@@ -194,7 +196,7 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   Framer: 1-1/4" hole if the full-height corner blocking runs past it.
   Waterproofer: collar in the wall membrane, sealant at the tile. Reasons:
   notes/plumbing.md.
-- Outdoor shower stays where it is (owner, 2026-12-24), 24" S of the pipe: its
+- Outdoor shower stays where it is (owner, 2026-12-24), 23-1/4" S of the pipe: its
   lines run 45 deg down the stucco, then plumb to the controls (44" above FF,
   so about 48" above a landing 4" below FF). Fixture still to be chosen.
 - The sink is modelled from the maker's dimensioned photo; check the parts

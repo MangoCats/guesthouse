@@ -2149,7 +2149,8 @@ def write_shower_piping(m: Model, doc, sheet_of):
         ('OVERHEAD PIPE', [
             f'{pp["od"]:g}" metal tube, centre {fmt_fi(pp["z"])} AFF, square to the block wall. '
             'EOR: tube, end fixings, block sleeve, about 300 lb hanging load; '
-            'the sleeve is 4" from the notch\'s inside corner. No pipe joints inside; outdoor lines insulated.']),
+            'sleeve centre 4-3/4" from the notch corner, in one cell, no web cut.'
+            ' No pipe joints inside; outdoor lines insulated.']),
         ('OUTDOOR RUN', [
             'On the stucco, 45 deg down, then plumb to the controls: copper or stainless (no PEX in '
             'sunlight), insulated, UV jacket, standoff clamps. Seal the sleeve, slope it out. '
@@ -2282,6 +2283,11 @@ def write_shower_piping(m: Model, doc, sheet_of):
     for z in range(8, int(min(ct)), 8):
         d3.line([(0, z), (LN, z)], stroke='#ddd', sw=0.4)
     ye = f['yc'] - pp['y']
+    for pc in m.course_pieces('NE', pp['z'] - 4):                  # the sleeve's block
+        for u in pc.units:
+            if u.s0 < LN - ye < u.s1:
+                d3.rect(max(LN - u.b1, 0), pp['z'] - 4, LN - u.b0, pp['z'] + 4,
+                        fill='#e2e2e2', stroke='#777', sw=0.8)
     d3.out.append(f'<circle cx="{ye * 10:.1f}" cy="{-pp["z"] * 10:.1f}" r="26" fill="#fff" '
                   f'stroke="#000" stroke-width="1.2"/>')
     xs = XSHOWER_S
@@ -2293,14 +2299,13 @@ def write_shower_piping(m: Model, doc, sheet_of):
                       f'fill="#fff" stroke="{COL[k_]}" stroke-width="1.8"/>')
     d3.rect(xs - 6, XSH_Z - 1.6, xs + 6, XSH_Z + 1.6, fill='none', stroke='#333', sw=1.0)
     xl = LN + 7
-    for p, z, ls in (((ye + 2.6, pp['z']), 96, ['4" sleeve, 7\'-0" AFF,', 'under the tie beam (dashed)']),
+    for p, z, ls in (((ye + 2.6, pp['z']), 96, ['4" sleeve, 7\'-0" AFF,', f'{fin(ye)} from the corner,', 'in one cell of its block']),
                      ((xs + 5, pp['z'] - 4.7), 82, ['outdoor head on a column', 'standing off over the cold', 'line (dashed; fixture TBD)']),
                      ((f['ext']['C'][1][0], f['ext']['C'][1][1]), 63, ['45 deg down, then plumb']),
                      ((xs + 6, XSH_Z), 47, [f'controls {XSH_Z:g}" AFF,', 'hot at left'])):
         d3.leader(p, (xl, z), ls[0])
         for i, s in enumerate(ls[1:], 1):
             d3.text((xl + 0.5, z - 0.6 - 3.3 * i), s, 8, fill='#333')
-    d3.dim((0, 0), (ye, 0), (0, -8), fin(ye))
     d3.dim((ye, 0), (xs, 0), (0, -8), fin(xs - ye))
     d3.dim((xs, 0), (LN, 0), (0, -8), fin(LN - xs))
     d3.dim((0, 0), (0, XSH_Z), (-6, 0), fin(XSH_Z))

@@ -2703,11 +2703,15 @@ def test_overhead_shower_pipe():
     m = Model(design)
     pp = design.SHOWER_PIPE
     xa, xb = gf.pipe_ends(m)
-    assert xb - xa == pytest.approx(53.2, abs=0.1)
+    assert xb - xa == pytest.approx(53.6, abs=0.1)
     o = next(o for o in m.openings if o.id == 'SHWR-PIPE')
     s = sum(m.op_s['SHWR-PIPE']) / 2
     assert m.pt('NE', s, 0)[1] == pytest.approx(pp['y']) and m.pen_z(o) == pp['z']
     assert m.cmu_top('NE', s) >= pp['z'] + 4                           # wholly in block
+    u = next(u for pc in m.course_pieces('NE', pp['z'] - 4) for u in pc.units if u.s0 < s < u.s1)
+    mid = (u.b0 + u.b1) / 2
+    assert u.b0 + 1.25 <= s - 2 and s + 2 <= mid - 0.5                 # in one cell, no web cut
+    assert m.geo['NE']['L'] - s - 2 - design.INSUL_T - design.STUCCO_T >= 0.75    # off NT's stucco
     assert abs((xa + xb) / 2 - pp['head'][0]) < 0.5
     assert pp['z'] - pp['od'] / 2 - 2 >= 80
     L = gs.plumb_lines(m)
@@ -2738,7 +2742,7 @@ def test_outdoor_shower_shutoffs():
         assert b - a == pytest.approx(za - zb) and b > a and zb > zc and c == b
     mid = (f['ext']['H'][-1][0] + f['ext']['C'][-1][0]) / 2
     assert m.pt('NE', m.geo['NE']['L'] - mid, 0)[1] == pytest.approx(gs.plumb_points(m)[0]['xshower'][1])
-    assert mid == 28                                    # not moved: 24" S of the pipe
+    assert mid == 28                                    # not moved: 23-1/4" S of the pipe
     assert [n for n, _ in gs.SHEETS].index('P-103') == [n for n, _ in gs.SHEETS].index('P-102') + 1
 
 
