@@ -303,7 +303,7 @@ bath / bedroom wall **flush with the barn door's N jamb**, and the door hangs
 on the bedroom side. Do these (A-501):
 
 - (a) spray away from the door: since 2026-12-24 an overhead head in the
-  middle of the shower, straight down, about 21" from the shower edge, and a
+  middle of the shower, straight down, about 28" from the shower edge, and a
   hand shower beside the valve (before, on the N frame wall, aimed S);
 - (b) add a 34"–36" fixed glass panel on the shower edge;
 - (c) slope the polished bath floor 1/8"/ft back to the shower, with a 1/4"
@@ -622,6 +622,6 @@ UpCodes 2026-12-24; the set is on the 9th Ed., so the plumber verifies):
 - The 1/4" lip keeps drips off the grout joint; slope the pipe out so splash
   cannot run back to the box.
 
-**Water let out:** under 1 cup per valve (hot 0.77, cold 0.85), from 1/2" PEX
-at 0.92 gal per 100 ft over 5.2 ft and 5.8 ft. The earlier "1/2 cup" was low.
+**Water let out:** under 1 cup per valve (hot 0.65, cold 0.74), from 1/2" PEX
+at 0.92 gal per 100 ft over 4.4 ft and 5.0 ft. The earlier "1/2 cup" was low.
 The box catches drips and drain-down, not a burst.

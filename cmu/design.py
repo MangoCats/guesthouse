@@ -321,8 +321,8 @@ OPENINGS = [
     # appliance vents, centred behind the dryer (course 2) and the range
     # (course 10); size TBD
     # overhead shower pipe (SHOWER_PIPE): its sleeve through the NE block, in
-    # the course under the tie beam, 12" S of the notch corner (y 76)
-    Opening('SHWR-PIPE', 'NE', 'end', 12 - 2, 4, kind='penetration',
+    # the course under the tie beam, 4" S of the notch corner (y 84)
+    Opening('SHWR-PIPE', 'NE', 'end', 4 - 2, 4, kind='penetration',
             course=11, note='4" sleeve for the 3" overhead shower pipe', change='new'),
     Opening('DRYER-VENT', 'W', 'start', 128 - 3, 6, kind='penetration',
             course=2, note='centred behind the dryer; size TBD', change='new'),
@@ -594,9 +594,9 @@ KIT_DW_S, KIT_SINK_S, KIT_RANGE_S = 196.5, 231.0, 268.5   # W run s (centres)
 # Overhead shower pipe (Dec 24, owner): a 3" metal tube, plan E-W (square to the
 # NE block wall) from the bath / bedroom wall to NE, centred z AFF, mid-course
 # 11.  It carries the mixed line to a straight-down showerhead (centre x,
-# diameter), about the middle of the shower floor (its centroid: 233.5, 78.4),
-# and the H + C to the outdoor shower.
-SHOWER_PIPE = dict(y=76.0, z=84.0, od=3.0, head=(233.5, 10.0))
+# diameter), midway between the pipe's ends, and the H + C to the outdoor
+# shower.  Moved 8" N the same day (y 76 to 84).
+SHOWER_PIPE = dict(y=84.0, z=84.0, od=3.0, head=(234.5, 10.0))
 # Master bath sink (Dec 24, owner): Miuara 22" x 15" vitreous china pedestal
 # sink, from the maker's dimensioned photo.  Printed there: 22 x 15 x 33-1/4
 # (basin 6-1/2 over a 26-3/4 pedestal), 1-3/8" faucet hole, 1-5/8" drain,

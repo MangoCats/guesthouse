@@ -2148,8 +2148,8 @@ def write_shower_piping(m: Model, doc, sheet_of):
             'shower as receptor.']),
         ('OVERHEAD PIPE', [
             f'{pp["od"]:g}" metal tube, centre {fmt_fi(pp["z"])} AFF, square to the block wall. '
-            'EOR: tube, end fixings, block sleeve, about 300 lb hanging load. No pipe joints '
-            'inside; outdoor lines insulated.']),
+            'EOR: tube, end fixings, block sleeve, about 300 lb hanging load; '
+            'the sleeve is 4" from the notch\'s inside corner. No pipe joints inside; outdoor lines insulated.']),
         ('OUTDOOR RUN', [
             'On the stucco, 45 deg down, then plumb to the controls: copper or stainless (no PEX in '
             'sunlight), insulated, UV jacket, standoff clamps. Seal the sleeve, slope it out. '
@@ -2180,7 +2180,9 @@ def write_shower_piping(m: Model, doc, sheet_of):
     R(47.64, T1, 84, 91.25, **WOOD)
     tp = f['tp']
     R(18.1, 32.6, 40, 48, fill='#f6d7a7', stroke='#b07800', sw=0.6, extra=DASH)    # bath side
-    R(34.1, 41.8, 79.5, 88.5, fill='#f6d7a7', stroke='#b07800', sw=0.6, extra=DASH)
+    b0, b1 = next((a[1], b[0]) for a, b in zip(MB2_STUDS, MB2_STUDS[1:])
+                  if a[1] < tp['M'] < b[0])                    # the pipe's bay
+    R(b0, b1, 79.5, 88.5, fill='#f6d7a7', stroke='#b07800', sw=0.6, extra=DASH)
     zt = dict(zip('HRC', HBE_PIPE_Z))
     turn = j - DOOR_BAY
     for k_, o in (('H', 0.0), ('R', -PIPE_OFF), ('C', PIPE_OFF)):
@@ -2226,7 +2228,7 @@ def write_shower_piping(m: Model, doc, sheet_of):
             det.text((xr + 0.4, z - 0.5 - 3.3 * i), s, 8, fill='#333')
     for p, z, ls in (
             ((tp['M'], pp['z'] + 1.5), 98, ['overhead pipe', f'{fmt_fi(pp["z"])} AFF, blocking', 'on the bath side']),
-            ((turn, 66), 70, ['H, R, C down to', 'the slab, behind', 'the blocking']),
+            ((turn, 66), 70, ['H, R, C down to', 'the slab']),
             ((sv, 44), 44, ['shower valve,', 'bath side; mixed', 'lines purple']),
             ((sv - HAND_N, 46), 22, ['hand shower', 'outlet, bath', 'side'])):
         det.leader((X(p[0]), p[1]), (-3, z), ls[0], anchor='end')
