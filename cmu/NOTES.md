@@ -184,12 +184,14 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   barn door leaves bare. Plumber: stop-and-drain valves, tagged; lay the bay
   out with the hand shower and the grab-bar blocking behind it. Framer: keep
   that stud bay and the overhead pipe's bay clear (stud layout assumed).
-- Catch box under those shutoffs (P-103, owner 2026-12-24): 3/4" drain down the
-  same bay to a turned-down spout over the E end of the trench grate, mouth 6"
-  above FF. Plumber / AHJ: accept the shower as the receptor (FBC-P ch. 8
-  neither names nor bars it) and check the sections against the 9th Ed.
-  Waterproofer: sealed collar where the stub passes the wall membrane, 8" AFF,
-  above the liner. Why low but above the grate: notes/plumbing.md.
+- Catch box under those shutoffs (P-103, owner 2026-12-24): 3/4" drain, sloped
+  out, to a flat outlet 1/4" proud of the shower tile, 28" AFF: just under the
+  grab bar (its lower end is at 36") and the 30"-40" blocking, in line with
+  the trench grate. Plumber / AHJ: accept the shower as the receptor (FBC-P
+  ch. 8 neither names nor bars it) and check the sections against the 9th Ed.
+  Framer: 1-1/4" hole if the full-height corner blocking runs past it.
+  Waterproofer: collar in the wall membrane, sealant at the tile. Reasons:
+  notes/plumbing.md.
 - Outdoor shower stays where it is (owner, 2026-12-24), 16" S of the pipe: its
   lines run 45 deg down the stucco, then plumb to the controls (44" above FF,
   so about 48" above a landing 4" below FF). Fixture still to be chosen.

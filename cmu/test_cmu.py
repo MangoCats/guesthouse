@@ -2604,9 +2604,10 @@ def test_outdoor_shower_shutoffs():
 
 def test_catch_box_drain():
     """P-103 detail 5: the shutoffs' catch box fits the access bay with an air
-    gap under both drain tubes; its spout lands on the trench grate, its mouth
-    twice the pipe's bore or more above FF (where the curbless shower
-    overflows), its stub above the liner; under 1 cup per valve."""
+    gap under both drain tubes; its flat outlet is in line with the trench,
+    under the bar blocking (30" AFF) and the vertical bar, with fall from the
+    box, far more than twice its bore above FF (where the curbless shower
+    overflows); under 1 cup per valve."""
     import gen_sheets as gs
     m = Model(design)
     t0, t1, z0, rim = gs.XS_BOX
@@ -2617,8 +2618,8 @@ def test_catch_box_drain():
     x0, y0, x1, y1 = gs.gf.trench_box(next(f for f in design.FIXTURES
                                            if f['kind'] == 'shower')['trench'])
     r = gs.XS_SPOUT['od'] / 2
-    assert x0 + r < p[0] < x1 - r and y0 + r < p[1] < y1 - r
-    assert gs.XS_SPOUT['mouth'] >= 2 * 0.75
-    assert gs.XS_SPOUT['z'] - r > 6.0                      # above a 6" liner turn-up
-    assert z0 - gs.XS_SPOUT['z'] + gs.XS_SPOUT['out'] + 6 < 54             # no trap needed
+    assert y0 + r < p[1] < y1 - r and 0 <= p[0] - x1 < 1.0     # on the wall at the grate's E end
+    z = gs.XS_SPOUT['z']
+    assert z + r < 30 and z - r >= 2 * 0.75 and z0 - z > 6
+    assert 0 < gs.XS_SPOUT['proud'] <= 0.5
     assert all(0.7 < c < 1.0 for c in gs.drain_cups(m).values())

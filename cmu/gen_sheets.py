@@ -1240,6 +1240,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
     # 1: leg 2 bath face (looking E): N end at left
     tlet = m.pt('S2', d.MB_TOILET_S, m.t_in)
     ps = (MB_FACE_Y - d.SHOWER_PIPE['y']) / -d._L2U[1]    # overhead pipe, from the N wall face
+    so = spout_point()[0] - (shower_valve()[0] - shower_valve()[1])   # catch box outlet
     sv = shower_valve()[1]                       # valve centre from the N wall face
     t_from_s2 = L2 - 18 - mb.t / 2 * 0          # toilet centreline 18" from leg 2 face
     items = [
@@ -1255,6 +1256,8 @@ def write_grab_bars(m: Model, doc, sheet_of):
         ('fix', ps - 1.75, ps + 1.75, 82.5, 85.5, ''), ('text', ps - 4, 90, 'overhead pipe'),
         ('block', sv - 10, sv + 10, 40, 48, ''),     # valve backing
         ('fix', sv - 7, sv + 7, 41, 48, 'valve'),
+        ('fix', so - 0.6, so + 0.6, XS_SPOUT['z'] - 0.6, XS_SPOUT['z'] + 0.6, ''),
+        ('text', so + 18, 23, 'shutoff drain, 28" (P-103)'),
     ]
     elev_wall(det, 0, L2, H, '1  MB: BATH / CLOSET WALL, looking E',
               items, 'N (shower) at left; S2 at right')
@@ -1917,8 +1920,8 @@ XSH_Z = 44.0                                       # outdoor controls AFF
 XSH_CC = 8.0                                       # their inlets, centre to centre
 XS_BOX = (2.75, 9.75, 38.5, 41.25)                 # catch box t0, t1, bottom, rim
 XS_PORT_Z = 42.9                                   # mouths of both drain tubes
-XS_SPOUT = dict(z=8.0, mouth=6.0, out=1.5, od=1.05)     # its 3/4" drain's spout: stub centre
-                                                   # and mouth AFF, off the bath face
+XS_SPOUT = dict(z=28.0, proud=0.25, od=1.05)       # its 3/4" drain's flat outlet: centre AFF, under
+                                                   # the 30"-40" bar blocking; past the tile
 MB2_STUDS = ((-1.4, 0.1), (0.6, 2.1), (16.6, 18.1), (32.6, 34.1), (46.14, 47.64))
 
 
@@ -1944,11 +1947,12 @@ def shower_piping(m: Model):
 
 
 def spout_point():
-    """(t, plan point) of the catch box spout: over the middle of the trench's
-    width, XS_SPOUT['out'] off the bath face of P-MB-N leg 2."""
+    """(t, plan point) of the catch box outlet on the bath face of P-MB-N
+    leg 2, in line with the middle of the trench: water runs down the tile
+    to the grate's E end."""
     sh = next(f for f in d.FIXTURES if f['kind'] == 'shower')
     _x0, y0, _x1, y1 = gf.trench_box(sh['trench'])
-    n = d.T6 / 2 + XS_SPOUT['out']
+    n = d.T6 / 2
     t = ((y0 + y1) / 2 - d.MB_CORNER[1] - n * MB_NB[1]) / d._L2U[1]
     return t, add(add(d.MB_CORNER, d._L2U, t), MB_NB, n)
 
@@ -1982,9 +1986,9 @@ def write_shower_piping(m: Model, doc, sheet_of):
         ('CATCH BOX + DRAIN', [
             'Open-top box under the valves, also catches drips (not a burst). Each port has its '
             'own tube, ending 1-1/2" above the rim: air gap; hot and cold stay apart.',
-            f'3/4" drain, no trap, to a turned-down spout, mouth {XS_SPOUT["mouth"]:g}" above FF over the '
-            'trench grate (detail 5). Not below the grate: that has no air gap, cuts the '
-            'liner and hides a leak.',
+            f'3/4" drain, no trap, sloped out to a flat outlet {fin(XS_SPOUT["proud"])} proud of the tile, '
+            f'{XS_SPOUT["z"]:g}" AFF: under the grab bar and its blocking, in line with the trench grate '
+            '(detail 5). Collar in the wall membrane, sealant at the tile.',
             'FBC-P 802.1.3, 802.3.1 (2023 text; verify 9th Ed.). Plumber / AHJ to accept the '
             'shower as receptor.']),
         ('OVERHEAD PIPE', [
@@ -2060,7 +2064,7 @@ def write_shower_piping(m: Model, doc, sheet_of):
             ((xm, XS_Z['H']), 48, [f'HOT shutoff {XS_Z["H"]:g}" AFF']),
             ((xm, XS_Z['C']), 39, [f'COLD shutoff {XS_Z["C"]:g}" AFF']),
             ((lt0, 27), 30, ['barn door leaf, open', f'(dash-dot); {fin(lt0 - bed0)} of', 'wall left bare']),
-            ((ts, 16), 12, ['catch box, 3/4" drain to', 'above the trench (5)'])
+            ((ts, 33), 17, ['catch box, 3/4" drain to', 'the shower face (5)'])
             ):
         det.leader((X(p[0]), p[1]), (xr, z), ls[0])
         for i, s in enumerate(ls[1:], 1):
@@ -2192,7 +2196,7 @@ def write_shower_piping(m: Model, doc, sheet_of):
     d5 = Det(12, Q=10)
     h = d.T6 / 2
     ge = shower_facts(m)['grate'][1]                       # grate below FF at this end
-    bx, sp = h - 3.6, XS_SPOUT                             # drain line off the wall centre
+    bx, sp = h - 3.0, XS_SPOUT                             # drain line off the wall centre
     d5.rect(-h, -4, 10, 0, fill='#d8d8d8', stroke='#555', sw=0.7)
     d5.rect(-13, -4, -h, -ge, fill='#9aa3ab', stroke='#000', sw=0.8)
     d5.line([(-13, -ge), (-h, -ge)], sw=2.2)
@@ -2209,20 +2213,22 @@ def write_shower_piping(m: Model, doc, sheet_of):
         d5.out.append(f'<circle cx="{(h - 2.0) * 10:.1f}" cy="{-XS_Z[k_] * 10:.1f}" r="8" fill="#fff" '
                       f'stroke="{COL[k_]}" stroke-width="2"/>')
     d5.rect(h - 4.0, XS_BOX[2], h - 0.6, XS_BOX[3], fill='#e8f1ee', stroke=C_DWV, sw=1.4)
-    xo = -h - sp['out']
-    d5.line([(bx, XS_BOX[2]), (bx, sp['z'] + 0.4), (xo, sp['z']), (xo, sp['mouth'])], stroke=C_DWV,
+    xo = -h - sp['proud']
+    d5.line([(bx, XS_BOX[2]), (bx, sp['z'] + 0.3), (xo, sp['z'])], stroke=C_DWV,
             sw=4.5, extra='stroke-linejoin="round"')
-    d5.line([(xo, sp['mouth'] - 0.5), (xo, -ge)], stroke=C_DWV, sw=1.0, extra='stroke-dasharray="3 3"')
+    d5.line([(xo - 0.15, sp['z'] - 0.6), (xo - 0.15, -ge)], stroke=C_DWV, sw=1.0,
+            extra='stroke-dasharray="3 3"')
+    d5.rect(xo - 1.6, 36, xo - 0.35, 57, fill='#3d4b5c', stroke='none')            # vertical bar
     d5.line([(-h - 0.12, -ge), (-h - 0.12, 3)], stroke='#c0392b', sw=2.4)       # liner turn-up
-    d5.dim((-10.5, 0), (-10.5, sp['mouth']), (-0.001, 0), f'{sp["mouth"]:g}"')
+    d5.dim((-10.5, 0), (-10.5, sp['z']), (-0.001, 0), fmt_fi(sp['z']))
     d5.line([(-13, 0), (-h, 0)], stroke='#0b5d3b', sw=0.6, extra='stroke-dasharray="5 3"')
-    d5.text((-8.5, 34), 'BATH', 8, anchor='middle', fill='#555')
+    d5.text((-10.5, 45), 'BATH', 8, anchor='middle', fill='#555')
     for p, z_, ls in (((h - 2.0, 47), 52, ['valves, access door']),
                       ((h - 1.5, 40), 42, ['catch box']),
-                      ((-h + 1.2, 36), 34, ['bar blocking']),
-                      ((bx, 22), 25, ['3/4" drain']),
-                      ((-h, sp['z']), 16, ['sealed pipe collar in', 'the wall membrane']),
-                      ((-h - 0.12, 2.6), 7, ['liner stops below it'])):
+                      ((-h + 1.2, 36), 35, ['bar blocking']),
+                      ((-0.5, sp['z'] + 0.15), 27, ['3/4" drain, under the', 'blocking, sloped out']),
+                      ((-h, sp['z'] - 0.4), 18, ['collar in the membrane;', 'flat end, 1/4" proud']),
+                      ((-h - 0.12, 2.6), 7, ['liner'])):
         d5.leader(p, (h + 5, z_), ls[0])
         for i, s_t in enumerate(ls[1:], 1):
             d5.text((h + 5.4, z_ - 0.5 - 2.5 * i), s_t, 8, fill='#333')

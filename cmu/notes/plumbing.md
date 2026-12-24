@@ -586,14 +586,16 @@ is at the wall's far (north) end.
 
 ## Shutoff catch box: where its drain ends
 *From: owner question, 2026-12-24 (P-103 detail 5)*
-**Low, but above the grate:** a turned-down spout, mouth 6" above FF, stub
-centre 8" AFF.
+**High, flat end (owner's choice, 2026-12-24):** 28" AFF, 1/4" proud of the
+tile, just under the grab bar. The first pick was a turned-down spout 6" above
+the floor. The owner prefers a rare splash when the lines are drained over an
+outlet that every shower splashes, and nothing in ch. 8 stands against it.
 
 | End point | Verdict |
 |---|---|
 | Below the grate | No. It is an air break, not an air gap: the outlet sits below the level the shower overflows at. The pipe would pass through the liner, soap scum and drain backup can reach it, and a weeping valve goes unseen |
-| Low, above the grate | **Yes.** Air gap, hole above the liner, little splash, drips in view |
-| High on the wall | Air gap too, but gains nothing: more splash, a pipe at body height, and 30"-40" AFF is grab-bar blocking |
+| Low, above the grate | Allowed. Least splash in use, but the pipe and its wall seal sit where every shower wets them |
+| **High, under the grab bar** | **As drawn.** The largest air gap; wall seal out of the wettest zone; nothing sticks out to catch a foot or a wheelchair. The water runs down the tile to the E end of the grate |
 
 What it rests on (Florida Building Code, Plumbing, 2023 8th Ed., read on
 UpCodes 2026-12-24; the set is on the 9th Ed., so the plumber verifies):
@@ -602,19 +604,23 @@ UpCodes 2026-12-24; the set is on the 9th Ed., so the plumber verifies):
   drain port is not named; it is treated the same way here.
 - 802.3.1: the gap is at least twice the pipe's effective opening, measured to
   the receptor's flood level rim: 1-1/2" for a 3/4" pipe. A curbless shower
-  overflows at its edge, FF 0, **not at the grate**. 6" is well over.
+  overflows at its edge, FF 0, **not at the grate**. 28" is well over.
 - 802.3: a trap is needed only over 30" horizontal or 54" total. This run is
-  about 3 ft, so none.
+  about 16", so none.
 - 802.4: a receptor may not be in a concealed space. The catch box is a drip
   box behind an access door, with no direct drain connection; AHJ to agree.
+- 802.4.1: receptors are to be installed to prevent splashing or flooding. Under
+  1 cup per valve running down a shower wall should satisfy that; AHJ to agree.
 - Whether a shower may be a waste receptor: ch. 8 does not say. AHJ to accept.
 - The drain tubes end 1-1/2" above the box rim: twice a 1/2" opening, plus
   margin for the wall beside it (the air gap table itself was not legible in
   the source; verify).
 - The liner turns up at least 2" above the finished threshold and is not
   pierced lower than 1" above it (from a summary of section 421, not read word
-  for word). On A-501 the liner stops 2"+ above FF; one published curbless
-  practice runs it 6" up, which the 8" stub also clears.
+  for word). The outlet is far above it; it still needs a collar in the wall
+  membrane, which runs to 72".
+- The 1/4" lip keeps drips off the grout joint; slope the pipe out so splash
+  cannot run back to the box.
 
 **Water let out:** under 1 cup per valve (hot 0.77, cold 0.85), from 1/2" PEX
 at 0.92 gal per 100 ft over 5.2 ft and 5.8 ft. The earlier "1/2 cup" was low.
