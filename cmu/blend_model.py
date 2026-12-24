@@ -666,9 +666,10 @@ def partitions(sc, open_deg):
         for nm, mat, n0, n1 in (('studs', 'stud', ply - h, h - ply), ('plywood L', 'plywood', -h, ply - h),
                                 ('plywood R', 'plywood', h - ply, h)):
             me = Mesh()
+            hs = holes + ([(*p.panel, 0.0, p.panel_h)] if p.panel and nm != 'plywood R' else [])
             for b in bands[p.id]:
                 me.join(extrude(b, n0, n1, lambda s: [(0.0, TOP)], plane=m.tie_top,
-                                holes=[(a, c, z0, z1) for a, c, z0, z1 in holes
+                                holes=[(a, c, z0, z1) for a, c, z0, z1 in hs
                                        if b.s0 < (a + c) / 2 < b.s1]))
             sc.add(f'{p.id} {nm}', P_, mat, me, note=p.note,
                    bearing=p.id in design.BEARING_WALLS)

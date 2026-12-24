@@ -433,7 +433,7 @@ SHEETS = [                                            # (no, title) in set order
     ('A-205', 'West elevation'),
     ('A-401', 'Grab-bar blocking: bath wall elevations, blocking + backing'),
     ('A-501', 'Curbless shower: polished concrete floor, liner, trench drain'),
-    ('A-601', 'Window and door schedule'),
+    ('A-601', 'Window and door schedule, water heater access panel'),
     ('P-101', 'Plumbing: water supply, cold / hot, hot-water recirculation'),
     ('P-102', 'Plumbing: drain, waste + vent, cleanouts, building sewer'),
     ('P-103', 'Plumbing: shower piping elevations, outdoor shower shutoffs'),
@@ -667,7 +667,8 @@ def schedule_rows(m: Model):
 
 def write_schedule(m: Model, doc, sheet_of):
     sh = new_sheet(doc, fields('A-601', sheet_of, 'WINDOW + DOOR SCHEDULE',
-                               'Direct-to-masonry impact units', scale='1:48 (elevations)'),
+                               'Impact units; water heater panel',
+                               scale='As noted'),
                    notes=[
         ('PRODUCT BASIS', [
             'Windows: Pella Impervia (fiberglass) impact / Hurricane Shield Series, '
@@ -767,12 +768,103 @@ def write_schedule(m: Model, doc, sheet_of):
     assert not rest, rest
     r = fitz.Rect(dr.x0 + g, ry + 150 * U, dr.x1 - g, dr.y1 - 40 * U)
     out = {}
-    place_svg(page, det.svg(), r, k=det.k, align='top', out=out)
+    place_svg(page, det.svg(), r, k=det.k, align='top', out=out, halign='left')
     pen.text((r.x0, out['rect'].y1 + 16 * U),
-             'UNIT ELEVATIONS, seen from outside (frame RO; dashed: hinge side of the '
-             'operating sash / leaf)', 10, 'tbb')
-    pen.text((r.x0, out['rect'].y1 + 28 * U), '1:48 on ANSI C', 8)
+             'UNIT ELEVATIONS, seen from outside', 10, 'tbb')
+    pen.text((r.x0, out['rect'].y1 + 28 * U), '1:48 on ANSI C. Frame RO; dashed: hinge side of '
+             'the operating sash / leaf', 8)
+    rr = fitz.Rect(out['rect'].x1 + 16 * U, ry + 126 * U, dr.x1 - 8 * U, dr.y1 - 6 * U)
+    place_det(sh, wh_panel_det(m), rr, 'WATER HEATER ACCESS PANEL (P-WH)',
+              '1:24 on ANSI C (1/2" = 1\'-0")', align='top')
     return sh
+
+
+def wh_panel_facts():
+    """The access opening in P-WH (plan x), the heater's front and the 30" x 30"
+    working space in front of it: dict of plan inches."""
+    p = gf.part_by_id('P-WH')
+    wh = next(f for f in d.FIXTURES if f['kind'] == 'wh')
+    cx, front = wh['at'][1], wh['at'][2] - wh['d'] / 2
+    x0, x1 = (p.pts[0][0] + s for s in p.panel)
+    return dict(open=(x0, x1), front=front, cx=cx, heater=wh,
+                y=(p.pts[0][1] - p.t / 2, p.pts[0][1] + p.t / 2),
+                space=(cx - d.WH_SPACE / 2, front - d.WH_SPACE, cx + d.WH_SPACE / 2, front),
+                range_n=d.KIT_RANGE_S + d.RANGE['w'] / 2)
+
+
+def wh_panel_det(m: Model):
+    """Det: P-WH from the kitchen with the panel off (above), and the plan with
+    the working space (below), W at left in both."""
+    f = wh_panel_facts()
+    det = Det(24, Q=10)
+    X0, X1 = d.W_IN, d.WH_E_IN                        # block faces
+    (a, b), H = f['open'], d.WH_PANEL_H
+    WOOD, EDGE, dash = '#f3e3c3', '#8e5a2b', 'stroke-dasharray="6 4"'
+    tx = X1 + 13.0
+    # elevation, z up from 0
+    Z = 98.0
+    det.rect(X0 - 7.625, -3, X1 + 7.625, 0, fill='#d9d9d9', stroke='#555', sw=0.6)     # slab
+    for x0, x1 in ((X0 - 7.625, X0), (X1, X1 + 7.625)):
+        det.rect(x0, 0, x1, Z, fill='#e4e4e4', stroke='#555', sw=0.6)
+    for x0, x1 in ((X0, a), (b, X1)):
+        det.rect(x0, 0, x1, H, fill=WOOD, stroke=EDGE, sw=0.8)
+    det.rect(X0, H, X1, H + 1.5, fill=WOOD, stroke=EDGE, sw=0.8)
+    for x in (X0, (X0 + X1) / 2 - 0.75, X1 - 1.5):
+        det.rect(x, H + 1.5, x + 1.5, Z, fill=WOOD, stroke=EDGE, sw=0.6)
+    e = d.INT_SKIM + 0.125
+    det.rect(X0 + e, 0.25, X1 - e, H + 0.75, stroke='#a05a00', sw=1.4, extra=dash)
+    det.dim((a, 0), (b, 0), (0, 40), fin(b - a))
+    det.text(((a + b) / 2, 34), 'clear opening', 8, anchor='middle', fill='#0b5d3b')
+    det.dim((X0, 0), (X0, H), (-11, 0), fmt_fi(H))
+    for p, z, lines in (
+            ((X1 - 3, 92), 95, ['pipes (P-101) cross the wall above', 'the header only']),
+            ((30, H + 0.75), 81, ['2x6 header, flat, on the jambs']),
+            ((X1 - e, 66), 69, ['1/2" plywood panel (dashed), kitchen', 'side only: one piece, screwed to the',
+                                'jambs + header, not glued or caulked;', '1x4 stiffeners on its back']),
+            (((b + X1) / 2, 40), 41, ['jamb each side: 5/4 x 6 (1" net)', 'board anchored to the bare block,',
+                                      'no skim behind it; 2x studs would', 'leave under 30"']),
+            ((b - 5, 0), 10, ['NO SILL PLATE: slab and floor finish', 'run through level'])):
+        det.leader(p, (tx, z), lines[0])
+        for i, t_ in enumerate(lines[1:]):
+            det.text((tx + 1.0, z - 4.6 * (i + 1) - 1.2), t_, 8, fill='#333')
+    det.text((X0 - 7.6, Z + 3), 'FROM THE KITCHEN, PANEL OFF', 8, weight='bold')
+    # plan, y shifted under the elevation
+    top = 357.0
+    o = -14.0 - top
+    Y = lambda y: y + o
+    w0, w1 = f['y']
+    r1 = f['range_n']
+    lo = r1 - 5.0
+    det.rect(X0 - 7.625, Y(lo), X0, Y(top), fill='#e4e4e4', stroke='#555', sw=0.6)
+    det.poly([(X1, Y(w0 + d.INT_SKIM)), (X1 + 7.625, Y(w0 + d.INT_SKIM)), (X1 + 7.625, Y(344)), (X1, Y(344))],
+             fill='#e4e4e4', stroke='#555', sw=0.6)
+    for x0, x1 in ((X0, a), (b, X1)):
+        det.rect(x0, Y(w0 + d.PLY_T), x1, Y(w1), fill=WOOD, stroke=EDGE, sw=0.8)
+    det.rect(X0 + e, Y(w0), X1 - e, Y(w0 + d.PLY_T), fill='#d9b779', stroke='#a05a00', sw=0.6)
+    det.rect(X0 + 0.25, Y(lo), X0 + 0.25 + d.RANGE['d'], Y(r1), fill='#fff', stroke='#555', sw=0.9)
+    det.text((X0 + 13, Y(lo + 1.2)), 'RANGE', 8, anchor='middle', fill='#555')
+    sx0, sy0, sx1, sy1 = f['space']
+    det.rect(sx0, Y(sy0), sx1, Y(sy1), fill='#e8f3ea', stroke='#2e7d32', sw=1.2, extra=dash)
+    det.rect(X0 + e, Y(w0), X1 - e, Y(w0 + d.PLY_T), fill='none', stroke='#a05a00', sw=1.0, extra=dash)
+    R = f['heater']['w'] / 2
+    cy = f['front'] + R
+    det.poly([(f['cx'] + R * math.cos(math.pi * i / 24), Y(cy + R * math.sin(math.pi * i / 24)))
+              for i in range(48)], fill='#fff', stroke='#000', sw=1.0)
+    det.text((f['cx'], Y(cy) - 1.5), f'WH {fin(2 * R)}', 8, anchor='middle')
+    det.text((f['cx'], Y(sy0 + 9)), f'{d.WH_SPACE:g}" x {d.WH_SPACE:g}"', 8, anchor='middle', weight='bold', fill='#2e7d32')
+    det.text((f['cx'], Y(sy0 + 4.2)), 'working space', 8, anchor='middle', fill='#2e7d32')
+    det.dim((X0, Y(r1)), (X0, Y(f['front'])), (-11, 0), fin(f['front'] - r1))
+    for p, z, lines in (
+            ((f['cx'] + 6, Y(f['front'] + 1.8)), Y(350), ['heater: controls face the kitchen;', 'choose 22" dia. or less, or re-check']),
+            ((X1, Y(332)), Y(338), ['disconnect flush in the block (E-101)']),
+            ((X1 - 6, Y(w0 + 0.25)), Y(327), ['panel, off for service; heater side of', 'the opening has no skin']),
+            ((sx1, Y(311)), Y(314), ['level floor, 30" deep from the', "heater's front; the SS table stands", 'here (not fixed) and is lifted out',
+                                     'first. AHJ TO ACCEPT the space', 'through the wall opening'])):
+        det.leader(p, (tx, z), lines[0])
+        for i, t_ in enumerate(lines[1:]):
+            det.text((tx + 1.0, z - 4.6 * (i + 1) - 1.2), t_, 8, fill='#333')
+    det.text((X0 - 7.6, Y(top) + 3), 'PLAN', 8, weight='bold')
+    return det
 
 
 # ==========================================================================
@@ -1323,7 +1415,7 @@ def write_doors(m: Model, doc, sheet_of):
             f'D1: jambs poured inside the MO leave a {fin(b - a)} frame RO, '
             f'{fin(a - m.mo_s["D1"][0])} in from its W edge.']),
         ('RELATED', [
-            'Exterior door units, heights and lintels: A-601. Room dimensions: A-101. '
+            'Exterior door units, heights and lintels, water heater access panel: A-601. Room dimensions: A-101. '
             'Barn door wall elevation: A-401.',
             'D5: the E edge of its RO lines up with the front of the half bath toilet.',
             'Interior opening heights are not set here: take them from the units chosen.'])])
@@ -1788,7 +1880,7 @@ def write_plumbing(m: Model, doc, sheet_of):
             'or timer control (FBC-EC R403.5.1.1); insulate (R403.5.3).']),
         ('WH + FIXTURES', [
             'Electric WH (5-7, E-101): inlet shutoff, T&P to outside, expansion tank, '
-            'pan; access panel. Pressure-balance shower valve; hammer arrestors at '
+            'pan; access panel A-601. Pressure-balance shower valve; hammer arrestors at '
             'washer + DW; vacuum breakers at hose bibbs.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     rows = [(f, h, c, b, f'{w:g}' if w else '-') for f, h, c, b, w in PLUMB_FIXTURES]
@@ -2825,7 +2917,7 @@ def _mb_leg2_s(t):
 # panel circuits: (ckt, load, V, breaker, protection)
 CIRCUITS = [
     ('1-3', 'Range', '240 V', '50 A 2P', 'GFCI'),
-    ('5-7', 'Water heater (hardwired)', '240 V', '30 A 2P', 'disconnect'),
+    ('5-7', 'Water heater (hardwired)', '240 V', '30 A 2P', 'disc., WH room'),
     ('9-11', 'Dryer', '240 V', '30 A 2P', 'GFCI'),
     ('13-15', 'ODU-1 (bedroom)', '240 V', 'per maker', 'disc.'),
     ('17-19', 'ODU-2 (living)', '240 V', 'per maker', 'disc.'),
@@ -2931,7 +3023,7 @@ MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     (('run', 'BD', d.MB_LAV_S + 17), '14', ''),
     (('ext', 'N', 152 - 6, 3), '26', ''),
     (('ext', 'OE', 8, 3), '26', ''),
-    (('part', 'P-WH', 30, 'L'), '5-7', '240'),
+    (('run', 'WR', 12), '5-7', '240'),       # flush in the block: P-WH is the access panel
 ]
 # smoke / CO alarms (E-103), all wall-mounted high (top 4"-12" below the
 # ceiling, within 36" of its high side): bedroom and office on their frame

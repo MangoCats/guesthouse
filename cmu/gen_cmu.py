@@ -1045,7 +1045,7 @@ def partition_subs(p):
                 f = (s - cum[i]) / max(cum[i + 1] - cum[i], 1e-9)
                 return (a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1]))
     cuts = [0.0]
-    for d0, d1 in sorted(p.doors):
+    for d0, d1 in sorted(p.doors + ([p.panel] if p.panel else [])):
         cuts += [d0, d1]
     cuts.append(cum[-1])
     out = []
@@ -1096,6 +1096,17 @@ def partition_polys():
     return polys
 
 
+def panel_poly(p):
+    """Plan outline of a partition's removable panel: the skin on side R."""
+    (x0, y0), (x1, y1) = p.pts[0], p.pts[-1]
+    L = math.dist(p.pts[0], p.pts[-1])
+    u = ((x1 - x0) / L, (y1 - y0) / L)
+    n = (u[1], -u[0])
+    a, b = (add(p.pts[0], u, s) for s in p.panel)
+    h = p.t / 2
+    return [add(a, n, h - design.PLY_T), add(b, n, h - design.PLY_T), add(b, n, h), add(a, n, h)]
+
+
 def draw_partition(v: Svg, p):
     pts = p.pts
     segs = list(zip(pts[:-1], pts[1:]))
@@ -1110,7 +1121,7 @@ def draw_partition(v: Svg, p):
                 return (a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1]))
 
     cuts = [0.0]
-    for d0, d1 in sorted(p.doors):
+    for d0, d1 in sorted(p.doors + ([p.panel] if p.panel else [])):
         cuts += [d0, d1]
     cuts.append(cum[-1])
     style = {'removed': ('#d33', 'stroke-dasharray="6 4"'),
@@ -1142,6 +1153,12 @@ def draw_partition(v: Svg, p):
         a, b = at(d0), at(d1)
         v.pline([a, b], stroke='#999', sw=0.5, extra='stroke-dasharray="3 3"' + (
             ' opacity="0.25"' if getattr(v, 'part_tone', None) else ''))
+    if p.panel:                                   # removable skin on side R, open behind it
+        poly = panel_poly(p)
+        if getattr(v, 'part_tone', None):
+            v.poly(poly, fill=v.part_tone, stroke='none', extra='opacity="0.6"')
+        else:
+            v.poly(poly, fill=C_PLY, stroke='#555', sw=0.6)
     if p.status == 'removed':
         v.text(at(cum[-1] / 2), f'REMOVED: {p.note}', size=8, fill=style[0],
                rot=upright(math.degrees(math.atan2(pts[-1][1] - pts[0][1],

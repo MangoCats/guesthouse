@@ -40,33 +40,35 @@ site plan. If it fails, the AHJ may ask for an extension or a turnaround.
 ### Water heater access
 The water heater is reached through a removable panel in the wall between
 the WH enclosure and the kitchen (P-WH). The panel is the plywood skin,
-screwed (not glued) to the studs. Ordinary tools take it off. This is
+screwed (not glued) to the framing. Ordinary tools take it off. This is
 acceptable under M1305.1 because the panel is not "permanent construction".
 
-That section also asks for three things, and the current kitchen layout
-blocks all three:
+That section also asks for three things, and the kitchen makes all three tight:
 
 - the opening must be large enough to remove the heater (22" diameter
-  drawn: a clear panel about 24" wide, floor to the heater's top);
+  drawn);
 - a level 30" x 30" working space in front of the controls;
 - no other appliance or construction in the way.
 
-**Reopened (2026-12-24): working space.** With the kitchen as the owner laid it
+**Drawn 2026-12-24 (71): a 30" opening (A-601 detail), AHJ to accept.** With the kitchen as the owner laid it
 out on 2026-12-24, 22-5/8" is left between the range and the WH wall. The range
 does not count as movable: FBC-P 502.5 (9th Ed.) wants access without removing
 "other appliances", with no exception for ones on a cord (FBC-R M1305.1: same
 rule in the model code; Florida text to be checked). But the 30" x 30" is
 measured in front of the heater's control side, not from the wall. The heater's
 front is 35-1/2" from the range, so the space fits if it may run through the
-wall: then the panel has to open a full 30" clear (24" now), to the floor with
-no sill plate left in the way, controls facing the kitchen. AHJ to accept.
+wall. The opening is 30-3/4" clear and 7'-0" high, to the floor, no sill plate,
+controls facing the kitchen. Each jamb is a 5/4 board (1" net) on the bare block:
+2x studs would leave 29-3/4". Skin on the kitchen side only. The pipes cross above
+the header. The disconnect moved off P-WH to a flush box in the WR block wall
+(corner block: mason / EOR to pick a cell with no bar). A heater wider than 22"
+uses up the 5-1/2" spare before the range.
 
 Otherwise as settled 2026-12-19 (2): the last piece of the W run, in front of the
 WH wall, is a freestanding stainless work table: 30" deep x 22" wide, with an
 undershelf and a 4" backsplash (made to width).
 The range stops at y 297.5. To service the heater, lift the table
-out, then unscrew the panel. That leaves the full 32" wall clear
-(floor: see above). The table is movable furniture, not permanent construction. The inspector may want to see that it is
+out, then unscrew the panel. The table is movable furniture, not permanent construction. The inspector may want to see that it is
 not fastened down.
 
 Also route the T&P discharge and a drain pan (P2801.6) out of the bulb. A

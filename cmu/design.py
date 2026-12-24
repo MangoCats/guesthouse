@@ -427,6 +427,13 @@ _lam = (KIT_Y + T6 / 2 - (LV_P0[1] + LV_U[0] * T6 / 2)) / LV_U[1]
 KIT_E = LV_P0[0] - LV_U[1] * T6 / 2 + LV_U[0] * _lam
 # master bath stub: bath face flush with the NE wall's skim face (x 208)
 MB_X = NE_IN + INT_SKIM - T6 / 2
+# Water heater access (Dec 24, owner): the opening in P-WH is >= 30" clear, to the
+# floor, no sill plate, so the 30" x 30" working space in front of the heater runs
+# through the wall.  1" net jamb boards on the bare block: 2x studs leave 29-3/4".
+WH_E_IN = 48.0 - WALL_T       # inside block face of WR (x)
+WH_JAMB = 1.0                 # 5/4 board
+WH_PANEL_H = 84.0             # underside of the header
+WH_SPACE = 30.0               # working space, square (M1305.1, FBC-P 502.5)
 # Partitions butting another partition end on its finish (plywood) face.
 PARTITIONS = [
     Partition('P-OFF-N', [(W_IN, 106.75), (HALL_X - T6 / 2, 106.75)], T6,
@@ -461,11 +468,14 @@ PARTITIONS = [
                    'doors centered'),
     # studs inset so the kitchen plywood face is flush with the N wall's
     # skim-coat face (y N_IN - INT_SKIM)
-    Partition('P-WH', [(W_IN, N_IN - INT_SKIM + T6 / 2), (40, N_IN - INT_SKIM + T6 / 2)],
+    Partition('P-WH', [(W_IN, N_IN - INT_SKIM + T6 / 2),
+                       (WH_E_IN, N_IN - INT_SKIM + T6 / 2)],
               T6, status='changed',
               note='WH enclosure: square end against the new block return WR; '
                    '2x6, kitchen plywood face flush with the N wall skim face; '
-                   'removable plywood panel for WH access (kitchen side)'),
+                   'removable plywood panel for WH access (kitchen side), '
+                   'no sill plate (A-601)',
+              panel=(WH_JAMB, WH_E_IN - W_IN - WH_JAMB), panel_h=WH_PANEL_H),
     Partition('P-KIT-W', [(9.75, 152.5), (9.75, 320.5)], T4, status='removed',
               note='3.5" wall behind kitchen deleted: exposed pipes/conduit'),
 ]

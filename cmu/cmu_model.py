@@ -129,6 +129,8 @@ class Partition:
     doors: list = field(default_factory=list)   # [(s0, s1)] along polyline
     status: str = ''              # '' | 'changed' | 'removed' | 'question'
     note: str = ''
+    panel: tuple = ()            # (s0, s1): framed opening closed by a removable panel on side R
+    panel_h: float = 0.0         # its header's underside, AFF
 
 
 @dataclass

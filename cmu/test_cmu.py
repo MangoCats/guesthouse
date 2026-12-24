@@ -2731,6 +2731,30 @@ def test_kitchen_w_wall():
         assert len(n[K['url']]) >= 5 and n[K['url']] == n[design.HB_SINK['url']]
 
 
+def test_wh_access_panel():
+    """P-WH's removable panel opens >= 30" clear to the floor; the 30" x 30"
+    space from the heater's front fits through it, clear of the range; the
+    heater's disconnect is on the block, not on the panel; the plan skips the
+    studs there."""
+    import math
+    import gen_cmu
+    import gen_sheets as gs
+    m = Model(design)
+    f = gs.wh_panel_facts()
+    p = next(q for q in design.PARTITIONS if q.id == 'P-WH')
+    a, b = f['open']
+    assert b - a == pytest.approx(30.75) and p.panel_h == 84
+    assert p.pts[0][0] == design.W_IN and p.pts[-1][0] == pytest.approx(
+        m.geo['WR']['p0'][0] - design.WALL_T)
+    x0, y0, x1, y1 = f['space']
+    assert (x1 - x0, y1 - y0) == (30, 30)
+    assert a < x0 and x1 < b and f['range_n'] < y0 and y1 == f['front'] > f['y'][1]
+    assert f['heater']['w'] < b - a
+    subs = gen_cmu.partition_subs(p)
+    assert len(subs) == 2 and all(math.dist(*q) == pytest.approx(design.WH_JAMB) for q in subs)
+    assert [w for w, c, _k in gs.MEP_RECEPT if c == '5-7'] == [('run', 'WR', 12)]
+
+
 def test_overhead_shower_pipe():
     """The overhead pipe runs plan E-W (square to NE) in one block course
     under the tie beam; its head is midway between its ends and leaves
