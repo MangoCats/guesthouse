@@ -2426,8 +2426,9 @@ def test_x4_shower_clearance_sheet():
 
 def test_x1_bath_window_sightlines():
     """X-1: views from 1" inside each rough-opening edge of the master bath
-    window (blue S, red N, 25%); each wedge's sides graze the bath door
-    opening's jambs, and its far end is on the bedroom's walls."""
+    window (blue S, red N, 25%), at the glass; each wedge's sides graze the
+    bath door opening's jambs, or the window opening's own where that cuts
+    first (red, N side); its far end is on the bedroom's walls."""
     import gen_cmu
     import gen_furnish as gf
     m = Model(design)
@@ -2442,11 +2443,17 @@ def test_x1_bath_window_sightlines():
     for (edge, inset, _col), s in zip(gf.SIGHTLINES, (j0 + 1, j1 - 1)):
         assert inset == 1
         w = gf.sight_wedge(m, edge, inset)
-        o = m.pt('BD', s, m.t_in)
+        o = m.pt('BD', s, m.t / 2)                 # at the glass
         assert math.dist(w[0], o) < 1e-9
         # last point = N side (jamb d0), first = S side (jamb d1)
+        window = [m.pt('BD', j, m.t_in) for j in (j0, j1)]
+        cut = []
         for far, corners in ((w[-1], jambs[0]), (w[1], jambs[1])):
-            assert min(gen_cmu.seg_dist(c, o, far) for c in corners) < 0.01
+            by = [min(gen_cmu.seg_dist(c, o, far) for c in cs) < 0.01
+                  for cs in (corners, window)]
+            assert any(by)
+            cut.append('door' if by[0] else 'window')
+        assert cut == (['window', 'door'] if edge == 'N' else ['door', 'door'])
         for q in w[1:]:
             assert min(gen_cmu.seg_dist(q, a, b) for a, b in walls) < 1e-6
     v = gen_cmu.Svg(m)
