@@ -29,7 +29,7 @@ Blocks are actual 7 5/8" x 7 5/8" x 15 5/8" with 3/8" joints on the 8" module. "
 | S2 | South-east wall (bedroom / closet) | 16'-8" | 25.000 | 12/0/0 | 12/1/0 | - | 3/8" |  |
 | S2C | S2 CIP leg at the master bath S corner | 0'-8 3/8" | 1.047 | CIP | CIP | - | 3/8" | new: A6 R24 curve -> sharp CIP corner (S2 block +8") |
 | BDC | BD CIP leg at the master bath S corner | 0'-8 3/8" | 1.047 | CIP | CIP | - | 3/8" | new: A6 R24 curve -> sharp CIP corner (BD block +8") |
-| BD | Master bath diagonal | 7'-4" | 11.000 | 3/1/0 | 2/3/0 | - | 3/8" | 6'-11 5/16" at 45 deg -> 6'-8" (10 modules) at 141.4 deg (6.4 deg off 45): A6 / A7 R24 with NE 8" west; window and 40" block at the A7 end; +8" block into the sharp CIP S corner (Dec 20): 7'-4" |
+| BD | Master bath diagonal | 7'-4" | 11.000 | 2/3/0 | 3/1/0 | - | 3/8" | 6'-11 5/16" at 45 deg -> 6'-8" (10 modules) at 141.4 deg (6.4 deg off 45): A6 / A7 R24 with NE 8" west; window and 40" block at the A7 end; +8" block into the sharp CIP S corner (Dec 20): 7'-4" |
 | NE | Notch east wall (outdoor shower) | 3'-5 3/8" | 5.168 | 3/0/0 | 2/1/0 | 1.34 in | 3/8" | 3'-0" -> 3'-5 3/8": 8" west (K18 / K19), A6 / A7 R24, BD 6'-8" |
 | NT | Notch north wall (half-bath south wall) | 5'-4 3/8" | 8.047 | 4/0/0 | 5/0/0 | - | 3/8" | 5'-8" -> 5'-4" (8 modules): K19 8" west; half bath stays 7'-6"; +3/8" (OE 3/8" W) for 3/8" head joints in real block |
 | OE | Office east wall | 7'-4" | 11.000 | 3/2/0 | 3/0/0 | - | 3/8" | 7'-2" -> 7'-4" (8" module); half-bath shelf 1'-4" -> 1'-2" |
@@ -48,7 +48,7 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 | RW1 | B | 24" round fixed | 24" | 24" | 1'-4" - 3'-4" | 120.0 | 144.0 | new | centered on flat; high: top ~12-16" below interior ceiling; block wall now: opening + support detailed at its elevation |
 | W2-BR | E | W2 bedroom | 72 3/8" | 72 3/8" | 14'-7 13/16" - 20'-8 3/16" | 24 | 80.0 | 6'-9" -> 6'-8" from S block face |  |
 | W2-LV | E | W2 living | 72 3/8" | 72 3/8" | 1'-3 13/16" - 7'-4 3/16" | 24 | 80.0 | 8'-0 1/2" -> 7'-4" from bedroom window |  |
-| W3-MB | BD | W3 master bath | 32 3/8" | 32 3/8" | 1'-3 13/16" - 4'-0 3/16" | 40 | 80.0 | RO 3'-0" -> 2'-8"; 40" block to the N curve, 16" block + the CIP leg to the sharp S corner |  |
+| W3-MB | BD | W3 master bath | 32 3/8" | 32 3/8" | 0'-7 13/16" - 3'-4 3/16" | 40 | 80.0 | RO 3'-0" -> 2'-8"; 48" block to the N curve, 8" block + the CIP leg to the sharp S corner |  |
 | D2-OE | OE | D2-OE office E | 32 3/16" | 32 3/16" | 1'-4" - 4'-0 3/16" | 0 | 82.5 | W3 window -> 30" door, RH outswing (same RO and position) | 30" door in the old W3 2'-8" RO; opens into the notch, hinges on the north jamb |
 | HW1 | N | HW1 high | 24 3/16" | 24 3/16" | 1'-4" - 3'-4 3/16" | 112.0 | 136.0 | new: high window |  |
 | HW2 | N | HW2 high | 24 3/8" | 24 3/8" | 5'-3 13/16" - 7'-4 3/16" | 112.0 | 136.0 | new: high window |  |
@@ -74,7 +74,7 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 | L5 | E | W2-LV | 7'-4" | 0'-8" - 8'-0" | 8" / 8" | 80" | 0" | 80" |  |
 | L6 | E | W2-BR | 7'-4" | 14'-0" - 21'-4" | 8" / 8" | 80" | 0" | 80" |  |
 | L8 | OE | D2-OE | 4'-0" | 0'-8" - 4'-8" | 8" / 8" | 80" | 2.5" | 82.5" |  |
-| L7 | BD | W3-MB | 2'-8" | 1'-4" - 4'-0" | - | - | 0" | 80" | no precast: CIP tie beam drops to the head, 13.00-16.33" deep |
+| L7 | BD | W3-MB | 2'-8" | 0'-8" - 3'-4" | - | - | 0" | 80" | no precast: CIP tie beam drops to the head, 12.17-15.50" deep |
 
 ## Stake-out points (exterior block face)
 

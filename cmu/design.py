@@ -270,9 +270,9 @@ OPENINGS = [
     Opening('W2-LV', 'E', 'end', fi(6, 8) + fi(6, 0) + fi(7, 4), fi(6, 0),
             sill=24, head=80, label='W2 living',
             change='8\'-0 1/2" -> 7\'-4" from bedroom window'),
-    Opening('W3-MB', 'BD', 'end', fi(3, 4), fi(2, 8), sill=40, head=80,
+    Opening('W3-MB', 'BD', 'end', fi(4, 0), fi(2, 8), sill=40, head=80,
             label='W3 master bath',
-            change='RO 3\'-0" -> 2\'-8"; 40" block to the N curve, 16" block + '
+            change='RO 3\'-0" -> 2\'-8"; 48" block to the N curve, 8" block + '
                    'the CIP leg to the sharp S corner'),
     Opening('D2-OE', 'OE', 'end', fi(3, 4), fi(2, 8), kind='door', sill=0, head=80,
             label='D2-OE office E', hand='RH', swing='out', leaf=fi(2, 6),
@@ -652,7 +652,7 @@ FIXTURES = [
          trench=dict(north=MB_Y - T6 / 2, off=3.0, w=3.0, west=NE_IN + INT_SKIM,
                      east=('P-MB-N', 2, 'R')),
          label='SHOWER', label_at=(234, 78)),
-    dict(kind='lav', at=('run', 'BD', BD_LEN - 20), w=22, d=18),   # mid 40" pier
+    dict(kind='lav', at=('run', 'BD', BD_LEN - 20), w=22, d=18),   # 20" from the N curve
     dict(kind='toilet', at=('run', 'S2', MB_TOILET_S, MB_TOILET_GAP), w=19, d=TOILET_D),
     # office
     dict(kind='desk', at=('run', 'S', 68), w=84, d=30),

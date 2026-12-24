@@ -10,6 +10,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - A6: sharp cast-in-place corner instead of the R24 arc
 - Innova roof panels: are the span and spline data enough?
 - Do the Innova MgO faces have a documented 15-minute thermal barrier?
+- 2026-12-24: master bath window W3-MB moved 8" S
 
 ## "Real" CMU sizes: corners, openings, wall thickness
 *From: Answers to the 2026-12-19 questions (round 4)*
@@ -185,3 +186,13 @@ listing for this panel, and FL 16979's scope must be checked. Two ways out:
 - add 1/2" gypsum board (or a listed MgO or cement board) under the panels.
 
 S-201 notes this.
+
+## 2026-12-24: master bath window W3-MB moved 8" S
+*From: owner, 2026-12-24*
+- One module toward the S corner (toilet wall). The N pier on BD is now 48",
+  the S pier is one 8" half block (same in both courses) beside the cast S
+  corner: EOR to confirm the grouted, reinforced jamb there.
+- L7 (the tie beam over the head) is 12.17" deep at the S jamb and 15.50" at
+  the N, against the 12" minimum. The window cannot go farther S without
+  raising the roof plane or lowering the head.
+- Every BD course is still whole and half blocks, no cuts.

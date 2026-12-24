@@ -215,7 +215,7 @@ def test_bath_wall_rework():
     assert m.lengths['S2'] == pytest.approx(192 + design.A6_BLOCK, abs=1e-9)   # +8" into the sharp corner
     assert m.lengths['N'] == 152
     L = m.lengths['BD']
-    assert m.op_s['W3-MB'] == pytest.approx((L - 72, L - 40))
+    assert m.op_s['W3-MB'] == pytest.approx((L - 80, L - 48))   # 8" S (Dec 24)
     assert m.geo['C_N1']['p'] == pytest.approx((200, 88), abs=1e-9)
     assert m.geo['NE']['p0'] == pytest.approx((200, 46.656), abs=1e-3)
     for c in (1, 2):
@@ -318,8 +318,8 @@ def test_l8_tie_beam_clearance():
 
 def test_l7_tie_beam_lintel():
     """W3-MB: the tie beam drops to the 80" head and is the lintel; L7
-    keeps its number (D2's stays L8).  With the plane raised 0.15" the beam
-    over the head is 12.00" at the S jamb (meets the 12" minimum) to 15.36"
+    keeps its number (D2's stays L8).  With the window 8" S (Dec 24) the beam
+    over the head is 12.17" at the S jamb (meets the 12" minimum) to 15.50"
     at the N."""
     m = Model(design)
     assert sorted(l['id'] for l in m.lintels) == ['L1', 'L2', 'L3', 'L4', 'L5',
@@ -329,8 +329,8 @@ def test_l7_tie_beam_lintel():
     j0, j1 = m.op_s['W3-MB']
     assert (bl['s0'], bl['s1']) == (j0, j1)
     assert bl['depth'][0] == pytest.approx(m.tie_top(m.pt('BD', j0)) - 80)
-    assert bl['depth'] == (pytest.approx(13.00, abs=0.01),     # tie beam +1"
-                           pytest.approx(16.33, abs=0.01))
+    assert bl['depth'] == (pytest.approx(12.17, abs=0.01),     # window 8" S
+                           pytest.approx(15.50, abs=0.01))
     assert bl['depth'][0] >= design.TIE_MIN - 1 / 64 and bl['short'] < 1 / 64  # 11.999" after BD 6'-8"
     assert not m.warnings
     w = next(o for o in m.openings if o.id == 'W3-MB')
@@ -579,7 +579,7 @@ def test_extra_dim_mb_window_to_closet_wall():
     mb = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
     assert gen_cmu.seg_dist(b, mb.pts[2], mb.pts[3]) == pytest.approx(mb.t / 2)
     assert mb.pts[3][1] < b[1] < 23.9                     # the closet stretch
-    assert fmt_fi(math.dist(a, b)) == '3\'-3 1/2"'        # leg 3/8" toward the bath (Dec 20 (2))
+    assert fmt_fi(math.dist(a, b)) == '3\'-0 9/16"'        # leg 3/8" toward the bath (Dec 20 (2))
 
 
 def test_bedroom_13ft():
@@ -2442,7 +2442,7 @@ def test_x1_bath_window_sightlines():
     for (edge, inset, _col), s in zip(gf.SIGHTLINES, (j0 + 1, j1 - 1)):
         assert inset == 1
         w = gf.sight_wedge(m, edge, inset)
-        o = m.pt('BD', s, m.t / 2)
+        o = m.pt('BD', s, m.t_in)
         assert math.dist(w[0], o) < 1e-9
         # last point = N side (jamb d0), first = S side (jamb d1)
         for far, corners in ((w[-1], jambs[0]), (w[1], jambs[1])):

@@ -188,7 +188,7 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
   - The kitchen branch (2") runs S along the same line from the sink.
 - **Vents: three 2" VTRs, all in frame walls, nothing in the CMU.**
   - V1, P-MB-N (bath/bedroom wall), one stud bay N of the service riser:
-    the MB toilet. It is 4.3' from W3-MB (operable casement), so FBC-P 903.5
+    the MB toilet. It is 4.2' from W3-MB (operable casement), so FBC-P 903.5
     needs it 3' above that window's head: it terminates 12" above the roof
     (6" would leave it about 7" short).
   - V2, P-MB-N at the shower: the shower trap arm (about 1'-8": N from the

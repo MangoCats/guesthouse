@@ -20,7 +20,8 @@ beside the toilet is straight. The toilet sits at a normal 12" rough-in
 from the S2 finish face, centred 18" from the bath / closet wall. From the
 centreline to the BD finish face it is **15.0" at the tank back**, rising to
 **18" at 9" forward**, so the 15" side clearance is met everywhere. A-101
-now gives 3'-3 1/2" (W3-MB S jamb), and A-401 shows the barn door opening
+now gives 3'-0 9/16" (W3-MB S jamb; 3'-3 1/2" before the window moved 8" S,
+2026-12-24), and A-401 shows the barn door opening
 ending 3'-7 5/16" from S2. The rest of this section is **superseded**: it
 was computed with the old A6 curve and a 2-1/16" tank gap.
 

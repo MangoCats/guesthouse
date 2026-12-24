@@ -514,12 +514,12 @@ def sight_obstacles(m: Model):
 
 
 def sight_wedge(m: Model, edge, inset):
-    """View from the window glass, inset inside the rough opening's S or N
-    edge, through the master bath door to the first wall: the polygon, its
+    """View from the room-side face of the window opening (so only the bath
+    door's edges limit it), inset inside the rough opening's S or N edge, through the master bath door to the first wall: the polygon, its
     point first."""
     run = next(o.run for o in m.openings if o.id == SIGHT_WINDOW)
     j0, j1 = m.ro_s[SIGHT_WINDOW]                 # BD runs S to N
-    o = m.pt(run, j0 + inset if edge == 'S' else j1 - inset, m.t / 2)
+    o = m.pt(run, j0 + inset if edge == 'S' else j1 - inset, m.t_in)
     p = part_by_id(SIGHT_DOOR[0])
     c, w = part_at(p, sum(sorted(p.doors)[SIGHT_DOOR[1]]) / 2)
     nl = side_normal(w, 'L')

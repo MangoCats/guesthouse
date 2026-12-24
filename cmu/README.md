@@ -162,7 +162,7 @@ heights are taken at the exterior block face.
 - **L7 is the tie beam** (`TIE_LINTEL`; `Model.beam_lintels`). The master
   bath window W3-MB has no precast lintel: the beam drops to its 6'-8" head.
   It keeps the number L7, so D2's lintel stays L8.
-  - Over the head the beam is 13.00" deep at the S jamb and 16.33" at the
+  - Over the head the beam is 12.17" deep at the S jamb and 15.50" at the
     N jamb (12" minimum). Before the 0.15" raise it was 11.85". The model
     warns if it drops under the minimum.
 - **Roof heights** (green dimensions on the elevations, from FF):
