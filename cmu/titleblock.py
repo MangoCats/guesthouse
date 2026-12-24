@@ -618,7 +618,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
                             'total, to outside of stucco.',
                             f'{m.outline_area(0) / 144:.1f} SF to the exterior block face.',
                             f'{m.outline_area(m.t) / 144:.1f} SF inside the block face.']),
-            ('NOTES', [*extra_notes, 'Plan north is sheet up, not true north.',
+            ('NOTES', [*extra_notes, 'Door openings and positions: A-104.', 'Plan north is sheet up, not true north.',
                        'Block: 8" module, actual 7-5/8" x 7-5/8" x 15-5/8" units '
                        'with 3/8" joints; block-jambed masonry openings are '
                        'nominal + 3/8" (cmu_report.md).',
@@ -1255,7 +1255,7 @@ _OLD = ('cmu_rooms_ansic.pdf', 'cmu_elevations_ansic.pdf',
 def write_set(m, path):
     """All ANSI C drawing sheets as pages of one PDF, in sheet order
     (gen_sheets.SHEETS): G-001 cover, C-101 site plan, S-101 foundation,
-    S-201 roof framing, A-101 rooms plan, A-102 course 2, A-103 roof plan,
+    S-201 roof framing, A-101 rooms plan, A-102 course 2, A-103 roof plan, A-104 door plan,
     A-201 elevations (all four), A-202..A-205, A-401 enlarged baths, A-501
     shower, A-601 schedule, P-101 water supply, P-102 DWV, P-103 shower piping, M-101 ERV, M-102 mini-split,
     E-101 power, E-102 lighting, E-103 alarms + data; then the reference sheets X-1 (furnished
@@ -1275,12 +1275,13 @@ def write_set(m, path):
     write_rooms_sheet(m, doc, of(5))
     write_course2_sheet(m, doc, of(6))
     write_roof_sheet(m, doc, of(7))
-    gen_elev.write_ansic(m, doc, lambda i: of(i + 8))
+    sheets.append(gs.write_doors(m, doc, of(8)))
+    gen_elev.write_ansic(m, doc, lambda i: of(i + 9))
     for i, w in enumerate((gs.write_grab_bars, gs.write_shower, gs.write_schedule,
                            gs.write_plumbing, gs.write_dwv, gs.write_shower_piping, gs.write_erv, gs.write_minisplit,
                            gs.write_electrical, gs.write_lighting,
                            gs.write_alarms_data)):
-        sheets.append(w(m, doc, of(13 + i)))
+        sheets.append(w(m, doc, of(14 + i)))
     for sh in sheets:                   # strip notes that did not fit were placed
         assert not sh['overflow'], sh['overflow']
     write_furnished_sheet(m, doc, 'Reference')     # not counted in n OF N

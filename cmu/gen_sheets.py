@@ -425,6 +425,7 @@ SHEETS = [                                            # (no, title) in set order
     ('A-101', 'Floor plan: room dimensions (block layout, course 1)'),
     ('A-102', 'Masonry plan: block layout, course 2'),
     ('A-103', 'Roof plan'),
+    ('A-104', 'Door plan: opening widths and positions'),
     ('A-201', 'Elevations: all four (key sheet)'),
     ('A-202', 'North elevation'),
     ('A-203', 'South elevation'),
@@ -506,7 +507,6 @@ def write_cover(m: Model, doc, sheet_of):
         'Finished floor (FF): 6" min. above the adjacent finished grade. Paved '
         'landings at D1 / D2 about 4" below FF, sloping away 1/4" per ft '
         '(IFP S100 note 7, 16"-24", is superseded).',
-        'Fire sprinklers: not required (one- and two-family dwellings, Florida).',
         'Utilities: all-electric (no fuel-burning appliances, no attached garage).']),
         ('CODE BASIS', [
         'Permit applications submitted on or after 2026-12-31:',
@@ -517,6 +517,7 @@ def write_cover(m: Model, doc, sheet_of):
         'If the application is filed BEFORE 2026-12-31 the 8th Edition (2023) '
         'FBC applies. Some jurisdictions announce 2027-01-01 for the 9th Edition: '
         'confirm the edition and date with COJ Building Inspection at submittal.',
+        'Fire sprinklers: not required (one- and two-family dwellings, Florida).',
         'Accessibility: FBC-Accessibility / ADA not applicable (General Note 2).']),
         ('DESIGN CRITERIA', [
         'Risk Category II. Exposure: B or C per EOR.',
@@ -759,7 +760,7 @@ def write_schedule(m: Model, doc, sheet_of):
         rem.insert(7, f'{", ".join(narrow)}: MO {fmt_in(max(hw.values()) - min(hw.values()))} '
                       'narrower: the one block between the jamb and the inside corner is '
                       'set flush with the corner in alternate courses')
-    rem.append('MO masonry opening; RO frame rough opening (inside any CIP jamb '
+    rem.append('Interior doors: A-104. MO masonry opening; RO frame rough opening (inside any CIP jamb '
                'pour); UNIT = RO - 1/2"; TB tie beam; AFF above finished floor')
     ry = dr.y0 + g + h + 16 * U
     rest = notes_block(pen, fitz.Rect(dr.x0 + g, ry, dr.x1 - g, ry + 130 * U),
@@ -1205,11 +1206,142 @@ def elev_wall(det, ox, L, H, title, items, base_note=''):
 REAR_BAR_Z = 35.25           # rear bars, centre: top at 36", 1-1/2"+ clear over the 32.8" tank
 
 
+# ==========================================================================
+# A-104 door plan: every door opening, its width and position
+# ==========================================================================
+C_DOOR = '#0b5d3b'
+
+
+def part_s_at(pid, leg, q, n):
+    """Distance along partition pid (from its start) where the centreline of
+    its leg meets the line through q with normal n."""
+    p = gf.part_by_id(pid)
+    a, b = p.pts[leg], p.pts[leg + 1]
+    L = math.dist(a, b)
+    u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    t = ((q[0] - a[0]) * n[0] + (q[1] - a[1]) * n[1]) / (u[0] * n[0] + u[1] * n[1])
+    return sum(math.dist(*e) for e in zip(p.pts[:leg], p.pts[1:leg + 1])) + t
+
+
+def door_openings(m: Model):
+    """Every door opening, as A-104 dimensions it: dicts of mark, room, leaf,
+    op (operation), s0, s1 (opening edges along its wall), refs (s of the wall
+    faces it is measured from, None: not square / not used, with their names)
+    and at(s, off) -> plan point off the dimensioned face.  Interior: the
+    framed rough opening, from the finish faces of the cross walls.  Block
+    walls: the masonry opening, from the block corners of the run."""
+    out = []
+    for oid, room, op in (('D1', 'Entry, living N wall', 'LH inswing'),
+                          ('D2-OE', 'Office, E to the notch', 'RH outswing')):
+        o = next(x for x in m.openings if x.id == oid)
+        out.append(dict(mark=oid, room=room, leaf=f'{o.leaf:g}"', op=op, kind='MO',
+                        s=m.mo_s[oid], refs=(0.0, m.geo[o.run]['L']),
+                        names=('W block corner', 'E block corner') if oid == 'D1' else
+                              ('N block corner', 'S block corner'),
+                        at=lambda s, off, r=o.run: m.pt(r, s, -d.INSUL_T - d.STUCCO_T - off)))
+    face = lambda run: (m.pt(run, 0.0, m.t_in), m.geo[run]['n'])
+    x_ = lambda x: ((x, 0.0), (1.0, 0.0))
+    hall_w, hall_e = x_(d.HALL_X - d.T6 / 2), x_(d.HALL_X + d.T6 / 2)
+    mb, u = gf.part_by_id('P-MB-N'), d._L2U
+    bed = (add(mb.pts[2], (-u[1], u[0]), mb.t / 2), (-u[1], u[0]))    # its bedroom face
+    for mark, pid, k, leg, side, room, op, r0, r1, names in (
+            ('D3', 'P-OFF-N', 0, 0, 'R', 'Office / laundry', 'E hinge, into laundry',
+             face('W'), hall_w, ('W wall', 'half bath wall')),
+            ('D4', 'P-KIT-S', 0, 0, 'R', 'Laundry / kitchen', 'W hinge, into kitchen',
+             face('W'), hall_w, ('W wall', 'half bath wall')),
+            ('D5', 'P-KIT-S', 1, 0, 'R', 'Half bath / kitchen', 'W hinge, into kitchen',
+             hall_e, x_(d.HB_E_X - d.T6 / 2), ('laundry wall', 'bedroom wall')),
+            ('D6', 'P-LV-BR', 0, 0, 'L', 'Bedroom / living', 'E hinge, into bedroom',
+             None, face('E'), ('', 'E wall')),
+            ('D7', 'P-CLO', 1, 0, 'L', 'Bedroom closet, W pair', 'pair, into bedroom',
+             None, bed, ('', 'master bath wall')),
+            ('D8', 'P-CLO', 0, 0, 'L', 'Bedroom closet, E pair', 'pair, into bedroom',
+             face('E'), None, ('E wall', '')),
+            ('D9', 'P-MB-N', 0, 2, 'R', 'Master bath / bedroom', 'barn door, parks N',
+             None, face('S2'), ('', 'S2 wall'))):
+        ds = next(x for x in d.DOOR_SWINGS if (x['part'], x['door']) == (pid, k))
+        a, b = sorted(gf.part_by_id(pid).doors)[k]
+        barn, pair = ds.get('kind') == 'barn', ds.get('hinge') == 'pair'
+        e = 0.0 if barn else d.DOOR_RO_EXTRA / 2
+        leaf = (f'{b - a + 2:g}" slab' if barn else
+                f'2 x {(b - a - 1) / 2:g}"' if pair else f'{b - a - 1:g}"')
+        out.append(dict(mark=mark, room=room, leaf=leaf, op=op, kind='RO', s=(a - e, b + e),
+                        refs=tuple(part_s_at(pid, leg, *q) if q else None for q in (r0, r1)),
+                        names=names, at=lambda s, off, p=pid, sd=side: at_part(p, s, sd, off)[0]))
+    return out
+
+
+def write_doors(m: Model, doc, sheet_of):
+    """A-104: door plan, every opening's width and position, and the table."""
+    v = plan_base(m, kinds=(), label_at={
+        'LAUNDRY': (108, 122), 'HALF BATH': (172, 108), 'OFFICE': (75, 50),
+        'CLOSET': (392, 52, 30), 'MASTER BATH': (236, 50), 'BEDROOM': (352, 140, 30)})
+    ops = door_openings(m)
+    rows = []
+    for o in ops:
+        s0, s1 = o['s']
+        off = {'D1': 12.0, 'D2-OE': 8.0, 'D9': 8.0, 'D7': 11.0, 'D8': 11.0}.get(o['mark'], 9.0)
+        segs = [(o['refs'][0], s0), (s0, s1), (s1, o['refs'][1])]
+        for a, b in segs:
+            if a is None or b is None:
+                continue
+            p, q = o['at'](a, 0.0), o['at'](b, 0.0)
+            c = o['at'](a, off)
+            w = (c[0] - p[0], c[1] - p[1])
+            if q[0] < p[0] - 1e-6:                     # left to right: text above its line
+                p, q = q, p
+            txt, tight = fin(abs(b - a)), 7.5 < abs(b - a) < 14
+            gen_cmu.dim_line(v, p, q, w, '' if tight else txt, size=PX8 + 1, col=C_DOOR)
+            if tight:                                  # no room between the ticks: past the line
+                h = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0]))
+                g = -6.0 if o['refs'][0] is not None else 7.0       # toward the opening
+                e = (math.cos(math.radians(h)), math.sin(math.radians(h)))
+                v.text(add(add(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), w, 1 + 5.5 / off), e, g),
+                       txt, size=PX8 + 1, fill=C_DOOR, weight='bold',
+                       rot=gen_cmu.upright(h), dy=4, halo=True)
+        mid = o['at']((s0 + s1) / 2, 0.0)
+        far = o['at']((s0 + s1) / 2, 1.0)
+        n = (far[0] - mid[0], far[1] - mid[1])
+        t = d.INSUL_T + d.STUCCO_T + m.t / 2 if o['kind'] == 'MO' else 3.25
+        v.text(add(mid, n, -t), o['mark'], size=PX8 + 1, fill='#a01818', weight='bold',
+               dy=4, halo=True)
+        pos = lambda i: ('-' if o['refs'][i] is None else
+                         f'{fin(abs(o["s"][i] - o["refs"][i]))}, {o["names"][i]}')
+        rows.append((o['mark'], o['room'], o['leaf'], f'{fin(s1 - s0)} {o["kind"]}',
+                     pos(0), pos(1), o['op']))
+    a, b = m.ro_s['D1']
+    sh = new_sheet(doc, fields('A-104', sheet_of, 'DOOR PLAN',
+                               'Opening widths and positions'), notes=[
+        ('DIMENSIONS', [
+            'Green: door openings and their positions along each wall. Red: door marks, '
+            'as in the table.',
+            f'Interior doors (D3-D9): RO, the framed rough opening, from finish face to '
+            f'RO edge. Finish = {d.INT_SKIM:g}" skim coat on block, {d.PLY_T:g}" plywood on studs: '
+            'allow for it when setting out studs before the finishes go on.',
+            f'RO = leaf width + {1 + d.DOOR_RO_EXTRA:g}" (jambs and shims): check against the '
+            'prehung unit before framing. D9 is a cased opening; its slab laps 1" each side.',
+            'Block-wall doors (D1, D2-OE): MO, the masonry opening, from the block corners.',
+            f'D1: jambs poured inside the MO leave a {fin(b - a)} frame RO, '
+            f'{fin(a - m.mo_s["D1"][0])} in from its W edge.']),
+        ('RELATED', [
+            'Exterior door units, heights and lintels: A-601. Room dimensions: A-101. '
+            'Barn door wall elevation: A-401.',
+            'D5: the E edge of its RO lines up with the front of the half bath toilet.',
+            'Interior opening heights are not set here: take them from the units chosen.'])])
+    band = 165 * U
+    dr = sh['draw']
+    place_plan(sh, v, extra_bottom=band)
+    cols = ('MARK', 'DOOR', 'LEAF', 'OPENING', 'W / N EDGE, FROM', 'E / S EDGE, FROM', 'OPERATION')
+    x = dr.x0 + 175 * U
+    w, h = table_block(sh['pen'], x, dr.y1 - band + 8 * U, 'DOOR OPENINGS', cols, rows)
+    assert x + w < dr.x1 - 4 * U and h < band - 12 * U, (x + w, dr.x1, h, band)
+    return sh
+
+
 def write_grab_bars(m: Model, doc, sheet_of):
     global MB_DOOR_FROM_S2, HB_SIDES
-    mb_ = gf.part_by_id('P-MB-N')
-    a2_, b2_ = gen_cmu.leg_face(mb_, 2, 1)
-    MB_DOOR_FROM_S2 = math.dist(a2_, b2_) - shower_facts(m)['door'][1]
+    d9 = next(o for o in door_openings(m) if o['mark'] == 'D9')
+    MB_DOOR_FROM_S2 = d9['refs'][1] - d9['s'][1]        # to S2's finish face
     hb_c = d.MB_Y + d.T6 / 2 + 18                  # half bath toilet centre (y)
     HB_SIDES = (hb_c - (d.MB_Y + d.T6 / 2), (d.KIT_Y - d.T6 / 2) - hb_c)
     assert min(HB_SIDES) >= 15 and MB_DOOR_FROM_S2 > 36 + 2, (HB_SIDES, MB_DOOR_FROM_S2)
@@ -1252,11 +1384,12 @@ def write_grab_bars(m: Model, doc, sheet_of):
     A, B, u = f['leg2']
     # wall lengths (finish faces)
     a2, b2 = gen_cmu.leg_face(mb, 2, 1)                      # bath face of leg 2
-    L2 = math.dist(a2, b2)
+    t2 = (a2[0] - A[0]) * u[0] + (a2[1] - A[1]) * u[1]       # its corner, off the centreline's
+    L2 = f['door'][1] - t2 + MB_DOOR_FROM_S2                 # to S2's finish face
     a1, b1 = gen_cmu.leg_face(mb, 1, 1)                      # bath face of leg 1
     L1 = math.dist(a1, b1)
-    d0, d1 = f['door']
-    sh_end = f['edge_end'] - (math.dist(A, a2) if False else 0.0)
+    d0, d1 = (t - t2 for t in f['door'])         # along the bath face
+    sh_end = f['edge_end'] - t2
     H = 96.0
     det = Det(24, Q=10)
     # 1: leg 2 bath face (looking E): N end at left
@@ -1266,8 +1399,8 @@ def write_grab_bars(m: Model, doc, sheet_of):
     sv = shower_valve()[1]                       # valve centre from the N wall face
     t_from_s2 = L2 - 18 - mb.t / 2 * 0          # toilet centreline 18" from leg 2 face
     items = [
-        ('block', 0, f['edge_end'], 30, 40, 'shower 2x10 @ 34"'),
-        ('block', 0, f['edge_end'], 60, 84, 'slide bar 2x10'),
+        ('block', 0, sh_end, 30, 40, 'shower 2x10 @ 34"'),
+        ('block', 0, sh_end, 60, 84, 'slide bar 2x10'),
         ('open', d0, d1, 0, 84, 'BARN DOOR\nOPENING'),
         ('block', d1 + 1, L2, 30, 40, '2x10 @ 34"'),
         ('wc', L2 - d.TOILET_GAP, 'side', 'toilet'),

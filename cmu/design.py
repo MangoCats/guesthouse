@@ -368,10 +368,10 @@ WALL_ITEMS = [
 T6, T4 = 5.5 + 2 * PLY_T, 3.5 + 2 * PLY_T
 KIT_Y = 149.25                       # kitchen / laundry N wall
 # half bath door (Dec 19, 2): the east end of its rough opening is HB_DOOR_OFF
-# from P-HB-E's plywood face (the front of the 28" toilet drawn then; kept
-# there when the toilets became the TOILET model, Dec 24).  Interior door openings are drawn at leaf + 1"; a prehung 36" unit's
+# from P-HB-E's plywood face: the front of the half bath toilet (TOILET_GAP +
+# TOILET['d'], below; Dec 24 (2): 2-1/2" W with the 29.5" toilet).  Interior door openings are drawn at leaf + 1"; a prehung 36" unit's
 # rough opening is DOOR_RO_EXTRA wider (3/4" each side).
-HB_DOOR_OFF = 28.0
+HB_DOOR_OFF = 30.5
 DOOR_RO_EXTRA = 1.5
 # laundry / half bath wall (Dec 20 owner): its laundry / office face flush
 # with the office's E wall finish (OE inside face less the skim coat)

@@ -1267,9 +1267,9 @@ def test_ansi_c_set(tmp_path):
     norm = lambda s: s.replace('\xa0', ' ').replace('\xad', '-')
     nos = tuple(no for no, _ in gs.SHEETS)
     N = len(nos)
-    assert nos[:12] == ('G-001', 'C-101', 'S-101', 'S-201', 'A-101', 'A-102', 'A-103',
-                        'A-201', 'A-202', 'A-203', 'A-204', 'A-205')
-    assert nos[12:14] == ('A-401', 'A-501')
+    assert nos[:13] == ('G-001', 'C-101', 'S-101', 'S-201', 'A-101', 'A-102', 'A-103',
+                        'A-104', 'A-201', 'A-202', 'A-203', 'A-204', 'A-205')
+    assert nos[13:15] == ('A-401', 'A-501')
     assert len(doc) == N + len(gs.SUPPLEMENTS)       # + the reference sheets
     assert tb.min_font_pt(doc) >= 8 - 1e-3
     P = {}
@@ -1711,7 +1711,7 @@ def test_dec19_mep_and_shower_geometry():
 
 
 def test_dec19b_doors_alarms_lights_plumbing(tmp_path):
-    """Half bath door RO east end 28" from P-HB-E; smoke alarms >= 36"
+    """Half bath door RO east end on the toilet front; smoke alarms >= 36"
     from each head's EDGE and clear of receptacles; office / bedroom on two
     circuits each, one of each on the shared wall; strips 1'-0" below the
     ceiling; fixtures only on frame walls; P-101 in the set after A-601."""
@@ -1720,7 +1720,7 @@ def test_dec19b_doors_alarms_lights_plumbing(tmp_path):
     m = Model(design)
     d0, d1 = sorted(gf.part_by_id('P-KIT-S').doors)[1]
     ro_e = design.W_IN + d1 + design.DOOR_RO_EXTRA / 2
-    assert ro_e == pytest.approx(design.HB_E_X - design.T6 / 2 - 28.0)
+    assert ro_e == pytest.approx(design.HB_E_X - design.T6 / 2 - design.TOILET_GAP - design.TOILET['d'])
     # alarm-to-head clearance, edge to edge along the same wall
     # office: head centred over the office / laundry door (Dec 20 (2)); alarm
     # high on the W wall, >= 36" from the head's W edge, within 36" of the
@@ -2573,6 +2573,40 @@ def test_toilets_model_and_links():
     assert sorted(round(x.height, 1) for x in n_wc[a401]) == [pytest.approx(32.8 * 3, abs=0.2)] * 3
     assert set(n_sink) <= set(n_wc)
     assert len(n_wc[len(gs.SHEETS)]) >= 3                 # X-1: both and the note
+
+
+def test_door_plan():
+    """A-104 dimensions every door: exterior and partition openings all listed
+    once; each chain that runs wall to wall adds up to the room; the half bath
+    RO ends at the toilet front; every figure is on the sheet."""
+    import fitz
+    import gen_sheets as gs
+    m = Model(design)
+    ops = {o['mark']: o for o in gs.door_openings(m)}
+    ext = [o.id for o in m.openings if o.kind == 'door']
+    assert set(ext) <= set(ops) and len(ops) == len(ext) + len(design.DOOR_SWINGS)
+    w = lambda k: ops[k]['s'][1] - ops[k]['s'][0]
+    assert w('D5') == pytest.approx(38.5) and w('D9') == pytest.approx(37)
+    assert w('D7') == pytest.approx(62.5) == w('D8') and w('D1') == pytest.approx(48)
+    span = lambda k: ops[k]['refs'][1] - ops[k]['refs'][0]
+    assert span('D5') == pytest.approx(design.HB_W)
+    assert [span('D3'), span('D4')] == pytest.approx([119.875] * 2)              # office, laundry
+    assert ops['D8']['s'][1] < ops['D7']['s'][0]                           # E pair first
+    assert ops['D7']['refs'][1] - ops['D8']['refs'][0] == pytest.approx(156, abs=0.05)
+    assert ops['D5']['refs'][1] - ops['D5']['s'][1] == pytest.approx(
+        design.TOILET_GAP + design.TOILET['d'])
+    assert ops['D9']['refs'][1] - ops['D9']['s'][1] == pytest.approx(44.975, abs=0.01)
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
+    nos = [no for no, _ in gs.SHEETS]
+    pg, a401 = doc[nos.index('A-104')], doc[nos.index('A-401')]
+    assert 'ends 3\'-9" from S2' in ' '.join(a401.get_text().replace('\xa0', ' ')
+                                               .replace('\xad', '-').split())
+    txt = ' '.join(pg.get_text().replace('\xa0', ' ').replace('\xad', '-').split())
+    for o in ops.values():
+        assert txt.count(gs.fin(o['s'][1] - o['s'][0])) >= 2               # plan and table
+        for s, q in zip(o['s'], o['refs']):
+            if q is not None:
+                assert txt.count(gs.fin(abs(s - q))) >= 2, (o['mark'], s, q)
 
 
 def test_supply_turns_down_n_of_barn_door():

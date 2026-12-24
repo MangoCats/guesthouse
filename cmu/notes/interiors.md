@@ -29,9 +29,11 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
   master bath drain at 13" and the half bath tank touching the wall.
 - **Clearances in front:** 30-1/2" to the master bath sink (21" required);
   39" from the front to the 5' turning circle.
-- **Half bath door:** stays where it was (`HB_DOOR_OFF`, 28" from the E wall
-  finish). The toilet front now reaches 2-1/2" past the E end of its rough
-  opening; the door swings into the kitchen, so nothing touches.
+- **Half bath door:** moved 2-1/2" W (`HB_DOOR_OFF`, 30-1/2" from the E wall
+  finish) so the E end of its rough opening lines up with the toilet front
+  again. The laundry-wall cabinet is 2-1/2" shorter to keep the casing clear.
+- **Door openings:** A-104 gives every opening's width and position
+  (`gen_sheets.door_openings`).
 - **Rear grab bars (A-401, future):** drawn with the top at 36", which leaves
   1.7" over the tank.
 
@@ -44,7 +46,8 @@ centreline to the BD finish face it is **15.0" at the tank back**, rising to
 **18" at 9" forward**, so the 15" side clearance is met everywhere. A-101
 now gives 3'-0" (W3-MB S jamb; 3'-3 1/2" before the window moved S,
 2026-12-24), and A-401 shows the barn door opening
-ending 3'-7 5/16" from S2. The rest of this section is **superseded**: it
+ending 3'-9" from S2's finish face (it said 3'-7 5/16" until
+2026-12-24: measured from the wall's centreline corner by mistake). The rest of this section is **superseded**: it
 was computed with the old A6 curve and a 2-1/16" tank gap.
 
 *Superseded:* with the toilet centred 18" from the master bath / closet wall's finish face
@@ -133,8 +136,8 @@ lines up with the front of the 28" elongated toilet. The laundry-wall
 cabinet is shortened to 64" so the door casing clears it.
 **Superseded in part:** the door later moved 1-5/8" E with P-HB-E (see
 "Wall moves"), still ending at the toilet front, and is hinged on the W
-(next section). Since 2026-12-24 the toilet is 29.5" deep and the door has
-not moved: see "Toilets (both bathrooms)".
+(next section). Since 2026-12-24 the toilet is 29.5" deep and the door
+2-1/2" further W: see "Toilets (both bathrooms)".
 
 ## Half bath door: hinge side
 *From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
