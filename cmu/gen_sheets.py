@@ -59,9 +59,10 @@ BASE_FIX = ('counter', 'worktable', 'ref', 'dw', 'sink1', 'sink2', 'range', 'was
             'toilet', 'shower', 'wh', 'cab')
 
 
-def plan_base(m: Model, kinds=BASE_FIX, labels=True):
+def plan_base(m: Model, kinds=BASE_FIX, labels=True, label_at=None):
     """Quiet plan for overlays: walls one grey, partitions, doors, the
-    fixed fixtures (no furniture), small grey room names."""
+    fixed fixtures (no furniture), small grey room names.  label_at: room
+    name -> (x, y[, heading]) replacing its FURNISHED_LABELS / ROOMS position here."""
     v = gen_cmu.Svg(m)
     gen_cmu.draw_plan_body(v, m, 1, clean=True, rooms=False, op_labels=False,
                            lintel_tags=False, run_labels=False, arc_labels=False,
@@ -74,7 +75,7 @@ def plan_base(m: Model, kinds=BASE_FIX, labels=True):
     for ds in d.DOOR_SWINGS:
         gf.draw_door(v, ds)
     if labels:
-        lab = getattr(d, 'FURNISHED_LABELS', {})
+        lab = dict(getattr(d, 'FURNISHED_LABELS', {}), **(label_at or {}))
         for r in d.ROOMS:
             lb = lab.get(r.name, (r.x, r.y))
             rot = gen_cmu.upright(lb[2] if len(lb) > 2 else (r.axis if r.rot else 0.0))
@@ -953,6 +954,9 @@ def write_shower(m: Model, doc, sheet_of):
         a_, b_ = T(p), T(q)
         page.draw_line(a_, b_, color=(0.25, 0.25, 0.25), width=0.5 * U)
         page.draw_circle(a_, 1.4 * U, color=(0.25, 0.25, 0.25), fill=(0.25, 0.25, 0.25))
+        tw = pen.width(txt, 'tb', 8 * pen.u)         # white backing: clear of the plan lines
+        page.draw_rect(fitz.Rect(b_.x + 1.5 * U, b_.y - 5.5 * U, b_.x + 4.5 * U + tw,
+                                 b_.y + 5.5 * U), color=None, fill=(1, 1, 1))
         pen.text((b_.x + 3 * U, b_.y + 3 * U), txt, 8)
     pen.text((pr.x0, pr.y1 + 14 * U), '1  MASTER BATH: SHOWER PLAN', 10, 'tbb')
     pen.text((pr.x0, pr.y1 + 26 * U), '1:24 on ANSI C (1/2" = 1\'-0"); plan north up', 8)
@@ -1130,7 +1134,7 @@ def elev_wall(det, ox, L, H, title, items, base_note=''):
     """Interior elevation of a wall L long x H high at x offset ox: items =
     [('block', x0, x1, z0, z1, label) | ('bar', x0, x1, z, label) |
      ('vbar', x, z0, z1, label) | ('fix', x0, x1, z0, z1, label)
-     | ('open', x0, x1, z0, z1, label) | ('dim', ...)]."""
+     | ('open', x0, x1, z0, z1, label; '\\n' stacks lines) | ('text', x, z, label)]."""
     det.rect(ox, 0, ox + L, H, fill='#fafafa', stroke='#000', sw=1.0)
     for it in items:
         k = it[0]
@@ -1156,7 +1160,13 @@ def elev_wall(det, ox, L, H, title, items, base_note=''):
         elif k == 'open':
             _, a, b, z0, z1, lab = it
             det.rect(ox + a, z0, ox + b, z1, fill='#fff', stroke='#000', sw=0.8)
-            det.text((ox + (a + b) / 2, (z0 + z1) / 2), lab, 7.5, anchor='middle', fill='#555')
+            ls = lab.split('\n')
+            for i, ln in enumerate(ls):            # stacked, centred on the opening
+                det.text((ox + (a + b) / 2, (z0 + z1) / 2 + 4.5 * ((len(ls) - 1) / 2 - i)),
+                         ln, 7.5, anchor='middle', fill='#555')
+        elif k == 'text':
+            _, x, z, lab = it
+            det.text((ox + x, z), lab, 7.5, anchor='middle', fill='#1d2b3c')
     det.line([(ox - 4, 0), (ox + L + 4, 0)], sw=1.4)
     det.text((ox, H + 6), title, 9, weight='bold')
     if base_note:
@@ -1223,7 +1233,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
     items = [
         ('block', 0, f['edge_end'], 30, 40, 'shower 2x10 @ 34"'),
         ('block', 0, f['edge_end'], 60, 84, 'slide bar 2x10'),
-        ('open', d0, d1, 0, 84, 'BARN DOOR OPENING'),
+        ('open', d0, d1, 0, 84, 'BARN DOOR\nOPENING'),
         ('block', d1 + 1, L2, 30, 40, '2x10 @ 34"'),
         ('fix', L2 - 30, L2 - 2, 0, 30, 'toilet'),
         ('bar', L2 - 36, L2 - 12, 34.5, '24" side bar'),
@@ -1234,7 +1244,8 @@ def write_grab_bars(m: Model, doc, sheet_of):
     # 2: leg 1 bath face (shower back wall, looking N)
     ox2 = L2 + 34
     items = [('block', 0, L1, 30, 40, '2x10 @ 34"'), ('block', 0, L1, 60, 84, '2x10 slide bar'),
-             ('block', 26, 46, 38, 48, ''), ('bar', 2, 38, 34.5, '36" bar'),
+             ('block', 26, 46, 38, 48, ''), ('bar', 2, 38, 34.5, ''),
+             ('text', 14, 42, '36" bar'),           # clear of the valve box
              ('fix', 30, 44, 41, 48, 'valve')]
     elev_wall(det, ox2, L1, H, '2  MB: N WALL, looking N', items, 'NE at left')
     # 3: S2 rear of the master bath toilet (CMU)
@@ -1898,7 +1909,8 @@ def erv_routes(m: Model):
 
 def write_erv(m: Model, doc, sheet_of):
     r = erv_routes(m)
-    v = plan_base(m)
+    # CLOSET between the ducts and the closet front, clear of the SA / RA runs
+    v = plan_base(m, label_at={'CLOSET': (354.9, 51.2, 30)})
     it = next(i for i in m.items if i.id == 'ERV')
     s0, s1 = m.item_span(it)
     v.poly(gen_cmu.band(m, 'S2', s0, s1, it.n0, it.n1), fill='#dfe9f7', stroke='#123',
@@ -1966,7 +1978,7 @@ def write_erv(m: Model, doc, sheet_of):
             (add(e1, (0, 1), 3), (205, 176), 'E-1 HALF BATH', C_RA, 'middle'),
             (add(e2, (0, -1), 3), (198, 60), 'E-2 MASTER BATH', C_RA, 'end'),
             (along(r['tr'], 0.5)[0], (64, 176), 'PASSIVE 6" transfer\n(office to kitchen)', C_TR, 'start'),
-            (add(t1, (0, -1), 3), (64, 88), 'T-1', C_TR, 'start'),
+            (add(t1, (0, -1), 3), (64, 80), 'T-1', C_TR, 'start'),     # below S-1
             (add(t2, (0, 1), 3), (64, 196), 'T-2', C_TR, 'start')):
         callout(v, pt_, q, txt, col, anc)
     # separation check, OA hood to EA hood
@@ -2156,7 +2168,7 @@ def write_minisplit(m: Model, doc, sheet_of):
             (m.pt('E', (o3[2] + o3[3]) / 2, -env - ODU_STANDOFF - ODU_D), (420, 330),
              'ODU-3 office\n(under fixed W2-LV)', C_LS, 'start'),
             (riser, (486, 160), f'riser + sleeve\n@ {fmt_fi(LS_SLEEVE_Z)} AFF', C_LS, 'start'),
-            (along(r['lv'], 0.45)[0], (262, 262), 'line sets in the\nliving cove box (E-102)', C_LS, 'start'),
+            (along(r['lv'], 0.45)[0], (262, 244), 'line sets in the\nliving cove box (E-102)', C_LS, 'start'),
             (h['BEDROOM'][0], (282, 120), f'BR head, LS-1 ~{lens["BEDROOM"]:.0f} ft', C_LS, 'start'),
             (h['LIVING'][0], (262, 214), f'LIV head, LS-2 ~{lens["LIVING"]:.0f} ft', C_LS, 'start'),
             (along(r['of'], 0.62)[0], (150, 214), f'LS-3 ~{lens["OFFICE"]:.0f} ft: kitchen cove\n(P-KIT-S), down P-HALL-E', C_LS, 'middle'),
@@ -2198,7 +2210,8 @@ def write_minisplit(m: Model, doc, sheet_of):
                         'ODU (NEC 440.14); one GFCI service receptacle within 25 ft '
                         '(210.63); GFCI per 210.8(F) unless amended.'])])
     place_plan(sh, v)
-    overflow_box(sh['pen'], sh, fitz.Rect(sh['draw'].x0 + 200 * U, sh['draw'].y1 - 128 * U,
+    # E of the building's S tip (the master bath corner reaches down to here)
+    overflow_box(sh['pen'], sh, fitz.Rect(sh['draw'].x0 + 440 * U, sh['draw'].y1 - 128 * U,
                                           sh['draw'].x1 - 8 * U, sh['draw'].y1 - 8 * U))
     return sh
 
@@ -2459,7 +2472,8 @@ def odu_disc(m: Model):
 
 
 def write_electrical(m: Model, doc, sheet_of):
-    v = plan_base(m)
+    # room names clear of the feeder callout (LIVING) and the BD receptacle 14
+    v = plan_base(m, label_at={'LIVING': (255, 290), 'MASTER BATH': (268, 44)})
     out_w = -(m.t_in + d.INSUL_T + d.STUCCO_T + 9)     # W wall tags: outside the wall
     for spec, tag, kind in MEP_RECEPT:
         p, n = where(m, spec)
@@ -2689,7 +2703,8 @@ def hbe_elev(m: Model):
 
 def write_alarms_data(m: Model, doc, sheet_of):
     """E-103: smoke / CO alarms and the data service (out of E-101)."""
-    v = plan_base(m)
+    # BEDROOM in the open, clear of the J1 J2 J4 callout and the data conduit
+    v = plan_base(m, label_at={'BEDROOM': (358, 175, 30)})
     for spec, tag in MEP_ALARMS:
         p, n = where(m, spec)
         v.pline([p, add(p, n, 4)], stroke=C_ALM, sw=1.2)

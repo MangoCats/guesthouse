@@ -206,8 +206,9 @@ def _text_along(pen, p, a, b, s, size, color, font='tb', off=4.0, bg=False):
                                              .prerotate(-ang)))
 
 
-def _dim(pen, a, b, s, color=BLUE, size=9, off=4.0, w=0.7, bg=False):
-    """Dimension line a-b (page points) with arrowheads and its text."""
+def _dim(pen, a, b, s, color=BLUE, size=9, off=4.0, w=0.7, bg=False, at=0.5):
+    """Dimension line a-b (page points) with arrowheads and its text, centred
+    at fraction `at` of the way from a to b."""
     page = pen.page
     page.draw_line(a, b, color=color, width=w)
     ux, uy = _unit(a, b)
@@ -218,7 +219,7 @@ def _dim(pen, a, b, s, color=BLUE, size=9, off=4.0, w=0.7, bg=False):
         r = (p[0] + sgn * (ux * h + uy * h * 0.35), p[1] + sgn * (uy * h - ux * h * 0.35))
         page.draw_polyline([l, tip, r], color=color, fill=color, width=0.4,
                            closePath=True)
-    mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    mid = (a[0] + (b[0] - a[0]) * at, a[1] + (b[1] - a[1]) * at)
     _text_along(pen, mid, a, b, s, size, color, 'tbb', off, bg)
 
 
@@ -631,7 +632,7 @@ def _overall_dims(pen, v, m, P, ring):
     p0 = (o[0] + ux * min(us) + nx * off, o[1] + uy * min(us) + ny * off)
     p1 = (o[0] + ux * max(us) + nx * off, o[1] + uy * max(us) + ny * off)
     L = (max(us) - min(us)) / SURVEY_PT_FT
-    _dim(pen, v(p0), v(p1), _fi(L), color=BLACK)
+    _dim(pen, v(p0), v(p1), _fi(L), color=BLACK, at=0.72)   # off the survey's 74.9
     # across: beyond the max-u end
     uo = max(us) + 4 * SURVEY_PT_FT
     q0 = (o[0] + ux * uo + nx * near, o[1] + uy * uo + ny * near)

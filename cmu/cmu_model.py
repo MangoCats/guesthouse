@@ -141,9 +141,10 @@ class WallItem:
     length: float
     n0: float                     # inward distance from exterior face
     n1: float                     # (negative = outside the building)
-    label: str = ''
+    label: str = ''               # '\n' breaks lines (drawn smaller)
     note: str = ''
     change: str = ''
+    lbl_at: tuple | None = None   # label (along from the item centre, inward)
 
 
 @dataclass

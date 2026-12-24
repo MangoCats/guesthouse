@@ -195,6 +195,26 @@ def lerp(a, b, t):
     return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
 
 
+def _poly_pts(e):
+    d = e.split('points="', 1)[1].split('"', 1)[0]
+    return [tuple(map(float, xy.split(','))) for xy in d.split()]
+
+
+def _text_xy(e):
+    return (float(e.split(' x="', 1)[1].split('"', 1)[0]),
+            float(e.split(' y="', 1)[1].split('"', 1)[0]))
+
+
+def _inside(q, pts):
+    """Point q strictly inside polygon pts (even-odd)."""
+    x, y = q
+    c = False
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            c = not c
+    return c
+
+
 def draw_view(sh: Sheet, v: View, title: bool = True):
     m = v.m
     d = design
@@ -235,11 +255,14 @@ def draw_view(sh: Sheet, v: View, title: bool = True):
     items = [(v.depth(lerp(f['pa'], f['pb'], 0.5)), 'wall', f)
              for f in facets(m)
              if f['nrm'][0] * v.d[0] + f['nrm'][1] * v.d[1] > 1e-6]
-    for _, kind, obj in sorted(items + edges, key=lambda e: -e[0]):
+    i0 = len(sh.el)
+    owner = []                    # painter item index of each element from i0
+    for k_, (_, kind, obj) in enumerate(sorted(items + edges, key=lambda e: -e[0])):
         if kind == 'wall':
             draw_facet(sh, v, obj)
         else:
             draw_edge(sh, obj)
+        owner += [k_] * (len(sh.el) - i0 - len(owner))
 
     # the walls are all under the roof: where the roof's top surface faces the
     # viewer (rising away from it), it hides every wall above the eave
@@ -248,6 +271,20 @@ def draw_view(sh: Sheet, v: View, title: bool = True):
                 stroke='#333', sw=0.6)
         for _, _, quads in edges:
             draw_edge(sh, quads)
+    # wall text on top, so a nearer fascia or pour cannot clip a label; a
+    # label whose anchor a nearer face covers stays hidden (dropped)
+    seg = sh.el[i0:]
+    owner += [len(items) + len(edges)] * (len(seg) - len(owner))   # roof top
+    polys = [(owner[i], _poly_pts(e)) for i, e in enumerate(seg)
+             if e.startswith('<polygon')]
+    keep = []
+    for i, e in enumerate(seg):
+        if e.startswith('<text'):
+            q = _text_xy(e)
+            if any(k > owner[i] and _inside(q, pts) for k, pts in polys):
+                continue
+            keep.append(e)
+    sh.el[i0:] = [e for e in seg if not e.startswith('<text')] + keep
 
     # roof height dimensions (from FF)
     hi, lo = roof_extremes(m)

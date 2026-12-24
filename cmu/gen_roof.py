@@ -247,6 +247,8 @@ def draw(m: Model, body_only=False):
         T = (P_[0] - u[0] * 8, P_[1] + u[1] * 8)
         anchor = 'end' if u[0] > 0.2 else 'start' if u[0] < -0.2 else 'middle'
         dy = 10 if u[1] > 0 else -12
+        if p[1] == min(q[1] for _r, q, _d in cs):   # lowest vertex: centred, up
+            T, anchor, dy = (P_[0], P_[1]), 'middle', -44  # in the V, off its dims
         if flip:                   # between the two dimension extension lines
             T, anchor, dy = (P_[0] + 14, P_[1]), 'start', 2
         sh.text(T[0], T[1] + dy, rid, size=8.5, anchor=anchor, weight='bold')

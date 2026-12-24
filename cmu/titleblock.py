@@ -909,7 +909,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     v.pline([b0, b1], stroke=C, sw=4.0, extra='stroke-dasharray="10 4"')
     v.text(((b0[0] + b1[0]) / 2, b0[1] - 12), 'ALUMINUM BEAM ~10" (EOR)', size=11,
            fill=C, weight='bold')
-    v.text(((b0[0] + b1[0]) / 2, b0[1] - 22), 'planned: carries the panels over the notch',
+    v.text(((b0[0] + b1[0]) / 2, b0[1] - 22), 'planned: panels over the notch',
            size=9, fill=C)
     spans = roof_spans(m)
     for side, x, y0_, y1_, L in spans:
@@ -920,8 +920,8 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
         for yy, sg in ((y + 30, -1), (y - 30, 1)):
             v.poly([(x, yy), (x - 4, yy + 8 * sg), (x + 4, yy + 8 * sg)], fill='#555',
                    stroke='none')
-    v.text((150, 345), 'BEARING: N block wall + tie beam (high side)', size=11,
-           fill='#c05a00', weight='bold')
+    for y_, t_ in ((306, 'BEARING: N block wall'), (299, '+ tie beam (high side)')):
+        v.text((105, y_), t_, size=11, fill='#c05a00', weight='bold')   # W of the D1 swing
     v.text((120, 158), 'BEARING LINE: 2x6 P-KIT-S + P-LV-BR (S-101)', size=11,
            fill='#c05a00', weight='bold')
     v.text((20, -36), 'BEARING: S block walls + tie beam (low side)', size=11,

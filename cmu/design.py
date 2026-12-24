@@ -324,13 +324,16 @@ OPENINGS = [
 # --------------------------------------------------------------------------
 WALL_ITEMS = [
     WallItem('ERV', 'S2', 'start', WALL_T + 12, 38, WALL_T, WALL_T + 15,
-             label='ERV FV-11ES1 (38x15)',
-             note='on closet south wall, 12" from closet east end',
+             label='ERV', lbl_at=(-13.5, WALL_T + 7.5),
+             note='on closet south wall, 12" from closet east end; label in the '
+                  'box\'s E part (the closet depth dimension crosses its W part); Panasonic '
+                  'FV-11ES1, 38 x 15, detailed on M-101',
              change='new'),
     WallItem('CTR', 'N', 'start', fi(1, 4), fi(5, 4), -14, WALL_T + 2,
              label='W1 counter 24" deep @ 42"',
              change='new; follows W1 (5\'-4" from 1\'-4")'),
-    WallItem('SHWR', 'NE', 'end', 3, 18, -8, -2, label='ext. shower'),
+    WallItem('SHWR', 'NE', 'end', 3, 18, -8, -2, label='ext. shower',
+             lbl_at=(-24, -22)),                 # out in the notch, S of the NE dim
 ]
 
 # --------------------------------------------------------------------------

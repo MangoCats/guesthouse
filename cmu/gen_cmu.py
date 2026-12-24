@@ -120,6 +120,19 @@ def upright(h):
     return a
 
 
+def text_lines(v, p, lines, size, rot=0.0, lead=None, centre=False, **kw):
+    """Lines of text at plan point p (the first line's centre, or the block's
+    with centre=True), each next line below the last in the text's own frame
+    (rot = SVG rotation, as upright() gives)."""
+    lead = lead if lead is not None else size * 1.45 / S    # plan inches
+    a = math.radians(rot)
+    dn = (-math.sin(a), -math.cos(a))                       # text 'down', plan
+    k0 = -(len(lines) - 1) / 2 if centre else 0.0
+    for k, ln in enumerate(lines):
+        q = (p[0] + dn[0] * lead * (k + k0), p[1] + dn[1] * lead * (k + k0))
+        v.text(q, ln, size=size, rot=rot, **kw)
+
+
 # --------------------------------------------------------------------------
 def arc_pts(m: Model, aid, n, k=None):
     e = m.by_id[aid]
@@ -535,7 +548,10 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
         v.poly(pts, fill='#fff', stroke=col, sw=0.9,
                extra='stroke-dasharray="4 2"')
         n_lbl = it.n1 + 18 if it.n0 < 0 < it.n1 else (it.n0 + it.n1) / 2
-        item_labels.append((m.pt(it.run, (s0 + s1) / 2, n_lbl), it.label,
+        sl = (s0 + s1) / 2
+        if it.lbl_at:                        # (along from the centre, inward)
+            sl, n_lbl = sl + it.lbl_at[0], it.lbl_at[1]
+        item_labels.append((m.pt(it.run, sl, n_lbl), it.label,
                             upright(m.geo[it.run]['h']), col))
 
     # exterior insulation + stucco rings (outside the block face)
@@ -663,7 +679,8 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
                    weight='bold')
 
     for c, s, rot, col in (item_labels if item_text else ()):
-        v.text(c, s, size=8, rot=rot, fill=col, dy=3)
+        text_lines(v, c, s.split('\n'), 8 if '\n' not in s else 7, rot=rot, fill=col,
+                   dy=3, centre=True)
 
     # labels: runs
     for ln in m.lines if run_labels else ():
@@ -1559,8 +1576,8 @@ def draw_opening(v: Svg, m: Model, o, label: bool = True):
         r = (j1 - j0) / 2 * S
         v.add(f'<circle cx="{v.X(c[0]):.1f}" cy="{v.Y(c[1]):.1f}" r="{r:.1f}" '
               f'fill="#fff" stroke="{col}" stroke-width="1.2"/>')
-        v.text(m.pt(lid, (j0 + j1) / 2, t + 9), o.label, size=8, fill=col,
-               rot=rot, dy=3)
+        v.text(m.pt(lid, (j0 + j1) / 2, -10), o.label, size=8, fill=col,
+               rot=rot, dy=3)                # outside: clear of the room text
         return
     overhead = o.kind == 'round' or bool(o.high)     # above the plan cut
     dash = 'stroke-dasharray="4 3"' if overhead else ''
@@ -1612,7 +1629,14 @@ def draw_opening(v: Svg, m: Model, o, label: bool = True):
         lbl = f'{o.id} high {fmt_fi(o.ro)} | {o.sill:g}-{o.head:g}' + \
               ('  Δ' if o.change and v.marks else '')
         n_lbl = t + 36
-    if label:
+    if label and o.kind == 'door':
+        # two lines (opening + MO / sill-head + swing), inside the room: past
+        # the open leaf for an inswing door, just in from the wall otherwise
+        l1 = f'{o.label}  {fmt_fi(a1 - a0)}{mo}' + ('  Δ' if o.change and v.marks else '')
+        l2 = hs[3:] if hs.startswith(' | ') else hs
+        n1 = t + ((o.leaf or o.ro) + 8 if o.swing == 'in' else 8)
+        text_lines(v, m.pt(lid, (j0 + j1) / 2, n1), [l1, l2], 9, rot=rot, fill=col, dy=3)
+    elif label:
         v.text(m.pt(lid, (j0 + j1) / 2, n_lbl), lbl, size=9, fill=col, rot=rot,
                dy=3)
 

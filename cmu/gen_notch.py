@@ -203,9 +203,9 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
                  align='right')
     dim((xb, Z(zl)), (xb, Z(us)), f'{fmt_fi(fx["clear_h"])} landing to beam')
     for z, lbl in ((us, f'{fmt_fi(us)} AFF U/S beam'), (top, f'{fmt_fi(top)} AFF T.O. beam')):
-        page.draw_line((X(se), Z(z)), (X(xr + 6), Z(z)), color=C_DIM, width=0.4,
+        page.draw_line((X(se), Z(z)), (X(xr + 14), Z(z)), color=C_DIM, width=0.4,
                        dashes='[2 2] 0')
-        pen.text((X(xr + 8), Z(z) + 3 * U), lbl, 8, color=C_DIM)
+        pen.text((X(xr + 16), Z(z) + 3 * U), lbl, 8, color=C_DIM)   # past the eave
     ex0 = dr.x0 + g
     pen.text((ex0, yC + 34 * U), 'SOUTH ELEVATION AT THE NOTCH', 12, 'tbb')
     pen.text((ex0, yC + 48 * U), f'1:{ELEV_SCALE} on ANSI C; looking plan north; '
