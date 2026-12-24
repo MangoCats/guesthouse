@@ -1711,7 +1711,7 @@ def test_dec19_mep_and_shower_geometry():
 
 
 def test_dec19b_doors_alarms_lights_plumbing(tmp_path):
-    """Half bath door RO east end on the toilet front; smoke alarms >= 36"
+    """Half bath door RO east end 28" from P-HB-E; smoke alarms >= 36"
     from each head's EDGE and clear of receptacles; office / bedroom on two
     circuits each, one of each on the shared wall; strips 1'-0" below the
     ceiling; fixtures only on frame walls; P-101 in the set after A-601."""
@@ -1720,7 +1720,7 @@ def test_dec19b_doors_alarms_lights_plumbing(tmp_path):
     m = Model(design)
     d0, d1 = sorted(gf.part_by_id('P-KIT-S').doors)[1]
     ro_e = design.W_IN + d1 + design.DOOR_RO_EXTRA / 2
-    assert ro_e == pytest.approx(design.HB_E_X - design.T6 / 2 - design.TOILET_D)
+    assert ro_e == pytest.approx(design.HB_E_X - design.T6 / 2 - 28.0)
     # alarm-to-head clearance, edge to edge along the same wall
     # office: head centred over the office / laundry door (Dec 20 (2)); alarm
     # high on the W wall, >= 36" from the head's W edge, within 36" of the
@@ -2526,12 +2526,53 @@ def test_mb_sink_links_in_set():
             if ln.get('uri') == url:
                 got.setdefault(i, []).append(ln['from'])
     assert len(got) >= 9                                  # P, M, E plans, A-501, X-1, X-4
-    q = gf.Local(*gf.frame(Model(design), next(f for f in design.FIXTURES if f.get('url')))
+    q = gf.Local(*gf.frame(Model(design), next(f for f in design.FIXTURES if f.get('url') == url))
                  ).pts([(-11, 0), (11, 0), (11, 15), (-11, 15)])
     w = max(p[0] for p in q) - min(p[0] for p in q)
     big = [max(rs, key=lambda r: r.height) for rs in got.values()]
     assert all(any(b.width == pytest.approx(w * 72 / k, abs=0.3) for k in (24, 36)) for b in big)
     assert max(len(rs) for rs in got.values()) >= 2       # X-1: the sink and the note
+
+
+def test_toilets_model_and_links():
+    """Both toilets are the N2428E-17 (18 x 29.5 x 32.8, rim 17 + 1/2 seat),
+    1" off the wall with the drain 12" from the finish face; a PDF link over
+    each on every sheet that draws them, A-401's three elevations and X-1's
+    note included, none overlapping the sink's."""
+    import fitz
+    import gen_furnish as gf
+    import gen_sheets as gs
+    m, T = Model(design), design.TOILET
+    assert [T[k] for k in ('w', 'd', 'h', 'rim_z', 'seat', 'rough_in')] == [18, 29.5, 32.8, 17, 0.5, 12]
+    wcs = [f for f in design.FIXTURES if f['kind'] == 'toilet']
+    assert len(wcs) == 2 and all(f['url'] == T['url'] for f in wcs)
+    r = gs.dwv_routes(m)
+    for f, k in zip(wcs, ('wc_hb', 'wc_mb')):
+        o, n = gf.frame(m, f)
+        q = r[k]
+        assert (q[0] - o[0]) * n[0] + (q[1] - o[1]) * n[1] + design.TOILET_GAP == pytest.approx(12)
+    for view, wide in (('front', 18), ('side', None)):
+        p = [q for pl in gf.toilet_profile(T, view)[:4] for q in pl]
+        assert max(z for _x, z in p) == T['h'] and min(z for _x, z in p) == 0
+        assert max(x for x, _z in p) - min(x for x, _z in p) == pytest.approx(wide or 29.5)
+    assert gs.REAR_BAR_Z - 0.75 - T['h'] >= 1.5 and gs.REAR_BAR_Z + 0.75 <= 36
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
+    n_wc, n_sink = {}, {}
+    for i, pg in enumerate(doc):
+        ln = pg.get_links()
+        a = [q['from'] for q in ln if q.get('uri') == T['url']]
+        b = [q['from'] for q in ln if q.get('uri') == design.MB_SINK['url']]
+        assert not any(x.intersects(y) for x in a for y in b), i
+        if a:
+            n_wc[i] = a
+        if b:
+            n_sink[i] = b
+    a401, = set(n_wc) - set(n_sink)                       # elevations: no sink on it
+    assert '401' in doc[a401].get_text()
+    assert len(n_wc[a401]) == 3
+    assert sorted(round(x.height, 1) for x in n_wc[a401]) == [pytest.approx(32.8 * 3, abs=0.2)] * 3
+    assert set(n_sink) <= set(n_wc)
+    assert len(n_wc[len(gs.SHEETS)]) >= 3                 # X-1: both and the note
 
 
 def test_supply_turns_down_n_of_barn_door():

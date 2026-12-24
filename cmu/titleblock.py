@@ -1139,12 +1139,13 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
         rest = notes_block(pen, fitz.Rect(d.x1 - 440 * U, d.y1 - 88 * U, d.x1 - g,
                                           d.y1 - g), sh['overflow'], cols=2)
         assert not rest, rest
-    hits = page.search_for(gen_furnish.SINK_LINK)     # the note's words link too
-    assert hits
-    for q in hits:
-        page.insert_link({'kind': fitz.LINK_URI, 'from': q,
-                          'uri': gen_furnish.design.MB_SINK['url']})
-        page.draw_line(q.bl - (0, 1.5), q.br - (0, 1.5), color=(0.05, 0.25, 0.7), width=0.7)
+    for words, fx in ((gen_furnish.SINK_LINK, gen_furnish.design.MB_SINK),
+                      (gen_furnish.TOILET_LINK, gen_furnish.design.TOILET)):
+        hits = page.search_for(words)                 # the note's words link too
+        assert hits, words
+        for q in hits:
+            page.insert_link({'kind': fitz.LINK_URI, 'from': q, 'uri': fx['url']})
+            page.draw_line(q.bl - (0, 1.5), q.br - (0, 1.5), color=(0.05, 0.25, 0.7), width=0.7)
     return sh
 
 

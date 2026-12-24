@@ -367,11 +367,11 @@ WALL_ITEMS = [
 # finished thickness: 2x6 / 2x4 studs + PLY_T plywood each face
 T6, T4 = 5.5 + 2 * PLY_T, 3.5 + 2 * PLY_T
 KIT_Y = 149.25                       # kitchen / laundry N wall
-# half bath door (Dec 19, 2): the east end of its rough opening lines up with
-# the front of the elongated toilet on P-HB-E (TOILET_D from the plywood
-# face).  Interior door openings are drawn at leaf + 1"; a prehung 36" unit's
+# half bath door (Dec 19, 2): the east end of its rough opening is HB_DOOR_OFF
+# from P-HB-E's plywood face (the front of the 28" toilet drawn then; kept
+# there when the toilets became the TOILET model, Dec 24).  Interior door openings are drawn at leaf + 1"; a prehung 36" unit's
 # rough opening is DOOR_RO_EXTRA wider (3/4" each side).
-TOILET_D = 28.0                      # elongated toilet, tank back to bowl front
+HB_DOOR_OFF = 28.0
 DOOR_RO_EXTRA = 1.5
 # laundry / half bath wall (Dec 20 owner): its laundry / office face flush
 # with the office's E wall finish (OE inside face less the skim coat)
@@ -379,7 +379,7 @@ HALL_X = OE_X - WALL_T - INT_SKIM + T6 / 2
 # half bath / bedroom wall (Dec 20 owner): half bath 7'-6" finish to finish
 HB_W = 90.0
 HB_E_X = HALL_X + T6 + HB_W
-HB_DOOR_RO_E = HB_E_X - T6 / 2 - TOILET_D          # x of the RO east end
+HB_DOOR_RO_E = HB_E_X - T6 / 2 - HB_DOOR_OFF          # x of the RO east end
 HB_DOOR = (HB_DOOR_RO_E - DOOR_RO_EXTRA / 2 - W_IN - 37, HB_DOOR_RO_E - DOOR_RO_EXTRA / 2 - W_IN)
 # laundry doors: measured from the partitions' W ends (the W block face);
 # + DT keeps them where they were with the 8" wall
@@ -578,7 +578,7 @@ MB_TOILET_S = 188.0 + BR_W_SHIFT      # follows the bath / closet leg (Dec 20)
 # barn door opening's N jamb (Dec 19; was 3" short of it)
 SHOWER_END = (MB_CORNER[0] + _L2U[0] * MB_DOOR[0] + _L2U[1] * T6 / 2,
               MB_CORNER[1] + _L2U[1] * MB_DOOR[0] - _L2U[0] * T6 / 2)
-MB_TOILET_GAP = 1.0     # Dec 20: S corner now sharp: normal 1" tank-to-wall (12" rough-in)
+TOILET_GAP = 1.0        # both toilets: back of tank to the finish face (12" rough-in)
 KIT_DW_S, KIT_SINK_S, KIT_RANGE_S = 196.5, 231.0, 268.5   # W run s (centres)
 # Overhead shower pipe (Dec 24, owner): a 3" metal tube, plan E-W (square to the
 # NE block wall) from the bath / bedroom wall to NE, centred z AFF, mid-course
@@ -606,6 +606,16 @@ MB_SINK = dict(kind='lav', style='pedestal', w=22, d=15, h=33.25,
                url='https://www.lowes.com/pd/Miuara-22-in-x-15-in-Vitreous-China-White-'
                    'Pedestal-Sink-Combo-for-Bathroom-or-Laundry-or-Aisle-or-Restroom-or-'
                    'Outdoor-1-Faucet-Hole-and-1-Overflow-Hole/106261074')
+# Both toilets (Dec 24, owner): Glacier Bay N2428E-17, from the maker's
+# dimensioned photo.  Printed there: 18" wide tank, 29.5" overall depth, 32.8"
+# overall height, floor to rim 17", seat 0.5", 12" rough-in; trip lever at the
+# left front of the tank.  Not printed, so scaled / typical (check against the
+# unit): tank depth and underside, bowl width, foot (width, length).
+TOILET = dict(kind='toilet', w=18.0, d=29.5, h=32.8, rim_z=17.0, seat=0.5, rough_in=12.0,
+              tank_d=7.6, tank_z=16.5, bowl_w=14.2, foot=(10.25, 20.25),
+              name='Glacier Bay N2428E-17, 2-piece, elongated, 1.28 GPF, white',
+              url='https://www.homedepot.com/p/Glacier-Bay-12-in-Rough-In-2-Piece-1-28-GPF-'
+                  'Single-Flush-Elongated-Toilet-in-White-Seat-Included-N2428E-17/336961030')
 FIXTURES = [
     # kitchen, from the west block face
     # W counter y 184.5-283.5; the last 36" in front of the WH wall is a
@@ -684,11 +694,11 @@ FIXTURES = [
     dict(kind='washer', at=('part', 'P-HALL-E', 32, 'L'), w=26, d=27, label='W'),
     # half bath
     dict(kind='lav', at=('part', 'P-HALL-E', 32, 'R'), w=20, d=17),
-    dict(kind='toilet', at=('part', 'P-HB-E', 18, 'L'), w=19, d=TOILET_D),
+    dict(TOILET, at=('part', 'P-HB-E', 18, 'L', TOILET_GAP)),
     # master bath: curbless shower in the north end (edge line from the NE
     # face to the bath / bedroom wall), pedestal sink on BD's N pier,
     # toilet on S2: centre 18" from the bath face of the bath / closet wall
-    # (P-MB-N leg 2), held MB_TOILET_GAP off the S2 finish face so its back
+    # (P-MB-N leg 2), held TOILET_GAP off the S2 finish face so its back
     # tank 1" off the wall (12" rough-in): the S corner is sharp now (Dec 20)
     # drain: 3" wide trench unit, 3" south of the bath N wall face (y 105:
     # P-MB-N leg 1), from the NE face (x 208) to the bath face of the bath /
@@ -703,7 +713,7 @@ FIXTURES = [
                      east=('P-MB-N', 2, 'R')),
          label='SHOWER', label_at=(234, 91), pipe=SHOWER_PIPE),
     dict(MB_SINK, at=('run', 'BD', MB_LAV_S)),   # clear of MB_TURNING_CIRCLE
-    dict(kind='toilet', at=('run', 'S2', MB_TOILET_S, MB_TOILET_GAP), w=19, d=TOILET_D),
+    dict(TOILET, at=('run', 'S2', MB_TOILET_S, TOILET_GAP)),
     # office
     dict(kind='desk', at=('run', 'S', 68), w=84, d=30),
     dict(kind='deskchair', at=('xy', 68, 52), face=-90, w=24, d=24),

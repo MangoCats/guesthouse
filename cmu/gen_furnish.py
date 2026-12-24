@@ -69,7 +69,8 @@ def frame(m: Model, fx):
         p = part_by_id(a[1])
         c, u = part_at(p, a[2])
         nrm = side_normal(u, a[3])
-        return add(c, nrm, p.t / 2), nrm
+        gap = a[4] if len(a) > 4 else 0.0
+        return add(c, nrm, p.t / 2 + gap), nrm
     raise ValueError(a)
 
 
@@ -339,10 +340,12 @@ def draw_fixture(v: Svg, m: Model, fx):
         P(ellipse(0, d * 0.55, hw * 0.7, d * 0.32), sw=0.6)
         circle(0, 2.2, 0.9)
     elif k == 'toilet':
-        tw = w
-        P(rrect(-tw / 2, 0, tw / 2, 8, 1.8))
-        P(ellipse(0, 8 + (d - 8) / 2, 7.2, (d - 8) / 2), sw=0.8)
-        P(ellipse(0, 8 + (d - 8) / 2 + 0.6, 5.0, (d - 8) / 2 - 3), sw=0.5)
+        td, bw = fx['tank_d'], fx['bowl_w']
+        P(rect(-bw * 0.4, td - 0.5, bw * 0.4, td + 5), sw=0.6)       # deck
+        P(toilet_seat(fx), sw=0.8)
+        P(toilet_seat(fx, 2.6), fill='none', sw=0.5)
+        P(rrect(-hw, 0, hw, td, 1.2))                               # tank
+        Ln([(-hw + 1.6, td + 0.7), (-hw + 4.8, td + 0.7)], sw=1.0)  # trip lever, left front
     elif k == 'bed':
         mw, ml = fx.get('mattress', (w - 2, d - 2))
         if fx.get('sleigh'):
@@ -660,15 +663,55 @@ KEY_LINES = ('REF refrigerator (counter depth)', 'DW dishwasher',
              'dashed: overhead (lintels, roof edge, shower pipe + head)',
              'dashed arc: door swing')
 SINK_LINK = 'open the product page'
+TOILET_LINK = 'open the toilet page'
 FIXTURE_LINES = ('Kitchen: '
                  f'{fmt_fi((design.N_IN - design.INT_SKIM) - (design.KIT_Y + design.T6 / 2))} '
                  'N-S, finish to finish; 44" round table and 4 chairs; sink on '
                  'the W3 window.',
                  'Master bath: curbless shower N end, pedestal sink on the BD '
                  'pier, toilet on S2, barn door.',
-                 f'Master bath sink: {design.MB_SINK["name"]}. In the PDF, click '
-                 f'the sink wherever it is drawn, or here: {SINK_LINK}.',
+                 f'Master bath sink: {design.MB_SINK["name"]}: {SINK_LINK}.',
+                 f'Both toilets: Glacier Bay N2428E-17: {TOILET_LINK}. In the PDF '
+                 'the drawn sink and toilets link too.',
                  'Bed head on the living wall, clear of the door swing.')
+
+
+def toilet_seat(fx, inset=0.0, n=16):
+    """Elongated seat outline (local x, y): a long half ellipse to the front,
+    a squarer back, `inset` in from the edge."""
+    a = fx['bowl_w'] / 2 - inset
+    y0, y1 = fx['tank_d'] + 2.6 + inset * 1.3, fx['d'] - inset
+    yc = y0 + (y1 - y0) * 0.45
+    out = []
+    for i in range(4 * n):
+        t = math.pi * i / (2 * n)
+        c, s = math.cos(t), math.sin(t)
+        if s >= 0:
+            out.append((a * c, yc + (y1 - yc) * s))
+        else:
+            out.append((a * math.copysign(abs(c) ** 0.7, c), yc - (yc - y0) * abs(s) ** 0.7))
+    return out
+
+
+def toilet_profile(fx, view):
+    """Elevation outlines of a toilet: closed [(x, z)] lists for the bowl, the
+    seat, the tank and its lid, then the lever.  view 'front': x from the
+    centreline, + to the right as you face it; 'side': x out from the tank
+    back.  Heights and overall sizes are design.TOILET's; curves are drawn."""
+    td, tz, h, rz, d = (fx[k] for k in ('tank_d', 'tank_z', 'h', 'rim_z', 'd'))
+    fw, fl = fx['foot']
+    st = rz + fx['seat']
+    if view == 'front':
+        hw, bw = fx['w'] / 2, fx['bowl_w'] / 2
+        half = [(fw / 2, 0), (fw / 2 - 0.5, 3), (fw / 2 - 0.3, 8), (bw - 1.0, 13), (bw, 16), (bw, rz)]
+        return [half + [(-x, z) for x, z in half[::-1]], rect(-bw, rz, bw, st),
+                rect(-hw + 0.4, tz, hw - 0.4, h - 1.5), rect(-hw, h - 1.5, hw, h),
+                rect(-hw + 1.6, h - 4.6, -hw + 4.8, h - 3.8)]
+    f0 = td - 1.1                                   # back of the foot
+    return [[(f0, 0), (f0 + fl, 0), (f0 + fl - 1.0, 3), (f0 + fl - 1.2, 7), (d - 2.2, 12),
+             (d - 0.3, 15.5), (d, rz), (1.2, rz), (1.2, tz), (f0, 13.5)],
+            rect(td + 2.6, rz, d, st), rect(0.4, tz, td - 0.4, h - 1.5),
+            rect(0, h - 1.5, td, h), rect(td - 0.4, h - 4.6, td + 0.7, h - 3.8)]
 
 
 def pedestal_rim(fx, n=6):

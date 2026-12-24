@@ -5,6 +5,7 @@ Master bath toilet, king bed, W1 mahogany counter, half bath door, interior wall
 Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
 
 ## Contents
+- Toilets (both bathrooms)
 - Master bath toilet clearance
 - King bed: what said 13 3/4" each side?
 - W1 counter of solid 8/4 mahogany with marine varnish
@@ -12,6 +13,27 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - Half bath door: hinge side
 - Wall moves
 - Interior wall moves (A-101 and every plan)
+
+## Toilets (both bathrooms)
+*From: 2026-12-24 (57)*
+**Glacier Bay N2428E-17**, two-piece, elongated, 1.28 GPF, white
+(`design.TOILET`; click a toilet in the set PDF for its page).
+- **From the maker's dimensioned photo:** tank 18" wide, 29.5" deep overall,
+  32.8" high, rim 17" above the floor, 0.5" seat (17.5" to the seat top),
+  12" rough-in, trip lever at the left front, marked ADA compliant.
+- **Not printed there, so scaled or typical:** tank depth (7.6"), bowl width
+  (14.2"), foot (10-1/4" x 20-1/4"). No maker's spec sheet was found: check
+  these, and the 1" tank gap, against the unit before the flange is set.
+- **Placement:** both tanks 1" off the finish face (`TOILET_GAP`), so the
+  front is 30-1/2" out and the drain 12" from the finish face. P-102 had the
+  master bath drain at 13" and the half bath tank touching the wall.
+- **Clearances in front:** 30-1/2" to the master bath sink (21" required);
+  39" from the front to the 5' turning circle.
+- **Half bath door:** stays where it was (`HB_DOOR_OFF`, 28" from the E wall
+  finish). The toilet front now reaches 2-1/2" past the E end of its rough
+  opening; the door swings into the kitchen, so nothing touches.
+- **Rear grab bars (A-401, future):** drawn with the top at 36", which leaves
+  1.7" over the tank.
 
 ## Master bath toilet clearance
 *From: Answers to the 2026-12-19 questions*
@@ -111,7 +133,8 @@ lines up with the front of the 28" elongated toilet. The laundry-wall
 cabinet is shortened to 64" so the door casing clears it.
 **Superseded in part:** the door later moved 1-5/8" E with P-HB-E (see
 "Wall moves"), still ending at the toilet front, and is hinged on the W
-(next section).
+(next section). Since 2026-12-24 the toilet is 29.5" deep and the door has
+not moved: see "Toilets (both bathrooms)".
 
 ## Half bath door: hinge side
 *From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
@@ -143,4 +166,4 @@ swing it needed is dropped, so only D1 keeps one.
   closet front and closet doors follow.
 - **Master bath toilet:** set back to a normal **12" rough-in** from the
   finished flat S2 face, with the tank about 1" off the wall
-  (`MB_TOILET_GAP`).
+  (`TOILET_GAP`).

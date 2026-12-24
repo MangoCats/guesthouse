@@ -1144,7 +1144,9 @@ def elev_wall(det, ox, L, H, title, items, base_note=''):
     """Interior elevation of a wall L long x H high at x offset ox: items =
     [('block', x0, x1, z0, z1, label) | ('bar', x0, x1, z, label) |
      ('vbar', x, z0, z1, label) | ('fix', x0, x1, z0, z1, label)
-     | ('open', x0, x1, z0, z1, label; '\\n' stacks lines) | ('text', x, z, label)]."""
+     | ('open', x0, x1, z0, z1, label; '\\n' stacks lines) | ('text', x, z, label)
+     | ('wc', x, view, label): design.TOILET, a PDF link over it; x = its centre
+       (view 'front') or its tank back, facing left (view 'side')]."""
     det.rect(ox, 0, ox + L, H, fill='#fafafa', stroke='#000', sw=1.0)
     for it in items:
         k = it[0]
@@ -1167,6 +1169,19 @@ def elev_wall(det, ox, L, H, title, items, base_note=''):
             det.rect(ox + a, z0, ox + b, z1, fill='none', stroke='#666', sw=0.8,
                      extra='stroke-dasharray="5 3"')
             det.text((ox + (a + b) / 2, z0 + 2), lab, 7.5, anchor='middle', fill='#555')
+        elif k == 'wc':
+            _, a, view, lab = it
+            sx = 1 if view == 'front' else -1
+            q = [[(ox + a + sx * x, z) for x, z in pl]
+                 for pl in gf.toilet_profile(d.TOILET, view)]
+            for pl in q:
+                det.poly(pl, stroke='#444', sw=0.8)
+            xs, zs = zip(*(p for pl in q for p in pl))
+            det.out.append('<g class="fixlink" data-url="{}" data-box="{:.2f},{:.2f},{:.2f},'
+                           '{:.2f}"></g>'.format(d.TOILET['url'], min(xs) * det.Q, -max(zs) * det.Q,
+                                                 max(xs) * det.Q, -min(zs) * det.Q))
+            det.text((ox + a + (0 if view == 'front' else -17.5), 8), lab, 7.5,
+                     anchor='middle', fill='#555')
         elif k == 'open':
             _, a, b, z0, z1, lab = it
             det.rect(ox + a, z0, ox + b, z1, fill='#fff', stroke='#000', sw=0.8)
@@ -1185,6 +1200,9 @@ def elev_wall(det, ox, L, H, title, items, base_note=''):
     for z in (33, 36):
         det.line([(ox + L + 1, z), (ox + L + 4, z)], stroke='#0b5d3b', sw=0.6)
         det.text((ox + L + 5, z - 1.2), f'{z}"', 7, fill='#0b5d3b')
+
+
+REAR_BAR_Z = 35.25           # rear bars, centre: top at 36", 1-1/2"+ clear over the 32.8" tank
 
 
 def write_grab_bars(m: Model, doc, sheet_of):
@@ -1223,7 +1241,11 @@ def write_grab_bars(m: Model, doc, sheet_of):
             'Side bar 24", 12"-36" from S2 (detail 1; no 42" bar). Rear bar on S2 '
             'optional (detail 3).',
             f'Half bath toilet: {fin(HB_SIDES[0])} / {fin(HB_SIDES[1])} to the side '
-            'walls (15" min., FBC-P 405.3.1); 24" side bar (detail 5).'])])
+            'walls (15" min., FBC-P 405.3.1); 24" side bar (detail 5).',
+            f'Both toilets: Glacier Bay N2428E-17, {d.TOILET["w"]:g}" x {d.TOILET["d"]:g}" x '
+            f'{d.TOILET["h"]:g}" high, rim {d.TOILET["rim_z"]:g}" + {d.TOILET["seat"]:g}" seat, '
+            f'{d.TOILET["rough_in"]:g}" rough-in. In the PDF, click a toilet for its page. '
+            'Rear bars: top at 36", over the tank.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     mb = gf.part_by_id('P-MB-N')
     f = shower_facts(m)
@@ -1248,7 +1270,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
         ('block', 0, f['edge_end'], 60, 84, 'slide bar 2x10'),
         ('open', d0, d1, 0, 84, 'BARN DOOR\nOPENING'),
         ('block', d1 + 1, L2, 30, 40, '2x10 @ 34"'),
-        ('fix', L2 - 30, L2 - 2, 0, 30, 'toilet'),
+        ('wc', L2 - d.TOILET_GAP, 'side', 'toilet'),
         ('bar', L2 - 36, L2 - 12, 34.5, '24" side bar'),
         ('vbar', 6, 36, 72, ''), ('text', 10, 75, 'vertical bar'),
         ('vbar', sv - HAND_N, 48, 66, 'hand shower'),
@@ -1269,18 +1291,18 @@ def write_grab_bars(m: Model, doc, sheet_of):
     # 3: S2 rear of the master bath toilet (CMU)
     ox3 = ox2 + L1 + 40
     L3 = 48.0
-    items = [('block', 0, L3, 24, 40, 'GROUTED CELLS'),
-             ('bar', 8, 32, 34.5, '24" rear bar (optional)'),
-             ('fix', 10.5, 29.5, 0, 30, 'toilet')]
+    items = [('block', 0, L3, 24, 40, ''), ('text', L3 / 2, 36.8, 'GROUTED CELLS'),
+             ('bar', 8, 32, REAR_BAR_Z, '24" rear bar (optional)'),
+             ('wc', 20, 'front', 'toilet')]
     elev_wall(det, ox3, L3, H, '3  MB: S2 (CMU) AT TOILET', items, 'looking S')
     # 4: half bath, P-HB-E (toilet rear) + side walls in one strip
     hb = gf.part_by_id('P-HB-E')
     Lh = math.dist(*hb.pts)
     ox4 = 0.0
     det2 = Det(24, Q=10)
-    items = [('block', 0, Lh, 30, 40, '2x10 @ 34"'), ('bar', Lh / 2 - 18, Lh / 2 + 18, 34.5,
-                                                    '36" rear bar (future)'),
-             ('fix', 18 - 9.5, 18 + 9.5, 0, 30, 'toilet')]
+    items = [('block', 0, Lh, 30, 40, ''), ('text', Lh / 2, 36.8, '2x10 @ 34"'),
+             ('bar', Lh - 30, Lh - 6, REAR_BAR_Z, '24" rear bar (future)'),
+             ('wc', Lh - 18, 'front', 'toilet')]
     elev_wall(det2, ox4, Lh, H, '4  HB: E WALL (toilet rear)', items, 'S at right')
     items = [('block', 0, 42, 30, 40, '2x10 @ 34"'), ('bar', 12, 36, 34.5, '24" side bar')]
     elev_wall(det2, Lh + 40, 42, H, '5  HB: S WALL (N wall alike)', items, 'E 42"')
@@ -1714,8 +1736,8 @@ def dwv_routes(m: Model):
         f = [f for f in d.FIXTURES if f['kind'] == kind][n]
         o, fr = gf.frame(m, f)
         return add(o, fr, f['d'] / 2 if back is None else back)
-    wc_mb = fpt('toilet', 1, 12.0)                      # 12" rough-in
-    wc_hb = fpt('toilet', 0, 12.0)
+    wc_mb = fpt('toilet', 1, d.TOILET['rough_in'] - d.TOILET_GAP)     # off the finish face
+    wc_hb = fpt('toilet', 0, d.TOILET['rough_in'] - d.TOILET_GAP)
     # MB sink: trap inside the pedestal, its arm back to a tee at the
     # pedestal's open back, AAV-MB above it; the riser stands over the footing,
     # crossed square and sleeved (EOR to approve)
