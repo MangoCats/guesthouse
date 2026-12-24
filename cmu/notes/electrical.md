@@ -143,7 +143,7 @@ bedroom B on circuit 27".
   bedroom face of P-LV-BR. It runs straight on N along the E wall, through
   P-LV-BR at the E wall, in a living E-wall cove (same 10" x 9" section as
   the bedroom's, strip b on its front edge), to S-3 in the cove face at the
-  living room's NE corner (12" from the A5 tangent, above W2-LV). D-3 is 8"
+  living room's NE corner (above W2-LV). D-3 is 8"
   N of the S-2 tap. The cove bottom stays above 9'-6" AFF, clear of
   W2-LV's 6'-8" head.
   - The pass through P-LV-BR is a framed opening in the bearing wall:

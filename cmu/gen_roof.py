@@ -337,8 +337,6 @@ def roof_notes(m: Model, ring, hi, lo):
         (f'Overhang {d.ROOF_OVERHANG:g}" past the stucco face, except:', None),
         (f'  N: straight edge {d.ROOF_OVERHANG:g}" beyond B, straight across N', None),
         ('     (over the WH alcove), to a sharp corner with E.', None),
-        ('Eave corners over the curved walls (A4, A5) are sharp: the', None),
-        ('straight edges run on to meet (no rounded eaves).', None),
         ('  S: S eave straight over to the BD eave line (roofs the notch).', None),
         ('Heights at the exterior block face: the panel underside (U/S)', None),
         ('is the tie-beam top plane, extended to the eaves.', None),

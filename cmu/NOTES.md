@@ -51,6 +51,22 @@ listed clearances: ~47" wide and ~43" deep.
 Intake under the B ceiling (owner): to move air across the room, so the cold
 exhaust near the refrigerator does not short-cut back to the intake.
 
+### NE bump: square and sharp corners (branch HPWH only)
+2026-12-24 (73). NB / B (90 degrees, was the A4 R24 curve) is a square block corner:
+NB 3'-4", B 7'-4". B / E (120 degrees, was the A5 R24 curve) is a sharp poured corner,
+5 7/8" legs outside, like A6 / A7; B and E (28'-0") each take 8" more block. No wall
+line moved, no cut block or stacked joint. 931.3 SF to stucco. **No curved walls are
+left on this branch.**
+- The pour is 10 1/8" wide outside, 6 5/16" at mid-wall and 2 1/2" inside between
+  the block ends, about as tight as A7: small aggregate, EOR to confirm bars and lap.
+- RW1 stayed put, so it is now 5" E of the middle of the longer outside face.
+- The living E-wall cove and light strip stayed put; they stop about 11" short of the
+  new inside corner.
+- Stake points are K1-K19: K5 is the square corner, K7 the sharp one; the old K11-K21
+  are now K9-K19.
+- **Open:** living receptacles on B and E are 14'-4" apart along the wall (14'-2"
+  before); NEC 210.52(A) allows 12'-0". One more is needed between them.
+
 ### Water heater access
 The water heater is reached through a removable panel in the wall between
 the WH enclosure and the kitchen (P-WH). The panel is the plywood skin,
@@ -104,6 +120,8 @@ Decision pending. Either way, the EOR confirms bearing (8" minimum each end)
 and depth under the tie beam.
 
 ### Curved concrete walls: forming method to be decided
+**Main branch only:** branch HPWH has no curves left (A1, A4: square block; A5: sharp
+cast-in-place corner).
 The R24 curves (A1, A4, A5) are drawn as cast in place. Both master bath
 corners (A6, 2026-12-20 (6); A7, 2026-12-24) are now sharp cast-in-place
 corners, formed with plain plywood. Two ways to form the curves:
@@ -163,7 +181,7 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   sets inboard of the duct at that corner (M-101).
 - Recessed lintels: precast or cast in place. Curved-wall forming. (Both
   "to be decided" above.)
-- Sharp CIP corners at A6 and A7: forming, corner bars, bond-beam lap (EOR).
+- Sharp CIP corners at A5, A6 and A7: forming, corner bars, bond-beam lap (EOR).
   The blocks are only 2 3/4" apart at the inside of A7 (S-101).
 - L7, the tie beam over W3-MB, is 12.00" deep at the S jamb: exactly the 12"
   minimum, no tolerance. The owner accepts it (2026-12-24). If anyone

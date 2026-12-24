@@ -100,7 +100,7 @@ ROOF_OVERHANG = 12.0    # past the stucco face, everywhere except:
 # the walls between): N edge straight across N, 12" beyond B; S edge
 # straight from the S wall over to BD (roofing the notch).
 ROOF_STRAIGHT = [('W', 'B'), ('BD', 'S')]
-ROOF_SHARP = True       # eave corners over the curved walls: straight edges
+ROOF_SHARP = True       # eave corners over any curved wall: straight edges
                         # run on to a sharp corner (no rounded eaves)
 # plan run labels moved further out (in) where the roof edge runs close
 RUN_LABEL_SHIFT = {'S': 6, 'BD': 17, 'WN': 10}
@@ -173,6 +173,17 @@ OE_X = 136.0 - 0.375
 WH_N = fi(30, 8)              # y of the alcove's N face: 46 modules
 N_X0 = 56.0                   # was 48
 
+# NE bump corners (Dec 24, owner; branch HPWH): the A4 R24 curve -> a square block
+# corner, and the A5 R24 curve (B / E, 120 deg inside) -> a sharp cast-in-place
+# corner.  No wall line moves.  B and E each take A5_BLOCK (one module) more block;
+# the rest of A5's tangent length is a poured leg.  B_X0: plan x of B's start.
+# E_S0: how far E's start moved NW; add it to an s once measured from A5's tangent.
+A5_T = 24 * math.tan(math.radians(60.0 / 2))         # 13.86": old tangent -> corner
+A5_BLOCK = 8.0
+A5_CIP = A5_T - A5_BLOCK                             # 5.86" CIP leg each side
+B_X0, B_END = 200.0, 280.0                           # x: B's start; the old B / A5 tangent
+E_S0 = A5_BLOCK
+
 CHAIN = [
     Line('W', WH_N, 'West wall (office / laundry / kitchen / WH alcove)',
          change='HPWH option 1: 28\'-8" -> 30\'-8", replaces the A1 curve'),
@@ -189,17 +200,19 @@ CHAIN = [
          change='HPWH option 1: 12\'-8" -> 12\'-0" (18 modules), the alcove takes 8" at its '
                 'W end; W1, D1 and HW1-HW3 unmoved'),
     Corner('C_NB', 'L', name='North wall / NE bump inside corner', flip=True),
-    Line('NB', fi(1, 4), 'NE bump west return (block)',
-         change='new: replaces the R16 curve K5-K7 with a square block corner'),
-    Arc('A4', 24, 90, 'R', 'NE bump, west curve',
-        change='moved 16" west onto the new block return'),
-    # B: was a 5'-3 3/4" CIP flat; then 5'-4" (8 modules) of CMU, the extra
-    # 1/4" pushing K9-K13 east; now 4'-8" (7 modules).
-    Line('B', fi(4, 8), 'NE bump flat (block; round window RW1 above)',
-         change='PDF 3\'-10 1/16" CIP -> 4\'-8" CMU (+4" E shift, +16" A4 moved W, '
-                'A5 R24, +1/4" to module, -8" for the wider D1)'),
-    Arc('A5', 24, 60, 'R', 'NE bump to east wall',
-        change='R20 -> R24 (48"/32" tube forms); east wall line unchanged'),
+    Line('NB', WH_N - 328.0, 'NE bump west return (block)',
+         change='replaces the R16 curve K5-K7 with a square block corner; 1\'-4" -> '
+                '3\'-4": the A4 R24 curve is a square block corner too'),
+    Corner('C_A4', 'R', name='NE bump NW corner'),
+    # B: 5'-3 3/4" CIP flat in the PDF, then 4'-8" of CMU between the curves
+    Line('B', B_END + A5_BLOCK - B_X0, 'NE bump flat (block; round window RW1 above)',
+         change='PDF 3\'-10 1/16" CIP -> 4\'-8" CMU -> 7\'-4" (11 modules): 2\'-0" W to '
+                'the square corner, 8" E into the sharp CIP corner; RW1 unmoved'),
+    Line('BC', A5_CIP, 'B CIP leg at the NE bump / east wall corner', mat='CIP',
+         change='new: A5 R24 curve -> sharp CIP corner (B block +8")'),
+    Corner('C_A5', 'R', angle=60.0, name='NE bump / east wall corner (CIP, sharp)'),
+    Line('EC', A5_CIP, 'E CIP leg at the NE bump / east wall corner', mat='CIP',
+         change='new: A5 R24 curve -> sharp CIP corner (E block +8")'),
     Line('E', SOLVE, 'East wall (living / bedroom)'),
     Corner('C_SE', 'R', name='SE corner (bedroom) - stake reference'),
     Line('S2', SOLVE, 'South-east wall (bedroom / closet)'),
@@ -289,9 +302,9 @@ OPENINGS = [
                  'across the pours',
             change='3\'-6" RO -> 4\'-0" masonry / 3\'-8 1/2" RO, cast jambs; '
                    '18" poured pier W1 / D1 (same ROs)'),
-    Opening('RW1', 'B', 'center', 0, 24, kind='round', label='24" round fixed',
+    Opening('RW1', 'B', 'start', 240 - B_X0, 24, kind='round', label='24" round fixed',
             high=24,
-            note='centered on flat; high: top ~12-16" below interior ceiling; '
+            note='centred at plan x 252 (unmoved); high: top ~12-16" below interior ceiling; '
                  'block wall now: opening + support detailed at its elevation',
             change='new'),
     Opening('W2-BR', 'E', 'end', fi(6, 8), fi(6, 0), sill=24, head=80,
@@ -505,7 +518,7 @@ BEARING_FTG_W, BEARING_FTG_D = 16.0, 12.0
 # room-side faces of two partition legs (partition id, leg index along pts).
 # Angular dimensions (arc sweep) on the course 1 / 2 plans: (arc id,
 # dimension-arc radius past the exterior block face).
-ANGLE_DIMS = (('A5', 22),)
+ANGLE_DIMS = ()         # no arcs left (A5 was the last)
 
 # Drawn on X-4 only.  Off the rooms view since Dec 18: restore there by assigning
 # TEMP_CIRCLES = MB_TURNING_CIRCLE.
@@ -526,7 +539,7 @@ HB_CLEAR_CIRCLE = [dict(label='3\'-0" circle', d=36.0, between=('P-HB-E', 'P-HAL
 # Extra dimension lines on the rooms view: from a corner of an opening's
 # rough opening (jamb 'start' | 'end' in run order, face 'in' = interior
 # block face | 'out'), from the middle of a run's face (run id, face), from
-# the middle of a corner arc (arc id, face) or a corner's point (corner id, face), or
+# (or its point s), the middle of a corner arc (arc id, face) or a corner's point (corner id, face), or
 # from the middle of a partition leg face (part=(id, leg index)),
 # parallel to a wall run, to the near face of a partition leg (partition
 # id, leg index along pts) or the interior face of a run (run id).  Or a
@@ -539,15 +552,15 @@ EXTRA_DIMS = [
          to=('P-MB-N', 2)),       # master bath width: inside BD / NE corner -> bath/closet wall
     dict(part=('P-MB-N', 1), parallel='E',
          to='S2'),                # master bath depth: middle of N wall -> S2 inside
-    dict(run='B', face='in', parallel='E',
-         to=('P-LV-BR', 0)),      # middle of B inside -> living / bedroom wall
+    dict(run='B', s=252 - B_X0, face='in', parallel='E',
+         to=('P-LV-BR', 0)),      # B inside, under RW1's centre -> living / bedroom wall
     dict(span=(217, 128), heading=90),    # master bath N wall -> half bath / living
                                           # wall, mid of the N wall's half bath face
 ]
 
 DIM_X_W = 93.89       # office / laundry / kitchen N-S dimensions line up here
-# living (middle of B, parallel to E), bedroom and closet depth dimensions on
-# one line: its coordinate along the 30 deg room axis (B middle = (252, 368 - WALL_T))
+# living (B under RW1, parallel to E), bedroom and closet depth dimensions on
+# one line: its coordinate along the 30 deg room axis (from (252, 368 - WALL_T))
 DIM_30_E = 252 * math.cos(math.radians(30)) + (368 - WALL_T - INT_SKIM) * math.sin(math.radians(30))
 # bedroom width on the same line as the master bath width (the BD / NE corner's
 # inside face, parallel to S2): its coordinate across the 30 deg room axis

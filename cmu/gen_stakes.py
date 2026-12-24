@@ -197,8 +197,7 @@ def build(m: Model) -> str:
 
     notes = [
         'Each stake is the exact intersection of the two extended STUCCO faces',
-        'named (dashed blue). ST1, ST2, ST4 and ST5 are virtual corners off',
-        'the curved / cast walls.',
+        'named (dashed blue): the finished corners; no curved walls.',
         f'Block face is {env:g}" inside the stucco face; footing edge is '
         f'{8 - env:g}" outside it.',
         'dx / dy are SHEET axes (plan north = along the west wall), not true',

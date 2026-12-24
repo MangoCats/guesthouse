@@ -1493,11 +1493,10 @@ def extra_dims(m: Model):
             am = a0 + da / 2
             rr = g['rin'] - (m.t_in - m.t) if d['face'] == 'in' else g['r']
             starts = [(c[0] + rr * math.cos(am), c[1] + rr * math.sin(am))]
-        elif 'run' in d:                # from the middle of a run's face
+        elif 'run' in d:                # from the middle (or point s) of a run's face
             g = m.geo[d['run']]
             off = m.t_in if d['face'] == 'in' else 0.0
-            starts = [((g['p0'][0] + g['p1'][0]) / 2 + g['n'][0] * off,
-                       (g['p0'][1] + g['p1'][1]) / 2 + g['n'][1] * off)]
+            starts = [m.pt(d['run'], d.get('s', g['L'] / 2), off)]
         elif 'part' in d:               # from the middle of a partition face
             pp, k = parts[d['part'][0]], d['part'][1]
             starts = []

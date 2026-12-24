@@ -660,9 +660,6 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
     return doc
 
 
-A102_ARC_OUT = {a: 16.0 for a in ("A4", "A5")}   # clear of footing / dims
-
-
 def _place_plan_centred(sh, v, k, rect=None):
     """Place a plan body (v.out up to its decorations) at scale k, centred on
     its inked extent in rect (default: the drawing area); the plan N arrow
@@ -692,7 +689,7 @@ def _course2_body(m, footing):
     gen_cmu.draw_plan_body(v, m, 2, clean=True, rooms=False, roof=False,
                            footing=footing, erv=False, op_labels=False,
                            footing_dims=footing, lintel_tags=False, item_text=False,
-                           partition_opacity=0.25, arc_label_out=A102_ARC_OUT,
+                           partition_opacity=0.25,
                            drop_items=('W1 counter',))
     return v
 
@@ -738,15 +735,11 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
     return doc
 
 
-LAYOUT_SKIP = ('T:NB/A4', 'T:A4/B', 'T:B/A5')
-
-
 def layout_points(m):
     """S-101 building layout table: the exterior block-face key points (the
-    K-numbers of out/cmu_points.csv), E / N in plan inches from K21 (office
+    K-numbers of out/cmu_points.csv), E / N in plan inches from K19 (office
     SW block corner).  Corners carry their interior angle, arc centres their
-    radius; tangent points that sit square off an arc centre (along a plan
-    axis) are left out.  Returns [(K, kid, (E, N), note, label_dir)]."""
+    radius.  The CIP leg joints (J:) are left out.  Returns [(K, kid, (E, N), note, label_dir)]."""
     import math
     import gen_cmu
     from cmu_model import Arc, Corner
@@ -760,7 +753,7 @@ def layout_points(m):
         return ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
     rows = []
     for i, (kid, desc, p, r, _) in enumerate(kp):
-        if kid in LAYOUT_SKIP or kid.startswith('J:'):      # CIP legs: on the plan
+        if kid.startswith('J:'):      # CIP legs: on the plan
             continue
         q = (p[0] - org[0], p[1] - org[1])
         if kid.startswith('C:'):
@@ -841,7 +834,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
             ('LEGEND', legend),
             ('FOOTING', [
                 f'Continuous {design.FOOTING_W:g}" x 12" strip footing centred under the '
-                f'{fmt_in(m.t)} CMU and the CIP curves and corners; follows every curve and '
+                f'{fmt_in(m.t)} CMU and the CIP corners; follows every corner and '
                 'return, continuous under the doors; footing and stem monolithic.',
                 f'Outside to outside: {gen_cmu.fmt_fi(x1 - x0)} E-W, '
                 f'{gen_cmu.fmt_fi(y1 - y0)} N-S. 1,500 psf presumptive. Dowels, '
@@ -861,9 +854,8 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
                 'Sleeves 2 sizes up, sealed; none through the thickened slab but the '
                 'feeder sweep (EOR).']),
             ('LAYOUT', [
-                'E / N from K21 (office SW block corner), north up; K11-K13 (S2) // '
-                'the S property line (C-101). Radii to the block face; tangent points '
-                'square off the arc centres. First pass: the EOR confirms sizes, '
+                'E / N from K19 (office SW block corner), north up; K9-K11 (S2) // '
+                'the S property line (C-101). First pass: the EOR confirms sizes, '
                 'reinforcing, connections and seals.'])])
     import gen_sheets as gs
     d = sh['draw']
@@ -873,7 +865,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     fmt = gen_cmu.fmt_fi
     body = [(k, fmt(q[0]), fmt(q[1]), note) for k, _, q, note, _ in rows]
     half = (len(body) + 1) // 2
-    cols = ('PT', 'E', 'N', 'ANGLE / R')
+    cols = ('PT', 'E', 'N', 'ANGLE')
     w1, h1 = table_block(pen, tx, ty, 'BUILDING LAYOUT: EXTERIOR BLOCK FACE',
                          cols, body[:half])
     w2, h2 = table_block(pen, tx + w1 + 10 * U, ty, ' ', cols, body[half:])

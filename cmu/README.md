@@ -112,8 +112,7 @@ The plan draws lintels as dashed blue boxes (L#), and both the panel and
 `out/cmu_report.md` list them. Current findings:
 
 - Every lintel bears 8" on block at both ends, and every lintel end lands on the 8" module measured from its run's
-  corner end. E's 3/16" off-module remainder sits at the A5 curve as CIP
-  fill, so the lintel course needs no cut block.
+  corner end. The lintel course needs no cut block.
 
 ## Elevations, roof plane and tie beam
 
@@ -130,7 +129,7 @@ heights are taken at the exterior block face.
 - **Roof edge** (`gen_cmu.roof_outline`): 12" past the stucco face, with two
   exceptions:
   - N: a straight edge 12" beyond B, running straight across N from the W
-    rake (over the WH alcove's NW corner) to K8.
+    rake (over the WH alcove's NW corner) to its corner with the E eave.
   - S: the S-wall eave runs straight east until it meets the BD eave line,
     so the notch is roofed over.
 
@@ -175,8 +174,8 @@ heights are taken at the exterior block face.
 - **Roof plan** (`out/cmu_roof.*`, 1/4" = 1'-0", view from above):
   - The roof edge with edge lengths, overall size (41'-5 15/16" x
     35'-9 7/8"), and overhangs from the stucco face.
-  - No rounded eaves (`ROOF_SHARP`): over the curved walls A5 and A6 the
-    straight edges run on to a sharp corner.
+  - No rounded eaves (`ROOF_SHARP`): every eave corner is sharp, as the
+    walls below it are.
   - Corners R1-R6, with dx / dy from `C_SE` (the stake reference), panel
     underside and top-of-roof heights.
   - Plan area 1143.6 SF (1159.4 SF on the slope).
@@ -216,14 +215,15 @@ Current values (2026-12-20 review). `out/cmu_report.md` is regenerated
 with every build and is the authority for every number; this section is a
 summary.
 
-- **Areas:** 925.8 SF to outside of stucco, 902.0 SF to the exterior block
-  face, 812.8 SF inside the block (7-5/8" real block).
-- **Runs** (exterior block face): W 28'-8", N 12'-8", B 4'-8", E 27'-4",
+- **Areas:** 931.3 SF to outside of stucco, 907.0 SF to the exterior block
+  face, 816.3 SF inside the block (7-5/8" real block).
+- **Runs** (exterior block face): W 30'-8", WN 4'-8", N 12'-0", B 7'-4", E 28'-0",
   S2 16'-8", BD 8'-0", NE 4'-0", NT 5'-4 3/8", OE 7'-4", S 11'-3 5/8";
-  WR and NB are 1'-4" square block returns. E and S2 are solved for
+  WR and NB are 3'-4" square block returns. E and S2 are solved for
   closure.
-- **Corners:** A1, A4 and A5 are R24 (outside) cast-in-place curves.
-  Both master bath corners are **sharp cast-in-place corners**: A6 (S), with
+- **Corners:** no curves (branch HPWH). The WH alcove and the NE bump's W corner are
+  square block. B / E (A5) is a **sharp cast-in-place corner** with 5 7/8" legs, and
+  both master bath corners are **sharp cast-in-place corners**: A6 (S), with
   poured legs of 8 3/8" (S2C) and 6 13/16" (BDC), and A7 (N), with 5 1/8"
   (BDN) and 4 7/8" (NEC).
 - **Head joints:** 3/8" everywhere. Runs between two square corners keep
@@ -237,8 +237,7 @@ summary.
 - **Openings:** the actual masonry opening is nominal + 3/8" at block jambs
   (+3/16" where one jamb is a corner block); A-601 and the elevations give
   the actual sizes.
-- **Forming:** Sonotube vs braced radius forms for the curves is still open
-  (NOTES.md, owner decisions).
+- **Forming:** plain plywood; no radius forms on this branch.
 
 ## Change log
 

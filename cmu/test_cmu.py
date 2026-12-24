@@ -203,14 +203,13 @@ def test_precast_lintels():
 
 
 def test_bath_wall_rework():
-    """B 4'-8" CMU, BD 8'-0" (8" block, window, 56" block) and NE 4'-0" of
+    """B 7'-4" CMU, BD 8'-0" (8" block, window, 56" block) and NE 4'-0" of
     whole blocks between sharp CIP corners, no cut block; E and S2 close the
     outline, E exactly on module."""
     m = Model(design)
-    assert m.by_id['B'].mat == 'CMU' and m.lengths['B'] == 56
-    rw = m.op_s['RW1']                          # round window centered on B
-    assert rw[0] == pytest.approx(56 - rw[1])
-    assert m.lengths['E'] == pytest.approx(328, abs=1e-9)
+    assert m.by_id['B'].mat == 'CMU' and m.lengths['B'] == 88
+    assert m.pt('B', sum(m.op_s['RW1']) / 2) == pytest.approx((252, 368))
+    assert m.lengths['E'] == pytest.approx(336, abs=1e-9)
     assert m.lengths['S2'] == pytest.approx(192 + design.A6_BLOCK, abs=1e-9)   # +8" into the sharp corner
     assert m.lengths['N'] == 144 and m.lengths['WN'] == 56 and m.lengths['WR'] == 40
     L = m.lengths['BD']
@@ -415,7 +414,7 @@ def test_roof_outline():
     assert (-off, yB + off) in [(pytest.approx(x), pytest.approx(y)) for x, y in r]
     xs_n = [x for x, y in r if abs(y - (yB + off)) < 1e-6]
     assert min(xs_n) == pytest.approx(-off)
-    # runs past K9 to the sharp corner with the E eave line (ROOF_SHARP)
+    # runs past B to the sharp corner with the E eave line (ROOF_SHARP)
     assert max(xs_n) > m.pt('B', m.geo['B']['L'])[0]
     gE = m.geo['E']
     xn = (max(xs_n), yB + off)
@@ -741,7 +740,7 @@ def test_living_wall_junction_and_dims_dec17c():
     ex = gen_cmu.extra_dims(m)
     (a, b, h), (c, e, h2) = ex[3], ex[4]
     g = m.geo['B']
-    assert a == pytest.approx(((g['p0'][0] + g['p1'][0]) / 2, g['p0'][1] - m.t_in))
+    assert a == pytest.approx((252, g['p0'][1] - m.t_in))       # under RW1
     assert gen_cmu.seg_dist(b, *lv.pts) == pytest.approx(lv.t / 2)
     uE = m.geo['E']['u']                                # parallel to E
     dd = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
@@ -1134,24 +1133,25 @@ def test_overlay_a200_registration():
 
 
 def test_mb_sharp_corners_bd_ne_lines_kept():
-    """Both master bath corners are sharp CIP; the BD and NE lines, K1-K13 and
-    K19-K22 stay where the R24 curves had them; half bath 7'-6" E-W."""
+    """Both master bath corners are sharp CIP; every wall line stays where the
+    R24 curves had it; half bath 7'-6" E-W."""
     from gen_cmu import stake_points
     m = Model(design)
     kp = {f'K{i + 1}': p for i, (_, _, p, _, _) in enumerate(stake_points(m))}
-    # HPWH option 1: square alcove, K1-K4; the rest one number lower, unmoved
+    # square alcove K1-K4; square NE bump corner K5; sharp CIP corner K7
     fixed = {'K1': (0, 368), 'K2': (56, 368), 'K3': (56, 328), 'K4': (200, 328),
-             'K7': (224, 368), 'K8': (280, 368), 'K10': (300.785, 356),
-             'K11': (464.785, 71.944),
-             # K12: S2's block end, 8" past the old A6 tangent (298.508, -24.056)
-             'K12': (298.508 - 8 * math.cos(math.radians(30)), -24.056 - 8 * 0.5),
-             'K19': (design.OE_X, 88), 'K20': (design.OE_X, 0), 'K21': (0, 0)}
+             'K5': (200, 368), 'K6': (288, 368),
+             'K7': (280 + 24 * math.tan(math.radians(30)), 368),
+             'K9': (464.785, 71.944),
+             # K10: S2's block end, 8" past the old A6 tangent (298.508, -24.056)
+             'K10': (298.508 - 8 * math.cos(math.radians(30)), -24.056 - 8 * 0.5),
+             'K17': (design.OE_X, 88), 'K18': (design.OE_X, 0), 'K19': (0, 0)}
     for k, p in fixed.items():
         assert kp[k] == pytest.approx(p, abs=1e-3), k
-    assert kp['K18'] == pytest.approx((200, 88), abs=1e-9)
-    assert kp['K17'] == pytest.approx((200, 40), abs=1e-9)           # NE block end
-    # BD still runs from K13 through the old A7 tangent point (209.022, 27.904)
-    assert kp['K13'] == pytest.approx((284.325, -32.245), abs=1e-3)
+    assert kp['K16'] == pytest.approx((200, 88), abs=1e-9)
+    assert kp['K15'] == pytest.approx((200, 40), abs=1e-9)           # NE block end
+    # BD still runs from K11 through the old A7 tangent point (209.022, 27.904)
+    assert kp['K11'] == pytest.approx((284.325, -32.245), abs=1e-3)
     g = m.geo['BD']
     assert (209.0217 - g['p0'][0]) * g['n'][0] + (27.9035 - g['p0'][1]) * g['n'][1] == \
         pytest.approx(0, abs=2e-3)
@@ -1166,33 +1166,46 @@ def test_mb_sharp_corners_bd_ne_lines_kept():
     assert math.dist(m.pt('BD', 96, m.t), m.pt('NE', 0, m.t)) > 2.25
     assert m.lengths['NT'] == 64 + 0.375                            # OE 3/8" W (Dec 20)
     assert m.closure_error() < 1e-9
-    assert m.lengths['E'] == pytest.approx(328) and m.lengths['S2'] == pytest.approx(200)
+    assert m.lengths['E'] == pytest.approx(336) and m.lengths['S2'] == pytest.approx(200)
     p = {q.id: q for q in design.PARTITIONS}
     assert p['P-MB-N'].pts[0][0] + p['P-MB-N'].t / 2 == pytest.approx(design.NE_IN + design.INT_SKIM)
     he, hb = p['P-HALL-E'], p['P-HB-E']
     assert (hb.pts[0][0] - hb.t / 2) - (he.pts[0][0] + he.t / 2) == pytest.approx(90)
 
 
-def test_angle_dims_a5():
-    """Course 1 / 2 plans dimension the A5 sweep; the dimension
-    arc spans exactly the arc's tangent points; the rooms view has none."""
+def test_ne_bump_square_and_sharp_corners():
+    """No arcs left: NB / B is a square block corner, B / E a sharp CIP corner
+    (120 deg inside) on the unmoved wall lines; whole and half blocks only, no
+    stacked joint; what hangs on B and E keeps its plan position."""
     import gen_cmu
+    import gen_sheets as gs
+    from cmu_model import Arc
     m = Model(design)
-    ad = {aid: (c, ph, rd, sw) for aid, c, ph, rd, sw in gen_cmu.angle_dims(m)}
-    assert set(ad) == {'A5'}                  # A6 and A7 are sharp CIP corners
-    for aid, (c, (ph0, ph1), rd, sw) in ad.items():
-        g = m.geo[aid]
-        assert sw == m.by_id[aid].sweep
-        assert math.degrees(abs(ph1 - ph0)) == pytest.approx(sw)
-        for ph, p in ((ph0, g['p0']), (ph1, g['p1'])):
-            r = m.by_id[aid].r
-            assert (c[0] + r * math.cos(ph), c[1] + r * math.sin(ph)) == \
-                pytest.approx(p, abs=1e-9)
-        assert rd > m.by_id[aid].r
-    for course in (1, 2):
-        svg = gen_cmu.draw_plan_letter(m, course)
-        assert 'A5 R24  60.00°' in svg
-    assert '60.00°' not in gen_cmu.draw_plan_letter(m, 1, clean=True)
+    assert not any(isinstance(e, Arc) for e in m.chain) and gen_cmu.angle_dims(m) == []
+    assert m.geo['C_A4']['p'] == pytest.approx((200, 368), abs=1e-9)
+    g = m.geo['E']                       # E's line: through the old A5 tangent
+    assert (300.7846 - g['p0'][0]) * g['n'][0] + (356 - g['p0'][1]) * g['n'][1] == \
+        pytest.approx(0, abs=1e-3)
+    assert m.pt('E', design.E_S0) == pytest.approx((300.7846, 356), abs=1e-3)
+    assert m.by_id['C_A5'].angle == 60 and m.lengths['BC'] == m.lengths['EC'] == \
+        pytest.approx(24 * math.tan(math.radians(30)) - 8)
+    assert m.lengths['NB'] == 40 and m.lengths['B'] == 88
+    for lid in ('N', 'NB', 'B', 'E'):
+        last = set()
+        for z in range(0, 144, 8):
+            ps = m.course_pieces(lid, z)
+            assert not any(u.kind == 'cut' for p in ps for u in p.units), (lid, z)
+            js = {round(u.s1, 2) for p in ps for u in p.units if u.s1 < p.s1 - 0.1}
+            assert not js & last, (lid, z)
+            last = js
+    # the block ends stay apart at the inside of the pour, as at BD / NE
+    assert math.dist(m.pt('B', 88, m.t), m.pt('E', 0, m.t)) > 2.25
+    x = {w: m.pt('B', w[2])[0] for w, *_ in gs.MEP_RECEPT if w[:2] == ('run', 'B')}
+    assert list(x.values()) == [pytest.approx(232)]
+    old = lambda s: (300.7846 + g['u'][0] * s, 356 + g['u'][1] * s)
+    for s, was in ((gs.LS_RISER_S, 134), (gs.ERV_S3_S, 12), (gs.ERV_S3_END_S, 6)):
+        assert m.pt('E', s) == pytest.approx(old(was), abs=1e-3)
+    assert m.outline_area(-(design.INSUL_T + design.STUCCO_T)) / 144 < 950      # RA-26-01
 
 
 def test_kitchen_round_table_four_chairs():
@@ -1359,7 +1372,7 @@ def test_elev_jamb_joints_drawn():
         return any(a - 1e-6 <= s <= b + 1e-6 and z0 - 1e-6 <= z < z1 - 1e-6
                    for a, b, z0, z1 in ge.joint_holes(m, lid))
     for lid, s, z in (('N', 144, 8), ('OE', 8, 24),
-                      ('E', 168, 32), ('W', 32, 24), ('W', 272, 56)):
+                      ('E', 176, 32), ('W', 32, 24), ('W', 272, 56)):
         assert not hidden(lid, s, z)
     assert hidden('N', 72, 80) and hidden('N', 40, 40)   # lintel course / opening
     assert hidden('N', 80, 8)                         # W1 / D1 poured pier
@@ -1374,8 +1387,10 @@ def test_elev_corner_joints_drawn():
     m = Model(design)
     for lid in ('S', 'S2', 'W', 'E'):
         L = m.lengths[lid]
-        assert any(abs(j - 8) < 1e-6 for j in ge.course_joints(m, lid, 0)) or \
-            any(abs(j - (L - 8)) < 1e-6 for j in ge.course_joints(m, lid, 0))
+        k0, k1 = (e[0] == 'corner' for e in m.ends[lid])       # the run's block corners
+        for end, at in ((k0, 8), (k1, L - 8)):
+            assert not end or any(abs(j - at) < 1e-6 for z in (0, 8)
+                                  for j in ge.course_joints(m, lid, z)), (lid, at)
         for z in (0, 8):
             assert all(1e-6 < j < L - 1e-6 for j in ge.course_joints(m, lid, z))
     assert 8 in ge.course_joints(m, 'S', 0) and \
@@ -1444,7 +1459,7 @@ def test_a102_course2_footing():
     gen_cmu.draw_plan_body(v, m, 2, clean=True, rooms=False, roof=False,
                            footing=True, erv=False, op_labels=False,
                            footing_dims=True, lintel_tags=False, item_text=False,
-                           partition_opacity=0.25, arc_label_out=tb.A102_ARC_OUT,
+                           partition_opacity=0.25,
                            drop_items=('W1 counter',))
     import html
     svg = html.unescape(''.join(v.out[:v.deco_from]))
@@ -1527,11 +1542,11 @@ def test_furnished_plain_walls():
     import html
     import re
     texts = ' | '.join(html.unescape(x) for x in re.findall(r'>([^<>]+)</text>', svg))
-    for gone in ('A4 R24', 'L4', 'D1 entry 3', '(19.00 x 8")'):
+    for gone in ('CIP corner', 'L4', 'D1 entry 3', '(19.00 x 8")'):
         assert gone not in texts, gone
     v2 = gen_cmu.Svg(m)
     gen_furnish.draw_furnished_body(v2, m)
-    assert 'A4 R24' in ''.join(v2.out)
+    assert 'CIP corner' in ''.join(v2.out)
 
 
 def test_plan_poly_outline_closed():
@@ -1818,7 +1833,7 @@ def test_real_cmu_7_5_8():
     P = {p.id: p for p in design.PARTITIONS}
     assert P['P-OFF-N'].pts[0][0] == P['P-KIT-S'].pts[0][0] == design.WALL_T
     assert P['P-MB-N'].pts[0][1] == 88 + design.WALL_T
-    assert m.outline_area(m.t) / 144 == pytest.approx(815.8, abs=0.05)   # square WH alcove
+    assert m.outline_area(m.t) / 144 == pytest.approx(816.3, abs=0.05)   # square alcove, NE bump corners
 
 
 def test_dec20_site_routing_strips():
@@ -1998,7 +2013,7 @@ def test_dec20_6_plumbing_kitchen_doors_cove():
 
 
 def test_dec20_8_s101_layout_table():
-    """S-101 carries the building layout (block face, from K22); no permit
+    """S-101 carries the building layout (block face, from K19); no permit
     sheet points at an X- reference sheet."""
     import re
     import fitz
@@ -2007,12 +2022,13 @@ def test_dec20_8_s101_layout_table():
     m = Model(design)
     rows = tb.layout_points(m)
     ks = [r[0] for r in rows]
-    assert ks[-1] == 'K21' and rows[-1][2] == pytest.approx((0.0, 0.0))
+    assert ks[-1] == 'K19' and rows[-1][2] == pytest.approx((0.0, 0.0))
     assert not any(r[1].startswith('J:') for r in rows)
     corners = {r[1]: r[3] for r in rows if r[1].startswith('C_')}
     assert corners['C_SW'] == '90.00\u00b0' and corners['C_NW'] == '270.00\u00b0'
     assert corners['C_WHW'] == corners['C_WHE'] == '90.00\u00b0'
-    assert {r[1] for r in rows if r[1].startswith('C:')} == {'C:A4', 'C:A5'}
+    assert corners['C_A4'] == '90.00\u00b0' and corners['C_A5'] == '120.00\u00b0'
+    assert not any(r[1].startswith(('C:', 'T:')) for r in rows)       # no curves
     doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
     n = len(gs.SHEETS)
     for pg in list(doc)[1:n]:
@@ -2742,7 +2758,7 @@ def test_hpwh_option_1_alcove():
         pytest.approx(p, abs=1e-9) for p in ((0, 368), (56, 368), (56, 328))]
     x = {o.id: m.pt(o.run, m.op_s[o.id][0])[0] for o in m.openings if o.run == 'N'}
     assert x == pytest.approx({'W1': 64, 'D1': 144, 'HW1': 64, 'HW2': 112, 'HW3': 160})
-    assert m.geo['B']['p0'] == pytest.approx((224, 368)) and m.closure_error() < 1e-9
+    assert m.geo['B']['p0'] == pytest.approx((200, 368)) and m.closure_error() < 1e-9
     for lid in ('W', 'WN', 'WR', 'N'):
         last = set()
         for z in range(0, 144, 8):

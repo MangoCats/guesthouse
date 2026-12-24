@@ -2507,8 +2507,8 @@ def write_shower_piping(m: Model, doc, sheet_of):
 # ==========================================================================
 ERV_E_OFF = 5.0           # E-wall supply branch: centre off the wall finish face
 ERV_BR_N = 30.0           # its run across the closet, in from the S2 block face
-ERV_S3_END_S = 6.0        # living E-wall cove: duct end, E s from the A5 tangent
-ERV_S3_S = 12.0           # S-3 living register in the cove face (NE corner)
+ERV_S3_END_S = d.E_S0 + 6.0     # living E-wall cove: duct end (E s)
+ERV_S3_S = d.E_S0 + 12.0  # S-3 living register in the cove face (NE corner)
 ERV_D3_N = 8.0            # D-3: this far N of the S-2 tap
 ERV_S2_FROM_TURN = 20.0   # S-2 bedroom register: S of the turn at P-LV-BR
 
@@ -2715,7 +2715,7 @@ def write_erv(m: Model, doc, sheet_of):
 ODU_W, ODU_D, ODU_STANDOFF, ODU_GAP = 32.0, 13.0, 6.0, 12.0
 ODU_FROM_WINDOW = 6.0                  # ODU-1 casing to the W2-BR NW jamb (RO)
 ODU_SERVES = ('BEDROOM', 'LIVING', 'OFFICE')
-LS_RISER_S = 134.0                     # E s: riser + sleeve into the living cove
+LS_RISER_S = d.E_S0 + 134.0            # E s: riser + sleeve into the living cove
 LS_SLEEVE_Z = 100.0                    # sleeve centre AFF (course 13)
 LS_COVE = 4.0                          # line-set run off the P-LV-BR living face
 
@@ -3016,8 +3016,8 @@ MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     (('run', 'W', d.KIT_RANGE_S), '1-3', '240'),
     *[(w, 'K-' + 'ABC'[('2', '4', '6').index(c)], '') for w, c in KITCHEN_COUNTER],
     (('part', 'P-KIT-S', 212, 'L'), '27', ''),   # living face, beside J5 (Dec 20 (31))
-    (('run', 'N', 176 - d.N_X0), '16', ''), (('run', 'B', 8), '16', ''),
-    (('run', 'E', 105), '16', ''), (('part', 'P-LV-BR', 120, 'L'), '16', ''),
+    (('run', 'N', 176 - d.N_X0), '16', ''), (('run', 'B', 232 - d.B_X0), '16', ''),
+    (('run', 'E', d.E_S0 + 105), '16', ''), (('part', 'P-LV-BR', 120, 'L'), '16', ''),
     *[(w, c, RECEPT_KIND.get((w[1], w[2]), '')) for w, c in BEDROOM_RECEPT],
     (('run', 'S2', 64), '24', ''),
     (('run', 'BD', d.MB_LAV_S + 17), '14', ''),
@@ -3658,10 +3658,10 @@ def strip_runs(m: Model):
     zw = lambda s: m.tie_top(m.pt('W', s, m.t_in)) - STRIP_DROP
     # kitchen W: unbroken, 1'-0" over the range vent sleeve (Dec 24)
     runs = [('KITCHEN W', 'W', s_n, s_wh, zw)]
-    # living: E wall from the A5 tangent to the living face of P-LV-BR
+    # living: E wall from the end of its cove (S-3) to the living face of P-LV-BR
     lv = gf.part_by_id('P-LV-BR')
     ze = lambda s: m.tie_top(m.pt('E', s, m.t_in)) - STRIP_DROP
-    runs.append(('LIVING E', 'E', 4.0, living_e_face_s(m) - 2, ze))
+    runs.append(('LIVING E', 'E', d.E_S0 + 4.0, living_e_face_s(m) - 2, ze))
     def z_part(pid):
         def z(sp):
             return m.tie_top(gf.part_at(gf.part_by_id(pid), sp)[0]) - STRIP_DROP
