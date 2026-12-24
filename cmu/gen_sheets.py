@@ -1535,10 +1535,9 @@ def mb_sink_s(x):
 
 def plumb_points(m: Model):
     """Fixture supply points (plan in.) and the hot trunk, routed HIGH
-    (Dec 20 owner): in the LED cove boxes where a cove runs (kitchen W wall
-    S of the range-hood sleeve, the kitchen face of P-KIT-S), otherwise in
-    the frame walls: WH -> P-WH -> the kitchen W furring P-KIT-W past the
-    hood sleeve -> out into the kitchen W cove -> E in the P-KIT-S cove (over
+    (Dec 20 owner): in the LED cove boxes where a cove runs (kitchen W wall,
+    over the range vent; the kitchen face of P-KIT-S), otherwise in
+    the frame walls: WH -> P-WH -> out into the kitchen W cove -> E in the P-KIT-S cove (over
     the laundry and half bath doors) -> through P-KIT-S, down P-HB-E -> E in
     P-MB-N leg 1 and S in leg 2 (the bath / bedroom wall), past the shower
     valve and the overhead pipe (the ext. shower teed off into it), to the
@@ -1586,8 +1585,7 @@ def plumb_points(m: Model):
         # all inside the WH room (N of P-WH's WH-side face), fed in the WH room
         hb1=m.pt('W', hb1_s(), -env - 3), hb2=m.pt('S2', d.MB_TOILET_S - 14, -env - 3),
         hall=(hx, yk), hbe=(ex, my), xk=xk, yk=yk, wh_wall=wh_w.pts[0][1])
-    v0 = m.op_s['RANGE-VENT'][0]
-    yv = v0 - STRIP_GAP - 3.0                         # out of the furring S of the sleeve
+    yv = wh_w.pts[0][1] - wh_w.t / 2 - PIPE_COVE       # out of P-WH into the cove
     xc = xk + kw.t / 2 + PIPE_COVE                     # kitchen W cove, off the furring
     yc = yk + kit.t / 2 + PIPE_COVE                    # kitchen cove, off P-KIT-S
     pts.update(xc=xc, yc=yc, yv=yv)
@@ -1773,8 +1771,8 @@ def write_plumbing(m: Model, doc, sheet_of):
             'Service: under the S2 footing, up the closet / bath wall\'s last stud bay; '
             'main shutoff (+ PRV if > 80 psi) at a closet panel.',
             'H, R and C run HIGH: in the LED cove boxes (E-102) on the '
-            'kitchen W wall S of the hood sleeve and along P-KIT-S (over the doors); '
-            'elsewhere in the frame walls: P-WH, P-KIT-W past the sleeve, P-HB-E, '
+            'kitchen W wall (over the range vent) and along P-KIT-S (over the doors); '
+            'elsewhere in the frame walls: P-WH, P-HB-E, '
             'P-MB-N (cold over the barn door). One-bay drops; one '
             'kitchen H + C drop S of W3-K.',
             'Cove: water in its own compartment, no fittings, cold insulated; air '
@@ -2604,8 +2602,8 @@ def write_erv(m: Model, doc, sheet_of):
         ('TERMINATIONS', [
             f'EA hood {fmt_fi(sep)} from the OA hood (>= 10\'-0", M1504.3); >= 3\'-0" '
             'from operable openings and the property line.',
-            'Range hood vent (RANGE-VENT, kitchen W wall): final configuration TBD; '
-            'drawn on the elevations as a 6" sleeve in the tie beam.']),
+            'Range hood vent (RANGE-VENT): 6" sleeve in block, straight behind the range, '
+            f'centre {fmt_fi(m.pen_z(next(o for o in m.openings if o.id == "RANGE-VENT")))} AFF; hood and size TBD.']),
         ('DOORS + ERV', ['Half bath door louvered or with a grille (>= 30 sq in); the '
                          'barn door vents at its edges. ERV (basis of design Panasonic '
                          'FV-11ES1, 38" x 15"; final model and balancing open) hung from '
@@ -3545,7 +3543,6 @@ def write_alarms_data(m: Model, doc, sheet_of):
 # ==========================================================================
 STRIP_DROP = 12.0            # every LED strip: 1'-0" below the ceiling (panel underside)
 LEDGE = 7.0                  # cove ledge depth off the wall
-STRIP_GAP = 2.0              # strip / ledge stops this far short of a penetration
 # bedroom E-wall cove (Dec 20 (2)): bigger than the strip ledges, top still
 # 1'-0" below the ceiling; carries the 5" ERV supply (M-101) and strip e
 ERV_COVE_D, ERV_COVE_H = 10.0, 9.0
@@ -3566,11 +3563,9 @@ def strip_runs(m: Model):
     W = m.geo['W']
     s_n = d.KIT_Y + d.T6 / 2 - W['p0'][1]                    # kitchen face of P-KIT-S
     s_wh = d.N_IN - d.INT_SKIM - W['p0'][1]
-    v0, v1 = m.op_s['RANGE-VENT']
     zw = lambda s: m.tie_top(m.pt('W', s, m.t_in)) - STRIP_DROP
-    # kitchen W: one gap, at the range-hood sleeve
-    runs = [('KITCHEN W', 'W', s_n, v0 - STRIP_GAP, zw),
-            ('KITCHEN W', 'W', v1 + STRIP_GAP, s_wh, zw)]
+    # kitchen W: unbroken, 1'-0" over the range vent sleeve (Dec 24)
+    runs = [('KITCHEN W', 'W', s_n, s_wh, zw)]
     # living: E wall from the A5 tangent to the living face of P-LV-BR
     lv = gf.part_by_id('P-LV-BR')
     ze = lambda s: m.tie_top(m.pt('E', s, m.t_in)) - STRIP_DROP
@@ -3712,11 +3707,7 @@ def write_lighting(m: Model, doc, sheet_of):
             v.poly([strip_pts(m, wall, s0, 0, sd), strip_pts(m, wall, s1, 0, sd),
                     strip_pts(m, wall, s1, w_, sd), strip_pts(m, wall, s0, w_, sd)],
                    fill='none', stroke='#7a5200', sw=0.7, extra='stroke-dasharray="3 2"')
-    # merge the kitchen W pieces in the table
-    kw = [r for r in rows if r[0] == 'KITCHEN W']
-    rows = [('KITCHEN W', kw[0][1] + kw[1][1], kw[0][2],
-             kw[1][3])] + [r for r in rows if r[0] != 'KITCHEN W']
-    label = {'KITCHEN W': 'a: kitchen W (2 pcs)', 'KITCHEN S': 'a: P-KIT-S',
+    label = {'KITCHEN W': 'a: kitchen W', 'KITCHEN S': 'a: P-KIT-S',
              'LIVING E': 'b: living E (SA cove)', 'LIVING LV': 'b: P-LV-BR liv.',
              'BEDROOM': 'e: P-LV-BR bed.', 'BEDROOM E': 'e: bedroom E (ERV cove)',
              'HALF BATH': 'm: half bath (P-KIT-S)', 'CLOSET': 'l: closet (DOWN, ledge)'}
@@ -3752,8 +3743,6 @@ def write_lighting(m: Model, doc, sheet_of):
         v.pline([p, add(p, n, 5)], stroke='#333', sw=1.2)
         v.text(add(p, n, 11), lab, size=PX8, fill='#111', weight='bold', dy=4, halo=True)
     for name, wall, s0, s1, zf in runs:
-        if name == 'KITCHEN W' and s0 > 200:
-            continue
         mid = strip_pts(m, wall, (s0 + s1) / 2, STRIP_OFF.get(name, 4.0), STRIP_SIDE.get(name, 'R'))
         if name == 'KITCHEN S':
             mid = strip_pts(m, wall, 190.0, 4.0, 'L')
@@ -3795,8 +3784,7 @@ def write_lighting(m: Model, doc, sheet_of):
             'face of P-KIT-S (J2-J3 cable, E-103). All up-facing (except l), 1\'-0" '
             f'below the ceiling, following the 2:12 roof, in an aluminum channel on a '
             f'{fin(LEDGE)} ledge or a cove box.',
-            f'Kitchen strip: one gap, {fin(STRIP_GAP)} each side of the range-hood '
-            'sleeve (it would cross the duct). The living cove box on '
+            'The kitchen strip passes over the range vent. The living cove box on '
             'P-LV-BR and the kitchen cove on P-KIT-S (W to P-HALL-E) house the line '
             'sets (M-102); the kitchen W and P-KIT-S coves also carry the water lines '
             '(P-101). Strips cross over the door heads.',
@@ -3843,7 +3831,6 @@ def write_lighting(m: Model, doc, sheet_of):
         else:
             det.rect(ox, -1, ox + LEDGE, 0, fill='#f6e7c8', stroke='#7a5200', sw=1.0)
             det.line([(ox + 0.5, -1), (ox + 0.5, -10)], stroke='#555', sw=0.8)       # bracket
-            det.text((ox + 2, -18), 'gap at hood sleeve', 7.5, fill='#8e5a2b')
         x2 = ox + (ERV_COVE_D if box == 'erv' else 11 if box else LEDGE)
         det.rect(x2 - 2.2, 0, x2 - 0.4, 0.7, fill='#e0a000', stroke='#7a5200', sw=0.6)
         for a in (60, 90, 120):

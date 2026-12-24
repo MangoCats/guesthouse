@@ -123,9 +123,9 @@ is allowed; keep the holes in a line so the pipes pull straight.
 *From: Answers to the 2026-12-20 questions (2)*
 Redrawn. The trunk now runs:
 1. WH, then P-WH.
-2. Down the kitchen W furring P-KIT-W, in the wall, past the range-hood
-   sleeve. The cove has its gap there.
-3. Out into the **kitchen W cove** south of the sleeve.
+2. Straight out of P-WH into the **kitchen W cove** (2026-12-24; the range
+   vent now passes under the cove, so the run in the wall past it is gone).
+3. S along that cove.
 4. Around the corner into the **P-KIT-S kitchen cove**, over the laundry and
    half bath doors.
 5. Through P-KIT-S and down P-HB-E (frame wall).
@@ -176,8 +176,7 @@ Notes for the cove:
   its own legs (43" to the top of the splash).
 - **Layout** (W wall s, owner 2026-12-24, 1" between): counter over the DW
   15'-10 1/2" to 18'-4 1/2", sink 18'-5 1/2" to 22'-2 1/2" (W3-K centred on it),
-  range 22'-3 1/2" to 24'-9 1/2". The hood duct jogs 3'-7 1/2" S to the existing range-vent
-  sleeve.
+  range 22'-3 1/2" to 24'-9 1/2". The range vent is straight behind the range.
 - **Rim height:** 37" AFF working height (maker's FS series sheet); 43" to the
   top of the splash. Check both against the window sill.
 

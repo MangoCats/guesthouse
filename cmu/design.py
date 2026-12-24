@@ -327,16 +327,13 @@ OPENINGS = [
             course=11, note='4" sleeve for the 3" overhead shower pipe', change='new'),
     Opening('DRYER-VENT', 'W', 'start', 128 - 3, 6, kind='penetration',
             course=2, note='centred behind the dryer; size TBD', change='new'),
-    # range hood vent (placeholder, final TBD; Dec 19, when it had to clear both
-    # W3-K (then s 208-248; s 224-264 since Dec 24), head 80", and HW4, dropped Dec 24
-    # (s 280-304), by 3'-0" (FBC-R M1504.3)): s 236-242, course 16 (120-128" AFF, 40" over W3-K's head): a 6"
-    # sleeve cast in the tie beam (block tops out at 120" here; EOR).  The
-    # hood duct rises behind the range and jogs 3'-7-1/2" S to it
-    # (range at s 282.5 since Dec 24).
-    Opening('RANGE-VENT', 'W', 'start', 236, 6, kind='penetration',
-            course=16, note='final config. TBD; drawn as a 6" sleeve in the tie beam, '
-                            '3\'-0" clear of W3-K; hood duct jogs 3\'-7-1/2" S',
-            change='new; raised to course 16 and 22" S (Dec 19)'),
+    # range hood vent (owner, Dec 24): straight out behind the range (KIT_RANGE_S,
+    # s 282.5), course 15 (112-120" AFF), all in block: 3'-0" (FBC-R M1504.3) from
+    # the operable W3-K (s 224-264, head 80").  Hood and size TBD.
+    Opening('RANGE-VENT', 'W', 'start', 282.5 - 3, 6, kind='penetration',
+            course=15, note='6" sleeve straight behind the range, in block; 3\'-0" '
+                            'clear of W3-K; size and hood TBD',
+            change='new; straight behind the range (Dec 24)'),
 ]
 
 # --------------------------------------------------------------------------

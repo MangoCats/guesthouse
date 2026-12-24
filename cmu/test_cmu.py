@@ -1565,7 +1565,7 @@ def test_bedroom_width_in_line_with_master_bath_width():
 def test_wall_penetrations_on_elevations():
     """ERV inlet / exhaust in the top course under the tie beam; dryer vent
     in course 2 centred on the dryer; range vent 3'-0" clear of the operable
-    W3-K (course 16, a tie-beam sleeve, <= 3'-8" S of the range centre);
+    W3-K, straight behind the range, in block (course 15), under the strip;
     each drawn as a circle labelled with its id on the elevations (Dec 20 review)."""
     import gen_elev as ge
     m = Model(design)
@@ -1588,7 +1588,11 @@ def test_wall_penetrations_on_elevations():
         dx = max(j0 - r1, r0 - j1, 0.0)
         dz = max((o.sill or 0) - z1, z0 - m.frame_head(o), 0.0)
         assert math.hypot(dx, dz) >= 36, (k, dx, dz)
-    assert abs(sum(m.op_s['RANGE-VENT']) / 2 - fx['range']['at'][2]) <= 44   # 3'-7-1/2" jog (Dec 24)
+    assert sum(m.op_s['RANGE-VENT']) / 2 == pytest.approx(fx['range']['at'][2])
+    assert m.cmu_top('W', r0) >= m.pen_z(rv) + 4 and m.cmu_top('W', r1) >= m.pen_z(rv) + 4
+    import gen_sheets as gs
+    a, b, zs = next(r[2:] for r in gs.strip_runs(m) if r[0] == 'KITCHEN W')
+    assert a < r0 and r1 < b and zs(r0) - z1 > 11                     # the strip passes over it
     sh = ge.Sheet()
     ge.draw_view(sh, ge.View(m, 'WEST', ge.VIEWS['WEST'], 0, 0, 1))
     svg = ''.join(sh.el)
@@ -1862,7 +1866,7 @@ def test_dec20b_cove_piping_erv_walls():
     c0, c1 = L['cove']
     kit = gf.part_by_id('P-KIT-S')
     assert L['H'][c1][1] == pytest.approx(kit.pts[0][1] + kit.t / 2 + gs.PIPE_COVE)
-    assert L['H'][c0][1] < m.op_s['RANGE-VENT'][0]           # into the cove S of the sleeve
+    assert L['H'][c0][1] > m.op_s['RANGE-VENT'][1]           # in the cove, over the sleeve
     r = gs.erv_routes(m)
     assert 'br' not in r and set(r['dampers']) == {'D1', 'D2', 'D3'}
     lv = gf.part_by_id('P-LV-BR')

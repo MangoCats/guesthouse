@@ -47,33 +47,17 @@ Feasible, with these cautions:
 
 ## Range hood vent placement (2026-12-19, 2; final configuration TBD)
 *From: Answers to the 2026-12-19 questions*
-**Reopened (2026-12-24, owner):** the range vent design is in flux; its final
-configuration is TBD. The set still draws the tie-beam sleeve below as a
-placeholder.
+**Decided (2026-12-24, owner):** straight out behind the range. A 6" sleeve in
+block, W s 279.5–285.5, course 15 (centre 9'-8" AFF). It is 3 ft from the
+operable W3-K (s 224–264, head 80"), as FBC-R M1504.3 asks, and 1'-0" under
+the LED strip and the water lines in the cove. The high window HW4 that used
+to rule this out was dropped the same day. Core it: it takes in the head joint
+at s 280 by 1/2". Hood, fan and duct size still to be chosen.
 
-The first conflict was the vent at W s 258–264, course 10: 10" from the
-operable W3-K. Then HW4, directly above the range, became an operable
-(motorized) awning. FBC-R M1504.3 wants 3 ft from both.
+Before that the vent was drawn as a sleeve in the tie beam at s 236–242.
 
-Between W3-K (s ≤ 248, head 80") and HW4 (s ≥ 280, sill 104") there are only
-32" of wall, so no vent height at s 258–264 can clear both. 
-**Since 2026-12-24** HW4 is gone and W3-K is at s 224–264, so the reason for
-the jog is gone too: a vent straight behind the range (s about 282, course 15,
-112"–120" AFF, in plain block) is 3 ft from W3-K. Not drawn yet.
-
-**As drawn now:**
-the vent sits at **s 236–242, course 16 (120"–128" AFF)**:
-
-- 41" above W3-K's head (the window is now partly below it).
-
-The block tops out at 120" there, so the vent is a 6" sleeve cast in the tie
-beam (EOR to approve the sleeve). The hood duct rises behind the range and
-jogs 3'-7 1/2" S to the sleeve (range moved N, 2026-12-24).
-
-Alternatives if the sleeve is not wanted:
-
-- a listed ductless hood plus ERV kitchen exhaust (M1503.1 exception);
-- a roof jack (needs an Innova detail).
+Alternative: a listed ductless hood plus ERV kitchen exhaust (M1503.1
+exception).
 
 ## Three mini-split systems with the ODUs on the E wall
 *From: Answers to the 2026-12-19 follow-up questions*

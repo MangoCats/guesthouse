@@ -52,12 +52,14 @@ blocks all three:
 - no other appliance or construction in the way.
 
 **Reopened (2026-12-24): working space.** With the kitchen as the owner laid it
-out on 2026-12-24, only 22-5/8" is left between the range and the WH wall, so
-lifting the table out no longer gives the 30" x 30" level working space: the
-range must be pulled out too, and a range is "another appliance" in the way.
-The AHJ has to accept that, or about 7-1/2" must be found in the W run (a 24"
-counter over the DW gives 6"; 2" instead of 4-1/4" beside the refrigerator, at
-the cost of the handle's clearance, 2-1/4").
+out on 2026-12-24, 22-5/8" is left between the range and the WH wall. The range
+does not count as movable: FBC-P 502.5 (9th Ed.) wants access without removing
+"other appliances", with no exception for ones on a cord (FBC-R M1305.1: same
+rule in the model code; Florida text to be checked). But the 30" x 30" is
+measured in front of the heater's control side, not from the wall. The heater's
+front is 35-1/2" from the range, so the space fits if it may run through the
+wall: then the panel has to open a full 30" clear (24" now), to the floor with
+no sill plate left in the way, controls facing the kitchen. AHJ to accept.
 
 Otherwise as settled 2026-12-19 (2): the last piece of the W run, in front of the
 WH wall, is a freestanding stainless work table: 30" deep x 22" wide, with an
@@ -214,9 +216,8 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   Frigidaire Gallery GCFI3060BF induction range (30" x 26", 28-1/2" with the
   handle, 240 V, 40 A minimum, anti-tip bracket); SS table 22". The maker of
   the sink lists +/- 1/2" on its length: measure it before setting the range.
-  The hood duct now jogs 3'-7-1/2" S to its sleeve (range vent still open).
 - HW4 (high window, W wall) dropped and W3-K moved 16" N, centred on the sink
-  (owner, 2026-12-24). With HW4 gone the range vent could go straight out
+  (owner, 2026-12-24). The range vent now goes straight out
   behind the range, in block (notes/mechanical.md).
 - Outdoor shower stays where it is (owner, 2026-12-24), 23-1/4" S of the pipe: its
   lines run 45 deg down the stucco, then plumb to the controls (44" above FF,
@@ -246,9 +247,8 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   maker's maximum length (M-102).
 - ERV: basis of design Panasonic FV-11ES1 (M-101); confirm or substitute,
   and balance at commissioning.
-- Range vent: design in flux, final configuration TBD. Drawn as a 6" sleeve
-  cast in the tie beam, 3' from W3-K (A-201..A-205); alternatives in
-  notes/mechanical.md. EOR if it stays in the tie beam.
+- Range vent: 6" sleeve in block straight behind the range, 9'-8" AFF, 3' from
+  W3-K (A-201..A-205). Hood, fan and duct size to be chosen.
 
 **Electrical and data**
 - Electric: drawn with the feeder disconnect at the primary residence (the
