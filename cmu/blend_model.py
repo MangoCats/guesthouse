@@ -29,7 +29,7 @@ TOL_C = 0.05                       # in; a run end, along s
 TOP = math.inf                     # z level: the roof bearing plane
 
 # Not fixed by design.py or the drawing set.  Everything here is a drawing
-# assumption, listed in the README and stored on the Blender scene.
+# assumption, explained in HOWTO-BLEND.md and stored on the Blender scene.
 ASSUMED = dict(
     grade=-6.0,                    # FF "at least 6 in. above grade" (notes/code-permit.md)
     footing_h=12.0,                # 24" x 12" strip footing (S-101) ...
