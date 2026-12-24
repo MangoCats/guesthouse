@@ -4,7 +4,7 @@
 
 The rooms-view plan (walls, blocks, openings, partitions) without room
 dimensions, plus the appliances, plumbing fixtures, furniture and interior
-door swings of IFP 11.29.2026 A700 (finish plan), refitted to this design's
+door swings (design.FIXTURES, DOOR_SWINGS) in this design's
 rooms: design.FIXTURES, design.DOOR_SWINGS, design.FURNISHED_LABELS.
 """
 from __future__ import annotations
@@ -221,6 +221,11 @@ def draw_fixture(v: Svg, m: Model, fx):
     L = Local(o, f)
     w, d = fx['w'], fx['d']
     hw = w / 2
+    if fx.get('url'):                    # titleblock.svg_links: a PDF link here
+        q = [(v.X(x), v.Y(y)) for x, y in L.pts(rect(-hw, 0, hw, d))]
+        v.add('<g class="fixlink" data-url="{}" data-box="{:.2f},{:.2f},{:.2f},{:.2f}"></g>'.format(
+            fx['url'], min(p[0] for p in q), min(p[1] for p in q),
+            max(p[0] for p in q), max(p[1] for p in q)))
 
     def P(seq, fill='#fff', sw=SW_FIX, stroke=C_FIX, extra=''):
         closed(v, L.pts(seq), fill=fill, stroke=stroke, sw=sw, extra=extra)
@@ -301,6 +306,16 @@ def draw_fixture(v: Svg, m: Model, fx):
         else:
             P(rect(-w * 0.3, 8, w * 0.3, d - 4), sw=0.5)
         label(fx.get('label'), y=(d + 4) / 2)
+    elif k == 'lav' and fx.get('style') == 'pedestal':
+        (bw, bd), (pw, pd), po = fx['bowl'], fx['ped'], fx['ped_off']
+        yb = d - 1.5 - bd / 2                                   # bowl centre
+        P(pedestal_rim(w, d))
+        P(rrect(-pw / 2, po, pw / 2, po + pd, 2), fill='none', sw=0.4,
+          extra='stroke-dasharray="2 1.5"')                      # pedestal below
+        P(ellipse(0, yb, bw / 2, bd / 2), fill='none', sw=0.6)
+        circle(0, 2.2, 0.7)                                     # faucet hole
+        circle(0, yb, 0.9, sw=0.5)                              # drain
+        Ln([(-0.6, yb - bd / 2 + 0.9), (0.6, yb - bd / 2 + 0.9)], sw=0.8)   # overflow
     elif k == 'lav':
         P(rrect(-hw, 0, hw, d, 4))
         P(ellipse(0, d * 0.55, hw * 0.7, d * 0.32), sw=0.6)
@@ -626,17 +641,26 @@ KEY_LINES = ('REF refrigerator (counter depth)', 'DW dishwasher',
              'grey hatch: electrical panel working clearance, 30" W x 36" D',
              'dashed: overhead (lintels, roof edge)',
              'dashed arc: door swing')
-A700_LINES = ('Appliances, plumbing fixtures, furniture and door swings follow '
-              'IFP 11.29.2026 A700 (finish plan), refitted to this design\'s '
-              'rooms.',
-              f'Kitchen as A700 (about 14\'-0" N-S; here '
-              f'{fmt_fi((design.N_IN - design.INT_SKIM) - (design.KIT_Y + design.T6 / 2))} '
-              'finish to finish), but a 44" round table and '
-              '4 chairs for the island, stools and pendants; sink on the W3 '
-              'window.',
-              'Master bath: curbless shower N end, lav on the BD pier, '
-              'toilet on S2, barn door.',
-              'Bed head on the living wall, clear of the door swing.')
+SINK_LINK = 'open the product page'
+FIXTURE_LINES = ('Kitchen: '
+                 f'{fmt_fi((design.N_IN - design.INT_SKIM) - (design.KIT_Y + design.T6 / 2))} '
+                 'N-S, finish to finish; 44" round table and 4 chairs; sink on '
+                 'the W3 window.',
+                 'Master bath: curbless shower N end, pedestal sink on the BD '
+                 'pier, toilet on S2, barn door.',
+                 f'Master bath sink: {design.MB_SINK["name"]}. In the PDF, click '
+                 f'the sink wherever it is drawn, or here: {SINK_LINK}.',
+                 'Bed head on the living wall, clear of the door swing.')
+
+
+def pedestal_rim(w, d, n=20):
+    """Pedestal sink rim (local x, y): flat back and straight sides, the
+    front a shallow bow with rounded corners."""
+    hw, ys = w / 2, d * 0.45                       # sides straight to ys
+    return ([(-hw, 0), (hw, 0)] +
+            [(hw * math.copysign(abs(math.cos(a)) ** 0.6, math.cos(a)),
+              ys + (d - ys) * math.sin(a) ** 0.75)
+             for a in (math.pi * i / n for i in range(n + 1))])
 
 
 def draw_furnished_letter(m: Model) -> str:
@@ -703,8 +727,8 @@ def draw_furnished_letter(m: Model) -> str:
         text(s, 5.5, fill='#333')
         gap_(0.6)
     gap_(5)
-    text('FROM A700', 7.5, 'bold')
-    for s in A700_LINES:
+    text('FIXTURES', 7.5, 'bold')
+    for s in FIXTURE_LINES:
         text(s, 5.3, fill='#333')
         gap_(1.5)
     gap_(6)

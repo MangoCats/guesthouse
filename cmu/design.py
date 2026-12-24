@@ -526,10 +526,11 @@ ROOMS = [
 
 # --------------------------------------------------------------------------
 # Furnished plan (out/cmu_plan_furnished_letter.pdf, cmu/gen_furnish.py):
-# appliances, plumbing fixtures, furniture and door swings after IFP
-# 11.29.2026 A700 (finish plan, p16), refitted to THIS design's rooms.
+# appliances, plumbing fixtures, furniture and door swings.  This list is
+# their only definition.
 # Each fixture: kind, at = anchor, w = width (across), d = depth (back to
-# front).  Anchors:
+# front), url (optional) = product page, a link over the fixture in the set
+# PDF.  Anchors:
 #   ('xy', x, y)             footprint CENTRE at a plan point; face= is the
 #                            heading (deg) its front faces
 #   ('run', id, s)           back-centre on a run's interior block face, s
@@ -573,9 +574,18 @@ SHOWER_END = (MB_CORNER[0] + _L2U[0] * MB_DOOR[0] + _L2U[1] * T6 / 2,
               MB_CORNER[1] + _L2U[1] * MB_DOOR[0] - _L2U[0] * T6 / 2)
 MB_TOILET_GAP = 1.0     # Dec 20: S corner now sharp: normal 1" tank-to-wall (12" rough-in)
 KIT_DW_S, KIT_SINK_S, KIT_RANGE_S = 196.5, 231.0, 268.5   # W run s (centres)
+# Master bath sink (Dec 24, owner): Miuara 22" x 15" vitreous china pedestal
+# sink, 1 faucet hole, 1 overflow.  Width and depth from the product name;
+# height from Lowe's listing of a 22 x 15 Miuara; the bowl and pedestal sizes
+# and the rim's shape are ASSUMED (the page could not be read): check them.
+MB_SINK = dict(kind='lav', style='pedestal', w=22, d=15, h=33.25,
+               bowl=(16.0, 9.0), ped=(8.0, 7.0), ped_off=4.0,
+               name='Miuara 22" x 15" pedestal sink, vitreous china, white',
+               url='https://www.lowes.com/pd/Miuara-22-in-x-15-in-Vitreous-China-White-'
+                   'Pedestal-Sink-Combo-for-Bathroom-or-Laundry-or-Aisle-or-Restroom-or-'
+                   'Outdoor-1-Faucet-Hole-and-1-Overflow-Hole/106261074')
 FIXTURES = [
-    # kitchen (A700's kitchen is also 14'-0" N-S: same fit, from the west
-    # block face, the 3.5" furring wall P-KIT-W being gone)
+    # kitchen, from the west block face
     # W counter y 184.5-283.5; the last 36" in front of the WH wall is a
     # freestanding stainless work table (30" x 36", undershelf, 4" backsplash:
     # e.g. Regency Spec Line 600TSSB3036S) lifted out for WH access
@@ -590,7 +600,7 @@ FIXTURES = [
     dict(kind='dw', at=('run', 'W', KIT_DW_S), w=24, d=24, label='DW'),
     dict(kind='sink1', at=('run', 'W', KIT_SINK_S), w=45, d=24, bowl=18.0),
     dict(kind='range', at=('run', 'W', KIT_RANGE_S), w=30, d=25),
-    # 44" round table (was A700's 72 x 42 island + 3 stools), same centre;
+    # 44" round table in the middle of the kitchen;
     # 4 chairs (18" W x 20" D) NE / NW / SW / SE, seat front 4" under the top
     dict(kind='table', at=('xy', *KIT_TABLE), face=0, w=KIT_TABLE_D, d=KIT_TABLE_D),
     *[dict(kind='chair', face=h + 180, w=18, d=20,
@@ -627,7 +637,7 @@ FIXTURES = [
     dict(kind='daybed', at=('part', 'P-LV-BR', 153.3 - DAYBED_W / 2, 'L'),
          w=DAYBED_W, d=DAYBED_D, mattress=(38, 80), back=3.0, front=1.0,
          pillow=-1, label='TWIN XL DAYBED'),
-    # electrical panel working clearance (A700 grey hatch, west of the
+    # electrical panel working clearance (grey hatch, west of the
     # daybed on the living face of the bedroom wall): 30" wide x 36" deep,
     # against the daybed's west end
     dict(kind='clearance', at=('part', 'P-LV-BR', 153.3 - DAYBED_W - 15, 'L'),
@@ -654,7 +664,7 @@ FIXTURES = [
     dict(kind='lav', at=('part', 'P-HALL-E', 32, 'R'), w=20, d=17),
     dict(kind='toilet', at=('part', 'P-HB-E', 18, 'L'), w=19, d=TOILET_D),
     # master bath: curbless shower in the north end (edge line from the NE
-    # face to the bath / bedroom wall, as A700), lav on BD's 40" pier,
+    # face to the bath / bedroom wall), pedestal sink on BD's N pier,
     # toilet on S2: centre 18" from the bath face of the bath / closet wall
     # (P-MB-N leg 2), held MB_TOILET_GAP off the S2 finish face so its back
     # tank 1" off the wall (12" rough-in): the S corner is sharp now (Dec 20)
@@ -670,7 +680,7 @@ FIXTURES = [
          trench=dict(north=MB_Y - T6 / 2, off=3.0, w=3.0, west=NE_IN + INT_SKIM,
                      east=('P-MB-N', 2, 'R')),
          label='SHOWER', label_at=(234, 78)),
-    dict(kind='lav', at=('run', 'BD', MB_LAV_S), w=22, d=18),   # clear of MB_TURNING_CIRCLE
+    dict(MB_SINK, at=('run', 'BD', MB_LAV_S)),   # clear of MB_TURNING_CIRCLE
     dict(kind='toilet', at=('run', 'S2', MB_TOILET_S, MB_TOILET_GAP), w=19, d=TOILET_D),
     # office
     dict(kind='desk', at=('run', 'S', 68), w=84, d=30),
@@ -679,7 +689,7 @@ FIXTURES = [
     dict(kind='wh', at=('xy', 24, 344), w=22, d=22),    # WH room label names it
 ]
 
-# Interior door swings on the furnished plan (A700): door = index into the
+# Interior door swings on the furnished plan: door = index into the
 # partition's doors; hinge = 0 (the door's start jamb) | 1 (end jamb) |
 # 'pair'; side = 'L' | 'R' of the polyline direction the leaf swings to;
 # leaf = opening - 1" (each leaf of a pair: (opening - 1") / 2).

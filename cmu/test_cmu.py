@@ -860,7 +860,7 @@ def test_elevation_letter_sheets():
 
 
 def test_furnished_letter_sheet():
-    """Furnished plan: A700 fixtures inside the building, a door swing for
+    """Furnished plan: the fixtures inside the building, a door swing for
     every interior door, no room dimensions, written to a letter PDF."""
     import fitz
     import gen_furnish as gf
@@ -1072,7 +1072,7 @@ def test_no_island_pendants():
 
 
 def test_panel_clearance_west_of_daybed():
-    """Electrical panel working clearance (A700 grey hatch): 30" wide x 36"
+    """Electrical panel working clearance (grey hatch): 30" wide x 36"
     deep on the living face of the bedroom wall, against the daybed's west
     end, clear of the sofa."""
     import gen_furnish as gf
@@ -2470,7 +2470,7 @@ def test_x1_bath_window_sightlines():
 
 
 def test_mb_lav_clears_turning_circle():
-    """The master bath lav (22 x 18, 4" corners) clears the 5'-0" circle on
+    """The master bath pedestal sink (22 x 15) clears the 5'-0" circle on
     X-4, stays off the window's rough opening, and is centred on the 16"
     block N of the window's 8" jamb block (A-101)."""
     import gen_cmu
@@ -2480,10 +2480,37 @@ def test_mb_lav_clears_turning_circle():
     fx = next(f for f in design.FIXTURES if f['kind'] == 'lav' and f['at'][1] == 'BD')
     o, n = gf.frame(m, fx)
     w = fx['w'] / 2
-    q = gf.Local(o, n).pts(gf.rrect(-w, 0, w, fx['d'], 4, 16))
+    assert (fx['w'], fx['d'], fx['style']) == (22, 15, 'pedestal')
+    q = gf.Local(o, n).pts(gf.pedestal_rim(fx['w'], fx['d']))
+    assert max(p[1] for p in gf.pedestal_rim(22, 15)) == pytest.approx(15)
     gap = min(gen_cmu.seg_dist(c, a, b) for a, b in zip(q, q[1:] + q[:1])) - r
     assert gap > 0.375
     pc = next(p for p in m.course_pieces('BD', 48) if p.s0 >= m.op_s['W3-MB'][1])
     assert [u.kind for u in pc.units[:2]] == ['half', 'full']
     assert design.MB_LAV_S == (pc.units[1].s0 + pc.units[1].s1) / 2
     assert design.MB_LAV_S - w > m.ro_s['W3-MB'][1] + 4
+
+
+def test_mb_sink_links_in_set():
+    """Every set plan that draws the fixtures carries a PDF link over the
+    master bath sink (22 x 15 at the sheet's scale, turned with BD); X-1's
+    fixture note links too; no A700 text is left in the set."""
+    import fitz
+    import gen_furnish as gf
+    import gen_sheets as gs
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
+    url = design.MB_SINK['url']
+    x1 = len(gs.SHEETS)                                   # X-1 follows the numbered set
+    got = {}
+    for i, pg in enumerate(doc):
+        assert 'A700' not in pg.get_text()
+        for ln in pg.get_links():
+            if ln.get('uri') == url:
+                got.setdefault(i, []).append(ln['from'])
+    assert len(got) >= 9                                  # P, M, E plans, A-501, X-1, X-4
+    q = gf.Local(*gf.frame(Model(design), next(f for f in design.FIXTURES if f.get('url')))
+                 ).pts([(-11, 0), (11, 0), (11, 15), (-11, 15)])
+    w = max(p[0] for p in q) - min(p[0] for p in q)
+    big = [max(rs, key=lambda r: r.height) for rs in got.values()]
+    assert all(any(b.width == pytest.approx(w * 72 / k, abs=0.3) for k in (24, 36)) for b in big)
+    assert max(len(rs) for rs in got.values()) >= 2       # X-1: the sink and the note

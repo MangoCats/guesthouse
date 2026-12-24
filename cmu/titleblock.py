@@ -437,6 +437,25 @@ def table_block(pen, x, y, head, cols, rows, size=MIN_PT, width=None):
     return W, yy - y
 
 
+def svg_links(svg):
+    """Links drawn into an SVG (gen_furnish.draw_fixture's empty "fixlink"
+    groups): [(url, Rect in the SVG's own units)]."""
+    t = re.search(r'translate\((-?[\d.]+),(-?[\d.]+)\)', svg)
+    dx, dy = (float(t.group(1)), float(t.group(2))) if t else (0.0, 0.0)
+    return [(u, fitz.Rect(*map(float, b.split(','))) + (dx, dy, dx, dy))
+            for u, b in re.findall(r'class="fixlink" data-url="([^"]+)" data-box="([^"]+)"', svg)]
+
+
+def add_links(page, links, r, k, origin=(0.0, 0.0)):
+    """Clickable areas on the page for svg_links of a drawing placed in r at
+    scale k, its point `origin` at r's top left; none outside r."""
+    for url, b in links:
+        q = fitz.Rect(r.x0 + (b.x0 - origin[0]) * k, r.y0 + (b.y0 - origin[1]) * k,
+                      r.x0 + (b.x1 - origin[0]) * k, r.y0 + (b.y1 - origin[1]) * k) & r
+        if not q.is_empty:
+            page.insert_link({'kind': fitz.LINK_URI, 'from': q, 'uri': url})
+
+
 def place_svg(page, svg, rect, min_pt=MIN_PT, align='center', k=None, out=None,
               halign='center'):
     """Place an SVG drawing (its own width / height) in rect on the ANSI C
@@ -457,6 +476,7 @@ def place_svg(page, svg, rect, min_pt=MIN_PT, align='center', k=None, out=None,
     y0 = rect.y0 + (rect.height - ph) / 2 if align == 'center' else rect.y0
     r = fitz.Rect(x0, y0, x0 + pw, y0 + ph)
     page.show_pdf_page(r, src, 0)
+    add_links(page, svg_links(svg), r, k)
     if out is not None:
         out['rect'] = r
     return k
@@ -1083,14 +1103,14 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
         sheet_title='CMU PLAN: FURNISHED', sheet_sub='Appliances, fixtures, doors',
         sheet_no='X-1', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu/gen_furnish.py',
-        source='Source: IFP 11.29.2026 A700 (finish plan) + changeNotes. '
-               'Generated from cmu/design.py.',
+        source='Source: FIXTURES and DOOR_SWINGS in cmu/design.py. '
+               'Generated from it.',
         revisions=[('A', today, 'ANSI C sheet')]),
         notes=[('KEY', list(gen_furnish.KEY_LINES) + [
                    'blue / red: view into the bedroom through the bath door, from 1" '
                    'inside the S / N edge of the bath window']),
                ('DOORS', gen_furnish.doors_list(m)),
-               ('FROM A700', list(gen_furnish.A700_LINES)),
+               ('FIXTURES', list(gen_furnish.FIXTURE_LINES)),
                ('NOTES', ['Supplement: not a numbered sheet of the set. Room '
                           'dimensions on A-101.',
                           'Plan north is sheet up, not true north. Use the scale bar '
@@ -1111,6 +1131,12 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
         rest = notes_block(pen, fitz.Rect(d.x1 - 440 * U, d.y1 - 88 * U, d.x1 - g,
                                           d.y1 - g), sh['overflow'], cols=2)
         assert not rest, rest
+    hits = page.search_for(gen_furnish.SINK_LINK)     # the note's words link too
+    assert hits
+    for q in hits:
+        page.insert_link({'kind': fitz.LINK_URI, 'from': q,
+                          'uri': gen_furnish.design.MB_SINK['url']})
+        page.draw_line(q.bl - (0, 1.5), q.br - (0, 1.5), color=(0.05, 0.25, 0.7), width=0.7)
     return sh
 
 

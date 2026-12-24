@@ -205,8 +205,9 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
     louvred wall box in the P-KIT-W furring until the drop moved off the
     footing, 2026-12-20 (28)).
     The DW drains through an air gap fitting (802.1.6) to the sink tailpiece.
-  - Master bath lav on the CMU pier: AAV-MB on the riser over the drain tee
-    in the vanity, the drop 12" off the BD face (2026-12-20 (28)).
+  - Master bath lav on the CMU pier: AAV-MB on the riser over the drain tee,
+    the drop 12" off the BD face (2026-12-20 (28)). Since 2026-12-24 the sink
+    is a pedestal: the tee and AAV stand exposed, 6" SE of its centre.
   - Both need to stay accessible; at least one VTR exists (918).
 - **Cleanouts (708)**: CO-1 two-way to grade outside the S wall (the
   drain / sewer junction, also on C-101); CO-2 flush floor cleanout in the
@@ -445,8 +446,8 @@ the building cross it, square to it and sleeved (FBC-P 307.5).
   to V2, about 1'-8" (8'-0" max).
 - **MB lav supply (P-101):** straight down P-HB-E under the slab at x
   18'-11 1/2" (the shower valve is now a short tee W in P-MB-N leg 1), then
-  diagonally to stubs inside the vanity, 6" SE of the lav centre and
-  14-1/8" off the BD finish face. It crosses the 1-1/2" lav drain once.
+  diagonally to stubs 14-1/8" off the BD finish face, 6" NW of the pedestal
+  sink's centre and exposed (2026-12-24; before, 6" SE, in a vanity).
 - **Building drain (P-102):** its N run moved from x 18'-8" to x 20'-0",
   straight up from the lav junction, so neither the trap nor the supply leg
   crosses it. CO-3 moved onto it at the bend, still on dry floor.

@@ -15,8 +15,9 @@ import design as d
 import gen_cmu
 import gen_furnish as gf
 from cmu_model import Model, add, fmt_fi, fmt_in
-from titleblock import (BLACK, DRAWN_BY, MIN_PT, PLAN_K, PLAN_SCALE, U, body_svg,
-                        new_sheet, notes_block, place_svg, scale_bar, table_block)
+from titleblock import (BLACK, DRAWN_BY, MIN_PT, PLAN_K, PLAN_SCALE, U, add_links, body_svg,
+                        new_sheet, notes_block, place_svg, scale_bar, svg_links,
+                        table_block)
 
 S = gen_cmu.S
 TODAY = datetime.date.today().isoformat()
@@ -220,7 +221,9 @@ def _src_page(svg, k):
     floor = MIN_PT * U / k + 1e-3
     svg = re.sub(r'font-size="([\d.]+)"',
                  lambda mm: f'font-size="{max(float(mm.group(1)), floor):.3f}"', svg)
-    return fitz.open('pdf', fitz.open('svg', undash(svg).encode('utf-8')).convert_to_pdf())
+    src = fitz.open('pdf', fitz.open('svg', undash(svg).encode('utf-8')).convert_to_pdf())
+    src.fix_links = svg_links(svg)
+    return src
 
 
 def ink_box(pg):
@@ -249,6 +252,7 @@ def place_ink(page, src, ink, k, rect, halign='center', valign='center'):
           'bottom': rect.y1 - ph}[valign]
     r = fitz.Rect(x0, y0, x0 + pw, y0 + ph)
     page.show_pdf_page(r, src, 0, clip=ink)
+    add_links(page, src.fix_links, r, k, origin=(ink.x0, ink.y0))
     return r
 
 
@@ -289,6 +293,7 @@ def place_crop(page, svg, rect, k, align='top', out=None):
     y0 = rect.y0 if align == 'top' else rect.y0 + (rect.height - ph) / 2
     r = fitz.Rect(x0, y0, x0 + pw, y0 + ph)
     page.show_pdf_page(r, src, 0, clip=src[0].rect)
+    add_links(page, svg_links(svg), r, k)
     if out is not None:
         out['rect'] = r
     return k
@@ -1345,15 +1350,15 @@ def plumb_points(m: Model):
     the laundry and half bath doors) -> through P-KIT-S, down P-HB-E (the
     shower valve teed off W in P-MB-N leg 1) -> straight on under the slab,
     E of the shower trap and FTG_CLEAR off the footing, to the master bath
-    lav on the CMU pier (loop end), stubbing up inside its vanity.  Returns (pts, trunk, n_wall,
+    lav on the CMU pier (loop end), stubbing up beside its pedestal.  Returns (pts, trunk, n_wall,
     cove): trunk[:n_wall] is above the slab, the rest under it; trunk
     indices cove[0]..cove[1] are in the cove boxes."""
     env = d.INSUL_T + d.STUCCO_T
-    # MB lav stubs, inside the vanity: 6" SE of the lav centre (its drain runs
-    # NE from the centre to the main), far enough off BD that the H / C / R
-    # bundle stays FTG_CLEAR off the footing
+    # MB lav stubs, beside the pedestal: 6" NW of the sink centre (the drain
+    # drops 6" SE of it), far enough off BD that the H / C / R bundle stays
+    # FTG_CLEAR off the footing
     ftg_in = m.t + (d.FOOTING_W - m.t) / 2
-    lav_mb = at_run(m, 'BD', d.MB_LAV_S - 6, ftg_in + FTG_CLEAR + 2 * PIPE_OFF - m.t_in)[0]
+    lav_mb = at_run(m, 'BD', d.MB_LAV_S + 6, ftg_in + FTG_CLEAR + 2 * PIPE_OFF - m.t_in)[0]
     # tank supply 6" to the LEFT of the bowl centre as you face the toilet
     # (fill valve side), which on S2 is toward the service riser (-s)
     wc_mb = at_run(m, 'S2', d.MB_TOILET_S - 6, 6)[0]
@@ -1528,7 +1533,7 @@ def write_plumbing(m: Model, doc, sheet_of):
             (pts['shower'], (262, 120), 'shower valve H/C on the\nN frame wall (P-MB-N)', '#333',
              'start'),
             (pts['xshower'], (194, 60), 'ext. shower H/C\n(optional)', '#333', 'end'),
-            (pts['lav_mb'], (196, -30), 'MB lav H/C:\nEND OF THE RECIRC LOOP', C_RC, 'end'),
+            (pts['lav_mb'], (196, -30), 'MB pedestal sink H/C, exposed:\nEND OF THE RECIRC LOOP', C_RC, 'end'),
             (pts['wc_mb'], (282, -54), 'MB toilet C', '#333', 'end'),
             (pts['hb2'], (328, -60), 'HB-2 hose bibb', '#333', 'start'),
             (data_service(m)['pts'][0], (345, -46), 'D: data conduit, 12" E (E-103)',
@@ -1616,7 +1621,7 @@ DWV_FIXTURES = [   # (fixture, trap, fixture drain, DFU private, vent) FBC-P 709
     ('Half bath lavatory', '1-1/4"', '1-1/2"', 1, 'V3 (back to back)'),
     ('Half bath toilet', 'integral', '3"', 3, 'wet vented by the shower arm (V2)'),
     ('Shower, trench drain', '2"', '2"', 2, 'V2 2" individual, shower N wall'),
-    ('Master bath lavatory', '1-1/4"', '1-1/2"', 1, 'AAV-MB under the lav (CMU pier)'),
+    ('Master bath lavatory', '1-1/4"', '1-1/2"', 1, 'AAV-MB beside the pedestal (CMU pier)'),
     ('Master bath toilet', 'integral', '3"', 3, 'V1 2", bath / closet wall'),
     ('WH pan + T&P', '-', '3/4" indirect', 0, 'to daylight, W wall'),
     ('Mini-split condensate (3)', '-', 'indirect', 0, 'M-102'),
@@ -1642,9 +1647,10 @@ def dwv_routes(m: Model):
         return add(o, fr, f['d'] / 2 if back is None else back)
     wc_mb = fpt('toilet', 1, 12.0)                      # 12" rough-in
     wc_hb = fpt('toilet', 0, 12.0)
-    # MB lav: trap arm to a tee in the vanity, AAV-MB above it, the drop
-    # 12" off the BD face: FTG_CLEAR off the footing (at 5" it was on it)
-    lav_mb = fpt('lav', 1, 12.0)
+    # MB lav: exposed trap arm to a tee 6" SE of the pedestal sink's centre
+    # (clear of the pedestal), AAV-MB above it, the drop 12" off the BD face:
+    # FTG_CLEAR off the footing (at 5" it was on it)
+    lav_mb = at_run(m, 'BD', d.MB_LAV_S - 6, 12.0)[0]
     lav_hb = fpt('lav', 0, 5.0)
     washer = at_part('P-HALL-E', 32, 'L', 1)[0]
     trap = shower_outlet()                              # A-501, clear of the footing
@@ -1748,7 +1754,7 @@ def write_dwv(m: Model, doc, sheet_of):
              C_VNT, 'start'),
             (r['aav']['AAV-K'], (64, 250), 'AAV-K in the sink base, 4"\nover the trap arm; '
              'DW via\nair gap', C_VNT, 'start'),
-            (r['aav']['AAV-MB'], (196, -30), 'AAV-MB under the MB lav\n(CMU pier)', C_VNT, 'end'),
+            (r['aav']['AAV-MB'], (196, -30), 'AAV-MB beside the MB pedestal\nsink, exposed (CMU pier)', C_VNT, 'end'),
             (r['co']['CO-1'], (40, -40), 'CO-1 2-way cleanout to grade;\n'
              'building sewer 4" to the\nseptic tank (C-101)', C_CO, 'start'),
             (r['co']['CO-2'], (64, 94), 'CO-2 floor cleanout (laundry,\nwye on the main), flush cover', C_CO, 'start'),
@@ -2358,7 +2364,7 @@ OFFICE_ALARM_S = (d.OFFICE_HEAD_S - d.OFFICE_HEAD_W / 2 - ALARM_HEAD_CLEAR - ALA
 MEP_ALARMS = [(('part', 'P-LV-BR', 95, 'R'), 'S'),
               (('part', 'P-OFF-N', OFFICE_ALARM_S, 'R'), 'S'),   # office: frame wall, W end
               (('run', 'N', 144), 'S/CO')]
-PANEL_S = 153.3 - d.DAYBED_W - 15          # P-LV-BR, living face (A700 position)
+PANEL_S = 153.3 - d.DAYBED_W - 15          # P-LV-BR, living face
 SVC_OFF = 14.0                             # under-slab conduit: off the P-LV-BR centreline,
                                            # clear of its 16" thickened-slab footing
 
