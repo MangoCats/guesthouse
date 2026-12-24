@@ -446,7 +446,7 @@ SHEETS = [                                            # (no, title) in set order
 SUPPLEMENTS = [('X-1', 'Reference: furnished plan'),            # unnumbered
                ('X-2', 'Reference: corner stake tape distances'),
                ('X-3', 'Reference: notch, future screen wall (S elevation)'),
-               ('X-4', 'Reference: 5\'-0" shower clearance circle')]
+               ('X-4', 'Reference: bath clearance circles, 5\'-0" and 3\'-0"')]
 
 
 KEY_RATIO = 72                    # cover key plan, 1:72 on ANSI C (true scale)

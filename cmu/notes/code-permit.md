@@ -133,7 +133,7 @@ sheets are first passes for the EOR to complete and seal.
 ## Permit set without the X sheets (2026-12-20)
 
 The X sheets (X-1 furnished plan, X-2 stake tape distances, X-3 notch screen
-wall, X-4 A-101 with the 5'-0" shower clearance circle) stay at the end of the set PDF for now; a truncated PDF without them
+wall, X-4 A-101 with the 5'-0" shower and 3'-0" half bath clearance circles) stay at the end of the set PDF for now; a truncated PDF without them
 will be made for submission / bid. No permit sheet refers to them.
 
 - **Why the layout moved to S-101:** no permit sheet gave the wall angles,

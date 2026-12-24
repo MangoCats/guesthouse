@@ -1302,14 +1302,28 @@ def clip_out(a, b, box):
     return [(a, P(t0)), (P(t1), b)]
 
 
+def fixture_front(m: Model, pid):
+    """Plan point at the front of the toilet or sink on partition pid: the
+    toilet's lip, or the front of the sink's bowl."""
+    import gen_furnish as gf
+    fx = next(f for f in design.FIXTURES if f['kind'] in ('toilet', 'lav') and f['at'][1] == pid)
+    x = fx['bowl'][0] - fx['w'] / 2 if 'bowl' in fx else 0.0
+    return gf.Local(*gf.frame(m, fx)).pts([(x, fx['d'])])[0]
+
+
 def temp_circles(m: Model, circles=None):
     """circles (default design.TEMP_CIRCLES) solved: [(label, center, r)].  Each circle is
-    tangent to the room-side faces of its two partition legs."""
+    tangent to the room-side faces of its two partition legs, or midway
+    between the fronts of the fixtures on two partitions ('between')."""
     parts = {p.id: p for p in design.PARTITIONS}
     rooms = {r.name: r for r in design.ROOMS}
     out = []
     for c in getattr(design, 'TEMP_CIRCLES', []) if circles is None else circles:
         r = c['d'] / 2
+        if 'between' in c:                      # midway between two fixtures' fronts
+            a, b = (fixture_front(m, pid) for pid in c['between'])
+            out.append((c['label'], ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), r))
+            continue
         ref = (rooms[c['room']].x, rooms[c['room']].y)
         lines = []
         for pid, k in c['tangent']:
@@ -1387,7 +1401,8 @@ def draw_angle_dims(v: Svg, m: Model, col: str = '#6b5a2a'):
 
 
 def draw_temp_circles(v: Svg, m: Model, size: float = 9, circles=None):
-    for label, c, r in temp_circles(m, circles):
+    src = getattr(design, 'TEMP_CIRCLES', []) if circles is None else circles
+    for spec, (label, c, r) in zip(src, temp_circles(m, circles)):
         cx, cy = v.X(c[0]), v.Y(c[1])
         v.add(f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{r * S:.2f}" fill="none" '
               f'stroke="{C_TEMP}" stroke-width="1.2" stroke-dasharray="6 3"/>')
@@ -1397,8 +1412,8 @@ def draw_temp_circles(v: Svg, m: Model, size: float = 9, circles=None):
         v.text((c[0], c[1] - 6), label, size=size, fill=C_TEMP, weight='bold',
                halo=True)
         ov = circle_overlap(m, c, r)
-        v.text((c[0], c[1] - 11), f'runs {fmt_fi(ov)} into a wall' if ov else
-               'clear of all walls', size=size * 0.9, fill=C_TEMP, halo=True)
+        v.text((c[0], c[1] - 11), spec.get('note') or
+               (f'runs {fmt_fi(ov)} into a wall' if ov else 'clear of all walls'), size=size * 0.9, fill=C_TEMP, halo=True)
 
 
 def leg_face(p, k, side):

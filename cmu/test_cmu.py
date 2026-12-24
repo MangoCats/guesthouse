@@ -2437,6 +2437,31 @@ def test_x4_shower_clearance_sheet():
         assert s in x4 and s not in a101, s
 
 
+def test_x4_half_bath_circle():
+    """X-4: a 3'-0" circle midway between the half bath toilet's front lip and
+    the sink's bowl, clear of both; it crosses the kitchen wall's face only
+    inside the D5 opening and touches no other wall."""
+    import fitz
+    import gen_cmu
+    import gen_sheets as gs
+    m = Model(design)
+    (_l, c, r), = gen_cmu.temp_circles(m, design.HB_CLEAR_CIRCLE)
+    x0 = design.HALL_X + design.T6 / 2 + design.HB_SINK['d']
+    x1 = design.HB_E_X - design.T6 / 2 - design.TOILET_GAP - design.TOILET['d']
+    assert r == 18 and c[0] == pytest.approx((x0 + x1) / 2)
+    assert c[0] - r - x0 == pytest.approx(x1 - c[0] - r) == pytest.approx(2.875)
+    yn = design.KIT_Y - design.T6 / 2
+    d5 = next(o for o in gs.door_openings(m) if o['mark'] == 'D5')
+    for s in d5['s']:                                # the opening's corners, both outside it
+        assert math.dist(c, (design.W_IN + s, yn)) > r
+    assert math.dist(c, (design.MB_X - design.T6 / 2, design.MB_Y + design.T6 / 2)) > r
+    assert c[1] - r > design.NT_IN + design.INT_SKIM
+    pg = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))[-1]
+    txt = ' '.join(pg.get_text().replace('\xa0', ' ').replace('\xad', '-').split())
+    assert '3\'-0" circle' in txt and '5\'-0" turning circle' in txt
+    assert '2-7/8" clear of each' in txt and '1-7/8" inside the D5 doorway' in txt
+
+
 def test_x1_bath_window_sightlines():
     """X-1: views from 1" inside each rough-opening edge of the master bath
     window (blue S, red N, 25%), at the glass; each wedge's sides graze the

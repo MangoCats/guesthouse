@@ -498,6 +498,11 @@ MB_TURNING_CIRCLE = [
          tangent=(('run', 'NE'), ('P-MB-N', 2))),      # W block wall, E (diagonal) wall
 ]
 TEMP_CIRCLES = []
+# X-4 only (Dec 24, owner): 3'-0" circle in the half bath, midway between the
+# front lip of the toilet and the front of the sink's bowl (kinds on P-HB-E /
+# P-HALL-E).  note replaces the wall check's words on the plan.
+HB_CLEAR_CIRCLE = [dict(label='3\'-0" circle', d=36.0, between=('P-HB-E', 'P-HALL-E'),
+                        note='toilet to sink')]
 
 # Extra dimension lines on the rooms view: from a corner of an opening's
 # rough opening (jamb 'start' | 'end' in run order, face 'in' = interior
