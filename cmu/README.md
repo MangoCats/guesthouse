@@ -215,14 +215,15 @@ Current values (2026-12-20 review). `out/cmu_report.md` is regenerated
 with every build and is the authority for every number; this section is a
 summary.
 
-- **Areas:** 931.3 SF to outside of stucco, 907.0 SF to the exterior block
-  face, 816.3 SF inside the block (7-5/8" real block).
-- **Runs** (exterior block face): W 30'-8", WN 4'-8", N 12'-0", B 7'-4", E 28'-0",
+- **Areas:** 939.9 SF to outside of stucco, 915.2 SF to the exterior block
+  face, 823.0 SF inside the block (7-5/8" real block).
+- **Runs** (exterior block face): W 31'-4", WN 4'-8", N 12'-0", B 6'-8", E 28'-8",
   S2 16'-8", BD 8'-0", NE 4'-0", NT 5'-4 3/8", OE 7'-4", S 11'-3 5/8";
-  WR and NB are 3'-4" square block returns. E and S2 are solved for
+  WR and NB are 4'-0" square block returns. E and S2 are solved for
   closure.
 - **Corners:** no curves (branch HPWH). The WH alcove and the NE bump's W corner are
-  square block. B / E (A5) is a **sharp cast-in-place corner** with 5 7/8" legs, and
+  square block. B / E (A5) is a **sharp cast-in-place corner** with 9 1/4" (B) and 7 1/8" (E)
+  legs, and
   both master bath corners are **sharp cast-in-place corners**: A6 (S), with
   poured legs of 8 3/8" (S2C) and 6 13/16" (BDC), and A7 (N), with 5 1/8"
   (BDN) and 4 7/8" (NEC).

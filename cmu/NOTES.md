@@ -67,6 +67,27 @@ left on this branch.**
 - **Open:** living receptacles on B and E are 14'-4" apart along the wall (14'-2"
   before); NEC 210.52(A) allows 12'-0". One more is needed between them.
 
+### WN and B 8" north, and the roof over the entry (branch HPWH only)
+2026-12-24 (74). WN and B both move 8" N to y 376 (31'-4"); WR and NB are 4'-0", W
+31'-4". The sharp B / E corner slides 4 5/8" W along with it (E's line is unmoved): B is
+6'-8" of block + a 9 1/4" poured leg, E 28'-8" + 7 1/8". That pour is roomier: 14 3/16"
+outside, 6 5/8" inside. No cut block. 939.9 SF to stucco (RA-26-01 max 950). Alcove
+inside 3'-4 1/4" x 3'-5 1/2". Numbers in the two sections above are before this move.
+- Roof N edge 8" N and 1 5/16" higher: 14'-4 9/16" top of seam. Longest clear panel
+  span 18'-0 3/8" (was 17'-4 3/8").
+- **Open, EOR / Innova: the roof over the entry recess** cantilevers 5'-2" past the N
+  wall's block (was 4'-6"; 5'-0" past the stucco), 12'-0" wide between WR and NB.
+  Moment at the wall +32%. Innova publishes no cantilever data. Another maker's
+  bulletin (Premier SIPS R-2, OSB faces) stops at 4'-0" on plain block splines, and
+  allows 6'-0" with I-joist or double 2x splines at 4'-0" and a back span of twice the
+  overhang (10-1/4" panel: 91 psf). Back span here is about 3.5 times. Uplift is the
+  worst case: it puts the MgO face in tension.
+  Recommended: a beam across the recess in line with WN and B, 12'-0" clear, the CIP tie
+  beam carried straight across. Overhang past it: 1'-2". At the 12" minimum depth
+  its bottom is 12'-2 1/2" AFF, above the high windows' 11'-4" heads. Not drawn.
+- RW1 kept its plan x: now 7 3/8" E of the middle of B's outside face. The living cove
+  stops about 1'-8 1/2" short of the inside corner. Living receptacles: 14'-8" apart.
+
 ### Water heater access
 The water heater is reached through a removable panel in the wall between
 the WH enclosure and the kitchen (P-WH). The panel is the plywood skin,

@@ -829,7 +829,7 @@ def wh_panel_det(m: Model):
             det.text((tx + 1.0, z - 4.6 * (i + 1) - 1.2), t_, 8, fill='#333')
     det.text((X0 - 7.6, Z + 3), 'FROM THE KITCHEN, PANEL OFF', 8, weight='bold')
     # plan, y shifted under the elevation
-    top = d.WH_N - 7.0
+    top = 361.0                    # cut just past the heater
     o = -14.0 - top
     Y = lambda y: y + o
     w0, w1 = f['y']
@@ -3291,7 +3291,7 @@ def write_electrical(m: Model, doc, sheet_of):
         x -= tw
         w, h = table_block(pen, x, y0 + hp + gap, head, cols, rr, size=8)
         assert abs(h - table_h(len(rr))) < 0.01, (h, table_h(len(rr)))
-        assert y0 + hp + gap + h <= dr.y1 - g, ('panel schedule runs off the sheet', dr, hp, h, ink)
+        assert y0 + hp + gap + h <= dr.y1 - 6 * U, ('panel schedule runs off the sheet', dr, hp, h, ink)
         x -= 12 * U
     overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.775, dr.y0 + g, dr.x1 - g,
                                     dr.y0 + dr.height * 0.37))
