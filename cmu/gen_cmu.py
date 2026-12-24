@@ -1,16 +1,20 @@
-"""Render the CMU design (cmu/design.py) to plan SVGs + a text report.
+"""Build the CMU drawing set from cmu/design.py; also the plan drawing code.
 
     python cmu/gen_cmu.py            (from the repo root or from cmu/)
+    python cmu/gen_cmu.py --all      also the standalone drawings
 
 Outputs (cmu/out/):
-    cmu_plan_c1.svg   plan, block joints of course 1 (odd courses)
-    cmu_plan_c2.svg   plan, block joints of course 2 (even courses)
-    cmu_report.md     run / opening schedules, cut-block and CIP-fill
-                      summary, stake-out coordinates
-    cmu_points.csv    stake-out key points (exterior block face)
+    cmu_set_ansic.pdf  the ANSI C drawing set (titleblock.write_set)
+    cmu_report.md      run / opening schedules, cut-block and CIP-fill
+                       summary, stake-out coordinates
+    cmu_points.csv     stake-out key points (exterior block face)
+
+--all adds the drawings the set does not use: plan, letter, elevation, roof,
+stake, tape, overlay and blank-format files (write_extras).
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import math
 import os
@@ -1933,11 +1937,16 @@ def report(m: Model) -> str:
     return '\n'.join(L) + '\n'
 
 
-def main():
-    import gen_elev
-    m = Model(design)
-    os.makedirs(OUT, exist_ok=True)
+def write_extras(m: Model):
+    """--all: the standalone drawings outside the ANSI C set (plans, elevations,
+    roof, stakes, furnished, overlay, blank sheet format)."""
     import fitz
+    import gen_elev
+    import gen_furnish
+    import gen_overlay
+    import gen_roof
+    import gen_stakes
+    import titleblock
     from svgdash import undash
     for c in (1, 2):
         svg = draw_plan(m, c)
@@ -1952,6 +1961,18 @@ def main():
     doc = fitz.open('svg', undash(draw_plan_letter(m, 1, clean=True)).encode('utf-8'))
     fitz.open('pdf', doc.convert_to_pdf()).save(
         os.path.join(OUT, 'cmu_plan_rooms_letter.pdf'))
+    for g in (gen_stakes, gen_elev, gen_roof, gen_furnish, gen_overlay):
+        g.write(m)
+    titleblock.write_blank(m)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='Build the CMU drawing set, report and points.')
+    ap.add_argument('--all', action='store_true',
+                    help='also write the standalone drawings that are not in the set')
+    args = ap.parse_args(argv)
+    m = Model(design)
+    os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, 'cmu_report.md'), 'w', encoding='utf-8') as f:
         f.write(report(m))
     with open(os.path.join(OUT, 'cmu_points.csv'), 'w', newline='',
@@ -1971,17 +1992,10 @@ def main():
         print(f'  area {sf:8.1f} SF  {lbl}')
     for w in m.warnings:
         print('WARNING:', w)
-    import gen_furnish
-    import gen_overlay
-    import gen_stakes
-    import gen_roof
-    gen_stakes.write(m)
-    gen_elev.write(m)
-    gen_roof.write(m)
-    gen_furnish.write(m)
-    gen_overlay.write(m)
     import titleblock
     titleblock.write(m)
+    if args.all:
+        write_extras(m)
     print('wrote', OUT)
 
 

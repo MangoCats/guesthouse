@@ -1100,7 +1100,7 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
         sheet_no='X-2', sheet_of=sheet_of, date=today,
         scale=f'1:{TAPE_SCALE} on ANSI C',
         drawn=DRAWN_BY, file='cmu/gen_stakes.py',
-        source='Same points as out/cmu_stakes.pdf. Generated from cmu/design.py.',
+        source='Stakes: CORNER_STAKES in cmu/design.py. Generated from it.',
         revisions=[('A', today, 'ANSI C sheet')]),
         notes=[('STAKES', [f'{sid}: {desc[sid]}' for sid in ids]),
                ('NOTES', ['Bold = adjacent corners (perimeter).',
@@ -1219,12 +1219,17 @@ def write_set(m, path):
     return save(doc, path)
 
 
+def write_blank(m):
+    """gen_cmu.py --all hook: the blank sheet format."""
+    p = write_template(os.path.join(HERE, 'out', 'cmu_sheet_template_ansic.pdf'))
+    assert min_font_pt(p) >= MIN_PT - 1e-3, (p, min_font_pt(p))
+
+
 def write(m):
-    """gen_cmu.py hook: the blank format and the ANSI C sheet set."""
+    """gen_cmu.py hook: the ANSI C sheet set."""
     out = os.path.join(HERE, 'out')
-    for p in (write_template(os.path.join(out, 'cmu_sheet_template_ansic.pdf')),
-              write_set(m, os.path.join(out, SET_NAME))):
-        assert min_font_pt(p) >= MIN_PT - 1e-3, (p, min_font_pt(p))
+    p = write_set(m, os.path.join(out, SET_NAME))
+    assert min_font_pt(p) >= MIN_PT - 1e-3, (p, min_font_pt(p))
     for f in _OLD:                       # superseded by the set
         q = os.path.join(out, f)
         if os.path.exists(q):

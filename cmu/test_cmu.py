@@ -14,6 +14,14 @@ from cmu_model import (SOLVE, Arc, Corner, Line, Model, Opening,  # noqa: E402
                        fmt_fi)
 
 
+@pytest.fixture(autouse=True)
+def _out_to_tmp(tmp_path, monkeypatch):
+    """Standalone drawings written by tests go to a temp folder, not out/."""
+    import gen_cmu, gen_elev, gen_furnish, gen_overlay, gen_roof, gen_stakes
+    for g in (gen_cmu, gen_elev, gen_furnish, gen_overlay, gen_roof, gen_stakes):
+        monkeypatch.setattr(g, 'OUT', str(tmp_path))
+
+
 def mk(chain, openings=(), start=None):
     return types.SimpleNamespace(
         WALL_T=8.0, START=start or dict(x=0.0, y=0.0, heading=90.0),

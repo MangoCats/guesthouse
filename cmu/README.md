@@ -10,6 +10,10 @@ the rest of the repo (the legacy curved-wall DB / generators).
 
 ## Files
 
+`gen_cmu.py` writes only `cmu_set_ansic.pdf`, `cmu_report.md` and
+`cmu_points.csv`. Every other `out/` file below is a standalone drawing the set
+does not use, written only by `gen_cmu.py --all`.
+
 | file | what |
 |---|---|
 | `design.py` | **The editable design.** Exterior chain, openings, wall items, partitions, rooms. Units are inches. |
@@ -29,18 +33,19 @@ the rest of the repo (the legacy curved-wall DB / generators).
 | `out/cmu_set_ansic.pdf` | **The ANSI C drawing set**, one PDF, a page per sheet in `gen_sheets.SHEETS` order (`titleblock.write_set`, new sheets in `gen_sheets.py`, the site plan in `gen_site.py`): **G-001** cover (project data, code basis FBC 9th Ed. 2026 / NEC 2023 / FFPC 9th, design criteria, general notes incl. the voluntary-accessibility note, sheet index, key plan at 1:72 with a 10' bar); **C-101** site plan on the boundary survey (parcel 1"=40', ADU 1"=10'; S2 stucco 11.5' from the 216.73' line, 25.5' from the 275.08' line; OSTDS zone in the SW corner, design by others); **S-101** foundation plan: 24" footing and the 16" x 12" thickened-slab footing under the bearing walls P-KIT-S / P-LV-BR; **S-201** roof framing: Innova 10-1/4" panel spec, bearing lines, clear spans, planned aluminum notch beam (S sheets are first passes for the EOR); **A-101** rooms-dimension plan (1:36; finish-face dimensions); **A-102** masonry plan, course 2; **A-103** roof plan; **A-201** all four elevations at 1:72; **A-202..A-205** one view each at 1:36; **A-401** grab-bar blocking elevations (1:24); **A-501** curbless shower, polished concrete over a PVC liner; **A-601** window + door schedule (direct-to-masonry impact units); **P-101** water supply routed high in the frame walls, hot-water recirculation loop ending at the master bath lav; **P-102** drain, waste + vent: 3" building drain, VTRs in frame walls, AAVs, cleanouts, DFU schedule, stack diagram; **M-101** ERV ducting; **M-102** three mini-split systems (ODUs on E), line sets in the living / kitchen coves, condensate; **E-101** power, GFCI / AFCI, split (half-switched) receptacles, panel schedule; **E-102** lighting: LED cove strips 1'-0" below the ceiling, frame-wall fixtures, switching; **E-103** wall-mounted smoke / CO alarms and the data service. Plan sheets are centred on their inked extent. Numbered n OF 22 (the G-001 index lists only these); then X-1 furnished plan, X-2 corner-stake tape distances and X-3 notch south elevation with a potential future screen wall (`gen_notch.py`) ("Reference") outside the numbering. Strip notes that don't fit are placed in the drawing area; the build fails if any would be dropped. Text >= 8 pt printed on 11x17 (the survey base on C-101 is an image). |
 | `out/cmu_report.md` | Floor areas, run / opening schedules, cut and CIP-fill summary, stake-out table |
 | `out/cmu_points.csv` | Stake-out key points (exterior block face) |
-| `gen_stakes.py` | Corner-stake sheet generator (also run by `gen_cmu.py`) |
+| `gen_stakes.py` | Corner-stake sheet generator (also run by `gen_cmu.py --all`) |
 | `pdf_asdrawn.py` | The as-drawn PDF footprint, used only for "moved vs PDF" comparisons |
 | `out/cmu_stakes.svg` / `.pdf` | **Corner-stake sheet**, 11x17 at 3/16" = 1'-0": the 9 requested corners as exact intersections of the extended wall faces (`CORNER_STAKES` in `design.py`), at the stucco face, with a full corner-to-corner tape-distance table and the movement vs. the PDF |
 | `out/cmu_tape_distances.pdf` | The corner-to-corner tape-distance table on its own (8.5x11 landscape) |
-| `gen_elev.py` | Elevation sheet generator (also run by `gen_cmu.py`) |
-| `gen_roof.py` | Roof plan generator (also run by `gen_cmu.py`) |
+| `gen_elev.py` | Elevation sheet generator (also run by `gen_cmu.py --all`; the set uses its drawing code) |
+| `gen_roof.py` | Roof plan generator (also run by `gen_cmu.py --all`; the set uses its drawing code) |
 | `out/cmu_elevations.svg` / `.pdf` | **Exterior elevations**, 11x17 at 3/16" = 1'-0": N / S / E / W projected views with the stepped block tops, the CIP tie beam, roof panel and standing seam on the roof outline, top-of-roof / lowest-panel-underside dimensions, running-bond joints, openings, high windows and precast lintels (red where they cut into the minimum tie beam), plus the office east wall (OE) seen from the notch at 1/4" = 1'-0" |
 | `out/cmu_elev_north_letter.pdf` / `_south_` / `_east_` / `_west_` | One **letter-landscape elevation** per projected view (`draw_elev_letter`): the view, with its roof-height dims and overall stucco-face and eave-to-eave dims, scaled uniformly to fill the space inside 1/2" margins right of an information column (about 1:63 to 1:70). The column holds the title, scale and scale bar, heights from FF, roof build-up, overall dims, walls and openings seen (RO, sill, head, lintel), and the legend; no titles on the drawing itself. |
 | `out/cmu_roof.svg` / `.pdf` | **Roof plan**, 11x17 at 1/4" = 1'-0": roof edge over the walls below, edge / overall / overhang dimensions, sharp eave corners R1-R6 with coordinates and heights, roof area |
 
 ```
-python cmu/gen_cmu.py                 # regenerate out/
+python cmu/gen_cmu.py                 # out/: the set, cmu_report.md, cmu_points.csv
+python cmu/gen_cmu.py --all           # also the standalone drawings (not in the set)
 python -m pytest cmu/test_cmu.py -q   # not collected by the root pytest config
 ```
 
