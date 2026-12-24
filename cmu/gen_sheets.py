@@ -1126,7 +1126,7 @@ def write_shower(m: Model, doc, sheet_of):
             'from the opening, so the whole opening is outside the shower and the '
             'floor falls away from it; the door hangs on the bedroom side, so the '
             'bath floor must still slope back to the edge.',
-            'Options: (a) showerhead / hand shower on the N frame wall aimed S, away '
+            'Options: (a) showerhead / hand shower on the N frame wall (valve: P-101) aimed S, away '
             'from the door (P-101); (b) a fixed glass panel 34"-36" long on the edge from the bath / '
             'bedroom wall; (c) the polished bath floor sloped 1/8"/ft to the shower, '
             'with a 3/8" step down at the barn door, beveled 1:2 (detail 5; ADA '
@@ -1214,8 +1214,8 @@ def write_grab_bars(m: Model, doc, sheet_of):
         ('RELATED', [
             'Shower walls: cement board / foam tile board in place of the 1/2" plywood '
             '(R702.4.2) over the blocking.',
-            'Shower valve on the N frame wall (detail 2, P-101), 38"-48" AFF; hand '
-            'shower on a slide bar, 59" hose (ADA 608.6 basis).',
+            'Shower valve on the bath / bedroom wall, mid-shower (detail 1, P-101), 38"-48" AFF; '
+            'hand shower on a slide bar, 59" hose (ADA 608.6 basis).',
             f'MB toilet: the bath / closet wall is parallel to its axis, 18" from the '
             f'centreline; the barn door opening ends {fin(MB_DOOR_FROM_S2)} from S2. '
             'Side bar 24", 12"-36" from S2 (detail 1; no 42" bar). Rear bar on S2 '
@@ -1237,6 +1237,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
     det = Det(24, Q=10)
     # 1: leg 2 bath face (looking E): N end at left
     tlet = m.pt('S2', d.MB_TOILET_S, m.t_in)
+    sv = shower_valve()[1]                       # valve centre from the N wall face
     t_from_s2 = L2 - 18 - mb.t / 2 * 0          # toilet centreline 18" from leg 2 face
     items = [
         ('block', 0, f['edge_end'], 30, 40, 'shower 2x10 @ 34"'),
@@ -1246,15 +1247,15 @@ def write_grab_bars(m: Model, doc, sheet_of):
         ('fix', L2 - 30, L2 - 2, 0, 30, 'toilet'),
         ('bar', L2 - 36, L2 - 12, 34.5, '24" side bar'),
         ('vbar', 6, 36, 72, 'vertical bar'),
+        ('block', sv - 10, sv + 10, 40, 48, ''),     # valve backing
+        ('fix', sv - 7, sv + 7, 41, 48, 'valve'),
     ]
     elev_wall(det, 0, L2, H, '1  MB: BATH / CLOSET WALL, looking E',
               items, 'N (shower) at left; S2 at right')
     # 2: leg 1 bath face (shower back wall, looking N)
     ox2 = L2 + 34
     items = [('block', 0, L1, 30, 40, '2x10 @ 34"'), ('block', 0, L1, 60, 84, '2x10 slide bar'),
-             ('block', 26, 46, 38, 48, ''), ('bar', 2, 38, 34.5, ''),
-             ('text', 14, 42, '36" bar'),           # clear of the valve box
-             ('fix', 30, 44, 41, 48, 'valve')]
+             ('bar', 2, 38, 34.5, '36" bar')]
     elev_wall(det, ox2, L1, H, '2  MB: N WALL, looking N', items, 'NE at left')
     # 3: S2 rear of the master bath toilet (CMU)
     ox3 = ox2 + L1 + 40
@@ -1294,6 +1295,7 @@ MB_STUB_Y = 8.5                      # MB sink H / C / R risers, off the BD fini
 MB_DROP_Y = 3.4                      # its drain riser: at the pedestal's open back
 DOOR_BAY = 7.5                       # riser N of the barn door RO: king + jack studs (3")
                                      # + half the bundle + room to work
+MB_NB = (d._L2U[1], -d._L2U[0])      # out of the bath / bedroom wall into the bath
 XSHOWER_S = 3 + 16 + 9               # ext. shower valve: SHWR's centre, off the notch corner
 PIPE_COVE = 3.0                      # hot line in a cove box: off the wall finish face
 FTG_CLEAR = 3.0                      # under-slab pipe (its outside) to the footing's inside
@@ -1348,6 +1350,18 @@ def hb1_s():
     return (math.ceil(y / 8.0 - 1e-9) * 8.0) + 4.0
 
 
+def shower_valve():
+    """(t, s) of the master bath shower valve on the bath / bedroom wall
+    (P-MB-N leg 2): the middle of the shower's extent along that wall, from
+    the N wall face to the shower edge at the barn door's N jamb (Dec 24,
+    owner).  t from the leg's corner point, s from the N wall face."""
+    a, _b = gen_cmu.leg_face(gf.part_by_id('P-MB-N'), 2, 1)
+    u = d._L2U
+    t = lambda p: (p[0] - d.MB_CORNER[0]) * u[0] + (p[1] - d.MB_CORNER[1]) * u[1]
+    mid = (t(a) + t(d.SHOWER_END)) / 2
+    return mid, mid - t(a)
+
+
 def mb_sink_s(x):
     """s along BD of a point x in. from the master bath sink's left (S) end."""
     return d.MB_LAV_S - d.MB_SINK['w'] / 2 + x
@@ -1359,9 +1373,9 @@ def plumb_points(m: Model):
     S of the range-hood sleeve, the kitchen face of P-KIT-S), otherwise in
     the frame walls: WH -> P-WH -> the kitchen W furring P-KIT-W past the
     hood sleeve -> out into the kitchen W cove -> E in the P-KIT-S cove (over
-    the laundry and half bath doors) -> through P-KIT-S, down P-HB-E (the
-    shower valve teed off W in P-MB-N leg 1) -> E in leg 1 and S in leg 2 (the
-    bath / bedroom wall) to the stud bay N of the barn door (the ext. shower
+    the laundry and half bath doors) -> through P-KIT-S, down P-HB-E -> E in
+    P-MB-N leg 1 and S in leg 2 (the bath / bedroom wall), past the shower
+    valve, to the stud bay N of the barn door (the ext. shower
     teed off there) -> down and under the slab, FTG_CLEAR off the footing, to
     the master bath sink on the CMU pier (loop end), the last leg square to BD,
     rising inside the pedestal.  Returns (pts, trunk, n_wall,
@@ -1397,9 +1411,9 @@ def plumb_points(m: Model):
         sink=(16.0, d.KIT_SINK_S - 22.5 + 1.5 + 9.0), dw=(16.0, d.KIT_DW_S),
         ref=(16.0, 168.0),
         laundry=(hx, 128.0), wc_hb=(ex - d.T6 / 2 - 4, d.MB_Y + d.T6 / 2 + 18 + 6),
-        shower=(216.0, d.MB_Y - d.T6 / 2 + 0.5),   # valve at the shower (S) face of P-MB-N
+        shower=add(add(corner, d._L2U, shower_valve()[0]), MB_NB, d.T6 / 2 - 0.5),
         xshower=m.pt('NE', m.geo['NE']['L'] - XSHOWER_S, -env - 3),
-        lav_mb=lav_mb, lav_q=lav_q, turn=turn, wc_mb=wc_mb,
+        lav_mb=lav_mb, lav_q=lav_q, turn=turn, hbe2=corner, wc_mb=wc_mb,
         # HB-1 (Dec 20 (2)): mid the first full 8" module whose inside face is
         # all inside the WH room (N of P-WH's WH-side face), fed in the WH room
         hb1=m.pt('W', hb1_s(), -env - 3), hb2=m.pt('S2', d.MB_TOILET_S - 14, -env - 3),
@@ -1454,10 +1468,11 @@ def plumb_lines(m: Model):
     br.append(('C', [(hx + 2, yc - o), (hx + 2, yk), (q[0] + 2, q[1])]))
     # half bath toilet, cold, off P-HB-E
     br.append(('C', [(ex - o, pts['wc_hb'][1]), pts['wc_hb']]))
-    # shower valve on P-MB-N leg 1: H + C teed off W from the P-HB-E corner
-    q = pts['shower']
-    br.append(('H', [(ex, my), (q[0] + o, my), (q[0] + o, q[1])]))       # C W of H: no crossing
-    br.append(('C', [(ex - o, my + o), (q[0] - o, my + o), (q[0] - o, q[1])]))
+    # shower valve on P-MB-N leg 2: H + C teed off the trunks passing behind it
+    t_ = shower_valve()[0]
+    for k_, ds, dn in (('H', -o, 0.0), ('C', o, o)):
+        q = add(pts['hbe2'], d._L2U, t_ + ds)
+        br.append((k_, [add(q, MB_NB, dn), add(q, MB_NB, d.T6 / 2 - 0.5)]))
     # cold to the MB sink: teed off the cold trunk in leg 2, down with the hot
     cl = offset_pline(tr[nw - 2:], -o)[1:]
     # optional exterior shower: H + C teed in the same stud bay of leg 2, under
@@ -1560,7 +1575,7 @@ def write_plumbing(m: Model, doc, sheet_of):
             (pts['laundry'], (150, 176), 'washer box + HB lav H/C:\none stud bay, back to back',
              '#333', 'start'),
             (pts['wc_hb'], (262, 160), 'HB toilet C', '#333', 'start'),
-            (pts['shower'], (262, 120), 'shower valve H/C on the\nN frame wall (P-MB-N)', '#333',
+            (pts['shower'], (290, 118), 'shower valve H/C, middle of the\nshower on the bath / BR wall', '#333',
              'start'),
             (pts['xshower'], (182, 44), 'ext. shower H/C\n(optional)', '#333', 'end'),
             (pts['lav_mb'], (196, -8), 'MB pedestal sink H/C:\nEND OF THE RECIRC LOOP', C_RC, 'end'),

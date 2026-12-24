@@ -2326,16 +2326,18 @@ def test_dec20_31_triangular_shelf_j4_j5():
 
 
 def test_dec20_33_valve_dryer_rec28():
-    """P-101 shower valve on the shower face of P-MB-N; dryer receptacle on the
+    """P-101 shower valve on the bath / bedroom wall, mid-shower; dryer receptacle on the
     laundry face of P-OFF-N; office 28 on P-OFF-N as far off the W wall as 28
     on the S wall."""
     import gen_sheets as gs
     m = Model(design)
     mbn = gs.gf.part_by_id('P-MB-N')
+    # Dec 24: the valve is on the bath face of leg 2, mid-shower
     q = gs.plumb_points(m)[0]['shower']
-    assert mbn.pts[1][1] - mbn.t / 2 <= q[1] < mbn.pts[1][1]          # S (shower) half
-    br = [pl for k, pl in gs.plumb_lines(m)['br']
-          if pl[-1][1] == q[1] and abs(pl[-1][0] - q[0]) < 2.0]
+    a, _b = gs.gen_cmu.leg_face(mbn, 2, 1)                    # N wall face, bath side
+    mid = tuple((a[i] + design.SHOWER_END[i]) / 2 for i in (0, 1))
+    assert math.dist(q, mid) == pytest.approx(0.5, abs=1e-6)          # 1/2" in the wall
+    br = [pl for k, pl in gs.plumb_lines(m)['br'] if math.dist(pl[-1], q) < 2.0]
     assert len(br) == 2                                                # H and C stubs
     dr = [w for w, c, k in gs.MEP_RECEPT if c == '9-11']
     assert dr == [('part', 'P-OFF-N', gs.DRYER_REC_S, 'L')]

@@ -33,7 +33,8 @@ runs back to a pump and check valve at the water heater (loop about 85 ft).
 Demand activation (buttons at the kitchen sink and master bath lav) meets
 FBC-EC R403.5.1.1 and uses the least energy. All runs are under the slab in
 continuous lengths; risers come up in frame walls or under casework. The
-shower valve moved to the shower's N frame wall (P-MB-N), aimed S, away
+shower valve moved to the shower's N frame wall (P-MB-N; since 2026-12-24
+mid-shower on the bath / bedroom wall), aimed S, away
 from the barn door, because the NE wall is block.
 **Superseded (2026-12-20 questions (2)):** the trunk now runs high, in the
 frame walls and LED cove boxes, and goes under the slab only for the MB lav
@@ -127,8 +128,9 @@ Redrawn. The trunk now runs:
 4. Around the corner into the **P-KIT-S kitchen cove**, over the laundry and
    half bath doors.
 5. Through P-KIT-S and down P-HB-E (frame wall).
-6. West in P-MB-N leg 1 past the shower valve.
-7. On in P-MB-N (leg 1 E, then the bath / bedroom leg S) to the stud bay N
+6. East in P-MB-N leg 1, then S in its bath / bedroom leg, past the shower
+   valve: mid-shower on that wall since 2026-12-24 (before, on the N wall).
+7. On in that leg to the stud bay N
    of the barn door, 7-1/2" off its rough opening (2026-12-24; before, down at
    the foot of P-HB-E). The exterior shower tees off in that bay.
 8. Under the slab only from there to the master bath sink and the exterior
