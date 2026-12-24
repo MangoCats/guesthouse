@@ -2422,3 +2422,34 @@ def test_x4_shower_clearance_sheet():
     assert 'clear of all walls' in x4
     for s in ('SS TABLE', 'REF', 'DW', 'SHOWER'):      # the E-101 fixtures
         assert s in x4 and s not in a101, s
+
+
+def test_x1_bath_window_sightlines():
+    """X-1: views from 1" inside each rough-opening edge of the master bath
+    window (blue S, red N, 25%); each wedge's sides graze the bath door
+    opening's jambs, and its far end is on the bedroom's walls."""
+    import gen_cmu
+    import gen_furnish as gf
+    m = Model(design)
+    j0, j1 = m.ro_s['W3-MB']
+    p = gf.part_by_id('P-MB-N')
+    (d0, d1), = p.doors
+    jambs = []
+    for s in (d0, d1):
+        c, u = gf.part_at(p, s)
+        jambs.append([gf.add(c, gf.side_normal(u, k), p.t / 2) for k in 'LR'])
+    walls = gen_cmu.room_obstacles(m)
+    for (edge, inset, _col), s in zip(gf.SIGHTLINES, (j0 + 1, j1 - 1)):
+        assert inset == 1
+        w = gf.sight_wedge(m, edge, inset)
+        o = m.pt('BD', s, m.t / 2)
+        assert math.dist(w[0], o) < 1e-9
+        # last point = N side (jamb d0), first = S side (jamb d1)
+        for far, corners in ((w[-1], jambs[0]), (w[1], jambs[1])):
+            assert min(gen_cmu.seg_dist(c, o, far) for c in corners) < 0.01
+        for q in w[1:]:
+            assert min(gen_cmu.seg_dist(q, a, b) for a, b in walls) < 1e-6
+    v = gen_cmu.Svg(m)
+    gf.draw_sightlines(v, m)
+    assert len(v.out) == 2 and all('opacity="0.25"' in x for x in v.out)
+    assert '#1f5fd0' in v.out[0] and '#d02020' in v.out[1]

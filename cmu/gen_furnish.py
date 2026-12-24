@@ -19,6 +19,7 @@ sys.path.insert(0, HERE)
 
 import design                                    # noqa: E402
 from cmu_model import Model, add, fmt_fi, hvec   # noqa: E402
+import gen_cmu                                   # noqa: E402
 from gen_cmu import (C_FULL, LETTER_H, LETTER_MARGIN, LETTER_W, S, Svg,  # noqa: E402
                      door_swing, draw_plan_body, svg_bbox, upright, wrap)
 
@@ -465,6 +466,84 @@ def part_door_swing(ds, a0, a1, n=13):
                            leaf * math.sin(a)))
         out.append((h, add(h, nrm, leaf), arc))
     return out
+
+
+# X-1 sightlines: (window, rough-opening edge, inches in from it, fill)
+SIGHT_WINDOW, SIGHT_DOOR = 'W3-MB', ('P-MB-N', 0)
+SIGHTLINES = (('S', 1.0, '#1f5fd0'), ('N', 1.0, '#d02020'))
+SIGHT_OPACITY = 0.25
+
+
+def sight_obstacles(m: Model):
+    """What stops a view from the master bath window: the interior faces with
+    the window's own jambs, and the partitions, with the bath door
+    opening clear (its edges limit the view) and every other door closed."""
+    pid, k = SIGHT_DOOR
+    j0, j1 = m.ro_s[SIGHT_WINDOW]
+    run = next(o.run for o in m.openings if o.id == SIGHT_WINDOW)
+    q = lambda s, n: m.pt(run, s, n)
+    pw, u, n = q(j0, m.t_in), m.geo[run]['u'], m.geo[run]['n']
+    segs = [(q(j, 0.0), q(j, m.t_in)) for j in (j0, j1)]
+    for a, b in gen_cmu.room_obstacles(m):
+        s = [(e[0] - pw[0]) * u[0] + (e[1] - pw[1]) * u[1] for e in (a, b)]
+        off = [abs((e[0] - pw[0]) * n[0] + (e[1] - pw[1]) * n[1]) for e in (a, b)]
+        if max(off) < 1e-6 and min(s) < 0 and max(s) > j1 - j0:
+            a, b = (a, b) if s[0] < s[1] else (b, a)       # cut the opening out
+            segs += [(a, q(j0, m.t_in)), (q(j1, m.t_in), b)]
+        else:
+            segs.append((a, b))
+    p = part_by_id(pid)                 # this partition again, door open
+    hole = sorted(p.doors)[k]
+    c, w = part_at(p, sum(hole) / 2)
+    nl = side_normal(w, 'L')
+    half = (hole[1] - hole[0]) / 2
+    out = []
+    for a, b in segs:
+        off = [(e[0] - c[0]) * nl[0] + (e[1] - c[1]) * nl[1] for e in (a, b)]
+        s = [(e[0] - c[0]) * w[0] + (e[1] - c[1]) * w[1] for e in (a, b)]
+        if abs(off[0] - off[1]) < 1e-6 and abs(abs(off[0]) - p.t / 2) < 1e-6 \
+                and min(s) < -half and max(s) > half:
+            a, b = (a, b) if s[0] < s[1] else (b, a)
+            at = lambda x: add(add(c, w, x), nl, off[0])
+            out += [(a, at(-half)), (at(half), b)]
+        else:
+            out.append((a, b))
+    for x in (-half, half):             # door jambs
+        out.append((add(add(c, w, x), nl, p.t / 2), add(add(c, w, x), nl, -p.t / 2)))
+    return out
+
+
+def sight_wedge(m: Model, edge, inset):
+    """View from the window glass, inset inside the rough opening's S or N
+    edge, through the master bath door to the first wall: the polygon, its
+    point first."""
+    run = next(o.run for o in m.openings if o.id == SIGHT_WINDOW)
+    j0, j1 = m.ro_s[SIGHT_WINDOW]                 # BD runs S to N
+    o = m.pt(run, j0 + inset if edge == 'S' else j1 - inset, m.t / 2)
+    p = part_by_id(SIGHT_DOOR[0])
+    c, w = part_at(p, sum(sorted(p.doors)[SIGHT_DOOR[1]]) / 2)
+    nl = side_normal(w, 'L')
+    depth = lambda q: (q[0] - c[0]) * nl[0] + (q[1] - c[1]) * nl[1]
+    segs = sight_obstacles(m)
+    a0 = math.atan2(c[1] - o[1], c[0] - o[0])
+    rays = set()
+    for e in {e for s in segs for e in s}:
+        a = math.atan2(e[1] - o[1], e[0] - o[0]) - a0
+        a = (a + math.pi) % (2 * math.pi) - math.pi
+        rays |= {a - 1e-6, a + 1e-6}
+    pts = []
+    for a in sorted(rays):
+        u = (math.cos(a0 + a), math.sin(a0 + a))
+        hit = gen_cmu.ray_hit(o, u, segs)
+        if abs(a) < math.pi / 2 and hit and depth(add(o, u, hit)) > p.t / 2 + 3:
+            pts.append(add(o, u, hit))            # through the door, in the bedroom
+    return [o] + pts
+
+
+def draw_sightlines(v: Svg, m: Model):
+    for edge, inset, col in SIGHTLINES:
+        d = 'M' + ' L'.join(v.P(q) for q in sight_wedge(m, edge, inset)) + ' Z'
+        v.add(f'<path d="{d}" fill="{col}" stroke="none" opacity="{SIGHT_OPACITY:g}"/>')
 
 
 def fixture_order(fx):

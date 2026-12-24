@@ -1074,6 +1074,10 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
     import gen_furnish
     v = gen_cmu.Svg(m)
     gen_furnish.draw_furnished_body(v, m, plain=True)
+    deco, v.out = v.out[v.deco_from:], v.out[:v.deco_from]
+    gen_furnish.draw_sightlines(v, m)
+    v.deco_from = len(v.out)
+    v.out += deco
     today = datetime.date.today().isoformat()
     sh = new_sheet(doc, dict(
         sheet_title='CMU PLAN: FURNISHED', sheet_sub='Appliances, fixtures, doors',
@@ -1082,7 +1086,9 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
         source='Source: IFP 11.29.2026 A700 (finish plan) + changeNotes. '
                'Generated from cmu/design.py.',
         revisions=[('A', today, 'ANSI C sheet')]),
-        notes=[('KEY', list(gen_furnish.KEY_LINES)),
+        notes=[('KEY', list(gen_furnish.KEY_LINES) + [
+                   'blue / red: view into the bedroom through the bath door, from 1" '
+                   'inside the S / N edge of the bath window']),
                ('DOORS', gen_furnish.doors_list(m)),
                ('FROM A700', list(gen_furnish.A700_LINES)),
                ('NOTES', ['Supplement: not a numbered sheet of the set. Room '
@@ -1102,8 +1108,8 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
     scale_bar(pen, x, y, gen_cmu.S * k, 10)
     if sh['overflow']:                  # strip full: the rest bottom right
-        rest = notes_block(pen, fitz.Rect(d.x1 - 260 * U, d.y1 - 110 * U, d.x1 - g,
-                                          d.y1 - g), sh['overflow'])
+        rest = notes_block(pen, fitz.Rect(d.x1 - 440 * U, d.y1 - 88 * U, d.x1 - g,
+                                          d.y1 - g), sh['overflow'], cols=2)
         assert not rest, rest
     return sh
 
