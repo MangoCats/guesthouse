@@ -327,7 +327,7 @@ WALL_ITEMS = [
              label='ERV', lbl_at=(-13.5, WALL_T + 7.5),
              note='on closet south wall, 12" from closet east end; label in the '
                   'box\'s E part (the closet depth dimension crosses its W part); Panasonic '
-                  'FV-11ES1, 38 x 15, detailed on M-101',
+                  'FV-11ES1, 38 x 15 (basis of design), named in the M-101 notes',
              change='new'),
     WallItem('CTR', 'N', 'start', fi(1, 4), fi(5, 4), -14, WALL_T + 2,
              label='W1 counter 24" deep @ 42"',

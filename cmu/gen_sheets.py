@@ -2017,8 +2017,10 @@ def write_erv(m: Model, doc, sheet_of):
             f'EA hood {fmt_fi(sep)} from the OA hood (>= 10\'-0", M1504.3); >= 3\'-0" '
             'from operable openings and the property line.']),
         ('DOORS + ERV', ['Half bath door louvered or with a grille (>= 30 sq in); the '
-                         'barn door vents at its edges. ERV hung from the panel splines '
-                         'in the closet, access panel hinged at the rear (NOTES.md).'])])
+                         'barn door vents at its edges. ERV (basis of design Panasonic '
+                         'FV-11ES1, 38" x 15"; final model and balancing open) hung from '
+                         'the panel splines in the closet, access panel hinged at the rear '
+                         '(NOTES.md).'])])
     place_plan(sh, v, extra_bottom=130 * U)
     dr = sh['draw']
     overflow_box(sh['pen'], sh, fitz.Rect(dr.x0 + 200 * U, dr.y1 - 128 * U,
