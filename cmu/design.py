@@ -480,7 +480,7 @@ ANGLE_DIMS = (('A5', 22),)
 
 # Drawn on X-4 only.  Off the rooms view since Dec 18: restore there by assigning
 # TEMP_CIRCLES = MB_TURNING_CIRCLE.
-MB_LAV_S = BD_LEN - 23 + BD_SHIFT    # master bath lav centre along BD: 3/8" clear of the circle
+MB_LAV_S = 40 + 8 + 16 / 2   # master bath lav centre along BD: the 16" block N of the window's 8" jamb block
 MB_TURNING_CIRCLE = [
     dict(label='5\'-0" turning circle', d=60.0, room='MASTER BATH',
          tangent=(('run', 'NE'), ('P-MB-N', 2))),      # W block wall, E (diagonal) wall
@@ -670,7 +670,7 @@ FIXTURES = [
          trench=dict(north=MB_Y - T6 / 2, off=3.0, w=3.0, west=NE_IN + INT_SKIM,
                      east=('P-MB-N', 2, 'R')),
          label='SHOWER', label_at=(234, 78)),
-    dict(kind='lav', at=('run', 'BD', MB_LAV_S), w=22, d=18),   # just clears MB_TURNING_CIRCLE
+    dict(kind='lav', at=('run', 'BD', MB_LAV_S), w=22, d=18),   # clear of MB_TURNING_CIRCLE
     dict(kind='toilet', at=('run', 'S2', MB_TOILET_S, MB_TOILET_GAP), w=19, d=TOILET_D),
     # office
     dict(kind='desk', at=('run', 'S', 68), w=84, d=30),

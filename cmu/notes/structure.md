@@ -228,5 +228,6 @@ corner. Neither wall line moves.
 - **L7 is 12.00" deep at the S jamb**, 15.33" at the N: exactly the 12"
   minimum. The owner accepts it; the fallback, if anyone objects, is to raise
   the whole roof plane 1/4".
-- The lav stays where it was in plan, 3/8" clear of the turning circle.
+- The lav first stayed where it was in plan, then moved 2 9/16" toward the
+  window: centred on the 16" block N of the window's 8" jamb block (A-101).
   Footprint about +0.1 SF (925.8 SF to stucco).

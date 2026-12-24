@@ -2470,8 +2470,9 @@ def test_x1_bath_window_sightlines():
 
 
 def test_mb_lav_clears_turning_circle():
-    """The master bath lav (22 x 18, 4" corners) just clears the 5'-0" circle
-    on X-4 (under 1/2") and stays off the window's rough opening."""
+    """The master bath lav (22 x 18, 4" corners) clears the 5'-0" circle on
+    X-4, stays off the window's rough opening, and is centred on the 16"
+    block N of the window's 8" jamb block (A-101)."""
     import gen_cmu
     import gen_furnish as gf
     m = Model(design)
@@ -2481,5 +2482,8 @@ def test_mb_lav_clears_turning_circle():
     w = fx['w'] / 2
     q = gf.Local(o, n).pts(gf.rrect(-w, 0, w, fx['d'], 4, 16))
     gap = min(gen_cmu.seg_dist(c, a, b) for a, b in zip(q, q[1:] + q[:1])) - r
-    assert 0 < gap < 0.5
+    assert gap > 0.375
+    pc = next(p for p in m.course_pieces('BD', 48) if p.s0 >= m.op_s['W3-MB'][1])
+    assert [u.kind for u in pc.units[:2]] == ['half', 'full']
+    assert design.MB_LAV_S == (pc.units[1].s0 + pc.units[1].s1) / 2
     assert design.MB_LAV_S - w > m.ro_s['W3-MB'][1] + 4

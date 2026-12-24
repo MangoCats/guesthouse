@@ -561,7 +561,7 @@ def write_clearance_sheet(m, doc, sheet_of='Reference'):
         extra_notes=['Reference: not a numbered sheet of the set. Room dimensions, '
                      'faded here, are on A-101.',
                      'The 5\'-0" circle touches the W block wall and the E frame wall. It '
-                     'passes the shower edge (no curb) and just clears the lav.'])
+                     'passes the shower edge (no curb) and clears the lav.'])
 
 
 def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
