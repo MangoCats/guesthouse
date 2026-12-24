@@ -75,16 +75,19 @@ outside, 6 5/8" inside. No cut block. 939.9 SF to stucco (RA-26-01 max 950). Alc
 inside 3'-4 1/4" x 3'-5 1/2". Numbers in the two sections above are before this move.
 - Roof N edge 8" N and 1 5/16" higher: 14'-4 9/16" top of seam. Longest clear panel
   span 18'-0 3/8" (was 17'-4 3/8").
-- **Open, EOR / Innova: the roof over the entry recess** cantilevers 5'-2" past the N
+- **The roof over the entry recess** (why there is a beam): without one it cantilevers 5'-2" past the N
   wall's block (was 4'-6"; 5'-0" past the stucco), 12'-0" wide between WR and NB.
   Moment at the wall +32%. Innova publishes no cantilever data. Another maker's
   bulletin (Premier SIPS R-2, OSB faces) stops at 4'-0" on plain block splines, and
   allows 6'-0" with I-joist or double 2x splines at 4'-0" and a back span of twice the
   overhang (10-1/4" panel: 91 psf). Back span here is about 3.5 times. Uplift is the
   worst case: it puts the MgO face in tension.
-  Recommended: a beam across the recess in line with WN and B, 12'-0" clear, the CIP tie
-  beam carried straight across. Overhang past it: 1'-2". At the 12" minimum depth
-  its bottom is 12'-2 1/2" AFF, above the high windows' 11'-4" heads. Not drawn.
+- **Entry beam** (75, `ENTRY_BEAM`; S-201, A-201 / A-202, Blender): the CIP tie beam
+  carried straight across, WR to NB, in line with WN and B: 7 5/8" x 14 1/2" at its N
+  face (13 1/4" at the S), 12'-0" clear, underside 12'-0" AFF, level with the block tops
+  of WN and B and 8" over the high windows. 1'-2" of roof past it. Pour it with the
+  tie beam. **EOR:** size, bars (top bars lapped into WN and B), uplift anchors.
+  Finish as modelled: foam + stucco on the N face, stucco only on the soffit and back.
 - RW1 kept its plan x: now 7 3/8" E of the middle of B's outside face. The living cove
   stops about 1'-8 1/2" short of the inside corner. Living receptacles: 14'-8" apart.
 

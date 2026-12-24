@@ -164,6 +164,20 @@ def offset_outline(m: Model, n):
     return pts
 
 
+def entry_beam(m: Model):
+    """The CIP beam over the entry recess (design.ENTRY_BEAM): plan box x0..x1
+    (block face to block face), y0..y1 (as thick as the wall it lines up with),
+    soffit z, depths at its N and S faces, and the roof past its N face."""
+    e = design.ENTRY_BEAM
+    x0, x1 = (m.geo[k]['p0'][0] for k in e['ends'])
+    y1 = m.geo[e['line']]['p0'][1]
+    y0 = y1 - m.t
+    z = e['soffit']
+    return dict(x0=x0, x1=x1, y0=y0, y1=y1, z=z, clear=x1 - x0,
+                depth=(m.tie_top((x0, y1)) - z, m.tie_top((x0, y0)) - z),
+                past=design.INSUL_T + design.STUCCO_T + design.ROOF_OVERHANG)
+
+
 def roof_segments(m: Model):
     """Roof edge in plan, as segments in chain (clockwise) order: dicts with
     id (the wall it overhangs), kind 'line' | 'arc', pts, and for arcs the

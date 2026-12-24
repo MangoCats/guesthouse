@@ -472,6 +472,21 @@ def cast_walls(sc):
             sc.add(f'CIP corner {e.id}', C, 'concrete', me, source=e.name)
 
 
+def entry_beam(sc):
+    """The CIP beam over the entry recess and its finish: the front face's foam and
+    stucco run on flush from WN and B; stucco on the soffit and the back."""
+    m, q = sc.m, gen_cmu.entry_beam(sc.m)
+    rect = lambda a, b, x0=q['x0'] + ENV, x1=q['x1'] - ENV: [(x0, a), (x1, a), (x1, b), (x0, b)]
+    y0, y1, z, st = q['y0'], q['y1'], q['z'], design.STUCCO_T
+    sc.add('Entry beam', C, 'tie', prism(rect(y0, y1, q['x0'], q['x1']), z, m.tie_top),
+           clear_in=q['clear'], depth_in=q['depth'][0], status='EOR to size and reinforce')
+    sc.add('Insulation entry beam', E_, 'foam', prism(rect(y1, y1 + design.INSUL_T), z, m.tie_top))
+    me = prism(rect(y1 + design.INSUL_T, y1 + ENV), z, m.tie_top)
+    me.join(prism(rect(y0 - st, y0), z, m.tie_top))
+    me.join(prism(rect(y0 - st, y1 + ENV), z - st, z))
+    sc.add('Stucco entry beam', E_, 'stucco', me)
+
+
 def polyline_bands(pts):
     """[(Band, s at its start)] of a polyline, mitred at the bends; s runs on
     along the whole polyline."""
@@ -539,11 +554,16 @@ def envelope(sc):
             if isinstance(e, Arc):
                 sc.add(f'{name} {e.id}', E_, mat, arc_solid(m, e.id, n0, n1, 0.0, TOP), smooth=True)
                 continue
-            holes = list(e.ops)
+            # the entry beam runs through WR's and NB's foam and stucco to the block
+            q = gen_cmu.entry_beam(m)
+            sy = sorted((y - e.band.o[1]) * e.band.u[1] for y in (q['y0'], q['y1']))
+            thru = [(*sy, q['z'], TOP)] if e.name in design.ENTRY_BEAM['ends'] else []
+            holes = list(e.ops) + (thru if name != 'Interior skim' else [])
             r = design.STUCCO_T                # stucco returns into the reveals, over the foam
             wide = [(a - r, b + r, z0 - r if z0 > 0 else z0, z1 + r) for a, b, z0, z1 in e.ops]
+            wide_i = wide + thru
             if name == 'Insulation':
-                holes = wide
+                holes = wide_i
             if name == 'Interior skim':
                 b = e.band
                 for q, u, h in ends:
@@ -926,6 +946,7 @@ def build(m=None, open_deg=90.0, recess=0.25):
     foundation(sc)
     masonry(sc, recess)
     cast_walls(sc)
+    entry_beam(sc)
     envelope(sc)
     roof(sc)
     partitions(sc, open_deg)

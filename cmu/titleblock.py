@@ -961,7 +961,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     import datetime
     import design as d
     import gen_cmu
-    from cmu_model import fmt_fi
+    from cmu_model import fmt_fi, fmt_in
     v = gen_cmu.Svg(m)
     gen_cmu.draw_plan_body(v, m, 1, clean=True, rooms=False, roof=False, footing=False,
                            op_labels=False, lintel_tags=False, run_labels=False,
@@ -981,6 +981,15 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
            fill=C, weight='bold')
     v.text(((b0[0] + b1[0]) / 2, b0[1] - 22), 'planned: panels over the notch',
            size=9, fill=C)
+    eb = gen_cmu.entry_beam(m)
+    v.poly([(eb['x0'], eb['y0']), (eb['x1'], eb['y0']), (eb['x1'], eb['y1']), (eb['x0'], eb['y1'])],
+           fill='#dbe7f3', stroke=C, sw=1.6, extra='stroke-dasharray="10 4"')
+    xm = (eb['x0'] + eb['x1']) / 2
+    depth = f'{fmt_in(eb["depth"][0], 2)}'
+    for y_, t_, sz, wt in ((eb['y0'] - 8, f'CONCRETE BEAM {fmt_in(m.t)} x {depth} (EOR)', 11, 'bold'),
+                           (eb['y0'] - 17, f'{fmt_fi(eb["clear"])} clear, underside '
+                                           f'{fmt_fi(eb["z"])} AFF', 9, 'normal')):
+        v.text((xm, y_), t_, size=sz, fill=C, weight=wt)
     spans = roof_spans(m)
     for side, x, y0_, y1_, L in spans:
         gen_cmu.dim_line(v, (x, y0_), (x, y1_), (0, 0),
@@ -1019,8 +1028,9 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
                 'Bearing: N block wall + tie beam; the 2x6 bearing line (S-101); S '
                 'block walls + tie beam. Studs aligned under the splines.',
                 'Aluminum beam (~10" deep) across the notch, office S wall to the '
-                'master bath block face: size, bearing pockets, isolation from the '
-                'concrete (dissimilar metals) by the EOR.']),
+                'master bath: size, pockets, isolation from the concrete by the EOR.',
+                'Entry beam: CIP tie beam carried on, WR to NB; panels bear on it, '
+                f'{fmt_fi(eb["past"])} past it. Bars, uplift anchors: EOR.']),
             ('CONNECTIONS', [
                 'Panel-to-tie-beam uplift straps / screws and the ledger at the '
                 'bearing line per Innova + EOR for the ASCE 7-22 C&C pressures '
@@ -1028,7 +1038,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
                 'MgO face: no NFPA 275 listing found; add 1/2" gypsum or obtain one '
                 '(FBC-R R316.4).']),
             ('LEGEND', ['Heavy black: roof edge. Orange: bearing line. Blue dashed: '
-                        'beam. Arrows: panel span direction. Plan north is sheet up.'])])
+                        'beams. Arrows: panel span.'])])
     assert not sh['overflow'], sh['overflow']
     _place_plan_centred(sh, v, PLAN_K / gen_cmu.S)
     return doc

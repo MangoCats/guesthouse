@@ -2891,6 +2891,29 @@ def test_blend_solids_closed_and_wall_volume_balances():
     assert parts == pytest.approx(wall, rel=0.002)
 
 
+def test_entry_beam():
+    """CIP beam across the entry recess, in line with WN and B: 12'-0" clear block
+    to block, >= TIE_MIN deep, soffit at the block tops of WN and B and above the
+    high windows; on S-201, the N elevation and in the model, same numbers."""
+    import fitz
+    import blend_model as bm
+    import gen_cmu
+    m = Model(design)
+    q = gen_cmu.entry_beam(m)
+    assert (q['x0'], q['x1'], q['y1'], q['clear']) == (
+        pytest.approx(56), pytest.approx(200), pytest.approx(376), pytest.approx(144))
+    assert min(q['depth']) >= design.TIE_MIN and q['depth'][0] == pytest.approx(14.504, abs=1e-3)
+    assert {m.cmu_top(k, s) for k in ('WN', 'B') for s in range(4, 56, 8)} == {q['z']}
+    assert q['z'] - max(o.head for o in m.openings if o.run == 'N' and o.high) == 8
+    (o,) = bm.build().named('Entry beam')
+    zs = [p[2] for p in o['verts']]
+    assert min(zs) == q['z'] and max(zs) == pytest.approx(m.tie_top((56, q['y1'])))
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
+    txt = lambda i: doc[i].get_text().replace('\xa0', ' ').replace('\xad', '-')
+    assert 'CONCRETE BEAM' in txt(3)
+    assert 'ENTRY BEAM' in txt(8) and 'ENTRY BEAM' in txt(9) and 'ENTRY BEAM' not in txt(10)
+
+
 def test_blend_heights_match_the_elevations():
     import blend_model as bm
     import gen_elev

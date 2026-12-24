@@ -86,6 +86,10 @@ S_WALL_TIE = fi(1, 2 + 11 / 16) + 0.15 + 1.0   # 15.8375": clears L1 / L8 and
                                          # (L7); +1" (Dec 19) raises the whole
                                          # tie-beam top / roof plane 1"
 TIE_MIN = 12.0          # CIP tie beam, minimum depth everywhere
+# Entry beam (Dec 24 (75), owner; branch HPWH): the CIP tie beam carried on across the
+# entry recess between WR and NB, in line with WN and B, under the roof overhang.
+# Its underside is level with the block tops of WN and B, where their tie beam starts.
+ENTRY_BEAM = dict(ends=('WR', 'NB'), line='B', soffit=144.0)
 # Roof panel, bottom to top (sits on the tie-beam top plane): Innova MgO /
 # plywood structural insulated roof panel, 10-1/4" nominal (Dec 19; was a 7"
 # placeholder).  12 mm MgO interior face, EPS Type II (1.35 pcf, R-4.0/in)

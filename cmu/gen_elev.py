@@ -30,7 +30,7 @@ sys.path.insert(0, HERE)
 
 import design                                    # noqa: E402
 from cmu_model import MOD, Arc, Line, Model, fmt_fi   # noqa: E402
-from gen_cmu import (LETTER_H, LETTER_MARGIN, LETTER_W, arc_pts,   # noqa: E402
+from gen_cmu import (LETTER_H, LETTER_MARGIN, LETTER_W, arc_pts, entry_beam,   # noqa: E402
                      offset_outline, roof_outline, svg_bbox, wrap)
 
 OUT = os.path.join(HERE, 'out')
@@ -255,11 +255,21 @@ def draw_view(sh: Sheet, v: View, title: bool = True):
     items = [(v.depth(lerp(f['pa'], f['pb'], 0.5)), 'wall', f)
              for f in facets(m)
              if f['nrm'][0] * v.d[0] + f['nrm'][1] * v.d[1] > 1e-6]
+    if v.d[1] > 1e-6:                            # the entry beam, seen from the N only
+        q = entry_beam(m)
+        a, b = (q['x0'] + ENV, q['y1'] + ENV), (q['x1'] - ENV, q['y1'] + ENV)
+        items.append((v.depth(lerp(a, b, 0.5)), 'beam', (a, b, q['z'])))
     i0 = len(sh.el)
     owner = []                    # painter item index of each element from i0
     for k_, (_, kind, obj) in enumerate(sorted(items + edges, key=lambda e: -e[0])):
         if kind == 'wall':
             draw_facet(sh, v, obj)
+        elif kind == 'beam':
+            a, b, z = obj
+            sh.poly([v.P(a, z), v.P(b, z), v.P(b, m.tie_top(b)), v.P(a, m.tie_top(a))],
+                    fill=C_TIE, stroke='#555', sw=0.5)
+            x, y = v.P(lerp(a, b, 0.5), z)
+            sh.text(x, y - 4 * v.k, 'ENTRY BEAM (CIP)', size=6, anchor='middle', fill='#5a4310')
         else:
             draw_edge(sh, obj)
         owner += [k_] * (len(sh.el) - i0 - len(owner))
@@ -717,6 +727,9 @@ def elev_sections(m: Model, name: str, v: View):
         f'CIP tie beam = {fmt_fi(d.S_WALL_CMU + beam)}',
         f'Tie beam {d.TIE_MIN:g}" min. elsewhere; block steps at 8" '
         'module joints, beam fills to the roof plane')])]
+    if name == 'NORTH':
+        q = entry_beam(m)
+        secs[0][1].append(f'- Entry beam: {fmt_fi(q["clear"])} clear, underside {fmt_fi(q["z"])}')
     build = ' + '.join(f'{t:g}" {n}' for n, t in d.ROOF_LAYERS)
     secs.append(('ROOF', ['- ' + s for s in (
         f'{d.ROOF_SLOPE * 12:g}:12 monoslope rising to plan north',
@@ -892,7 +905,7 @@ ANSIC_NO = {'ALL': 'A-201', 'NORTH': 'A-202', 'SOUTH': 'A-203', 'EAST': 'A-204',
 
 def elev_legend():
     """Legend lines, colours named (they print as greys in B&W)."""
-    return [('LEGEND', ['- tan: CIP tie beam', '- light tan: CIP wall / jamb pour',
+    return [('LEGEND', ['- tan: CIP tie beam, entry beam', '- light tan: CIP wall / jamb pour',
                         '- light grey: CMU (joints light grey lines)',
                         '- grey: roof panel', '- blue-grey: standing-seam metal',
                         '- dashed blue: precast lintel (red = cuts into the min. '
