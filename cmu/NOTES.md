@@ -20,6 +20,7 @@ The notes are split by topic. Read this index first, then the one topic file a q
 | [notes/mechanical.md](notes/mechanical.md) | ERV location and hanging, range hood, mini-split systems, line sets, ODU and head sizes, supply routing, coves. |
 | [notes/electrical.md](notes/electrical.md) | Service and disconnect, receptacles and circuits, switches, lighting strips, smoke/CO alarms, data line and P-HB-E. |
 | [notes/interiors.md](notes/interiors.md) | Master bath toilet, king bed, W1 mahogany counter, half bath door, interior wall moves. |
+| [notes/trees.md](notes/trees.md) | Trees near the ADU: species, trunk size (dbh) and field tape distances to the property lines and the stakes. |
 
 The change log (what was asked and what changed, by round) is in [CHANGELOG.md](CHANGELOG.md).
 
