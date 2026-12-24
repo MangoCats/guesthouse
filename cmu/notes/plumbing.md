@@ -132,9 +132,11 @@ Redrawn. The trunk now runs:
    valve: mid-shower on that wall since 2026-12-24 (before, on the N wall).
 7. On in that leg to the stud bay N
    of the barn door, 7-1/2" off its rough opening (2026-12-24; before, down at
-   the foot of P-HB-E). The exterior shower tees off in that bay.
-8. Under the slab only from there to the master bath sink and the exterior
-   shower.
+   the foot of P-HB-E).
+8. Under the slab only from there to the master bath sink.
+9. The exterior shower tees off in the bath / bedroom leg into the overhead
+   shower pipe (`SHOWER_PIPE`, 2026-12-24), through the NE block in course 11,
+   then S on the wall face. Nothing for it goes under the slab now.
 
 The cold comes the same way from the service riser: up the bath / closet
 leg, over the barn door, then P-HB-E. The drops go to:
@@ -297,8 +299,9 @@ As of 2026-12-19 (2), the shower edge (the start of the slope) meets the
 bath / bedroom wall **flush with the barn door's N jamb**, and the door hangs
 on the bedroom side. Do these (A-501):
 
-- (a) put the showerhead or hand shower on the N frame wall (P-MB-N), aimed
-  S, away from the door (P-101: the NE wall is block);
+- (a) spray away from the door: since 2026-12-24 an overhead head in the
+  middle of the shower, straight down, about 21" from the shower edge, and a
+  hand shower beside the valve (before, on the N frame wall, aimed S);
 - (b) add a 34"–36" fixed glass panel on the shower edge;
 - (c) slope the polished bath floor 1/8"/ft back to the shower, with a 1/4"
   beveled threshold at the barn door.

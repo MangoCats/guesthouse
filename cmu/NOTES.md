@@ -170,9 +170,18 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   edge. The supply risers, 8-1/2" off the wall, just clear that edge.
 - Plumber to confirm the trap, tee, AAV-MB and three 1/2" risers fit the
   pedestal's 4-1/2" channel, with the AAV reachable from the side.
-- The supply lines and the ext. shower branch cross the 3" building drain
-  under the slab: plumber to set the depths (the ext. shower branch also
-  passes under the shower recess).
+- The sink's supply lines cross the 3" building drain under the slab: plumber
+  to set the depths.
+- Overhead shower pipe (P-101, A-401): 3" stainless or powder-coated tube at
+  7'-0" AFF, 4'-10" long. EOR: design it and both ends for about 300 lb
+  (someone will hang from it): solid blocking in the frame wall, grouted
+  cells in the NE block, where its 4" sleeve is in course 11, just under the
+  tie beam. Plumber: three lines in it (mixed, plus insulated H + C for the
+  outdoor shower), no joints inside, sloped out, indoor stops and a
+  drain-down; backflow protection on both hand / outdoor showers.
+- Owner: the pipe comes out 16" N of the outdoor shower's centre, exactly
+  where the fixture was centred before it moved 16" S. Moving it back would
+  avoid the exposed run on the wall face.
 - The sink is modelled from the maker's dimensioned photo; check the parts
   scaled off it (rim curve, bowl, hole positions) against the sink itself
   before rough-in. Its two optional wall-mount holes are at about 30-1/2" AFF

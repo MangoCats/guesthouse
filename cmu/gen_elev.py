@@ -424,6 +424,8 @@ def draw_facet(sh: Sheet, v: View, f):
     for o in m.openings:
         if o.run != lid or o.kind != 'penetration':
             continue
+        if o.run == 'NE':          # faces the office across the notch: hidden in every view
+            continue
         s0, s1 = m.op_s[o.id]
         zc = m.pen_z(o)
         c = P((s0 + s1) / 2, zc)
@@ -897,8 +899,7 @@ def elev_legend():
                         'tie beam)',
                         '- heavy dark blue: high window (head at the tie beam); '
                         'circle RW1: round window',
-                        '- small circles: wall penetrations (ERV-IN / ERV-OUT, '
-                        'DRYER-VENT, RANGE-VENT)',
+                        '- small circles: wall penetrations (ERV, dryer, range)',
                         '- windows as A-601, seen from outside: dashed V = operating '
                         'sash, apex on the hinge side (awning: hinged at the head); '
                         'arrows = sliding sash; no marks = fixed',

@@ -1570,7 +1570,7 @@ def test_wall_penetrations_on_elevations():
     import gen_elev as ge
     m = Model(design)
     ops = {o.id: o for o in m.openings if o.kind == 'penetration'}
-    assert set(ops) == {'ERV-IN', 'ERV-OUT', 'DRYER-VENT', 'RANGE-VENT'}
+    assert set(ops) == {'ERV-IN', 'ERV-OUT', 'DRYER-VENT', 'RANGE-VENT', 'SHWR-PIPE'}
     for k in ('ERV-IN', 'ERV-OUT'):
         s0, s1 = m.op_s[k]
         assert m.pen_z(ops[k]) == m.cmu_top(ops[k].run, (s0 + s1) / 2) - 4
@@ -2536,21 +2536,44 @@ def test_mb_sink_links_in_set():
 
 def test_supply_turns_down_n_of_barn_door():
     """P-101: H, R and C run in P-MB-N leg 2 to the stud bay N of the barn
-    door and turn down there; the ext. shower's H + C tee off in that bay;
-    the fixture is 16" S of its first place, its valve on its centre."""
+    door and turn down there, under the slab to the MB sink only."""
     import gen_sheets as gs
     m = Model(design)
     L = gs.plumb_lines(m)
-    mb = gs.gf.part_by_id('P-MB-N')
-    c, u = mb.pts[2], design._L2U
-    t = lambda p: (p[0] - c[0]) * u[0] + (p[1] - c[1]) * u[1]
-    off = lambda p: abs((p[0] - c[0]) * u[1] - (p[1] - c[1]) * u[0])
-    tees = [pl[0] for k, pl in L['br'] if abs(pl[-1][0] - L['pts']['xshower'][0]) < 1e-6]
-    assert len(tees) == 2
-    for p in [pl[0] for pl in L['slab']] + tees:
-        assert off(p) + 0.31 < 2.75                                  # inside the 2x6
-        assert 3.0 + 1.0 < design.MB_DOOR[0] - t(p) < 3.0 + 14.5     # one bay past king + jack
-    it = next(i for i in design.WALL_ITEMS if i.id == 'SHWR')
-    assert it.offset == 19
-    s = m.geo['NE']['L'] - it.offset - it.length / 2
-    assert L['pts']['xshower'][1] == pytest.approx(m.pt('NE', s, 0)[1])
+    c, u = design.MB_CORNER, design._L2U
+    for pl in L['slab']:
+        p = pl[0]
+        assert abs((p[0] - c[0]) * u[1] - (p[1] - c[1]) * u[0]) + 0.31 < 2.75      # in the 2x6
+        t = (p[0] - c[0]) * u[0] + (p[1] - c[1]) * u[1]
+        assert 3.0 + 1.0 < design.MB_DOOR[0] - t < 3.0 + 14.5        # one bay past king + jack
+
+
+def test_overhead_shower_pipe():
+    """The overhead pipe runs plan E-W (square to NE) in one block course
+    under the tie beam; its head is near the centroid of the shower floor and
+    leaves 6'-8" under it; the outdoor shower's H + C run inside it, none
+    under the slab; the hand shower is 12" N of the valve."""
+    import gen_sheets as gs
+    gf = gs.gf
+    m = Model(design)
+    pp = design.SHOWER_PIPE
+    xa, xb = gf.pipe_ends(m)
+    assert 55 < xb - xa < 60
+    o = next(o for o in m.openings if o.id == 'SHWR-PIPE')
+    s = sum(m.op_s['SHWR-PIPE']) / 2
+    assert m.pt('NE', s, 0)[1] == pytest.approx(pp['y']) and m.pen_z(o) == pp['z']
+    assert m.cmu_top('NE', s) >= pp['z'] + 4                           # wholly in block
+    ring = gf.shower_ring(m, next(f for f in design.FIXTURES if f['kind'] == 'shower'),
+                          gs.MB_FACE_Y)
+    cr = [a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1])]
+    cen = [sum((a[i] + b[i]) * k for a, b, k in zip(ring, ring[1:] + ring[:1], cr)) / 3 / sum(cr)
+           for i in (0, 1)]
+    assert math.dist(cen, (pp['head'][0], pp['y'])) < 3
+    assert pp['z'] - pp['od'] / 2 - 2 >= 80
+    L = gs.plumb_lines(m)
+    ext = [pl for k, pl in L['br'] if abs(pl[-1][0] - L['pts']['xshower'][0]) < 2]
+    assert len(ext) == 2
+    for pl in ext:
+        assert abs(pl[0][1] - pp['y']) + 0.31 < pp['od'] / 2 and pl[0][1] == pl[1][1]
+        assert pl[-1][1] == pytest.approx(L['pts']['xshower'][1])
+    assert math.dist(L['pts']['shower'], L['pts']['hand']) == pytest.approx(12)

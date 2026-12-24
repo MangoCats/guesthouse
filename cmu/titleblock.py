@@ -840,7 +840,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
             ('SLEEVES', [
                 'Under the footing, before the pour: water 1" (S2, bath / closet wall), '
                 'data 1-1/2" 12" E of it, feeder at P-LV-BR / E, 3" drain 2\'-0" E of '
-                'the SW corner, ext. shower H + C (NE). EOR TO APPROVE: MB sink drain '
+                'the SW corner. EOR TO APPROVE: MB sink drain '
                 '1-1/2" over / through the footing at BD, up inside the pedestal (P-102).',
                 'Sleeves 2 sizes up, sealed; none through the thickened slab but the '
                 'feeder sweep (EOR).']),
