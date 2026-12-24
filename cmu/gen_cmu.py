@@ -489,7 +489,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
                    arc_label_out: float = 0.0, drop_items=(),
                    run_labels: bool = True, arc_labels: bool = True,
                    one_fill: str | None = None, dim_opacity: float = 1.0,
-                   circles=None):
+                   circles=None, fixtures=None, label_at=None):
     """The plan drawing itself (plan region of v, below v.top): walls,
     blocks, openings, labels, north arrow, scale bar.  Returns the stake
     points.  clean: no footing outline, module rulers, stake points, window
@@ -508,7 +508,9 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     Ax Rr labels or arc-centre marks.  one_fill: every block, half block,
     cut and CIP piece (straight or arc) in this one colour.
     dim_opacity: the clear room dimensions drawn at this opacity.  circles:
-    clearance circles to draw (default design.TEMP_CIRCLES)."""
+    clearance circles to draw (default design.TEMP_CIRCLES).  fixtures:
+    called before the room labels and dimensions, to draw under them.
+    label_at: {room: (x, y, heading, size)} room labels moved (clean only)."""
     t = m.t
     v.marks = not clean               # magenta / Δ change marking
     v.one_fill = one_fill             # also the jamb pours (draw_opening)
@@ -751,14 +753,19 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
               f'fill="#fff" stroke="#c00" stroke-width="1"/>')
         v.text(p, f'K{i + 1}', size=8, fill='#c00', anchor='start', dy=-4)
 
+    if fixtures:
+        fixtures(v)
+
     # rooms
     for r in design.ROOMS if rooms else ():
-        v.text((r.x, r.y), r.name, size=ROOM_LABEL_CLEAN if clean else 11,
-               fill='#777', weight='bold', rot=upright(r.axis) if r.rot else 0.0)
+        size = ROOM_LABEL_CLEAN if clean else 11
+        x, y, h, size = (label_at or {}).get(
+            r.name, (r.x, r.y, r.axis if r.rot else 0.0, size))
+        v.text((x, y), r.name, size=size, fill='#777', weight='bold', rot=upright(h))
     if clean and rooms:
         if dim_opacity < 1:            # one group: lines stay hidden under text
             v.add(f'<g opacity="{dim_opacity:g}">')
-        draw_room_dims(v, m, ROOM_LABEL_CLEAN, ROOM_DIM_CLEAN)
+        draw_room_dims(v, m, ROOM_LABEL_CLEAN, ROOM_DIM_CLEAN, skip=label_at or ())
         if dim_opacity < 1:
             v.add('</g>')
         draw_temp_circles(v, m, circles=circles)
@@ -1305,14 +1312,17 @@ def temp_circles(m: Model, circles=None):
         ref = (rooms[c['room']].x, rooms[c['room']].y)
         lines = []
         for pid, k in c['tangent']:
-            p = parts[pid]
-            a, b = p.pts[k], p.pts[k + 1]
+            if pid == 'run':                        # a run's interior finish face
+                a, b, half = m.pt(k, 0, m.t_in), m.pt(k, m.geo[k]['L'], m.t_in), 0.0
+            else:
+                p = parts[pid]
+                a, b, half = p.pts[k], p.pts[k + 1], p.t / 2
             L = math.dist(a, b)
             u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
             n = (-u[1], u[0])
             if (ref[0] - a[0]) * n[0] + (ref[1] - a[1]) * n[1] < 0:
                 n = (-n[0], -n[1])                  # toward the room
-            off = p.t / 2 + r                       # face, then the radius
+            off = half + r                          # face, then the radius
             lines.append(((a[0] + n[0] * off, a[1] + n[1] * off), u))
         (p0, u0), (p1, u1) = lines
         den = u0[0] * u1[1] - u0[1] * u1[0]
@@ -1492,14 +1502,15 @@ def extra_dims(m: Model):
     return out
 
 
-def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9):
+def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9, skip=()):
     """Room dimensions plus design.EXTRA_DIMS.  Lines break around room
-    labels; each value sits on the longer piece, slid along it clear of
+    labels (not those in skip, drawn elsewhere); each value sits on the longer piece, slid along it clear of
     the other dimension lines (or past an indoor end when too short)."""
     rooms = {r.name: r for r in design.ROOMS}
-    boxes = [label_box(r, lsize)[:4] for r in design.ROOMS]
+    boxes = [label_box(r, lsize)[:4] for r in design.ROOMS if r.name not in skip]
     ring = offset_outline(m, m.t_in)
-    lines = [(a, b, axis, False, clip_out(a, b, label_box(rooms[name], lsize)[:4]))
+    lines = [(a, b, axis, False, [(a, b)] if name in skip else
+              clip_out(a, b, label_box(rooms[name], lsize)[:4]))
              for name, axis, a, b in room_dims(m, lsize)]
     for a, b, h in extra_dims(m):
         parts = [(a, b)]

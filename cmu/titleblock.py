@@ -537,22 +537,37 @@ def body_svg(elements, pad=4.0):
             + ''.join(elements) + '</g></svg>')
 
 
+# X-4 room labels clear of the fixtures and the circle: (x, y, heading, px)
+X4_LABEL_AT = {'HALF BATH': (174, 101.5, 0.0, 18), 'MASTER BATH': (279, 37, -60.0, 14)}
+
+
 def write_clearance_sheet(m, doc, sheet_of='Reference'):
-    """Append X-4: A-101 with the room dimensions at 25% opacity and the 5'-0"
-    clearance circle in the shower (design.MB_TURNING_CIRCLE)."""
+    """Append X-4: A-101 with the appliances and fixtures of the E-101 base,
+    the room dimensions at 25% opacity and the 5'-0" clearance circle in the
+    shower (design.MB_TURNING_CIRCLE)."""
     import design
+    import gen_furnish as gf
+    import gen_sheets as gs
+
+    def fixtures(v):
+        for fx in sorted(design.FIXTURES, key=gf.fixture_order):
+            if fx['kind'] in gs.BASE_FIX:
+                gf.draw_fixture(v, m, fx)
     return write_rooms_sheet(
-        m, doc, sheet_of, sheet_no='X-4', title='CMU PLAN: SHOWER CLEARANCE',
+        m, doc, sheet_of, sheet_no='X-4', fixtures=fixtures,
+        label_at=X4_LABEL_AT, title='CMU PLAN: SHOWER CLEARANCE',
         sub='A-101 with the 5\'-0" shower circle', dim_opacity=0.25,
         circles=design.MB_TURNING_CIRCLE,
         extra_notes=['Reference: not a numbered sheet of the set. Room dimensions, '
-                     'faded here, are on A-101.'])
+                     'faded here, are on A-101.',
+                     'The 5\'-0" circle touches the W block wall and the E frame wall. It '
+                     'passes the shower edge (no curb) and laps the lav\'s corner.'])
 
 
 def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
                       title='CMU PLAN: ROOM DIMENSIONS',
                       sub='Block layout, course 1', dim_opacity=1.0, circles=None,
-                      extra_notes=()):
+                      extra_notes=(), fixtures=None, label_at=None):
     """Append A-101, the rooms-dimension plan, on the standard ANSI C sheet
     (also X-4, write_clearance_sheet)."""
     import datetime
@@ -560,7 +575,8 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
     import gen_cmu
     v = gen_cmu.Svg(m)
     gen_cmu.draw_plan_body(v, m, 1, clean=True, dim_opacity=dim_opacity,
-                           circles=circles)
+                           circles=circles, fixtures=fixtures,
+                           label_at=label_at)
     legend = [f'{nm}: {desc}' for nm, desc in (
         ('grey', 'full block 8x8x16 (actual 7-5/8 x 7-5/8 x 15-5/8)'), ('light blue', 'half block 8x8x8'),
         ('tan', 'cast-in-place concrete'), ('pink', 'insulation 1.5"'),

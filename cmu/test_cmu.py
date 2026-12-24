@@ -506,8 +506,8 @@ def test_room_dimension_sheet():
 
 def test_mb_turning_circle(monkeypatch):
     """5'-0" turning circle in the master bath (temporarily off the rooms
-    view): when enabled it is tangent to the bath-side faces of P-MB-N's
-    north leg and its diagonal (east) leg."""
+    view, on X-4): tangent to the inside face of the W block wall (NE) and
+    the bath face of P-MB-N's diagonal (east) leg, clear of every wall."""
     import gen_cmu
     m = Model(design)
     assert design.TEMP_CIRCLES == []
@@ -516,9 +516,9 @@ def test_mb_turning_circle(monkeypatch):
     (label, c, r), = gen_cmu.temp_circles(m)
     assert r == 30 and 'turning circle' in label
     p = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
-    for k in (1, 2):
-        assert gen_cmu.seg_dist(c, p.pts[k], p.pts[k + 1]) == \
-            pytest.approx(r + p.t / 2)
+    assert gen_cmu.seg_dist(c, p.pts[2], p.pts[3]) == pytest.approx(r + p.t / 2)
+    assert c[0] - m.pt('NE', 0, m.t_in)[0] == pytest.approx(r)
+    assert gen_cmu.circle_overlap(m, c, r) == 0
     assert c[1] < p.pts[1][1]                     # south of the N wall: in the bath
     assert 'turning circle' in gen_cmu.draw_plan_letter(m, 1, clean=True)
 
@@ -2419,3 +2419,6 @@ def test_x4_shower_clearance_sheet():
     a101, x4 = (p.get_text().replace('\xa0', ' ').replace('\xad', '-') for p in doc)
     assert 'A-101' in a101 and 'turning circle' not in a101
     assert 'X-4' in x4 and 'turning circle' in x4 and "28'-8 3/4" in x4
+    assert 'clear of all walls' in x4
+    for s in ('SS TABLE', 'REF', 'DW', 'SHOWER'):      # the E-101 fixtures
+        assert s in x4 and s not in a101, s

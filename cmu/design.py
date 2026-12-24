@@ -465,7 +465,7 @@ ANGLE_DIMS = (('A5', 22), ('A7', 9))
 # TEMP_CIRCLES = MB_TURNING_CIRCLE.
 MB_TURNING_CIRCLE = [
     dict(label='5\'-0" turning circle', d=60.0, room='MASTER BATH',
-         tangent=(('P-MB-N', 1), ('P-MB-N', 2))),      # N wall, E (diagonal) wall
+         tangent=(('run', 'NE'), ('P-MB-N', 2))),      # W block wall, E (diagonal) wall
 ]
 TEMP_CIRCLES = []
 
