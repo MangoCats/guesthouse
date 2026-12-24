@@ -627,7 +627,9 @@ HB_SINK = dict(kind='lav', style='offset', w=29.9375, d=17.75, h=5.125, rim=34.0
                bolts=((2.8, 31.8), (27.2375, 31.8)),                  # x, AFF
                name='Swiss Madison Chateau SM-WS325, wall mount, white',
                url='https://www.fergusonhome.com/product/summary/1871600')
-HB_DRAIN_S = 32.0         # its drain, along P-HALL-E: on the washer box / lav stud bay's centre
+HB_SINK_N = 4.0           # its N end to the kitchen wall's half bath face (Dec 24, owner)
+# its drain, along P-HALL-E (2-1/8" N of the washer box / lav stud bay's centre)
+HB_DRAIN_S = KIT_Y - T6 / 2 - NT_IN - HB_SINK_N - HB_SINK['w'] + HB_SINK['drain'][0]
 CAB_W = LAUNDRY_DOOR[1] + DOOR_RO_EXTRA / 2 + 1.375     # laundry-wall cabinet, W end
 # Both toilets (Dec 24, owner): Glacier Bay N2428E-17, from the maker's
 # dimensioned photo.  Printed there: 18" wide tank, 29.5" overall depth, 32.8"

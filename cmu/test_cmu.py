@@ -2538,7 +2538,7 @@ def test_mb_sink_links_in_set():
 
 def test_hb_sink_model_and_links():
     """Half bath sink: SM-WS325 from its spec sheet, bowl N of centre with the
-    drain on the plumbing bay (s 32); inside the wall, clear of the door
+    drain in the plumbing bay; its N end 4" off the kitchen wall; inside the wall, clear of the door
     opening and >= 21" from the toilet; bolts on blocking or a stud, the
     blocking out of the plumbing bay; PDF links wherever the toilets are drawn
     in plan, on M-102's stud bays and in X-1's note."""
@@ -2552,11 +2552,11 @@ def test_hb_sink_model_and_links():
     fx = next(f for f in design.FIXTURES if f.get('url') == K['url'])
     o, n = gf.frame(m, fx)
     p = gf.Local(o, n).pts([(K['drain'][0] - K['w'] / 2, K['drain'][1])])[0]
-    assert p[1] == pytest.approx(design.NT_IN + 32) and n[0] == pytest.approx(1)
+    assert p[1] == pytest.approx(design.NT_IN + 34.125) and n[0] == pytest.approx(1)
     rim = gf.Local(o, n).pts(gf.offset_rim(fx))
     assert max(q[0] for q in rim) - o[0] == pytest.approx(17.75)
     assert min(q[1] for q in rim) > design.NT_IN + design.INT_SKIM
-    assert max(q[1] for q in rim) < design.KIT_Y - design.T6 / 2 - 4
+    assert design.KIT_Y - design.T6 / 2 - max(q[1] for q in rim) == pytest.approx(4)   # owner
     d5 = next(q for q in gs.door_openings(m) if q['mark'] == 'D5')
     assert max(q[0] for q in rim) < design.W_IN + d5['s'][0] - 2
     wc = next(f for f in design.FIXTURES if f['kind'] == 'toilet')

@@ -3336,7 +3336,7 @@ def phe_items(m: Model):
               PHE_REC12_Z - 1.5, PHE_REC12_Z + 1.5, 3.0),
              ('receptacle 14', 'H', PHE_REC14_S - 1.0, PHE_REC14_S + 1.0,
               PHE_REC14_Z - 1.5, PHE_REC14_Z + 1.5, 3.0),
-             ('Vi box', 'H', 30.0, 34.0, PHE_VI_Z - 2.0, PHE_VI_Z + 2.0, 1.5),
+             ('Vi box', 'H', d.HB_DRAIN_S - 2.0, d.HB_DRAIN_S + 2.0, PHE_VI_Z - 2.0, PHE_VI_Z + 2.0, 1.5),
              ('S-1 register', 'L', sa - 2.5, sa + 2.5, PHE_SA_Z - 2.5, PHE_SA_Z + 2.5, 0.0)]
     zc = PHE_COND_Z - (PHE_COND_S - o1) / 48.0          # 1/4"/ft toward the box
     runs = [('SA 5"', 'S', [(sa, PHE_SA_Z)], 5.0),
@@ -3349,7 +3349,7 @@ def phe_items(m: Model):
             ('condensate', 'k', [(o1, PHE_COND_Z), (PHE_COND_S, zc), (PHE_COND_S, bz1)], 1.05),
             ('standpipe', 'W', [((b0 + b1) / 2, bz0), ((b0 + b1) / 2, PHE_TRAP_Z),
                                 (PHE_V3_S, PHE_TRAP_Z - 1.0)], 2.375),
-            ('lav arm', 'W', [(32.0, PHE_LAV_ARM_Z), (PHE_V3_S, PHE_LAV_ARM_Z - 0.4)], 1.9),
+            ('lav arm', 'W', [(d.HB_DRAIN_S, PHE_LAV_ARM_Z), (PHE_V3_S, PHE_LAV_ARM_Z - 0.4)], 1.9),
             ('drain', 'W', [(PHE_V3_S, PHE_LAV_ARM_Z), (PHE_V3_S, 0.0)], 2.375),
             ('V3', 'V', [(PHE_V3_S, PHE_LAV_ARM_Z), (PHE_V3_S, 130.0)], PHE_V3_OD)]
     return dict(boxes=boxes, runs=runs, sa=sa, jo=jo)
@@ -3429,7 +3429,7 @@ def phe_elev(m: Model):
            ((PHE_V3_S, 70.0), f'V3 2" (P-102), washer + HB lav common vent (908): beside '
             f'the box, {fin(bay - (b1 - b0))} left in the {fin(bay)} bay for its '
             f'{fin(PHE_V3_OD)} OD'),
-           ((32.0, PHE_LAV_ARM_Z), f'HB lav 1-1/2" trap arm {fmt_fi(PHE_LAV_ARM_Z)} AFF into '
+           ((d.HB_DRAIN_S, PHE_LAV_ARM_Z), f'HB lav 1-1/2" trap arm {fmt_fi(PHE_LAV_ARM_Z)} AFF into '
             'V3; 2" drain to the 3" main under the slab (P-102)'),
            ((PHE_REC12_S, PHE_REC12_Z), f'Receptacle 12 (washer, laundry face) '
             f'{fmt_fi(PHE_REC12_Z)}, clear of P-OFF-N; 14 (HB GFCI, half bath face) '
@@ -3670,7 +3670,7 @@ WALL_LIGHTS = [
     # laundry: one over each door, both on $h (Dec 20 (8) owner)
     (('part', 'P-KIT-S', LAUNDRY_DOOR_C, 'R'), 'Lh'),         # over the kitchen door
     (('part', 'P-OFF-N', OFFICE_DOOR_C, 'L'), 'Lh'),         # over the office door
-    (('part', 'P-HALL-E', 32, 'R'), 'Vi'),                    # half bath vanity
+    (('part', 'P-HALL-E', d.HB_DRAIN_S, 'R'), 'Vi'),                    # half bath vanity
     (('part', 'P-MB-N', _mb_leg1_s(222.0), 'R'), 'Wk'),       # shower, wet-rated, high
     (('part', 'P-MB-N', _mb_leg2_s(112.0), 'R'), 'Lj'),       # master bath, S of the switch
 ]
