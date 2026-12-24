@@ -575,11 +575,21 @@ SHOWER_END = (MB_CORNER[0] + _L2U[0] * MB_DOOR[0] + _L2U[1] * T6 / 2,
 MB_TOILET_GAP = 1.0     # Dec 20: S corner now sharp: normal 1" tank-to-wall (12" rough-in)
 KIT_DW_S, KIT_SINK_S, KIT_RANGE_S = 196.5, 231.0, 268.5   # W run s (centres)
 # Master bath sink (Dec 24, owner): Miuara 22" x 15" vitreous china pedestal
-# sink, 1 faucet hole, 1 overflow.  Width and depth from the product name;
-# height from Lowe's listing of a 22 x 15 Miuara; the bowl and pedestal sizes
-# and the rim's shape are ASSUMED (the page could not be read): check them.
+# sink, from the maker's dimensioned photo.  Printed there: 22 x 15 x 33-1/4
+# (basin 6-1/2 over a 26-3/4 pedestal), 1-3/8" faucet hole, 1-5/8" drain,
+# pedestal 6-1/2" wide, open at the back (4-1/2" channel), two wall-mount
+# holes (optional).  Scaled off it (about 1/4"): everything else.
+# (x, y) = in. from the back left corner as you face the sink, y out from the
+# wall: the bowl is on the left (S, window side), a shelf on the right.
 MB_SINK = dict(kind='lav', style='pedestal', w=22, d=15, h=33.25,
-               bowl=(16.0, 9.0), ped=(8.0, 7.0), ped_off=4.0,
+               # free edge, left end of the back round to its right end
+               rim=[(0, 0), (0, 8.2), (0.9, 11.2), (3.4, 13.9), (7.7, 15.0),
+                    (12.0, 13.8), (14.6, 11.2), (15.7, 8.4), (16.9, 6.9),
+                    (19.4, 6.2), (21.1, 4.8), (21.8, 2.6), (22, 0)],
+               bowl=(8.1, 8.9, 14.3, 11.4),              # centre x, y; width, depth
+               faucet=(5.4, 2.1, 1.375), drain=(7.6, 6.7, 1.625),   # x, y, dia.
+               ped=(7.95, 6.5, 4.8, 9.7),                # centre x, width; back, front y
+               bolts=((7.95, 30.5), (14.5, 30.5)),       # wall-mount holes: x, AFF
                name='Miuara 22" x 15" pedestal sink, vitreous china, white',
                url='https://www.lowes.com/pd/Miuara-22-in-x-15-in-Vitreous-China-White-'
                    'Pedestal-Sink-Combo-for-Bathroom-or-Laundry-or-Aisle-or-Restroom-or-'

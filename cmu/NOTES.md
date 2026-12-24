@@ -165,13 +165,15 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
 
 **Plumbing**
 - Master bath pedestal sink (P-101, P-102): there is no cabinet to hide the
-  pipes. The H / C stubs, drain drop and AAV-MB rise 12" to 14" off the wall,
-  beside the pedestal, to stay off the footing. Options: leave them exposed;
-  cross the footing, sleeved, and come up behind the pedestal (EOR); or use a
-  small vanity. Owner and plumber to choose.
-- Confirm the sink's spec sheet before rough-in (bowl, pedestal and drain
-  sizes are assumed), and that it is the flat-back model: Lowe's also lists a
-  Miuara 22 x 15 *corner* pedestal sink, which would not fit the BD wall.
+  pipes. The H / C stubs rise 14" off the wall in front of the pedestal, the
+  drain drop and AAV-MB 12" off it beside the pedestal, to stay off the
+  footing. Options: leave them exposed; cross the footing, sleeved, and come
+  up in the pedestal's open back, a 4-1/2" channel (EOR); or use a small
+  vanity. Owner and plumber to choose.
+- The sink is modelled from the maker's dimensioned photo; check the parts
+  scaled off it (rim curve, bowl, hole positions) against the sink itself
+  before rough-in. Its two optional wall-mount holes land about 3" and 3-1/2"
+  either side of the head joint in course 4, at about 30-1/2" AFF.
 - Water service (P-101): source and size at the main house (1" drawn);
   confirm street pressure (PRV if > 80 psi). The S2 footing sleeve is drawn
   (S-101).

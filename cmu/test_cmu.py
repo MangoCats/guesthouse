@@ -2481,8 +2481,16 @@ def test_mb_lav_clears_turning_circle():
     o, n = gf.frame(m, fx)
     w = fx['w'] / 2
     assert (fx['w'], fx['d'], fx['style']) == (22, 15, 'pedestal')
-    q = gf.Local(o, n).pts(gf.pedestal_rim(fx['w'], fx['d']))
-    assert max(p[1] for p in gf.pedestal_rim(22, 15)) == pytest.approx(15)
+    q = gf.Local(o, n).pts(gf.pedestal_rim(fx))
+    xs, ys = zip(*gf.pedestal_rim(fx))
+    assert (min(xs), max(xs), min(ys)) == (-11, 11, 0)
+    assert max(ys) == pytest.approx(15, abs=0.05)
+    import gen_sheets as gs                       # pipes: under the bowl, off the pedestal
+    px, pw, _p0, p1 = fx['ped']
+    drop, stub = gs.dwv_routes(m)['lav_mb'], gs.plumb_points(m)[0]['lav_mb']
+    assert gen_cmu.inside_ring(drop, q) and gen_cmu.inside_ring(stub, q)
+    assert gs.mb_sink_s(px - pw / 2) - gs.mb_sink_s(2.7) > 0.95 + 1
+    assert math.dist(drop, stub) > 4
     gap = min(gen_cmu.seg_dist(c, a, b) for a, b in zip(q, q[1:] + q[:1])) - r
     assert gap > 0.375
     pc = next(p for p in m.course_pieces('BD', 48) if p.s0 >= m.op_s['W3-MB'][1])

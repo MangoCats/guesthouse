@@ -307,15 +307,14 @@ def draw_fixture(v: Svg, m: Model, fx):
             P(rect(-w * 0.3, 8, w * 0.3, d - 4), sw=0.5)
         label(fx.get('label'), y=(d + 4) / 2)
     elif k == 'lav' and fx.get('style') == 'pedestal':
-        (bw, bd), (pw, pd), po = fx['bowl'], fx['ped'], fx['ped_off']
-        yb = d - 1.5 - bd / 2                                   # bowl centre
-        P(pedestal_rim(w, d))
-        P(rrect(-pw / 2, po, pw / 2, po + pd, 2), fill='none', sw=0.4,
+        bx, by, bw, bd = fx['bowl']
+        px, pw, p0, p1 = fx['ped']
+        P(pedestal_rim(fx))
+        P(rrect(px - hw - pw / 2, p0, px - hw + pw / 2, p1, 1.2), fill='none', sw=0.4,
           extra='stroke-dasharray="2 1.5"')                      # pedestal below
-        P(ellipse(0, yb, bw / 2, bd / 2), fill='none', sw=0.6)
-        circle(0, 2.2, 0.7)                                     # faucet hole
-        circle(0, yb, 0.9, sw=0.5)                              # drain
-        Ln([(-0.6, yb - bd / 2 + 0.9), (0.6, yb - bd / 2 + 0.9)], sw=0.8)   # overflow
+        P(ellipse(bx - hw, by, bw / 2, bd / 2), fill='none', sw=0.6)
+        for x, y, dia in (fx['faucet'], fx['drain']):
+            circle(x - hw, y, dia / 2, sw=0.5)
     elif k == 'lav':
         P(rrect(-hw, 0, hw, d, 4))
         P(ellipse(0, d * 0.55, hw * 0.7, d * 0.32), sw=0.6)
@@ -653,14 +652,20 @@ FIXTURE_LINES = ('Kitchen: '
                  'Bed head on the living wall, clear of the door swing.')
 
 
-def pedestal_rim(w, d, n=20):
-    """Pedestal sink rim (local x, y): flat back and straight sides, the
-    front a shallow bow with rounded corners."""
-    hw, ys = w / 2, d * 0.45                       # sides straight to ys
-    return ([(-hw, 0), (hw, 0)] +
-            [(hw * math.copysign(abs(math.cos(a)) ** 0.6, math.cos(a)),
-              ys + (d - ys) * math.sin(a) ** 0.75)
-             for a in (math.pi * i / n for i in range(n + 1))])
+def pedestal_rim(fx, n=6):
+    """Pedestal sink outline (local x, y): its rim points, the back and the
+    left side straight, the rest a smooth curve (Catmull-Rom) through them."""
+    p = [(x - fx['w'] / 2, y) for x, y in fx['rim']]
+    out = [p[0]]
+    for i in range(1, len(p) - 1):
+        a, b, c, e = p[i - 1], p[i], p[i + 1], p[min(i + 2, len(p) - 1)]
+        for j in range(n):
+            t = j / n
+            out.append(tuple(0.5 * (2 * b[k] + (c[k] - a[k]) * t
+                                    + (2 * a[k] - 5 * b[k] + 4 * c[k] - e[k]) * t * t
+                                    + (3 * b[k] - a[k] - 3 * c[k] + e[k]) * t ** 3)
+                             for k in (0, 1)))
+    return out + [p[-1]]
 
 
 def draw_furnished_letter(m: Model) -> str:

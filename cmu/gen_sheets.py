@@ -1341,6 +1341,11 @@ def hb1_s():
     return (math.ceil(y / 8.0 - 1e-9) * 8.0) + 4.0
 
 
+def mb_sink_s(x):
+    """s along BD of a point x in. from the master bath sink's left (S) end."""
+    return d.MB_LAV_S - d.MB_SINK['w'] / 2 + x
+
+
 def plumb_points(m: Model):
     """Fixture supply points (plan in.) and the hot trunk, routed HIGH
     (Dec 20 owner): in the LED cove boxes where a cove runs (kitchen W wall
@@ -1350,15 +1355,15 @@ def plumb_points(m: Model):
     the laundry and half bath doors) -> through P-KIT-S, down P-HB-E (the
     shower valve teed off W in P-MB-N leg 1) -> straight on under the slab,
     E of the shower trap and FTG_CLEAR off the footing, to the master bath
-    lav on the CMU pier (loop end), stubbing up beside its pedestal.  Returns (pts, trunk, n_wall,
+    lav on the CMU pier (loop end), stubbing up at its pedestal.  Returns (pts, trunk, n_wall,
     cove): trunk[:n_wall] is above the slab, the rest under it; trunk
     indices cove[0]..cove[1] are in the cove boxes."""
     env = d.INSUL_T + d.STUCCO_T
-    # MB lav stubs, beside the pedestal: 6" NW of the sink centre (the drain
-    # drops 6" SE of it), far enough off BD that the H / C / R bundle stays
-    # FTG_CLEAR off the footing
+    # MB lav stubs: in front of the pedestal, under the front of the bowl (the
+    # drain drops beside the pedestal, S), far enough off BD that the H / C / R
+    # bundle stays FTG_CLEAR off the footing
     ftg_in = m.t + (d.FOOTING_W - m.t) / 2
-    lav_mb = at_run(m, 'BD', d.MB_LAV_S + 6, ftg_in + FTG_CLEAR + 2 * PIPE_OFF - m.t_in)[0]
+    lav_mb = at_run(m, 'BD', mb_sink_s(d.MB_SINK['ped'][0]), ftg_in + FTG_CLEAR + 2 * PIPE_OFF - m.t_in)[0]
     # tank supply 6" to the LEFT of the bowl centre as you face the toilet
     # (fill valve side), which on S2 is toward the service riser (-s)
     wc_mb = at_run(m, 'S2', d.MB_TOILET_S - 6, 6)[0]
@@ -1647,10 +1652,10 @@ def dwv_routes(m: Model):
         return add(o, fr, f['d'] / 2 if back is None else back)
     wc_mb = fpt('toilet', 1, 12.0)                      # 12" rough-in
     wc_hb = fpt('toilet', 0, 12.0)
-    # MB lav: exposed trap arm to a tee 6" SE of the pedestal sink's centre
-    # (clear of the pedestal), AAV-MB above it, the drop 12" off the BD face:
+    # MB lav: exposed trap arm to a tee beside the pedestal, S, under the
+    # bowl's rim, AAV-MB above it, the drop 12" off the BD face:
     # FTG_CLEAR off the footing (at 5" it was on it)
-    lav_mb = at_run(m, 'BD', d.MB_LAV_S - 6, 12.0)[0]
+    lav_mb = at_run(m, 'BD', mb_sink_s(2.7), 12.0)[0]
     lav_hb = fpt('lav', 0, 5.0)
     washer = at_part('P-HALL-E', 32, 'L', 1)[0]
     trap = shower_outlet()                              # A-501, clear of the footing
