@@ -1353,7 +1353,7 @@ def plumb_points(m: Model):
     # NE from the centre to the main), far enough off BD that the H / C / R
     # bundle stays FTG_CLEAR off the footing
     ftg_in = m.t + (d.FOOTING_W - m.t) / 2
-    lav_mb = at_run(m, 'BD', d.BD_LEN - 26, ftg_in + FTG_CLEAR + 2 * PIPE_OFF - m.t_in)[0]
+    lav_mb = at_run(m, 'BD', d.MB_LAV_S - 6, ftg_in + FTG_CLEAR + 2 * PIPE_OFF - m.t_in)[0]
     # tank supply 6" to the LEFT of the bowl centre as you face the toilet
     # (fill valve side), which on S2 is toward the service riser (-s)
     wc_mb = at_run(m, 'S2', d.MB_TOILET_S - 6, 6)[0]
