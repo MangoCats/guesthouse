@@ -1839,7 +1839,7 @@ def test_dec20_site_routing_strips():
     assert all(t != 'Lc' for _s, t in gs.WALL_LIGHTS)
     nos = [n for n, _ in gs.SHEETS]
     assert 'A-200' not in nos and 'A-502' not in nos and nos[1] == 'C-101'
-    assert [n for n, _ in gs.SUPPLEMENTS] == ['X-1', 'X-2', 'X-3']
+    assert [n for n, _ in gs.SUPPLEMENTS] == ['X-1', 'X-2', 'X-3', 'X-4']
 
 
 def test_dec20b_cove_piping_erv_walls():

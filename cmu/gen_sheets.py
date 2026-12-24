@@ -430,14 +430,15 @@ SHEETS = [                                            # (no, title) in set order
     ('P-101', 'Plumbing: water supply, cold / hot, hot-water recirculation'),
     ('P-102', 'Plumbing: drain, waste + vent, cleanouts, building sewer'),
     ('M-101', 'Mechanical: ERV ducting'),
-    ('M-102', 'Mechanical: three mini-splits, line sets, condensate; P-HALL-E stud bays'),
+    ('M-102', 'Mechanical: mini-splits, line sets, P-HALL-E stud bays'),
     ('E-101', 'Electrical: panel, receptacles, GFCI / AFCI'),
     ('E-102', 'Electrical: lighting, LED cove strips, switching'),
     ('E-103', 'Electrical: smoke / CO alarms, data'),
 ]
 SUPPLEMENTS = [('X-1', 'Reference: furnished plan'),            # unnumbered
                ('X-2', 'Reference: corner stake tape distances'),
-               ('X-3', 'Reference: notch, future screen wall (S elevation)')]
+               ('X-3', 'Reference: notch, future screen wall (S elevation)'),
+               ('X-4', 'Reference: 5\'-0" shower clearance circle')]
 
 
 KEY_RATIO = 72                    # cover key plan, 1:72 on ANSI C (true scale)
@@ -529,10 +530,10 @@ def write_cover(m: Model, doc, sheet_of):
         assert not rest, rest
         ybot = max(ybot, o['y'])
     # sheet index under the text columns, left; key plan right
-    yi = ybot + 12 * U
+    yi = ybot + 5 * U
     rows = [(n, t, str(i + 1)) for i, (n, t) in enumerate(SHEETS)]
     rows += [(n, t, 'ref.') for n, t in SUPPLEMENTS]     # unnumbered, for reference
-    _w, hi = table_block(pen, x0, yi, 'SHEET INDEX', ('SHEET', 'TITLE', 'NO.'), rows, size=8)
+    wi, hi = table_block(pen, x0, yi, 'SHEET INDEX', ('SHEET', 'TITLE', 'NO.'), rows, size=8)
     assert yi + hi < sh['draw'].y1 - 4 * U, 'sheet index runs off the sheet'
     v = gen_cmu.Svg(m)
     gen_cmu.draw_plan_body(v, m, 1, clean=True, rooms=False, op_labels=False,
@@ -556,6 +557,7 @@ def write_cover(m: Model, doc, sheet_of):
     place_svg(page, body_svg(els), kr, k=kp / S, align='top', out=out)
     pr = out['rect']
     assert pr.width <= kr.width + 0.5 and pr.height <= kr.height + 0.5, ('key plan', pr, kr)
+    assert x0 + wi < pr.x0, ('sheet index runs into the key plan', x0 + wi, pr.x0)
     pen.text((pr.x0, pr.y1 + 14 * U), 'KEY PLAN (plan north up)', 9, 'tbb')
     scale_bar(pen, pr.x0, pr.y1 + 34 * U, kp, 10)
     return sh

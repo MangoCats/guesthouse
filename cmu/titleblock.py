@@ -537,20 +537,37 @@ def body_svg(elements, pad=4.0):
             + ''.join(elements) + '</g></svg>')
 
 
-def write_rooms_sheet(m, doc, sheet_of='1 OF 1'):
-    """Append A-101, the rooms-dimension plan, on the standard ANSI C sheet."""
+def write_clearance_sheet(m, doc, sheet_of='Reference'):
+    """Append X-4: A-101 with the room dimensions at 25% opacity and the 5'-0"
+    clearance circle in the shower (design.MB_TURNING_CIRCLE)."""
+    import design
+    return write_rooms_sheet(
+        m, doc, sheet_of, sheet_no='X-4', title='CMU PLAN: SHOWER CLEARANCE',
+        sub='A-101 with the 5\'-0" shower circle', dim_opacity=0.25,
+        circles=design.MB_TURNING_CIRCLE,
+        extra_notes=['Reference: not a numbered sheet of the set. Room dimensions, '
+                     'faded here, are on A-101.'])
+
+
+def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
+                      title='CMU PLAN: ROOM DIMENSIONS',
+                      sub='Block layout, course 1', dim_opacity=1.0, circles=None,
+                      extra_notes=()):
+    """Append A-101, the rooms-dimension plan, on the standard ANSI C sheet
+    (also X-4, write_clearance_sheet)."""
     import datetime
     import design
     import gen_cmu
     v = gen_cmu.Svg(m)
-    gen_cmu.draw_plan_body(v, m, 1, clean=True)
+    gen_cmu.draw_plan_body(v, m, 1, clean=True, dim_opacity=dim_opacity,
+                           circles=circles)
     legend = [f'{nm}: {desc}' for nm, desc in (
         ('grey', 'full block 8x8x16 (actual 7-5/8 x 7-5/8 x 15-5/8)'), ('light blue', 'half block 8x8x8'),
         ('tan', 'cast-in-place concrete'), ('pink', 'insulation 1.5"'),
         ('dark grey', 'stucco 0.5"'))]
     sh = new_sheet(doc, dict(
-        sheet_title='CMU PLAN: ROOM DIMENSIONS', sheet_sub='Block layout, course 1',
-        sheet_no='A-101', sheet_of=sheet_of, date=datetime.date.today().isoformat(),
+        sheet_title=title, sheet_sub=sub,
+        sheet_no=sheet_no, sheet_of=sheet_of, date=datetime.date.today().isoformat(),
         scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu/titleblock.py',
         source='Source: IFP 11.29.2026 A100 / A200 + changeNotes. Generated from '
@@ -565,7 +582,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1'):
                             'total, to outside of stucco.',
                             f'{m.outline_area(0) / 144:.1f} SF to the exterior block face.',
                             f'{m.outline_area(m.t) / 144:.1f} SF inside the block face.']),
-            ('NOTES', ['Plan north is sheet up, not true north.',
+            ('NOTES', [*extra_notes, 'Plan north is sheet up, not true north.',
                        'Block: 8" module, actual 7-5/8" x 7-5/8" x 15-5/8" units '
                        'with 3/8" joints; block-jambed masonry openings are '
                        'nominal + 3/8" (cmu_report.md).',
@@ -1185,7 +1202,8 @@ def write_set(m, path):
     A-201 elevations (all four), A-202..A-205, A-401 enlarged baths, A-501
     shower, A-601 schedule, P-101 water supply, M-101 ERV, M-102 mini-split,
     E-101 power, E-102 lighting, E-103 alarms + data; then the reference sheets X-1 (furnished
-    plan), X-2 (stake tape distances) and X-3 (notch screen wall), outside
+    plan), X-2 (stake tape distances), X-3 (notch screen wall) and X-4 (A-101 with the
+    shower clearance circle), outside
     the n OF N numbering."""
     import gen_elev
     import gen_sheets as gs
@@ -1213,6 +1231,7 @@ def write_set(m, path):
     import gen_notch
     ns = gen_notch.write_notch_screen(m, doc, 'Reference')
     assert not ns['overflow'], ns['overflow']
+    write_clearance_sheet(m, doc, 'Reference')
     assert len(doc) == n + len(gs.SUPPLEMENTS)
     for pg, (no, _) in zip(doc, gs.SHEETS + gs.SUPPLEMENTS):
         assert no in pg.get_text().replace('\xad', '-'), (no, pg.number)

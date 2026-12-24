@@ -488,7 +488,8 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
                    item_text: bool = True, partition_opacity: float = 1.0,
                    arc_label_out: float = 0.0, drop_items=(),
                    run_labels: bool = True, arc_labels: bool = True,
-                   one_fill: str | None = None):
+                   one_fill: str | None = None, dim_opacity: float = 1.0,
+                   circles=None):
     """The plan drawing itself (plan region of v, below v.top): walls,
     blocks, openings, labels, north arrow, scale bar.  Returns the stake
     points.  clean: no footing outline, module rulers, stake points, window
@@ -505,7 +506,9 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     (outline and text) whose label starts with any of these are left out.
     run_labels=False: no wall names / block counts.  arc_labels=False: no
     Ax Rr labels or arc-centre marks.  one_fill: every block, half block,
-    cut and CIP piece (straight or arc) in this one colour."""
+    cut and CIP piece (straight or arc) in this one colour.
+    dim_opacity: the clear room dimensions drawn at this opacity.  circles:
+    clearance circles to draw (default design.TEMP_CIRCLES)."""
     t = m.t
     v.marks = not clean               # magenta / Δ change marking
     v.one_fill = one_fill             # also the jamb pours (draw_opening)
@@ -753,8 +756,12 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
         v.text((r.x, r.y), r.name, size=ROOM_LABEL_CLEAN if clean else 11,
                fill='#777', weight='bold', rot=upright(r.axis) if r.rot else 0.0)
     if clean and rooms:
+        if dim_opacity < 1:            # one group: lines stay hidden under text
+            v.add(f'<g opacity="{dim_opacity:g}">')
         draw_room_dims(v, m, ROOM_LABEL_CLEAN, ROOM_DIM_CLEAN)
-        draw_temp_circles(v, m)
+        if dim_opacity < 1:
+            v.add('</g>')
+        draw_temp_circles(v, m, circles=circles)
     if footing_dims:
         draw_footing_dims(v, m)
         draw_bearing_footing(v, m)
@@ -1287,13 +1294,13 @@ def clip_out(a, b, box):
     return [(a, P(t0)), (P(t1), b)]
 
 
-def temp_circles(m: Model):
-    """design.TEMP_CIRCLES solved: [(label, center, r)].  Each circle is
+def temp_circles(m: Model, circles=None):
+    """circles (default design.TEMP_CIRCLES) solved: [(label, center, r)].  Each circle is
     tangent to the room-side faces of its two partition legs."""
     parts = {p.id: p for p in design.PARTITIONS}
     rooms = {r.name: r for r in design.ROOMS}
     out = []
-    for c in getattr(design, 'TEMP_CIRCLES', []):
+    for c in getattr(design, 'TEMP_CIRCLES', []) if circles is None else circles:
         r = c['d'] / 2
         ref = (rooms[c['room']].x, rooms[c['room']].y)
         lines = []
@@ -1368,8 +1375,8 @@ def draw_angle_dims(v: Svg, m: Model, col: str = '#6b5a2a'):
                weight='bold', rot=upright(math.degrees(phm) + 90), dy=3, halo=True)
 
 
-def draw_temp_circles(v: Svg, m: Model, size: float = 9):
-    for label, c, r in temp_circles(m):
+def draw_temp_circles(v: Svg, m: Model, size: float = 9, circles=None):
+    for label, c, r in temp_circles(m, circles):
         cx, cy = v.X(c[0]), v.Y(c[1])
         v.add(f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{r * S:.2f}" fill="none" '
               f'stroke="{C_TEMP}" stroke-width="1.2" stroke-dasharray="6 3"/>')
