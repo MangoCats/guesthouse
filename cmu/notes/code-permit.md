@@ -204,6 +204,7 @@ will be made for submission / bid. No permit sheet refers to them.
     face;
   - bay 2: J1 J2 at 16" AFF, the $e $p $q 3-gang at 48", and the half bath
     toilet cold drop behind the 3-gang (3-1/2" + 5/8").
+    *(A 4-gang since 2026-12-25, same depth: $3b joined.)*
   - H, R and C cross high through 1" bored holes, well under the 60% limit
     for a non-bearing 2x6. A test checks the fit.
 - **VERSION:** a build from uncommitted edits shows `+` after the commit id;

@@ -2168,7 +2168,7 @@ def test_dec20_15_data_option1():
     """Owner option 1: router outside on a shelf; J1 J2 on the S side of the
     middle stud, receptacle 27 on the N side of the S stud (both 5'-0" AFF);
     a 12" pull box at 16" AFF; shelf half way between the plate bottoms and
-    the 3-gang plate top."""
+    the 4-gang plate top."""
     import gen_sheets as gs
     m = Model(design)
     it = gs.hbe_items(m)
@@ -2181,6 +2181,22 @@ def test_dec20_15_data_option1():
     assert pb[3] - pb[2] >= 8 * 1.5 and pb[5] - pb[4] >= 8 * 1.5
     assert pb[2] < gs.DATA_STUB_S - 0.95 and gs.DATA_STUB_S + 0.95 < pb[3]
     assert gs.HBE_SHELF_Z == pytest.approx(54.0)
+
+
+def test_dec25_three_way_switches():
+    """No switch on the kitchen face by D4 (shelving there): $3a on the laundry
+    face with $h, $3b in the bedroom's 4-gang with $e $p $q, inside its stud bay;
+    each 3-way switch is in two places."""
+    import inspect
+    import re
+    import gen_sheets as gs
+    src = inspect.getsource(gs.write_lighting)
+    sw = src[src.index('    sw = ['):src.index('for spec, lab in sw')]
+    assert "SW_D4_S, 'L')" not in sw and "SW_D4_S, 'R'), '$h\\n$3a')" in sw
+    assert "'P-HB-E', HBE_SW_S, 'R'), '$e $p $q\\n$3b')" in sw
+    assert len(re.findall(r'\$3a', sw)) == len(re.findall(r'\$3b', sw)) == 2
+    b = {x[0]: x for x in gs.hbe_items(Model(design))['boxes']}['$e $p $q $3b 4-gang']
+    assert gs.HBE_STUDS[1][1] < b[2] and b[3] < gs.HBE_STUDS[2][0] and b[2] == pytest.approx(23.125)
 
 
 def test_dec20_16_rec27_two_gang():

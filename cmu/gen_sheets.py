@@ -3621,13 +3621,14 @@ def write_electrical(m: Model, doc, sheet_of):
 HBE_STUD_D = 5.5                 # 2x6
 HBE_STUDS = [(0.0, 1.5), (16.0, 17.5), (32.5, 34.0)]
 HBE_BORE_MAX = 0.6 * HBE_STUD_D  # FBC-R R602.6(2), non-bearing stud
-HBE_SW_S = 26.0                  # the $e $p $q gang (E-102)
+HBE_SW_W = 7.5625                # 4-gang box, $e $p $q + $3b (Dec 25, owner)
+HBE_SW_S = 23.125 + HBE_SW_W / 2         # its centre: the S end as the old 3-gang, $3b at the N end, by the door
 HBE_PIPE_Z = (103.0, 98.75, 95.0)          # H, R, C bored through, high
 HBE_DEV_Z = 60.0                 # J1 J2 plate + receptacle 27 centres (Dec 20 (14))
 HBE_PB_Z = 16.0                  # pull box centre AFF (Dec 20 (15))
 HBE_SW_Z = 48.0
 # router shelf (Dec 20 (15)): top half way between the plate bottoms (4-1/2"
-# plates on the 5'-0" boxes) and the 3-gang plate top
+# plates on the 5'-0" boxes) and the 4-gang plate top
 HBE_SHELF_Z = ((HBE_DEV_Z - 2.25) + (HBE_SW_Z + 2.25)) / 2
 HBE_SHELF_T = 0.75               # shelf plan: router_shelf (triangular, Dec 20 (31))
 HBE_COND_Z = 92.0                # condensate enters at the N end, falls 1/4"/ft
@@ -3650,7 +3651,7 @@ def hbe_items(m: Model):
               zd - 1.875, zd + 1.875, HB_REC_D),
              ('J1 J2 J4 plate', 'B', DATA_JACK_S - 1.0, DATA_JACK_S + 1.0, zd - 1.5, zd + 1.5,
               1.5),
-             ('$e $p $q 3-gang', 'B', HBE_SW_S - 2.875, HBE_SW_S + 2.875, HBE_SW_Z - 1.75,
+             ('$e $p $q $3b 4-gang', 'B', HBE_SW_S - HBE_SW_W / 2, HBE_SW_S + HBE_SW_W / 2, HBE_SW_Z - 1.75,
               HBE_SW_Z + 1.75, 3.5),
              ('condensate air gap', 'H', s_cd - 1.25, s_cd + 2.75, 4.0, 10.0, 3.0)]
     zc = HBE_COND_Z - (34.0 - s_cd) / 48.0
@@ -3711,8 +3712,8 @@ def hbe_elev(m: Model):
            ((9.0, HBE_SHELF_Z), f'Router / switch shelf, triangular, top {fmt_fi(HBE_SHELF_Z)} '
             f'AFF; front edge flush with the bed / bath wall\'s bedroom face; '
             f'{fin(rs["legs"][1])} x {fin(rs["legs"][0])}, cleats on both walls'),
-           ((HBE_SW_S + 2.875, HBE_SW_Z), '$e $p $q 3-gang box, 48" AFF (E-102)'),
-           ((it['s_wc'], 36.0), 'Half bath toilet cold drop behind the 3-gang and PB '
+           ((HBE_SW_S + HBE_SW_W / 2, HBE_SW_Z), '$e $p $q $3b 4-gang box, 48" AFF (E-102)'),
+           ((it['s_wc'], 36.0), 'Half bath toilet cold drop behind the 4-gang and PB '
             '(4" + 5/8" of 5-1/2")'),
            ((DATA_ENC_S + 6.0, zp + 4.0), 'Pull box PB 12" x 12" x 4", screw cover, centred '
             '16" AFF (8 x the 1-1/2" conduit); J1 cable through the middle stud'),
@@ -4075,7 +4076,7 @@ def _mb_leg1_s(x):
 # tag): the first letter is the type, the rest its switch.
 LAUNDRY_DOOR_C = (d.LAUNDRY_DOOR[0] + d.LAUNDRY_DOOR[1]) / 2
 OFFICE_DOOR_C = (d.OFFICE_DOOR[0] + d.OFFICE_DOOR[1]) / 2
-# switch boxes beside D4 (E, both faces) and D3 (W, office): clear of the RO studs
+# switch boxes beside D4 (E, laundry face: shelving on the kitchen face) and D3 (W, office): clear of the RO studs
 SW_D4_S = d.LAUNDRY_DOOR[1] + d.DOOR_RO_EXTRA / 2 + 4.375
 SW_D3_S = d.OFFICE_DOOR[0] - d.DOOR_RO_EXTRA / 2 - 5.125
 WALL_LIGHTS = [
@@ -4145,9 +4146,9 @@ def write_lighting(m: Model, doc, sheet_of):
                     add(add(p, u, -4), n, 3)], fill='#fff6d8', stroke='#7a5200', sw=1.4)
         v.text(add(p, n, 10), tag, size=PX8, fill='#7a5200', weight='bold', dy=4, halo=True)
     # switches: (where, label)
-    sw = [(('run', 'N', PIER_SWITCH_X - d.N_X0), '$3a $3b\n$d HW'), (('part', 'P-KIT-S', SW_D4_S, 'L'), '$3a $3b'),
-          (('part', 'P-HB-E', 26, 'R'), '$e $p $q'), (('part', 'P-OFF-N', SW_D3_S, 'R'), '$f $n $g'),
-          (('part', 'P-KIT-S', SW_D4_S, 'R'), '$h'),
+    sw = [(('run', 'N', PIER_SWITCH_X - d.N_X0), '$3a $3b\n$d HW'),
+          (('part', 'P-HB-E', HBE_SW_S, 'R'), '$e $p $q\n$3b'), (('part', 'P-OFF-N', SW_D3_S, 'R'), '$f $n $g'),
+          (('part', 'P-KIT-S', SW_D4_S, 'R'), '$h\n$3a'),
           (('part', 'P-KIT-S', d.HB_SWITCH_S, 'R'), '$i $m'),
           (('part', 'P-MB-N', _mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k'),   # S side, clear of the shower
           (('part', 'P-CLO', 76, 'R'), '$l')]
@@ -4187,7 +4188,8 @@ def write_lighting(m: Model, doc, sheet_of):
             'Master bath: Lj on the bath wall + Wk (wet-rated, high) on the shower\'s '
             'N wall; the lav is on the CMU pier, so any mirror light there is plug-in '
             '/ owner option. Closet: strip l. Half bath: vanity light Vi ($i) + strip m ($m). Laundry: '
-            'Lh over each door, both on $h. Office: no fixture; $f / $n switch half of '
+            'Lh over each door, both on $h. 3-way: a at the entry and in the laundry (by D4); b at the entry and '
+            'in the bedroom. Office: no fixture; $f / $n switch half of '
             'receptacles 30 / 28 (NEC 210.70(A)(1) Ex. 1). Bedroom: $p / $q switch '
             'half of 18 / 27.']),
         ('STRIPS', [

@@ -82,8 +82,8 @@ Done on E-101. The receptacles are:
 - over the stainless work table;
 - both ends of the W1 counter;
 - two on the laundry-wall cabinet (since 2026-12-25 open wire shelving, 18" x 60"
-  x 96" high: no counter there now, the receptacles are kept and are behind it; the
-  D4 switch box $3a $3b, centre 1-1/4" E of the unit's W end, is behind its corner post).
+  x 96" high: no counter there now, the receptacles are kept and are behind it;
+  the switches by D4 moved, see below).
 
 Circuits K-A, K-B and K-C (2 / 4 / 6) carry two receptacles each, and
 neighbours are on different circuits. The panel is 30 spaces (28 used
@@ -103,6 +103,10 @@ after the office / bedroom split, 27 and 29 spare), 125 A assumed.
 - **Laundry:** Lh centred over the kitchen door (laundry face of P-KIT-S)
   and a second Lh centred over the office door (laundry face of P-OFF-N),
   both on $h.
+- **3-way switches (owner, 2026-12-25):** the kitchen-side box by D4 is gone, the wire
+  shelving stands there. $3a (strip a) is on the laundry face of the same wall, beside $h
+  (2-gang); $3b (strip b) is in the bedroom with $e $p $q on P-HB-E (4-gang, 48" AFF, $3b at
+  the N end by the door). The other half of each pair stays at the entry.
 - **Office:** Lf removed. $f switches half of receptacle 30 (N wall) and a
   new $n beside it switches half of 28 (S wall). NEC 210.70(A)(1) Exception
   No. 1 allows a switched receptacle in place of the lighting outlet in a
