@@ -203,8 +203,10 @@ liner in a pre-sloped slab recess, polished to match. Plan for it:
 
 ### Finished floor height
 The finished floor (FF) is **at least 6" above the adjacent finished
-grade** (revised from 5"–7"). Paved landings outside D1 and D2 sit about 4"
-below FF and slope away at 1/4" per ft. IFP S100 note 7 (16"–24") does not
+grade** (revised from 5"–7"). Concrete pavers
+fill the entry alcove (D1) and the notch (D2): 4" below FF at the back wall,
+falling N and S at 1/4" per ft to 1' past the roof edge (owner, 2026-12-24;
+`design.PAVER_*`, notes/code-permit.md). IFP S100 note 7 (16"–24") does not
 apply. Details are in the answer further down.
 
 ---
@@ -313,7 +315,7 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   behind the range, in block (notes/mechanical.md).
 - Outdoor shower stays where it is (owner, 2026-12-24), 23-1/4" S of the pipe: its
   lines run 45 deg down the stucco, then plumb to the controls (44" above FF,
-  so about 48" above a landing 4" below FF). Fixture still to be chosen.
+  so about 48" above the pavers, 4" below FF at the wall). Fixture still to be chosen.
 - The sink is modelled from the maker's dimensioned photo; check the parts
   scaled off it (rim curve, bowl, hole positions) against the sink itself
   before rough-in. Its two optional wall-mount holes are at about 30-1/2" AFF

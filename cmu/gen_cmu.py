@@ -179,6 +179,79 @@ def entry_beam(m: Model):
                 past=design.INSUL_T + design.STUCCO_T + design.ROOF_OVERHANG)
 
 
+def paver_areas(m: Model):
+    """The two paver surfaces (design.PAVER_*), as dicts: name, pts (plan
+    outline), y0 (back wall's slab edge), y1 (outer edge), z(y) the surface AFF,
+    plane (a, b, c) with z = a + b x + c y, sf.  They fill the recess between
+    the slab edges (= block faces, under the foam) and keep its width out to
+    the edge; the notch's E side follows the NE and BD walls."""
+    past = design.INSUL_T + design.STUCCO_T + design.ROOF_OVERHANG + design.PAVER_PAST
+    f = lambda lid: m.pt(lid, 0.0, 0.0)
+    xw, xe, yn = f('WR')[0], f('NB')[0], f('N')[1]
+    y_out = m.geo['B']['p0'][1] + past
+    out = [('ENTRY ALCOVE', [(xw, yn), (xw, y_out), (xe, y_out), (xe, yn)], yn, y_out)]
+    xo, xn, ys = f('OE')[0], f('NE')[0], f('NT')[1]
+    y_out = -past
+    u = m.geo['BD']['u']
+    bd = lambda y: f('BD')[0] + u[0] / u[1] * (y - f('BD')[1])     # BD's face at y
+    y_c = f('BD')[1] + u[1] / u[0] * (xn - f('BD')[0])             # where it meets NE's
+    out.append(('NOTCH', [(xo, ys), (xn, ys), (xn, y_c), (bd(y_out), y_out), (xo, y_out)],
+                ys, y_out))
+    res = []
+    for name, pts, y0, y1 in out:
+        c = design.PAVER_SLOPE * (1 if y1 < y0 else -1)            # falls toward y1
+        a = design.PAVER_TOP - c * y0
+        sf = abs(sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(pts, pts[1:] + pts[:1]))) / 288
+        res.append(dict(name=name, pts=pts, y0=y0, y1=y1, plane=(a, 0.0, c), sf=sf,
+                        z=lambda y, a=a, c=c: a + c * y))
+    return res
+
+
+def paver_joints(pts, bw=8.0, bh=4.0):
+    """Running-bond joint lines of 4 x 8 pavers clipped to the outline."""
+    ys = [p[1] for p in pts]
+    segs, y, k = [], min(ys), 0
+    while y < max(ys) - 0.01:
+        h = min(bh, max(ys) - y)
+        xs = sorted(cross_x(pts, y + 0.01))
+        for a, b in zip(xs[::2], xs[1::2]):
+            segs.append(((a, y), (b, y)))
+        xs = sorted(cross_x(pts, y + h / 2))
+        for a, b in zip(xs[::2], xs[1::2]):
+            x = (math.floor(a / bw) + 1 + (k % 2) / 2 - 1) * bw
+            while x < b - 0.5:
+                if x > a + 0.5:
+                    segs.append(((x, y), (x, y + h)))
+                x += bw
+        y, k = y + bh, k + 1
+    return segs
+
+
+def draw_pavers(v, m: Model, label=True):
+    """The paver surfaces under everything already drawn in v."""
+    n = len(v.out)
+    texts = []
+    for q in paver_areas(m):
+        v.poly(q['pts'], fill='#f6f2ea', stroke='#a89878', sw=1.0)
+        for a, b in paver_joints(q['pts']):
+            v.pline([a, b], stroke='#ddd3c0', sw=0.5)
+        if label:
+            s = 1 if q['y1'] > q['y0'] else -1
+            texts.append((q, s))
+    new = v.out[n:]
+    v.out = new + v.out[:n]
+    v.deco_from = v.deco_from + len(new)
+    k = len(v.out)
+    for q, s in texts:                          # just past the outer edge
+        x = (q['pts'][0][0] + max(p[0] for p in q['pts'] if abs(p[1] - q['y1']) < 1e-6)) / 2
+        t = f'PAVERS {fmt_in(-q["z"](q["y0"]))} TO {fmt_in(-q["z"](q["y1"]))} BELOW FF'
+        v.text((x if s > 0 else x - 34, q['y1'] + s * 7), t, size=12, fill='#7a6540', weight='bold', dy=4)
+    lab = v.out[k:]
+    del v.out[k:]
+    v.out[v.deco_from:v.deco_from] = lab
+    v.deco_from += len(lab)
+
+
 def cross_x(ring, y):
     """x of every place the closed ring crosses the plan line at y."""
     out = []

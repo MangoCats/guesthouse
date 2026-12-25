@@ -506,8 +506,8 @@ def write_cover(m: Model, doc, sheet_of):
         f'Floor area: {a_stucco:.1f} SF to the outside of stucco; '
         f'{a_block:.1f} SF to the exterior block face. One story.',
         f'Roof: 2:12 monoslope; high point {hi_txt}.',
-        f'Finished floor (FF): {d.FF_GRADE:g}" above the adjacent finished grade. Paved '
-        'landings at D1 / D2 about 4" below FF, sloping away 1/4" per ft '
+        f'Finished floor (FF): {d.FF_GRADE:g}" above the adjacent finished grade. Concrete '
+        f'pavers at D1 / D2 start {-d.PAVER_TOP:g}" below FF, sloping away 1/4" per ft '
         '(IFP S100 note 7, 16"-24", is superseded).',
         'Utilities: all-electric (no fuel-burning appliances, no attached garage).']),
         ('CODE BASIS', [

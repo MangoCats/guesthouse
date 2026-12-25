@@ -57,7 +57,17 @@ per ft. That works if these are met:
   step at each door.
 - **Now 8" (owner, 2026-12-24):** FF is 8" above finished grade on every sheet
   (`design.FF_GRADE`), with the monolithic slab. The foam still stops 6" above
-  grade; landings stay 4" below FF.
+  grade; paving at the doors stays 4" below FF.
+- **Pavers (owner, 2026-12-24):** concrete pavers fill the entry alcove (66 SF)
+  and the notch (67 SF), 4" below FF at the back wall, 1/4" per ft (2.1%) away
+  from it to 1' past the roof edge (`gen_cmu.paver_areas`).
+  - Outer edge: alcove 5 3/8" below FF, notch 6 3/8", so 2 5/8" and 1 5/8" above
+    grade. They need an edge restraint, and a small step or graded soil.
+  - Stucco and foam stop 2" below FF, 2" above the pavers at the back wall:
+    just meets R703.7.2.1, no tolerance.
+  - Termite inspection: only 2" of slab edge shows above the pavers at the back
+    wall, not 6". Ask the AHJ / termite contractor to accept it.
+  - Paver size 2 3/8" is assumed; bed, base and product still open.
 - **Flood zone.** Still check the FEMA FIRM panel. If the site is in a
   mapped flood zone, BFE + 1 ft governs over the 8" (R322).
 

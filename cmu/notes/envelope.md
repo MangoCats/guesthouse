@@ -159,8 +159,8 @@ casements at W3-OW and W3-MB. The legend explains the marks.
   7-5/8" x 12" at its S face (replaced the 10" aluminum beam, 2026-12-24;
   notes/structure.md).
   - 8'-7 9/16" from the office SE block corner to the BD block face.
-  - Top = the roof bearing plane; stuccoed soffit 6'-11 5/16" AFF, 7'-3 5/16"
-    above the notch landing (4" below FF).
+  - Top = the roof bearing plane; stuccoed soffit 6'-11 5/16" AFF, 7'-5 1/16"
+    above the notch pavers there (5 3/4" below FF).
   - The 12" roof eave hides the top couple of inches in elevation.
 - **Clear width** between the stucco faces at the beam line: 8'-2 3/8".
 - **Screen door:** 36" x 6'-8". The W fixed screen panel is **2'-0"** (W

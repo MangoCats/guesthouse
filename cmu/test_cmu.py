@@ -3124,3 +3124,27 @@ def test_dec24_a301_wall_section():
     for z in (f['B']['beam'], f['S']['beam']):
         assert f'ROOF BEARING {fmt_fi(z)}' in txt
     assert 'Thickened edge 16" x 22"' in txt and 'Weep screed' in txt
+
+
+def test_dec24_pavers():
+    """Pavers fill the entry alcove and the notch: 4" below FF at the back
+    wall, 1/4" per ft away from it to 1' past the roof edge, above grade all
+    the way; the sheets and the model use them."""
+    import blend_model
+    import gen_cmu
+    m = Model(design)
+    ring = gen_cmu.roof_outline(m)
+    alc, notch = gen_cmu.paver_areas(m)
+    assert alc['y1'] == pytest.approx(max(p[1] for p in ring) + 12)
+    assert notch['y1'] == pytest.approx(-14 - 12)          # the straight S eave
+    assert alc['y0'] == pytest.approx(m.pt('N', 0, 0)[1])
+    assert notch['y0'] == pytest.approx(m.pt('NT', 0, 0)[1])
+    for q in (alc, notch):
+        assert q['z'](q['y0']) == pytest.approx(-4.0)
+        run = abs(q['y1'] - q['y0'])
+        assert q['z'](q['y1']) == pytest.approx(-4.0 - run * 0.25 / 12)
+        assert q['z'](q['y1']) > -design.FF_GRADE
+        assert 50 < q['sf'] < 80
+    names = [o['name'] for o in blend_model.build(m).objects]
+    assert {'Pavers entry alcove', 'Pavers notch'} <= set(names)
+    assert not any(n.startswith('Landing') for n in names)

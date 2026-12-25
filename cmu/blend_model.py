@@ -18,7 +18,6 @@ import design
 import gen_cmu
 import gen_furnish as gf
 import gen_hpwh
-import gen_notch
 import gen_roof
 import gen_sheets as gs
 import gen_site
@@ -40,7 +39,6 @@ ASSUMED = dict(
     head_z=92.0, head_h=12.0,      # mini-split wall heads
     erv_z=(72.0, 90.0),            # ERV cabinet
     odu_top=25.0, odu_pad=3.0,     # above grade (notes/mechanical.md)
-    landing=(60.0, 48.0),          # paved landing at each outside door, 4" below FF
     seam_w=0.75,
     edge_metal=0.1,                # flashing over the roof panel's cut edge
 )
@@ -1019,13 +1017,10 @@ def site(sc):
     g = A['grade']
     sc.plate('Ground (survey parcel)', S, 'grass', parcel, (g - 2, 0, 0), (g, 0, 0),
              [gen_cmu.offset_outline(m, 0.0)])
-    w, d = A['landing']
-    for o in m.openings:
-        if o.kind == 'door':
-            s = sum(m.ro_s[o.id]) / 2
-            b = Band(m.geo[o.run]['p0'], m.geo[o.run]['u'], 0.0, 1.0)
-            sc.add(f'Landing {o.id}', S, 'concrete', box(b, s - w / 2, s + w / 2, -d - 0.01, -0.01, g,
-                                                         -gen_notch.NOTCH_LANDING))
+    for q in gen_cmu.paver_areas(m):              # pavers on their base, down past grade
+        a, b, c = q['plane']
+        sc.plate(f'Pavers {q["name"].lower()}', S, 'paver', q['pts'], (a - 6, b, c), (a, b, c),
+                 area_sf=round(q['sf'], 1))
 
 
 def build(m=None, open_deg=90.0, recess=0.25):

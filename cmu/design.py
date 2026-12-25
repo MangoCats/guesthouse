@@ -49,6 +49,13 @@ DT = 8.0 - WALL_T               # how much further out a face is than at 8"
 EDGE_W = 16.0           # thickened edge, from the exterior block face inward
 EDGE_D = 22.0           # finished floor to the bottom of the edge
 FF_GRADE = 8.0          # finished floor above finished grade
+# Concrete pavers fill the entry alcove (N) and the notch (S), wall to wall
+# (owner, 2026-12-24): PAVER_TOP at the back wall, falling away from it to
+# PAVER_PAST beyond the roof edge.  gen_cmu.paver_areas.
+PAVER_TOP = -4.0        # top of the pavers at the back wall's slab edge, from FF
+PAVER_SLOPE = 0.25 / 12
+PAVER_PAST = 12.0
+PAVER_T = 2.375         # standard 60 mm paver (assumed; product by owner)
 INSUL_T = 1.5           # exterior rigid insulation, outside the block face
 STUCCO_T = 0.5          # stucco over the insulation
 # Interior finishes: a skim coat of stucco on the interior face of the block

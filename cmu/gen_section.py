@@ -241,9 +241,9 @@ def write_wall_section(m: Model, doc, sheet_of):
         xw = P(-env, 0)[0]
         z = zf(fx['eave']) - 5
         det.dim((min(xe, xw), z), (max(xe, xw), z), (0, -0.01), fmt_in(abs(xe - xw)))
-    det.text((XB + 26, -40), 'HIGH WALL (B)', 9, anchor='middle', weight='bold')
-    det.text((XS - 20, -40), 'LOW WALL (S)', 9, anchor='middle', weight='bold')
-    det.text((30, -40), 'ELEVATION OF THE HIGH WALL', 9, anchor='middle', weight='bold')
+    det.text((XB + 27, 92), 'HIGH WALL (B)', 9, anchor='middle', weight='bold')
+    det.text((XS - 26, 36), 'LOW WALL (S)', 9, anchor='middle', weight='bold')
+    det.text((30, -34), 'ELEVATION OF THE HIGH WALL', 9, anchor='middle', weight='bold')
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     g = 10 * U
     r = gs.place_det(sh, det, fitz.Rect(dr.x0 + g, dr.y0 + g + DROP, dr.x1 - g, dr.y1 - g),
@@ -253,4 +253,47 @@ def write_wall_section(m: Model, doc, sheet_of):
     rest = notes_block(pen, fitz.Rect(kx, dr.y0 + g, dr.x1 - g, dr.y0 + 318),
                        [('KEY', [f'{i + 1}: {t}' for i, t in enumerate(_keys(m))])])
     assert not rest, rest
+    _pavers(sh, m, fitz.Rect(r.x0 + 84 * det.k * det.Q, dr.y1 - 166, dr.x1 - g, dr.y1 - 4 * U))
     return sh
+
+
+def _pavers(sh, m, rect):
+    """Section along the fall of the notch's pavers, back wall to outer edge
+    (the entry alcove's is the same, shorter and falling N)."""
+    alc, q = gen_cmu.paver_areas(m)
+    det = gs.Det(RATIO)
+    env, g = d.INSUL_T + d.STUCCO_T, -d.FF_GRADE
+    L = abs(q['y1'] - q['y0'])
+    z = lambda x: d.PAVER_TOP - d.PAVER_SLOPE * x           # x from the slab edge
+    base = 5.0                                              # sand + compacted base, drawn
+    det.rect(-14, -16, L + 14, g, fill=C['soil'], stroke='none')
+    det.poly([(0, z(0) - d.PAVER_T), (L, z(L) - d.PAVER_T), (L, z(L) - d.PAVER_T - base),
+              (0, z(0) - d.PAVER_T - base)], fill='#d9cba8', sw=0.4)
+    n = int(L // 8)
+    for i in range(n + 1):
+        a, b = i * 8.0, min((i + 1) * 8.0, L)
+        if b - a > 0.5:
+            det.poly([(a, z(a)), (b, z(b)), (b, z(b) - d.PAVER_T), (a, z(a) - d.PAVER_T)],
+                     fill='#cdb48c', sw=0.6)
+    det.rect(L, z(L) - 6, L + 1.5, z(L) - 0.3, fill='#777', sw=0.5)      # edge restraint
+    det.line([(L + 1.5, g), (L + 14, g)], sw=1.8)
+    det.rect(-14, -16, 0, 0, fill=C['conc'], sw=1.0)            # slab edge, its outside part
+    det.rect(-d.WALL_T, 0, 0, 7, fill=C['cmu'], sw=0.8)
+    stop = FOAM_STOP - d.FF_GRADE
+    det.rect(0, stop, d.INSUL_T, 7, fill=C['foam'], sw=0.5)
+    det.rect(d.INSUL_T, stop, env, 7, fill=C['stucco'], sw=0.5)
+    det.line([(env + 1, 0), (L + 14, 0)], stroke='#0b5d3b', sw=0.5, extra='stroke-dasharray="7 3 1 3"')
+    det.text((L + 15, -0.9), 'FF', 8, weight='bold', fill='#0b5d3b')
+    det.dim((10, z(10)), (10, 0), (-0.01, 0), '', at='mid')
+    det.text((12, -3), f'{-d.PAVER_TOP:g}" at the wall', 8, weight='bold', fill='#0b5d3b')
+    det.dim((L - 6, z(L)), (L - 6, 0), (-0.01, 0), '', at='mid')
+    det.text((L - 8, -4), f'{fmt_in(-z(L))} at the edge', 8, weight='bold', fill='#0b5d3b', anchor='end')
+    e = L - d.PAVER_PAST                                    # under the roof edge
+    det.line([(e, 7), (e, z(e))], sw=0.6, extra='stroke-dasharray="4 3"')
+    det.text((e - 1.5, 3), 'roof edge above', 8, anchor='end')
+    det.dim((e, 0), (L, 0), (0, 4), fmt_fi(d.PAVER_PAST))
+    gs.place_det(sh, det, rect,
+                 'PAVERS AT THE NOTCH, LOOKING EAST (ENTRY ALCOVE SIMILAR, FALLS N)',
+                 f'1:{RATIO} on ANSI C. {fmt_in(d.PAVER_T)} pavers (assumed) on sand + compacted base, '
+                 f'1/4" per ft. Alcove edge {fmt_in(-alc["z"](alc["y1"]))} below FF.',
+                 align='top', halign='left')

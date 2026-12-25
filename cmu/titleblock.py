@@ -611,6 +611,8 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
     gen_cmu.draw_plan_body(v, m, 1, clean=True, dim_opacity=dim_opacity,
                            circles=circles, fixtures=fixtures,
                            label_at=label_at)
+    if not extra_notes:                               # A-101, not X-4
+        gen_cmu.draw_pavers(v, m)
     legend = [f'{nm}: {desc}' for nm, desc in (
         ('grey', 'full block 8x8x16 (actual 7-5/8 x 7-5/8 x 15-5/8)'), ('light blue', 'half block 8x8x8'),
         ('tan', 'cast-in-place concrete'), ('pink', 'insulation 1.5"'),
@@ -634,7 +636,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
                             f'{m.outline_area(m.t) / 144:.1f} SF inside the block face.']),
             ('NOTES', [*extra_notes, 'Plan north is sheet up, not true north.',
                        *([] if extra_notes else [            # A-101 only
-                           'Door openings and positions: A-104.',
+                           'Door openings and positions: A-104. Pavers: C-101, A-301.',
                            'Block: 8" module, actual 7-5/8" x 7-5/8" x 15-5/8" units '
                            'with 3/8" joints; block-jambed masonry openings are '
                            'nominal + 3/8" (cmu_report.md).']),

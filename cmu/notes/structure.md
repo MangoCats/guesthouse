@@ -240,8 +240,7 @@ corner. Neither wall line moves.
 - **Span:** 8'-7 9/16", office SE block corner to the BD block face. Poured
   with the tie beams.
 - **Heights:** concrete underside 6'-11 13/16" AFF; stuccoed soffit 6'-11 5/16"
-  AFF, 7'-3 5/16" above the notch landing. The 10" aluminum beam gave
-  7'-6 1/2".
+  AFF, 7'-5 1/16" above the notch pavers there (5 3/4" below FF).
 - **Why concrete over aluminum:** solid header for a future screen wall, its
   weight offsets much of the uplift, closes the tie beam across the notch, no
   isolation or end pockets.
