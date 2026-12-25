@@ -1161,6 +1161,7 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
                       (gen_furnish.HB_SINK_LINK, gen_furnish.design.HB_SINK),
                       (gen_furnish.REF_LINK, gen_furnish.design.FRIDGE),
                       (gen_furnish.RANGE_LINK, gen_furnish.design.RANGE),
+                      (gen_furnish.SST_LINK, gen_furnish.design.SST),
                       (gen_furnish.KSINK_LINK, gen_furnish.design.KSINK),
                       (gen_furnish.WH_LINK, gen_furnish.design.WH),
                       (gen_furnish.TOILET_LINK, gen_furnish.design.TOILET)):

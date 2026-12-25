@@ -76,7 +76,7 @@ panel's stud bay.
 Done on E-101. The receptacles are:
 
 - W counter, S of the sink;
-- over the SS table;
+- over the stainless work table;
 - both ends of the W1 counter;
 - two on the laundry-wall cabinet.
 
@@ -469,7 +469,7 @@ Example unit: Tesla Powerwall 3, 43.5" x 24" x 7.6", 291 lb installed (272.5 lb 
 - Width: 40-1/4" less the battery's 7-5/8" leaves 32-5/8"; a GE GeoSpring 50 (the
   current favourite, not chosen) needs 38" with its side clearances.
 - No room for the 36" working space or the 12" airflow space in front. The range is
-  22-5/8" from P-WH.
+  26-3/4" from P-WH.
 - Not over the heater: the feet can be at most 45" above the floor.
 - The alcove is about 118 cu ft. Tesla asks for a room of 5.25' x 5.25' x 8' (220 cu ft)
   or the same volume, and warns against mounting near heating equipment.

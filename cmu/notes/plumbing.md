@@ -175,8 +175,8 @@ Notes for the cove:
   drainboard, 8-1/2" backsplash, 8" faucet centres, 1-1/2" basket drain, on
   its own legs (43" to the top of the splash).
 - **Layout** (W wall s, owner 2026-12-24, 1" between): counter over the DW
-  15'-10 1/2" to 18'-4 1/2", sink 18'-5 1/2" to 22'-2 1/2" (W3-K centred on it),
-  range 22'-3 1/2" to 24'-9 1/2". The range vent is straight behind the range.
+  16'-0 3/4" to 18'-6 3/4", sink 18'-7 3/4" to 22'-4 3/4" (its centre 2-1/4" N of
+  W3-K's), range 22'-5 3/4" to 24'-5 3/8", table 24'-6 3/4" to 26'-6 3/4". The range vent is straight behind the range.
 - **Rim height:** 37" AFF working height (maker's FS series sheet); 43" to the
   top of the splash. Check both against the window sill.
 

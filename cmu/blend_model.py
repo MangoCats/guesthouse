@@ -770,8 +770,10 @@ def fixture_solids(fx):
     legs = lambda mat, z, i=2.0, s=0.8: [c(mat, x, y, s, 0, z) for x in (-hw + i, hw - i)
                                          for y in (i, d - i)]
     if k == 'worktable':
-        return [b('steel', -hw, 0, hw, d, 34.5, 36), b('steel', -hw, 0, hw, 1.5, 36, 40),
-                b('steel', -hw + 1, 1, hw - 1, d - 1, 10, 11)] + legs('steel', 34.5)
+        h, (bh, bt), (lx, ly), z = fx['h'], fx['splash'], fx['legs'], fx['shelf']
+        return [b('steel', -hw, 0, hw, d, h - 1.5, h), b('steel', -hw, 0, hw, bt, h, h + bh),
+                b('steel', -hw + lx, ly, hw - lx, d - ly, z, z + 1)] + [
+            c('steel', x, y, fx['leg'] / 2, 0, h - 1.5) for x in (-hw + lx, hw - lx) for y in (ly, d - ly)]
     if k == 'ref':
         y0, s = fx['gap'] + fx['case_d'], 1 if fx['hinge'] == 'left' else -1      # handles' side
         xa, xb = sorted((s * (hw - 1), s * (hw - 2.2)))

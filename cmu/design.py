@@ -290,7 +290,7 @@ OPENINGS = [
             change='RO 3\'-0" -> 2\'-8"; 3\'-2" -> 3\'-4" from S block face'),
     Opening('W3-K', 'W', 'start', fi(3, 4) + fi(2, 8) + fi(12, 8), fi(3, 4),
             sill=48, head=80, label='W3 kitchen',
-            change='RO 3\'-0" -> 3\'-4"; 16" N (Dec 24), centred on the sink: '
+            change='RO 3\'-0" -> 3\'-4"; 16" N (Dec 24), over the sink: '
                    '12\'-8" above office window'),
     Opening('W1', 'N', 'start', 64 - N_X0, fi(5, 4), sill=40, head=80, label='W1',
             note='24" deep counter, top @ 42" AFF, 2" inside interior face',
@@ -356,9 +356,9 @@ OPENINGS = [
     Opening('DRYER-VENT', 'W', 'start', 128 - 3, 6, kind='penetration',
             course=2, note='centred behind the dryer; size TBD', change='new'),
     # range hood vent (owner, Dec 24): straight out behind the range (KIT_RANGE_S,
-    # s 282.5), course 15 (112-120" AFF), all in block: 3'-0" (FBC-R M1504.3) from
+    # s 281 9/16), course 15 (112-120" AFF), all in block: 3'-0" (FBC-R M1504.3) from
     # the operable W3-K (s 224-264, head 80").  Hood and size TBD.
-    Opening('RANGE-VENT', 'W', 'start', 282.5 - 3, 6, kind='penetration',
+    Opening('RANGE-VENT', 'W', 'start', 281.5625 - 3, 6, kind='penetration',
             course=15, note='6" sleeve straight behind the range, in block; 3\'-0" '
                             'clear of W3-K; size and hood TBD',
             change='new; straight behind the range (Dec 24)'),
@@ -631,11 +631,13 @@ TOILET_GAP = 1.0        # both toilets: back of tank to the finish face (12" rou
 # 68-5/8" case, 69-7/8" to the top hinge; 2" behind; 62-3/4" deep with the door
 # open 90 deg.  (LG's manual: 34" with the door, 63-1/4" open.)  Shipped hinged
 # on the right; the door is reversed to hinge on the LEFT (S) (manual p. 18-20).
-# side: clear to the counter (owner).  hinge_gap: clear to the kitchen S wall, so
-# the door opens 90 deg: LG's edge clearance with the handle (2" without it).
+# side: clear to the counter (owner).  hinge_gap: clear to the kitchen S wall.  LG's
+# 4-1/4" (handle; 2" without) is for 90 deg only: the handle would touch at about 91.
+# At 6-1/2" it touches at about 95; swing, the angle drawn, leaves 1/2" (81, owner:
+# 91+ deg).  6-1/2" also keeps RANGE-VENT behind the range and 3'-0" from W3-K.
 # d: wall to the door face, the 2" included.
 FRIDGE = dict(kind='ref', w=32.75, d=35.0, gap=2.0, case_d=29.0, handle=1.875, open_d=62.75,
-              h=69.875, case_h=68.625, side=1.0, hinge_gap=4.25, hinge='left', label='REF',
+              h=69.875, case_h=68.625, side=1.0, hinge_gap=6.5, swing=94.0, hinge='left', label='REF',
               name='LG LRDCS2603S, 25.5 cu ft, bottom freezer, ice maker',
               url='https://www.lowes.com/pd/LG-25-5-cu-ft-Bottom-Freezer-Refrigerator-with-Ice-Maker-'
                   'Fingerprint-Resistant-Printproof-Stainless-Steel-ENERGY-STAR/1002543648')
@@ -647,24 +649,30 @@ KSINK = dict(kind='sink1', w=45.0, d=24.0, bowl=18.0, rim=37.0, h=43.0,
              name='Advance Tabco FS-1-1818-24R',
              url='https://www.webstaurantstore.com/advance-tabco-fs1181824r-45-fabricated-one-'
                  'compartment-sink-with-24-right-drainboard-18-x-18-x-14-bowl/109FS1R241818.html')
-# Range (Dec 24, owner): Frigidaire Gallery GCFI3060BF slide-in induction, from the
-# maker's sheet (08/23): 30" wide, 26" deep, 28-1/2" with the handle, 47-5/16" with
-# the door open, 35-3/8" to 36-3/8" high, 240 V, 15 kW, 40 A.  Elements: (x from
-# the left, y from the back) scaled by eye, diameters printed
-RANGE = dict(kind='range', w=30.0, d=26.0, handle=2.5, open_d=47.3125, h=35.375,
-             elements=((8.0, 18.5, 7.0), (8.0, 8.0, 7.0), (15.0, 6.5, 5.5), (22.0, 17.5, 8.3),
-                       (22.5, 7.5, 5.5)),
-             name='Frigidaire Gallery GCFI3060BF, 30" slide-in induction',
-             url='https://www.lowes.com/pd/Frigidaire-Gallery-30-in-5-Elements-Self-cleaning-and-Steam-'
-                 'Cleaning-Air-Fry-Convection-Oven-Slide-in-Induction-Range-Smudge-proof-Stainless-Steel/'
-                 '5014449457')
+# Range (Dec 24 (81), owner): IKEA Orminge 005.910.93, freestanding, from IKEA's page
+# and manual (AA-2503610-5): 23-5/8" wide and deep (manual: 23-1/2"), 35-7/8" to 36-7/8"
+# high installed, 120/240 V, 9.8 kW, 40 A minimum, wired in (whip 6 ft at most), anti-tip
+# bracket.  Knobs on the front.  ASSUMED: the handle's depth.  Elements: (x from the
+# left, y from the back) placed by eye, diameters printed
+RANGE = dict(kind='range', w=23.625, d=23.625, handle=2.0, h=35.875,
+             elements=((6.6, 15.8, 8.25), (6.6, 6.2, 5.7), (17.0, 13.5, 10.25)),
+             name='IKEA \u00d6RMINGE 005.910.93, 24" freestanding induction',
+             url='https://www.ikea.com/us/en/p/oerminge-range-with-induction-cooktop-stainless-steel-'
+                 '00591093/')
 KIT_CTR_S = KIT_REF_S + FRIDGE['w'] / 2 + FRIDGE['side']               # counter's S end, 190.5
 KIT_CTR_W, KIT_CTR_D, KIT_GAP = 30.0, 28.0, 1.0         # counter over the DW; gaps N of it (owner)
 KIT_DW_S = KIT_CTR_S + KIT_CTR_W / 2
 KIT_SINK_S = KIT_CTR_S + KIT_CTR_W + KIT_GAP + KSINK['w'] / 2
 KIT_RANGE_S = KIT_SINK_S + KSINK['w'] / 2 + KIT_GAP + RANGE['w'] / 2
-KIT_TABLE_W = 22.0      # SS work table between the range and the WH wall (22-5/8" there)
-KIT_SST_S = KIT_RANGE_S + RANGE['w'] / 2 + 0.3125 + KIT_TABLE_W / 2
+# Work table (Dec 24 (81), owner): Regency 600TSSB2424S, from the maker's sheet: 24 x 24,
+# top at 34", 4" x 1" backsplash (38"), 1-5/8" legs; leg centres 3-1/4" in from the ends,
+# 4-1/16" from the front and back; undershelf height scaled.  Not fixed: it is lifted out
+# for WH access.  Centred between the range and P-WH's kitchen face
+SST = dict(kind='worktable', w=24.0, d=24.0, h=34.0, splash=(4.0, 1.0), leg=1.625, legs=(3.25, 4.0625),
+           shelf=10.0, label='TABLE', name='Regency 600TSSB2424S, 24" x 24" work table',
+           url='https://www.webstaurantstore.com/regency-spec-line-24-x-24-14-gauge-stainless-steel-'
+               'commercial-work-table-with-4-backsplash-and-undershelf/600TSSB2424S.html')
+KIT_SST_S = (KIT_RANGE_S + RANGE['w'] / 2 + next(p for p in PARTITIONS if p.id == 'P-WH').pts[0][1] - T6 / 2) / 2
 # Heat pump water heater (Dec 24 (79), owner; branch HPWH): GE GeoSpring 50, from
 # GE's sheet (6/25): 24" dia. x 68-1/4"; 7" clear at the sides and behind; GE's page
 # says the model is no longer made.  shroud_z scaled from GE's drawing.
@@ -673,7 +681,7 @@ WH = dict(kind='wh', w=24.0, d=24.0, h=68.25, shroud_z=44.0,
           url='https://www.geappliances.com/appliance/GE-Profile-GEOSPRING-Smart-Hybrid-Heat-Pump-'
               'Water-Heater-50-gallon-240V-FlexCapacity-PH50S10BPY')
 # centred in the alcove (finish to finish), WH_REAR off its back finish (80, owner):
-# the front is then 31" from the range
+# the front is then 35-1/8" from the range
 WH_REAR = 7.625
 WH_AT = ((W_IN + WH_E_IN) / 2, WH_N - WALL_T - INT_SKIM - WH_REAR - WH['d'] / 2)
 # Its ducts (gen_hpwh.routes).  dia: GE's kit PH10VK; max_ft: GE's limit, both ducts
@@ -743,11 +751,9 @@ TOILET = dict(kind='toilet', w=18.0, d=29.5, h=32.8, rim_z=17.0, seat=0.5, rough
 FIXTURES = [
     # kitchen, from the west block face
     # W wall, S to N: refrigerator, DW under a 30" x 28" counter, sink, range;
-    # then a freestanding stainless work table (30" x 22", undershelf, 4"
-    # backsplash, made to width) in front of the WH wall, lifted out for WH access
+    # then the stainless work table in front of the WH wall, lifted out for WH access
     dict(kind='counter', at=('run', 'W', KIT_DW_S), w=KIT_CTR_W, d=KIT_CTR_D),
-    dict(kind='worktable', at=('xy', W_IN + INT_SKIM + 15, KIT_SST_S), face=0, w=KIT_TABLE_W, d=30,
-         label='SS TABLE'),
+    dict(SST, at=('run', 'W', KIT_SST_S)),
     dict(FRIDGE, at=('run', 'W', KIT_REF_S)),
     dict(kind='dw', at=('run', 'W', KIT_DW_S), w=24, d=24, label='DW'),     # under the counter
     dict(KSINK, at=('run', 'W', KIT_SINK_S)),                               # bowl under W3-K

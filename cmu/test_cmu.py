@@ -2001,7 +2001,8 @@ def test_dec20_6_plumbing_kitchen_doors_cove():
     assert (sink['w'], sink['d'], sink['bowl']) == (45, 24, 18.0)
     a, b = design.KIT_SINK_S - 22.5, design.KIT_SINK_S + 22.5
     assert m.op_s['W3-K'][0] <= a + 2.5 and a + 19.5 < m.op_s['W3-K'][1] < b      # the bowl under it
-    assert design.KIT_SINK_S == pytest.approx(sum(m.op_s['W3-K']) / 2, abs=0.5)      # centred
+    # the sink is centred on W3-K to the nearest 8" block step
+    assert abs(design.KIT_SINK_S - sum(m.op_s['W3-K']) / 2) <= 4
     # half bath door: hinged W, into the kitchen
     hb = next(s_ for s_ in design.DOOR_SWINGS if s_['part'] == 'P-KIT-S' and s_['door'] == 1)
     assert hb['hinge'] == 0 and hb['side'] == 'L'
@@ -2460,7 +2461,7 @@ def test_x4_shower_clearance_sheet():
     assert 'A-101' in a101 and 'turning circle' not in a101
     assert 'X-4' in x4 and 'turning circle' in x4 and "28'-8 3/4" in x4
     assert 'clear of all walls' in x4
-    for s in ('SS TABLE', 'REF', 'DW', 'SHOWER'):      # the E-101 fixtures
+    for s in ('TABLE', 'REF', 'DW', 'SHOWER'):      # the E-101 fixtures
         assert s in x4 and s not in a101, s
 
 
@@ -2721,10 +2722,10 @@ def test_supply_turns_down_n_of_barn_door():
 
 
 def test_kitchen_w_wall():
-    """LG LRDCS2603S: the maker's sizes, 2" behind, 4-1/4" to the kitchen S wall
-    (door open 90 deg, handle clear), 1" to the counter, hinged on the left (S);
-    DW under a 30 x 28 counter, sink, range, 1" between; the work table fits
-    before the WH wall; a link to each on every sheet that draws them."""
+    """LG LRDCS2603S: the maker's sizes, 2" behind, 6-1/2" to the kitchen S wall
+    (door open 94 deg with LG's 1/2" at the handle), 1" to the counter, hinged on the left (S);
+    DW under a 30 x 28 counter, sink, range, 1" between; the 24 x 24 work
+    table centred between the range and the WH wall; a link to each on every sheet that draws them."""
     import fitz
     import gen_furnish as gf
     m, F = Model(design), design.FRIDGE
@@ -2733,16 +2734,21 @@ def test_kitchen_w_wall():
     L = gf.Local(*gf.frame(m, fx['ref']))
     (xs, ys), (_xn, yn) = L(-F['w'] / 2, 0), L(F['w'] / 2, 0)
     assert xs == pytest.approx(design.W_IN + design.INT_SKIM) and F['hinge'] == 'left' and ys < yn
-    assert ys - (design.KIT_Y + design.T6 / 2) == pytest.approx(4.25)
+    assert ys - (design.KIT_Y + design.T6 / 2) == pytest.approx(6.5)
+    # LG at 90 deg: 4-1/4" clear with the handle, 1/2" of it spare; the handle is at most
+    # the door's length (62-3/4" open less the case front) from the hinge
+    a, r = math.radians(F['swing'] - 90), F['gap'] + F['case_d']
+    assert F['swing'] >= 91 and 3.75 * math.cos(a) + (F['open_d'] - r) * math.sin(a) <= F['hinge_gap'] - 0.5
     c, t = fx['counter'], fx['worktable']
     span = lambda f: (f['at'][2] - f['w'] / 2, f['at'][2] + f['w'] / 2)
     assert (c['w'], c['d']) == (30, 28) and span(c)[0] - yn == pytest.approx(1)
     assert span(c)[0] <= span(fx['dw'])[0] and span(fx['dw'])[1] <= span(c)[1]
     assert span(fx['sink1'])[0] - span(c)[1] == pytest.approx(1)
     assert span(fx['range'])[0] - span(fx['sink1'])[1] == pytest.approx(1)
-    assert 0.25 <= span(t)[0] - span(fx['range'])[1] <= 1
     wh = gf.part_by_id('P-WH')
-    assert 0.25 <= wh.pts[0][1] - wh.t / 2 - (t['at'][2] + t['w'] / 2) <= 1.5
+    gap = span(t)[0] - span(fx['range'])[1]
+    assert (t['w'], t['d']) == (24, 24) and gap == pytest.approx(1.375)
+    assert wh.pts[0][1] - wh.t / 2 - span(t)[1] == pytest.approx(gap)
     doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
     n = {}
     for pg in doc:
@@ -2752,7 +2758,7 @@ def test_kitchen_w_wall():
     # (M-103's plan is cropped N of the half bath)
     import gen_sheets as gs
     m103 = {[k for k, _ in gs.SHEETS].index('M-103')}
-    for K in (F, design.RANGE, design.KSINK):
+    for K in (F, design.RANGE, design.KSINK, design.SST):
         assert len(n[K['url']]) >= 5 and n[K['url']] - m103 == n[design.HB_SINK['url']]
 
 
@@ -2814,7 +2820,7 @@ def test_hpwh_ducts():
     wh = next(f for f in design.FIXTURES if f['kind'] == 'wh')
     assert (wh['w'], wh['h']) == (24, 68.25) and 'PH50S10BPY' in wh['name']
     f = gs.wh_panel_facts()
-    assert f['front'] - f['range_n'] == pytest.approx(31) and gh.checks(m)['rear'] == pytest.approx(0.625)
+    assert f['front'] - f['range_n'] == pytest.approx(35.125) and gh.checks(m)['rear'] == pytest.approx(0.625)
     c = gh.checks(m)
     assert all(v >= 0 for v in c.values()), c
     rows, tot = gh.budget(m)

@@ -284,11 +284,12 @@ def draw_fixture(v: Svg, m: Model, fx):
         P(rect(-hw, 0, hw, d), sw=0.8)
     elif k == 'worktable':            # freestanding stainless table: legs dashed
         P(rect(-hw, 0, hw, d), sw=0.8)
-        Ln([(-hw, 1.5), (hw, 1.5)], sw=0.4)                 # 4" backsplash
-        for x in (-hw + 1.5, hw - 1.5):
-            for y in (2.5, d - 1.5):
-                circle(x, y, 0.8, sw=0.5)
-        label(fx.get('label'))
+        Ln([(-hw, fx['splash'][1]), (hw, fx['splash'][1])], sw=0.4)     # backsplash
+        lx, ly = fx['legs']
+        for x in (-hw + lx, hw - lx):
+            for y in (ly, d - ly):
+                circle(x, y, fx['leg'] / 2, sw=0.5)
+        label(fx.get('label'), y=d / 2 + 3)          # clear of the receptacle
     elif k == 'ref':                  # case, door, handle; the door's swing dashed
         y0, y1, s_ = fx['gap'], fx['gap'] + fx['case_d'], -1 if fx['hinge'] == 'left' else 1
         P(rect(-hw, y0, hw, y1))
@@ -297,9 +298,9 @@ def draw_fixture(v: Svg, m: Model, fx):
         P(rect(xa, d, xb, d + fx['handle']), sw=0.5)
         r = fx['gap'] + fx['open_d'] - y1
         a1 = math.degrees(math.asin((d - y1) / r))
-        Ln([(s_ * hw, d), (s_ * hw, y1 + r)] + [
-            (s_ * hw - s_ * r * math.sin(math.radians(t)), y1 + r * math.cos(math.radians(t)))
-            for t in [(90 - a1) * i / 16 for i in range(17)]], sw=0.5, extra='stroke-dasharray="3 3"')
+        at = lambda q, t: (s_ * hw - s_ * q * math.sin(math.radians(t)), y1 + q * math.cos(math.radians(t)))
+        t0 = 90 - fx['swing']                         # past 90 deg: over the hinge gap
+        Ln([at(d - y1, t0)] + [at(r, t0 + (90 - a1 - t0) * i / 16) for i in range(17)], sw=0.5, extra='stroke-dasharray="3 3"')
         label(fx.get('label'), y=(y0 + y1) / 2)
     elif k == 'dw':                   # under the counter: dashed
         P(rect(-hw, 0, hw, d), fill='none', sw=0.6, extra='stroke-dasharray="4 2"')
@@ -684,6 +685,7 @@ TOILET_LINK = 'open the toilet page'
 HB_SINK_LINK = 'open the sink page'
 REF_LINK = 'open the refrigerator page'
 RANGE_LINK = 'open the range page'
+SST_LINK = 'open the work table page'
 KSINK_LINK = 'open the kitchen sink page'
 WH_LINK = 'open the water heater page'
 FIXTURE_LINES = ('Kitchen: '
@@ -696,8 +698,9 @@ FIXTURE_LINES = ('Kitchen: '
                  f'Half bath sink, Swiss Madison SM-WS325: {HB_SINK_LINK}. '
                  f'Toilets, Glacier Bay N2428E-17: {TOILET_LINK}. '
                  f'LG LRDCS2603S, hinged left: {REF_LINK}. '
-                 f'Frigidaire GCFI3060BF: {RANGE_LINK}. '
+                 f'IKEA \u00d6RMINGE 24" induction: {RANGE_LINK}. '
                  f'Advance Tabco FS-1-1818-24R: {KSINK_LINK}. '
+                 f'Regency 24 x 24 table: {SST_LINK}. '
                  f'GE GeoSpring 50: {WH_LINK}. '
                  'The drawn ones link too.',
                  'Bed head on the living wall, clear of the door swing.')

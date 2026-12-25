@@ -48,11 +48,11 @@ Feasible, with these cautions:
 ## Range hood vent placement (2026-12-19, 2; final configuration TBD)
 *From: Answers to the 2026-12-19 questions*
 **Decided (2026-12-24, owner):** straight out behind the range. A 6" sleeve in
-block, W s 279.5–285.5, course 15 (centre 9'-8" AFF). It is 3 ft from the
+block, W s 278 9/16–284 9/16, course 15 (centre 9'-8" AFF). It is 3 ft from the
 operable W3-K (s 224–264, head 80"), as FBC-R M1504.3 asks, and 1'-0" under
 the LED strip and the water lines in the cove. The high window HW4 that used
-to rule this out was dropped the same day. Core it: it takes in the head joint
-at s 280 by 1/2". Hood, fan and duct size still to be chosen.
+to rule this out was dropped the same day. Core it: the head joint at s 280
+runs through it. It has under 1/8" to spare on the 3 ft, so it cannot go further S. Hood, fan and duct size still to be chosen.
 
 Before that the vent was drawn as a sleeve in the tie beam at s 236–242.
 

@@ -125,23 +125,22 @@ That section also asks for three things, and the kitchen makes all three tight:
 - no other appliance or construction in the way.
 
 **Drawn 2026-12-24 (71): a 30" opening (A-601 detail), AHJ to accept.** With the kitchen as the owner laid it
-out on 2026-12-24, 22-5/8" is left between the range and the WH wall. The range
+out on 2026-12-24 (81), 26-3/4" is left between the range and the WH wall. The range
 does not count as movable: FBC-P 502.5 (9th Ed.) wants access without removing
 "other appliances", with no exception for ones on a cord (FBC-R M1305.1: same
 rule in the model code; Florida text to be checked). But the 30" x 30" is
 measured in front of the heater's control side, not from the wall. The heater's
-front is 31" from the range (GE 50), so the space fits if it may run through the
+front is 35-1/8" from the range (GE 50), so the space fits if it may run through the
 wall. The opening is 37-3/4" clear (30-3/4" on main) and 7'-0" high, to the floor, no sill plate,
 controls facing the kitchen. Each jamb is a 2x6 on the bare block. Skin on the kitchen side only. The pipes cross above
 the header. The disconnect moved off P-WH to a flush box in the WR block wall
-(near the corner: mason / EOR to pick a cell with no bar). That leaves 1" spare
-before the range. The work table's space is 22-5/8", range to P-WH: with 1" to the range
-it can be at most 21-5/8", tight to the panel.
+(near the corner: mason / EOR to pick a cell with no bar). That leaves 5-1/8" spare
+before the range. The work table is centred in the 26-3/4", 1-3/8" clear at each side.
 
 Otherwise as settled 2026-12-19 (2): the last piece of the W run, in front of the
-WH wall, is a freestanding stainless work table: 30" deep x 22" wide, with an
-undershelf and a 4" backsplash (made to width).
-The range stops at y 297.5. To service the heater, lift the table
+WH wall, is a freestanding stainless work table: since 2026-12-24 (81) the Regency
+600TSSB2424S, 24" x 24", top at 34" (its adjustable feet may add 1-5/16" to 2-3/4",
+the maker's FAQ says), 4" backsplash, undershelf. The range stops at y 293.375. To service the heater, lift the table
 out, then unscrew the panel. The table is movable furniture, not permanent construction. The inspector may want to see that it is
 not fastened down.
 
@@ -285,16 +284,23 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   Waterproofer: collar in the wall membrane, sealant at the tile. Reasons:
   notes/plumbing.md.
 - Refrigerator (owner, 2026-12-24): LG LRDCS2603S, 32-3/4" wide, 1" to the
-  counter, 4-1/4" to the kitchen S wall, 2" behind (LG's minimum), 69-7/8" to the top hinge. It ships hinged on
-  the right: have the door reversed to the left (S) hinge. The 4-1/4" is
-  LG's clearance for the handle at 90 deg open (2" for the door edge alone).
+  counter, 6-1/2" to the kitchen S wall, 2" behind (LG's minimum), 69-7/8" to the top hinge. It ships hinged on
+  the right: have the door reversed to the left (S) hinge. LG's
+  clearance is 4-1/4" with the handle (2" for the door edge alone), but for 90 deg
+  only. At 6-1/2" (81) the door opens about 94 deg with 1/2" left at the handle; it
+  would touch at about 95 (worked out from LG's sizes, LG gives no figure past 90).
   Its door and D4 cannot both be open.
 - Rest of the kitchen W wall (owner, 2026-12-24), S to N, 1" between: DW under a
   30" x 28" counter; Advance Tabco FS-1-1818-24R sink (45" x 24", rim 37" AFF);
-  Frigidaire Gallery GCFI3060BF induction range (30" x 26", 28-1/2" with the
-  handle, 240 V, 40 A minimum, anti-tip bracket); SS table 22". The maker of
+  IKEA ÖRMINGE 005.910.93 induction range (81: 23-5/8" x 23-5/8", 120/240 V, 9.8 kW,
+  40 A minimum, wired in with a 6 ft whip at most, anti-tip bracket); Regency 24" x 24"
+  table. To check in IKEA's installation instructions (not read): clearances to the
+  table, sink and wall, the depth with the handle (2" assumed) and with the door open,
+  and where the wiring box goes. The table's top (34") is lower than the range's (35-7/8"
+  or more). The maker of
   the sink lists +/- 1/2" on its length: measure it before setting the range.
-- HW4 (high window, W wall) dropped and W3-K moved 16" N, centred on the sink
+- HW4 (high window, W wall) dropped and W3-K moved 16" N, over the sink (81: the sink's
+  centre is now 2-1/4" N of the window's, the nearest 8" block step)
   (owner, 2026-12-24). The range vent now goes straight out
   behind the range, in block (notes/mechanical.md).
 - Outdoor shower stays where it is (owner, 2026-12-24), 23-1/4" S of the pipe: its

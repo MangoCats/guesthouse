@@ -47,7 +47,7 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 | id | run | label | MO | RO | jambs along run (s0-s1) | sill | head | change | note |
 |---|---|---|---|---|---|---|---|---|---|
 | W3-OW | W | W3 office W | 32 3/8" | 32 3/8" | 3'-3 13/16" - 6'-0 3/16" | 24 | 80.0 | RO 3'-0" -> 2'-8"; 3'-2" -> 3'-4" from S block face |  |
-| W3-K | W | W3 kitchen | 40 3/8" | 40 3/8" | 18'-7 13/16" - 22'-0 3/16" | 48 | 80.0 | RO 3'-0" -> 3'-4"; 16" N (Dec 24), centred on the sink: 12'-8" above office window |  |
+| W3-K | W | W3 kitchen | 40 3/8" | 40 3/8" | 18'-7 13/16" - 22'-0 3/16" | 48 | 80.0 | RO 3'-0" -> 3'-4"; 16" N (Dec 24), over the sink: 12'-8" above office window |  |
 | W1 | N | W1 | 64" | 64" | 0'-8" - 6'-0" | 40 | 80.0 | RO sill 40" AFF; add counter; 8" west (16" pier to D1); 6'-0" -> 5'-4": 8" more wall on the west side | 24" deep counter, top @ 42" AFF, 2" inside interior face |
 | D1 | N | D1 entry | 48" | 44 1/2" (cast jambs 2" + 1.5") | 7'-4" - 11'-4" | 0 | 82.5 | 3'-6" RO -> 4'-0" masonry / 3'-8 1/2" RO, cast jambs; 18" poured pier W1 / D1 (same ROs) | 4'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east (hinge side, hinges on the pour face) -> 44.5" RO for a 42" door; the 16" block pier to W1 and the 2" west pour are one 18" poured pier (W1 RO to D1 RO); insulation and stucco run across the pours |
 | RW1 | B | 24" round fixed | 24" | 24" | 2'-8" - 4'-8" | 120.0 | 144.0 | new | on the block module nearest the middle of B; high: top ~12-16" below interior ceiling; block wall now: opening + support detailed at its elevation |
@@ -62,7 +62,7 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 | ERV-OUT | S2 | ERV exhaust | 6" | 6" | 9'-9" - 10'-3" |  |  | new; moved 24" SW for the 10' intake separation | centred on a block, 2'-0" SW of the S2 midpoint: >= 10'-0" from ERV-IN; size TBD |
 | SHWR-PIPE | NE |  | 4" | 4" | 3'-5 1/4" - 3'-9 1/4" |  |  | new | 4" sleeve for the 3" overhead shower pipe |
 | DRYER-VENT | W |  | 6" | 6" | 10'-5" - 10'-11" |  |  | new | centred behind the dryer; size TBD |
-| RANGE-VENT | W |  | 6" | 6" | 23'-3 1/2" - 23'-9 1/2" |  |  | new; straight behind the range (Dec 24) | 6" sleeve straight behind the range, in block; 3'-0" clear of W3-K; size and hood TBD |
+| RANGE-VENT | W |  | 6" | 6" | 23'-2 9/16" - 23'-8 9/16" |  |  | new; straight behind the range (Dec 24) | 6" sleeve straight behind the range, in block; 3'-0" clear of W3-K; size and hood TBD |
 
 "head" is the rough-opening head: lintel bearing height, plus the 2-1/2" lintel notch at doors.
 

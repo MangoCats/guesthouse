@@ -2917,7 +2917,7 @@ def _mb_leg2_s(t):
 
 # panel circuits: (ckt, load, V, breaker, protection)
 CIRCUITS = [
-    ('1-3', 'Range', '240 V', '50 A 2P', 'GFCI'),
+    ('1-3', 'Range (hardwired)', '240 V', '50 A 2P', 'GFCI'),
     ('5-7', 'Water heater (hardwired)', '240 V', '30 A 2P', 'disc., WH room'),
     ('9-11', 'Dryer', '240 V', '30 A 2P', 'GFCI'),
     ('13-15', 'ODU-1 (bedroom)', '240 V', 'per maker', 'disc.'),

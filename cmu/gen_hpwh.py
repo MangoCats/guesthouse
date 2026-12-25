@@ -113,7 +113,8 @@ def _west(m, r):
     box = lambda c, w, h, t: (det.rect(c - w / 2, 0, c + w / 2, h, fill='#fff', stroke='#555', sw=0.9),
                               det.text((c, h / 2), t, 8, anchor='middle', fill='#555'))
     box(d.KIT_REF_S, F['w'], F['h'], 'REF')
-    box(d.KIT_RANGE_S, R['w'], 36, 'RANGE')
+    box(d.KIT_RANGE_S, R['w'], R['h'], 'RANGE')
+    box(d.KIT_SST_S, d.SST['w'], d.SST['h'], 'TABLE')
     rv = next(x for x in m.openings if x.id == 'RANGE-VENT')
     vy, vz = sum(m.op_s['RANGE-VENT']) / 2, m.pen_z(rv)
     circ = lambda x, z, q, **k: det.poly([(x + q * math.cos(math.pi * i / 16), z + q * math.sin(math.pi * i / 16))
