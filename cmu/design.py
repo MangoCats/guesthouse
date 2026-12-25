@@ -824,7 +824,7 @@ WATER = dict(H=(0.875, 1.0), R=(0.625, 1.0), C=(0.875, 0.5))
 WATER_OD = {k: a + 2 * b for k, (a, b) in WATER.items()}
 WATER_CHASE = (7.0, 3.5)               # the kitchen H + C drop: along W, off the wall
 WATER_CHASE_S = KIT_REF_S + 16.5       # its S side: just N of the refrigerator
-# Overhead shower pipe (Dec 24, owner): a 3" metal tube, plan E-W (square to the
+# Overhead shower pipe (Dec 24, owner): a 3" 304 stainless tube, plan E-W (square to the
 # NE block wall) from the bath / bedroom wall to NE, centred z AFF, mid-course
 # 12 (raised 8" with its head, Dec 25, owner).  It carries the mixed line to a straight-down showerhead (centre x,
 # diameter), midway between the pipe's ends, and the H + C to the outdoor
@@ -837,6 +837,13 @@ XSHOWER_HEAD_Z = 80.0                  # top of the outdoor head: it did not ris
 SHOWER_PIPE = dict(y=83.25, z=92.0, od=3.0, id=2.76, head=(234.7, 10.0), pex=0.625,
                    inside=dict(E=dict(M=(0.0, -0.5, 0.5), H=(-0.6, 0.8, 0.0), C=(0.6, 0.8, 0.0)),
                                W=dict(H=(-0.45, 0.2, 0.5), C=(0.6, 0.8, 0.0))))
+# LED channel on the overhead pipe (Dec 25, owner): a strip on its N shoulder, aimed at the corner
+# of the shower's N wall and the ceiling (gen_sheets.shower_strip).  Nobody is meant to hang from
+# the pipe, but someone may: pipe and channel have to survive it.  So the tube and the channel are
+# both 304 stainless, the channel (inside width, leg, 14 ga) stitch-welded on (weld, spacing) before
+# the water lines go in; no screws.  x: clear of both walls (the E one is slanted); w_ft: the most
+# the strip may draw, stainless being a poor heat sink
+SHOWER_LED = dict(x=(208.7, 259.7), inside=0.5, leg=0.5, t=0.078, w_ft=4.0, volts=24, stitch=(0.5, 6.0))
 # Master bath sink (Dec 24, owner): Miuara 22" x 15" vitreous china pedestal
 # sink, from the maker's dimensioned photo.  Printed there: 22 x 15 x 33-1/4
 # (basin 6-1/2 over a 26-3/4 pedestal), 1-3/8" faucet hole, 1-5/8" drain,

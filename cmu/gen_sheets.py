@@ -2754,6 +2754,36 @@ def shower_piping(m: Model):
     return dict(tp=tp, ext=out, yc=yc)
 
 
+def shower_strip(m: Model):
+    """The LED channel on the overhead pipe (design.SHOWER_LED): ang = its aim over the horizontal,
+    from the pipe's centre to the corner of the shower's N wall and the ceiling; corner = (y, z);
+    face = (y, z) of the middle of the strip's face; dist = from there to the corner; gap = under
+    the edges of its flat back on the round pipe; w = outside width; box(n0, n1, a, b) = a
+    rectangle n0..n1 off the pipe's centre along the aim, a..b across it, as (y, z) points."""
+    pp, f = d.SHOWER_PIPE, d.SHOWER_LED
+    r, w = pp['od'] / 2, f['inside'] + 2 * f['t']
+    yn = MB_FACE_Y
+    zc = m.tie_top((sum(f['x']) / 2, yn))
+    dy, dz = yn - pp['y'], zc - pp['z']
+    ang = math.atan2(dz, dy)
+    c, s = math.cos(ang), math.sin(ang)
+    at = lambda n, a: (pp['y'] + n * c - a * s, pp['z'] + n * s + a * c)
+    n = r + f['t'] + f['leg']
+    L = f['x'][1] - f['x'][0]
+    return dict(ang=math.degrees(ang), corner=(yn, zc), face=at(n, 0), dist=math.hypot(dy, dz) - n, r=r, w=w,
+                gap=r - math.sqrt(r * r - w * w / 4), L=L, watts=L / 12 * f['w_ft'],
+                box=lambda n0, n1, a, b: [at(n0, a), at(n1, a), at(n1, b), at(n0, b)])
+
+
+def strip_channel(det, q, st):
+    """The LED channel's section on det: q((y, z)) = its drawing point."""
+    f, r, h = d.SHOWER_LED, st['r'], st['w'] / 2
+    n1 = r + f['t'] + f['leg']
+    det.poly([q(p) for p in st['box'](r + f['t'], n1, -h + f['t'], h - f['t'])], fill='#ffd257', stroke='none')
+    for part in ((r - st['gap'] / 2, r + f['t'], -h, h), (r, n1, -h, -h + f['t']), (r, n1, h - f['t'], h)):
+        det.poly([q(p) for p in st['box'](*part)], fill='#555', stroke='#222', sw=0.4)
+
+
 def spout_point():
     """(t, plan point) of the catch box outlet on the bath face of P-MB-N
     leg 2, in line with the middle of the trench: water runs down the tile
@@ -2774,7 +2804,7 @@ def drain_cups(m: Model):
 
 
 def write_shower_piping(m: Model, doc, sheet_of):
-    f = shower_piping(m)
+    f, st = shower_piping(m), shower_strip(m)
     pp = d.SHOWER_PIPE
     lt0, lt1 = barn_leaf()
     a0, a1, az0, az1 = XS_ACCESS
@@ -2787,7 +2817,7 @@ def write_shower_piping(m: Model, doc, sheet_of):
             f'{XS_Z["C"]:g}" AFF, tagged, behind an 8" x 12" flush access door in the '
             f'{fin(lt0 - bed0)} of bedroom wall the open barn door leaves bare.',
             'Keep closed when not in use: an open outdoor mixer can cross hot and cold.',
-            'Foam stops at the door head; trim it at crossings.']),
+            'Foam stops at the door head.']),
         ('FREEZE DRAIN-DOWN', [
             'Close both valves, open the outdoor controls, then both drain ports: under 1 cup '
             'each, into the catch box. High point at the pipe\'s frame-wall end: lines fall '
@@ -2801,16 +2831,15 @@ def write_shower_piping(m: Model, doc, sheet_of):
             'FBC-P 802.1.3, 802.3.1 (2023 text; verify 9th Ed.). Plumber / AHJ to accept the '
             'shower as receptor.']),
         ('OVERHEAD PIPE', [
-            f'{pp["od"]:g}" metal tube, centre {fmt_fi(pp["z"])} AFF, square to the block wall. '
-            'EOR: tube, ends, about 300 lb hanging load; 4" sleeve, 4-3/4" from the notch '
+            f'{pp["od"]:g}" 304 stainless tube, centre {fmt_fi(pp["z"])} AFF. EOR: tube and ends survive a person '
+            'hanging (misuse): 300 lb, more if swinging. 4" sleeve, 4-3/4" from the notch '
             'corner, cast in the tie beam (S-302).'
             ' No joints inside. Foam: detail 6.']),
         ('OUTDOOR RUN', [
             'On the stucco, 45 deg down, then plumb to the controls: copper or stainless (no PEX in '
             'sunlight), foam (hot R-3, cold 3/8") in a UV jacket, standoff clamps. Seal and slope the sleeve. '
             'Backflow protection on the outdoor and hand showers.']),
-        ('RELATED', ['P-101 plan, A-401 bars, A-501 floor. Studs assumed: keep the access '
-                     'and pipe bays clear.'])])
+        ('RELATED', ['P-101, A-401, A-501. Studs assumed: keep the access and pipe bays clear.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     ceil = lambda t: m.tie_top(add(d.MB_CORNER, d._L2U, t))
     WOOD = dict(fill='#f3e3c3', stroke='#8e5a2b', sw=0.7)
@@ -2996,6 +3025,9 @@ def write_shower_piping(m: Model, doc, sheet_of):
     z, r_ = pp['z'], pp['od'] / 2
     d4.rect(bx0 - fx, z - 2, bx1 - fx, z + 2, fill='#fff', stroke='#000', sw=0.8)
     d4.rect(0, z - r_, xb - fx, z + r_, fill='#fff', stroke='#000', sw=1.4)
+    lx0, lx1 = (q - fx for q in d.SHOWER_LED['x'])          # the LED channel's top edge, over the tube
+    ztop = max(p[1] for p in st['box'](st['r'], st['r'] + d.SHOWER_LED['t'] + d.SHOWER_LED['leg'], -st['w'] / 2, st['w'] / 2))
+    d4.rect(lx0, z + r_, lx1, ztop, fill='#ffd257', stroke='#7a5200', sw=0.8)
     hx, dia = pp['head']
     xo = -3.0
     xw = xb - fx + 3.2
@@ -3009,7 +3041,8 @@ def write_shower_piping(m: Model, doc, sheet_of):
     d4.dim((hx - fx, 0), (xb - fx, 0), (0, -8), fin(xb - hx))
     xl = wx - fx + 12
     for p, zz, ls in (((xw + 1.6, z - 6), 62, ['bath / bedroom wall:', 'solid blocking at the', 'pipe (EOR)']),
-                      ((hx - fx + 8, z + r_), 100, ['3" tube: hot, cold,', 'mixed inside (6)'])):
+                      ((hx - fx + 8, z + r_ - 0.6), 100, ['3" tube: hot, cold,', 'mixed inside (6)']),
+                      ((lx1 - 5, z + r_ + 0.5), 82, ['LED channel on its', 'N shoulder (6)'])):
         d4.leader(p, (xl, zz), ls[0])
         for i, s in enumerate(ls[1:], 1):
             d4.text((xl + 0.5, zz - 0.6 - 5.0 * i), s, 8, fill='#333')
@@ -3076,6 +3109,8 @@ def write_shower_piping(m: Model, doc, sheet_of):
             ring(x0 + x, z_, pp['pex'] / 2, fill=COL[k_], stroke='none')
         for i, s in enumerate(ls):
             d6.text((x0, -1.95 - 0.46 * i), s, 8, anchor='middle', weight='bold')
+        strip_channel(d6, lambda p, x_=x0: (x_ - (p[0] - pp['y']), p[1] - pp['z']), st)       # N at left
+    d6.text((-1.5, 2.0), f'LED channel, aimed {st["ang"]:.0f} deg up to the N', 8, fill='#7a5200')
     for i, s in enumerate(('R-3: 1/2" foam, 1-5/8" outside.', 'Only one foamed line fits; the', 'others are bare. Hot branch: R-6',
                            'in the wall, R-3 outdoors.')):
         d6.text((-1.5, -3.55 - 0.46 * i), s, 8, fill='#333')
@@ -3094,8 +3129,16 @@ def write_shower_piping(m: Model, doc, sheet_of):
               '5  CATCH BOX DRAIN', '1:12 on ANSI C (1" = 1\'-0"); looking N', align='top')
     place_det(sh, d4, fitz.Rect(rx, ym + 6 * U, dr.x1 - 8 * U, dr.y1 - 8 * U),
               '4  SECTION ALONG THE OVERHEAD PIPE, LOOKING N', '1:24 on ANSI C (1/2" = 1\'-0")', align='top')
-    place_det(sh, d6, fitz.Rect(dr.x1 - 190, dr.y0 + 340, dr.x1 - 8, dr.y0 + 610),
+    place_det(sh, d6, fitz.Rect(dr.x1 - 190, dr.y0 + 322, dr.x1 - 8, dr.y0 + 592),
               '6  INSIDE THE 3" TUBE', '1:3 on ANSI C, looking E', align='top', title_x=dr.x1 - 204)
+    led = d.SHOWER_LED
+    rest = notes_block(pen, fitz.Rect(dr.x1 - 141 * U, dr.y1 - 205 * U, dr.x1 - 3 * U, dr.y1 - 94 * U), [
+        ('LED CHANNEL', [
+            f'304 stainless U, 14 ga, {fin(led["inside"])} x {fin(led["leg"])} inside, {fmt_fi(st["L"])} long, edges rounded. '
+            f'Shop-weld it on, {fin(led["stitch"][0])} every {fin(led["stitch"][1])} each side, before the lines go in; or '
+            'epoxy it full length. No screws: water lines inside.',
+            'Silicone its edges. Strip: E-102.'])])
+    assert not rest, rest
     overflow_box(pen, sh, fitz.Rect(lx + 4 * U, dr.y1 - 119 * U, lx + 204 * U, dr.y1 - 4 * U))
     return sh
 
@@ -4749,6 +4792,12 @@ def write_lighting(m: Model, doc, sheet_of):
         c = strip_pts(m, ra[1], ra[2 + ea], STRIP_OFF.get(na, 4.0), STRIP_SIDE.get(na, 'R'))
         v.pline([near(ra, ea), c, near(rb, eb)], stroke='#e0a000', sw=5.0,
                 extra='stroke-linecap="butt" stroke-linejoin="miter"')
+    st = shower_strip(m)                         # strip k, on the overhead shower pipe
+    pts = [(x, st['face'][0]) for x in d.SHOWER_LED['x']]
+    v.pline(pts, stroke='#e0a000', sw=5.0, extra='stroke-linecap="butt"')
+    lines.append(pts)
+    callout(v, (d.SHOWER_LED['x'][1] - 7, st['face'][0]), (284, 87), 'k: strip on the shower\npipe, aimed up at the\nN wall corner (P-103)',
+            '#7a5200', 'start')
     for pts in lines:
         v.pline(pts, stroke='#7a5200', sw=1.0, extra='stroke-dasharray="6 3"')
     for name, wall, s0, s1, zf in runs:
@@ -4768,6 +4817,9 @@ def write_lighting(m: Model, doc, sheet_of):
     rows = [(n_, fmt_fi(L_), f'{fmt_fi(z0)} - {fmt_fi(z1)}',
              f'{fmt_fi(z0 + below.get(n_, STRIP_DROP))} - {fmt_fi(z1 + below.get(n_, STRIP_DROP))}')
             for n_, L_, z0, z1 in rows]
+    i = next(i for i, r in enumerate(rows) if r[0] > 'k')
+    rows.insert(i, ('k: shower pipe (N, up)', fmt_fi(st['L']), fmt_fi(st['face'][1]),
+                    fmt_fi(m.tie_top((235, st['face'][0])))))
     env = d.INSUL_T + d.STUCCO_T
     walls = [(where(m, spec, 1), tag) for spec, tag in WALL_LIGHTS] + \
             [((m.pt('N', 144 - d.N_X0 - 10, -env - 1), (0, 1)), 'Xd'),
@@ -4817,7 +4869,7 @@ def write_lighting(m: Model, doc, sheet_of):
         callout(v, mid, q, txt, '#7a5200', 'start')
     sh = new_sheet(doc, fields('E-102', sheet_of, 'ELECTRICAL: LIGHTING',
                                'LED cove strips, fixtures, switching'), notes=[
-        ('LEGEND', ['Gold band: LED up-light strip in a cove ledge. Half-round: L wall '
+        ('LEGEND', ['Gold band: LED strip, up-light unless noted. Half-round: L wall '
                     'light (sconce), W wet-rated; rectangle: V vanity / X exterior. The '
                     'letter after it is its switch: $a .. $q ($3 = 3-way). $f $n $p $q '
                     'switch split receptacles (E-101). HW: low-voltage keypad for the '
@@ -4827,7 +4879,6 @@ def write_lighting(m: Model, doc, sheet_of):
             'No ceiling lights: no boxes in the SIP panels. Every fixture is on an '
             'interior FRAME wall, except the code-required exterior door lights Xd / Xg '
             '(on the CMU, mounting block through the foam / stucco).',
-            'No pendant; Lc replaced by strip a. '
             'Master bath: Lj on the bath wall + Wk (wet-rated, high) on the shower\'s '
             'N wall; the lav is on the CMU pier, so any mirror light there is plug-in '
             '/ owner option. Closet: strip l. Half bath: vanity light Vi ($i) + strip m ($m). Laundry: '
@@ -4841,18 +4892,21 @@ def write_lighting(m: Model, doc, sheet_of):
             'corner; e: the bedroom face of P-LV-BR + the bedroom E-wall ERV cove '
             f'({fin(ERV_COVE_D)} x {fin(ERV_COVE_H)}, 5" supply, M-101); m: the half bath '
             'face of P-KIT-S (J2-J3 cable, E-103). All up-facing (except l), 1\'-0" '
-            f'below the ceiling, following the 2:12 roof, in an aluminum channel on a '
-            f'{fin(LEDGE)} ledge or a cove box.',
+            f'below the ceiling, following the 2:12 roof, in aluminum channel on '
+            'ledges or coves.',
             'The kitchen strip sits on the front edge of the water heater exhaust cove '
-            f'({fin(d.WH_COVE_W)} x {fin(d.WH_COVE_H)}, M-103), over the range vent; grille in its front. The living cove box on '
+            f'({fin(d.WH_COVE_W)} x {fin(d.WH_COVE_H)}, M-103). The living cove box on '
             'P-LV-BR and the kitchen cove on P-KIT-S (W to P-HALL-E) house the line '
             'sets (M-102); the kitchen W and P-KIT-S coves also carry the water lines '
             '(P-101). Strips cross over the door heads.',
+            f'k: on the shower pipe (P-103), on $k with Wk. WET-location listed, frosted silicone jacket, '
+            f'{d.SHOWER_LED["volts"]} V DC (30 at most here, NEC 411), {d.SHOWER_LED["w_ft"]:g} W/ft at most. Class 2 driver '
+            'by l\'s in the closet; cable sealed into the E wall.',
             '24 V strips, CRI 90+, 2700-3000 K; drivers accessible in the coves / '
             'closet; driver-matched dimmers.']),
         ('REQUIRED', [
             'A wall-switched lighting outlet in every habitable room, bath, and at '
-            'each exterior door (NEC 210.70, FBC-R R303.8). Shower light listed for wet locations (410.10(D)); '
+            'each exterior door (NEC 210.70, FBC-R R303.8). Shower lights listed for wet locations (410.10(D)); '
             'closet strip l: enclosed (diffused) channel, >= 6" from the storage space '
             '(410.16(C)(2)). Circuits 20 + 22 (E-101), AFCI.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
@@ -4925,5 +4979,36 @@ def write_lighting(m: Model, doc, sheet_of):
     place_det(sh, dc, fitz.Rect(dr.x1 - 135 * U, dr.y1 - band - 84 * U, dr.x1 - g,
                                 dr.y1 - band - 2 * U), 'CLOSET LEDGE', '1:16 on ANSI C')
     overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.76, dr.y0 + g, dr.x1 - g,
-                                    dr.y0 + dr.height * 0.375))
+                                    dr.y0 + dr.height * 0.43))
+    # strip k: across the shower pipe, looking E (N at left)
+    ds = Det(16, Q=10)
+    ds.tick = 0.9
+    pp, (yc, zc) = d.SHOWER_PIPE, st['corner']
+    q = lambda p: (pp['y'] - p[0], p[1])
+    ZB = 84.0
+    ceil = lambda y: m.tie_top((235, y))
+    ds.poly([q(p) for p in ((yc, ZB), (yc + d.T6, ZB), (yc + d.T6, ceil(yc + d.T6)), (yc, zc))],
+            fill='#f3e3c3', stroke='#8e5a2b', sw=0.8)
+    ds.line([q((y, ceil(y))) for y in (yc + d.T6, pp['y'] - 8)], sw=1.4)
+    for da in (-40, -20, 0, 20, 40):                       # rays, to the wall or the ceiling
+        a = math.radians(st['ang'] + da)
+        y0, z0 = st['face']
+        kw = (yc - y0) / math.cos(a) if math.cos(a) > 1e-6 else 1e9
+        slope = (zc - ceil(y0)) / (yc - y0)
+        kc = (ceil(y0) - z0) / (math.sin(a) - slope * math.cos(a)) if math.sin(a) > slope * math.cos(a) else 1e9
+        k_ = min(kw, kc)
+        ds.line([q((y0, z0)), q((y0 + k_ * math.cos(a), z0 + k_ * math.sin(a)))], stroke='#e0a000',
+                sw=1.2 if da == 0 else 0.7, extra='' if da == 0 else 'stroke-dasharray="4 3"')
+    ds.poly([(1.5 * math.cos(math.pi * i / 16), pp['z'] + 1.5 * math.sin(math.pi * i / 16)) for i in range(32)],
+            fill='#dfe3e8', stroke='#000', sw=1.0)
+    ds.rect(-0.5, pp['z'] - 3.0, 0.5, pp['z'] - 1.5, fill='#555', stroke='none')
+    ds.rect(-pp['head'][1] / 2, pp['z'] - 3.8, pp['head'][1] / 2, pp['z'] - 3.0, fill='#555', stroke='none')
+    strip_channel(ds, q, st)
+    ds.dim((q((yc, ZB))[0], ZB), (0, ZB), (0, -2.5), fin(yc - pp['y']))
+    ds.text((-20.5, pp['z'] - 0.4), f'{st["ang"]:.0f} deg up,', 7.5, fill='#7a5200')
+    ds.text((-20.5, pp['z'] - 3.0), f'{fmt_fi(round(st["dist"]))} to the', 7.5, fill='#7a5200')
+    ds.text((-20.5, pp['z'] - 5.6), 'corner', 7.5, fill='#7a5200')
+    ds.text((q((yc, 0))[0] - d.T6 / 2, 95), 'N WALL', 7.5, anchor='middle', rot=90, fill='#555')
+    place_det(sh, ds, fitz.Rect(dr.x1 - 122 * U, dr.y0 + 354 * U, dr.x1 - 3 * U, dr.y0 + 508 * U),
+              'SHOWER STRIP k', '1:16 on ANSI C, looking E', align='top', halign='left')
     return sh

@@ -290,14 +290,17 @@ Updated 2026-12-25. Grouped by trade; each item names the sheet that carries it.
   pedestal's 4-1/2" channel.
 - The sink's supply lines cross the 3" building drain under the slab: plumber
   to set the depths.
-- Overhead shower pipe (P-101, P-103, A-401): 3" stainless or powder-coated tube at
+- Overhead shower pipe (P-101, P-103, A-401): 3" 304 stainless tube at
   7'-8" AFF (raised 8" with its head, owner, 2026-12-25), 4'-5-5/8" long, head midway; the head's
   underside is at 7'-4" (6'-8" before).
-  EOR: design it and both ends for about 300 lb (someone will hang from it): solid blocking in the
+  It is not meant for hanging, but someone may, and it has to survive that (owner, 2026-12-25).
+  EOR: design it and both ends for about 300 lb, more if they swing: solid blocking in the
   frame wall; at NE a 4" sleeve cast in the tie beam, 4-3/4" (centre) from the notch's inside
   corner and 3/4" clear of the notch N wall's stucco. NE's last half block in course 12 is left
   out and the beam steps down to 7'-4" there (`BEAM_DROPS`); the beam's bars do not move and pass
   4-3/4" over the sleeve, 2" of concrete is under it (S-302, question 15 on S-001).
+  An LED strip in a stainless channel on its N shoulder lights the N wall's ceiling corner
+  (E-102, P-103; notes/electrical.md, "LED strip on the shower pipe").
   Framer: the cold trunk crosses that stud bay at 7'-11", 1/2" over the tube, so the pipe's 2x10
   stays on the bath side of it. The barn door's track (A-104, `BARN`) is on the bedroom side,
   its centre 7'-2 1/8" AFF: the hot and cold cross the studs below its lags (6'-10", 6'-2") and

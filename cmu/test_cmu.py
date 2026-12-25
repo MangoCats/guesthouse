@@ -3179,6 +3179,34 @@ def test_overhead_shower_pipe():
     assert ht < design.MB_DOOR[0] - 6 and all(ht < a - 1 or ht > b + 1 for a, b in gs.MB2_STUDS)
 
 
+def test_shower_led_channel():
+    """Owner, Dec 25: an LED strip on the overhead pipe lights the corner of the shower's N wall and
+    the ceiling.  Nobody is meant to hang from the pipe, but pipe and channel have to survive it."""
+    import gen_sheets as gs
+    m, pp, f = Model(design), design.SHOWER_PIPE, design.SHOWER_LED
+    st = gs.shower_strip(m)
+    # the aim: a line from the pipe's centre through the strip's face ends in the corner
+    (yf, zf), (yc, zc), a = st['face'], st['corner'], math.radians(st['ang'])
+    assert yc == gs.MB_FACE_Y and zc == pytest.approx(m.tie_top((234.2, yc))) and 40 < st['ang'] < 50
+    assert (yf + st['dist'] * math.cos(a), zf + st['dist'] * math.sin(a)) == pytest.approx((yc, zc))
+    # under 8' and in the spray: wet location, 30 V DC at most; stainless is a poor heat sink
+    assert zf < 96 and f['volts'] <= 30 and f['w_ft'] <= 4 and st['watts'] == pytest.approx(17)
+    # clear of both walls; the E one is slanted, so the channel's N edge is the nearest to it
+    xa, xb = gs.gf.pipe_ends(m)
+    yn = max(p[0] for p in st['box'](st['r'], st['r'] + f['t'] + f['leg'], -st['w'] / 2, st['w'] / 2))
+    x_wall = min(xb, xb + (yn - pp['y']) * design._L2U[0] / design._L2U[1])
+    assert f['x'][0] - xa >= 0.75 and x_wall - f['x'][1] >= 0.75
+    # someone hangs from it: 300 lb still on the tube (three times that if they swing), one hand
+    # (150 lb on 3.5") pulling a leg of the channel sideways or one weld off; 304: 30 ksi yield
+    I = math.pi / 64 * (pp['od'] ** 4 - pp['id'] ** 4)
+    assert 3 * 300 * (xb - xa) / 4 / (I / (pp['od'] / 2)) < 30000 * 0.66
+    assert 150 * f['leg'] / (3.5 * f['t'] ** 2 / 6) < 30000 * 0.75
+    assert 150 / (f['stitch'][0] * f['t'] * 0.707) < 30000 * 0.4
+    e102, p103 = _set_text('E-102'), _set_text('P-103')
+    assert all(s in e102 for s in ('k: shower pipe (N, up)', 'SHOWER STRIP k', 'WET-location listed', '44 deg up'))
+    assert all(s in p103 for s in ('LED CHANNEL', '304 stainless U', 'No screws', 'person hanging (misuse)'))
+
+
 def test_barn_door_track():
     """Owner, Dec 25: a stock slab on a drawn track; open, it clears the whole finished opening
     (36" x 80"); 1/2" to 1" over the floor.  Every lag of the stock track is in a stud or the

@@ -28,6 +28,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - 2026-12-24: P-HALL-E stud bays (M-102); washer receptacle 12 moved
 - Solar battery (ESS) location: outside on S2, the south wall
 - 2026-12-25: living room smoke alarm on NB
+- 2026-12-25: LED strip on the shower pipe (strip k)
 - 2026-12-25: cove in the half bath wall; receptacle 27 and J5 in it
 - 2026-12-25: receptacles and switches moved off clashes
 - History (superseded): Office smoke alarm closer to the door?
@@ -587,3 +588,38 @@ corner (stud faces 11-1/8" and 25-5/8" from the opening). No stud of the bearing
 - **ERV boost timers (2026-12-25):** under $i $m in the same bay; beside $j $k in the master bath
   (mechanical.md, "boost timers").
 - This replaces J5 and receptacle 27 at 4'-6" (2026-12-20 (31)).
+
+## 2026-12-25: LED strip on the shower pipe (strip k)
+*From: owner, 2026-12-25*
+Indirect light for the shower: a strip on the N shoulder of the overhead pipe, aimed at the corner of
+the N wall and the ceiling, 44 deg up and 2'-5" away. From inside the shower, eyes lower than about 6' above
+the floor do not see the LEDs themselves. Drawn on E-102 (plan, table, detail) and P-103 (details 4 and 6, "LED channel").
+
+**The pipe is not meant for hanging, but has to survive it** (owner), and so does the channel:
+
+| Part | Choice | Why |
+|---|---|---|
+| Pipe | 3" 304 stainless tube | Same metal as the channel: no galvanic couple in a wet place. Coated steel would rust at the first scratch under a hand. |
+| Channel | 304 stainless U, 14 ga, 1/2" x 1/2" inside, 4'-3" long, folded to order, edges rounded | Hands close on it: thin aluminum profiles would bend or cut. Almost the whole pipe is covered, so no hand is kept off it by a gap. |
+| Fixing | Shop welds, 1/2" every 6" on each side, before the water lines go in; or toughened epoxy, full length | No screws: they would go into the bay where the water lines run. |
+| Strip | Listed for WET locations, frosted silicone jacket, 24 V DC, 4 W/ft at most | Pressed in, so it can be replaced; silicone along the edges. Stainless carries heat away about a tenth as well as aluminum, so the strip stays weak: 17 W in all. Frosted: glossy tile would mirror the dots. |
+| Driver, switch | Class 2 driver beside strip l's in the closet; on $k with the wall light Wk | The bay beside the barn door has no room for a third switch and the boost timer. |
+
+Rough numbers, first pass, EOR to replace them (300 lb still, simple span, 0.12" wall assumed):
+- Tube in bending: 5.4 ksi, against 30 ksi yield. Somebody swinging or jumping on is two to three times that.
+  The ends decide, not the tube: blocking in the frame wall, sleeve in the tie beam.
+- One hand (150 lb) pulling a channel leg sideways: 21 ksi, against 30 ksi. 16 ga would be over.
+- One hand on the epoxy: about 350 psi. 3M gives about 3,900 psi in shear for DP420NS on stainless; it is
+  much weaker in peel, so the welds are the first choice.
+
+For the electrician to confirm: NEC 410.10(D) (within 3' of the shower and 8' over it, fixtures are listed for
+damp locations, or wet where water can hit them) and NEC 411 (30 V DC at most where wet contact is likely). Both were
+read in summaries, not in the code itself.
+
+Open: Wk is on the wall the strip lights. It can be dropped if the strip turns out to be enough.
+
+Sources: [a 24 V, IP67 strip listed for wet locations](https://www.superbrightleds.com/led-strips-and-bars/high-cri-led-strip-lights/5m-white-led-strip-light-lux-series-led-tape-light-high-density-high-cri-24v-ip67+color-warm~2700k)
+(an example; it draws 7.3 W/ft at full, so it would have to be dimmed or a weaker one bought),
+[3M DP420NS data](https://multimedia.3m.com/mws/media/2365922O/3M-Scotch-Weld-Epoxy-Adhesive-DP420NS-Black.pdf),
+[NIH on galvanic corrosion](https://orf.od.nih.gov/TechnicalResources/Documents/Technical%20Bulletins/26TB/Galvanic%20Corrosion%20in%20Design%20and%20Construction%20-%20June%202026%20TB_508.pdf),
+[NFPA on NEC 411](https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2022_NEC_P18_SD_SRStatements.pdf).
