@@ -79,8 +79,10 @@ flexible foam, 2-7/8" and 2-5/8" OD, 3" and 2-3/4" holes. That passes in a
 non-bearing 2x6 (60%, 3.3") but not in a single bearing stud (40%, 2.2"). Under the
 slab: closed-cell foam in a sleeve of 4". The 3" overhead shower pipe has no room for it:
 R-3 (1/2") there on one line at a time, the mixed supply to the head, then the outdoor
-hot (85, P-103 detail 6). The outdoor shower's hot branch is R-3 all the way: R-6 would
-touch the cold in the shutoff loop (1-1/4" apart). A 4" tube was looked at and not taken.
+hot (85, P-103 detail 6). The outdoor shower's hot branch (86): R-6 in the frame
+wall, R-3 outdoors in a UV jacket; its cold 1/2" foam in the wall, 3/8" outdoors. At the
+shutoffs the cold risers sit 2" behind the hot ones; the foam stops at the access door's
+head, and is trimmed where lines cross in the wall. A 4" tube was looked at and not taken.
 
 **What fitted at R-3:** insulated 3/4" PEX (R-3 required on the hot and the return)
 is about 1-7/8" OD. That is one pipe per hole even in a bearing stud, so

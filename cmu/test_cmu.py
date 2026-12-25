@@ -2872,7 +2872,8 @@ def test_hpwh_ducts():
 def test_shower_tube_contents():
     """Inside the 3" tube each side of the head: no line touches another or the
     tube; R-3 on the overhead supply to the head, on the outdoor hot past it; two
-    foamed lines would not fit; the hot's foam clears the cold in the wall loop."""
+    foamed lines would not fit.  The branch's foam (hot R-6 in the wall, R-3 outdoors)
+    clears the other line in the shutoff loop, the stud bay and on the stucco."""
     import gen_sheets as gs
     pp = design.SHOWER_PIPE
     R, p = pp['id'] / 2, pp['pex'] / 2
@@ -2885,7 +2886,17 @@ def test_shower_tube_contents():
     r = p + 0.5
     assert r * math.log(r / p) / 0.25 >= 3 and 4 * r > pp['id']
     h, c = gs.XS_LOOP['H'], gs.XS_LOOP['C']
-    assert min(abs(a - b) for a, b in zip(h, c)) >= r + p
+    rh, rc = (p + gs.XS_FOAM[k] for k in 'HC')
+    assert rh * math.log(rh / p) / 0.25 >= 6
+    dy = gs.XS_DEPTH['C'] - gs.XS_DEPTH['H']
+    assert min(math.hypot(a - b, dy) for a, b in zip(h, c)) >= rh + rc + 0.1
+    assert gs.XS_DEPTH['H'] - rh > 0 and gs.XS_DEPTH['C'] + rc < 5.5
+    assert abs(h[0] - h[1]) >= 2 * rh and h[0] - rh > gs.MB2_STUDS[1][1] and c[1] + rc < gs.MB2_STUDS[2][0]
+    assert 2 * rh + 0.125 <= 0.6 * 5.5                        # the hot's hole in the next stud
+    ext = gs.shower_piping(Model(design))['ext']
+    ro = sum(p + gs.XS_FOAM_OUT[k] for k in 'HC')
+    leg = {k: (v[-3][0] + v[-3][1]) for k, v in ext.items()}  # s + z is constant on a 45 deg run
+    assert abs(leg['C'] - leg['H']) / math.sqrt(2) >= ro + 0.2 and abs(ext['C'][0][0] - ext['H'][0][0]) >= ro
 
 
 def test_overhead_shower_pipe():
@@ -2937,7 +2948,8 @@ def test_outdoor_shower_shutoffs():
     assert all(b <= t0 or a >= t1 for a, b in gs.MB2_STUDS)
     f = gs.shower_piping(m)
     for k, pl in f['ext'].items():
-        (a, za), (b, zb), (c, zc) = pl
+        (a, za), (b, zb), (c, zc) = pl[-3:]
+        assert len(pl) == 3 or (k == 'C' and pl[0] == (a - gs.XS_JOG, za))
         assert b - a == pytest.approx(za - zb) and b > a and zb > zc and c == b
     mid = (f['ext']['H'][-1][0] + f['ext']['C'][-1][0]) / 2
     assert m.pt('NE', m.geo['NE']['L'] - mid, 0)[1] == pytest.approx(gs.plumb_points(m)[0]['xshower'][1])

@@ -1885,7 +1885,7 @@ def write_plumbing(m: Model, doc, sheet_of):
             'Hot trunk WH - kitchen - washer + HB lav - shower - MB lav; 1/2" '
             f'return (loop ~{loop_ft:.0f} ft). Pump + check at the WH, demand '
             'or timer control (FBC-EC R403.5.1.1). R-6 ON HOT + RETURN '
-            'THROUGHOUT: 1" foam (ext. shower branch R-3, P-103).']),
+            'THROUGHOUT: 1" foam (ext. shower: P-103).']),
         ('WH + FIXTURES', [
             'Electric WH (5-7, E-101): inlet shutoff, T&P to outside, expansion tank, '
             'pan; access panel A-601. Pressure-balance shower valve; hammer arrestors at '
@@ -2166,6 +2166,13 @@ def write_dwv(m: Model, doc, sheet_of):
 XS_Z = {'H': 50.0, 'C': 44.0}
 XS_ACCESS = (2.25, 10.25, 41.0, 53.0)              # access door t0, t1, z0, z1 (8 x 12)
 XS_LOOP = {'H': (4.2, 8.3), 'C': (3.0, 9.5)}       # down leg, up leg (H loop inside C's)
+# the branch's foam (86, owner): wall in the frame wall (hot R-6) and outdoors (hot R-3);
+# depth: the loop's risers off the bedroom skin, the cold behind the hot, so that they
+# clear.  No foam below the access door's head: the valves
+XS_FOAM = {'H': 1.0, 'C': 0.5}
+XS_FOAM_OUT = {'H': 0.5, 'C': 0.375}
+XS_DEPTH = {'H': 1.5, 'C': 3.5}
+XS_JOG = 0.75                                      # outdoors: the cold runs on S before its 45 deg
 XS_RUN_Z = {'H': 82.0, 'C': 74.0}                  # from the up legs S to the pipe
 MIX_RUN_Z = 78.0
 XSH_Z = 44.0                                       # outdoor controls AFF
@@ -2194,7 +2201,8 @@ def shower_piping(m: Model):
     out = {}
     for k_, y0, sg in (('H', pp['y'] + 1, -1), ('C', pp['y'] - 1, 1)):
         a, b = yc - y0, XSHOWER_S + sg * XSH_CC / 2
-        out[k_] = [(a, pp['z']), (b, pp['z'] - (b - a)), (b, XSH_Z)]      # 45 deg, then plumb
+        j = a + (XS_JOG if k_ == 'C' else 0.0)                             # 45 deg, then plumb
+        out[k_] = [(a, pp['z'])] + ([(j, pp['z'])] if j > a else []) + [(b, pp['z'] - (b - j)), (b, XSH_Z)]
     return dict(tp=tp, ext=out, yc=yc)
 
 
@@ -2230,7 +2238,8 @@ def write_shower_piping(m: Model, doc, sheet_of):
             f'Two 1/2" quarter-turn stop-and-drain valves, hot {XS_Z["H"]:g}" and cold '
             f'{XS_Z["C"]:g}" AFF, tagged, behind an 8" x 12" flush access door in the '
             f'{fin(lt0 - bed0)} of bedroom wall the open barn door leaves bare.',
-            'Keep closed when not in use: an open outdoor mixer can cross hot and cold.']),
+            'Keep closed when not in use: an open outdoor mixer can cross hot and cold.',
+            'Foam stops at the door head; trim it at crossings.']),
         ('FREEZE DRAIN-DOWN', [
             'Close both valves, open the outdoor controls, then both drain ports: under 1 cup '
             'each, into the catch box. High point at the pipe\'s frame-wall end: lines fall '
@@ -2247,12 +2256,12 @@ def write_shower_piping(m: Model, doc, sheet_of):
             f'{pp["od"]:g}" metal tube, centre {fmt_fi(pp["z"])} AFF, square to the block wall. '
             'EOR: tube, end fixings, block sleeve, about 300 lb hanging load; '
             'sleeve centre 4-3/4" from the notch corner, in one cell, no web cut.'
-            ' No pipe joints inside. Foam: detail 6.']),
+            ' No joints inside. Foam: detail 6.']),
         ('OUTDOOR RUN', [
             'On the stucco, 45 deg down, then plumb to the controls: copper or stainless (no PEX in '
-            'sunlight), insulated, UV jacket, standoff clamps. Seal the sleeve, slope it out. '
+            'sunlight), foam (hot R-3, cold 3/8") in a UV jacket, standoff clamps. Seal and slope the sleeve. '
             'Backflow protection on the outdoor and hand showers.']),
-        ('RELATED', ['P-101 plan, A-401 bars, A-501 floor. Stud layout assumed: keep the access '
+        ('RELATED', ['P-101 plan, A-401 bars, A-501 floor. Studs assumed: keep the access '
                      'and pipe bays clear.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     ceil = lambda t: m.tie_top(add(d.MB_CORNER, d._L2U, t))
@@ -2313,8 +2322,8 @@ def write_shower_piping(m: Model, doc, sheet_of):
     xr = X(bed0) + 6
     for p, z, ls in (
             ((bed0 + 1, zt['R']), 103, ['H, R (recirc), C high in the wall,', 'from the half bath wall (P-101)']),
-            ((8.3, XS_RUN_Z['H']), 88, ['hot up, S to the pipe', '(high point there)']),
-            ((9.5, XS_RUN_Z['C']), 78, ['cold up, S to the pipe']),
+            ((8.3, XS_RUN_Z['H']), 88, ['hot, R-6: up, S to the pipe', '(high point there)']),
+            ((9.5, XS_RUN_Z['C']), 78, ['cold, 1/2" foam, 2" behind', 'the hot at the shutoffs']),
             ((a0, 51.5), 60, ['8" x 12" flush access door,', 'hinged on this side']),
             ((xm, XS_Z['H']), 48, [f'HOT shutoff {XS_Z["H"]:g}" AFF']),
             ((xm, XS_Z['C']), 39, [f'COLD shutoff {XS_Z["C"]:g}" AFF']),
@@ -2341,8 +2350,12 @@ def write_shower_piping(m: Model, doc, sheet_of):
     d2.tick = 0.45
     Y = lambda t: a1 - t
     for t0, t1 in ((0.6, 2.1),):
-        d2.rect(Y(t1), az0 - 4.7, Y(t0), az1 + 2, **WOOD)
+        d2.rect(Y(t1), az0 - 4.7, Y(t0), az1 + 2.6, **WOOD)
     d2.rect(0, az0, a1 - a0, az1, fill='#fafafa', stroke='#000', sw=2.0)
+    for k_ in 'CH':                                        # foam, down to the door's head; hot in front
+        r = pp['pex'] / 2 + XS_FOAM[k_]
+        for t in XS_LOOP[k_]:
+            d2.rect(Y(t) - r, az1 + 0.2, Y(t) + r, az1 + 2.6, fill='#e9e4f2', stroke='#777', sw=0.7)
     for k_ in 'HC':
         dn, up = XS_LOOP[k_]
         z = XS_Z[k_]
@@ -2364,7 +2377,8 @@ def write_shower_piping(m: Model, doc, sheet_of):
     d2.text((a1 - a0 + 3.6, 42.0), 'the box rim', 8, fill='#333')
     d2.leader((Y(4.0), 39.6), (a1 - a0 + 3.2, 39.4), 'catch box, rim at the sill')
     d2.leader((Y(ts), XS_BOX[2] - 1.6), (a1 - a0 + 3.2, 36.6), '3/4" drain (detail 5)')
-    d2.leader((Y(1.4), az1 + 1), (a1 - a0 + 3.2, az1 + 1.2), 'corner studs, hinge side')
+    d2.leader((Y(1.4), 48.4), (a1 - a0 + 3.2, 48.6), 'corner studs, hinge side')
+    d2.leader((Y(XS_LOOP['H'][0]), az1 + 2.0), (a1 - a0 + 3.2, az1 + 1.6), 'foam: hot R-6 in front')
     d2.dim((0, az0 - 4.7), (a1 - a0, az0 - 4.7), (0, -1.9), fin(a1 - a0))
     d2.dim((0, az0), (0, az1), (-1.2, 0), fin(az1 - az0))
 
@@ -2508,8 +2522,8 @@ def write_shower_piping(m: Model, doc, sheet_of):
             ring(x0 + x, z_, pp['pex'] / 2, fill=COL[k_], stroke='none')
         for i, s in enumerate(ls):
             d6.text((x0, -1.95 - 0.46 * i), s, 8, anchor='middle', weight='bold')
-    for i, s in enumerate(('R-3: 1/2" foam, 1-5/8" outside.', 'Only one foamed line fits; the', 'others are bare. Hot branch also',
-                           'R-3 in the wall and outdoors.')):
+    for i, s in enumerate(('R-3: 1/2" foam, 1-5/8" outside.', 'Only one foamed line fits; the', 'others are bare. Hot branch: R-6',
+                           'in the wall, R-3 outdoors.')):
         d6.text((-1.5, -3.55 - 0.46 * i), s, 8, fill='#333')
 
     mid, ym = dr.x0 + dr.width * 0.55, dr.y0 + dr.height * 0.555
