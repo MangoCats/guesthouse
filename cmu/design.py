@@ -713,9 +713,6 @@ RANGE = dict(kind='range', w=23.625, d=23.625, handle=2.0, h=35.875,
                  '00591093/')
 KIT_CTR_S = KIT_REF_S + FRIDGE['w'] / 2 + FRIDGE['side']               # counter's S end, 190.5
 KIT_CTR_W, KIT_CTR_D, KIT_GAP = 30.0, 28.0, 1.0         # counter over the DW; gaps N of it (owner)
-# round table: plan E-W midway between that counter's E edge and the middle of the sofa's
-# back (W side) (Dec 25, owner); N-S as before
-KIT_TABLE = ((W_IN + INT_SKIM + KIT_CTR_D + SOFA_BACK[0]) / 2, 233.0)
 KIT_DW_S = KIT_CTR_S + KIT_CTR_W / 2
 KIT_SINK_S = KIT_CTR_S + KIT_CTR_W + KIT_GAP + KSINK['w'] / 2
 KIT_RANGE_S = KIT_SINK_S + KSINK['w'] / 2 + KIT_GAP + RANGE['w'] / 2
@@ -741,6 +738,10 @@ SHELF = dict(kind='shelving', w=60.0, d=18.0, h=96.0, post=1.0, shelf_t=1.5, z0=
              label='SHELVES', label_x=-4.8, name='chrome wire shelving, 5 shelves, 18" x 60" x 96"',
              url='https://theshelvingstore.com/products/18d-x-60w-chrome-wire-shelving-w-5-shelves')
 KIT_SHELF_S = (LAUNDRY_DOOR[1] + HB_DOOR[0]) / 2         # P-KIT-S s (centre)
+# round table (Dec 25, owner): plan E-W midway between the DW counter's E edge and the middle
+# of the sofa's back (W side); N-S midway between the W1 table's S face and the shelving's N face
+KIT_TABLE = ((W_IN + INT_SKIM + KIT_CTR_D + SOFA_BACK[0]) / 2,
+             (N_IN - INT_SKIM - SST60['d'] + KIT_Y + T6 / 2 + SHELF['d']) / 2)
 KIT_SST60_S = next(o.offset + o.width / 2 for o in OPENINGS if o.id == 'W1')      # N run s (centre)
 # Heat pump water heater (Dec 24 (79), owner; branch HPWH): GE GeoSpring 50, from
 # GE's sheet (6/25): 24" dia. x 68-1/4"; 7" clear at the sides and behind; GE's page

@@ -1225,12 +1225,12 @@ def test_kitchen_round_table_four_chairs():
     east = max(gf.Local(*gf.frame(m, ctr))(x, ctr['d'])[0] for x in (-ctr['w'] / 2, ctr['w'] / 2))
     back = sofa['at'][1] - math.cos(math.radians(sofa['face'])) * sofa['d'] / 2
     tx = t['at'][1]
-    assert t['w'] == t['d'] == 44 and t['at'][2] == 233
+    assert t['w'] == t['d'] == 44 and t['at'][2] == pytest.approx(233.3125)
     assert tx - east == pytest.approx(back - tx) and tx == pytest.approx(114.714, abs=0.001)
     ch = [f for f in fx if f['kind'] == 'chair']
     assert len(ch) == 4
     for c in ch:
-        dx, dy = c['at'][1] - tx, c['at'][2] - 233
+        dx, dy = c['at'][1] - tx, c['at'][2] - t['at'][2]
         assert math.hypot(dx, dy) == pytest.approx(22 + c['d'] / 2 - 4)
         f = (math.cos(math.radians(c['face'])), math.sin(math.radians(c['face'])))
         assert f[0] * dx + f[1] * dy == pytest.approx(-math.hypot(dx, dy))  # faces the table
@@ -2850,6 +2850,14 @@ def test_kitchen_w_wall():
     assert (t3['w'], t3['d'], t3['h'], t3['n']) == (60, 18, 96, 5) and gaps == pytest.approx((3.09375, 3.09375))
     assert gf.frame(m, t3)[0][1] == pytest.approx(design.KIT_Y + design.T6 / 2)
     assert m.tie_top(gf.frame(m, t3)[0]) - gs.STRIP_DROP - 7.5 - t3['h'] > 4
+    # the round table: N-S midway between the W1 table's S face and the shelving's N face,
+    # its four chairs round it
+    yn = gf.Local(*gf.frame(m, t2))(0, t2['d'])[1]
+    ys = gf.Local(*gf.frame(m, t3))(0, t3['d'])[1]
+    rt = next(f for f in design.FIXTURES if f['kind'] == 'table')['at']
+    ch = [f['at'] for f in design.FIXTURES if f['kind'] == 'chair']
+    assert yn - rt[2] == pytest.approx(rt[2] - ys) and rt[1] == pytest.approx(114.714, abs=0.001)
+    assert [sum(c[k] for c in ch) / 4 for k in (1, 2)] == pytest.approx(rt[1:])
     assert not [f for f in design.FIXTURES if f['kind'] == 'cab']          # it replaced the cabinet
     doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
     n = {}
