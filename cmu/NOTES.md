@@ -20,7 +20,7 @@ The notes are split by topic. Read this index first, then the one topic file a q
 | [notes/structure.md](notes/structure.md) | Real 7-5/8" block, the office east wall move, the A6 corner, Innova roof panels, first-pass steel and keep-out zones, roof panel joints. |
 | [notes/envelope.md](notes/envelope.md) | Direct-mounted windows and foam/stucco, bucks vs direct mounting, the N high wall, window types, the notch screen wall. |
 | [notes/plumbing.md](notes/plumbing.md) | Water service, supply and recirculation routing, kitchen sink, drain/waste/vent, kitchen drain outside the slab, condensate, curbless shower, step-down, sloped liner. |
-| [notes/mechanical.md](notes/mechanical.md) | ERV location and hanging, range hood, mini-split systems, line sets, ODU and head sizes, supply routing, coves, water heater ducts and sound seal. |
+| [notes/mechanical.md](notes/mechanical.md) | ERV location, hanging and ducts, range hood, mini-split systems, line sets, ODU and head sizes, supply routing, coves, water heater ducts and sound seal. |
 | [notes/electrical.md](notes/electrical.md) | Service and disconnect, receptacles and circuits, switches, lighting strips, smoke/CO alarms, data line and P-HB-E, solar battery location. |
 | [notes/interiors.md](notes/interiors.md) | Master bath toilet, king bed, W1 mahogany counter, half bath door, interior wall moves. |
 | [notes/trees.md](notes/trees.md) | Trees near the ADU: species, trunk size (dbh) and field tape distances to the property lines and the stakes. |
@@ -357,14 +357,16 @@ Updated 2026-12-25. Grouped by trade; each item names the sheet that carries it.
 - Condensate to the shower trap-primer tap: COJ plumbing acceptance (M-102,
   A-501).
 - P-HALL-E stud bays (M-102): plumber / HVAC to confirm V3 beside the washer
-  box (4-1/2" left for its 2-3/8" OD), the bare 5" S-1 duct in its 6-3/8"
+  box (4-1/2" left for its 2-3/8" OD), the bare 4" S-1 duct in its 6-3/8"
   bay, and the LS-3 / Cat 6 bores passing V3.
 
 **Mechanical**
 - Manual J / S for the three mini-splits; check LS-3 (~48 ft) against the
   maker's maximum length (M-102).
 - ERV: basis of design Panasonic FV-11ES1 (M-101); confirm or substitute,
-  and balance at commissioning.
+  and balance at commissioning. The ducts are drawn round this unit's ports; another unit
+  means a new layout. Tight spots in the closet for the HVAC contractor, and boost switches
+  in the baths still to be placed (notes/mechanical.md).
 - Range vent: 6" sleeve in block behind the range, 1" N of its centre, 9'-8" AFF, 3' from
   W3-K (A-201..A-205). Hood, fan and duct size to be chosen.
 

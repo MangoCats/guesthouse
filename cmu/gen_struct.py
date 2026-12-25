@@ -60,7 +60,7 @@ def boxes(m: Model):
     h, side 'in' | 'out', tag.  Heights are typical ones where E-101 / E-102
     give none."""
     zs = {'30': 18, '28': 18, '8': 18, '10': 18, '1-3': 8, 'K-A': 44, 'K-B': 44, 'K-C': 48,
-          '16': 18, '24': 18, '14': 44, '26': 18, '5-7': 48}
+          '16': 18, '24': gs.RECEPT_Z[gs.ERV_REC], '14': 44, '26': 18, '5-7': 48}
     out = []
     for spec, tag, kind in gs.MEP_RECEPT:
         if spec[0] not in ('run', 'ext'):

@@ -707,10 +707,11 @@ plumbing holes, and there are no air admittance valves to keep reachable.
   closet front over the door heads, then N in the wall E coves under the 5" supply duct, and
   out at 10'-4" AFF (`PLBG-VENT`). 1/4" per ft along the closet, then with the roof.
 - **V3, 1-1/2", 31 ft:** up P-HALL-E to 9'-2", over the half bath on top of its LED ledge,
-  through P-KIT-S, on top of the living cove, and down into V1 at the E corner.
+  through P-KIT-S, on top of the living cove, and down into V1 at the E corner, behind the ERV
+  supply duct. As first drawn it went through that duct; corrected the same day.
 - **Sizes (906.2):** half the drain, one size up over 40 ft. That makes V1 2". V3 may stay
   1-1/2" up to 40 ft.
-- Both fall back to the drains all the way (905.2). V3 joins V1 from above.
+- Both fall back to the drains all the way (905.2). V3 joins V1 from above, at 45°.
 
 **The outlet**
 

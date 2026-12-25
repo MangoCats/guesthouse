@@ -470,7 +470,7 @@ Example unit: Tesla Powerwall 3, 43.5" x 24" x 7.6", 291 lb installed (272.5 lb 
 "South wall" here is run S2 (bedroom / closet), parallel to the south property line.
 
 **Current best option: outside on S2, between its E corner and the ERV exhaust
-(ERV-OUT, s 117 to 123).**
+(ERV-OUT, s 121 to 127).**
 - S2 has no doors or windows. The nearest window, W2-BR, is around the corner, 6'-8"
   along E.
 - Block to mount to, and fairly close to the panel in P-LV-BR.

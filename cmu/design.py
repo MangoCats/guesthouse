@@ -355,16 +355,18 @@ OPENINGS = [
             change='new: high window'),
     Opening('HW3', 'N', 'start', 160 - N_X0, fi(2, 0), high=24, label='HW3 high',
             change='new: high window'),
-    # ERV wall penetrations: duct size and exact positions TBD
-    Opening('ERV-IN', 'E', 'end', 20, 6, kind='penetration',
-            label='ERV inlet', note='east end of bedroom closet; size TBD',
-            change='new'),
-    # exhaust: the first block centre SW of the S2 midpoint at >= 10'-0"
-    # (plan) from ERV-IN, FBC-R M1506 (s 120 of 192: 10'-2" from ERV-IN)
-    Opening('ERV-OUT', 'S2', 'center', 24 - A6_BLOCK / 2, 6, kind='penetration',
-            label='ERV exhaust', note='centred on a block, 2\'-0" SW of the S2 '
-                                      'midpoint: >= 10\'-0" from ERV-IN; size TBD',
-            change='new; moved 24" SW for the 10\' intake separation'),
+    # ERV sleeves, each centred on one block cell (owner, Dec 25: both hoods stay, the
+    # exhaust duct doubles back over the unit; M-101).  Fresh air: in line with the unit's
+    # port, course 11 (84" AFF).  Exhaust: S2 s 124, in the top course; 10'-4 1/2" from the
+    # fresh air sleeve, corner to corner (FBC-R M1506: 10'-0")
+    Opening('ERV-IN', 'E', 'end', 12 - 3, 6, kind='penetration', course=11,
+            label='ERV inlet', note='6" sleeve, east end of the bedroom closet, on a cell, in '
+                                    'line with the ERV port',
+            change='new; 11" S and one course down (Dec 25)'),
+    Opening('ERV-OUT', 'S2', 'center', 24, 6, kind='penetration',
+            label='ERV exhaust', note='6" sleeve on a cell, 2\'-0" SW of the S2 midpoint: '
+                                      '>= 10\'-0" from ERV-IN',
+            change='new; moved SW for the 10\' intake separation'),
     # appliance vents, centred behind the dryer (course 2) and the range
     # (course 10); size TBD
     # overhead shower pipe (SHOWER_PIPE): its sleeve through the NE block, in
@@ -395,12 +397,14 @@ OPENINGS = [
 # exterior block face (negative = outside).
 # --------------------------------------------------------------------------
 WALL_ITEMS = [
-    WallItem('ERV', 'S2', 'start', WALL_T + 12, 38, WALL_T, WALL_T + 15,
-             label='ERV', lbl_at=(-13.5, WALL_T + 7.5),
-             note='on closet south wall, 12" from closet east end; label in the '
+    # Panasonic FV-11ES1 (basis of design), hung flat, 28-5/8" x 20-1/2" x 10" (maker's sheet):
+    # 2'-0" or more of straight duct at all four ports (M-101)
+    WallItem('ERV', 'S2', 'start', 45, 28.625, 9.5, 30,
+             label='ERV', lbl_at=(-8.0, 19.75),
+             note='hung in the bedroom closet, 1-5/8" off S2; label in the '
                   'box\'s E part (the closet depth dimension crosses its W part); Panasonic '
-                  'FV-11ES1, 38 x 15 (basis of design), named in the M-101 notes',
-             change='new'),
+                  'FV-11ES1, 28-5/8 x 20-1/2 x 10 (basis of design), named in the M-101 notes',
+             change='new; real size, 25" SW (Dec 25)'),
     WallItem('CTR', 'N', 'start', 64 - N_X0, fi(5, 4), -14, WALL_T + 2,
              label='W1 counter 24" deep @ 42"', lbl_at=(0, -3),   # outdoors: the 60 x 24 table is inside
              change='new; follows W1'),
@@ -636,7 +640,7 @@ ROOMS = [
     Room('OFFICE', 64, 52, d_at=DIM_X_W), Room('LAUNDRY', 68, 128, d_at=DIM_X_W),
     Room('HALF BATH', 178, 128, d_at=137),
     Room('KITCHEN', 66, 236, dims='d', d_at=DIM_X_W), Room('LIVING', 256, 290, d_at=226.25, w_at=250.42), Room('BEDROOM', 309.1, 131.3, 30, d_at=DIM_30_E, w_at=DIM_30_N),
-    Room('CLOSET', 378.35, 43.64, 30, dims='d', d_at=DIM_30_E, rot=True), Room('MASTER BATH', 255, 31, dims=''), Room('WH', 24, 340, d_at=40),
+    Room('CLOSET', 369.8, 38.7, 30, dims='d', d_at=DIM_30_E, rot=True), Room('MASTER BATH', 255, 31, dims=''), Room('WH', 24, 340, d_at=40),
     Room('(ext. notch)', 172, 22),
 ]
 
@@ -976,6 +980,10 @@ FURNISHED_LABELS = {
 }
 
 # ERV hanging (Dec 25, owner): two rails between a ledger on the S2 tie beam and one on the
-# studs of P-CLO, the unit on isolators under them; nothing is fastened to the roof panels.
-# unit, rail: z AFF; at: the rails, from the unit's E end
-ERV_HANG = dict(unit=(83.5, 95.5), rail=(97.5, 101.0), at=(6.0, 32.0), past=2.0, t=1.5)
+# studs of P-CLO, the unit hung under them; nothing is fastened to the roof panels.  The doubled
+# back exhaust and the bedroom / living supply pass between the unit and the rails (M-101).
+# unit, rail: z AFF; at: the rails, from the unit's E end (the maker's hanging points, 31"
+# apart); hang: their n, 21-1/2" apart; port: n of the ports, 12-7/8" apart, door side down,
+# controls toward the closet front: OA + EA at the E end, RA + SA at the W end
+ERV_HANG = dict(unit=(78.0, 88.0), rail=(96.75, 100.25), at=(-1.1875, 29.8125), past=3.5, t=1.5,
+                hang=(9.0, 30.5), port=(13.3125, 26.1875))

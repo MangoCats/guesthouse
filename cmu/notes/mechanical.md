@@ -7,6 +7,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 ## Contents
 - ERV exhaust location (done)
 - Hanging the ERV in the closet, access panel hinged at the rear
+- 2026-12-25: ERV ducts redrawn for the real unit, exhaust doubled back
 - Range hood vent placement (2026-12-19, 2; final configuration TBD)
 - Three mini-split systems with the ODUs on the E wall
 - Refrigerant line sets inside the frame walls?
@@ -19,37 +20,95 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - 2026-12-25: water heater ducts and the panel's sound seal
 
 ## ERV exhaust location (done)
-*From: Answers to the 2026-12-19 questions*
-ERV-OUT moved to S2 s = 120, the first block-cell centre on S2 that clears
-10'-0" from ERV-IN on E (M1506). The plan distance is 10'-2 3/16". It is
-labelled on M-101.
+*From: Answers to the 2026-12-19 questions; moved 4" by the owner's redraw, 2026-12-25*
+ERV-OUT is on S2 at s = 124, 6'-4" AFF. ERV-IN is on E at s = 324, 7'-0" AFF. Both holes sit
+on a block cell. The hoods are 10'-4 9/16" apart on the ground (FBC-R M1506.3 asks 10'-0").
+Until 2026-12-25 the exhaust was at s = 120, on a web, 10'-2 3/16" away.
 
 ## Hanging the ERV in the closet, access panel hinged at the rear
 *From: Answers to the 2026-12-19 questions; support changed by the owner, 2026-12-25*
-- **Support (M-101 detail):** two 2x4 rails on edge span the 2'-4" closet, from a treated 2x4
-  ledger on the S2 tie beam to a 2x4 ledger on the studs of P-CLO, the closet front.
-  The unit hangs under the rails on threaded rods with rubber isolators. Better than
-  hanging from the roof panels:
+- **Support (M-101, HANGING THE ERV):** two 2x4 rails on edge span the 2'-4" closet, from a
+  treated 2x4 ledger on the S2 tie beam to a 2x4 ledger on the studs of P-CLO, the closet
+  front. The unit hangs under the rails on four chains, 66 lb or more each, as the maker asks.
+  Better than hanging from the roof panels:
   - The S2 ledger sits on solid concrete. The 12 mm MgO ceiling face holds screws poorly, and in the
     new panel layout only one spline crosses the unit.
   - Nothing vibrates against the roof panels, and the gap over P-CLO stays free (S-502
     detail 7).
-  - The rails can shift to suit the hanging points of the final model.
 - **Screws into S2:** 1/4" concrete screws, 1-1/2" into the beam, so they stop short of its ties.
-- **Height:** ledgers and rails 8'-1 1/2" to 8'-5" AFF, the unit 6'-11 1/2" to 7'-11 1/2". The ceiling
-  is about 8'-9" at S2 there, a little over 9' at the closet front. The unit clears a rod at
-  66" to 72" but takes the space above a top shelf at 84".
-- **Size to check:** the plan shows 38" x 15". One reseller lists the FV-11ES1 as 10" x 22-5/8" x
-  20-1/2", 51 lb ([totalhomesupply.com](https://www.totalhomesupply.com/p/panasonic-fv-11es1-intelli-balance-elite-110-temperate-climate-energy-recovery-ventilator-erv-110-cfm-adjustable-fan-merv13-filter)).
-  Not checked against the maker's data. The drawn box stays until the model is settled.
-- **Access:** a bottom panel hinged at the rear edge (S2 side) drops toward
-  the wall. The technician stands in the open closet front and sees the
-  filters and core. Check the unit's own access side (filters often slide
-  out of one end) and keep its required service clearance (typically 24"–30")
-  in front of that side. Filter changes are every 3–6 months.
-- **Other:** a receptacle within reach (E-101 circuit 24). Fit a condensate
-  drain if the chosen unit needs one (HRVs do, most ERVs do not). Duct OA
-  and EA with insulated, vapor-retarded flex or rigid duct (M-101).
+- **Height:** ledgers and rails 8'-0 3/4" to 8'-4 1/4" AFF, the unit 6'-6" to 7'-4". The 8-3/4"
+  between them is for the ducts that turn back over the unit (next section). The unit clears
+  a rod at 66" to 72", but leaves no room for a shelf over the rod there.
+- **Access:** the filter door faces down and opens behind D8, from the open closet front.
+  Filters every 2 to 3 months (maker).
+- **Other:** a receptacle within reach (E-101 circuit 24, 5'-8" AFF under the unit). The maker
+  does not give the length of the unit's cord. Duct OA and EA with insulated, vapor-retarded
+  duct (M-101).
+
+## 2026-12-25: ERV ducts redrawn for the real unit, exhaust doubled back
+*From: owner, 2026-12-25*
+**Why.** M-101 was drawn before the unit was picked. The FV-11ES1 is 28-5/8" x 20-1/2" x 10",
+51 lb, with two ports on each short end:
+- outdoor air and exhaust out on one end;
+- supply and bath exhaust on the other.
+
+The old sheet had outdoor air and exhaust out on opposite ends. The maker also asks for 2 to
+3 ft of straight duct at every port, which the old layout did not have.
+
+**What the owner chose:** keep two ordinary hoods, 10 ft apart, and bring the exhaust back over
+the unit to S2. The combined hood in one hole was the other way; it needed the City and the
+maker to accept it.
+
+**How it fits.** The unit hangs 6" lower, so the ducts that turn back pass between it and its
+rails.
+
+| Duct | Route | Length |
+|---|---|---|
+| Outdoor air, 6" | E hood, straight into the unit | 3'-1" to the wall |
+| Exhaust out, 6" | 2'-0" toward E, up, 9'-1" back over the unit along S2, down, out | 15'-7" |
+| Supply, 5" | from a tee SW of the unit, back over it, then the E-wall coves to S-2 and S-3 | 33 ft |
+| Supply, 4" | from the tee to the office, S-1 | 27 ft |
+| Bath exhaust, 6" | bedroom side of the bath wall, to the 4" branches | 19 ft |
+
+- **Through P-CLO:** both SW ducts pass just under its top plates, the bath exhaust beside D7,
+  the office supply over D7's header.
+- **Bedroom soffit:** bottom 7'-3" at the closet, rising with the ceiling to 8'-8".
+- **Bath branches:** each bath grille has its own 4" branch and damper. E-2 drops to 7'-7" and
+  goes through the shower wall under the water pipes. E-1 goes through P-HB-E over them and
+  ends in the underside of the half bath soffit.
+
+**Air** (cfm; the old split was 13 / 13 / 14)
+
+| | Office S-1 | Bedroom S-2 | Living S-3 | Each bath |
+|---|---|---|---|---|
+| All day, 40 | 10 | 20 | 10 | 20 |
+| Boost, 100 | 25 | 50 | 25 | 50 |
+
+- The bedroom is slept in with the door shut, so it gets half. Bath rates are FBC-R M1507.4. The whole
+  house needs 24 by M1507.3, or 32 with the office counted as a bedroom.
+- Dampers: D-1 office, D-2 bedroom, D-3 living, D-4 half bath, D-5 master bath.
+- Boost: a low-voltage switch or timer in each bath, two at most (maker), 14 to 24 AWG wire.
+  Not placed on E-102 yet.
+
+**Tight spots, for the HVAC contractor to check** (outside to outside, as drawn)
+
+| Between | Left |
+|---|---|
+| Outdoor air and exhaust out, side by side at the unit | 3/16" |
+| Exhaust out and the rail over it | 1/4" |
+| Bath exhaust and vent V1 | 5/16" |
+| Supply and vent V1 | 3/8" |
+| Bath exhaust and the top plates of P-CLO | 3/8" |
+
+**What it changed elsewhere**
+- The unit moved SW along S2; it is drawn at its real size. The closet label moved with it (A-101).
+- The outdoor air hole is 7'-0" up, on E (KO20). The exhaust hole is 6'-4" up, on S2 (KO21).
+- Receptacle 24 rose from 1'-6" to 5'-8" (E-101, S-302).
+- The office supply in P-HALL-E is 4", at 8'-8" (M-102). P-HB-E shows both 4" ducts (E-103).
+- Vent V3 drops to V1 behind the supply duct at the E corner (P-102; plumbing.md).
+
+**Sources** (read 2026-12-25): Panasonic's FV-11ES1 submittal sheet and installation manual
+(size, ports, straight duct, chains, hoods, boost switches, filters).
 
 ## Range hood vent placement (2026-12-19, 2; final configuration TBD)
 *From: Answers to the 2026-12-19 questions*
@@ -153,9 +212,9 @@ insulation, and a leak can't be reached.
 
 ## M-101: supply to the living area along the bedroom E wall
 *From: Answers to the 2026-12-20 questions (2)*
-The closet-wall bedroom register is gone. A **5" supply branch** leaves a
-wye at the ERV. It crosses the closet inboard of the unit, passes through
-P-CLO, and runs north along the bedroom E wall in a soffit over the W2-BR
+The closet-wall bedroom register is gone. A **5" supply branch** leaves a tee
+at the ERV (since 2026-12-25 it turns back over the unit first). It passes through
+P-CLO at the E corner and runs north along the bedroom E wall in a soffit over the W2-BR
 head (bottom 7'-6" min.). Along the way:
 - **S-2** feeds the bedroom at its **north end**, about 20" south of
   P-LV-BR.
@@ -165,15 +224,8 @@ head (bottom 7'-6" min.). Along the way:
   the living E-wall cove section (strip b on its front edge), and S-3 is in
   the cove face at the living room's **NE corner** (`ERV_S3_S`).
 
-Balancing dampers:
-- **D-1** on the office main;
-- **D-2** at the S-2 tap;
-- **D-3** on the living run.
-
-Start at about 13 / 13 / 14 cfm (office / bedroom / living) of the 40 cfm
-continuous, and set them at commissioning. Where the branch crosses the OA
-duct at the closet corner, both sit in the closet soffit, one above the
-other.
+Balancing dampers D-1 to D-5 and the 10 / 20 / 10 cfm split (it was 13 / 13 / 14): see "ERV ducts
+redrawn for the real unit".
 
 ## M-102: why the office head moved, and back over the door
 *From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*

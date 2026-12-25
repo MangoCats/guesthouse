@@ -2295,6 +2295,7 @@ VENT_PLY = 0.5            # the coves' plywood
 VENT_IN_COVE = -(11.0 - VENT_PLY - 2.375 / 2)    # centre, from the cove's top (ERV_COVE_H is 11")
 VENT_V3_OFF, VENT_V3_X = 1.3, 222.3              # off the walls; x where it crosses P-KIT-S
 VENT_LEDGE = 1.0          # V3's centre over the ledges' top
+VENT_V3_DROP = 1.25       # V3's drop to V1, off wall E: behind the bare 5" supply duct (2-1/2" off)
 
 
 def vent_routes(m: Model):
@@ -2328,14 +2329,16 @@ def vent_routes(m: Model):
     x0, xc = d.HALL_X + d.T6 / 2, VENT_V3_X
     ul = gf.part_at(lv, 1.0)[1]
     l0 = add(lv.pts[0], gf.side_normal(ul, 'L'), lv.t / 2 + off)
-    ck, j = meet((0.0, yk), (1.0, 0.0), l0, ul), meet(l0, ul, e0, ge['u'])
+    e1 = m.pt('E', 0, m.t_in + VENT_V3_DROP)
+    ck, j = meet((0.0, yk), (1.0, 0.0), l0, ul), meet(l0, ul, e1, ge['u'])
     zx = PHE_V3_Z + (xc - x0) / 12 * VENT_SLOPE['V3']
     top = lambda p: m.tie_top(gf.part_at(lv, max((p[0] - lv.pts[0][0]) * ul[0] + (p[1] - lv.pts[0][1]) * ul[1],
                                                  0.0))[0]) - STRIP_DROP + VENT_LEDGE
     t_ = (zx - top(ck)) / (d.ROOF_SLOPE * ul[1])        # level until the ledge's slope reaches it
     v3 = [(*v['V3'], PHE_LAV_ARM_Z), (*v['V3'], PHE_V3_Z), (v['V3'][0], y1, PHE_V3_Z), (x0 + 2.0, y1, PHE_V3_Z),
           (x0 + 2.0 + yh - y1, yh, PHE_V3_Z), (xc, yh, zx), (xc, yk, zx), (*ck, zx),
-          (*add(ck, ul, max(t_, 0.01)), zx), (*j, top(j)), at(sE(j))]
+          (*add(ck, ul, max(t_, 0.01)), zx), (*j, top(j)),
+          (*j, at(sE(j))[2] + VENT_E_OFF - VENT_V3_DROP), at(sE(j))]      # 45 deg into V1 from the wall side
     return dict(V1=v1, V3=v3)
 
 
@@ -2419,7 +2422,7 @@ def write_dwv(m: Model, doc, sheet_of):
              'wall; then along the closet front', C_VNT, 'start'),
             (r['vents']['V3'], (150, 196), 'V3 1-1/2" in P-HALL-E: washer\n+ HB lav, back to back (M-102)',
              C_VNT, 'start'),
-            (on('V3', 8, 0.4), (262, 236), 'V3 on the LED ledges,\nto V1 at the E corner', C_VNT, 'end'),
+            (on('V3', 8, 0.4), (262, 236), 'V3 on the LED ledges, down to V1\nat the E corner, behind the duct\n(its wrap cut back there)', C_VNT, 'end'),
             (on('V1', 4, 0.36), (368, 186), 'V1 in the E-wall coves,\nunder the supply duct', C_VNT, 'end'),
             (out, (388, 330), f'VENT OUTLET, wall E:\n{fmt_fi(vf["z"])} AFF, bird screen', C_VNT, 'start'),
             (r['sink'], (64, 250), 'kitchen sink: 2" drain, no\nvent of its own; DW via air\ngap', C_DWV, 'start'),
@@ -2900,96 +2903,149 @@ def write_shower_piping(m: Model, doc, sheet_of):
 # M-101 ERV ducting
 # ==========================================================================
 ERV_E_OFF = 5.0           # E-wall supply branch: centre off the wall finish face
-ERV_BR_N = 30.0           # its run across the closet, in from the S2 block face
 ERV_S3_END_S = d.E_S0 + 6.0     # living E-wall cove: duct end (E s)
 ERV_S3_S = d.E_S0 + 12.0  # S-3 living register in the cove face (NE corner)
 ERV_D3_N = 8.0            # D-3: this far N of the S-2 tap
 ERV_S2_FROM_TURN = 20.0   # S-2 bedroom register: S of the turn at P-LV-BR
+# Dec 25 (owner, "option 3"): both hoods stay and every port gets the maker's 2'-0" of straight
+# duct, so the exhaust leaves the unit toward E and doubles back over it.  Two levels in the
+# closet: the ports' (mid unit) and ERV_UP_Z, between the unit and its rails.
+# s, n: along S2 from the E corner, in from its block face; z AFF
+ERV_CFM = {'S-1': (10, 25), 'S-2': (20, 50), 'S-3': (10, 25), 'E-1': (20, 50), 'E-2': (20, 50)}   # continuous, boost
+ERV_STRAIGHT = 24.0       # from each port to the first elbow
+ERV_LOW_Z = sum(d.ERV_HANG['unit']) / 2
+ERV_UP_Z = 92.5
+ERV_ELL = 6.0             # a 6" elbow, centreline radius
+ERV_WRAP = {'OA': 8.0, 'EA': 8.0, 'SA5': 7.0}     # outside the insulation; the rest is bare
+ERV_EA_N = 14.5           # the exhaust's way back, along S2
+ERV_TEE = 5.4             # the supply tee, half its length
+ERV_RA_N, ERV_SA_N = 22.5, 28.5                    # past the exhaust's drop
+ERV_RA_OFF, ERV_SA_OFF = 4.85, 10.85               # off the bath / bedroom wall, bedroom side
+ERV_SA_HEAD_S = 148.5     # the office supply passes P-CLO over door 2's header
+ERV_CLO_Z = (91.2, 91.5)  # RA, SA under P-CLO's top plates
+ERV_BATH_Z = 107.0        # bedroom notch and P-HB-E: over the H pipe, under the top plates
+ERV_E2 = (241.0, 91.0)    # E-2: x, z through P-MB-N leg 1, under the C pipe
+ERV_E1_X = 219.0          # E-1: in the half bath soffit, facing down
+ERV_HB_X = 196.0          # the office supply turns S in the half bath, W of P-MB-N leg 1
+
+
+def erv_cove_z(m, s):
+    """Centre of the 5" supply in the E-wall coves at E s (under strip e / b's lid)."""
+    return m.tie_top(m.pt('E', s, m.t_in)) - STRIP_DROP - VENT_PLY - ERV_WRAP['SA5'] / 2
+
+
+def erv_ducts(m: Model):
+    """Every ERV duct, [dict(id, sys, dia, od, pts)]: pts its centreline (x, y, z AFF) from the
+    ERV out (OA: from the hood in); od over the insulation.  Square corners stand for elbows."""
+    it = next(i for i in m.items if i.id == 'ERV')
+    s0, s1 = m.item_span(it)
+    n_lo, n_hi = d.ERV_HANG['port']
+    zl, zu, t = ERV_LOW_Z, ERV_UP_Z, m.t_in
+    env = d.INSUL_T + d.STUCCO_T
+    P = lambda s, n, z: (*m.pt('S2', s, n), z)
+    ops = {o.id: o for o in m.openings}
+    ei, eo = (sum(m.op_s[k]) / 2 for k in ('ERV-IN', 'ERV-OUT'))
+    zi, zo = m.pen_z(ops['ERV-IN']), m.pen_z(ops['ERV-OUT'])
+    LE = m.geo['E']['L']                                 # E s = LE - n: the corner is square
+    ni = LE - ei
+    oa = [P(-env, ni, zi), P(t + 3.0, ni, zi), P(s0, n_lo, zl)]
+    sr = s0 - ERV_STRAIGHT - ERV_ELL                     # the exhaust's riser
+    ea = [P(s0, n_hi, zl), P(sr, n_hi, zl), P(sr, ERV_EA_N, zu), P(eo, ERV_EA_N, zu), P(eo, ERV_EA_N, zo),
+          P(eo, -env, zo)]
+    # supply: straight to a tee; 5" up and back over the unit to the E-wall coves, 4" on to the office
+    st = s1 + ERV_STRAIGHT + ERV_TEE
+    mb, clo = gf.part_by_id('P-MB-N'), gf.part_by_id('P-CLO')
+    g2 = m.geo['S2']
+    S2 = lambda p: tuple(sum((p[k] - g2['p0'][k]) * g2[a][k] for k in (0, 1)) for a in 'un')
+    e_off = t + ERV_E_OFF
+    clo_in = S2(clo.pts[0])[1] + clo.t / 2               # its bedroom face
+    zc = erv_cove_z(m, LE - clo_in)
+    ebr = [P(st, n_hi, zl), P(st, n_hi, zu), P(s0 - 5.0, n_hi, zu), P(e_off, n_hi, zc), P(e_off, clo_in, zc),
+           (*m.pt('E', ERV_S3_END_S, e_off), erv_cove_z(m, ERV_S3_END_S))]
+    # both long runs: N through P-CLO, up the bedroom side of the bath / bedroom wall, into the
+    # notch N of the master bath
+    sf = S2(mb.pts[2])[0] - mb.t / 2                     # bedroom face of leg 2
+    yf = d.MB_Y + mb.t / 2                               # N face of leg 1
+    sra, ssa = sf - ERV_RA_OFF, sf - ERV_SA_OFF
+    yra, ysa = yf + ERV_RA_OFF, yf + ERV_SA_OFF
+    at_y = lambda s, y: (y - g2['p0'][1] - s * g2['u'][1]) / g2['n'][1]
+    (zcr, zcs), zb = ERV_CLO_Z, ERV_BATH_Z
+    x2, z2 = ERV_E2
+    ra = [P(s1, n_lo, zl), P(s1 + ERV_STRAIGHT, n_lo, zl), P(s1 + 38.0, ERV_RA_N, zl + 1.5), P(sra, ERV_RA_N, zcr),
+          P(sra, clo_in + 0.6, zcr), P(sra, at_y(sra, yra), zb), (x2, yra, zb)]
+    e1 = [(x2, yra, zb), (ERV_E1_X, yra, zb), (ERV_E1_X, yra, zb - 5.0)]
+    e2 = [(x2, yra, zb), (x2, yra, z2), (x2, d.MB_Y - mb.t / 2, z2)]
+    ys1, xs1 = 99.75, d.HALL_X - d.T6 / 2                # S-1, on the office face of P-HALL-E
+    office = [P(st, n_hi, zl), P(st + 7.5, ERV_SA_N, zl + 0.5), P(st + 23.0, ERV_SA_N, zl + 1.5),
+              P(ERV_SA_HEAD_S, ERV_SA_N, zcs), P(ERV_SA_HEAD_S, clo_in + 0.6, zcs), P(ssa, clo_in + 16.0, zcs + 2.5),
+              P(ssa, at_y(ssa, ysa), zb), (d.HB_E_X - d.T6 / 2, ysa, zb), (ERV_HB_X, ysa, PHE_SA_Z),
+              (ERV_HB_X, ys1, PHE_SA_Z), (xs1, ys1, PHE_SA_Z)]
+    D = lambda id_, sys_, dia, pts, od=None: dict(id=id_, sys=sys_, dia=dia, od=od or float(dia), pts=pts)
+    return [D('OA', 'OA', 6, oa, ERV_WRAP['OA']), D('EA', 'EA', 6, ea, ERV_WRAP['EA']),
+            D('SA', 'SA', 6, [P(s1, n_hi, zl), P(st, n_hi, zl)]), D('SA5', 'SA', 5, ebr, ERV_WRAP['SA5']),
+            D('SA4', 'SA', 4, office), D('RA', 'RA', 6, ra), D('E-1', 'RA', 4, e1), D('E-2', 'RA', 4, e2)]
 
 
 def erv_routes(m: Model):
-    """Duct centrelines (plan inches): OA, EA, SA main + bedroom branch, RA,
-    passive transfer.  See cmu/notes/mechanical.md for the reasoning."""
-    mb = gf.part_by_id('P-MB-N')
-    A, B = mb.pts[2], mb.pts[3]
-    L2 = math.dist(A, B)
-    u = ((B[0] - A[0]) / L2, (B[1] - A[1]) / L2)
-    nl = (-u[1], u[0])                                  # bedroom / closet side
-    face = mb.t / 2
+    """M-101 in plan (plan inches): the ducts, registers, grilles, dampers, transfer.  See
+    cmu/notes/mechanical.md for the reasoning."""
+    ducts = {q['id']: q for q in erv_ducts(m)}
+    def flat(pts):                                       # plan view: a riser is one point
+        out = []
+        for p in pts:
+            if not out or math.dist(p[:2], out[-1]) > 0.05:
+                out.append(tuple(p[:2]))
+        return out
+    plan = {k: flat(q['pts']) for k, q in ducts.items()}
     it = next(i for i in m.items if i.id == 'ERV')
     s0, s1 = m.item_span(it)
-    nm = (it.n0 + it.n1) / 2
-    ne_end, sw_end = m.pt('S2', s0, nm), m.pt('S2', s1, nm)
-    eo = sum(m.op_s['ERV-OUT']) / 2
-    ei = sum(m.op_s['ERV-IN']) / 2
-    oa = [m.pt('E', ei, m.t_in), m.pt('E', ei, 16), ne_end]
-    ea = [add(sw_end, m.geo['S2']['u'], 4), m.pt('S2', eo, nm), m.pt('S2', eo, m.t_in)]
-    q = lambda t, dd: add(add(A, u, t), nl, face + dd)
-    # SA and RA trunks up the bedroom side of leg 2, then W along leg 1
-    sa_c, ra_c = 4.0, 11.0
-    tclo = (L2 - 20)
-    sa = [m.pt('S2', s1 + 6, 22), q(tclo, sa_c), q(-sa_c + 0.0, sa_c)]
-    y_sa, y_ra = d.MB_Y + face + sa_c, d.MB_Y + face + ra_c
-    xj_sa = sa[-1][0]
-    xh = d.HALL_X - d.T6 / 2                             # office face of P-HALL-E
-    sa = sa[:-1] + [(xj_sa, y_sa), (d.HALL_X + 6.0, y_sa), (d.HALL_X + 6.0, 99.75), (xh, 99.75)]
-    ra = [m.pt('S2', s1 + 2, 15), q(tclo + 4, ra_c), q(-ra_c, ra_c)]
-    ra = ra[:-1] + [(ra[-1][0], y_ra), (214.0, y_ra), (214.0, d.MB_Y)]
-    # Dec 20 owner: no bedroom register on the closet wall.  A second supply
-    # branch leaves the wye at the ERV, crosses the closet inboard of the
-    # unit, runs N high along the bedroom E wall (over the W2-BR head), feeds
-    # S-2 at the bedroom's N end, then passes through P-LV-BR to S-3 in the
-    # living area.  Balancing dampers D-1 office / D-2 bedroom / D-3 living.
+    # S-2 sits ERV_S2_FROM_TURN S of where the E-wall run meets the bedroom face of P-LV-BR.
+    # Dec 20 (11) owner: the run then goes straight on N along the E wall, through P-LV-BR
+    # (framed opening in the bearing wall), in the living E-wall cove (strip b on its front
+    # edge) to S-3 at the living room's NE corner.
     lv = gf.part_by_id('P-LV-BR')
     Llv = math.dist(*lv.pts)
     lu = ((lv.pts[1][0] - lv.pts[0][0]) / Llv, (lv.pts[1][1] - lv.pts[0][1]) / Llv)
-    e_off = m.t_in + ERV_E_OFF
-    wye = sa[0]
+    e_off, ge = m.t_in + ERV_E_OFF, m.geo['E']
     def meet(p0, u0, p1, u1):                          # line p0 + t u0 meets p1 + w u1
         den = u0[0] * u1[1] - u0[1] * u1[0]
         t = ((p1[0] - p0[0]) * u1[1] - (p1[1] - p0[1]) * u1[0]) / den
         return (p0[0] + u0[0] * t, p0[1] + u0[1] * t)
-    g2, ge = m.geo['S2'], m.geo['E']
-    b_s2 = m.pt('S2', s1 + 6, ERV_BR_N)                  # inboard of the unit
-    corner = meet(b_s2, g2['u'], m.pt('E', 0, e_off), ge['u'])
-    # S-2 sits ERV_S2_FROM_TURN S of where the E-wall run meets the bedroom
-    # face of P-LV-BR.  Dec 20 (11) owner: the run then goes straight on N
-    # along the E wall, through P-LV-BR (framed opening in the bearing wall),
-    # in the living E-wall cove (strip b on its front edge) to S-3 at the
-    # living room's NE corner.
     bed_face = add(lv.pts[0], gf.side_normal(lu, 'R'), lv.t / 2 + ERV_E_OFF)
     turn = meet(m.pt('E', 0, e_off), ge['u'], bed_face, lu)
-    end = m.pt('E', ERV_S3_END_S, e_off)
-    ebr = [wye, b_s2, corner, end]
     s_turn = (turn[0] - ge['p0'][0]) * ge['u'][0] + (turn[1] - ge['p0'][1]) * ge['u'][1]
     s_s2 = s_turn + ERV_S2_FROM_TURN
     s3_reg = m.pt('E', ERV_S3_S, m.t_in + ERV_COVE_D)    # in the cove's front face
-    s2_face = m.pt('E', s_s2, m.t_in)
     s2_tap = m.pt('E', s_s2, e_off)
-    n_in = ((s2_tap[0] - s2_face[0]) / ERV_E_OFF, (s2_tap[1] - s2_face[1]) / ERV_E_OFF)
+    n_in = tuple(ge['n'])
     s2_reg = add(s2_tap, n_in, ERV_COVE_D - ERV_E_OFF)  # register in the cove's front face
-    def pd(pl, f):
-        p_, h = along(pl, f)
-        return p_, (math.cos(math.radians(h)), math.sin(math.radians(h)))
-    dampers = dict(D1=pd(sa, 0.05), D2=(s2_tap, ge['u']),
-                   D3=(m.pt('E', s_s2 - ERV_D3_N, e_off), ge['u']))
-    tr = [(20.0, 103.5), (20.0, 152.5)]
-    return dict(oa=oa, ea=ea, sa=sa, ra=ra, ebr=ebr, tr=tr, s2=(s2_reg, n_in),
-                s3=(s3_reg, tuple(ge['n'])), dampers=dampers,
-                unit=(ne_end, sw_end))
+    u2 = m.geo['S2']['u']
+    x2, yra = plan['E-2'][0]
+    dampers = {'D1': (m.pt('S2', s1 + ERV_STRAIGHT + ERV_TEE + 18.0, ERV_SA_N), u2),
+               'D2': (s2_tap, ge['u']), 'D3': (m.pt('E', s_s2 - ERV_D3_N, e_off), ge['u']),
+               'D4': ((ERV_E1_X + 3.0, yra), (-1.0, 0.0)), 'D5': ((x2, d.MB_Y), (0.0, -1.0))}
+    return dict(ducts=ducts, plan=plan, ebr=plan['SA5'], tr=[(20.0, 103.5), (20.0, 152.5)],
+                s1=(plan['SA4'][-1], (-1.0, 0.0)), s2=(s2_reg, n_in), s3=(s3_reg, n_in),
+                e1=plan['E-1'][-1], e2=(plan['E-2'][-1], (0.0, -1.0)), dampers=dampers,
+                unit=(m.pt('S2', s0, (it.n0 + it.n1) / 2), m.pt('S2', s1, (it.n0 + it.n1) / 2)))
+
+
+def erv_hoods(m: Model):
+    """(OA sleeve, EA sleeve) at the block face, plan, and their distance apart."""
+    pi = m.pt('E', sum(m.op_s['ERV-IN']) / 2, 0)
+    po = m.pt('S2', sum(m.op_s['ERV-OUT']) / 2, 0)
+    return pi, po, math.dist(pi, po)
+
+
+ERV_COL = {'OA': C_OA, 'EA': C_EA, 'SA': C_SA, 'RA': C_RA}
 
 
 def write_erv(m: Model, doc, sheet_of):
     r = erv_routes(m)
-    # CLOSET between the ducts and the closet front, clear of the SA / RA runs
-    v = plan_base(m, label_at={'CLOSET': (354.9, 51.2, 30)})
+    # CLOSET in the clear floor W of the exhaust's drop
+    v = plan_base(m, label_at={'CLOSET': (*m.pt('S2', 145.5, 13.6), 30), 'BEDROOM': (352, 134, 30)})
     it = next(i for i in m.items if i.id == 'ERV')
     s0, s1 = m.item_span(it)
-    v.poly(gen_cmu.band(m, 'S2', s0, s1, it.n0, it.n1), fill='#dfe9f7', stroke='#123',
-           sw=1.4)
-    v.text(m.pt('S2', (s0 + s1) / 2, (it.n0 + it.n1) / 2), 'ERV', size=PX8 + 3,
-           weight='bold', fill='#123', dy=5,
-           rot=gen_cmu.upright(m.geo['S2']['h']))
     # bedroom E-wall ERV cove (Dec 20 (2)): plan outline, dashed
     b0, b1 = bedroom_e_span(m)
     cv = gen_cmu.band(m, 'E', b0, b1, m.t_in, m.t_in + ERV_COVE_D)
@@ -2998,20 +3054,24 @@ def write_erv(m: Model, doc, sheet_of):
     l0 = next(r_[2] for r_ in strip_runs(m) if r_[0] == 'LIVING E')
     cv = gen_cmu.band(m, 'E', l0 - 2, living_e_face_s(m), m.t_in, m.t_in + ERV_COVE_D)
     v.pline(cv + [cv[0]], stroke='#7a5200', sw=1.0, extra='stroke-dasharray="5 3"')
-    duct(v, r['oa'], 6, C_OA)
-    duct(v, r['ea'], 6, C_EA)
-    duct(v, r['sa'], 6, C_SA)
-    duct(v, r['ra'], 6, C_RA)
-    duct(v, r['ebr'], 5, C_SA)
+    lower = [k for k, q in r['ducts'].items() if k not in ('EA', 'SA5')]
+    for k in lower:
+        duct(v, r['plan'][k], r['ducts'][k]['dia'], ERV_COL[r['ducts'][k]['sys']])
+    v.poly(gen_cmu.band(m, 'S2', s0, s1, it.n0, it.n1), fill='#dfe9f7', stroke='#123', sw=1.4)
+    for k in ('EA', 'SA5'):                              # these two pass over the unit
+        duct(v, r['plan'][k], r['ducts'][k]['dia'], ERV_COL[r['ducts'][k]['sys']])
+    v.text(m.pt('S2', (s0 + s1) / 2, 20.6), 'ERV', size=PX8 + 1, weight='bold', fill='#123', dy=4,
+           rot=gen_cmu.upright(m.geo['S2']['h']), halo=True)
     # S-2 tap off the E-wall branch (4"), balancing dampers
     duct(v, [r['dampers']['D2'][0], r['s2'][0]], 4, C_SA)
+    side = {'D4': -9.0, 'D5': 0.0}
     for tag, (dp, du) in r['dampers'].items():
         nn = (-du[1], du[0])
         v.pline([add(dp, nn, -3.6), add(dp, nn, 3.6)], stroke='#000', sw=1.6)
         v.add(f'<circle cx="{v.X(dp[0]):.2f}" cy="{v.Y(dp[1]):.2f}" r="{0.9 * S:.2f}" '
               f'fill="#000"/>')
-        v.text(add(dp, nn, 8), f'{tag[0]}-{tag[1:]}', size=PX8, fill='#000', weight='bold',
-               dy=4, halo=True)
+        q = add(dp, nn, side.get(tag, 8.0)) if tag != 'D5' else (dp[0] + 10.0, dp[1] - 0.4)
+        v.text(q, f'{tag[0]}-{tag[1:]}', size=PX8, fill='#000', weight='bold', dy=4, halo=True)
     duct(v, r['tr'], 6, C_TR, dash=True)
     # terminals
     hoods = {}
@@ -3022,91 +3082,241 @@ def write_erv(m: Model, doc, sheet_of):
         nrm = tuple(-c for c in m.geo[o.run]['n'])
         register(v, p, nrm, col, '', w=9, dep=4)
         hoods[k] = add(p, nrm, 4)
-    r_s1 = (d.HALL_X - d.T6 / 2, 99.75)
-    e1, e2 = (214.0, d.MB_Y + 3.25), (214.0, d.MB_Y - 3.25)
-    register(v, r_s1, (-1, 0), C_SA, '', w=6, dep=3)
-    register(v, e1, (0, 1), C_RA, '', w=8, dep=3)
-    register(v, e2, (0, -1), C_RA, '', w=8, dep=3)
-    p, n = r['s2']
-    register(v, p, n, C_SA, '', w=8, dep=3)
-    p3, n3 = r['s3']
-    register(v, p3, n3, C_SA, '', w=8, dep=3)
+    for k, col in (('s1', C_SA), ('s2', C_SA), ('s3', C_SA), ('e2', C_RA)):
+        p, n = r[k]
+        register(v, p, n, col, '', w=6 if k == 's1' else 8, dep=3)
+    q = r['e1']                                          # E-1 faces down: a square with a cross
+    sq = [add(q, (a, b)) for a, b in ((-4, -4), (4, -4), (4, 4), (-4, 4))]
+    v.poly(sq, fill='#fff', stroke=C_RA, sw=1.4)
+    for a, b in ((0, 2), (1, 3)):
+        v.pline([sq[a], sq[b]], stroke=C_RA, sw=0.8)
     t1, t2 = (20.0, 103.5), (20.0, 152.5)
     for q, nn in ((t1, (0, -1)), ((20.0, 106.75 + 3.25), (0, 1)), ((20.0, 146.0), (0, -1)),
                   (t2, (0, 1))):
         register(v, q, nn, C_TR, '', w=10, dep=3)
     # callouts into open floor / outside the walls (plan inches)
+    P2 = lambda s, n: m.pt('S2', s, n)
+    cfm = lambda k: f'{ERV_CFM[k][0]} cfm'
+    leg2 = lambda k, f: along(r['plan'][k][-5 if k == 'SA4' else -3:][:2], f)[0]
+    (p2, n2), (p3, n3), (p1, _n1), (pe2, _n) = r['s2'], r['s3'], r['s1'], r['e2']
     for pt_, q, txt, col, anc in (
-            (along(r['oa'], 0.3)[0], (470, 150), 'OA 6" insulated\n(outdoor air in)', C_OA, 'start'),
+            (P2(30.0, 12.9), (470, 140), 'OA 6" insulated\n(outdoor air in)', C_OA, 'start'),
             (hoods['ERV-IN'], (482, 112), 'OA HOOD', C_OA, 'start'),
-            (along(r['ea'], 0.5)[0], (352, -40), 'EA 6" insulated (exhaust out)', C_EA, 'start'),
-            (hoods['ERV-OUT'], (318, -24), 'EA HOOD', C_EA, 'start'),
-            (along(r['sa'], 0.55)[0], (318, 150), 'SA 6" supply main', C_SA, 'start'),
-            (along(r['ra'], 0.62)[0], (318, 128), 'RA 6" bath exhaust', C_RA, 'start'),
+            (P2(96.0, ERV_EA_N), (384, -26), 'EA 6" insulated: out of the unit\'s E end,\nback over it, '
+             'down and out through S2', C_EA, 'start'),
+            (hoods['ERV-OUT'], (330, -26), 'EA HOOD', C_EA, 'end'),
+            (leg2('SA4', 0.72), (322, 153), 'SA 4" to the office', C_SA, 'start'),
+            (leg2('RA', 0.48), (322, 119), 'RA 6" bath exhaust', C_RA, 'start'),
             (along(r['ebr'], 0.45)[0], (470, 196), 'SA 5" in the E-wall coves\n(bedroom: strip e; living:\nstrip b; E-102)', C_SA, 'start'),
-            (add(p, n, 3), (372, 166), 'S-2 BEDROOM (N end)', C_SA, 'end'),
-            (add(p3, n3, 3), (262, 318), 'S-3 LIVING (NE corner)', C_SA, 'end'),
-            (add(r_s1, (-1, 0), 3), (70, 92), 'S-1 OFFICE', C_SA, 'end'),
-            (add(e1, (0, 1), 3), (205, 176), 'E-1 HALF BATH', C_RA, 'middle'),
-            (add(e2, (0, -1), 3), (198, 60), 'E-2 MASTER BATH', C_RA, 'end'),
+            (add(p2, n2, 3), (372, 170), f'S-2 BEDROOM (N end), {cfm("S-2")}', C_SA, 'end'),
+            (add(p3, n3, 3), (262, 318), f'S-3 LIVING (NE corner), {cfm("S-3")}', C_SA, 'end'),
+            (add(p1, (-1, 0), 3), (70, 92), f'S-1 OFFICE,\n{cfm("S-1")}', C_SA, 'end'),
+            (r['e1'], (205, 178), f'E-1 HALF BATH, {cfm("E-1")}', C_RA, 'middle'),
+            (add(pe2, (0, -1), 3), (190, 60), f'E-2 MASTER\nBATH, {cfm("E-2")}', C_RA, 'end'),
             (along(r['tr'], 0.5)[0], (64, 197), 'PASSIVE 6" transfer\n(office to kitchen)', C_TR, 'start'),
             (add(t1, (0, -1), 3), (36, 80), 'T-1', C_TR, 'start'),     # W of S-1
             (add(t2, (0, 1), 3), (64, 211), 'T-2', C_TR, 'start')):
         callout(v, pt_, q, txt, col, anc)
     # separation check, OA hood to EA hood
-    pi = m.pt('E', sum(m.op_s['ERV-IN']) / 2, 0)
-    po = m.pt('S2', sum(m.op_s['ERV-OUT']) / 2, 0)
-    sep = math.dist(pi, po)
+    pi, po, sep = erv_hoods(m)
     v.pline([pi, po], stroke='#555', sw=0.8, extra='stroke-dasharray="3 4"')
-    v.text(((pi[0] + po[0]) / 2 + 26, (pi[1] + po[1]) / 2 - 18), f'{fmt_fi(sep)} OA-EA',
-           size=PX8, fill='#555', rot=gen_cmu.upright(math.degrees(
-               math.atan2(po[1] - pi[1], po[0] - pi[0]))))
+    q = m.pt('S2', 62.0, -13.0)
+    v.text(q, f'{fmt_fi(sep)} OA-EA', size=PX8, fill='#555', rot=gen_cmu.upright(math.degrees(
+        math.atan2(po[1] - pi[1], po[0] - pi[0]))))
+    boost = lambda *ks: ' / '.join(str(ERV_CFM[k][1]) for k in ks)
+    hbe_b = fmt_fi(ERV_BATH_Z - 3.0)
     sh = new_sheet(doc, fields('M-101', sheet_of, 'MECHANICAL: ERV DUCTING',
                                'Supply, bath exhaust, outdoor air, transfer'), notes=[
         ('LEGEND', ['Green OA outdoor air in; brown EA exhaust out; blue SA supply; red '
                     'RA bath exhaust; purple dashed passive transfer. S-# supply, E-# '
                     'exhaust, T-# transfer grille; D-# balancing damper.']),
         ('AIRFLOW', [
-            'Continuous 40 cfm: E-1 + E-2 20 cfm each (FBC-R M1507.4). Whole house by '
-            f'the formula in M1507.3: {vent_cfm(m, 1):.0f} cfm, {vent_cfm(m, 2):.0f} with the office counted as a '
-            'bedroom (C-101 septic does). Supply split by dampers D-1 office (S-1), D-2 '
-            'bedroom (S-2), D-3 living (S-3): ~13 / 13 / 14 cfm, set at '
-            'commissioning. Boost 100 cfm on bath switches / timer.']),
+            f'Continuous 40 cfm: S-1 office {ERV_CFM["S-1"][0]}, S-2 bedroom {ERV_CFM["S-2"][0]}, S-3 living '
+            f'{ERV_CFM["S-3"][0]}; E-1, E-2 {ERV_CFM["E-1"][0]} each (FBC-R M1507.4). Whole house by '
+            f'M1507.3: {vent_cfm(m, 1):.0f} cfm, {vent_cfm(m, 2):.0f} with the office as a bedroom (C-101 septic).',
+            f'Boost 100 cfm: S {boost("S-1", "S-2", "S-3")}, E {boost("E-1", "E-2")}, by a low-voltage switch '
+            'or timer in each bath (two at most).',
+            'D-1 office, D-2 bedroom, D-3 living; D-4 half bath, D-5 master bath, behind their grilles. '
+            'Set at start-up.']),
+        ('DUCTS', [
+            'OA, EA 6", insulated, ~8" over the jacket. RA 6", then 4" to each bath. '
+            'SA 6" at the unit, then 5" to the coves (1" wrap), 4" to the office. Smooth metal, joints sealed.',
+            'At each port: 6" of flexible duct, then straight to 2\'-0" from the unit before the '
+            'first elbow (maker: 2 to 3 ft).']),
         ('ROUTING', [
-            'Ducts high in plywood soffits (bottom >= 7\'-6" AFF); no roof-panel '
-            'penetrations. E-1 / E-2: one boot through the master bath / half bath wall.',
-            'SA main: up the bath / bedroom wall, W along the master bath N wall, '
-            'through the half bath soffit to S-1 (office NE corner).',
-            'SA 5" branch from a wye at the ERV: across the closet, through P-CLO, N '
-            f'along the bedroom E wall in the ERV cove (dashed: {fin(ERV_COVE_D)} deep x {fin(ERV_COVE_H)} high, top '
-            '1\'-0" below the ceiling, strip e on its front edge, E-102), over the W2-BR '
-            'head; S-2 in the cove face at the bedroom\'s N end; on N through P-LV-BR '
-            '(framed opening in the bearing wall: EOR) in the living E-wall cove (same '
-            'section, strip b on it) to S-3 in its face at the living room\'s NE corner. '
-            'Line sets rise inboard of it at P-LV-BR; the 2" plumbing '
-            'vent (P-102) runs under it.',
-            'OA / EA insulated with a vapor retarder; hoods with backdraft dampers + '
-            'screens.']),
+            'No roof-panel penetrations. RA and the office SA pass P-CLO just under its top plates (RA beside '
+            'D7, SA over D7\'s header), then run up the bedroom side of the bath wall in a plywood '
+            f'soffit that rises with the ceiling, bottom {fmt_fi(math.floor(ERV_CLO_Z[0] - 3.75))} to {hbe_b} AFF.',
+            f'E-2: down to {fmt_fi(ERV_E2[1])} AFF, through the shower wall under the water pipes. '
+            'E-1 and the SA: through P-HB-E over the pipes (E-103) into the half bath soffit; E-1 in its '
+            'underside, the SA on to S-1.',
+            f'SA 5": in the ERV coves ({fin(ERV_COVE_D)} x {fin(ERV_COVE_H)}, E-102), over the W2-BR head to S-2, '
+            'through P-LV-BR (framed opening in the bearing wall: EOR), to S-3. The 2" vent (P-102) runs under it, '
+            'line sets rise inboard of it at P-LV-BR.']),
         ('TERMINATIONS', [
             f'EA hood {fmt_fi(sep)} from the OA hood (>= 10\'-0", M1506); >= 3\'-0" '
-            'from operable openings and the property line.',
-            'Range hood vent (RANGE-VENT): 6" sleeve in block, 1" N of the range centre, '
+            'from operable openings and the property line. OA hood: bird screen, no backdraft flap; '
+            'EA hood: backdraft flap (maker).',
+            'RANGE-VENT: 6" sleeve in block, 1" N of the range centre, '
             f'centre {fmt_fi(m.pen_z(next(o for o in m.openings if o.id == "RANGE-VENT")))} AFF; hood and size TBD.']),
         ('DOORS + ERV', ['Half bath door louvered or with a grille (>= 30 sq in); the '
-                         'barn door vents at its edges. ERV (basis of design Panasonic '
-                         'FV-11ES1, 38" x 15" drawn; final model, its size and balancing '
-                         'open) on isolators under two rails in the closet, as drawn: '
-                         'nothing is fastened to the roof panels. Access panel hinged at '
-                         'the rear.'])])
-    place_plan(sh, v, extra_bottom=130 * U)
-    dr = sh['draw']
-    overflow_box(sh['pen'], sh, fitz.Rect(dr.x0 + 200 * U, dr.y1 - 128 * U,
-                                          dr.x1 - 8 * U, dr.y1 - 8 * U))
-    place_det(sh, erv_hang_det(m), fitz.Rect(dr.x1 - 247 * U, dr.y0 + 6 * U, dr.x1 - 4 * U,
+                         'barn door vents at its edges.',
+                         'ERV: basis of design Panasonic FV-11ES1, 28-5/8" x 20-1/2" x 10", 51 lb, hung flat, '
+                         'filter door down (opens behind D8), controls toward the closet front, '
+                         'standard ports; nothing is fastened to the roof panels.'])])
+    page, pen, dr = sh['page'], sh['pen'], sh['draw']
+    band = 190 * U
+    place_plan(sh, v, extra_bottom=band, valign='top',
+               arrow_at=(dr.x0 + dr.width * 0.775, dr.y0 + dr.height * 0.68))
+    place_det(sh, erv_hang_det(m), fitz.Rect(dr.x1 - 232 * U, dr.y0 + 6 * U, dr.x1 - 4 * U,
                                              dr.y0 + dr.height * 0.36),
               'HANGING THE ERV', '1:16. Cut through the ERV, looking SW', align='top', halign='left',
-              title_x=dr.x1 - 216 * U)
+              title_x=dr.x1 - 205 * U)
+    x0 = dr.x0 + dr.width * 0.438
+    w = (dr.x1 - x0) / 2
+    for i, up in enumerate((False, True)):
+        z = ERV_UP_Z if up else ERV_LOW_Z
+        place_det(sh, erv_level_det(m, up), fitz.Rect(x0 + i * w, dr.y1 - 182 * U, x0 + (i + 1) * w - 4 * U, dr.y1 - 4 * U),
+                  f'{"UPPER" if up else "LOWER"} CLOSET DUCTS', f'{fmt_fi(z)} AFF. Plan, 1:32, S2 at the bottom',
+                  align='bottom', halign='left')
+    overflow_box(pen, sh, fitz.Rect(dr.x0 + 8 * U, dr.y1 - 226 * U, x0 - 12 * U, dr.y1 - 4 * U))
     return sh
+
+
+ERV_LEVEL_S = 131.0       # the enlarged closet plans stop here
+ERV_LEVEL_CUT = 88.2      # z between the two levels
+
+
+def clip_z(pts, f):
+    """Pieces of a 3-D polyline where f(p) >= 0 (f linear along each segment)."""
+    out, cur = [], []
+    for a, b in zip(pts, pts[1:]):
+        fa, fb = f(a), f(b)
+        if fa >= 0 and not cur:
+            cur = [a]
+        if fa * fb < 0:
+            t = fa / (fa - fb)
+            q = tuple(p_ + (q_ - p_) * t for p_, q_ in zip(a, b))
+            cur.append(q)
+            if fb < 0:
+                out.append(cur)
+                cur = []
+        if fb >= 0:
+            cur.append(b)
+    if len(cur) > 1:
+        out.append(cur)
+    return out
+
+
+def erv_level_det(m: Model, upper):
+    """Det 1:32: the closet's E part in plan at the ERV's ports, or above the unit; S2 at the
+    bottom, x = -s."""
+    det = Det(32)
+    g2, h = m.geo['S2'], d.ERV_HANG
+    it = next(i for i in m.items if i.id == 'ERV')
+    s0, s1 = m.item_span(it)
+    env, t, tf, smax = d.INSUL_T + d.STUCCO_T, d.WALL_T, m.t_in, ERV_LEVEL_S
+    clo = gf.part_by_id('P-CLO')
+    nc = sum((clo.pts[0][k] - g2['p0'][k]) * g2['n'][k] for k in (0, 1))
+    c0, c1, ntop = nc - clo.t / 2, nc + clo.t / 2, nc + clo.t / 2 + 1.5
+    R = lambda sa, sb, na, nb, **k: det.rect(-sa, na, -sb, nb, **k)
+    # walls: E (right) and S2 (bottom), foam + stucco outside
+    R(-env, smax, -env, 0, fill='#f6cdd6', stroke='#555', sw=0.5)
+    R(-env, 0, -env, ntop, fill='#f6cdd6', stroke='#555', sw=0.5)
+    R(0, smax, 0, t, fill='#e4e4e4', sw=0.8)
+    R(0, t, 0, ntop, fill='#e4e4e4', sw=0.8)
+    R(tf, smax, c0, c1, fill='#f3e3c3', stroke='#8e5a2b', sw=0.8)
+    sc = sum((clo.pts[0][k] - g2['p0'][k]) * g2['u'][k] for k in (0, 1))
+    for i, (a, b) in enumerate(clo.doors):               # openings under the cut, dashed
+        a, b = sc + a, min(sc + b, smax)
+        R(a, b, c0, c1, stroke='#8e5a2b', sw=0.7, extra='stroke-dasharray="4 3"')
+        det.text((-(a + b) / 2, c0 + 1.0), f'door {("D8", "D7")[i]} under', 7.5, anchor='middle', fill='#8e5a2b')
+    det.line([(-smax, -env - 1.5), (-smax, ntop + 0.5)], stroke='#555', sw=0.7, extra='stroke-dasharray="8 3 2 3"')
+    ops = {o.id: sum(m.op_s[o.id]) / 2 for o in m.openings if o.id.startswith('ERV')}
+    oi, ox = (next(o for o in m.openings if o.id == k) for k in ('ERV-IN', 'ERV-OUT'))
+    ni = m.geo['E']['L'] - ops['ERV-IN']
+    unit = dict(stroke='#123', sw=1.3)
+    if upper:
+        R(s0, s1, it.n0, it.n1, extra='stroke-dasharray="5 3"', **unit)
+    else:
+        R(s0, s1, it.n0, it.n1, fill='#dfe9f7', **unit)
+    to = lambda p: (-sum((p[k] - g2['p0'][k]) * g2['u'][k] for k in (0, 1)),
+                    sum((p[k] - g2['p0'][k]) * g2['n'][k] for k in (0, 1)), p[2])
+    sign = 1 if upper else -1
+    ends = []
+    for q in erv_ducts(m):
+        col = ERV_COL[q['sys']]
+        for pc in clip_z([to(p) for p in q['pts']], lambda p: sign * (p[2] - ERV_LEVEL_CUT)):
+            for pd in clip_z(pc, lambda p: p[0] + smax):
+                for pe in clip_z(pd, lambda p: ntop - p[1]):
+                    pl = [p[:2] for p in pe]
+                    if pline_len(pl) < 0.05:
+                        ends.append((pl[0], q))
+                        continue
+                    if q['od'] > q['dia']:
+                        det.line(pl, stroke=col, sw=q['od'] * det.Q, extra='stroke-opacity="0.13" stroke-linejoin="round"')
+                    det.line(pl, stroke=col, sw=q['dia'] * det.Q, extra='stroke-opacity="0.30" stroke-linejoin="round"')
+                    det.line(pl, stroke=col, sw=1.0)
+    def ring(p, dia, col, down):                       # a duct seen end on: x away, dot toward you
+        pts = [(p[0] + dia / 2 * math.cos(math.pi * k / 12), p[1] + dia / 2 * math.sin(math.pi * k / 12)) for k in range(24)]
+        det.poly(pts, fill='#fff', stroke=col, sw=1.4)
+        c = dia / 2 * 0.707
+        if down:
+            det.line([(p[0] - c, p[1] - c), (p[0] + c, p[1] + c)], stroke=col, sw=0.9)
+            det.line([(p[0] - c, p[1] + c), (p[0] + c, p[1] - c)], stroke=col, sw=0.9)
+        else:
+            det.poly([(p[0] + 0.7 * math.cos(math.pi * k / 6), p[1] + 0.7 * math.sin(math.pi * k / 6)) for k in range(12)],
+                     fill=col, stroke='none')
+    n_lo, n_hi = h['port']
+    sr, st = s0 - ERV_STRAIGHT - ERV_ELL, s1 + ERV_STRAIGHT + ERV_TEE
+    eo = ops['ERV-OUT']
+    T = lambda s, n, txt, col, **k: det.text((-s, n - 1.0), txt, 8, anchor=k.pop('anchor', 'middle'), fill=col, weight='bold', **k)
+    # V1 2" plumbing vent, between the two levels, along the closet front
+    v1 = [to(p) for p in vent_routes(m)['V1']]
+    if not upper:
+        a, b = v1[2], v1[3]
+        det.line([(-smax, a[1]), b[:2], (b[0], ntop)], stroke=C_VNT, sw=2.375 * det.Q, extra='stroke-opacity="0.35"')
+        ring((-st, n_hi), 5.0, C_SA, False)
+        ring((-eo, ERV_EA_N), 6.0, C_EA, False)
+        T((s0 + s1) / 2, (it.n0 + it.n1) / 2, 'ERV', '#123')
+        T(27.0, ni + 0.4, 'OA 6"', C_OA)
+        T(33.0, n_hi, 'EA 6"', C_EA)
+        T(86.0, n_hi, 'SA 6"', C_SA)
+        T(86.0, n_lo, 'RA 6"', C_RA)
+        for p, q, txt, col, an in (
+                ((-eo, ERV_EA_N + 1.5), (-124.0, c1 + 10.5), f'EA down, out S2 at {fmt_fi(m.pen_z(ox))} AFF', C_EA, 'start'),
+                ((-st, n_hi + 1.5), (-100.0, c1 + 5.5), 'SA 5" up', C_SA, 'start'),
+                ((-sr - 0.6, 21.5), (3.0, c1 + 10.5), 'EA up, back over', C_EA, 'end'),
+                ((-3.0, ni), (3.0, c1 + 5.5), f'OA sleeve, {fmt_fi(m.pen_z(oi))} AFF', C_OA, 'end')):
+            det.leader(p, q, txt, col=col, anchor=an)
+        T(121.5, ERV_SA_N, 'SA 4"', C_SA)
+        T(119.0, ERV_RA_N, 'RA 6"', C_RA)
+        T(86.0, 34.2, 'V1 vent', C_VNT)
+        # the maker's straight runs, under wall S2
+        for a, b, txt in ((s0, s0 - ERV_STRAIGHT, fmt_fi(ERV_STRAIGHT)), (s1, s0, fmt_fi(s1 - s0)), (s1 + ERV_STRAIGHT, s1, fmt_fi(ERV_STRAIGHT))):
+            det.dim((-a, -env), (-b, -env), (0, -6.0), txt)
+        det.dim((-s0, -env), (-tf, -env), (0, -12.5), f'{fmt_fi(s0 - tf)} OA')
+        det.dim((-eo, -env), (0, -env), (0, -19.0), f'{fmt_fi(eo)} to the EA sleeve')
+    else:
+        for a in h['at']:                                  # rails and hanging points, over the ducts
+            R(s0 + a - h['t'] / 2, s0 + a + h['t'] / 2, tf, c0, fill='#e6cf9f', stroke='#8e5a2b', sw=0.8, extra='fill-opacity="0.6"')
+            for n in h['hang']:
+                det.poly([(-(s0 + a) + 0.8 * math.cos(math.pi * k / 6), n + 0.8 * math.sin(math.pi * k / 6)) for k in range(12)],
+                         fill='#222', stroke='none')
+        for a, b in ((tf, tf + h['t']), (c0 - h['t'], c0)):
+            R(s0 + h['at'][0] - h['past'] + 1.0, s0 + h['at'][1] + h['past'] - 1.0, a, b, fill='#e6cf9f', stroke='#8e5a2b', sw=0.8)
+        ring((-st, n_hi), 5.0, C_SA, True)
+        ring((-eo, ERV_EA_N), 6.0, C_EA, True)
+        T((s0 + s1) / 2, ERV_EA_N, 'EA 6"', C_EA)
+        T((s0 + s1) / 2, n_hi, 'SA 5"', C_SA)
+        T((s0 + s1) / 2, (it.n0 + it.n1) / 2, 'ERV below', '#123')
+        det.leader((-eo, ERV_EA_N + 1.5), (-124.0, c1 + 10.5), 'EA down to its sleeve', col=C_EA)
+        det.leader((-st, n_hi + 1.5), (-100.0, c1 + 5.5), 'SA 5" from the tee', col=C_SA)
+        det.leader((-(s0 + h['at'][1]), 33.0), (-64.0, c1 + 10.5), 'rail; a chain at each dot')
+        det.leader((-(tf + ERV_E_OFF), c1 + 1.0), (3.0, c1 + 5.5), 'SA 5" to the E coves', col=C_SA, anchor='end')
+        det.dim((-(s0 + h['at'][1]), -env), (-(s0 + h['at'][0]), -env), (0, -6.0), fmt_fi(h['at'][1] - h['at'][0]) + ' rails')
+        det.dim((-eo, -env), (-sr, -env), (0, -12.5), f'{fmt_fi(eo - sr)}, EA back over the ERV')
+    return det
 
 
 def erv_hang_facts(m: Model):
@@ -3118,8 +3328,9 @@ def erv_hang_facts(m: Model):
     clo = gf.part_by_id('P-CLO')
     nc = sum((clo.pts[0][k] - g['p0'][k]) * g['n'][k] for k in (0, 1))
     s = (s0 + s1) / 2
-    return dict(s=s, unit=(it.n0 + d.INT_SKIM, it.n1), clo=(nc - clo.t / 2, nc + clo.t / 2),
-                face=d.WALL_T + d.INT_SKIM, rails=[s0 + a for a in h['at']], ledger=(s0 - h['past'], s1 + h['past']),
+    rails = [s0 + a for a in h['at']]
+    return dict(s=s, unit=(it.n0, it.n1), clo=(nc - clo.t / 2, nc + clo.t / 2),
+                face=d.WALL_T + d.INT_SKIM, rails=rails, ledger=(rails[0] - h['past'], rails[1] + h['past']),
                 ceil=lambda n, q=s: m.tie_top(m.pt('S2', q, n)))
 
 
@@ -3128,7 +3339,7 @@ def erv_hang_det(m: Model):
     f, h = erv_hang_facts(m), d.ERV_HANG
     det = Det(16)
     WOOD, EDGE = '#f3e3c3', '#8e5a2b'
-    z, t, (c0, c1), lo = f['ceil'], d.WALL_T, f['clo'], 64.0
+    z, t, (c0, c1), lo = f['ceil'], d.WALL_T, f['clo'], 68.0
     (u0, u1), (r0, r1), lt = h['unit'], h['rail'], h['t']
     env = d.INSUL_T + d.STUCCO_T
     band_ = lambda n0, n1, a, b, **k: det.poly([(n0, z(n0) + a), (n1, z(n1) + a), (n1, z(n1) + b),
@@ -3153,26 +3364,41 @@ def erv_hang_det(m: Model):
     det.rect(f['face'] + lt, r0, c0 - lt, r1, fill='#e6cf9f', sw=1.0)
     for a, b in ((f['face'] - 1.7, f['face'] + lt), (c0 - lt, c0 + 2.0)):
         det.line([(a, (r0 + r1) / 2), (b, (r0 + r1) / 2)], stroke='#7d3cb5', sw=1.8)
+    circ = lambda n, q, dia, **k: det.poly([(n + dia / 2 * math.cos(math.pi * i / 12), q + dia / 2 * math.sin(math.pi * i / 12))
+                                            for i in range(24)], **k)
     e0, e1 = f['unit']
+    n_lo, n_hi = h['port']
+    for q in h['hang']:                                          # chains behind the ducts' section
+        det.line([(q, u1 - 0.6), (q, r0)], stroke='#333', sw=1.5, extra='stroke-dasharray="2.5 1.5"')
+    det.rect(h['hang'][0] - 0.8, u1 - 1.0, h['hang'][1] + 0.8, u1, fill='#777', stroke='none')
     det.rect(e0, u0, e1, u1, fill='#dfe9f7', stroke='#123', sw=1.2)
-    det.text(((e0 + e1) / 2, (u0 + u1) / 2 - 1), 'ERV', 10, anchor='middle', weight='bold')
-    for q in (e0 + 2.5, e1 - 2.0):
-        det.line([(q, u1), (q, r0 + 0.6)], stroke='#333', sw=1.3)
-        det.rect(q - 0.7, u1, q + 0.7, u1 + 0.9, fill='#222', stroke='none')
+    for q in (n_lo, n_hi):
+        circ(q, ERV_LOW_Z, 6.0, stroke='#123', sw=0.7, extra='stroke-dasharray="3 2"')
+    for n, dia, od, col, tx in ((ERV_EA_N, 6.0, ERV_WRAP['EA'], C_EA, 'EA'), (n_hi, 5.0, ERV_WRAP['SA5'], C_SA, 'SA')):
+        circ(n, ERV_UP_Z, od, fill='#f4f4f4', stroke='#999', sw=0.6)
+        circ(n, ERV_UP_Z, dia, fill='#fff', stroke=col, sw=1.2)
+        det.text((n, ERV_UP_Z - 1.0), tx, 8, anchor='middle', weight='bold', fill=col)
+    sv = vent_routes(m)['V1']
+    fr = (f['s'] - m.t_in - VENT_E_OFF) / math.dist(sv[2][:2], sv[3][:2])
+    zv = sv[3][2] + (sv[2][2] - sv[3][2]) * fr
+    circ(c0 - VENT_CLO_OFF, zv, VENT_OD['V1'], fill='#fff', stroke=C_VNT, sw=1.2)
+    det.text(((e0 + e1) / 2, u0 + 1.6), 'ERV', 9, anchor='middle', weight='bold')
     det.tick = 0.9
-    det.dim((c0 - lt - 3.0, lo), (c0 - lt - 3.0, r0), (0, 0), fmt_fi(r0) + ' AFF')
-    det.dim((f['face'], lo + 1.5), (c0, lo + 1.5), (0, 0), fmt_fi(c0 - f['face']))
-    det.dim((e0 + 8.0, lo), (e0 + 8.0, u0), (0, 0), fmt_fi(u0))
+    det.dim((f['face'], r1 + 1.6), (c0, r1 + 1.6), (0, 0), fmt_fi(c0 - f['face']))
+    det.dim((e0 + 5.0, lo), (e0 + 5.0, u0), (0, 0), '')
+    det.text((e0 + 7.0, (lo + u0) / 2 - 1.0), fmt_fi(u0) + ' AFF', 8, fill='#0b5d3b', weight='bold')
     xl, yl = f['face'] + lt / 2, z(20) + d.ROOF_PANEL + 8.5
     det.leader((xl, r1 - 0.7), (xl, yl), 'PT 2x4 ledger on the S2 tie beam,')
     det.text((xl + 0.4, yl - 3.2), '1/4" concrete screws, 1-1/2" into it', 8, fill='#333')
     x = c1 + 4.0
     for p_, y, lines in (
-            ((c1 + 0.5, z(c1) + 5), 119.0, ('roof panel: nothing is', 'fastened to it')),
-            ((c0 + 2.2, z(c0 + 2.2) - hp - g / 2), 110.5, ('gap over the wall P-CLO:', 'S-502 detail 7')),
-            ((c0 - lt / 2, r1 - 0.6), 102.0, ('2x4 ledger, screws into', 'every stud of P-CLO')),
-            ((c0 - 6.0, r0 + 1.0), 93.5, ('(2) 2x4 rails on edge,', f'{fmt_fi(h["at"][1] - h["at"][0])} apart, in hangers')),
-            ((e1 - 2.0, u1 + 0.45), 85.0, ('threaded rods, a rubber', 'isolator on each'))):
+            ((c1 + 0.5, z(c1) + 5), 120.0, ('roof panel: nothing is', 'fastened to it')),
+            ((c0 + 2.2, z(c0 + 2.2) - hp - g / 2), 112.2, ('gap over the wall P-CLO:', 'S-502 detail 7')),
+            ((c0 - lt / 2, r1 - 0.6), 104.4, ('2x4 ledger, screws into', 'every stud of P-CLO')),
+            ((c0 - 6.0, r0 + 1.0), 96.6, ('(2) 2x4 rails on edge, in', f'hangers, {fmt_fi(r0)} AFF')),
+            ((c0 - VENT_CLO_OFF, zv), 88.8, ('V1, the 2" plumbing', 'vent (P-102)')),
+            ((h['hang'][1], u1 + 2.0), 81.0, ('four chains, 66 lb or', 'more each (maker)')),
+            ((n_hi, ERV_LOW_Z - 3.0), 73.2, ('ports, on both ends', f'{fin(n_hi - n_lo)} apart'))):
         det.leader(p_, (x, y), lines[0])
         det.text((x + 0.4, y - 3.2), lines[1], 8, fill='#333')
     return det
@@ -3459,7 +3685,8 @@ COVE_BOX, COVE_REC_W = (2.25, 3.75), 4.0
 COVE_LOW_S, COVE_LOW_Z = d.COVE['bay'][0] + COVE_BOX[0] / 2, 16.0
 COVE_REC_S, COVE_DEV_Z = d.COVE['bay'][0] + d.COVE['lining'] + COVE_REC_W / 2, 35.0
 COVE_WIRE_Z = 24.0      # 27's cable through the corner-side stud
-RECEPT_Z = {('P-KIT-S', COVE_LOW_S): COVE_LOW_Z, ('P-KIT-S', COVE_REC_S): COVE_DEV_Z}
+ERV_REC = ('S2', 64)    # 24, on the wall under the hung ERV, in reach of its cord (M-101)
+RECEPT_Z = {('P-KIT-S', COVE_LOW_S): COVE_LOW_Z, ('P-KIT-S', COVE_REC_S): COVE_DEV_Z, ERV_REC: 68.0}
 # dryer receptacle on the laundry face of P-OFF-N, beside the dryer's S side,
 # in the W stud bay (J3 on the office face is 4-1/4" E of it)
 DRYER_REC_S = 8.0    # beside J5 (Dec 20 (31))
@@ -3483,7 +3710,7 @@ PHE_H_Z, PHE_C_Z = 106.0, 104.0                    # from the kitchen cove, high
 PHE_J23_Z, PHE_LS_Z = 102.0, 99.0
 PHE_COND_Z = 92.0                                  # office condensate enters at P-OFF-N
 PHE_COND_S = 27.75                                 # its drop into the box (S of H / C)
-PHE_SA_Z = 96.0                                    # 5" SA to S-1, centre (M-101)
+PHE_SA_Z = 104.0                                   # 4" SA to S-1, centre (M-101)
 PHE_REC12_S, PHE_REC12_Z = 17.5, 42.0              # washer receptacle, laundry face
 PHE_REC14_S, PHE_REC14_Z = 20.0, 40.0              # HB lav GFCI, half bath face
 PHE_VI_Z = 80.0
@@ -3507,7 +3734,7 @@ MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     (('run', 'NB', 12), '16', ''), (('run', 'B', 268 - d.B_X0), '16', ''),
     (('run', 'E', d.E_S0 + 105), '16', ''), (('part', 'P-LV-BR', 120, 'L'), '16', ''),
     *[(w, c, RECEPT_KIND.get((w[1], w[2]), '')) for w, c in BEDROOM_RECEPT],
-    (('run', 'S2', 64), '24', ''),
+    (('run', *ERV_REC), '24', ''),
     (('run', 'BD', d.MB_LAV_S + 17), '14', ''),
     (('ext', 'N', 200 - d.N_X0 - 6, 3), '26', ''),
     (('ext', 'OE', 8, 3), '26', ''),
@@ -3858,7 +4085,11 @@ def hbe_items(m: Model):
             ('J2-J3 cable', 'd', [(DATA_JACK_S + 0.5, zd + 1.5), (DATA_JACK_S + 0.5, 106.0),
                                   (34.0, 106.0)], 0.3),
             ('J4-J5 cable', 'd', [(DATA_JACK_S + 1.0, DATA_J4_Z), (34.0, DATA_J4_Z)], 0.3)]
-    return dict(boxes=boxes, runs=runs, s_wc=s_wc, s_cd=s_cd)
+    # M-101: the half bath exhaust and the office supply cross the wall over the H pipe
+    dk = {q['id']: q for q in erv_ducts(m)}
+    ducts = [(k, dk[k]['sys'], (dk[k]['pts'][i][1] - y0, dk[k]['pts'][i][2]), dk[k]['od'])
+             for k, i in (('E-1', 0), ('SA4', 7))]
+    return dict(boxes=boxes, runs=runs, ducts=ducts, s_wc=s_wc, s_cd=s_cd)
 
 
 def hbe_elev(m: Model):
@@ -3887,11 +4118,16 @@ def hbe_elev(m: Model):
         c = C_DATA if name[0] in 'PJ' else (C_LS if 'air' in name else C_EL)
         det.rect(s0, z0, s1, z1, fill='#fff' if face == 'B' else 'none', stroke=c,
                  sw=1.0, extra='' if face == 'B' else 'stroke-dasharray="3 2"')
+    for _k, sys_, (s, z), od in it['ducts']:             # through the wall, end on
+        det.out.append(f'<circle cx="{s * 10:.2f}" cy="{-z * 10:.2f}" r="{od / 2 * 10:.2f}" fill="#fff" '
+                       f'stroke="{ERV_COL[sys_]}" stroke-width="1.6"/>')
     rs = router_shelf(m)
     det.rect(rs['s'][0], HBE_SHELF_Z - HBE_SHELF_T, rs['s'][1], HBE_SHELF_Z,
              fill='#c8a06a', stroke='#7a5a2b', sw=0.8)                  # router shelf
     zd, zp = HBE_DEV_Z, HBE_PB_Z
-    key = [((DATA_JACK_S + 0.5, 85.0), 'J2-J3 cable from J2 up bay 1, then N to the half bath '
+    key = [(it['ducts'][1][2], f'ERV ducts 4" (M-101), centres {fmt_fi(ERV_BATH_Z)} AFF, between the H pipe and the top '
+            'plates: E-1 half bath exhaust (S, red), the office supply (blue)'),
+           ((DATA_JACK_S + 0.5, 85.0), 'J2-J3 cable from J2 up bay 1, then N to the half bath '
             'LED cove (plan above)'),
            ((10.0, HBE_PIPE_Z[1]), 'Water supply (PEX, P-101) bored high: H hot, R hot water recirc '
             'return, C cold. H, R: R-6 insulation, 3" and 2-3/4" holes; C 1"; '
@@ -3915,7 +4151,7 @@ def hbe_elev(m: Model):
     import textwrap
     xb = 44.0
     for i, (p, txt) in enumerate(key):
-        zb = 114 - i * 12.3
+        zb = 112 - i * 11.2
         det.line([p, (xb - 3.2, zb)], stroke='#333', sw=0.5)
         det.out.append(f'<circle cx="{xb * 10:.2f}" cy="{-zb * 10:.2f}" r="32" '
                        f'fill="#fff" stroke="#333" stroke-width="0.8"/>')
@@ -3947,7 +4183,7 @@ def phe_items(m: Model):
              ('Vi box', 'H', d.HB_DRAIN_S - 2.0, d.HB_DRAIN_S + 2.0, PHE_VI_Z - 2.0, PHE_VI_Z + 2.0, 1.5),
              ('S-1 register', 'L', sa - 2.5, sa + 2.5, PHE_SA_Z - 2.5, PHE_SA_Z + 2.5, 0.0)]
     zc = PHE_COND_Z - (PHE_COND_S - o1) / 48.0          # 1/4"/ft toward the box
-    runs = [('SA 5"', 'S', [(sa, PHE_SA_Z)], 5.0),
+    runs = [('SA 4"', 'S', [(sa, PHE_SA_Z)], 4.0),
             ('H', 'H', [(L, PHE_H_Z), (29.0, PHE_H_Z), (29.0, bz1)], 0.625),
             ('C', 'C', [(L, PHE_C_Z), (35.0, PHE_C_Z), (35.0, bz1)], 0.625),
             ('lav H', 'H', [(29.0, bz1 + 4.0), (28.0, bz1 + 2.0), (28.0, PHE_LAV_STOP_Z)], 0.5),
@@ -4018,8 +4254,8 @@ def phe_elev(m: Model):
     det.rect(PHE_OFF0, 1.5, PHE_OFF1, ceil(PHE_OFF1) - 3, fill='none', stroke='#8e5a2b',
              sw=0.5, extra='stroke-dasharray="2 2"')     # P-OFF-N behind (W face)
     bay = PHE_STUDS[4][0] - PHE_STUDS[3][1]
-    key = [((it['sa'], PHE_SA_Z + 2.5), f'S-1 supply: 5" SA through bay 1, '
-            f'{fin(PHE_OFF0 - 1.5)} clear: bare duct only, wrap stopped at the faces; '
+    key = [((it['sa'], PHE_SA_Z + 2.5), f'S-1 supply: 4" SA, centre {fmt_fi(PHE_SA_Z)}, through bay 1, '
+            f'{fin(PHE_OFF0 - 1.5)} clear; '
             'register on the office face (M-101)'),
            ((it['jo'], zo + 20), 'P-OFF-N meets the W face: two backer studs; LS-3, the '
             'J2-J3 cable and the office condensate turn W between them'),
@@ -4371,7 +4607,8 @@ def write_lighting(m: Model, doc, sheet_of):
                     'light (sconce), W wet-rated; rectangle: V vanity / X exterior. The '
                     'letter after it is its switch: $a .. $q ($3 = 3-way). $f $n $p $q '
                     'switch split receptacles (E-101). HW: low-voltage keypad for the '
-                    'motorized high windows, in its own box over $3a $3b $d.']),
+                    'motorized high windows, in its own box over $3a $3b $d. ERV boost: a low-voltage '
+                    'switch or timer in each bath (M-101).']),
         ('FIXTURES', [
             'No ceiling lights: no boxes in the SIP panels. Every fixture is on an '
             'interior FRAME wall, except the code-required exterior door lights Xd / Xg '
@@ -4476,5 +4713,5 @@ def write_lighting(m: Model, doc, sheet_of):
     place_det(sh, dc, fitz.Rect(dr.x1 - 135 * U, dr.y1 - band - 84 * U, dr.x1 - g,
                                 dr.y1 - band - 2 * U), 'CLOSET LEDGE', '1:16 on ANSI C')
     overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.76, dr.y0 + g, dr.x1 - g,
-                                    dr.y0 + dr.height * 0.36))
+                                    dr.y0 + dr.height * 0.375))
     return sh

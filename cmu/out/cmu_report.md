@@ -58,8 +58,8 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 | HW1 | N | HW1 high | 24 3/16" | 24 3/16" | 0'-8" - 2'-8 3/16" | 112.0 | 136.0 | new: high window |  |
 | HW2 | N | HW2 high | 24 3/8" | 24 3/8" | 4'-7 13/16" - 6'-8 3/16" | 112.0 | 136.0 | new: high window |  |
 | HW3 | N | HW3 high | 24 3/16" | 24 3/16" | 8'-7 13/16" - 10'-8" | 112.0 | 136.0 | new: high window |  |
-| ERV-IN | E | ERV inlet | 6" | 6" | 25'-10" - 26'-4" |  |  | new | east end of bedroom closet; size TBD |
-| ERV-OUT | S2 | ERV exhaust | 6" | 6" | 9'-9" - 10'-3" |  |  | new; moved 24" SW for the 10' intake separation | centred on a block, 2'-0" SW of the S2 midpoint: >= 10'-0" from ERV-IN; size TBD |
+| ERV-IN | E | ERV inlet | 6" | 6" | 26'-9" - 27'-3" |  |  | new; 11" S and one course down (Dec 25) | 6" sleeve, east end of the bedroom closet, on a cell, in line with the ERV port |
+| ERV-OUT | S2 | ERV exhaust | 6" | 6" | 10'-1" - 10'-7" |  |  | new; moved SW for the 10' intake separation | 6" sleeve on a cell, 2'-0" SW of the S2 midpoint: >= 10'-0" from ERV-IN |
 | SHWR-PIPE | NE |  | 4" | 4" | 3'-5 1/4" - 3'-9 1/4" |  |  | new | 4" sleeve for the 3" overhead shower pipe |
 | DRYER-VENT | W |  | 6" | 6" | 10'-5" - 10'-11" |  |  | new | centred behind the dryer; size TBD |
 | RANGE-VENT | W |  | 6" | 6" | 23'-3 9/16" - 23'-9 9/16" |  |  | new; behind the range (Dec 24) | 6" sleeve behind the range, 1" N of its centre, in block; 3'-0" clear of W3-K; size and hood TBD |
