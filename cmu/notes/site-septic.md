@@ -89,6 +89,21 @@ building sewer runs from CO-1 (P-102) to the zone edge.
 
 ## Wet-season water table: preliminary estimate (2026-12-20, public data)
 *From: Septic system (OSTDS), SW corner (C-101)*
+
+> **WARNING (2026-12-24): this estimate was looked up at the wrong place.**
+> The geocoded point below is about 800 ft NE of the parcel. Do not use this
+> section as site data for the septic or foundation design.
+> - **Soil:** at the ADU the USDA map shows unit 63, **Sapelo fine sand**
+>   (poorly drained), not Albany. Its wet-season high water table is typically
+>   **12" below grade, range 6"-18"**, against 21" (12"-30") for Albany.
+>   Albany is mapped about 300 ft NW of the ADU; map lines are approximate.
+> - **Bore hole:** no dark band was seen, which looks more like Albany than
+>   Sapelo (next section). An indication only: treat 21" as provisional and
+>   12" or less as possible.
+> - **Ground:** about 24.1 ft NAVD88 at the ADU (USGS 3DEP lidar, parcel placed
+>   by county GIS lines), not 24.9 to 25.0 ft.
+> - The soil evaluator's borings at the drainfield govern.
+
 Not a soil evaluation. From the USDA soil survey (SSURGO, via Soil Data
 Access) at the geocoded address (30.1555 N, 81.5990 W); the house, the SW
 corner and the ground around them are all in one map unit.
