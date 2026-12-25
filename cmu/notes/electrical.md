@@ -584,4 +584,6 @@ corner (stud faces 11-1/8" and 25-5/8" from the opening). No stud of the bearing
 - **Cables** enter through the corner-side stud: 27 at 24" AFF, J5's at 35". The roof tie-down
   is at the door's studs since the 2026-12-25 panel layout (S-102).
 - **Half bath switches $i $m:** from 5" to 7" E of the opening. At 5" the box sat on a king stud.
+- **ERV boost timers (2026-12-25):** under $i $m in the same bay; beside $j $k in the master bath
+  (mechanical.md, "boost timers").
 - This replaces J5 and receptacle 27 at 4'-6" (2026-12-20 (31)).

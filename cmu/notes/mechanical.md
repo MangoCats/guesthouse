@@ -8,6 +8,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - ERV exhaust location (done)
 - Hanging the ERV in the closet, access panel hinged at the rear
 - 2026-12-25: ERV ducts redrawn for the real unit, exhaust doubled back
+- 2026-12-25: boost timers and the half bath door's gap
 - Range hood vent placement (2026-12-19, 2; final configuration TBD)
 - Three mini-split systems with the ODUs on the E wall
 - Refrigerant line sets inside the frame walls?
@@ -29,16 +30,18 @@ Until 2026-12-25 the exhaust was at s = 120, on a web, 10'-2 3/16" away.
 *From: Answers to the 2026-12-19 questions; support changed by the owner, 2026-12-25*
 - **Support (M-101, HANGING THE ERV):** two 2x4 rails on edge span the 2'-4" closet, from a
   treated 2x4 ledger on the S2 tie beam to a 2x4 ledger on the studs of P-CLO, the closet
-  front. The unit hangs under the rails on four chains, 66 lb or more each, as the maker asks.
+  front. The unit hangs under the rails on four chains, 66 lb or more each, as the maker asks. The chains
+  hook to the maker's L plates at the unit's **bottom** corners, 31" x 23-3/4" apart.
   Better than hanging from the roof panels:
   - The S2 ledger sits on solid concrete. The 12 mm MgO ceiling face holds screws poorly, and in the
     new panel layout only one spline crosses the unit.
   - Nothing vibrates against the roof panels, and the gap over P-CLO stays free (S-502
     detail 7).
 - **Screws into S2:** 1/4" concrete screws, 1-1/2" into the beam, so they stop short of its ties.
-- **Height:** ledgers and rails 8'-0 3/4" to 8'-4 1/4" AFF, the unit 6'-6" to 7'-4". The 8-3/4"
-  between them is for the ducts that turn back over the unit (next section). The unit clears
-  a rod at 66" to 72", but leaves no room for a shelf over the rod there.
+- **Height (owner, 2026-12-25):** ledgers and rails 7'-6 3/4" to 7'-10 1/4" AFF, the unit 6'-9 1/2"
+  to 7'-7 1/2". The ducts that turn back over the unit lie **on** the rails (next section). The
+  rails are just past the unit's ends, so they come down 3/4" beside it. A closet rod at 66" leaves
+  about 1'-1" for a shelf over it.
 - **Access:** the filter door faces down and opens behind D8, from the open closet front.
   Filters every 2 to 3 months (maker).
 - **Other:** a receptacle within reach (E-101 circuit 24, 5'-8" AFF under the unit). The maker
@@ -46,7 +49,7 @@ Until 2026-12-25 the exhaust was at s = 120, on a web, 10'-2 3/16" away.
   duct (M-101).
 
 ## 2026-12-25: ERV ducts redrawn for the real unit, exhaust doubled back
-*From: owner, 2026-12-25*
+*From: owner, 2026-12-25; ducts moved on top of the rails the same day*
 **Why.** M-101 was drawn before the unit was picked. The FV-11ES1 is 28-5/8" x 20-1/2" x 10",
 51 lb, with two ports on each short end:
 - outdoor air and exhaust out on one end;
@@ -59,13 +62,22 @@ The old sheet had outdoor air and exhaust out on opposite ends. The maker also a
 the unit to S2. The combined hood in one hole was the other way; it needed the City and the
 maker to accept it.
 
-**How it fits.** The unit hangs 6" lower, so the ducts that turn back pass between it and its
-rails.
+**How it fits.** The two ducts that turn back lie on the rails, in the space under the ceiling
+that was empty. As first drawn they passed between the unit and the rails. The owner's version is
+better:
+- the unit is 3-1/2" higher and the ducts have a support;
+- exhaust and outdoor air ducts, 3/16" apart before, are now 3-3/4" apart;
+- the outdoor air duct falls 2-1/2" toward its hood, so rain and condensation drain outside. It
+  used to fall toward the unit.
+
+What it costs: the two ducts go in before the rails, and the rails come down to repair them. The
+unit still comes out alone. Each duct needs a wide saddle on the rail, so its insulation is not
+crushed. The duct collars are 1-1/4" under the rails.
 
 | Duct | Route | Length |
 |---|---|---|
 | Outdoor air, 6" | E hood, straight into the unit | 3'-1" to the wall |
-| Exhaust out, 6" | 2'-0" toward E, up, 9'-1" back over the unit along S2, down, out | 15'-7" |
+| Exhaust out, 6" | 2'-0" toward E, up, 9'-1" back over the unit along S2, falling 4" past the rails, down, out | 16 ft |
 | Supply, 5" | from a tee SW of the unit, back over it, then the E-wall coves to S-2 and S-3 | 33 ft |
 | Supply, 4" | from the tee to the office, S-1 | 27 ft |
 | Bath exhaust, 6" | bedroom side of the bath wall, to the 4" branches | 19 ft |
@@ -88,20 +100,22 @@ rails.
   house needs 24 by M1507.3, or 32 with the office counted as a bedroom.
 - Dampers: D-1 office, D-2 bedroom, D-3 living, D-4 half bath, D-5 master bath.
 - Boost: a low-voltage switch or timer in each bath, two at most (maker), 14 to 24 AWG wire.
-  Not placed on E-102 yet.
+  See the next section.
 
 **Tight spots, for the HVAC contractor to check** (outside to outside, as drawn)
 
 | Between | Left |
 |---|---|
-| Outdoor air and exhaust out, side by side at the unit | 3/16" |
-| Exhaust out and the rail over it | 1/4" |
+| Port ducts and the rail over them | 1/4" |
+| Exhaust out and the ceiling, at the SW rail | 1/2" |
+| Vent V1 and the closet ledger over it | 7/16" |
 | Bath exhaust and vent V1 | 5/16" |
 | Supply and vent V1 | 3/8" |
 | Bath exhaust and the top plates of P-CLO | 3/8" |
 
 **What it changed elsewhere**
-- The unit moved SW along S2; it is drawn at its real size. The closet label moved with it (A-101).
+- The unit moved SW along S2 and 3/4" out from it, for the chains; it is drawn at its real size.
+  The closet label moved with it (A-101).
 - The outdoor air hole is 7'-0" up, on E (KO20). The exhaust hole is 6'-4" up, on S2 (KO21).
 - Receptacle 24 rose from 1'-6" to 5'-8" (E-101, S-302).
 - The office supply in P-HALL-E is 4", at 8'-8" (M-102). P-HB-E shows both 4" ducts (E-103).
@@ -109,6 +123,24 @@ rails.
 
 **Sources** (read 2026-12-25): Panasonic's FV-11ES1 submittal sheet and installation manual
 (size, ports, straight duct, chains, hoods, boost switches, filters).
+
+## 2026-12-25: boost timers and the half bath door's gap
+*From: owner, 2026-12-25*
+- **Boost timers** (E-102, A-401): Panasonic FV-SWLV1060, one per bath, wired in parallel; two are
+  the most the unit takes. One button: 10, 20, 40 or 60 minutes, then back to 40 cfm. Set the
+  unit's boost to 100 cfm at start-up.
+  - Low voltage (12 V DC), so each has its own 1-gang box, apart from the light switches. 4-wire
+    cable, 18 gauge at most, to the unit.
+  - Master bath: beside $j $k, 4'-0" AFF, on the side away from the door.
+  - Half bath: **under** $i $m, 3'-6 3/4" AFF. The bay between the door's studs and the cove's
+    stud is 5-1/8" wide; a third gang does not fit beside.
+- **Half bath door D5** (A-104, M-101): a 1" gap under the leaf instead of a louver. 36 sq in, for
+  20 cfm all day and 50 cfm on boost. No threshold.
+
+**Sources** (read 2026-12-25): the timer's
+[submittal](https://s3.amazonaws.com/s3.supplyhouse.com/product_files/Panasonic-FV-SWLV1060-Submittal.pdf)
+(lists the FV-11ES1) and
+[installation sheet](https://s3.amazonaws.com/s3.supplyhouse.com/product_files/Panasonic-FV-SWLV1060-Install.pdf).
 
 ## Range hood vent placement (2026-12-19, 2; final configuration TBD)
 *From: Answers to the 2026-12-19 questions*

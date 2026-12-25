@@ -34,7 +34,7 @@ TOP = math.inf                     # z level: the roof bearing plane
 ASSUMED = dict(
     grade=-design.FF_GRADE,        # finished floor above grade (S-101)
     int_door_h=80.0,               # interior leaves 6'-8"
-    int_door_ro_h=82.0,
+    int_door_ro_h=82.5,
     window_frame_d=3.25, window_frame_w=2.0,
     head_z=92.0, head_h=12.0,      # mini-split wall heads
     odu_top=25.0, odu_pad=3.0,     # above grade (notes/mechanical.md)
@@ -708,8 +708,8 @@ def partitions(sc, open_deg):
             for k, (hinge, tip, _) in enumerate(gf.part_door_swing(ds, 0, 0)):
                 toward = 1 if (ds['hinge'] == 0 or (ds['hinge'] == 'pair' and k == 0)) else -1
                 leaf(sc, f'Door {tag}' + (f' leaf {k + 1}' if ds['hinge'] == 'pair' else ''),
-                     hinge, (u[0] * toward, u[1] * toward), nrm, math.dist(hinge, tip), H, 1.375,
-                     open_deg, partition=p.id)
+                     hinge, (u[0] * toward, u[1] * toward), nrm, math.dist(hinge, tip), H, 1.375, open_deg,
+                     gs.D5_GAP if (p.id, i) == ('P-KIT-S', 1) else 0.5, partition=p.id)   # half bath: M-101
         cove = []
         if p.id == design.COVE['part']:           # hidden space, then the open cove over its shelf
             f = gs.cove_facts()

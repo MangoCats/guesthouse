@@ -365,8 +365,7 @@ Updated 2026-12-25. Grouped by trade; each item names the sheet that carries it.
   maker's maximum length (M-102).
 - ERV: basis of design Panasonic FV-11ES1 (M-101); confirm or substitute,
   and balance at commissioning. The ducts are drawn round this unit's ports; another unit
-  means a new layout. Tight spots in the closet for the HVAC contractor, and boost switches
-  in the baths still to be placed (notes/mechanical.md).
+  means a new layout. Tight spots in the closet for the HVAC contractor (notes/mechanical.md).
 - Range vent: 6" sleeve in block behind the range, 1" N of its centre, 9'-8" AFF, 3' from
   W3-K (A-201..A-205). Hood, fan and duct size to be chosen.
 

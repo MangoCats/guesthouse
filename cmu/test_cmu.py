@@ -1806,7 +1806,7 @@ def test_dec19c_services_switch():
     assert es['pts'][-1] == gf.part_at(lv, gs.PANEL_S)[0]
     assert math.dist(m.pt('E', es['s_j'], m.t_in), lv.pts[1]) < 0.1
     src = open(os.path.join(os.path.dirname(__file__), 'gen_sheets.py'), encoding='utf-8').read()
-    assert "_mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k'" in src
+    assert "_mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k\\nBOOST'" in src
 
 
 def test_real_cmu_7_5_8():
@@ -3469,8 +3469,13 @@ def test_struct_fixes_dec25():
     f, h = gs.erv_hang_facts(m), design.ERV_HANG
     assert all(f['ceil'](f['face'], s) - h['rail'][1] > 1.5 + 0.5 for s in f['ledger'])       # below the plate
     assert h['rail'][0] > m.cmu_top('S2', f['ledger'][0]) + 2 and h['rail'][0] > m.cmu_top('S2', f['ledger'][1]) + 2
-    # 6'-6" under it, its door in reach through D8; the doubled-back ducts pass over it, under the rails
-    assert h['unit'][0] >= 78 and h['unit'][1] + 8.0 < h['rail'][0]
+    # 6'-9 1/2" under it, its door in reach through D8; the doubled-back ducts lie on the rails.  The rails
+    # are just past the unit's ends (at), so they may come down beside it, over the ports' ducts
+    assert h['unit'][0] >= 81 and h['unit'][1] < gs.ERV_UP_Z - 4.0 - 1.0
+    assert h['at'][0] + h['t'] / 2 < 0 and h['at'][1] - h['t'] / 2 > 28.625
+    v1 = gs.vent_routes(m)['V1'][2:4]                            # the closet ledger over V1, at its E end
+    z = v1[1][2] - (f['ledger'][0] - 10.875) / math.dist(v1[0][:2], v1[1][:2]) * (v1[1][2] - v1[0][2])
+    assert h['rail'][0] - z - gs.VENT_OD['V1'] / 2 >= 0.375
     s502, m101 = _set_text('S-502'), _set_text('M-101')
     assert 'NON-BEARING WALL HEAD' in s502 and 'WALLS THAT DO NOT CARRY THE ROOF' in s502
     assert 'HANGING THE ERV' in m101 and 'nothing is fastened to the roof panels' in m101
@@ -3521,10 +3526,14 @@ def test_dec25_erv_doubled_back():
     h = design.ERV_HANG
     it = next(i for i in m.items if i.id == 'ERV')
     s0, s1 = m.item_span(it)
-    # the unit: 28-5/8 x 20-1/2 x 10, ports 12-7/8 apart; hanging points 31 x 21-1/2
+    # the unit: 28-5/8 x 20-1/2 x 10, ports 12-7/8 apart; L plates at its bottom corners, 31 x
+    # 23-3/4 to 25-5/8 (manual, ceiling mount); the chains lean in evenly to clear the S2 ledger
     assert (s1 - s0, it.n1 - it.n0, h['unit'][1] - h['unit'][0]) == (28.625, 20.5, 10.0)
     assert h['port'][1] - h['port'][0] == 12.875 and sum(h['port']) == pytest.approx(it.n0 + it.n1)
-    assert h['at'][1] - h['at'][0] == 31 and h['hang'][1] - h['hang'][0] == 21.5
+    f = gs.erv_hang_facts(m)
+    assert h['at'][1] - h['at'][0] == 31 and 23.75 <= h['hang'][1] - h['hang'][0] <= 25.625
+    assert sum(h['hang']) == pytest.approx(sum(h['eye'])) == pytest.approx(it.n0 + it.n1)
+    assert h['hang'][0] > f['face'] + 0.5 and h['eye'][0] > f['face'] + h['t'] and h['eye'][1] < f['clo'][0] - h['t']
     # straight at each port, to the first elbow
     ell = gs.ERV_ELL
     assert math.dist(*D['EA']['pts'][:2]) - ell >= 24
@@ -3547,10 +3556,21 @@ def test_dec25_erv_doubled_back():
             assert G(D[a], D[b]['pts'], D[b]['od'] / 2) >= 0.1, (a, b)
     # the unit, rails and chains
     P = lambda s, n, z: (*m.pt('S2', s, n), z)
+    chains = [[P(s0 + a, h['hang'][i], h['unit'][0] + h['plate']), P(s0 + a, h['eye'][i], h['rail'][1])]
+              for a in h['at'] for i in (0, 1)]
     for k in ('EA', 'SA5'):
-        assert gs.ERV_UP_Z - D[k]['od'] / 2 >= h['unit'][1] + 0.5 and gs.ERV_UP_Z + D[k]['od'] / 2 <= h['rail'][0] - 0.25
-        for a, n in itertools.product(h['at'], h['hang']):
-            assert G(D[k], [P(s0 + a, n, h['unit'][1]), P(s0 + a, n, h['rail'][0])], 0.25) >= 0.5, k
+        assert gs.ERV_UP_Z - D[k]['od'] / 2 >= max(h['unit'][1] + 0.5, h['rail'][1] + 0.25), k
+    for q in D.values():                                         # beside the port ducts, inside of V1
+        for c in chains:
+            assert G(q, c, 0.25) >= 0.2, q['id']
+        for a in h['at']:                                        # the port ducts under the rails
+            low = [p[2] + q['od'] / 2 for p in q['pts'] if p[2] < h['rail'][0]]
+            if q['id'] in ('OA', 'SA', 'RA'):
+                assert max(low) <= h['rail'][0] - 0.25 or q['id'] == 'RA'
+    v1 = gs.vent_routes(m)['V1']
+    assert all(_gap3(c, 0.25, v1, gs.VENT_OD['V1'] / 2) >= 0.3 for c in chains)
+    # both outdoor ducts fall toward their hoods
+    assert D['OA']['pts'][-1][2] - D['OA']['pts'][0][2] >= 2 and D['EA']['pts'][3][2] > D['EA']['pts'][4][2] + 3
     # water pipes in the bath and P-HB-E walls, the vents
     L, zt = gs.plumb_lines(m), dict(zip('HRC', gs.HBE_PIPE_Z))
     vents = gs.vent_routes(m)
@@ -3564,7 +3584,8 @@ def test_dec25_erv_doubled_back():
         for a, b in zip(q['pts'], q['pts'][1:]):               # under the roof panels
             for i in range(21):
                 p = [x + (y - x) * i / 20 for x, y in zip(a, b)]
-                assert m.tie_top(p[:2]) - p[2] - q['od'] / 2 > 1.5, (q['id'], p)
+                r = q['od'] / 2                                # the ceiling falls 1/7 across the duct's top
+                assert m.tie_top(p[:2]) - p[2] - r * math.hypot(1.0, design.ROOF_SLOPE) > 0.45, (q['id'], p)
     # under the top plates of the walls they pass; no stud, header or king stud cut
     g = m.geo['S2']
     sn = lambda p: tuple(sum((p[k] - g['p0'][k]) * g[a][k] for k in (0, 1)) for a in 'un')
@@ -3588,8 +3609,33 @@ def test_dec25_erv_doubled_back():
     assert gs.PHE_SA_Z + 2 <= m.tie_top((design.HALL_X, 99.75)) - plates - 0.5
     t = _set_text('M-101')
     for w in ('S-1 office 10, S-2 bedroom 20, S-3 living 10', 'no backdraft flap', 'LOWER CLOSET DUCTS', 'UPPER CLOSET DUCTS',
-              '28-5/8" x 20-1/2" x 10"', 'D-4 half bath, D-5 master bath'):
+              '28-5/8" x 20-1/2" x 10"', 'D-4 half bath, D-5 master bath', 'they go in before the rails'):
         assert w in t, w
+
+
+def test_dec25_half_bath_gap_and_boost_timers():
+    """Owner, Dec 25: the half bath's air comes in under its door, a 1" gap (no louver); an ERV boost
+    timer at each bath's light switch, in its own box, clear of the studs, the plates and blocking."""
+    import gen_sheets as gs
+    m = Model(design)
+    assert gs.D5_GAP == 1.0
+    m101, a104, e102 = _set_text('M-101'), _set_text('A-104'), _set_text('E-102')
+    assert 'a 1" gap under its leaf, 36 sq in' in m101 and 'louver' not in m101
+    assert 'D5: hang the leaf 1" above the finished floor' in a104
+    assert e102.count('BOOST') >= 3 and 'FV-SWLV1060' in e102 and 'BOOST, E-102' in m101
+    # half bath: no room beside $i $m between the king stud and the cove's stud, so under it
+    f, (bw, bh) = gs.cove_facts(), gs.BOOST_BOX
+    a, b = f['ro'] + 4.5, design.COVE['bay'][0] - 1.5
+    assert b - a < 3.8 + bw and a < design.HB_SWITCH_S - bw / 2 and design.HB_SWITCH_S + bw / 2 < b
+    assert 48 - 2.25 - (gs.BOOST_HB_Z + 2.25) >= 0.5 and gs.BOOST_HB_Z - bh / 2 >= 40     # plates 4-1/2"; blocking
+    assert gs.BOOST_HB_Z <= 48
+    # master bath: beside $j $k, short of the closet front's studs
+    t = design.MB_DOOR[1] + 6
+    assert gs.BOOST_MB_T - bw / 2 >= t + 1.9 + 0.5 and gs.BOOST_MB_Z == 48
+    g = m.geo['S2']
+    n = lambda p: sum((p[k] - g['p0'][k]) * g['n'][k] for k in (0, 1))
+    mb, clo = gs.gf.part_by_id('P-MB-N'), gs.gf.part_by_id('P-CLO')
+    assert n(gs.gf.part_at(mb, gs._mb_leg2_s(gs.BOOST_MB_T))[0]) - bw / 2 > n(clo.pts[-1]) + clo.t / 2 + 1
 
 
 def test_roof_panel_links():

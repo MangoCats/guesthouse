@@ -1430,6 +1430,10 @@ def part_s_at(pid, leg, q, n):
     return sum(math.dist(*e) for e in zip(p.pts[:leg], p.pts[1:leg + 1])) + t
 
 
+# the half bath door's gap over the finished floor (owner, Dec 25): the air E-1 takes out, M-101
+D5_GAP = 1.0
+
+
 def door_openings(m: Model):
     """Every door opening, as A-104 dimensions it: dicts of mark, room, leaf,
     op (operation), s0, s1 (opening edges along its wall), refs (s of the wall
@@ -1549,6 +1553,8 @@ def write_doors(m: Model, doc, sheet_of):
             'Barn door wall elevation: A-401.',
             'D5: the E edge of its RO lines up with the front of the half bath toilet. The dimension E of it, '
             'on the living side, runs to the 150-degree corner with the bedroom wall. The cove in that wall: A-401.',
+            f'D5: hang the leaf {fin(D5_GAP)} above the finished floor, no threshold: the half bath\'s exhaust air comes in '
+            'under it (M-101).',
             'Interior opening heights are not set here: take them from the units chosen.'])])
     band = 165 * U
     dr = sh['draw']
@@ -1619,6 +1625,8 @@ def cove_det(m: Model):
     det.line([(X(COVE_LOW_S), COVE_LOW_Z + bh / 2), (X(COVE_LOW_S), COVE_DEV_Z - bh / 2)],
              stroke=C_EL, sw=1.2, extra=dd)
     R(d.HB_SWITCH_S - 1.9, d.HB_SWITCH_S + 1.9, 48 - bh / 2, 48 + bh / 2, stroke='#555', sw=1.0, extra=dash)
+    R(d.HB_SWITCH_S - BOOST_BOX[0] / 2, d.HB_SWITCH_S + BOOST_BOX[0] / 2, BOOST_HB_Z - BOOST_BOX[1] / 2,
+      BOOST_HB_Z + BOOST_BOX[1] / 2, stroke='#555', sw=1.0, extra=dash)
     import gen_struct as st_
     for *_q, k, pid, s in st_.sill_anchors(m):                        # tie-downs
         if k == 'tie' and pid == d.COVE['part'] and s > ro:
@@ -1673,7 +1681,7 @@ def cove_det(m: Model):
         det.leader(p_, (tx, z), lines[0])
         for i, t_ in enumerate(lines[1:]):
             det.text((tx + 0.5, z - 2.35 * (i + 1) - 0.6), t_, 8, fill='#333')
-    for i, t_ in enumerate(('Dashed: tie-down (S-102, EOR) at the door\'s', 'studs; $i $m box on the half bath face.',
+    for i, t_ in enumerate(('Dashed: tie-down (S-102, EOR) at the door\'s', 'studs; $i $m, BOOST boxes, half bath face.',
                             'Dotted: cables, through the studs', 'nearer the corner.')):
         det.text((ox + t + 3.5, 9.0 - 2.5 * i), t_, 8, fill='#333')
     return det
@@ -1755,6 +1763,9 @@ def write_grab_bars(m: Model, doc, sheet_of):
         ('block', sv - 10, sv + 10, 40, 48, ''),     # valve backing
         ('fix', sv - 7, sv + 7, 41, 48, 'valve'),
         ('fix', so - 0.6, so + 0.6, XS_SPOUT['z'] - 0.6, XS_SPOUT['z'] + 0.6, ''),
+        ('fix', d1 + 4.1, d1 + 7.9, 46.1, 49.9, ''),                    # $j $k, and the ERV timer beside it
+        ('fix', d1 + BOOST_MB_T - d.MB_DOOR[1] - BOOST_BOX[0] / 2, d1 + BOOST_MB_T - d.MB_DOOR[1] + BOOST_BOX[0] / 2,
+         46.1, 49.9, ''), ('text', d1 + 13.5, 52.0, '$j $k, BOOST'),
         ('text', so + 18, 23, 'shutoff drain, 28" (P-103)'),
     ]
     elev_wall(det, 0, L2, H, '1  MB: BATH / CLOSET WALL, looking E',
@@ -1793,8 +1804,12 @@ def write_grab_bars(m: Model, doc, sheet_of):
              ('fix', X(c0), X(c1), *d.COVE['z'], ''), ('text', X((c0 + c1) / 2), 57.5, 'cove'),
              ('text', X((c0 + c1) / 2), 53.5, 'behind'), ('text', X((c0 + c1) / 2), 49.5, '(6)'),
              ('fix', X(sw) - 1.9, X(sw) + 1.9, 46.1, 49.9, ''),
-             ('bar', X(d.HB_BAR_N[1]), X(d.HB_BAR_N[0]), 34.5, '18" side bar')]
+             ('fix', X(sw) - BOOST_BOX[0] / 2, X(sw) + BOOST_BOX[0] / 2, BOOST_HB_Z - BOOST_BOX[1] / 2,
+              BOOST_HB_Z + BOOST_BOX[1] / 2, ''), ('text', X(sw) + 8.0, 68.0, '$i $m, BOOST'),
+             ('bar', X(d.HB_BAR_N[1]), X(d.HB_BAR_N[0]), 34.5, ''),     # its label under it: BOOST is over it
+             ('text', X(sum(d.HB_BAR_N) / 2), 30.6, '18" side bar')]
     elev_wall(det2, Lh + 24 + Ls + 8, Ls, H, '7  HB: N WALL', items, 'E at right', marks=False)
+    det2.line([(Lh + 24 + Ls + 8 + X(sw), z_) for z_ in (67.0, 49.9)], stroke='#555', sw=0.6)
     rr = fitz.Rect(dr.x0 + 20 * U, dr.y0 + 30 * U, dr.x1 - 20 * U, dr.y0 + dr.height * 0.48)
     place_det(sh, det, rr, 'MASTER BATH ELEVATIONS', '1:24 on ANSI C (1/2" = 1\'-0")', align='top')
     rr = fitz.Rect(dr.x0 - 6 * U, dr.y0 + dr.height * 0.55, dr.x1 - 20 * U, dr.y1 - 20 * U)
@@ -2909,15 +2924,17 @@ ERV_D3_N = 8.0            # D-3: this far N of the S-2 tap
 ERV_S2_FROM_TURN = 20.0   # S-2 bedroom register: S of the turn at P-LV-BR
 # Dec 25 (owner, "option 3"): both hoods stay and every port gets the maker's 2'-0" of straight
 # duct, so the exhaust leaves the unit toward E and doubles back over it.  Two levels in the
-# closet: the ports' (mid unit) and ERV_UP_Z, between the unit and its rails.
+# closet: the ports' (mid unit) and ERV_UP_Z, on top of the unit's rails.
 # s, n: along S2 from the E corner, in from its block face; z AFF
 ERV_CFM = {'S-1': (10, 25), 'S-2': (20, 50), 'S-3': (10, 25), 'E-1': (20, 50), 'E-2': (20, 50)}   # continuous, boost
 ERV_STRAIGHT = 24.0       # from each port to the first elbow
 ERV_LOW_Z = sum(d.ERV_HANG['unit']) / 2
-ERV_UP_Z = 92.5
+ERV_UP_Z = 98.5           # the exhaust 1/4" over the rails (its saddle), 1/2" under the ceiling at the SW one
 ERV_ELL = 6.0             # a 6" elbow, centreline radius
 ERV_WRAP = {'OA': 8.0, 'EA': 8.0, 'SA5': 7.0}     # outside the insulation; the rest is bare
 ERV_EA_N = 14.5           # the exhaust's way back, along S2
+ERV_EA_LOW = (78.0, 94.4)  # it falls with the ceiling: from this s, past the rails, to this z at its drop
+ERV_SA_E = (24.0, 30.0, 97.9)   # the 5" supply's way to the coves, round the exhaust's riser: s, n, z
 ERV_TEE = 5.4             # the supply tee, half its length
 ERV_RA_N, ERV_SA_N = 22.5, 28.5                    # past the exhaust's drop
 ERV_RA_OFF, ERV_SA_OFF = 4.85, 10.85               # off the bath / bedroom wall, bedroom side
@@ -2950,7 +2967,8 @@ def erv_ducts(m: Model):
     ni = LE - ei
     oa = [P(-env, ni, zi), P(t + 3.0, ni, zi), P(s0, n_lo, zl)]
     sr = s0 - ERV_STRAIGHT - ERV_ELL                     # the exhaust's riser
-    ea = [P(s0, n_hi, zl), P(sr, n_hi, zl), P(sr, ERV_EA_N, zu), P(eo, ERV_EA_N, zu), P(eo, ERV_EA_N, zo),
+    sl, z2_ = ERV_EA_LOW
+    ea = [P(s0, n_hi, zl), P(sr, n_hi, zl), P(sr, ERV_EA_N, zu), P(sl, ERV_EA_N, zu), P(eo, ERV_EA_N, z2_), P(eo, ERV_EA_N, zo),
           P(eo, -env, zo)]
     # supply: straight to a tee; 5" up and back over the unit to the E-wall coves, 4" on to the office
     st = s1 + ERV_STRAIGHT + ERV_TEE
@@ -2960,7 +2978,7 @@ def erv_ducts(m: Model):
     e_off = t + ERV_E_OFF
     clo_in = S2(clo.pts[0])[1] + clo.t / 2               # its bedroom face
     zc = erv_cove_z(m, LE - clo_in)
-    ebr = [P(st, n_hi, zl), P(st, n_hi, zu), P(s0 - 5.0, n_hi, zu), P(e_off, n_hi, zc), P(e_off, clo_in, zc),
+    ebr = [P(st, n_hi, zl), P(st, n_hi, zu), P(s0, n_hi, zu), P(*ERV_SA_E), P(e_off, ERV_SA_E[1], zc), P(e_off, clo_in, zc),
            (*m.pt('E', ERV_S3_END_S, e_off), erv_cove_z(m, ERV_S3_END_S))]
     # both long runs: N through P-CLO, up the bedroom side of the bath / bedroom wall, into the
     # notch N of the master bath
@@ -3134,15 +3152,16 @@ def write_erv(m: Model, doc, sheet_of):
             f'Continuous 40 cfm: S-1 office {ERV_CFM["S-1"][0]}, S-2 bedroom {ERV_CFM["S-2"][0]}, S-3 living '
             f'{ERV_CFM["S-3"][0]}; E-1, E-2 {ERV_CFM["E-1"][0]} each (FBC-R M1507.4). Whole house by '
             f'M1507.3: {vent_cfm(m, 1):.0f} cfm, {vent_cfm(m, 2):.0f} with the office as a bedroom (C-101 septic).',
-            f'Boost 100 cfm: S {boost("S-1", "S-2", "S-3")}, E {boost("E-1", "E-2")}, by a low-voltage switch '
-            'or timer in each bath (two at most).',
+            f'Boost 100 cfm: S {boost("S-1", "S-2", "S-3")}, E {boost("E-1", "E-2")}, by a timer '
+            'at each bath\'s light switch (BOOST, E-102; two at most).',
             'D-1 office, D-2 bedroom, D-3 living; D-4 half bath, D-5 master bath, behind their grilles. '
             'Set at start-up.']),
         ('DUCTS', [
             'OA, EA 6", insulated, ~8" over the jacket. RA 6", then 4" to each bath. '
             'SA 6" at the unit, then 5" to the coves (1" wrap), 4" to the office. Smooth metal, joints sealed.',
-            'At each port: 6" of flexible duct, then straight to 2\'-0" from the unit before the '
-            'first elbow (maker: 2 to 3 ft).']),
+            'At each port: 6" of flexible duct, then straight to 2\'-0" before the first elbow (maker: 2 to 3 ft).',
+            'EA and the 5" SA lie on the ERV\'s rails, on wide saddles: they go in before the rails. OA, EA '
+            'fall to their hoods.']),
         ('ROUTING', [
             'No roof-panel penetrations. RA and the office SA pass P-CLO just under its top plates (RA beside '
             'D7, SA over D7\'s header), then run up the bedroom side of the bath wall in a plywood '
@@ -3159,8 +3178,8 @@ def write_erv(m: Model, doc, sheet_of):
             'EA hood: backdraft flap (maker).',
             'RANGE-VENT: 6" sleeve in block, 1" N of the range centre, '
             f'centre {fmt_fi(m.pen_z(next(o for o in m.openings if o.id == "RANGE-VENT")))} AFF; hood and size TBD.']),
-        ('DOORS + ERV', ['Half bath door louvered or with a grille (>= 30 sq in); the '
-                         'barn door vents at its edges.',
+        ('DOORS + ERV', [f'Half bath door D5: a {fin(D5_GAP)} gap under its leaf, {36 * D5_GAP:.0f} sq in, lets in the air '
+                         'E-1 takes out (A-104). The barn door vents at its edges.',
                          'ERV: basis of design Panasonic FV-11ES1, 28-5/8" x 20-1/2" x 10", 51 lb, hung flat, '
                          'filter door down (opens behind D8), controls toward the closet front, '
                          'standard ports; nothing is fastened to the roof panels.'])])
@@ -3179,12 +3198,12 @@ def write_erv(m: Model, doc, sheet_of):
         place_det(sh, erv_level_det(m, up), fitz.Rect(x0 + i * w, dr.y1 - 182 * U, x0 + (i + 1) * w - 4 * U, dr.y1 - 4 * U),
                   f'{"UPPER" if up else "LOWER"} CLOSET DUCTS', f'{fmt_fi(z)} AFF. Plan, 1:32, S2 at the bottom',
                   align='bottom', halign='left')
-    overflow_box(pen, sh, fitz.Rect(dr.x0 + 8 * U, dr.y1 - 226 * U, x0 - 12 * U, dr.y1 - 4 * U))
+    overflow_box(pen, sh, fitz.Rect(dr.x0 + 8 * U, dr.y1 - 244 * U, x0 - 12 * U, dr.y1 - 4 * U))
     return sh
 
 
 ERV_LEVEL_S = 131.0       # the enlarged closet plans stop here
-ERV_LEVEL_CUT = 88.2      # z between the two levels
+ERV_LEVEL_CUT = 92.5      # z between the two levels
 
 
 def clip_z(pts, f):
@@ -3242,6 +3261,11 @@ def erv_level_det(m: Model, upper):
         R(s0, s1, it.n0, it.n1, fill='#dfe9f7', **unit)
     to = lambda p: (-sum((p[k] - g2['p0'][k]) * g2['u'][k] for k in (0, 1)),
                     sum((p[k] - g2['p0'][k]) * g2['n'][k] for k in (0, 1)), p[2])
+    if upper:                                              # rails and ledgers, under the ducts
+        for a in h['at']:
+            R(s0 + a - h['t'] / 2, s0 + a + h['t'] / 2, tf, c0, fill='#e6cf9f', stroke='#8e5a2b', sw=0.8)
+        for a, b in ((tf, tf + h['t']), (c0 - h['t'], c0)):
+            R(s0 + h['at'][0] - h['past'] + 1.0, s0 + h['at'][1] + h['past'] - 1.0, a, b, fill='#e6cf9f', stroke='#8e5a2b', sw=0.8)
     sign = 1 if upper else -1
     ends = []
     for q in erv_ducts(m):
@@ -3298,13 +3322,10 @@ def erv_level_det(m: Model, upper):
         det.dim((-s0, -env), (-tf, -env), (0, -12.5), f'{fmt_fi(s0 - tf)} OA')
         det.dim((-eo, -env), (0, -env), (0, -19.0), f'{fmt_fi(eo)} to the EA sleeve')
     else:
-        for a in h['at']:                                  # rails and hanging points, over the ducts
-            R(s0 + a - h['t'] / 2, s0 + a + h['t'] / 2, tf, c0, fill='#e6cf9f', stroke='#8e5a2b', sw=0.8, extra='fill-opacity="0.6"')
-            for n in h['hang']:
+        for a in h['at']:                                  # the chains, on the rails
+            for n in h['eye']:
                 det.poly([(-(s0 + a) + 0.8 * math.cos(math.pi * k / 6), n + 0.8 * math.sin(math.pi * k / 6)) for k in range(12)],
                          fill='#222', stroke='none')
-        for a, b in ((tf, tf + h['t']), (c0 - h['t'], c0)):
-            R(s0 + h['at'][0] - h['past'] + 1.0, s0 + h['at'][1] + h['past'] - 1.0, a, b, fill='#e6cf9f', stroke='#8e5a2b', sw=0.8)
         ring((-st, n_hi), 5.0, C_SA, True)
         ring((-eo, ERV_EA_N), 6.0, C_EA, True)
         T((s0 + s1) / 2, ERV_EA_N, 'EA 6"', C_EA)
@@ -3361,17 +3382,19 @@ def erv_hang_det(m: Model):
         det.poly([(a, 82.5), (b, 82.5), (b, z(b) - g), (a, z(a) - g)], fill='#b98f5a', stroke=EDGE, sw=0.6)
     det.rect(f['face'], r0, f['face'] + lt, r1, fill='#b9d3a2', sw=1.1)
     det.rect(c0 - lt, r0, c0, r1, fill=WOOD, sw=1.1)
-    det.rect(f['face'] + lt, r0, c0 - lt, r1, fill='#e6cf9f', sw=1.0)
+    det.rect(f['face'] + lt, r0, c0 - lt, r1, fill='#e6cf9f', sw=1.0)      # the SW rail, past the unit's end
     for a, b in ((f['face'] - 1.7, f['face'] + lt), (c0 - lt, c0 + 2.0)):
         det.line([(a, (r0 + r1) / 2), (b, (r0 + r1) / 2)], stroke='#7d3cb5', sw=1.8)
     circ = lambda n, q, dia, **k: det.poly([(n + dia / 2 * math.cos(math.pi * i / 12), q + dia / 2 * math.sin(math.pi * i / 12))
                                             for i in range(24)], **k)
     e0, e1 = f['unit']
     n_lo, n_hi = h['port']
-    for q in h['hang']:                                          # chains behind the ducts' section
-        det.line([(q, u1 - 0.6), (q, r0)], stroke='#333', sw=1.5, extra='stroke-dasharray="2.5 1.5"')
-    det.rect(h['hang'][0] - 0.8, u1 - 1.0, h['hang'][1] + 0.8, u1, fill='#777', stroke='none')
+    zp = u0 + h['plate']
+    det.rect(h['hang'][0] - 0.6, zp - 0.5, h['hang'][1] + 0.6, zp + 0.2, fill='#777', stroke='none')   # L plates
     det.rect(e0, u0, e1, u1, fill='#dfe9f7', stroke='#123', sw=1.2)
+    for q, q1 in zip(h['hang'], h['eye']):                       # chains, past the unit's end, up its rail
+        det.line([(q, zp), (q1, (r0 + r1) / 2)], stroke='#333', sw=1.5, extra='stroke-dasharray="2.5 1.5"')
+        circ(q1, (r0 + r1) / 2, 0.9, fill='#333', stroke='none')
     for q in (n_lo, n_hi):
         circ(q, ERV_LOW_Z, 6.0, stroke='#123', sw=0.7, extra='stroke-dasharray="3 2"')
     for n, dia, od, col, tx in ((ERV_EA_N, 6.0, ERV_WRAP['EA'], C_EA, 'EA'), (n_hi, 5.0, ERV_WRAP['SA5'], C_SA, 'SA')):
@@ -3384,21 +3407,22 @@ def erv_hang_det(m: Model):
     circ(c0 - VENT_CLO_OFF, zv, VENT_OD['V1'], fill='#fff', stroke=C_VNT, sw=1.2)
     det.text(((e0 + e1) / 2, u0 + 1.6), 'ERV', 9, anchor='middle', weight='bold')
     det.tick = 0.9
-    det.dim((f['face'], r1 + 1.6), (c0, r1 + 1.6), (0, 0), fmt_fi(c0 - f['face']))
-    det.dim((e0 + 5.0, lo), (e0 + 5.0, u0), (0, 0), '')
-    det.text((e0 + 7.0, (lo + u0) / 2 - 1.0), fmt_fi(u0) + ' AFF', 8, fill='#0b5d3b', weight='bold')
+    det.dim((f['face'], lo + 2.0), (c0, lo + 2.0), (0, 0), fmt_fi(c0 - f['face']))
+    det.dim((e0 + 5.0, lo + 3.5), (e0 + 5.0, u0), (0, 0), '')
+    det.text((e0 + 7.0, (lo + u0) / 2 + 0.6), fmt_fi(u0) + ' AFF', 8, fill='#0b5d3b', weight='bold')
     xl, yl = f['face'] + lt / 2, z(20) + d.ROOF_PANEL + 8.5
     det.leader((xl, r1 - 0.7), (xl, yl), 'PT 2x4 ledger on the S2 tie beam,')
     det.text((xl + 0.4, yl - 3.2), '1/4" concrete screws, 1-1/2" into it', 8, fill='#333')
     x = c1 + 4.0
     for p_, y, lines in (
-            ((c1 + 0.5, z(c1) + 5), 120.0, ('roof panel: nothing is', 'fastened to it')),
-            ((c0 + 2.2, z(c0 + 2.2) - hp - g / 2), 112.2, ('gap over the wall P-CLO:', 'S-502 detail 7')),
-            ((c0 - lt / 2, r1 - 0.6), 104.4, ('2x4 ledger, screws into', 'every stud of P-CLO')),
-            ((c0 - 6.0, r0 + 1.0), 96.6, ('(2) 2x4 rails on edge, in', f'hangers, {fmt_fi(r0)} AFF')),
-            ((c0 - VENT_CLO_OFF, zv), 88.8, ('V1, the 2" plumbing', 'vent (P-102)')),
-            ((h['hang'][1], u1 + 2.0), 81.0, ('four chains, 66 lb or', 'more each (maker)')),
-            ((n_hi, ERV_LOW_Z - 3.0), 73.2, ('ports, on both ends', f'{fin(n_hi - n_lo)} apart'))):
+            ((c1 + 0.5, z(c1) + 5), 119.8, ('roof panel: nothing is', 'fastened to it')),
+            ((c0 + 2.2, z(c0 + 2.2) - hp - g / 2), 112.9, ('gap over the wall P-CLO:', 'S-502 detail 7')),
+            ((n_hi + 3.2, ERV_UP_Z), 106.0, ('EA, SA lie on the rails,', 'on wide saddles')),
+            ((c0 - lt / 2, r1 - 0.6), 99.1, ('2x4 ledger, screws into', 'every stud of P-CLO')),
+            ((c0 - 2.6, r0 + 1.0), 92.2, ('(2) 2x4 rails on edge, in', f'hangers, {fmt_fi(r0)} AFF')),
+            ((c0 - VENT_CLO_OFF, zv), 85.3, ('V1, the 2" plumbing', 'vent (P-102)')),
+            ((h['hang'][1], zp), 78.4, ('four chains, 66 lb each,', f'to L plates {fin(h["hang"][1] - h["hang"][0])} apart')),
+            ((n_hi, ERV_LOW_Z - 3.0), 71.5, ('ports, on both ends', f'{fin(n_hi - n_lo)} apart'))):
         det.leader(p_, (x, y), lines[0])
         det.text((x + 0.4, y - 3.2), lines[1], 8, fill='#333')
     return det
@@ -4506,6 +4530,12 @@ LAUNDRY_DOOR_C = (d.LAUNDRY_DOOR[0] + d.LAUNDRY_DOOR[1]) / 2
 OFFICE_DOOR_C = (d.OFFICE_DOOR[0] + d.OFFICE_DOOR[1]) / 2
 # switch boxes beside D4 (E, laundry face: shelving on the kitchen face) and D3 (W, office): clear of the RO studs
 SW_D4_S = d.LAUNDRY_DOOR[1] + d.DOOR_RO_EXTRA / 2 + 4.375
+# ERV boost timers (owner, Dec 25), 1-gang low-voltage boxes at the baths' light switches.  Master
+# bath: beside $j $k, on the side away from the door.  Half bath: under $i $m; its bay is 5-1/8"
+# wide, no room beside.
+BOOST_BOX = (2.25, 3.75)
+BOOST_MB_T, BOOST_MB_Z = d.MB_DOOR[1] + 6 + 3.9, 48.0      # t along the bath / bedroom leg
+BOOST_HB_Z = 42.75
 SW_D3_S = d.OFFICE_DOOR[0] - d.DOOR_RO_EXTRA / 2 - 5.125
 WALL_LIGHTS = [
     # office: no fixture (Dec 20 (8) owner): $f / $n switch receptacle halves
@@ -4577,13 +4607,14 @@ def write_lighting(m: Model, doc, sheet_of):
     sw = [(('run', 'N', PIER_SWITCH_X - d.N_X0), '$3a $3b\n$d HW'),
           (('part', 'P-HB-E', HBE_SW_S, 'R'), '$e $p $q\n$3b'), (('part', 'P-OFF-N', SW_D3_S, 'R'), '$f $n $g'),
           (('part', 'P-KIT-S', SW_D4_S, 'R'), '$h\n$3a'),
-          (('part', 'P-KIT-S', d.HB_SWITCH_S, 'R'), '$i $m'),
-          (('part', 'P-MB-N', _mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k'),   # S side, clear of the shower
+          (('part', 'P-KIT-S', d.HB_SWITCH_S, 'R'), '$i $m\nBOOST'),
+          (('part', 'P-MB-N', _mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k\nBOOST'),   # S side, clear of the shower
+          (('part', 'P-MB-N', _mb_leg2_s(BOOST_MB_T), 'R'), ''),               # its timer, beside it
           (('part', 'P-CLO', 76, 'R'), '$l')]
     for spec, lab in sw:
         p, n = where(m, spec)
         v.pline([p, add(p, n, 5)], stroke='#333', sw=1.2)
-        for k, line in enumerate(lab.split('\n')):
+        for k, line in enumerate(lab.split('\n') if lab else ()):
             v.text(add(p, n, 11), line, size=PX8, fill='#111', weight='bold', dy=4 + k * PX8 * 1.1, halo=True)
     for name, wall, s0, s1, zf in runs:
         mid = strip_pts(m, wall, (s0 + s1) / 2, STRIP_OFF.get(name, 4.0), STRIP_SIDE.get(name, 'R'))
@@ -4607,8 +4638,8 @@ def write_lighting(m: Model, doc, sheet_of):
                     'light (sconce), W wet-rated; rectangle: V vanity / X exterior. The '
                     'letter after it is its switch: $a .. $q ($3 = 3-way). $f $n $p $q '
                     'switch split receptacles (E-101). HW: low-voltage keypad for the '
-                    'motorized high windows, in its own box over $3a $3b $d. ERV boost: a low-voltage '
-                    'switch or timer in each bath (M-101).']),
+                    'motorized high windows, in its own box over $3a $3b $d. BOOST: ERV timer (M-101), '
+                    f'Panasonic FV-SWLV1060, own 1-gang box, 18/4 cable: beside $j $k; under $i $m, {fmt_fi(BOOST_HB_Z)} AFF.']),
         ('FIXTURES', [
             'No ceiling lights: no boxes in the SIP panels. Every fixture is on an '
             'interior FRAME wall, except the code-required exterior door lights Xd / Xg '

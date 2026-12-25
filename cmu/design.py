@@ -399,9 +399,9 @@ OPENINGS = [
 WALL_ITEMS = [
     # Panasonic FV-11ES1 (basis of design), hung flat, 28-5/8" x 20-1/2" x 10" (maker's sheet):
     # 2'-0" or more of straight duct at all four ports (M-101)
-    WallItem('ERV', 'S2', 'start', 45, 28.625, 9.5, 30,
-             label='ERV', lbl_at=(-8.0, 19.75),
-             note='hung in the bedroom closet, 1-5/8" off S2; label in the '
+    WallItem('ERV', 'S2', 'start', 45, 28.625, 10.25, 30.75,
+             label='ERV', lbl_at=(-8.0, 20.5),
+             note='hung in the bedroom closet, 2-3/8" off S2; label in the '
                   'box\'s E part (the closet depth dimension crosses its W part); Panasonic '
                   'FV-11ES1, 28-5/8 x 20-1/2 x 10 (basis of design), named in the M-101 notes',
              change='new; real size, 25" SW (Dec 25)'),
@@ -981,9 +981,11 @@ FURNISHED_LABELS = {
 
 # ERV hanging (Dec 25, owner): two rails between a ledger on the S2 tie beam and one on the
 # studs of P-CLO, the unit hung under them; nothing is fastened to the roof panels.  The doubled
-# back exhaust and the bedroom / living supply pass between the unit and the rails (M-101).
+# back exhaust and the bedroom / living supply lie on the rails (M-101).
 # unit, rail: z AFF; at: the rails, from the unit's E end (the maker's hanging points, 31"
-# apart); hang: their n, 21-1/2" apart; port: n of the ports, 12-7/8" apart, door side down,
-# controls toward the closet front: OA + EA at the E end, RA + SA at the W end
-ERV_HANG = dict(unit=(78.0, 88.0), rail=(96.75, 100.25), at=(-1.1875, 29.8125), past=3.5, t=1.5,
-                hang=(9.0, 30.5), port=(13.3125, 26.1875))
+# apart, just past the unit's ends); hang: n of the maker's L plates, at the unit's bottom
+# corners, 23-3/4" apart; eye: n of the chains' tops on the rails, clear of the S2 ledger;
+# plate: the L plates over the unit's bottom; port: n of the ports, 12-7/8" apart, door side
+# down, controls toward the closet front: OA + EA at the E end, RA + SA at the W end
+ERV_HANG = dict(unit=(81.5, 91.5), rail=(90.75, 94.25), at=(-1.1875, 29.8125), past=3.5, t=1.5,
+                hang=(8.625, 32.375), eye=(10.4, 30.6), plate=1.0, port=(14.0625, 26.9375))
