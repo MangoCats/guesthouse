@@ -572,7 +572,7 @@ def body_svg(elements, pad=4.0):
 
 # X-4 room labels clear of the furniture and the circles: (x, y, heading, px)
 X4_LABEL_AT = {'HALF BATH': (174, 101.5, 0.0, 18), 'MASTER BATH': (279, 37, -60.0, 14),
-               'KITCHEN': (119, 182, 0.0, 18), 'LIVING': (267, 265, 0.0, 18),
+               'KITCHEN': (122, 187.5, 0.0, 18), 'LIVING': (267, 265, 0.0, 18),
                'BEDROOM': (365.6, 89, 30.0, 18), 'OFFICE': (68, 77.5, 0.0, 18)}
 X4_DOOR_TEXT_AT = {'D1': (150.6, 375)}         # outside, N of the door: circles fill the room side
 
@@ -1347,6 +1347,7 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
                       (gen_furnish.RANGE_LINK, gen_furnish.design.RANGE),
                       (gen_furnish.SST_LINK, gen_furnish.design.SST),
                       (gen_furnish.SST60_LINK, gen_furnish.design.SST60),
+                      (gen_furnish.SST30_LINK, gen_furnish.design.SST30),
                       (gen_furnish.KSINK_LINK, gen_furnish.design.KSINK),
                       (gen_furnish.WH_LINK, gen_furnish.design.WH),
                       (gen_furnish.TOILET_LINK, gen_furnish.design.TOILET)):

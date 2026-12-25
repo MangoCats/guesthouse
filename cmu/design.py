@@ -734,6 +734,13 @@ KIT_SST_S = (KIT_RANGE_S + RANGE['w'] / 2 + next(p for p in PARTITIONS if p.id =
 SST60 = dict(SST, w=60.0, name='Regency 600TSSB2460S, 60" x 24" work table',
              url='https://www.webstaurantstore.com/regency-spec-line-24-x-60-14-gauge-stainless-steel-'
                  'commercial-work-table-with-4-backsplash-and-undershelf/600TSSB2460S.html')
+# Third (Dec 25, owner): Regency 600TSSB3060S, same series, 60 x 30, on the kitchen's S wall,
+# centred between the D4 and D5 rough openings (3-3/32" to each).  Leg centres 4-1/8" from the
+# front and back (its sheet)
+SST30 = dict(SST, w=60.0, d=30.0, legs=(3.25, 4.125), name='Regency 600TSSB3060S, 60" x 30" work table',
+             url='https://www.webstaurantstore.com/regency-spec-line-30-x-60-14-gauge-stainless-steel-'
+                 'commercial-work-table-with-4-backsplash-and-undershelf/600TSSB3060S.html')
+KIT_SST30_S = (LAUNDRY_DOOR[1] + HB_DOOR[0]) / 2         # P-KIT-S s (centre)
 KIT_SST60_S = next(o.offset + o.width / 2 for o in OPENINGS if o.id == 'W1')      # N run s (centre)
 # Heat pump water heater (Dec 24 (79), owner; branch HPWH): GE GeoSpring 50, from
 # GE's sheet (6/25): 24" dia. x 68-1/4"; 7" clear at the sides and behind; GE's page
@@ -812,7 +819,6 @@ HB_SINK = dict(kind='lav', style='offset', w=29.9375, d=17.75, h=5.125, rim=34.0
 HB_SINK_N = 4.0           # its N end to the kitchen wall's half bath face (Dec 24, owner)
 # its drain, along P-HALL-E (2-1/8" N of the washer box / lav stud bay's centre)
 HB_DRAIN_S = KIT_Y - T6 / 2 - NT_IN - HB_SINK_N - HB_SINK['w'] + HB_SINK['drain'][0]
-CAB_W = LAUNDRY_DOOR[1] + DOOR_RO_EXTRA / 2 + 1.375     # laundry-wall cabinet, W end
 # Both toilets (Dec 24, owner): Glacier Bay N2428E-17, from the maker's
 # dimensioned photo.  Printed there: 18" wide tank, 29.5" overall depth, 32.8"
 # overall height, floor to rim 17", seat 0.5", 12" rough-in; trip lever at the
@@ -830,6 +836,7 @@ FIXTURES = [
     dict(kind='counter', at=('run', 'W', KIT_DW_S), w=KIT_CTR_W, d=KIT_CTR_D),
     dict(SST, at=('run', 'W', KIT_SST_S)),
     dict(SST60, at=('run', 'N', KIT_SST60_S)),                              # under W1
+    dict(SST30, at=('part', 'P-KIT-S', KIT_SST30_S, 'L')),                  # between D4 and D5
     dict(FRIDGE, at=('run', 'W', KIT_REF_S)),
     dict(kind='dw', at=('run', 'W', KIT_DW_S), w=24, d=24, label='DW'),     # under the counter
     dict(KSINK, at=('run', 'W', KIT_SINK_S)),                               # bowl under W3-K
@@ -841,10 +848,6 @@ FIXTURES = [
            at=('xy', KIT_TABLE[0] + KIT_CHAIR_R * math.cos(math.radians(h)),
                KIT_TABLE[1] + KIT_CHAIR_R * math.sin(math.radians(h))))
       for h in (45, 135, 225, 315)],
-    # cabinet counter: W end CAB_W (1-3/8" off D4's RO), E end 3-1/2" short of the half bath
-    # door RO so the door casing clears it
-    dict(kind='cab', at=('part', 'P-KIT-S', (CAB_W + HB_DOOR[0] - DOOR_RO_EXTRA / 2 - 3.5) / 2, 'L'),
-         w=HB_DOOR[0] - DOOR_RO_EXTRA / 2 - 3.5 - CAB_W, d=18),
     # living
     # sofa: IKEA Stockholm 3-seat, 83 1/8" W x 34 5/8" D, seat 62 1/4" W x
     # 23 1/4" D; faces square to the E wall (front heading 30, its long side

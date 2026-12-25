@@ -43,6 +43,8 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - **Half bath door:** moved 2-1/2" W (`HB_DOOR_OFF`, 30-1/2" from the E wall
   finish) so the E end of its rough opening lines up with the toilet front
   again. The laundry-wall cabinet is 2-1/2" shorter to keep the casing clear.
+  *(Replaced 2026-12-25 by a 60" x 30" stainless table, centred between the D4 and
+  D5 rough openings, 3-3/32" to each: door casings there can be 3" wide at most.)*
 - **Laundry doors (58, 59):** in the 9'-11 7/8" between the W wall and the half
   bath wall, D4 (laundry / kitchen) is 2" E of centre and D3 (office /
   laundry) 2" W. Switches and lights follow; the laundry-wall cabinet's W end

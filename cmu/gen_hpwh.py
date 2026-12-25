@@ -342,7 +342,7 @@ def write_hpwh(m: Model, doc, sheet_of):
     for p, t, s, col in (((120, ip[-1][1]), (112, 292), 'INTAKE 10", over the\nhigh windows', C_IN),
                          ((e[0], e[1] - 5), (150, 262), 'opening at NB', C_IN),
                          ((r['xc'], 262), (64, 262), 'EXHAUST 12 x 8\nin the W wall cove', C_EX),
-                         ((r['w_face'] + 1.5, r['ys'] + 4), (64, 178), 'SLOT, down behind\nthe refrigerator', C_EX)):
+                         ((r['w_face'] + 1.5, r['ys'] + 4), (64, 196), 'SLOT, down behind\nthe refrigerator', C_EX)):
         gs.callout(v, p, t, s, col)
     k = gs.PLAN_K / gs.S
     x_split = dr.x0 + 6.1 * 72

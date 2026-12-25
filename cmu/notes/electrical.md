@@ -81,7 +81,8 @@ Done on E-101. The receptacles are:
 - W counter, S of the sink;
 - over the stainless work table;
 - both ends of the W1 counter;
-- two on the laundry-wall cabinet.
+- two on the laundry-wall cabinet (since 2026-12-25 a 60" x 30" stainless
+  table, top 34", backsplash 38"; receptacles unchanged).
 
 Circuits K-A, K-B and K-C (2 / 4 / 6) carry two receptacles each, and
 neighbours are on different circuits. The panel is 30 spaces (28 used

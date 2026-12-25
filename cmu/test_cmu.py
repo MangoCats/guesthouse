@@ -2798,7 +2798,7 @@ def test_kitchen_w_wall():
     m, F = Model(design), design.FRIDGE
     assert (F['w'], F['gap'], F['case_d'], F['d'], F['handle'], F['h']) == (32.75, 2, 29, 35, 1.875, 69.875)
     fx = {f['kind']: f for f in design.FIXTURES if f['kind'] in ('ref', 'dw', 'counter', 'range', 'worktable', 'sink1')
-          and f.get('name') != design.SST60['name']}
+          and f.get('name') not in (design.SST60['name'], design.SST30['name'])}
     L = gf.Local(*gf.frame(m, fx['ref']))
     (xs, ys), (_xn, yn) = L(-F['w'] / 2, 0), L(F['w'] / 2, 0)
     assert xs == pytest.approx(design.W_IN + design.INT_SKIM) and F['hinge'] == 'left' and ys < yn
@@ -2825,6 +2825,14 @@ def test_kitchen_w_wall():
     assert A(0, 0)[1] == pytest.approx(design.N_IN - design.INT_SKIM)
     w1 = sorted(m.pt('N', s)[0] for s in m.op_s['W1'])
     assert sum(xs2) == pytest.approx(sum(w1)) and w1[0] <= xs2[0] and xs2[1] <= w1[1]
+    # the 60 x 30 table: back on the kitchen's S wall, centred between D4's and D5's rough openings
+    t3 = next(f for f in design.FIXTURES if f.get('name') == design.SST30['name'])
+    import gen_sheets as gs
+    ro = {o['mark']: o['s'] for o in gs.door_openings(m) if o['mark'] in ('D4', 'D5')}
+    gaps = t3['at'][2] - t3['w'] / 2 - ro['D4'][1], ro['D5'][0] - t3['at'][2] - t3['w'] / 2
+    assert (t3['w'], t3['d']) == (60, 30) and gaps == pytest.approx((3.09375, 3.09375))
+    assert gf.frame(m, t3)[0][1] == pytest.approx(design.KIT_Y + design.T6 / 2)
+    assert not [f for f in design.FIXTURES if f['kind'] == 'cab']          # it replaced the cabinet
     doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
     n = {}
     for pg in doc:
@@ -2832,9 +2840,8 @@ def test_kitchen_w_wall():
             n.setdefault(q.get('uri'), set()).add(pg.number)
     # wherever the dishwasher's neighbour is drawn, the half bath sink is too
     # (M-103's plan is cropped N of the half bath)
-    import gen_sheets as gs
     m103 = {[k for k, _ in gs.SHEETS].index('M-103')}
-    for K in (F, design.RANGE, design.KSINK, design.SST, design.SST60):
+    for K in (F, design.RANGE, design.KSINK, design.SST, design.SST60, design.SST30):
         assert len(n[K['url']]) >= 5 and n[K['url']] - m103 == n[design.HB_SINK['url']]
 
 
