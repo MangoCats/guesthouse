@@ -28,6 +28,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - 2026-12-24: P-HALL-E stud bays (M-102); washer receptacle 12 moved
 - Solar battery (ESS) location: outside on S2, the south wall
 - 2026-12-25: living room smoke alarm on NB
+- 2026-12-25: cove in the half bath wall; receptacle 27 and J5 in it
 - 2026-12-25: receptacles and switches moved off clashes
 - History (superseded): Office smoke alarm closer to the door?
 
@@ -553,3 +554,19 @@ Fixed on E-101 / M-102: the office head moved to the **E end** of P-OFF-N
 (s 67–113, 6" off the half bath wall), and the alarm now sits **just W of
 the door**, 36"+ from the head's edge. The W end stays clear for the T-1
 transfer grille (M-101). LS-3 got shorter (about 48 ft).
+
+## 2026-12-25: cove in the half bath wall; receptacle 27 and J5 in it
+**Applied** (owner). `design.COVE`, detail 6 on A-401. A cove open to the living room, in the
+full 14-1/2" stud bay centered between the half bath door's rough opening and the 150 degree
+corner (stud faces 11-1/8" and 25-5/8" from the opening). No stud of the bearing wall is cut.
+- **Heights:** flat 2x6 blocks at 30" and 60-1/2" AFF. From 30" to 40" a lined space behind a
+  10" removable panel, then a 3/4" shelf, then the open cove, 40-3/4" to 60": 13-1/2" x
+  19-1/4", 6" deep. The back is the half bath's plywood; sound there is not a concern (owner).
+- **In the hidden space, 35" AFF:** receptacle 27 as a 2-gang (two duplexes, owner) on the
+  door side, J5 in its own box on the corner side. Cords go up through a slot in the shelf.
+- **Ordinary receptacle 27, 16" AFF,** under the cove on the door-side stud. It is the one that
+  counts for the spacing rule on this wall.
+- **Cables** enter through the corner-side stud: 27 at 24" AFF, above the roof tie-down that
+  stands against that stud (S-102); J5's at 35".
+- **Half bath switches $i $m:** from 5" to 7" E of the opening. At 5" the box sat on a king stud.
+- This replaces J5 and receptacle 27 at 4'-6" (2026-12-20 (31)).

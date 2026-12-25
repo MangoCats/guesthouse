@@ -544,6 +544,17 @@ PARTITIONS = [
 BEARING_WALLS = ('P-KIT-S', 'P-LV-BR')
 BEARING_FTG_W, BEARING_FTG_D = 16.0, 12.0
 
+# Cove in P-KIT-S, open to the living side (Dec 25, owner): one full 14-1/2" stud bay, its
+# centre midway between the half bath door's RO and the 150 deg corner; no stud is cut.
+# bay: the stud faces, s along P-KIT-S.  z AFF: the framed opening, block to block.  Its
+# lowest `panel` inches are a lined space for plugs and power supplies behind a removable
+# panel, then the shelf, then the open cove.  The back is the half bath's plywood.
+_RO_E = HB_DOOR[1] + DOOR_RO_EXTRA / 2
+_COVE_C = (_RO_E + KIT_E - W_IN) / 2
+COVE = dict(part='P-KIT-S', bay=(_COVE_C - 7.25, _COVE_C + 7.25), z=(30.0, 60.5),
+            panel=10.0, shelf=0.75, lining=0.5)
+HB_SWITCH_S = _RO_E + 7.0      # half bath $i $m: 2-gang box between the king stud and the cove's stud
+
 # TEMPORARY marks on the rooms view: circles of diameter d tangent to the
 # room-side faces of two partition legs (partition id, leg index along pts).
 # Angular dimensions (arc sweep) on the course 1 / 2 plans: (arc id,

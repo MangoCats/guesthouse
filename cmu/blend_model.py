@@ -711,12 +711,21 @@ def partitions(sc, open_deg):
                 leaf(sc, f'Door {tag}' + (f' leaf {k + 1}' if ds['hinge'] == 'pair' else ''),
                      hinge, (u[0] * toward, u[1] * toward), nrm, math.dist(hinge, tip), H, 1.375,
                      open_deg, partition=p.id)
+        cove = []
+        if p.id == design.COVE['part']:           # hidden space, then the open cove over its shelf
+            f = gs.cove_facts()
+            cove = [(*f['s'], *f['z_hid']), (*f['s'], *f['z_cove'])]
+            b = next(b for b in bands[p.id] if b.s0 < f['s'][0] and f['s'][1] < b.s1)
+            sc.add('Cove panel, removable', P_, 'plywood', box(
+                b, f['s'][0] + 0.125, f['s'][1] - 0.125, -h, ply - h,
+                f['z_hid'][0] + 0.125, f['z_hid'][1] - 0.125))
         for nm, mat, n0, n1 in (('studs', 'stud', ply - h, h - ply), ('plywood L', 'plywood', -h, ply - h),
                                 ('plywood R', 'plywood', h - ply, h)):
             me = Mesh()
             if p.panel and nm == 'plywood L':     # unfinished behind the panel
                 continue
             hs = holes + ([(*p.panel, 0.0, p.panel_h)] if p.panel and nm != 'plywood R' else [])
+            hs = hs + (cove if nm != 'plywood R' else [])
             for b in bands[p.id]:
                 me.join(extrude(b, n0, n1, lambda s: [(0.0, TOP)], plane=m.tie_top,
                                 holes=[(a, c, z0, z1) for a, c, z0, z1 in hs

@@ -1316,6 +1316,14 @@ def draw_partition(v: Svg, p):
             v.poly(poly, fill=v.part_tone, stroke='none', extra='opacity="0.6"')
         else:
             v.poly(poly, fill=C_PLY, stroke='#555', sw=0.6)
+    cv = design.COVE
+    if p.id == cv['part'] and not getattr(v, 'part_tone', None):    # recess in face L, plan cut at 4'
+        q = [at(s) for s in (cv['bay'][0] + cv['lining'], cv['bay'][1] - cv['lining'])]
+        u = ((q[1][0] - q[0][0]) / math.dist(*q), (q[1][1] - q[0][1]) / math.dist(*q))
+        f, b = p.t / 2, design.PLY_T - p.t / 2
+        c = [(e[0] - u[1] * o, e[1] + u[0] * o) for e, o in ((q[0], f), (q[0], b), (q[1], b), (q[1], f))]
+        v.poly(c, fill='#fff', stroke='#fff', sw=1.0)
+        v.pline(c, stroke='#555', sw=0.8)
     if p.status == 'removed':
         v.text(at(cum[-1] / 2), f'REMOVED: {p.note}', size=8, fill=style[0],
                rot=upright(math.degrees(math.atan2(pts[-1][1] - pts[0][1],

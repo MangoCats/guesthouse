@@ -437,7 +437,7 @@ SHEETS = [                                            # (no, title) in set order
     ('A-204', 'East elevation'),
     ('A-205', 'West elevation'),
     ('A-301', 'Wall section: slab, block wall, tie beam, roof edge'),
-    ('A-401', 'Grab-bar blocking: bath wall elevations, blocking + backing'),
+    ('A-401', 'Grab-bar blocking: bath wall elevations; living wall cove'),
     ('A-501', 'Curbless shower: polished concrete floor, liner, trench drain'),
     ('A-601', 'Window and door schedule, water heater access panel'),
     ('P-101', 'Plumbing: water supply, cold / hot, hot-water recirculation'),
@@ -1543,7 +1543,7 @@ def write_doors(m: Model, doc, sheet_of):
             'Exterior door units, heights and lintels, water heater access panel: A-601. Room dimensions: A-101. '
             'Barn door wall elevation: A-401.',
             'D5: the E edge of its RO lines up with the front of the half bath toilet. The dimension E of it, '
-            'on the living side, runs to the 150-degree corner with the bedroom wall.',
+            'on the living side, runs to the 150-degree corner with the bedroom wall. The cove in that wall: A-401.',
             'Interior opening heights are not set here: take them from the units chosen.'])])
     band = 165 * U
     dr = sh['draw']
@@ -1555,6 +1555,116 @@ def write_doors(m: Model, doc, sheet_of):
     return sh
 
 
+def cove_facts():
+    """The living cove (design.COVE): finished sides (s along P-KIT-S), levels AFF, depths and
+    the devices in its bay; rel(s) = inches from the half bath door's RO toward the corner."""
+    c, p = d.COVE, gf.part_by_id(d.COVE['part'])
+    ro = p.doors[-1][1] + d.DOOR_RO_EXTRA / 2
+    lin, (z0, z1) = c['lining'], c['z']
+    s = (c['bay'][0] + lin, c['bay'][1] - lin)
+    hid = (z0, z0 + c['panel'])
+    return dict(s=s, z_hid=hid, z_cove=(hid[1] + c['shelf'], z1 - lin), depth=p.t - d.PLY_T,
+                depth_hid=p.t - 2 * d.PLY_T, ro=ro, corner=d.KIT_E - d.W_IN, t=p.t,
+                rel=lambda q: q - ro)
+
+
+def cove_det(m: Model):
+    """Det 1:12: the cove from the living room, plywood and panel off (door at the right), and
+    a cut through its centre looking plan E (living side left)."""
+    f = cove_facts()
+    det = Det(12, Q=20)
+    WOOD, EDGE, PLY = '#f3e3c3', '#8e5a2b', '#e3c48b'
+    dash = 'stroke-dasharray="5 3"'
+    (a, b), (z0, z1), lin = d.COVE['bay'], d.COVE['z'], d.COVE['lining']
+    L, H = f['corner'] - f['ro'], 67.0
+    X = lambda s: L - f['rel'](s)                    # seen from the living room: E at the left
+    R = lambda s0, s1, y0, y1, **k: det.rect(X(s1), y0, X(s0), y1, **k)
+    st = lambda s0, s1, y0=1.5, y1=H, **k: R(s0, s1, y0, y1, fill=WOOD, stroke=EDGE, sw=0.8, **k)
+    ro = f['ro']
+    R(ro, f['corner'], -3.0, 0, fill='#d9d9d9', stroke='#555', sw=0.6)
+    R(ro, f['corner'], 0, 1.5, fill='#cfdcb4', stroke=EDGE, sw=0.8)
+    for k in range(3):                               # jack, two kings
+        st(ro + 1.5 * k, ro + 1.5 * (k + 1))
+    hb = gf.part_by_id('P-HB-E')
+    e0 = hb.pts[0][0] - hb.t / 2 + d.PLY_T - d.W_IN  # the bedroom / half bath wall's framing
+    st(e0, f['corner'])
+    st(a - 1.5, a)
+    st(b, b + 1.5)
+    st(a, b, z0 - 1.5, z0)
+    st(a, b, z1, z1 + 1.5)
+    for q in ((a, a + lin, z0, z1), (b - lin, b, z0, z1), (a + lin, b - lin, z1 - lin, z1),
+              (a + lin, b - lin, f['z_hid'][1], f['z_cove'][0])):
+        R(*q, fill=PLY, stroke=EDGE, sw=0.7)
+    R(*f['s'], *f['z_hid'], fill='#fbf6ea', stroke='#a05a00', sw=1.4, extra=dash)
+    # boxes and cables
+    bw, bh = COVE_BOX
+    for s, z, col, t_, w in ((COVE_LOW_S, COVE_LOW_Z, C_EL, '27', bw), (COVE_REC_S, COVE_DEV_Z, C_EL, '27', COVE_REC_W),
+                             (DATA_J5_S, DATA_J5_Z, C_DATA, 'J5', bw)):
+        R(s - w / 2, s + w / 2, z - bh / 2, z + bh / 2, fill='#fff', stroke=col, sw=1.2)
+        det.text((X(s), z + (0.3 if w > bw else -0.5)), t_, 8, anchor='middle', fill=col, weight='bold')
+    det.text((X(COVE_REC_S), COVE_DEV_Z - 1.6), '2G', 8, anchor='middle', fill=C_EL)
+    far = f['corner'] - 7.6                          # down the narrow bay beside the corner
+    dd = 'stroke-dasharray="2 2"'
+    det.line([(X(e0), DATA_J4_Z), (X(far + 1.2), DATA_J4_Z), (X(far + 1.2), COVE_DEV_Z),
+              (X(DATA_J5_S + bw / 2), COVE_DEV_Z)], stroke=C_DATA, sw=1.2, extra=dd)
+    det.line([(X(e0), COVE_WIRE_Z + 2), (X(far), COVE_WIRE_Z), (X(COVE_LOW_S), COVE_WIRE_Z)],
+             stroke=C_EL, sw=1.2, extra=dd)
+    det.line([(X(COVE_LOW_S), COVE_LOW_Z + bh / 2), (X(COVE_LOW_S), COVE_DEV_Z - bh / 2)],
+             stroke=C_EL, sw=1.2, extra=dd)
+    R(d.HB_SWITCH_S - 1.9, d.HB_SWITCH_S + 1.9, 48 - bh / 2, 48 + bh / 2, stroke='#555', sw=1.0, extra=dash)
+    R(b - 1.9, b, 1.5, 17.0, stroke='#555', sw=1.0, extra=dash)       # tie-down
+    # dimensions
+    det.tick = 0.6
+    det.dim((X(b), H), (X(a), H), (0, 2.0), fin(b - a))
+    det.dim((X(a), H), (X(ro), H), (0, 2.0), fin(a - ro))
+    det.dim((0, 0), (X((a + b) / 2), 0), (0, -5.0), fin(L / 2))
+    det.dim((X((a + b) / 2), 0), (L, 0), (0, -5.0), fin(L / 2))
+    for i, z in enumerate((f['z_cove'][1], f['z_cove'][0], z0)):
+        det.dim((0, 0), (0, z), (-2.6 - 3.4 * i, 0), fin(z))
+    det.text((X((a + b) / 2), 52), 'COVE', 9, anchor='middle', weight='bold')
+    det.text((X((a + b) / 2), 49.2), '13-1/2" x 19-1/4"', 8, anchor='middle')
+    assert (f['s'][1] - f['s'][0], f['z_cove'][1] - f['z_cove'][0]) == (13.5, 19.25)
+    det.text((X((a + b) / 2), 46.6), f'{fin(f["depth"])} deep', 8, anchor='middle')
+    det.text((0, H + 6.2), 'FROM THE LIVING ROOM, PANEL OFF', 8, weight='bold')
+    det.text((0, -9.2), 'bedroom corner', 8, fill='#555')
+    det.text((L, -9.2), 'half bath door', 8, anchor='end', fill='#555')
+    # section through the centre, y from the living face
+    ox = L + 11.0
+    q = lambda y0, y1, v0, v1, col=PLY: det.rect(ox + y0, v0, ox + y1, v1, fill=col, stroke=EDGE, sw=0.8)
+    P, t = d.PLY_T, f['t']
+    det.rect(ox - 3, -3.0, ox + t + 3, 0, fill='#d9d9d9', stroke='#555', sw=0.6)
+    q(P, t - P, 0, 1.5, '#cfdcb4')
+    q(t - P, t, 0, H)
+    q(0, P, 0, z0)
+    q(0, P, z1 - lin, H)
+    q(P, t - P, z0 - 1.5, z0, WOOD)
+    q(P, t - P, z1, z1 + 1.5, WOOD)
+    q(P, t - P, z1 - lin, z1)
+    q(0, t - P - 1.5, f['z_hid'][1], f['z_cove'][0])                  # shelf, cord slot at its back
+    q(0, P, f['z_hid'][0] + 0.125, f['z_hid'][1] - 0.125, '#d9b779')
+    det.rect(ox + t - P - 2.4, COVE_DEV_Z - bh / 2, ox + t - P, COVE_DEV_Z + bh / 2, fill='#fff', stroke=C_EL, sw=1.2)
+    det.dim((ox, H), (ox + t - P, H), (0, 2.0), fin(f['depth']))
+    det.text((ox - 1.5, H + 6.2), 'CUT AT THE CENTER', 8, weight='bold')
+    tx = ox + t + 3.0
+    for p_, z, lines in (
+            ((ox + t / 2, z1 + 0.75), 64.5, ['2x6 flat between the studs, top and', 'bottom. No stud is cut: bearing wall']),
+            ((ox + t - P / 2, 55), 56.5, ['back: the half bath\'s 1/2" plywood']),
+            ((ox + t / 2, z1 - lin / 2), 51.5, ['1/2" plywood lining, top and sides']),
+            ((ox + t - P - 0.8, f['z_cove'][0]), 46.5, ['cord slot, 1-1/2" x 6", at the back of', 'the 3/4" shelf']),
+            ((ox + P / 2, 37.8), 39.5, [f'removable panel, {fin(d.COVE["panel"])} high, flush: magnets',
+                                      'or screws; two 1" holes for fingers', 'and air']),
+            ((ox + t - P - 1.2, COVE_DEV_Z), 30.0, ['27: 2-gang, two duplexes. J5 (data) in', 'its own box. Cords and power supplies',
+                                          'stay in this lined space, out of the wall']),
+            ((ox + P / 2, COVE_LOW_Z), 17.0, ['27 again, 16" AFF, for the room'])):
+        det.leader(p_, (tx, z), lines[0])
+        for i, t_ in enumerate(lines[1:]):
+            det.text((tx + 0.5, z - 2.35 * (i + 1) - 0.6), t_, 8, fill='#333')
+    for i, t_ in enumerate(('Dashed: tie-down (S-102, EOR) on the stud', 'nearer the corner; $i $m box on the half',
+                            'bath face. Dotted: cables, through', 'that same stud.')):
+        det.text((ox + t + 3.5, 9.0 - 2.5 * i), t_, 8, fill='#333')
+    return det
+
+
 def write_grab_bars(m: Model, doc, sheet_of):
     global MB_DOOR_FROM_S2, HB_SIDES
     d9 = next(o for o in door_openings(m) if o['mark'] == 'D9')
@@ -1563,8 +1673,8 @@ def write_grab_bars(m: Model, doc, sheet_of):
     HB_SIDES = (hb_c - (d.MB_Y + d.T6 / 2), (d.KIT_Y - d.T6 / 2) - hb_c)
     assert min(HB_SIDES) >= 15 and MB_DOOR_FROM_S2 > 36 + 2, (HB_SIDES, MB_DOOR_FROM_S2)
     sh = new_sheet(doc, fields('A-401', sheet_of, 'GRAB-BAR BLOCKING',
-                               'Bath wall elevations, blocking + backing',
-                               scale='1:24 on ANSI C'), notes=[
+                               'Bath wall elevations; living wall cove',
+                               scale='As noted'), notes=[
         ('BLOCKING (WOOD WALLS)', [
             'Voluntary accessibility (G-001 note 2): blocking now so bars can be '
             'added later without opening walls.',
@@ -1659,9 +1769,12 @@ def write_grab_bars(m: Model, doc, sheet_of):
     rr = fitz.Rect(dr.x0 + 20 * U, dr.y0 + 30 * U, dr.x1 - 20 * U, dr.y0 + dr.height * 0.48)
     place_det(sh, det, rr, 'MASTER BATH ELEVATIONS', '1:24 on ANSI C (1/2" = 1\'-0")', align='top')
     rr = fitz.Rect(dr.x0 + 20 * U, dr.y0 + dr.height * 0.55, dr.x1 - 20 * U, dr.y1 - 20 * U)
-    place_det(sh, det2, rr, 'HALF BATH ELEVATIONS', '1:24 on ANSI C (1/2" = 1\'-0")', align='top')
-    overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.70, dr.y0 + dr.height * 0.58,
-                                    dr.x1 - 20 * U, dr.y1 - 20 * U))
+    hb_r = place_det(sh, det2, rr, 'HALF BATH ELEVATIONS', '1:24 on ANSI C (1/2" = 1\'-0")', align='top',
+                     halign='left')
+    place_det(sh, cove_det(m), fitz.Rect(hb_r.x1 + 24 * U, dr.y0 + dr.height * 0.50, dr.x1 - 8 * U, dr.y1 - 6 * U),
+              '6  LIVING: COVE IN THE HALF BATH WALL', '1:12 on ANSI C (1" = 1\'-0")', align='top')
+    overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.34, dr.y0 + dr.height * 0.385,
+                                    dr.x1 - 10 * U, dr.y0 + dr.height * 0.50), cols=2)
     return sh
 
 
@@ -3103,7 +3216,7 @@ CIRCUITS = [
     ('12', 'Washer', '120 V', '20 A', 'DF GFCI/AFCI'),
     ('14', 'Bathrooms (both)', '120 V', '20 A', 'GFCI'),
     ('16', 'Living, kitchen general', '120 V', '20 A', 'AFCI'),
-    ('18, 27', 'Bedroom (A, B); 27 + J5 rec.', '120 V', '20 A each', 'AFCI'),
+    ('18, 27', 'Bedroom (A, B); 27 + cove', '120 V', '20 A each', 'AFCI'),
     ('28, 30', 'Office (A, B)', '120 V', '20 A each', 'AFCI'),
     ('20', 'Lighting + smoke alarms', '120 V', '15 A', 'AFCI'),
     ('22', 'LED cove strips (E-102)', '120 V', '15 A', 'AFCI'),
@@ -3151,7 +3264,13 @@ SWITCHED_RECEPT = {('P-OFF-N', OFF_REC30_S): 'f', ('S', 106): 'n',
 # split one, the top half of each duplex is switched
 RECEPT_KIND = {('P-HB-E', HB_REC_S): '2g', **{(w[1], w[2]): '2g' for w, _c in OFFICE_RECEPT}}
 # receptacles not at the standard height: (wall, s) -> centre AFF (E-101 tag "+54\"")
-RECEPT_Z = {('P-KIT-S', 212): 54.0}
+# the living cove (design.COVE): in the hidden space a 2-gang 27 (two duplexes, owner) on the
+# door-side lining and J5, single-gang, across from it; under them an ordinary 27 on the door-side stud
+COVE_BOX, COVE_REC_W = (2.25, 3.75), 4.0
+COVE_LOW_S, COVE_LOW_Z = d.COVE['bay'][0] + COVE_BOX[0] / 2, 16.0
+COVE_REC_S, COVE_DEV_Z = d.COVE['bay'][0] + d.COVE['lining'] + COVE_REC_W / 2, 35.0
+COVE_WIRE_Z = 24.0      # 27's cable through the corner-side stud, over the tie-down
+RECEPT_Z = {('P-KIT-S', COVE_LOW_S): COVE_LOW_Z, ('P-KIT-S', COVE_REC_S): COVE_DEV_Z}
 # dryer receptacle on the laundry face of P-OFF-N, beside the dryer's S side,
 # in the W stud bay (J3 on the office face is 4-1/4" E of it)
 DRYER_REC_S = 8.0    # beside J5 (Dec 20 (31))
@@ -3191,7 +3310,8 @@ MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     (('run', 'W', d.KIT_REF_S), '8', ''), (('run', 'W', 216), '10', ''),
     (('run', 'W', d.KIT_RANGE_S), '1-3', '240'),
     *[(w, 'K-' + 'ABC'[('2', '4', '6').index(c)], '') for w, c in KITCHEN_COUNTER],
-    (('part', 'P-KIT-S', 212, 'L'), '27', ''),   # living face, beside J5 (Dec 20 (31))
+    (('part', 'P-KIT-S', COVE_LOW_S, 'L'), '27', ''),   # living face, under the cove (Dec 25)
+    (('part', 'P-KIT-S', COVE_REC_S, 'L'), '27', '2g'),   # in the cove's hidden space
     # living, E of D1 (210.52(A)): 3'-1" from the door, then 6'-8", then 11'-4" to E; both
     # on a cell centre, clear of the bars at the corners and beside RW1 (S-301)
     (('run', 'NB', 12), '16', ''), (('run', 'B', 268 - d.B_X0), '16', ''),
@@ -3260,8 +3380,8 @@ DATA_PB_W, DATA_PB_D = 12.0, 4.0    # PB 12" x 12" x 4" screw cover (8 x 1-1/2" 
 DATA_STUB_S = 30.0      # P-HB-E s where the conduit rises into the PB bottom
 DATA_JACK_S = 15.0      # P-HB-E s of the 3-port plate J1 (residence) + J2 (office)
                         # + J4 (to J5): box on the S side of the middle stud (Dec 20 (15))
-DATA_J5_S = 206.0       # P-KIT-S s of J5, living face, 6" W of receptacle 27 (Dec 20 (31))
-DATA_J5_Z = RECEPT_Z[('P-KIT-S', 212)]   # J5 AFF: with its receptacle
+DATA_J5_S = d.COVE['bay'][1] - d.COVE['lining'] - COVE_BOX[0] / 2   # J5: the cove's hidden space, corner side
+DATA_J5_Z = COVE_DEV_Z
 DATA_J4_Z = 60.5        # J4-J5 cable: N out of the J box through P-HB-E's studs
 # J3 (Dec 20 (32) owner): office face of the office / laundry wall P-OFF-N,
 # 1'-0" from the W wall finish, 16" AFF (P-OFF-N s from the W block face)
@@ -3299,7 +3419,7 @@ def data_service(m: Model):
     yc = d.KIT_Y - d.T6 / 2 - HB_COVE_OFF                 # in the half bath cove
     yo = gf.part_by_id('P-OFF-N').pts[0][1]               # in the office / laundry wall
     office = [j12[0], (j12[0][0], yc), (hx, yc), (hx, yo), (j3[0][0], yo), j3[0]]
-    # J4 -> J5 (Dec 20 (31)): N through P-HB-E's studs, into P-KIT-S, W to J5
+    # J4 -> J5: N through P-HB-E's studs, into P-KIT-S, W and down to J5 (cove, A-401)
     j5 = at_part('P-KIT-S', DATA_J5_S, 'L')
     hb_x, ky = hbe.pts[0][0], gf.part_by_id('P-KIT-S').pts[0][1]
     tv = [j12[0], (hb_x, j12[0][1]), (hb_x, ky), (j5[0][0], ky), j5[0]]
@@ -3387,7 +3507,11 @@ def write_electrical(m: Model, doc, sheet_of):
     for spec, tag, kind in MEP_RECEPT:
         p, n = where(m, spec)
         z = RECEPT_Z.get((spec[1], spec[2]))
-        if z:
+        if spec[1:3] == ('P-KIT-S', COVE_LOW_S):          # the cove's two: symbols stacked, one tag
+            tag = ''
+        elif spec[1:3] == ('P-KIT-S', COVE_REC_S):
+            p, tag = add(p, n, 7.6), f'{tag} +{COVE_LOW_Z:g}", +{z:g}"'
+        elif z:
             tag = f'{tag} +{z:g}"'
         receptacle(v, p, n, tag, kind=kind,
                    toff=out_w if spec[:2] == ('run', 'W') else 13.5,
@@ -3447,8 +3571,8 @@ def write_electrical(m: Model, doc, sheet_of):
             'closet front (E corner), 27 on the half bath wall (a 2-gang at its S end, '
             '5\'-0" AFF; it also powers the router on the shelf: E-103). $p switches half of '
             '18 (closet), $q half of 27 (living wall). None on CMU walls. 27 also '
-            'feeds the living-face receptacle between the half bath and bedroom doors, '
-            '+54" beside J5 (E-103).']),
+            'feeds two on the living face of the half bath wall: 16" AFF, and 35" in the '
+            'cove, behind its panel, beside J5 (2-gang, A-401).']),
         ('PROTECTION (NEC 2023)', [
             'GFCI: baths, kitchen incl. 240 V, laundry, outdoors, DW, outdoor HVAC '
             '(210.8). AFCI: 120 V 15 / 20 A outlets in habitable rooms, kitchen, '
@@ -3581,7 +3705,7 @@ def hbe_elev(m: Model):
            ((it['s_cd'], 75.0), 'Condensate 3/4" PVC (M-102) falls 1/4"/ft to the S end, '
             'drops in bay 1 behind receptacle 27 (3-1/2" + 1.05") to the air gap'),
            ((DATA_JACK_S, zd), 'J1 J2 J4 plate, 5\'-0" AFF, box on the S side of the middle '
-            'stud; J4\'s cable N through the studs at 5\'-0", into P-KIT-S, W to J5'),
+            'stud; J4\'s cable N through the studs at 5\'-0", into P-KIT-S, W and down to J5'),
            ((HB_REC_S - 1.0, zd), 'Receptacle 27: 2-gang (two duplexes), 5\'-0" AFF, '
             'box on the N side of the S stud; powers the router and its gear'),
            ((9.0, HBE_SHELF_Z), f'Router / switch shelf, triangular, top {fmt_fi(HBE_SHELF_Z)} '
@@ -3774,7 +3898,7 @@ def write_alarms_data(m: Model, doc, sheet_of):
     callout(v, add(ds['j3'][0], ds['j3'][1], 4), (60, 34),
             'J3 office data, 16" AFF,\n1\'-0" from the W wall', C_DATA, 'middle')
     callout(v, add(ds['j5'][0], ds['j5'][1], 4), (196, 214),
-            'J5 (TV), 4\'-6" AFF, beside\nreceptacle 27 (E-101)', C_DATA, 'middle')
+            'J5: living cove, behind its\npanel, 35" AFF (A-401)', C_DATA, 'middle')
     lab = {'P-LV-BR': ('BEDROOM S: high on the\nliving wall, >= 36" from\nthe head',
                        (326, 238), 'end'),
            'P-OFF-N': ('OFFICE S: high on the\nlaundry wall, 36" from\nthe 34" head',
@@ -3809,7 +3933,7 @@ def write_alarms_data(m: Model, doc, sheet_of):
             'tape left in.',
             'Now: Cat 6. J1 to the residence; J2 to J3 (office, 16": up P-HB-E, W in the '
             'half bath cove, down P-HALL-E, W in the office wall over the door); J4 to J5 '
-            '(TV, P-KIT-S, 4\'-6"). Router / switch on the triangular shelf, on 27.',
+            '(living cove, 35"). Router / switch on the triangular shelf, on 27.',
             'Later: an ADU solar export-limit link to the residence (no back-feed to '
             'the JEA grid) + room for two more such cables.'])])
     dr = sh['draw']
@@ -4024,7 +4148,7 @@ def write_lighting(m: Model, doc, sheet_of):
     sw = [(('run', 'N', PIER_SWITCH_X - d.N_X0), '$3a $3b\n$d HW'), (('part', 'P-KIT-S', SW_D4_S, 'L'), '$3a $3b'),
           (('part', 'P-HB-E', 26, 'R'), '$e $p $q'), (('part', 'P-OFF-N', SW_D3_S, 'R'), '$f $n $g'),
           (('part', 'P-KIT-S', SW_D4_S, 'R'), '$h'),
-          (('part', 'P-KIT-S', d.HB_DOOR[1] + d.DOOR_RO_EXTRA / 2 + 5, 'R'), '$i $m'),
+          (('part', 'P-KIT-S', d.HB_SWITCH_S, 'R'), '$i $m'),
           (('part', 'P-MB-N', _mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k'),   # S side, clear of the shower
           (('part', 'P-CLO', 76, 'R'), '$l')]
     for spec, lab in sw:

@@ -2328,8 +2328,8 @@ def test_dec20_29_strip_corners_meet():
 def test_dec20_31_triangular_shelf_j4_j5():
     """Router shelf triangular, front edge on the bed / bath wall's bedroom
     face line (parallel to E); J4 on the J box to J5 on P-KIT-S's living face
-    between the half bath and bedroom doors at 4'-6"; the old 16 receptacle
-    there is on 27 at 4'-6"."""
+    between the half bath and bedroom doors, since Dec 25 in the cove's hidden
+    space, with receptacle 27."""
     import gen_furnish as gf
     import gen_sheets as gs
     m = Model(design)
@@ -2348,11 +2348,11 @@ def test_dec20_31_triangular_shelf_j4_j5():
     ds = gs.data_service(m)
     kit = gf.part_by_id('P-KIT-S')
     x0 = kit.pts[0][0]
-    assert design.HB_DOOR[1] < gs.DATA_J5_S < 212 < math.dist(*kit.pts)
+    assert design.HB_DOOR[1] < gs.COVE_REC_S < gs.DATA_J5_S < math.dist(*kit.pts)
     assert ds['j5'][0][1] > kit.pts[0][1]                          # living (N) face
-    assert gs.DATA_J5_Z == 54.0 and gs.RECEPT_Z[('P-KIT-S', 212)] == 54.0
+    assert gs.DATA_J5_Z == gs.RECEPT_Z[('P-KIT-S', gs.COVE_REC_S)] == 35.0
     rec = {(w[1], w[2]): c for w, c, _k in gs.MEP_RECEPT}
-    assert rec[('P-KIT-S', 212)] == '27'
+    assert rec[('P-KIT-S', gs.COVE_REC_S)] == rec[('P-KIT-S', gs.COVE_LOW_S)] == '27'
     it = gs.hbe_items(m)
     assert 'J1 J2 J4 plate' in {b[0] for b in it['boxes']}
     assert any(r[0] == 'J4-J5 cable' for r in it['runs'])
@@ -3373,6 +3373,37 @@ def test_set_labels_do_not_overlap():
                     bad.append((i + 1, ta, tb_, round(u0), round(v0)))
     doc.close()
     assert not bad, sorted(set(bad))[:20]
+
+
+def test_living_cove():
+    """The cove in the half bath wall: one full stud bay centred between the door's RO and the
+    150 deg corner, clear of the door and corner framing; a 10" panel, a 2-gang 27 and J5 in
+    their own boxes behind it, an ordinary 27 at 16" under it; the $i $m box clears the studs;
+    the tie-down stands against the corner-side stud, below the opening and the cables."""
+    import fitz
+    import gen_sheets as gs
+    import gen_struct as st
+    m, c, f = Model(design), design.COVE, gs.cove_facts()
+    a, b = c['bay']
+    assert b - a == pytest.approx(14.5) and f['rel']((a + b) / 2) == pytest.approx((f['corner'] - f['ro']) / 2)
+    assert f['rel'](a) - 1.5 > 4.5 + 3.9                          # jack + 2 kings, then a 2-gang box
+    e0 = design.HB_E_X - design.T6 / 2 + design.PLY_T - design.W_IN
+    assert b + 1.5 < e0 and a + 7.25 - (f['ro'] - 3.75) <= 24     # bays 16" o.c. or less
+    assert f['z_hid'] == (30, 40) and f['z_cove'] == (40.75, 60) and f['depth'] == 6
+    sw = f['rel'](design.HB_SWITCH_S)
+    assert 4.5 <= sw - 1.95 and sw + 1.95 <= f['rel'](a) - 1.5
+    rec = {w[2]: (t, k) for w, t, k in gs.MEP_RECEPT if w[1] == c['part'] and t == '27'}
+    assert rec == {gs.COVE_LOW_S: ('27', ''), gs.COVE_REC_S: ('27', '2g')}
+    assert f['s'][0] <= gs.COVE_REC_S - gs.COVE_REC_W / 2 and gs.DATA_J5_S + gs.COVE_BOX[0] / 2 <= f['s'][1]
+    assert gs.DATA_J5_S - gs.COVE_REC_S > 6
+    tie = [s for *_x, k, pid, s in st.sill_anchors(m) if k == 'tie' and pid == c['part'] and a - 2 < s < b + 2]
+    assert len(tie) == 1 and 1.0 < b - tie[0] < 2.0 and gs.COVE_WIRE_Z > 18
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
+    nos = [no for no, _ in gs.SHEETS]
+    txt = {n: ' '.join(doc[nos.index(n)].get_text().replace('\xa0', ' ').replace('\xad', '-').split())
+           for n in ('A-401', 'A-104', 'E-101', 'E-103')}
+    assert 'COVE IN THE HALF BATH WALL' in txt['A-401'] and 'removable panel, 10" high' in txt['A-401']
+    assert 'A-401' in txt['A-104'] and '27 +16", +35" 2G' in txt['E-101'] and 'J5: living cove' in txt['E-103']
 
 
 def test_dimension_marks_turn_with_the_line():
