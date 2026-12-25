@@ -708,7 +708,13 @@ WATER_CHASE = 7.0                      # the kitchen H + C drop, N of the exhaus
 # 11.  It carries the mixed line to a straight-down showerhead (centre x,
 # diameter), midway between the pipe's ends, and the H + C to the outdoor
 # shower.  Moved N the same day: y 76, 84, then 83.25 (see SHWR-PIPE).
-SHOWER_PIPE = dict(y=83.25, z=84.0, od=3.0, head=(234.7, 10.0))
+# Inside (85, owner): 1/2" PEX lines; R-3 is 1/2" of foam (k 0.25), 1-5/8" outside.
+# Two foamed lines do not fit: the overhead supply (M) has it as far as the head, the
+# outdoor hot from there to the block; the cold is bare.  id: 0.12" wall assumed (the
+# thickest).  Sections {line: (x, z off the tube's centre, foam wall)}, looking E
+SHOWER_PIPE = dict(y=83.25, z=84.0, od=3.0, id=2.76, head=(234.7, 10.0), pex=0.625,
+                   inside=dict(E=dict(M=(0.0, -0.5, 0.5), H=(-0.6, 0.8, 0.0), C=(0.6, 0.8, 0.0)),
+                               W=dict(H=(-0.45, 0.2, 0.5), C=(0.6, 0.8, 0.0))))
 # Master bath sink (Dec 24, owner): Miuara 22" x 15" vitreous china pedestal
 # sink, from the maker's dimensioned photo.  Printed there: 22 x 15 x 33-1/4
 # (basin 6-1/2 over a 26-3/4 pedestal), 1-3/8" faucet hole, 1-5/8" drain,

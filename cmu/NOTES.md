@@ -268,8 +268,9 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   tie beam and 4-3/4" (centre) from the notch's inside corner: within one cell of
   the corner block, no web cut (1-1/4" end web assumed; mason to check the
   block), 3/4" clear of the notch N wall's stucco. EOR to check it against
-  that corner's grout and bars. Plumber: three lines in it (mixed, plus insulated H + C for the
-  outdoor shower), no joints inside, sloped out, indoor stops and a
+  that corner's grout and bars. Plumber: three lines in it (mixed, plus H + C for the outdoor
+  shower; 84-85: 1/2" foam, R-3, on the mixed line to the head and on the hot past it,
+  the cold bare: two foamed lines do not fit; P-103 detail 6), no joints inside, sloped out, indoor stops and a
   drain-down; backflow protection on both hand / outdoor showers.
 - Outdoor shower shutoffs (P-103, owner 2026-12-24): hot 50" and cold 44" AFF
   behind an 8" x 12" access door in the bedroom face, in the 13" the open

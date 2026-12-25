@@ -1885,7 +1885,7 @@ def write_plumbing(m: Model, doc, sheet_of):
             'Hot trunk WH - kitchen - washer + HB lav - shower - MB lav; 1/2" '
             f'return (loop ~{loop_ft:.0f} ft). Pump + check at the WH, demand '
             'or timer control (FBC-EC R403.5.1.1). R-6 ON HOT + RETURN '
-            'THROUGHOUT: 1" foam (not in the shower pipe).']),
+            'THROUGHOUT: 1" foam (ext. shower branch R-3, P-103).']),
         ('WH + FIXTURES', [
             'Electric WH (5-7, E-101): inlet shutoff, T&P to outside, expansion tank, '
             'pan; access panel A-601. Pressure-balance shower valve; hammer arrestors at '
@@ -2247,7 +2247,7 @@ def write_shower_piping(m: Model, doc, sheet_of):
             f'{pp["od"]:g}" metal tube, centre {fmt_fi(pp["z"])} AFF, square to the block wall. '
             'EOR: tube, end fixings, block sleeve, about 300 lb hanging load; '
             'sleeve centre 4-3/4" from the notch corner, in one cell, no web cut.'
-            ' No pipe joints inside; outdoor lines insulated.']),
+            ' No pipe joints inside. Foam: detail 6.']),
         ('OUTDOOR RUN', [
             'On the stucco, 45 deg down, then plumb to the controls: copper or stainless (no PEX in '
             'sunlight), insulated, UV jacket, standoff clamps. Seal the sleeve, slope it out. '
@@ -2441,7 +2441,7 @@ def write_shower_piping(m: Model, doc, sheet_of):
     d4.dim((hx - fx, 0), (xb - fx, 0), (0, -8), fin(xb - hx))
     xl = wx - fx + 12
     for p, zz, ls in (((xw + 1.6, z - 6), 62, ['bath / bedroom wall:', 'solid blocking at the', 'pipe (EOR)']),
-                      ((hx - fx + 8, z + r_), 100, ['3" tube: hot, cold,', 'mixed inside'])):
+                      ((hx - fx + 8, z + r_), 100, ['3" tube: hot, cold,', 'mixed inside (6)'])):
         d4.leader(p, (xl, zz), ls[0])
         for i, s in enumerate(ls[1:], 1):
             d4.text((xl + 0.5, zz - 0.6 - 5.0 * i), s, 8, fill='#333')
@@ -2493,6 +2493,25 @@ def write_shower_piping(m: Model, doc, sheet_of):
             d5.text((h + 5.4, z_ - 0.5 - 2.5 * i), s_t, 8, fill='#333')
     d5.text((-13, -7), f'trench grate, {fin(ge)} below FF', 8, fill='#333')
 
+    # ---- 6: across the tube, each side of the head
+    d6 = Det(3, Q=10)
+    ring = lambda x, z_, q, **kw: d6.poly([(x + q * math.cos(math.pi * i / 24), z_ + q * math.sin(math.pi * i / 24))
+                                           for i in range(48)], **kw)
+    word = {'M': 'overhead', 'H': 'hot', 'C': 'cold'}
+    for x0, side, ls in ((0.0, 'W', ['Head to the', 'block wall']), (4.3, 'E', ['Frame wall', 'to the head'])):
+        ring(x0, 0, pp['od'] / 2, fill='#c9ced4', stroke='#000', sw=1.0)
+        ring(x0, 0, pp['id'] / 2, fill='#fff', stroke='#000', sw=0.6)
+        for k_, (x, z_, foam) in pp['inside'][side].items():
+            if foam:
+                ring(x0 + x, z_, pp['pex'] / 2 + foam, fill='#e9e4f2', stroke='#777', sw=0.6)
+                d6.text((x0, -2.9), f'{word[k_]} R-3', 8, anchor='middle', weight='bold', fill=COL[k_])
+            ring(x0 + x, z_, pp['pex'] / 2, fill=COL[k_], stroke='none')
+        for i, s in enumerate(ls):
+            d6.text((x0, -1.95 - 0.46 * i), s, 8, anchor='middle', weight='bold')
+    for i, s in enumerate(('R-3: 1/2" foam, 1-5/8" outside.', 'Only one foamed line fits; the', 'others are bare. Hot branch also',
+                           'R-3 in the wall and outdoors.')):
+        d6.text((-1.5, -3.55 - 0.46 * i), s, 8, fill='#333')
+
     mid, ym = dr.x0 + dr.width * 0.55, dr.y0 + dr.height * 0.555
     lx, rx = dr.x0 + 10 * U, mid + 8 * U
     place_det(sh, det, fitz.Rect(lx, dr.y0 + 12 * U, mid, ym),
@@ -2507,6 +2526,8 @@ def write_shower_piping(m: Model, doc, sheet_of):
               '5  CATCH BOX DRAIN', '1:12 on ANSI C (1" = 1\'-0"); looking N', align='top')
     place_det(sh, d4, fitz.Rect(rx, ym + 6 * U, dr.x1 - 8 * U, dr.y1 - 8 * U),
               '4  SECTION ALONG THE OVERHEAD PIPE, LOOKING N', '1:24 on ANSI C (1/2" = 1\'-0")', align='top')
+    place_det(sh, d6, fitz.Rect(dr.x1 - 190, dr.y0 + 340, dr.x1 - 8, dr.y0 + 610),
+              '6  INSIDE THE 3" TUBE', '1:3 on ANSI C, looking E', align='top', title_x=dr.x1 - 204)
     overflow_box(pen, sh, fitz.Rect(lx + 4 * U, dr.y1 - 119 * U, lx + 204 * U, dr.y1 - 4 * U))
     return sh
 

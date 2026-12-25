@@ -2869,6 +2869,25 @@ def test_hpwh_ducts():
     assert max(v[0] for v in sc.named('WH intake duct 3')[0]['verts']) == pytest.approx(200)
 
 
+def test_shower_tube_contents():
+    """Inside the 3" tube each side of the head: no line touches another or the
+    tube; R-3 on the overhead supply to the head, on the outdoor hot past it; two
+    foamed lines would not fit; the hot's foam clears the cold in the wall loop."""
+    import gen_sheets as gs
+    pp = design.SHOWER_PIPE
+    R, p = pp['id'] / 2, pp['pex'] / 2
+    for side, lines in pp['inside'].items():
+        q = [(x, z, p + f) for x, z, f in lines.values()]
+        assert all(math.hypot(x, z) + r <= R - 0.03 for x, z, r in q), side
+        assert all(math.dist(a[:2], b[:2]) >= a[2] + b[2] + 0.03 for i, a in enumerate(q) for b in q[:i]), side
+    f = {s: {k for k, v in ls.items() if v[2]} for s, ls in pp['inside'].items()}
+    assert f == {'E': {'M'}, 'W': {'H'}} and 'M' not in pp['inside']['W']
+    r = p + 0.5
+    assert r * math.log(r / p) / 0.25 >= 3 and 4 * r > pp['id']
+    h, c = gs.XS_LOOP['H'], gs.XS_LOOP['C']
+    assert min(abs(a - b) for a, b in zip(h, c)) >= r + p
+
+
 def test_overhead_shower_pipe():
     """The overhead pipe runs plan E-W (square to NE) in one block course
     under the tie beam; its head is midway between its ends and leaves
