@@ -1685,7 +1685,7 @@ def test_a103_corners_table(tmp_path):
 def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     """ANSI C set: plan and elevation scale bars carry no ratio label in the
     drawing area (the title strip's SCALE block gives it; detail sheets
-    A-501 / A-401 / A-601 / M-103 / E-102 / X-3, with several scales, caption each);
+    S-101 / A-501 / A-401 / A-601 / M-103 / E-102 / X-3, with several scales, caption each);
     A-103 marks C_SE, the corner table's origin."""
     import re
     import fitz
@@ -1696,7 +1696,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     doc = fitz.open(str(p))
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
-        if nos[i] in ('A-501', 'A-401', 'A-601', 'P-103', 'M-103', 'E-102', 'X-3'):
+        if nos[i] in ('S-101', 'A-501', 'A-401', 'A-601', 'P-103', 'M-103', 'E-102', 'X-3'):
             continue
         for b in pg.get_text('blocks'):
             if b[2] <= tb.DRAW.x1 + 1:
@@ -3072,3 +3072,18 @@ def test_blend_file_builds(tmp_path):
     f = tmp_path / 'adu.blend'
     out = gen_blend.generate(path=str(f))
     assert f.stat().st_size > 100_000 and out['problems'] == [] and out['cut'] > 0
+
+
+def test_dec24_s101_monolithic_alternate():
+    """S-101 shows the monolithic slab as an alternate, at least 12" into the
+    ground, and keeps the strip footing as the base design."""
+    import fitz
+    import titleblock as tb
+    a = tb.MONO_ALT
+    assert a['depth'] - a['ff'] >= 12
+    doc = fitz.open()
+    tb.write_foundation_sheet(Model(design), doc, '3 OF 25')
+    txt = ' '.join(doc[0].get_text().replace('\xa0', ' ').replace('\xad', '-').split())
+    assert 'ALTERNATE FOR EOR REVIEW: MONOLITHIC SLAB' in txt
+    assert 'ALTERNATE: SITE PREPARATION' in txt and 'ALTERNATE: VERIFY' in txt
+    assert '24" x 12" strip footing' in txt

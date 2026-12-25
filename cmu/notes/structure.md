@@ -12,6 +12,8 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - Do the Innova MgO faces have a documented 15-minute thermal barrier?
 - 2026-12-24: master bath window W3-MB moved 8" S
 - 2026-12-24: A7 also a sharp cast-in-place corner, BD 8'-0"
+- 2026-12-24: notch beam in concrete, not aluminum
+- 2026-12-24: monolithic slab alternate on S-101
 
 ## "Real" CMU sizes: corners, openings, wall thickness
 *From: Answers to the 2026-12-19 questions (round 4)*
@@ -246,3 +248,29 @@ corner. Neither wall line moves.
   headroom and the air circulation.
 - **EOR:** bars, ties into the tie beams, uplift anchors. The BD end bears about
   5" from the W3-MB north jamb.
+
+## 2026-12-24: monolithic slab alternate on S-101
+*From: owner, 2026-12-24*
+**Drawn as an alternate for the EOR** (`titleblock.MONO_ALT`, `_mono_alternate`).
+The 24" x 12" strip footing + stem is still the base design; the plan, C-101
+and the Blender model still show it. Rough numbers for discussion, not
+engineering.
+- **Edge:** 16" wide at the bottom, 22" deep from the finished floor, floor 8"
+  above grade, so 14" below grade. The other sheets still say 6" minimum.
+- **Why it works at 2:12:** floor height decides it, not roof slope. A stem
+  wall makes sense from about 16" above grade.
+- **Bearing:** about 1,140 lb/ft at the B wall needs about 12" of width at a
+  presumptive 1,500 psf. The block sits at the outside of the edge, so the
+  load is eccentric: EOR.
+- **Uplift:** about 125-215 lb/ft net against about 545 lb/ft of dead load
+  (0.6D) at the N wall. The light interior bearing line needs its own tie-down.
+- **Soil:** bore hole in the OSTDS zone, not under the building: dark gray
+  rooty topsoil, 8-16" (owner), over light damp fine sand. Strip the topsoil;
+  dig test holes at the corners, the middle and the S side facing the dead oak
+  (notes/trees.md).
+- **Water:** 42-43" below grade on 2026-12-21 / 22, not a wet-season high. The
+  soil survey gives 21" typical for Albany soil but 12" for Sapelo, the unit
+  mapped at the parcel. At 12" the edge would stand in water in the wet
+  season: borings govern, and dig in a dry spell.
+- **Open:** flood elevation, borings, shower recess, sleeves and the master
+  bath sink drain at the edge.

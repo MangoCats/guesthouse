@@ -28,6 +28,7 @@ Use:
     k = place_svg(sh['page'], svg_text, sh['draw'])          # a drawing
     doc.save(path); assert min_font_pt(path) >= MIN_PT
 """
+import math
 import os
 import re
 import subprocess
@@ -856,7 +857,10 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
             ('LAYOUT', [
                 'E / N from K19 (office SW block corner), north up; K9-K11 (S2) // '
                 'the S property line (C-101). First pass: the EOR confirms sizes, '
-                'reinforcing, connections and seals.'])])
+                'reinforcing, connections and seals.']),
+            ('ALTERNATE: VERIFY', [
+                'Bearing, eccentric wall, uplift, flood elevation. Wet-season water '
+                '21" provisional, 12" or less possible: borings govern.'])])
     import gen_sheets as gs
     d = sh['draw']
     pen = sh['pen']
@@ -869,14 +873,95 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     w1, h1 = table_block(pen, tx, ty, 'BUILDING LAYOUT: EXTERIOR BLOCK FACE',
                          cols, body[:half])
     w2, h2 = table_block(pen, tx + w1 + 10 * U, ty, ' ', cols, body[half:])
-    assert tx + w1 + 10 * U + w2 < d.x1 - 300 * U - 6 * U, 'layout table too wide'
+    assert tx + w1 + 10 * U + w2 < d.x1 - 372 * U - 6 * U, 'layout table too wide'
     g = 6 * U
     ny = ty + max(h1, h2)
-    _place_plan_centred(sh, v, PLAN_K / gen_cmu.S,
-                        rect=fitz.Rect(d.x0 + g, ny + 3 * U, d.x1 - g, d.y1 - 22 * U))
-    gs.overflow_box(sh['pen'], sh, fitz.Rect(d.x1 - 300 * U, d.y0 + 8 * U,
-                                             d.x1 - 8 * U, ny), cols=2)
+    pr = _place_plan_centred(sh, v, PLAN_K / gen_cmu.S,
+                             rect=fitz.Rect(d.x0 + g, ny + 3 * U, d.x1 - g, d.y1 - 22 * U))
+    gs.overflow_box(sh['pen'], sh, fitz.Rect(d.x1 - 372 * U, d.y0 + 8 * U,
+                                             d.x1 - 8 * U, ny), cols=3)
+    _mono_alternate(sh, pr)
     return doc
+
+
+# S-101 ALTERNATE (owner, 2026-12-24): monolithic slab with a thickened edge,
+# for the EOR to review.  The strip footing + stem stays the base design; the
+# plan, the site plan and the Blender model do not use these.  Inches.
+MONO_ALT = dict(width=16.0,        # bottom width of the thickened edge
+                depth=22.0,        # finished floor to the bottom of the edge
+                ff=8.0)            # finished floor above finished grade
+
+
+def _mono_alternate(sh, pr):
+    """S-101: the monolithic slab alternate, a boxed 1:16 section with its key
+    on the open living / kitchen floor, and its site preparation notes outside
+    the E wall.  pr: the placed plan (page points)."""
+    import design
+    import gen_sheets as gs
+    from cmu_model import fmt_in
+    page, pen = sh['page'], sh['pen']
+    w, dp, ff = (MONO_ALT[k] for k in ('width', 'depth', 'ff'))
+    t, st = design.WALL_T, gs.SLAB_T
+    xe, zg = 33.0, -ff                      # slab cut line; finished grade
+    foam = zg + 6                           # foam + stucco stop 6" above grade
+    det = gs.Det(16)
+    det.rect(-9, -dp - 3, xe, zg, fill='#efe6d2', stroke='none')
+    det.rect(0, zg, xe, -st, fill='#efe6d2', stroke='none')
+    x2 = w + (dp - st) / 2                  # inside face slopes 2 : 1
+    det.poly([(0, 0), (xe, 0), (xe, -st), (x2, -st), (w, -dp), (0, -dp)],
+             fill='#d8d8d8', sw=1.2)
+    det.line([(xe, -st - 0.4), (x2 + 0.2, -st - 0.4), (w + 0.2, -dp - 0.4), (0, -dp - 0.4)],
+             stroke='#3a6', sw=1.0, extra='stroke-dasharray="4 3"')
+    det.line([(-9, zg), (0, zg)], sw=1.6)
+    det.rect(0, 0, t, 8, fill='#cfcfcf')
+    det.line([(0, 8), (0, 9)], sw=0.8)
+    det.line([(t, 8), (t, 9)], sw=0.8)
+    det.rect(-design.INSUL_T, foam, 0, 9, fill='#f6cdd6', sw=0.6)
+    det.rect(-design.INSUL_T - design.STUCCO_T, foam, -design.INSUL_T, 9, fill='#777', sw=0.6)
+    det.line([(t / 2, 9), (t / 2, -dp + 4), (t / 2 + 6, -dp + 4)], stroke='#c0392b', sw=2.0)
+    for x in (3.5, w - 3.5):
+        det.poly([(x + 0.45 * math.cos(math.pi * i / 6), -dp + 3.4 + 0.45 * math.sin(math.pi * i / 6))
+                  for i in range(12)], fill='#c0392b', stroke='#c0392b')
+    det.dim((0, -dp), (w, -dp), (0, -4.5), fmt_in(w))
+    det.dim((xe, -dp), (xe, 0), (3.5, 0), fmt_in(dp))
+    det.dim((-9, -dp), (-9, zg), (-2.5, 0), fmt_in(dp - ff))
+    det.dim((-9, zg), (-9, 0), (-2.5, 0), fmt_in(ff))
+    keys = [((x2 + 5, -st / 2), (x2 + 5, 4), f'{fmt_in(st)} slab, one pour with the edge'),
+            ((w - 3.5, -dp + 3.4), (w - 2, -dp + 9), '(2) #5 continuous, bottom (EOR)'),
+            ((t / 2, -5), (t / 2 + 6, -7), 'dowels to the grouted cells (EOR)'),
+            ((x2 + 3, -st - 0.4), (x2 + 5, -st - 5), '10 mil vapor retarder'),
+            ((-1, foam), (-5, foam + 6), 'foam + stucco stop 6" above grade')]
+    for i, (p, q, _t) in enumerate(keys):
+        det.line([p, q], stroke='#333', sw=0.6)
+        det.poly([(q[0] + 1.9 * math.cos(math.pi * j / 8), q[1] + 1.9 * math.sin(math.pi * j / 8))
+                  for j in range(16)], fill='#fff', stroke='#333', sw=0.8)
+        det.text((q[0], q[1] - 0.95), str(i + 1), 8, anchor='middle', weight='bold')
+    # the box: clear floor between the entry door swing and the bearing line
+    x0, y0 = pr.x0 + ALT_BOX[0], pr.y0 + ALT_BOX[1]
+    box = fitz.Rect(x0, y0, x0 + ALT_BOX[2], y0 + ALT_BOX[3])
+    page.draw_rect(box, color=BLACK, fill=(1, 1, 1), width=1.0 * U)
+    pen.text((box.x0 + 5 * U, box.y0 + 12 * U),
+             'ALTERNATE FOR EOR REVIEW: MONOLITHIC SLAB', 9, 'tbb')
+    r = gs.place_det(sh, det, fitz.Rect(box.x0 + 5 * U, box.y0 + 15 * U, box.x1, box.y1 - 2 * U),
+                     'EDGE, 1:16 on ANSI C', '', align='top', halign='left')
+    rest = notes_block(pen, fitz.Rect(r.x1 + 6 * U, box.y0 + 20 * U, box.x1 - 4 * U, box.y1 - 2 * U),
+                       [('KEY', [f'{i + 1}: {k[2]}' for i, k in enumerate(keys)])])
+    assert not rest, rest
+    x0, y0 = pr.x0 + ALT_PREP[0], pr.y0 + ALT_PREP[1]
+    rest = notes_block(pen, fitz.Rect(x0, y0, x0 + ALT_PREP[2], y0 + ALT_PREP[3]), [
+        ('ALTERNATE: SITE PREPARATION', [
+            'In place of the strip footing + stem, if the EOR agrees.',
+            'Strip rooty topsoil under the slab and 3\' beyond; dig out large roots. '
+            'Test holes set the depth.',
+            'Proof-roll; refill with clean sand in 8" lifts, 95% modified Proctor, tested.',
+            f'Edge {fmt_in(dp - ff)} below grade, on firm clean sand; check the trench '
+            'for roots before the pour.'])])
+    assert not rest, rest
+
+
+# where they go, page points from the placed plan's top left: x, y, w, h
+ALT_BOX = (113, 241, 405, 225)
+ALT_PREP = (786, 42, 254, 230)
 
 
 def bearing_faces(m):
