@@ -1035,7 +1035,7 @@ def equipment(sc):
             sc.add('ERV rails', Q, 'wood', rails, note='ledgers on S2 and P-CLO, two rails; M-101')
         elif it.id == 'SHWR':
             p, q = m.pt(it.run, (s0 + s1) / 2, -4.5), m.pt(it.run, (s0 + s1) / 2, -14.0)
-            z = design.SHOWER_PIPE['z']
+            z = design.XSHOWER_HEAD_Z + 0.5
             sc.add('Exterior shower', Q, 'steel', tube((*p, 40), (*p, z), 0.6).join(
                 tube((*p, z), (*q, z), 0.5)).join(tube((*q, z - 2), (*q, z - 0.5), 4)), smooth=True)
     g = m.geo['E']

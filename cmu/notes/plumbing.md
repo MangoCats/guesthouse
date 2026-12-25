@@ -148,7 +148,7 @@ Redrawn. The trunk now runs:
    the foot of P-HB-E).
 8. Under the slab only from there to the master bath sink.
 9. The exterior shower tees off in the bath / bedroom leg into the overhead
-   shower pipe (`SHOWER_PIPE`, 2026-12-24), through the NE block in course 11,
+   shower pipe (`SHOWER_PIPE`, 2026-12-24; 7'-8" AFF since 2026-12-25), through a sleeve in NE's tie beam,
    then 45 deg down the wall face to its controls. Nothing for it goes under
    the slab now. Its two shutoffs are in the same leg, behind an access door
    in the bedroom face just N of the parked barn door; elevations on P-103.

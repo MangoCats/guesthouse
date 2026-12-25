@@ -290,14 +290,18 @@ Updated 2026-12-25. Grouped by trade; each item names the sheet that carries it.
   pedestal's 4-1/2" channel.
 - The sink's supply lines cross the 3" building drain under the slab: plumber
   to set the depths.
-- Overhead shower pipe (P-101, A-401): 3" stainless or powder-coated tube at
-  7'-0" AFF, 4'-5-5/8" long, head midway (moved 7-1/4" N, owner, 2026-12-24).
-  EOR: design it and both ends for about 300 lb (someone will hang from it): solid blocking in the frame wall, grouted
-  cells in the NE block, where its 4" sleeve is in course 11, just under the
-  tie beam and 4-3/4" (centre) from the notch's inside corner: within one cell of
-  the corner block, no web cut (1-1/4" end web assumed; mason to check the
-  block), 3/4" clear of the notch N wall's stucco. EOR to check it against
-  that corner's grout and bars. Plumber: three lines in it (mixed, plus H + C for the outdoor
+- Overhead shower pipe (P-101, P-103, A-401): 3" stainless or powder-coated tube at
+  7'-8" AFF (raised 8" with its head, owner, 2026-12-25), 4'-5-5/8" long, head midway; the head's
+  underside is at 7'-4" (6'-8" before).
+  EOR: design it and both ends for about 300 lb (someone will hang from it): solid blocking in the
+  frame wall; at NE a 4" sleeve cast in the tie beam, 4-3/4" (centre) from the notch's inside
+  corner and 3/4" clear of the notch N wall's stucco. NE's last half block in course 12 is left
+  out and the beam steps down to 7'-4" there (`BEAM_DROPS`); the beam's bars do not move and pass
+  4-3/4" over the sleeve, 2" of concrete is under it (S-302, question 15 on S-001).
+  Framer: the cold trunk crosses that stud bay at 7'-11", 1/2" over the tube, so the pipe's 2x10
+  stays on the bath side of it. The barn door's track is not drawn: it comes just over the leaf's
+  7'-2" on the bedroom side, so the hot and cold cross the studs below it (6'-10", 6'-2") and rise
+  only in the pipe's own bay. Plumber: three lines in it (mixed, plus H + C for the outdoor
   shower; 84-85: 1/2" foam, R-3, on the mixed line to the head and on the hot past it,
   the cold bare: two foamed lines do not fit; P-103 detail 6), no joints inside, sloped out, indoor stops and a
   drain-down; backflow protection on both hand / outdoor showers.

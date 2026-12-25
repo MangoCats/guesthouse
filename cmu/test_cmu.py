@@ -3097,11 +3097,12 @@ def test_shower_tube_contents():
 
 
 def test_overhead_shower_pipe():
-    """The overhead pipe runs plan E-W (square to NE) in one block course
-    under the tie beam; its head is midway between its ends and leaves
-    6'-8" under it; the outdoor shower's H + C run inside it, none
+    """The overhead pipe runs plan E-W (square to NE), 7'-8" AFF (Dec 25, owner), its sleeve
+    cast in the tie beam where that steps down over NE's last half block; its head is midway
+    between its ends and leaves 7'-4" under it; the outdoor shower's H + C run inside it, none
     under the slab; the hand shower is 12" S of the valve, on
     the shower side of the barn door."""
+    import gen_struct as st
     import gen_sheets as gs
     gf = gs.gf
     m = Model(design)
@@ -3111,13 +3112,25 @@ def test_overhead_shower_pipe():
     o = next(o for o in m.openings if o.id == 'SHWR-PIPE')
     s = sum(m.op_s['SHWR-PIPE']) / 2
     assert m.pt('NE', s, 0)[1] == pytest.approx(pp['y']) and m.pen_z(o) == pp['z']
-    assert m.cmu_top('NE', s) >= pp['z'] + 4                           # wholly in block
-    u = next(u for pc in m.course_pieces('NE', pp['z'] - 4) for u in pc.units if u.s0 < s < u.s1)
-    mid = (u.b0 + u.b1) / 2
-    assert u.b0 + 1.25 <= s - 2 and s + 2 <= mid - 0.5                 # in one cell, no web cut
+    # wholly in the beam: the step is one course deep, 8" long, 2" of concrete under the sleeve;
+    # the beam's own bars and depth are not changed, and pass 2" or more over it
+    (s0, s1, zb), = design.BEAM_DROPS['NE']
+    assert o.z == pp['z'] == 92 and m.cmu_top('NE', s) == zb == 88 and m.cmu_top('NE', s, drops=False) == 96
+    assert s0 <= s - 2 and s + 2 <= s1 and zb + 2 <= pp['z'] - 2
+    assert m.cmu_top('NT', 1) == 96                                    # the corner block stays
+    (a, za), (b, zc) = next(q[1] for q in st.tie_bars(m, 'NE') if q[0] == 'bottom')
+    assert za + (zc - za) * (s - a) / (b - a) - 5 / 16 - (pp['z'] + 2) >= 2
+    assert st.beam_core(m, 'NE') == pytest.approx(m.tie_top(m.pt('NE', 40)) - 96)
+    h = next(q for q in st.wall_holes(m) if q['what'] == 'shower pipe')
+    assert st.hole_status(m, h)[1] == 'in the tie beam' and st.hole_status(m, h)[0] >= 6
+    # the frame wall: the tube under the cold trunk (1/2" foam); its blocking over the slide bar's
+    # (60"-84"); the hot and cold cross the studs low, under the barn door's track, then rise in its bay
+    assert gs.HBE_PIPE_Z[2] - design.WATER_OD['C'] / 2 - (pp['z'] + pp['od'] / 2) >= 0.5
+    assert gs.PIPE_BLOCK[0] >= 84 and max(gs.XS_RUN_Z.values()) + 1.5 < 86
+    assert design.XSHOWER_HEAD_Z == 80 and max(gs.drain_cups(m).values()) < 1        # P-103's "under 1 cup"
     assert m.geo['NE']['L'] - s - 2 - design.INSUL_T - design.STUCCO_T >= 0.75    # off NT's stucco
     assert abs((xa + xb) / 2 - pp['head'][0]) < 0.5
-    assert pp['z'] - pp['od'] / 2 - 2 >= 80
+    assert pp['z'] - pp['od'] / 2 - 2.3 >= 88
     L = gs.plumb_lines(m)
     ext = [pl for k, pl in L['br'] if abs(pl[-1][0] - L['pts']['xshower'][0]) < 2]
     assert len(ext) == 2
@@ -3510,7 +3523,9 @@ def test_struct_fixes_dec25():
     s502, m101 = _set_text('S-502'), _set_text('M-101')
     assert 'NON-BEARING WALL HEAD' in s502 and 'WALLS THAT DO NOT CARRY THE ROOF' in s502
     assert 'HANGING THE ERV' in m101 and 'nothing is fastened to the roof panels' in m101
-    assert '14. Notch beam on wall BD' in _set_text('S-001')
+    s001 = _set_text('S-001')
+    assert '14. Notch beam on wall BD' in s001 and '15. Two sleeves cast in the tie beam' in s001
+    assert 'KO11 plumbing vent' in _set_text('S-301') and 'KO23 shower pipe' in _set_text('S-302')     # as S-001 calls them
 
 
 def _seg3(p1, q1, p2, q2):

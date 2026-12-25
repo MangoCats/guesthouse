@@ -257,11 +257,12 @@ def elev_span(m: Model, run):
 
 def beam_core(m: Model, run):
     """Least depth of the run's tie beam over its block: the bottom bars keep this
-    depth all along, so the stepped wedge under them needs no bent bars."""
+    depth all along, so the stepped wedge under them needs no bent bars (nor does a
+    design.BEAM_DROPS step)."""
     L = m.geo[run]['L']
     n = int(math.ceil(L / MOD - 1e-6))
     top = lambda s: m.tie_top(m.pt(run, s))
-    return min(min(top(i * MOD), top(min((i + 1) * MOD, L))) - m.cmu_top(run, i * MOD + 0.01)
+    return min(min(top(i * MOD), top(min((i + 1) * MOD, L))) - m.cmu_top(run, i * MOD + 0.01, drops=False)
                for i in range(n))
 
 
@@ -363,7 +364,11 @@ def wall_elev(det, m: Model, run, x0):
     if a < 0 and m.ends[run][0][0] == 'corner':
         steps[0] = (a, steps[0][1], steps[0][2])
     if b > L and m.ends[run][1][0] == 'corner':
-        steps[-1] = (steps[-1][0], b, steps[-1][2])
+        zc = m.cmu_top(run, L - 0.01, drops=False)            # the corner block keeps its course
+        if zc > steps[-1][2]:
+            steps.append((L, b, zc))
+        else:
+            steps[-1] = (steps[-1][0], b, steps[-1][2])
     bl = [(X(steps[0][0]), 0)]
     for s0, s1, z in steps:
         bl += [(X(s0), z), (X(s1), z)]
@@ -382,7 +387,7 @@ def wall_elev(det, m: Model, run, x0):
     # grouted cells, then openings over them
     bars = wall_bars(m, run)
     for q in bars:
-        z1 = min(q['z1'], m.cmu_top(run, min(max(q['s'], 0.01), L - 0.01)))
+        z1 = min(q['z1'], m.cmu_top(run, min(max(q['s'], 0.01), L - 0.01), drops=q['s'] < L))
         det.rect(X(q['s']) - CELL_HALF, max(q['z0'], 0), X(q['s']) + CELL_HALF, z1, fill=C_GROUT,
                  stroke='none')
     marks = []
@@ -1558,7 +1563,10 @@ def write_struct_notes(m: Model, doc, sheet_of):
             'Free to drill: an open cell (white on S-301 and S-302), up to 3" across.',
             'Never: tie beam, free beams, lintels, sill courses, grouted cells, poured pier and corners, '
             'slab edge, bearing footing, splines of the roof panels.',
-            'Anything else: ask the EOR first.'])])
+            'Anything else: ask the EOR first.']),
+        ('STARTING VALUES FROM', [
+            'FBC-R R606; CMHA TEK 05-11, 12-04D (block); ACI 318 (laps, cover); SIPA FL30056 (panels). '
+            'The owner has the links.'])])
     pen, dr = sh['pen'], sh['draw']
     g, gap = 6 * U, 10 * U
     x0, W, y = dr.x0 + g, dr.width - 2 * g, dr.y0 + g
@@ -1635,7 +1643,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '2. At each course of block: sleeves, boxes, open wire cells, ladder wire.',
             '3. Before the grout: cells clean, bars lapped and held, cleanouts where a pour is over 5\'-4" high.',
             '4. Before the tie beam pour: corner bars, beam bars, RW1 form, smoke alarm box in wall NB, plate '
-            'bolts.',
+            'bolts, sleeves KO11 and KO23.',
             '5. Before the roof panels: plates in one plane, tape on the bearing wall, straps ready.',
             '6. After the panels: strap and screws over the bearing wall; no hole through a panel.',
             'The building department\'s inspections come on top.'])])
@@ -1661,10 +1669,9 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '13. The vapor retarder under the slab edge keeps its steel off the earth: no electrical ground. '
             'Stop it at the inside face, or ground rods? (with the electrician)',
             '14. Notch beam on wall BD (S-502/5): they meet at an angle, so a tenth of the seat, at the inside '
-            'face, is over the master bath window, on 10-1/2" of concrete. Enough?']),
-        ('STARTING VALUES FROM', [
-            'FBC-R chapter 6 (R606); CMHA TEK 05-11 and 12-04D (block); ACI 318 (laps, cover); SIPA FL30056 '
-            '(panel bearing). The owner has the links.'])], cols=2)
+            'face, is over the master bath window, on 10-1/2" of concrete. Enough?',
+            '15. Two sleeves cast in the tie beam: KO11, 3", between its bars in wall W (S-301); KO23, 4", in an '
+            '8" step under its bars in wall NE (S-302), for a pipe that may carry 300 lb. More bars or ties?'])], cols=2)
     assert not rest, rest
     assert not sh['overflow'], sh['overflow']
     return sh
@@ -1776,5 +1783,7 @@ TO_SETTLE = {
         'ODU power ({ODU_power}): if the disconnects move into the gaps between units, '
         'these holes move too.',
         'ERV exhaust ({ERV_exhaust}): its sleeve ends 1" under the tie beam; not one course higher.',
+        'Shower pipe ({shower_pipe}): leave out the half block at the notch corner; the tie beam steps '
+        'down to 7\'-4" there and the 4" sleeve is cast in it, under the bottom bars (P-103).',
         'KO1 to KO5 are in or under the slab edge: S-102.'],
 }

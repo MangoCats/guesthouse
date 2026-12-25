@@ -98,6 +98,10 @@ S_WALL_TIE = fi(1, 2 + 11 / 16) + 0.15 + 1.0   # 15.8375": clears L1 / L8 and
                                          # (L7); +1" (Dec 19) raises the whole
                                          # tie-beam top / roof plane 1"
 TIE_MIN = 12.0          # CIP tie beam, minimum depth everywhere
+# where the beam steps down a course more than it has to: {run: ((s0, s1, block top), ...)}.
+# NE's last half block, at the notch corner: the overhead shower pipe's sleeve is cast in the
+# beam there (SHWR-PIPE; Dec 25, owner; EOR to approve).  The beam's bars stay where they were
+BEAM_DROPS = {'NE': ((40.0, 48.0, 88.0),)}
 # Entry beam (Dec 24 (75), owner; branch HPWH): the CIP tie beam carried on across the
 # entry recess between WR and NB, in line with WN and B, under the roof overhang.
 # Its underside is level with the block tops of WN and B, where their tie beam starts.
@@ -369,12 +373,11 @@ OPENINGS = [
             change='new; moved SW for the 10\' intake separation'),
     # appliance vents, centred behind the dryer (course 2) and the range
     # (course 10); size TBD
-    # overhead shower pipe (SHOWER_PIPE): its sleeve through the NE block, in
-    # the course under the tie beam, 4-3/4" S of the notch
-    # corner (y 83.25): its S edge just clears the end web (1-1/4" assumed) of
-    # the corner block (y 80 to 95-5/8), so it cuts one cell and no web
+    # overhead shower pipe (SHOWER_PIPE): its sleeve through NE, 4-3/4" S of the notch corner
+    # (y 83.25), cast in the tie beam, which steps down to 7'-4" for it (BEAM_DROPS; EOR).
+    # Raised a course, from course 11, on Dec 25 (owner)
     Opening('SHWR-PIPE', 'NE', 'end', 4.75 - 2, 4, kind='penetration',
-            course=11, note='4" sleeve for the 3" overhead shower pipe', change='new'),
+            z=92.0, note='4" sleeve in the tie beam for the 3" overhead shower pipe (P-103)', change='new'),
     Opening('DRYER-VENT', 'W', 'start', 128 - 3, 6, kind='penetration',
             course=2, note='centred behind the dryer; size TBD', change='new'),
     # range hood vent (owner, Dec 24): straight out behind the range (KIT_RANGE_S,
@@ -800,14 +803,15 @@ WATER_CHASE = (7.0, 3.5)               # the kitchen H + C drop: along W, off th
 WATER_CHASE_S = KIT_REF_S + 16.5       # its S side: just N of the refrigerator
 # Overhead shower pipe (Dec 24, owner): a 3" metal tube, plan E-W (square to the
 # NE block wall) from the bath / bedroom wall to NE, centred z AFF, mid-course
-# 11.  It carries the mixed line to a straight-down showerhead (centre x,
+# 12 (raised 8" with its head, Dec 25, owner).  It carries the mixed line to a straight-down showerhead (centre x,
 # diameter), midway between the pipe's ends, and the H + C to the outdoor
 # shower.  Moved N the same day: y 76, 84, then 83.25 (see SHWR-PIPE).
 # Inside (85, owner): 1/2" PEX lines; R-3 is 1/2" of foam (k 0.25), 1-5/8" outside.
 # Two foamed lines do not fit: the overhead supply (M) has it as far as the head, the
 # outdoor hot from there to the block; the cold is bare.  id: 0.12" wall assumed (the
 # thickest).  Sections {line: (x, z off the tube's centre, foam wall)}, looking E
-SHOWER_PIPE = dict(y=83.25, z=84.0, od=3.0, id=2.76, head=(234.7, 10.0), pex=0.625,
+XSHOWER_HEAD_Z = 80.0                  # top of the outdoor head: it did not rise with the pipe
+SHOWER_PIPE = dict(y=83.25, z=92.0, od=3.0, id=2.76, head=(234.7, 10.0), pex=0.625,
                    inside=dict(E=dict(M=(0.0, -0.5, 0.5), H=(-0.6, 0.8, 0.0), C=(0.6, 0.8, 0.0)),
                                W=dict(H=(-0.45, 0.2, 0.5), C=(0.6, 0.8, 0.0))))
 # Master bath sink (Dec 24, owner): Miuara 22" x 15" vitreous china pedestal

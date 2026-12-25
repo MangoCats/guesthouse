@@ -1741,7 +1741,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
     L1 = math.dist(a1, b1)
     d0, d1 = (t - t2 for t in f['door'])         # along the bath face
     sh_end = f['edge_end'] - t2
-    H = 96.0
+    H = 100.0
     det = Det(24, Q=10)
     # 1: leg 2 bath face (looking E): N end at left
     tlet = m.pt('S2', d.MB_TOILET_S, m.t_in)
@@ -1758,8 +1758,9 @@ def write_grab_bars(m: Model, doc, sheet_of):
         ('bar', L2 - 36, L2 - 12, 34.5, '24" side bar'),
         ('vbar', 6, 36, 72, ''), ('text', 10, 75, 'vertical bar'),
         ('vbar', sv + HAND_S, 48, 66, ''), ('text', 22, 55, 'hand shower'),
-        ('block', ps - 5, ps + 5, 79.5, 88.5, ''),   # solid blocking, overhead pipe
-        ('fix', ps - 1.75, ps + 1.75, 82.5, 85.5, ''), ('text', ps - 4, 90, 'overhead pipe'),
+        ('block', ps - 5, ps + 5, *PIPE_BLOCK, ''),  # solid blocking, overhead pipe
+        ('fix', ps - 1.75, ps + 1.75, d.SHOWER_PIPE['z'] - 1.5, d.SHOWER_PIPE['z'] + 1.5, ''),
+        ('text', ps + 19, 91, 'overhead pipe'),
         ('block', sv - 10, sv + 10, 40, 48, ''),     # valve backing
         ('fix', sv - 7, sv + 7, 41, 48, 'valve'),
         ('fix', so - 0.6, so + 0.6, XS_SPOUT['z'] - 0.6, XS_SPOUT['z'] + 0.6, ''),
@@ -2586,7 +2587,9 @@ XS_FOAM_OUT = {'H': 0.5, 'C': 0.375}
 XS_DEPTH = {'H': 1.5, 'C': 3.5}
 XS_JOG = 0.75                                      # outdoors: the cold runs on S before its 45 deg
 XS_RUN_Z = {'H': 82.0, 'C': 74.0}                  # from the up legs S to the pipe
-MIX_RUN_Z = 78.0
+MIX_RUN_Z = 78.0                                   # all three then rise in the pipe's own stud bay
+PIPE_BLOCK = (d.SHOWER_PIPE['z'] - 4.625, d.SHOWER_PIPE['z'] + 4.625)      # its 2x10, bath side: the cold
+                                                   # trunk (HBE_PIPE_Z) passes behind it
 XSH_Z = 44.0                                       # outdoor controls AFF
 XSH_CC = 8.0                                       # their inlets, centre to centre
 XS_BOX = (2.75, 9.75, 38.5, 41.25)                 # catch box t0, t1, bottom, rim
@@ -2666,8 +2669,8 @@ def write_shower_piping(m: Model, doc, sheet_of):
             'shower as receptor.']),
         ('OVERHEAD PIPE', [
             f'{pp["od"]:g}" metal tube, centre {fmt_fi(pp["z"])} AFF, square to the block wall. '
-            'EOR: tube, end fixings, block sleeve, about 300 lb hanging load; '
-            'sleeve centre 4-3/4" from the notch corner, in one cell, no web cut.'
+            'EOR: tube, ends, about 300 lb hanging load; 4" sleeve, 4-3/4" from the notch '
+            'corner, cast in the tie beam (S-302).'
             ' No joints inside. Foam: detail 6.']),
         ('OUTDOOR RUN', [
             'On the stucco, 45 deg down, then plumb to the controls: copper or stainless (no PEX in '
@@ -2701,7 +2704,7 @@ def write_shower_piping(m: Model, doc, sheet_of):
     R(18.1, 32.6, 40, 48, fill='#f6d7a7', stroke='#b07800', sw=0.6, extra=DASH)    # bath side
     b0, b1 = next((a[1], b[0]) for a, b in zip(MB2_STUDS, MB2_STUDS[1:])
                   if a[1] < tp['M'] < b[0])                    # the pipe's bay
-    R(b0, b1, 79.5, 88.5, fill='#f6d7a7', stroke='#b07800', sw=0.6, extra=DASH)
+    R(b0, b1, *PIPE_BLOCK, fill='#f6d7a7', stroke='#b07800', sw=0.6, extra=DASH)
     zt = dict(zip('HRC', HBE_PIPE_Z))
     turn = j - DOOR_BAY
     for k_, o in (('H', 0.0), ('R', -PIPE_OFF), ('C', PIPE_OFF)):
@@ -2806,24 +2809,22 @@ def write_shower_piping(m: Model, doc, sheet_of):
     for z in range(8, int(min(ct)), 8):
         d3.line([(0, z), (LN, z)], stroke='#ddd', sw=0.4)
     ye = f['yc'] - pp['y']
-    for pc in m.course_pieces('NE', pp['z'] - 4):                  # the sleeve's block
-        for u in pc.units:
-            if u.s0 < LN - ye < u.s1:
-                d3.rect(max(LN - u.b1, 0), pp['z'] - 4, LN - u.b0, pp['z'] + 4,
-                        fill='#e2e2e2', stroke='#777', sw=0.8)
+    for s0, s1, zb in d.BEAM_DROPS['NE']:                           # the beam's step down for the sleeve
+        d3.rect(LN - s1, zb, LN - s0, m.cmu_top('NE', (s0 + s1) / 2, drops=False), fill='#e6d2a6', stroke='#777', sw=0.8)
     d3.out.append(f'<circle cx="{ye * 10:.1f}" cy="{-pp["z"] * 10:.1f}" r="26" fill="#fff" '
                   f'stroke="#000" stroke-width="1.2"/>')
     xs = XSHOWER_S
-    d3.rect(xs - 1, XSH_Z, xs + 1, pp['z'] - 4, fill='#fff', stroke='#666', sw=0.8, extra='stroke-dasharray="4 3"')
-    d3.rect(xs - 5, pp['z'] - 5.5, xs + 5, pp['z'] - 4, fill='#fff', stroke='#666', sw=0.8, extra='stroke-dasharray="4 3"')
+    zx = d.XSHOWER_HEAD_Z
+    d3.rect(xs - 1, XSH_Z, xs + 1, zx, fill='#fff', stroke='#666', sw=0.8, extra='stroke-dasharray="4 3"')
+    d3.rect(xs - 5, zx - 1.5, xs + 5, zx, fill='#fff', stroke='#666', sw=0.8, extra='stroke-dasharray="4 3"')
     for k_ in 'HC':
         d3.line(f['ext'][k_], stroke=COL[k_], sw=3.0, extra='stroke-linejoin="round"')
         d3.out.append(f'<circle cx="{f["ext"][k_][-1][0] * 10:.1f}" cy="{-XSH_Z * 10:.1f}" r="11" '
                       f'fill="#fff" stroke="{COL[k_]}" stroke-width="1.8"/>')
     d3.rect(xs - 6, XSH_Z - 1.6, xs + 6, XSH_Z + 1.6, fill='none', stroke='#333', sw=1.0)
     xl = LN + 7
-    for p, z, ls in (((ye + 2.6, pp['z']), 96, ['4" sleeve, 7\'-0" AFF,', f'{fin(ye)} from the corner,', 'in one cell of its block']),
-                     ((xs + 5, pp['z'] - 4.7), 82, ['outdoor head on a column', 'standing off over the cold', 'line (dashed; fixture TBD)']),
+    for p, z, ls in (((ye + 2.6, pp['z']), 98, [f'4" sleeve, {fmt_fi(pp["z"])} AFF,', f'{fin(ye)} from the corner,', 'cast in the tie beam,', 'stepped down there (EOR)']),
+                     ((xs + 5, zx - 0.7), 79, ['outdoor head on a column', 'standing off over the cold', 'line (dashed; fixture TBD)']),
                      ((f['ext']['C'][1][0], f['ext']['C'][1][1]), 63, ['45 deg down, then plumb']),
                      ((xs + 6, XSH_Z), 47, [f'controls {XSH_Z:g}" AFF,', 'hot at left'])):
         d3.leader(p, (xl, z), ls[0])
@@ -2871,8 +2872,8 @@ def write_shower_piping(m: Model, doc, sheet_of):
         d4.leader(p, (xl, zz), ls[0])
         for i, s in enumerate(ls[1:], 1):
             d4.text((xl + 0.5, zz - 0.6 - 5.0 * i), s, 8, fill='#333')
-    d4.leader((bx1 - fx - 2, z - 6), (bx1 - fx + 5, 66), 'NE block,')
-    for i, t_ in enumerate(('grouted at', 'the sleeve', '(EOR)')):
+    d4.leader((bx1 - fx - 2, z - 3), (bx1 - fx + 5, 66), 'sleeve in')
+    for i, t_ in enumerate(('the tie', 'beam (EOR)')):
         d4.text((bx1 - fx + 5.8, 60.5 - 5.0 * i), t_, 8, fill='#333')
     d4.text((-6, 40), 'NOTCH', 8, anchor='middle', fill='#555', rot=90)
     d4.text(((xa + hx) / 2 - fx, 20), 'SHOWER', 8, anchor='middle', fill='#555')
