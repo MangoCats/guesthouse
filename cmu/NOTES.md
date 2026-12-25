@@ -101,22 +101,22 @@ confirm stock or pick its replacement before anything is built around it.
 - **Intake:** 10" round, up off GE's hood, over the P-WH header, E along the N wall, 1"
   over the high windows and 1/2" under the ceiling, open end at NB (x 200).
 - **Exhaust:** a round 10" elbow does not fit behind the heater, so a shallow removable
-  boot, an 18 x 5 riser, then 12 x 8 (equal to 10" round) in a 15 x 11 cove on the
-  kitchen W wall. It falls 2:12 with the roof and clears the range vent sleeve by 3/8".
-  The end is a 33 x 2 open slot, 6'-1" AFF, blowing down the 2" gap behind the refrigerator.
+  boot, an 18 x 5 riser, 9 x 10-1/2 past the intake riser, a taper in P-WH, then 11-1/2 x 8
+  (each at least the area of 10" round) in an 18 x 11 cove on the kitchen W wall. It falls
+  2:12 with the roof and clears the range vent sleeve by 3/8". Since 2026-12-25 (139) it ends in
+  a 30 x 8 grille in the cove's front, centre 9'-0 7/16" AFF, blowing E across the room; before, in a slot
+  behind the refrigerator (why: notes/mechanical.md).
 - **Duct limit:** GE allows 216 ft of equivalent 10" rigid duct for both ducts together
-  (8": 68 ft). Estimate about 190 ft; the slot and the boot are the biggest losses,
-  the straight run to NB costs only its own length. At 15 ft per elbow it is about 211 ft.
+  (8": 68 ft). Estimate about 164 ft; the boot, the elbows and the turn out to the grille are
+  the biggest losses, the straight run to NB costs only its own length.
   GE gives no airflow or fitting losses. HVAC contractor to verify.
-- Strip a sits on the cove's front edge and stops 12" short of P-WH, the water
-  lines lie on the cove behind it. Wrap the exhaust: the air is cold.
+- Strip a sits on the cove's front edge and stops 12" short of P-WH. The water lines are
+  in the cove, on the wall behind the duct (139). Wrap the exhaust: the air is cold.
 - **Purpose of the long run** (owner, 2026-12-25): it stirs the air of the kitchen / living
   room and keeps the noise in the alcove. The P-WH panel is now a sound seal: two layers,
   gaskets, two pieces (A-601, M-103, notes/mechanical.md).
 - **Open:** GE to accept the boot in the 7" rear clearance; hood and rear outlet heights
-  (scaled from GE's drawings); the T-2
-  transfer grille is 4" from the S end of the drop: set it clear; the wall behind the
-  refrigerator may sweat in humid weather.
+  (scaled from GE's drawings).
 
 ### Water heater access
 The water heater is reached through a removable panel in the wall between

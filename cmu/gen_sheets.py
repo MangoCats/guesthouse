@@ -1947,12 +1947,12 @@ def plumb_points(m: Model):
     pts = dict(
         wh=d.WH_AT, wh_in=(d.WH_AT[0] - 8.0, d.WH_AT[1] - 8.0), shutoff=riser,
         svc=m.pt('S2', s_j, -env - 14), svc_j=m.pt('S2', s_j, 0.0),
-        # one H + C drop, in the chase N of the exhaust drop since Dec 24 (84: the duct is
-        # between the cove's water lines and the wall); flex along the wall to the
+        # one H + C drop, straight down off the wall lines (Dec 25) in the chase N of the
+        # refrigerator; its stops on the chase's face; flex along the wall to the
         # sink (bowl centre), DW (H) and ice maker (C)
-        kdrop=(12.0, d.KIT_REF_S + d.WH_DUCT['slot'][0] / 2 + 3.5),
-        sink=(16.0, d.KIT_SINK_S - 22.5 + 1.5 + 9.0), dw=(16.0, d.KIT_DW_S),
-        ref=(16.0, d.KIT_REF_S),
+        kdrop=(d.W_IN + d.INT_SKIM + d.WATER_CHASE[1] + 3.1, d.WATER_CHASE_S + d.WATER_CHASE[0] / 2),
+        sink=(18.5, d.KIT_SINK_S - 22.5 + 1.5 + 9.0), dw=(18.5, d.KIT_DW_S),
+        ref=(18.5, d.KIT_REF_S),
         laundry=(hx, 128.0), wc_hb=(ex - d.T6 / 2 - 4, d.MB_Y + d.T6 / 2 + 24),
         shower=add(add(corner, d._L2U, shower_valve()[0]), MB_NB, d.T6 / 2 - 0.5),
         hand=add(add(corner, d._L2U, shower_valve()[0] + HAND_S), MB_NB, d.T6 / 2 - 0.5),
@@ -1963,10 +1963,9 @@ def plumb_points(m: Model):
         # all inside the WH room (N of P-WH's WH-side face), fed in the WH room
         hb1=m.pt('W', hb1_s(), -env - 3), hb2=m.pt('S2', d.MB_TOILET_S - 14, -env - 3),
         hall=(hx, yk), hbe=(ex, my), xk=xk, yk=yk, wh_wall=wh_w.pts[0][1])
-    # kitchen W cove: stacked on the room side of the exhaust duct (gen_hpwh.water;
-    # drawn side by side), straight out of P-WH
-    xc = (d.W_IN + d.INT_SKIM + d.WH_DUCT['flat'][0] + 2 * d.WH_DUCT['insul'] + 0.25
-          + max(d.WATER_OD.values()) / 2)
+    # kitchen W cove: stacked on the wall, behind the exhaust duct (gen_hpwh.water; drawn
+    # side by side, the cold 3/4" off the finish), out of P-WH
+    xc = d.W_IN + d.INT_SKIM + 0.75 + PIPE_OFF
     yc = yk + kit.t / 2 + PIPE_COVE                    # kitchen cove, off P-KIT-S
     pts.update(xc=xc, yc=yc)
     trunk = [(d.WH_AT[0], d.WH_AT[1] - d.WH['d'] / 2 + 1.0), (d.WH_AT[0], wh_w.pts[0][1]), (xc, wh_w.pts[0][1]),
@@ -1991,7 +1990,7 @@ def plumb_lines(m: Model):
     xc, yc = pts['xc'], pts['yc']
     o = PIPE_OFF
     br = []
-    # kitchen: ONE H + C drop from the W cove beside the exhaust drop (cold is the
+    # kitchen: ONE H + C drop from the W cove beside the refrigerator (cold is the
     # wall-side line, x - o); flex connectors run along the wall, low, to the
     # sink (H + C), the DW (H) and the ice maker (C)
     q = pts['kdrop']
@@ -2120,6 +2119,7 @@ def write_plumbing(m: Model, doc, sheet_of):
             (pts['wh_in'], (-36, 352), 'WH cold inlet + stop', C_CW, 'end'),
             ((60.0, pts['yc']), (64, 196), 'H + R + C in the cove boxes\n(E-102), over the doors',
              '#333', 'start'),
+            ((pts['xc'], 251.0), (64, 254), 'H + R + C on the wall, behind\nthe exhaust duct (M-103)', '#333', 'start'),
             (pts['turn'], (298, 92), 'H, R, C down in the stud bay N of\nthe barn door, then '
              'under the slab\n(grey) to the MB sink', '#333', 'start'),
             (eor, (196, -34), 'EOR TO APPROVE: sink pipes at the\nslab edge, up inside the '
@@ -2151,7 +2151,8 @@ def write_plumbing(m: Model, doc, sheet_of):
             'Service: under the S2 slab edge, up the closet / bath wall\'s last stud bay; '
             'main shutoff (+ PRV if > 80 psi) at a closet panel.',
             'H, R and C run HIGH: in the LED cove boxes (E-102) on the '
-            'kitchen W wall (M-103) and P-KIT-S (over the doors; box 11" x 7-1/2"); '
+            'kitchen W wall (behind the exhaust duct, in and tested before it: M-103) and P-KIT-S (over the doors; '
+            f'box {fin(d.KIT_COVE_D)} x 7-1/2"); '
             'elsewhere in the frame walls: P-WH, P-HB-E, '
             'P-MB-N (cold over the barn door).',
             'Cove: no fittings but the kitchen tees, cold insulated; air '
@@ -4696,7 +4697,7 @@ def write_lighting(m: Model, doc, sheet_of):
             f'below the ceiling, following the 2:12 roof, in an aluminum channel on a '
             f'{fin(LEDGE)} ledge or a cove box.',
             'The kitchen strip sits on the front edge of the water heater exhaust cove '
-            f'({fin(d.WH_COVE_W)} x {fin(d.WH_COVE_H)}, M-103), over the range vent; water lines in it. The living cove box on '
+            f'({fin(d.WH_COVE_W)} x {fin(d.WH_COVE_H)}, M-103), over the range vent; grille in its front. The living cove box on '
             'P-LV-BR and the kitchen cove on P-KIT-S (W to P-HALL-E) house the line '
             'sets (M-102); the kitchen W and P-KIT-S coves also carry the water lines '
             '(P-101). Strips cross over the door heads.',

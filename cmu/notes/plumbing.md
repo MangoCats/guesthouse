@@ -162,9 +162,12 @@ The cove pieces have a gold halo on P-101.
 
 Notes for the cove:
 - The kitchen W cove (84) is the exhaust duct's box, 18" x 11" (M-103): H, R and C
-  stacked inside it, on the room side of the duct.
+  stacked inside it, on the wall behind the duct since 2026-12-25 (139; before, on its room side).
+  They cross under the duct inside P-WH, over the header, then rise behind it. Strapped to the
+  block every 32". The plumber installs, insulates and pressure tests them before the duct goes up.
 - The P-KIT-S box needs about 7-1/2" of height for H over R with their R-6 foam.
-- Keep the water in its own compartment, with no fittings inside the box.
+- No joints inside the box but the kitchen tees: the last 3'-6" of duct and of the cove's front
+  come off there (M-103).
 - Insulate the cold line.
 - Fit an air vent at the loop's high point.
 - The P-KIT-S cove also carries LS-3 east of P-HALL-E, so the box there is
@@ -177,8 +180,9 @@ Notes for the cove:
 - **HB-1** is at W s 27'-8", the middle of the first full 8" module whose
   inside face is entirely north of the WH wall's WH-room face. It is fed
   inside the WH room.
-- **Kitchen:** one H and one C drop in a 7" x 3-1/2" chase just N of the exhaust drop
-  behind the refrigerator (2026-12-24 (84); before, just S of W3-K). Flex
+- **Kitchen:** one H and one C drop in a 7" x 3-1/2" chase just N of the
+  refrigerator (2026-12-24 (84); before, just S of W3-K), straight down from the lines on the
+  wall (139). Flex
   connectors run along the wall to the sink, the DW (H) and the ice maker
   (C). The three separate drops are gone.
 

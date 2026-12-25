@@ -778,19 +778,26 @@ WH_REAR = 7.875
 WH_AT = ((W_IN + WH_E_IN) / 2, WH_N - WALL_T - WH_REAR - WH['d'] / 2)
 # Its ducts (gen_hpwh.routes).  dia: GE's kit PH10VK; max_ft: GE's limit, both ducts
 # together.  hood_top (the intake collar) and outlet_z (rear outlet centre) are scaled
-# from the kit's drawings.  riser, flat, slot: inside sizes; flat and riser about equal
-# 10" round.  intake_x: the open end, at NB.  slot: (along W, off the wall), slot_z its AFF.
-WH_DUCT = dict(dia=10.0, max_ft=216.0, hood_top=74.0, outlet_z=55.0, riser=(18.0, 5.0), flat=(12.0, 8.0),
-               insul=1.0, intake_x=200.0, grille=14.0, slot=(33.0, 2.0), slot_z=73.0,
+# from the kit's drawings.  riser, flat, alcove: inside sizes (wide, high), each about
+# equal to 10" round or more: flat in the cove, alcove past the intake riser.  intake_x: the
+# open end, at NB.  Exhaust end (Dec 25, owner; before, a slot behind the refrigerator): out =
+# the grille (long, high) in the cove's front, aim = its blades, deg (N of E, up); free = the
+# open part of a grille; last = the length of duct that comes off at the kitchen tees.
+WH_DUCT = dict(dia=10.0, max_ft=216.0, hood_top=74.0, outlet_z=55.0, riser=(18.0, 5.0), flat=(11.5, 8.0),
+               alcove=(9.0, 10.5), insul=1.0, intake_x=200.0, grille=14.0, out=(30.0, 8.0), aim=(18.0, 15.0),
+               free=0.7, last=42.0,
                url='https://www.geappliances.com/appliance/GE-Profile-GEOSPRING-Heat-Pump-Water-Heater-'
                    'Duct-Accessory-Kit-PH10VK')
 WH_COVE_W, WH_COVE_H = 18.0, 11.0      # its cove on the kitchen W wall, strip a on top
+KIT_COVE_D = 11.0                      # the P-KIT-S cove's depth (P-101, M-102); the grille stops short of it
 # Water lines in that cove (Dec 24 (84), owner: inside, not on top; hot and recirc R-6
-# all the way).  Stacked H, R, C on the room side of the duct.  (pipe OD, foam wall):
+# all the way).  Stacked H, R, C on the wall, behind the duct (Dec 25, owner; before, on its
+# room side).  (pipe OD, foam wall):
 # 3/4" and 1/2" PEX; 1" of flexible foam, k 0.27, is R-6.3 / R-7.0 on the outer surface
 WATER = dict(H=(0.875, 1.0), R=(0.625, 1.0), C=(0.875, 0.5))
 WATER_OD = {k: a + 2 * b for k, (a, b) in WATER.items()}
-WATER_CHASE = 7.0                      # the kitchen H + C drop, N of the exhaust drop (along W)
+WATER_CHASE = (7.0, 3.5)               # the kitchen H + C drop: along W, off the wall
+WATER_CHASE_S = KIT_REF_S + 16.5       # its S side: just N of the refrigerator
 # Overhead shower pipe (Dec 24, owner): a 3" metal tube, plan E-W (square to the
 # NE block wall) from the bath / bedroom wall to NE, centred z AFF, mid-course
 # 11.  It carries the mixed line to a straight-down showerhead (centre x,

@@ -1,6 +1,6 @@
 """M-103 heat pump water heater ducts (branch HPWH): the GE GeoSpring 50 in the
 alcove, its intake duct high along the N wall and its exhaust in a cove along
-the W wall, down to a slot behind the refrigerator.
+the W wall, in front of the water lines, to a grille in the cove's front.
 
 routes(m) is the only definition of the ducts: M-103, the strip on the cove
 (E-102) and the Blender model (blend_model.hpwh_ducts) use it.  Sizes are in
@@ -36,35 +36,49 @@ def routes(m: Model):
     zi = max(o.head for o in m.openings if o.run == 'N' and o.high) + 1.0 + r
     yi = n_face - 0.25 - r
     intake = [(cx, cy - 1.5, q['hood_top']), (cx, cy - 1.5, zi), (cx, yi, zi), (q['intake_x'], yi, zi)]
-    # exhaust: shallow boot behind the heater, flat riser, W, then S in the cove
+    # exhaust: shallow boot behind the heater, flat riser, W, then S in the cove to its grille.
+    # The water lines are on the wall, so the duct's W side stands off it by them; past the
+    # intake riser it is narrower and higher, and changes to the cove's size from there to the
+    # cove's N end, inside P-WH
     w, h = q['flat']                                      # inside sizes
+    wa, ha = q['alcove']
     ins = q['insul']
-    xc = w_face + ins + w / 2
+    xw = w_face + 2 * PIPE_GAP + max(d.WATER_OD.values()) + ins            # inside of its W side
     zx = lambda y: ceil(y) - gs.STRIP_DROP - 0.5 - ins - h / 2     # duct centre
     back = cy + wh['d'] / 2
     rw, rd = q['riser']
     yr = back + 0.5 + ins + rd / 2
-    ys = d.KIT_REF_S - q['slot'][0] / 2                   # drop + slot, centred on the refrigerator
-    yn = ys + q['slot'][0]
+    cove_y = (d.KIT_Y + d.T6 / 2, gf.part_by_id('P-WH').pts[0][1] - d.T6 / 2)
+    y0 = cove_y[0] + d.KIT_COVE_D + 2.0                   # grille: S end, clear of the P-KIT-S cove
     bot = lambda y: ceil(y) - gs.STRIP_DROP - d.WH_COVE_H
     return dict(cx=cx, cy=cy, ceil=ceil, intake=intake, ri=r, zi=zi, yi=yi,
-                xc=xc, zx=zx, w=w, h=h, ins=ins, back=back, yr=yr, rw=rw, rd=rd,
+                xw=xw, xc=xw + w / 2, zx=zx, w=w, h=h, wa=wa, ha=ha, ins=ins, back=back, yr=yr, rw=rw, rd=rd,
                 w_face=w_face, n_face=n_face, back_wall=d.WH_N - d.WALL_T,
-                ys=ys, yn=yn, slot_z=q['slot_z'], slot=q['slot'], cove_bot=bot,
-                cove_y=(d.KIT_Y + d.T6 / 2, gf.part_by_id('P-WH').pts[0][1] - d.T6 / 2))
+                out_y=(y0, y0 + q['out'][0]), front=w_face + d.WH_COVE_W, taper_y=(cove_y[1], cy - 1.5 - r - 0.5),
+                joint_y=y0 + q['last'], cove_bot=bot, cove_y=cove_y)
+
+
+PIPE_GAP = 0.25                                           # wall to pipe foam, foam to duct wrap
 
 
 def water(m: Model):
-    """The H, R, C lines in the cove: {kind: (x, z(y), outside radius)}."""
+    """The H, R, C lines in the cove, on the wall: {kind: (x, z(y), outside radius)}."""
     r, D = routes(m), d.WATER_OD
-    x = r['w_face'] + r['w'] + 2 * r['ins'] + 0.25 + max(D.values()) / 2
     g = (d.WH_COVE_H - 1.0 - sum(D.values())) / (len(D) + 1)             # even gaps between the 1/2" lids
     out, down = {}, 0.5
     for k in 'HRC':
         down += g + D[k] / 2
-        out[k] = (x, lambda y, q=down: r['ceil'](y) - gs.STRIP_DROP - q, D[k] / 2)
+        out[k] = (r['w_face'] + PIPE_GAP + D[k] / 2, lambda y, q=down: r['ceil'](y) - gs.STRIP_DROP - q, D[k] / 2)
         down += D[k] / 2
     return out
+
+
+def exhaust_ring(r):
+    """The exhaust in plan, inside faces: the cove, the taper, the alcove, W to the riser."""
+    a, b, wa = r['xw'], r['yr'] + r['rd'] / 2, r['wa']            # the leg W is full size, over the heater
+    (t0, t1), e = r['taper_y'], r['cx'] + r['rw'] / 2
+    return [(a, r['out_y'][0]), (a + r['w'], r['out_y'][0]), (a + r['w'], t0), (a + r['wa'], t1),
+            (a + wa, b - wa), (e, b - wa), (e, b), (a, b)]
 
 
 def budget(m: Model):
@@ -77,18 +91,19 @@ def budget(m: Model):
     A = math.pi * q['dia'] ** 2 / 4
     eq = lambda K, a=A: K * D / f * (A / a) ** 2
     L = lambda pts: sum(math.dist(a, b) for a, b in zip(pts, pts[1:])) / 12
-    y1 = (r['ys'] + r['yn']) / 2
+    y1 = sum(r['out_y']) / 2
     ex = [(r['cx'], r['yr'], q['outlet_z']), (r['cx'], r['yr'], r['zx'](r['yr'])),
-          (r['xc'], r['yr'], r['zx'](r['yr'])), (r['xc'], y1, r['zx'](y1)),
-          (r['xc'], y1, r['slot_z'])]
-    g = q['grille']
-    rows = [('Intake grille 14 x 14, screened', eq(1.5, 0.7 * g * g)),
+          (r['xc'], r['yr'], r['zx'](r['yr'])), (r['xc'], y1, r['zx'](y1))]
+    g, flat, out = q['grille'], r['w'] * r['h'], q['out']
+    rows = [('Intake grille 14 x 14, screened', eq(1.5, q['free'] * g * g)),
             (f'Intake duct, {fmt_fi(L(r["intake"]) * 12)}', L(r['intake'])),
             ('Intake elbows, 2 long-radius', 2 * eq(0.24)),
             ('Exhaust boot behind the heater', eq(0.9)),
-            (f'Exhaust duct and drop, {fmt_fi(L(ex) * 12)}', L(ex)),
+            (f'Exhaust duct, {fmt_fi(L(ex) * 12)}', L(ex)),
             ('Exhaust elbows, 2 with turning vanes', 2 * eq(0.33)),
-            ('Drop and slot, 33 x 2', eq(1.15, r['slot'][0] * r['slot'][1]))]
+            ('Taper in P-WH', eq(0.1, flat)),
+            ('Turn out to the grille, vaned', eq(0.8, flat)),
+            (f'Exhaust grille {out[0]:g} x {out[1]:g}', eq(1.5, q['free'] * out[0] * out[1]))]
     return rows, sum(v for _, v in rows)
 
 
@@ -97,20 +112,24 @@ def checks(m: Model):
     r = routes(m)
     rv = next(o for o in m.openings if o.id == 'RANGE-VENT')
     y0 = m.pt('W', m.op_s['RANGE-VENT'][0])[1]
-    ref = d.FRIDGE
     W = water(m)
     # the cove's top front corner under the intake's leg over the P-WH header
-    dx = r['cx'] - (r['w_face'] + d.WH_COVE_W)
+    dx = r['cx'] - r['front']
     top = r['ceil'](r['cove_y'][1]) - gs.STRIP_DROP
     return dict(
         intake_cove=r['zi'] - math.sqrt(max(r['ri'] ** 2 - dx ** 2, 0)) - top,
-        water_front=r['w_face'] + d.WH_COVE_W - 0.5 - max(x + q for x, _z, q in W.values()),
+        water_wall=min(x - q for x, _z, q in W.values()) - r['w_face'],
+        water_duct=r['xw'] - r['ins'] - max(x + q for x, _z, q in W.values()),
+        duct_front=r['front'] - 0.5 - (r['xw'] + r['w'] + r['ins']),
         water_gap=min(W[a][1](0) - W[a][2] - W[b][1](0) - W[b][2] for a, b in ('HR', 'RC')),
         intake_ceiling=r['ceil'](r['yi'] - r['ri']) - (r['zi'] + r['ri']),
-        intake_exhaust=(r['cx'] - r['ri']) - (r['xc'] + r['w'] / 2 + r['ins']),
+        intake_exhaust=(r['cx'] - r['ri']) - (r['xw'] + r['wa'] + r['ins']) - 0.5,          # 1/2" at least
         cove_vent=r['cove_bot'](y0) - (m.pen_z(rv) + 3.0),
+        leg_intake=(r['yr'] + r['rd'] / 2 - r['wa'] - r['ins']) - (r['cy'] - 1.5 + r['ri']),
         boot_wall=r['back_wall'] - (r['yr'] + r['rd'] / 2 + r['ins']),
-        slot_ref=r['slot_z'] - ref['h'],
+        grille_cove=r['out_y'][0] - 1.0 - (r['cove_y'][0] + d.KIT_COVE_D),                    # 1" frame
+        grille_high=d.WH_COVE_H - 1.0 - (d.WH_DUCT['out'][1] + 2.0),
+        tees=r['joint_y'] - (d.WATER_CHASE_S + d.WATER_CHASE[0]),
         side=min(r['cx'] - 12 - d.W_IN, d.WH_E_IN - r['cx'] - 12) - 7.0,
         rear=r['back_wall'] - r['back'] - 7.0,
         budget=d.WH_DUCT['max_ft'] - budget(m)[1])
@@ -152,21 +171,25 @@ def _west(m, r):
     det.poly([(c0, r['cove_bot'](c0)), (c1, r['cove_bot'](c1)), (c1, top(c1)), (c0, top(c0))],
              fill='#f6e7c8', stroke='#7a5200', sw=1.0)
     yb = r['yr'] + r['rd'] / 2 + r['ins']
-    e = r['h'] / 2
-    det.poly([(r['ys'], r['zx'](r['ys']) - e), (yb, r['zx'](yb) - e), (yb, r['zx'](yb) + e), (r['ys'], r['zx'](r['ys']) + e)],
+    e, ea = r['h'] / 2, r['ha'] / 2
+    g0, g1 = r['out_y']
+    t0, t1 = r['taper_y']
+    zx = r['zx']
+    det.poly([(g0, zx(g0) - e), (t0, zx(t0) - e), (t1, zx(t1) - ea), (yb, zx(yb) - ea),
+              (yb, zx(yb) + ea), (t1, zx(t1) + ea), (t0, zx(t0) + e), (g0, zx(g0) + e)],
              stroke=C_EX, sw=1.2, extra='stroke-dasharray="6 3"')
-    # drop + slot
-    det.poly([(r['ys'], r['slot_z']), (r['yn'], r['slot_z']), (r['yn'], r['cove_bot'](r['yn'])),
-              (r['ys'], r['cove_bot'](r['ys']))], fill='#ecd9c0', stroke=C_EX, sw=1.2)
-    det.rect(r['yn'], 36, r['yn'] + d.WATER_CHASE, r['cove_bot'](r['yn']), fill='#fff', stroke='#7a5200', sw=0.9)
-    for y, c in ((r['yn'] + 2.0, gs.C_CW), (r['yn'] + 5.0, gs.C_HW)):              # kitchen H + C
+    # the grille in the cove's front, along its slope; the joint of the duct that comes off
+    band = lambda a, b, lo, hi, **k: det.poly([(a, zx(a) + lo), (b, zx(b) + lo), (b, zx(b) + hi), (a, zx(a) + hi)], **k)
+    band(g0 - 1, g1 + 1, -e - 1, e + 1, fill='#fff', stroke=C_EX, sw=1.0)
+    band(g0, g1, -e, e, fill='#ecd9c0', stroke=C_EX, sw=1.0)
+    for i in range(1, 8):
+        det.line([(g0, zx(g0) - e + i * r['h'] / 8), (g1, zx(g1) - e + i * r['h'] / 8)], stroke=C_EX, sw=0.6)
+    yj = r['joint_y']
+    det.line([(yj, r['cove_bot'](yj)), (yj, top(yj))], stroke='#000', sw=1.2)
+    ch0, ch1 = d.WATER_CHASE_S, d.WATER_CHASE_S + d.WATER_CHASE[0]
+    det.poly([(ch0, 36), (ch1, 36), (ch1, r['cove_bot'](ch1)), (ch0, r['cove_bot'](ch0))], fill='#fff', stroke='#7a5200', sw=0.9)
+    for y, c in ((ch0 + 2.0, gs.C_CW), (ch0 + 5.0, gs.C_HW)):              # kitchen H + C
         det.line([(y, 36), (y, r['cove_bot'](y))], stroke=c, sw=1.4)
-    for i in (1, 2, 3):
-        x = r['ys'] + r['slot'][0] * i / 4
-        det.line([(x, r['slot_z'] - 1), (x, r['slot_z'] - 9), (x - 1.4, r['slot_z'] - 6.5)], stroke=C_EX, sw=1.2)
-        det.line([(x, r['slot_z'] - 9), (x + 1.4, r['slot_z'] - 6.5)], stroke=C_EX, sw=1.2)
-    for z, s in ((92, 'exhaust drop to'), (86.5, 'a 33 x 2 slot')):
-        det.text(((r['ys'] + r['yn']) / 2, z), s, 8, anchor='middle', fill='#333')
     # heater, boot, riser
     W, q = d.WH, d.WH_DUCT
     f0 = r['cy'] - W['d'] / 2
@@ -176,7 +199,7 @@ def _west(m, r):
     det.poly([(f0, W['h']), (r['back'] - 5, W['h']), (r['back'] - 7, q['hood_top']), (f0 + 5, q['hood_top'])],
              fill='#eef4fc', stroke=C_IN, sw=0.9)
     det.rect(r['back'], q['outlet_z'] - 5, r['yr'] + r['rd'] / 2, q['outlet_z'] + 5, fill='#ecd9c0', stroke=C_EX, sw=1.0)
-    det.rect(r['yr'] - r['rd'] / 2, q['outlet_z'] + 5, r['yr'] + r['rd'] / 2, r['zx'](r['yr']) - e, fill='#ecd9c0', stroke=C_EX, sw=1.0)
+    det.rect(r['yr'] - r['rd'] / 2, q['outlet_z'] + 5, r['yr'] + r['rd'] / 2, zx(r['yr']) - ea, fill='#ecd9c0', stroke=C_EX, sw=1.0)
     # intake: riser and the S leg, then its end going E (circle)
     a, b, c, _ = r['intake']
     ri = r['ri']
@@ -185,17 +208,19 @@ def _west(m, r):
     circ(c[1], c[2], ri, fill='#dbe8fb', stroke=C_IN, sw=1.2)
     det.line([(a[1] - ri, a[2] + 4), (a[1] + ri, a[2] + 4)], stroke=C_IN, sw=0.7)
     det.line([(a[1] - ri, a[2] + 28), (a[1] + ri, a[2] + 28)], stroke=C_IN, sw=0.7)
-    det.dim((r['yn'], 0), (r['yn'], r['slot_z']), (12, 0), fmt_fi(r['slot_z']))
     ym = 219.0
     det.dim((ym, 0), (ym, r['cove_bot'](ym)), (-6, 0), fmt_fi(r['cove_bot'](ym)))
     for p, t, lines, an in (
-            ((r['yn'] + 5, 40), (230, 36), ['kitchen H + C', 'in a chase'], 'start'),
+            ((ch0 + 5, 40), (230, 36), ['kitchen H + C, straight', 'down in a chase'], 'start'),
+            (((g0 + g1) / 2, zx((g0 + g1) / 2) - e + 1), (153.5, 86), [f'exhaust grille {d.WH_DUCT["out"][0]:g} x {d.WH_DUCT["out"][1]:g},',
+                                                          f'centre {fmt_fi(zx((g0 + g1) / 2))} AFF'], 'start'),
+            ((yj, r['cove_bot'](yj) + 0.5), (225, 93), [f'the last {fmt_fi(d.WH_DUCT["last"])} of duct and', 'cove front come off (tees)'], 'start'),
             ((vy - 3, vz), (vy - 10, vz - 15), ['range vent sleeve'], 'end'),
             ((a[1] - ri, a[2] + 16), (a[1] - 27, a[2] + 24), ['24" removable', 'section: filters'], 'end')):
         det.leader(p, t, lines[0], anchor=an)
         for i, s in enumerate(lines[1:]):
             det.text((t[0] + (0.8 if an == 'start' else -0.8), t[1] - 5.0 * (i + 1) - 1.0), s, 8, anchor=an, fill='#333')
-    det.text((250, r['zx'](250) - 1.4), 'exhaust 12 x 8 in the cove, falls 2:12', 8, anchor='middle', fill=C_EX,
+    det.text((255, zx(255) - 1.4), 'exhaust 11-1/2 x 8, water lines behind it', 8, anchor='middle', fill=C_EX,
              weight='bold', rot=math.degrees(math.atan(1 / 6)))
     return det
 
@@ -256,17 +281,29 @@ def _section(m, r):
     det.rect(x0, zb, x0 + d.WH_COVE_W, zt, fill='#f6e7c8', stroke='#7a5200', sw=1.0)
     xa, xb = r['xc'] - r['w'] / 2, r['xc'] + r['w'] / 2
     zc = r['zx'](yc)
-    s, zs, ins = r['slot'][1], r['slot_z'], r['ins']
-    det.poly([(x0, zs), (x0 + s + ins, zs), (xb + ins, zb), (xb + ins, zc + r['h'] / 2 + ins), (x0, zc + r['h'] / 2 + ins)],
-             fill='#f3ead9', stroke='#999', sw=0.6)
-    det.poly([(x0, zs), (x0 + s, zs), (xb, zb), (xb, zc + r['h'] / 2), (xa, zc + r['h'] / 2), (xa, zb)],
-             fill='#ecd9c0', stroke=C_EX, sw=1.2)
+    e, ins, xf = r['h'] / 2, r['ins'], r['front']
+    det.rect(xa - ins, zc - e - ins, xb + ins, zc + e + ins, fill='#f3ead9', stroke='#999', sw=0.6)
+    det.rect(xa, zc - e, xb, zc + e, fill='#ecd9c0', stroke=C_EX, sw=1.2)
+    # its E side is open to the grille: neck, frame, blades tilted up
+    det.rect(xb, zc - e, xf, zc + e, fill='#ecd9c0', stroke='none')
+    for z in (zc - e, zc + e):
+        det.line([(xb, z), (xf, z)], stroke=C_EX, sw=1.2)
+    for z in (zc - e - 1, zc + e):
+        det.rect(xf, z, xf + 0.5, z + 1, fill='#fff', stroke=C_EX, sw=0.8)
+    up = math.tan(math.radians(d.WH_DUCT['aim'][1]))
+    for i in range(1, 8):
+        z = zc - e + i * r['h'] / 8
+        det.line([(xf - 0.8, z - 0.65 * up), (xf + 0.5, z + 0.65 * up)], stroke=C_EX, sw=1.0)
+    for z in (zc - 2.5, zc + 2.5):
+        q = (xf + 14, z + 13 * up)
+        t = math.radians(d.WH_DUCT['aim'][1])
+        det.line([(xf + 1, z), q], stroke=C_EX, sw=1.6)
+        det.line([(q[0] - 2 * math.cos(t + s_), q[1] - 2 * math.sin(t + s_)) if k else q
+                  for s_, k in ((0.45, 1), (0, 0), (-0.45, 1))], stroke=C_EX, sw=1.6)
     gap = d.FRIDGE['gap']
     det.poly([(x0 + gap, z0), (x0 + gap, d.FRIDGE['case_h']), (x0 + gap + d.FRIDGE['case_d'], d.FRIDGE['case_h']),
               (x0 + gap + d.FRIDGE['case_d'], z0)], fill='#fff', stroke='#555', sw=0.9)
-    det.text((x0 + 18, 60), 'REFRIGERATOR', 8, anchor='middle', fill='#555')
-    det.line([(x0 + 1, zs - 1), (x0 + 1, zs - 11)], stroke=C_EX, sw=1.6)
-    det.line([(x0 + 0.2, zs - 9), (x0 + 1, zs - 11), (x0 + 1.8, zs - 9)], stroke=C_EX, sw=1.6)
+    det.text((x0 + 16.5, 60), 'REFRIGERATOR', 8, anchor='middle', fill='#555')
     xs = x0 + d.WH_COVE_W - 1.5
     det.rect(xs - 0.9, zt, xs + 0.9, zt + 0.7, fill='#e0a000', stroke='#7a5200', sw=0.6)
     W = water(m)
@@ -275,14 +312,14 @@ def _section(m, r):
     for k, (x, z, q) in W.items():                         # foam, pipe
         ring(x, z(yc), q, fill='#e9e4f2', stroke='#777', sw=0.6)
         ring(x, z(yc), d.WATER[k][0] / 2, fill=PIPE_C[k], stroke='none')
-    tx = 30.0
-    for p, z, lines in (((xs, zt + 0.6), zt + 7.0, ['LED strip a, up']),
-                        ((W['H'][0], W['H'][1](yc)), zt + 2.0, ['hot 3/4", R-6']),
-                        ((W['R'][0], W['R'][1](yc)), zt - 2.2, ['recirc 1/2", R-6']),
-                        ((W['C'][0], W['C'][1](yc)), zt - 6.4, ['cold 3/4", 1/2" foam']),
-                        ((xb - 1, zc - 3), zt - 10.6, ['exhaust 12 x 8 inside,', '1" wrap, vapor jacket']),
-                        ((x0 + 6, 86), 86, ['tapered drop, 1" wrap']),
-                        ((x0 + s, zs + 0.4), 76.5, [f'slot 33 x 2, {fmt_fi(zs)} AFF'])):
+    o, aim = d.WH_DUCT['out'], d.WH_DUCT['aim']
+    for p, (tx, z), lines in (
+            ((W['H'][0], W['H'][1](yc)), (12.5, zt + 5.0), ['hot 3/4", R-6']),
+            ((xs, zt + 0.6), (28.0, zt + 5.0), ['LED strip a, up']),
+            ((W['C'][0], W['C'][1](yc)), (11.0, 78.0), ['cold 3/4", 1/2" foam']),
+            ((W['R'][0] + 0.6, W['R'][1](yc) - 0.6), (13.0, 84.0), ['recirc 1/2", R-6']),
+            ((xb - 4, zc - 3), (19.5, 95.0), [f'exhaust {gs.fin(r["w"])[:-1]} x {r["h"]:g} inside,', '1" wrap, vapor jacket']),
+            ((xf + 0.4, zc - e + 0.6), (30.0, 101.0), [f'grille {o[0]:g} x {o[1]:g}'])):
         det.leader(p, (tx, z), lines[0])
         for i, t in enumerate(lines[1:]):
             det.text((tx + 0.5, z - 2.5 * (i + 1) - 0.6), t, 8, fill='#333')
@@ -309,29 +346,36 @@ def write_hpwh(m: Model, doc, sheet_of):
             '24" removable section over the '
             'hood for filter cleaning.']),
         ('EXHAUST (brown)', [
-            'Rear outlet to a shallow fabricated boot (a round 10" elbow does not fit), 18 x 5 riser, then 12 x 8 (equal '
-            'to 10" round) in a cove on the W wall, falling 2:12 with the roof. 1" wrap, sealed vapor jacket: '
-            'the air is cold. Strip a moves to the cove\'s front edge (E-102).',
-            'Drop to a 33 x 2 open slot, two straight vanes, blowing down the 2" gap behind the refrigerator. '
-            'Slot removable for cleaning.']),
+            'Rear outlet to a shallow fabricated boot (a round 10" elbow does not fit), 18 x 5 riser, '
+            f'{r["wa"]:g} x {gs.fin(r["ha"])[:-1]} past the intake riser ({gs.fin(checks(m)["intake_exhaust"] + 0.5)} clear), '
+            f'a taper in P-WH, then {gs.fin(r["w"])[:-1]} x {r["h"]:g} in a cove on the W wall, falling 2:12. '
+            '1" wrap, sealed vapor jacket: the air is cold.',
+            f'End: {q["out"][0]:g} x {q["out"][1]:g} double-deflection grille in the cove\'s front, vanes behind it. Blades '
+            f'{q["aim"][1]:g} deg up and {q["aim"][0]:g} deg N of E: across the room, past the living room head (M-102).']),
         ('WATER LINES', [
-            f'Inside the cove, stacked on the room side of the duct (P-101). Hot and recirc R-6: 1" foam, '
+            'On the W wall behind the duct, strapped every 32" (P-101); they cross under it inside P-WH. '
+            f'Hot and recirc R-6: 1" foam, '
             f'{gs.fin(d.WATER_OD["H"])} and {gs.fin(d.WATER_OD["R"])} outside; cold 1/2" foam.',
-            'No fittings in the cove but the kitchen tees; make its front removable there. Kitchen H + C come '
-            'down in a chase beside the exhaust drop.']),
+            f'Install, foam and pressure test BEFORE the duct goes up. No joints behind it but the kitchen tees: '
+            f'there the last {fmt_fi(q["last"])} of duct and cove front come off.']),
         ('DUCT LIMIT', [
             f'GE: at most {q["max_ft"]:g} ft of equivalent 10" rigid duct, both ducts together (8": 68 ft). '
-            f'Estimate {tot:.0f} ft. GE publishes no airflow or fitting losses: HVAC contractor to verify.']),
-        ('OPEN', [
+            f'Estimate {tot:.0f} ft. GE publishes no airflow or fitting losses: HVAC contractor to verify. '
             'Heights of the hood and the rear outlet are scaled from GE\'s drawings. Drains: P-102.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     g = 8 * U
     # row 1: plan crop (1:36), W wall (1:24)
     v = gs.plan_base(m, label_at={'KITCHEN': (128, 205)})
-    ex = [(r['cx'], r['yr']), (r['xc'], r['yr']), (r['xc'], r['ys'])]
-    gs.duct(v, ex, r['w'], C_EX)
-    v.poly([(r['w_face'], r['ys']), (r['w_face'] + 2, r['ys']), (r['w_face'] + 2, r['yn']), (r['w_face'], r['yn'])],
-           fill=C_EX, stroke=C_EX, sw=1.0)
+    v.poly(exhaust_ring(r), fill=C_EX, stroke='none', extra='fill-opacity="0.28"')
+    v.poly(exhaust_ring(r), stroke=C_EX, sw=1.0)
+    (g0, g1), xf = r['out_y'], r['front']
+    v.pline([(xf, g0), (xf, g1)], stroke=C_EX, sw=3.0)
+    t = math.radians(q['aim'][0])
+    for y in (g0 + 5, (g0 + g1) / 2, g1 - 5):                             # the air, out of the grille
+        e = (xf + 28 * math.cos(t), y + 28 * math.sin(t))
+        v.pline([(xf + 1, y), e], stroke=C_EX, sw=1.4)
+        v.pline([(e[0] - 5 * math.cos(t + 0.4), e[1] - 5 * math.sin(t + 0.4)), e,
+                 (e[0] - 5 * math.cos(t - 0.4), e[1] - 5 * math.sin(t - 0.4))], stroke=C_EX, sw=1.4)
     ip = [p[:2] for p in r['intake'][1:]]
     gs.duct(v, ip, q['dia'], C_IN)
     e = ip[-1]
@@ -341,8 +385,8 @@ def write_hpwh(m: Model, doc, sheet_of):
            stroke='#7a5200', sw=1.0, extra='stroke-dasharray="5 3"')
     for p, t, s, col in (((120, ip[-1][1]), (112, 292), 'INTAKE 10", over the\nhigh windows', C_IN),
                          ((e[0], e[1] - 5), (150, 262), 'opening at NB', C_IN),
-                         ((r['xc'], 262), (64, 262), 'EXHAUST 12 x 8\nin the W wall cove', C_EX),
-                         ((r['w_face'] + 1.5, r['ys'] + 4), (64, 196), 'SLOT, down behind\nthe refrigerator', C_EX)):
+                         ((r['xc'], 262), (64, 262), f'EXHAUST {gs.fin(r["w"])[:-1]} x {r["h"]:g}\nin the W wall cove', C_EX),
+                         ((xf, g1 - 1), (64, 214), f'GRILLE {q["out"][0]:g} x {q["out"][1]:g} in the\ncove\'s front', C_EX)):
         gs.callout(v, p, t, s, col)
     k = gs.PLAN_K / gs.S
     x_split = dr.x0 + 6.1 * 72
@@ -376,5 +420,5 @@ def write_hpwh(m: Model, doc, sheet_of):
             page.insert_link({'kind': fitz.LINK_URI, 'from': h, 'uri': url})
             page.draw_line(h.bl - (0, 1.5), h.br - (0, 1.5), color=(0.05, 0.25, 0.7), width=0.7)
     if sh['overflow']:
-        gs.overflow_box(pen, sh, fitz.Rect(dr.x0 + 11.4 * 72, y2 + th + 44 * U, dr.x1 - g, dr.y1 - g))
+        gs.overflow_box(pen, sh, fitz.Rect(dr.x0 + 11.4 * 72, y2 + th + 30 * U, dr.x1 - g, dr.y1 - g))
     return sh

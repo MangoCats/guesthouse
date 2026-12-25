@@ -2006,9 +2006,12 @@ def test_dec20_6_plumbing_kitchen_doors_cove():
     s = gs.hb1_s()
     assert s % 8 == pytest.approx(4.0) and s - 4 >= wh.pts[0][1] + wh.t / 2
     assert s - 12 < wh.pts[0][1] + wh.t / 2
-    # one kitchen drop, in the chase beside the exhaust drop, N of the refrigerator
+    # one kitchen drop, in the chase just N of the refrigerator, straight down off the wall lines
     pts = gs.plumb_points(m)[0]
     assert pts['kdrop'][1] == pytest.approx(design.KIT_REF_S + 16.5 + 3.5)
+    assert design.WATER_CHASE_S >= design.KIT_REF_S + design.FRIDGE['w'] / 2
+    r_face = design.W_IN + design.INT_SKIM
+    assert r_face < pts['xc'] - gs.PIPE_OFF and pts['xc'] < r_face + design.WATER_CHASE[1]
     # single-bowl right-drainboard sink, under W3-K
     sink = next(f for f in design.FIXTURES if f['kind'] == 'sink1')
     assert (sink['w'], sink['d'], sink['bowl']) == (45, 24, 18.0)
@@ -2998,8 +3001,8 @@ def test_wh_access_panel():
 def test_hpwh_ducts():
     """GE GeoSpring 50 in the alcove with GE's 7" at the sides and behind; the
     intake just over the high windows as far as NB, the exhaust falling S in the W
-    wall cove over the range vent to a slot over the 2" gap behind the
-    refrigerator; both within GE's duct limit; heater and kit linked in the set; the
+    wall cove over the range vent, in front of the water lines, to a grille in the
+    cove's front; both within GE's duct limit; heater and kit linked in the set; the
     Blender model draws the same ducts."""
     import fitz
     import blend_model as bm
@@ -3016,22 +3019,36 @@ def test_hpwh_ducts():
     # P-HB-E: 1" or more of stud between the 3", 2-3/4" and 1" holes
     zh, zr, zc = gs.HBE_PIPE_Z
     assert zh - zr - 2.875 >= 1 and zr - zc - 1.875 >= 1 and zc - 0.5 > gs.HBE_COND_Z + 0.6
-    # the water lines are inside the cove; hot and recirc R-6 (k 0.27, outer surface)
+    # the water lines are inside the cove, on the wall behind the duct; hot and recirc R-6
+    # (k 0.27, outer surface)
+    r = gh.routes(m)
     for k, (x, z, q) in gh.water(m).items():
-        assert x + q <= r_face + design.WH_COVE_W - 0.5 and x - q >= r_face + 14
+        assert x - q >= r_face and x + q <= r['xw'] - r['ins']
         assert gh.routes(m)['cove_bot'](200) + 0.5 < z(200) - q
         od, t_ = design.WATER[k]
         assert k == 'C' or q * math.log(q / (od / 2)) / 0.27 >= 6
     assert max(design.WATER_OD.values()) + 0.125 <= 0.6 * 5.5            # bored studs, R602.6
     rows, tot = gh.budget(m)
-    assert tot == pytest.approx(sum(v for _, v in rows)) and tot <= 0.9 * design.WH_DUCT['max_ft']
-    r = gh.routes(m)
+    assert tot == pytest.approx(sum(v for _, v in rows)) and tot <= 0.8 * design.WH_DUCT['max_ft']
     assert r['intake'][-1][0] == pytest.approx(m.geo['NB']['p0'][0]) == 200
     head = max(o.head for o in m.openings if o.run == 'N' and o.high)
     assert r['zi'] - r['ri'] >= head + 1 - 1e-9
-    assert r['zx'](r['yr']) - r['zx'](r['ys']) == pytest.approx((r['yr'] - r['ys']) / 6)      # falls S, 2:12
-    y = design.KIT_REF_S
-    assert (r['ys'] + r['yn']) / 2 == pytest.approx(y) and r['slot'][1] <= design.FRIDGE['gap']
+    g0, g1 = r['out_y']
+    assert r['zx'](r['yr']) - r['zx'](g0) == pytest.approx((r['yr'] - g0) / 6)      # falls S, 2:12
+    # each part of the exhaust has at least the area of 10" round; 1/2" or more to the intake riser
+    a10 = math.pi * 25
+    assert min(r['w'] * r['h'], r['wa'] * r['ha'], r['rw'] * r['rd']) >= a10 and c['intake_exhaust'] >= 0
+    # the air passes N of the living room head and S of the intake (11 deg spread each side),
+    # and no alarm is within 36" of the grille (E-103)
+    y, aim = (g0 + g1) / 2, design.WH_DUCT['aim'][0]
+    at = lambda x, a, y_: y_ + (x - r['front']) * math.tan(math.radians(a))
+    ms = next(f['at'] for f in design.FIXTURES if f['kind'] == 'ms' and f['at'][3] == 'L')
+    for ds in (-23, 23):
+        q = gs.at_part('P-LV-BR', ms[2] + ds, 'L', 9.0)[0]
+        assert at(q[0], aim - 11, g0) > q[1] + 6, ds
+    assert at(200, aim + 11, g1) < r['yi'] - r['ri'] - 12
+    for spec, _t in gs.MEP_ALARMS:
+        assert math.dist(gs.where(m, spec)[0], (r['front'], y)) > 36 + 15 + gs.ALARM_DIA / 2
     # strip a on the cove's front edge, short of the intake
     a, b = next(q[2:4] for q in gs.strip_runs(m) if q[0] == 'KITCHEN W')
     assert gs.STRIP_OFF['KITCHEN W'] == design.WH_COVE_W - 1.5 and b < r['yi'] - r['ri']
@@ -3042,8 +3059,10 @@ def test_hpwh_ducts():
     assert uris(p).count(wh['url']) >= 2 and design.WH_DUCT['url'] in uris(p)
     assert uris(len(nos)).count(wh['url']) >= 2                    # X-1: the heater and the note
     sc = bm.build()
-    zs = lambda n: [v[2] for v in sc.named(n)[0]['verts']]
-    assert min(zs('WH exhaust drop')) == pytest.approx(r['slot_z'])
+    span = lambda n, i: (min(v[i] for v in sc.named(n)[0]['verts']), max(v[i] for v in sc.named(n)[0]['verts']))
+    assert span('WH exhaust grille', 1) == pytest.approx((g0 - 1, g1 + 1)) and not sc.named('WH exhaust drop')
+    assert max(span(f'Water {k} in the cove', 0)[1] for k in 'HRC') <= span('WH exhaust duct', 0)[0]
+    assert span('WH exhaust duct', 0)[1] <= r['front'] - 0.5 and span('WH exhaust grille', 0)[1] == pytest.approx(r['front'] + 0.5)
     assert max(v[0] for v in sc.named('WH intake duct 3')[0]['verts']) == pytest.approx(200)
 
 

@@ -962,41 +962,56 @@ def hpwh_ducts(sc):
         sc.add(f'WH intake duct {i}', Q, 'steel', tube(p0, t0, ri, 32), smooth=True, dia_in=q['dia'], note=note)
     ins, zx = r['ins'], r['zx']
     yb = r['yr'] + r['rd'] / 2 + ins                          # back of the riser's wrap
-    hw, hh = r['w'] / 2 + ins, r['h'] / 2 + ins
+    hh, ha = r['h'] / 2 + ins, r['ha'] / 2 + ins
     sc.add('WH exhaust boot', Q, 'steel', tube((cx, r['back'], q['outlet_z']), (cx, r['yr'], q['outlet_z']), 5.0, 32), note=note)
-    top = lambda p: zx(p[1]) + hh
+    top = lambda p: zx(p[1]) + ha
     sc.add('WH exhaust riser', Q, 'foam', prism(rect(cx - r['rw'] / 2 - ins, yb - r['rd'] - 2 * ins, cx + r['rw'] / 2 + ins, yb),
-                                               q['outlet_z'] - 6.0, top), size='18 x 5 + 1 in. wrap', note=note)
-    sc.add('WH exhaust duct', Q, 'foam', prism(rect(r['w_face'], r['ys'], r['w_face'] + 2 * hw, yb),
-                                              lambda p: zx(p[1]) - hh, top), size='12 x 8 + 1 in. wrap', note=note)
-    # drop: tapers to the slot at the wall
-    y0, y1, x0 = r['ys'], r['yn'], r['w_face']
-    zb = lambda y: r['cove_bot'](y)
+                                               q['outlet_z'] - 6.0, lambda p: zx(p[1]) - ha), size='18 x 5 + 1 in. wrap', note=note)
+    sc.add('WH exhaust leg W', Q, 'foam', prism(rect(r['xw'] + r['wa'] + ins, yb - r['wa'] - 2 * ins, cx + r['rw'] / 2 + ins, yb),
+                                               lambda p: zx(p[1]) - ha, top), size='9 x 10-1/2 + 1 in. wrap', note=note)
+    # the duct: full size in the cove, a taper in P-WH, narrower and higher in the alcove
+    xw, xe, xa = r['xw'] - ins, r['xw'] + r['w'] + ins, r['xw'] + r['wa'] + ins
+    (g0, g1), (t0, t1), x0, xf = r['out_y'], r['taper_y'], r['w_face'], r['front']
+    at = [(g0 - ins, xe, hh), (t0, xe, hh), (t1, xa, ha), (yb, xa, ha)]
+    rings = [[(xw, y, zx(y) - h_), (x_, y, zx(y) - h_), (x_, y, zx(y) + h_), (xw, y, zx(y) + h_)] for y, x_, h_ in at]
     me = Mesh()
-    s, zs = r['slot'][1] + ins, r['slot_z']
-    lo = [(x0, y0, zs), (x0 + s, y0, zs), (x0 + s, y1, zs), (x0, y1, zs)]
-    hi = [(x0, y0, zb(y0)), (x0 + 2 * hw, y0, zb(y0)), (x0 + 2 * hw, y1, zb(y1)), (x0, y1, zb(y1))]
-    me.face(lo[::-1])
-    me.face(hi)
-    for i in range(4):
-        j = (i + 1) % 4
-        me.face([lo[i], lo[j], hi[j], hi[i]])
-    sc.add('WH exhaust drop', Q, 'white', me, slot='33 x 2 in., down', note=note)
-    # water lines in the cove, room side of the duct, and the kitchen drop's chase
-    cy0, cy1 = r['cove_y']
-    for k, (x, z, q_) in gen_hpwh.water(sc.m).items():
-        sc.add(f'Water {k} in the cove', Q, 'foam', tube((x, cy0 + 0.5, z(cy0 + 0.5)), (x, cy1, z(cy1)), q_, 24), smooth=True,
-               note='R-6 foam' if k in 'HR' else '1/2 in. foam')
-    sc.add('Kitchen water chase', Q, 'white', prism(rect(x0, y1, x0 + 3.5, y1 + design.WATER_CHASE), lambda p: 36.0,
-                                                    lambda p: zb(p[1])), note='H + C, M-103')
-    # cove casing in the kitchen: bottom and front, 1/2" plywood
+    me.face(rings[0])
+    me.face(rings[-1][::-1])
+    for lo, hi in zip(rings, rings[1:]):
+        for i in range(4):
+            j = (i + 1) % 4
+            me.face([lo[j], lo[i], hi[i], hi[j]])
+    sc.add('WH exhaust duct', Q, 'foam', me, size='11-1/2 x 8 + 1 in. wrap; 9 x 10-1/2 in the alcove', note=note)
+    # its grille in the cove's front, along the slope: neck, frame, blades tilted up
+    e, k = r['h'] / 2, math.tan(math.radians(q['aim'][1]))
+    slab = lambda x_, x2, a_, b_, lo, hi: prism(rect(x_, a_, x2, b_), lambda p: zx(p[1]) + lo, lambda p: zx(p[1]) + hi)
+    me = slab(xf, xf + 0.5, g0 - 1, g1 + 1, e, e + 1)
+    me.join(slab(xf, xf + 0.5, g0 - 1, g1 + 1, -e - 1, -e))
+    me.join(slab(xf, xf + 0.5, g0 - 1, g0, -e, e))
+    me.join(slab(xf, xf + 0.5, g1, g1 + 1, -e, e))
+    for i in range(1, 8):
+        c_ = -e + i * r['h'] / 8
+        tilt = lambda p, c_=c_: zx(p[1]) + c_ + (p[0] - xf) * k
+        me.join(prism(rect(xf - 0.8, g0, xf + 0.5, g1), lambda p: tilt(p) - 0.04, lambda p: tilt(p) + 0.04))
+    sc.add('WH exhaust grille', Q, 'aluminum', me, size=f'30 x 8 in., blades {q["aim"][1]:g} deg up, {q["aim"][0]:g} deg N of E', note=note)
+    # water lines in the cove, on the wall behind the duct, and the kitchen drop's chase
+    zb = lambda y: r['cove_bot'](y)
     c0, c1 = r['cove_y']
-    xf = x0 + design.WH_COVE_W
+    for k_, (x, z, q_) in gen_hpwh.water(sc.m).items():
+        sc.add(f'Water {k_} in the cove', Q, 'foam', tube((x, c0 + 0.5, z(c0 + 0.5)), (x, c1, z(c1)), q_, 24), smooth=True,
+               note='R-6 foam' if k_ in 'HR' else '1/2 in. foam')
+    w_, d_ = design.WATER_CHASE
+    ch = design.WATER_CHASE_S
+    sc.add('Kitchen water chase', Q, 'white', prism(rect(x0, ch, x0 + d_, ch + w_), lambda p: 36.0, lambda p: zb(p[1])),
+           note='H + C, M-103')
+    # cove casing in the kitchen: bottom, top and front (open at the grille), 1/2" plywood
     ct = lambda p: r['ceil'](p[1]) - gs.STRIP_DROP
-    me = prism(rect(xf - 0.5, c0, xf, c1), lambda p: zb(p[1]), ct)
-    me.join(prism(rect(x0, y1, xf - 0.5, c1), lambda p: zb(p[1]), lambda p: zb(p[1]) + 0.5))
-    me.join(prism(rect(x0, c0, xf - 0.5, y0), lambda p: zb(p[1]), lambda p: zb(p[1]) + 0.5))
-    me.join(prism(rect(x0 + 2 * hw, y0, xf - 0.5, y1), lambda p: zb(p[1]), lambda p: zb(p[1]) + 0.5))
+    lo = lambda p: zb(p[1])
+    me = prism(rect(xf - 0.5, c0, xf, g0), lo, ct)
+    me.join(prism(rect(xf - 0.5, g1, xf, c1), lo, ct))
+    me.join(prism(rect(xf - 0.5, g0, xf, g1), lo, lambda p: zx(p[1]) - e))
+    me.join(prism(rect(xf - 0.5, g0, xf, g1), lambda p: zx(p[1]) + e, ct))
+    me.join(prism(rect(x0, c0, xf - 0.5, c1), lo, lambda p: lo(p) + 0.5))
     me.join(prism(rect(x0, c0, xf - 0.5, c1), lambda p: ct(p) - 0.5, ct))
     sc.add('WH duct cove', Q, 'wood', me, note='kitchen W wall, strip a on its front edge (E-102)')
 

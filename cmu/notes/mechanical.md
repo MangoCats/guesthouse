@@ -19,6 +19,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - M-101 / E-102: bedroom E-wall cove
 - Typical head widths (wall-mounted, single zone)
 - 2026-12-25: water heater ducts and the panel's sound seal
+- 2026-12-25: water heater exhaust out of the cove's front, water lines on the wall
 
 ## ERV exhaust location (done)
 *From: Answers to the 2026-12-19 questions; moved 4" by the owner's redraw, 2026-12-25*
@@ -295,7 +296,7 @@ The living and bedroom heads are still drawn 46".
 
 ## 2026-12-25: water heater ducts and the panel's sound seal
 *From: owner, 2026-12-25*
-**The 48 ft of duct is there on purpose** (M-103): the long run from the refrigerator to
+**The 45 ft of duct is there on purpose** (M-103): the long run from the refrigerator to
 NB stirs the air of the kitchen / living room, and it keeps the fan noise in the alcove.
 A louvered panel would lose both. So the panel in P-WH is now a sound seal (A-601,
 `gen_sheets.wh_panel_seal_det`):
@@ -310,7 +311,7 @@ A louvered panel would lose both. So the panel in P-WH is now a sound seal (A-60
   collar at the hood and the boot (10" at most in the model code); rubber pads under the
   heater; the 24" removable intake section lined. No lining in the exhaust: it is cold
   and can get wet.
-- **What is left:** sound coming down the ducts themselves, mostly at the slot behind the
+- **What is left:** sound coming down the ducts themselves, mostly at the exhaust grille over the
   refrigerator. GE lists the heater "as low as 41 dBA", about a quiet library.
 - **Next step if it is still too loud:** 1" coated liner board on the two side walls of
   the alcove. That leaves 7-3/8" each side.
@@ -321,3 +322,35 @@ A louvered panel would lose both. So the panel in P-WH is now a sound seal (A-60
 Construction Specifier; flexible connector limit in the model code text,
 [M1601.2](https://seattle.gov/documents/departments/sdci/codes/seattleresidentialcode/2018srcchapter16.pdf)
 (Seattle's copy; Florida's own wording not checked).
+
+## 2026-12-25: water heater exhaust out of the cove's front, water lines on the wall
+*From: owner, 2026-12-25 (139)*
+The exhaust used to drop to a 33 x 2 slot that blew down the 2" gap behind the refrigerator. It now
+ends in a 30 x 8 grille in the front of the W wall cove, over the refrigerator (M-103,
+`WH_DUCT` out / aim, `gen_hpwh.routes`).
+
+| | Down behind the refrigerator (before) | Grille near the ceiling (drawn) |
+|---|---|---|
+| Stirring the air, the reason for the long ducts | the jet dies in the gap, cool air pools on the floor | the jet pulls room air along |
+| Comfort | cool air at the ankles | mixes on the way across the room |
+| Moisture | cool damp air on a wall nobody sees | open, dries between runs |
+| Sound | better: the outlet is hidden | some fan sound comes down the duct |
+| Duct length, estimate (GE: 216 ft) | 190 ft, without the loss in the gap below the slot | 164 ft |
+
+**How it fits**
+- The water lines changed places with the duct. They are on the wall, the duct is on the room side, so
+  nothing is in front of the grille (P-101, notes/plumbing.md).
+- The cove is still 18 x 11. The duct is 11-1/2 x 8 (was 12 x 8), which leaves 5/8" in front of it and
+  1/4" between it and the pipes' foam.
+- Standing 3-3/8" further off the wall, it would hit the heater's intake riser. So it is 9 x 10-1/2
+  there, 3/4" clear, and tapers to the cove's size inside P-WH, over 13-3/8".
+- Its turn W above the heater is 9 x 10-1/2 too. The 5" deep turn drawn before was too small.
+- The grille stops 2" short of the P-KIT-S cove. Blades: 15 deg up, 18 deg N of E. That
+  carries the air N of the living room mini-split head, so it does not fool its thermostat, and S of the
+  intake at NB. Set them by feel at start-up.
+
+**Order of work:** water lines in, foamed and pressure tested; then the duct; then the cove's front.
+The last 3'-6" of duct and front stay removable, for the kitchen tees.
+
+**To check:** the HVAC contractor, the losses (our estimate; GE gives no airflow). A replacement for
+the heater can change the duct size and the riser's place, so check the 3/4" again then.
