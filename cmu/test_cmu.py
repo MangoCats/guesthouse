@@ -3380,6 +3380,25 @@ def test_struct_roof_panels():
     assert max(max(q['n'] or 0, q['s']) for q in strips) < 24 * 12              # Innova's longest
 
 
+def test_roof_panel_links():
+    """The roof panel's name links to Innova's page on every sheet that spells it out,
+    over the words, and nowhere else."""
+    import fitz
+    import gen_sheets as gs
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
+    nos = [n for n, _ in gs.SHEETS]
+    got = {}
+    for i, pg in enumerate(doc):
+        for ln in pg.get_links():
+            if ln.get('uri') == design.ROOF_PANEL_URL:
+                t = pg.get_textbox(ln['from'] + (0, 3, 0, -3)).replace('\xad', '-').replace('\xa0', ' ')
+                got.setdefault(nos[i], []).append(' '.join(t.split()))
+    assert sorted(got) == ['A-103', 'A-201', 'A-202', 'A-203', 'A-204', 'A-205', 'A-301', 'S-201'], got
+    s201 = ' '.join(got['S-201'])
+    assert s201.startswith('Innova MgO / plywood SIP') and 'CDX' in s201 and len(got['S-201']) == 2, got['S-201']
+    assert len(got['A-103']) == 3 and any('ROOF PANEL' in t for t in got['A-103'])
+
+
 def test_struct_sheets_say_first_pass():
     """Every S sheet with steel says it is a first pass for the EOR; S-001 lists what is
     open; S-101 shows the shower recess and the termite treatment; C-101 leaves the

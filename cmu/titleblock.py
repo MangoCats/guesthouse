@@ -1465,6 +1465,33 @@ _OLD = ('cmu_rooms_ansic.pdf', 'cmu_elevations_ansic.pdf',
         'cmu_elev_east_ansic.pdf', 'cmu_elev_west_ansic.pdf')
 
 
+# The roof panel as the sheets name it (soft hyphens and line breaks aside).
+PANEL_WORDS = (r'Innova MgO / plywood SIP, 10-1/4": 12 mm MgO \(interior\) \+ 9-1/4" EPS II \+ 1/2" CDX',
+               r'10-1/4" Innova MgO / plywood SIP', r'Panel 10\.25" \(ROOF PANEL\)',
+               r'[Pp]anel 0\.47" MgO 12 mm \+ 9\.28" EPS II core \+ 0\.5" CDX plywood = 10\.25"',
+               r'Roof panel 10 1/4": plywood, EPS core, MgO face down')
+
+
+def link_words(page, patterns, url):
+    """PDF links over the words that match any of the patterns, one per line of
+    text; nothing is drawn.  Returns the number of matches."""
+    words, text, at = page.get_text('words', sort=False), '', []
+    for w in words:
+        at.append((len(text), w))
+        text += w[4].replace('\xad', '-').replace('\xa0', ' ') + ' '
+    n = 0
+    for pat in patterns:
+        for hit in re.finditer(pat, text):
+            n += 1
+            lines = {}
+            for i, w in at:
+                if i < hit.end() and i + len(w[4]) > hit.start():
+                    lines[w[5:7]] = lines.get(w[5:7], fitz.Rect(w[:4])) | fitz.Rect(w[:4])
+            for r in lines.values():
+                page.insert_link({'kind': fitz.LINK_URI, 'from': r, 'uri': url})
+    return n
+
+
 def write_set(m, path):
     """All ANSI C drawing sheets as pages of one PDF, in sheet order
     (gen_sheets.SHEETS): cover, site plan, structural (S), architectural (A: plans,
@@ -1512,6 +1539,7 @@ def write_set(m, path):
     assert len(doc) == n + len(gs.SUPPLEMENTS)
     for pg, (no, _) in zip(doc, gs.SHEETS + gs.SUPPLEMENTS):
         assert no in pg.get_text().replace('\xad', '-'), (no, pg.number)
+        link_words(pg, PANEL_WORDS, m.d.ROOF_PANEL_URL)
     return save(doc, path)
 
 

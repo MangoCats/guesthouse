@@ -115,6 +115,7 @@ NOTCH_BEAM = dict(depth=12.0)
 # (cmu/notes/structure.md, A-103).
 ROOF_LAYERS = [('MgO 12 mm', 0.47), ('EPS II core', 9.28), ('CDX plywood', 0.5)]
 ROOF_PANEL = sum(t for _, t in ROOF_LAYERS)        # 10.25"
+ROOF_PANEL_URL = 'https://innovapanel.com/plywood-sip-panel/'   # the set links the panel's name here
 ROOF_SEAM = 1.5         # standing-seam metal on top (seam height, assumed)
 ROOF_OVERHANG = 12.0    # past the stucco face, everywhere except:
 # Straight roof edges (offset line A extended to meet offset line B, skipping

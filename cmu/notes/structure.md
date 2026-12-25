@@ -353,6 +353,9 @@ details 2 and 3 draw the joints.
     least twice as wide as its overhang past the side wall
     ([bulletin R-2](https://sips.premierbuildingsystems.com/hubfs/Premier%20SIPS/Content%20Resources/Technical%20Docs/Technical%20Bulletins/TechR-2_SIPS+Roofs+Cantliever+Conditions_7-22.pdf)).
     About 19" past the block here, so 38": 2'-2" fails, 4'-0" passes.
+    **Its second rule is not met:** the back span has to be at least twice the overhang
+    along the panel. Along the W side joint of panel 11 the overhang is 28", so 56". The two walls
+    are about 43" apart there (55" center to center). No layout of the joints changes that.
   - Innova publishes 4 ft wide panels and no rule for narrower ones or for corners. The
     narrow cut, the corner's fastening and its uplift are for Innova and the EOR.
 - **Seen, not drawn:** over the bedroom the bearing wall and S2 are parallel, 30 degrees
