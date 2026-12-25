@@ -30,7 +30,7 @@ sys.path.insert(0, HERE)
 
 import design                                    # noqa: E402
 from cmu_model import MOD, Arc, Line, Model, fmt_fi   # noqa: E402
-from gen_cmu import (LETTER_H, LETTER_MARGIN, LETTER_W, arc_pts, entry_beam,   # noqa: E402
+from gen_cmu import (LETTER_H, LETTER_MARGIN, LETTER_W, arc_pts, entry_beam, notch_beam,   # noqa: E402
                      offset_outline, roof_outline, svg_bbox, wrap)
 
 OUT = os.path.join(HERE, 'out')
@@ -258,18 +258,28 @@ def draw_view(sh: Sheet, v: View, title: bool = True):
     if v.d[1] > 1e-6:                            # the entry beam, seen from the N only
         q = entry_beam(m)
         a, b = (q['x0'] + ENV, q['y1'] + ENV), (q['x1'] - ENV, q['y1'] + ENV)
-        items.append((v.depth(lerp(a, b, 0.5)), 'beam', (a, b, q['z'])))
+        items.append((v.depth(lerp(a, b, 0.5)), 'beam', (a, b, q['z'], 'ENTRY BEAM (CIP)')))
+    if v.d[1] < -1e-6:                           # the notch beam, seen from the S only
+        q = notch_beam(m)
+        a, b = (q['end'](-ENV, -ENV), -ENV), (q['x0'] + ENV, -ENV)
+        items.append((v.depth(lerp(a, b, 0.5)), 'beam', (a, b, q['z'], 'NOTCH BEAM (CIP)')))
     i0 = len(sh.el)
     owner = []                    # painter item index of each element from i0
     for k_, (_, kind, obj) in enumerate(sorted(items + edges, key=lambda e: -e[0])):
         if kind == 'wall':
             draw_facet(sh, v, obj)
         elif kind == 'beam':
-            a, b, z = obj
+            a, b, z, name_ = obj
             sh.poly([v.P(a, z), v.P(b, z), v.P(b, m.tie_top(b)), v.P(a, m.tie_top(a))],
                     fill=C_TIE, stroke='#555', sw=0.5)
             x, y = v.P(lerp(a, b, 0.5), z)
-            sh.text(x, y - 4 * v.k, 'ENTRY BEAM (CIP)', size=6, anchor='middle', fill='#5a4310')
+            dy = -4 * v.k
+            if name_.startswith('NOTCH'):        # under the beam, clear of L7's label
+                x, y = v.P(lerp(a, b, 0.7), z)
+                dy = 8 * v.k
+            if name_.startswith('NOTCH') and abs(v.d[0]) > 1e-6:
+                name_ = ''                   # oblique view: no room, the tan says it
+            sh.text(x, y + dy, name_, size=6, anchor='middle', fill='#5a4310')
         else:
             draw_edge(sh, obj)
         owner += [k_] * (len(sh.el) - i0 - len(owner))
@@ -730,6 +740,9 @@ def elev_sections(m: Model, name: str, v: View):
     if name == 'NORTH':
         q = entry_beam(m)
         secs[0][1].append(f'- Entry beam: {fmt_fi(q["clear"])} clear, underside {fmt_fi(q["z"])}')
+    if name == 'SOUTH':
+        q = notch_beam(m)
+        secs[0][1].append(f'- Notch beam: {fmt_fi(q["clear"])} clear, underside {fmt_fi(q["z"])}')
     build = ' + '.join(f'{t:g}" {n}' for n, t in d.ROOF_LAYERS)
     secs.append(('ROOF', ['- ' + s for s in (
         f'{d.ROOF_SLOPE * 12:g}:12 monoslope rising to plan north',
@@ -905,7 +918,7 @@ ANSIC_NO = {'ALL': 'A-201', 'NORTH': 'A-202', 'SOUTH': 'A-203', 'EAST': 'A-204',
 
 def elev_legend():
     """Legend lines, colours named (they print as greys in B&W)."""
-    return [('LEGEND', ['- tan: CIP tie beam, entry beam', '- light tan: CIP wall / jamb pour',
+    return [('LEGEND', ['- tan: CIP tie beam, entry and notch beams', '- light tan: CIP wall / jamb pour',
                         '- light grey: CMU (joints light grey lines)',
                         '- grey: roof panel', '- blue-grey: standing-seam metal',
                         '- dashed blue: precast lintel (red = cuts into the min. '
@@ -975,6 +988,15 @@ def notch_section_body(m: Model, oy: float = 0.0, label: bool = True):
         body.line([P(y_blk, zc), P(y_int, zc)], stroke='#888', sw=0.4)
     body.poly([P(y_blk, ztop), P(y_int, ztop), P(y_int, tz(y_int)),
                P(y_blk, tz(y_blk))], fill=C_TIE, stroke='#000', sw=0.9)
+    # the notch beam in section: foam and stucco outside, stucco soffit and back
+    nb = notch_beam(m)
+    b0, b1, zb, st = nb['y0'], nb['y1'], nb['z'], d.STUCCO_T
+    for ya, yb, col in ((b0 - ENV, b0 - d.INSUL_T, C_STUCCO), (b0 - d.INSUL_T, b0, C_INSUL),
+                        (b0, b1, C_TIE), (b1, b1 + st, C_STUCCO)):
+        body.poly([P(ya, zb), P(yb, zb), P(yb, tz(yb)), P(ya, tz(ya))], fill=col,
+                  stroke='#000', sw=0.6)
+    body.poly([P(b0 - ENV, zb - st), P(b1 + st, zb - st), P(b1 + st, zb), P(b0 - ENV, zb)],
+              fill=C_STUCCO, stroke='#000', sw=0.4)
     # roof in section, NT interior face to the south edge
     for z0, z1, col in ((0.0, d.ROOF_PANEL, C_ROOF),
                         (d.ROOF_PANEL, d.ROOF_PANEL + d.ROOF_SEAM, C_METAL)):

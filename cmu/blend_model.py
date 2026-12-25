@@ -488,6 +488,23 @@ def entry_beam(sc):
     sc.add('Stucco entry beam', E_, 'stucco', me)
 
 
+def notch_beam(sc):
+    """The CIP beam over the notch and its finish: foam and stucco on the S face,
+    flush with the office S wall; stucco on the soffit and the back."""
+    m, q = sc.m, gen_cmu.notch_beam(sc.m)
+    y0, y1, z, st, end = q['y0'], q['y1'], q['z'], design.STUCCO_T, q['end']
+    w = q['x0'] + ENV                              # OE's stucco face
+    strip = lambda a, b: [(w, a), (end(a, -ENV), a), (end(b, -ENV), b), (w, b)]
+    sc.add('Notch beam', B_, 'tie', prism(q['pts'], z, m.tie_top),
+           clear_in=q['clear'], depth_in=q['depth'][1], status='EOR to size and reinforce')
+    sc.add('Insulation notch beam', E_, 'foam',
+           prism(strip(y0 - design.INSUL_T, y0), z, m.tie_top))
+    me = prism(strip(y0 - ENV, y0 - design.INSUL_T), z, m.tie_top)
+    me.join(prism(strip(y1, y1 + st), z, m.tie_top))
+    me.join(prism(strip(y0 - ENV, y1 + st), z - st, z))
+    sc.add('Stucco notch beam', E_, 'stucco', me)
+
+
 def polyline_bands(pts):
     """[(Band, s at its start)] of a polyline, mitred at the bends; s runs on
     along the whole polyline."""
@@ -558,9 +575,19 @@ def envelope(sc):
             # the entry beam runs through WR's and NB's foam and stucco to the block
             if name == 'Interior skim' and e.name in ('WN', 'WR'):
                 continue                           # bare CMU behind the WH panel
-            q = gen_cmu.entry_beam(m)
-            sy = sorted((y - e.band.o[1]) * e.band.u[1] for y in (q['y0'], q['y1']))
-            thru = [(*sy, q['z'], TOP)] if e.name in design.ENTRY_BEAM['ends'] else []
+            # likewise the notch beam through OE's and BD's
+            thru = []
+            for q, walls in ((gen_cmu.entry_beam(m), design.ENTRY_BEAM['ends']),
+                             (gen_cmu.notch_beam(m), ('OE', 'BD'))):
+                if e.name not in walls:
+                    continue
+                xw = q['x0'] if e.name == walls[0] else None
+                pts = ([(xw, q['y0']), (xw, q['y1'])] if xw is not None else
+                       q['pts'][1:3] if 'pts' in q else
+                       [(q['x1'], q['y0']), (q['x1'], q['y1'])])
+                sy = sorted((p[0] - e.band.o[0]) * e.band.u[0]
+                            + (p[1] - e.band.o[1]) * e.band.u[1] for p in pts)
+                thru.append((*sy, q['z'], TOP))
             holes = list(e.ops) + (thru if name != 'Interior skim' else [])
             r = design.STUCCO_T                # stucco returns into the reveals, over the foam
             wide = [(a - r, b + r, z0 - r if z0 > 0 else z0, z1 + r) for a, b, z0, z1 in e.ops]
@@ -611,11 +638,6 @@ def roof(sc):
         seams.join(prism([(x - w, y0), (x + w, y0), (x + w, y1), (x - w, y1)],
                          top(z + 0.05), top(z + design.ROOF_SEAM)))
     sc.add('Standing seams', R, 'metal', seams, spacing_in=gen_roof.SEAM_OC)
-    (x0, y), (x1, _) = tb.notch_beam(m)
-    h, dz = gen_notch.NOTCH_BEAM_W / 2, gen_notch.NOTCH_BEAM_D
-    sc.add('Aluminum notch beam', B_, 'aluminum', prism(
-        [(x0, y - h), (x1, y - h), (x1, y + h), (x0, y + h)], m.tie_top((x0, y)) - dz, m.tie_top),
-        depth_in=dz, status='planned; EOR to size')
 
 
 # --------------------------------------------------------------------------
@@ -1012,6 +1034,7 @@ def build(m=None, open_deg=90.0, recess=0.25):
     masonry(sc, recess)
     cast_walls(sc)
     entry_beam(sc)
+    notch_beam(sc)
     envelope(sc)
     roof(sc)
     partitions(sc, open_deg)

@@ -162,12 +162,8 @@ Options, roughly in order of preference:
    gains both stiffness and R-value.
 4. **A mid-span beam** perpendicular to the panels (glulam or steel), on
    posts or pockets in the CMU. It cuts the 17'-7" span to about 9'.
-5. **The aluminum notch beam** (planned, not yet drawn). About 10" deep,
-   across the notch from the office S wall face due E to the master bath
-   (BD) wall face. It carries the panel ends over the notch. Size it with
-   Innova / the EOR. Detail its bearing on both CMU faces, and isolate the
-   aluminum from concrete and steel (coating or gasket) against galvanic and
-   alkali attack.
+5. **The notch beam** (CIP concrete since 2026-12-24; section at the end of
+   this file). It carries the panel ends over the notch.
 
 **Specified on S-201 (was A-103):** the Innova 10-1/4" panel (12 mm MgO + 9-1/4" EPS II
 + 1/2" CDX). That is about R-38 / U-0.028 with lumber splines, and it meets
@@ -231,3 +227,22 @@ corner. Neither wall line moves.
 - The lav first stayed where it was in plan, then moved 2 9/16" toward the
   window: centred on the 16" block N of the window's 8" jamb block (A-101).
   Footprint about +0.1 SF (925.8 SF to stucco).
+
+## 2026-12-24: notch beam in concrete, not aluminum
+*From: owner, 2026-12-24*
+**Applied** (branch HPWH). `design.NOTCH_BEAM`, `gen_cmu.notch_beam`.
+- **Section:** 7-5/8" wide (8" nominal), 12" deep at its S face, about 13-1/2"
+  at its N face (level underside under a 2:12 top), flush with the office S
+  block face.
+- **Span:** 8'-7 9/16", office SE block corner to the BD block face. Poured
+  with the tie beams.
+- **Heights:** concrete underside 6'-11 13/16" AFF; stuccoed soffit 6'-11 5/16"
+  AFF, 7'-3 5/16" above the notch landing. The 10" aluminum beam gave
+  7'-6 1/2".
+- **Why concrete over aluminum:** solid header for a future screen wall, its
+  weight offsets much of the uplift, closes the tie beam across the notch, no
+  isolation or end pockets.
+- **Why 12", not flush with the block tops (about 16"):** the owner wants the
+  headroom and the air circulation.
+- **EOR:** bars, ties into the tie beams, uplift anchors. The BD end bears about
+  5" from the W3-MB north jamb.

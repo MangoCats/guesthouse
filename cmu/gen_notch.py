@@ -1,12 +1,11 @@
 """X-3 (reference): south elevation of the exterior notch with a potential
-future screen wall and a 36" screen door under the planned aluminum beam
-(titleblock.notch_beam), plus a key plan.
+future screen wall and a 36" screen door under the cast-in-place notch beam
+(gen_cmu.notch_beam), plus a key plan.
 
-The beam runs due plan east from the office's SE block corner, 4" in from
-the S wall's block face, to the master bath block face (BD).  Its top is the
-roof bearing plane there (Model.tie_top); its depth is NOTCH_BEAM_D (about
-10", EOR to size).  The screen wall stands under the beam, between the two
-stucco faces; the door is set SCREEN_W_SIDE from the W stucco face (the W
+The beam is flush with the office S block face and runs due plan east from the
+office's SE block corner to the master bath block face (BD).  Its top is the
+roof bearing plane (Model.tie_top), design.NOTCH_BEAM deep at its S face.  The
+screen wall stands under its stuccoed soffit, between the two stucco faces; the door is set SCREEN_W_SIDE from the W stucco face (the W
 fixed screen panel), the E panel takes the rest.  Heights from FF; the
 notch landing is NOTCH_LANDING below FF (C-101 GRADES).
 
@@ -21,11 +20,9 @@ import gen_cmu
 import gen_sheets as gs
 import gen_site
 import titleblock as tb
-from cmu_model import fmt_fi
+from cmu_model import fmt_fi, fmt_in
 from titleblock import BLACK, U
 
-NOTCH_BEAM_D = 10.0          # aluminum beam depth (planned, ~10"; EOR)
-NOTCH_BEAM_W = 4.0           # its width in plan (drawn)
 NOTCH_LANDING = 4.0          # notch landing below FF
 SCREEN_DOOR_W = 36.0         # screen door leaf
 SCREEN_DOOR_H = 80.0         # 6'-8" leaf, from the landing
@@ -36,7 +33,7 @@ SCREEN_W_SIDE = 24.0        # W fixed screen panel, stucco face to the door (own
 
 C_STUC = (0.94, 0.91, 0.84)
 C_BEYOND = (0.90, 0.90, 0.90)
-C_ALU = (0.70, 0.74, 0.80)
+C_BEAM = (0.86, 0.80, 0.66)
 C_SCREEN = (0.88, 0.93, 0.97)
 C_ROOFC = (0.55, 0.55, 0.58)
 C_DIM = (0, 0, 0.6)
@@ -46,28 +43,21 @@ ENV = d.INSUL_T + d.STUCCO_T
 def screen_facts(m):
     """Plan / height facts for the screen wall under the notch beam."""
     (bx0, by), (bx1, _) = tb.notch_beam(m)
+    q = gen_cmu.notch_beam(m)
     ring = gen_cmu.offset_outline(m, -ENV)
-    xs = sorted(x for x in _cross_x(ring, by) if bx0 - 12 < x < bx1 + 12)
+    xs = sorted(x for x in gen_cmu.cross_x(ring, by) if bx0 - 12 < x < bx1 + 12)
     sw, se = xs[0], xs[-1]                      # stucco faces at the beam line
     clear = se - sw
     xc = (sw + se) / 2
     door = (sw + SCREEN_W_SIDE, sw + SCREEN_W_SIDE + SCREEN_DOOR_W)
-    top = m.tie_top((xc, by))                   # beam top = roof bearing plane
-    us = top - NOTCH_BEAM_D
+    top = m.tie_top((xc, q['y0']))              # roof bearing plane, beam's S face
+    us = q['z'] - d.STUCCO_T                    # stuccoed soffit
     return dict(beam=((bx0, by), (bx1, by)), sw=sw, se=se, clear=clear, xc=xc,
                 door=door, side=(door[0] - sw, se - door[1]), top=top, us=us,
                 landing=-NOTCH_LANDING, clear_h=us + NOTCH_LANDING,
                 transom=us - (SCREEN_DOOR_H - NOTCH_LANDING),
-                beam_len=bx1 - bx0)
-
-
-def _cross_x(ring, y):
-    out = []
-    for i in range(len(ring)):
-        a, b = ring[i], ring[(i + 1) % len(ring)]
-        if (a[1] - y) * (b[1] - y) <= 0 and a[1] != b[1]:
-            out.append(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]))
-    return out
+                beam_len=bx1 - bx0, soffit=q['z'], depth=q['depth'],
+                width=q['y1'] - q['y0'], pts=q['pts'])
 
 
 def write_notch_screen(m, doc, sheet_of='Reference'):
@@ -81,19 +71,22 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
     z_fas = z_eave + d.ROOF_PANEL
     sh = tb.new_sheet(doc, dict(
         gs.fields('X-3', sheet_of, 'NOTCH: FUTURE SCREEN WALL',
-                  'S elevation under the aluminum beam',
+                  'S elevation under the concrete beam',
                   scale=f'1:{ELEV_SCALE}, 1:{KEY_SCALE} on ANSI C',
                   file='cmu/gen_notch.py')), notes=[
         ('STATUS', ['Reference only: a POTENTIAL future screen wall closing the notch '
-                    'under the planned aluminum beam. Not in the permit scope; if '
+                    'under the concrete notch beam. Not in the permit scope; if '
                     'added, it is its own permit (FBC-B 2002.4 screen enclosure, wind '
                     'loads per ASCE 7 at the site Vult).']),
-        ('BEAM', [f'Aluminum, about {NOTCH_BEAM_D:g}" deep (EOR sizes it and its '
-                  f'bearing), due plan E from the office SE block corner to the BD '
-                  f'block face, {fmt_fi(fx["beam_len"])} block face to block face, 4" '
-                  'in from the S block face; shown on S-201.',
-                  f'Top = roof bearing plane, {fmt_fi(top)} AFF; underside '
-                  f'{fmt_fi(us)} AFF, {fmt_fi(fx["clear_h"])} above the landing.']),
+        ('BEAM', [f'Cast-in-place concrete, {fmt_in(fx["width"])} wide (8" nominal), '
+                  f'{fmt_in(d.NOTCH_BEAM["depth"], 2)} deep at its S face, '
+                  f'{fmt_in(fx["depth"][0], 2)} at its N face, level underside; flush '
+                  'with the office S block face, from the office SE block corner to '
+                  f'the BD block face, {fmt_fi(fx["beam_len"])}; shown on S-201. Poured '
+                  'with the tie beams; bars and anchors: EOR.',
+                  f'Underside: concrete {fmt_fi(fx["soffit"])} AFF, stucco '
+                  f'{fmt_fi(us)} AFF, {fmt_fi(fx["clear_h"])} above the landing. No foam '
+                  'on the soffit, so the screen frame anchors through stucco only.']),
         ('SCREEN WALL', [f'Aluminum frame ({SCREEN_POST:g}" members drawn): posts '
                          'against the stucco (sealed, scribed to the angled BD face), '
                          f'door jamb posts, a header at the {fmt_fi(SCREEN_DOOR_H)} door '
@@ -141,9 +134,9 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
     pen.text((X(xr + 8), Z(zl) + 9 * U), f'landing -{NOTCH_LANDING:g}"', 8)
     # beam: visible between the stucco faces, hidden ends (bearing) and top
     bx0, bx1 = fx['beam'][0][0], fx['beam'][1][0]
-    rect(sw, us, se, min(top, z_eave), fill=C_ALU, w=1.0)
-    rect(bx0, us, bx1, top, col=BLACK, w=0.6, dash='[4 2] 0')
-    pen.text((X(fx['xc']), Z(us + 2.5)), f'ALUMINUM BEAM ~{NOTCH_BEAM_D:g}" (EOR)', 8, 'tbb',
+    rect(sw, us, se, min(top, z_eave), fill=C_BEAM, w=1.0)
+    rect(bx0, fx['soffit'], bx1, top, col=BLACK, w=0.6, dash='[4 2] 0')
+    pen.text((X(fx['xc']), Z(us + 2.5)), f'CONCRETE BEAM {d.NOTCH_BEAM["depth"]:g}" (EOR)', 8, 'tbb',
              align='center')
     # roof eave (fascia + seam), straight across the notch
     rect(xl - 12, z_eave, xr + 12, z_fas, fill=C_ROOFC, w=0.8)
@@ -197,7 +190,7 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
     page.draw_line((xb - 4 * U, Z(us)), (xa, Z(us)), color=C_DIM, width=0.4)
     dim((xa, Z(zl)), (xa, Z(zh)), f'{fmt_fi(SCREEN_DOOR_H)} door')
     for z0, z1, lbl in ((zh, us, fmt_fi(fx['transom'])),          # short: text level
-                        (us, top, f'{NOTCH_BEAM_D:g}" beam')):
+                        (us, top, f'{d.NOTCH_BEAM["depth"]:g}" beam')):
         dim((xa, Z(z0)), (xa, Z(z1)), '')
         pen.text((xa - 3 * U, (Z(z0) + Z(z1)) / 2 + 3 * U), lbl, 9, 'tbb', color=C_DIM,
                  align='right')
@@ -228,9 +221,9 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
             if seg:
                 page.draw_line(PX(seg[0]), PX(seg[1]), color=col, width=w)
     (b0, b1) = fx['beam']
-    q = [PX((b0[0], b0[1] - NOTCH_BEAM_W / 2)), PX((b1[0], b1[1] + NOTCH_BEAM_W / 2))]
-    page.draw_rect(fitz.Rect(q[0][0], q[1][1], q[1][0], q[0][1]), color=BLACK, fill=C_ALU,
-                   width=0.6, dashes='[3 2] 0')
+    q = [PX(p_) for p_ in fx['pts']]
+    page.draw_polyline(q, color=BLACK, fill=C_BEAM, width=0.6, dashes='[3 2] 0',
+                       closePath=True)
     by = b0[1]
     for x0, x1 in ((sw, dx0), (dx1, se)):
         page.draw_line(PX((x0, by)), PX((x1, by)), color=(0.1, 0.3, 0.6), width=1.6)

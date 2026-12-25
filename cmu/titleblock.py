@@ -935,21 +935,11 @@ def roof_spans(m):
 
 
 def notch_beam(m):
-    """The planned aluminum beam over the notch: due plan east from the
-    office's SE block corner, 4" in from the S wall face, to the master bath
-    block face (BD, at its sharp N corner)."""
+    """Plan centreline of the CIP beam over the notch (gen_cmu.notch_beam)."""
     import gen_cmu
-    y = 4.0
-    x0 = m.geo['OE']['p1'][0]
-    ring = gen_cmu.offset_outline(m, 0.0)
-    xs = []
-    for i in range(len(ring)):
-        (a, b) = ring[i], ring[(i + 1) % len(ring)]
-        if (a[1] - y) * (b[1] - y) <= 0 and a[1] != b[1]:
-            x = a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])
-            if x > x0 + 1:
-                xs.append(x)
-    return (x0, y), (min(xs), y)
+    q = gen_cmu.notch_beam(m)
+    y = (q['y0'] + q['y1']) / 2
+    return (q['x0'], y), (q['x1'], y)
 
 
 def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
@@ -976,11 +966,13 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     v.pline(line, stroke='#c05a00', sw=6.0, extra='stroke-opacity="0.85"')
     C = '#1a5e9a'
     (b0, b1) = notch_beam(m)
-    v.pline([b0, b1], stroke=C, sw=4.0, extra='stroke-dasharray="10 4"')
-    v.text(((b0[0] + b1[0]) / 2, b0[1] - 12), 'ALUMINUM BEAM ~10" (EOR)', size=11,
+    nb = gen_cmu.notch_beam(m)
+    v.poly(nb['pts'], fill='#dbe7f3', stroke=C, sw=1.6, extra='stroke-dasharray="10 4"')
+    v.text(((b0[0] + b1[0]) / 2, nb['y0'] - 12),
+           f'CONCRETE BEAM {fmt_in(m.t)} x {fmt_in(d.NOTCH_BEAM['depth'], 2)} (EOR)', size=11,
            fill=C, weight='bold')
-    v.text(((b0[0] + b1[0]) / 2, b0[1] - 22), 'planned: panels over the notch',
-           size=9, fill=C)
+    v.text(((b0[0] + b1[0]) / 2, nb['y0'] - 22),
+           f'{fmt_fi(nb["clear"])} clear, underside {fmt_fi(nb["z"])} AFF', size=9, fill=C)
     eb = gen_cmu.entry_beam(m)
     v.poly([(eb['x0'], eb['y0']), (eb['x1'], eb['y0']), (eb['x1'], eb['y1']), (eb['x0'], eb['y1'])],
            fill='#dbe7f3', stroke=C, sw=1.6, extra='stroke-dasharray="10 4"')
@@ -1027,8 +1019,9 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
             ('BEARING + BEAM', [
                 'Bearing: N block wall + tie beam; the 2x6 bearing line (S-101); S '
                 'block walls + tie beam. Studs aligned under the splines.',
-                'Aluminum beam (~10" deep) across the notch, office S wall to the '
-                'master bath: size, pockets, isolation from the concrete by the EOR.',
+                f'Notch beam: CIP, {fmt_in(d.NOTCH_BEAM["depth"], 2)} deep at its S face, '
+                'office S wall to the master bath wall; panels bear on it. Bars into '
+                'the tie beams, uplift anchors: EOR.',
                 'Entry beam: CIP tie beam carried on, WR to NB; panels bear on it, '
                 f'{fmt_fi(eb["past"])} past it. Bars, uplift anchors: EOR.']),
             ('CONNECTIONS', [

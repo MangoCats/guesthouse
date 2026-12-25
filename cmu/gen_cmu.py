@@ -179,6 +179,31 @@ def entry_beam(m: Model):
                 past=design.INSUL_T + design.STUCCO_T + design.ROOF_OVERHANG)
 
 
+def cross_x(ring, y):
+    """x of every place the closed ring crosses the plan line at y."""
+    out = []
+    for i in range(len(ring)):
+        a, b = ring[i], ring[(i + 1) % len(ring)]
+        if (a[1] - y) * (b[1] - y) <= 0 and a[1] != b[1]:
+            out.append(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]))
+    return out
+
+
+def notch_beam(m: Model):
+    """The CIP beam over the notch (design.NOTCH_BEAM): as entry_beam, plus its
+    plan outline `pts` (the E end follows the angled BD face) and end(y, off),
+    the x of the BD face offset `off` at y."""
+    x0 = m.geo['OE']['p1'][0]
+    y0, y1 = 0.0, m.t
+    end = lambda y, off=0.0: min(x for x in cross_x(offset_outline(m, off), y)
+                               if x > x0 + 12)     # past the faces of OE
+    z = m.tie_top((x0, y0)) - design.NOTCH_BEAM['depth']
+    x1 = end((y0 + y1) / 2)
+    return dict(x0=x0, x1=x1, y0=y0, y1=y1, z=z, clear=x1 - x0, end=end,
+                pts=[(x0, y0), (end(y0), y0), (end(y1), y1), (x0, y1)],
+                depth=(m.tie_top((x0, y1)) - z, m.tie_top((x0, y0)) - z))
+
+
 def roof_segments(m: Model):
     """Roof edge in plan, as segments in chain (clockwise) order: dicts with
     id (the wall it overhangs), kind 'line' | 'arc', pts, and for arcs the

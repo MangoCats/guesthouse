@@ -90,6 +90,11 @@ TIE_MIN = 12.0          # CIP tie beam, minimum depth everywhere
 # entry recess between WR and NB, in line with WN and B, under the roof overhang.
 # Its underside is level with the block tops of WN and B, where their tie beam starts.
 ENTRY_BEAM = dict(ends=('WR', 'NB'), line='B', soffit=144.0)
+# Notch beam (Dec 24, owner; replaces the 10" aluminum beam): CIP, as wide as the
+# block (8" nominal), flush with the office S block face, from the office SE block
+# corner to the BD block face.  `depth` is at its S (low roof) face; its underside
+# is level, so it is deeper at its N face.
+NOTCH_BEAM = dict(depth=12.0)
 # Roof panel, bottom to top (sits on the tie-beam top plane): Innova MgO /
 # plywood structural insulated roof panel, 10-1/4" nominal (Dec 19; was a 7"
 # placeholder).  12 mm MgO interior face, EPS Type II (1.35 pcf, R-4.0/in)

@@ -91,7 +91,7 @@ A-5 details, A-6 schedules. Notes:
   **product approval list** (Florida Product Approval numbers for windows,
   doors, roof panels, roofing, stucco and foam).
 - **Structural** (S-001 notes, S-101 foundation plan, S-201 roof framing /
-  panel layout with the aluminum notch beam, S-501 details: footings,
+  panel layout with the concrete notch beam, S-501 details: footings,
   bearing wall, lintels, tie beam, vertical reinforcing, uplift
   connections), sealed.
 - **Building / wall section** (A-301): slab, footing, CMU, foam, stucco,

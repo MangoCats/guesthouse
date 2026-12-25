@@ -155,20 +155,20 @@ casements at W3-OW and W3-MB. The legend explains the marks.
 ## X-3: south elevation of the notch, future screen wall (reference)
 *From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
 **Applied** (new sheet X-3, `gen_notch.py`).
-- **Beam** (`titleblock.notch_beam`, also on S-201):
-  - Aluminum, about 10" deep (EOR to size), 4" in from the S block face.
-  - 8'-7 5/16" from the office SE block corner to the BD block face; it
-    bears in the walls.
-  - Top = the roof bearing plane, 8'-0 1/2" AFF; underside 7'-2 1/2" AFF,
-    which is 7'-6 1/2" above the notch landing (4" below FF).
-  - The 12" roof eave hides the top 3" of the beam in elevation.
-- **Clear width** between the stucco faces at the beam line: 8'-2 1/8".
+- **Beam** (`gen_cmu.notch_beam`, also on S-201): cast-in-place concrete,
+  7-5/8" x 12" at its S face (replaced the 10" aluminum beam, 2026-12-24;
+  notes/structure.md).
+  - 8'-7 9/16" from the office SE block corner to the BD block face.
+  - Top = the roof bearing plane; stuccoed soffit 6'-11 5/16" AFF, 7'-3 5/16"
+    above the notch landing (4" below FF).
+  - The 12" roof eave hides the top couple of inches in elevation.
+- **Clear width** between the stucco faces at the beam line: 8'-2 3/8".
 - **Screen door:** 36" x 6'-8". The W fixed screen panel is **2'-0"** (W
   stucco face, the visible beam end, to the door); the E fixed panel is
-  **3'-2 1/8"** (owner, 2026-12-20 (7); first drawn centred, 2'-7 1/16" each
+  **3'-2 3/8"** (owner, 2026-12-20 (7); first drawn centred, 2'-7 1/16" each
   side).
 - **Scales:** elevation 1:18, key plan 1:36, a 10' scale bar for each.
-- **Above the door:** the head-to-beam transom is 10 1/2".
+- **Above the door:** the head-to-beam transom is 7 5/16".
 - **Frame:** posts scribed to the angled BD face, a 2'-0" kick rail and kick
   panel, and screen transom.
 - **Permit:** this is a potential future addition, outside the permit scope.

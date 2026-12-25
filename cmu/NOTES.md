@@ -216,8 +216,10 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
 **Structure and envelope**
 - Vult, exposure, debris region; window and door DPs (A-601). W1 OXXO impact
   approval at its size; W2-LV fixed-lite approval at the DP.
-- Innova roof engineering: spans, splines, uplift; the aluminum notch beam
-  (S-201, X-3: EOR to size it and its bearing pockets).
+- Innova roof engineering: spans, splines, uplift.
+- Notch beam (S-201, X-3): CIP, 7-5/8" x 12" at its S face; EOR to size bars,
+  uplift anchors and the ties into the tie beams. Its BD end bears about 5" from
+  the W3-MB north jamb.
 - Thermal barrier under the MgO face: no NFPA 275 listing found; add 1/2"
   gypsum or obtain one (S-201, FBC-R R316.4).
 - Bearing-wall thickened slab and headers (S-101); footing and stem per the

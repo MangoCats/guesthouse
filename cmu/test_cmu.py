@@ -1966,7 +1966,7 @@ def test_dec20_6_data_line():
 
 
 def test_dec20_6_notch_screen():
-    """X-3: the 36" screen door under the aluminum beam, 2'-0" W fixed screen
+    """X-3: the 36" screen door under the concrete beam, 2'-0" W fixed screen
     panel (owner), the E panel the rest; beam top on the roof bearing plane."""
     import gen_notch as gn
     import gen_sheets as gs
@@ -1977,8 +1977,8 @@ def test_dec20_6_notch_screen():
     assert fx['side'][1] > fx['side'][0]
     assert (gn.ELEV_SCALE, gn.KEY_SCALE) == (18, 36)
     assert fx['side'][0] + fx['side'][1] + gn.SCREEN_DOOR_W == pytest.approx(fx['clear'])
-    assert fx['top'] == pytest.approx(m.tie_top((fx['xc'], tb.notch_beam(m)[0][1])))
-    assert fx['us'] == pytest.approx(fx['top'] - gn.NOTCH_BEAM_D)
+    assert fx['top'] == pytest.approx(m.tie_top((fx['xc'], 0.0)))
+    assert fx['us'] == pytest.approx(fx['soffit'] - design.STUCCO_T)
     assert fx['transom'] > 0                          # the door fits under the beam
     assert fx['sw'] > tb.notch_beam(m)[0][0] and fx['se'] < tb.notch_beam(m)[1][0]
     assert ('X-3' in [no for no, _ in gs.SUPPLEMENTS])
@@ -3018,6 +3018,25 @@ def test_entry_beam():
     txt = lambda i: doc[i].get_text().replace('\xa0', ' ').replace('\xad', '-')
     assert 'CONCRETE BEAM' in txt(3)
     assert 'ENTRY BEAM' in txt(8) and 'ENTRY BEAM' in txt(9) and 'ENTRY BEAM' not in txt(10)
+
+
+def test_notch_beam():
+    """CIP beam over the notch (replaces the aluminum beam): 8" nominal wide, flush
+    with the office S block face, 12" deep at its S face; on S-201 and the model."""
+    import fitz
+    import blend_model as bm
+    import gen_cmu
+    m = Model(design)
+    q = gen_cmu.notch_beam(m)
+    assert (q['y0'], q['y1']) == (0.0, m.t)
+    assert q['depth'][1] == pytest.approx(12.0) and q['depth'][0] > 12.0
+    assert q['z'] == pytest.approx(m.tie_top((q['x0'], 0.0)) - 12.0)
+    assert q['pts'][1][0] > q['x1'] > q['pts'][2][0]        # skewed BD end
+    (o,) = bm.build().named('Notch beam')
+    assert min(p[2] for p in o['verts']) == pytest.approx(q['z'])
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
+    txt = ''.join(p.get_text() for p in doc)
+    assert 'ALUMINUM BEAM' not in txt.upper() and 'NOTCH BEAM' in txt
 
 
 def test_blend_heights_match_the_elevations():
