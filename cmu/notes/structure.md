@@ -300,7 +300,7 @@ materials, the bar table with an empty column for the EOR, and the open question
 - **Slab edge and tie beam:** four #5 each. #4 L-bars at 24" tie the edge into the
   TOP of the slab: the wall stands on the outer half of the edge and tries to roll
   it outward.
-- **Keep-out zones:** KO1 to KO9 in the foundation (S-102), KO10 to KO22 in the walls
+- **Keep-out zones:** KO1 to KO9 in the foundation (S-102), KO10 to KO23 in the walls
   (S-301, S-302). One list, numbered by the script. Each entry says what the steel
   does there, or how far the hole should move.
 - **Where it is tight:**
@@ -308,7 +308,7 @@ materials, the bar table with an empty column for the EOR, and the open question
     2'-0". At 1/8" per ft the pipe passes over the bottom bars instead.
   - KO6, the kitchen drain through the bearing footing (notes/plumbing.md: running
     it outside the slab instead).
-  - Eight of the thirteen wall holes land on a block web. Moves of 3/4" to 4" fix them.
+  - Eight of the fourteen wall holes land on a block web. Moves of 3/4" to 4" fix them.
   - RW1: two wall bars have to run through its poured panel.
   - The W1 / D1 pier: three bars, so the boxes in it are 2-1/2" deep at most.
   - Panel screws need wood: S-502 lets a 1-1/2" treated plate into the tie beam.
@@ -351,7 +351,7 @@ details 2 and 3 draw the joints.
   the walls, and swapping strips 10 and 11 still left a small loose triangle in strip 9.
   - Every panel piece now has its middle over its supports. The smallest is the N
     half of strip 9, 16.4 SF, with its middle 3" inside.
-  - The joints miss the living wall cove, stay 11" or more from the vents, and only two
+  - The joints miss the living wall cove, and only two
     come down over a door of the bearing walls (laundry, bedroom).
   - Premier SIPS, another maker, asks at a corner that hangs out both ways for a panel at
     least twice as wide as its overhang past the side wall

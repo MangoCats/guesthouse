@@ -1597,7 +1597,7 @@ def test_wall_penetrations_on_elevations():
     import gen_elev as ge
     m = Model(design)
     ops = {o.id: o for o in m.openings if o.kind == 'penetration'}
-    assert set(ops) == {'ERV-IN', 'ERV-OUT', 'DRYER-VENT', 'RANGE-VENT', 'SHWR-PIPE'}
+    assert set(ops) == {'ERV-IN', 'ERV-OUT', 'DRYER-VENT', 'RANGE-VENT', 'SHWR-PIPE', 'PLBG-VENT'}
     for k in ('ERV-IN', 'ERV-OUT'):
         s0, s1 = m.op_s[k]
         assert m.pen_z(ops[k]) == m.cmu_top(ops[k].run, (s0 + s1) / 2) - 4
@@ -2020,7 +2020,7 @@ def test_dec20_6_plumbing_kitchen_doors_cove():
     assert design.OFFICE_DOOR[0] - 0.75 <= design.OFFICE_HEAD_S - 17
     assert design.OFFICE_HEAD_S + 17 <= design.OFFICE_DOOR[1] + 0.75        # within D3's RO
     # bedroom E-wall cove: larger than the others, strip e
-    assert gs.ERV_COVE_D > 11 - 1e-9 - 1 and gs.ERV_COVE_H > 6
+    assert gs.ERV_COVE_D > 11 - 1e-9 - 1 and gs.ERV_COVE_H == 11
     assert gs.STRIP_SWITCH['BEDROOM E'] == 'e'
     b0, b1 = gs.bedroom_e_span(m)
     assert b1 - b0 > 100
@@ -2238,9 +2238,9 @@ def test_dec20_18_septic_sw_corner():
     assert not hasattr(gen_site, 'SEPTIC_LS') and not hasattr(gen_site, 'SEPTIC_TANK')
 
 def test_dec20_19_dwv_plan():
-    """P-102: one 3" building drain out at the C-101 cleanout, every VTR in a
-    frame wall and clear of operable openings, trap arms and cleanout
-    spacing within FBC-P limits."""
+    """P-102: one 3" building drain out at the C-101 cleanout, starting at the foot of V1,
+    which stands on the master bath toilet's drain; every branch on its own wye; trap
+    arms and cleanout spacing within FBC-P limits."""
     import math
     import gen_furnish as gf
     import gen_sheets as gs
@@ -2258,21 +2258,27 @@ def test_dec20_19_dwv_plan():
         dx, dy = b[0] - a[0], b[1] - a[1]
         t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)))
         return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
-    for vid, pid in (('V1', 'P-MB-N'), ('V2', 'P-MB-N'), ('V3', 'P-HALL-E')):
+    for vid, pid in (('V1', 'P-MB-N'), ('V3', 'P-HALL-E')):
         part = gf.part_by_id(pid)
         dmin = min(seg_d(r['vents'][vid], a, b) for a, b in zip(part.pts, part.pts[1:]))
         assert dmin <= part.t / 2 - 1.19, (vid, dmin)           # 2-3/8" OD inside the wall
-    # terminals: 6" above the roof unless an operable opening within 10' needs more;
-    # V1 is drawn at 12"
-    for vid, v in f['vtr'].items():
-        need = v['worst'][2] if v['worst'] else -99
-        assert need <= (12.0 if vid == 'V1' else 6.0), (vid, v['worst'])
-    # trap arms: shower 2" to V2 <= 8'; HB WC to the wet vent <= 12'
-    assert r['br']['shower'][2] == r['vents']['V2']
-    assert gs.pline_len(r['br']['shower'][:3]) <= 96
-    assert gs.pline_len(r['br']['wc_hb']) <= 144
-    # cleanouts <= 40 ft apart along the drain (FBC-P 708)
+    assert set(r['vents']) == {'V1', 'V3'} and 'aav' not in r
+    # V1 rises straight off the drain: no flat dry vent below the floor (FBC-P 905.4)
+    assert r['main'][0] == r['vents']['V1'] == r['br']['wc_mb'][-1]
+    a, b, c, e = (*r['br']['wc_mb'][-2:], *r['main'][1:3])
+    head = lambda p, q: math.degrees(math.atan2(q[1] - p[1], q[0] - p[0]))
+    assert head(a, b) == pytest.approx(head(b, c), abs=1e-3)               # straight through under V1
+    assert abs(head(r['wc_mb'], a) - head(a, b)) % 360 == pytest.approx(60, abs=0.1)     # a 1/6 bend
+    assert abs(head(c, e) - head(b, c)) <= 60
+    # each branch meets the main by itself, a fitting's length from the next one
     main = r['main']
+    ends = [r['br'][k][-1] for k in ('lav_mb', 'shower', 'wc_hb', 'v3', 'kitchen')]
+    assert all(min(seg_d(p, a, b) for a, b in zip(main, main[1:])) < 1e-6 for p in ends)
+    assert min(math.dist(p, q) for i, p in enumerate(ends) for q in ends[:i]) >= 12
+    # washer and kitchen join downstream of the wet vented baths (912.1)
+    # trap arm: shower 2" to the main, its wet vent, <= 8'
+    assert gs.pline_len(r['br']['shower']) <= 96
+    # cleanouts <= 40 ft apart along the drain (FBC-P 708)
     def along(p):
         s = 0.0
         for a, b in zip(main, main[1:]):
@@ -2280,11 +2286,56 @@ def test_dec20_19_dwv_plan():
                 return s + math.dist(a, p)
             s += math.dist(a, b)
         raise AssertionError(p)
+    at_ = [along(p) for p in ends]
+    assert at_ == sorted(at_)
     cs = sorted(along(r['co'][k]) for k in r['co'])
     assert all(b - a <= 480 for a, b in zip(cs, cs[1:]))
     assert gs.pline_len(main) - cs[-1] <= 480
     # no cleanout in the shower's sloped floor
     assert r['co']['CO-3'][1] < 47.0
+
+
+def test_dec25_one_vent_outlet_through_wall_e():
+    """P-102 (owner, Dec 25): V1 leaves through wall E, V3 joins it inside, no hole in the
+    roof, no air admittance valves.  Outlet per FBC-P 903.1.4 and 903.5; the vents drain
+    back; they fit the coves with the supply duct."""
+    import math
+    import gen_cmu
+    import gen_sheets as gs
+    import gen_site
+    m = Model(design)
+    f = gs.vent_facts(m)
+    v1, v3 = f['routes']['V1'], f['routes']['V3']
+    o = next(q for q in m.openings if q.id == 'PLBG-VENT')
+    s = sum(m.op_s[o.id]) / 2
+    # the outlet: 10 ft over grade, 10 ft off the lot lines, 3 ft over what opens within 10 ft
+    assert f['z'] == m.pen_z(o) and f['grade'] >= 120
+    assert m.cmu_top('E', s) >= f['z'] + 4                        # in a block, not in the beam
+    for k, dist, up in f['near']:
+        assert dist > 120 or up >= 36, (k, dist, up)
+    assert {'W2-BR', 'HW1', 'HW2', 'HW3', 'D1', 'ERV-IN'} <= {q[0] for q in f['near']}
+    pl = gen_site.Placement(m)
+    lot = [pl.inv(q) for q in (gen_site.LINE_TOP, gen_site.LINE_BOT, gen_site.BOT_LEFT, gen_site.TL_251)]
+    assert min(gen_cmu.seg_dist(f['p'], a, b) for a, b in zip(lot, lot[1:] + lot[:1])) >= 120
+    # every length rises or is level where it turns, from the foot to the outlet (905.2)
+    assert all(b[2] >= a[2] - 1e-9 for a, b in zip(v1, v1[1:]))
+    assert all(b[2] >= a[2] - 1e-9 for a, b in zip(v3[:-1], v3[1:-1]))
+    j = v3[-1]                                                    # down into V1, on V1's line
+    a, b = next((a, b) for a, b in zip(v1, v1[1:]) if gen_cmu.seg_dist(j[:2], a[:2], b[:2]) < 0.01
+                and min(a[2], b[2]) - 0.01 <= j[2] <= max(a[2], b[2]) + 0.01 and math.dist(a[:2], b[:2]) > 60)
+    t = math.dist(a[:2], j[:2]) / math.dist(a[:2], b[:2])
+    assert j[2] == pytest.approx(a[2] + t * (b[2] - a[2]), abs=0.05) and v3[-2][2] > j[2]
+    # 906.2: over 40 ft one size up from half the drain: V1 2", V3 1-1/2" may go to 40 ft
+    assert f['len']['V3'] <= 480 and gs.VENT_OD == {'V1': 2.375, 'V3': 1.9}
+    # flat only 6" over the flood rims and more (905.4)
+    assert v1[1][2] >= 42 and v3[1][2] >= 42
+    # under the duct (5" + 1" foam) in the E coves, on the cove's floor
+    top, bot = gs.VENT_IN_COVE + 2.375 / 2, gs.VENT_IN_COVE - 2.375 / 2
+    assert top <= -(gs.VENT_PLY + 7.0) and bot >= -(gs.ERV_COVE_H - gs.VENT_PLY) - 1e-9
+    assert gs.VENT_E_OFF - 2.375 / 2 > 0 and gs.VENT_E_OFF + 2.375 / 2 < gs.ERV_COVE_D - gs.VENT_PLY
+    p102 = _set_text('P-102')
+    assert 'AAV' not in p102 and 'VTR' not in p102 and 'no air admittance valves' in p102
+    assert 'No roof vents' in _set_text('S-201')
 
 
 def test_dec20_27_under_slab_clear_of_footing():
@@ -2314,16 +2365,15 @@ def test_dec20_27_under_slab_clear_of_footing():
     r = gs.dwv_routes(m)
     assert r['trap'] == gs.shower_outlet()
     assert gs.ftg_clear(ring, r['trap'], gs.TRAP_R) >= gs.FTG_CLEAR
-    assert min(gs.ftg_clear(ring, p, 1.19) for p in samples(r['br']['shower'][:3])) >= gs.FTG_CLEAR
-    # fixture drain drops: MB lav 1-1/2" (OD 1.9"), kitchen sink 2" (OD 2-3/8")
+    assert min(gs.ftg_clear(ring, p, 1.19) for p in samples(r['br']['shower'])) >= gs.FTG_CLEAR
+    # fixture drain drops: MB lav and kitchen sink 2" (OD 2-3/8")
     # (the MB one is over the slab edge, inside the pedestal: EOR to approve)
-    assert gs.ftg_clear(ring, r['br']['lav_mb'][0], 0.95) < 0
+    assert gs.ftg_clear(ring, r['br']['lav_mb'][0], 1.19) < 0
     assert gs.ftg_clear(ring, r['br']['kitchen'][0], 1.19) >= gs.FTG_CLEAR
-    assert r['aav']['AAV-K'] == r['br']['kitchen'][0] == r['sink']
-    assert r['aav']['AAV-MB'] == r['br']['lav_mb'][0]
-    for k, rr in (('lav_mb', 0.95), ('kitchen', 1.19)):
+    assert r['br']['kitchen'][0] == r['sink'] and r['br']['lav_mb'][0] == r['lav_mb']
+    for k in ('lav_mb', 'kitchen'):
         pl = r['br'][k][1:] if k == 'lav_mb' else r['br'][k]
-        assert min(gs.ftg_clear(ring, p, rr) for p in samples(pl)) >= gs.FTG_CLEAR
+        assert min(gs.ftg_clear(ring, p, 1.19) for p in samples(pl)) >= gs.FTG_CLEAR
     for pl in L['slab']:
         assert min(seg_d(r['co']['CO-3'], a, b) for a, b in zip(pl, pl[1:])) > 6.0
         assert min(seg_d(r['trap'], a, b) for a, b in zip(pl, pl[1:])) > gs.TRAP_R + 0.31 + 2.0
@@ -2635,7 +2685,7 @@ def test_mb_lav_clears_turning_circle():
         assert abs(s_) + 0.31 < 2.25 and _p0 < y_ < p1 - 0.31 - 0.5
         assert at(pl[-2])[0] == pytest.approx(s_)                       # square to BD
     s_, y_ = at(gs.dwv_routes(m)['lav_mb'])
-    assert abs(s_) < 1e-6 and 0.95 + 0.5 < y_ < _p0
+    assert abs(s_) < 1e-6 and 1.19 + 0.5 < y_ < _p0
     gap = min(gen_cmu.seg_dist(c, a, b) for a, b in zip(q, q[1:] + q[:1])) - r
     assert gap > 0.375
     # the pedestal, not the sink overall, is centred 16" N of the window RO
@@ -3344,7 +3394,7 @@ def test_struct_foundation():
 
 def test_struct_roof_panels():
     """S-201: joints 4'-0" apart from the E corner, the rest shared by the first two strips;
-    the end and corner pieces balanced on their walls; no plumbing vent within 9" of one, every end joint on
+    the end and corner pieces balanced on their walls; no plumbing vent through one, every end joint on
     the bearing walls' center; the blanks cover the roof; those over 20' are marked."""
     import gen_roof
     import gen_cmu
@@ -3377,8 +3427,8 @@ def test_struct_roof_panels():
     assert seen == len(ws) + sum(1 for q in st.panel_strips(m) if q['n'])
     over = max(p[0] for p in ring) - max(p[0] for p in wall_)
     assert 48 >= 2 * over                                           # Premier SIPS R-2, rule 1
-    for v, (x, _y) in gs.dwv_facts(m)['routes']['vents'].items():
-        assert min(abs(x - j) for j in js) >= 9, v
+    for v, pl in gs.vent_facts(m)['routes'].items():                 # every vent stays under the panels
+        assert all(z + 1.2 < m.tie_top(p) for *p, z in pl), v
     ej, wall = st.end_joint(m), tb.bearing_faces(m)[0]
     assert ej[1:-1] == wall[1:-1] and ej[0][1] == wall[0][1]
     (ax, ay), (bx, by), (cx, cy) = wall[-2], wall[-1], ej[-1]

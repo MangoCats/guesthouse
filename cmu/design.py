@@ -382,6 +382,12 @@ OPENINGS = [
             course=15, note='6" sleeve behind the range, 1" N of its centre, in block; 3\'-0" '
                             'clear of W3-K; size and hood TBD',
             change='new; behind the range (Dec 24)'),
+    # the one plumbing vent outlet (owner, Dec 25: no vent through the roof): 2" pipe out of
+    # the living E-wall cove, in the course under the tie beam, on a cell.  FBC-P 903.1.4, 903.5:
+    # 10' or more above grade; 3' or more over the head of W2-BR, the one operable opening
+    # within 10'
+    Opening('PLBG-VENT', 'E', 'start', 76 - 1.75, 3.5, kind='penetration',
+            course=16, note='3-1/2" hole for the 2" plumbing vent (P-102)', change='new'),
 ]
 
 # --------------------------------------------------------------------------

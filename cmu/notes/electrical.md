@@ -359,7 +359,7 @@ the route and conduit below still hold.
   needed at the bores. Keep them about 1-1/2" apart vertically (drawn at
   102", 98-1/2", 95" and 92").
 - The half bath toilet's vent: none in this wall. It is wet vented by the
-  shower arm (V2 in P-MB-N, P-102).
+  3" building drain (P-102).
 - 2x8 would add 1-3/4" to the wall (8-1/4" finished). The half bath is held
   at 7'-6", so the bedroom would lose it, and the door jambs need
   extensions. Nothing in the wall needs it. It would only be worth it if a

@@ -203,37 +203,19 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
   to the S wall, at 1/4"/ft (10.3" fall; invert about 10" below FF at the
   upstream end, about 20" at the S wall). 1/8"/ft is allowed for 3" (704.1)
   if the septic tank inlet needs the sewer shallower.
-  - Route: from V1 NW beside BD (MB toilet, MB lav), N under the shower
+  - Route: from the foot of V1 NW beside BD (MB lav), N under the shower
     from the MB lav junction at x 20'-0" (E of the shower trap and the MB lav
     supply leg; 2026-12-20 (27)), W under the half bath and laundry
     17" S of the P-KIT-S thickened footing, S under the office 8" clear of
     the W footing, out under the S wall 2'-0" E of the SW corner: the C-101
     cleanout and building sewer, unchanged.
   - The kitchen branch (2") runs S along the same line from the sink.
-- **Vents: three 2" VTRs, all in frame walls, nothing in the CMU.**
-  - V1, P-MB-N (bath/bedroom wall), one stud bay N of the service riser:
-    the MB toilet. It is 3.6' from W3-MB (operable casement), so FBC-P 903.5
-    needs it 3' above that window's head: it terminates 12" above the roof
-    (6" would leave it about 7" short).
-  - V2, P-MB-N at the shower: the shower trap arm (about 1'-8": N from the
-    trap, then W under the N wall). The half bath
-    toilet joins the shower arm downstream of V2: a horizontal wet vent
-    serving two bathroom groups (912). This is how the half bath toilet is
-    vented; nothing goes in the crowded half bath / bedroom wall (P-HB-E).
-  - V3, P-HALL-E: washer standpipe and half bath lav, back to back on one
-    common vent (911; 908 before the 9th Ed.).
-- **AAVs (ASSE 1051, FBC-P 918)** where no frame wall works:
-  - Kitchen sink: a roof vent above the kitchen W wall would be within 10'
-    of HW1 (operable awning; HW4 until it was dropped) and not 3' above it. AAV-K sits in the sink
-    base on the riser over the drain tee, 4" above the trap arm (it was in a
-    louvred wall box in the P-KIT-W furring until the drop moved off the
-    footing, 2026-12-20 (28)).
-    The DW drains through an air gap fitting (802.1.6) to the sink tailpiece.
-  - Master bath lav on the CMU pier: AAV-MB on the riser over the drain tee,
-    the drop 12" off the BD face (2026-12-20 (28)). Since 2026-12-24 the sink
-    is a pedestal: the tee and AAV stand behind it, the drop 3.4" off the BD
-    face, over the footing (EOR to approve).
-  - Both need to stay accessible; at least one VTR exists (918).
+- **Vents (redrawn 2026-12-25, see "one vent outlet, no hole in the roof" below):** V1,
+  2", is the one dry vent of the 3" main and leaves through wall E. V3, 1-1/2", takes the
+  washer and the half bath lav, back to back (911; 908 before the 9th Ed.), and joins V1
+  inside. The main wet-vents both baths (912). The kitchen and master bath sinks drain
+  through 2" combination drain and vent (915). No roof holes, no air admittance valves.
+  - The DW drains through an air gap fitting (802.1.6) to the sink tailpiece.
 - **Cleanouts (708)**: CO-1 two-way to grade outside the S wall (the
   drain / sewer junction, also on C-101); CO-2 flush floor cleanout in the
   laundry on a wye in the main, clear of the dryer; CO-3 flush floor cleanout
@@ -249,10 +231,7 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
   pipe kept out of the footings' bearing planes (307.5). The shower trap is
   off the NE / NT corner footing since 2026-12-20 (27) (2" hub 3" clear of
   its edge); check its depth against the footing's bearing plane.
-- **Open**: the plumber may prefer a second VTR over AAV-K (a vent rising
-  at or S of y = 150" in P-KIT-W clears the high windows, but the 1-1/2" trap arm would
-  be about 6' long in a 2x4 furring wall). Building sewer size and inlet
-  depth per the septic designer (4" assumed).
+- **Open**: building sewer size and inlet depth per the septic designer (4" assumed).
 
 ## Mini-split condensate into the interior drain stacks?
 *From: Answers to the 2026-12-19 questions*
@@ -476,8 +455,8 @@ the building cross it, square to it and sleeved (FBC-P 307.5).
 - **Shower outlet (A-501, P-102):** 12-1/2" from the trench's W end; the
   2" trap hub is 3" clear of the footing. The trench body falls to the
   outlet from both ends; the grate still follows the floor plane (lowest at
-  the W end). The trap arm runs N to the wall line, then W under the N wall
-  to V2, about 1'-8" (8'-0" max).
+  the W end). The trap arm ran to vent V2 then; now it runs E to its own wye on the
+  main, about 1'-8" (8'-0" max).
 - **MB lav supply (P-101; superseded 2026-12-24, see step 7 of the cove
   route):** straight down P-HB-E under the slab at x
   18'-11 1/2" (the shower valve is now a short tee W in P-MB-N leg 1), then
@@ -492,7 +471,8 @@ the building cross it, square to it and sleeved (FBC-P 307.5).
   20", 8" in front of the furring in the sink base, with AAV-K on its riser
   there instead of in the wall box: a vent run back to the wall would be a
   horizontal dry vent below the sink's flood rim. Both drops are now 3"
-  clear of the footing.
+  clear of the footing. (Both AAVs were dropped on 2026-12-25; the MB drop now stands
+  over the footing, inside the pedestal.)
 
 ## 2026-12-25: kitchen drain outside the slab?
 *From: owner's question, 2026-12-25*
@@ -521,7 +501,10 @@ the building cross it, square to it and sleeved (FBC-P 307.5).
   If the drainfield evaluation asks for a high tank inlet, the second one wins.
 - **Through the wall instead,** in an open cell just above the floor: also possible (the
   nearest bars are at s 220 and 268), but about 1'-0" of pipe shows above the ground.
-- AAV-K stays in the sink base either way.
+- **The vent decides too (since the same day):** the sink has no vent of its own. Its 2" line
+  is a combination drain and vent (915), which counts on joining a drain that serves vented
+  fixtures. Outside, it would join the sewer at CO-1 instead. Ask the City first, or put an
+  air admittance valve back in the sink base.
 - **Sources** (read 2026-12-25): FBC-P 2023 [chapter 3](https://up.codes/viewer/florida/fl-plumbing-code-2023/chapter/3/general-regulations)
   (305.3 sleeves, 307.5 trenches beside footings) and
   [chapter 7](https://up.codes/viewer/florida/fl-plumbing-code-2023/chapter/7/sanitary-drainage)
@@ -696,3 +679,70 @@ UpCodes 2026-12-24; the set is on the 9th Ed., so the plumber verifies):
 **Water let out:** under 1 cup per valve (hot 0.66, cold 0.75), from 1/2" PEX
 at 0.92 gal per 100 ft over 4.5 ft and 5.1 ft. The earlier "1/2 cup" was low.
 The box catches drips and drain-down, not a burst.
+
+## 2026-12-25: one vent outlet, no hole in the roof
+*From: owner, 2026-12-25*
+**Drawn on P-102.** One outlet through wall E serves the whole house. The roof has no
+plumbing holes, and there are no air admittance valves to keep reachable.
+
+**Two mistakes corrected on the way**
+- **V1's foot.** V1 stood 13-1/2" from the master bath toilet's drain, joined to it by a flat
+  piece of dry vent under the slab. A vent has to rise straight up until 6" above the flood
+  rim (905.4). Now the toilet's drain runs to V1 and the building drain starts there: a 1/6
+  bend on each side, 7" away, and V1 stands straight on the pipe.
+- **The three-way joint.** The shower arm, the half bath toilet and V2 all met the main at one
+  point, which no fitting does. Now each has its own wye.
+
+**How each fixture is vented**
+
+| Fixture | Vent | Section |
+|---|---|---|
+| Master bath toilet | V1 | 912 (the dry vent of the wet vent) |
+| Shower, half bath toilet | the 3" main | 912, two bathroom groups |
+| Washer, half bath lav | V3, back to back | 911 |
+| Kitchen sink, master bath sink | their own 2" drains | 915 |
+
+**The route**
+- **V1, 2", 41 ft:** up the bath / closet wall to 7'-2 1/2", along the closet side of the
+  closet front over the door heads, then N in the wall E coves under the 5" supply duct, and
+  out at 10'-4" AFF (`PLBG-VENT`). 1/4" per ft along the closet, then with the roof.
+- **V3, 1-1/2", 31 ft:** up P-HALL-E to 9'-2", over the half bath on top of its LED ledge,
+  through P-KIT-S, on top of the living cove, and down into V1 at the E corner.
+- **Sizes (906.2):** half the drain, one size up over 40 ft. That makes V1 2". V3 may stay
+  1-1/2" up to 40 ft.
+- Both fall back to the drains all the way (905.2). V3 joins V1 from above.
+
+**The outlet**
+
+| Rule | Needs | Drawn |
+|---|---|---|
+| Height above grade, side wall outlet (903.1.4) | 10'-0" | 10'-10" |
+| Lot lines (903.1.4) | 10'-0" | over 30 ft |
+| W2-BR, which opens (903.5) | 3'-0" above it if within 10'-0" | 3'-6" above, 9'-0" off |
+| ERV fresh air (903.5) | the same | 19'-6" off |
+| Screened against birds and rodents (903.1.4) | yes | noted on P-102 |
+
+- W2-LV below it is fixed, so the rule does not count it. **If W2-LV ever becomes an opening
+  window, the outlet still passes:** 3'-6" above its head.
+- The overhang above must stay unvented (903.1.4). A panel roof has no soffit vents.
+- The hole is in one cell of the block, under the tie beam, 1'-1 3/4" from the nearest bar (KO16).
+
+**What it changed elsewhere**
+- Wall E coves 11" tall instead of 9", for the vent under the duct (M-101, E-102).
+- Master bath sink drain 2" instead of 1-1/2"; its sleeve in the slab edge is larger (KO2).
+- The shower's trap sits about 2" higher (A-501).
+- The wall holes after KO15 moved up one number (S-301, S-302).
+
+**Who has to agree**
+- **The plumber and the City's plan reviewer:** 912 and 915. Two table values are from
+  memory: 12 fixture units on a 3" wet vent (912.3; 10 used) and about 3 on a 2"
+  combination drain (915.2.2; 2 used).
+- **No food waste disposer** in the kitchen sink: as I remember it, 915 does not allow one.
+- **If 915 is refused:** air admittance valves (918) go back at the two sinks. The rest stays.
+- **The plumber:** the sink's trap and tee in the pedestal, and the sizes of the holes in the
+  studs for V3.
+
+**Sources** (read 2026-12-25): FBC-P 2023
+[chapter 9](https://up.codes/viewer/florida/fl-plumbing-code-2023/chapter/9/vents). The next
+edition takes effect 2026-12-31; I could read only
+[its 912.2.1](https://codes.iccsafe.org/s/FLPC2026V1.0/chapter-9-vents/FLPC2026V1.0-Ch09-Sec912.2.1).

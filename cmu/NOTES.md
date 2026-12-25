@@ -283,11 +283,11 @@ Updated 2026-12-25. Grouped by trade; each item names the sheet that carries it.
 
 **Plumbing**
 - **EOR to approve:** the master bath sink's pipes rise inside its pedestal
-  (S-101, P-101, P-102). The 1-1/2" drain crosses the BD slab edge square,
+  (S-101, P-101, P-102). The 2" drain crosses the BD slab edge square,
   sleeved, and rises 3.4" off the wall, about 4-1/2" inside the slab edge's
   inside face. The supply risers, 8-1/2" off the wall, just clear that edge.
-- Plumber to confirm the trap, tee, AAV-MB and three 1/2" risers fit the
-  pedestal's 4-1/2" channel, with the AAV reachable from the side.
+- Plumber to confirm the trap, tee, 2" drain and three 1/2" risers fit the
+  pedestal's 4-1/2" channel.
 - The sink's supply lines cross the 3" building drain under the slab: plumber
   to set the depths.
 - Overhead shower pipe (P-101, A-401): 3" stainless or powder-coated tube at
@@ -346,7 +346,8 @@ Updated 2026-12-25. Grouped by trade; each item names the sheet that carries it.
 - Water service (P-101): source and size at the main house (1" drawn);
   confirm street pressure (PRV if > 80 psi). The S2 slab edge sleeve is drawn
   (S-101).
-- P-102: plumber to confirm AAV-K vs a second VTR and the sewer size / tank
+- P-102: plumber and City to accept the wet vent (FBC-P 912) and the two sinks'
+  combination drain and vent (915); sewer size / tank
   inlet depth with the septic designer. The shower trap is off the slab
   edge; check its depth against the 45-degree bearing plane of the edge, 22"
   below FF (S-101, FBC-P 307.5).

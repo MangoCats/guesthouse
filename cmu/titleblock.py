@@ -1144,10 +1144,6 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
         v.add(f'<circle cx="{v.X(x):.1f}" cy="{v.Y(y):.1f}" r="{5.6 * gen_cmu.S:.1f}" fill="#fff" '
               f'stroke="{C_JOINT}" stroke-width="1.2"/>')
         v.text((x, y), str(q['no']), size=11, fill=C_JOINT, weight='bold', dy=4)
-    for tag, p in gs.dwv_routes(m)['vents'].items():        # plumbing vents, 9" or more off a joint
-        v.add(f'<circle cx="{v.X(p[0]):.1f}" cy="{v.Y(p[1]):.1f}" r="{2.4 * gen_cmu.S:.1f}" fill="#fff" '
-              f'stroke="{gs.C_VNT}" stroke-width="1.8"/>')
-        v.text((p[0] + 4, p[1]), tag, size=10, fill=gs.C_VNT, weight='bold', anchor='start', dy=4, halo=True)
     C = '#1a5e9a'
     (b0, b1) = notch_beam(m)
     nb = gen_cmu.notch_beam(m)
@@ -1218,7 +1214,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
                 'MgO face: no NFPA 275 listing found; add 1/2" gypsum or obtain one '
                 '(FBC-R R316.4).']),
             ('LEGEND', ['Heavy black: roof edge. Orange: bearing line. Purple: panel joints, strip '
-                        'numbers. Blue dashed: beams. Green: plumbing vents. Arrows: span.'])])
+                        'numbers. Blue dashed: beams. Arrows: span. No roof vents.'])])
     assert not sh['overflow'], sh['overflow']
     _place_plan_centred(sh, v, PLAN_K / gen_cmu.S)
     dr, pen = sh['draw'], sh['pen']

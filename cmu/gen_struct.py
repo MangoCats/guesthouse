@@ -85,7 +85,7 @@ def wall_holes(m: Model):
     out = []
     names = {'ERV-IN': ('ERV fresh air', 'M-101'), 'ERV-OUT': ('ERV exhaust', 'M-101'),
              'DRYER-VENT': ('dryer vent', 'M-101'), 'RANGE-VENT': ('range hood vent', 'M-101'),
-             'SHWR-PIPE': ('shower pipe', 'P-103')}
+             'SHWR-PIPE': ('shower pipe', 'P-103'), 'PLBG-VENT': ('plumbing vent', 'P-102')}
     for o in m.openings:
         if o.kind == 'penetration':
             a, b = m.op_s[o.id]
@@ -532,7 +532,7 @@ def foundation_kos(m: Model):
         dict(at=(gs.DWV_MAIN_X, d.EDGE_W / 2), edge='S', s=sn('S', (gs.DWV_MAIN_X, 0))[0], z=-(inv - 1.55),
              dia=5.6, drop=True, what='3" building drain', ref='P-102',
              rule=f'edge {DROP_DEEP:g}" deeper for {fmt_fi(DROP_FLAT)}, the bars step down with it (S-501)'),
-        dict(at=m.pt('BD', *sn('BD', r['lav_mb'])), edge='BD', s=d.MB_PED_S, z=-12.0, dia=2.9,
+        dict(at=m.pt('BD', *sn('BD', r['lav_mb'])), edge='BD', s=d.MB_PED_S, z=-12.0, dia=3.4,
              what='master bath sink: drain, water', ref='P-102',
              rule=f'rises in the edge: the inside bars move out to {gs.fin(JOG_N)}', jog=True),
         dict(at=pts['shutoff'], edge='S2', s=sn('S2', pts['shutoff'])[0], z=-24.0, dia=2.4,
@@ -1275,7 +1275,7 @@ def det_joint(m):
 
 
 def det_spline(m):
-    """3: two roof panels side by side, and a vent beside the joint."""
+    """3: two roof panels side by side."""
     det = gs.Det(6)
     det.tick = 0.6
     z = lambda x: 0.0
@@ -1289,10 +1289,6 @@ def det_spline(m):
     for x in (-0.9, 0.9):
         det.line([(x, T), (x, T - 2.5)], stroke='#7d3cb5', sw=1.7)
         det.line([(x, 0), (x, 2.0)], stroke='#7d3cb5', sw=1.7)
-    v = 11.0
-    det.rect(v - 1.75, -3, v + 1.75, T + 4, fill='#fff', stroke=gs.C_VNT, sw=1.6)
-    det.dim((0, T), (v, T), (0, 2.2), '9" or more')
-    det.text((v + 2.4, T + 2.0), 'vent', 8, fill=gs.C_VNT)
     det.leader((-1.0, 5), (-3.0, -3.0), '(2) 1-3/4" x 9-1/4" LVL', anchor='start')
     det.leader((-0.9, T - 1), (-4.6, T + 2.0), 'screws', anchor='end')
     return det
@@ -1509,8 +1505,8 @@ def write_details(m: Model, doc, sheet_of, part=1):
              'plate always in the plane of the roof. Screw spacing from the wind uplift.'),
             (det_joint(m), 'PANEL ENDS ON THE BEARING WALL', 'Looking plan W. Tape on the plate before the '
              'panels go down.'),
-            (det_spline(m), 'PANEL SIDE JOINT', '4\'-0" apart or less. No hole in a spline: vents stay 9" or more '
-             'from a joint (S-201).'),
+            (det_spline(m), 'PANEL SIDE JOINT', '4\'-0" apart or less. No pipe, duct or vent goes through the '
+             'roof (P-102, M-101).'),
             (det_door(m), 'BEARING WALL AT A DOOR', 'Half bath door, a panel joint beside each jamb. At the '
              'other two doors a joint is over the opening: tie-downs at both jambs.'),
             (det_beam(m), 'NOTCH BEAM; ENTRY BEAM ALIKE', 'From the S. Its bars carry on into the tie beams at '
@@ -1639,7 +1635,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '4. Before the tie beam pour: corner bars, beam bars, RW1 form, smoke alarm box in wall NB, plate '
             'bolts.',
             '5. Before the roof panels: plates in one plane, tape on the bearing wall, straps ready.',
-            '6. After the panels: strap and screws over the bearing wall; each vent hole against S-201.',
+            '6. After the panels: strap and screws over the bearing wall; no hole through a panel.',
             'The building department\'s inspections come on top.'])])
     assert not rest, rest
     rest = notes_block(pen, r2, [
@@ -1733,8 +1729,9 @@ def _wall_tables(sh, m, runs, y, rects):
     g = 6 * U
     _f, w_no = ko_numbers(m)
     at = lambda s: fmt_fi(s) if s >= 0 else '-' + fmt_fi(-s)
-    ko = []
+    ko, nos = [], {}
     for h, no in zip(wall_holes(m), w_no):
+        nos.setdefault(h['what'].split(',')[0], []).append(no)
         if h['run'] in runs:
             clr, t = hole_status(m, h)
             ko.append((no, h['what'], h['run'], at(h['s']), fmt_fi(h['z']), gs.fin(h['dia']),
@@ -1755,7 +1752,8 @@ def _wall_tables(sh, m, runs, y, rects):
     sh['ko'], sh['bx'] = ko, bx
     beside = yb + bh > y + h1                       # the box table stands beside the notes
     r = fitz.Rect(dr.x0 + g, y + h1 + 8 * U, (x if beside else dr.x1) - g - 4 * U, dr.y1 - g)
-    rest = notes_block(pen, r, [('TO SETTLE BEFORE THE BLOCK GOES UP', TO_SETTLE[runs[0]])],
+    settle = [t.format(**{k.replace(' ', '_'): ', '.join(v) for k, v in nos.items()}) for t in TO_SETTLE[runs[0]]]
+    rest = notes_block(pen, r, [('TO SETTLE BEFORE THE BLOCK GOES UP', settle)],
                        cols=2 if beside else 3)
     assert not rest, rest
 
@@ -1770,9 +1768,10 @@ TO_SETTLE = {
         'Boxes marked "bar in this cell" (outside, by the entry door): surface boxes, or one cell over.',
         'Boxes marked "on a web": 2" to 4" along the wall puts them on a cell.'],
     'E': [
-        'Line sets (KO17): the sleeve for all three sets is not sized; 6" is shown.',
-        'ODU power (KO15, KO16, KO18): the disconnects are behind the units as drawn. Moved into the '
-        'gaps between units, they move these holes too.',
-        'ERV exhaust (KO20): its sleeve ends 1" under the tie beam; not one course higher.',
+        'Line sets ({three_line_sets}): the sleeve is not sized; 6" is shown.',
+        'ODU power ({ODU_power}): if the disconnects move into the gaps between units, '
+        'these holes move too.',
+        'ERV exhaust ({ERV_exhaust}): its sleeve ends 1" under the tie beam; not one course higher.',
+        'Plumbing vent ({plumbing_vent}): bottom 116" AFF or higher (P-102).',
         'KO1 to KO5 are in or under the slab edge: S-102.'],
 }

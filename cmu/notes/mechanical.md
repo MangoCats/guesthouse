@@ -193,7 +193,8 @@ other.
 
 ## M-101 / E-102: bedroom E-wall cove
 *From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
-A larger cove, 10" deep x 9" tall with its top 1' below the ceiling, runs
+A larger cove, 10" deep x 11" tall (9" until 2026-12-25: the 2" plumbing vent now runs
+under the duct, P-102) with its top 1' below the ceiling, runs
 along the bedroom E wall between the living and closet walls. It carries
 the 5" insulated ERV supply (S-2 in its front face) and a continuation of
 strip **e**, switched with e. See the E-102 cove details.
