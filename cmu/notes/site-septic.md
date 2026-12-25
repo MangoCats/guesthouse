@@ -145,10 +145,16 @@ owner gives the water surface as **42" below grade**.
 - **Water elevation about 20.4 ft NAVD88**, approximate: ground about 23.9 ft
   there (USGS 3DEP 1 m lidar, placed by the county parcel lines, which differ
   from the survey) less 42".
+- **Hole (owner):** dug by hand with a post hole digger until the sand was too
+  wet to lift out; the digger reached **about 50" below grade**. Water at 42"
+  is then about 8" deep in the hole. Sand to the bottom; the hole stops short
+  of the finer layer the soil survey maps below about 56" to 63", so it says
+  nothing about that layer.
 - **Precision about +/- 1".** The rim is uneven and the tape leans. The 1"
   difference is within that, so it does not show the water falling. The tape's
-  lower end is not legible; that it was at the water surface, not the bottom
-  of the hole, is taken from the owner's 42".
+  lower end is not legible; the owner gives 42" as the water surface, and the
+  50" dug depth agrees (a tape on the bottom would read more, unless the hole
+  had caved in).
 - **Rain before the readings** (NOAA / CoCoRaHS): the nearest gauge, Fruit
   Cove 1.9 N, about 2 miles away, had 4.24" in its 12-14 and 12-15 morning
   reports, then about 0.06" from 12-16 through 12-22. So the readings follow
@@ -157,8 +163,7 @@ owner gives the water surface as **42" below grade**.
   Jacksonville Intl, Craig and NAS Jacksonville. This was not a dry-season low.
 - **Not the wet-season high water table.** Do not design to 42"; the soil
   evaluator's determination governs.
-- Not recorded: the hole's depth, when it was dug, and the soil colors by
-  depth. Record them with any further readings.
+- Not recorded: when it was dug, and the soil colors by depth. Record them with any further readings.
 - Next: readings after the 2026-12-24 rain, from a fixed mark at grade, daily
   until the level turns.
 - Photos are reduced copies with the original date and time kept in the file.
