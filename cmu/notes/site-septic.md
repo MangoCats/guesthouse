@@ -138,7 +138,7 @@ owner gives the water surface as **42" below grade**.
 | Tue 2026-12-22, 8:25 AM | about 43" | [borehole-2026-12-22-0825.jpg](photos/borehole-2026-12-22-0825.jpg) |
 
 - **Location (owner, approximate, not surveyed):** about 12' from the property
-  corner, on the line that splits the corner angle about equally. Taken as the
+  corner, on the line that splits the corner angle about equally. It is the
   SW corner (216.73' S line / 275.08' W line, 77 degrees on the survey): about
   7-1/2' inside each line. That is **inside the OSTDS zone**, about 2-1/2' in
   from its two property-line edges.
@@ -157,11 +157,18 @@ owner gives the water surface as **42" below grade**.
   The deeper pieces hold the shape of the digger because they were damp:
   **damp fine sand, not clay (owner, who dug it)**. Depths of the changes not
   measured.
+- **Gray layer (owner):** 8" to 16" thick, with thin roots and a few larger,
+  softening ones in the top 12"; light golden sand below.
 - **No dark brown or black band seen (owner).** Sapelo soil normally has one
   (a spodic horizon; soil survey about 23" to 32"); Albany does not. So this
   hole looks more like Albany than Sapelo. An indication only: the soil
   evaluator classifies the soil and reads the wet-season marks (gray or
   rust-colored spots), which this photo is not good enough to show or rule out.
+- **Dead oak (owner, approximate):** on the 216.73' S property line, about 24'
+  along it from the SW corner; estimated 36" DBH, trunk about 15' high, dead
+  about 5 years, crown fell 2 years ago. About 6' E of the OSTDS zone and
+  about 16' from this hole. Old roots may run into the zone: tell the septic
+  designer, and have it located by the survey.
 - **Timing:** the digger was still standing in the hole at 2:39 PM and the
   first water reading was 6 minutes later, so that reading may not have
   settled. The next morning's (about 43", 18 hours later) had time to, and
