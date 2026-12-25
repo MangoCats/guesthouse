@@ -137,15 +137,13 @@ owner gives the water surface as **42" below grade**.
 | Mon 2026-12-21, 2:45 PM | about 42" | [borehole-2026-12-21-1445.jpg](photos/borehole-2026-12-21-1445.jpg) |
 | Tue 2026-12-22, 8:25 AM | about 43" | [borehole-2026-12-22-0825.jpg](photos/borehole-2026-12-22-0825.jpg) |
 
-- **Location (owner, approximate, not surveyed):** about 12' from the property
-  corner, on the line that splits the corner angle about equally. It is the
-  SW corner (216.73' S line / 275.08' W line, 77 degrees on the survey): about
-  7-1/2' inside each line. That is **inside the OSTDS zone**, about 2-1/2' in
-  from its two property-line edges.
-- **Location to be checked:** the owner also put the hole about 20' from the
-  building's SW corner. The position above is about 29' from the office SW
-  block corner, so the two do not agree. Tape the hole square to each property
-  line to settle it; the distances from the zone edge and the oak depend on it.
+- **Location: approximate, not mapped yet (owner).** Near the SW property
+  corner (216.73' S line / 275.08' W line). Two rough figures were given:
+  about 12' from the property corner at about equal angles to both lines, and
+  about 20' from the building's SW corner. They do not agree (12' would put it
+  about 29' from the office SW block corner), and neither is preferred.
+  Whether the hole is inside the OSTDS zone is likely but not established.
+  Map it before using any distance from it: tape square to each property line.
 - **Water elevation about 20.4 ft NAVD88**, approximate: ground about 23.9 ft
   there (USGS 3DEP 1 m lidar, placed by the county parcel lines, which differ
   from the survey) less 42".
@@ -170,8 +168,7 @@ owner gives the water surface as **42" below grade**.
   rust-colored spots), which this photo is not good enough to show or rule out.
 - **Dead oak (owner, approximate):** on the 216.73' S property line, about 24'
   along it from the SW corner; estimated 36" DBH, trunk about 15' high, dead
-  about 5 years, crown fell 2 years ago. About 6' E of the OSTDS zone and
-  about 16' from this hole. Old roots may run into the zone: tell the septic
+  about 5 years, crown fell 2 years ago. About 6' E of the OSTDS zone. Old roots may run into the zone: tell the septic
   designer, and have it located by the survey.
 - **Timing:** the digger was still standing in the hole at 2:39 PM and the
   first water reading was 6 minutes later, so that reading may not have
