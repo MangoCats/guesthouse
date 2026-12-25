@@ -812,6 +812,11 @@ def fixture_solids(fx):
         return [b('steel', -hw, 0, hw, d, h - 1.5, h), b('steel', -hw, 0, hw, bt, h, h + bh),
                 b('steel', -hw + lx, ly, hw - lx, d - ly, z, z + 1)] + [
             c('steel', x, y, fx['leg'] / 2, 0, h - 1.5) for x in (-hw + lx, hw - lx) for y in (ly, d - ly)]
+    if k == 'shelving':               # posts, shelves at even heights
+        r, t, z0, n = fx['post'] / 2, fx['shelf_t'], fx['z0'], fx['n']
+        step = (fx['h'] - 1.0 - t - z0) / (n - 1)
+        return [b('steel', -hw + 2 * r, 2 * r, hw - 2 * r, d - 2 * r, z0 + i * step, z0 + i * step + t)
+                for i in range(n)] + [c('steel', x, y, r, 0, fx['h']) for x in (-hw + r, hw - r) for y in (r, d - r)]
     if k == 'ref':
         y0, s = fx['gap'] + fx['case_d'], 1 if fx['hinge'] == 'left' else -1      # handles' side
         xa, xb = sorted((s * (hw - 1), s * (hw - 2.2)))

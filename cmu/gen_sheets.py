@@ -55,7 +55,7 @@ def overflow_box(pen, sh, rect, cols=1):
 # ==========================================================================
 # plan bases and symbols (plan inches, gen_cmu.Svg px)
 # ==========================================================================
-BASE_FIX = ('counter', 'worktable', 'ref', 'dw', 'sink1', 'sink2', 'range', 'washer', 'dryer', 'lav',
+BASE_FIX = ('counter', 'worktable', 'shelving', 'ref', 'dw', 'sink1', 'sink2', 'range', 'washer', 'dryer', 'lav',
             'toilet', 'shower', 'wh', 'cab')
 
 
@@ -3233,7 +3233,7 @@ KITCHEN_COUNTER = [
     (('run', 'W', d.KIT_SST_S), '4'),             # over the SS work table
     (('run', 'N', 56 - d.N_X0), '6'),                   # W1 counter, W end
     (('run', 'N', PIER_RECEPT_X - d.N_X0), '2'),        # W1 counter, E end (18" poured pier)
-    (('part', 'P-KIT-S', 100, 'L'), '4'),     # over the 60 x 30 table, laundry wall
+    (('part', 'P-KIT-S', 100, 'L'), '4'),     # behind the shelving, laundry wall
     (('part', 'P-KIT-S', 140, 'L'), '6'),
 ]
 # office: two circuits, each on the laundry wall (P-OFF-N) and on the S wall
@@ -3559,8 +3559,8 @@ def write_electrical(m: Model, doc, sheet_of):
         ('KITCHEN COUNTERS', [
             'Six counter-level GFCI receptacles on three 20 A circuits (K-A 2, K-B 4, '
             'K-C 6; two each, neighbours on different circuits): by the sink, over the '
-            'corner table, both ends of the W1 counter (window between), two over the '
-            'laundry-wall table. NEC 210.11(C)(1), 210.52(C).']),
+            'corner table, both ends of the W1 counter (window between), two behind '
+            'the shelving on the laundry wall. NEC 210.11(C)(1), 210.52(C).']),
         ('OFFICE + BEDROOM', [
             'Office: circuits 28 + 30, one of each on the laundry wall and on the S '
             'wall (boxes set in the block). No light fixture: $f switches half of 30 '
@@ -3892,12 +3892,12 @@ def write_alarms_data(m: Model, doc, sheet_of):
     callout(v, along(ds['pts'], 0.05)[0], (268, -10),
             f'U/G DATA {DATA_CONDUIT} PVC\nfrom the residence, 12" E\nof the water; pull tape in',
             C_DATA, 'end')
-    callout(v, along(ds['office'], 0.45)[0], (150, 210),
+    callout(v, along(ds['office'], 0.45)[0], (172, 210),
             'J2-J3 cable: up P-HB-E, W in the\nhalf bath LED cove (strip m), down\n'
             'P-HALL-E, W in the office wall\nover the door header', C_DATA, 'middle')
     callout(v, add(ds['j3'][0], ds['j3'][1], 4), (60, 34),
             'J3 office data, 16" AFF,\n1\'-0" from the W wall', C_DATA, 'middle')
-    callout(v, add(ds['j5'][0], ds['j5'][1], 4), (236, 214),
+    callout(v, add(ds['j5'][0], ds['j5'][1], 4), (256, 214),
             'J5: living cove, behind its\npanel, 35" AFF (A-401)', C_DATA, 'middle')
     lab = {'P-LV-BR': ('BEDROOM S: high on the\nliving wall, >= 36" from\nthe head',
                        (326, 238), 'end'),

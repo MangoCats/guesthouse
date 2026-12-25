@@ -734,13 +734,13 @@ KIT_SST_S = (KIT_RANGE_S + RANGE['w'] / 2 + next(p for p in PARTITIONS if p.id =
 SST60 = dict(SST, w=60.0, name='Regency 600TSSB2460S, 60" x 24" work table',
              url='https://www.webstaurantstore.com/regency-spec-line-24-x-60-14-gauge-stainless-steel-'
                  'commercial-work-table-with-4-backsplash-and-undershelf/600TSSB2460S.html')
-# Third (Dec 25, owner): Regency 600TSSB3060S, same series, 60 x 30, on the kitchen's S wall,
-# centred between the D4 and D5 rough openings (3-3/32" to each).  Leg centres 4-1/8" from the
-# front and back (its sheet)
-SST30 = dict(SST, w=60.0, d=30.0, legs=(3.25, 4.125), name='Regency 600TSSB3060S, 60" x 30" work table',
-             url='https://www.webstaurantstore.com/regency-spec-line-30-x-60-14-gauge-stainless-steel-'
-                 'commercial-work-table-with-4-backsplash-and-undershelf/600TSSB3060S.html')
-KIT_SST30_S = (LAUNDRY_DOOR[1] + HB_DOOR[0]) / 2         # P-KIT-S s (centre)
+# Kitchen S wall (Dec 25, owner): chrome wire shelving, 5 shelves, 18 x 60 x 96 high (owner's
+# size; the maker's page was not readable), centred between the D4 and D5 rough openings
+# (3-3/32" to each).  Post diameter, shelf thickness and levels assumed (posts at the corners)
+SHELF = dict(kind='shelving', w=60.0, d=18.0, h=96.0, post=1.0, shelf_t=1.5, z0=6.0, n=5,
+             label='SHELVES', label_x=-4.8, name='chrome wire shelving, 5 shelves, 18" x 60" x 96"',
+             url='https://theshelvingstore.com/products/18d-x-60w-chrome-wire-shelving-w-5-shelves')
+KIT_SHELF_S = (LAUNDRY_DOOR[1] + HB_DOOR[0]) / 2         # P-KIT-S s (centre)
 KIT_SST60_S = next(o.offset + o.width / 2 for o in OPENINGS if o.id == 'W1')      # N run s (centre)
 # Heat pump water heater (Dec 24 (79), owner; branch HPWH): GE GeoSpring 50, from
 # GE's sheet (6/25): 24" dia. x 68-1/4"; 7" clear at the sides and behind; GE's page
@@ -836,7 +836,7 @@ FIXTURES = [
     dict(kind='counter', at=('run', 'W', KIT_DW_S), w=KIT_CTR_W, d=KIT_CTR_D),
     dict(SST, at=('run', 'W', KIT_SST_S)),
     dict(SST60, at=('run', 'N', KIT_SST60_S)),                              # under W1
-    dict(SST30, at=('part', 'P-KIT-S', KIT_SST30_S, 'L')),                  # between D4 and D5
+    dict(SHELF, at=('part', 'P-KIT-S', KIT_SHELF_S, 'L')),                  # between D4 and D5
     dict(FRIDGE, at=('run', 'W', KIT_REF_S)),
     dict(kind='dw', at=('run', 'W', KIT_DW_S), w=24, d=24, label='DW'),     # under the counter
     dict(KSINK, at=('run', 'W', KIT_SINK_S)),                               # bowl under W3-K

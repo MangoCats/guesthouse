@@ -306,6 +306,16 @@ def draw_fixture(v: Svg, m: Model, fx):
             for y in (ly, d - ly):
                 circle(x, y, fx['leg'] / 2, sw=0.5)
         label(fx.get('label'), y=d / 2 + 3)          # clear of the receptacle
+    elif k == 'shelving':             # open wire shelves: posts, wires, label between the receptacles
+        P(rect(-hw, 0, hw, d), sw=0.8)
+        for y in (1.5, d - 1.5):
+            Ln([(-hw, y), (hw, y)], sw=0.3)
+        r = fx['post'] / 2
+        for x in (-hw + r, hw - r):
+            for y in (r, d - r):
+                circle(x, y, r, sw=0.6)
+        v.text(L(fx['label_x'], 12.5), fx['label'], size=FIX_TEXT * 0.9, fill='#333',
+               dy=FIX_TEXT * 0.32)
     elif k == 'ref':                  # case, door, handle; the door's swing dashed
         y0, y1, s_ = fx['gap'], fx['gap'] + fx['case_d'], -1 if fx['hinge'] == 'left' else 1
         P(rect(-hw, y0, hw, y1))
@@ -702,8 +712,8 @@ HB_SINK_LINK = 'open the sink page'
 REF_LINK = 'open the refrigerator page'
 RANGE_LINK = 'open the range page'
 SST_LINK = '24 x 24 page'
-SST60_LINK = '60 x 24 page (under W1)'
-SST30_LINK = '60 x 30 page (S wall)'
+SST60_LINK = '60 x 24 page'
+SHELF_LINK = '18 x 60 page'
 KSINK_LINK = 'open the kitchen sink page'
 WH_LINK = 'open the water heater page'
 FIXTURE_LINES = ('Kitchen: '
@@ -718,9 +728,10 @@ FIXTURE_LINES = ('Kitchen: '
                  f'LG LRDCS2603S, hinged left: {REF_LINK}. '
                  f'IKEA \u00d6RMINGE 24" induction: {RANGE_LINK}. '
                  f'Advance Tabco FS-1-1818-24R: {KSINK_LINK}. '
-                 f'Regency tables: {SST_LINK}, {SST60_LINK}, {SST30_LINK}. '
+                 f'Regency tables: {SST_LINK}, {SST60_LINK}. '
+                 f'Shelves: {SHELF_LINK}. '
                  f'GE GeoSpring 50: {WH_LINK}. '
-                 'The drawn ones link too.',
+                 'Drawn ones link too.',
                  'Bed head on the living wall, clear of the door swing.')
 
 
