@@ -2695,7 +2695,7 @@ def write_erv(m: Model, doc, sheet_of):
         ('TERMINATIONS', [
             f'EA hood {fmt_fi(sep)} from the OA hood (>= 10\'-0", M1504.3); >= 3\'-0" '
             'from operable openings and the property line.',
-            'Range hood vent (RANGE-VENT): 6" sleeve in block, straight behind the range, '
+            'Range hood vent (RANGE-VENT): 6" sleeve in block, 1" N of the range centre, '
             f'centre {fmt_fi(m.pen_z(next(o for o in m.openings if o.id == "RANGE-VENT")))} AFF; hood and size TBD.']),
         ('DOORS + ERV', ['Half bath door louvered or with a grille (>= 30 sq in); the '
                          'barn door vents at its edges. ERV (basis of design Panasonic '

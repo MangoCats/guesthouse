@@ -176,7 +176,7 @@ Notes for the cove:
   its own legs (43" to the top of the splash).
 - **Layout** (W wall s, owner 2026-12-24, 1" between): counter over the DW
   16'-0 3/4" to 18'-6 3/4", sink 18'-7 3/4" to 22'-4 3/4" (its centre 2-1/4" N of
-  W3-K's), range 22'-5 3/4" to 24'-5 3/8", table 24'-6 3/4" to 26'-6 3/4". The range vent is straight behind the range.
+  W3-K's), range 22'-5 3/4" to 24'-5 3/8", table 24'-6 3/4" to 26'-6 3/4". The range vent is 1" N of the range's centre.
 - **Rim height:** 37" AFF working height (maker's FS series sheet); 43" to the
   top of the splash. Check both against the window sill.
 

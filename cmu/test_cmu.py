@@ -1583,7 +1583,7 @@ def test_bedroom_width_in_line_with_master_bath_width():
 def test_wall_penetrations_on_elevations():
     """ERV inlet / exhaust in the top course under the tie beam; dryer vent
     in course 2 centred on the dryer; range vent 3'-0" clear of the operable
-    W3-K, straight behind the range, in block (course 15), under the strip;
+    W3-K, 1" N of the range's centre, in block (course 15), under the strip;
     each drawn as a circle labelled with its id on the elevations (Dec 20 review)."""
     import gen_elev as ge
     m = Model(design)
@@ -1606,7 +1606,7 @@ def test_wall_penetrations_on_elevations():
         dx = max(j0 - r1, r0 - j1, 0.0)
         dz = max((o.sill or 0) - z1, z0 - m.frame_head(o), 0.0)
         assert math.hypot(dx, dz) >= 36, (k, dx, dz)
-    assert sum(m.op_s['RANGE-VENT']) / 2 == pytest.approx(fx['range']['at'][2])
+    assert sum(m.op_s['RANGE-VENT']) / 2 == pytest.approx(fx['range']['at'][2] + 1)
     assert m.cmu_top('W', r0) >= m.pen_z(rv) + 4 and m.cmu_top('W', r1) >= m.pen_z(rv) + 4
     import gen_sheets as gs
     a, b, zs = next(r[2:] for r in gs.strip_runs(m) if r[0] == 'KITCHEN W')

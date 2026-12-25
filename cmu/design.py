@@ -356,12 +356,12 @@ OPENINGS = [
     Opening('DRYER-VENT', 'W', 'start', 128 - 3, 6, kind='penetration',
             course=2, note='centred behind the dryer; size TBD', change='new'),
     # range hood vent (owner, Dec 24): straight out behind the range (KIT_RANGE_S,
-    # s 281 9/16), course 15 (112-120" AFF), all in block: 3'-0" (FBC-R M1504.3) from
+    # s 281 9/16) and 1" N of its centre (82), course 15 (112-120" AFF), all in block: 3'-0" (FBC-R M1504.3) from
     # the operable W3-K (s 224-264, head 80").  Hood and size TBD.
-    Opening('RANGE-VENT', 'W', 'start', 281.5625 - 3, 6, kind='penetration',
-            course=15, note='6" sleeve straight behind the range, in block; 3\'-0" '
+    Opening('RANGE-VENT', 'W', 'start', 282.5625 - 3, 6, kind='penetration',
+            course=15, note='6" sleeve behind the range, 1" N of its centre, in block; 3\'-0" '
                             'clear of W3-K; size and hood TBD',
-            change='new; straight behind the range (Dec 24)'),
+            change='new; behind the range (Dec 24)'),
 ]
 
 # --------------------------------------------------------------------------
@@ -634,7 +634,7 @@ TOILET_GAP = 1.0        # both toilets: back of tank to the finish face (12" rou
 # side: clear to the counter (owner).  hinge_gap: clear to the kitchen S wall.  LG's
 # 4-1/4" (handle; 2" without) is for 90 deg only: the handle would touch at about 91.
 # At 6-1/2" it touches at about 95; swing, the angle drawn, leaves 1/2" (81, owner:
-# 91+ deg).  6-1/2" also keeps RANGE-VENT behind the range and 3'-0" from W3-K.
+# 91+ deg).  RANGE-VENT is 1" N of the range's centre, 3'-0" from W3-K.
 # d: wall to the door face, the 2" included.
 FRIDGE = dict(kind='ref', w=32.75, d=35.0, gap=2.0, case_d=29.0, handle=1.875, open_d=62.75,
               h=69.875, case_h=68.625, side=1.0, hinge_gap=6.5, swing=94.0, hinge='left', label='REF',
