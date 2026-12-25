@@ -154,15 +154,15 @@ def _keys(m):
         f'Standing-seam metal roof, {fmt_in(d.ROOF_SEAM)} seams (assumed), 2:12',
         f'Roof panel {fmt_in(d.ROOF_PANEL)}: plywood, EPS core, MgO face down '
         '(thermal barrier: S-201)',
-        'Panel to tie beam: uplift anchors (EOR)',
-        f'Cast-in-place tie beam, {fmt_in(d.TIE_MIN)} minimum; bars (EOR)',
-        f'8" block ({fmt_in(m.t)} actual); reinforced cells grouted, spacing (EOR)',
+        'Panel to tie beam: plate and uplift anchors, S-502 (EOR)',
+        f'Cast-in-place tie beam, {fmt_in(d.TIE_MIN)} minimum; bars S-301, S-302 (EOR)',
+        f'8" block ({fmt_in(m.t)} actual); reinforced cells grouted: S-301, S-302 (EOR)',
         f'{fmt_in(d.STUCCO_T)} stucco on {fmt_in(d.INSUL_T)} rigid foam',
         f'{fmt_in(d.INT_SKIM)} interior skim coat',
         f'Weep screed; foam and stucco stop {FOAM_STOP:g}" above grade',
         'Cement finish on the bare slab edge: keep it visible for termite inspection',
         f'{gs.SLAB_T:g}" slab, polished, one pour with the edge',
-        f'Thickened edge {d.EDGE_W:g}" x {d.EDGE_D:g}", (2) #5, dowels at the grouted cells (EOR)',
+        f'Thickened edge {d.EDGE_W:g}" x {d.EDGE_D:g}", dowels at the grouted cells; steel S-501 (EOR)',
         '10 mil vapor retarder on compacted clean sand']
 
 
@@ -184,7 +184,7 @@ def write_wall_section(m: Model, doc, sheet_of):
             f'{d.EDGE_D - d.FF_GRADE:g}" below grade, on firm clean sand (S-101).']),
         ('FOR THE EOR', [
             'Bars, dowels, grout spacing, uplift anchors and laps are shown to place '
-            'them, not to size them. Wind and soil basis: G-001, S-101.']),
+            'them, not to size them: S-001 to S-502. Wind and soil basis: G-001, S-001.']),
         ('SEE ALSO', ['Foundation S-101; roof panel and bearing S-201; shower recess A-501; '
                       'openings and lintels A-601.'])])
     assert not sh['overflow'], sh['overflow']

@@ -124,7 +124,7 @@ ROOF_STRAIGHT = [('W', 'B'), ('BD', 'S')]
 ROOF_SHARP = True       # eave corners over any curved wall: straight edges
                         # run on to a sharp corner (no rounded eaves)
 # plan run labels moved further out (in) where the roof edge runs close
-RUN_LABEL_SHIFT = {'S': 6, 'BD': 17, 'WN': 10}
+RUN_LABEL_SHIFT = {'S': 6, 'BD': 17, 'WN': 10, 'S2': 12}      # S2: off the CIP corner's label too
 # sharp CIP corner labels: centre this far back from the block run's end (default 26)
 CIP_LABEL_BACK = {'C_A7': 42}       # clear of the notch room name
 
@@ -357,7 +357,7 @@ OPENINGS = [
             label='ERV inlet', note='east end of bedroom closet; size TBD',
             change='new'),
     # exhaust: the first block centre SW of the S2 midpoint at >= 10'-0"
-    # (plan) from ERV-IN, FBC-R M1504.3 (s 120 of 192: 10'-2" from ERV-IN)
+    # (plan) from ERV-IN, FBC-R M1506 (s 120 of 192: 10'-2" from ERV-IN)
     Opening('ERV-OUT', 'S2', 'center', 24 - A6_BLOCK / 2, 6, kind='penetration',
             label='ERV exhaust', note='centred on a block, 2\'-0" SW of the S2 '
                                       'midpoint: >= 10\'-0" from ERV-IN; size TBD',
@@ -373,7 +373,7 @@ OPENINGS = [
     Opening('DRYER-VENT', 'W', 'start', 128 - 3, 6, kind='penetration',
             course=2, note='centred behind the dryer; size TBD', change='new'),
     # range hood vent (owner, Dec 24): straight out behind the range (KIT_RANGE_S,
-    # s 281 9/16) and 1" N of its centre (82), course 15 (112-120" AFF), all in block: 3'-0" (FBC-R M1504.3) from
+    # s 281 9/16) and 1" N of its centre (82), course 15 (112-120" AFF), all in block: 3'-0" (FBC-R M1506) from
     # the operable W3-K (s 224-264, head 80").  Hood and size TBD.
     Opening('RANGE-VENT', 'W', 'start', 282.5625 - 3, 6, kind='penetration',
             course=15, note='6" sleeve behind the range, 1" N of its centre, in block; 3\'-0" '
@@ -482,6 +482,12 @@ WH_E_IN = N_X0 - WALL_T       # inside block face of WR (x)
 WH_JAMB = 1.5                 # 2x6 furring, flat on the block
 WH_PANEL_H = 84.0             # underside of the header
 WH_SPACE = 30.0               # working space, square (M1305.1, FBC-P 502.5)
+# The panel also keeps the heater's fan noise out of the kitchen (owner, Dec 25): two
+# plywood layers with a vinyl sound barrier between, the inner layer a plug inside the
+# opening, gaskets all round, in two pieces for their weight (A-601)
+WH_MLV_T = 0.125              # mass-loaded vinyl, 1 lb/SF
+WH_PANEL_SPLIT = 42.0         # joint between the two pieces, AFF
+WH_FRONT_MIN = 7.0            # GE: air space in front of the heater
 # Partitions butting another partition end on its finish (plywood) face.
 PARTITIONS = [
     Partition('P-OFF-N', [(W_IN, 106.75), (HALL_X - T6 / 2, 106.75)], T6,
@@ -551,6 +557,7 @@ MB_PED_S = 40 + 3 / 16 + 16   # master bath sink: its PEDESTAL's centre along BD
 MB_LAV_S = MB_PED_S - 7.95 + 22 / 2     # the sink's overall centre (MB_SINK: ped, w)
 MB_TURNING_CIRCLE = [
     dict(label='5\'-0" turning circle', d=60.0, room='MASTER BATH',
+         label_dy=(9.0, 4.0),                          # N of the shower's edge line
          tangent=(('run', 'NE'), ('P-MB-N', 2))),      # W block wall, E (diagonal) wall
 ]
 TEMP_CIRCLES = []
@@ -558,6 +565,7 @@ TEMP_CIRCLES = []
 # front lip of the toilet and the front of the sink's bowl (kinds on P-HB-E /
 # P-HALL-E).  note replaces the wall check's words on the plan.
 HB_CLEAR_CIRCLE = [dict(label='3\'-0" circle', d=36.0, between=('P-HB-E', 'P-HALL-E'),
+                        label_dy=(9.0, 4.0),       # over the centre mark, clear of the 7'-6" dimension
                         note='toilet to sink')]
 
 # Extra dimension lines on the rooms view: from a corner of an opening's

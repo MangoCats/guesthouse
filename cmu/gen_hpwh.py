@@ -14,7 +14,7 @@ import gen_cmu
 import gen_furnish as gf
 import gen_sheets as gs
 from cmu_model import Model, fmt_fi
-from titleblock import BLACK, U, body_svg, new_sheet, scale_bar, table_block
+from titleblock import BLACK, U, body_svg, new_sheet, notes_block, scale_bar, table_block
 
 C_IN, C_EX = '#1f6fd1', '#8e5a2b'
 WH_LINK = gf.WH_LINK
@@ -305,7 +305,8 @@ def write_hpwh(m: Model, doc, sheet_of):
             'takes up the space behind: make it removable. ASK GE to accept it.']),
         ('INTAKE (blue)', [
             '10" round rigid, bare. Up off the kit\'s hood, S over the P-WH header, E along the N wall 1" over the '
-            'high windows, open end at NB with a 14 x 14 screened grille. 24" removable section over the '
+            'high windows, open end at NB, 14 x 14 screened grille set low and S to clear the wall and ceiling. '
+            '24" removable section over the '
             'hood for filter cleaning.']),
         ('EXHAUST (brown)', [
             'Rear outlet to a shallow fabricated boot (a round 10" elbow does not fit), 18 x 5 riser, then 12 x 8 (equal '
@@ -315,15 +316,14 @@ def write_hpwh(m: Model, doc, sheet_of):
             'Slot removable for cleaning.']),
         ('WATER LINES', [
             f'Inside the cove, stacked on the room side of the duct (P-101). Hot and recirc R-6: 1" foam, '
-            f'{gs.fin(d.WATER_OD["H"])} and {gs.fin(d.WATER_OD["R"])} outside; cold 1/2" foam. No fittings in the cove '
-            'but the kitchen tees; make its front removable there.',
-            'Kitchen H + C come down in a chase beside the exhaust drop.']),
+            f'{gs.fin(d.WATER_OD["H"])} and {gs.fin(d.WATER_OD["R"])} outside; cold 1/2" foam.',
+            'No fittings in the cove but the kitchen tees; make its front removable there. Kitchen H + C come '
+            'down in a chase beside the exhaust drop.']),
         ('DUCT LIMIT', [
             f'GE: at most {q["max_ft"]:g} ft of equivalent 10" rigid duct, both ducts together (8": 68 ft). '
             f'Estimate {tot:.0f} ft. GE publishes no airflow or fitting losses: HVAC contractor to verify.']),
         ('OPEN', [
-            'Heights of the hood and the rear outlet are scaled from GE\'s drawings. Condensate drain, pan drain and T&P '
-            'discharge are not routed yet.'])])
+            'Heights of the hood and the rear outlet are scaled from GE\'s drawings. Drains: P-102.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     g = 8 * U
     # row 1: plan crop (1:36), W wall (1:24)
@@ -356,8 +356,15 @@ def write_hpwh(m: Model, doc, sheet_of):
     gs.place_det(sh, _west(m, r), fitz.Rect(x_split + g, dr.y0 + g, dr.x1 - g, dr.y0 + h1 + 30 * U),
                  'W WALL, FROM THE KITCHEN', '1:24 on ANSI C. N at right; the alcove is cut open.', align='top')
     y2 = dr.y0 + h1 + 36 * U
-    gs.place_det(sh, _north(m, r), fitz.Rect(dr.x0 + g, y2, dr.x0 + 6.4 * 72, dr.y1 - g),
-                 'N WALL, FROM THE KITCHEN', '1:36 on ANSI C. The roof is cut at the wall.', align='top')
+    pr = gs.place_det(sh, _north(m, r), fitz.Rect(dr.x0 + g, y2, dr.x0 + 6.4 * 72, dr.y1 - g),
+                      'N WALL, FROM THE KITCHEN', '1:36 on ANSI C. The roof is cut at the wall.', align='top')
+    left = notes_block(pen, fitz.Rect(pr.x0, pr.y1 + 40 * U, dr.x0 + 6.05 * 72, dr.y1 - 4 * U), [('SOUND', [
+        'The long ducts stir the air of the kitchen / living room and keep the fan noise in the alcove.',
+        'Panel: two layers, gaskets all round (A-601). Over its header: plywood on both sides, mineral wool between; '
+        'seal round every duct and pipe, none touching the framing.',
+        'Flexible collar, 10" long at most, at the hood and at the boot. Rubber pads under the heater.',
+        'The 24" removable section: 1" lined, 10" inside, 12" outside. No lining in the exhaust: cold, can get wet.'])])
+    assert not left, left
     gs.place_det(sh, _section(m, r), fitz.Rect(dr.x0 + 7.05 * 72, y2, dr.x0 + 11.25 * 72, dr.y1 - g),
                  'SECTION AT THE REFRIGERATOR', '1:12 on ANSI C, looking N', align='top')
     _w, th = table_block(pen, dr.x0 + 11.4 * 72, y2 + 10 * U, '10" DUCT, EQUIVALENT FT (EST.)', ('PART', 'FT'),

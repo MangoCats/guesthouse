@@ -96,9 +96,9 @@ meeting rail weakens them.
 - **Weight and handling:** laminated impact IG at this size runs about
   250–300 lb with the frame. Set it with a glass lifter or three people.
 - **Glass:** laminated outer lite (large-missile), low-e, tempered or heat-
-  strengthened per the approval. Safety glazing applies anyway because the
-  sill is under 18" above the floor and the lite is over 9 SF (R308.4.3);
-  laminated glass qualifies.
+  strengthened per the approval. The sill is 24" above the floor now, so the rule
+  for large lites within 18" of it (R308.4.3) no longer asks for safety glazing;
+  laminated glass qualifies in any case.
 - **Lead time and cost:** a single big fixed lite is usually cheaper than a
   mulled casement / fixed / casement unit. Replacement after damage means
   one large lite.
@@ -168,7 +168,7 @@ casements at W3-OW and W3-MB. The legend explains the marks.
   **3'-2 3/8"** (owner, 2026-12-20 (7); first drawn centred, 2'-7 1/16" each
   side).
 - **Scales:** elevation 1:18, key plan 1:36, a 10' scale bar for each.
-- **Above the door:** the head-to-beam transom is 7 5/16".
+- **Above the door:** the head-to-beam transom is 9 1/16" (with the pavers).
 - **Frame:** posts scribed to the angled BD face, a 2'-0" kick rail and kick
   panel, and screen transom.
 - **Permit:** this is a potential future addition, outside the permit scope.

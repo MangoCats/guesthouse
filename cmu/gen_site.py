@@ -251,8 +251,8 @@ SEPTIC_REDUCTIONS = (('conv.', 0.0), ('ATU 25%', 0.25),
 
 SEPTIC_NOTES = [
     ('OSTDS ZONE NOTES', [
-        '1. OSTDS zone only: tank and drainfield by others (DOH-Duval, 62-6) '
-        'after the soil and water table evaluation; design in flux, '
+        '1. NOT SETTLED until an independent certified evaluation of soil and '
+        'water table. Tank and drainfield by others (DOH-Duval, 62-6), '
         'high-capacity chambers likely. 200 gpd (62-6.008). Confirm no JEA sewer.',
         '2. Zone: 5\' min. inside both property lines and from the building '
         '(62-6.005), W of the W wall line, S of the SW corner: ZONE SF for the '

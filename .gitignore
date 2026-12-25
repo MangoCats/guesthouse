@@ -9,3 +9,8 @@ adu.egg-info/
 .git_describe
 nul
 cmu/out/*.blend
+# CMU plan review working papers (kept local)
+cmu/REVIEW.md
+cmu/REVIEW-CALCS.md
+cmu/ROADMAP.md
+cmu/RECEPTACLES.md

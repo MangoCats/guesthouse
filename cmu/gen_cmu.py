@@ -155,11 +155,15 @@ def arc_pts(m: Model, aid, n, k=None):
 
 
 def offset_outline(m: Model, n):
+    """The outline n in from the exterior block face, closed.  The joint between a wall
+    and its poured corner leg is left out (it is on a straight line): deeper in than
+    about 9" the short legs would run backwards there."""
     pts = []
     for e in m.chain:
         if isinstance(e, Line):
             s0, s1 = m.face_s(e.id, n)
-            pts += [m.pt(e.id, s0, n), m.pt(e.id, s1, n)]
+            (k0, *_), (k1, *_) = m.ends[e.id]
+            pts += [m.pt(e.id, s, n) for s, k in ((s0, k0), (s1, k1)) if k not in ('cip', 'join')]
         elif isinstance(e, Arc):
             pts += arc_pts(m, e.id, n)
     return pts
@@ -924,10 +928,10 @@ def dim_line(v: Svg, p, q, off, txt, size=16, col=C_FTG, ext=True):
         v.pline([(c[0] - k * (u[0] - u[1]), c[1] - k * (u[1] + u[0])),
                  (c[0] + k * (u[0] - u[1]), c[1] + k * (u[1] + u[0]))],
                 stroke=col, sw=0.9)
-    h = math.degrees(math.atan2(u[1], u[0]))
-    nrm = (-u[1], u[0])                         # left of a -> b
-    mid = ((a[0] + b[0]) / 2 + nrm[0] * 3, (a[1] + b[1]) / 2 + nrm[1] * 3)
-    v.text(mid, txt, size=size, fill=col, rot=upright(h), weight='bold', dy=-2)
+    rot = upright(math.degrees(math.atan2(u[1], u[0])))               # clockwise
+    up = (math.sin(math.radians(rot)), math.cos(math.radians(rot)))   # the text's own up
+    mid = ((a[0] + b[0]) / 2 + up[0] * 3, (a[1] + b[1]) / 2 + up[1] * 3)
+    v.text(mid, txt, size=size, fill=col, rot=rot, weight='bold', dy=-2)
 
 
 def footing_extents(m: Model):
@@ -1001,7 +1005,7 @@ def draw_bearing_footing(v: Svg, m: Model, label: bool = True):
         u = ((d[0] - c[0]) / L, (d[1] - c[1]) / L)
         nrm = (-u[1], u[0])
         v.text(add(add(c, u, L * 0.55), nrm, w / 2 + 9),
-               f'BEARING-WALL FOOTING {w:g}" x {design.BEARING_FTG_D:g}" (thickened slab)',
+               f'BEARING FOOTING: {w:g}" wide, {design.BEARING_FTG_D:g}" below the slab',
                size=12, fill=C_FTG, weight='bold',
                rot=upright(math.degrees(math.atan2(u[1], u[0]))))
 
@@ -1575,10 +1579,11 @@ def draw_temp_circles(v: Svg, m: Model, size: float = 9, circles=None):
         v.add(f'<g stroke="{C_TEMP}" stroke-width="0.8"><line x1="{cx - 5:.2f}" '
               f'y1="{cy:.2f}" x2="{cx + 5:.2f}" y2="{cy:.2f}"/><line x1="{cx:.2f}" '
               f'y1="{cy - 5:.2f}" x2="{cx:.2f}" y2="{cy + 5:.2f}"/></g>')
-        v.text((c[0], c[1] - 6), label, size=size, fill=C_TEMP, weight='bold',
+        t0, t1 = spec.get('label_dy', (-6, -11))
+        v.text((c[0], c[1] + t0), label, size=size, fill=C_TEMP, weight='bold',
                halo=True)
         ov = circle_overlap(m, c, r)
-        v.text((c[0], c[1] - 11), spec.get('note') or
+        v.text((c[0], c[1] + t1), spec.get('note') or
                (f'runs {fmt_fi(ov)} into a wall' if ov else 'clear of all walls'), size=size * 0.9, fill=C_TEMP, halo=True)
 
 

@@ -66,6 +66,13 @@ _FONTS = {   # name: (Windows font file, built-in fallback)
 }
 
 DRAWN_BY = 'Claude Opus 5.5'     # DRAWN credit on every sheet
+
+
+def source(end='First pass, not for construction.'):
+    """The line at the foot of the notes (FILE names the script).  Only the rough floor
+    plan came from the architect's drawings (unsigned, unsealed: G-001 note 1), so no
+    sheet cites them as its source."""
+    return f'Generated from cmu/design.py. {end}'
 PLAN_K = 72 / 36                 # plan sheets at 1:36: page pt per real inch
 PLAN_SCALE = '1:36 on ANSI C'
 DEFAULTS = dict(
@@ -336,6 +343,9 @@ def notes_block(pen, rect, sections, size=MIN_PT, cols=1, gap=12.0, out=None):
     u = pen.u
     sz = size * u                                  # page points
     lead = sz * 1.22
+
+    def more(h, begun):                            # heading of a section's tail
+        return f'{h} (cont.)' if h and begun and not h.endswith('(cont.)') else h
     cw = (rect.width - gap * u * (cols - 1)) / cols
     col, y = 0, rect.y0
 
@@ -371,13 +381,15 @@ def notes_block(pen, rect, sections, size=MIN_PT, cols=1, gap=12.0, out=None):
         x = rect.x0 + col * (cw + gap * u)
         if head:
             y += sz + 2 * u
+            if pen.width(head, 'tbb', (size + 1) * u) > cw:
+                head = head.replace(' (cont.)', '')
             pen.text((x, y), head, size + 1, 'tbb')
             y += 3 * u
         for j, p in enumerate(paras):
             if not isinstance(p, str):             # ('table', cols, rows)
                 th = (len(p[2]) + 1) * sz * 1.5
                 if not room(th):
-                    return [(head, list(paras[j:]))] + list(sections[i + 1:])
+                    return [(more(head, j), list(paras[j:]))] + list(sections[i + 1:])
                 x = rect.x0 + col * (cw + gap * u)
                 table_block(pen, x, y + 2 * u, None, p[1], p[2], size)
                 y += th + 6 * u
@@ -386,12 +398,12 @@ def notes_block(pen, rect, sections, size=MIN_PT, cols=1, gap=12.0, out=None):
             # short paragraphs (<= 4 lines) stay whole; longer ones may split
             # after their first 2 lines
             if not room(lead * (len(lines) if len(lines) <= 4 else 2)):
-                return [(head, list(paras[j:]))] + list(sections[i + 1:])
+                return [(more(head, j), list(paras[j:]))] + list(sections[i + 1:])
             x = rect.x0 + col * (cw + gap * u)
             for k, ln in enumerate(lines):
                 if not room(lead):              # the rest of this paragraph goes on
                     rest = [' '.join(lines[k:])] + list(paras[j + 1:])
-                    return [(head, rest)] + list(sections[i + 1:])
+                    return [(more(head, True), rest)] + list(sections[i + 1:])
                 x = rect.x0 + col * (cw + gap * u)
                 y += lead
                 pen.text((x, y), ln, size)
@@ -531,7 +543,7 @@ def write_template(path):
     sh = new_sheet(doc, dict(
         sheet_title='SHEET TITLE', sheet_sub='subtitle / view', sheet_no='X-000',
         sheet_of='1 OF 1', date='YYYY-MM-DD', drawn='initials', checked='initials',
-        file='cmu/gen_*.py', source='Source: IFP 11.29.2026 + changeNotes.',
+        file='cmu/gen_*.py', source=source(),
         revisions=[('A', 'YYYY-MM-DD', 'Description of the revision')]),
         notes=[('LEGEND', ['Legend, key and notes for the drawing go here, 8 pt '
                            'minimum printed on 11x17.']),
@@ -622,8 +634,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
         sheet_no=sheet_no, sheet_of=sheet_of, date=datetime.date.today().isoformat(),
         scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu/titleblock.py',
-        source='Source: IFP 11.29.2026 A100 / A200 + changeNotes. Generated from '
-               'cmu/design.py.',
+        source=source(),
         revisions=[('A', datetime.date.today().isoformat(), 'Standard 11x17 sheet'),
                    ('B', datetime.date.today().isoformat(), 'ANSI C sheet')]),
         notes=[
@@ -639,7 +650,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
                            'Door openings and positions: A-104. Pavers: C-101, A-301.',
                            'Block: 8" module, actual 7-5/8" x 7-5/8" x 15-5/8" units '
                            'with 3/8" joints; block-jambed masonry openings are '
-                           'nominal + 3/8" (cmu_report.md).']),
+                           'nominal + 3/8".']),
                        'ANSI C sheet; prints on 11x17 at 64.7%: use the scale bar.',
                        'Text under 8 pt printed on 11x17 is set to 8 pt.'])])
     assert not sh['overflow'], (sheet_no, sh['overflow'])
@@ -720,7 +731,7 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
         sheet_title='MASONRY PLAN: COURSE 2', sheet_sub='Block layout, course 2',
         sheet_no='A-102', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu/titleblock.py',
-        source='Source: IFP 11.29.2026 A100 / A200 + changeNotes.',
+        source=source(),
         revisions=[('A', today, 'ANSI C sheet')]),
         notes=[
             ('LEGEND', legend),
@@ -729,7 +740,7 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
                 f'(reversed at {", ".join(c.id for c in design.CHAIN if getattr(c, "flip", False))}). '
                 'Wall labels give each run\'s block count.',
                 'Head joints 3/8" on the 8" module throughout; S and NT keep their '
-                'nominal block counts, every joint exactly 3/8" (cmu_report.md). '
+                'nominal block counts, every joint exactly 3/8". '
                 'Foundation: S-101.']),
             ('NOTES', ['Plan north is sheet up, not true north.',
                        'ANSI C sheet; prints on 11x17 at 64.7%: use the scale bar.'])])
@@ -797,7 +808,7 @@ def _layout_marks(v, rows):
               f'fill="#fff" stroke="#c00" stroke-width="1"/>')
         off = 22 if kid.startswith('C_') else 16
         v.text((q[0] + dr[0] * off, q[1] + dr[1] * off), k, size=9, fill='#c00',
-               weight='bold', dy=3)
+               weight='bold', dy=3, halo=True)
     v.deco_from = len(v.out)
     v.out += tail
 
@@ -810,65 +821,67 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     import design
     import gen_cmu
     from cmu_model import fmt_in
+    import gen_sheets as gs
     v = _course2_body(m, footing=True)
     rows = layout_points(m)
+    tail = v.out[v.deco_from:]                    # under the K-numbers: the shower recess
+    del v.out[v.deco_from:]
+    rec = _shower_recess(v, m)
+    v.deco_from = len(v.out)
+    v.out += tail
     _layout_marks(v, rows)
-    import gen_sheets as gs
     tail = v.out[v.deco_from:]                    # the MB sink drain, for the EOR
     del v.out[v.deco_from:]
-    gs.callout(v, gs.eor_mark(v, m, 1.0), (268, 50), 'EOR TO APPROVE:\nsink drain at the\n'
-               'slab edge (P-102)', gs.C_EOR)
+    gs.callout(v, gs.eor_mark(v, m, 1.0), (187, 28), 'KO2, EOR TO\nAPPROVE: sink\ndrain at the slab\n'
+               'edge (S-102)', gs.C_EOR, 'end')
     inv = gs.dwv_facts(m)['inv_out']              # the 3" building drain, S wall
     gs.callout(v, (gs.DWV_MAIN_X, design.EDGE_W / 2), (34, 66),
-               f'EOR TO APPROVE: 3" drain\n~{inv:.0f}" below FF, through the\n{design.EDGE_D:g}" edge: '
-               'deepen it here', gs.C_EOR)
+               f'KO1, EOR TO APPROVE:\n3" drain ~{inv:.0f}" below FF,\nthrough the {design.EDGE_D:g}" edge:\n'
+               'deepen it here (S-501)', gs.C_EOR)
+    gw = gs.shower_facts(m)['grate'][0]
+    gs.callout(v, rec['label'], (292, 140), 'SHOWER RECESS (A-501): top of slab\n'
+               f'{fmt_in(gs.TOP_T)}" below the bath floor at the slanted\nline, up to {gs.fin(gs.TOP_T + gw)} at the '
+               f'trench;\n{gs.SLAB_T:g}" thick under it too. Trench and trap\npit: permanent forms'.replace('""', '"'),
+               C_REC)
+    gs.callout(v, rec['step'], (318, 84), f'BATH FLOOR: {fmt_in(gs.MB_STEP)} below FF\nfrom this door on, one pour',
+               C_REC)
     v.deco_from = len(v.out)
     v.out += tail
     x0, y0, x1, y1 = gen_cmu.footing_extents(m)
-    legend = [f'{nm}: {desc}' for nm, desc in _base_legend(m) + [
-        ('dashed', f'inside face of the thickened slab edge, {fmt_in(design.EDGE_W)} in from the '
-         'exterior block face (its outside face)'),
-        ('grey band', 'bearing-wall thickened slab'),
-        ('faint', 'partitions (reference)')]]
+    legend = [
+        'Grey: full block. Light blue: half block. Tan: poured concrete. Pink: foam. Dark grey: stucco.',
+        f'Dashed: thickened edge, {fmt_in(design.EDGE_W)} in from the outside block face; band under the '
+        'bearing walls.',
+        'Faint: partitions. Blue: shower recess.']
     today = datetime.date.today().isoformat()
     sh = new_sheet(doc, dict(
         sheet_title='FOUNDATION PLAN', sheet_sub='Monolithic slab, thickened edge',
         sheet_no='S-101', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu/titleblock.py',
-        source='Source: IFP S100 notes + changeNotes. First pass for the EOR.',
+        source=source('First pass for the EOR.'),
         revisions=[('A', today, 'ANSI C sheet (from A-102)')]),
         notes=[
             ('LEGEND', legend),
             ('MONOLITHIC SLAB', [
                 f'{gs.SLAB_T:g}" slab and a continuous {design.EDGE_W:g}" wide x '
                 f'{design.EDGE_D:g}" deep thickened edge in one pour, under the CMU and '
-                'the CIP corners, every return and the doors.',
+                'the CIP corners, every return and the doors. Steel: S-102, S-501.',
                 f'Outside to outside: {gen_cmu.fmt_fi(x1 - x0)} E-W, '
-                f'{gen_cmu.fmt_fi(y1 - y0)} N-S. FF {design.FF_GRADE:g}" above grade. 1,500 psf presumptive. '
-                'Dowels, bars: EOR.']),
+                f'{gen_cmu.fmt_fi(y1 - y0)} N-S. FF {design.FF_GRADE:g}" above grade.',
+                'S2 (K9-K11) is parallel to the S property line (C-101).']),
             ('BEARING WALLS', [
-                'P-KIT-S + P-LV-BR: LOAD-BEARING (roof mid-span), one line W wall '
-                'to E wall.',
-                f'Thickened slab {design.BEARING_FTG_W:g}" wide x {design.BEARING_FTG_D:g}" '
-                'below the slab, 2-#5 cont., #5 L-bars into the slab edge; '
-                '2x6 @ 16", double top plate, PT sill; headers (2-2x10 min.) at '
-                'the laundry, half bath and bedroom doors. EOR to confirm.']),
+                'P-KIT-S + P-LV-BR: LOAD-BEARING (roof mid-span), W wall to E wall.',
+                f'Thickened slab {design.BEARING_FTG_W:g}" wide, {design.BEARING_FTG_D:g}" '
+                f'below the slab ({fmt_in(design.BEARING_FTG_D + gs.SLAB_T)} in all). 2x6 @ 16", double top plate, '
+                'PT sill, (2) 2x10 headers at the three doors.']),
             ('SLEEVES', [
-                'Under / through the slab edge, before the pour: water 1" (S2, bath / closet wall), '
-                'data 1-1/2" 12" E of it, feeder at P-LV-BR / E, 3" drain 2\'-0" E of '
-                'the SW corner. EOR TO APPROVE: MB sink drain '
-                '1-1/2" through the slab edge at BD, up inside the pedestal (P-102).',
-                'Sleeves 2 sizes up, sealed; none through the thickened slab but the '
-                'feeder sweep (EOR).']),
-            ('LAYOUT', [
-                'E / N from K19 (office SW block corner), north up; K9-K11 (S2) // '
-                'the S property line (C-101). First pass: the EOR confirms sizes, '
-                'reinforcing, connections and seals.']),
+                'All pipes and conduits at the edge and the bearing footing: S-102, KO1 to KO9. '
+                'Sleeve two pipe sizes up there, both ends sealed. Risers through the slab: thin sleeve '
+                '(0.010" at most), clamped (R318.2).']),
             ('EOR TO CONFIRM', [
-                'Bearing, eccentric wall, uplift, flood elevation. Wet-season water '
-                '21" provisional, 12" or less possible: borings govern.',
-                'If this slab is not structurally sound, the EOR may propose '
+                'Everything structural: S-001. If this slab is not structurally sound, the EOR may propose '
                 'another foundation.'])])
+    assert not sh['overflow'], sh['overflow']
     import gen_sheets as gs
     d = sh['draw']
     pen = sh['pen']
@@ -878,7 +891,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     body = [(k, fmt(q[0]), fmt(q[1]), note) for k, _, q, note, _ in rows]
     half = (len(body) + 1) // 2
     cols = ('PT', 'E', 'N', 'ANGLE')
-    w1, h1 = table_block(pen, tx, ty, 'BUILDING LAYOUT: EXTERIOR BLOCK FACE',
+    w1, h1 = table_block(pen, tx, ty, 'BUILDING LAYOUT: OUTSIDE BLOCK FACE, FROM K19',
                          cols, body[:half])
     w2, h2 = table_block(pen, tx + w1 + 10 * U, ty, ' ', cols, body[half:])
     assert tx + w1 + 10 * U + w2 < d.x1 - 372 * U - 6 * U, 'layout table too wide'
@@ -886,10 +899,43 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     ny = ty + max(h1, h2)
     pr = _place_plan_centred(sh, v, PLAN_K / gen_cmu.S,
                              rect=fitz.Rect(d.x0 + g, ny + 3 * U, d.x1 - g, d.y1 - 22 * U))
-    gs.overflow_box(sh['pen'], sh, fitz.Rect(d.x1 - 372 * U, d.y0 + 8 * U,
-                                             d.x1 - 8 * U, ny), cols=3)
+    pen.text((d.x1 - 372 * U, d.y0 + 18 * U), 'TERMITE TREATMENT (FBC-R R318)', 9, 'tbb')
+    rest = notes_block(pen, fitz.Rect(d.x1 - 372 * U, d.y0 + 21 * U, d.x1 - 6 * U, ny + 2 * U),
+                       [(None, TERMITE)], cols=3, gap=9.0)
+    assert not rest, rest
     _slab_edge_detail(sh, pr)
     return doc
+
+
+C_REC = '#1f6fd1'                                  # the shower recess on S-101
+TERMITE = [
+    'Soil treatment by a licensed pest control firm under the whole slab and in the trenches: after digging '
+    'and compaction, before the vapor retarder. Soil moved or rained on later: treat it again.',
+    'No stakes or chair legs through the retarder.',
+    'Trench, trap pit, other box-outs: permanent plastic or metal forms, so nobody digs there later.',
+    'After final grading: a barrier down the outside of the edge; also the soil under the pavers.',
+    'No foam within 6" of the soil. Certificate to the building department.',
+    'Or a bait system: contract signed before the pour.']
+
+
+def _shower_recess(v, m):
+    """S-101: the shower recess in the slab (dashed, tinted), its trench and trap pit,
+    and the step in the floor at the barn door.  Returns the callout points."""
+    import gen_sheets as gs
+    f = gs.shower_facts(m)
+    v.poly(f['ring'], fill=C_REC, stroke='none', extra='fill-opacity="0.13"')
+    v.poly(f['ring'], stroke=C_REC, sw=1.4, extra='stroke-dasharray="5 3"')
+    x0, y0, x1, y1 = f['trench']
+    v.poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], stroke=C_REC, sw=1.0)
+    tx = gs.shower_outlet()[0]                     # the trap below the outlet, boxed 12" x 12"
+    v.poly([(tx - 6, f['yF'] - 12), (tx + 6, f['yF'] - 12), (tx + 6, f['yF']), (tx - 6, f['yF'])],
+           stroke=C_REC, sw=1.0)
+    A, _B, u = f['leg2']
+    p, q = ((A[0] + u[0] * s, A[1] + u[1] * s) for s in f['door'])
+    v.pline([p, q], stroke=C_REC, sw=2.6)
+    a, b = f['ring'][-2], f['ring'][-1]
+    return dict(label=(a[0] + (b[0] - a[0]) * 0.35, a[1] + (b[1] - a[1]) * 0.35),
+                step=((p[0] + q[0]) / 2, (p[1] + q[1]) / 2))
 
 
 def _slab_edge_detail(sh, pr):
@@ -921,17 +967,25 @@ def _slab_edge_detail(sh, pr):
     det.rect(-design.INSUL_T - design.STUCCO_T, foam, -design.INSUL_T, 9, fill='#777', sw=0.6)
     det.line([(t / 2, 9), (t / 2, -dp + 4), (t / 2 + 6, -dp + 4)], stroke='#c0392b', sw=2.0)
     for x in (3.5, w - 3.5):
-        det.poly([(x + 0.45 * math.cos(math.pi * i / 6), -dp + 3.4 + 0.45 * math.sin(math.pi * i / 6))
-                  for i in range(12)], fill='#c0392b', stroke='#c0392b')
-    det.dim((0, -dp), (w, -dp), (0, -4.5), fmt_in(w))
+        for zc in (-dp + 3.4, -2.5):
+            det.poly([(x + 0.45 * math.cos(math.pi * i / 6), zc + 0.45 * math.sin(math.pi * i / 6))
+                      for i in range(12)], fill='#c0392b', stroke='#c0392b')
+    det.line([(2.0, -13), (2.0, -1.5), (xe, -1.5)], stroke='#c0392b', sw=1.2)
+    dots = [(x, -st - 1.3) for x in range(int(w) + 2, int(xe), 2)]       # treated soil
+    dots += [(w + 1.3, z) for z in range(int(-st) - 3, int(-dp), -2)] + [(x, -dp - 1.3) for x in range(0, int(w) + 2, 2)]
+    dots += [(-1.3, z) for z in range(int(zg) - 1, int(-dp), -2)]
+    for x, z in dots:
+        det.poly([(x + 0.32 * math.cos(math.pi * i / 4), z + 0.32 * math.sin(math.pi * i / 4)) for i in range(8)],
+                 fill='#8a5a00', stroke='none')
+    det.dim((0, -dp), (w, -dp), (0, -5.4), fmt_in(w))
     det.dim((xe, -dp), (xe, 0), (3.5, 0), fmt_in(dp))
     det.dim((-9, -dp), (-9, zg), (-2.5, 0), fmt_in(dp - ff))
     det.dim((-9, zg), (-9, 0), (-2.5, 0), fmt_in(ff))
     keys = [((x2 + 9, -st / 2), (x2 + 9, 4), f'{fmt_in(st)} slab, one pour with the edge'),
-            ((w - 3.5, -dp + 3.4), (w - 2, -dp + 9), '(2) #5 continuous, bottom (EOR)'),
-            ((t / 2, -5), (t / 2 + 6, -7), 'dowels to the grouted cells (EOR)'),
+            ((w - 3.5, -dp + 3.4), (w - 2, -dp + 9), 'bars, dowels: S-501 (EOR)'),
             ((x2 + 7, -st - 0.4), (x2 + 9, -st - 5), '10 mil vapor retarder'),
-            ((-1, foam), (-5, foam + 6), 'foam + stucco stop 6" above grade')]
+            ((-1, foam), (-5, foam + 6), 'foam + stucco stop 6" above grade'),
+            ((-1.3, zg - 7), (-5.5, zg - 5), 'dots: soil treated against termites')]
     for i, (p, q, _t) in enumerate(keys):
         det.line([p, q], stroke='#333', sw=0.6)
         det.poly([(q[0] + 1.9 * math.cos(math.pi * j / 8), q[1] + 1.9 * math.sin(math.pi * j / 8))
@@ -956,12 +1010,13 @@ def _slab_edge_detail(sh, pr):
             'Proof-roll; refill with clean sand in 8" lifts, 95% modified Proctor, tested.',
             f'Edge {fmt_in(dp - ff)} below grade, on firm clean sand; check the trench '
             'for roots before the pour. Inside face vertical: form it if the sand '
-            'will not stand.'])])
+            'will not stand.',
+            'Wet-season water: 21" down, maybe 12". Borings govern.'])])
     assert not rest, rest
 
 
 # where they go, page points from the placed plan's top left: x, y, w, h
-EDGE_BOX = (113, 241, 405, 225)
+EDGE_BOX = (113, 236, 405, 231)
 PREP_BOX = (786, 60, 254, 230)
 
 
@@ -1017,7 +1072,13 @@ def roof_spans(m):
                 yy = _ray_y(ring, x, y, up)
                 if yy is not None:
                     out[side].append((side, x, y, yy, abs(yy - y)))
-    return [max(out['N'], key=lambda r: r[4]), max(out['S'], key=lambda r: r[4])]
+    # the first of the longest, 5" along it where that is as long: its dimension
+    # line then stands clear of the wall and its text of the first panel joint
+    best = []
+    for q in (out['N'], out['S']):
+        r = max(q, key=lambda r: r[4])
+        best.append(next((t for t in q if t[1] >= r[1] + 5 and t[4] > r[4] - 1e-6), r))
+    return best
 
 
 def notch_beam(m):
@@ -1031,12 +1092,14 @@ def notch_beam(m):
 def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     """Append S-201, roof framing: the SIP roof panels on the three bearing
     lines (N block wall + tie beam, the interior 2x6 bearing line, the S
-    block walls + tie beam), the longest clear spans, the planned aluminum
-    beam over the notch, and the panel specification.  Structural first pass
-    for the EOR."""
+    block walls + tie beam), their joints and blank lengths, the longest clear
+    spans, the two concrete beams and the panel specification.  Structural
+    first pass for the EOR."""
     import datetime
     import design as d
     import gen_cmu
+    import gen_sheets as gs
+    import gen_struct as st
     from cmu_model import fmt_fi, fmt_in
     v = gen_cmu.Svg(m)
     gen_cmu.draw_plan_body(v, m, 1, clean=True, rooms=False, roof=False, footing=False,
@@ -1049,16 +1112,31 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     ring = gen_cmu.roof_outline(m)
     v.pline(ring + [ring[0]], stroke='#000', sw=2.2)
     line, nf, sf = bearing_faces(m)
+    for x in st.panel_joints(m):                  # side joints of the panels
+        lo, hi = st.roof_edge_y(m, x)
+        v.pline([(x, lo), (x, hi)], stroke=C_JOINT, sw=1.3, extra='stroke-dasharray="14 4"')
+    v.pline(st.end_joint(m), stroke=C_JOINT, sw=2.0)
     v.pline(line, stroke='#c05a00', sw=6.0, extra='stroke-opacity="0.85"')
+    strips = st.panel_strips(m)
+    for q in strips:                              # strip numbers, outside the high edge
+        x = (q['x0'] + q['x1']) / 2
+        y = st.roof_edge_y(m, x)[1] + (9 if q['x1'] < 300 else 16)
+        v.add(f'<circle cx="{v.X(x):.1f}" cy="{v.Y(y):.1f}" r="{5.6 * gen_cmu.S:.1f}" fill="#fff" '
+              f'stroke="{C_JOINT}" stroke-width="1.2"/>')
+        v.text((x, y), str(q['no']), size=11, fill=C_JOINT, weight='bold', dy=4)
+    for tag, p in gs.dwv_routes(m)['vents'].items():        # plumbing vents, 9" or more off a joint
+        v.add(f'<circle cx="{v.X(p[0]):.1f}" cy="{v.Y(p[1]):.1f}" r="{2.4 * gen_cmu.S:.1f}" fill="#fff" '
+              f'stroke="{gs.C_VNT}" stroke-width="1.8"/>')
+        v.text((p[0] + 4, p[1]), tag, size=10, fill=gs.C_VNT, weight='bold', anchor='start', dy=4, halo=True)
     C = '#1a5e9a'
     (b0, b1) = notch_beam(m)
     nb = gen_cmu.notch_beam(m)
     v.poly(nb['pts'], fill='#dbe7f3', stroke=C, sw=1.6, extra='stroke-dasharray="10 4"')
     v.text(((b0[0] + b1[0]) / 2, nb['y0'] - 12),
            f'CONCRETE BEAM {fmt_in(m.t)} x {fmt_in(d.NOTCH_BEAM['depth'], 2)} (EOR)', size=11,
-           fill=C, weight='bold')
+           fill=C, weight='bold', halo=True)
     v.text(((b0[0] + b1[0]) / 2, nb['y0'] - 22),
-           f'{fmt_fi(nb["clear"])} clear, underside {fmt_fi(nb["z"])} AFF', size=9, fill=C)
+           f'{fmt_fi(nb["clear"])} clear, underside {fmt_fi(nb["z"])} AFF', size=9, fill=C, halo=True)
     eb = gen_cmu.entry_beam(m)
     v.poly([(eb['x0'], eb['y0']), (eb['x1'], eb['y0']), (eb['x1'], eb['y1']), (eb['x0'], eb['y1'])],
            fill='#dbe7f3', stroke=C, sw=1.6, extra='stroke-dasharray="10 4"')
@@ -1067,10 +1145,10 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     for y_, t_, sz, wt in ((eb['y0'] - 8, f'CONCRETE BEAM {fmt_in(m.t)} x {depth} (EOR)', 11, 'bold'),
                            (eb['y0'] - 17, f'{fmt_fi(eb["clear"])} clear, underside '
                                            f'{fmt_fi(eb["z"])} AFF', 9, 'normal')):
-        v.text((xm, y_), t_, size=sz, fill=C, weight=wt)
+        v.text((xm, y_), t_, size=sz, fill=C, weight=wt, halo=True)
     spans = roof_spans(m)
-    for side, x, y0_, y1_, L in spans:
-        gen_cmu.dim_line(v, (x, y0_), (x, y1_), (0, 0),
+    for side, x, y0_, y1_, L in spans:            # drawn N to S: the text then sits E of the line
+        gen_cmu.dim_line(v, (x, max(y0_, y1_)), (x, min(y0_, y1_)), (0, 0),
                          f'{fmt_fi(L)} max. clear span ({side})', size=12, col=C)
     for x, y in ((90, 250), (300, 300), (60, 60), (330, 60)):
         v.pline([(x, y - 30), (x, y + 30)], stroke='#555', sw=1.2)
@@ -1078,11 +1156,11 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
             v.poly([(x, yy), (x - 4, yy + 8 * sg), (x + 4, yy + 8 * sg)], fill='#555',
                    stroke='none')
     for y_, t_ in ((306, 'BEARING: N block wall'), (299, '+ tie beam (high side)')):
-        v.text((105, y_), t_, size=11, fill='#c05a00', weight='bold')   # W of the D1 swing
-    v.text((120, 158), 'BEARING LINE: 2x6 P-KIT-S + P-LV-BR (S-101)', size=11,
-           fill='#c05a00', weight='bold')
+        v.text((105, y_), t_, size=11, fill='#c05a00', weight='bold', halo=True)   # W of the D1 swing
+    v.text((120, 158), 'BEARING LINE: 2x6 P-KIT-S + P-LV-BR; ALL END JOINTS ON IT', size=11,
+           fill='#c05a00', weight='bold', halo=True)
     v.text((20, -36), 'BEARING: S block walls + tie beam (low side)', size=11,
-           fill='#c05a00', weight='bold', anchor='start')
+           fill='#c05a00', weight='bold', anchor='start', halo=True)
     v.deco_from = len(v.out)
     nmax, smax = spans
     panel = [
@@ -1091,36 +1169,52 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
         'CZ2 ceiling U-0.030.',
         f'Panels span plan N-S (2:12 monoslope, high N). Longest clear spans: '
         f'{fmt_fi(nmax[4])} N of the bearing line, {fmt_fi(smax[4])} S of it.',
-        'No published span / spline tables: spans, spline type, fastening and '
-        'deflection by Innova engineering + EOR.']
+        'Two panels in each strip, end to end on the bearing wall, not staggered. Side joints '
+        '4\'-0" apart, double LVL splines. No published span tables: spans, splines, fastening and '
+        'deflection by Innova + EOR.']
     today = datetime.date.today().isoformat()
     sh = new_sheet(doc, dict(
         sheet_title='ROOF FRAMING', sheet_sub='SIP roof panels, bearing lines, spans',
         sheet_no='S-201', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu/titleblock.py',
-        source='Source: Innova SIP data + changeNotes. First pass for the EOR.',
+        source=source('First pass for the EOR.'),
         revisions=[('A', today, 'Spec moved from A-103')]),
         notes=[
             ('ROOF PANEL', panel),
             ('BEARING + BEAM', [
                 'Bearing: N block wall + tie beam; the 2x6 bearing line (S-101); S '
-                'block walls + tie beam. Studs aligned under the splines.',
+                'block walls + tie beam. A stud under each side joint.',
                 f'Notch beam: CIP, {fmt_in(d.NOTCH_BEAM["depth"], 2)} deep at its S face, '
-                'office S wall to the master bath wall; panels bear on it. Bars into '
-                'the tie beams, uplift anchors: EOR.',
+                'office S wall to the master bath wall; panels bear on it.',
                 'Entry beam: CIP tie beam carried on, WR to NB; panels bear on it, '
-                f'{fmt_fi(eb["past"])} past it. Bars, uplift anchors: EOR.']),
+                f'{fmt_fi(eb["past"])} past it. Bars of both: S-502 (EOR).']),
             ('CONNECTIONS', [
-                'Panel-to-tie-beam uplift straps / screws and the ledger at the '
-                'bearing line per Innova + EOR for the ASCE 7-22 C&C pressures '
-                '(G-001 wind data).',
+                'First pass on S-502: plate on the tie beam, strap over the end joints; '
+                'tie-downs on S-102. Sizes by Innova + EOR for the ASCE 7-22 pressures.',
                 'MgO face: no NFPA 275 listing found; add 1/2" gypsum or obtain one '
                 '(FBC-R R316.4).']),
-            ('LEGEND', ['Heavy black: roof edge. Orange: bearing line. Blue dashed: '
-                        'beams. Arrows: panel span.'])])
+            ('LEGEND', ['Heavy black: roof edge. Orange: bearing line. Purple: panel joints, strip '
+                        'numbers. Blue dashed: beams. Green: plumbing vents. Arrows: span.'])])
     assert not sh['overflow'], sh['overflow']
     _place_plan_centred(sh, v, PLAN_K / gen_cmu.S)
+    dr, pen = sh['draw'], sh['pen']
+    up = lambda q: '-' if q is None else fmt_fi(math.ceil(q * 2 - 0.02) / 2) + (' *' if q > PANEL_MAX else '')
+    rows = [(str(q['no']), fmt_fi(round((q['x1'] - q['x0']) * 2) / 2), up(q['n']), up(q['s'])) for q in strips]
+    x = dr.x1 - 196 * U
+    w, h = table_block(pen, x, dr.y0 + 8 * U, 'PANEL BLANKS, ALONG THE SLOPE',
+                       ('STRIP', 'WIDTH', 'N HALF', 'S HALF'), rows)
+    assert x + w <= dr.x1 - 4 * U, ('panel table too wide', x + w, dr.x1)
+    r = fitz.Rect(x, dr.y0 + 12 * U + h, dr.x1 - 8 * U, dr.y0 + 120 * U + h)
+    rest = notes_block(pen, r, [(None, [
+        f'* over {fmt_fi(PANEL_MAX)}: check with Innova (its web page says up to 24\') and the freight company.',
+        'Skewed ends make a blank longer than its edges. Strip 9 has a small N corner piece over the E '
+        'wall.'])])
+    assert not rest, rest
     return doc
+
+
+C_JOINT = '#7d3cb5'
+PANEL_MAX = 240.0                                  # longest panel the owner expects, in.
 
 
 def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
@@ -1150,8 +1244,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
         sheet_title='ROOF PLAN', sheet_sub='CMU ADU, view from above the roof',
         sheet_no='A-103', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu/gen_roof.py',
-        source='Source: IFP 11.29.2026 A300 + changeNotes. Generated from '
-               'cmu/design.py.',
+        source=source(),
         revisions=[('A', today, 'ANSI C sheet')]),
         notes=[
             ('ROOF', [f'{d.ROOF_SLOPE * 12:g}:12 monoslope, down to plan south; '
@@ -1357,38 +1450,42 @@ _OLD = ('cmu_rooms_ansic.pdf', 'cmu_elevations_ansic.pdf',
 
 def write_set(m, path):
     """All ANSI C drawing sheets as pages of one PDF, in sheet order
-    (gen_sheets.SHEETS): G-001 cover, C-101 site plan, S-101 foundation,
-    S-201 roof framing, A-101 rooms plan, A-102 course 2, A-103 roof plan, A-104 door plan,
-    A-201 elevations (all four), A-202..A-205, A-301 wall section, A-401 enlarged baths, A-501
-    shower, A-601 schedule, P-101 water supply, P-102 DWV, P-103 shower piping, M-101 ERV, M-102 mini-split, M-103 water heater ducts,
-    E-101 power, E-102 lighting, E-103 alarms + data; then the reference sheets X-1 (furnished
-    plan), X-2 (stake tape distances), X-3 (notch screen wall) and X-4 (A-101 with the
-    bath clearance circles), outside
-    the n OF N numbering."""
+    (gen_sheets.SHEETS): cover, site plan, structural (S), architectural (A: plans,
+    elevations, section, baths, shower, schedule), plumbing (P), mechanical (M) and
+    electrical (E); then the reference sheets X-1 (furnished plan), X-2 (stake tape
+    distances), X-3 (notch screen wall) and X-4 (A-101 with the bath clearance
+    circles), outside the n OF N numbering."""
     import gen_elev
     import gen_hpwh
+    import gen_section
     import gen_sheets as gs
     import gen_site
-    n = len(gs.SHEETS)
-    of = lambda i: f'{i} OF {n}'
+    import gen_struct as st
+    nos = [no for no, _title in gs.SHEETS]
+    n = len(nos)
+    of = lambda no: f'{nos.index(no) + 1} OF {n}'
+    part = lambda f, k: lambda m, doc, sheet_of: f(m, doc, sheet_of, k)
     doc = fitz.open()
-    sheets = [gs.write_cover(m, doc, of(1)),
-              gen_site.write_site_plan(m, doc, of(2))]
-    write_foundation_sheet(m, doc, of(3))
-    write_roof_framing_sheet(m, doc, of(4))
-    write_rooms_sheet(m, doc, of(5))
-    write_course2_sheet(m, doc, of(6))
-    write_roof_sheet(m, doc, of(7))
-    sheets.append(gs.write_doors(m, doc, of(8)))
-    gen_elev.write_ansic(m, doc, lambda i: of(i + 9))
-    import gen_section
-    for i, w in enumerate((gen_section.write_wall_section, gs.write_grab_bars, gs.write_shower, gs.write_schedule,
-                           gs.write_plumbing, gs.write_dwv, gs.write_shower_piping, gs.write_erv, gs.write_minisplit,
-                           gen_hpwh.write_hpwh, gs.write_electrical, gs.write_lighting,
-                           gs.write_alarms_data)):
-        sheets.append(w(m, doc, of(14 + i)))
-    for sh in sheets:                   # strip notes that did not fit were placed
-        assert not sh['overflow'], sh['overflow']
+    for no, w in (
+            ('G-001', gs.write_cover), ('C-101', gen_site.write_site_plan),
+            ('S-001', st.write_struct_notes), ('S-101', write_foundation_sheet),
+            ('S-102', st.write_slab_steel), ('S-201', write_roof_framing_sheet),
+            ('S-301', part(st.write_wall_steel, 1)), ('S-302', part(st.write_wall_steel, 2)),
+            ('S-501', part(st.write_details, 1)), ('S-502', part(st.write_details, 2)),
+            ('A-101', write_rooms_sheet), ('A-102', write_course2_sheet), ('A-103', write_roof_sheet),
+            ('A-104', gs.write_doors), ('A-201', gen_elev.write_ansic),
+            ('A-301', gen_section.write_wall_section), ('A-401', gs.write_grab_bars),
+            ('A-501', gs.write_shower), ('A-601', gs.write_schedule),
+            ('P-101', gs.write_plumbing), ('P-102', gs.write_dwv), ('P-103', gs.write_shower_piping),
+            ('M-101', gs.write_erv), ('M-102', gs.write_minisplit), ('M-103', gen_hpwh.write_hpwh),
+            ('E-101', gs.write_electrical), ('E-102', gs.write_lighting), ('E-103', gs.write_alarms_data)):
+        if no == 'A-201':                             # five sheets, A-201 to A-205
+            w(m, doc, lambda i: of(nos[nos.index('A-201') + i]))
+            continue
+        assert len(doc) == nos.index(no), (no, len(doc))
+        sh = w(m, doc, of(no))
+        if isinstance(sh, dict):                      # strip notes that did not fit were placed
+            assert not sh['overflow'], (no, sh['overflow'])
     write_furnished_sheet(m, doc, 'Reference')     # not counted in n OF N
     write_tape_sheet(m, doc, 'Reference')
     import gen_notch

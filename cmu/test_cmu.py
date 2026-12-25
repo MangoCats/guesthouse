@@ -1204,7 +1204,7 @@ def test_ne_bump_square_and_sharp_corners():
     # the block ends stay apart at the inside of the pour, as at BD / NE
     assert math.dist(m.pt('B', 88, m.t), m.pt('E', 0, m.t)) > 2.25
     x = {w: m.pt('B', w[2])[0] for w, *_ in gs.MEP_RECEPT if w[:2] == ('run', 'B')}
-    assert list(x.values()) == [pytest.approx(232)]
+    assert list(x.values()) == [pytest.approx(268)]
     old = lambda s: (300.7846 + g['u'][0] * s, 356 + g['u'][1] * s)
     for s, was in ((gs.LS_RISER_S, 134), (gs.ERV_S3_S, 12), (gs.ERV_S3_END_S, 6)):
         assert m.pt('E', s) == pytest.approx(old(was), abs=1e-3)
@@ -1283,9 +1283,11 @@ def test_ansi_c_set(tmp_path):
     norm = lambda s: s.replace('\xa0', ' ').replace('\xad', '-')
     nos = tuple(no for no, _ in gs.SHEETS)
     N = len(nos)
-    assert nos[:13] == ('G-001', 'C-101', 'S-101', 'S-201', 'A-101', 'A-102', 'A-103',
-                        'A-104', 'A-201', 'A-202', 'A-203', 'A-204', 'A-205')
-    assert nos[13:16] == ('A-301', 'A-401', 'A-501')
+    assert nos[:10] == ('G-001', 'C-101', 'S-001', 'S-101', 'S-102', 'S-201', 'S-301', 'S-302',
+                        'S-501', 'S-502')
+    assert nos[10:19] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-201', 'A-202', 'A-203', 'A-204',
+                          'A-205')
+    assert nos[19:22] == ('A-301', 'A-401', 'A-501')
     assert len(doc) == N + len(gs.SUPPLEMENTS)       # + the reference sheets
     assert tb.min_font_pt(doc) >= 8 - 1e-3
     P = {}
@@ -1332,7 +1334,7 @@ def test_ansi_c_set(tmp_path):
     for txt in (west, comp):
         assert 'SOUTHWEST ELEVATION AT NOTCH' in txt and 'BD eave' in txt and 'S2 16' in txt
     assert 'W3-MB' in west and 'OPENINGS SEEN' in west and 'LEGEND' not in west
-    plans = ('S-101', 'S-201', 'A-101', 'A-102', 'A-103', 'M-101', 'M-102', 'E-101', 'E-102')
+    plans = ('S-101', 'S-102', 'S-201', 'A-101', 'A-102', 'A-103', 'M-101', 'M-102', 'E-101', 'E-102')
     for no in plans + ('A-202', 'A-203', 'A-204', 'A-205'):     # standard scales
         assert '1:36 on ANSI C' in T(no), no
     for no in plans + ('A-201', 'A-202', 'A-203', 'A-204', 'A-205', 'X-1', 'X-2'):
@@ -1468,7 +1470,7 @@ def test_a102_course2_footing():
     svg = html.unescape(''.join(v.out[:v.deco_from]))
     assert '14 4 2 4' not in svg                    # roof edge dash-dot
     assert svg.count('stroke-dasharray="8 5"') == 3  # slab edge + bearing footing
-    assert 'BEARING-WALL FOOTING 16" x 12"' in svg
+    assert 'BEARING FOOTING: 16" wide, 12" below the slab' in svg
     for gone in ('KITCHEN', 'BEDROOM', 'ERV', 'D1 entry', 'AFF', "14'-0",
                  '>L1<', '>L4<', 'L7 beam', 'W1 counter', 'ext. shower'):
         assert gone not in svg, gone
@@ -1595,7 +1597,7 @@ def test_wall_penetrations_on_elevations():
     assert m.pen_z(ops['DRYER-VENT']) == 12
     fx = {f['kind']: f for f in design.FIXTURES if f['kind'] in ('dryer', 'range')}
     assert sum(m.op_s['DRYER-VENT']) / 2 == fx['dryer']['at'][2]
-    # range vent (Dec 19): >= 3'-0" (FBC-R M1504.3) from the operable W3-K
+    # range vent (Dec 19): >= 3'-0" (FBC-R M1506) from the operable W3-K
     # (awning), measured RO edge to vent edge
     rv = ops['RANGE-VENT']
     r0, r1 = m.op_s['RANGE-VENT']
@@ -2038,7 +2040,8 @@ def test_dec20_8_s101_layout_table():
     for pg in list(doc)[1:n]:
         t = pg.get_text().replace('\xad', '-')
         assert not re.search(r'\bX-[0-9]', t), pg.number
-    assert 'BUILDING LAYOUT' in doc[2].get_text().replace('\xa0', ' ')
+    s101 = [no for no, _ in gs.SHEETS].index('S-101')
+    assert 'BUILDING LAYOUT' in doc[s101].get_text().replace('\xa0', ' ')
 
 
 def test_dec20_8_electrical_round():
@@ -3004,6 +3007,7 @@ def test_entry_beam():
     import fitz
     import blend_model as bm
     import gen_cmu
+    import gen_sheets as gs
     m = Model(design)
     q = gen_cmu.entry_beam(m)
     assert (q['x0'], q['x1'], q['y1'], q['clear']) == (
@@ -3015,9 +3019,10 @@ def test_entry_beam():
     zs = [p[2] for p in o['verts']]
     assert min(zs) == q['z'] and max(zs) == pytest.approx(m.tie_top((56, q['y1'])))
     doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
-    txt = lambda i: doc[i].get_text().replace('\xa0', ' ').replace('\xad', '-')
-    assert 'CONCRETE BEAM' in txt(3)
-    assert 'ENTRY BEAM' in txt(8) and 'ENTRY BEAM' in txt(9) and 'ENTRY BEAM' not in txt(10)
+    nos = [no for no, _ in gs.SHEETS]
+    txt = lambda no: doc[nos.index(no)].get_text().replace('\xa0', ' ').replace('\xad', '-')
+    assert 'CONCRETE BEAM' in txt('S-201')
+    assert 'ENTRY BEAM' in txt('A-201') and 'ENTRY BEAM' in txt('A-202') and 'ENTRY BEAM' not in txt('A-203')
 
 
 def test_notch_beam():
@@ -3091,8 +3096,10 @@ def test_dec24_monolithic_slab_only():
         pages = [' '.join(pg.get_text().replace('\xa0', ' ').replace('\xad', '-').split())
                  for pg in doc]
         doc.close()
-    assert 'MONOLITHIC SLAB' in pages[2] and 'SITE PREPARATION' in pages[2]
-    assert 'may propose another foundation' in pages[2]
+    import gen_sheets as gs
+    s101 = pages[[no for no, _ in gs.SHEETS].index('S-101')]
+    assert 'MONOLITHIC SLAB' in s101 and 'SITE PREPARATION' in s101
+    assert 'may propose another foundation' in s101
     for t in pages:
         assert not re.search(r'strip footing|perimeter footing|\bstem\b|24" footing', t, re.I), t[:80]
         assert 'ALTERNATE FOR EOR' not in t and 'ALTERNATE: ' not in t
@@ -3148,3 +3155,207 @@ def test_dec24_pavers():
     names = [o['name'] for o in blend_model.build(m).objects]
     assert {'Pavers entry alcove', 'Pavers notch'} <= set(names)
     assert not any(n.startswith('Landing') for n in names)
+
+
+# ------------------------------------------- 25 Dec 2026: structural sheets, plan review fixes
+def _set_text(no):
+    """One sheet of the built set (out/): its text on one line, plain spaces and hyphens."""
+    import fitz
+    import gen_sheets as gs
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
+    nos = [n for n, _ in gs.SHEETS] + [q[0] for q in gs.SUPPLEMENTS]
+    txt = doc[nos.index(no)].get_text()
+    doc.close()
+    return ' '.join(txt.replace('\xa0', ' ').replace('\xad', '-').split())
+
+
+def test_struct_wall_bars():
+    """First-pass wall steel: a bar at every corner, wall end and jamb, then 48" apart
+    at most except across an opening; none in a cell that a hole passes; a dowel for
+    every full-height bar."""
+    import gen_struct as st
+    m = Model(design)
+    assert list(st.RUNS) == [e.id for e in m.chain if getattr(e, 'mat', '') == 'CMU']
+    full_bars = 0
+    for run in st.RUNS:
+        bars = st.wall_bars(m, run)
+        full = sorted({q['s'] for q in bars if not st._covered(m, run, q['s'])})
+        assert (full[0], full[-1]) == st._end_cells(m, run), run
+        ops = [o for o in m.openings if o.run == run and o.kind != 'penetration']
+        for a, b in zip(full, full[1:]):
+            across = [o for o in ops if not o.high and a < sum(m.op_s[o.id]) / 2 < b]
+            assert b - a <= st.BAR_OC + 0.5 or across, (run, a, b)
+        for o in ops:
+            z = (o.sill + o.head) / 2
+            for s in (m.op_s[o.id][0] - 4, m.op_s[o.id][1] + 4):
+                assert any(abs(q['s'] - s) < 0.1 and q['z0'] < z < q['z1'] for q in bars), (o.id, s)
+        for q in bars:
+            assert q['z1'] < m.tie_top(m.pt(run, min(max(q['s'], 0), m.geo[run]['L']), 0))
+            for h in st.wall_holes(m):
+                if h['run'] == run and q['z0'] < h['z'] < q['z1']:
+                    assert abs(h['s'] - q['s']) > h['dia'] / 2 + st.CELL_HALF, (h['what'], q)
+        full_bars += sum(q['n'] for q in bars if q['z0'] < -10)
+    # one dowel each; a shared corner cell counts once, the three poured corners add one
+    square = [e for e in m.chain if isinstance(e, Corner) and e.angle == 90]
+    assert len(square) == 10 and len(st.dowels(m)) == full_bars - len(square) + 3 == 52
+
+
+def test_struct_foundation():
+    """S-102: the slab edge's bars run parallel to the outside face all round; every
+    keep-out is numbered once, foundation first; anchors and tie-downs stay 8" off
+    them; no box or hole overlaps another, or an opening."""
+    import gen_roof
+    import gen_struct as st
+    m = Model(design)
+    for n in st.EDGE_BARS_N:
+        assert abs(gen_roof.poly_area(st.edge_ring(m, n))) == pytest.approx(m.outline_area(n))
+    kos, holes = st.foundation_kos(m), st.wall_holes(m)
+    k1, k2 = st.ko_numbers(m)
+    assert k1 + k2 == [f'KO{i + 1}' for i in range(len(kos) + len(holes))]
+    s102, walls = _set_text('S-102'), _set_text('S-301') + _set_text('S-302')
+    assert all(f'{k} {q["what"]}' in s102 for k, q in zip(k1, kos))
+    assert all(f'{k} {q["what"]}' in walls for k, q in zip(k2, holes))
+    anchors = st.sill_anchors(m)
+    for p, _u, _kind, _pid, _s in anchors:
+        assert min(math.dist(p, q['at']) for q in kos) >= st.ANCHOR_CLEAR - 1e-6
+    bx = st.boxes(m)
+    for i, a in enumerate(bx):
+        hit = lambda s0, s1, z0, z1: (s0 < a['s'] + a['w'] / 2 and s1 > a['s'] - a['w'] / 2
+                                      and z0 < a['z'] + a['h'] / 2 and z1 > a['z'] - a['h'] / 2)
+        for b in bx[i + 1:]:
+            if (a['run'], a['side']) == (b['run'], b['side']):
+                assert not hit(b['s'] - b['w'] / 2, b['s'] + b['w'] / 2,
+                               b['z'] - b['h'] / 2, b['z'] + b['h'] / 2), (a['tag'], b['tag'])
+        for o in m.openings:
+            if o.run == a['run'] and o.kind != 'penetration':
+                assert not hit(*m.op_s[o.id], o.sill, o.head), (a['tag'], o.id)
+        for h in holes:
+            if h['run'] == a['run']:
+                r = h['dia'] / 2
+                assert not hit(h['s'] - r, h['s'] + r, h['z'] - r, h['z'] + r), (a['tag'], h['what'])
+
+
+def test_struct_roof_panels():
+    """S-201: joints 4'-0" apart, no plumbing vent within 9" of one, every end joint on
+    the bearing walls' center; the blanks cover the roof; those over 20' are marked."""
+    import gen_roof
+    import gen_cmu
+    import gen_sheets as gs
+    import gen_struct as st
+    import titleblock as tb
+    m = Model(design)
+    js = st.panel_joints(m)
+    assert all(b - a == 48 for a, b in zip(js, js[1:]))
+    for v, (x, _y) in gs.dwv_facts(m)['routes']['vents'].items():
+        assert min(abs(x - j) for j in js) >= 9, v
+    ej, wall = st.end_joint(m), tb.bearing_faces(m)[0]
+    assert ej[1:-1] == wall[1:-1] and ej[0][1] == wall[0][1]
+    (ax, ay), (bx, by), (cx, cy) = wall[-2], wall[-1], ej[-1]
+    assert (bx - ax) * (cy - ay) == pytest.approx((by - ay) * (cx - ax))       # straight on
+    strips = st.panel_strips(m)
+    area = sum((q['x1'] - q['x0']) * ((q['n'] or 0) + q['s']) for q in strips) / 144
+    roof = abs(gen_roof.poly_area(gen_cmu.roof_outline(m))) * math.sqrt(1 + design.ROOF_SLOPE ** 2) / 144
+    assert roof < area < 1.12 * roof
+    long_ = [q['no'] for q in strips if max(q['n'] or 0, q['s']) > 240]
+    s201 = _set_text('S-201')
+    assert long_ == [7, 8, 9]
+    assert s201[s201.index('PANEL BLANKS'):s201.index("* over 20'-0")].count('" * ') == 3
+    assert max(max(q['n'] or 0, q['s']) for q in strips) < 24 * 12              # Innova's longest
+
+
+def test_struct_sheets_say_first_pass():
+    """Every S sheet with steel says it is a first pass for the EOR; S-001 lists what is
+    open; S-101 shows the shower recess and the termite treatment; C-101 leaves the
+    drainfield to a certified evaluation; no footer names the architect's set or
+    another working paper."""
+    import gen_sheets as gs
+    for no in ('S-102', 'S-301', 'S-302', 'S-501', 'S-502'):
+        assert 'FIRST PASS FOR THE EOR' in _set_text(no), no
+    s001 = _set_text('S-001')
+    assert 'NOT ENGINEERED YET' in s001 and 'nobody has signed, sealed or approved them' in s001
+    s101 = _set_text('S-101')
+    assert 'SHOWER RECESS (A-501)' in s101 and 'BATH FLOOR: 3/8" below FF' in s101
+    assert 'TERMITE TREATMENT (FBC-R R318)' in s101 and 'before the vapor retarder' in s101
+    assert 'NOT SETTLED until an independent certified evaluation' in _set_text('C-101')
+    for no in [n for n, _ in gs.SHEETS]:
+        t = _set_text(no)
+        assert 'changeNotes' not in t and 'cmu_report' not in t and 'Source: IFP' not in t, no
+        assert re_revision(t), no
+
+
+def re_revision(txt):
+    """The revision table has its first row."""
+    import re
+    return re.search(r'REV DATE DESCRIPTION A \d{4}-\d\d-\d\d \S', txt)
+
+
+def test_wh_panel_sound_seal():
+    """P-WH's panel (A-601): two layers with a sound barrier between, gaskets all round,
+    in two pieces; GE's 7" of air still in front of the heater; M-103 says why."""
+    import gen_sheets as gs
+    f = gs.wh_panel_facts()
+    assert f['front'] - f['back'] >= design.WH_FRONT_MIN == 7.0
+    assert f['outer'][0] < f['open'][0] and f['outer'][1] > f['open'][1]        # laps the jambs
+    p = next(q for q in design.PARTITIONS if q.id == 'P-WH')
+    assert 30 < design.WH_PANEL_SPLIT < p.panel_h - 30
+    a601, m103 = _set_text('A-601'), _set_text('M-103')
+    assert 'SOUND SEAL' in a601 and 'gasket' in a601
+    assert 'keep the fan noise in the alcove' in m103 and 'A-601' in m103
+
+
+def test_living_alarm_on_nb():
+    """The living room's smoke alarm is on NB (Dec 25): high side of the ceiling, in the
+    tie beam; 36" from any mini-split head and ERV supply, clear of the open end of the
+    water heater's intake duct."""
+    import gen_sheets as gs
+    import gen_struct as st
+    m = Model(design)
+    spec = next(sp for sp, tag in gs.MEP_ALARMS if tag == 'S/CO')
+    assert spec == ('run', 'NB', gs.LIVING_ALARM_S)
+    (x, y), _n = gs.where(m, spec)
+    r = gs.ALARM_DIA / 2
+    assert m.geo['B']['p0'][1] - y + r <= 36                                    # the ceiling's high side
+    assert gs.living_alarm_to_intake(m) >= 30
+    q = next(b for b in st.boxes(m) if b['tag'] == 'alarm')
+    assert m.cmu_top('NB', q['s']) < q['z'] < m.tie_top(m.pt('NB', q['s'], 0))
+
+
+def test_set_labels_do_not_overlap():
+    """No two different words print over each other on any page of the built set (ink
+    boxes: baseline up 0.70 of the size).  Labels on a slant are not checked."""
+    import fitz
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
+    bad = []
+    for i, page in enumerate(doc):
+        words = set()
+        for b in page.get_text('rawdict')['blocks']:
+            for ln in b.get('lines', ()):
+                dx, dy = ln['dir']
+                if min(abs(dx), abs(dy)) > 0.02:
+                    continue
+                for sp in ln['spans']:
+                    h, cur = 0.70 * sp['size'], None
+                    for ch in sp['chars'] + [None]:
+                        if ch is None or ch['c'].isspace():
+                            if cur:
+                                words.add((cur[0],) + tuple(round(q, 1) for q in cur[1]))
+                            cur = None
+                            continue
+                        (ox, oy), bb = ch['origin'], ch['bbox']
+                        r = ((bb[0], oy - h, bb[2], oy) if abs(dx) > 0.5 else
+                             (ox - h, bb[1], ox, bb[3]) if dy < 0 else (ox, bb[1], ox + h, bb[3]))
+                        cur = [ch['c'], r] if cur is None else [
+                            cur[0] + ch['c'], tuple(map(min, cur[1][:2], r[:2])) +
+                            tuple(map(max, cur[1][2:], r[2:]))]
+        words = sorted(words, key=lambda w: w[1])
+        for a, (ta, x0, y0, x1, y1) in enumerate(words):
+            for tb_, u0, v0, u1, v1 in words[a + 1:]:
+                if u0 >= x1:
+                    break
+                if v0 >= y1 or v1 <= y0 or (ta == tb_ and abs(x0 - u0) < 3 and abs(y0 - v0) < 3):
+                    continue                             # apart, or a label's own halo
+                ink = (min(x1, u1) - u0) * (min(y1, v1) - max(y0, v0))
+                if ink > 0.08 * min((x1 - x0) * (y1 - y0), (u1 - u0) * (v1 - v0)):
+                    bad.append((i + 1, ta, tb_, round(u0), round(v0)))
+    doc.close()
+    assert not bad, sorted(set(bad))[:20]

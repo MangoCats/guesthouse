@@ -11,6 +11,8 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - Sheet renumbering (applied)
 - Permit set without the X sheets (2026-12-20)
 - Review findings addressed (2026-12-20 (12))
+- 2026-12-25: termite treatment on S-101
+- 2026-12-25: section numbers brought to the 9th Edition
 
 ## Wind speed for 11910 Hood Landing Rd (32258)
 *From: Answers to the 2026-12-19 questions*
@@ -40,7 +42,7 @@ relied on. The owner's target is **FF at least 6" above finished grade**
 paved surfaces outside the doors about 4" below FF, sloping away at 1/4"
 per ft. That works if these are met:
 
-- **Termites and foam (FBC-R R318.4).** All of Florida is a "very heavy"
+- **Termites and foam (FBC-R R318.8).** All of Florida is a "very heavy"
   termite area, so the exterior EPS must stop at least 6" above exposed
   earth. With grade 6" or more below FF, the foam and its weep screed can
   stop at floor level everywhere. Below the foam, a cementitious finish
@@ -66,7 +68,10 @@ per ft. That works if these are met:
   - Stucco and foam stop 2" below FF, 2" above the pavers at the back wall:
     just meets R703.7.2.1, no tolerance.
   - Termite inspection: only 2" of slab edge shows above the pavers at the back
-    wall, not 6". Ask the AHJ / termite contractor to accept it.
+    wall, not 6". R318.7 asks for 4" above patios and entries (exception 3), and for
+    masonry walls lets the paving come up to the inside floor where the soil under it
+    is treated (exception 4). S-101 has that soil treated: ask the AHJ and the termite
+    contractor to accept it.
   - Paver size 2 3/8" is assumed; bed, base and product still open.
 - **Flood zone.** Still check the FEMA FIRM panel. If the site is in a
   mapped flood zone, BFE + 1 ft governs over the 8" (R322).
@@ -98,7 +103,7 @@ A-5 details, A-6 schedules. Notes:
   setbacks, the main house and distance between buildings, utilities (water,
   sewer or septic, electric feeder route), driveway and fire access,
   impervious area, flood zone and FIRM panel, grading and drainage arrows.
-- **General notes / design criteria** (G-002): the wind design data FBC
+- **General notes / design criteria** (G-002, still to come): the wind design data FBC
   requires on the drawings (Vult, risk category, exposure, enclosure,
   components-and-cladding pressures), termite protection (R318), and the
   **product approval list** (Florida Product Approval numbers for windows,
@@ -106,7 +111,9 @@ A-5 details, A-6 schedules. Notes:
 - **Structural** (S-001 notes, S-101 foundation plan, S-201 roof framing /
   panel layout with the concrete notch beam, S-501 details: footings,
   bearing wall, lintels, tie beam, vertical reinforcing, uplift
-  connections), sealed.
+  connections), sealed. **First passes of all of them are in the set since
+  2026-12-25** (S-001, S-102, S-301, S-302, S-501, S-502 added, `gen_struct.py`):
+  guesses for the EOR, not engineered, not sealed (notes/structure.md).
 - **Building / wall section**: done as A-301 (2026-12-24, `gen_section.py`): slab, footing, CMU, foam, stucco,
   tie beam, panel connection and overhang in one cut. Plan reviewers expect
   at least one.
@@ -125,8 +132,9 @@ M-102, E-101 / E-102, then the reference sheets.
 
 ## Sheet renumbering (applied)
 *From: Answers to the 2026-12-20 questions*
-The set is now 24 numbered sheets plus four reference sheets (it was 20 + 2
-when this renumbering was applied; P-102, P-103, E-103, X-3 and X-4 came later):
+The set is now 32 numbered sheets plus four reference sheets (it was 20 + 2
+when this renumbering was applied; P-102, P-103, E-103, M-103, A-301, X-3, X-4 and
+six S sheets came later):
 
 | Was | Now |
 |---|---|
@@ -138,9 +146,9 @@ when this renumbering was applied; P-102, P-103, E-103, X-3 and X-4 came later):
 | A-104 / A-105 | **X-1** furnished plan / **X-2** stake tape distances ("Reference", outside n OF N) |
 | (new) | **C-101** site plan |
 
-Order: G-001, C-101, S-101, S-201, A-101, A-102, A-103, A-104, A-201..A-205,
-A-401, A-501, A-601, P-101, P-102, P-103, M-101, M-102, E-101, E-102, E-103, then
-X-1, X-2, X-3, X-4. The S
+Order: G-001, C-101, S-001, S-101, S-102, S-201, S-301, S-302, S-501, S-502,
+A-101, A-102, A-103, A-104, A-201..A-205, A-301, A-401, A-501, A-601, P-101, P-102,
+P-103, M-101, M-102, M-103, E-101, E-102, E-103, then X-1, X-2, X-3, X-4. The S
 sheets are first passes for the EOR to complete and seal.
 
 ## Permit set without the X sheets (2026-12-20)
@@ -154,12 +162,11 @@ will be made for submission / bid. No permit sheet refers to them.
   dimensions alone. X-2's tape table was the only place the outline closed
   in numbers.
 - **S-101 building layout table:** exterior block-face points by their
-  K-numbers (as in `out/cmu_points.csv`), E / N on plan axes from K22, the
-  office SW block corner. Corners carry interior angles, arcs their centre
-  and radius (R 2'-0" at the block face). Tangent points that sit square
-  off an arc centre along a plan axis are left out (K1, K3, K6, K8, K9,
-  K18), as are the CIP leg joints K13 / K15 (the plan notes the 8 3/8"
-  legs). K12-K14 is the S2 face, set parallel to the south property line.
+  K-numbers (as in `out/cmu_points.csv`), E / N on plan axes from K19 (K22 when
+  this was written), the office SW block corner. Corners carry interior angles.
+  The joints between block and poured corners are left out (K6, K8, K10, K12, K13,
+  K15; the plan notes the legs). K9-K11 is the S2 face, set parallel to the south
+  property line.
   Red K marks on the plan locate each listed point.
 - **C-101:** BASE now asks for a current boundary survey showing the
   proposed ADU, as the permit requires. PLACEMENT says a Florida-licensed
@@ -202,5 +209,43 @@ will be made for submission / bid. No permit sheet refers to them.
 - **VERSION:** a build from uncommitted edits shows `+` after the commit id;
   the set is rebuilt after each commit so the issued PDF names its commit.
 - **NOTES / README:** the toilet clearance, the earlier shower plane, the
-  alarm and office head answers, LS-3 (about 47 ft), curved forming (no A6)
+  alarm and office head answers, LS-3 (about 47 ft then, 48 now), curved forming (no A6)
   and the old room / strip values are updated or marked superseded.
+
+## 2026-12-25: termite treatment on S-101
+*From: owner, 2026-12-25*
+**Applied** as a note box on S-101 (FBC-R R318). The method on the sheet is soil treatment
+by a licensed pest control firm. That is a first pick, open to change: it is the ordinary
+method, and it also covers the soil under the pavers. What the crews have to respect:
+- **Order:** dig, compact, treat, then the vapor retarder, then steel and concrete. Soil
+  moved or rained on after treatment is treated again. Nothing may be driven through
+  the retarder.
+- **Box-outs** (shower trench, trap pit): permanent plastic or metal forms, so nobody
+  digs in treated soil later.
+- **Pipes through the slab floor:** thin sleeves, 0.010" at most, clamped (R318.2). The
+  "two sizes up" sleeves are for the slab edge and the footing only.
+- **After final grading:** a barrier down the outside of the edge, and the soil within 1'
+  of the wall under pavers. No foam within 6" of the soil (R318.8). Condensate and
+  roof water end 1' or more from the wall (R318.5).
+- **Paper:** the firm's certificate of compliance goes to the building department.
+- **A bait system instead** needs a signed contract before the pour (R318.1.7).
+- **Sources** (read 2026-12-25; 2023 text, no change listed for 2026):
+  [R318](https://www.charlottecountyfl.gov/core/fileparse.php/363/urlt/termite-protection-florida-building-code-residential.pdf),
+  [Tampa's guide with a sample certificate](https://www.tampa.gov/sites/default/files/document/2024/technical_guide_residential_termite_protection_requirements.pdf),
+  [workshop slides with usual rates](https://www.woodworks.org/wp-content/uploads/presentation_files-OITermite-Prevention-Control_FL-Workshops_May-2019.pdf).
+
+## 2026-12-25: section numbers brought to the 9th Edition
+*From: plan review, 2026-12-25*
+| Subject | Was cited as | Now |
+|---|---|---|
+| Shower and its liner (A-501) | FBC-P 417.4, 417.5.2 | FBC-P 421 |
+| Shower valve (A-501) | FBC-P 424.3 | FBC-P 412 |
+| Common vent (P-102, M-102) | FBC-P 908 | FBC-P 911 |
+| Ventilation rates (M-101) | FBC-R M1505.4.3, M1505.4.4 | FBC-R M1507.3, M1507.4 |
+| Exhaust openings (M-101) | FBC-R M1504.3 | FBC-R M1506 |
+| Smoke alarms near the range (E-103) | 6 ft | 10 ft, 6 ft as an exception (R314.3.1) |
+
+Compared with the contents pages of the new books:
+[Residential](https://shop.iccsafe.org/media/wysiwyg/material/5610L26-TOC.pdf),
+[Plumbing](https://shop.iccsafe.org/media/wysiwyg/material/5621L26-TOC.pdf), and the State's
+[analysis of changes](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/Analysis_Code_Changes/Analysis_of_changes_9th_Edition-2026-FBC-Residential.pdf).

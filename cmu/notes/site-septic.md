@@ -25,7 +25,7 @@ plan used): the whole parcel at 1" = 40' and the ADU at 1" = 10'.
   it.** The building then slides along that line until its nearest stucco
   point is **25.5' from the 275.08' (west) line**, the same offsets as the
   RA plan.
-- The nearest point is then **about 19.1' from the residence corner** (the
+- The nearest point is then **about 18.8' from the residence corner** (the
   RA plan showed 18.6' for the earlier outline).
 - Overall stucco extents and the water (W) and electric (E) entry points
   are marked, along with the ODUs on the E wall.
@@ -46,6 +46,10 @@ slab of 2026-12-24 removed the projecting footing). The septic tank,
 distribution box and drainfield are designed and permitted by others
 (DOH-Duval) after the soil and wet-season water table evaluation. The
 building sewer runs from CO-1 (P-102) to the zone edge.
+- **Not settled (owner, 2026-12-25):** an independent certified evaluation of the soil
+  and the wet-season water table comes first. C-101 says so in note 1. The areas below
+  are for a field in the ground; the water table sections further down expect a raised
+  one, which takes more room.
 - The zone holds the drainfield, its 1.5x unobstructed ground
   (62-6.005(4): contiguous to the drainfield and in addition to the
   setbacks) and the tank. Sand, conventional: 250 / 375 SF, fits;

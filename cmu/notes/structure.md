@@ -1,6 +1,6 @@
 # Structure: block, corners, roof panels
 
-Real 7-5/8" block, the office east wall move, the A6 and A7 corners, Innova roof panels.
+Real 7-5/8" block, the office east wall move, the A6 and A7 corners, Innova roof panels, first-pass steel and keep-out zones.
 
 Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
 
@@ -14,6 +14,9 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - 2026-12-24: A7 also a sharp cast-in-place corner, BD 8'-0"
 - 2026-12-24: notch beam in concrete, not aluminum
 - 2026-12-24: monolithic slab, the only foundation in the set
+- 2026-12-25: first-pass steel and keep-out zones (S-001, S-102, S-301 to S-502)
+- 2026-12-25: roof panel joints on the bearing wall
+- Sources for the S sheets
 
 ## "Real" CMU sizes: corners, openings, wall thickness
 *From: Answers to the 2026-12-19 questions (round 4)*
@@ -107,8 +110,8 @@ every corner-to-corner run is short.
   its nominal block count; its far corner face takes the difference
   (`_layout_piece` / `_bodies` in cmu_model.py). No run has a head-joint
   spread any more.
-- **Stakes:** only K20 (notch NW inside corner) and K21 (office SE corner)
-  move, 3/8" west. Every other corner and the E / S2 closure are unchanged.
+- **Stakes:** only K20 (notch NW inside corner) and K21 (office SE corner),
+  now K17 and K18, move, 3/8" west. Every other corner and the E / S2 closure are unchanged.
 - **Rooms:**
   - The office E-W and laundry E-W go from 10'-0 1/4" to 9'-11 7/8".
   - The laundry / half bath wall (P-HALL-E) follows the office face, so it
@@ -134,8 +137,8 @@ every corner-to-corner run is short.
 - **Other effects:**
   - The roof keeps six eave corners.
   - The ERV exhaust hood keeps its position on the ground.
-  - The W3-MB window and the corner stake (K13, now on the S2 face 8" past
-    the old tangent) are updated.
+  - The W3-MB window and the corner stake (K13 then, K10 now: on the S2 face 8"
+    past the old tangent) are updated.
 
 ## Innova roof panels: are the span and spline data enough?
 *From: Answers to the 2026-12-19 questions*
@@ -150,7 +153,8 @@ or load tables and no spline capacities**. With the bearing walls added, the
 longest clear span (panels running N-S) is **about 17'-7"**, from the
 P-KIT-S / P-LV-BR bearing line to the N wall face over the kitchen and
 living. Spans elsewhere are 14' to 17'. Wind uplift at 130+ mph Vult also
-governs the panel-to-tie-beam connections.
+governs the panel-to-tie-beam connections. **Now (S-201):** 17'-4 3/8" N of the
+bearing line, 16'-8 1/16" S of it.
 
 Options, roughly in order of preference:
 
@@ -279,5 +283,86 @@ sound. Rough numbers for discussion, not engineering.
   soil survey gives 21" typical for Albany soil but 12" for Sapelo, the unit
   mapped at the parcel. At 12" the edge would stand in water in the wet
   season: borings govern, and dig in a dry spell.
-- **Open:** flood elevation, borings, shower recess, sleeves and the master
-  bath sink drain at the edge.
+- **Open:** flood elevation, borings, and the master bath sink drain at the edge.
+  The shower recess is on S-101 and the sleeves on S-102 since 2026-12-25.
+
+## 2026-12-25: first-pass steel and keep-out zones (S-001, S-102, S-301 to S-502)
+*From: owner, 2026-12-25*
+**Drawn as guesses for the EOR to confirm, change or replace** (`gen_struct.py`).
+Nobody has engineered this structure yet. S-001 has the design values, the
+materials, the bar table with an empty column for the EOR, and the open questions.
+- **Wall bars** (`wall_bars`): one #5 in a grouted cell at every corner, wall end
+  and jamb, then 48" apart at most. Never in a cell that a sleeve passes; behind a
+  box only where no other cell will do. The bars follow the openings, sleeves and
+  boxes: move one of those and the sheets move the bars.
+- **Slab edge and tie beam:** four #5 each. #4 L-bars at 24" tie the edge into the
+  TOP of the slab: the wall stands on the outer half of the edge and tries to roll
+  it outward.
+- **Keep-out zones:** KO1 to KO9 in the foundation (S-102), KO10 to KO22 in the walls
+  (S-301, S-302). One list, numbered by the script. Each entry says what the steel
+  does there, or how far the hole should move.
+- **Where it is tight:**
+  - KO1, the 3" drain under the S wall: at 1/4" per ft the edge goes 6" deeper for
+    2'-0". At 1/8" per ft the pipe passes over the bottom bars instead.
+  - KO6, the kitchen drain through the bearing footing (notes/plumbing.md: running
+    it outside the slab instead).
+  - Eight of the thirteen wall holes land on a block web. Moves of 3/4" to 4" fix them.
+  - RW1: two wall bars have to run through its poured panel.
+  - The W1 / D1 pier: three bars, so the boxes in it are 2-1/2" deep at most.
+  - Panel screws need wood: S-502 lets a 1-1/2" treated plate into the tie beam.
+- **Checked, and only roughly:** the pier, the uplift on the bearing wall, the bending
+  of the slab at the edge. The rest is usual practice for one-story reinforced
+  block, not a calculation.
+- **Open:** control joints in the block (W is 30'-8" long, E 28'-0") are on no sheet;
+  how wires reach the boxes in the block; the three poured corners are tight for
+  bars and laps.
+
+## 2026-12-25: roof panel joints on the bearing wall
+*From: owner, 2026-12-25: panels cut to size at the factory, 20' at most; every end
+joint on the bearing wall, not staggered*
+**A normal way to build it. Nothing found against it.** S-201 lists the panels, S-502
+details 2 and 3 draw the joints.
+- **For:**
+  - The SIP design guide says the published diaphragm strengths come from tests with
+    the panel joints aligned in both directions, so a stagger is not needed for that.
+  - Makers ask for the opposite of a mid-span joint: every end joint supported, both
+    ends nailed, sealed and taped. The published reports ask for 1-1/2" of bearing;
+    each end has 2-3/4" here, so the joint may miss the wall's middle by 1-1/4".
+  - Innova describes its own roofs that way at a ridge: panels bear on the beam, with
+    engineered straps and anchors.
+  - Two short panels are easier to ship and set than one of 33' or more. They also pull
+    up less on the bearing wall: a panel running over it lifts it with 1.25 times the
+    load of one span, two panels ending on it with 1.0.
+- **Against, or to watch:**
+  - Each panel spans once. It bends more at mid-span and sags about 2.4 times as much
+    as one that runs on over the wall. One maker (Murus) does not recommend single
+    spans and staggers its seams.
+  - Panel faces may not splice the edge members of the roof diaphragm: steel straps run
+    across the joint (S-502 detail 2).
+  - It is one unbroken joint, about 35' from roof edge to roof edge with one bend: tape on
+    the plate before the panels go down, foam in it, tape over it.
+- **Lengths:** three S halves are over 20': strip 7 (20'-9 1/2"), 8 (21'-7 1/2") and 9
+  (20'-5"). Innova's web page offers up to 24'. Ask Innova and the freight company.
+- **Seen, not drawn:** over the bedroom the bearing wall and S2 are parallel, 30 degrees
+  off the panels. Panels turned square to them would span about 14'-5", have square
+  ends and stay under 20'. But the bath / bedroom wall (barn door) would then have to
+  carry roof, on its own footing.
+
+## Sources for the S sheets
+Read 2026-12-25. They back the starting values; the EOR's own references govern.
+- **Roof panels:** [Innova plywood panel](https://innovapanel.com/plywood-sip-panel/)
+  (4' wide, up to 24' long), [course handout](https://innovapanel.com/wp-content/uploads/2011/07/IEBS0701-W_Handout.pdf)
+  (MgO board up to 10' long, splines), [design article, December 2026](https://innovapanel.com/wp-content/uploads/2026/12/Understanding-the-Structural-Design-Philosophy-of-InnovaPanel-Load-Bearing-SIPs.docx)
+  (panels on a ridge beam, straps).
+- **SIP design and joints:** [SIPA engineering design guide](https://epsbuildings.com/wp-content/uploads/2024/06/SIP-Engineering-Design-Guide-July2019.pdf)
+  (sections 8.3, 8.4.4), [SIPA installation guide, FL28131](https://floridabuilding.org/upload/PR_Instl_Docs/FL28131_R1_II_SIPA%20Structural%20Insulated%20Panel%20Installation%20Guidelines%20v2.pdf),
+  [Insulspan installation guide](https://www.insulspan.com/wp-content/uploads/2019/02/InsulspanInstallationGuide.pdf)
+  (end joints supported), [Murus manual](https://murus.com/wp-content/uploads/2021/10/eps-manual-2-19.pdf)
+  (the opposite view).
+- **Spans, for comparison only:** [FL30056 roof evaluation, 2026 code](https://www.floridabuilding.org/upload/PR_Tech_Docs/FL30056_R4_AE_SIPA060523-71r4%20SIP%20Roof%20Evaluation%20Report.pdf):
+  OSB faces, not MgO. A 10-1/4" panel at 18' carries 36 psf at L/240, at 20' 29 psf;
+  with I-joist splines 51 and 46.
+- **Reinforced block:** [CMHA TEK 05-11](https://www.cmha.org/resource/tek-05-11/) (bars at corners,
+  jambs and wall ends, laps), [TEK 12-04D](https://www.cmha.org/resource/tek-12-04d/) (cover),
+  [FBC-R chapter 6, 2023](https://up.codes/viewer/florida/fl-residential-code-2023/chapter/6/wall-construction)
+  (grout, joint reinforcement, lifts, lintel bearing).

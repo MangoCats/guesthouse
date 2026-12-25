@@ -16,11 +16,12 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - M-102: why the office head moved, and back over the door
 - M-101 / E-102: bedroom E-wall cove
 - Typical head widths (wall-mounted, single zone)
+- 2026-12-25: water heater ducts and the panel's sound seal
 
 ## ERV exhaust location (done)
 *From: Answers to the 2026-12-19 questions*
 ERV-OUT moved to S2 s = 120, the first block-cell centre on S2 that clears
-10'-0" from ERV-IN on E (M1504.3). The plan distance is 10'-2 3/16". It is
+10'-0" from ERV-IN on E (M1506). The plan distance is 10'-2 3/16". It is
 labelled on M-101.
 
 ## Hanging the ERV from the closet roof, access panel hinged at the rear
@@ -50,7 +51,7 @@ Feasible, with these cautions:
 **Decided (2026-12-24, owner):** straight out behind the range, 1" N of
 its centre (82). A 6" sleeve in
 block, W s 279 9/16–285 9/16, course 15 (centre 9'-8" AFF). It is 3 ft from the
-operable W3-K (s 224–264, head 80"), as FBC-R M1504.3 asks, and 1'-0" under
+operable W3-K (s 224–264, head 80"), as FBC-R M1506 asks, and 1'-0" under
 the LED strip and the water lines in the cove. The high window HW4 that used
 to rule this out was dropped the same day. Core it: it takes in the head joint
 at s 280 by 7/16". It has about 1/2" to spare on the 3 ft. Hood, fan and duct size still to be chosen.
@@ -76,7 +77,7 @@ Done on M-102:
   - **Superseded (M-102 line sets, below):** the sleeve leads into the
     **living-side** cove box (strip b), not the bedroom cove; LS-1 / LS-2
     are about 23 / 23 ft.
-  - **LS-3 to the office is about 47 ft** (to the office head centred over
+  - **LS-3 to the office is about 48 ft** (to the office head centred over
     the office door, M-102). That is near the limit of many 9k units (50–65 ft).
     Check the chosen model. An ODU on the S or OE wall would cut it to
     about 15 ft if that becomes an issue.
@@ -103,7 +104,7 @@ power, low-voltage and (if chosen) water.
 - No flare joints in a closed wall: braze, or use a continuous line set.
 - The condensate needs a steady 1/8"–1/4" per ft of fall through every stud.
 - P-LV-BR, the obvious wall, is now the electric service and panel wall too.
-- **LS-3** (office, about 47 ft) would cross both bearing door headers in
+- **LS-3** (office, about 48 ft) would cross both bearing door headers in
   P-KIT-S. That's not practical in the wall.
 
 **Recommended:** keep what M-102 shows:
@@ -143,7 +144,7 @@ insulation, and a leak can't be reached.
   laundry / half bath wall P-HALL-E. It runs down that 4' wall, in its 2x6
   bays or a small chase on the laundry face, then through P-OFF-N to the
   office head, centred over the office door (2026-12-20 (10)).
-- Nothing crosses a ceiling. Lengths are about 23 / 23 / 47 ft.
+- Nothing crosses a ceiling. Lengths are about 23 / 23 / 48 ft.
 
 ## M-101: supply to the living area along the bedroom E wall
 *From: Answers to the 2026-12-20 questions (2)*
@@ -204,3 +205,32 @@ strip **e**, switched with e. See the E-102 cove details.
 | 18k | Fujitsu ASU18RLF / RLXFW | 39-1/4" |
 
 The living and bedroom heads are still drawn 46".
+
+## 2026-12-25: water heater ducts and the panel's sound seal
+*From: owner, 2026-12-25*
+**The 48 ft of duct is there on purpose** (M-103): the long run from the refrigerator to
+NB stirs the air of the kitchen / living room, and it keeps the fan noise in the alcove.
+A louvered panel would lose both. So the panel in P-WH is now a sound seal (A-601,
+`gen_sheets.wh_panel_seal_det`):
+- **Panel:** 1/2" plywood, a 1 lb per SF vinyl sound barrier (1/8"), then a second 1/2"
+  plywood plug that fits inside the opening. Two pieces with a lapped joint 42" up,
+  about 90 lb together. Screwed every 8" to 12", never glued or caulked, so it still
+  comes off with ordinary tools.
+- **Gaps matter more than weight.** Closed-cell gaskets all round, a foam strip in the
+  joint, a bulb gasket on the floor. The plug leaves 7-1/4" to the heater: GE asks for 7".
+- **The other ways out** (M-103, SOUND): plywood both sides and mineral wool over the
+  header, a seal round each duct and pipe, none touching the framing; a short flexible
+  collar at the hood and the boot (10" at most in the model code); rubber pads under the
+  heater; the 24" removable intake section lined. No lining in the exhaust: it is cold
+  and can get wet.
+- **What is left:** sound coming down the ducts themselves, mostly at the slot behind the
+  refrigerator. GE lists the heater "as low as 41 dBA", about a quiet library.
+- **Next step if it is still too loud:** 1" coated liner board on the two side walls of
+  the alcove. That leaves 7-3/8" each side.
+
+**Sources** (read 2026-12-25): GE sheets for the [PH50S10BPY](https://static.pcrichard.com/docs/PH50S10BPY_Specifications-Sheet_02.pdf)
+(sound, clearances) and its sibling [PF50S10FPY](https://static.pcrichard.com/docs/PF50S10FPY_Specifications-Sheet_02.pdf)
+(7" in front as well); [gaskets decide how well a door stops sound](https://www.constructionspecifier.com/effective-sound-control-of-doors/print),
+Construction Specifier; flexible connector limit in the model code text,
+[M1601.2](https://seattle.gov/documents/departments/sdci/codes/seattleresidentialcode/2018srcchapter16.pdf)
+(Seattle's copy; Florida's own wording not checked).

@@ -22,6 +22,8 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - The sloped liner under polished concrete: pros, cons, regulation
 - A-501: shower edge rotated 15 degrees, with the fall square to it
 - Under-slab pipes off the footing (2026-12-20 (27))
+- 2026-12-25: kitchen drain outside the slab?
+- 2026-12-25: hot water with or without a return line
 - History (superseded): P-101: supply lines in the frame walls; A-501: slope the shower floor along the bath / bedroom wall instead of plan north?; A-501: one plane falling along the bath / bedroom wall (2026-12-20); Compared with the previous layout (angled edge, fall due north)
 
 ## P-101: water supply and hot-water recirculation
@@ -219,7 +221,7 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
     serving two bathroom groups (912). This is how the half bath toilet is
     vented; nothing goes in the crowded half bath / bedroom wall (P-HB-E).
   - V3, P-HALL-E: washer standpipe and half bath lav, back to back on one
-    common vent (908).
+    common vent (911; 908 before the 9th Ed.).
 - **AAVs (ASSE 1051, FBC-P 918)** where no frame wall works:
   - Kitchen sink: a roof vent above the kitchen W wall would be within 10'
     of HW1 (operable awning; HW4 until it was dropped) and not 3' above it. AAV-K sits in the sink
@@ -237,8 +239,9 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
   laundry on a wye in the main, clear of the dryer; CO-3 flush floor cleanout
   in the master bath on dry floor in front of the lav (none in the sloped
   shower floor). No two are more than 40 ft apart along the drain.
-- **Indirect waste**: WH pan and T&P 3/4" through the W wall to daylight,
-  6-24" above grade (504.6, 504.7); mini-split condensate as on M-102
+- **Indirect waste**: WH pan drain and WH condensate, 3/4" each, through the W wall
+  to daylight, 6-24" above grade, 12" off the wall (504.7); the T&P ends over the pan
+  (504.6: it serves only that valve and ends in sight, in the same room); mini-split condensate as on M-102
   (office head to the washer box port; living and bedroom heads to the
   air-gap box, then the shower trap primer).
 - **Checks before the pour**: 10 ft head or 5 psi air test (312), sleeves
@@ -401,7 +404,7 @@ soaks through the topping runs on the liner to the drain's weep holes.
 
 **Regulation**
 
-- FBC-P 417.5.2 requires a lined floor under a built-in-place shower (only
+- FBC-P 421 (417.5.2 before the 9th Ed.) requires a lined floor under a built-in-place shower (only
   prefabricated receptors are exempt), with listed liner materials (PVC,
   CPE or a listed liquid membrane), sloped 1/4" per ft to the weep holes,
   and turned up 2" above the finished threshold. A curbless shower has no
@@ -489,6 +492,56 @@ the building cross it, square to it and sleeved (FBC-P 307.5).
   there instead of in the wall box: a vent run back to the wall would be a
   horizontal dry vent below the sink's flood rim. Both drops are now 3"
   clear of the footing.
+
+## 2026-12-25: kitchen drain outside the slab?
+*From: owner's question, 2026-12-25*
+**Feasible. Not drawn: decide it together with the height of the septic inlet.**
+- **Today (P-102):** the 2" line runs 9'-4" under the slab, from the sink base S to the 3"
+  main. It crosses the footing of the bearing wall P-KIT-S, which has to go 6" deeper
+  there (KO6, S-102, S-501).
+- **Outside route:** from the same riser in the sink base, W through the slab edge about
+  12" below the floor, between its top and bottom bars, so the edge stays 22" deep. Then S
+  along the W wall, about 25' at 1/4" per ft, to the building sewer at CO-1.
+- **For it:** nothing through the footing. The kitchen line is the one most likely to clog
+  with grease; outside, it can be reached and replaced without cutting a polished floor.
+- **Against it:**
+  - Little cover: about 3" of soil over the pipe at the sink end, 10" at CO-1. Put pavers
+    or a concrete strip over it.
+  - It works only while the main falls at 1/4" per ft, as drawn. At 1/8" per ft the sewer
+    is 5-1/2" higher, and the kitchen pipe would come out above the ground.
+  - One more sleeve in the slab edge (two pipe sizes up, FBC-P 305.3) and a cleanout at
+    the top end (708).
+  - The trench follows the slab edge: dig it before the last termite treatment there.
+- **Two sets that fit together:**
+  1. Kitchen line outside, main at 1/4" per ft: KO6 goes away, KO1 keeps its deeper edge.
+  2. Kitchen line under the slab, main at 1/8" per ft: KO1 gets easy and the septic inlet
+     comes up 5-1/2"; KO6 keeps its detail.
+
+  If the drainfield evaluation asks for a high tank inlet, the second one wins.
+- **Through the wall instead,** in an open cell just above the floor: also possible (the
+  nearest bars are at s 220 and 268), but about 1'-0" of pipe shows above the ground.
+- AAV-K stays in the sink base either way.
+- **Sources** (read 2026-12-25): FBC-P 2023 [chapter 3](https://up.codes/viewer/florida/fl-plumbing-code-2023/chapter/3/general-regulations)
+  (305.3 sleeves, 307.5 trenches beside footings) and
+  [chapter 7](https://up.codes/viewer/florida/fl-plumbing-code-2023/chapter/7/sanitary-drainage)
+  (704.1 slopes, 708 cleanouts). I found no Florida minimum depth for a sewer.
+
+## 2026-12-25: hot water with or without a return line
+*From: owner's question, 2026-12-25*
+- **No return line needs no pump.** You run the tap until the hot water arrives. The master
+  bath sink is about 62' of 3/4" pipe from the heater: 1.2 gal, close to a minute. The
+  shower is about 49': 0.9 gal, about half a minute.
+- **As drawn (P-101):** a loop of about 92' with its own 1/2" return line and a pump at the
+  heater, started by a button.
+- **A pump without a return line of its own:** it sits under the farthest sink and pushes
+  the cooled water out of the hot line into the COLD line. It stops when hot water arrives.
+  So a return is still there; the cold pipe does the job. It drops one of the three
+  insulated lines from the coves. The cold tap there runs lukewarm for a moment.
+- **Florida allows it.** The energy code lets the return be "a dedicated return pipe or a
+  cold water supply pipe". Either way the pump must start on demand, and the water it
+  sends into the cold pipe may be 104 F at most. Loops that run by gravity are not allowed
+  (FBC-EC R403.5.1.1, R403.5.2, [2023 text](https://up.codes/viewer/florida/fl-energy-conservation-code-2023/chapter/RE_4/re-residential-energy-efficiency)).
+- **Not decided.** P-101 keeps the return line.
 
 ## History (superseded)
 

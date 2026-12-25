@@ -27,6 +27,8 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - 2026-12-24: bedroom B on circuit 27
 - 2026-12-24: P-HALL-E stud bays (M-102); washer receptacle 12 moved
 - Solar battery (ESS) location: outside on S2, the south wall
+- 2026-12-25: living room smoke alarm on NB
+- 2026-12-25: receptacles and switches moved off clashes
 - History (superseded): Office smoke alarm closer to the door?
 
 ## Electric service at the bedroom / living wall and the E wall (E-101)
@@ -222,10 +224,12 @@ of the high side**.
   a frame-wall mount does not meet the sloped-ceiling rule. **Put it on the
   N block wall,** high, near the NE corner, about 14 ft from the bedroom door
   (21 ft max). Use a box cast in the tie beam or cored, or surface raceway.
-  Or use the ceiling within 36" of the N wall.
+  Or use the ceiling within 36" of the N wall. **Since 2026-12-25 on NB**, the short
+  block wall E of the entry door (section at the end).
 - **All locations:**
   - at least 36" from the mini-split heads and supply registers;
-  - photoelectric alarms at least 6 ft from the range (R314.3.3);
+  - photoelectric alarms at least 10 ft from the range (R314.3.1, 9th Ed.; 6 ft only
+    where 10 ft would rule an alarm out);
   - hardwired, interconnected, battery backup (R314).
 
   E-101 shows all three on walls.
@@ -495,6 +499,40 @@ room such as storage; floor framing to be checked.
 Sources: Tesla Energy Library, Powerwall 3 installation manual (clearances, wall bracket
 anchoring, specifications) and system design guide; FBC-R chapter 3, 8th and 9th Ed., from
 search extracts. Check both against the current text before permit.
+
+## 2026-12-25: living room smoke alarm on NB
+*From: owner, 2026-12-25*
+**Moved, no problem found** (`LIVING_ALARM_S`, E-103). On the N wall the water heater's
+intake duct covered it. NB is the short block wall E of the entry door.
+- **Where:** NB s 25, 7" from the high side of the ceiling (limit 36"), top 4" to 12"
+  below it. Its box lands in the tie beam: set it before that pour (S-301).
+- **The rules it meets:** 36" or more from a mini-split head or an ERV supply (NFPA 72
+  29.11.3.4(4)); 10 ft or more from the range (R314.3.1; it is 13'-7" or more).
+- **The intake grille close by:** 31", edge to edge. The code's 36" is about SUPPLY air,
+  which blows smoke away from an alarm. The grille draws air in, slowly: about 4 ft per
+  minute at the alarm if the fan moves 200 cfm (assumed, GE publishes no figure). That
+  pulls room air past the alarm: neutral to slightly helpful.
+- **Watch:** some makers ask for more than the code. First Alert says 3 ft from HVAC
+  vents, Firex says not close to return vents. If the chosen alarm says that, stop the
+  intake duct 6" to 12" farther W: that gives the full 36".
+- **Sources** (read 2026-12-25): [FBC-R R314, 2023 text](https://up.codes/viewer/florida/fl-residential-code-2023/chapter/3/building-planning),
+  [NFPA 72 locations, EC&M](https://ecmweb.com/safety/article/21261271/smoke-alarm-and-carbon-monoxide-detector-location-requirements),
+  [Fine Homebuilding](https://www.finehomebuilding.com/2025/01/17/the-right-spots-for-smoke-alarms),
+  [First Alert](https://firstalertstore.com/store/product-support/where-to-install-smoke-alarms.htm),
+  [Firex manual](https://office.manualsonline.com/manuals/mfg/firex/model_e.html?p=5).
+
+## 2026-12-25: receptacles and switches moved off clashes
+*From: plan review, 2026-12-25*
+- **Living, circuit 16:** the one that stood in the D1 doorway is on NB, s 12; the one on
+  B moved to plan x 268. From the door: 3'-1", then 6'-8", then 11'-4" to the next on E.
+  That closes the 14'-4" gap between B and E (limit 12'-0", NEC 210.52(A)).
+- **W1 / D1 pier:** K-A (x 131.5) and the switch bank (x 140) no longer overlap. Boxes
+  2-1/2" deep at most: the pier's bars pass behind them (S-301).
+- **Outdoor units:** GFCI on their breakers (210.8(F)). The outdoor emergency disconnect
+  (225.41) and a surge protector (225.42) are named on E-101 as still to place.
+- **Still open:** how wire reaches the boxes in the block walls, which boxes land on a
+  web or in front of a bar (tables on S-301 and S-302), and the disconnects drawn behind
+  the outdoor units, where nobody can reach them.
 
 ## History (superseded)
 

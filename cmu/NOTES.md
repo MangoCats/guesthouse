@@ -2,9 +2,12 @@
 
 These notes go with the ANSI C set (`out/cmu_set_ansic.pdf`). Section numbers in
 brackets refer to the FBC-Residential 9th Edition (2026) unless marked
-otherwise. "EOR" means the engineer of record. The IFP 11.29.2026 reference
-set (A0xx, S5xx and the rest) is boilerplate from other jobs. Where it
-disagrees with this folder, this folder governs.
+otherwise. "EOR" means the engineer of record.
+
+**The IFP 11.29.2026 reference set** (A0xx, S5xx and the rest) is mostly copied from
+other projects. Beyond the rough floor plan, nothing in it reflects this design. It is
+not signed, not sealed and not approved by anyone. Take no size, note or detail from it.
+Where it disagrees with this folder, this folder governs.
 
 ## Topic files
 
@@ -12,12 +15,12 @@ The notes are split by topic. Read this index first, then the one topic file a q
 
 | File | Covers |
 |---|---|
-| [notes/code-permit.md](notes/code-permit.md) | Code editions, wind, floor height and flood, sheet set order and numbering, the permit set without the X sheets, review findings. |
+| [notes/code-permit.md](notes/code-permit.md) | Code editions, wind, floor height and flood, sheet set order and numbering, the permit set without the X sheets, review findings, termite treatment. |
 | [notes/site-septic.md](notes/site-septic.md) | C-101 placement, the OSTDS zone, water table, alternatives, tanks and setbacks. |
-| [notes/structure.md](notes/structure.md) | Real 7-5/8" block, the office east wall move, the A6 corner, Innova roof panels. |
+| [notes/structure.md](notes/structure.md) | Real 7-5/8" block, the office east wall move, the A6 corner, Innova roof panels, first-pass steel and keep-out zones, roof panel joints. |
 | [notes/envelope.md](notes/envelope.md) | Direct-mounted windows and foam/stucco, bucks vs direct mounting, the N high wall, window types, the notch screen wall. |
-| [notes/plumbing.md](notes/plumbing.md) | Water service, supply and recirculation routing, kitchen sink, drain/waste/vent, condensate, curbless shower, step-down, sloped liner. |
-| [notes/mechanical.md](notes/mechanical.md) | ERV location and hanging, range hood, mini-split systems, line sets, ODU and head sizes, supply routing, coves. |
+| [notes/plumbing.md](notes/plumbing.md) | Water service, supply and recirculation routing, kitchen sink, drain/waste/vent, kitchen drain outside the slab, condensate, curbless shower, step-down, sloped liner. |
+| [notes/mechanical.md](notes/mechanical.md) | ERV location and hanging, range hood, mini-split systems, line sets, ODU and head sizes, supply routing, coves, water heater ducts and sound seal. |
 | [notes/electrical.md](notes/electrical.md) | Service and disconnect, receptacles and circuits, switches, lighting strips, smoke/CO alarms, data line and P-HB-E, solar battery location. |
 | [notes/interiors.md](notes/interiors.md) | Master bath toilet, king bed, W1 mahogany counter, half bath door, interior wall moves. |
 | [notes/trees.md](notes/trees.md) | Trees near the ADU: species, trunk size (dbh) and field tape distances to the property lines and the stakes. |
@@ -64,8 +67,8 @@ left on this branch.**
   new inside corner.
 - Stake points are K1-K19: K5 is the square corner, K7 the sharp one; the old K11-K21
   are now K9-K19.
-- **Open:** living receptacles on B and E are 14'-4" apart along the wall (14'-2"
-  before); NEC 210.52(A) allows 12'-0". One more is needed between them.
+- **Closed 2026-12-25:** the living receptacles on B and E were 14'-4" apart, NEC 210.52(A)
+  allows 12'-0". They are 11'-4" apart now (notes/electrical.md).
 
 ### Entry beam; WN and B 8" north tried and reverted (branch HPWH only)
 2026-12-24 (74) moved WN and B 8" N to y 376; **(78) moved them back to y 368**, so the
@@ -92,8 +95,8 @@ commit 0f55bb6. It gave the alcove 8" more depth.
 
 ### GE 50 water heater and its ducts (branch HPWH only)
 2026-12-24 (79). M-103, `gen_hpwh.py`, `design.WH` / `WH_DUCT`. GE Profile GeoSpring
-PH50S10BPY, 24" x 68-1/4", centred in the alcove: 8-1/8" each side, 7-5/8" behind (GE: 7"),
-its front 31" from the range (80). **GE's page says this model is no longer made**:
+PH50S10BPY, 24" x 68-1/4", centred in the alcove: 8-3/8" each side, 7-7/8" behind (GE: 7"),
+its front 35-1/8" from the range (81). **GE's page says this model is no longer made**:
 confirm stock or pick its replacement before anything is built around it.
 - **Intake:** 10" round, up off GE's hood, over the P-WH header, E along the N wall, 1"
   over the high windows and 1/2" under the ceiling, open end at NB (x 200).
@@ -107,15 +110,19 @@ confirm stock or pick its replacement before anything is built around it.
   GE gives no airflow or fitting losses. HVAC contractor to verify.
 - Strip a sits on the cove's front edge and stops 12" short of P-WH, the water
   lines lie on the cove behind it. Wrap the exhaust: the air is cold.
+- **Purpose of the long run** (owner, 2026-12-25): it stirs the air of the kitchen / living
+  room and keeps the noise in the alcove. The P-WH panel is now a sound seal: two layers,
+  gaskets, two pieces (A-601, M-103, notes/mechanical.md).
 - **Open:** GE to accept the boot in the 7" rear clearance; hood and rear outlet heights
-  (scaled from GE's drawings); condensate drain, pan drain and T&P discharge; the T-2
+  (scaled from GE's drawings); the T-2
   transfer grille is 4" from the S end of the drop: set it clear; the wall behind the
   refrigerator may sweat in humid weather.
 
 ### Water heater access
 The water heater is reached through a removable panel in the wall between
-the WH enclosure and the kitchen (P-WH). The panel is the plywood skin,
-screwed (not glued) to the framing. Ordinary tools take it off. This is
+the WH enclosure and the kitchen (P-WH). The panel is plywood (since 2026-12-25 two
+layers with a sound barrier between, in two pieces of about 45 lb), screwed, not glued
+or caulked, to the framing. Ordinary tools take it off. This is
 acceptable under M1305.1 because the panel is not "permanent construction".
 
 That section also asks for three things, and the kitchen makes all three tight:
@@ -147,9 +154,9 @@ the maker's FAQ says), 4" backsplash, undershelf. The range stops at y 293.375. 
 out, then unscrew the panel. The table is movable furniture, not permanent construction. The inspector may want to see that it is
 not fastened down.
 
-Also route the T&P discharge and a drain pan (P2801.6) out of the bulb. A
-heat-pump water heater needs a large air volume or ducting. A resistance
-heater does not.
+The drain pan and the condensate line drain outdoors through the W wall; the T&P ends
+over the pan (P-102). A heat-pump water heater needs a large air volume or ducting. A
+resistance heater does not.
 
 ### Recessed door lintels: to be decided
 D1 (L4) and D2 (L8) use lintels with a 2-1/2" recess over the rough opening.
@@ -201,9 +208,17 @@ liner in a pre-sloped slab recess, polished to match. Plan for it:
 - slab protection through construction;
 - no curing compound that blocks the densifier.
 
+### Decided 2026-12-25 (after the plan review)
+- **Roof panels** come cut to size from the factory, 20' long at most, and all end joints
+  sit on the bearing wall, not staggered (S-201, S-502, notes/structure.md).
+- **Structural sheets** with best guesses and keep-out zones for the EOR (S-001 to S-502).
+- **Drainfield:** nothing is settled until an independent certified evaluation (C-101).
+- **Living room smoke alarm** on the short NB wall (E-103, notes/electrical.md).
+- **Shower recess and termite treatment** are on the foundation plan (S-101).
+
 ### Finished floor height
-The finished floor (FF) is **at least 6" above the adjacent finished
-grade** (revised from 5"–7"). Concrete pavers
+The finished floor (FF) is **8" above the adjacent finished
+grade** (owner, 2026-12-24; before that "at least 6""). Concrete pavers
 fill the entry alcove (D1) and the notch (D2): 4" below FF at the back wall,
 falling N and S at 1/4" per ft to 1' past the roof edge (owner, 2026-12-24;
 `design.PAVER_*`, notes/code-permit.md). IFP S100 note 7 (16"–24") does not
@@ -213,12 +228,15 @@ apply. Details are in the answer further down.
 
 ## Open items (for the EOR / architect)
 
-Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
+Updated 2026-12-25. Grouped by trade; each item names the sheet that carries it.
 
 **Structure and envelope**
+- **Every bar, size and anchor on the S sheets is a guess** until the EOR confirms it.
+  S-001 lists the open questions, S-102, S-301 and S-302 the keep-out zones.
+- Control joints in the block walls and in the slab: on no sheet yet.
 - Vult, exposure, debris region; window and door DPs (A-601). W1 OXXO impact
   approval at its size; W2-LV fixed-lite approval at the DP.
-- Innova roof engineering: spans, splines, uplift.
+- Innova roof engineering: spans, splines, uplift, and the three panels over 20' (S-201).
 - Notch beam (S-201, X-3): CIP, 7-5/8" x 12" at its S face; EOR to size bars,
   uplift anchors and the ties into the tie beams. Its BD end bears about 5" from
   the W3-MB north jamb.
@@ -226,10 +244,10 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   gypsum or obtain one (S-201, FBC-R R316.4).
 - Bearing-wall thickened slab and headers (S-101); monolithic slab edge per the
   EOR and geotech (presumptive 1,500 psf; wet-season water table by borings).
-  The 3" building drain crosses the bottom of the edge at the S wall: deepen it
-  there (EOR). The feeder conduit sweep at the panel is
-  the only crossing S-101 allows beside the P-LV-BR thickened footing: EOR to
-  accept it (S-101, E-101).
+  Nine pipes and conduits touch the edge or the bearing footing (S-102, KO1 to KO9). The
+  3" building drain crosses the bottom of the edge at the S wall: deepen it there, or
+  run it at 1/8" per ft (EOR, plumber). The kitchen drain crosses the bearing footing:
+  detail 5 on S-501, or outside the slab (notes/plumbing.md).
 - P-LV-BR framed opening for the 5" SA at the E wall (header, EOR); line
   sets inboard of the duct at that corner (M-101).
 - Recessed lintels: precast or cast in place. Curved-wall forming. (Both
@@ -337,7 +355,7 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   bay, and the LS-3 / Cat 6 bores passing V3.
 
 **Mechanical**
-- Manual J / S for the three mini-splits; check LS-3 (~47 ft) against the
+- Manual J / S for the three mini-splits; check LS-3 (~48 ft) against the
   maker's maximum length (M-102).
 - ERV: basis of design Panasonic FV-11ES1 (M-101); confirm or substitute,
   and balance at commissioning.
@@ -358,10 +376,14 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   the south wall (S2), between the E corner and the ERV exhaust; not in the water heater
   alcove. Reserve the wall and a conduit to the panel before the slab pour; COJ to confirm
   the setback, EOR the anchorage (notes/electrical.md).
+- Boxes in the block walls: how wire reaches them, and the ones that land on a web or in
+  front of a bar (tables on S-301 and S-302). Decide before the slab pour.
+- The outdoor units' disconnects are drawn behind the units, out of reach: move them into
+  the gaps between units. Their wall holes move with them (KO15, KO16, KO18).
+- Outdoor emergency disconnect and surge protector (E-101, SERVICE).
 
 **Sheets still to come**
-- Wall section (A-301), S-001 notes and S-501 details, the G-002 product
-  approval list and energy forms.
+- The G-002 product approval list and energy forms.
 
 Closed 2026-12-24: panel leg balance (bedroom B is now circuit 27,
 notes/electrical.md); the P-HALL-E crowding check (drawn on M-102).

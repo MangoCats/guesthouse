@@ -276,7 +276,7 @@ def draw_view(sh: Sheet, v: View, title: bool = True):
             dy = -4 * v.k
             if name_.startswith('NOTCH'):        # under the beam, clear of L7's label
                 x, y = v.P(lerp(a, b, 0.7), z)
-                dy = 8 * v.k
+                dy = 11 * v.k
             if name_.startswith('NOTCH') and abs(v.d[0]) > 1e-6:
                 name_ = ''                   # oblique view: no room, the tan says it
             sh.text(x, y + dy, name_, size=6, anchor='middle', fill='#5a4310')
@@ -1203,8 +1203,8 @@ def _fields(name, no, of, scale, title, sub):
     return dict(sheet_title=title, sheet_sub=sub, sheet_no=no, sheet_of=of,
                 scale=scale, date=datetime.date.today().isoformat(),
                 drawn=tb.DRAWN_BY, file='cmu/gen_elev.py',
-                source='Source: IFP 11.29.2026 A300 + changeNotes. Generated from '
-                       'cmu/design.py.')
+                source=tb.source(),
+                revisions=[('A', datetime.date.today().isoformat(), 'First issue')])
 
 
 def write_ansic(m: Model, doc, sheet_of=None):
