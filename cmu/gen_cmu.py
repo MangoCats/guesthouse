@@ -909,6 +909,12 @@ C_FTG = '#0b5d3b'
 PART_FADED = '#757575'     # at 25% on white: the #dcdcdc of an outlined wall
 
 
+def tick(u, k=1.0):
+    """Half of a dimension's end mark, on every drawing: the line's direction u (unit, plan
+    axes, y up) turned 45 deg counterclockwise, k long on each axis."""
+    return k * (u[0] - u[1]), k * (u[1] + u[0])
+
+
 def dim_line(v: Svg, p, q, off, txt, size=16, col=C_FTG, ext=True):
     """Dimension p -> q (plan inches), its line offset by the vector off,
     extension lines, 45 deg ticks, text centred above the line."""
@@ -923,11 +929,9 @@ def dim_line(v: Svg, p, q, off, txt, size=16, col=C_FTG, ext=True):
     v.pline([a, b], stroke=col, sw=0.8)
     d = math.dist(a, b) or 1.0
     u = ((b[0] - a[0]) / d, (b[1] - a[1]) / d)
-    k = 3.0
+    t = tick(u, 3.0)
     for c in (a, b):
-        v.pline([(c[0] - k * (u[0] - u[1]), c[1] - k * (u[1] + u[0])),
-                 (c[0] + k * (u[0] - u[1]), c[1] + k * (u[1] + u[0]))],
-                stroke=col, sw=0.9)
+        v.pline([(c[0] - t[0], c[1] - t[1]), (c[0] + t[0], c[1] + t[1])], stroke=col, sw=0.9)
     rot = upright(math.degrees(math.atan2(u[1], u[0])))               # clockwise
     up = (math.sin(math.radians(rot)), math.cos(math.radians(rot)))   # the text's own up
     mid = ((a[0] + b[0]) / 2 + up[0] * 3, (a[1] + b[1]) / 2 + up[1] * 3)
@@ -1558,7 +1562,7 @@ def draw_angle_dims(v: Svg, m: Model, col: str = '#6b5a2a'):
         for ph in (ph0, ph1):
             v.pline([c, P(r, ph)], stroke=col, sw=0.4, extra='stroke-dasharray="3 2"')
             v.pline([P(r + 3, ph), P(rd + 5, ph)], stroke=col, sw=0.5)
-            q, a = P(rd, ph), ph + math.pi / 4     # tick across the arc
+            q, a = P(rd, ph), ph + 0.75 * math.pi  # tick: 45 deg to the arc, as tick()
             v.pline([(q[0] - 3 * math.cos(a), q[1] - 3 * math.sin(a)),
                      (q[0] + 3 * math.cos(a), q[1] + 3 * math.sin(a))],
                     stroke=col, sw=1.1)
@@ -1711,10 +1715,12 @@ def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9, skip=(
     for a, b, axis, dot, parts in lines:        # all lines under all text
         for p, q in parts:
             v.pline([p, q], stroke=C_ROOMDIM, sw=0.8)
-        for q in (a, b):                       # architectural ticks
+        L = math.dist(a, b)
+        tx, ty = tick(((b[0] - a[0]) / L, (b[1] - a[1]) / L), 4.0)
+        for q in (a, b):                       # architectural ticks, turned with the line
             x, y = v.X(q[0]), v.Y(q[1])
-            v.add(f'<line x1="{x - 4:.2f}" y1="{y + 4:.2f}" x2="{x + 4:.2f}" '
-                  f'y2="{y - 4:.2f}" stroke="{C_ROOMDIM}" stroke-width="1.2"/>')
+            v.add(f'<line x1="{x - tx:.2f}" y1="{y + ty:.2f}" x2="{x + tx:.2f}" '
+                  f'y2="{y - ty:.2f}" stroke="{C_ROOMDIM}" stroke-width="1.2"/>')
         if dot:
             v.add(f'<circle cx="{v.X(a[0]):.2f}" cy="{v.Y(a[1]):.2f}" r="1.8" '
                   f'fill="{C_ROOMDIM}"/>')

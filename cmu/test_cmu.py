@@ -3375,6 +3375,27 @@ def test_set_labels_do_not_overlap():
     assert not bad, sorted(set(bad))[:20]
 
 
+def test_dimension_marks_turn_with_the_line():
+    """End marks of the room dimensions: 45 deg counterclockwise from their own line."""
+    import gen_cmu
+    m = Model(design)
+    v = gen_cmu.Svg(m)
+    gen_cmu.draw_room_dims(v, m)
+    marks = {tuple(map(float, q)) for q in re.findall(
+        r'<line x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)" stroke="'
+        + re.escape(gen_cmu.C_ROOMDIM), '\n'.join(v.out))}
+    dims = [(a, b) for _n, _x, a, b in gen_cmu.room_dims(m)] + [(a, b) for a, b, _h in gen_cmu.extra_dims(m)]
+    skew = 0
+    for a, b in dims:
+        h = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+        skew += min(h % 90, 90 - h % 90) > 5
+        for q in (a, b):
+            assert any(math.hypot((x0 + x1) / 2 - v.X(q[0]), (y0 + y1) / 2 - v.Y(q[1])) < 0.05
+                       and abs((math.degrees(math.atan2(y0 - y1, x1 - x0)) - h - 45 + 90) % 180 - 90) < 0.5
+                       for x0, y0, x1, y1 in marks), (a, b)
+    assert skew >= 3
+
+
 def test_floor_area_wording():
     """No sheet says "footprint"; "floor area" is the figure to the outside of the walls."""
     import fitz

@@ -1247,8 +1247,9 @@ def det_joint(m):
     det.line([(-9, z(-9) + T + 0.4), (9, z(9) + T + 0.4)], stroke='#333', sw=2.2)
     for x in (-1.5, 1.5):
         det.line([(x, z(x) + T + 0.4), (x, z(x) - 2.6)], stroke='#7d3cb5', sw=1.7)
-    det.dim((-w, -6), (0, -6), (-0.01, -0.01), fmt_in(w))
-    det.dim((0, -6), (w, -6), (0.01, -0.01), fmt_in(w))
+    det.tick = 0.25
+    det.dim((-w, -5), (0, -5), (0, -1), fmt_in(w))
+    det.dim((0, -5), (w, -5), (0, -1), fmt_in(w))
     x = 12.2
     det.leader((8, z(8) + T + 0.4), (x, T + 5.2), 'steel strap over the joint')
     det.leader((1.5, z(1.5) + T - 3), (x, T - 0.2), 'screws, both panels')

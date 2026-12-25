@@ -350,7 +350,9 @@ def level_dim(sh: Sheet, v, p, z, label):
             extra='stroke-dasharray="3 2"')
     sh.line([(x, y0), (x, py)], stroke=C_DIM, sw=0.6)
     for yy in (y0, py):
-        sh.line([(x - 3, yy + 3), (x + 3, yy - 3)], stroke=C_DIM, sw=0.9)
+        sh.line([(x - 3, yy - 3), (x + 3, yy + 3)], stroke=C_DIM, sw=0.9)   # as gen_cmu.tick
+    if not right:                                    # room for the text: the page sets it larger
+        sh.line([(x - 11, y0), (x - 11, py)], stroke='none', sw=0)
     outer = x + (10 if right else -4)
     tx = outer if outer + 2 < PAGE_W else x - 4      # inside near the page edge
     sh.text(tx, (y0 + py) / 2, label, size=7, anchor='middle', fill=C_DIM,
@@ -1255,7 +1257,7 @@ def write_ansic(m: Model, doc, sheet_of=None):
     by0 = svg_bbox(body.el)[1] - 4                  # body_svg pads 4
     page_y = lambda y: r.y0 + (y - by0) * k         # body y -> page y
     scale_bar(pen, d.x0 + g, page_y(bar_y), k, 10)
-    nrect = fitz.Rect(r.x1 + 24 * U, d.y0 + g, d.x1 - g, d.y1 - g)
+    nrect = fitz.Rect(r.x1 + 16 * U, d.y0 + g, d.x1 - g, d.y1 - g)
     ends = {}
     rest = notes_block(pen, nrect, list(sh['overflow']) + gnotes, out=ends)
     assert not rest, rest

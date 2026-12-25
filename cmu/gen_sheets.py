@@ -371,11 +371,9 @@ class Det:
         self.line([pa, pb], stroke=col, sw=0.8)
         dd = math.dist(pa, pb) or 1.0
         u = ((pb[0] - pa[0]) / dd, (pb[1] - pa[1]) / dd)
-        t = self.tick
+        t = gen_cmu.tick(u, self.tick)
         for c in (pa, pb):
-            self.line([(c[0] - t * (u[0] + u[1]), c[1] - t * (u[1] - u[0])),
-                       (c[0] + t * (u[0] + u[1]), c[1] + t * (u[1] - u[0]))],
-                      stroke=col, sw=1.0)
+            self.line([(c[0] - t[0], c[1] - t[1]), (c[0] + t[0], c[1] + t[1])], stroke=col, sw=1.0)
         h = math.degrees(math.atan2(u[1], u[0]))
         if h > 90.01 or h < -89.99:
             h += 180
