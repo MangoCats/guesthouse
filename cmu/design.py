@@ -393,7 +393,7 @@ WALL_ITEMS = [
                   'FV-11ES1, 38 x 15 (basis of design), named in the M-101 notes',
              change='new'),
     WallItem('CTR', 'N', 'start', 64 - N_X0, fi(5, 4), -14, WALL_T + 2,
-             label='W1 counter 24" deep @ 42"',
+             label='W1 counter 24" deep @ 42"', lbl_at=(0, -3),   # outdoors: the 60 x 24 table is inside
              change='new; follows W1'),
     WallItem('SHWR', 'NE', 'end', 3 + 16, 18, -8, -2, label='ext. shower',   # 16" S (Dec 24)
              lbl_at=(-8, -22)),                  # out in the notch, S of the NE dim
@@ -701,6 +701,13 @@ SST = dict(kind='worktable', w=24.0, d=24.0, h=34.0, splash=(4.0, 1.0), leg=1.62
            url='https://www.webstaurantstore.com/regency-spec-line-24-x-24-14-gauge-stainless-steel-'
                'commercial-work-table-with-4-backsplash-and-undershelf/600TSSB2424S.html')
 KIT_SST_S = (KIT_RANGE_S + RANGE['w'] / 2 + next(p for p in PARTITIONS if p.id == 'P-WH').pts[0][1] - T6 / 2) / 2
+# Second work table (Dec 25, owner): Regency 600TSSB2460S, same series, 60 x 24, its back
+# on the N wall, centred under W1 (x 66 to 126; 34-1/8" E of the corner table).  Backsplash top 38" + feet (1-5/16" to 2-3/4") under the W1 counter (42" top).
+# Leg positions as the 24 x 24's sheet
+SST60 = dict(SST, w=60.0, name='Regency 600TSSB2460S, 60" x 24" work table',
+             url='https://www.webstaurantstore.com/regency-spec-line-24-x-60-14-gauge-stainless-steel-'
+                 'commercial-work-table-with-4-backsplash-and-undershelf/600TSSB2460S.html')
+KIT_SST60_S = next(o.offset + o.width / 2 for o in OPENINGS if o.id == 'W1')      # N run s (centre)
 # Heat pump water heater (Dec 24 (79), owner; branch HPWH): GE GeoSpring 50, from
 # GE's sheet (6/25): 24" dia. x 68-1/4"; 7" clear at the sides and behind; GE's page
 # says the model is no longer made.  shroud_z scaled from GE's drawing.
@@ -795,6 +802,7 @@ FIXTURES = [
     # then the stainless work table in front of the WH wall, lifted out for WH access
     dict(kind='counter', at=('run', 'W', KIT_DW_S), w=KIT_CTR_W, d=KIT_CTR_D),
     dict(SST, at=('run', 'W', KIT_SST_S)),
+    dict(SST60, at=('run', 'N', KIT_SST60_S)),                              # under W1
     dict(FRIDGE, at=('run', 'W', KIT_REF_S)),
     dict(kind='dw', at=('run', 'W', KIT_DW_S), w=24, d=24, label='DW'),     # under the counter
     dict(KSINK, at=('run', 'W', KIT_SINK_S)),                               # bowl under W3-K

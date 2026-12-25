@@ -513,8 +513,8 @@ def write_cover(m: Model, doc, sheet_of):
         'Accommodation RA-26-01 (approved 2026-06-10): up to 950 SF; personal to '
         'the applicants, does not run with the land (Ord. 656.112(f)). Withdrawn '
         'variance #6962 is replaced by RA-26-01.',
-        f'Floor area: {a_stucco:.1f} SF to the outside of stucco; '
-        f'{a_block:.1f} SF to the exterior block face. One story.',
+        f'Floor area: {a_stucco:.1f} SF, to the outside of the walls (stucco). '
+        f'To the exterior block face: {a_block:.1f} SF. One story.',
         f'Roof: 2:12 monoslope; high point {hi_txt}.',
         'Utilities: all-electric (no fuel-burning appliances, no attached garage).']),
         ('CODE BASIS', [
@@ -1479,9 +1479,33 @@ def write_doors(m: Model, doc, sheet_of):
     """A-104: door plan, every opening's width and position, and the table."""
     v = plan_base(m, kinds=(), label_at={
         'LAUNDRY': (108, 122), 'HALF BATH': (172, 108), 'OFFICE': (75, 50),
-        'CLOSET': (392, 52, 30), 'MASTER BATH': (236, 50), 'BEDROOM': (352, 140, 30)})
+        'CLOSET': (410, 58, 30), 'MASTER BATH': (236, 50), 'BEDROOM': (352, 140, 30)})
     ops = door_openings(m)
     rows = []
+
+    def seg_dim(at, off, a, b, shift=0.0):
+        """Dimension a -> b along a wall, off its face; too tight for its text:
+        the text goes past the line, moved `shift` along it."""
+        p, q = at(a, 0.0), at(b, 0.0)
+        c = at(a, off)
+        w = (c[0] - p[0], c[1] - p[1])
+        if q[0] < p[0] - 1e-6:                     # left to right: text above its line
+            p, q = q, p
+        txt, tight = fin(abs(b - a)), 7.5 < abs(b - a) < 14
+        gen_cmu.dim_line(v, p, q, w, '' if tight else txt, size=PX8 + 1, col=C_DOOR)
+        if tight:                                  # no room between the ticks: past the line
+            h = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0]))
+            e = (math.cos(math.radians(h)), math.sin(math.radians(h)))
+            v.text(add(add(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), w, 1 + 5.5 / off), e, shift),
+                   txt, size=PX8 + 1, fill=C_DOOR, weight='bold',
+                   rot=gen_cmu.upright(h), dy=4, halo=True)
+
+    by = {o['mark']: o for o in ops}
+    pier = (by['D8']['s'][1], by['D7']['s'][0])    # closet wall between the pairs
+    seg_dim(by['D7']['at'], 11.0, *pier)
+    # half bath door RO to the 150 deg corner of P-KIT-S / P-LV-BR, living side
+    kit = lambda s, off: at_part('P-KIT-S', s, 'L', off)[0]
+    seg_dim(kit, 9.0, by['D5']['s'][1], d.KIT_E - d.W_IN)
     for o in ops:
         s0, s1 = o['s']
         off = {'D1': 12.0, 'D2-OE': 8.0, 'D9': 8.0, 'D7': 11.0, 'D8': 11.0}.get(o['mark'], 9.0)
@@ -1489,27 +1513,17 @@ def write_doors(m: Model, doc, sheet_of):
         for a, b in segs:
             if a is None or b is None:
                 continue
-            p, q = o['at'](a, 0.0), o['at'](b, 0.0)
-            c = o['at'](a, off)
-            w = (c[0] - p[0], c[1] - p[1])
-            if q[0] < p[0] - 1e-6:                     # left to right: text above its line
-                p, q = q, p
-            txt, tight = fin(abs(b - a)), 7.5 < abs(b - a) < 14
-            gen_cmu.dim_line(v, p, q, w, '' if tight else txt, size=PX8 + 1, col=C_DOOR)
-            if tight:                                  # no room between the ticks: past the line
-                h = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0]))
-                g = -6.0 if o['refs'][0] is not None else 7.0       # toward the opening
-                e = (math.cos(math.radians(h)), math.sin(math.radians(h)))
-                v.text(add(add(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), w, 1 + 5.5 / off), e, g),
-                       txt, size=PX8 + 1, fill=C_DOOR, weight='bold',
-                       rot=gen_cmu.upright(h), dy=4, halo=True)
+            seg_dim(o['at'], off, a, b, -6.0 if o['refs'][0] is not None else 7.0)  # toward the opening
         mid = o['at']((s0 + s1) / 2, 0.0)
         far = o['at']((s0 + s1) / 2, 1.0)
         n = (far[0] - mid[0], far[1] - mid[1])
         t = d.INSUL_T + d.STUCCO_T + m.t / 2 if o['kind'] == 'MO' else 3.25
         v.text(add(mid, n, -t), o['mark'], size=PX8 + 1, fill='#a01818', weight='bold',
                dy=4, halo=True)
-        pos = lambda i: ('-' if o['refs'][i] is None else
+        other = {('D7', 0): 'D8', ('D8', 1): 'D7'}
+        pos = lambda i: (f'{fin(pier[1] - pier[0])}, {other[o["mark"], i]} opening'
+                         if (o['mark'], i) in other else
+                         '-' if o['refs'][i] is None else
                          f'{fin(abs(o["s"][i] - o["refs"][i]))}, {o["names"][i]}')
         rows.append((o['mark'], o['room'], o['leaf'], f'{fin(s1 - s0)} {o["kind"]}',
                      pos(0), pos(1), o['op']))
@@ -1530,7 +1544,8 @@ def write_doors(m: Model, doc, sheet_of):
         ('RELATED', [
             'Exterior door units, heights and lintels, water heater access panel: A-601. Room dimensions: A-101. '
             'Barn door wall elevation: A-401.',
-            'D5: the E edge of its RO lines up with the front of the half bath toilet.',
+            'D5: the E edge of its RO lines up with the front of the half bath toilet. The dimension E of it, '
+            'on the living side, runs to the 150-degree corner with the bedroom wall.',
             'Interior opening heights are not set here: take them from the units chosen.'])])
     band = 165 * U
     dr = sh['draw']
@@ -1953,7 +1968,7 @@ def write_plumbing(m: Model, doc, sheet_of):
              'under the slab\n(grey) to the MB sink', '#333', 'start'),
             (eor, (196, -34), 'EOR TO APPROVE: sink pipes at the\nslab edge, up inside the '
              'pedestal', C_EOR, 'end'),
-            (pump, (64, 312), 'recirc pump + check valve on the\nreturn; expansion tank; '
+            (pump, (64, 274), 'recirc pump + check valve on the\nreturn; expansion tank; '
              'T&P ends over the pan', C_RC, 'start'),
             (pts['kdrop'], (64, 236), 'kitchen H + C: ONE drop, in the\nchase N of REF (M-103); flex (dashed)\n'
              'to the sink H/C, DW (H), ice maker (C)', '#333', 'start'),
@@ -4008,7 +4023,7 @@ def write_lighting(m: Model, doc, sheet_of):
                     add(add(p, u, -4), n, 3)], fill='#fff6d8', stroke='#7a5200', sw=1.4)
         v.text(add(p, n, 10), tag, size=PX8, fill='#7a5200', weight='bold', dy=4, halo=True)
     # switches: (where, label)
-    sw = [(('run', 'N', PIER_SWITCH_X - d.N_X0), '$3a $3b $d HW'), (('part', 'P-KIT-S', SW_D4_S, 'L'), '$3a $3b'),
+    sw = [(('run', 'N', PIER_SWITCH_X - d.N_X0), '$3a $3b\n$d HW'), (('part', 'P-KIT-S', SW_D4_S, 'L'), '$3a $3b'),
           (('part', 'P-HB-E', 26, 'R'), '$e $p $q'), (('part', 'P-OFF-N', SW_D3_S, 'R'), '$f $n $g'),
           (('part', 'P-KIT-S', SW_D4_S, 'R'), '$h'),
           (('part', 'P-KIT-S', d.HB_DOOR[1] + d.DOOR_RO_EXTRA / 2 + 5, 'R'), '$i $m'),
@@ -4017,7 +4032,8 @@ def write_lighting(m: Model, doc, sheet_of):
     for spec, lab in sw:
         p, n = where(m, spec)
         v.pline([p, add(p, n, 5)], stroke='#333', sw=1.2)
-        v.text(add(p, n, 11), lab, size=PX8, fill='#111', weight='bold', dy=4, halo=True)
+        for k, line in enumerate(lab.split('\n')):
+            v.text(add(p, n, 11), line, size=PX8, fill='#111', weight='bold', dy=4 + k * PX8 * 1.1, halo=True)
     for name, wall, s0, s1, zf in runs:
         mid = strip_pts(m, wall, (s0 + s1) / 2, STRIP_OFF.get(name, 4.0), STRIP_SIDE.get(name, 'R'))
         if name == 'KITCHEN S':

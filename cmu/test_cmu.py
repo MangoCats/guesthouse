@@ -1,6 +1,7 @@
 """Tests for the CMU model.   python -m pytest cmu/test_cmu.py"""
 import math
 import os
+import re
 import sys
 import types
 
@@ -2703,6 +2704,10 @@ def test_door_plan():
     assert 'ends 3\'-9" from S2' in ' '.join(a401.get_text().replace('\xa0', ' ')
                                                .replace('\xad', '-').split())
     txt = ' '.join(pg.get_text().replace('\xa0', ' ').replace('\xad', '-').split())
+    pier = ops['D7']['s'][0] - ops['D8']['s'][1]                # closet wall between the pairs
+    corner = design.KIT_E - design.W_IN - ops['D5']['s'][1]     # half bath RO to the 150 deg corner
+    assert pier == pytest.approx(9.5) and corner == pytest.approx(36.81, abs=0.01)
+    assert txt.count(gs.fin(pier)) >= 3 and gs.fin(corner) in txt
     for o in ops.values():
         assert txt.count(gs.fin(o['s'][1] - o['s'][0])) >= 2               # plan and table
         for s, q in zip(o['s'], o['refs']):
@@ -2733,7 +2738,8 @@ def test_kitchen_w_wall():
     import gen_furnish as gf
     m, F = Model(design), design.FRIDGE
     assert (F['w'], F['gap'], F['case_d'], F['d'], F['handle'], F['h']) == (32.75, 2, 29, 35, 1.875, 69.875)
-    fx = {f['kind']: f for f in design.FIXTURES if f['kind'] in ('ref', 'dw', 'counter', 'range', 'worktable', 'sink1')}
+    fx = {f['kind']: f for f in design.FIXTURES if f['kind'] in ('ref', 'dw', 'counter', 'range', 'worktable', 'sink1')
+          and f.get('name') != design.SST60['name']}
     L = gf.Local(*gf.frame(m, fx['ref']))
     (xs, ys), (_xn, yn) = L(-F['w'] / 2, 0), L(F['w'] / 2, 0)
     assert xs == pytest.approx(design.W_IN + design.INT_SKIM) and F['hinge'] == 'left' and ys < yn
@@ -2752,6 +2758,14 @@ def test_kitchen_w_wall():
     gap = span(t)[0] - span(fx['range'])[1]
     assert (t['w'], t['d']) == (24, 24) and gap == pytest.approx(1.375)
     assert wh.pts[0][1] - wh.t / 2 - span(t)[1] == pytest.approx(gap)
+    # the 60 x 24 table: back on N's finish face centred under W1
+    t2 = next(f for f in design.FIXTURES if f.get('name') == design.SST60['name'])
+    A, B = gf.Local(*gf.frame(m, t2)), gf.Local(*gf.frame(m, t))
+    xs2 = sorted(A(x, 0)[0] for x in (-t2['w'] / 2, t2['w'] / 2))
+    assert (t2['w'], t2['d']) == (60, 24) and xs2[0] - B(0, t['d'])[0] == pytest.approx(34.125)
+    assert A(0, 0)[1] == pytest.approx(design.N_IN - design.INT_SKIM)
+    w1 = sorted(m.pt('N', s)[0] for s in m.op_s['W1'])
+    assert sum(xs2) == pytest.approx(sum(w1)) and w1[0] <= xs2[0] and xs2[1] <= w1[1]
     doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
     n = {}
     for pg in doc:
@@ -2761,7 +2775,7 @@ def test_kitchen_w_wall():
     # (M-103's plan is cropped N of the half bath)
     import gen_sheets as gs
     m103 = {[k for k, _ in gs.SHEETS].index('M-103')}
-    for K in (F, design.RANGE, design.KSINK, design.SST):
+    for K in (F, design.RANGE, design.KSINK, design.SST, design.SST60):
         assert len(n[K['url']]) >= 5 and n[K['url']] - m103 == n[design.HB_SINK['url']]
 
 
@@ -3359,3 +3373,17 @@ def test_set_labels_do_not_overlap():
                     bad.append((i + 1, ta, tb_, round(u0), round(v0)))
     doc.close()
     assert not bad, sorted(set(bad))[:20]
+
+
+def test_floor_area_wording():
+    """No sheet says "footprint"; "floor area" is the figure to the outside of the walls."""
+    import fitz
+    import gen_sheets as gs
+    a = f"{Model(design).outline_area(-(design.INSUL_T + design.STUCCO_T)) / 144:.1f} SF"
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
+    txt = [' '.join(p.get_text().replace('\xa0', ' ').replace('\xad', '-').split()).lower() for p in doc]
+    assert not [i + 1 for i, t in enumerate(txt) if 'footprint' in t]
+    nos = [no for no, _ in gs.SHEETS]
+    for no in ('G-001', 'C-101', 'A-101'):
+        t = txt[nos.index(no)]
+        assert re.search(r'floor area:? ' + re.escape(a.lower()) + ', to the outside of the walls', t), no

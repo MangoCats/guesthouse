@@ -154,6 +154,11 @@ the maker's FAQ says), 4" backsplash, undershelf. The range stops at y 293.375. 
 out, then unscrew the panel. The table is movable furniture, not permanent construction. The inspector may want to see that it is
 not fastened down.
 
+A second Regency table (Dec 25), 600TSSB2460S, 60" x 24", stands under W1, centred on the
+window, its back on the N wall (`SST60`). It fits under the W1 counter only with its feet
+turned in: the counter's underside is about 40-1/4" up (42" top, 8/4 board); the
+backsplash top is 38", plus 1-5/16" to 2-3/4" for the feet.
+
 The drain pan and the condensate line drain outdoors through the W wall; the T&P ends
 over the pan (P-102). A heat-pump water heater needs a large air volume or ducting. A
 resistance heater does not.

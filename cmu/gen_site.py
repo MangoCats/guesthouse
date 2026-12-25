@@ -498,7 +498,7 @@ def write_site_plan(m, doc, sheet_of):
     v2.poly(fx['ring'], color=BLUE, w=1.4)
     cc = v2(_centroid(fx['ring']))
     for i, s in enumerate(('PROPOSED ADU', 'CMU, 1 STORY',
-                           f'{areas[0][1]:.0f} SF to stucco', '(950 SF max)')):
+                           f'Floor area {areas[0][1]:.0f} SF', '(950 SF max)')):
         pen.text((cc[0] - 14 * U, cc[1] - 14 * U + i * 12 * U), s, 9 if i else 10,
                  'tbb' if i == 0 else 'tb', color=BLUE, align='center')
     # septic (OSTDS), SW corner: under the setback dimensions
@@ -536,8 +536,8 @@ def write_site_plan(m, doc, sheet_of):
         rows = [('Parcel', 'Parcel "A", 1.22 ac (survey)'),
                 ('Address', '11910 Hood Landing Rd, Jacksonville FL 32258'),
                 ('Zoning relief', 'RA-26-01 (approved): ADU 950 SF max'),
-                ('ADU footprint', f'{areas[0][1]:.1f} SF to stucco'),
-                ('', f'{areas[1][1]:.1f} SF to block'),
+                ('Floor area', f'{areas[0][1]:.1f} SF, to the outside of the walls (stucco)'),
+                ('To block face', f'{areas[1][1]:.1f} SF'),
                 ('S2 to S line', ' / '.join(_ft(v) for v in fx['s2_to_south'])),
                 ('To W line', _ft(fx['to_west'])),
                 ('To residence', _ft(fx['to_residence'])),

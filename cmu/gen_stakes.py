@@ -204,7 +204,7 @@ def build(m: Model) -> str:
         'north: orient on site from the site plan / survey.',
         'Tape distances: set any stake by swinging arcs from two set stakes.',
         f'* moved: change vs. the same intersection on the IFP 11.29.2026',
-        f'footprint (stucco face), {sw} held fixed (x E, y N, inches).',
+        f'outline (stucco face), {sw} held fixed (x E, y N, inches).',
         'Generated from cmu/design.py by cmu/gen_stakes.py; regenerate after',
         'design changes and verify before staking.',
     ]

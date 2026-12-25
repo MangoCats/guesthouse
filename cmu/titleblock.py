@@ -641,10 +641,10 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
             ('LEGEND', legend + ['Green: clear room dimensions, '
                                  'finish face to finish face: skim coat on block, plywood on '
                                  'studs (doorways counted as wall).']),
-            ('FLOOR AREA', [f'{m.outline_area(-design.INSUL_T - design.STUCCO_T) / 144:.1f} SF '
-                            'total, to outside of stucco.',
-                            f'{m.outline_area(0) / 144:.1f} SF to the exterior block face.',
-                            f'{m.outline_area(m.t) / 144:.1f} SF inside the block face.']),
+            ('FLOOR AREA', [f'{m.outline_area(-design.INSUL_T - design.STUCCO_T) / 144:.1f} SF, '
+                            'to the outside of the walls (stucco).',
+                            f'Other measures: {m.outline_area(0) / 144:.1f} SF to the exterior block face, '
+                            f'{m.outline_area(m.t) / 144:.1f} SF inside the block.']),
             ('NOTES', [*extra_notes, 'Plan north is sheet up, not true north.',
                        *([] if extra_notes else [            # A-101 only
                            'Door openings and positions: A-104. Pavers: C-101, A-301.',
@@ -1334,6 +1334,7 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
                       (gen_furnish.REF_LINK, gen_furnish.design.FRIDGE),
                       (gen_furnish.RANGE_LINK, gen_furnish.design.RANGE),
                       (gen_furnish.SST_LINK, gen_furnish.design.SST),
+                      (gen_furnish.SST60_LINK, gen_furnish.design.SST60),
                       (gen_furnish.KSINK_LINK, gen_furnish.design.KSINK),
                       (gen_furnish.WH_LINK, gen_furnish.design.WH),
                       (gen_furnish.TOILET_LINK, gen_furnish.design.TOILET)):
