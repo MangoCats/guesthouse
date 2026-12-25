@@ -150,6 +150,21 @@ owner gives the water surface as **42" below grade**.
   is then about 8" deep in the hole. Sand to the bottom; the hole stops short
   of the finer layer the soil survey maps below about 56" to 63", so it says
   nothing about that layer.
+- **Soil out of the hole**, laid out in order, surface at the left:
+  [borehole-soil-2026-12-21-1439.jpg](photos/borehole-soil-2026-12-21-1439.jpg)
+  (Mon 2026-12-21, 2:39 PM EST). From the photo: dark gray topsoil with roots,
+  a mixed zone, then pale yellowish tan, paler and grayer in the last pieces.
+  The deeper pieces hold the shape of the digger: damp fine sand or some finer
+  material; the photo cannot tell which. Depths of the changes not measured.
+- **No dark brown or black band seen (owner).** Sapelo soil normally has one
+  (a spodic horizon; soil survey about 23" to 32"); Albany does not. So this
+  hole looks more like Albany than Sapelo. An indication only: the soil
+  evaluator classifies the soil and reads the wet-season marks (gray or
+  rust-colored spots), which this photo is not good enough to show or rule out.
+- **Timing:** the digger was still standing in the hole at 2:39 PM and the
+  first water reading was 6 minutes later, so that reading may not have
+  settled. The next morning's (about 43", 18 hours later) had time to, and
+  agrees within the tape's precision.
 - **Precision about +/- 1".** The rim is uneven and the tape leans. The 1"
   difference is within that, so it does not show the water falling. The tape's
   lower end is not legible; the owner gives 42" as the water surface, and the
@@ -163,12 +178,14 @@ owner gives the water surface as **42" below grade**.
   Jacksonville Intl, Craig and NAS Jacksonville. This was not a dry-season low.
 - **Not the wet-season high water table.** Do not design to 42"; the soil
   evaluator's determination governs.
-- Not recorded: when it was dug, and the soil colors by depth. Record them with any further readings.
+- Not recorded: when digging started, and the measured depths of the soil
+  color changes. Record them with any further readings.
 - Next: readings after the 2026-12-24 rain, from a fixed mark at grade, daily
   until the level turns.
 - Photos are reduced copies with the original date and time kept in the file.
-  No GPS position was recorded. Originals: PXL_20261221_194539403.jpg and
-  PXL_20261222_132500708.jpg (names are in UTC).
+  No GPS position was recorded. Originals: PXL_20261221_193953090.jpg
+  (soil), PXL_20261221_194539403.jpg and PXL_20261222_132500708.jpg (names are
+  in UTC).
 
 ## Alternative: ATU with a drip field (2026-12-20, preliminary)
 *From: Septic system (OSTDS), SW corner (C-101)*

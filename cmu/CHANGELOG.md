@@ -280,3 +280,4 @@ Design notes and reasoning: [NOTES.md](NOTES.md) and the topic files in [notes/]
 | (2026-12-24, 88) Bore hole photos, water at 42" below grade, into the septic notes | **notes only** — notes/site-septic.md: readings of 2026-12-21 and 12-22 with photos and prior rainfall; water table estimate and design unchanged |
 | (2026-12-24, 89) Bore hole location: about 12' from the property corner, equal angles to both lines | **notes only** — notes/site-septic.md: taken as the SW corner, about 7-1/2' inside each line, inside the OSTDS zone |
 | (2026-12-24, 90) Bore hole dug by post hole digger to about 50" below grade, until the sand was too wet to lift | **notes only** — notes/site-septic.md |
+| (2026-12-24, 91) Soil from the bore hole, photo; no dark brown band seen | **notes only** — notes/site-septic.md: looks more like Albany than Sapelo; evaluator to classify; water table estimate and design unchanged |
