@@ -174,8 +174,8 @@ owner gives the water surface as **42" below grade** on 12-21 and 12-22. After t
 - **Open hole:** rain and runoff also fall straight into it, through a mouth wider than the
   hole. In sand that should mostly drain away overnight, but it can make the rise look bigger. Keep
   the hole covered between readings.
-- **Assumed:** the tape's end was at the water surface, as in the earlier photos. Its low end
-  is not legible (owner to confirm).
+- **Tape:** its end was just touching the water surface in all three photos (owner,
+  2026-12-25), so the reading at the ground is the depth to water.
 - **What it suggests:** the level moves quickly with rain. At the same ratio the 4.24" of mid
   December would be a rise of about 17" to 21", so levels near the soil survey's 12" to 21"
   are believable after big storms in a wet season. A crude scaling, not a design value.
@@ -219,9 +219,8 @@ owner gives the water surface as **42" below grade** on 12-21 and 12-22. After t
   agrees within the tape's precision.
 - **Precision about +/- 1".** The rim is uneven and the tape leans. The 1"
   difference is within that, so it does not show the water falling. The tape's
-  lower end is not legible; the owner gives 42" as the water surface, and the
-  50" dug depth agrees (a tape on the bottom would read more, unless the hole
-  had caved in).
+  lower end is not legible, but the owner confirms it was just touching the
+  water.
 - **Rain before the readings** (NOAA / CoCoRaHS): the nearest gauge, Fruit
   Cove 1.9 N, about 2 miles away, had 4.24" in its 12-14 and 12-15 morning
   reports, then about 0.06" from 12-16 through 12-22. So the first two readings follow
