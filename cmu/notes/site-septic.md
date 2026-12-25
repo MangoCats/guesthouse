@@ -10,7 +10,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - As drawn now (2026-12-20 (22)): OSTDS zone, design by others
 - 2026-12-24: design in flux; high-capacity chambers likely; the cedar taped
 - Wet-season water table: preliminary estimate (2026-12-20, public data)
-- Bore hole water readings (2026-12-21 and 2026-12-22, owner's photos)
+- Bore hole water readings (2026-12-21 to 2026-12-25, owner's photos)
 - Alternative: ATU with a drip field (2026-12-20, preliminary)
 - Commonly available tank sizes
 - Setbacks (62-6.005, effective 6/8/2026)
@@ -148,15 +148,37 @@ table:
   site (redoximorphic features), and may fall anywhere in or outside this
   range.
 
-## Bore hole water readings (2026-12-21 and 2026-12-22, owner's photos)
-*From: owner, 2026-12-24*
+## Bore hole water readings (2026-12-21 to 2026-12-25, owner's photos)
+*From: owner, 2026-12-24 and 2026-12-25*
 Field observation, not a soil evaluation. Water stood in a hand-dug hole. The
-owner gives the water surface as **42" below grade**.
+owner gives the water surface as **42" below grade** on 12-21 and 12-22. After the
+12-24 rain it was about **38"**.
 
 | Photo taken (camera clock, EST) | Tape at the ground surface, read from the photo | Photo |
 |---|---|---|
 | Mon 2026-12-21, 2:45 PM | about 42" | [borehole-2026-12-21-1445.jpg](photos/borehole-2026-12-21-1445.jpg) |
 | Tue 2026-12-22, 8:25 AM | about 43" | [borehole-2026-12-22-0825.jpg](photos/borehole-2026-12-22-0825.jpg) |
+| Fri 2026-12-25, 10:16 AM | about 38" | [borehole-2026-12-25-1016.jpg](photos/borehole-2026-12-25-1016.jpg) |
+
+**After the 2026-12-24 rain: water up about 4" to 5"** (from 42"-43" to about 38"), to about
+20.7 ft NAVD88, approximate like the figure below.
+- **Rain:** about 1", from about 10 AM to 8 PM on 12-24 (hourly, NAS Jacksonville). Gauges
+  5 to 7 miles away: 1.04" (Jacksonville 9.6 SE) and 1.07" (NAS); others in Duval County
+  0.70" to 1.43". Fruit Cove 1.9 N, the nearest, had not reported yet: add it. Between
+  the 12-22 reading and the storm it had only 0.12".
+- **Ratio:** 4" to 5" of rise for about 1" of rain. That is normal for a shallow water table
+  in fine sand: water fills only the open pores. If all the rain got there, those are about
+  20% to 25% of the soil. The rise is well over the reading error of about +/- 1" each.
+- **Not known to be the peak.** One reading, about 14 hours after the rain ended; the level may
+  still have been rising, or already falling. No reading was taken just before the storm.
+- **Open hole:** rain and runoff also fall straight into it, through a mouth wider than the
+  hole. In sand that should mostly drain away overnight, but it can make the rise look bigger. Keep
+  the hole covered between readings.
+- **Assumed:** the tape's end was at the water surface, as in the earlier photos. Its low end
+  is not legible (owner to confirm).
+- **What it suggests:** the level moves quickly with rain. At the same ratio the 4.24" of mid
+  December would be a rise of about 17" to 21", so levels near the soil survey's 12" to 21"
+  are believable after big storms in a wet season. A crude scaling, not a design value.
 
 - **Location: approximate, not mapped yet (owner).** Near the SW property
   corner (216.73' S line / 275.08' W line). Two rough figures were given:
@@ -202,7 +224,7 @@ owner gives the water surface as **42" below grade**.
   had caved in).
 - **Rain before the readings** (NOAA / CoCoRaHS): the nearest gauge, Fruit
   Cove 1.9 N, about 2 miles away, had 4.24" in its 12-14 and 12-15 morning
-  reports, then about 0.06" from 12-16 through 12-22. So the readings follow
+  reports, then about 0.06" from 12-16 through 12-22. So the first two readings follow
   about 6 nearly dry days: not a peak after rain.
 - **Season:** Oct 1 to late December rain was about 2.6 to 2.9 times normal at
   Jacksonville Intl, Craig and NAS Jacksonville. This was not a dry-season low.
@@ -210,8 +232,8 @@ owner gives the water surface as **42" below grade**.
   evaluator's determination governs.
 - Not recorded: when digging started, and the measured depths of the soil
   color changes. Record them with any further readings.
-- Next: readings after the 2026-12-24 rain, from a fixed mark at grade, daily
-  until the level turns.
+- Next: daily readings from a fixed mark at grade until the level has fallen back; one
+  just before the next storm.
 - Photos are reduced copies with the original date and time kept in the file.
   No GPS position was recorded. Originals: PXL_20261221_193953090.jpg
   (soil), PXL_20261221_194539403.jpg and PXL_20261222_132500708.jpg (names are
