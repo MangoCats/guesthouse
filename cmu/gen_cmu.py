@@ -1501,7 +1501,10 @@ def fixture_front(m: Model, pid):
 def temp_circles(m: Model, circles=None):
     """circles (default design.TEMP_CIRCLES) solved: [(label, center, r)].  Each circle is
     tangent to the room-side faces of its two partition legs, or midway
-    between the fronts of the fixtures on two partitions ('between')."""
+    between the fronts of the fixtures on two partitions ('between'), or on
+    a door's line ('door') or a fixture's front edge ('front'), as
+    design.DOOR_CIRCLES and KIT_CIRCLES say."""
+    import gen_furnish as gf
     parts = {p.id: p for p in design.PARTITIONS}
     rooms = {r.name: r for r in design.ROOMS}
     out = []
@@ -1510,6 +1513,26 @@ def temp_circles(m: Model, circles=None):
         if 'between' in c:                      # midway between two fixtures' fronts
             a, b = (fixture_front(m, pid) for pid in c['between'])
             out.append((c['label'], ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), r))
+            continue
+        if 'door' in c:
+            pid, k, side = c['door']
+            q, u = gf.part_at(parts[pid], sum(sorted(parts[pid].doors)[k]) / 2)
+            out.append((c['label'], gf.add(q, gf.side_normal(u, side), r), r))
+            continue
+        if 'front' in c:
+            def fixture(kind, run):
+                return next(f for f in design.FIXTURES
+                            if f['kind'] == kind and f['at'][:2] == ('run', run))
+            kind, run = c['front']
+            fx = fixture(kind, run)
+            o, f = gf.frame(m, fx)
+            x = 0.0                                 # along the edge, from its middle
+            if 'drain' in c:
+                sk = fixture(c['drain'], run)
+                q = gf.Local(*gf.frame(m, sk)).pts([gf.sink1_drain(sk)])[0]
+                e = gf.Local((0.0, 0.0), f).pts([(1.0, 0.0)])[0]
+                x = (q[0] - o[0]) * e[0] + (q[1] - o[1]) * e[1]
+            out.append((c['label'], gf.Local(o, f).pts([(x, fx['d'] + r)])[0], r))
             continue
         ref = (rooms[c['room']].x, rooms[c['room']].y)
         lines = []

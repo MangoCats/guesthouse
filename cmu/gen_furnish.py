@@ -74,6 +74,12 @@ def frame(m: Model, fx):
     raise ValueError(a)
 
 
+def sink1_drain(fx):
+    """Drain centre of a 'sink1' in its own frame (across, out from the back)."""
+    bl = fx.get('bowl', 18.0)
+    return -fx['w'] / 2 + 1.5 + bl / 2, 3 + bl / 2
+
+
 def footprints(m: Model):
     """Plan outline (4 corners) of every fixture but the shower."""
     out = []
@@ -326,7 +332,7 @@ def draw_fixture(v: Svg, m: Model, fx):
         Ln([(-hw, 1.5), (hw, 1.5)], sw=0.4)              # backsplash
         x0 = -hw + ex
         P(rrect(x0, 3, x0 + bl, 3 + bl, 1.5), sw=0.6)    # 18 x 18 bowl
-        circle(x0 + bl / 2, 3 + bl / 2, 1.3)             # 1-1/2" basket drain
+        circle(*sink1_drain(fx), 1.3)                    # 1-1/2" basket drain
         for dx in (-4, 4):                               # 8" faucet centres
             circle(x0 + bl / 2 + dx, 2.3, 0.6, sw=0.4)
         for i in range(1, 6):                            # drainboard ribs

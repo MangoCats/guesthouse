@@ -578,6 +578,19 @@ TEMP_CIRCLES = []
 HB_CLEAR_CIRCLE = [dict(label='3\'-0" circle', d=36.0, between=('P-HB-E', 'P-HALL-E'),
                         label_dy=(9.0, 4.0),       # over the centre mark, clear of the 7'-6" dimension
                         note='toilet to sink')]
+# X-4 only (Dec 25, owner): 3'-0" circles on the kitchen / living side.  door =
+# (partition, door index, side): centred on the door, touching its line (the
+# dashed one, the wall's centreline).  front = (fixture kind, run): touching that
+# fixture's front edge at its middle, or opposite the drain of the sink of kind
+# drain.
+DOOR_CIRCLES = [dict(label='3\'-0"', d=36.0, door=dr, label_dy=(9.0, 4.0), note=nt)
+                for dr, nt in ((('P-LV-BR', 0, 'L'), 'to bedroom'),
+                               (('P-KIT-S', 1, 'L'), 'to half bath'),
+                               (('P-KIT-S', 0, 'L'), 'to laundry'))]
+KIT_CIRCLES = [dict(label='3\'-0"', d=36.0, front=('worktable', 'N'),
+                    label_dy=(9.0, 4.0), note='W1 table'),
+               dict(label='3\'-0"', d=36.0, front=('counter', 'W'), drain='sink1',
+                    label_dy=(9.0, 4.0), note='sink drain')]
 
 # Extra dimension lines on the rooms view: from a corner of an opening's
 # rough opening (jamb 'start' | 'end' in run order, face 'in' = interior

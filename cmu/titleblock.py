@@ -574,14 +574,15 @@ def body_svg(elements, pad=4.0):
 X4_LABEL_AT = {'HALF BATH': (174, 101.5, 0.0, 18), 'MASTER BATH': (279, 37, -60.0, 14),
                'KITCHEN': (119, 182, 0.0, 18), 'LIVING': (267, 265, 0.0, 18),
                'BEDROOM': (365.6, 89, 30.0, 18), 'OFFICE': (68, 77.5, 0.0, 18)}
-X4_DOOR_TEXT_AT = {'D1': (133.5, 278)}         # between the N table and the round one
+X4_DOOR_TEXT_AT = {'D1': (150.6, 375)}         # outside, N of the door: circles fill the room side
 
 
 def write_clearance_sheet(m, doc, sheet_of='Reference'):
     """Append X-4: A-101 with the appliances, fixtures and furniture of X-1
     (all of design.FIXTURES), the room dimensions at 25% opacity and the 5'-0" clearance circle in the
     shower (design.MB_TURNING_CIRCLE) and the 3'-0" one in the half bath
-    (design.HB_CLEAR_CIRCLE)."""
+    (design.HB_CLEAR_CIRCLE), plus those at three doors and two kitchen
+    edges (design.DOOR_CIRCLES, KIT_CIRCLES)."""
     import design
     import gen_furnish as gf
     import gen_sheets as gs
@@ -601,17 +602,21 @@ def write_clearance_sheet(m, doc, sheet_of='Reference'):
     return write_rooms_sheet(
         m, doc, sheet_of, sheet_no='X-4', fixtures=fixtures,
         label_at=X4_LABEL_AT, op_label_at=X4_DOOR_TEXT_AT,
-        dims_avoid=gf.footprints(m), title='CMU PLAN: BATH CLEARANCES',
+        dims_avoid=gf.footprints(m), title='CMU PLAN: CLEARANCES',
         sub='A-101 with the 5\'-0" and 3\'-0" circles', dim_opacity=0.25,
-        circles=design.MB_TURNING_CIRCLE + design.HB_CLEAR_CIRCLE,
+        circles=design.MB_TURNING_CIRCLE + design.HB_CLEAR_CIRCLE +
+        design.DOOR_CIRCLES + design.KIT_CIRCLES,
         extra_notes=['Reference: not a numbered sheet of the set. Room dimensions, '
                      'faded here, are on A-101.',
                      'Appliances, fixtures and furniture as on X-1.',
                      'The 5\'-0" circle touches the W block wall and the E frame wall. It '
                      'passes the shower edge (no curb) and clears the lav.',
-                     f'The 3\'-0" circle is midway between the half bath toilet and sink, '
+                     f'The half bath 3\'-0" circle is midway between toilet and sink, '
                      f'{gs.fin(gap)} clear of each. Its N edge is {gs.fin(into)} inside the D5 '
-                     'doorway (A-104); the door swings away, into the kitchen.'])
+                     'doorway (A-104); the door swings away, into the kitchen.',
+                     'Other 3\'-0" circles: centred on three doors, touching the dashed door '
+                     'line; at the middle of the table under W1; at the front of the '
+                     'dishwasher counter, in line with the sink drain.'])
 
 
 def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
@@ -649,8 +654,9 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
                                  'studs (doorways counted as wall).']),
             ('FLOOR AREA', [f'{m.outline_area(-design.INSUL_T - design.STUCCO_T) / 144:.1f} SF, '
                             'to the outside of the walls (stucco).',
-                            f'Other measures: {m.outline_area(0) / 144:.1f} SF to the exterior block face, '
-                            f'{m.outline_area(m.t) / 144:.1f} SF inside the block.']),
+                            *([] if extra_notes else [      # A-101 only
+                                f'Other measures: {m.outline_area(0) / 144:.1f} SF to the exterior '
+                                f'block face, {m.outline_area(m.t) / 144:.1f} SF inside the block.'])]),
             ('NOTES', [*extra_notes, 'Plan north is sheet up, not true north.',
                        *([] if extra_notes else [            # A-101 only
                            'Door openings and positions: A-104. Pavers: C-101, A-301.',
@@ -1460,7 +1466,7 @@ def write_set(m, path):
     (gen_sheets.SHEETS): cover, site plan, structural (S), architectural (A: plans,
     elevations, section, baths, shower, schedule), plumbing (P), mechanical (M) and
     electrical (E); then the reference sheets X-1 (furnished plan), X-2 (stake tape
-    distances), X-3 (notch screen wall) and X-4 (A-101 with the bath clearance
+    distances), X-3 (notch screen wall) and X-4 (A-101 with the clearance
     circles), outside the n OF N numbering."""
     import gen_elev
     import gen_hpwh

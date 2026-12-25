@@ -2526,6 +2526,33 @@ def test_x4_half_bath_circle():
     assert '2-7/8" clear of each' in txt and '1-7/8" inside the D5 doorway' in txt
 
 
+def test_x4_door_and_kitchen_circles():
+    """X-4: 3'-0" circles on the living / kitchen side of the bedroom, half
+    bath and laundry doors, centred on each and touching its line; one at the
+    middle of the W1 table's S edge; one touching the front of the dishwasher
+    counter, opposite the sink drain."""
+    import gen_cmu
+    m = Model(design)
+    P = {p.id: p for p in design.PARTITIONS}
+    got = gen_cmu.temp_circles(m, design.DOOR_CIRCLES)
+    assert len(got) == 3 and all(r == 18 for *_x, r in got)
+    for (_l, c, r), (pid, k) in zip(got, (('P-LV-BR', 0), ('P-KIT-S', 1), ('P-KIT-S', 0))):
+        (ax, ay), (bx, by) = P[pid].pts
+        L, d = math.dist((ax, ay), (bx, by)), sorted(P[pid].doors)[k]
+        u = ((bx - ax) / L, (by - ay) / L)
+        along = (c[0] - ax) * u[0] + (c[1] - ay) * u[1]
+        off = (c[1] - ay) * u[0] - (c[0] - ax) * u[1]    # + = N, the living / kitchen side
+        assert along == pytest.approx(sum(d) / 2) and off == pytest.approx(r)
+    (_l, a, ra), (_l, b, rb) = gen_cmu.temp_circles(m, design.KIT_CIRCLES)
+    assert ra == rb == 18
+    w1 = m.op_s['W1']
+    assert a[0] == pytest.approx(m.pt('N', sum(w1) / 2, 0)[0], abs=0.01)
+    assert a[1] + ra == pytest.approx(m.pt('N', 0, m.t_in)[1] - design.SST60['d'])
+    assert b[0] - rb == pytest.approx(design.W_IN + design.INT_SKIM + design.KIT_CTR_D)
+    # drain: 1-1/2" rim + half the 18" bowl from the sink's S end
+    assert b[1] == pytest.approx(design.KIT_SINK_S - design.KSINK['w'] / 2 + 1.5 + 9)
+
+
 def test_x1_bath_window_sightlines():
     """X-1: views from 1" inside each rough-opening edge of the master bath
     window (blue S, red N, 25%), at the glass; each wedge's sides graze the
