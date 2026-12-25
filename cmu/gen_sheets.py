@@ -1558,6 +1558,7 @@ MB_NB = (d._L2U[1], -d._L2U[0])      # out of the bath / bedroom wall into the b
 MB_FACE_Y = d.MB_Y - d.T6 / 2        # bath face of the master bath N wall
 HAND_S = 12.0                        # hand shower slide bar, S (right) of the valve (Dec 24, owner)
 XSHOWER_S = 3 + 16 + 9               # ext. shower valve: SHWR's centre, off the notch corner
+PIPE_R6 = 4.25                       # under the slab: outside of the R-6 bundle to the hot line
 PIPE_COVE = 3.0                      # hot line in a cove box: off the wall finish face
 FTG_CLEAR = 3.0                      # under-slab pipe (its outside) to the footing's inside
                                      # edge, min.: no pipe on or in the footing (FBC-P 307.5)
@@ -1646,7 +1647,7 @@ def plumb_points(m: Model):
     # square to BD (lav_q) keeps the H / C / R bundle FTG_CLEAR off the footing
     ftg_in = m.t + (d.FOOTING_W - m.t) / 2
     lav_mb = at_run(m, 'BD', d.MB_PED_S, MB_STUB_Y)[0]
-    lav_q = at_run(m, 'BD', d.MB_PED_S, ftg_in + FTG_CLEAR + 2 * PIPE_OFF - m.t_in)[0]
+    lav_q = at_run(m, 'BD', d.MB_PED_S, ftg_in + FTG_CLEAR + PIPE_R6 - m.t_in)[0]
     corner = d.MB_CORNER
     turn = add(corner, d._L2U, d.MB_DOOR[0] - DOOR_BAY)     # stud bay N of the barn door
     # tank supply 6" to the LEFT of the bowl centre as you face the toilet
@@ -1665,9 +1666,10 @@ def plumb_points(m: Model):
     pts = dict(
         wh=d.WH_AT, wh_in=(d.WH_AT[0] - 8.0, d.WH_AT[1] - 8.0), shutoff=riser,
         svc=m.pt('S2', s_j, -env - 14), svc_j=m.pt('S2', s_j, 0.0),
-        # Dec 20 (2): one H + C drop just S of W3-K; flex along the wall to the
+        # one H + C drop, in the chase N of the exhaust drop since Dec 24 (84: the duct is
+        # between the cove's water lines and the wall); flex along the wall to the
         # sink (bowl centre), DW (H) and ice maker (C)
-        kdrop=(12.0, m.op_s['W3-K'][0] - 4.0),
+        kdrop=(12.0, d.KIT_REF_S + d.WH_DUCT['slot'][0] / 2 + 3.5),
         sink=(16.0, d.KIT_SINK_S - 22.5 + 1.5 + 9.0), dw=(16.0, d.KIT_DW_S),
         ref=(16.0, d.KIT_REF_S),
         laundry=(hx, 128.0), wc_hb=(ex - d.T6 / 2 - 4, d.MB_Y + d.T6 / 2 + 18 + 6),
@@ -1680,13 +1682,15 @@ def plumb_points(m: Model):
         # all inside the WH room (N of P-WH's WH-side face), fed in the WH room
         hb1=m.pt('W', hb1_s(), -env - 3), hb2=m.pt('S2', d.MB_TOILET_S - 14, -env - 3),
         hall=(hx, yk), hbe=(ex, my), xk=xk, yk=yk, wh_wall=wh_w.pts[0][1])
-    yv = wh_w.pts[0][1] - wh_w.t / 2 - PIPE_COVE       # out of P-WH into the cove
-    xc = xk + kw.t / 2 + PIPE_COVE                     # kitchen W cove, off the furring
+    # kitchen W cove: stacked on the room side of the exhaust duct (gen_hpwh.water;
+    # drawn side by side), straight out of P-WH
+    xc = (d.W_IN + d.INT_SKIM + d.WH_DUCT['flat'][0] + 2 * d.WH_DUCT['insul'] + 0.25
+          + max(d.WATER_OD.values()) / 2)
     yc = yk + kit.t / 2 + PIPE_COVE                    # kitchen cove, off P-KIT-S
-    pts.update(xc=xc, yc=yc, yv=yv)
-    trunk = [(d.WH_AT[0], d.WH_AT[1] - d.WH['d'] / 2 + 1.0), (d.WH_AT[0], wh_w.pts[0][1]), (xk, wh_w.pts[0][1] - 2), (xk, yv),
-             (xc, yv), (xc, yc), (ex, yc), (ex, yk), (ex, my), corner, turn, lav_q, lav_mb]
-    return pts, trunk, 11, (4, 6)
+    pts.update(xc=xc, yc=yc)
+    trunk = [(d.WH_AT[0], d.WH_AT[1] - d.WH['d'] / 2 + 1.0), (d.WH_AT[0], wh_w.pts[0][1]), (xc, wh_w.pts[0][1]),
+             (xc, yc), (ex, yc), (ex, yk), (ex, my), corner, turn, lav_q, lav_mb]
+    return pts, trunk, 9, (2, 4)
 
 
 def plumb_lines(m: Model):
@@ -1699,14 +1703,14 @@ def plumb_lines(m: Model):
     leg2 = mb.pts[2:]                                  # bath / bedroom leg, N -> S2
     # cold: WH inlet <- P-KIT-W <- P-KIT-S <- P-HB-E <- P-MB-N leg 1 <- over
     # the barn door in leg 2 <- the service riser at S2 (listed from the WH)
-    cpath = tr[1:9] + [leg2[0], leg2[1]]
+    cpath = tr[1:7] + [leg2[0], leg2[1]]
     C = offset_pline(cpath, -PIPE_OFF)
     C = [pts['wh_in'], (C[0][0], pts['wh_in'][1])] + C[:-1] + [pts['shutoff']]
     xk, yk, hx, ex, my = pts['xk'], pts['yk'], pts['hall'][0], pts['hbe'][0], pts['hbe'][1]
     xc, yc = pts['xc'], pts['yc']
     o = PIPE_OFF
     br = []
-    # kitchen: ONE H + C drop from the W cove just S of W3-K (cold is the
+    # kitchen: ONE H + C drop from the W cove beside the exhaust drop (cold is the
     # wall-side line, x - o); flex connectors run along the wall, low, to the
     # sink (H + C), the DW (H) and the ice maker (C)
     q = pts['kdrop']
@@ -1841,8 +1845,8 @@ def write_plumbing(m: Model, doc, sheet_of):
              'pedestal', C_EOR, 'end'),
             (pump, (64, 312), 'recirc pump + check valve on the\nreturn; expansion tank; '
              'T&P to outside', C_RC, 'start'),
-            (pts['kdrop'], (64, 236), 'kitchen H + C: ONE drop S of W3-K;\nflex (dashed) to '
-             'the sink H/C,\nDW (H) and ice maker (C)', '#333', 'start'),
+            (pts['kdrop'], (64, 236), 'kitchen H + C: ONE drop, in the\nchase N of REF (M-103); flex (dashed)\n'
+             'to the sink H/C, DW (H), ice maker (C)', '#333', 'start'),
             (pts['laundry'], (150, 176), 'washer box + HB lav H/C:\none stud bay, back to back',
              '#333', 'start'),
             (pts['wc_hb'], (262, 160), 'HB toilet C', '#333', 'start'),
@@ -1866,12 +1870,12 @@ def write_plumbing(m: Model, doc, sheet_of):
             'Service: under the S2 footing, up the closet / bath wall\'s last stud bay; '
             'main shutoff (+ PRV if > 80 psi) at a closet panel.',
             'H, R and C run HIGH: in the LED cove boxes (E-102) on the '
-            'kitchen W wall (on the duct cove, M-103) and along P-KIT-S (over the doors); '
+            'kitchen W wall (M-103) and P-KIT-S (over the doors; box 11" x 7-1/2"); '
             'elsewhere in the frame walls: P-WH, P-HB-E, '
             'P-MB-N (cold over the barn door). One-bay drops; one '
-            'kitchen H + C drop S of W3-K.',
-            'Cove: water in its own compartment, no fittings, cold insulated; air '
-            'vent at the loop high point. Wall holes per R602.6, plates within '
+            'kitchen H + C drop, N of REF.',
+            'Cove: no fittings but the kitchen tees, cold insulated; air '
+            'vent at the high point. Wall holes per R602.6, plates within '
             '1-1/4" of a face. In the CMU: only the shower pipe sleeve.',
             f'Overhead shower pipe, {fmt_fi(d.SHOWER_PIPE["z"])} AFF, square to NE: the head\'s mixed '
             'line + ext. shower H + C (shutoffs, drain-down: P-103).',
@@ -1880,7 +1884,8 @@ def write_plumbing(m: Model, doc, sheet_of):
         ('RECIRCULATION', [
             'Hot trunk WH - kitchen - washer + HB lav - shower - MB lav; 1/2" '
             f'return (loop ~{loop_ft:.0f} ft). Pump + check at the WH, demand '
-            'or timer control (FBC-EC R403.5.1.1); insulate (R403.5.3).']),
+            'or timer control (FBC-EC R403.5.1.1). R-6 ON HOT + RETURN '
+            'THROUGHOUT: 1" foam (not in the shower pipe).']),
         ('WH + FIXTURES', [
             'Electric WH (5-7, E-101): inlet shutoff, T&P to outside, expansion tank, '
             'pan; access panel A-601. Pressure-balance shower valve; hammer arrestors at '
@@ -1910,7 +1915,7 @@ def write_plumbing(m: Model, doc, sheet_of):
     xe = (len(chain) - 1) * sp + bw
     det.line([(xe - bw / 2, -11), (xe - bw / 2, -22), (bw / 2, -22), (bw / 2, -11)],
              stroke=C_RC, sw=1.2, extra='stroke-dasharray="4 2.5"')
-    det.text((xe / 2, -31), '1/2" recirculation return (insulated)', 8, anchor='middle',
+    det.text((xe / 2, -31), '1/2" recirculation return; hot + return R-6', 8, anchor='middle',
              fill=C_RC)
     rd = fitz.Rect(dr.x0 + 10 * U, dr.y1 - band, dr.x1 - 2 * g - tw, dr.y1 - 60 * U)
     place_det(sh, det, rd, 'HOT-WATER LOOP', 'Not to scale', align='top')
@@ -3307,7 +3312,7 @@ HBE_STUD_D = 5.5                 # 2x6
 HBE_STUDS = [(0.0, 1.5), (16.0, 17.5), (32.5, 34.0)]
 HBE_BORE_MAX = 0.6 * HBE_STUD_D  # FBC-R R602.6(2), non-bearing stud
 HBE_SW_S = 26.0                  # the $e $p $q gang (E-102)
-HBE_PIPE_Z = (102.0, 98.5, 95.0)          # H, R, C bored through, high
+HBE_PIPE_Z = (103.0, 98.75, 95.0)          # H, R, C bored through, high
 HBE_DEV_Z = 60.0                 # J1 J2 plate + receptacle 27 centres (Dec 20 (14))
 HBE_PB_Z = 16.0                  # pull box centre AFF (Dec 20 (15))
 HBE_SW_Z = 48.0
@@ -3339,9 +3344,9 @@ def hbe_items(m: Model):
               HBE_SW_Z + 1.75, 3.5),
              ('condensate air gap', 'H', s_cd - 1.25, s_cd + 2.75, 4.0, 10.0, 3.0)]
     zc = HBE_COND_Z - (34.0 - s_cd) / 48.0
-    # H and R carry R-3 insulation (FBC-E R403.5.3, recirculating): 1/2" wall
-    runs = [('H', 'H', [(0.0, HBE_PIPE_Z[0]), (34.0, HBE_PIPE_Z[0])], 1.875),
-            ('R', 'R', [(0.0, HBE_PIPE_Z[1]), (34.0, HBE_PIPE_Z[1])], 1.625),
+    # H and R carry R-6 insulation (owner, 84; FBC-E R403.5.3 asks R-3): 1" wall
+    runs = [('H', 'H', [(0.0, HBE_PIPE_Z[0]), (34.0, HBE_PIPE_Z[0])], d.WATER_OD['H']),
+            ('R', 'R', [(0.0, HBE_PIPE_Z[1]), (34.0, HBE_PIPE_Z[1])], d.WATER_OD['R']),
             ('C', 'C', [(0.0, HBE_PIPE_Z[2]), (34.0, HBE_PIPE_Z[2])], 0.875),
             ('toilet cold', 'C', [(s_wc, HBE_PIPE_Z[2]), (s_wc, 8.0)], 0.625),
             ('condensate', 'K', [(34.0, HBE_COND_Z), (s_cd, zc), (s_cd, 10.0)], 1.05),
@@ -3385,8 +3390,8 @@ def hbe_elev(m: Model):
     key = [((DATA_JACK_S + 0.5, 85.0), 'J2-J3 cable from J2 up bay 1, then N to the half bath '
             'LED cove (plan above)'),
            ((10.0, HBE_PIPE_Z[1]), 'Water supply (PEX, P-101) bored high: H hot, R hot water recirc '
-            'return, C cold. H, R: R-3 insulation (FBC-E R403.5.3), 2" and 1-3/4" holes; C 1"; '
-            '< 60%, 1-3/4" from faces'),
+            'return, C cold. H, R: R-6 insulation, 3" and 2-3/4" holes; C 1"; '
+            '< 60%, 1-1/4" from faces'),
            ((it['s_cd'], 75.0), 'Condensate 3/4" PVC (M-102) falls 1/4"/ft to the S end, '
             'drops in bay 1 behind receptacle 27 (3-1/2" + 1.05") to the air gap'),
            ((DATA_JACK_S, zd), 'J1 J2 J4 plate, 5\'-0" AFF, box on the S side of the middle '
@@ -3880,7 +3885,7 @@ def write_lighting(m: Model, doc, sheet_of):
             f'below the ceiling, following the 2:12 roof, in an aluminum channel on a '
             f'{fin(LEDGE)} ledge or a cove box.',
             'The kitchen strip sits on the front edge of the water heater exhaust cove '
-            f'({fin(d.WH_COVE_W)} x {fin(d.WH_COVE_H)}, M-103), over the range vent; water lines behind it. The living cove box on '
+            f'({fin(d.WH_COVE_W)} x {fin(d.WH_COVE_H)}, M-103), over the range vent; water lines in it. The living cove box on '
             'P-LV-BR and the kitchen cove on P-KIT-S (W to P-HALL-E) house the line '
             'sets (M-102); the kitchen W and P-KIT-S coves also carry the water lines '
             '(P-101). Strips cross over the door heads.',

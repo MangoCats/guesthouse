@@ -74,7 +74,12 @@ It works for part of the route. A **hybrid** is the practical answer.
   where pipe is closer than 1-1/4" to the face (FBC-R P2603.2.1).
 - Top plates cut more than 50% need a 16 ga strap (R602.6.1).
 
-**What fits:** insulated 3/4" PEX (R-3 required on the hot and the return)
+**Since 2026-12-24 (84): R-6 on the hot and the return throughout** (owner): 1" of
+flexible foam, 2-7/8" and 2-5/8" OD, 3" and 2-3/4" holes. That passes in a
+non-bearing 2x6 (60%, 3.3") but not in a single bearing stud (40%, 2.2"). Under the
+slab: closed-cell foam in a sleeve of 4". The 3" overhead shower pipe has no room for it.
+
+**What fitted at R-3:** insulated 3/4" PEX (R-3 required on the hot and the return)
 is about 1-7/8" OD. That is one pipe per hole even in a bearing stud, so
 hot, return and cold take three holes per stud at staggered heights. That
 is allowed; keep the holes in a line so the pipes pull straight.
@@ -149,8 +154,9 @@ leg, over the barn door, then P-HB-E. The drops go to:
 The cove pieces have a gold halo on P-101.
 
 Notes for the cove:
-- The kitchen W wall's "cove" is a 7" ledge. It needs a fascia, or a box
-  like P-KIT-S, to hide the pipes.
+- The kitchen W cove (84) is the exhaust duct's box, 18" x 11" (M-103): H, R and C
+  stacked inside it, on the room side of the duct.
+- The P-KIT-S box needs about 7-1/2" of height for H over R with their R-6 foam.
 - Keep the water in its own compartment, with no fittings inside the box.
 - Insulate the cold line.
 - Fit an air vent at the loop's high point.
@@ -164,7 +170,8 @@ Notes for the cove:
 - **HB-1** is at W s 27'-8", the middle of the first full 8" module whose
   inside face is entirely north of the WH wall's WH-room face. It is fed
   inside the WH room.
-- **Kitchen:** one H and one C drop just S of W3-K (s 18'-4" since 2026-12-24). Flex
+- **Kitchen:** one H and one C drop in a 7" x 3-1/2" chase just N of the exhaust drop
+  behind the refrigerator (2026-12-24 (84); before, just S of W3-K). Flex
   connectors run along the wall to the sink, the DW (H) and the ice maker
   (C). The three separate drops are gone.
 

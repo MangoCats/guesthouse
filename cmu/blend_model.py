@@ -945,6 +945,13 @@ def hpwh_ducts(sc):
         j = (i + 1) % 4
         me.face([lo[i], lo[j], hi[j], hi[i]])
     sc.add('WH exhaust drop', Q, 'white', me, slot='33 x 2 in., down', note=note)
+    # water lines in the cove, room side of the duct, and the kitchen drop's chase
+    cy0, cy1 = r['cove_y']
+    for k, (x, z, q_) in gen_hpwh.water(sc.m).items():
+        sc.add(f'Water {k} in the cove', Q, 'foam', tube((x, cy0 + 0.5, z(cy0 + 0.5)), (x, cy1, z(cy1)), q_, 24), smooth=True,
+               note='R-6 foam' if k in 'HR' else '1/2 in. foam')
+    sc.add('Kitchen water chase', Q, 'white', prism(rect(x0, y1, x0 + 3.5, y1 + design.WATER_CHASE), lambda p: 36.0,
+                                                    lambda p: zb(p[1])), note='H + C, M-103')
     # cove casing in the kitchen: bottom and front, 1/2" plywood
     c0, c1 = r['cove_y']
     xf = x0 + design.WH_COVE_W
@@ -952,6 +959,7 @@ def hpwh_ducts(sc):
     me = prism(rect(xf - 0.5, c0, xf, c1), lambda p: zb(p[1]), ct)
     me.join(prism(rect(x0, y1, xf - 0.5, c1), lambda p: zb(p[1]), lambda p: zb(p[1]) + 0.5))
     me.join(prism(rect(x0, c0, xf - 0.5, y0), lambda p: zb(p[1]), lambda p: zb(p[1]) + 0.5))
+    me.join(prism(rect(x0 + 2 * hw, y0, xf - 0.5, y1), lambda p: zb(p[1]), lambda p: zb(p[1]) + 0.5))
     me.join(prism(rect(x0, c0, xf - 0.5, c1), lambda p: ct(p) - 0.5, ct))
     sc.add('WH duct cove', Q, 'wood', me, note='kitchen W wall, strip a on its front edge (E-102)')
 

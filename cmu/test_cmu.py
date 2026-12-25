@@ -1993,9 +1993,9 @@ def test_dec20_6_plumbing_kitchen_doors_cove():
     s = gs.hb1_s()
     assert s % 8 == pytest.approx(4.0) and s - 4 >= wh.pts[0][1] + wh.t / 2
     assert s - 12 < wh.pts[0][1] + wh.t / 2
-    # one kitchen drop just S of W3-K
+    # one kitchen drop, in the chase beside the exhaust drop, N of the refrigerator
     pts = gs.plumb_points(m)[0]
-    assert pts['kdrop'][1] == pytest.approx(m.op_s['W3-K'][0] - 4.0)
+    assert pts['kdrop'][1] == pytest.approx(design.KIT_REF_S + 16.5 + 3.5)
     # single-bowl right-drainboard sink, under W3-K
     sink = next(f for f in design.FIXTURES if f['kind'] == 'sink1')
     assert (sink['w'], sink['d'], sink['bowl']) == (45, 24, 18.0)
@@ -2833,7 +2833,18 @@ def test_hpwh_ducts():
     f = gs.wh_panel_facts()
     assert f['front'] - f['range_n'] == pytest.approx(35.125) and gh.checks(m)['rear'] == pytest.approx(0.875)
     c = gh.checks(m)
+    r_face = design.W_IN + design.INT_SKIM
     assert all(v >= 0 for v in c.values()), c
+    # P-HB-E: 1" or more of stud between the 3", 2-3/4" and 1" holes
+    zh, zr, zc = gs.HBE_PIPE_Z
+    assert zh - zr - 2.875 >= 1 and zr - zc - 1.875 >= 1 and zc - 0.5 > gs.HBE_COND_Z + 0.6
+    # the water lines are inside the cove; hot and recirc R-6 (k 0.27, outer surface)
+    for k, (x, z, q) in gh.water(m).items():
+        assert x + q <= r_face + design.WH_COVE_W - 0.5 and x - q >= r_face + 14
+        assert gh.routes(m)['cove_bot'](200) + 0.5 < z(200) - q
+        od, t_ = design.WATER[k]
+        assert k == 'C' or q * math.log(q / (od / 2)) / 0.27 >= 6
+    assert max(design.WATER_OD.values()) + 0.125 <= 0.6 * 5.5            # bored studs, R602.6
     rows, tot = gh.budget(m)
     assert tot == pytest.approx(sum(v for _, v in rows)) and tot <= 0.9 * design.WH_DUCT['max_ft']
     r = gh.routes(m)

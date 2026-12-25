@@ -696,7 +696,13 @@ WH_DUCT = dict(dia=10.0, max_ft=216.0, hood_top=74.0, outlet_z=55.0, riser=(18.0
                insul=1.0, intake_x=200.0, grille=14.0, slot=(33.0, 2.0), slot_z=73.0,
                url='https://www.geappliances.com/appliance/GE-Profile-GEOSPRING-Heat-Pump-Water-Heater-'
                    'Duct-Accessory-Kit-PH10VK')
-WH_COVE_W, WH_COVE_H = 15.0, 11.0      # its cove on the kitchen W wall, strip a on top
+WH_COVE_W, WH_COVE_H = 18.0, 11.0      # its cove on the kitchen W wall, strip a on top
+# Water lines in that cove (Dec 24 (84), owner: inside, not on top; hot and recirc R-6
+# all the way).  Stacked H, R, C on the room side of the duct.  (pipe OD, foam wall):
+# 3/4" and 1/2" PEX; 1" of flexible foam, k 0.27, is R-6.3 / R-7.0 on the outer surface
+WATER = dict(H=(0.875, 1.0), R=(0.625, 1.0), C=(0.875, 0.5))
+WATER_OD = {k: a + 2 * b for k, (a, b) in WATER.items()}
+WATER_CHASE = 7.0                      # the kitchen H + C drop, N of the exhaust drop (along W)
 # Overhead shower pipe (Dec 24, owner): a 3" metal tube, plan E-W (square to the
 # NE block wall) from the bath / bedroom wall to NE, centred z AFF, mid-course
 # 11.  It carries the mixed line to a straight-down showerhead (centre x,

@@ -326,7 +326,7 @@ the route and conduit below still hold.
   stud.
 - "Panel underside" now runs along the 2:12 line; the 14-1/2" and 2'-10"
   labels sit left of their dimension lines.
-- The hot and recirc lines are drawn insulated: R-3 is required on
+- (R-6 since 2026-12-24 (84), 3" and 2-3/4" holes.) The hot and recirc lines are drawn insulated: R-3 is required on
   recirculating hot water piping (FBC-Energy R403.5.3), which makes them
   about 1-7/8" and 1-5/8" OD. That applies along the whole P-101 loop, not
   just here.
