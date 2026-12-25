@@ -1576,7 +1576,7 @@ def cove_det(m: Model):
     WOOD, EDGE, PLY = '#f3e3c3', '#8e5a2b', '#e3c48b'
     dash = 'stroke-dasharray="5 3"'
     (a, b), (z0, z1), lin = d.COVE['bay'], d.COVE['z'], d.COVE['lining']
-    L, H = f['corner'] - f['ro'], 67.0
+    L, H = f['corner'] - f['ro'], 67.5
     X = lambda s: L - f['rel'](s)                    # seen from the living room: E at the left
     R = lambda s0, s1, y0, y1, **k: det.rect(X(s1), y0, X(s0), y1, **k)
     st = lambda s0, s1, y0=1.5, y1=H, **k: R(s0, s1, y0, y1, fill=WOOD, stroke=EDGE, sw=0.8, **k)
@@ -1622,8 +1622,8 @@ def cove_det(m: Model):
     for i, z in enumerate((f['z_cove'][1], f['z_cove'][0], z0)):
         det.dim((0, 0), (0, z), (-2.6 - 3.4 * i, 0), fin(z))
     det.text((X((a + b) / 2), 52), 'COVE', 9, anchor='middle', weight='bold')
-    det.text((X((a + b) / 2), 49.2), '13-1/2" x 19-1/4"', 8, anchor='middle')
-    assert (f['s'][1] - f['s'][0], f['z_cove'][1] - f['z_cove'][0]) == (13.5, 19.25)
+    det.text((X((a + b) / 2), 49.2), '13-1/2" x 23-1/4"', 8, anchor='middle')
+    assert (f['s'][1] - f['s'][0], f['z_cove'][1] - f['z_cove'][0]) == (13.5, 23.25)
     det.text((X((a + b) / 2), 46.6), f'{fin(f["depth"])} deep', 8, anchor='middle')
     det.text((0, H + 6.2), 'FROM THE LIVING ROOM, PANEL OFF', 8, weight='bold')
     det.text((0, -9.2), 'bedroom corner', 8, fill='#555')
@@ -1647,9 +1647,9 @@ def cove_det(m: Model):
     det.text((ox - 1.5, H + 6.2), 'CUT AT THE CENTER', 8, weight='bold')
     tx = ox + t + 3.0
     for p_, z, lines in (
-            ((ox + t / 2, z1 + 0.75), 64.5, ['2x6 flat between the studs, top and', 'bottom. No stud is cut: bearing wall']),
-            ((ox + t - P / 2, 55), 56.5, ['back: the half bath\'s 1/2" plywood']),
-            ((ox + t / 2, z1 - lin / 2), 51.5, ['1/2" plywood lining, top and sides']),
+            ((ox + t / 2, z1 + 0.75), 66.0, ['2x6 flat between the studs, top and', 'bottom. No stud is cut: bearing wall']),
+            ((ox + t - P / 2, 57), 58.5, ['back: the half bath\'s 1/2" plywood']),
+            ((ox + t / 2, z1 - lin / 2), 53.0, ['1/2" plywood lining, top and sides']),
             ((ox + t - P - 0.8, f['z_cove'][0]), 46.5, ['cord slot, 1-1/2" x 6", at the back of', 'the 3/4" shelf']),
             ((ox + P / 2, 37.8), 39.5, [f'removable panel, {fin(d.COVE["panel"])} high, flush: magnets',
                                       'or screws; two 1" holes for fingers', 'and air']),

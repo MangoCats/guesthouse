@@ -551,7 +551,7 @@ BEARING_FTG_W, BEARING_FTG_D = 16.0, 12.0
 # panel, then the shelf, then the open cove.  The back is the half bath's plywood.
 _RO_E = HB_DOOR[1] + DOOR_RO_EXTRA / 2
 _COVE_C = (_RO_E + KIT_E - W_IN) / 2
-COVE = dict(part='P-KIT-S', bay=(_COVE_C - 7.25, _COVE_C + 7.25), z=(30.0, 60.5),
+COVE = dict(part='P-KIT-S', bay=(_COVE_C - 7.25, _COVE_C + 7.25), z=(30.0, 64.5),
             panel=10.0, shelf=0.75, lining=0.5)
 HB_SWITCH_S = _RO_E + 7.0      # half bath $i $m: 2-gang box between the king stud and the cove's stud
 

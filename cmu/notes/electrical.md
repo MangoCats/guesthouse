@@ -559,9 +559,9 @@ transfer grille (M-101). LS-3 got shorter (about 48 ft).
 **Applied** (owner). `design.COVE`, detail 6 on A-401. A cove open to the living room, in the
 full 14-1/2" stud bay centered between the half bath door's rough opening and the 150 degree
 corner (stud faces 11-1/8" and 25-5/8" from the opening). No stud of the bearing wall is cut.
-- **Heights:** flat 2x6 blocks at 30" and 60-1/2" AFF. From 30" to 40" a lined space behind a
-  10" removable panel, then a 3/4" shelf, then the open cove, 40-3/4" to 60": 13-1/2" x
-  19-1/4", 6" deep. The back is the half bath's plywood; sound there is not a concern (owner).
+- **Heights:** flat 2x6 blocks at 30" and 64-1/2" AFF. From 30" to 40" a lined space behind a
+  10" removable panel, then a 3/4" shelf, then the open cove, 40-3/4" to 64" (first 60", raised 4", owner): 13-1/2" x
+  23-1/4", 6" deep. The back is the half bath's plywood; sound there is not a concern (owner).
 - **In the hidden space, 35" AFF:** receptacle 27 as a 2-gang (two duplexes, owner) on the
   door side, J5 in its own box on the corner side. Cords go up through a slot in the shelf.
 - **Ordinary receptacle 27, 16" AFF,** under the cove on the door-side stud. It is the one that

@@ -3389,7 +3389,7 @@ def test_living_cove():
     assert f['rel'](a) - 1.5 > 4.5 + 3.9                          # jack + 2 kings, then a 2-gang box
     e0 = design.HB_E_X - design.T6 / 2 + design.PLY_T - design.W_IN
     assert b + 1.5 < e0 and a + 7.25 - (f['ro'] - 3.75) <= 24     # bays 16" o.c. or less
-    assert f['z_hid'] == (30, 40) and f['z_cove'] == (40.75, 60) and f['depth'] == 6
+    assert f['z_hid'] == (30, 40) and f['z_cove'] == (40.75, 64) and f['depth'] == 6
     sw = f['rel'](design.HB_SWITCH_S)
     assert 4.5 <= sw - 1.95 and sw + 1.95 <= f['rel'](a) - 1.5
     rec = {w[2]: (t, k) for w, t, k in gs.MEP_RECEPT if w[1] == c['part'] and t == '27'}
