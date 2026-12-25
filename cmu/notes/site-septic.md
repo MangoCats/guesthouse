@@ -142,6 +142,10 @@ owner gives the water surface as **42" below grade**.
   SW corner (216.73' S line / 275.08' W line, 77 degrees on the survey): about
   7-1/2' inside each line. That is **inside the OSTDS zone**, about 2-1/2' in
   from its two property-line edges.
+- **Location to be checked:** the owner also put the hole about 20' from the
+  building's SW corner. The position above is about 29' from the office SW
+  block corner, so the two do not agree. Tape the hole square to each property
+  line to settle it; the distances from the zone edge and the oak depend on it.
 - **Water elevation about 20.4 ft NAVD88**, approximate: ground about 23.9 ft
   there (USGS 3DEP 1 m lidar, placed by the county parcel lines, which differ
   from the survey) less 42".
