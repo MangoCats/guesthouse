@@ -39,9 +39,10 @@ plan used): the whole parcel at 1" = 40' and the ADU at 1" = 10'.
 ## As drawn now (2026-12-20 (22)): OSTDS zone, design by others
 *From: Septic system (OSTDS), SW corner (C-101)*
 C-101 shows only a hatched **OSTDS zone**: the ground 5' or more inside the
-216.73' S line and the 275.08' W line, 5' or more from the footing
+216.73' S line and the 275.08' W line, 5' or more from the stucco face
 (62-6.005(2)), west of the W wall line and south of the SW corner line.
-About 450 SF (`gen_site.ostds_zone`, `zone_facts`). The septic tank,
+About 455 SF (`gen_site.ostds_zone`, `zone_facts`; 450 before the monolithic
+slab of 2026-12-24 removed the projecting footing). The septic tank,
 distribution box and drainfield are designed and permitted by others
 (DOH-Duval) after the soil and wet-season water table evaluation. The
 building sewer runs from CO-1 (P-102) to the zone edge.
@@ -75,14 +76,14 @@ building sewer runs from CO-1 (P-102) to the zone edge.
   trunk surface 6'-6" from the 275.08' W line and 45' from the 216.73' S line
   (measured along the W line, 7'-6" in). That puts the trunk centre about
   21.9' W and 9.3' N of the office SW block corner, about 9-1/2' outside the
-  450 SF zone and 21.7' from the stucco. Its protection zone still matters:
+  455 SF zone and 21.7' from the stucco. Its protection zone still matters:
 
   | Protection radius | Zone left | Note |
   |---|---|---|
-  | 10 ft | 447 SF | |
-  | 15 ft | 410 SF | |
-  | 20 ft | 338 SF | under the 375 SF conventional sand needs with its 1.5x |
-  | 25 ft (1 ft per inch of DBH, a rule of thumb) | 255 SF | only the 40% reduced types fit |
+  | 10 ft | 454 SF | |
+  | 15 ft | 417 SF | |
+  | 20 ft | 344 SF | under the 375 SF conventional sand needs with its 1.5x |
+  | 25 ft (1 ft per inch of DBH, a rule of thumb) | 257 SF | only the 40% reduced types fit |
 
   The dripline (the usual measure) is not taped yet. A survey of the tree
   and the staked corners confirms the tape.
@@ -132,8 +133,9 @@ table:
   The fill's shoulder and side slopes widen the footprint well beyond the
   trenches; whether that fits the SW corner's setbacks (and what it does to
   the cedar's roots) is for the septic designer.
-- **A pump is likely.** With FF only 6-7" above grade the building drain
-  leaves below grade and the tank outlet is about 15-17" below grade, under a
+- **A pump is likely.** With FF 8" above grade (monolithic slab, S-101) the 3"
+  building drain leaves about 12" below grade, through the slab edge (flagged
+  there for the EOR), and the tank outlet is lower by the pipe's fall, under a
   raised drainfield: a pump tank with an alarm. With a pump, a longer pipe
   from the tank to the drainfield costs little extra.
 - Alternatives to ask about: a higher floor (also helps any flood-zone
@@ -219,7 +221,7 @@ the cedar, the corners and the soil borings are surveyed; the septic designer
 - **Train, from the house:** ATU tank near the SW building corner (single
   precast tank: settling, aeration with a small blower, clarifier; e.g. Jet
   J-500CF, 5'-0" x 10'-0 3/8", 1,167 gal; ADU minimum 400 gpd treatment,
-  62-6.012 Table IV; tank still 5' from property lines and the footing) ->
+  62-6.012 Table IV; tank still 5' from property lines and the building) ->
   visual + audible alarm and a 4" sampling port (62-6.012(2)) -> pump chamber
   (in the ATU tank or separate) with disc filter, timed dosing and automatic
   line flushing -> drip field.
@@ -228,8 +230,8 @@ the cedar, the corners and the soil borings are surveyed; the septic designer
   point. Area as for an ATU: **188 SF** in sand (25% off 250, 62-6.012(2)(h)),
   counted to 1' beyond the outer lines; about 9 lines x 20 ft.
   **Setbacks 2' from property lines and foundations**, measured from the
-  emitter lines: the zone within the owner's limits grows from about 450 to
-  about 618 SF.
+  emitter lines: the zone within the owner's limits grows from about 455 to
+  about 620 SF.
 - **Water table:** the 24" separation is measured from the emitter. Water
   table 30": emitters 6" below grade, in-ground, fill 18" past the lines.
   **21" (typical): emitters 3" above grade, a low mound about 10-12" high**
