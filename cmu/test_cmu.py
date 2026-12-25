@@ -1068,6 +1068,43 @@ def test_havberg_laundry_swap_office_door():
     assert o2[0] + f2[0] * wa['d'] > hinge[0] + 1
 
 
+def test_laundry_dryer_duct():
+    """Dec 25 (owner): LG washer and dryer on pedestals, keeping LG's clearances; the dryer as
+    near the kitchen wall as it may, its port nearest an open cell; the core inside that cell, so no
+    web or block end is cut, and at least 1/4" below the port."""
+    import gen_furnish as gf
+    import gen_struct as gst
+    m = Model(design)
+    fx = {f['kind']: f for f in design.FIXTURES if f['kind'] in ('washer', 'dryer')}
+    off_n, kit_s = gf.part_by_id('P-OFF-N'), gf.part_by_id('P-KIT-S')
+    south, north = off_n.pts[0][1] + off_n.t / 2, kit_s.pts[0][1] - kit_s.t / 2
+    for k, spec in (('washer', design.WASHER), ('dryer', design.DRYER)):
+        o, _f = gf.frame(m, fx[k])
+        assert (fx[k]['w'], fx[k]['d']) == (spec['w'], spec['d'])
+        assert fx[k]['h'] == design.PEDESTAL['h'] + spec['h']
+        assert o[1] - spec['w'] / 2 - south >= design.APPL_SIDE - 1e-9
+        assert north - (o[1] + spec['w'] / 2) >= design.APPL_SIDE - 1e-9
+    assert fx['dryer']['at'][3] >= 5.0 and fx['washer']['at'][4] >= 4.0             # behind them
+    assert design.DRYER_S + design.DRYER['w'] / 2 == pytest.approx(north - design.APPL_SIDE)
+
+    v = design.DRYER_VENT
+    port_s = design.DRYER_S + design.DRYER_PORT['north']
+    port_z = design.PEDESTAL['h'] + design.DRYER_PORT['up']
+    assert sum(m.op_s['DRYER-VENT']) / 2 == pytest.approx(v['s'])
+    assert port_z - v['z'] >= 0.25                              # falls outward
+    cell, off = gst.cell_at(v['s'])
+    assert cell == 132 and abs(off) + v['d'] / 2 <= gst.CELL_HALF + 0.05             # one cell
+    assert abs(v['s'] - port_s) <= 0.5                          # the duct runs straight
+    assert not any(abs(b['s'] - cell) < 8 and b['z0'] < v['z'] < b['z1'] for b in gst.wall_bars(m, 'W'))
+    h = next(h for h in gst.wall_holes(m) if h['what'] == 'dryer vent')
+    assert not h['beam'] and gst.hole_status(m, h)[1] == 'inside one cell'
+    # >= 3'-0" from the nearest opening (FBC-R M1502.3): W3-OW
+    assert m.op_s['DRYER-VENT'][0] - m.op_s['W3-OW'][1] >= 36
+    # the washer box clears LG's lowest drain height, 24" over the washer's feet, and hides behind it
+    import gen_sheets as gs
+    assert design.PEDESTAL['h'] + 24 <= gs.PHE_BOX[2] and gs.PHE_BOX[3] < fx['washer']['h']
+
+
 def test_no_island_pendants():
     """The kitchen island pendant lights are removed."""
     assert not any(f['kind'] == 'pendant' for f in design.FIXTURES)
@@ -1604,9 +1641,8 @@ def test_wall_penetrations_on_elevations():
         assert ((s0 + s1) / 2) % 8 == pytest.approx(4)
     assert m.pen_z(ops['ERV-OUT']) == m.cmu_top('S2', sum(m.op_s['ERV-OUT']) / 2) - 4 == 76
     assert m.pen_z(ops['ERV-IN']) == 84 < m.cmu_top('E', sum(m.op_s['ERV-IN']) / 2)
-    assert m.pen_z(ops['DRYER-VENT']) == 12
+    assert m.pen_z(ops['DRYER-VENT']) == design.DRYER_VENT['z'] == 17    # test_laundry_dryer_duct
     fx = {f['kind']: f for f in design.FIXTURES if f['kind'] in ('dryer', 'range')}
-    assert sum(m.op_s['DRYER-VENT']) / 2 == fx['dryer']['at'][2]
     # range vent (Dec 19): >= 3'-0" (FBC-R M1506) from the operable W3-K
     # (awning), measured RO edge to vent edge
     rv = ops['RANGE-VENT']

@@ -835,8 +835,15 @@ def fixture_solids(fx):
     if k == 'counter':                # over the dishwasher: a top on two end panels
         return [b('wood', -hw, 0, hw, d, 34.5, 36), b('wood', -hw, 0, -hw + 0.75, d - 2, 0, 34.5),
                 b('wood', hw - 0.75, 0, hw, d - 2, 0, 34.5)]
-    if k in ('dw', 'washer', 'dryer', 'cab', 'range'):
-        h = {'washer': 39, 'dryer': 39, 'dw': 34, 'range': fx.get('h')}.get(k, 36)
+    if k in ('washer', 'dryer'):      # LG, brushed black steel, on its storage pedestal
+        ph = design.PEDESTAL['h']
+        out = [b('dark', -hw, 0, hw, design.PEDESTAL['d'], 0, ph - 0.25), b('dark', -hw, 0, hw, d, ph, fx['h'])]
+        if k == 'dryer':              # its 4" duct, port to wall (x + is north on wall W)
+            x, z, gap = design.DRYER_PORT['north'], design.DRYER_VENT['z'], fx['at'][3]
+            out.append(b('steel', x - 2, -gap, x + 2, 0, z - 2, z + 2))
+        return out
+    if k in ('dw', 'cab', 'range'):
+        h = {'dw': 34, 'range': fx.get('h')}.get(k, 36)
         out = [b('wood' if k == 'cab' else 'steel' if k in ('dw', 'range') else 'white',
                  -hw, 0, hw, d, 0, h)]
         if k == 'range':

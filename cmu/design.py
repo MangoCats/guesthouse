@@ -299,6 +299,29 @@ CORNER_STAKES = [
 CORNER_STAKE_REF = 'ST3'
 
 # --------------------------------------------------------------------------
+# Laundry appliances (owner, Dec 25): LG SIGNATURE WM9901HBA washer and DLEX9900B vented electric
+# dryer, each on a WDP8B storage pedestal.  Sizes are LG's spec sheets; gap = behind the machine
+# (LG: washer 4" at least, dryer 5"), APPL_SIDE = the least beside it (LG 1").  The laundry is 36"
+# clear N-S, between the wall faces at y 110 (office) and 146 (kitchen).  notes/interiors.md
+PEDESTAL = dict(model='WDP8B', w=29.0, d=29.5, h=13.625)
+WASHER = dict(model='WM9901HBA', w=29.0, d=31.125, h=40.75, gap=4.0)
+DRYER = dict(model='DLEX9900B', w=29.0, d=31.5, h=40.875, gap=5.0)
+APPL_SIDE = 1.0
+# The dryer's rear exhaust port: its centre `north` of the dryer's centre line and `up` above the
+# bottom of the cabinet.  LG prints neither for this model: scaled from the rear view in its owner's
+# manual, agreeing with LG's answer for the DLEX4000B (3-3/4" up).  Measure the dryer before coring
+DRYER_PORT = dict(north=0.75, up=3.75)
+# The dryer stands as far N as it may, 1" off the kitchen wall, which brings its port nearest an
+# open cell (owner: the straightest duct)
+DRYER_S = 149.25 - 6.5 / 2 - APPL_SIDE - DRYER['w'] / 2            # W run s (= y)
+# the washer 1" off the office wall, leaving 6" at the switches beside the kitchen door
+WASHER_S = 29.875                                                  # P-HALL-E s (y 125.5)
+# The core for the 4" rigid duct: 4-1/2", inside the cell centred 11'-0" (5.2" clear), as near the
+# port's line as it can be without cutting a web.  Its centre is 3/8" below the port, so the duct
+# falls outward (owner: 1/4" at least); it crosses the bed joint at 16"
+DRYER_VENT = dict(s=131.625, z=17.0, d=4.5)
+
+# --------------------------------------------------------------------------
 # Openings.  offset is measured on the EXTERIOR block face:
 #   ref='start'/'end'  from that end of the run (corner or curve tangent
 #                      point) to the nearest jamb
@@ -371,15 +394,15 @@ OPENINGS = [
             label='ERV exhaust', note='6" sleeve on a cell, 2\'-0" SW of the S2 midpoint: '
                                       '>= 10\'-0" from ERV-IN',
             change='new; moved SW for the 10\' intake separation'),
-    # appliance vents, centred behind the dryer (course 2) and the range
-    # (course 10); size TBD
+    # appliance vents: the dryer's straight out from its port (DRYER_VENT), the range's behind the
+    # range
     # overhead shower pipe (SHOWER_PIPE): its sleeve through NE, 4-3/4" S of the notch corner
     # (y 83.25), cast in the tie beam, which steps down to 7'-4" for it (BEAM_DROPS; EOR).
     # Raised a course, from course 11, on Dec 25 (owner)
     Opening('SHWR-PIPE', 'NE', 'end', 4.75 - 2, 4, kind='penetration',
             z=92.0, note='4" sleeve in the tie beam for the 3" overhead shower pipe (P-103)', change='new'),
-    Opening('DRYER-VENT', 'W', 'start', 128 - 3, 6, kind='penetration',
-            course=2, note='centred behind the dryer; size TBD', change='new'),
+    Opening('DRYER-VENT', 'W', 'start', DRYER_VENT['s'] - DRYER_VENT['d'] / 2, DRYER_VENT['d'], kind='penetration',
+            z=DRYER_VENT['z'], note='4-1/2" core for the 4" rigid dryer duct, straight out from the port', change='new'),
     # range hood vent (owner, Dec 24): straight out behind the range (KIT_RANGE_S,
     # s 281 9/16) and 1" N of its centre (82), course 15 (112-120" AFF), all in block: 3'-0" (FBC-R M1506) from
     # the operable W3-K (s 224-264, head 80").  Hood and size TBD.
@@ -927,9 +950,12 @@ FIXTURES = [
          w=KING_BED_W, d=KING_BED_L, mattress=(76, 80), sleigh=True,
          label=f'KING {KING_BED_W:g} x {KING_BED_L:g}'),
     # laundry
-    # laundry: dryer at the west wall, washer on the half bath wall (swapped)
-    dict(kind='dryer', at=('run', 'W', 128), w=26, d=27, label='D'),
-    dict(kind='washer', at=('part', 'P-HALL-E', 32, 'L'), w=26, d=27, label='W'),
+    # laundry: dryer at the west wall, washer on the half bath wall (swapped), both on pedestals
+    # (h: the top of the machine)
+    dict(kind='dryer', at=('run', 'W', DRYER_S, DRYER['gap']), w=DRYER['w'], d=DRYER['d'],
+         h=PEDESTAL['h'] + DRYER['h'], label='D'),
+    dict(kind='washer', at=('part', 'P-HALL-E', WASHER_S, 'L', WASHER['gap']), w=WASHER['w'], d=WASHER['d'],
+         h=PEDESTAL['h'] + WASHER['h'], label='W'),
     # half bath
     dict(HB_SINK, at=('part', 'P-HALL-E',
                       HB_DRAIN_S - HB_SINK['drain'][0] + HB_SINK['w'] / 2, 'R')),
@@ -1002,7 +1028,7 @@ BARN = dict(
 # Room label positions on the furnished plan (default: the ROOMS position)
 FURNISHED_LABELS = {
     'OFFICE': (102, 72), 'HALF BATH': (172, 103), 'LIVING': (300, 268),
-    'LAUNDRY': (93.75, 128, 90),     # between the open office leaf and the washer
+    'LAUNDRY': (88.5, 128, 90),      # between the open office leaf and the washer
     'MASTER BATH': (264, 38), 'BEDROOM': (292.6, 100.1, 30),
     'KITCHEN': (117, 286),           # north of the round table
 }

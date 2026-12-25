@@ -61,7 +61,7 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 | ERV-IN | E | ERV inlet | 6" | 6" | 26'-9" - 27'-3" |  |  | new; 11" S and one course down (Dec 25) | 6" sleeve, east end of the bedroom closet, on a cell, in line with the ERV port |
 | ERV-OUT | S2 | ERV exhaust | 6" | 6" | 10'-1" - 10'-7" |  |  | new; moved SW for the 10' intake separation | 6" sleeve on a cell, 2'-0" SW of the S2 midpoint: >= 10'-0" from ERV-IN |
 | SHWR-PIPE | NE |  | 4" | 4" | 3'-5 1/4" - 3'-9 1/4" |  |  | new | 4" sleeve in the tie beam for the 3" overhead shower pipe (P-103) |
-| DRYER-VENT | W |  | 6" | 6" | 10'-5" - 10'-11" |  |  | new | centred behind the dryer; size TBD |
+| DRYER-VENT | W |  | 4 1/2" | 4 1/2" | 10'-9 3/8" - 11'-1 7/8" |  |  | new | 4-1/2" core for the 4" rigid dryer duct, straight out from the port |
 | RANGE-VENT | W |  | 6" | 6" | 23'-3 9/16" - 23'-9 9/16" |  |  | new; behind the range (Dec 24) | 6" sleeve behind the range, 1" N of its centre, in block; 3'-0" clear of W3-K; size and hood TBD |
 | PLBG-VENT | W |  | 3 1/2" | 3 1/2" | 11'-10 3/4" - 12'-2 1/4" |  |  | new | 3" sleeve in the tie beam for the 2" plumbing vent (P-102) |
 

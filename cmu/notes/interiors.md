@@ -13,6 +13,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - Half bath door: hinge side
 - Wall moves
 - Interior wall moves (A-101 and every plan)
+- Washer, dryer and the dryer duct
 
 ## Toilets (both bathrooms)
 *From: 2026-12-24 (57)*
@@ -218,3 +219,34 @@ swing it needed is dropped, so only D1 keeps one.
 - **Master bath toilet:** set back to a normal **12" rough-in** from the
   finished flat S2 face, with the tank about 1" off the wall
   (`TOILET_GAP`).
+
+---
+
+## Washer, dryer and the dryer duct (2026-12-25)
+
+Owner's machines: LG SIGNATURE **WM9901HBA** washer and **DLEX9900B** vented electric dryer, each on a **WDP8B**
+storage pedestal (13-5/8" high). `PEDESTAL`, `WASHER`, `DRYER`, `DRYER_PORT`, `DRYER_VENT` in design.py.
+
+| | W x D x H | Behind | Beside |
+|---|---|---|---|
+| Washer | 29" x 31-1/8" x 40-3/4" | 4" at least | 1" at least |
+| Dryer | 29" x 31-1/2" x 40-7/8" | 5" at least | 1" at least |
+
+- The laundry is 36" clear between its walls. The **dryer** stands 1" off the kitchen wall, the **washer** 1" off the
+  office wall, which leaves 6" at the switches beside the kitchen door.
+- **Exhaust port:** LG prints no height for this model. 3-3/4" above the bottom of the cabinet and 3/4" north of the
+  centre line: scaled from the rear view in the owner's manual, and LG gives 3-3/4" for the DLEX4000B. On the pedestal
+  (the dryer's own feet retracted) that is **17-3/8" AFF**. **Measure the delivered dryer before coring.**
+- **Core:** 4-1/2" for a 4" rigid metal duct, centred **10'-11-5/8" along wall W, 17" AFF**. It stays inside one block
+  cell, so no web or block end is cut, and the wall bars are unchanged. It is 3/8" from the port sideways (the hole's
+  slack takes most of that) and 3/8" below it, so the duct falls to the outside (owner: straight run, 1/4" fall at least).
+- It crosses the bed joint at 16". The ladder wire goes in the joints at 8", 24", 40" ... so the core misses it (EOR).
+- Outside: hood with a backdraft damper and no screen, more than 3'-0" from any opening (FBC-R M1502.3; W3-OW is the nearest).
+- **Washer box** raised 6", to 3'-7-1/2" to 4'-4-1/2" AFF: LG wants the drain hose's end at least 24" above the washer's
+  feet, 37-5/8" on the pedestal (an older LG sheet says 29-1/2", 43-1/8").
+
+Sources:
+[washer](https://www.lg.com/us/support/products/documents/WM9900HSA_WM9901HBA_LG_SIGNATURE_Spec_Sheets.pdf),
+[dryer](https://www.lg.com/us/support/products/documents/DLEX9900S_DLGX9901S_DLEX9900B_DLGX9901B_LG_SIGNATURE_Spec_Sheets_Dryer.pdf),
+[dryer owner's manual](https://static.pcrichard.com/docs/DLGX9901S_Owners-Manual_01.pdf),
+[LG's answer on the DLEX4000B port](https://www.bestbuy.com/site/questions/lg-7-4-cu-ft-stackable-smart-electric-dryer-with-steam-and-built-in-intelligence-black-steel/6419629/question/a6099edc-0d87-31e5-bef1-c7e3ff711170).

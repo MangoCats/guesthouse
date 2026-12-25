@@ -361,8 +361,10 @@ def draw_fixture(v: Svg, m: Model, fx):
         Ln([(-hw, 4), (hw, 4)])
         if k == 'washer':
             circle(0, (d + 4) / 2, min(w, d - 4) * 0.33)
-        else:
+        else:                         # its 4" duct, straight from the port to the wall
+            x, gap = design.DRYER_PORT['north'], fx['at'][3]
             P(rect(-w * 0.3, 8, w * 0.3, d - 4), sw=0.5)
+            P(rect(x - 2, -gap, x + 2, 0), sw=0.5)
         label(fx.get('label'), y=(d + 4) / 2)
     elif k == 'lav' and fx.get('style') == 'pedestal':
         bx, by, bw, bd = fx['bowl']
@@ -719,7 +721,7 @@ def doors_list(m: Model):
 
 
 KEY_LINES = ('REF refrigerator (dashed: its door swing)', 'DW dishwasher, under a 30" x 28" counter',
-             'W / D washer / dryer (front load)', 'WH water heater',
+             'W / D LG washer / dryer on pedestals', 'WH water heater',
              'hatched bar: wall mini-split head (high on the wall)',
              'grey hatch: electrical panel working clearance, 30" W x 36" D',
              'dashed: overhead (lintels, roof edge, shower pipe + head)',

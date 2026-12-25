@@ -90,7 +90,8 @@ def wall_holes(m: Model):
         if o.kind == 'penetration':
             a, b = m.op_s[o.id]
             what, ref = names[o.id]
-            out.append(dict(run=o.run, s=(a + b) / 2, z=m.pen_z(o), dia=b - a, what=what, ref=ref, beam=o.z is not None))
+            out.append(dict(run=o.run, s=(a + b) / 2, z=m.pen_z(o), dia=b - a, what=what, ref=ref,
+                            beam=m.pen_z(o) > m.cmu_top(o.run, (a + b) / 2)))
     out.append(dict(run='E', s=gs.LS_RISER_S, z=gs.LS_SLEEVE_Z, dia=6.0,
                     what='three line sets', ref='M-102'))
     out.append(dict(run='W', s=gs.hb1_s(), z=18.0, dia=1.5, what='hose bibb HB-1', ref='P-101'))
@@ -1701,7 +1702,8 @@ def write_wall_steel(m: Model, doc, sheet_of, part=1):
         'Tie beam: (4) #5, two near each face, #3 ties at 24". They follow the slope, the top '
         'ones under the 1-1/2" treated plate (S-502); the steps in the block are only filled.',
         '(1) #5 in the grouted course under each window sill, 16" past the jambs. 9 gauge '
-        'ladder wire in every second bed joint.']
+        'ladder wire in every second bed joint, at 8", 24", 40" ... AFF: the dryer vent core crosses '
+        'the joint at 16".']
     sh = new_sheet(doc, sheet_fields(no, sheet_of, 'WALL STEEL ' + ('W, N' if part == 1 else 'E, S'),
                                   'Bars and keep-out zones, from inside'), notes=[
         ('FIRST PASS FOR THE EOR', ['A starting guess, not a design. The EOR confirms, '

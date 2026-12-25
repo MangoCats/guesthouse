@@ -3360,8 +3360,10 @@ def write_erv(m: Model, doc, sheet_of):
             f'EA hood {fmt_fi(sep)} from the OA hood (>= 10\'-0", M1506); >= 3\'-0" '
             'from operable openings and the property line. OA hood: bird screen, no backdraft flap; '
             'EA hood: backdraft flap (maker).',
-            'RANGE-VENT: 6" sleeve in block, 1" N of the range centre, '
-            f'centre {fmt_fi(m.pen_z(next(o for o in m.openings if o.id == "RANGE-VENT")))} AFF; hood and size TBD.']),
+            'RANGE-VENT: 6" sleeve in block 1" N of the range centre, '
+            f'{fmt_fi(m.pen_z(next(o for o in m.openings if o.id == "RANGE-VENT")))} AFF; size TBD. '
+            f'DRYER-VENT: {fin(d.DRYER_VENT["d"])} core, {fmt_fi(d.DRYER_VENT["s"])} on W, '
+            f'{fmt_fi(d.DRYER_VENT["z"])} AFF.']),
         ('DOORS + ERV', [f'Half bath door D5: a {fin(D5_GAP)} gap under its leaf, {36 * D5_GAP:.0f} sq in, lets in the air '
                          'E-1 takes out (A-104). The barn door vents at its edges.',
                          'ERV: basis of design Panasonic FV-11ES1, 28-5/8" x 20-1/2" x 10", 51 lb, hung flat, '
@@ -3899,7 +3901,7 @@ PHE_STUDS = [(0.0, 1.5), (PHE_OFF0, PHE_OFF0 + 1.5), (PHE_OFF1 - 1.5, PHE_OFF1),
              (24.25, 25.75), (40.25, 41.75), (PHE_L - 1.5, PHE_L)]
 PHE_STUD_D = 5.5
 PHE_BORE_MAX = 0.6 * PHE_STUD_D                   # FBC-R R602.6(2), non-bearing
-PHE_BOX = (27.0, 37.0, 37.5, 46.5, 3.625)          # washer box s0, s1, z0, z1, depth
+PHE_BOX = (27.0, 37.0, 43.5, 52.5, 3.625)          # washer box s0, s1, z0, z1, depth (6" up for the pedestal)
 PHE_TRAP_Z = 12.0                                  # washer trap 6"-18" AFF (FBC-P 802.4.3)
 PHE_LAV_ARM_Z, PHE_LAV_STOP_Z = 18.0, 21.0
 PHE_V3_S, PHE_V3_OD = 38.5, 2.375                  # 2" PVC drain, beside the box; its vent: 1-1/2"
@@ -4728,7 +4730,7 @@ WALL_LIGHTS = [
 
 def write_lighting(m: Model, doc, sheet_of):
     # LAUNDRY between the dryer and the door swing (clear of $h), SHOWER clear of Wk
-    v = plan_base(m, label_at={'LAUNDRY': (41.5, 128, 90), 'SHOWER': (241.5, 91)})
+    v = plan_base(m, label_at={'LAUNDRY': (49.0, 128, 90), 'SHOWER': (241.5, 91)})
     runs = strip_runs(m)
     rows = []
     lines = []
@@ -4792,8 +4794,11 @@ def write_lighting(m: Model, doc, sheet_of):
     for spec, lab in sw:
         p, n = where(m, spec)
         v.pline([p, add(p, n, 5)], stroke='#333', sw=1.2)
+        at = add(p, n, 11)
+        if spec[2] == SW_D4_S:                  # its label W of the washer
+            at = (at[0] - 5.5, at[1])
         for k, line in enumerate(lab.split('\n') if lab else ()):
-            v.text(add(p, n, 11), line, size=PX8, fill='#111', weight='bold', dy=4 + k * PX8 * 1.1, halo=True)
+            v.text(at, line, size=PX8, fill='#111', weight='bold', dy=4 + k * PX8 * 1.1, halo=True)
     for name, wall, s0, s1, zf in runs:
         mid = strip_pts(m, wall, (s0 + s1) / 2, STRIP_OFF.get(name, 4.0), STRIP_SIDE.get(name, 'R'))
         if name == 'KITCHEN S':
