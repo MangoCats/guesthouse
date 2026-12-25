@@ -132,7 +132,10 @@ rule in the model code; Florida text to be checked). But the 30" x 30" is
 measured in front of the heater's control side, not from the wall. The heater's
 front is 35-1/8" from the range (GE 50), so the space fits if it may run through the
 wall. The opening is 37-3/4" clear (30-3/4" on main) and 7'-0" high, to the floor, no sill plate,
-controls facing the kitchen. Each jamb is a 2x6 on the bare block. Skin on the kitchen side only. The pipes cross above
+controls facing the kitchen. Each side has a 2x6 flat on the bare block
+(5-1/2" along it, 1-1/2" proud), set 1/2" back so the panel's face is flush with the N wall's
+finish. Skin on the kitchen side only, above the header too; everything behind the panel is
+unfinished: bare CMU, no skim coat (83). The pipes cross above
 the header. The disconnect moved off P-WH to a flush box in the WR block wall
 (near the corner: mason / EOR to pick a cell with no bar). That leaves 5-1/8" spare
 before the range. The work table is centred in the 26-3/4", 1-3/8" clear at each side.

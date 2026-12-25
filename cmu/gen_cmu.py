@@ -41,6 +41,7 @@ C_FULL, C_HALF, C_CUT = '#d4d4d4', '#b9d3ea', '#f4a259'
 C_CIP = '#e8cf8f'
 C_CIP_LINE = '#9a6b12'
 C_PLY = '#d9b779'                # plywood skins on the stud partitions
+C_STUD = '#f3e3c3'                   # bare 2x6
 C_JOINT, JOINT_W = '#222', 0.7     # every block-end / piece-end line
 C_INSUL, C_STUCCO = '#f7c6d9', '#9e9e9e'
 
@@ -590,7 +591,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     # interior skim coat (inside the block face)
     if m.t_in > t:
         d = ''
-        for ring in (offset_outline(m, t), offset_outline(m, m.t_in)):
+        for ring in (offset_outline(m, t), finish_outline(m)):
             d += 'M' + ' L'.join(v.P(p) for p in ring) + ' Z '
         v.add(f'<path d="{d}" fill="{C_STUCCO}" fill-rule="evenodd" stroke="#555" '
               'stroke-width="0.3"/>')
@@ -1044,6 +1045,33 @@ def draw_partition_joins(v: Svg):
             v.pline(f, stroke='#555', sw=0.8, extra='stroke-linejoin="miter"')
 
 
+def finish_outline(m: Model):
+    """The interior finish face, a closed ring: the skim coat on the block, but the
+    bare block behind the water heater panel (P-WH's kitchen face)."""
+    ring = offset_outline(m, m.t_in)
+    if m.t_in <= m.t:
+        return ring
+    ring = [q for i, q in enumerate(ring) if math.dist(q, ring[i - 1]) > 1e-6]      # corners once
+    p = next(q for q in design.PARTITIONS if q.id == 'P-WH')
+    y, x0, x1 = p.pts[0][1] - p.t / 2, design.W_IN, design.WH_E_IN
+    yb = design.WH_N - design.WALL_T
+    k = m.t_in - m.t
+    new = {(x0 + k, yb - k): [(x0 + k, y), (x0, y), (x0, yb)], (x1 - k, yb - k): [(x1, yb)], (x1 - k, y): [(x1, y)]}
+    out, n = [], 0
+    for i, q in enumerate(ring):
+        c = next((c for c in new if math.dist(c, q) < 1e-6), None)
+        if c is None:
+            out.append(q)
+            continue
+        n += 1
+        pts = new[c]
+        if len(pts) > 1 and math.dist(ring[i - 1], (x1 - k, yb - k)) < 1e-6:
+            pts = pts[::-1]                                   # ring walked the other way
+        out += pts
+    assert n == 3, n
+    return out
+
+
 def partition_subs(p):
     """The standing pieces of partition p between its door openings, as
     polylines."""
@@ -1094,8 +1122,9 @@ def partition_polys():
                     continue
                 u = ((b[0] - a[0]) / d, (b[1] - a[1]) / d)
                 n = (-u[1], u[0])
-                polys.append(_ccw([add(a, n, h), add(b, n, h),
-                                   add(b, n, -h), add(a, n, -h)]))
+                hs = h - design.PLY_T if p.panel else h       # bare 2x6 behind the panel
+                polys.append(_ccw([add(a, n, hs), add(b, n, hs),
+                                   add(b, n, -hs), add(a, n, -hs)]))
                 dirs.append((a, b, u, n))
             for (a0, b0, u0, n0), (a1, b1, u1, n1) in zip(dirs, dirs[1:]):
                 pts = [b0]
@@ -1111,14 +1140,24 @@ def partition_polys():
 
 
 def panel_poly(p):
-    """Plan outline of a partition's removable panel: the skin on side R."""
+    """Plan outline of a partition's removable panel: the skin on side R, over
+    the furring at its ends (edges 1/8" clear of the walls' finish)."""
     (x0, y0), (x1, y1) = p.pts[0], p.pts[-1]
     L = math.dist(p.pts[0], p.pts[-1])
     u = ((x1 - x0) / L, (y1 - y0) / L)
     n = (u[1], -u[0])
-    a, b = (add(p.pts[0], u, s) for s in p.panel)
+    e = design.INT_SKIM + 0.125
+    a, b = (add(p.pts[0], u, s) for s in (e, L - e))
     h = p.t / 2
     return [add(a, n, h - design.PLY_T), add(b, n, h - design.PLY_T), add(b, n, h), add(a, n, h)]
+
+
+def band_poly(sub, h):
+    """A straight piece's plan rectangle, h each side of its line."""
+    a, b = sub[0], sub[-1]
+    L = math.dist(a, b)
+    n = (-(b[1] - a[1]) / L, (b[0] - a[0]) / L)
+    return [add(a, n, h), add(b, n, h), add(b, n, -h), add(a, n, -h)]
 
 
 def draw_partition(v: Svg, p):
@@ -1152,6 +1191,8 @@ def draw_partition(v: Svg, p):
             v.pline(sub, stroke=style[0], sw=1, extra=style[1])
         elif getattr(v, 'part_tone', None):       # faded: one path, see below
             pass
+        elif p.panel:                            # bare 2x6 furring, no skins
+            v.poly(band_poly(sub, p.t / 2 - design.PLY_T), fill=C_STUD, stroke='#555', sw=0.6)
         else:
             ply = getattr(design, 'PLY_T', 0.0)
             v.pline(sub, stroke=style[0], sw=p.t * S,
@@ -1192,7 +1233,7 @@ def room_obstacles(m: Model):
     and both faces of every standing partition (door openings count as
     wall, so a room dimension never runs through a doorway)."""
     segs = []
-    ring = offset_outline(m, m.t_in)              # interior finish (skim) face
+    ring = finish_outline(m)
     segs += list(zip(ring, ring[1:] + ring[:1]))
     for p in design.PARTITIONS:
         if p.status == 'removed':
@@ -1202,7 +1243,7 @@ def room_obstacles(m: Model):
             if d < 1e-9:
                 continue
             n = (-(b[1] - a[1]) / d * p.t / 2, (b[0] - a[0]) / d * p.t / 2)
-            for k in (1, -1):
+            for k in (1 - 2 * design.PLY_T / p.t if p.panel else 1, -1):     # no skin behind a panel
                 segs.append(((a[0] + k * n[0], a[1] + k * n[1]),
                              (b[0] + k * n[0], b[1] + k * n[1])))
             # end caps
@@ -1244,7 +1285,7 @@ def room_dims(m: Model, lsize: float = 11):
     lines just off the room label: [(room, heading, p0, p1)].  Labels in
     parentheses (exterior) are skipped."""
     segs = room_obstacles(m)
-    ring = offset_outline(m, m.t_in)            # interior finish (skim) face
+    ring = finish_outline(m)
     out = []
     for r in design.ROOMS:
         if r.name.startswith('('):

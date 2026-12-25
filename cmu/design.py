@@ -457,10 +457,12 @@ KIT_E = LV_P0[0] - LV_U[1] * T6 / 2 + LV_U[0] * _lam
 MB_X = NE_IN + INT_SKIM - T6 / 2
 # Water heater access (Dec 24, owner): the opening in P-WH is >= 30" clear, to the
 # floor, no sill plate, so the 30" x 30" working space in front of the heater runs
-# through the wall.  With the wider alcove (HPWH option 1) ordinary 2x6 jamb studs
-# on the bare block leave 37-3/4".
+# through the wall.  With the wider alcove (HPWH option 1) a 2x6 each side, flat on
+# the bare block (5-1/2" along it, 1-1/2" proud), leaves 37-3/4".  The 1/2" panel on
+# their front edges is flush with the N wall's finish (owner, 83).  Everything behind
+# the panel is unfinished: bare CMU, no skim coat, no skin on the wall's heater side.
 WH_E_IN = N_X0 - WALL_T       # inside block face of WR (x)
-WH_JAMB = 1.5                 # 2x6 stud
+WH_JAMB = 1.5                 # 2x6 furring, flat on the block
 WH_PANEL_H = 84.0             # underside of the header
 WH_SPACE = 30.0               # working space, square (M1305.1, FBC-P 502.5)
 # Partitions butting another partition end on its finish (plywood) face.
@@ -501,7 +503,8 @@ PARTITIONS = [
                        (WH_E_IN, N_IN - INT_SKIM + T6 / 2)],
               T6, status='changed',
               note='WH enclosure: square end against the new block return WR; '
-                   '2x6, kitchen plywood face flush with the N wall skim face; '
+                   '2x6, kitchen plywood face flush with the N wall skim face, none on the '
+                   'heater side; bare CMU behind it; '
                    'removable plywood panel for WH access (kitchen side), '
                    'no sill plate (A-601)',
               panel=(WH_JAMB, WH_E_IN - W_IN - WH_JAMB), panel_h=WH_PANEL_H),
@@ -680,10 +683,11 @@ WH = dict(kind='wh', w=24.0, d=24.0, h=68.25, shroud_z=44.0,
           name='GE Profile GeoSpring PH50S10BPY, 50 gal',
           url='https://www.geappliances.com/appliance/GE-Profile-GEOSPRING-Smart-Hybrid-Heat-Pump-'
               'Water-Heater-50-gallon-240V-FlexCapacity-PH50S10BPY')
-# centred in the alcove (finish to finish), WH_REAR off its back finish (80, owner):
+# centred in the alcove, WH_REAR off its bare back wall (80, owner: 7-5/8" with a
+# 1/4" skim coat there; none since 83, the heater did not move):
 # the front is then 35-1/8" from the range
-WH_REAR = 7.625
-WH_AT = ((W_IN + WH_E_IN) / 2, WH_N - WALL_T - INT_SKIM - WH_REAR - WH['d'] / 2)
+WH_REAR = 7.875
+WH_AT = ((W_IN + WH_E_IN) / 2, WH_N - WALL_T - WH_REAR - WH['d'] / 2)
 # Its ducts (gen_hpwh.routes).  dia: GE's kit PH10VK; max_ft: GE's limit, both ducts
 # together.  hood_top (the intake collar) and outlet_z (rear outlet centre) are scaled
 # from the kit's drawings.  riser, flat, slot: inside sizes; flat and riser about equal

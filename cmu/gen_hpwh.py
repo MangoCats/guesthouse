@@ -46,7 +46,7 @@ def routes(m: Model):
     bot = lambda y: ceil(y) - gs.STRIP_DROP - d.WH_COVE_H
     return dict(cx=cx, cy=cy, ceil=ceil, intake=intake, ri=r, zi=zi, yi=yi,
                 xc=xc, zx=zx, w=w, h=h, ins=ins, back=back, yr=yr, rw=rw, rd=rd,
-                w_face=w_face, n_face=n_face, back_wall=d.WH_N - d.WALL_T - d.INT_SKIM,
+                w_face=w_face, n_face=n_face, back_wall=d.WH_N - d.WALL_T,
                 ys=ys, yn=yn, slot_z=q['slot_z'], slot=q['slot'], cove_bot=bot,
                 cove_y=(d.KIT_Y + d.T6 / 2, gf.part_by_id('P-WH').pts[0][1] - d.T6 / 2))
 
@@ -88,7 +88,7 @@ def checks(m: Model):
         cove_vent=r['cove_bot'](y0) - (m.pen_z(rv) + 3.0),
         boot_wall=r['back_wall'] - (r['yr'] + r['rd'] / 2 + r['ins']),
         slot_ref=r['slot_z'] - ref['h'],
-        side=min(r['cx'] - 12 - r['w_face'], d.WH_E_IN - d.INT_SKIM - r['cx'] - 12) - 7.0,
+        side=min(r['cx'] - 12 - d.W_IN, d.WH_E_IN - r['cx'] - 12) - 7.0,
         rear=r['back_wall'] - r['back'] - 7.0,
         budget=d.WH_DUCT['max_ft'] - budget(m)[1])
 
@@ -98,7 +98,7 @@ def _west(m, r):
     det = gs.Det(24)
     T = lambda y: r['ceil'](y)
     y0, y1 = r['cove_y'][0], d.WH_N - d.WALL_T
-    pw0, pw1 = r['cove_y'][1], r['cove_y'][1] + d.T6
+    pw0, pw1 = r['cove_y'][1], r['cove_y'][1] + d.T6 - d.PLY_T          # no skin on the heater side
     det.rect(y0 - 7, -3, y1 + 7.6, 0, fill='#d9d9d9', stroke='#555', sw=0.6)
     det.rect(y1, 0, y1 + 7.6, T(y1), fill='#e4e4e4', stroke='#555', sw=0.6)
     det.rect(y0 - d.T6, 0, y0, T(y0), fill='#f3e3c3', stroke='#8e5a2b', sw=0.6)

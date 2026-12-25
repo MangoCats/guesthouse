@@ -820,10 +820,10 @@ def wh_panel_det(m: Model):
     det.dim((X0, 0), (X0, H), (-11, 0), fmt_fi(H))
     for p, z, lines in (
             ((X1 - 3, 92), 95, ['pipes (P-101) and ducts (M-103)', 'cross the wall above the header only']),
-            ((30, H + 0.75), 81, ['2x6 header, flat, on the jambs']),
+            ((30, H + 0.75), 81, ['2x6 header, flat, on the furring']),
             ((X1 - e, 66), 69, ['1/2" plywood panel (dashed), kitchen', 'side only: one piece, screwed to the',
-                                'jambs + header, not glued or caulked;', '1x4 stiffeners on its back']),
-            (((b + X1) / 2, 40), 41, ['jamb each side: 2x6 stud anchored', 'to the bare block, no skim behind it']),
+                                'furring + header, not glued or caulked;', '1x4 stiffeners on its back']),
+            (((b + X1) / 2, 40), 41, ['furring each side: 2x6 (1-1/2" x', '5-1/2") flat, anchored to bare CMU']),
             ((b - 5, 0), 10, ['NO SILL PLATE: slab and floor finish', 'run through level'])):
         det.leader(p, (tx, z), lines[0])
         for i, t_ in enumerate(lines[1:]):
@@ -840,10 +840,12 @@ def wh_panel_det(m: Model):
     det.poly([(X1, Y(w0 + d.INT_SKIM)), (X1 + 7.625, Y(w0 + d.INT_SKIM)), (X1 + 7.625, Y(top)), (X1, Y(top))],
              fill='#e4e4e4', stroke='#555', sw=0.6)
     for x0, x1 in ((X0, a), (b, X1)):
-        det.rect(x0, Y(w0 + d.PLY_T), x1, Y(w1), fill=WOOD, stroke=EDGE, sw=0.8)
+        det.rect(x0, Y(w0 + d.PLY_T), x1, Y(w1 - d.PLY_T), fill=WOOD, stroke=EDGE, sw=0.8)
     det.rect(X0 + e, Y(w0), X1 - e, Y(w0 + d.PLY_T), fill='#d9b779', stroke='#a05a00', sw=0.6)
     det.rect(X0 + 0.25, Y(lo), X0 + 0.25 + d.RANGE['d'], Y(r1), fill='#fff', stroke='#555', sw=0.9)
     det.text((X0 + 13, Y(lo + 1.2)), 'RANGE', 8, anchor='middle', fill='#555')
+    for q in ((X0, lo, X0 + d.INT_SKIM, w0), (X1, w0, X1 + 7.625, w0 + d.INT_SKIM)):       # skim coat
+        det.rect(q[0], Y(q[1]), q[2], Y(q[3]), fill='#999', stroke='#555', sw=0.4)
     sx0, sy0, sx1, sy1 = f['space']
     det.rect(sx0, Y(sy0), sx1, Y(sy1), fill='#e8f3ea', stroke='#2e7d32', sw=1.2, extra=dash)
     det.rect(X0 + e, Y(w0), X1 - e, Y(w0 + d.PLY_T), fill='none', stroke='#a05a00', sw=1.0, extra=dash)
@@ -858,8 +860,8 @@ def wh_panel_det(m: Model):
     for p, z, lines in (
             ((f['cx'] + 6, Y(f['front'] + 1.8)), Y(350), ['heater: GE GeoSpring 50; controls', 'face the kitchen; ducts: M-103']),
             ((X1, Y(332)), Y(338), ['disconnect flush in the block (E-101)']),
-            ((X1 - 6, Y(w0 + 0.25)), Y(327), ['panel, off for service; heater side of', 'the opening has no skin']),
-            ((sx1, Y(311)), Y(314), ['level floor, 30" deep from the', "heater's front; the SS table stands", 'here (not fixed) and is lifted out',
+            ((X1 - 6, Y(w0 + 0.25)), Y(327), ['panel, off for service: face flush', 'with the finished N wall. Behind it', 'ALL UNFINISHED: bare CMU']),
+            ((sx1, Y(311)), Y(311), ['level floor, 30" deep from the', "heater's front; the SS table stands", 'here (not fixed) and is lifted out',
                                      'first. AHJ TO ACCEPT the space', 'through the wall opening'])):
         det.leader(p, (tx, z), lines[0])
         for i, t_ in enumerate(lines[1:]):

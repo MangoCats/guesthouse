@@ -556,6 +556,8 @@ def envelope(sc):
                 sc.add(f'{name} {e.id}', E_, mat, arc_solid(m, e.id, n0, n1, 0.0, TOP), smooth=True)
                 continue
             # the entry beam runs through WR's and NB's foam and stucco to the block
+            if name == 'Interior skim' and e.name in ('WN', 'WR'):
+                continue                           # bare CMU behind the WH panel
             q = gen_cmu.entry_beam(m)
             sy = sorted((y - e.band.o[1]) * e.band.u[1] for y in (q['y0'], q['y1']))
             thru = [(*sy, q['z'], TOP)] if e.name in design.ENTRY_BEAM['ends'] else []
@@ -567,6 +569,9 @@ def envelope(sc):
                 holes = wide_i
             if name == 'Interior skim':
                 b = e.band
+                if e.name == 'W':                  # the same, N of P-WH's kitchen face
+                    wh = gf.part_by_id('P-WH')
+                    holes.append((wh.pts[0][1] - wh.t / 2 - b.o[1], b.s1 + t, 0.0, TOP))
                 for q, u, h in ends:
                     w = (q[0] - b.o[0], q[1] - b.o[1])
                     s, n = w[0] * b.u[0] + w[1] * b.u[1], w[0] * b.n[0] + w[1] * b.n[1]
@@ -687,6 +692,8 @@ def partitions(sc, open_deg):
         for nm, mat, n0, n1 in (('studs', 'stud', ply - h, h - ply), ('plywood L', 'plywood', -h, ply - h),
                                 ('plywood R', 'plywood', h - ply, h)):
             me = Mesh()
+            if p.panel and nm == 'plywood L':     # unfinished behind the panel
+                continue
             hs = holes + ([(*p.panel, 0.0, p.panel_h)] if p.panel and nm != 'plywood R' else [])
             for b in bands[p.id]:
                 me.join(extrude(b, n0, n1, lambda s: [(0.0, TOP)], plane=m.tie_top,

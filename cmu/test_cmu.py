@@ -2803,6 +2803,17 @@ def test_wh_access_panel():
     assert f['heater']['w'] < b - a
     subs = gen_cmu.partition_subs(p)
     assert len(subs) == 2 and all(math.dist(*q) == pytest.approx(design.WH_JAMB) for q in subs)
+    # 2x6 furring flat on the bare block, the panel's face flush with the N wall's finish
+    ys = sorted({round(q[1], 6) for s_ in subs for q in gen_cmu.band_poly(s_, p.t / 2 - design.PLY_T)})
+    assert ys[1] - ys[0] == 5.5 and ys[0] - design.PLY_T == design.N_IN - design.INT_SKIM
+    assert min(q[1] for q in gen_cmu.panel_poly(p)) == pytest.approx(design.N_IN - design.INT_SKIM)
+    ring = gen_cmu.finish_outline(m)                       # no skim coat behind it
+    for q in ((design.W_IN, 360.375), (design.WH_E_IN, 360.375), (design.W_IN, f['y'][0])):
+        assert min(math.dist(q, r) for r in ring) < 1e-6, q
+    import blend_model as bm
+    sc = bm.build()
+    assert not sc.named('P-WH plywood L') and not sc.named('Interior skim WN') and not sc.named('Interior skim WR')
+    assert max(v[1] for v in sc.named('Interior skim W')[0]['verts']) == pytest.approx(f['y'][0])
     assert [w for w, c, _k in gs.MEP_RECEPT if c == '5-7'] == [('run', 'WR', design.WH_N - 332)]
 
 
@@ -2820,7 +2831,7 @@ def test_hpwh_ducts():
     wh = next(f for f in design.FIXTURES if f['kind'] == 'wh')
     assert (wh['w'], wh['h']) == (24, 68.25) and 'PH50S10BPY' in wh['name']
     f = gs.wh_panel_facts()
-    assert f['front'] - f['range_n'] == pytest.approx(35.125) and gh.checks(m)['rear'] == pytest.approx(0.625)
+    assert f['front'] - f['range_n'] == pytest.approx(35.125) and gh.checks(m)['rear'] == pytest.approx(0.875)
     c = gh.checks(m)
     assert all(v >= 0 for v in c.values()), c
     rows, tot = gh.budget(m)
