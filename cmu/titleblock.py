@@ -402,14 +402,14 @@ def notes_block(pen, rect, sections, size=MIN_PT, cols=1, gap=12.0, out=None):
     return []
 
 
-def table_block(pen, x, y, head, cols, rows, size=MIN_PT, width=None):
+def table_block(pen, x, y, head, cols, rows, size=MIN_PT, width=None, spacing=1.5):
     """A ruled table at (x, y) (top left, page points): bold `head` above,
     a bold header row, one row per entry; column widths fit the widest
     cell (or are stretched to `width`).  Returns (width, height)."""
     u = pen.u
     sz = size * u
     pad = 4 * u
-    lead = sz * 1.5
+    lead = sz * spacing
     ws = [max(pen.width(str(r[i]), 'tbb' if r is cols else 'tb', sz)
               for r in [cols] + list(rows)) + 2 * pad for i in range(len(cols))]
     if width and width > sum(ws):
@@ -1357,7 +1357,7 @@ def write_set(m, path):
     """All ANSI C drawing sheets as pages of one PDF, in sheet order
     (gen_sheets.SHEETS): G-001 cover, C-101 site plan, S-101 foundation,
     S-201 roof framing, A-101 rooms plan, A-102 course 2, A-103 roof plan, A-104 door plan,
-    A-201 elevations (all four), A-202..A-205, A-401 enlarged baths, A-501
+    A-201 elevations (all four), A-202..A-205, A-301 wall section, A-401 enlarged baths, A-501
     shower, A-601 schedule, P-101 water supply, P-102 DWV, P-103 shower piping, M-101 ERV, M-102 mini-split, M-103 water heater ducts,
     E-101 power, E-102 lighting, E-103 alarms + data; then the reference sheets X-1 (furnished
     plan), X-2 (stake tape distances), X-3 (notch screen wall) and X-4 (A-101 with the
@@ -1379,7 +1379,8 @@ def write_set(m, path):
     write_roof_sheet(m, doc, of(7))
     sheets.append(gs.write_doors(m, doc, of(8)))
     gen_elev.write_ansic(m, doc, lambda i: of(i + 9))
-    for i, w in enumerate((gs.write_grab_bars, gs.write_shower, gs.write_schedule,
+    import gen_section
+    for i, w in enumerate((gen_section.write_wall_section, gs.write_grab_bars, gs.write_shower, gs.write_schedule,
                            gs.write_plumbing, gs.write_dwv, gs.write_shower_piping, gs.write_erv, gs.write_minisplit,
                            gen_hpwh.write_hpwh, gs.write_electrical, gs.write_lighting,
                            gs.write_alarms_data)):

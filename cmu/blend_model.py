@@ -22,6 +22,7 @@ import gen_notch
 import gen_roof
 import gen_sheets as gs
 import gen_site
+import gen_section
 import titleblock as tb
 from cmu_model import JOINT, MOD, Arc, Corner, Line, Model, add, right
 
@@ -567,9 +568,11 @@ def envelope(sc):
     for name, mat, n0, n1 in (('Insulation', 'foam', -design.INSUL_T, 0.0),
                               ('Stucco', 'stucco', -ENV, -design.INSUL_T),
                               ('Interior skim', 'skim', t, m.t_in)):
+        # foam and stucco run down past FF, to 6" above grade (A-301)
+        base = 0.0 if name == 'Interior skim' else gen_section.FOAM_STOP - design.FF_GRADE
         for e in spans(m):
             if isinstance(e, Arc):
-                sc.add(f'{name} {e.id}', E_, mat, arc_solid(m, e.id, n0, n1, 0.0, TOP), smooth=True)
+                sc.add(f'{name} {e.id}', E_, mat, arc_solid(m, e.id, n0, n1, base, TOP), smooth=True)
                 continue
             # the entry beam runs through WR's and NB's foam and stucco to the block
             if name == 'Interior skim' and e.name in ('WN', 'WR'):
@@ -604,7 +607,7 @@ def envelope(sc):
                     if (abs(n - t) < 0.5 and u[0] * b.n[0] + u[1] * b.n[1] < -0.99
                             and -t < s < b.s1 + t):
                         holes.append((s - h, s + h, 0.0, TOP))
-            sc.add(f'{name} {e.name}', E_, mat, extrude(e.band, n0, n1, lambda s: [(0.0, TOP)],
+            sc.add(f'{name} {e.name}', E_, mat, extrude(e.band, n0, n1, lambda s: [(base, TOP)],
                                                         holes=holes, plane=m.tie_top), cut=e.pens)
             if name == 'Stucco':
                 me = Mesh()

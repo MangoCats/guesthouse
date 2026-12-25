@@ -1285,7 +1285,7 @@ def test_ansi_c_set(tmp_path):
     N = len(nos)
     assert nos[:13] == ('G-001', 'C-101', 'S-101', 'S-201', 'A-101', 'A-102', 'A-103',
                         'A-104', 'A-201', 'A-202', 'A-203', 'A-204', 'A-205')
-    assert nos[13:15] == ('A-401', 'A-501')
+    assert nos[13:16] == ('A-301', 'A-401', 'A-501')
     assert len(doc) == N + len(gs.SUPPLEMENTS)       # + the reference sheets
     assert tb.min_font_pt(doc) >= 8 - 1e-3
     P = {}
@@ -1685,7 +1685,7 @@ def test_a103_corners_table(tmp_path):
 def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     """ANSI C set: plan and elevation scale bars carry no ratio label in the
     drawing area (the title strip's SCALE block gives it; detail sheets
-    S-101 / A-501 / A-401 / A-601 / M-103 / E-102 / X-3, with several scales, caption each);
+    S-101 / A-301 / A-501 / A-401 / A-601 / M-103 / E-102 / X-3, with several scales, caption each);
     A-103 marks C_SE, the corner table's origin."""
     import re
     import fitz
@@ -1696,7 +1696,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     doc = fitz.open(str(p))
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
-        if nos[i] in ('S-101', 'A-501', 'A-401', 'A-601', 'P-103', 'M-103', 'E-102', 'X-3'):
+        if nos[i] in ('S-101', 'A-301', 'A-501', 'A-401', 'A-601', 'P-103', 'M-103', 'E-102', 'X-3'):
             continue
         for b in pg.get_text('blocks'):
             if b[2] <= tb.DRAW.x1 + 1:
@@ -3098,3 +3098,29 @@ def test_dec24_monolithic_slab_only():
         assert 'ALTERNATE FOR EOR' not in t and 'ALTERNATE: ' not in t
         assert not re.search(r'6" min\S* above', t), t[:80]
     assert '8" above' in pages[0] and '8" above' in pages[1]
+
+
+def test_dec24_a301_wall_section():
+    """A-301: heights, slab edge and overhangs in the wall section are the
+    model's, cut through solid wall."""
+    import fitz
+    import gen_section
+    m = Model(design)
+    f = gen_section.section_facts(m)
+    env = design.INSUL_T + design.STUCCO_T
+    for run, s in gen_section.CUTS:
+        q = f[run]
+        assert q['beam'] == pytest.approx(m.tie_top(m.pt(run, s, 0.0)))
+        assert q['beam'] - q['cmu'] >= design.TIE_MIN - 1e-9
+        assert abs(q['eave'] - q['y']) - env == pytest.approx(design.ROOF_OVERHANG)
+        for o in design.OPENINGS:
+            if o.run == run:
+                a, b = m._opening_span(o)
+                assert not a <= s <= b, o.id
+    assert f['B']['beam'] > f['S']['beam']
+    doc = fitz.open()
+    gen_section.write_wall_section(m, doc, '14 OF 26')
+    txt = ' '.join(doc[0].get_text().replace('\xa0', ' ').replace('\xad', '-').split())
+    for z in (f['B']['beam'], f['S']['beam']):
+        assert f'ROOF BEARING {fmt_fi(z)}' in txt
+    assert 'Thickened edge 16" x 22"' in txt and 'Weep screed' in txt

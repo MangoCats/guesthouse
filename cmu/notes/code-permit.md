@@ -97,7 +97,7 @@ A-5 details, A-6 schedules. Notes:
   panel layout with the concrete notch beam, S-501 details: footings,
   bearing wall, lintels, tie beam, vertical reinforcing, uplift
   connections), sealed.
-- **Building / wall section** (A-301): slab, footing, CMU, foam, stucco,
+- **Building / wall section**: done as A-301 (2026-12-24, `gen_section.py`): slab, footing, CMU, foam, stucco,
   tie beam, panel connection and overhang in one cut. Plan reviewers expect
   at least one.
 - **Plumbing DWV riser / isometric**: done as P-102 (plan + stack diagram).
