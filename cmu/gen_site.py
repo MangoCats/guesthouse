@@ -231,7 +231,7 @@ def _ft(v):
 # OSTDS ZONE in the SW corner of the parcel (Dec 20 owner: "OSTDS zone,
 # design by others").  Plan feet: x east, y north, the office block SW corner
 # at (0, 0).  The zone is the ground 5' or more inside the 216.73' S line and
-# the 275.08' W line, 5' or more from the footing (62-6.005(2)), west of the
+# the 275.08' W line, 5' or more from the building's stucco (62-6.005(2)), west of the
 # W wall line and south of the SW corner line (the owner's limits).  The
 # septic tank, distribution box and drainfield inside it are designed and
 # permitted by others after the soil evaluation; the trench concepts studied
@@ -253,7 +253,7 @@ SEPTIC_NOTES = [
         '1. OSTDS zone only: tank and drainfield by others (DOH-Duval, 62-6) '
         'after the soil and water table evaluation; design in flux, '
         'high-capacity chambers likely. 200 gpd (62-6.008). Confirm no JEA sewer.',
-        '2. Zone: 5\' min. inside both property lines and from the footing '
+        '2. Zone: 5\' min. inside both property lines and from the building '
         '(62-6.005), W of the W wall line, S of the SW corner: ZONE SF for the '
         'drainfield, its 1.5x unobstructed area (62-6.005(4)) and the tank. '
         'Nothing built or paved over it.',
@@ -346,9 +346,8 @@ def ostds_zone(m, P):
     """The OSTDS zone outline, plan feet (see the header comment)."""
     fr = septic_frame(P)
     st = (d.INSUL_T + d.STUCCO_T) / 12               # stucco face, off the block
-    fo = (d.FOOTING_W - m.t) / 2 / 12                # footing edge, off the block
     r = SEPTIC_SETBACK
-    c = (-fo, -fo)                                    # footing SW corner
+    c = (-st, -st)                                    # stucco SW corner
     ra = r / math.cos(math.radians(5))               # 10-deg chords stay outside r
     arc = [(c[0] + ra * math.cos(math.radians(a)), c[1] + ra * math.sin(math.radians(a)))
            for a in range(180, 271, 10)]
@@ -364,13 +363,13 @@ def zone_facts(m, P=None):
     """Setback check (feet) and area of the OSTDS zone."""
     P = P or Placement(m)
     z = ostds_zone(m, P)
-    foot = [(x / 12, y / 12) for x, y in
-            gen_cmu.offset_outline(m, -(d.FOOTING_W - m.t) / 2)]
+    bldg = [(x / 12, y / 12) for x, y in
+            gen_cmu.offset_outline(m, -(d.INSUL_T + d.STUCCO_T))]
     pg = lambda q: P((q[0] * 12, q[1] * 12))
     to_line = lambda a, b: min(abs(_dist_line(pg(q), a, b)) for q in z) / SURVEY_PT_FT
     return dict(zone=z, area=_poly_area(z),
                 to_south=to_line(LINE_TOP, LINE_BOT), to_west=to_line(BOT_LEFT, LINE_BOT),
-                to_footing=_poly_dist(z, foot),
+                to_building=_poly_dist(z, bldg),
                 max_x=max(q[0] for q in z), max_y=max(q[1] for q in z))
 
 
@@ -429,8 +428,8 @@ def write_site_plan(m, doc, sheet_of):
                        'STAKING: a Florida-licensed surveyor stakes the exterior '
                        'block-face corners from the S-101 building layout table after '
                        'permit; check by taping the diagonals. A form-board survey '
-                       'confirms the setbacks before the footing pour.']),
-        ('GRADES', ['Finished floor 6" minimum above finished grade at the walls. '
+                       'confirms the setbacks before the slab pour.']),
+        ('GRADES', [f'Finished floor {d.FF_GRADE:g}" above finished grade at the walls. '
                     'Landings outside D1 and D2-OE about 4" below finished floor, '
                     'sloping away 1/4" per foot. Grade slopes away from the '
                     'building 6" in the first 10\' (FBC-R R401.3) or to swales.']),
@@ -534,7 +533,7 @@ def write_site_plan(m, doc, sheet_of):
                 ('S2 to S line', ' / '.join(_ft(v) for v in fx['s2_to_south'])),
                 ('To W line', _ft(fx['to_west'])),
                 ('To residence', _ft(fx['to_residence'])),
-                ('Floor', 'FF 6" min above finished grade'),
+                ('Floor', f'FF {d.FF_GRADE:g}" above finished grade'),
                 ('Wind', 'Vult and exposure per EOR (see G-001)'),
                 ('Sewage', f'OSTDS (septic), {SEPTIC_FLOW_GPD} gpd design flow'),
                 ('OSTDS zone', f'{sf["area"]:.0f} SF, SW corner; design by others')]

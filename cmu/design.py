@@ -43,7 +43,12 @@ N_IN = 328.0 - WALL_T           # N wall inside face (y)
 NT_IN = 88.0 + WALL_T           # notch N wall (half bath S wall) inside face (y)
 NE_IN = 200.0 + WALL_T          # notch E wall inside face (x)
 DT = 8.0 - WALL_T               # how much further out a face is than at 8"
-FOOTING_W = 24.0        # continuous footing, centered under the wall (A100 note 6)
+# Monolithic slab (owner, 2026-12-24): slab and thickened edge in one pour, the
+# only foundation in the set; the EOR may propose another.  The edge's outside
+# face is the exterior block face; its inside face is vertical.
+EDGE_W = 16.0           # thickened edge, from the exterior block face inward
+EDGE_D = 22.0           # finished floor to the bottom of the edge
+FF_GRADE = 8.0          # finished floor above finished grade
 INSUL_T = 1.5           # exterior rigid insulation, outside the block face
 STUCCO_T = 0.5          # stucco over the insulation
 # Interior finishes: a skim coat of stucco on the interior face of the block
@@ -521,7 +526,7 @@ PARTITIONS = [
 # one continuous bearing line W wall -> E wall: kitchen / laundry + half bath,
 # then living / bedroom.  Each gets a thickened-slab footing BEARING_FTG_W
 # wide x BEARING_FTG_D deep (below the slab underside), centred under the
-# wall and tied into the perimeter footing at both ends (A-102).  Doors in
+# wall and tied into the thickened slab edge at both ends (A-102).  Doors in
 # them need headers (see the A-102 notes).
 BEARING_WALLS = ('P-KIT-S', 'P-LV-BR')
 BEARING_FTG_W, BEARING_FTG_D = 16.0, 12.0

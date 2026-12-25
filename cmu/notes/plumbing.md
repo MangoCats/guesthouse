@@ -242,7 +242,7 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
   (office head to the washer box port; living and bedroom heads to the
   air-gap box, then the shower trap primer).
 - **Checks before the pour**: 10 ft head or 5 psi air test (312), sleeves
-  through the S wall footing (S-101), termite treatment at penetrations, and
+  through the S wall slab edge (S-101: deepen it at the 3" drain, EOR), termite treatment at penetrations, and
   pipe kept out of the footings' bearing planes (307.5). The shower trap is
   off the NE / NT corner footing since 2026-12-20 (27) (2" hub 3" clear of
   its edge); check its depth against the footing's bearing plane.
@@ -456,7 +456,12 @@ is a smaller wet area and the acute corner at the jamb.
 
 ## Under-slab pipes off the footing (2026-12-20 (27))
 *From: owner review of P-101: the MB lav supply appeared to cross the footing*
-**Applied.** The perimeter footing is 24" wide, centred on the block, so its
+**Updated 2026-12-24:** the monolithic slab's edge replaces the footing. Its
+inside face is 16" in from the exterior block face, 3/16" further, so the
+shower outlet is now 12-3/4" from the W end and the MB sink drain turns 1/8"
+further in. "Footing" below means that edge.
+
+**Applied.** The perimeter footing was 24" wide, centred on the block, so its
 inside edge is 15-13/16" in from the exterior block face. Under-slab pipes
 now keep 3" (`FTG_CLEAR`) clear of that edge; only pipes that have to leave
 the building cross it, square to it and sleeved (FBC-P 307.5).

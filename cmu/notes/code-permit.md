@@ -55,8 +55,11 @@ per ft. That works if these are met:
   not the required egress door, so 7-3/4" is allowed (R311.3.2). A 4" drop
   passes at both. It also keeps wind-driven rain out, at the cost of one
   step at each door.
+- **Now 8" (owner, 2026-12-24):** FF is 8" above finished grade on every sheet
+  (`design.FF_GRADE`), with the monolithic slab. The foam still stops 6" above
+  grade; landings stay 4" below FF.
 - **Flood zone.** Still check the FEMA FIRM panel. If the site is in a
-  mapped flood zone, BFE + 1 ft governs over the 6" (R322).
+  mapped flood zone, BFE + 1 ft governs over the 8" (R322).
 
 ## Sheet set ordering and missing sheets
 *From: Answers to the 2026-12-19 questions (round 3)*
@@ -117,7 +120,7 @@ when this renumbering was applied; P-102, P-103, E-103, X-3 and X-4 came later):
 
 | Was | Now |
 |---|---|
-| A-102 footing | **S-101** foundation plan (footing, bearing-wall footing) |
+| A-102 footing | **S-101** foundation plan (monolithic slab, bearing-wall footing) |
 | A-103 roof panel spec | **S-201** roof framing (panel spec, bearing lines, spans, notch beam) |
 | A-102 | A-102 masonry plan, course 2, without the footing |
 | A-200 / A-201..A-204 | **A-201** key elevations / A-202..A-205 |

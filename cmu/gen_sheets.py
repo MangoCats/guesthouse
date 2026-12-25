@@ -420,7 +420,7 @@ def place_det(sh, det, rect, title, scale_txt, align='center', title_x=None,
 SHEETS = [                                            # (no, title) in set order
     ('G-001', 'Cover sheet: project data, code basis, sheet index'),
     ('C-101', 'Site plan: parcel, setbacks, building placement'),
-    ('S-101', 'Foundation plan: perimeter footing, bearing-wall footing'),
+    ('S-101', 'Foundation plan: monolithic slab, thickened edge'),
     ('S-201', 'Roof framing: SIP panels, bearing lines, spans'),
     ('A-101', 'Floor plan: room dimensions (block layout, course 1)'),
     ('A-102', 'Masonry plan: block layout, course 2'),
@@ -476,7 +476,7 @@ def write_cover(m: Model, doc, sheet_of):
             'blocking, the curbless shower and wide doors are owner options.',
             '3. Fire department access to the ADU: identical to the access for '
             'the primary residence (same driveway and address approach).',
-            '4. Engineer of record (EOR) to confirm wind design, footings, '
+            '4. Engineer of record (EOR) to confirm wind design, foundation, '
             'lintels, tie beam, roof panel spans and connections.',
             '5. Dimensions: plan inches from the SW block corner; room dimensions '
             'finish face to finish face (1/4" skim on concrete, 1/2" plywood on studs).',
@@ -505,7 +505,7 @@ def write_cover(m: Model, doc, sheet_of):
         f'Floor area: {a_stucco:.1f} SF to the outside of stucco; '
         f'{a_block:.1f} SF to the exterior block face. One story.',
         f'Roof: 2:12 monoslope; high point {hi_txt}.',
-        'Finished floor (FF): 6" min. above the adjacent finished grade. Paved '
+        f'Finished floor (FF): {d.FF_GRADE:g}" above the adjacent finished grade. Paved '
         'landings at D1 / D2 about 4" below FF, sloping away 1/4" per ft '
         '(IFP S100 note 7, 16"-24", is superseded).',
         'Utilities: all-electric (no fuel-burning appliances, no attached garage).']),
@@ -886,11 +886,11 @@ MB_BEVEL = 2 * MB_STEP        # 1:2 bevel (ADA 303.3)
 # under the edge would leave a 2" neck) and the vapor retarder has no sharp
 # corner to tear on
 BOTTOM_SET = 4.0 * math.sqrt(2) - 4.0 + 0.5        # 2.16": 4" min. at the corner
-# Shower outlet (and the 2" P-trap under it) 12-1/2" from the trench's W end:
-# the trap hub stays FTG_CLEAR off the NE footing's inside edge (at the W end
-# it sat over the NE / NT corner footing).  The trench body falls to it from
+# Shower outlet (and the 2" P-trap under it) 12-3/4" from the trench's W end:
+# the trap hub stays FTG_CLEAR off the NE slab edge's inside face (at the W end
+# it sat over the NE / NT corner).  The trench body falls to it from
 # both ends; the grate still follows the floor plane (lowest at the W end).
-SHOWER_OUTLET_IN = 12.5
+SHOWER_OUTLET_IN = 12.75
 TRAP_R = 1.5                                         # 2" PVC trap hub, half its OD
 
 
@@ -963,7 +963,7 @@ def write_shower(m: Model, doc, sheet_of):
             'sloping back stands in for it (AHJ to accept).']),
         ('DRAIN', [
             f'Trench 3", 2" outlet {fin(SHOWER_OUTLET_IN)} from the W end, off the '
-            'footing; clamp flange + weeps. 2" P-trap below the slab; its 1/2" primer '
+            'slab edge; clamp flange + weeps. 2" P-trap below the slab; its 1/2" primer '
             'tap takes the living / bedroom condensate (M-102).',
             f'Trap arm 1/4"/ft to V2, about {fin(arm)} (8\'-0" max, 909.1; P-102).',
             'Pressure-balance / thermostatic valve (FBC-P 424.3).'])])
@@ -1017,7 +1017,7 @@ def write_shower(m: Model, doc, sheet_of):
         v2.pline([add(p0_, dn, 2), p1_], stroke='#1f6fd1', sw=1.2)
         v2.poly([tip, add(add(tip, dn, -6), nb, 2), add(add(tip, dn, -6), nb, -2)],
                 fill='#1f6fd1', stroke='none')
-    oc = shower_outlet()                      # outlet, clear of the NE footing
+    oc = shower_outlet()                      # outlet, clear of the NE slab edge
     v2.pline([(x1 - 4, y1 + 1.2), (oc[0] + 4, y1 + 1.2)], stroke='#1f6fd1', sw=0.8)
     v2.poly([(oc[0] + 1, y1 + 1.2), (oc[0] + 5, y1 + 2.4), (oc[0] + 5, y1)], fill='#1f6fd1',
             stroke='none')                    # the trench body falls to the outlet
@@ -1560,19 +1560,19 @@ HAND_S = 12.0                        # hand shower slide bar, S (right) of the v
 XSHOWER_S = 3 + 16 + 9               # ext. shower valve: SHWR's centre, off the notch corner
 PIPE_R6 = 4.25                       # under the slab: outside of the R-6 bundle to the hot line
 PIPE_COVE = 3.0                      # hot line in a cove box: off the wall finish face
-FTG_CLEAR = 3.0                      # under-slab pipe (its outside) to the footing's inside
-                                     # edge, min.: no pipe on or in the footing (FBC-P 307.5)
+FTG_CLEAR = 3.0                      # under-slab pipe (its outside) to the thickened
+                                     # edge's inside face, min.: no pipe along it (FBC-P 307.5)
 
 
 def ftg_inner(m: Model):
-    """The perimeter footing's inside edge, a closed ring (plan in.):
-    FOOTING_W centred under the block, 8-3/16" inside the block's inside face."""
-    return gen_cmu.offset_outline(m, m.t + (d.FOOTING_W - m.t) / 2)
+    """The thickened slab edge's inside face, a closed ring (plan in.):
+    EDGE_W in from the exterior block face."""
+    return gen_cmu.offset_outline(m, d.EDGE_W)
 
 
 def ftg_clear(ring, p, r=0.0):
-    """Clearance (in.) from a pipe of radius r at p to the footing's inside
-    edge (ring from ftg_inner): + inside the footing edge, <= 0 over it."""
+    """Clearance (in.) from a pipe of radius r at p to the slab edge's inside
+    face (ring from ftg_inner): + inside of it, <= 0 over it."""
     def seg(a, b):
         dx, dy = b[0] - a[0], b[1] - a[1]
         L2 = dx * dx + dy * dy or 1.0
@@ -1637,15 +1637,15 @@ def plumb_points(m: Model):
     the laundry and half bath doors) -> through P-KIT-S, down P-HB-E -> E in
     P-MB-N leg 1 and S in leg 2 (the bath / bedroom wall), past the shower
     valve and the overhead pipe (the ext. shower teed off into it), to the
-    stud bay N of the barn door -> down and under the slab, FTG_CLEAR off the footing, to
+    stud bay N of the barn door -> down and under the slab, FTG_CLEAR off the slab edge, to
     the master bath sink on the CMU pier (loop end), the last leg square to BD,
     rising inside the pedestal.  Returns (pts, trunk, n_wall,
     cove): trunk[:n_wall] is above the slab, the rest under it; trunk
     indices cove[0]..cove[1] are in the cove boxes."""
     env = d.INSUL_T + d.STUCCO_T
     # MB sink stubs: up inside the pedestal, in front of the trap; the turn
-    # square to BD (lav_q) keeps the H / C / R bundle FTG_CLEAR off the footing
-    ftg_in = m.t + (d.FOOTING_W - m.t) / 2
+    # square to BD (lav_q) keeps the H / C / R bundle FTG_CLEAR off the slab edge
+    ftg_in = d.EDGE_W
     lav_mb = at_run(m, 'BD', d.MB_PED_S, MB_STUB_Y)[0]
     lav_q = at_run(m, 'BD', d.MB_PED_S, ftg_in + FTG_CLEAR + PIPE_R6 - m.t_in)[0]
     corner = d.MB_CORNER
@@ -1763,10 +1763,10 @@ def plumb_lines(m: Model):
 
 
 def eor_mark(v, m, d0):
-    """P-101 / P-102: the footing's inside edge at the master bath sink and
+    """P-101 / P-102: the slab edge's inside face at the master bath sink and
     the mark on its pipes there, for the EOR's approval; d0: the pipes' start
     off the BD finish face.  Returns the callout point."""
-    e = (m.t + d.FOOTING_W) / 2 - m.t_in                   # footing edge off the finish face
+    e = d.EDGE_W - m.t_in                                  # its inside face off the finish face
     a, b = (at_run(m, 'BD', d.MB_PED_S + s, e)[0] for s in (-15, 19))
     v.pline([a, b], stroke='#555', sw=1.0, extra='stroke-dasharray="6 3"')
     q = [at_run(m, 'BD', d.MB_PED_S + s, y)[0]
@@ -1841,7 +1841,7 @@ def write_plumbing(m: Model, doc, sheet_of):
              '#333', 'start'),
             (pts['turn'], (298, 92), 'H, R, C down in the stud bay N of\nthe barn door, then '
              'under the slab\n(grey) to the MB sink', '#333', 'start'),
-            (eor, (196, -34), 'EOR TO APPROVE: sink pipes at the\nfooting, up inside the '
+            (eor, (196, -34), 'EOR TO APPROVE: sink pipes at the\nslab edge, up inside the '
              'pedestal', C_EOR, 'end'),
             (pump, (64, 312), 'recirc pump + check valve on the\nreturn; expansion tank; '
              'T&P to outside', C_RC, 'start'),
@@ -1867,7 +1867,7 @@ def write_plumbing(m: Model, doc, sheet_of):
                     'Halo: gold in the LED cove boxes, grey under slab. Circle: fixture stop. Bow tie: main shutoff. Dot: '
                     'recirc pump. DWV: P-102; shower drain A-501.']),
         ('ROUTING', [
-            'Service: under the S2 footing, up the closet / bath wall\'s last stud bay; '
+            'Service: under the S2 slab edge, up the closet / bath wall\'s last stud bay; '
             'main shutoff (+ PRV if > 80 psi) at a closet panel.',
             'H, R and C run HIGH: in the LED cove boxes (E-102) on the '
             'kitchen W wall (M-103) and P-KIT-S (over the doors; box 11" x 7-1/2"); '
@@ -1880,7 +1880,7 @@ def write_plumbing(m: Model, doc, sheet_of):
             f'Overhead shower pipe, {fmt_fi(d.SHOWER_PIPE["z"])} AFF, square to NE: the head\'s mixed '
             'line + ext. shower H + C (shutoffs, drain-down: P-103).',
             'Under slab only from the bay N of the barn door to the MB sink: '
-            'continuous, sleeved, 3" off the footing but at the sink (EOR). PEX-A: 1" service, 3/4" trunks, 1/2" / 3/8" branches.']),
+            'continuous, sleeved, 3" off the slab edge but at the sink (EOR). PEX-A: 1" service, 3/4" trunks, 1/2" / 3/8" branches.']),
         ('RECIRCULATION', [
             'Hot trunk WH - kitchen - washer + HB lav - shower - MB lav; 1/2" '
             f'return (loop ~{loop_ft:.0f} ft). Pump + check at the WH, demand '
@@ -1930,7 +1930,7 @@ def write_plumbing(m: Model, doc, sheet_of):
 C_DWV, C_VNT, C_CO = '#5d4037', '#2e7d32', '#000000'
 DWV_MAIN_Y = 124.0        # main E-W run under the half bath + laundry (N of the HB WC
                           # junction, 17" S of the P-KIT-S thickened footing)
-DWV_MAIN_X = 24.0         # main N-S run under the office, clear of the W footing
+DWV_MAIN_X = 24.0         # main N-S run under the office, clear of the W slab edge
 DWV_EAST_X = 240.0        # MB run N from the lav junction: E of the shower trap and the
                           # MB lav supply leg (P-101), so neither crosses it
 DWV_V1_T = 105.0          # V1 along P-MB-N leg 2 from its N end (bay N of the service riser)
@@ -1969,17 +1969,17 @@ def dwv_routes(m: Model):
     wc_mb = fpt('toilet', 1, d.TOILET['rough_in'] - d.TOILET_GAP)     # off the finish face
     wc_hb = fpt('toilet', 0, d.TOILET['rough_in'] - d.TOILET_GAP)
     # MB sink: trap inside the pedestal, its arm back to a tee at the
-    # pedestal's open back, AAV-MB above it; the riser stands over the footing,
+    # pedestal's open back, AAV-MB above it; the riser stands over the slab edge,
     # crossed square and sleeved (EOR to approve)
     lav_mb = at_run(m, 'BD', d.MB_PED_S, MB_DROP_Y)[0]
-    lav_q = at_run(m, 'BD', d.MB_PED_S, 12.0)[0]
+    lav_q = at_run(m, 'BD', d.MB_PED_S, 12.125)[0]     # FTG_CLEAR off the slab edge
     lav_hb = at_part('P-HALL-E', d.HB_DRAIN_S, 'R', 5.0)[0]
     washer = at_part('P-HALL-E', 32, 'L', 1)[0]
-    trap = shower_outlet()                              # A-501, clear of the footing
+    trap = shower_outlet()                              # A-501, clear of the slab edge
     sink_y = d.KIT_SINK_S - 22.5 + 1.5 + 9.0           # bowl centre (S end)
     # kitchen: tee + AAV-K in the sink base, the drop FTG_CLEAR + the 2"
-    # pipe off the W footing (in the furring wall it was on the footing)
-    ftg_in = m.t + (d.FOOTING_W - m.t) / 2
+    # pipe off the W slab edge (in the furring wall it was over it)
+    ftg_in = d.EDGE_W
     sink_x = ftg_in + FTG_CLEAR + 1.2                  # 2" PVC: 2-3/8" OD
     x, y = DWV_MAIN_X, DWV_MAIN_Y
     xe = DWV_EAST_X
@@ -2078,7 +2078,7 @@ def write_dwv(m: Model, doc, sheet_of):
             (r['aav']['AAV-K'], (64, 250), 'AAV-K in the sink base, 4"\nover the trap arm; '
              'DW via\nair gap', C_VNT, 'start'),
             (r['aav']['AAV-MB'], (196, 2), 'AAV-MB + tee behind the\nMB sink\'s pedestal', C_VNT, 'end'),
-            (eor, (196, -18), 'EOR TO APPROVE: sink drain across\nthe footing, square, sleeved', C_EOR, 'end'),
+            (eor, (196, -18), 'EOR TO APPROVE: sink drain across\nthe slab edge, square, sleeved', C_EOR, 'end'),
             (r['co']['CO-1'], (40, -40), 'CO-1 2-way cleanout to grade;\n'
              'building sewer 4" to the\nseptic tank (C-101)', C_CO, 'start'),
             (r['co']['CO-2'], (64, 94), 'CO-2 floor cleanout (laundry,\nwye on the main), flush cover', C_CO, 'start'),
@@ -2102,8 +2102,8 @@ def write_dwv(m: Model, doc, sheet_of):
             f'3", {f["run"] / 12:.0f} ft at {DWV_SLOPE:g}"/ft ({f["fall"]:.1f}" fall): invert '
             f'~{f["inv_up"]:.0f}" below FF at V1, ~{f["inv_out"]:.0f}" at the S wall (1/8"/ft '
             'allowed for 3", FBC-P 704.1). Out under the S wall 2\'-0" E of the SW corner '
-            '(S-101 sleeve) to CO-1 + the C-101 sewer.',
-            f'{f["dfu"]} DFU (709.1); 3" carries 42 at 1/4"/ft (710.1). Clear of footing '
+            '(S-101: through the slab edge, EOR) to CO-1 + the C-101 sewer.',
+            f'{f["dfu"]} DFU (709.1); 3" carries 42 at 1/4"/ft (710.1). Clear of the slab edge\'s '
             'bearing planes (307.5) or sleeved; MB sink drain: EOR to approve.']),
         ('VENTS', [
             '2" VTRs in frame walls only: V1 MB WC; V2 shower arm, HB WC joins at its end '
@@ -2828,7 +2828,7 @@ def ls_routes(m: Model):
 def ls_lengths(m: Model):
     """Line-set length (ft) per room: exterior run + riser + plan run + drop."""
     r = ls_routes(m)
-    grade = 6.0                                        # FF above grade (6" min.)
+    grade = d.FF_GRADE
     rise = LS_SLEEVE_Z + grade - 12.0                  # from 12" above grade
     out = {}
     for (oid, room, s0, s1), key in zip(odus(m), ('br', 'lv', 'of')):
@@ -3088,7 +3088,7 @@ SVC_OFF = 14.0                             # under-slab conduit: off the P-LV-BR
 
 def elec_service(m: Model):
     """Underground electric service / feeder (Dec 19 owner): trench to the
-    P-LV-BR / E junction, under the footing, under the slab beside P-LV-BR
+    P-LV-BR / E junction, under the slab edge, under the slab beside P-LV-BR
     to directly below the panel, up into the panel's stud bay."""
     lv = gf.part_by_id('P-LV-BR')
     A, B = lv.pts
@@ -3269,7 +3269,7 @@ def write_electrical(m: Model, doc, sheet_of):
     q0 = es['pts'][-1]
     v.add(f'<circle cx="{v.X(q0[0]):.2f}" cy="{v.Y(q0[1]):.2f}" r="{2.2 * S:.2f}" '
           f'fill="{C_EL}" stroke="#000" stroke-width="0.8"/>')
-    callout(v, es['pts'][0], (353, 261), 'U/G ELECTRIC FEEDER:\nunder the footing and\nslab at P-LV-BR / E,\n'
+    callout(v, es['pts'][0], (353, 261), 'U/G ELECTRIC FEEDER:\nunder the edge and\nslab at P-LV-BR / E,\n'
             'up into the panel bay', C_EL, 'end')
     callout(v, add(svc, tuple(-c for c in m.geo['E']['n']), 10), (478, 150),
             'ODU disconnects (240 V)\n+ service GFCI (26)', C_EL, 'start')
@@ -3652,7 +3652,7 @@ def write_alarms_data(m: Model, doc, sheet_of):
             'all-electric dwelling without an attached garage (R315): S/CO voluntary.']),
         ('DATA (D)', [
             f'{DATA_CONDUIT} PVC from the residence, 12" E of the water entry, under '
-            'the footing and slab to the pull box PB; its own conduit, sweeps, pull '
+            'the slab and its edge to the pull box PB; its own conduit, sweeps, pull '
             'tape left in.',
             'Now: Cat 6. J1 to the residence; J2 to J3 (office, 16": up P-HB-E, W in the '
             'half bath cove, down P-HALL-E, W in the office wall over the door); J4 to J5 '

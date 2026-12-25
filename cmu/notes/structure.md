@@ -13,7 +13,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - 2026-12-24: master bath window W3-MB moved 8" S
 - 2026-12-24: A7 also a sharp cast-in-place corner, BD 8'-0"
 - 2026-12-24: notch beam in concrete, not aluminum
-- 2026-12-24: monolithic slab alternate on S-101
+- 2026-12-24: monolithic slab, the only foundation in the set
 
 ## "Real" CMU sizes: corners, openings, wall thickness
 *From: Answers to the 2026-12-19 questions (round 4)*
@@ -93,7 +93,8 @@ every corner-to-corner run is short.
     the closet doors are re-centred.
 - Arcs are modelled 7-5/8" thick too (inner radius R − 7-5/8"). Form them
   that way so there is no step at the block joints.
-- The 24" footing stays centred under the wall: 8-3/16" each side (S-101).
+- The slab edge is flush with the exterior block face (S-101; until 2026-12-24 a
+  24" strip footing centred under the wall).
 
 ## Office east wall 3/8" west (2026-12-20)
 **Applied (owner: yes).**
@@ -249,14 +250,20 @@ corner. Neither wall line moves.
 - **EOR:** bars, ties into the tie beams, uplift anchors. The BD end bears about
   5" from the W3-MB north jamb.
 
-## 2026-12-24: monolithic slab alternate on S-101
+## 2026-12-24: monolithic slab, the only foundation in the set
 *From: owner, 2026-12-24*
-**Drawn as an alternate for the EOR** (`titleblock.MONO_ALT`, `_mono_alternate`).
-The 24" x 12" strip footing + stem is still the base design; the plan, C-101
-and the Blender model still show it. Rough numbers for discussion, not
-engineering.
-- **Edge:** 16" wide at the bottom, 22" deep from the finished floor, floor 8"
-  above grade, so 14" below grade. The other sheets still say 6" minimum.
+**Applied** (`design.EDGE_W`, `EDGE_D`, `FF_GRADE`; S-101 detail
+`titleblock._slab_edge_detail`). It replaces the 24" x 12" strip footing + stem
+on every sheet and in the Blender model. The set details no other option; S-101
+says the EOR may propose another foundation if this one is not structurally
+sound. Rough numbers for discussion, not engineering.
+- **Edge:** 16" wide, 22" deep from the finished floor, floor 8" above grade on
+  every sheet, so 14" below grade. Outside face flush with the block.
+- **Inside face vertical,** not sloped: the under-slab pipes run 3" clear of it
+  (`FTG_CLEAR`). A sloped face would put concrete around them.
+- **Building drain conflict:** the 3" drain is about 20" below FF at the S wall,
+  so it crosses the bottom of the 22" edge at the bars. S-101 asks the EOR to
+  approve a deeper edge there.
 - **Why it works at 2:12:** floor height decides it, not roof slope. A stem
   wall makes sense from about 16" above grade.
 - **Bearing:** about 1,140 lb/ft at the B wall needs about 12" of width at a

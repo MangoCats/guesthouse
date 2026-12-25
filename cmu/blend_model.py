@@ -32,9 +32,7 @@ TOP = math.inf                     # z level: the roof bearing plane
 # Not fixed by design.py or the drawing set.  Everything here is a drawing
 # assumption, explained in HOWTO-BLEND.md and stored on the Blender scene.
 ASSUMED = dict(
-    grade=-6.0,                    # FF "at least 6 in. above grade" (notes/code-permit.md)
-    footing_h=12.0,                # 24" x 12" strip footing (S-101) ...
-    footing_top=-10.0,             # ... its depth is the EOR's: 4 in. of cover here
+    grade=-design.FF_GRADE,        # finished floor above grade (S-101)
     int_door_h=80.0,               # interior leaves 6'-8"
     int_door_ro_h=82.0,
     window_frame_d=3.25, window_frame_w=2.0,
@@ -525,15 +523,16 @@ def polyline_bands(pts):
 
 def foundation(sc):
     m, A = sc.m, ASSUMED
-    fo = (design.FOOTING_W - m.t) / 2
-    ft, fb = A['footing_top'], A['footing_top'] - A['footing_h']
-    foot, stem = Mesh(), Mesh()
+    # monolithic slab: the thickened edge under the wall (up to FF) and inside
+    # it (up to the slab's underside), one pour with the slab
+    edge, haunch = Mesh(), Mesh()
     for e in spans(m):
-        for me, n0, n1, z0, z1 in ((foot, -fo, m.t + fo, fb, ft), (stem, 0.0, m.t, ft, 0.0)):
+        for me, n0, n1, z0, z1 in ((edge, 0.0, m.t, -design.EDGE_D, 0.0),
+                                   (haunch, m.t, design.EDGE_W, -design.EDGE_D, -gs.SLAB_T)):
             me.join(arc_solid(m, e.id, n0, n1, z0, z1) if isinstance(e, Arc) else
                     extrude(e.band, n0, n1, lambda s: [(z0, z1)]))
-    sc.add('Perimeter footing', F, 'concrete', foot, width_in=design.FOOTING_W)
-    sc.add('Stem', F, 'concrete', stem)
+    sc.add('Slab edge', F, 'concrete', edge, width_in=design.EDGE_W)
+    sc.add('Slab edge, inside the wall', F, 'concrete', haunch)
     me = Mesh()
     w = design.BEARING_FTG_W / 2
     for b in polyline_bands(gen_cmu.bearing_line(m)):

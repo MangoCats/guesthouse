@@ -82,14 +82,14 @@ design.py ──→ cmu_model.Model ──→ blend_model.py ──→ gen_blend
 ## What follows the design, and what doesn't
 
 **Updates by itself:** wall lengths and corners, block layout, openings,
-lintels, tie beam, roof slope and layers, partitions, doors, footings, shower,
+lintels, tie beam, roof slope and layers, partitions, doors, foundation and grade, shower,
 fixture positions and the building's place on the parcel.
 
 **Set in the model code**, because the design doesn't record it:
 
 | to change | edit |
 |---|---|
-| grade, footing depth, interior door height, window frame size, mini-split and ERV heights, outdoor unit height, landings | `ASSUMED` in `blend_model.py` |
+| interior door height, window frame size, mini-split and ERV heights, outdoor unit height, landings | `ASSUMED` in `blend_model.py` |
 | shape and height of furniture and appliances | `fixture_solids` in `blend_model.py` |
 | colours and finishes | `MATERIALS` in `gen_blend.py` |
 | cameras | `cams` in `manifest`, `gen_blend.py` |

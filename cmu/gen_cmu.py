@@ -487,7 +487,7 @@ def draw_plan_letter(m: Model, course: int, clean: bool = False) -> str:
     lines = ['Δ / magenta: changed per changeNotes.txt',
              'red dashed: removed', 'orange: open question',
              'blue ticks: 8" module from the corner end',
-             'dashed grey: 24" footing', 'dash-dot: roof edge',
+             'dashed grey: 16" slab edge', 'dash-dot: roof edge',
              'K#: stake points',
              'dashed blue box L#: precast lintel (overhead)',
              'dashed brown L# beam: tie beam is the lintel']
@@ -554,11 +554,10 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     t = m.t
     v.marks = not clean               # magenta / Δ change marking
     v.one_fill = one_fill             # also the jamb pours (draw_opening)
-    # footing outline (dashed)
-    fo = (design.FOOTING_W - t) / 2
+    # inside face of the thickened slab edge (dashed); its outside is the block face
     if footing is None:
         footing = not clean
-    for n in (-fo, t + fo) if footing else ():
+    for n in (design.EDGE_W,) if footing else ():
         v.poly(offset_outline(m, n), stroke='#555' if footing_dims else '#999',
                sw=1.1 if footing_dims else 0.7, extra='stroke-dasharray="8 5"')
 
@@ -859,10 +858,9 @@ def dim_line(v: Svg, p, q, off, txt, size=16, col=C_FTG, ext=True):
 
 
 def footing_extents(m: Model):
-    """Outside edge of the footing (FOOTING_W centred under the wall): its
+    """Outside of the slab's thickened edge (the exterior block face): its
     bounding box (x0, y0, x1, y1) in plan inches."""
-    fo = (design.FOOTING_W - m.t) / 2
-    ring = offset_outline(m, -fo)
+    ring = offset_outline(m, 0.0)
     xs, ys = [p[0] for p in ring], [p[1] for p in ring]
     return min(xs), min(ys), max(xs), max(ys)
 
@@ -870,8 +868,8 @@ def footing_extents(m: Model):
 def bearing_line(m: Model):
     """Centreline of the interior bearing-wall footing: the BEARING_WALLS
     partitions chained (corners at the intersections of consecutive legs),
-    each end run on from the block face to the perimeter footing's inside
-    edge (they meet the block square)."""
+    each end run on from the block face to the thickened edge's inside
+    face (they meet the block square)."""
     ids = getattr(design, 'BEARING_WALLS', ())
     if not ids:
         return []
@@ -885,7 +883,7 @@ def bearing_line(m: Model):
         out.append(_line_x(a, (b[0] - a[0], b[1] - a[1]), c, (d[0] - c[0], d[1] - c[1]))
                    if math.dist(b, c) > 1e-6 else b)
     out.append(legs[-1][1])
-    fo = (design.FOOTING_W - m.t) / 2
+    fo = design.EDGE_W - m.t
     for i, j in ((0, 1), (-1, -2)):
         u = (out[j][0] - out[i][0], out[j][1] - out[i][1])
         L = math.hypot(*u)
@@ -909,7 +907,7 @@ def offset_pline(pts, n):
 
 def draw_bearing_footing(v: Svg, m: Model, label: bool = True):
     """Thickened-slab footing under the interior bearing walls: both edges
-    dashed (as the perimeter footing), width dimensioned, label."""
+    dashed (as the slab edge), width dimensioned, label."""
     cl = bearing_line(m)
     if not cl:
         return
@@ -939,28 +937,26 @@ FOOTING_SECTION_AT = ('W', 100.0)   # run, s: where the typical width is dimensi
 
 
 def draw_footing_dims(v: Svg, m: Model):
-    """Footing dimensions: the typical width across one wall (edge of footing
-    to block face, the 7-5/8" wall, block face to edge; 24" overall) and the
-    overall outside extents, east-west and north-south."""
+    """Slab dimensions: the thickened edge's typical width across one wall (the
+    7-5/8" wall, then on to its inside face; 16" overall) and the overall outside extents, east-west and north-south."""
     t = m.t
-    fo = (design.FOOTING_W - t) / 2
     lid, s = FOOTING_SECTION_AT
     g = m.geo[lid]
     u = g['u']
-    pts = [m.pt(lid, s, n) for n in (-fo, 0.0, t, t + fo)]
+    pts = [m.pt(lid, s, n) for n in (0.0, t, design.EDGE_W)]
     for a, b in zip(pts, pts[1:]):                 # too tight for 3 labels:
         dim_line(v, a, b, (u[0] * 12, u[1] * 12), '', size=12, ext=False)
     v.text(add(add(pts[-1], u, 12), (1, 0), 3),     # one label, inside the room
            ' + '.join(fmt_in(math.dist(a, b)) for a, b in zip(pts, pts[1:])),
            size=12, anchor='start', fill=C_FTG, weight='bold', dy=4)
     dim_line(v, pts[0], pts[-1], (u[0] * 28, u[1] * 28),
-             f'{design.FOOTING_W:g}" footing', size=12, ext=False)
+             f'{design.EDGE_W:g}" edge', size=12, ext=False)
     for p in pts:
         v.pline([add(p, u, 2), add(p, u, 31)], stroke=C_FTG, sw=0.5)
     x0, y0, x1, y1 = footing_extents(m)
-    ring = offset_outline(m, -fo)
-    gap = 14.0                           # tight: S-101 fits at 1:36
-    # extension lines from the footing's extreme points to the dimension lines
+    ring = offset_outline(m, 0.0)
+    gap = 22.0                           # tight: S-101 fits at 1:36
+    # extension lines from the slab's extreme points to the dimension lines
     west = min(ring, key=lambda p: (p[0], p[1]))
     east = max(ring, key=lambda p: (p[0], -p[1]))
     south = min(ring, key=lambda p: (p[1], p[0]))
@@ -971,9 +967,9 @@ def draw_footing_dims(v: Svg, m: Model):
     for p in (south, north):
         v.pline([(p[0] + 4, p[1]), (xd + 4, p[1])], stroke=C_FTG, sw=0.5)
     dim_line(v, (x0, yd), (x1, yd), (0, 0),
-             f'{fmt_fi(x1 - x0)} footing, outside to outside', ext=False)
+             f'{fmt_fi(x1 - x0)} slab, outside to outside', ext=False)
     dim_line(v, (xd, y0), (xd, y1), (0, 0),
-             f'{fmt_fi(y1 - y0)} footing, outside to outside', ext=False)
+             f'{fmt_fi(y1 - y0)} slab, outside to outside', ext=False)
 
 
 def run_flag(m, ln, course):
@@ -1830,7 +1826,7 @@ def draw_panel(v: Svg, m: Model, course, kp):
     y += 26
     v.text((x0, y), 'Δ / magenta = changed per changeNotes.txt;  red dashed = '
            'removed;  orange = open question;  blue ticks = 8" module from the '
-           'corner end;  dashed grey = 24" footing;  dash-dot = roof edge;  K# = stake points;  '
+           'corner end;  dashed grey = 16" slab edge;  dash-dot = roof edge;  K# = stake points;  '
            'dashed blue box L# = precast lintel (overhead)',
            size=9.5, anchor='start', px=True, fill='#444')
     y += 14
@@ -1947,7 +1943,7 @@ def draw_panel(v: Svg, m: Model, course, kp):
            weight='bold', px=True)
     y += 15
     v.text((x0, y), 'dx = plan east, dy = plan north (sheet axes, NOT true north). '
-           'Footing edge is 8" outside the block face.', size=9.5, anchor='start',
+           'The slab edge is flush with the block face.', size=9.5, anchor='start',
            px=True, fill='#555')
     y += 16
     W3 = [40, 120, 230, 110, 110, 90, 90]

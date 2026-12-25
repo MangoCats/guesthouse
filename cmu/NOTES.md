@@ -222,8 +222,10 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   the W3-MB north jamb.
 - Thermal barrier under the MgO face: no NFPA 275 listing found; add 1/2"
   gypsum or obtain one (S-201, FBC-R R316.4).
-- Bearing-wall thickened slab and headers (S-101); footing and stem per the
-  geotech (presumptive 1,500 psf). The feeder conduit sweep at the panel is
+- Bearing-wall thickened slab and headers (S-101); monolithic slab edge per the
+  EOR and geotech (presumptive 1,500 psf; wet-season water table by borings).
+  The 3" building drain crosses the bottom of the edge at the S wall: deepen it
+  there (EOR). The feeder conduit sweep at the panel is
   the only crossing S-101 allows beside the P-LV-BR thickened footing: EOR to
   accept it (S-101, E-101).
 - P-LV-BR framed opening for the 5" SA at the E wall (header, EOR); line
@@ -242,7 +244,7 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
 **Site and septic**
 - Site plan (C-101) is on the old survey: a current survey locating the
   staked ADU corners, the FEMA flood zone / FIRM panel (a flood zone
-  could override the FF 6" minimum), drainfield and septic setbacks (FDOH)
+  could override the FF 8" above grade), drainfield and septic setbacks (FDOH)
   and impervious area are still needed.
 - Septic (C-101): design in flux, by others (DOH-Duval permit). Likely
   high-capacity chambers, e.g. ADS / Infiltrator Quick4 Plus High Capacity,
@@ -256,9 +258,9 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
 
 **Plumbing**
 - **EOR to approve:** the master bath sink's pipes rise inside its pedestal
-  (S-101, P-101, P-102). The 1-1/2" drain crosses the BD footing square,
-  sleeved, and rises 3.4" off the wall, about 4-1/2" inside the footing's
-  edge. The supply risers, 8-1/2" off the wall, just clear that edge.
+  (S-101, P-101, P-102). The 1-1/2" drain crosses the BD slab edge square,
+  sleeved, and rises 3.4" off the wall, about 4-1/2" inside the slab edge's
+  inside face. The supply risers, 8-1/2" off the wall, just clear that edge.
 - Plumber to confirm the trap, tee, AAV-MB and three 1/2" risers fit the
   pedestal's 4-1/2" channel, with the AAV reachable from the side.
 - The sink's supply lines cross the 3" building drain under the slab: plumber
@@ -317,12 +319,12 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   before rough-in. Its two optional wall-mount holes are at about 30-1/2" AFF
   (course 4): the one over the pedestal lands on a head joint there.
 - Water service (P-101): source and size at the main house (1" drawn);
-  confirm street pressure (PRV if > 80 psi). The S2 footing sleeve is drawn
+  confirm street pressure (PRV if > 80 psi). The S2 slab edge sleeve is drawn
   (S-101).
 - P-102: plumber to confirm AAV-K vs a second VTR and the sewer size / tank
-  inlet depth with the septic designer. The shower trap is off the footing
-  now (2026-12-20 (27)); check its depth against the footing's 45-degree
-  bearing plane once S-101 sets the footing depth (FBC-P 307.5).
+  inlet depth with the septic designer. The shower trap is off the slab
+  edge; check its depth against the 45-degree bearing plane of the edge, 22"
+  below FF (S-101, FBC-P 307.5).
 - Curbless shower (A-501): plumbing inspector / AHJ to accept the sloped PVC
   liner under the polished topping, the curbless 2" turn-up, and the sealed
   concrete as the "nonabsorbent" shower floor (R307.2).
@@ -345,7 +347,7 @@ Updated 2026-12-24. Grouped by trade; each item names the sheet that carries it.
   ADU main breaker is the building disconnect). If COJ wants an outside
   disconnect on the ADU, shift the ODUs ~3 ft NW to clear its working space
   at the P-LV-BR / E entry. Coordinate the conduit sweep, line-set sleeve and
-  footing.
+  slab edge.
 - Office smoke alarm assumes an office head <= 34" wide: re-check with the
   chosen unit (E-103).
 - Data conduit (E-103): JEA interconnection path for the future non-export

@@ -728,7 +728,7 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
                 'Wall labels give each run\'s block count.',
                 'Head joints 3/8" on the 8" module throughout; S and NT keep their '
                 'nominal block counts, every joint exactly 3/8" (cmu_report.md). '
-                'Footing: S-101.']),
+                'Foundation: S-101.']),
             ('NOTES', ['Plan north is sheet up, not true north.',
                        'ANSI C sheet; prints on 11x17 at 64.7%: use the scale bar.'])])
     assert not sh['overflow'], sh['overflow']
@@ -801,7 +801,7 @@ def _layout_marks(v, rows):
 
 
 def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
-    """Append S-101, the foundation plan: perimeter footing (dashed edges,
+    """Append S-101, the foundation plan: monolithic slab with a thickened edge (dashed,
     typical width, overall), the interior bearing-wall thickened slab, over
     the course 2 block layout.  Structural: for the EOR to complete and seal."""
     import datetime
@@ -815,52 +815,58 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     tail = v.out[v.deco_from:]                    # the MB sink drain, for the EOR
     del v.out[v.deco_from:]
     gs.callout(v, gs.eor_mark(v, m, 1.0), (268, 50), 'EOR TO APPROVE:\nsink drain at the\n'
-               'footing (P-102)', gs.C_EOR)
+               'slab edge (P-102)', gs.C_EOR)
+    inv = gs.dwv_facts(m)['inv_out']              # the 3" building drain, S wall
+    gs.callout(v, (gs.DWV_MAIN_X, design.EDGE_W / 2), (34, 66),
+               f'EOR TO APPROVE: 3" drain\n~{inv:.0f}" below FF, through the\n{design.EDGE_D:g}" edge: '
+               'deepen it here', gs.C_EOR)
     v.deco_from = len(v.out)
     v.out += tail
-    fo = (design.FOOTING_W - m.t) / 2
     x0, y0, x1, y1 = gen_cmu.footing_extents(m)
     legend = [f'{nm}: {desc}' for nm, desc in _base_legend(m) + [
-        ('dashed', f'footing edges, {fmt_in(fo)} outside and inside the block faces'),
+        ('dashed', f'inside face of the thickened slab edge, {fmt_in(design.EDGE_W)} in from the '
+         'exterior block face (its outside face)'),
         ('grey band', 'bearing-wall thickened slab'),
         ('faint', 'partitions (reference)')]]
     today = datetime.date.today().isoformat()
     sh = new_sheet(doc, dict(
-        sheet_title='FOUNDATION PLAN', sheet_sub='Perimeter footing, bearing-wall footing',
+        sheet_title='FOUNDATION PLAN', sheet_sub='Monolithic slab, thickened edge',
         sheet_no='S-101', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu/titleblock.py',
         source='Source: IFP S100 notes + changeNotes. First pass for the EOR.',
         revisions=[('A', today, 'ANSI C sheet (from A-102)')]),
         notes=[
             ('LEGEND', legend),
-            ('FOOTING', [
-                f'Continuous {design.FOOTING_W:g}" x 12" strip footing centred under the '
-                f'{fmt_in(m.t)} CMU and the CIP corners; follows every corner and '
-                'return, continuous under the doors; footing and stem monolithic.',
+            ('MONOLITHIC SLAB', [
+                f'{gs.SLAB_T:g}" slab and a continuous {design.EDGE_W:g}" wide x '
+                f'{design.EDGE_D:g}" deep thickened edge in one pour, under the CMU and '
+                'the CIP corners, every return and the doors.',
                 f'Outside to outside: {gen_cmu.fmt_fi(x1 - x0)} E-W, '
-                f'{gen_cmu.fmt_fi(y1 - y0)} N-S. 1,500 psf presumptive. Dowels, '
-                'bars, stem: EOR.']),
+                f'{gen_cmu.fmt_fi(y1 - y0)} N-S. FF {design.FF_GRADE:g}" above grade. 1,500 psf presumptive. '
+                'Dowels, bars: EOR.']),
             ('BEARING WALLS', [
                 'P-KIT-S + P-LV-BR: LOAD-BEARING (roof mid-span), one line W wall '
                 'to E wall.',
                 f'Thickened slab {design.BEARING_FTG_W:g}" wide x {design.BEARING_FTG_D:g}" '
-                'below the slab, 2-#5 cont., #5 L-bars into the perimeter footing; '
+                'below the slab, 2-#5 cont., #5 L-bars into the slab edge; '
                 '2x6 @ 16", double top plate, PT sill; headers (2-2x10 min.) at '
                 'the laundry, half bath and bedroom doors. EOR to confirm.']),
             ('SLEEVES', [
-                'Under the footing, before the pour: water 1" (S2, bath / closet wall), '
+                'Under / through the slab edge, before the pour: water 1" (S2, bath / closet wall), '
                 'data 1-1/2" 12" E of it, feeder at P-LV-BR / E, 3" drain 2\'-0" E of '
                 'the SW corner. EOR TO APPROVE: MB sink drain '
-                '1-1/2" over / through the footing at BD, up inside the pedestal (P-102).',
+                '1-1/2" through the slab edge at BD, up inside the pedestal (P-102).',
                 'Sleeves 2 sizes up, sealed; none through the thickened slab but the '
                 'feeder sweep (EOR).']),
             ('LAYOUT', [
                 'E / N from K19 (office SW block corner), north up; K9-K11 (S2) // '
                 'the S property line (C-101). First pass: the EOR confirms sizes, '
                 'reinforcing, connections and seals.']),
-            ('ALTERNATE: VERIFY', [
+            ('EOR TO CONFIRM', [
                 'Bearing, eccentric wall, uplift, flood elevation. Wet-season water '
-                '21" provisional, 12" or less possible: borings govern.'])])
+                '21" provisional, 12" or less possible: borings govern.',
+                'If this slab is not structurally sound, the EOR may propose '
+                'another foundation.'])])
     import gen_sheets as gs
     d = sh['draw']
     pen = sh['pen']
@@ -880,34 +886,27 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
                              rect=fitz.Rect(d.x0 + g, ny + 3 * U, d.x1 - g, d.y1 - 22 * U))
     gs.overflow_box(sh['pen'], sh, fitz.Rect(d.x1 - 372 * U, d.y0 + 8 * U,
                                              d.x1 - 8 * U, ny), cols=3)
-    _mono_alternate(sh, pr)
+    _slab_edge_detail(sh, pr)
     return doc
 
 
-# S-101 ALTERNATE (owner, 2026-12-24): monolithic slab with a thickened edge,
-# for the EOR to review.  The strip footing + stem stays the base design; the
-# plan, the site plan and the Blender model do not use these.  Inches.
-MONO_ALT = dict(width=16.0,        # bottom width of the thickened edge
-                depth=22.0,        # finished floor to the bottom of the edge
-                ff=8.0)            # finished floor above finished grade
-
-
-def _mono_alternate(sh, pr):
-    """S-101: the monolithic slab alternate, a boxed 1:16 section with its key
-    on the open living / kitchen floor, and its site preparation notes outside
+def _slab_edge_detail(sh, pr):
+    """S-101: the monolithic slab's edge, a boxed 1:16 section with its key on
+    the open living / kitchen floor, and the site preparation notes outside
     the E wall.  pr: the placed plan (page points)."""
     import design
     import gen_sheets as gs
     from cmu_model import fmt_in
     page, pen = sh['page'], sh['pen']
-    w, dp, ff = (MONO_ALT[k] for k in ('width', 'depth', 'ff'))
+    w, dp, ff = design.EDGE_W, design.EDGE_D, design.FF_GRADE
     t, st = design.WALL_T, gs.SLAB_T
     xe, zg = 33.0, -ff                      # slab cut line; finished grade
     foam = zg + 6                           # foam + stucco stop 6" above grade
     det = gs.Det(16)
     det.rect(-9, -dp - 3, xe, zg, fill='#efe6d2', stroke='none')
     det.rect(0, zg, xe, -st, fill='#efe6d2', stroke='none')
-    x2 = w + (dp - st) / 2                  # inside face slopes 2 : 1
+    x2 = w                                  # inside face vertical: under-slab pipes run
+                                            # 3" clear of it (P-101, P-102)
     det.poly([(0, 0), (xe, 0), (xe, -st), (x2, -st), (w, -dp), (0, -dp)],
              fill='#d8d8d8', sw=1.2)
     det.line([(xe, -st - 0.4), (x2 + 0.2, -st - 0.4), (w + 0.2, -dp - 0.4), (0, -dp - 0.4)],
@@ -926,10 +925,10 @@ def _mono_alternate(sh, pr):
     det.dim((xe, -dp), (xe, 0), (3.5, 0), fmt_in(dp))
     det.dim((-9, -dp), (-9, zg), (-2.5, 0), fmt_in(dp - ff))
     det.dim((-9, zg), (-9, 0), (-2.5, 0), fmt_in(ff))
-    keys = [((x2 + 5, -st / 2), (x2 + 5, 4), f'{fmt_in(st)} slab, one pour with the edge'),
+    keys = [((x2 + 9, -st / 2), (x2 + 9, 4), f'{fmt_in(st)} slab, one pour with the edge'),
             ((w - 3.5, -dp + 3.4), (w - 2, -dp + 9), '(2) #5 continuous, bottom (EOR)'),
             ((t / 2, -5), (t / 2 + 6, -7), 'dowels to the grouted cells (EOR)'),
-            ((x2 + 3, -st - 0.4), (x2 + 5, -st - 5), '10 mil vapor retarder'),
+            ((x2 + 7, -st - 0.4), (x2 + 9, -st - 5), '10 mil vapor retarder'),
             ((-1, foam), (-5, foam + 6), 'foam + stucco stop 6" above grade')]
     for i, (p, q, _t) in enumerate(keys):
         det.line([p, q], stroke='#333', sw=0.6)
@@ -937,31 +936,31 @@ def _mono_alternate(sh, pr):
                   for j in range(16)], fill='#fff', stroke='#333', sw=0.8)
         det.text((q[0], q[1] - 0.95), str(i + 1), 8, anchor='middle', weight='bold')
     # the box: clear floor between the entry door swing and the bearing line
-    x0, y0 = pr.x0 + ALT_BOX[0], pr.y0 + ALT_BOX[1]
-    box = fitz.Rect(x0, y0, x0 + ALT_BOX[2], y0 + ALT_BOX[3])
+    x0, y0 = pr.x0 + EDGE_BOX[0], pr.y0 + EDGE_BOX[1]
+    box = fitz.Rect(x0, y0, x0 + EDGE_BOX[2], y0 + EDGE_BOX[3])
     page.draw_rect(box, color=BLACK, fill=(1, 1, 1), width=1.0 * U)
     pen.text((box.x0 + 5 * U, box.y0 + 12 * U),
-             'ALTERNATE FOR EOR REVIEW: MONOLITHIC SLAB', 9, 'tbb')
+             'MONOLITHIC SLAB: THICKENED EDGE', 9, 'tbb')
     r = gs.place_det(sh, det, fitz.Rect(box.x0 + 5 * U, box.y0 + 15 * U, box.x1, box.y1 - 2 * U),
-                     'EDGE, 1:16 on ANSI C', '', align='top', halign='left')
+                     'SECTION, 1:16 on ANSI C', '', align='top', halign='left')
     rest = notes_block(pen, fitz.Rect(r.x1 + 6 * U, box.y0 + 20 * U, box.x1 - 4 * U, box.y1 - 2 * U),
                        [('KEY', [f'{i + 1}: {k[2]}' for i, k in enumerate(keys)])])
     assert not rest, rest
-    x0, y0 = pr.x0 + ALT_PREP[0], pr.y0 + ALT_PREP[1]
-    rest = notes_block(pen, fitz.Rect(x0, y0, x0 + ALT_PREP[2], y0 + ALT_PREP[3]), [
-        ('ALTERNATE: SITE PREPARATION', [
-            'In place of the strip footing + stem, if the EOR agrees.',
+    x0, y0 = pr.x0 + PREP_BOX[0], pr.y0 + PREP_BOX[1]
+    rest = notes_block(pen, fitz.Rect(x0, y0, x0 + PREP_BOX[2], y0 + PREP_BOX[3]), [
+        ('SITE PREPARATION', [
             'Strip rooty topsoil under the slab and 3\' beyond; dig out large roots. '
             'Test holes set the depth.',
             'Proof-roll; refill with clean sand in 8" lifts, 95% modified Proctor, tested.',
             f'Edge {fmt_in(dp - ff)} below grade, on firm clean sand; check the trench '
-            'for roots before the pour.'])])
+            'for roots before the pour. Inside face vertical: form it if the sand '
+            'will not stand.'])])
     assert not rest, rest
 
 
 # where they go, page points from the placed plan's top left: x, y, w, h
-ALT_BOX = (113, 241, 405, 225)
-ALT_PREP = (786, 42, 254, 230)
+EDGE_BOX = (113, 241, 405, 225)
+PREP_BOX = (786, 60, 254, 230)
 
 
 def bearing_faces(m):

@@ -1467,7 +1467,7 @@ def test_a102_course2_footing():
     import html
     svg = html.unescape(''.join(v.out[:v.deco_from]))
     assert '14 4 2 4' not in svg                    # roof edge dash-dot
-    assert svg.count('stroke-dasharray="8 5"') == 4  # footing + bearing footing
+    assert svg.count('stroke-dasharray="8 5"') == 3  # slab edge + bearing footing
     assert 'BEARING-WALL FOOTING 16" x 12"' in svg
     for gone in ('KITCHEN', 'BEDROOM', 'ERV', 'D1 entry', 'AFF', "14'-0",
                  '>L1<', '>L4<', 'L7 beam', 'W1 counter', 'ext. shower'):
@@ -1479,17 +1479,17 @@ def test_a102_course2_footing():
     s0, s1 = m.item_span(it)
     ctr = gen_cmu.Svg(m).P(gen_cmu.band(m, it.run, s0, s1, it.n0, it.n1)[0])
     assert ctr not in svg                          # W1 counter outline gone
-    assert '24" footing' in svg and 'outside to outside' in svg
-    assert '>8 3/16" + 7 5/8" + 8 3/16"<' in svg       # centred under the block
+    assert '16" edge' in svg and 'outside to outside' in svg
+    assert '>7 5/8" + 8 3/8"<' in svg              # flush with the block outside
     x0, y0, x1, y1 = gen_cmu.footing_extents(m)
-    assert x0 == pytest.approx(-(design.FOOTING_W - design.WALL_T) / 2) and y0 < -8
+    assert x0 == pytest.approx(0.0, abs=1e-9)      # the exterior block face
     doc = fitz.open()
     tb.write_course2_sheet(m, doc, '2 OF 7')
     tb.write_foundation_sheet(m, doc, '3 OF 7')
     txt = doc[0].get_text().replace('\xa0', ' ').replace('\xad', '-')
     assert 'A-102' in txt and 'c2:' in txt and 'FOOTING' not in txt
     txt = doc[1].get_text().replace('\xa0', ' ').replace('\xad', '-')
-    assert 'S-101' in txt and '24" x 12"' in txt and 'BEARING' in txt
+    assert 'S-101' in txt and '16" wide x 22" deep' in txt and 'BEARING' in txt
 
 
 def test_partition_wedge_filled():
@@ -2196,7 +2196,7 @@ def test_dec20_17_office_two_gang():
 
 def test_dec20_18_septic_sw_corner():
     """C-101 shows an OSTDS zone (design by others) in the SW corner: 5' from
-    both property lines and the footing, west of the W wall line, south of
+    both property lines and the building, west of the W wall line, south of
     the SW corner, big enough for the sand drainfield plus its 1.5x open
     ground; no tank or trenches drawn."""
     import gen_site
@@ -2205,7 +2205,7 @@ def test_dec20_18_septic_sw_corner():
     f = gen_site.zone_facts(m)
     stucco = (design.INSUL_T + design.STUCCO_T) / 12
     assert f['max_y'] <= -stucco + 1e-9 and f['max_x'] <= -stucco + 1e-9
-    for k in ('to_south', 'to_west', 'to_footing'):
+    for k in ('to_south', 'to_west', 'to_building'):
         assert f[k] >= gen_site.SEPTIC_SETBACK - 1e-6, (k, f[k])
     assert f['area'] >= gen_site.UNOBSTRUCTED * gen_site.septic_required(0.80, 0.0)
     assert not hasattr(gen_site, 'SEPTIC_LS') and not hasattr(gen_site, 'SEPTIC_TANK')
@@ -2262,7 +2262,7 @@ def test_dec20_19_dwv_plan():
 
 def test_dec20_27_under_slab_clear_of_footing():
     """P-101 / P-102 / A-501: the MB lav supply leg (H, R, C) and the shower
-    trap and arm stay FTG_CLEAR off the perimeter footing's inside edge; the
+    trap and arm stay FTG_CLEAR off the slab edge's inside face; the
     supply leg stays off CO-3 and the trap; at the MB sink only the last leg,
     square to BD, comes nearer (EOR); A-501's
     outlet is P-102's trap."""
@@ -2289,7 +2289,7 @@ def test_dec20_27_under_slab_clear_of_footing():
     assert gs.ftg_clear(ring, r['trap'], gs.TRAP_R) >= gs.FTG_CLEAR
     assert min(gs.ftg_clear(ring, p, 1.19) for p in samples(r['br']['shower'][:3])) >= gs.FTG_CLEAR
     # fixture drain drops: MB lav 1-1/2" (OD 1.9"), kitchen sink 2" (OD 2-3/8")
-    # (the MB one is over the footing, inside the pedestal: EOR to approve)
+    # (the MB one is over the slab edge, inside the pedestal: EOR to approve)
     assert gs.ftg_clear(ring, r['br']['lav_mb'][0], 0.95) < 0
     assert gs.ftg_clear(ring, r['br']['kitchen'][0], 1.19) >= gs.FTG_CLEAR
     assert r['aav']['AAV-K'] == r['br']['kitchen'][0] == r['sink']
@@ -3074,16 +3074,27 @@ def test_blend_file_builds(tmp_path):
     assert f.stat().st_size > 100_000 and out['problems'] == [] and out['cut'] > 0
 
 
-def test_dec24_s101_monolithic_alternate():
-    """S-101 shows the monolithic slab as an alternate, at least 12" into the
-    ground, and keeps the strip footing as the base design."""
+def test_dec24_monolithic_slab_only():
+    """The monolithic slab is the only foundation in the set: its edge is at
+    least 12" into the ground, S-101 details it, no sheet shows a strip
+    footing, a stem or an alternate, and FF is the same everywhere."""
+    import re
     import fitz
+    assert design.EDGE_D - design.FF_GRADE >= 12
+    assert not hasattr(design, 'FOOTING_W')
     import titleblock as tb
-    a = tb.MONO_ALT
-    assert a['depth'] - a['ff'] >= 12
-    doc = fitz.open()
-    tb.write_foundation_sheet(Model(design), doc, '3 OF 25')
-    txt = ' '.join(doc[0].get_text().replace('\xa0', ' ').replace('\xad', '-').split())
-    assert 'ALTERNATE FOR EOR REVIEW: MONOLITHIC SLAB' in txt
-    assert 'ALTERNATE: SITE PREPARATION' in txt and 'ALTERNATE: VERIFY' in txt
-    assert '24" x 12" strip footing' in txt
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        p = os.path.join(td, 'set.pdf')
+        tb.write_set(Model(design), p)
+        doc = fitz.open(p)
+        pages = [' '.join(pg.get_text().replace('\xa0', ' ').replace('\xad', '-').split())
+                 for pg in doc]
+        doc.close()
+    assert 'MONOLITHIC SLAB' in pages[2] and 'SITE PREPARATION' in pages[2]
+    assert 'may propose another foundation' in pages[2]
+    for t in pages:
+        assert not re.search(r'strip footing|perimeter footing|\bstem\b|24" footing', t, re.I), t[:80]
+        assert 'ALTERNATE FOR EOR' not in t and 'ALTERNATE: ' not in t
+        assert not re.search(r'6" min\S* above', t), t[:80]
+    assert '8" above' in pages[0] and '8" above' in pages[1]
