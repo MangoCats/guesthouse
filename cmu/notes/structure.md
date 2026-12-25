@@ -344,6 +344,17 @@ details 2 and 3 draw the joints.
     the plate before the panels go down, foam in it, tape over it.
 - **Lengths:** three S halves are over 20': strip 7 (20'-9 1/2"), 8 (21'-7 1/2") and 9
   (20'-5"). Innova's web page offers up to 24'. Ask Innova and the freight company.
+- **Widths (owner, same day): strips 10 and 11 swapped.** On a plain 4 ft grid the E corner
+  panel was a 2'-2" sliver: nearly all of it hung outside the walls, its middle too, and
+  its one side joint did not cross the room. Now strip 10 is the 2'-2" one and the corner
+  panel, 11, is a full 4'-0": its middle is over the wall, and its side joint rests on
+  the E wall and on S2. Same number of joints; none of the others moved.
+  - Premier SIPS, another maker, asks at a corner that hangs out both ways for a panel at
+    least twice as wide as its overhang past the side wall
+    ([bulletin R-2](https://sips.premierbuildingsystems.com/hubfs/Premier%20SIPS/Content%20Resources/Technical%20Docs/Technical%20Bulletins/TechR-2_SIPS+Roofs+Cantliever+Conditions_7-22.pdf)).
+    About 19" past the block here, so 38": 2'-2" fails, 4'-0" passes.
+  - Innova publishes 4 ft wide panels and no rule for narrower ones or for corners. The
+    narrow cut, the corner's fastening and its uplift are for Innova and the EOR.
 - **Seen, not drawn:** over the bedroom the bearing wall and S2 are parallel, 30 degrees
   off the panels. Panels turned square to them would span about 14'-5", have square
   ends and stay under 20'. But the bath / bedroom wall (barn door) would then have to

@@ -1130,6 +1130,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     v.pline(st.end_joint(m), stroke=C_JOINT, sw=2.0)
     v.pline(line, stroke='#c05a00', sw=6.0, extra='stroke-opacity="0.85"')
     strips = st.panel_strips(m)
+    odd, corner = strips[-2], strips[-1]
     for q in strips:                              # strip numbers, outside the high edge
         x = (q['x0'] + q['x1']) / 2
         y = st.roof_edge_y(m, x)[1] + (9 if q['x1'] < 300 else 16)
@@ -1182,7 +1183,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
         f'Panels span plan N-S (2:12 monoslope, high N). Longest clear spans: '
         f'{fmt_fi(nmax[4])} N of the bearing line, {fmt_fi(smax[4])} S of it.',
         'Two panels in each strip, end to end on the bearing wall, not staggered. Side joints '
-        '4\'-0" apart, double LVL splines. No published span tables: spans, splines, fastening and '
+        f'4\'-0" apart (strip {odd["no"]} less), double LVL splines. No published span tables: spans, splines, fastening and '
         'deflection by Innova + EOR.']
     today = datetime.date.today().isoformat()
     sh = new_sheet(doc, dict(
@@ -1220,7 +1221,9 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     rest = notes_block(pen, r, [(None, [
         f'* over {fmt_fi(PANEL_MAX)}: check with Innova (its web page says up to 24\') and the freight company.',
         'Skewed ends make a blank longer than its edges. Strip 9 has a small N corner piece over the E '
-        'wall.'])])
+        'wall.',
+        f'Strip {odd["no"]} is narrow so that the corner panel, {corner["no"]}, is 4\'-0" and rests on both '
+        'walls. Overhang and uplift there: Innova + EOR.'])])
     assert not rest, rest
     return doc
 

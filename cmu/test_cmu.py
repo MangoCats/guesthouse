@@ -3342,16 +3342,27 @@ def test_struct_foundation():
 
 
 def test_struct_roof_panels():
-    """S-201: joints 4'-0" apart, no plumbing vent within 9" of one, every end joint on
+    """S-201: joints 4'-0" apart, the odd width last but one, the corner panel 4'-0" wide
+    and balanced on its two walls, no plumbing vent within 9" of one, every end joint on
     the bearing walls' center; the blanks cover the roof; those over 20' are marked."""
     import gen_roof
     import gen_cmu
+    import gen_elev
     import gen_sheets as gs
     import gen_struct as st
     import titleblock as tb
     m = Model(design)
     js = st.panel_joints(m)
-    assert all(b - a == 48 for a, b in zip(js, js[1:]))
+    assert all(b - a == 48 for a, b in zip(js[:-1], js[1:-1])) and 24 <= js[-1] - js[-2] <= 48
+    ring = gen_cmu.roof_outline(m)
+    assert max(p[0] for p in ring) - js[-1] == pytest.approx(48)
+    pc = gen_elev._clip_poly(ring, js[-1], 1e4)                     # the corner panel in plan
+    cr = [(a[0] * b[1] - b[0] * a[1], a, b) for a, b in zip(pc, pc[1:] + pc[:1])]
+    cg = [sum(c * (a[i] + b[i]) for c, a, b in cr) / (3 * sum(c for c, _a, _b in cr)) for i in (0, 1)]
+    wall_ = gen_cmu.offset_outline(m, 0.0)
+    assert gen_cmu.inside_ring(cg, wall_), cg
+    over = max(p[0] for p in ring) - max(p[0] for p in wall_)
+    assert 48 >= 2 * over                                           # Premier SIPS R-2, rule 1
     for v, (x, _y) in gs.dwv_facts(m)['routes']['vents'].items():
         assert min(abs(x - j) for j in js) >= 9, v
     ej, wall = st.end_joint(m), tb.bearing_faces(m)[0]

@@ -46,7 +46,8 @@ JOG_N = 8.5                   # the inside edge bars where a pipe rises in the e
 BOLT_OC, BOLT_END = 32.0, 6.0         # 5/8" sill anchors, bearing wall
 ANCHOR_CLEAR = 8.0            # sill anchors and tie-downs to the centre of any keep-out
 PANEL_W, PANEL_X0 = 48.0, 26.0        # roof panels, plan N-S: width, first joint E of the W roof
-                              # edge (a 40" panel), so that no joint comes within 9" of a vent
+                              # edge (a 40" panel), so that no joint comes within 9" of a vent;
+                              # the E corner panel is a full PANEL_W (panel_joints)
 
 
 # ==========================================================================
@@ -554,9 +555,11 @@ def foundation_kos(m: Model):
 # roof panel joints, sill anchors
 # ==========================================================================
 def panel_joints(m: Model):
-    """Plan x of the joints between roof panels (they run plan N-S)."""
-    x1 = max(p[0] for p in gen_cmu.roof_outline(m))
-    return [PANEL_X0 + PANEL_W * i for i in range(int((x1 - PANEL_X0) // PANEL_W) + 1)]
+    """Plan x of the joints between roof panels (they run plan N-S): PANEL_W apart, but
+    the last one is PANEL_W W of the E roof corner.  The odd width is then the last
+    panel but one, and the corner panel is wide enough to rest on both walls."""
+    last = max(p[0] for p in gen_cmu.roof_outline(m)) - PANEL_W
+    return [PANEL_X0 + PANEL_W * i for i in range(math.ceil((last - PANEL_X0) / PANEL_W))] + [last]
 
 
 def roof_edge_y(m: Model, x):
@@ -1453,7 +1456,7 @@ def write_details(m: Model, doc, sheet_of, part=1):
              'Screw spacing from the wind uplift.'),
             (det_joint(m), 'PANEL ENDS ON THE BEARING WALL', 'Looking plan W. Tape on the plate before the '
              'panels go down.'),
-            (det_spline(m), 'PANEL SIDE JOINT', 'Every 4\'-0". No hole in a spline: vents stay 9" or more '
+            (det_spline(m), 'PANEL SIDE JOINT', '4\'-0" apart or less. No hole in a spline: vents stay 9" or more '
              'from a joint (S-201).'),
             (det_door(m), 'BEARING WALL AT A DOOR', 'Half bath door. The other two doors are alike.'),
             (det_beam(m), 'NOTCH BEAM; ENTRY BEAM ALIKE', 'From the S. Its bars carry on into the tie beams of '
