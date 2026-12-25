@@ -2097,7 +2097,7 @@ def test_dec20_11_outlets_closet_strip_s3():
     assert cl[1] == 'P-CLO' and gs.STRIP_SWITCH['CLOSET'] == 'l'
     import gen_furnish as gf
     p_ = gf.part_at(gf.part_by_id('P-CLO'), 50)[0]
-    assert cl[4](50) == pytest.approx(m.tie_top(p_) - 0.75)
+    assert cl[4](50) == pytest.approx(m.tie_top(p_) - design.WALL_GAP - 0.75)
     assert gs.STRIP_OFF['CLOSET'] == 4.0 and gs.CLO_LEDGE_W == 6.0
     r = gs.erv_routes(m)
     ge = m.geo['E']
@@ -3342,8 +3342,8 @@ def test_struct_foundation():
 
 
 def test_struct_roof_panels():
-    """S-201: joints 4'-0" apart, the odd width last but one, the corner panel 4'-0" wide
-    and balanced on its two walls, no plumbing vent within 9" of one, every end joint on
+    """S-201: joints 4'-0" apart from the E corner, the rest shared by the first two strips;
+    the end and corner pieces balanced on their walls; no plumbing vent within 9" of one, every end joint on
     the bearing walls' center; the blanks cover the roof; those over 20' are marked."""
     import gen_roof
     import gen_cmu
@@ -3353,14 +3353,27 @@ def test_struct_roof_panels():
     import titleblock as tb
     m = Model(design)
     js = st.panel_joints(m)
-    assert all(b - a == 48 for a, b in zip(js[:-1], js[1:-1])) and 24 <= js[-1] - js[-2] <= 48
     ring = gen_cmu.roof_outline(m)
-    assert max(p[0] for p in ring) - js[-1] == pytest.approx(48)
-    pc = gen_elev._clip_poly(ring, js[-1], 1e4)                     # the corner panel in plan
-    cr = [(a[0] * b[1] - b[0] * a[1], a, b) for a, b in zip(pc, pc[1:] + pc[:1])]
-    cg = [sum(c * (a[i] + b[i]) for c, a, b in cr) / (3 * sum(c for c, _a, _b in cr)) for i in (0, 1)]
+    x0, x1 = min(p[0] for p in ring), max(p[0] for p in ring)
+    ws = [b - a for a, b in zip([x0] + js, js + [x1])]
+    assert ws[2:] == pytest.approx([48] * (len(ws) - 2)) and ws[0] == pytest.approx(ws[1]) and 28 <= ws[0] <= 48
     wall_ = gen_cmu.offset_outline(m, 0.0)
-    assert gen_cmu.inside_ring(cg, wall_), cg
+    ej_ = st.end_joint(m)
+    n_ = ej_ + sorted((p for p in ring if p[1] > 200), reverse=True)
+    s_ = ej_[::-1] + sorted(p for p in ring if p[1] < 200)
+    seen = 0
+    for half in (n_, s_):                                          # the end panels' middles over the house
+        for a_, b_ in zip([x0] + js, js + [x1]):
+            pc = gen_elev._clip_poly(half, a_, b_)
+            cr = [(a[0] * b[1] - b[0] * a[1], a, b) for a, b in zip(pc, pc[1:] + pc[:1])]
+            if abs(sum(c for c, _a, _b in cr)) < 1:
+                continue
+            seen += 1
+            if a_ > x0 and b_ < 290:                               # between them, over walls and beams
+                continue
+            cg = [sum(c * (a[i] + b[i]) for c, a, b in cr) / (3 * sum(c for c, _a, _b in cr)) for i in (0, 1)]
+            assert gen_cmu.inside_ring(cg, wall_), (a_, cg)
+    assert seen == len(ws) + sum(1 for q in st.panel_strips(m) if q['n'])
     over = max(p[0] for p in ring) - max(p[0] for p in wall_)
     assert 48 >= 2 * over                                           # Premier SIPS R-2, rule 1
     for v, (x, _y) in gs.dwv_facts(m)['routes']['vents'].items():
@@ -3375,9 +3388,36 @@ def test_struct_roof_panels():
     assert roof < area < 1.12 * roof
     long_ = [q['no'] for q in strips if max(q['n'] or 0, q['s']) > 240]
     s201 = _set_text('S-201')
-    assert long_ == [7, 8, 9]
-    assert s201[s201.index('PANEL BLANKS'):s201.index("* over 20'-0")].count('" * ') == 3
+    assert long_ == [8, 9] and 'E block wall' in s201 and 'N and E block walls' in s201
+    assert s201[s201.index('PANEL BLANKS'):s201.index("* over 20'-0")].count('" * ') == 2
     assert max(max(q['n'] or 0, q['s']) for q in strips) < 24 * 12              # Innova's longest
+
+
+def test_struct_fixes_dec25():
+    """Top bars and wall bars end under the 1-1/2" plate; the feeder trench stays outside a 45
+    deg line from the bearing footing; the shower trap's pit is clear of the slab edge; the ERV hangs from S2 and P-CLO, under the ceiling."""
+    import gen_sheets as gs
+    import gen_struct as st
+    m = Model(design)
+    for run in ('E', 'S', 'N', 'S2'):
+        (_t, top), (_b, bot) = st.tie_bars(m, run)
+        for (s, z), (_s, z0) in zip(top, bot):
+            assert m.tie_top(m.pt(run, s)) - z >= st.PLATE_T + 1.5 + 0.375 + 0.3 and z - z0 > 5
+        for q in st.wall_bars(m, run):
+            assert q['z1'] <= m.tie_top(m.pt(run, min(max(q['s'], 0), m.geo[run]['L']))) - st.TIE_TOP
+    half = design.BEARING_FTG_W / 2
+    assert gs.SVC_OFF - half >= 25 + 2 - (gs.SLAB_T + design.BEARING_FTG_D)
+    x, y = gs.shower_outlet()
+    g = m.geo['NE']                                                # past the NE edge, NT's edge has ended
+    assert (x - g['p0'][0]) * g['n'][0] + (y - g['p0'][1]) * g['n'][1] - 6.0 > design.EDGE_W
+    f, h = gs.erv_hang_facts(m), design.ERV_HANG
+    assert all(f['ceil'](f['face'], s) - h['rail'][1] > 1.5 + 0.5 for s in f['ledger'])       # below the plate
+    assert h['rail'][0] > m.cmu_top('S2', f['ledger'][0]) + 2 and h['rail'][0] > m.cmu_top('S2', f['ledger'][1]) + 2
+    assert h['unit'][0] >= 83 and h['unit'][1] < h['rail'][0]
+    s502, m101 = _set_text('S-502'), _set_text('M-101')
+    assert 'NON-BEARING WALL HEAD' in s502 and 'WALLS THAT DO NOT CARRY THE ROOF' in s502
+    assert 'HANGING THE ERV' in m101 and 'nothing is fastened to the roof panels' in m101
+    assert '14. Notch beam on wall BD' in _set_text('S-001')
 
 
 def test_roof_panel_links():
@@ -3501,7 +3541,7 @@ def test_living_cove():
     """The cove in the half bath wall: one full stud bay centred between the door's RO and the
     150 deg corner, clear of the door and corner framing; a 10" panel, a 2-gang 27 and J5 in
     their own boxes behind it, an ordinary 27 at 16" under it; the $i $m box clears the studs;
-    the tie-down stands against the corner-side stud, below the opening and the cables."""
+    the tie-down stands at the door's studs, clear of the bay and its cables."""
     import fitz
     import gen_sheets as gs
     import gen_struct as st
@@ -3518,8 +3558,8 @@ def test_living_cove():
     assert rec == {gs.COVE_LOW_S: ('27', ''), gs.COVE_REC_S: ('27', '2g')}
     assert f['s'][0] <= gs.COVE_REC_S - gs.COVE_REC_W / 2 and gs.DATA_J5_S + gs.COVE_BOX[0] / 2 <= f['s'][1]
     assert gs.DATA_J5_S - gs.COVE_REC_S > 6
-    tie = [s for *_x, k, pid, s in st.sill_anchors(m) if k == 'tie' and pid == c['part'] and a - 2 < s < b + 2]
-    assert len(tie) == 1 and 1.0 < b - tie[0] < 2.0 and gs.COVE_WIRE_Z > 18
+    tie = [s for *_x, k, pid, s in st.sill_anchors(m) if k == 'tie' and pid == c['part'] and f['ro'] < s < b + 2]
+    assert len(tie) == 1 and tie[0] + 1.0 < a - 1.5
     doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
     nos = [no for no, _ in gs.SHEETS]
     txt = {n: ' '.join(doc[nos.index(n)].get_text().replace('\xa0', ' ').replace('\xad', '-').split())

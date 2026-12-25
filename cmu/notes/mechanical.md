@@ -6,7 +6,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 
 ## Contents
 - ERV exhaust location (done)
-- Hanging the ERV from the closet roof, access panel hinged at the rear
+- Hanging the ERV in the closet, access panel hinged at the rear
 - Range hood vent placement (2026-12-19, 2; final configuration TBD)
 - Three mini-split systems with the ODUs on the E wall
 - Refrigerant line sets inside the frame walls?
@@ -24,19 +24,24 @@ ERV-OUT moved to S2 s = 120, the first block-cell centre on S2 that clears
 10'-0" from ERV-IN on E (M1506). The plan distance is 10'-2 3/16". It is
 labelled on M-101.
 
-## Hanging the ERV from the closet roof, access panel hinged at the rear
-*From: Answers to the 2026-12-19 questions*
-Feasible, with these cautions:
-
-- **Support:** hang from the panel splines (lumber at the 4 ft joints) with
-  rated threaded-rod hangers and vibration isolators. The 12 mm MgO face holds
-  screws poorly: never hang from the MgO alone. A wall shelf bracket on S2
-  (grouted cells) is the simpler alternative.
-- **Height:** S2 is the low side. The panel underside over the closet is
-  8'-0" to 9'-1", about 8'-3" at the ERV location (near ERV-OUT). A
-  10"–12" unit plus hangers leaves about 7'-0" underneath. That clears a rod
-  at 66"–72" but takes the space above a top shelf at 84". Keep that run's
-  shelf low, or leave it out.
+## Hanging the ERV in the closet, access panel hinged at the rear
+*From: Answers to the 2026-12-19 questions; support changed by the owner, 2026-12-25*
+- **Support (M-101 detail):** two 2x4 rails on edge span the 2'-4" closet, from a treated 2x4
+  ledger on the S2 tie beam to a 2x4 ledger on the studs of P-CLO, the closet front.
+  The unit hangs under the rails on threaded rods with rubber isolators. Better than
+  hanging from the roof panels:
+  - The S2 ledger sits on solid concrete. The 12 mm MgO ceiling face holds screws poorly, and in the
+    new panel layout only one spline crosses the unit.
+  - Nothing vibrates against the roof panels, and the gap over P-CLO stays free (S-502
+    detail 7).
+  - The rails can shift to suit the hanging points of the final model.
+- **Screws into S2:** 1/4" concrete screws, 1-1/2" into the beam, so they stop short of its ties.
+- **Height:** ledgers and rails 8'-1 1/2" to 8'-5" AFF, the unit 6'-11 1/2" to 7'-11 1/2". The ceiling
+  is about 8'-9" at S2 there, a little over 9' at the closet front. The unit clears a rod at
+  66" to 72" but takes the space above a top shelf at 84".
+- **Size to check:** the plan shows 38" x 15". One reseller lists the FV-11ES1 as 10" x 22-5/8" x
+  20-1/2", 51 lb ([totalhomesupply.com](https://www.totalhomesupply.com/p/panasonic-fv-11es1-intelli-balance-elite-110-temperate-climate-energy-recovery-ventilator-erv-110-cfm-adjustable-fan-merv13-filter)).
+  Not checked against the maker's data. The drawn box stays until the model is settled.
 - **Access:** a bottom panel hinged at the rear edge (S2 side) drops toward
   the wall. The technician stands in the open closet front and sees the
   filters and core. Check the unit's own access side (filters often slide

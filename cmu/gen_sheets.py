@@ -992,11 +992,12 @@ MB_BEVEL = 2 * MB_STEP        # 1:2 bevel (ADA 303.3)
 # under the edge would leave a 2" neck) and the vapor retarder has no sharp
 # corner to tear on
 BOTTOM_SET = 4.0 * math.sqrt(2) - 4.0 + 0.5        # 2.16": 4" min. at the corner
-# Shower outlet (and the 2" P-trap under it) 12-3/4" from the trench's W end:
+# Shower outlet (and the 2" P-trap under it) 14-3/4" from the trench's W end:
 # the trap hub stays FTG_CLEAR off the NE slab edge's inside face (at the W end
 # it sat over the NE / NT corner).  The trench body falls to it from
 # both ends; the grate still follows the floor plane (lowest at the W end).
-SHOWER_OUTLET_IN = 12.75
+# 14-3/4" also keeps the trap's 12" pit in the slab off the thickened edge.
+SHOWER_OUTLET_IN = 14.75
 TRAP_R = 1.5                                         # 2" PVC trap hub, half its OD
 
 
@@ -1612,7 +1613,10 @@ def cove_det(m: Model):
     det.line([(X(COVE_LOW_S), COVE_LOW_Z + bh / 2), (X(COVE_LOW_S), COVE_DEV_Z - bh / 2)],
              stroke=C_EL, sw=1.2, extra=dd)
     R(d.HB_SWITCH_S - 1.9, d.HB_SWITCH_S + 1.9, 48 - bh / 2, 48 + bh / 2, stroke='#555', sw=1.0, extra=dash)
-    R(b - 1.9, b, 1.5, 17.0, stroke='#555', sw=1.0, extra=dash)       # tie-down
+    import gen_struct as st_
+    for *_q, k, pid, s in st_.sill_anchors(m):                        # tie-downs
+        if k == 'tie' and pid == d.COVE['part'] and s > ro:
+            R(s - 0.95, s + 0.95, 1.5, 17.0, stroke='#555', sw=1.0, extra=dash)
     # dimensions
     det.tick = 0.6
     det.dim((X(b), H), (X(a), H), (0, 2.0), fin(b - a))
@@ -1659,8 +1663,8 @@ def cove_det(m: Model):
         det.leader(p_, (tx, z), lines[0])
         for i, t_ in enumerate(lines[1:]):
             det.text((tx + 0.5, z - 2.35 * (i + 1) - 0.6), t_, 8, fill='#333')
-    for i, t_ in enumerate(('Dashed: tie-down (S-102, EOR) on the stud', 'nearer the corner; $i $m box on the half',
-                            'bath face. Dotted: cables, through', 'that same stud.')):
+    for i, t_ in enumerate(('Dashed: tie-down (S-102, EOR) at the door\'s', 'studs; $i $m box on the half bath face.',
+                            'Dotted: cables, through the studs', 'nearer the corner.')):
         det.text((ox + t + 3.5, 9.0 - 2.5 * i), t_, 8, fill='#333')
     return det
 
@@ -2979,14 +2983,88 @@ def write_erv(m: Model, doc, sheet_of):
             f'centre {fmt_fi(m.pen_z(next(o for o in m.openings if o.id == "RANGE-VENT")))} AFF; hood and size TBD.']),
         ('DOORS + ERV', ['Half bath door louvered or with a grille (>= 30 sq in); the '
                          'barn door vents at its edges. ERV (basis of design Panasonic '
-                         'FV-11ES1, 38" x 15"; final model and balancing open) hung from '
-                         'the panel splines in the closet, access panel hinged at the '
-                         'rear.'])])
+                         'FV-11ES1, 38" x 15" drawn; final model, its size and balancing '
+                         'open) on isolators under two rails in the closet, as drawn: '
+                         'nothing is fastened to the roof panels. Access panel hinged at '
+                         'the rear.'])])
     place_plan(sh, v, extra_bottom=130 * U)
     dr = sh['draw']
     overflow_box(sh['pen'], sh, fitz.Rect(dr.x0 + 200 * U, dr.y1 - 128 * U,
                                           dr.x1 - 8 * U, dr.y1 - 8 * U))
+    place_det(sh, erv_hang_det(m), fitz.Rect(dr.x1 - 247 * U, dr.y0 + 6 * U, dr.x1 - 4 * U,
+                                             dr.y0 + dr.height * 0.36),
+              'HANGING THE ERV', '1:16. Cut through the ERV, looking SW', align='top', halign='left',
+              title_x=dr.x1 - 216 * U)
     return sh
+
+
+def erv_hang_facts(m: Model):
+    """Across the closet at the ERV's middle, n in from S2's outside face: s, the unit's and
+    P-CLO's faces, the rails' s, and the roof panel's underside z(n)."""
+    h, g = d.ERV_HANG, m.geo['S2']
+    it = next(i for i in m.items if i.id == 'ERV')
+    s0, s1 = m.item_span(it)
+    clo = gf.part_by_id('P-CLO')
+    nc = sum((clo.pts[0][k] - g['p0'][k]) * g['n'][k] for k in (0, 1))
+    s = (s0 + s1) / 2
+    return dict(s=s, unit=(it.n0 + d.INT_SKIM, it.n1), clo=(nc - clo.t / 2, nc + clo.t / 2),
+                face=d.WALL_T + d.INT_SKIM, rails=[s0 + a for a in h['at']], ledger=(s0 - h['past'], s1 + h['past']),
+                ceil=lambda n, q=s: m.tie_top(m.pt('S2', q, n)))
+
+
+def erv_hang_det(m: Model):
+    """Det 1:16: the ERV under two rails, S2 at the left, the closet front P-CLO at the right."""
+    f, h = erv_hang_facts(m), d.ERV_HANG
+    det = Det(16)
+    WOOD, EDGE = '#f3e3c3', '#8e5a2b'
+    z, t, (c0, c1), lo = f['ceil'], d.WALL_T, f['clo'], 64.0
+    (u0, u1), (r0, r1), lt = h['unit'], h['rail'], h['t']
+    env = d.INSUL_T + d.STUCCO_T
+    band_ = lambda n0, n1, a, b, **k: det.poly([(n0, z(n0) + a), (n1, z(n1) + a), (n1, z(n1) + b),
+                                                (n0, z(n0) + b)], **k)
+    det.rect(-env, lo, 0, 88, fill='#f6cdd6', stroke='#555', sw=0.5)
+    det.poly([(-env, 88), (0, 88), (0, z(0)), (-env, z(-env))], fill='#f6cdd6', stroke='#555', sw=0.5)
+    det.rect(0, lo, t, 88, fill='#ececec', sw=0.8)
+    det.line([(0, 80), (t, 80)], stroke='#888', sw=0.6)
+    det.poly([(0, 88), (t, 88), (t, z(t) - 1.5), (0, z(0) - 1.5)], fill='#e9cf8f', sw=1.0)
+    band_(0, t, -1.5, 0, fill='#b9d3a2', sw=0.8)
+    band_(-env, c1 + 2, 0, d.ROOF_PANEL, fill='#fdf3c8', sw=1.0)
+    g, hp = d.WALL_GAP, d.HEAD_PLATE                            # P-CLO over its door
+    band_(c0 + d.PLY_T, c1 - d.PLY_T, -hp, 0, fill='#d9b779', stroke=EDGE, sw=0.8)
+    band_(c0 + d.PLY_T, c1 - d.PLY_T, -hp - g - 3, -hp - g, fill=WOOD, stroke=EDGE, sw=0.8)
+    det.poly([(c0 + d.PLY_T, 84), (c1 - d.PLY_T, 84), (c1 - d.PLY_T, z(c1) - hp - g - 3.1),
+              (c0 + d.PLY_T, z(c0) - hp - g - 3)], fill=WOOD, stroke=EDGE, sw=0.8)
+    det.rect(c0 + d.PLY_T, 82.5, c1 - d.PLY_T, 84, fill=WOOD, stroke=EDGE, sw=0.8)
+    for a, b in ((c0, c0 + d.PLY_T), (c1 - d.PLY_T, c1)):
+        det.poly([(a, 82.5), (b, 82.5), (b, z(b) - g), (a, z(a) - g)], fill='#b98f5a', stroke=EDGE, sw=0.6)
+    det.rect(f['face'], r0, f['face'] + lt, r1, fill='#b9d3a2', sw=1.1)
+    det.rect(c0 - lt, r0, c0, r1, fill=WOOD, sw=1.1)
+    det.rect(f['face'] + lt, r0, c0 - lt, r1, fill='#e6cf9f', sw=1.0)
+    for a, b in ((f['face'] - 1.7, f['face'] + lt), (c0 - lt, c0 + 2.0)):
+        det.line([(a, (r0 + r1) / 2), (b, (r0 + r1) / 2)], stroke='#7d3cb5', sw=1.8)
+    e0, e1 = f['unit']
+    det.rect(e0, u0, e1, u1, fill='#dfe9f7', stroke='#123', sw=1.2)
+    det.text(((e0 + e1) / 2, (u0 + u1) / 2 - 1), 'ERV', 10, anchor='middle', weight='bold')
+    for q in (e0 + 2.5, e1 - 2.0):
+        det.line([(q, u1), (q, r0 + 0.6)], stroke='#333', sw=1.3)
+        det.rect(q - 0.7, u1, q + 0.7, u1 + 0.9, fill='#222', stroke='none')
+    det.tick = 0.9
+    det.dim((c0 - lt - 3.0, lo), (c0 - lt - 3.0, r0), (0, 0), fmt_fi(r0) + ' AFF')
+    det.dim((f['face'], lo + 1.5), (c0, lo + 1.5), (0, 0), fmt_fi(c0 - f['face']))
+    det.dim((e0 + 8.0, lo), (e0 + 8.0, u0), (0, 0), fmt_fi(u0))
+    xl, yl = f['face'] + lt / 2, z(20) + d.ROOF_PANEL + 8.5
+    det.leader((xl, r1 - 0.7), (xl, yl), 'PT 2x4 ledger on the S2 tie beam,')
+    det.text((xl + 0.4, yl - 3.2), '1/4" concrete screws, 1-1/2" into it', 8, fill='#333')
+    x = c1 + 4.0
+    for p_, y, lines in (
+            ((c1 + 0.5, z(c1) + 5), 119.0, ('roof panel: nothing is', 'fastened to it')),
+            ((c0 + 2.2, z(c0 + 2.2) - hp - g / 2), 110.5, ('gap over the wall P-CLO:', 'S-502 detail 7')),
+            ((c0 - lt / 2, r1 - 0.6), 102.0, ('2x4 ledger, screws into', 'every stud of P-CLO')),
+            ((c0 - 6.0, r0 + 1.0), 93.5, ('(2) 2x4 rails on edge,', f'{fmt_fi(h["at"][1] - h["at"][0])} apart, in hangers')),
+            ((e1 - 2.0, u1 + 0.45), 85.0, ('threaded rods, a rubber', 'isolator on each'))):
+        det.leader(p_, (x, y), lines[0])
+        det.text((x + 0.4, y - 3.2), lines[1], 8, fill='#333')
+    return det
 
 
 # ==========================================================================
@@ -3269,7 +3347,7 @@ RECEPT_KIND = {('P-HB-E', HB_REC_S): '2g', **{(w[1], w[2]): '2g' for w, _c in OF
 COVE_BOX, COVE_REC_W = (2.25, 3.75), 4.0
 COVE_LOW_S, COVE_LOW_Z = d.COVE['bay'][0] + COVE_BOX[0] / 2, 16.0
 COVE_REC_S, COVE_DEV_Z = d.COVE['bay'][0] + d.COVE['lining'] + COVE_REC_W / 2, 35.0
-COVE_WIRE_Z = 24.0      # 27's cable through the corner-side stud, over the tie-down
+COVE_WIRE_Z = 24.0      # 27's cable through the corner-side stud
 RECEPT_Z = {('P-KIT-S', COVE_LOW_S): COVE_LOW_Z, ('P-KIT-S', COVE_REC_S): COVE_DEV_Z}
 # dryer receptacle on the laundry face of P-OFF-N, beside the dryer's S side,
 # in the W stud bay (J3 on the office face is 4-1/4" E of it)
@@ -3350,14 +3428,15 @@ def living_alarm_to_intake(m: Model):
                      (d.WH_DUCT['intake_x'] + 1.5, routes(m)['n_face'] - 0.25))
 
 
-SVC_OFF = 14.0                             # under-slab conduit: off the P-LV-BR centreline,
-                                           # clear of its 16" thickened-slab footing
+SVC_OFF = 24.0                             # under-slab conduit: off the P-LV-BR centreline, 16"
+                                           # off its footing, so the deeper trench (25") stays
+                                           # outside a 45 deg line down from the footing's edge
 
 
 def elec_service(m: Model):
     """Underground electric service / feeder (Dec 19 owner): trench to the
-    P-LV-BR / E junction, under the slab edge, under the slab beside P-LV-BR
-    to directly below the panel, up into the panel's stud bay."""
+    P-LV-BR / E junction, square under the slab edge SVC_OFF N of it, under the
+    slab beside P-LV-BR, then square under its footing, up into the panel's stud bay."""
     lv = gf.part_by_id('P-LV-BR')
     A, B = lv.pts
     L = math.dist(A, B)
@@ -3366,7 +3445,7 @@ def elec_service(m: Model):
     g = m.geo['E']
     s_j = (B[0] - g['p0'][0]) * g['u'][0] + (B[1] - g['p0'][1]) * g['u'][1]
     env = d.INSUL_T + d.STUCCO_T
-    out = m.pt('E', s_j, -env - 8)                 # from the trench, behind ODU-1
+    out = add(m.pt('E', s_j, -env - 8), nl, SVC_OFF)       # from the trench, behind ODU-2
     c, _u = gf.part_at(lv, PANEL_S)
     pts = [out, add(m.pt('E', s_j, 0.0), nl, SVC_OFF),
            add(c, nl, SVC_OFF), c]
@@ -3541,8 +3620,8 @@ def write_electrical(m: Model, doc, sheet_of):
     q0 = es['pts'][-1]
     v.add(f'<circle cx="{v.X(q0[0]):.2f}" cy="{v.Y(q0[1]):.2f}" r="{2.2 * S:.2f}" '
           f'fill="{C_EL}" stroke="#000" stroke-width="0.8"/>')
-    callout(v, es['pts'][0], (424, 184), 'U/G ELECTRIC FEEDER:\nunder the edge and\nslab at P-LV-BR / E,\n'
-            'up into the panel bay', C_EL, 'start')
+    callout(v, es['pts'][0], (424, 184), 'U/G ELECTRIC FEEDER:\nunder the edge and slab,\n'
+            f'{fin(SVC_OFF - d.BEARING_FTG_W / 2)} off the P-LV-BR footing,\nsquare under it to the panel', C_EL, 'start')
     p3, n3, _t = odu_disc(m)[-1]                     # the N-most, clear of the feeder label
     callout(v, add(p3, n3, 7.5), (330, 358), 'ODU disconnects (240 V)\n+ service GFCI (26)',
             C_EL, 'start')
@@ -3579,8 +3658,8 @@ def write_electrical(m: Model, doc, sheet_of):
             'laundry, closets (210.12); DF breakers where both. TR (406.12). Outside '
             '(26): weather-resistant, covers that close over a plug (406.9(B)).']),
         ('SERVICE', ['Feeder from the residence (220.82 load calc.); 125 A, 30 '
-                     'spaces, panel in P-LV-BR; underground at the P-LV-BR / E '
-                     'junction, up into the panel bay.',
+                     'spaces, panel in P-LV-BR; underground beside P-LV-BR, '
+                     'up into the panel bay.',
                      'Building disconnect: the ADU panel\'s main breaker, at the '
                      'point of entry (225.31 / 225.32); feeder breaker at the '
                      'residence. Still to place: the outdoor emergency disconnect that '
@@ -3680,8 +3759,10 @@ def hbe_elev(m: Model):
     sl = (ceil(34) - ceil(0)) / 34
     det.line([(-46, ceil(0) - 46 * sl), (35, ceil(0) + 35 * sl)],
              stroke='#555', sw=0.8)                                           # panel
-    det.poly([(0, ceil(0) - 3), (34, ceil(34) - 3), (34, ceil(34)), (0, ceil(0))],
-             fill='#f3e3c3', stroke='#8e5a2b', sw=0.6)                        # top plates
+    gap = d.HEAD_PLATE + d.WALL_GAP                                          # S-502 detail 7
+    for z0, z1 in ((gap + 3, gap), (d.HEAD_PLATE, 0)):                       # top plates, head plate
+        det.poly([(0, ceil(0) - z0), (34, ceil(34) - z0), (34, ceil(34) - z1), (0, ceil(0) - z1)],
+                 fill='#f3e3c3', stroke='#8e5a2b', sw=0.6)
     det.rect(0, 0, 34, 1.5, fill='#f3e3c3', stroke='#8e5a2b', sw=0.6)
     for a, b in HBE_STUDS:
         det.poly([(a, 1.5), (b, 1.5), (b, ceil(b) - 3), (a, ceil(a) - 3)],
@@ -3781,8 +3862,10 @@ def phe_elev(m: Model):
     sl = (ceil(L) - ceil(0)) / L
     det.line([(-6, ceil(0) - 6 * sl), (L + 1, ceil(0) + (L + 1) * sl)],
              stroke='#555', sw=0.8)                                         # panel
-    det.poly([(0, ceil(0) - 3), (L, ceil(L) - 3), (L, ceil(L)), (0, ceil(0))],
-             fill='#f3e3c3', stroke='#8e5a2b', sw=0.6)                      # top plates
+    gap = d.HEAD_PLATE + d.WALL_GAP                                        # S-502 detail 7
+    for z0, z1 in ((gap + 3, gap), (d.HEAD_PLATE, 0)):                     # top plates, head plate
+        det.poly([(0, ceil(0) - z0), (L, ceil(L) - z0), (L, ceil(L) - z1), (0, ceil(0) - z1)],
+                 fill='#f3e3c3', stroke='#8e5a2b', sw=0.6)
     det.rect(0, 0, L, 1.5, fill='#f3e3c3', stroke='#8e5a2b', sw=0.6)
     for a, b in PHE_STUDS:
         det.poly([(a, 1.5), (b, 1.5), (b, ceil(b) - 3), (a, ceil(a) - 3)],
@@ -3959,7 +4042,7 @@ LEDGE = 7.0                  # cove ledge depth off the wall
 # bedroom E-wall cove (Dec 20 (2)): bigger than the strip ledges, top still
 # 1'-0" below the ceiling; carries the 5" ERV supply (M-101) and strip e
 ERV_COVE_D, ERV_COVE_H = 10.0, 9.0
-CLO_LEDGE_W, CLO_LEDGE_T, CLO_STRIP_OFF = 6.0, 0.75, 4.0     # closet strip l
+CLO_LEDGE_W, CLO_LEDGE_T, CLO_STRIP_OFF = 6.0, 0.75, 4.0     # closet strip l, d.WALL_GAP under the ceiling
 
 
 def bedroom_e_span(m: Model):
@@ -4006,10 +4089,10 @@ def strip_runs(m: Model):
     runs.append(('HALF BATH', 'P-KIT-S', d.HALL_X + d.T6 / 2 - x0 + 1.0,
                  d.HB_E_X - d.T6 / 2 - x0 - 1.0, z_part('P-KIT-S')))
     # strip l (Dec 20 (11) owner, replaces Ll): DOWN-firing, under a 6" x 3/4"
-    # ledge flush with the closet ceiling along the closet face of P-CLO, the
+    # ledge just under the closet ceiling along the closet face of P-CLO, the
     # strip CLO_STRIP_OFF off the wall
     clo = gf.part_by_id('P-CLO')
-    zc = lambda sp: m.tie_top(gf.part_at(clo, sp)[0]) - CLO_LEDGE_T
+    zc = lambda sp: m.tie_top(gf.part_at(clo, sp)[0]) - d.WALL_GAP - CLO_LEDGE_T
     runs.append(('CLOSET', 'P-CLO', 1.0, math.dist(*clo.pts) - 1.0, zc))
     return join_strip_corners(m, runs)
 
@@ -4051,7 +4134,7 @@ STRIP_SWITCH = {'KITCHEN W': 'a', 'KITCHEN S': 'a', 'LIVING E': 'b', 'LIVING LV'
 # strips at the coves' front edges; the closet strip under its ledge
 STRIP_OFF = {'KITCHEN W': d.WH_COVE_W - 1.5, 'BEDROOM E': ERV_COVE_D - 1.5, 'LIVING E': ERV_COVE_D - 1.5,
              'CLOSET': CLO_STRIP_OFF}
-STRIP_BELOW = {'CLOSET': CLO_LEDGE_T}          # below the ceiling (else STRIP_DROP)
+STRIP_BELOW = {'CLOSET': d.WALL_GAP + CLO_LEDGE_T}          # below the ceiling (else STRIP_DROP)
 # square corners where one switch's strips turn: ((name, end), (name, end)),
 # end 0 = s0, 1 = s1; they meet on their centrelines (join_strip_corners)
 STRIP_JOINS = [(('KITCHEN W', 0), ('KITCHEN S', 0)), (('LIVING E', 1), ('LIVING LV', 1)),
@@ -4171,7 +4254,7 @@ def write_lighting(m: Model, doc, sheet_of):
                'BEDROOM': 'e: up-light strip, 1\'-0"\nbelow the ceiling',
                'BEDROOM E': 'e: continues on the bedroom\nE-wall cove (ERV supply, M-101)',
                'HALF BATH': 'm: half bath cove ($m),\n1\'-0" below the ceiling;\ncarries J2-J3 data',
-               'CLOSET': 'l: DOWN-firing strip under a\n6" x 3/4" ledge flush with the\nceiling, 4" off the wall ($l)'}[name]
+               'CLOSET': 'l: DOWN-firing strip under a\n6" x 3/4" ledge, 3/4" under the\nceiling, 4" off the wall ($l)'}[name]
         callout(v, mid, q, txt, '#7a5200', 'start')
     sh = new_sheet(doc, fields('E-102', sheet_of, 'ELECTRICAL: LIGHTING',
                                'LED cove strips, fixtures, switching'), notes=[
@@ -4262,7 +4345,7 @@ def write_lighting(m: Model, doc, sheet_of):
     # closet ledge (strip l, down-firing), its own detail right of the plan
     dc = Det(16, Q=10)
     dc.rect(-6, 0, 0, 12, fill='#ececec', stroke='#000', sw=0.8)            # P-CLO
-    dc.line([(-6, 12), (16, 12)], stroke='#000', sw=0.8)                     # ceiling
+    dc.line([(-6, 12 + d.WALL_GAP), (16, 12 + d.WALL_GAP)], stroke='#000', sw=0.8)   # ceiling
     dc.rect(0, 12 - CLO_LEDGE_T, CLO_LEDGE_W, 12, fill='#f6e7c8', stroke='#7a5200', sw=1.0)
     xs = CLO_STRIP_OFF
     dc.rect(xs - 0.9, 12 - CLO_LEDGE_T - 0.7, xs + 0.9, 12 - CLO_LEDGE_T, fill='#e0a000',

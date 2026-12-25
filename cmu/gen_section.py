@@ -186,7 +186,7 @@ def write_wall_section(m: Model, doc, sheet_of):
             'Bars, dowels, grout spacing, uplift anchors and laps are shown to place '
             'them, not to size them: S-001 to S-502. Wind and soil basis: G-001, S-001.']),
         ('SEE ALSO', ['Foundation S-101; roof panel and bearing S-201; shower recess A-501; '
-                      'openings and lintels A-601.'])])
+                      'openings and lintels A-601. Inside walls under the roof: S-502 detail 7.'])])
     assert not sh['overflow'], sh['overflow']
     det = gs.Det(RATIO)
     # drawing x: elevation strip, B wall (exterior on the left), S wall

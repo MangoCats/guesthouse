@@ -37,7 +37,6 @@ ASSUMED = dict(
     int_door_ro_h=82.0,
     window_frame_d=3.25, window_frame_w=2.0,
     head_z=92.0, head_h=12.0,      # mini-split wall heads
-    erv_z=(72.0, 90.0),            # ERV cabinet
     odu_top=25.0, odu_pad=3.0,     # above grade (notes/mechanical.md)
     seam_w=0.75,
     edge_metal=0.1,                # flashing over the roof panel's cut edge
@@ -1008,7 +1007,15 @@ def equipment(sc):
         g = m.geo[it.run]
         b = Band(g['p0'], g['u'], 0.0, 1.0)
         if it.id == 'ERV':
-            sc.add('ERV', Q, 'white', box(b, s0, s1, it.n0 + design.INT_SKIM, it.n1, *A['erv_z']), note=it.note)
+            f, h = gs.erv_hang_facts(m), design.ERV_HANG
+            sc.add('ERV', Q, 'white', box(b, s0, s1, *f['unit'], *h['unit']), note=it.note)
+            (l0, l1), lt = f['ledger'], h['t']
+            wood = [box(b, l0, l1, a, a + lt, *h['rail']) for a in (f['face'], f['clo'][0] - lt)]
+            wood += [box(b, r - lt / 2, r + lt / 2, f['face'] + lt, f['clo'][0] - lt, *h['rail']) for r in f['rails']]
+            rails = wood[0]
+            for w_ in wood[1:]:
+                rails = rails.join(w_)
+            sc.add('ERV rails', Q, 'wood', rails, note='ledgers on S2 and P-CLO, two rails; M-101')
         elif it.id == 'SHWR':
             p, q = m.pt(it.run, (s0 + s1) / 2, -4.5), m.pt(it.run, (s0 + s1) / 2, -14.0)
             z = design.SHOWER_PIPE['z']

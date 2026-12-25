@@ -461,7 +461,8 @@ is a smaller wet area and the acute corner at the jamb.
 *From: owner review of P-101: the MB lav supply appeared to cross the footing*
 **Updated 2026-12-24:** the monolithic slab's edge replaces the footing. Its
 inside face is 16" in from the exterior block face, 3/16" further, so the
-shower outlet is now 12-3/4" from the W end and the MB sink drain turns 1/8"
+shower outlet is now 12-3/4" from the W end (14-3/4" since 2026-12-25, so that the trap's 12"
+pit clears the edge too) and the MB sink drain turns 1/8"
 further in. "Footing" below means that edge.
 
 **Applied.** The perimeter footing was 24" wide, centred on the block, so its

@@ -117,6 +117,8 @@ ROOF_LAYERS = [('MgO 12 mm', 0.47), ('EPS II core', 9.28), ('CDX plywood', 0.5)]
 ROOF_PANEL = sum(t for _, t in ROOF_LAYERS)        # 10.25"
 ROOF_PANEL_URL = 'https://innovapanel.com/plywood-sip-panel/'   # the set links the panel's name here
 ROOF_SEAM = 1.5         # standing-seam metal on top (seam height, assumed)
+WALL_GAP, HEAD_PLATE = 0.75, 1.5   # inside walls that do not carry the roof: slip gap between the
+                        # head plate on the roof panel and the wall's own top plates (S-502/7)
 ROOF_OVERHANG = 12.0    # past the stucco face, everywhere except:
 # Straight roof edges (offset line A extended to meet offset line B, skipping
 # the walls between): N edge straight across N, 12" beyond B; S edge
@@ -958,3 +960,8 @@ FURNISHED_LABELS = {
     'MASTER BATH': (264, 38), 'BEDROOM': (292.6, 100.1, 30),
     'KITCHEN': (117, 286),           # north of the round table
 }
+
+# ERV hanging (Dec 25, owner): two rails between a ledger on the S2 tie beam and one on the
+# studs of P-CLO, the unit on isolators under them; nothing is fastened to the roof panels.
+# unit, rail: z AFF; at: the rails, from the unit's E end
+ERV_HANG = dict(unit=(83.5, 95.5), rail=(97.5, 101.0), at=(6.0, 32.0), past=2.0, t=1.5)

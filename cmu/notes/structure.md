@@ -16,6 +16,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - 2026-12-24: monolithic slab, the only foundation in the set
 - 2026-12-25: first-pass steel and keep-out zones (S-001, S-102, S-301 to S-502)
 - 2026-12-25: roof panel joints on the bearing wall
+- 2026-12-25: tops of the inside walls, beam bars, beam seat, trap pit
 - Sources for the S sheets
 
 ## "Real" CMU sizes: corners, openings, wall thickness
@@ -342,13 +343,16 @@ details 2 and 3 draw the joints.
     across the joint (S-502 detail 2).
   - It is one unbroken joint, about 35' from roof edge to roof edge with one bend: tape on
     the plate before the panels go down, foam in it, tape over it.
-- **Lengths:** three S halves are over 20': strip 7 (20'-9 1/2"), 8 (21'-7 1/2") and 9
-  (20'-5"). Innova's web page offers up to 24'. Ask Innova and the freight company.
-- **Widths (owner, same day): strips 10 and 11 swapped.** On a plain 4 ft grid the E corner
-  panel was a 2'-2" sliver: nearly all of it hung outside the walls, its middle too, and
-  its one side joint did not cross the room. Now strip 10 is the 2'-2" one and the corner
-  panel, 11, is a full 4'-0": its middle is over the wall, and its side joint rests on
-  the E wall and on S2. Same number of joints; none of the others moved.
+- **Lengths:** two S halves are over 20': strip 8 (21'-7 1/2") and 9 (21'-6"). Innova's web
+  page offers up to 24'. Ask Innova and the freight company.
+- **Widths (owner, same day): laid out from the E corner.** Strips 3 to 11 are a full 4'-0",
+  strips 1 and 2 at the W edge share the rest, 2'-9" each. This replaces two earlier
+  layouts: a plain 4 ft grid from the W left the E corner panel as a 2'-2" sliver outside
+  the walls, and swapping strips 10 and 11 still left a small loose triangle in strip 9.
+  - Every panel piece now has its middle over its supports. The smallest is the N
+    half of strip 9, 16.4 SF, with its middle 3" inside.
+  - The joints miss the living wall cove, stay 11" or more from the vents, and only two
+    come down over a door of the bearing walls (laundry, bedroom).
   - Premier SIPS, another maker, asks at a corner that hangs out both ways for a panel at
     least twice as wide as its overhang past the side wall
     ([bulletin R-2](https://sips.premierbuildingsystems.com/hubfs/Premier%20SIPS/Content%20Resources/Technical%20Docs/Technical%20Bulletins/TechR-2_SIPS+Roofs+Cantliever+Conditions_7-22.pdf)).
@@ -362,6 +366,28 @@ details 2 and 3 draw the joints.
   off the panels. Panels turned square to them would span about 14'-5", have square
   ends and stay under 20'. But the bath / bedroom wall (barn door) would then have to
   carry roof, on its own footing.
+
+## 2026-12-25: tops of the inside walls, beam bars, beam seat, trap pit
+*From: owner, 2026-12-25*
+- **Inside walls that do not carry the roof** (all but P-KIT-S and P-LV-BR) stop 3/4" short
+  of a head plate fixed to the roof panel: S-502 detail 7. The panels sag about 1/2" at
+  mid-span under full load. A wall built tight to them would become a support with only the
+  4" slab under it.
+  - Mineral wool in the gap, acoustical sealant on backer rod along both faces. The
+    plywood laps the head plate and keeps the wall upright, but is not fastened to it.
+  - WoodWorks gives no fixed gap for wood framing: the engineer sets it from the expected
+    movement, 1/2" to 1" being common
+    ([Detailing Non-bearing Wood Partition Walls](https://www.woodworks.org/resources/detailing-non-bearing-wood-partition-walls-below-floor-or-roof-framing/)).
+    It has no detail for SIP roofs and says nothing about sound: Innova and the EOR confirm.
+  - Coves, soffits and ledges are fastened to walls only. The closet's LED ledge moved 3/4"
+    down for this (E-102).
+- **Top bars of the tie beam** are 3.9" under the roof panel on every sheet: 1-1/2" plate,
+  1-1/2" cover, the tie. S-301 and S-302 had them at 2-1/2", which left 3/4" of cover.
+- **The E wall is a bearing wall:** it carries the ends of strips 8 to 11. S-201 says so.
+- **Notch beam on BD:** the two meet at an angle, so at the inside face about a tenth of the
+  seat (9 of 93 sq in) is over the W3-MB window. Question 14 for the EOR on S-001.
+- **Shower trap pit:** the outlet is 2" farther E, 14-3/4" from the trench's W end, so the 12" pit
+  clears the thickened slab edge (it overlapped it by 1-3/8").
 
 ## Sources for the S sheets
 Read 2026-12-25. They back the starting values; the EOR's own references govern.

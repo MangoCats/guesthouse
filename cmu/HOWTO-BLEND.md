@@ -89,7 +89,8 @@ fixture positions and the building's place on the parcel.
 
 | to change | edit |
 |---|---|
-| interior door height, window frame size, mini-split and ERV heights, outdoor unit height | `ASSUMED` in `blend_model.py` |
+| interior door height, window frame size, mini-split height, outdoor unit height | `ASSUMED` in `blend_model.py` |
+| ERV and its rails | `ERV_HANG` in `design.py` (also draws the M-101 detail) |
 | shape and height of furniture and appliances | `fixture_solids` in `blend_model.py` |
 | colours and finishes | `MATERIALS` in `gen_blend.py` |
 | cameras | `cams` in `manifest`, `gen_blend.py` |

@@ -1084,12 +1084,15 @@ def roof_spans(m):
                 yy = _ray_y(ring, x, y, up)
                 if yy is not None:
                     out[side].append((side, x, y, yy, abs(yy - y)))
-    # the first of the longest, 5" along it where that is as long: its dimension
-    # line then stands clear of the wall and its text of the first panel joint
+    # the first of the longest, 5" along it or more where that is as long: its dimension
+    # line then stands clear of the wall and its text, E of it, of the panel joints
+    import gen_struct as st
+    js = st.panel_joints(m)
     best = []
     for q in (out['N'], out['S']):
         r = max(q, key=lambda r: r[4])
-        best.append(next((t for t in q if t[1] >= r[1] + 5 and t[4] > r[4] - 1e-6), r))
+        best.append(next((t for t in q if t[1] >= r[1] + 5 and t[4] > r[4] - 1e-6
+                          and not any(t[1] - 2 < j < t[1] + 14 for j in js)), r))
     return best
 
 
@@ -1130,7 +1133,11 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     v.pline(st.end_joint(m), stroke=C_JOINT, sw=2.0)
     v.pline(line, stroke='#c05a00', sw=6.0, extra='stroke-opacity="0.85"')
     strips = st.panel_strips(m)
-    odd, corner = strips[-2], strips[-1]
+    full = max(q['x1'] - q['x0'] for q in strips)
+    odd = ', '.join(str(q['no']) for q in strips if q['x1'] - q['x0'] < full - 0.5)
+    e0 = m.geo['E']['p0'][0]
+    on_e = [q['no'] for q in strips if q['x1'] > e0 + 8]      # N ends on wall E
+    n_corner = max(q['no'] for q in strips if q['n'])
     for q in strips:                              # strip numbers, outside the high edge
         x = (q['x0'] + q['x1']) / 2
         y = st.roof_edge_y(m, x)[1] + (9 if q['x1'] < 300 else 16)
@@ -1161,7 +1168,8 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
         v.text((xm, y_), t_, size=sz, fill=C, weight=wt, halo=True)
     spans = roof_spans(m)
     for side, x, y0_, y1_, L in spans:            # drawn N to S: the text then sits E of the line
-        gen_cmu.dim_line(v, (x, max(y0_, y1_)), (x, min(y0_, y1_)), (0, 0),
+        near = any(x - 2 < j < x + 14 for j in st.panel_joints(m))
+        gen_cmu.dim_line(v, (x, max(y0_, y1_)), (x, min(y0_, y1_)), (-12, 0) if near else (0, 0),
                          f'{fmt_fi(L)} max. clear span ({side})', size=12, col=C)
     for x, y in ((90, 250), (300, 300), (60, 60), (330, 60)):
         v.pline([(x, y - 30), (x, y + 30)], stroke='#555', sw=1.2)
@@ -1170,6 +1178,9 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
                    stroke='none')
     for y_, t_ in ((306, 'BEARING: N block wall'), (299, '+ tie beam (high side)')):
         v.text((105, y_), t_, size=11, fill='#c05a00', weight='bold', halo=True)   # W of the D1 swing
+    for off, t_ in ((33, 'BEARING: E block wall'), (25, f'+ tie beam (strips {on_e[0]} to {on_e[-1]})')):
+        v.text(m.pt('E', 250, -off), t_, size=11, fill='#c05a00', weight='bold', halo=True,
+               rot=gen_cmu.upright(m.geo['E']['h']))
     v.text((120, 158), 'BEARING LINE: 2x6 P-KIT-S + P-LV-BR; ALL END JOINTS ON IT', size=11,
            fill='#c05a00', weight='bold', halo=True)
     v.text((20, -36), 'BEARING: S block walls + tie beam (low side)', size=11,
@@ -1183,7 +1194,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
         f'Panels span plan N-S (2:12 monoslope, high N). Longest clear spans: '
         f'{fmt_fi(nmax[4])} N of the bearing line, {fmt_fi(smax[4])} S of it.',
         'Two panels in each strip, end to end on the bearing wall, not staggered. Side joints '
-        f'4\'-0" apart (strip {odd["no"]} less), double LVL splines. No published span tables: spans, splines, fastening and '
+        f'4\'-0" apart (strips {odd} less), double LVL splines. No published span tables: spans, splines, fastening and '
         'deflection by Innova + EOR.']
     today = datetime.date.today().isoformat()
     sh = new_sheet(doc, dict(
@@ -1195,8 +1206,8 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
         notes=[
             ('ROOF PANEL', panel),
             ('BEARING + BEAM', [
-                'Bearing: N block wall + tie beam; the 2x6 bearing line (S-101); S '
-                'block walls + tie beam. A stud under each side joint.',
+                f'Bearing: N and E block walls + tie beam (E: strips {on_e[0]} to {on_e[-1]}); the 2x6 bearing '
+                'line (S-101); S block walls + tie beam. A stud under each side joint.',
                 f'Notch beam: CIP, {fmt_in(d.NOTCH_BEAM["depth"], 2)} deep at its S face, '
                 'office S wall to the master bath wall; panels bear on it.',
                 'Entry beam: CIP tie beam carried on, WR to NB; panels bear on it, '
@@ -1220,10 +1231,10 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     r = fitz.Rect(x, dr.y0 + 12 * U + h, dr.x1 - 8 * U, dr.y0 + 120 * U + h)
     rest = notes_block(pen, r, [(None, [
         f'* over {fmt_fi(PANEL_MAX)}: check with Innova (its web page says up to 24\') and the freight company.',
-        'Skewed ends make a blank longer than its edges. Strip 9 has a small N corner piece over the E '
+        f'Skewed ends make a blank longer than its edges. Strip {n_corner} has an N corner piece over the E '
         'wall.',
-        f'Strip {odd["no"]} is narrow so that the corner panel, {corner["no"]}, is 4\'-0" and rests on both '
-        'walls. Overhang and uplift there: Innova + EOR.'])])
+        f'Laid out from the E corner, so every corner piece rests on its walls; strips {odd} share the '
+        'rest. Overhang, uplift: Innova + EOR.'])])
     assert not rest, rest
     return doc
 

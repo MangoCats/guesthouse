@@ -313,3 +313,11 @@ Design notes and reasoning: [NOTES.md](NOTES.md) and the topic files in [notes/]
 | (2026-12-25, 121) Round table and chairs: N-S midway between the W1 table and the shelving; E-W kept | **applied** — `KIT_TABLE` y 233 to 233.3, about 5/16" N; follows both pieces |
 | (2026-12-25, 122) S-201: swap the widths of roof panels 10 and 11, so the corner panel rests on both walls | **applied** — `gen_struct.panel_joints`: strip 10 is 2'-2", strip 11 a full 4'-0"; seams 1 to 9 unchanged; S-502 detail 3 text |
 | (2026-12-25, 123) The roof panel's name is a link to Innova's page wherever the set spells it out; its look stays the same | **applied** — `titleblock.link_words`, `PANEL_WORDS`, `design.ROOF_PANEL_URL`: S-201, A-103, A-201 to A-205, A-301 |
+| (2026-12-25, 124) S-201: roof panels laid out from the E corner | **applied** — `gen_struct.panel_joints`: strips 3 to 11 are 4'-0", strips 1 and 2 are 2'-9"; two blanks over 20' instead of three; tie-downs, S-502 details 3 and 4 and the A-401 cove detail follow. Replaces 122 |
+| (2026-12-25, 125) ERV hung from wall-mounted rails, not from the roof panels | **applied** — `design.ERV_HANG`, detail on M-101: ledgers on the S2 tie beam and on P-CLO, two rails, isolators; Blender. Open: the unit's real size |
+| (2026-12-25, 126) Sound-sealed gap between the non-bearing walls and the roof panels | **applied** — S-502 detail 7, `design.WALL_GAP` 3/4" (Innova + EOR to set); closet LED ledge 3/4" lower (E-102); P-HALL-E and P-HB-E elevations |
+| (2026-12-25, 127) S-301, S-302: top bars of the tie beam under the 1-1/2" plate | **applied** — `gen_struct.TIE_TOP` 3.9", wall bars end just under them; S-501 and S-502 details alike |
+| (2026-12-25, 128) S-201: E wall named as a bearing wall | **applied** — label and notes; it carries strips 8 to 11 |
+| (2026-12-25, 129) Electric feeder kept off the bearing footing | **applied** — `SVC_OFF` 14" to 24": 16" clear, under the footing once, square, at the panel; E-101, S-102 |
+| (2026-12-25, 130) Shower trap pit off the slab edge | **applied** — `SHOWER_OUTLET_IN` 12-3/4" to 14-3/4"; A-501, P-102, S-101, S-102 |
+| (2026-12-25, 131) Notch beam seat over W3-MB: ask the EOR | **applied** — S-001 question 14, S-502 detail 5 |

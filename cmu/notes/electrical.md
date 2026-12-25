@@ -34,6 +34,12 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 
 ## Electric service at the bedroom / living wall and the E wall (E-101)
 *From: Answers to the 2026-12-19 questions (round 4)*
+**Route moved 2026-12-25:** the conduit goes square under the slab edge 24" N of the
+P-LV-BR centerline and stays 16" off that wall's footing (it was 6"). The trench is about
+25" deep against 16" for the footing, so it now stays outside a 45 degree line from the
+footing's edge. It passes under the footing once, square, at the panel. Backfill in 8"
+lifts, compacted, before the footing is dug (S-102).
+
 Shown on E-101: underground trench to the P-LV-BR / E junction, conduit
 under the footing, then under the slab beside (not inside) the P-LV-BR
 thickened footing to directly below the panel, sweeping up into the
@@ -144,7 +150,7 @@ bedroom B on circuit 27".
 - **$g** (exterior light Xg at D2-OE) joins the office gang: $f $n $g on
   P-OFF-N by the laundry door.
 - **Closet strip l (replaces Ll):** a down-firing LED strip across the
-  closet face of P-CLO, under a 6" x 3/4" ledge flush with the ceiling, the
+  closet face of P-CLO, under a 6" x 3/4" ledge 3/4" under the ceiling, the
   strip 4" off the wall, on $l. NEC 410.16(C)(2): an enclosed (diffused)
   channel at least 6" from the storage space; the storage space stops at
   the highest rod or shelf (or 6 ft), well below the ceiling. E-102 has a
@@ -572,7 +578,7 @@ corner (stud faces 11-1/8" and 25-5/8" from the opening). No stud of the bearing
   door side, J5 in its own box on the corner side. Cords go up through a slot in the shelf.
 - **Ordinary receptacle 27, 16" AFF,** under the cove on the door-side stud. It is the one that
   counts for the spacing rule on this wall.
-- **Cables** enter through the corner-side stud: 27 at 24" AFF, above the roof tie-down that
-  stands against that stud (S-102); J5's at 35".
+- **Cables** enter through the corner-side stud: 27 at 24" AFF, J5's at 35". The roof tie-down
+  is at the door's studs since the 2026-12-25 panel layout (S-102).
 - **Half bath switches $i $m:** from 5" to 7" E of the opening. At 5" the box sat on a king stud.
 - This replaces J5 and receptacle 27 at 4'-6" (2026-12-20 (31)).
