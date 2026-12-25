@@ -172,34 +172,31 @@ OE_X = 136.0 - 0.375
 
 # HPWH option 1 (Dec 24, owner): the water heater alcove is square block, not
 # an R24 CIP curve, and 8" wider to the E.  Its N face stays on the old curve's
-# top (y 368, the line of B); then WN and B together 8" N (Dec 24 (74), owner).  N_X0: plan x of N's start; things on N are placed
+# top (y 368, the line of B).  N_X0: plan x of N's start; things on N are placed
 # at plan x - N_X0, so they stay put.
-WH_N = fi(31, 4)              # y of the N faces of WN and B: 47 modules (was 30'-8")
+WH_N = fi(30, 8)              # y of the alcove's N face: 46 modules
 N_X0 = 56.0                   # was 48
 
 # NE bump corners (Dec 24, owner; branch HPWH): the A4 R24 curve -> a square block
 # corner, and the A5 R24 curve (B / E, 120 deg inside) -> a sharp cast-in-place
-# corner on E's unmoved line; B at y WH_N.  With B at y 376 the corner slides 4.62"
-# W and 9.24" along E: B is 10 modules, E 43, the rest poured legs (9 1/4" / 7 1/8").
-# B_X0: plan x of B's start.  E_S0: how far E's start is NW of the old A5 tangent
-# (300.785, 356), from which things on E were once measured; add it to such an s.
-_T30, _C30W = math.tan(math.radians(30)), math.cos(math.radians(30))
-B_X0 = 200.0
-A5_X = 280.0 + 24 * _T30 - (WH_N - 368.0) * _T30     # the corner's x (E's line at y WH_N)
-B_BLOCK, E_S0 = blk(10), blk(2)
-BC_CIP = A5_X - B_X0 - B_BLOCK                       # 9.24" leg on B
-EC_CIP = 24 * _T30 + (WH_N - 368.0) / _C30W - E_S0   # 7.09" leg on E
+# corner.  No wall line moves.  B and E each take A5_BLOCK (one module) more block;
+# the rest of A5's tangent length is a poured leg.  B_X0: plan x of B's start.
+# E_S0: how far E's start moved NW; add it to an s once measured from A5's tangent.
+A5_T = 24 * math.tan(math.radians(60.0 / 2))         # 13.86": old tangent -> corner
+A5_BLOCK = 8.0
+A5_CIP = A5_T - A5_BLOCK                             # 5.86" CIP leg each side
+B_X0, B_END = 200.0, 280.0                           # x: B's start; the old B / A5 tangent
+E_S0 = A5_BLOCK
 
 CHAIN = [
     Line('W', WH_N, 'West wall (office / laundry / kitchen / WH alcove)',
-         change='HPWH option 1: 28\'-8" -> 30\'-8", replaces the A1 curve; '
-                '-> 31\'-4" (WN 8" N)'),
-    Corner('C_WHW', 'R', name='WH alcove NW corner'),
+         change='HPWH option 1: 28\'-8" -> 30\'-8", replaces the A1 curve'),
+    Corner('C_WHW', 'R', name='WH alcove NW corner', flip=True),
     Line('WN', N_X0, 'WH alcove north wall (block)',
          change='HPWH option 1: replaces the A1 R24 curve; 4\'-0" -> 4\'-8" (8" E)'),
-    Corner('C_WHE', 'R', name='WH alcove NE corner'),
+    Corner('C_WHE', 'R', name='WH alcove NE corner', flip=True),
     Line('WR', WH_N - 328.0, 'WH alcove east return (block)',
-         change='HPWH option 1: 8" E; 1\'-4" -> 3\'-4" -> 4\'-0"'),
+         change='HPWH option 1: 8" E; 1\'-4" -> 3\'-4"'),
     # corner flips chosen for the bond: W, WN, WR and N lay with no cut block
     # and no stacked joint, WN and WR all full blocks
     Corner('C_NW', 'L', name='WH alcove / north wall inside corner', flip=False),
@@ -209,17 +206,17 @@ CHAIN = [
     Corner('C_NB', 'L', name='North wall / NE bump inside corner', flip=True),
     Line('NB', WH_N - 328.0, 'NE bump west return (block)',
          change='replaces the R16 curve K5-K7 with a square block corner; 1\'-4" -> '
-                '3\'-4": the A4 R24 curve is a square block corner too; -> 4\'-0" (B 8" N)'),
-    Corner('C_A4', 'R', name='NE bump NW corner', flip=True),
+                '3\'-4": the A4 R24 curve is a square block corner too'),
+    Corner('C_A4', 'R', name='NE bump NW corner'),
     # B: 5'-3 3/4" CIP flat in the PDF, then 4'-8" of CMU between the curves
-    Line('B', B_BLOCK, 'NE bump flat (block; round window RW1 above)',
-         change='PDF 3\'-10 1/16" CIP -> 4\'-8" CMU -> 6\'-8" (10 modules) from the '
-                'square corner to the sharp CIP corner; 8" N; RW1 centred to the nearest block'),
-    Line('BC', BC_CIP, 'B CIP leg at the NE bump / east wall corner', mat='CIP',
-         change='new: A5 R24 curve -> sharp CIP corner'),
+    Line('B', B_END + A5_BLOCK - B_X0, 'NE bump flat (block; round window RW1 above)',
+         change='PDF 3\'-10 1/16" CIP -> 4\'-8" CMU -> 7\'-4" (11 modules): 2\'-0" W to '
+                'the square corner, 8" E into the sharp CIP corner; RW1 centred to the nearest block'),
+    Line('BC', A5_CIP, 'B CIP leg at the NE bump / east wall corner', mat='CIP',
+         change='new: A5 R24 curve -> sharp CIP corner (B block +8")'),
     Corner('C_A5', 'R', angle=60.0, name='NE bump / east wall corner (CIP, sharp)'),
-    Line('EC', EC_CIP, 'E CIP leg at the NE bump / east wall corner', mat='CIP',
-         change='new: A5 R24 curve -> sharp CIP corner (E block +16")'),
+    Line('EC', A5_CIP, 'E CIP leg at the NE bump / east wall corner', mat='CIP',
+         change='new: A5 R24 curve -> sharp CIP corner (E block +8")'),
     Line('E', SOLVE, 'East wall (living / bedroom)'),
     Corner('C_SE', 'R', name='SE corner (bedroom) - stake reference'),
     Line('S2', SOLVE, 'South-east wall (bedroom / closet)'),

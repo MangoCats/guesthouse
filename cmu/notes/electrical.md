@@ -471,7 +471,7 @@ Example unit: Tesla Powerwall 3, 43.5" x 24" x 7.6", 291 lb installed (272.5 lb 
 - No room for the 36" working space or the 12" airflow space in front. The range is
   22-5/8" from P-WH.
 - Not over the heater: the feet can be at most 45" above the floor.
-- The alcove is about 140 cu ft. Tesla asks for a room of 5.25' x 5.25' x 8' (220 cu ft)
+- The alcove is about 118 cu ft. Tesla asks for a room of 5.25' x 5.25' x 8' (220 cu ft)
   or the same volume, and warns against mounting near heating equipment.
 - It opens to the kitchen. Tesla bars habitable spaces and interior hallways.
 - FBC-R R328 allows enclosed utility closets (40 kWh, UL 9540), but the 9th Ed. wants a

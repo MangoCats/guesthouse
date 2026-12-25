@@ -59,7 +59,7 @@ line moved, no cut block or stacked joint. 931.3 SF to stucco. **No curved walls
 left on this branch.**
 - The pour is 10 1/8" wide outside, 6 5/16" at mid-wall and 2 1/2" inside between
   the block ends, about as tight as A7: small aggregate, EOR to confirm bars and lap.
-- RW1 stayed put, so it is now 5" E of the middle of the longer outside face.
+- RW1 stayed put then; since moved 8" W (76, below).
 - The living E-wall cove and light strip stayed put; they stop about 11" short of the
   new inside corner.
 - Stake points are K1-K19: K5 is the square corner, K7 the sharp one; the old K11-K21
@@ -67,30 +67,28 @@ left on this branch.**
 - **Open:** living receptacles on B and E are 14'-4" apart along the wall (14'-2"
   before); NEC 210.52(A) allows 12'-0". One more is needed between them.
 
-### WN and B 8" north, and the roof over the entry (branch HPWH only)
-2026-12-24 (74). WN and B both move 8" N to y 376 (31'-4"); WR and NB are 4'-0", W
-31'-4". The sharp B / E corner slides 4 5/8" W along with it (E's line is unmoved): B is
-6'-8" of block + a 9 1/4" poured leg, E 28'-8" + 7 1/8". That pour is roomier: 14 3/16"
-outside, 6 5/8" inside. No cut block. 939.9 SF to stucco (RA-26-01 max 950). Alcove
-inside 3'-4 1/4" x 3'-5 1/2". Numbers in the two sections above are before this move.
-- Roof N edge 8" N and 1 5/16" higher: 14'-4 9/16" top of seam. Longest clear panel
-  span 18'-0 3/8" (was 17'-4 3/8").
-- **The roof over the entry recess** (why there is a beam): without one it cantilevers 5'-2" past the N
-  wall's block (was 4'-6"; 5'-0" past the stucco), 12'-0" wide between WR and NB.
-  Moment at the wall +32%. Innova publishes no cantilever data. Another maker's
-  bulletin (Premier SIPS R-2, OSB faces) stops at 4'-0" on plain block splines, and
+### Entry beam; WN and B 8" north tried and reverted (branch HPWH only)
+2026-12-24 (74) moved WN and B 8" N to y 376; **(78) moved them back to y 368**, so the
+numbers in the two sections above hold again (931.3 SF to stucco). To bring the move back:
+commit 0f55bb6. It gave the alcove 8" more depth.
+- **Heater depth now:** 32-5/8" from the alcove's back finish to the 30" working space kept
+  clear of the range. A 24" GE GeoSpring 50 (current favourite, not chosen) leaves 8-5/8"
+  behind it; GE asks for 7". An 8" duct elbow does not fit behind it: the exhaust has to
+  turn up or over the top. Check against GE's duct kit before choosing.
+- **The roof over the entry recess** without a beam cantilevers 4'-6" past the N wall's
+  block, 12'-0" wide between WR and NB. Innova publishes no cantilever data. Another
+  maker's bulletin (Premier SIPS R-2, OSB faces) stops at 4'-0" on plain block splines, and
   allows 6'-0" with I-joist or double 2x splines at 4'-0" and a back span of twice the
-  overhang (10-1/4" panel: 91 psf). Back span here is about 3.5 times. Uplift is the
-  worst case: it puts the MgO face in tension.
+  overhang (10-1/4" panel: 91 psf). Uplift is the worst case: it puts the MgO face in
+  tension. So the beam stays.
 - **Entry beam** (75, `ENTRY_BEAM`; S-201, A-201 / A-202, Blender): the CIP tie beam
-  carried straight across, WR to NB, in line with WN and B: 7 5/8" x 14 1/2" at its N
-  face (13 1/4" at the S), 12'-0" clear, underside 12'-0" AFF, level with the block tops
+  carried straight across, WR to NB, in line with WN and B: 7 5/8" x 13 3/16" at its N
+  face (11 7/8" at the S), 12'-0" clear, underside 12'-0" AFF, level with the block tops
   of WN and B and 8" over the high windows. 1'-2" of roof past it. Pour it with the
   tie beam. **EOR:** size, bars (top bars lapped into WN and B), uplift anchors.
   Finish as modelled: foam + stucco on the N face, stucco only on the soffit and back.
 - RW1 is on the block module nearest the middle of B (76): 2'-8" from the square corner to
-  its W edge, centre 5/8" W of the middle of the outside face, 2 1/4" W inside. The living cove
-  stops about 1'-8 1/2" short of the inside corner. Living receptacles: 14'-8" apart.
+  its W edge, centre 2 15/16" W of the middle of the outside face, 4 9/16" W inside.
 
 ### Water heater access
 The water heater is reached through a removable panel in the wall between

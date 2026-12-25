@@ -146,7 +146,7 @@ def test_corner_stakes_are_true_wall_intersections():
                      ('ST8', 'C_OSE'), ('ST9', 'C_SW')):
         assert math.dist(st[sid], m.geo[cid]['p']) < 1e-9
     # ST1: the WH alcove's NW corner, where the old curve's virtual corner was
-    assert st['ST1'] == pytest.approx((0, 376), abs=1e-9)
+    assert st['ST1'] == pytest.approx((0, 368), abs=1e-9)
     # virtual corners lie on both extended lines (distance to each line ~ 0)
     for sid, _, a, b in design.CORNER_STAKES:
         for ref in (a, b):
@@ -203,18 +203,18 @@ def test_precast_lintels():
 
 
 def test_bath_wall_rework():
-    """B 6'-8" CMU, BD 8'-0" (8" block, window, 56" block) and NE 4'-0" of
+    """B 7'-4" CMU, BD 8'-0" (8" block, window, 56" block) and NE 4'-0" of
     whole blocks between sharp CIP corners, no cut block; E and S2 close the
     outline, E exactly on module."""
     m = Model(design)
-    assert m.by_id['B'].mat == 'CMU' and m.lengths['B'] == 80
+    assert m.by_id['B'].mat == 'CMU' and m.lengths['B'] == 88
     j0, j1 = m.op_s['RW1']                      # round window: jambs on the 8" module,
     mid = (m.lengths['B'] + m.lengths['BC']) / 2  # no module position nearer the middle
     assert j0 % 8 == 0 and j1 - j0 == 24 and abs((j0 + j1) / 2 - mid) < 4
-    assert m.pt('B', (j0 + j1) / 2) == pytest.approx((244, 376))
-    assert m.lengths['E'] == pytest.approx(344, abs=1e-9)
+    assert m.pt('B', (j0 + j1) / 2) == pytest.approx((244, 368))
+    assert m.lengths['E'] == pytest.approx(336, abs=1e-9)
     assert m.lengths['S2'] == pytest.approx(192 + design.A6_BLOCK, abs=1e-9)   # +8" into the sharp corner
-    assert m.lengths['N'] == 144 and m.lengths['WN'] == 56 and m.lengths['WR'] == 48
+    assert m.lengths['N'] == 144 and m.lengths['WN'] == 56 and m.lengths['WR'] == 40
     L = m.lengths['BD']
     assert m.op_s['W3-MB'] == pytest.approx((8, 40))
     assert m.geo['C_N1']['p'] == pytest.approx((200, 88), abs=1e-9)
@@ -650,7 +650,7 @@ def test_room_targets_dec17b():
 
 def test_living_ns_dim_b_to_half_bath_wall():
     """Living N-S dimension runs from the interior face of B down to the
-    living side of the half bath wall (P-KIT-S north face): about 18'-0"."""
+    living side of the half bath wall (P-KIT-S north face): 17'-4"."""
     import math
     import gen_cmu
     m = Model(design)
@@ -662,7 +662,7 @@ def test_living_ns_dim_b_to_half_bath_wall():
     g = m.geo['B']
     assert b[1] == pytest.approx(g['p0'][1] - m.t_in)
     assert g['p0'][0] <= b[0] <= g['p1'][0]
-    assert math.dist(a, b) == pytest.approx(216 - 0.75 + design.DT)
+    assert math.dist(a, b) == pytest.approx(208 - 0.75 + design.DT)
 
 
 def test_mb_width_from_n_corner_parallel_s2():
@@ -1125,7 +1125,7 @@ def test_overlay_a200_registration():
             for pts, _ in paths)
     assert has_seg((0, 0), (0, 344))          # W exterior face, 28'-8"
     assert has_seg((136.04, 0), (0, 0), tol=0.1)   # S exterior face, 11'-4"
-    assert m.geo['W']['L'] == 376 and m.geo['S']['L'] == design.OE_X == 135.625
+    assert m.geo['W']['L'] == 368 and m.geo['S']['L'] == design.OE_X == 135.625
     info = {}
     go.draw_overlay_letter(m, info)
     assert info['paths'] > 1000 and info['texts'] > 50
@@ -1142,9 +1142,9 @@ def test_mb_sharp_corners_bd_ne_lines_kept():
     m = Model(design)
     kp = {f'K{i + 1}': p for i, (_, _, p, _, _) in enumerate(stake_points(m))}
     # square alcove K1-K4; square NE bump corner K5; sharp CIP corner K7
-    fixed = {'K1': (0, 376), 'K2': (56, 376), 'K3': (56, 328), 'K4': (200, 328),
-             'K5': (200, 376), 'K6': (280, 376),
-             'K7': (280 + 16 * math.tan(math.radians(30)), 376),
+    fixed = {'K1': (0, 368), 'K2': (56, 368), 'K3': (56, 328), 'K4': (200, 328),
+             'K5': (200, 368), 'K6': (288, 368),
+             'K7': (280 + 24 * math.tan(math.radians(30)), 368),
              'K9': (464.785, 71.944),
              # K10: S2's block end, 8" past the old A6 tangent (298.508, -24.056)
              'K10': (298.508 - 8 * math.cos(math.radians(30)), -24.056 - 8 * 0.5),
@@ -1169,7 +1169,7 @@ def test_mb_sharp_corners_bd_ne_lines_kept():
     assert math.dist(m.pt('BD', 96, m.t), m.pt('NE', 0, m.t)) > 2.25
     assert m.lengths['NT'] == 64 + 0.375                            # OE 3/8" W (Dec 20)
     assert m.closure_error() < 1e-9
-    assert m.lengths['E'] == pytest.approx(344) and m.lengths['S2'] == pytest.approx(200)
+    assert m.lengths['E'] == pytest.approx(336) and m.lengths['S2'] == pytest.approx(200)
     p = {q.id: q for q in design.PARTITIONS}
     assert p['P-MB-N'].pts[0][0] + p['P-MB-N'].t / 2 == pytest.approx(design.NE_IN + design.INT_SKIM)
     he, hb = p['P-HALL-E'], p['P-HB-E']
@@ -1185,14 +1185,14 @@ def test_ne_bump_square_and_sharp_corners():
     from cmu_model import Arc
     m = Model(design)
     assert not any(isinstance(e, Arc) for e in m.chain) and gen_cmu.angle_dims(m) == []
-    assert m.geo['C_A4']['p'] == pytest.approx((200, 376), abs=1e-9)
+    assert m.geo['C_A4']['p'] == pytest.approx((200, 368), abs=1e-9)
     g = m.geo['E']                       # E's line: through the old A5 tangent
     assert (300.7846 - g['p0'][0]) * g['n'][0] + (356 - g['p0'][1]) * g['n'][1] == \
         pytest.approx(0, abs=1e-3)
     assert m.pt('E', design.E_S0) == pytest.approx((300.7846, 356), abs=1e-3)
-    assert m.by_id['C_A5'].angle == 60 and (m.lengths['BC'], m.lengths['EC']) == \
-        (pytest.approx(9.238, abs=1e-3), pytest.approx(7.094, abs=1e-3))
-    assert m.lengths['NB'] == 48 and m.lengths['B'] == 80
+    assert m.by_id['C_A5'].angle == 60 and m.lengths['BC'] == m.lengths['EC'] == \
+        pytest.approx(24 * math.tan(math.radians(30)) - 8)
+    assert m.lengths['NB'] == 40 and m.lengths['B'] == 88
     for lid in ('N', 'NB', 'B', 'E'):
         last = set()
         for z in range(0, 144, 8):
@@ -1202,7 +1202,7 @@ def test_ne_bump_square_and_sharp_corners():
             assert not js & last, (lid, z)
             last = js
     # the block ends stay apart at the inside of the pour, as at BD / NE
-    assert math.dist(m.pt('B', 80, m.t), m.pt('E', 0, m.t)) > 6
+    assert math.dist(m.pt('B', 88, m.t), m.pt('E', 0, m.t)) > 2.25
     x = {w: m.pt('B', w[2])[0] for w, *_ in gs.MEP_RECEPT if w[:2] == ('run', 'B')}
     assert list(x.values()) == [pytest.approx(232)]
     old = lambda s: (300.7846 + g['u'][0] * s, 356 + g['u'][1] * s)
@@ -1836,7 +1836,7 @@ def test_real_cmu_7_5_8():
     P = {p.id: p for p in design.PARTITIONS}
     assert P['P-OFF-N'].pts[0][0] == P['P-KIT-S'].pts[0][0] == design.WALL_T
     assert P['P-MB-N'].pts[0][1] == 88 + design.WALL_T
-    assert m.outline_area(m.t) / 144 == pytest.approx(823.0, abs=0.05)   # WN and B 8" N (74)
+    assert m.outline_area(m.t) / 144 == pytest.approx(816.3, abs=0.05)   # square alcove, NE bump corners
 
 
 def test_dec20_site_routing_strips():
@@ -2758,10 +2758,10 @@ def test_hpwh_option_1_alcove():
     keeps its plan position; no cut block or stacked joint in its walls."""
     m = Model(design)
     assert [m.geo[k]['p0'] for k in ('WN', 'WR', 'N')] == [
-        pytest.approx(p, abs=1e-9) for p in ((0, 376), (56, 376), (56, 328))]
+        pytest.approx(p, abs=1e-9) for p in ((0, 368), (56, 368), (56, 328))]
     x = {o.id: m.pt(o.run, m.op_s[o.id][0])[0] for o in m.openings if o.run == 'N'}
     assert x == pytest.approx({'W1': 64, 'D1': 144, 'HW1': 64, 'HW2': 112, 'HW3': 160})
-    assert m.geo['B']['p0'] == pytest.approx((200, 376)) and m.closure_error() < 1e-9
+    assert m.geo['B']['p0'] == pytest.approx((200, 368)) and m.closure_error() < 1e-9
     for lid in ('W', 'WN', 'WR', 'N'):
         last = set()
         for z in range(0, 144, 8):
@@ -2896,7 +2896,7 @@ def test_blend_solids_closed_and_wall_volume_balances():
 
 def test_entry_beam():
     """CIP beam across the entry recess, in line with WN and B: 12'-0" clear block
-    to block, >= TIE_MIN deep, soffit at the block tops of WN and B and above the
+    to block, >= TIE_MIN deep at its N face (as the tie beam in WN and B), soffit at the block tops of WN and B and above the
     high windows; on S-201, the N elevation and in the model, same numbers."""
     import fitz
     import blend_model as bm
@@ -2904,8 +2904,8 @@ def test_entry_beam():
     m = Model(design)
     q = gen_cmu.entry_beam(m)
     assert (q['x0'], q['x1'], q['y1'], q['clear']) == (
-        pytest.approx(56), pytest.approx(200), pytest.approx(376), pytest.approx(144))
-    assert min(q['depth']) >= design.TIE_MIN and q['depth'][0] == pytest.approx(14.504, abs=1e-3)
+        pytest.approx(56), pytest.approx(200), pytest.approx(368), pytest.approx(144))
+    assert q['depth'][0] >= design.TIE_MIN and q['depth'] == pytest.approx((13.171, 11.9), abs=1e-3)
     assert {m.cmu_top(k, s) for k in ('WN', 'B') for s in range(4, 56, 8)} == {q['z']}
     assert q['z'] - max(o.head for o in m.openings if o.run == 'N' and o.high) == 8
     (o,) = bm.build().named('Entry beam')
