@@ -2023,7 +2023,7 @@ def test_dec20_6_plumbing_kitchen_doors_cove():
     assert design.OFFICE_DOOR[0] - 0.75 <= design.OFFICE_HEAD_S - 17
     assert design.OFFICE_HEAD_S + 17 <= design.OFFICE_DOOR[1] + 0.75        # within D3's RO
     # bedroom E-wall cove: larger than the others, strip e
-    assert gs.ERV_COVE_D > 11 - 1e-9 - 1 and gs.ERV_COVE_H == 11
+    assert gs.ERV_COVE_D == 10 and gs.ERV_COVE_H == 9        # 5" duct and its foam
     assert gs.STRIP_SWITCH['BEDROOM E'] == 'e'
     b0, b1 = gs.bedroom_e_span(m)
     assert b1 - b0 > 100
@@ -2241,9 +2241,9 @@ def test_dec20_18_septic_sw_corner():
     assert not hasattr(gen_site, 'SEPTIC_LS') and not hasattr(gen_site, 'SEPTIC_TANK')
 
 def test_dec20_19_dwv_plan():
-    """P-102: one 3" building drain out at the C-101 cleanout, starting at the foot of V1,
-    which stands on the master bath toilet's drain; every branch on its own wye; trap
-    arms and cleanout spacing within FBC-P limits."""
+    """P-102: one 3" building drain from the master bath toilet out at the C-101 cleanout; V1
+    stands on the shower's drain, one wet-vented toilet upstream; every branch on its own wye;
+    trap arms and cleanout spacing within FBC-P limits."""
     import math
     import gen_furnish as gf
     import gen_sheets as gs
@@ -2266,21 +2266,27 @@ def test_dec20_19_dwv_plan():
         dmin = min(seg_d(r['vents'][vid], a, b) for a, b in zip(part.pts, part.pts[1:]))
         assert dmin <= part.t / 2 - 1.19, (vid, dmin)           # 2-3/8" OD inside the wall
     assert set(r['vents']) == {'V1', 'V3'} and 'aav' not in r
-    # V1 rises straight off the drain: no flat dry vent below the floor (FBC-P 905.4)
-    assert r['main'][0] == r['vents']['V1'] == r['br']['wc_mb'][-1]
-    a, b, c, e = (*r['br']['wc_mb'][-2:], *r['main'][1:3])
+    # V1 rises straight off the shower's drain: no flat dry vent below the floor (FBC-P 905.4)
+    sh = r['br']['shower']
+    assert r['vents']['V1'] in sh[1:-1] and sh[0] == r['trap']
+    assert r['main'][0] == r['wc_mb'] and 'wc_mb' not in r['br']
     head = lambda p, q: math.degrees(math.atan2(q[1] - p[1], q[0] - p[0]))
-    assert head(a, b) == pytest.approx(head(b, c), abs=1e-3)               # straight through under V1
-    assert abs(head(r['wc_mb'], a) - head(a, b)) % 360 == pytest.approx(60, abs=0.1)     # a 1/6 bend
-    assert abs(head(c, e) - head(b, c)) <= 60
+    turn = lambda p, q, s: abs((head(q, s) - head(p, q) + 180) % 360 - 180)
+    assert turn(*r['main'][:3]) == pytest.approx(22.5, abs=0.1)             # a 1/16 bend
+    assert turn(*r['main'][1:4]) == pytest.approx(45, abs=0.1)              # a 1/8 bend
+    for k in ('lav_mb', 'shower', 'wc_hb'):                                 # no bend over 1/8 in the branches
+        p = r['br'][k]
+        assert all(turn(*p[i:i + 3]) <= 45.1 for i in range(len(p) - 2)), k
     # each branch meets the main by itself, a fitting's length from the next one
     main = r['main']
     ends = [r['br'][k][-1] for k in ('lav_mb', 'shower', 'wc_hb', 'v3', 'kitchen')]
     assert all(min(seg_d(p, a, b) for a, b in zip(main, main[1:])) < 1e-6 for p in ends)
     assert min(math.dist(p, q) for i, p in enumerate(ends) for q in ends[:i]) >= 12
-    # washer and kitchen join downstream of the wet vented baths (912.1)
-    # trap arm: shower 2" to the main, its wet vent, <= 8'
-    assert gs.pline_len(r['br']['shower']) <= 96
+    # trap arm: shower 2" to V1, its vent, <= 8' (909.1), its fall under the pipe's size (909.2)
+    arm = gs.pline_len(sh[:sh.index(r['vents']['V1']) + 1])
+    assert arm <= 96 and arm / 12 * gs.DWV_SLOPE <= 2
+    # the one dry vent of the wet vent: on a bath fixture, one wet-vented fixture upstream (912.2.1);
+    # the washer and the kitchen sink join downstream of both baths
     # cleanouts <= 40 ft apart along the drain (FBC-P 708)
     def along(p):
         s = 0.0
@@ -2298,49 +2304,56 @@ def test_dec20_19_dwv_plan():
     assert r['co']['CO-3'][1] < 47.0
 
 
-def test_dec25_one_vent_outlet_through_wall_e():
-    """P-102 (owner, Dec 25): V1 leaves through wall E, V3 joins it inside, no hole in the
-    roof, no air admittance valves.  Outlet per FBC-P 903.1.4 and 903.5; the vents drain
-    back; they fit the coves with the supply duct."""
-    import math
+def test_dec25_one_vent_outlet_past_the_roofs_w_edge():
+    """P-102 (owner, Dec 25): V1 leaves through wall W, runs under the overhang and turns up
+    past the roof's edge; V3 joins it inside; no hole in the roof, no air admittance valves.
+    The open end meets the rules for a roof (FBC-P 903.1.1) and for a side wall (903.1.4) both,
+    and 903.5; the vents drain back; the sleeve lies between the tie beam's bars."""
     import gen_cmu
     import gen_sheets as gs
-    import gen_site
+    import gen_struct as st
     m = Model(design)
     f = gs.vent_facts(m)
     v1, v3 = f['routes']['V1'], f['routes']['V3']
-    o = next(q for q in m.openings if q.id == 'PLBG-VENT')
-    s = sum(m.op_s[o.id]) / 2
-    # the outlet: 10 ft over grade, 10 ft off the lot lines, 3 ft over what opens within 10 ft
-    assert f['z'] == m.pen_z(o) and f['grade'] >= 120
-    assert m.cmu_top('E', s) >= f['z'] + 4                        # in a block, not in the beam
+    # the open end: 6" over the seams, 10 ft over grade, 10 ft off the lot lines, 3 ft over what
+    # opens within 10 ft; straight up, outside the roof's edge, clear of its metal trim
+    assert f['over'] >= 6 and f['grade'] >= 120 and gs.vent_lot(m, f['p']) >= 120
     for k, dist, up in f['near']:
         assert dist > 120 or up >= 36, (k, dist, up)
-    assert {'W2-BR', 'HW1', 'HW2', 'HW3', 'D1', 'ERV-IN'} <= {q[0] for q in f['near']}
-    pl = gen_site.Placement(m)
-    lot = [pl.inv(q) for q in (gen_site.LINE_TOP, gen_site.LINE_BOT, gen_site.BOT_LEFT, gen_site.TL_251)]
-    assert min(gen_cmu.seg_dist(f['p'], a, b) for a, b in zip(lot, lot[1:] + lot[:1])) >= 120
-    # every length rises or is level where it turns, from the foot to the outlet (905.2)
-    assert all(b[2] >= a[2] - 1e-9 for a, b in zip(v1, v1[1:]))
-    assert all(b[2] >= a[2] - 1e-9 for a, b in zip(v3[:-2], v3[1:-2]))
-    j = v3[-1]                                                    # down into V1, on V1's line
-    a, b = next((a, b) for a, b in zip(v1, v1[1:]) if gen_cmu.seg_dist(j[:2], a[:2], b[:2]) < 0.01
-                and min(a[2], b[2]) - 0.01 <= j[2] <= max(a[2], b[2]) + 0.01 and math.dist(a[:2], b[:2]) > 60)
-    t = math.dist(a[:2], j[:2]) / math.dist(a[:2], b[:2])
-    assert j[2] == pytest.approx(a[2] + t * (b[2] - a[2]), abs=0.05) and v3[-3][2] > v3[-2][2] > j[2]
-    sa5 = next(q for q in gs.erv_ducts(m) if q['id'] == 'SA5')        # its drop: behind the bare supply duct
-    assert _gap3(v3[-4:], 0.95, sa5['pts'], sa5['dia'] / 2) >= 0.25
-    # 906.2: over 40 ft one size up from half the drain: V1 2", V3 1-1/2" may go to 40 ft
-    assert f['len']['V3'] <= 480 and gs.VENT_OD == {'V1': 2.375, 'V3': 1.9}
+    assert {'W3-OW', 'W3-K', 'HW1', 'HW2', 'HW3', 'D1', 'ERV-IN'} <= {q[0] for q in f['near']}
+    ex = -(design.INSUL_T + design.STUCCO_T + design.ROOF_OVERHANG)
+    assert v1[-1][:2] == v1[-2][:2] and 1.0 <= ex - (v1[-1][0] + 2.375 / 2) <= 3.0
+    # the sleeve: 1-1/2" of concrete to the beam's bars, top and bottom, and none in the block
+    o = next(q for q in m.openings if q.id == 'PLBG-VENT')
+    s = sum(m.op_s[o.id]) / 2
+    assert o.run == 'W' and m.pen_z(o) == o.z
+    zs = []
+    for _name, ((s0, z0), (s1, z1)) in st.tie_bars(m, 'W'):
+        zs.append(z0 + (z1 - z0) * (s - s0) / (s1 - s0))
+    assert min(zs) + 5 / 16 + 1.25 <= o.z - o.width / 2 and o.z + o.width / 2 <= max(zs) - 5 / 16 - 1.25
+    assert m.cmu_top('W', s) + 3 <= o.z - o.width / 2
+    # it runs along the laundry face of P-KIT-S, on the half bath's ledge, off the face
+    face = design.KIT_Y - design.T6 / 2
+    assert 0.25 <= face - (v1[-1][1] + 2.375 / 2) <= 1.5
+    # every length rises from the foot to the open end, 1/8"/ft where it is level (905.2)
+    for v in (v1, v3):
+        for a, b in zip(v, v[1:]):
+            assert b[2] >= a[2] + math.dist(a[:2], b[:2]) / 12 * 0.125 - 1e-6 or \
+                math.dist(a[:2], b[:2]) < 5, (a, b)                       # the short offset in the wall top
+    j = v3[-1]                                                    # up into V1, on V1's line
+    assert any(gen_cmu.seg_dist(j[:2], a[:2], b[:2]) < 0.01 and a[2] - 0.01 <= j[2] <= b[2] + 0.01
+               for a, b in zip(v1[3:], v1[4:-1]))
+    # 906.2: 40 ft at half the drain's size
+    assert f['len']['V1'] <= 480 and f['len']['V3'] <= 480 and gs.VENT_OD == {'V1': 2.375, 'V3': 1.9}
     # flat only 6" over the flood rims and more (905.4)
     assert v1[1][2] >= 42 and v3[1][2] >= 42
-    # under the duct (5" + 1" foam) in the E coves, on the cove's floor
-    top, bot = gs.VENT_IN_COVE + 2.375 / 2, gs.VENT_IN_COVE - 2.375 / 2
-    assert top <= -(gs.VENT_PLY + 7.0) and bot >= -(gs.ERV_COVE_H - gs.VENT_PLY) - 1e-9
-    assert gs.VENT_E_OFF - 2.375 / 2 > 0 and gs.VENT_E_OFF + 2.375 / 2 < gs.ERV_COVE_D - gs.VENT_PLY
+    # no more than 4 ft between supports outdoors (308.5): the sleeve, the clamp on the roof's edge
+    assert abs(v1[-2][0]) + v1[-1][2] - v1[-2][2] <= 48
     p102 = _set_text('P-102')
-    assert 'AAV' not in p102 and 'VTR' not in p102 and 'no air admittance valves' in p102
-    assert 'No roof vents' in _set_text('S-201')
+    assert 'AAV' not in p102 and 'VTR' not in p102 and 'air admittance valves' in p102
+    assert 'VENT AT ROOF EDGE' in p102 and 'VENT OUTLET' in p102
+    assert 'No roof vents' in _set_text('S-201') and 'plumbing vent' in _set_text('A-205')
+    assert 'plumbing vent' in _set_text('S-301')
 
 
 def test_dec20_27_under_slab_clear_of_footing():
@@ -3432,8 +3445,10 @@ def test_struct_roof_panels():
     assert seen == len(ws) + sum(1 for q in st.panel_strips(m) if q['n'])
     over = max(p[0] for p in ring) - max(p[0] for p in wall_)
     assert 48 >= 2 * over                                           # Premier SIPS R-2, rule 1
-    for v, pl in gs.vent_facts(m)['routes'].items():                 # every vent stays under the panels
-        assert all(z + 1.2 < m.tie_top(p) for *p, z in pl), v
+    ex = min(p[0] for p in ring)
+    for v, pl in gs.vent_facts(m)['routes'].items():                 # the vents stay under the panels
+        assert all(z + 1.2 < m.tie_top(p) for *p, z in pl if p[0] >= ex), v
+    assert all(p[0] < ex - 1.2 for p in gs.vent_routes(m)['V1'][-2:])       # but past their edge
     ej, wall = st.end_joint(m), tb.bearing_faces(m)[0]
     assert ej[1:-1] == wall[1:-1] and ej[0][1] == wall[0][1]
     (ax, ay), (bx, by), (cx, cy) = wall[-2], wall[-1], ej[-1]
@@ -3473,9 +3488,6 @@ def test_struct_fixes_dec25():
     # are just past the unit's ends (at), so they may come down beside it, over the ports' ducts
     assert h['unit'][0] >= 81 and h['unit'][1] < gs.ERV_UP_Z - 4.0 - 1.0
     assert h['at'][0] + h['t'] / 2 < 0 and h['at'][1] - h['t'] / 2 > 28.625
-    v1 = gs.vent_routes(m)['V1'][2:4]                            # the closet ledger over V1, at its E end
-    z = v1[1][2] - (f['ledger'][0] - 10.875) / math.dist(v1[0][:2], v1[1][:2]) * (v1[1][2] - v1[0][2])
-    assert h['rail'][0] - z - gs.VENT_OD['V1'] / 2 >= 0.375
     s502, m101 = _set_text('S-502'), _set_text('M-101')
     assert 'NON-BEARING WALL HEAD' in s502 and 'WALLS THAT DO NOT CARRY THE ROOF' in s502
     assert 'HANGING THE ERV' in m101 and 'nothing is fastened to the roof panels' in m101
@@ -3560,15 +3572,13 @@ def test_dec25_erv_doubled_back():
               for a in h['at'] for i in (0, 1)]
     for k in ('EA', 'SA5'):
         assert gs.ERV_UP_Z - D[k]['od'] / 2 >= max(h['unit'][1] + 0.5, h['rail'][1] + 0.25), k
-    for q in D.values():                                         # beside the port ducts, inside of V1
+    for q in D.values():                                         # beside the port ducts
         for c in chains:
             assert G(q, c, 0.25) >= 0.2, q['id']
         for a in h['at']:                                        # the port ducts under the rails
             low = [p[2] + q['od'] / 2 for p in q['pts'] if p[2] < h['rail'][0]]
             if q['id'] in ('OA', 'SA', 'RA'):
                 assert max(low) <= h['rail'][0] - 0.25 or q['id'] == 'RA'
-    v1 = gs.vent_routes(m)['V1']
-    assert all(_gap3(c, 0.25, v1, gs.VENT_OD['V1'] / 2) >= 0.3 for c in chains)
     # both outdoor ducts fall toward their hoods
     assert D['OA']['pts'][-1][2] - D['OA']['pts'][0][2] >= 2 and D['EA']['pts'][3][2] > D['EA']['pts'][4][2] + 3
     # water pipes in the bath and P-HB-E walls, the vents
@@ -3579,8 +3589,7 @@ def test_dec25_erv_doubled_back():
             seg = [(*p, zt[k]) for p in (L[k][5:] if k == 'C' else L[k][4:L['n_wall']])]
             assert G(q, seg, design.WATER_OD[k] / 2) >= 0.5, (q['id'], k)
         for k in ('V1', 'V3'):
-            if (q['id'], k) != ('SA5', 'V3'):                  # the bare duct: the vent test
-                assert G(q, vents[k], gs.VENT_OD[k] / 2) >= 0.3, (q['id'], k)
+            assert G(q, vents[k], gs.VENT_OD[k] / 2) >= 0.3, (q['id'], k)
         for a, b in zip(q['pts'], q['pts'][1:]):               # under the roof panels
             for i in range(21):
                 p = [x + (y - x) * i / 20 for x, y in zip(a, b)]

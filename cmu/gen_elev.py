@@ -306,6 +306,21 @@ def draw_view(sh: Sheet, v: View, title: bool = True):
             keep.append(e)
     sh.el[i0:] = [e for e in seg if not e.startswith('<text')] + keep
 
+    # the plumbing vent past the roof's W edge (P-102), outside everything there
+    if v.name in ('WEST', 'SOUTH', 'NORTH'):
+        import gen_sheets as gs
+        pts, r = gs.vent_routes(m)['V1'][-3:], gs.VENT_OD['V1'] / 2
+        x1 = v.P(pts[1][:2], 0)[0]
+        z0, z1 = pts[1][2], pts[2][2]
+        Q = lambda dh, z: (x1 + dh * v.k, v.oy - z * v.k)
+        if v.name != 'WEST':                     # the level piece, from the stucco out; from the S the
+            # roof slopes up in front of it, so it shows only past the roof's edge
+            xs = v.P((-ENV - (design.ROOF_OVERHANG if v.name == 'SOUTH' else 0.0), pts[0][1]), 0)[0]
+            sh.poly([(xs, Q(0, z0 - r)[1]), Q(0, z0 - r), Q(0, z0 + r), (xs, Q(0, z0 + r)[1])], fill='#fff', sw=0.6)
+        sh.poly([Q(-r, z0 - r), Q(r, z0 - r), Q(r, z1), Q(-r, z1)], fill='#fff', sw=0.6)
+        if v.name == 'WEST':
+            sh.text(*Q(r + 3, z1 - 3), 'plumbing vent', size=5.5)
+
     # roof height dimensions (from FF)
     hi, lo = roof_extremes(m)
     dims = {'NORTH': (hi,), 'SOUTH': (lo,), 'EAST': (hi, lo), 'WEST': (hi, lo)}
@@ -927,7 +942,7 @@ def elev_legend():
                         'tie beam)',
                         '- heavy dark blue: high window (head at the tie beam); '
                         'circle RW1: round window',
-                        '- small circles: wall penetrations (ERV, dryer, range)',
+                        '- small circles: wall penetrations (ERV, dryer, range, plumbing)',
                         '- windows as A-601, seen from outside: dashed V = operating '
                         'sash, apex on the hinge side (awning: hinged at the head); '
                         'arrows = sliding sash; no marks = fixed',

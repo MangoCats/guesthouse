@@ -203,7 +203,7 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
   to the S wall, at 1/4"/ft (10.3" fall; invert about 10" below FF at the
   upstream end, about 20" at the S wall). 1/8"/ft is allowed for 3" (704.1)
   if the septic tank inlet needs the sewer shallower.
-  - Route: from the foot of V1 NW beside BD (MB lav), N under the shower
+  - Route: from the MB toilet NW beside BD (MB lav), N under the shower
     from the MB lav junction at x 20'-0" (E of the shower trap and the MB lav
     supply leg; 2026-12-20 (27)), W under the half bath and laundry
     17" S of the P-KIT-S thickened footing, S under the office 8" clear of
@@ -211,7 +211,8 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
     cleanout and building sewer, unchanged.
   - The kitchen branch (2") runs S along the same line from the sink.
 - **Vents (redrawn 2026-12-25, see "one vent outlet, no hole in the roof" below):** V1,
-  2", is the one dry vent of the 3" main and leaves through wall E. V3, 1-1/2", takes the
+  2", is the shower's vent and the one dry vent of the 3" main; it leaves through wall W and
+  turns up past the roof's edge. V3, 1-1/2", takes the
   washer and the half bath lav, back to back (911; 908 before the 9th Ed.), and joins V1
   inside. The main wet-vents both baths (912). The kitchen and master bath sinks drain
   through 2" combination drain and vent (915). No roof holes, no air admittance valves.
@@ -682,57 +683,80 @@ The box catches drips and drain-down, not a burst.
 
 ## 2026-12-25: one vent outlet, no hole in the roof
 *From: owner, 2026-12-25*
-**Drawn on P-102.** One outlet through wall E serves the whole house. The roof has no
-plumbing holes, and there are no air admittance valves to keep reachable.
-
-**Two mistakes corrected on the way**
-- **V1's foot.** V1 stood 13-1/2" from the master bath toilet's drain, joined to it by a flat
-  piece of dry vent under the slab. A vent has to rise straight up until 6" above the flood
-  rim (905.4). Now the toilet's drain runs to V1 and the building drain starts there: a 1/6
-  bend on each side, 7" away, and V1 stands straight on the pipe.
-- **The three-way joint.** The shower arm, the half bath toilet and V2 all met the main at one
-  point, which no fitting does. Now each has its own wye.
+**Drawn on P-102.** One outlet serves the whole house. The roof has no plumbing holes, and
+there are no air admittance valves to keep reachable. The outlet was first drawn through wall E.
+The owner chose the W side the same day: out under the overhang, then up past the roof's edge.
 
 **How each fixture is vented**
 
 | Fixture | Vent | Section |
 |---|---|---|
-| Master bath toilet | V1 | 912 (the dry vent of the wet vent) |
-| Shower, half bath toilet | the 3" main | 912, two bathroom groups |
+| Shower | V1, its own vent | 912 (the dry vent of the wet vent) |
+| Both toilets | the 3" main | 912, two bathroom groups |
 | Washer, half bath lav | V3, back to back | 911 |
 | Kitchen sink, master bath sink | their own 2" drains | 915 |
 
-**The route**
-- **V1, 2", 41 ft:** up the bath / closet wall to 7'-2 1/2", along the closet side of the
-  closet front over the door heads, then N in the wall E coves under the 5" supply duct, and
-  out at 10'-4" AFF (`PLBG-VENT`). 1/4" per ft along the closet, then with the roof.
-- **V3, 1-1/2", 31 ft:** up P-HALL-E to 9'-2", over the half bath on top of its LED ledge,
-  through P-KIT-S, on top of the living cove, and down into V1 at the E corner, behind the ERV
-  supply duct. As first drawn it went through that duct; corrected the same day.
-- **Sizes (906.2):** half the drain, one size up over 40 ft. That makes V1 2". V3 may stay
-  1-1/2" up to 40 ft.
-- Both fall back to the drains all the way (905.2). V3 joins V1 from above, at 45°.
+**Where V1 starts**
+- On the shower's drain, about 10" from its trap, inside the master bath's N wall. It stands
+  straight on the pipe: a vent has to rise straight up until 6" above the flood rim (905.4).
+- A wet vent needs its dry vent on a bathroom fixture, with no more than one wet-vented fixture
+  upstream of it (912.2.1). Upstream are the master bath toilet, and the master bath sink on its own
+  combination drain and vent.
+- Not at the kitchen sink: its drain joins the main 31 ft downstream, past both baths. A vent there
+  would serve that sink only.
+- On P-102 a small open circle marks where a vent rises inside a wall. It is not a hole in the roof.
 
-**The outlet**
+**The route**
+- **V1, 2", 35 ft** (41 ft to wall E): up the master bath's N wall to 8'-11", over the ERV ducts in
+  the half bath soffit, W along the half bath's LED ledge, through P-HALL-E, along the laundry face
+  of P-KIT-S over the door, and through wall W at 9'-4 5/8" AFF (`PLBG-VENT`). Then 12" under the
+  overhang, and up 2'-3" beside the roof's edge.
+- **V3, 1-1/2", 8 ft** (31 ft before): up P-HALL-E into V1 where V1 crosses that wall.
+- 1/8" per ft up to the outlet: both fall back to the drains all the way (905.2).
+- **Sizes (906.2):** half the drain, one size up over 40 ft. At 35 ft V1 could be 1-1/2"; it stays 2".
+
+**The outlet.** The code lets a vent end through the roof or through a side wall (903.1). It does not
+speak of one that goes through the wall and then past the roof's edge. The drawn end meets both sets
+of rules, so it passes whichever one the City applies.
 
 | Rule | Needs | Drawn |
 |---|---|---|
-| Height above grade, side wall outlet (903.1.4) | 10'-0" | 10'-10" |
-| Lot lines (903.1.4) | 10'-0" | over 30 ft |
-| W2-BR, which opens (903.5) | 3'-0" above it if within 10'-0" | 3'-6" above, 9'-0" off |
-| ERV fresh air (903.5) | the same | 19'-6" off |
+| Above the roof (903.1.1) | 6" | 8" over the metal's seams |
+| Above grade, side wall outlet (903.1.4) | 10'-0" | 12'-3" |
+| Lot lines (903.1.4) | 10'-0" | over 27 ft |
+| W3-OW and W3-K, which open (903.5) | 3'-0" above them if within 10'-0" | 4'-11" above, 6'-3" and 6'-9" off |
+| HW1, HW2 (903.5) | the same | 16'-9" and more off |
 | Screened against birds and rodents (903.1.4) | yes | noted on P-102 |
+| Not under a vented overhang (903.1.4) | yes | the end is above the roof, and the panels have no soffit vents |
 
-- W2-LV below it is fixed, so the rule does not count it. **If W2-LV ever becomes an opening
-  window, the outlet still passes:** 3'-6" above its head.
-- The overhang above must stay unvented (903.1.4). A panel roof has no soffit vents.
-- The hole is in one cell of the block, under the tie beam, 1'-1 3/4" from the nearest bar (KO16).
+- **The hole is in the tie beam** (KO11): a 3" sleeve midway between its top and bottom bars, set
+  before the pour. No stirrup or anchor in it. **The EOR has to approve it.** Lower down it would be in
+  the block, but V1 has to pass over the ERV ducts in the half bath, and may not come down again.
+- Outdoors: a clamp on the roof panel's edge, 3-1/4" from the edge to the pipe's centre for the metal
+  trim. Paint the PVC against the sun.
+
+**Instead: up through the overhang, W of the wall**
+
+| | Past the edge (drawn) | Hole in the overhang |
+|---|---|---|
+| Code | the rules do not name it; the City confirms | plainly "through the roof" |
+| Roof | not touched | a hole through panel and metal, a flashing boot, foam edges to seal |
+| A leak later | none possible at the roof | into the panel's core at the overhang; not into the house |
+| Wind | 2'-3" of pipe on a clamp | held and hidden by the panel; the boot sits in the roof's edge zone |
+| Who else agrees | the metal roofer, for the clamp | Innova and the metal roofer |
+
+The way through the house and the sleeve are the same for both. If the City insists on "through the
+roof", only the last 2 ft change.
 
 **What it changed elsewhere**
-- Wall E coves 11" tall instead of 9", for the vent under the duct (M-101, E-102).
-- Master bath sink drain 2" instead of 1-1/2"; its sleeve in the slab edge is larger (KO2).
+- Nothing for the vent in the closet or the wall E coves any more. The coves are 9" tall again (M-101,
+  E-102).
+- Half bath: the exhaust grille moved 1-1/2" E, clear of V1. Soffit and duct heights did not change.
+- Master bath sink drain 2" instead of 1-1/2"; its sleeve in the slab edge is larger (KO2). It joins
+  the toilet's 3" at 45 deg.
+- Shower arm, half bath toilet and washer drain each have their own wye; they met at one point before.
 - The shower's trap sits about 2" higher (A-501).
-- The wall holes after KO15 moved up one number (S-301, S-302).
+- Wall holes KO11 to KO16 are renumbered (S-301, S-302).
 
 **Who has to agree**
 - **The plumber and the City's plan reviewer:** 912 and 915. Two table values are from
@@ -740,6 +764,7 @@ plumbing holes, and there are no air admittance valves to keep reachable.
   combination drain (915.2.2; 2 used).
 - **No food waste disposer** in the kitchen sink: as I remember it, 915 does not allow one.
 - **If 915 is refused:** air admittance valves (918) go back at the two sinks. The rest stays.
+- **The City:** the outlet past the roof's edge. **The EOR:** its sleeve in the tie beam.
 - **The plumber:** the sink's trap and tee in the pedestal, and the sizes of the holes in the
   studs for V3.
 

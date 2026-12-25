@@ -90,7 +90,7 @@ def wall_holes(m: Model):
         if o.kind == 'penetration':
             a, b = m.op_s[o.id]
             what, ref = names[o.id]
-            out.append(dict(run=o.run, s=(a + b) / 2, z=m.pen_z(o), dia=b - a, what=what, ref=ref))
+            out.append(dict(run=o.run, s=(a + b) / 2, z=m.pen_z(o), dia=b - a, what=what, ref=ref, beam=o.z is not None))
     out.append(dict(run='E', s=gs.LS_RISER_S, z=gs.LS_SLEEVE_Z, dia=6.0,
                     what='three line sets', ref='M-102'))
     out.append(dict(run='W', s=gs.hb1_s(), z=18.0, dia=1.5, what='hose bibb HB-1', ref='P-101'))
@@ -287,7 +287,9 @@ def hole_status(m: Model, h):
     near = min(bars, key=lambda q: abs(q['s'] - h['s']))
     clr = abs(near['s'] - h['s']) - h['dia'] / 2 - 0.31
     _c, off = cell_at(h['s'])
-    if h['dia'] < 5.0 and abs(off) + h['dia'] / 2 <= CELL_HALF + 0.05:
+    if h.get('beam'):
+        t = 'in the tie beam'
+    elif h['dia'] < 5.0 and abs(off) + h['dia'] / 2 <= CELL_HALF + 0.05:
         t = 'inside one cell'
     elif h['dia'] >= 5.0 and abs(off) <= 1.5:
         t = 'centered on a cell'
@@ -757,7 +759,7 @@ def write_slab_steel(m: Model, doc, sheet_of):
     v.poly(ring, stroke='#1f6fd1', sw=1.4, extra='stroke-dasharray="5 3"')
     r = gs.dwv_routes(m)
     thin = 'stroke-opacity="0.55" stroke-linejoin="round"'
-    for pl in (r['main'][:-1], r['br']['kitchen'], r['br']['lav_mb'], r['br']['shower'], r['br']['wc_mb'],
+    for pl in (r['main'][:-1], r['br']['kitchen'], r['br']['lav_mb'], r['br']['shower'],
                r['br']['wc_hb']):
         v.pline(pl, stroke=gs.C_DWV, sw=1.3, extra=thin)
     ds, es = gs.data_service(m), gs.elec_service(m)
@@ -1766,12 +1768,13 @@ TO_SETTLE = {
         'RW1: 24" round form in a poured panel 3\'-4" x 2\'-0", cast with the tie beam that carries it '
         '(S-501). The bars at 2\'-4" and 5\'-0" run through it.',
         'Boxes marked "bar in this cell" (outside, by the entry door): surface boxes, or one cell over.',
-        'Boxes marked "on a web": 2" to 4" along the wall puts them on a cell.'],
+        'Boxes marked "on a web": 2" to 4" along the wall puts them on a cell.',
+        'Plumbing vent ({plumbing_vent}): a 3" sleeve cast in the tie beam, midway between its top and '
+        'bottom bars, no stirrup or anchor in it (P-102).'],
     'E': [
         'Line sets ({three_line_sets}): the sleeve is not sized; 6" is shown.',
         'ODU power ({ODU_power}): if the disconnects move into the gaps between units, '
         'these holes move too.',
         'ERV exhaust ({ERV_exhaust}): its sleeve ends 1" under the tie beam; not one course higher.',
-        'Plumbing vent ({plumbing_vent}): bottom 116" AFF or higher (P-102).',
         'KO1 to KO5 are in or under the slab edge: S-102.'],
 }

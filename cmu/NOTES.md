@@ -347,7 +347,8 @@ Updated 2026-12-25. Grouped by trade; each item names the sheet that carries it.
   confirm street pressure (PRV if > 80 psi). The S2 slab edge sleeve is drawn
   (S-101).
 - P-102: plumber and City to accept the wet vent (FBC-P 912) and the two sinks'
-  combination drain and vent (915); sewer size / tank
+  combination drain and vent (915), and the City the vent's end past the roof's W
+  edge; EOR to approve its 3" sleeve in the W tie beam; sewer size / tank
   inlet depth with the septic designer. The shower trap is off the slab
   edge; check its depth against the 45-degree bearing plane of the edge, 22"
   below FF (S-101, FBC-P 307.5).
@@ -386,7 +387,7 @@ Updated 2026-12-25. Grouped by trade; each item names the sheet that carries it.
 - Boxes in the block walls: how wire reaches them, and the ones that land on a web or in
   front of a bar (tables on S-301 and S-302). Decide before the slab pour.
 - The outdoor units' disconnects are drawn behind the units, out of reach: move them into
-  the gaps between units. Their wall holes move with them (KO15, KO16, KO18).
+  the gaps between units. Their wall holes move with them (KO16, KO17, KO19).
 - Outdoor emergency disconnect and surge protector (E-101, SERVICE).
 
 **Sheets still to come**

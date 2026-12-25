@@ -103,8 +103,9 @@ class Opening:
     # courses stop at the pier; lintels bear on its top.
     pier: tuple = (0.0, 0.0)
     # penetrations only: block course (1 = bottom) the round hole is centred
-    # in; None = the top course, under the tie beam
+    # in; None = the top course, under the tie beam.  z: its centre AFF where that is in the beam
     course: int | None = None
+    z: float | None = None
     # high window: RO height; the model sets head = top of the block under
     # the tie beam at this opening (the tie beam is its lintel) and
     # sill = head - high.  Above the plan cut: does not split the courses.
@@ -601,7 +602,9 @@ class Model:
         raise ValueError(f'opening {o.id}: bad ref {o.ref!r}')
 
     def pen_z(self, o):
-        """Centre height (AFF) of a penetration: mid-height of its course."""
+        """Centre height (AFF) of a penetration: mid-height of its course, or its own z."""
+        if o.z is not None:
+            return o.z
         if o.course is not None:
             return (o.course - 0.5) * 8.0
         s0, s1 = self.op_s[o.id]

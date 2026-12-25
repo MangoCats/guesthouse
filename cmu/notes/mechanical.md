@@ -108,9 +108,7 @@ crushed. The duct collars are 1-1/4" under the rails.
 |---|---|
 | Port ducts and the rail over them | 1/4" |
 | Exhaust out and the ceiling, at the SW rail | 1/2" |
-| Vent V1 and the closet ledger over it | 7/16" |
-| Bath exhaust and vent V1 | 5/16" |
-| Supply and vent V1 | 3/8" |
+| Office supply and vent V1, half bath soffit | 5/8" |
 | Bath exhaust and the top plates of P-CLO | 3/8" |
 
 **What it changed elsewhere**
@@ -119,7 +117,7 @@ crushed. The duct collars are 1-1/4" under the rails.
 - The outdoor air hole is 7'-0" up, on E (KO20). The exhaust hole is 6'-4" up, on S2 (KO21).
 - Receptacle 24 rose from 1'-6" to 5'-8" (E-101, S-302).
 - The office supply in P-HALL-E is 4", at 8'-8" (M-102). P-HB-E shows both 4" ducts (E-103).
-- Vent V3 drops to V1 behind the supply duct at the E corner (P-102; plumbing.md).
+- The plumbing vent left the closet and the wall E coves the same day (P-102; plumbing.md).
 
 **Sources** (read 2026-12-25): Panasonic's FV-11ES1 submittal sheet and installation manual
 (size, ports, straight duct, chains, hoods, boost switches, filters).
@@ -277,8 +275,7 @@ redrawn for the real unit".
 
 ## M-101 / E-102: bedroom E-wall cove
 *From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
-A larger cove, 10" deep x 11" tall (9" until 2026-12-25: the 2" plumbing vent now runs
-under the duct, P-102) with its top 1' below the ceiling, runs
+A larger cove, 10" deep x 9" tall, with its top 1' below the ceiling, runs
 along the bedroom E wall between the living and closet walls. It carries
 the 5" insulated ERV supply (S-2 in its front face) and a continuation of
 strip **e**, switched with e. See the E-102 cove details.

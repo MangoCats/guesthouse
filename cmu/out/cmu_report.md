@@ -63,7 +63,7 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 | SHWR-PIPE | NE |  | 4" | 4" | 3'-5 1/4" - 3'-9 1/4" |  |  | new | 4" sleeve for the 3" overhead shower pipe |
 | DRYER-VENT | W |  | 6" | 6" | 10'-5" - 10'-11" |  |  | new | centred behind the dryer; size TBD |
 | RANGE-VENT | W |  | 6" | 6" | 23'-3 9/16" - 23'-9 9/16" |  |  | new; behind the range (Dec 24) | 6" sleeve behind the range, 1" N of its centre, in block; 3'-0" clear of W3-K; size and hood TBD |
-| PLBG-VENT | E |  | 3 1/2" | 3 1/2" | 6'-2 1/4" - 6'-5 3/4" |  |  | new | 3-1/2" hole for the 2" plumbing vent (P-102) |
+| PLBG-VENT | W |  | 3 1/2" | 3 1/2" | 11'-10 3/4" - 12'-2 1/4" |  |  | new | 3" sleeve in the tie beam for the 2" plumbing vent (P-102) |
 
 "head" is the rough-opening head: lintel bearing height, plus the 2-1/2" lintel notch at doors.
 

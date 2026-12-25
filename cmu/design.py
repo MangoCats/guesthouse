@@ -384,12 +384,12 @@ OPENINGS = [
             course=15, note='6" sleeve behind the range, 1" N of its centre, in block; 3\'-0" '
                             'clear of W3-K; size and hood TBD',
             change='new; behind the range (Dec 24)'),
-    # the one plumbing vent outlet (owner, Dec 25: no vent through the roof): 2" pipe out of
-    # the living E-wall cove, in the course under the tie beam, on a cell.  FBC-P 903.1.4, 903.5:
-    # 10' or more above grade; 3' or more over the head of W2-BR, the one operable opening
-    # within 10'
-    Opening('PLBG-VENT', 'E', 'start', 76 - 1.75, 3.5, kind='penetration',
-            course=16, note='3-1/2" hole for the 2" plumbing vent (P-102)', change='new'),
+    # the one plumbing vent outlet (owner, Dec 25: no vent through the roof, and out on the W side):
+    # the 2" pipe leaves the laundry on the face of P-KIT-S, in a sleeve cast in the tie beam midway
+    # between its top and bottom bars (EOR), under the roof overhang, and turns up past the
+    # roof's W edge (gen_sheets.vent_routes)
+    Opening('PLBG-VENT', 'W', 'start', 144.5 - 1.75, 3.5, kind='penetration',
+            z=112.6, note='3" sleeve in the tie beam for the 2" plumbing vent (P-102)', change='new'),
 ]
 
 # --------------------------------------------------------------------------

@@ -276,6 +276,17 @@ def draw(m: Model, body_only=False):
     sh.line([(P_[0] + 20, P_[1] + 24), (P_[0] + 2, P_[1] + 2)], stroke='#b00',
             sw=0.5)
 
+    # the plumbing vent, past the W edge (P-102)
+    import gen_sheets as gs
+    *v_, _z = gs.vent_routes(m)['V1'][-1]
+    P_ = pl.P(v_)
+    sh.add(f'<circle cx="{P_[0]:.2f}" cy="{P_[1]:.2f}" r="{gs.VENT_OD["V1"] / 2 * K:.2f}" fill="#fff" '
+           'stroke="#000" stroke-width="0.9"/>')
+    T_ = pl.P((8.0, v_[1] + 8))
+    sh.line([(T_[0] - 2, T_[1] - 2), (P_[0] + 2, P_[1] - 1)], stroke='#333', sw=0.5)
+    sh.text(*T_, 'PLUMBING VENT past the edge, no hole', size=7, fill='#333')
+    sh.text(T_[0], T_[1] + 9, f'in the roof; open {gs.VENT_OVER:g}" over the seams (P-102)', size=7, fill='#333')
+
     if body_only:
         return sh.el
     # north arrow + scale bar
