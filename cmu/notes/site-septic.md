@@ -10,6 +10,7 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
 - As drawn now (2026-12-20 (22)): OSTDS zone, design by others
 - 2026-12-24: design in flux; high-capacity chambers likely; the cedar taped
 - Wet-season water table: preliminary estimate (2026-12-20, public data)
+- Bore hole water readings (2026-12-21 and 2026-12-22, owner's photos)
 - Alternative: ATU with a drip field (2026-12-20, preliminary)
 - Commonly available tank sizes
 - Setbacks (62-6.005, effective 6/8/2026)
@@ -125,6 +126,36 @@ table:
 - The permit value comes from the soil evaluator's borings at the drainfield
   site (redoximorphic features), and may fall anywhere in or outside this
   range.
+
+## Bore hole water readings (2026-12-21 and 2026-12-22, owner's photos)
+*From: owner, 2026-12-24*
+Field observation, not a soil evaluation. Water stood in a hand-dug hole. The
+owner gives the water surface as **42" below grade**.
+
+| Photo taken (camera clock, EST) | Tape at the ground surface, read from the photo | Photo |
+|---|---|---|
+| Mon 2026-12-21, 2:45 PM | about 42" | [borehole-2026-12-21-1445.jpg](photos/borehole-2026-12-21-1445.jpg) |
+| Tue 2026-12-22, 8:25 AM | about 43" | [borehole-2026-12-22-0825.jpg](photos/borehole-2026-12-22-0825.jpg) |
+
+- **Precision about +/- 1".** The rim is uneven and the tape leans. The 1"
+  difference is within that, so it does not show the water falling. The tape's
+  lower end is not legible; that it was at the water surface, not the bottom
+  of the hole, is taken from the owner's 42".
+- **Rain before the readings** (NOAA / CoCoRaHS): the nearest gauge, Fruit
+  Cove 1.9 N, about 2 miles away, had 4.24" in its 12-14 and 12-15 morning
+  reports, then about 0.06" from 12-16 through 12-22. So the readings follow
+  about 6 nearly dry days: not a peak after rain.
+- **Season:** Oct 1 to late December rain was about 2.6 to 2.9 times normal at
+  Jacksonville Intl, Craig and NAS Jacksonville. This was not a dry-season low.
+- **Not the wet-season high water table.** Do not design to 42"; the soil
+  evaluator's determination governs.
+- Not recorded: where the hole is, its depth, when it was dug, and the soil
+  colors by depth. Record them with any further readings.
+- Next: readings after the 2026-12-24 rain, from a fixed mark at grade, daily
+  until the level turns.
+- Photos are reduced copies with the original date and time kept in the file.
+  No GPS position was recorded. Originals: PXL_20261221_194539403.jpg and
+  PXL_20261222_132500708.jpg (names are in UTC).
 
 ## Alternative: ATU with a drip field (2026-12-20, preliminary)
 *From: Septic system (OSTDS), SW corner (C-101)*
