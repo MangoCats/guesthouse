@@ -1344,7 +1344,7 @@ def write_shower(m: Model, doc, sheet_of):
 # ==========================================================================
 # A-401 grab-bar blocking (enlarged baths)
 # ==========================================================================
-def elev_wall(det, ox, L, H, title, items, base_note=''):
+def elev_wall(det, ox, L, H, title, items, base_note='', marks=True):
     """Interior elevation of a wall L long x H high at x offset ox: items =
     [('block', x0, x1, z0, z1, label) | ('bar', x0, x1, z, label) |
      ('vbar', x, z0, z1, label) | ('fix', x0, x1, z0, z1, label)
@@ -1400,8 +1400,9 @@ def elev_wall(det, ox, L, H, title, items, base_note=''):
     det.text((ox, H + 6), title, 9, weight='bold')
     if base_note:
         det.text((ox, -9), base_note, 7.5, fill='#555')
-    # height marks
-    for z in (33, 36):
+    if not marks:
+        return
+    for z in (33, 36):                                   # height marks
         det.line([(ox + L + 1, z), (ox + L + 4, z)], stroke='#0b5d3b', sw=0.6)
     det.text((ox + L + 5, 34.5 - 1.3), '33"-36"', 8, fill='#0b5d3b')
 
@@ -1597,6 +1598,8 @@ def cove_det(m: Model):
               (a + lin, b - lin, f['z_hid'][1], f['z_cove'][0])):
         R(*q, fill=PLY, stroke=EDGE, sw=0.7)
     R(*f['s'], *f['z_hid'], fill='#fbf6ea', stroke='#a05a00', sw=1.4, extra=dash)
+    R(a + lin, b - lin, *d.COVE['back'][1:], fill='#f6d7a7', stroke='#b07800', sw=0.8)  # grab-bar blocking
+    R(ro + 4.5, a - 1.5, 29.375, 38.625, fill='#f6d7a7', stroke='#b07800', sw=0.8)
     # boxes and cables
     bw, bh = COVE_BOX
     for s, z, col, t_, w in ((COVE_LOW_S, COVE_LOW_Z, C_EL, '27', bw), (COVE_REC_S, COVE_DEV_Z, C_EL, '27', COVE_REC_W),
@@ -1644,7 +1647,10 @@ def cove_det(m: Model):
     q(P, t - P, z0 - 1.5, z0, WOOD)
     q(P, t - P, z1, z1 + 1.5, WOOD)
     q(P, t - P, z1 - lin, z1)
-    q(0, t - P - 1.5, f['z_hid'][1], f['z_cove'][0])                  # shelf, cord slot at its back
+    bk, bz0, bz1 = d.COVE['back']
+    q(t - P - bk, t - P, bz0, bz1, '#f6d7a7')                         # grab-bar blocking
+    q(0, t - P - bk - 1.5, f['z_hid'][1], f['z_cove'][0])             # shelf, cord slot in front of it
+    q(t - P - bk, t - P, f['z_hid'][1], f['z_cove'][0])
     q(0, P, f['z_hid'][0] + 0.125, f['z_hid'][1] - 0.125, '#d9b779')
     det.rect(ox + t - P - 2.4, COVE_DEV_Z - bh / 2, ox + t - P, COVE_DEV_Z + bh / 2, fill='#fff', stroke=C_EL, sw=1.2)
     det.dim((ox, H), (ox + t - P, H), (0, 2.0), fin(f['depth']))
@@ -1654,12 +1660,13 @@ def cove_det(m: Model):
             ((ox + t / 2, z1 + 0.75), 66.0, ['2x6 flat between the studs, top and', 'bottom. No stud is cut: bearing wall']),
             ((ox + t - P / 2, 57), 58.5, ['back: the half bath\'s 1/2" plywood']),
             ((ox + t / 2, z1 - lin / 2), 53.0, ['1/2" plywood lining, top and sides']),
-            ((ox + t - P - 0.8, f['z_cove'][0]), 46.5, ['cord slot, 1-1/2" x 6", at the back of', 'the 3/4" shelf']),
+            ((ox + t - P - bk - 0.75, f['z_cove'][0]), 46.5, ['cord slot, 1-1/2" x 6", in the 3/4" shelf,', 'just in front of the 2x10']),
             ((ox + P / 2, 37.8), 39.5, [f'removable panel, {fin(d.COVE["panel"])} high, flush: magnets',
                                       'or screws; two 1" holes for fingers', 'and air']),
-            ((ox + t - P - 1.2, COVE_DEV_Z), 30.0, ['27: 2-gang, two duplexes. J5 (data) in', 'its own box. Cords and power supplies',
-                                          'stay in this lined space, out of the wall']),
-            ((ox + P / 2, COVE_LOW_Z), 17.0, ['27 again, 16" AFF, for the room'])):
+            ((ox + t - P - 1.2, COVE_DEV_Z), 32.0, ['27: 2-gang, two duplexes, in a cutout of', 'the 2x10. J5 (data) in a surface box on',
+                                          'its face. Cords and power supplies stay', 'in this lined space, out of the wall']),
+            ((ox + t - P - bk / 2, bz0 + 0.8), 21.0, ['flat 2x10 stud to stud, tight to the', 'plywood: half bath grab bar (detail 7)']),
+            ((ox + P / 2, COVE_LOW_Z), 14.6, ['27 again, 16" AFF, for the room'])):
         det.leader(p_, (tx, z), lines[0])
         for i, t_ in enumerate(lines[1:]):
             det.text((tx + 0.5, z - 2.35 * (i + 1) - 0.6), t_, 8, fill='#333')
@@ -1673,8 +1680,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
     global MB_DOOR_FROM_S2, HB_SIDES
     d9 = next(o for o in door_openings(m) if o['mark'] == 'D9')
     MB_DOOR_FROM_S2 = d9['refs'][1] - d9['s'][1]        # to S2's finish face
-    hb_c = d.MB_Y + d.T6 / 2 + 18                  # half bath toilet centre (y)
-    HB_SIDES = (hb_c - (d.MB_Y + d.T6 / 2), (d.KIT_Y - d.T6 / 2) - hb_c)
+    HB_SIDES = (d.HB_TOILET_S, d.KIT_Y - d.MB_Y - d.T6 - d.HB_TOILET_S)     # to the S, N finish faces
     assert min(HB_SIDES) >= 15 and MB_DOOR_FROM_S2 > 36 + 2, (HB_SIDES, MB_DOOR_FROM_S2)
     sh = new_sheet(doc, fields('A-401', sheet_of, 'GRAB-BAR BLOCKING',
                                'Bath wall elevations; living wall cove',
@@ -1703,8 +1709,11 @@ def write_grab_bars(m: Model, doc, sheet_of):
             f'centreline; the barn door opening ends {fin(MB_DOOR_FROM_S2)} from S2.',
             'MB toilet bars: side 24", 12"-36" from S2 (detail 1; no 42" bar); rear on S2 '
             'optional (detail 3).',
-            f'Half bath toilet: {fin(HB_SIDES[0])} / {fin(HB_SIDES[1])} to the side '
-            'walls (15" min., FBC-P 405.3.1); 24" side bar (detail 5).',
+            f'Half bath toilet: centred, {fin(HB_SIDES[0])} to each side wall (15" min., FBC-P 405.3.1). '
+            f'Side bars: 24" on the S wall (detail 5), 18" on the N wall (detail 7), '
+            f'{fin(sum(HB_SIDES) - 6)} clear between them.',
+            'Half bath N wall: the living cove (detail 6) takes the stud bay behind the bar, so its '
+            'blocking is a 2x10 at the back of the cove\'s lined space. Bar screws 2" long at most.',
             f'Both toilets: Glacier Bay N2428E-17, {d.TOILET["w"]:g}" x {d.TOILET["d"]:g}" x '
             f'{d.TOILET["h"]:g}" high, rim {d.TOILET["rim_z"]:g}" + {d.TOILET["seat"]:g}" seat, '
             f'{d.TOILET["rough_in"]:g}" rough-in. In the PDF, click a toilet for its page.',
@@ -1765,18 +1774,32 @@ def write_grab_bars(m: Model, doc, sheet_of):
     ox4 = 0.0
     det2 = Det(24, Q=10)
     items = [('block', 0, Lh, 30, 40, ''), ('text', Lh / 2, 36.8, '2x10 @ 34"'),
-             ('bar', Lh - 30, Lh - 6, REAR_BAR_Z, '24" rear bar (future)'),
-             ('wc', Lh - 18, 'front', 'toilet')]
-    elev_wall(det2, ox4, Lh, H, '4  HB: E WALL (toilet rear)', items, 'S at right')
-    items = [('block', 0, 42, 30, 40, '2x10 @ 34"'), ('bar', 12, 36, 34.5, '24" side bar')]
-    elev_wall(det2, Lh + 40, 42, H, '5  HB: S WALL (N wall alike)', items, 'E 42"')
+             ('bar', Lh - d.HB_TOILET_S - 12, Lh - d.HB_TOILET_S + 12, REAR_BAR_Z, '24" rear bar (future)'),
+             ('wc', Lh - d.HB_TOILET_S, 'front', 'toilet')]
+    elev_wall(det2, ox4, Lh, H, '4  HB: E WALL', items, 'S at right')
+    Ls = 40.0                                    # of each side wall, from the E wall's finish
+    items = [('block', 0, Ls, 30, 40, '2x10 @ 34"'), ('bar', *d.HB_BAR_S, 34.5, '24" side bar')]
+    elev_wall(det2, Lh + 24, Ls, H, '5  HB: S WALL', items, 'E at left', marks=False)
+    # 7: N wall, E at right: D5, the cove behind (detail 6), the switches
+    f = cove_facts()
+    e_ = lambda s: (d.HB_E_X - d.T6 / 2) - (d.W_IN + s)        # P-KIT-S s -> from the E wall's finish
+    X = lambda e: Ls - e
+    (c0, c1), sw = (e_(s) for s in d.COVE['bay']), e_(d.HB_SWITCH_S)
+    items = [('open', 0, X(d.HB_DOOR_OFF), 0, 82.5, 'D5'),
+             ('block', X(d.HB_DOOR_OFF), X(c1), 30, 40, ''),     # door studs, then blocking
+             ('fix', X(c0), X(c1), *d.COVE['z'], ''), ('text', X((c0 + c1) / 2), 57.5, 'cove'),
+             ('text', X((c0 + c1) / 2), 53.5, 'behind'), ('text', X((c0 + c1) / 2), 49.5, '(6)'),
+             ('fix', X(sw) - 1.9, X(sw) + 1.9, 46.1, 49.9, ''),
+             ('bar', X(d.HB_BAR_N[1]), X(d.HB_BAR_N[0]), 34.5, '18" side bar')]
+    elev_wall(det2, Lh + 24 + Ls + 8, Ls, H, '7  HB: N WALL', items, 'E at right', marks=False)
     rr = fitz.Rect(dr.x0 + 20 * U, dr.y0 + 30 * U, dr.x1 - 20 * U, dr.y0 + dr.height * 0.48)
     place_det(sh, det, rr, 'MASTER BATH ELEVATIONS', '1:24 on ANSI C (1/2" = 1\'-0")', align='top')
-    rr = fitz.Rect(dr.x0 + 20 * U, dr.y0 + dr.height * 0.55, dr.x1 - 20 * U, dr.y1 - 20 * U)
+    rr = fitz.Rect(dr.x0 - 6 * U, dr.y0 + dr.height * 0.55, dr.x1 - 20 * U, dr.y1 - 20 * U)
     hb_r = place_det(sh, det2, rr, 'HALF BATH ELEVATIONS', '1:24 on ANSI C (1/2" = 1\'-0")', align='top',
-                     halign='left')
-    place_det(sh, cove_det(m), fitz.Rect(hb_r.x1 + 24 * U, dr.y0 + dr.height * 0.50, dr.x1 - 8 * U, dr.y1 - 6 * U),
-              '6  LIVING: COVE IN THE HALF BATH WALL', '1:12 on ANSI C (1" = 1\'-0")', align='top')
+                     halign='left', title_x=dr.x0 + 8 * U)
+    place_det(sh, cove_det(m), fitz.Rect(hb_r.x1 - 6 * U, dr.y0 + dr.height * 0.50, dr.x1 - 8 * U, dr.y1 - 6 * U),
+              '6  LIVING: COVE IN THE HALF BATH WALL', '1:12 on ANSI C (1" = 1\'-0")', align='top',
+              halign='left')
     overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.34, dr.y0 + dr.height * 0.385,
                                     dr.x1 - 10 * U, dr.y0 + dr.height * 0.50), cols=2)
     return sh
@@ -1912,7 +1935,7 @@ def plumb_points(m: Model):
         kdrop=(12.0, d.KIT_REF_S + d.WH_DUCT['slot'][0] / 2 + 3.5),
         sink=(16.0, d.KIT_SINK_S - 22.5 + 1.5 + 9.0), dw=(16.0, d.KIT_DW_S),
         ref=(16.0, d.KIT_REF_S),
-        laundry=(hx, 128.0), wc_hb=(ex - d.T6 / 2 - 4, d.MB_Y + d.T6 / 2 + 18 + 6),
+        laundry=(hx, 128.0), wc_hb=(ex - d.T6 / 2 - 4, d.MB_Y + d.T6 / 2 + 24),
         shower=add(add(corner, d._L2U, shower_valve()[0]), MB_NB, d.T6 / 2 - 0.5),
         hand=add(add(corner, d._L2U, shower_valve()[0] + HAND_S), MB_NB, d.T6 / 2 - 0.5),
         xstop=add(add(corner, d._L2U, sum(XS_ACCESS[:2]) / 2), MB_NB, -d.T6 / 2),

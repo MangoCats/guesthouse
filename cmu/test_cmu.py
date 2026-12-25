@@ -1719,8 +1719,9 @@ def test_dec19_mep_and_shower_geometry():
     ODU-1 sits 6" from W2-BR's NW jamb with the others NW along E, 12" apart;
     six kitchen counter receptacles on three circuits, two each, neighbours
     different; every smoke alarm wall-mounted >= 36" from a mini-split head;
-    the half bath toilet keeps 15" to each side wall."""
+    the half bath toilet keeps 17" to each side wall."""
     import gen_sheets as gs
+    import gen_furnish as gf
     m = Model(design)
     f = gs.shower_facts(m)
     assert abs(f['gap']) < 1e-6
@@ -1735,9 +1736,9 @@ def test_dec19_mep_and_shower_geometry():
     for spec, _t in gs.MEP_ALARMS:
         p, _n = gs.where(m, spec)
         assert min(math.dist(p, h) for h in heads) >= 36
-    hb = design.MB_Y + design.T6 / 2 + 18
-    assert hb - (design.MB_Y + design.T6 / 2) >= 15
-    assert (design.KIT_Y - design.T6 / 2) - hb >= 15
+    hb, wc = gf.part_by_id('P-HB-E'), next(fx for fx in design.FIXTURES if fx['kind'] == 'toilet')
+    assert wc['at'][:3] == ('part', 'P-HB-E', design.HB_TOILET_S)
+    assert design.HB_TOILET_S == math.dist(*hb.pts) - design.HB_TOILET_S == 17         # centred (owner)
     assert max(gs.ls_lengths(m).values()) < 65
 
 
@@ -2539,7 +2540,7 @@ def test_x4_half_bath_circle():
     pg = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))[-1]
     txt = ' '.join(pg.get_text().replace('\xa0', ' ').replace('\xad', '-').split())
     assert '3\'-0" circle' in txt and '5\'-0" turning circle' in txt
-    assert '2-7/8" clear of each' in txt and '1-7/8" inside the D5 doorway' in txt
+    assert '2-7/8" clear of each' in txt and '1-3/8" inside the D5 doorway' in txt
 
 
 def test_x4_door_and_kitchen_circles():
@@ -3566,6 +3567,28 @@ def test_living_cove():
            for n in ('A-401', 'A-104', 'E-101', 'E-103')}
     assert 'COVE IN THE HALF BATH WALL' in txt['A-401'] and 'removable panel, 10" high' in txt['A-401']
     assert 'A-401' in txt['A-104'] and '27 +16", +35" 2G' in txt['E-101'] and 'J5: living cove' in txt['E-103']
+
+
+def test_half_bath_grab_bars():
+    """A-401: 28" clear between the side bars; the N one's flanges clear D5's casing and the
+    boxes in the living cove, with the cove's 2x10 or the door's studs behind them."""
+    import fitz
+    import gen_sheets as gs
+    c, (bk, z0, z1) = design.COVE, design.COVE['back']
+    e = lambda s: (design.HB_E_X - design.T6 / 2) - (design.W_IN + s)      # from the E wall's finish
+    n0, n1 = design.HB_BAR_N
+    assert 2 * design.HB_TOILET_S - 6 == 28 and n1 - n0 == 18
+    assert n1 + 1.5 <= design.HB_DOOR_OFF - 2 and design.HB_BAR_S == (12, 36)
+    j5 = e(gs.DATA_J5_S)                                    # a surface box on the 2x10
+    rec = e(gs.COVE_REC_S)                                  # in a cutout of it
+    assert e(c['bay'][1]) < n0 - 1.5 and n0 + 1.5 < rec - gs.COVE_REC_W / 2 and j5 < n0
+    assert z1 - z0 == 9.25 and z0 >= c['z'][0] and z1 <= c['z'][0] + c['panel']
+    assert z0 < 34.5 - 1.5 and 34.5 + 1.5 < z1 and gs.cove_facts()['depth_hid'] - bk == 4
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
+    pg = doc[[no for no, _ in gs.SHEETS].index('A-401')]
+    txt = ' '.join(pg.get_text().replace('\xa0', ' ').replace('\xad', '-').split())
+    assert '7 HB: N WALL' in txt and 'N wall alike' not in txt and '18" side bar' in txt
+    assert '1\'-5" to each side wall' in txt and '2\'-4" clear between' in txt
 
 
 def test_dimension_marks_turn_with_the_line():

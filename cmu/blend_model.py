@@ -718,6 +718,8 @@ def partitions(sc, open_deg):
             sc.add('Cove panel, removable', P_, 'plywood', box(
                 b, f['s'][0] + 0.125, f['s'][1] - 0.125, -h, ply - h,
                 f['z_hid'][0] + 0.125, f['z_hid'][1] - 0.125))
+            bk, z0, z1 = design.COVE['back']
+            sc.add('Cove 2x10, grab-bar blocking', P_, 'stud', box(b, *f['s'], h - ply - bk, h - ply, z0, z1))
         for nm, mat, n0, n1 in (('studs', 'stud', ply - h, h - ply), ('plywood L', 'plywood', -h, ply - h),
                                 ('plywood R', 'plywood', h - ply, h)):
             me = Mesh()

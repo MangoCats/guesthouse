@@ -555,7 +555,9 @@ BEARING_FTG_W, BEARING_FTG_D = 16.0, 12.0
 _RO_E = HB_DOOR[1] + DOOR_RO_EXTRA / 2
 _COVE_C = (_RO_E + KIT_E - W_IN) / 2
 COVE = dict(part='P-KIT-S', bay=(_COVE_C - 7.25, _COVE_C + 7.25), z=(30.0, 64.5),
-            panel=10.0, shelf=0.75, lining=0.5)
+            panel=10.0, shelf=0.75, lining=0.5,
+            back=(1.5, 30.375, 39.625))        # flat 2x10 at the back of the lined space (thick, z0, z1):
+                                               # blocking for the half bath's N grab bar (HB_BAR_N)
 HB_SWITCH_S = _RO_E + 7.0      # half bath $i $m: 2-gang box between the king stud and the cove's stud
 
 # TEMPORARY marks on the rooms view: circles of diameter d tangent to the
@@ -680,6 +682,12 @@ MB_TOILET_S = 188.0 + BR_W_SHIFT      # follows the bath / closet leg (Dec 20)
 # barn door opening's N jamb (Dec 19; was 3" short of it)
 SHOWER_END = (MB_CORNER[0] + _L2U[0] * MB_DOOR[0] + _L2U[1] * T6 / 2,
               MB_CORNER[1] + _L2U[1] * MB_DOOR[0] - _L2U[0] * T6 / 2)
+# half bath toilet (Dec 25, owner): centred between the side walls, 17" to each finish face
+# (1" S of where it was).  s along P-HB-E from its S end.
+HB_TOILET_S = (KIT_Y - MB_Y - T6) / 2
+# its future side bars, flange centres from the E wall's finish: 24" on the S wall; 18" on the
+# N wall, where the D5 casing (3" at most) starts at HB_DOOR_OFF - 2"
+HB_BAR_S, HB_BAR_N = (12.0, 36.0), (8.0, 26.0)
 TOILET_GAP = 1.0        # both toilets: back of tank to the finish face (12" rough-in)
 # Refrigerator (Dec 24, owner): LG LRDCS2603S, from LG's builder sheet (10/23):
 # 32-3/4" wide; case 29" deep, 33" with the door, 34-7/8" with the handle;
@@ -904,7 +912,7 @@ FIXTURES = [
     # half bath
     dict(HB_SINK, at=('part', 'P-HALL-E',
                       HB_DRAIN_S - HB_SINK['drain'][0] + HB_SINK['w'] / 2, 'R')),
-    dict(TOILET, at=('part', 'P-HB-E', 18, 'L', TOILET_GAP)),
+    dict(TOILET, at=('part', 'P-HB-E', HB_TOILET_S, 'L', TOILET_GAP)),
     # master bath: curbless shower in the north end (edge line from the NE
     # face to the bath / bedroom wall), pedestal sink on BD's N pier,
     # toilet on S2: centre 18" from the bath face of the bath / closet wall

@@ -321,3 +321,4 @@ Design notes and reasoning: [NOTES.md](NOTES.md) and the topic files in [notes/]
 | (2026-12-25, 129) Electric feeder kept off the bearing footing | **applied** — `SVC_OFF` 14" to 24": 16" clear, under the footing once, square, at the panel; E-101, S-102 |
 | (2026-12-25, 130) Shower trap pit off the slab edge | **applied** — `SHOWER_OUTLET_IN` 12-3/4" to 14-3/4"; A-501, P-102, S-101, S-102 |
 | (2026-12-25, 131) Notch beam seat over W3-MB: ask the EOR | **applied** — S-001 question 14, S-502 detail 5 |
+| (2026-12-25, 132) Half bath toilet centered; N wall grab bar and its blocking corrected | **applied** — `HB_TOILET_S` 17" to each side wall (1" S); A-401 detail 7: N wall, 18" bar (`HB_BAR_N`) clear of D5; flat 2x10 at the back of the cove's lined space (`COVE['back']`), detail 6: 27 in a cutout, J5 on its face, cord slot moved forward |

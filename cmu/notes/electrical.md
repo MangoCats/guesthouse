@@ -576,6 +576,9 @@ corner (stud faces 11-1/8" and 25-5/8" from the opening). No stud of the bearing
   23-1/4", 6" deep. The back is the half bath's plywood; sound there is not a concern (owner).
 - **In the hidden space, 35" AFF:** receptacle 27 as a 2-gang (two duplexes, owner) on the
   door side, J5 in its own box on the corner side. Cords go up through a slot in the shelf.
+  Since (132) a flat 2x10 for the half bath's grab bar is at the back of this space: 27 sits in
+  a cutout of it, J5 in a surface box on its face, and the slot is just in front of it. The
+  space is 4" deep there (was 5-1/2").
 - **Ordinary receptacle 27, 16" AFF,** under the cove on the door-side stud. It is the one that
   counts for the spacing rule on this wall.
 - **Cables** enter through the corner-side stud: 27 at 24" AFF, J5's at 35". The roof tie-down
