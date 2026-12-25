@@ -137,6 +137,14 @@ owner gives the water surface as **42" below grade**.
 | Mon 2026-12-21, 2:45 PM | about 42" | [borehole-2026-12-21-1445.jpg](photos/borehole-2026-12-21-1445.jpg) |
 | Tue 2026-12-22, 8:25 AM | about 43" | [borehole-2026-12-22-0825.jpg](photos/borehole-2026-12-22-0825.jpg) |
 
+- **Location (owner, approximate, not surveyed):** about 12' from the property
+  corner, on the line that splits the corner angle about equally. Taken as the
+  SW corner (216.73' S line / 275.08' W line, 77 degrees on the survey): about
+  7-1/2' inside each line. That is **inside the OSTDS zone**, about 2-1/2' in
+  from its two property-line edges.
+- **Water elevation about 20.4 ft NAVD88**, approximate: ground about 23.9 ft
+  there (USGS 3DEP 1 m lidar, placed by the county parcel lines, which differ
+  from the survey) less 42".
 - **Precision about +/- 1".** The rim is uneven and the tape leans. The 1"
   difference is within that, so it does not show the water falling. The tape's
   lower end is not legible; that it was at the water surface, not the bottom
@@ -149,8 +157,8 @@ owner gives the water surface as **42" below grade**.
   Jacksonville Intl, Craig and NAS Jacksonville. This was not a dry-season low.
 - **Not the wet-season high water table.** Do not design to 42"; the soil
   evaluator's determination governs.
-- Not recorded: where the hole is, its depth, when it was dug, and the soil
-  colors by depth. Record them with any further readings.
+- Not recorded: the hole's depth, when it was dug, and the soil colors by
+  depth. Record them with any further readings.
 - Next: readings after the 2026-12-24 rain, from a fixed mark at grade, daily
   until the level turns.
 - Photos are reduced copies with the original date and time kept in the file.
