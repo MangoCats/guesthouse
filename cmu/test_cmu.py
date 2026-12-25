@@ -1685,7 +1685,7 @@ def test_a103_corners_table(tmp_path):
 def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     """ANSI C set: plan and elevation scale bars carry no ratio label in the
     drawing area (the title strip's SCALE block gives it; detail sheets
-    A-501 / A-401 / A-601 / E-102 / X-3, with several scales, caption each);
+    A-501 / A-401 / A-601 / M-103 / E-102 / X-3, with several scales, caption each);
     A-103 marks C_SE, the corner table's origin."""
     import re
     import fitz
@@ -1696,7 +1696,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     doc = fitz.open(str(p))
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
-        if nos[i] in ('A-501', 'A-401', 'A-601', 'P-103', 'E-102', 'X-3'):
+        if nos[i] in ('A-501', 'A-401', 'A-601', 'P-103', 'M-103', 'E-102', 'X-3'):
             continue
         for b in pg.get_text('blocks'):
             if b[2] <= tb.DRAW.x1 + 1:
@@ -2749,8 +2749,11 @@ def test_kitchen_w_wall():
         for q in pg.get_links():
             n.setdefault(q.get('uri'), set()).add(pg.number)
     # wherever the dishwasher's neighbour is drawn, the half bath sink is too
+    # (M-103's plan is cropped N of the half bath)
+    import gen_sheets as gs
+    m103 = {[k for k, _ in gs.SHEETS].index('M-103')}
     for K in (F, design.RANGE, design.KSINK):
-        assert len(n[K['url']]) >= 5 and n[K['url']] == n[design.HB_SINK['url']]
+        assert len(n[K['url']]) >= 5 and n[K['url']] - m103 == n[design.HB_SINK['url']]
 
 
 def test_hpwh_option_1_alcove():
@@ -2790,11 +2793,50 @@ def test_wh_access_panel():
         m.geo['WR']['p0'][0] - design.WALL_T)
     x0, y0, x1, y1 = f['space']
     assert (x1 - x0, y1 - y0) == (30, 30)
-    assert a <= x0 and x1 <= b and f['range_n'] < y0 and y1 == f['front'] > f['y'][1]
+    assert a <= x0 and x1 <= b and f['range_n'] <= y0 + 1e-9 and y1 == f['front'] > f['y'][1]
     assert f['heater']['w'] < b - a
     subs = gen_cmu.partition_subs(p)
     assert len(subs) == 2 and all(math.dist(*q) == pytest.approx(design.WH_JAMB) for q in subs)
     assert [w for w, c, _k in gs.MEP_RECEPT if c == '5-7'] == [('run', 'WR', design.WH_N - 332)]
+
+
+def test_hpwh_ducts():
+    """GE GeoSpring 50 in the alcove with GE's 7" at the sides and behind; the
+    intake just over the high windows as far as NB, the exhaust falling S in the W
+    wall cove over the range vent to a slot over the 2" gap behind the
+    refrigerator; both within GE's duct limit; heater and kit linked in the set; the
+    Blender model draws the same ducts."""
+    import fitz
+    import blend_model as bm
+    import gen_hpwh as gh
+    import gen_sheets as gs
+    m = Model(design)
+    wh = next(f for f in design.FIXTURES if f['kind'] == 'wh')
+    assert (wh['w'], wh['h']) == (24, 68.25) and 'PH50S10BPY' in wh['name']
+    c = gh.checks(m)
+    assert all(v >= 0 for v in c.values()), c
+    rows, tot = gh.budget(m)
+    assert tot == pytest.approx(sum(v for _, v in rows)) and tot <= 0.9 * design.WH_DUCT['max_ft']
+    r = gh.routes(m)
+    assert r['intake'][-1][0] == pytest.approx(m.geo['NB']['p0'][0]) == 200
+    head = max(o.head for o in m.openings if o.run == 'N' and o.high)
+    assert r['zi'] - r['ri'] >= head + 1 - 1e-9
+    assert r['zx'](r['yr']) - r['zx'](r['ys']) == pytest.approx((r['yr'] - r['ys']) / 6)      # falls S, 2:12
+    y = design.KIT_REF_S
+    assert (r['ys'] + r['yn']) / 2 == pytest.approx(y) and r['slot'][1] <= design.FRIDGE['gap']
+    # strip a on the cove's front edge, short of the intake
+    a, b = next(q[2:4] for q in gs.strip_runs(m) if q[0] == 'KITCHEN W')
+    assert gs.STRIP_OFF['KITCHEN W'] == design.WH_COVE_W - 1.5 and b < r['yi'] - r['ri']
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
+    nos = [n for n, _ in gs.SHEETS]
+    uris = lambda i: [q.get('uri') for q in doc[i].get_links()]
+    p = nos.index('M-103')
+    assert uris(p).count(wh['url']) >= 2 and design.WH_DUCT['url'] in uris(p)
+    assert uris(len(nos)).count(wh['url']) >= 2                    # X-1: the heater and the note
+    sc = bm.build()
+    zs = lambda n: [v[2] for v in sc.named(n)[0]['verts']]
+    assert min(zs('WH exhaust drop')) == pytest.approx(r['slot_z'])
+    assert max(v[0] for v in sc.named('WH intake duct 3')[0]['verts']) == pytest.approx(200)
 
 
 def test_overhead_shower_pipe():

@@ -439,6 +439,7 @@ SHEETS = [                                            # (no, title) in set order
     ('P-103', 'Plumbing: shower piping elevations, outdoor shower shutoffs'),
     ('M-101', 'Mechanical: ERV ducting'),
     ('M-102', 'Mechanical: mini-splits, line sets, P-HALL-E stud bays'),
+    ('M-103', 'Mechanical: heat pump water heater, intake + exhaust ducts'),
     ('E-101', 'Electrical: panel, receptacles, GFCI / AFCI'),
     ('E-102', 'Electrical: lighting, LED cove strips, switching'),
     ('E-103', 'Electrical: smoke / CO alarms, data'),
@@ -538,7 +539,7 @@ def write_cover(m: Model, doc, sheet_of):
         assert not rest, rest
         ybot = max(ybot, o['y'])
     # sheet index under the text columns, left; key plan right
-    yi = ybot + 5 * U
+    yi = ybot + 3 * U
     rows = [(n, t, str(i + 1)) for i, (n, t) in enumerate(SHEETS)]
     rows += [(n, t, 'ref.') for n, t in SUPPLEMENTS]     # unnumbered, for reference
     wi, hi = table_block(pen, x0, yi, 'SHEET INDEX', ('SHEET', 'TITLE', 'NO.'), rows, size=8)
@@ -818,7 +819,7 @@ def wh_panel_det(m: Model):
     det.text(((a + b) / 2, 34), 'clear opening', 8, anchor='middle', fill='#0b5d3b')
     det.dim((X0, 0), (X0, H), (-11, 0), fmt_fi(H))
     for p, z, lines in (
-            ((X1 - 3, 92), 95, ['pipes (P-101) cross the wall above', 'the header only']),
+            ((X1 - 3, 92), 95, ['pipes (P-101) and ducts (M-103)', 'cross the wall above the header only']),
             ((30, H + 0.75), 81, ['2x6 header, flat, on the jambs']),
             ((X1 - e, 66), 69, ['1/2" plywood panel (dashed), kitchen', 'side only: one piece, screwed to the',
                                 'jambs + header, not glued or caulked;', '1x4 stiffeners on its back']),
@@ -855,7 +856,7 @@ def wh_panel_det(m: Model):
     det.text(((sx0 + sx1) / 2, Y(sy0 + 4.2)), 'working space', 8, anchor='middle', fill='#2e7d32')
     det.dim((X0, Y(r1)), (X0, Y(f['front'])), (-11, 0), fin(f['front'] - r1))
     for p, z, lines in (
-            ((f['cx'] + 6, Y(f['front'] + 1.8)), Y(350), ['heater: controls face the kitchen;', 'choose 22" dia. or less, or re-check']),
+            ((f['cx'] + 6, Y(f['front'] + 1.8)), Y(350), ['heater: GE GeoSpring 50; controls', 'face the kitchen; ducts: M-103']),
             ((X1, Y(332)), Y(338), ['disconnect flush in the block (E-101)']),
             ((X1 - 6, Y(w0 + 0.25)), Y(327), ['panel, off for service; heater side of', 'the opening has no skin']),
             ((sx1, Y(311)), Y(314), ['level floor, 30" deep from the', "heater's front; the SS table stands", 'here (not fixed) and is lifted out',
@@ -1660,7 +1661,7 @@ def plumb_points(m: Model):
     s_j = ((d._L2B[0] - g2['p0'][0]) * g2['u'][0] + (d._L2B[1] - g2['p0'][1]) * g2['u'][1])
     riser = add(d._L2B, d._L2U, d.DT - 4.0)        # 4" in from the S2 block face
     pts = dict(
-        wh=(24.0, 344.0), wh_in=(16.0, 336.0), shutoff=riser,
+        wh=d.WH_AT, wh_in=(d.WH_AT[0] - 8.0, d.WH_AT[1] - 8.0), shutoff=riser,
         svc=m.pt('S2', s_j, -env - 14), svc_j=m.pt('S2', s_j, 0.0),
         # Dec 20 (2): one H + C drop just S of W3-K; flex along the wall to the
         # sink (bowl centre), DW (H) and ice maker (C)
@@ -1681,7 +1682,7 @@ def plumb_points(m: Model):
     xc = xk + kw.t / 2 + PIPE_COVE                     # kitchen W cove, off the furring
     yc = yk + kit.t / 2 + PIPE_COVE                    # kitchen cove, off P-KIT-S
     pts.update(xc=xc, yc=yc, yv=yv)
-    trunk = [(24.0, 333.0), (24.0, wh_w.pts[0][1]), (xk, wh_w.pts[0][1] - 2), (xk, yv),
+    trunk = [(d.WH_AT[0], d.WH_AT[1] - d.WH['d'] / 2 + 1.0), (d.WH_AT[0], wh_w.pts[0][1]), (xk, wh_w.pts[0][1] - 2), (xk, yv),
              (xc, yv), (xc, yc), (ex, yc), (ex, yk), (ex, my), corner, turn, lav_q, lav_mb]
     return pts, trunk, 11, (4, 6)
 
@@ -1863,7 +1864,7 @@ def write_plumbing(m: Model, doc, sheet_of):
             'Service: under the S2 footing, up the closet / bath wall\'s last stud bay; '
             'main shutoff (+ PRV if > 80 psi) at a closet panel.',
             'H, R and C run HIGH: in the LED cove boxes (E-102) on the '
-            'kitchen W wall (over the range vent) and along P-KIT-S (over the doors); '
+            'kitchen W wall (on the duct cove, M-103) and along P-KIT-S (over the doors); '
             'elsewhere in the frame walls: P-WH, P-HB-E, '
             'P-MB-N (cold over the barn door). One-bay drops; one '
             'kitchen H + C drop S of W3-K.',
@@ -3654,7 +3655,7 @@ def strip_runs(m: Model):
     follows the 2:12 ceiling, STRIP_DROP below it."""
     W = m.geo['W']
     s_n = d.KIT_Y + d.T6 / 2 - W['p0'][1]                    # kitchen face of P-KIT-S
-    s_wh = d.N_IN - d.INT_SKIM - W['p0'][1]
+    s_wh = d.N_IN - d.INT_SKIM - W['p0'][1] - 12.0           # short of the intake duct (M-103)
     zw = lambda s: m.tie_top(m.pt('W', s, m.t_in)) - STRIP_DROP
     # kitchen W: unbroken, 1'-0" over the range vent sleeve (Dec 24)
     runs = [('KITCHEN W', 'W', s_n, s_wh, zw)]
@@ -3728,7 +3729,7 @@ STRIP_SIDE = {'KITCHEN S': 'L', 'LIVING LV': 'L', 'CLOSET': 'L'}
 STRIP_SWITCH = {'KITCHEN W': 'a', 'KITCHEN S': 'a', 'LIVING E': 'b', 'LIVING LV': 'b',
                 'BEDROOM': 'e', 'BEDROOM E': 'e', 'HALF BATH': 'm', 'CLOSET': 'l'}
 # strips at the coves' front edges; the closet strip under its ledge
-STRIP_OFF = {'BEDROOM E': ERV_COVE_D - 1.5, 'LIVING E': ERV_COVE_D - 1.5,
+STRIP_OFF = {'KITCHEN W': d.WH_COVE_W - 1.5, 'BEDROOM E': ERV_COVE_D - 1.5, 'LIVING E': ERV_COVE_D - 1.5,
              'CLOSET': CLO_STRIP_OFF}
 STRIP_BELOW = {'CLOSET': CLO_LEDGE_T}          # below the ceiling (else STRIP_DROP)
 # square corners where one switch's strips turn: ((name, end), (name, end)),
@@ -3841,7 +3842,7 @@ def write_lighting(m: Model, doc, sheet_of):
         q = {'KITCHEN W': (64, 200), 'KITCHEN S': (150, 190), 'LIVING E': (300, 300),
              'LIVING LV': (262, 232), 'BEDROOM': (318, 186), 'BEDROOM E': (470, 150),
              'HALF BATH': (168, 66), 'CLOSET': (418, 22)}[name]
-        txt = {'KITCHEN W': 'a: up-light strip, 1\'-0"\nbelow the ceiling',
+        txt = {'KITCHEN W': 'a: up-light strip on the front\nedge of the duct cove (M-103)',
                'KITCHEN S': 'a: strip continues along\nP-KIT-S (switched with a)',
                'LIVING E': 'b: up-light strip on the\nliving E-wall cove (SA in it)',
                'LIVING LV': 'b: continues along P-LV-BR\n(cove box: line sets, M-102)',
@@ -3876,7 +3877,8 @@ def write_lighting(m: Model, doc, sheet_of):
             'face of P-KIT-S (J2-J3 cable, E-103). All up-facing (except l), 1\'-0" '
             f'below the ceiling, following the 2:12 roof, in an aluminum channel on a '
             f'{fin(LEDGE)} ledge or a cove box.',
-            'The kitchen strip passes over the range vent. The living cove box on '
+            'The kitchen strip sits on the front edge of the water heater exhaust cove '
+            f'({fin(d.WH_COVE_W)} x {fin(d.WH_COVE_H)}, M-103), over the range vent; water lines behind it. The living cove box on '
             'P-LV-BR and the kitchen cove on P-KIT-S (W to P-HALL-E) house the line '
             'sets (M-102); the kitchen W and P-KIT-S coves also carry the water lines '
             '(P-101). Strips cross over the door heads.',

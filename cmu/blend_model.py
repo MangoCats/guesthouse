@@ -17,6 +17,7 @@ import re
 import design
 import gen_cmu
 import gen_furnish as gf
+import gen_hpwh
 import gen_notch
 import gen_roof
 import gen_sheets as gs
@@ -853,7 +854,7 @@ def fixture_solids(fx):
         return [('fabric', gf.rrect(-hw * 0.7, 5, hw * 0.7, d - 1, 4), 16, 19), c('dark', 0, d / 2 + 2, 1.2, 2, 16),
                 ('fabric', gf.rrect(-hw * 0.8, 2, hw * 0.8, 5, 1.4), 20, 38), c('dark', 0, d / 2 + 2, 10, 0, 2)]
     if k == 'wh':
-        return [c('white', 0, d / 2, hw, 0, 60)]
+        return [c('white', 0, d / 2, hw, 0, fx['shroud_z']), c('dark', 0, d / 2, hw, fx['shroud_z'], fx['h'])]
     if k == 'ms':
         return [b('white', -hw, 0, hw, d, ASSUMED['head_z'], ASSUMED['head_z'] + ASSUMED['head_h'])]
     return None
@@ -900,7 +901,54 @@ def fixtures(sc):
                    product=fx.get('name') or fx.get('label') or k)
 
 
+def hpwh_ducts(sc):
+    """The water heater's ducts and the cove casing (gen_hpwh.routes, M-103)."""
+    r, q = gen_hpwh.routes(sc.m), design.WH_DUCT
+    note = 'M-103; hood and outlet heights scaled from the maker\'s drawings'
+    rect = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    a, b, c, e = r['intake']
+    ri, cx = r['ri'], r['cx']
+    lap = lambda p, t, k: tuple(v + (w - v) * k / math.dist(p, t) for v, w in zip(p, t))
+    sc.add('WH intake hood', Q, 'steel', tube((cx, a[1], design.WH['h']), (cx, a[1], a[2]), 9.0), smooth=True, note=note)
+    for i, (p, t) in enumerate(((a, b), (b, c), (c, e)), 1):
+        p0 = lap(p, t, -ri) if i > 1 else p
+        t0 = lap(t, p, -ri) if i < 3 else t
+        sc.add(f'WH intake duct {i}', Q, 'steel', tube(p0, t0, ri, 32), smooth=True, dia_in=q['dia'], note=note)
+    ins, zx = r['ins'], r['zx']
+    yb = r['yr'] + r['rd'] / 2 + ins                          # back of the riser's wrap
+    hw, hh = r['w'] / 2 + ins, r['h'] / 2 + ins
+    sc.add('WH exhaust boot', Q, 'steel', tube((cx, r['back'], q['outlet_z']), (cx, r['yr'], q['outlet_z']), 5.0, 32), note=note)
+    top = lambda p: zx(p[1]) + hh
+    sc.add('WH exhaust riser', Q, 'foam', prism(rect(cx - r['rw'] / 2 - ins, yb - r['rd'] - 2 * ins, cx + r['rw'] / 2 + ins, yb),
+                                               q['outlet_z'] - 6.0, top), size='16 x 5-1/2 + 1 in. wrap', note=note)
+    sc.add('WH exhaust duct', Q, 'foam', prism(rect(r['w_face'], r['ys'], r['w_face'] + 2 * hw, yb),
+                                              lambda p: zx(p[1]) - hh, top), size='12 x 8 + 1 in. wrap', note=note)
+    # drop: tapers to the slot at the wall
+    y0, y1, x0 = r['ys'], r['yn'], r['w_face']
+    zb = lambda y: r['cove_bot'](y)
+    me = Mesh()
+    s, zs = r['slot'][1] + ins, r['slot_z']
+    lo = [(x0, y0, zs), (x0 + s, y0, zs), (x0 + s, y1, zs), (x0, y1, zs)]
+    hi = [(x0, y0, zb(y0)), (x0 + 2 * hw, y0, zb(y0)), (x0 + 2 * hw, y1, zb(y1)), (x0, y1, zb(y1))]
+    me.face(lo[::-1])
+    me.face(hi)
+    for i in range(4):
+        j = (i + 1) % 4
+        me.face([lo[i], lo[j], hi[j], hi[i]])
+    sc.add('WH exhaust drop', Q, 'white', me, slot='33 x 2 in., down', note=note)
+    # cove casing in the kitchen: bottom and front, 1/2" plywood
+    c0, c1 = r['cove_y']
+    xf = x0 + design.WH_COVE_W
+    ct = lambda p: r['ceil'](p[1]) - gs.STRIP_DROP
+    me = prism(rect(xf - 0.5, c0, xf, c1), lambda p: zb(p[1]), ct)
+    me.join(prism(rect(x0, y1, xf - 0.5, c1), lambda p: zb(p[1]), lambda p: zb(p[1]) + 0.5))
+    me.join(prism(rect(x0, c0, xf - 0.5, y0), lambda p: zb(p[1]), lambda p: zb(p[1]) + 0.5))
+    me.join(prism(rect(x0, c0, xf - 0.5, c1), lambda p: ct(p) - 0.5, ct))
+    sc.add('WH duct cove', Q, 'wood', me, note='kitchen W wall, strip a on its front edge (E-102)')
+
+
 def equipment(sc):
+    hpwh_ducts(sc)
     m, A = sc.m, ASSUMED
     for it in m.items:
         s0, s1 = m.item_span(it)

@@ -685,6 +685,7 @@ HB_SINK_LINK = 'open the sink page'
 REF_LINK = 'open the refrigerator page'
 RANGE_LINK = 'open the range page'
 KSINK_LINK = 'open the kitchen sink page'
+WH_LINK = 'open the water heater page'
 FIXTURE_LINES = ('Kitchen: '
                  f'{fmt_fi((design.N_IN - design.INT_SKIM) - (design.KIT_Y + design.T6 / 2))} '
                  'N-S, finish to finish; 44" round table and 4 chairs; sink on '
@@ -697,6 +698,7 @@ FIXTURE_LINES = ('Kitchen: '
                  f'LG LRDCS2603S, hinged left: {REF_LINK}. '
                  f'Frigidaire GCFI3060BF: {RANGE_LINK}. '
                  f'Advance Tabco FS-1-1818-24R: {KSINK_LINK}. '
+                 f'GE GeoSpring 50: {WH_LINK}. '
                  'The drawn ones link too.',
                  'Bed head on the living wall, clear of the door swing.')
 

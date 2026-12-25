@@ -1154,7 +1154,7 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
     scale_bar(pen, x, y, gen_cmu.S * k, 10)
     if sh['overflow']:                  # strip full: the rest bottom right
-        rest = notes_block(pen, fitz.Rect(d.x1 - 440 * U, d.y1 - 88 * U, d.x1 - g,
+        rest = notes_block(pen, fitz.Rect(d.x1 - 440 * U, d.y1 - 100 * U, d.x1 - g,
                                           d.y1 - g), sh['overflow'], cols=2)
         assert not rest, rest
     for words, fx in ((gen_furnish.SINK_LINK, gen_furnish.design.MB_SINK),
@@ -1162,6 +1162,7 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
                       (gen_furnish.REF_LINK, gen_furnish.design.FRIDGE),
                       (gen_furnish.RANGE_LINK, gen_furnish.design.RANGE),
                       (gen_furnish.KSINK_LINK, gen_furnish.design.KSINK),
+                      (gen_furnish.WH_LINK, gen_furnish.design.WH),
                       (gen_furnish.TOILET_LINK, gen_furnish.design.TOILET)):
         hits = page.search_for(words)                 # the note's words link too
         assert hits, words
@@ -1279,12 +1280,13 @@ def write_set(m, path):
     (gen_sheets.SHEETS): G-001 cover, C-101 site plan, S-101 foundation,
     S-201 roof framing, A-101 rooms plan, A-102 course 2, A-103 roof plan, A-104 door plan,
     A-201 elevations (all four), A-202..A-205, A-401 enlarged baths, A-501
-    shower, A-601 schedule, P-101 water supply, P-102 DWV, P-103 shower piping, M-101 ERV, M-102 mini-split,
+    shower, A-601 schedule, P-101 water supply, P-102 DWV, P-103 shower piping, M-101 ERV, M-102 mini-split, M-103 water heater ducts,
     E-101 power, E-102 lighting, E-103 alarms + data; then the reference sheets X-1 (furnished
     plan), X-2 (stake tape distances), X-3 (notch screen wall) and X-4 (A-101 with the
     bath clearance circles), outside
     the n OF N numbering."""
     import gen_elev
+    import gen_hpwh
     import gen_sheets as gs
     import gen_site
     n = len(gs.SHEETS)
@@ -1301,7 +1303,7 @@ def write_set(m, path):
     gen_elev.write_ansic(m, doc, lambda i: of(i + 9))
     for i, w in enumerate((gs.write_grab_bars, gs.write_shower, gs.write_schedule,
                            gs.write_plumbing, gs.write_dwv, gs.write_shower_piping, gs.write_erv, gs.write_minisplit,
-                           gs.write_electrical, gs.write_lighting,
+                           gen_hpwh.write_hpwh, gs.write_electrical, gs.write_lighting,
                            gs.write_alarms_data)):
         sheets.append(w(m, doc, of(14 + i)))
     for sh in sheets:                   # strip notes that did not fit were placed
