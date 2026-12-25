@@ -672,13 +672,15 @@ WH = dict(kind='wh', w=24.0, d=24.0, h=68.25, shroud_z=44.0,
           name='GE Profile GeoSpring PH50S10BPY, 50 gal',
           url='https://www.geappliances.com/appliance/GE-Profile-GEOSPRING-Smart-Hybrid-Heat-Pump-'
               'Water-Heater-50-gallon-240V-FlexCapacity-PH50S10BPY')
-# centred in the alcove (finish to finish); front WH_SPACE N of the range
-WH_AT = ((W_IN + WH_E_IN) / 2, KIT_RANGE_S + RANGE['w'] / 2 + WH_SPACE + WH['d'] / 2)
+# centred in the alcove (finish to finish), WH_REAR off its back finish (80, owner):
+# the front is then 31" from the range
+WH_REAR = 7.625
+WH_AT = ((W_IN + WH_E_IN) / 2, WH_N - WALL_T - INT_SKIM - WH_REAR - WH['d'] / 2)
 # Its ducts (gen_hpwh.routes).  dia: GE's kit PH10VK; max_ft: GE's limit, both ducts
 # together.  hood_top (the intake collar) and outlet_z (rear outlet centre) are scaled
-# from the kit's drawings.  riser, flat, slot: inside sizes; flat and riser equal 10"
-# round.  intake_x: the open end, at NB.  slot: (along W, off the wall), slot_z its AFF.
-WH_DUCT = dict(dia=10.0, max_ft=216.0, hood_top=74.0, outlet_z=55.0, riser=(16.0, 5.5), flat=(12.0, 8.0),
+# from the kit's drawings.  riser, flat, slot: inside sizes; flat and riser about equal
+# 10" round.  intake_x: the open end, at NB.  slot: (along W, off the wall), slot_z its AFF.
+WH_DUCT = dict(dia=10.0, max_ft=216.0, hood_top=74.0, outlet_z=55.0, riser=(18.0, 5.0), flat=(12.0, 8.0),
                insul=1.0, intake_x=200.0, grille=14.0, slot=(33.0, 2.0), slot_z=73.0,
                url='https://www.geappliances.com/appliance/GE-Profile-GEOSPRING-Heat-Pump-Water-Heater-'
                    'Duct-Accessory-Kit-PH10VK')

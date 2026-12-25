@@ -72,8 +72,8 @@ left on this branch.**
 numbers in the two sections above hold again (931.3 SF to stucco). To bring the move back:
 commit 0f55bb6. It gave the alcove 8" more depth.
 - **Heater depth now:** 32-5/8" from the alcove's back finish to the 30" working space kept
-  clear of the range. A 24" GE GeoSpring 50 (current favourite, not chosen) leaves 8-5/8"
-  behind it; GE asks for 7". An 8" duct elbow does not fit behind it: the exhaust has to
+  clear of the range. A 24" GE GeoSpring 50 could have up to 8-5/8"
+  behind it (7-5/8" as drawn, 80); GE asks for 7". An 8" duct elbow does not fit behind it: the exhaust has to
   turn up or over the top. Check against GE's duct kit before choosing.
 - **The roof over the entry recess** without a beam cantilevers 4'-6" past the N wall's
   block, 12'-0" wide between WR and NB. Innova publishes no cantilever data. Another
@@ -92,13 +92,13 @@ commit 0f55bb6. It gave the alcove 8" more depth.
 
 ### GE 50 water heater and its ducts (branch HPWH only)
 2026-12-24 (79). M-103, `gen_hpwh.py`, `design.WH` / `WH_DUCT`. GE Profile GeoSpring
-PH50S10BPY, 24" x 68-1/4", centred in the alcove: 8-1/8" each side, 8-5/8" behind (GE: 7"),
-its front exactly 30" from the range. **GE's page says this model is no longer made**:
+PH50S10BPY, 24" x 68-1/4", centred in the alcove: 8-1/8" each side, 7-5/8" behind (GE: 7"),
+its front 31" from the range (80). **GE's page says this model is no longer made**:
 confirm stock or pick its replacement before anything is built around it.
 - **Intake:** 10" round, up off GE's hood, over the P-WH header, E along the N wall, 1"
   over the high windows and 1/2" under the ceiling, open end at NB (x 200).
 - **Exhaust:** a round 10" elbow does not fit behind the heater, so a shallow removable
-  boot, a 16 x 5-1/2 riser, then 12 x 8 (equal to 10" round) in a 15 x 11 cove on the
+  boot, an 18 x 5 riser, then 12 x 8 (equal to 10" round) in a 15 x 11 cove on the
   kitchen W wall. It falls 2:12 with the roof and clears the range vent sleeve by 3/8".
   The end is a 33 x 2 open slot, 6'-1" AFF, blowing down the 2" gap behind the refrigerator.
 - **Duct limit:** GE allows 216 ft of equivalent 10" rigid duct for both ducts together
@@ -130,12 +130,13 @@ does not count as movable: FBC-P 502.5 (9th Ed.) wants access without removing
 "other appliances", with no exception for ones on a cord (FBC-R M1305.1: same
 rule in the model code; Florida text to be checked). But the 30" x 30" is
 measured in front of the heater's control side, not from the wall. The heater's
-front is 30" from the range (GE 50), so the space fits if it may run through the
+front is 31" from the range (GE 50), so the space fits if it may run through the
 wall. The opening is 37-3/4" clear (30-3/4" on main) and 7'-0" high, to the floor, no sill plate,
 controls facing the kitchen. Each jamb is a 2x6 on the bare block. Skin on the kitchen side only. The pipes cross above
 the header. The disconnect moved off P-WH to a flush box in the WR block wall
-(near the corner: mason / EOR to pick a cell with no bar). There is no spare
-before the range.
+(near the corner: mason / EOR to pick a cell with no bar). That leaves 1" spare
+before the range. The work table's space is 22-5/8", range to P-WH: with 1" to the range
+it can be at most 21-5/8", tight to the panel.
 
 Otherwise as settled 2026-12-19 (2): the last piece of the W run, in front of the
 WH wall, is a freestanding stainless work table: 30" deep x 22" wide, with an

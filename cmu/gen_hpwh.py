@@ -271,7 +271,7 @@ def write_hpwh(m: Model, doc, sheet_of):
             'high windows, open end at NB with a 14 x 14 screened grille. 24" removable section over the '
             'hood for filter cleaning.']),
         ('EXHAUST (brown)', [
-            'Rear outlet to a shallow fabricated boot (a round 10" elbow does not fit), 16 x 5-1/2 riser, then 12 x 8 (equal '
+            'Rear outlet to a shallow fabricated boot (a round 10" elbow does not fit), 18 x 5 riser, then 12 x 8 (equal '
             'to 10" round) in a cove on the W wall, falling 2:12 with the roof. 1" wrap, sealed vapor jacket: '
             'the air is cold. Strip a moves to the cove\'s front edge (E-102).',
             'Drop to a 33 x 2 open slot, two straight vanes, blowing down the 2" gap behind the refrigerator. '

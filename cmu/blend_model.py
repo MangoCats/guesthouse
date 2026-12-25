@@ -920,7 +920,7 @@ def hpwh_ducts(sc):
     sc.add('WH exhaust boot', Q, 'steel', tube((cx, r['back'], q['outlet_z']), (cx, r['yr'], q['outlet_z']), 5.0, 32), note=note)
     top = lambda p: zx(p[1]) + hh
     sc.add('WH exhaust riser', Q, 'foam', prism(rect(cx - r['rw'] / 2 - ins, yb - r['rd'] - 2 * ins, cx + r['rw'] / 2 + ins, yb),
-                                               q['outlet_z'] - 6.0, top), size='16 x 5-1/2 + 1 in. wrap', note=note)
+                                               q['outlet_z'] - 6.0, top), size='18 x 5 + 1 in. wrap', note=note)
     sc.add('WH exhaust duct', Q, 'foam', prism(rect(r['w_face'], r['ys'], r['w_face'] + 2 * hw, yb),
                                               lambda p: zx(p[1]) - hh, top), size='12 x 8 + 1 in. wrap', note=note)
     # drop: tapers to the slot at the wall

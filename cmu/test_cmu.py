@@ -2793,7 +2793,7 @@ def test_wh_access_panel():
         m.geo['WR']['p0'][0] - design.WALL_T)
     x0, y0, x1, y1 = f['space']
     assert (x1 - x0, y1 - y0) == (30, 30)
-    assert a <= x0 and x1 <= b and f['range_n'] <= y0 + 1e-9 and y1 == f['front'] > f['y'][1]
+    assert a <= x0 and x1 <= b and f['range_n'] < y0 and y1 == f['front'] > f['y'][1]
     assert f['heater']['w'] < b - a
     subs = gen_cmu.partition_subs(p)
     assert len(subs) == 2 and all(math.dist(*q) == pytest.approx(design.WH_JAMB) for q in subs)
@@ -2813,6 +2813,8 @@ def test_hpwh_ducts():
     m = Model(design)
     wh = next(f for f in design.FIXTURES if f['kind'] == 'wh')
     assert (wh['w'], wh['h']) == (24, 68.25) and 'PH50S10BPY' in wh['name']
+    f = gs.wh_panel_facts()
+    assert f['front'] - f['range_n'] == pytest.approx(31) and gh.checks(m)['rear'] == pytest.approx(0.625)
     c = gh.checks(m)
     assert all(v >= 0 for v in c.values()), c
     rows, tot = gh.budget(m)
