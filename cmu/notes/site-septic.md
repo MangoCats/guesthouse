@@ -154,8 +154,9 @@ owner gives the water surface as **42" below grade**.
   [borehole-soil-2026-12-21-1439.jpg](photos/borehole-soil-2026-12-21-1439.jpg)
   (Mon 2026-12-21, 2:39 PM EST). From the photo: dark gray topsoil with roots,
   a mixed zone, then pale yellowish tan, paler and grayer in the last pieces.
-  The deeper pieces hold the shape of the digger: damp fine sand or some finer
-  material; the photo cannot tell which. Depths of the changes not measured.
+  The deeper pieces hold the shape of the digger because they were damp:
+  **damp fine sand, not clay (owner, who dug it)**. Depths of the changes not
+  measured.
 - **No dark brown or black band seen (owner).** Sapelo soil normally has one
   (a spodic horizon; soil survey about 23" to 32"); Albany does not. So this
   hole looks more like Albany than Sapelo. An indication only: the soil
