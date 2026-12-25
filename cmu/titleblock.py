@@ -570,13 +570,16 @@ def body_svg(elements, pad=4.0):
             + ''.join(elements) + '</g></svg>')
 
 
-# X-4 room labels clear of the fixtures and the circle: (x, y, heading, px)
-X4_LABEL_AT = {'HALF BATH': (174, 101.5, 0.0, 18), 'MASTER BATH': (279, 37, -60.0, 14)}
+# X-4 room labels clear of the furniture and the circles: (x, y, heading, px)
+X4_LABEL_AT = {'HALF BATH': (174, 101.5, 0.0, 18), 'MASTER BATH': (279, 37, -60.0, 14),
+               'KITCHEN': (119, 182, 0.0, 18), 'LIVING': (267, 265, 0.0, 18),
+               'BEDROOM': (365.6, 89, 30.0, 18), 'OFFICE': (68, 77.5, 0.0, 18)}
+X4_DOOR_TEXT_AT = {'D1': (133.5, 278)}         # between the N table and the round one
 
 
 def write_clearance_sheet(m, doc, sheet_of='Reference'):
-    """Append X-4: A-101 with the appliances and fixtures of the E-101 base,
-    the room dimensions at 25% opacity and the 5'-0" clearance circle in the
+    """Append X-4: A-101 with the appliances, fixtures and furniture of X-1
+    (all of design.FIXTURES), the room dimensions at 25% opacity and the 5'-0" clearance circle in the
     shower (design.MB_TURNING_CIRCLE) and the 3'-0" one in the half bath
     (design.HB_CLEAR_CIRCLE)."""
     import design
@@ -585,8 +588,7 @@ def write_clearance_sheet(m, doc, sheet_of='Reference'):
 
     def fixtures(v):
         for fx in sorted(design.FIXTURES, key=gf.fixture_order):
-            if fx['kind'] in gs.BASE_FIX:
-                gf.draw_fixture(v, m, fx)
+            gf.draw_fixture(v, m, fx)
     from gen_cmu import fixture_front, temp_circles
     (_l, c, rad), = temp_circles(m, design.HB_CLEAR_CIRCLE)
     a, b = (fixture_front(m, p) for p in design.HB_CLEAR_CIRCLE[0]['between'])
@@ -598,11 +600,13 @@ def write_clearance_sheet(m, doc, sheet_of='Reference'):
         c[0] + half < s1 + design.W_IN, (gap, into)
     return write_rooms_sheet(
         m, doc, sheet_of, sheet_no='X-4', fixtures=fixtures,
-        label_at=X4_LABEL_AT, title='CMU PLAN: BATH CLEARANCES',
+        label_at=X4_LABEL_AT, op_label_at=X4_DOOR_TEXT_AT,
+        dims_avoid=gf.footprints(m), title='CMU PLAN: BATH CLEARANCES',
         sub='A-101 with the 5\'-0" and 3\'-0" circles', dim_opacity=0.25,
         circles=design.MB_TURNING_CIRCLE + design.HB_CLEAR_CIRCLE,
         extra_notes=['Reference: not a numbered sheet of the set. Room dimensions, '
                      'faded here, are on A-101.',
+                     'Appliances, fixtures and furniture as on X-1.',
                      'The 5\'-0" circle touches the W block wall and the E frame wall. It '
                      'passes the shower edge (no curb) and clears the lav.',
                      f'The 3\'-0" circle is midway between the half bath toilet and sink, '
@@ -613,7 +617,8 @@ def write_clearance_sheet(m, doc, sheet_of='Reference'):
 def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
                       title='CMU PLAN: ROOM DIMENSIONS',
                       sub='Block layout, course 1', dim_opacity=1.0, circles=None,
-                      extra_notes=(), fixtures=None, label_at=None):
+                      extra_notes=(), fixtures=None, label_at=None,
+                      op_label_at=None, dims_avoid=()):
     """Append A-101, the rooms-dimension plan, on the standard ANSI C sheet
     (also X-4, write_clearance_sheet)."""
     import datetime
@@ -622,7 +627,8 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
     v = gen_cmu.Svg(m)
     gen_cmu.draw_plan_body(v, m, 1, clean=True, dim_opacity=dim_opacity,
                            circles=circles, fixtures=fixtures,
-                           label_at=label_at)
+                           label_at=label_at, op_label_at=op_label_at,
+                           dims_avoid=dims_avoid)
     if not extra_notes:                               # A-101, not X-4
         gen_cmu.draw_pavers(v, m)
     legend = [f'{nm}: {desc}' for nm, desc in (

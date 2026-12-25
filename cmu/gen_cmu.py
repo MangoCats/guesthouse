@@ -606,7 +606,8 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
                    arc_label_out: float = 0.0, drop_items=(),
                    run_labels: bool = True, arc_labels: bool = True,
                    one_fill: str | None = None, dim_opacity: float = 1.0,
-                   circles=None, fixtures=None, label_at=None):
+                   circles=None, fixtures=None, label_at=None,
+                   op_label_at=None, dims_avoid=()):
     """The plan drawing itself (plan region of v, below v.top): walls,
     blocks, openings, labels, north arrow, scale bar.  Returns the stake
     points.  clean: no footing outline, module rulers, stake points, window
@@ -627,7 +628,9 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     dim_opacity: the clear room dimensions drawn at this opacity.  circles:
     clearance circles to draw (default design.TEMP_CIRCLES).  fixtures:
     called before the room labels and dimensions, to draw under them.
-    label_at: {room: (x, y, heading, size)} room labels moved (clean only)."""
+    label_at: {room: (x, y, heading, size)} room labels moved (clean only).
+    op_label_at: {opening id: (x, y)} door text moved.  dims_avoid: plan
+    polygons the room dimension figures slide clear of, where they can."""
     t = m.t
     v.marks = not clean               # magenta / Δ change marking
     v.one_fill = one_fill             # also the jamb pours (draw_opening)
@@ -780,7 +783,8 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
         if not erv and (o.id.startswith('ERV') or o.kind == 'penetration'):
             continue
         draw_opening(v, m, o, label=op_labels and not (
-            clean and o.kind in ('window', 'round')))
+            clean and o.kind in ('window', 'round')),
+            label_at=(op_label_at or {}).get(o.id))
 
     # precast lintels (overhead): dashed outline over the wall, notch dotted
     for li in m.lintels:
@@ -882,7 +886,8 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     if clean and rooms:
         if dim_opacity < 1:            # one group: lines stay hidden under text
             v.add(f'<g opacity="{dim_opacity:g}">')
-        draw_room_dims(v, m, ROOM_LABEL_CLEAN, ROOM_DIM_CLEAN, skip=label_at or ())
+        draw_room_dims(v, m, ROOM_LABEL_CLEAN, ROOM_DIM_CLEAN, skip=label_at or (),
+                       avoid=dims_avoid)
         if dim_opacity < 1:
             v.add('</g>')
         draw_temp_circles(v, m, circles=circles)
@@ -1705,10 +1710,12 @@ def extra_dims(m: Model):
     return out
 
 
-def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9, skip=()):
+def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9, skip=(),
+                   avoid=()):
     """Room dimensions plus design.EXTRA_DIMS.  Lines break around room
     labels (not those in skip, drawn elsewhere); each value sits on the longer piece, slid along it clear of
-    the other dimension lines (or past an indoor end when too short)."""
+    the other dimension lines (or past an indoor end when too short), and
+    clear of the avoid polygons (furniture) where the line has room."""
     rooms = {r.name: r for r in design.ROOMS}
     boxes = [label_box(r, lsize)[:4] for r in design.ROOMS if r.name not in skip]
     ring = offset_outline(m, m.t_in)
@@ -1745,13 +1752,19 @@ def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9, skip=(
             cross = [s for s in (ray_hit(p, w, [(la, lb)])
                                  for j, (la, lb, *_r) in enumerate(lines) if j != i)
                      if s is not None and s <= Lp]
-            c = Lp / 2
-            for k in range(int(Lp) + 1):
-                cc = Lp / 2 + (k + 1) // 2 * (1 if k % 2 else -1)
-                if tl / 2 <= cc <= Lp - tl / 2 and all(
-                        abs(s - cc) > tl / 2 + 2 for s in cross):
-                    c = cc
-                    break
+            r = math.radians(upright(axis))
+            up, hgt = (math.sin(r), math.cos(r)), dsize / S + 1.5   # text stands on the line
+
+            def covered(cc):
+                return any(inside_ring((p[0] + w[0] * s + up[0] * n,
+                                        p[1] + w[1] * s + up[1] * n), ring_)
+                           for ring_ in avoid for n in (0.5, hgt / 2, hgt)
+                           for s in (cc + tl * (i / 16 - 0.5) for i in range(17)))
+            spots = [cc for cc in (Lp / 2 + (k + 1) // 2 * (1 if k % 2 else -1)
+                                   for k in range(int(Lp) + 1))
+                     if tl / 2 <= cc <= Lp - tl / 2 and all(
+                         abs(s - cc) > tl / 2 + 2 for s in cross)]
+            c = next((cc for cc in spots if not covered(cc)), (spots + [Lp / 2])[0])
             mid = (p[0] + w[0] * c, p[1] + w[1] * c)
         elif dot:          # short extra dimension: centered, as drawn before
             mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
@@ -1793,7 +1806,9 @@ def door_swing(m: Model, o, a0: float, a1: float, n: int = 13):
     return hinge, pts
 
 
-def draw_opening(v: Svg, m: Model, o, label: bool = True):
+def draw_opening(v: Svg, m: Model, o, label: bool = True, label_at=None):
+    """label_at: plan point of the door text's first line (default: past the
+    open leaf)."""
     t = m.t
     lid = o.run
     j0, j1 = m.op_s[o.id]
@@ -1864,7 +1879,7 @@ def draw_opening(v: Svg, m: Model, o, label: bool = True):
         l1 = f'{o.label}  {fmt_fi(a1 - a0)}{mo}' + ('  Δ' if o.change and v.marks else '')
         l2 = hs[3:] if hs.startswith(' | ') else hs
         n1 = t + ((o.leaf or o.ro) + 8 if o.swing == 'in' else 8)
-        text_lines(v, m.pt(lid, (j0 + j1) / 2, n1), [l1, l2], 9, rot=rot, fill=col, dy=3)
+        text_lines(v, label_at or m.pt(lid, (j0 + j1) / 2, n1), [l1, l2], 9, rot=rot, fill=col, dy=3)
     elif label:
         v.text(m.pt(lid, (j0 + j1) / 2, n_lbl), lbl, size=9, fill=col, rot=rot,
                dy=3)

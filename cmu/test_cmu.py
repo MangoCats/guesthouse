@@ -2471,8 +2471,34 @@ def test_x4_shower_clearance_sheet():
     assert 'A-101' in a101 and 'turning circle' not in a101
     assert 'X-4' in x4 and 'turning circle' in x4 and "28'-8 3/4" in x4
     assert 'clear of all walls' in x4
-    for s in ('TABLE', 'REF', 'DW', 'SHOWER'):      # the E-101 fixtures
+    for s in ('TABLE', 'REF', 'DW', 'SHOWER', 'SOFA', 'TWIN XL DAYBED', 'KING'):
         assert s in x4 and s not in a101, s
+
+
+def test_x4_has_all_the_furniture_of_x1(monkeypatch):
+    """X-4 draws every one of design.FIXTURES, as X-1 does, with the room
+    names and the door text clear of the furniture."""
+    import fitz
+    import gen_cmu
+    import gen_furnish as gf
+    import titleblock as tb
+    m = Model(design)
+    real, drawn = gf.draw_fixture, []
+    monkeypatch.setattr(gf, 'draw_fixture', lambda v, m_, fx: (drawn.append(fx), real(v, m_, fx)))
+    tb.write_clearance_sheet(m, fitz.open())
+    x4, drawn[:] = list(drawn), []
+    gf.draw_furnished_body(gen_cmu.Svg(m), m, plain=True)
+    assert x4 == drawn and len(x4) == len(design.FIXTURES)
+    feet = gf.footprints(m)
+    spots = [(n, *p[:3], p[3]) for n, p in tb.X4_LABEL_AT.items()]
+    spots += [('D1 entry 4\'-0" (18" poured pier W)', *p, 0.0, 9) for p in tb.X4_DOOR_TEXT_AT.values()]
+    for name, x, y, h, px in spots:
+        half, a = len(name) * 0.5 * px / gen_cmu.S / 2, math.radians(h)
+        for i in range(21):
+            s = half * (i / 10 - 1)
+            for n in (0.0, 0.7 * px / gen_cmu.S):
+                q = (x + s * math.cos(a) - n * math.sin(a), y + s * math.sin(a) + n * math.cos(a))
+                assert not any(gen_cmu.inside_ring(q, r) for r in feet), (name, q)
 
 
 def test_x4_half_bath_circle():

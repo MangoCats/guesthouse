@@ -74,6 +74,16 @@ def frame(m: Model, fx):
     raise ValueError(a)
 
 
+def footprints(m: Model):
+    """Plan outline (4 corners) of every fixture but the shower."""
+    out = []
+    for fx in design.FIXTURES:
+        if fx['kind'] != 'shower':
+            hw = fx['w'] / 2
+            out.append(Local(*frame(m, fx)).pts(rect(-hw, 0, hw, fx['d'])))
+    return out
+
+
 def trench_box(t):
     """Trench drain (x0, y0, x1, y1): t['w'] wide, its north edge t['off']
     south of the wall face at y = t['north'], from x = t['west'] to where the
