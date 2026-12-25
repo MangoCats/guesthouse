@@ -264,7 +264,8 @@ engineering.
   load is eccentric: EOR.
 - **Uplift:** about 125-215 lb/ft net against about 545 lb/ft of dead load
   (0.6D) at the N wall. The light interior bearing line needs its own tie-down.
-- **Soil:** bore hole in the OSTDS zone, not under the building: dark gray
+- **Soil:** bore hole near the SW property corner (location approximate, not mapped
+  yet), not under the building: dark gray
   rooty topsoil, 8-16" (owner), over light damp fine sand. Strip the topsoil;
   dig test holes at the corners, the middle and the S side facing the dead oak
   (notes/trees.md).
