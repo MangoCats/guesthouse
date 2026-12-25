@@ -430,7 +430,7 @@ SHEETS = [                                            # (no, title) in set order
     ('A-101', 'Floor plan: room dimensions (block layout, course 1)'),
     ('A-102', 'Masonry plan: block layout, course 2'),
     ('A-103', 'Roof plan'),
-    ('A-104', 'Door plan: opening widths and positions'),
+    ('A-104', 'Door plan: opening widths and positions, barn door track'),
     ('A-201', 'Elevations: all four (key sheet)'),
     ('A-202', 'North elevation'),
     ('A-203', 'South elevation'),
@@ -1305,11 +1305,13 @@ def write_shower(m: Model, doc, sheet_of):
     det.line([(-10.0, -2.6), (6.0, -2.6)], stroke='#555', sw=0.6, extra='stroke-dasharray="6 3"')
     det.line([(-6.5, 3.2), (-6.5, 0.0)], stroke='#888', sw=0.6, extra='stroke-dasharray="3 2"')
     det.line([(0.0, 3.2), (0.0, 0.0)], stroke='#888', sw=0.6, extra='stroke-dasharray="3 2"')
-    det.rect(-8.75, 0.5, -7.0, 3.2, fill='#f3e3c3', stroke='#8e5a2b', sw=0.8)  # door leaf
+    bd = gf.barn_door()
+    b0, b1 = (-6.5 - q for q in bd['n_slab'])
+    det.rect(b1, d.BARN['gap'], b0, 3.2, fill='#f3e3c3', stroke='#8e5a2b', sw=0.8)  # door leaf
     det.text((-3.25, 2.2), 'opening', 7.5, anchor='middle', fill='#555')
     det.text((-8.5, -1.6), 'BEDROOM', 7.5, weight='bold')
     det.text((0.8, -1.9), 'BATH', 7.5, weight='bold')
-    keys5 = [((-7.9, 0.5), 'Barn door, 1/2" over bedroom FF'),
+    keys5 = [(((b0 + b1) / 2, d.BARN['gap']), f'Barn door, {fin(d.BARN["gap"])} over bedroom FF'),
              ((-3.0, 0.0), 'Bedroom FF through the opening'),
              ((MB_BEVEL / 2, -MB_STEP / 2), '3/8" step, 1:2 bevel (ADA 303.3)'),
              ((0.15, -0.1), 'Edge profile in the pour'),
@@ -1474,7 +1476,7 @@ def door_openings(m: Model):
         a, b = sorted(gf.part_by_id(pid).doors)[k]
         barn, pair = ds.get('kind') == 'barn', ds.get('hinge') == 'pair'
         e = 0.0 if barn else d.DOOR_RO_EXTRA / 2
-        leaf = (f'{b - a + 2:g}" slab' if barn else
+        leaf = (f'{d.BARN["slab"][0]:g}" slab' if barn else
                 f'2 x {(b - a - 1) / 2:g}"' if pair else f'{b - a - 1:g}"')
         out.append(dict(mark=mark, room=room, leaf=leaf, op=op, kind='RO', s=(a - e, b + e),
                         refs=tuple(part_s_at(pid, leg, *q) if q else None for q in (r0, r1)),
@@ -1536,7 +1538,7 @@ def write_doors(m: Model, doc, sheet_of):
                      pos(0), pos(1), o['op']))
     a, b = m.ro_s['D1']
     sh = new_sheet(doc, fields('A-104', sheet_of, 'DOOR PLAN',
-                               'Opening widths and positions'), notes=[
+                               'Opening widths, positions; barn door'), notes=[
         ('DIMENSIONS', [
             'Green: door openings and their positions along each wall. Red: door marks, '
             'as in the table.',
@@ -1544,26 +1546,158 @@ def write_doors(m: Model, doc, sheet_of):
             f'RO edge. Finish = {d.INT_SKIM:g}" skim coat on block, {d.PLY_T:g}" plywood on studs: '
             'allow for it when setting out studs before the finishes go on.',
             f'RO = leaf width + {1 + d.DOOR_RO_EXTRA:g}" (jambs and shims): check against the '
-            'prehung unit before framing. D9 is a cased opening; its slab laps 1" each side.',
+            'prehung unit before framing.',
             'Block-wall doors (D1, D2-OE): MO, the masonry opening, from the block corners.',
             f'D1: jambs poured inside the MO leave a {fin(b - a)} frame RO, '
             f'{fin(a - m.mo_s["D1"][0])} in from its W edge.']),
         ('RELATED', [
             'Exterior door units, heights and lintels, water heater access panel: A-601. Room dimensions: A-101. '
-            'Barn door wall elevation: A-401.',
+            'Bath side of the barn door wall: A-401.',
             'D5: the E edge of its RO lines up with the front of the half bath toilet. The dimension E of it, '
             'on the living side, runs to the 150-degree corner with the bedroom wall. The cove in that wall: A-401.',
             f'D5: hang the leaf {fin(D5_GAP)} above the finished floor, no threshold: the half bath\'s exhaust air comes in '
             'under it (M-101).',
-            'Interior opening heights are not set here: take them from the units chosen.'])])
+            'D3-D8 opening heights: from the units chosen.']),
+        ('BARN DOOR (D9)', [
+            f'RO {fin(d.MB_DOOR[1] - d.MB_DOOR[0])} x {fmt_fi(d.BARN["ro_h"])} high, lined to {d.BARN["opening"][0]:g}" x '
+            f'{d.BARN["opening"][1]:g}". Open, the slab clears all of it; closed, it laps {d.BARN["lap"]:g}" each side. '
+            'Details 1, 2.'])])
+    sh['overflow'].append(('HANGING THE BARN DOOR', [
+        f'Slab {fin(d.BARN["gap"])} (1/2" to 1") over the bedroom floor: set the track to suit the slab and hangers on hand.',
+        f'Track drilled {d.BARN["track"]["cc"]:g}" on centre: every lag is in a stud or the header. Other holes: no '
+        'lag past the plywood between studs, water lines there (P-103).']))
     band = 165 * U
     dr = sh['draw']
     place_plan(sh, v, extra_bottom=band)
     cols = ('MARK', 'DOOR', 'LEAF', 'OPENING', 'W / N EDGE, FROM', 'E / S EDGE, FROM', 'OPERATION')
-    x = dr.x0 + 175 * U
+    x = dr.x0 + 188 * U
     w, h = table_block(sh['pen'], x, dr.y1 - band + 8 * U, 'DOOR OPENINGS', cols, rows)
     assert x + w < dr.x1 - 4 * U and h < band - 12 * U, (x + w, dr.x1, h, band)
+    # past the drawing area's edge: the svg box allows more for the labels than they take
+    place_det(sh, barn_elev(), fitz.Rect(dr.x1 - 330 * U, dr.y0 + 8 * U, dr.x1 + 46 * U, dr.y0 + 340 * U),
+              '1  D9, FROM THE BEDROOM', '1:36 on ANSI C (1/3" = 1\'-0")', align='top', halign='right',
+              title_x=dr.x1 - 185 * U)
+    place_det(sh, barn_sect(), fitz.Rect(dr.x0 + 6 * U, dr.y1 - 230 * U, dr.x0 + 186 * U, dr.y1 - 54 * U),
+              '2  D9, HEAD AND FOOT', '1:8 on ANSI C (1-1/2" = 1\'-0")', align='top', halign='left')
+    overflow_box(sh['pen'], sh, fitz.Rect(dr.x1 - 165 * U, dr.y1 - 268 * U, dr.x1 - 6 * U, dr.y1 - 162 * U))
     return sh
+
+
+C_LEAF = dict(fill='#f7ecd6', stroke='#8e5a2b')
+
+
+def barn_elev():
+    """A-104 detail 1: the bath / bedroom wall from the bedroom (N at right): the barn door
+    open (solid) and closed (dash-dot), its track, board and lags (gf.barn_door)."""
+    b, f = d.BARN, gf.barn_door()
+    det = Det(36, Q=10)
+    det.tick = 1.4
+    mb, clo = gf.part_by_id('P-MB-N'), gf.part_by_id('P-CLO')
+    T1 = (clo.pts[0][0] - d.MB_CORNER[0]) * d._L2U[0] + (clo.pts[0][1] - d.MB_CORNER[1]) * d._L2U[1] - clo.t / 2
+    bed0 = -mb.t / 2 * math.tan(math.radians(30))
+    X = lambda t: T1 - t
+    R = lambda t, z, **kw: det.rect(X(t[1]), z[0], X(t[0]), z[1], **kw)
+    TOP, zt, (z0, z1) = 98.0, f['z_track'], f['z_slab']
+    R((bed0, T1), (0, TOP), fill='#fafafa', stroke='none')
+    for t in (bed0, T1):                                         # the room's corners; the wall goes on up
+        det.line([(X(t), 0), (X(t), TOP)], sw=1.0)
+    det.line([(X(T1), TOP), (X(bed0), TOP)], stroke='#777', sw=0.6, extra='stroke-dasharray="9 3 2 3"')
+    det.line([(X(T1) - 3, 0), (X(bed0) + 3, 0)], sw=1.6)
+    R(f['fin'], (0, b['opening'][1]), fill='#fff', stroke='#000', sw=1.0)
+    a0, a1, az0, az1 = XS_ACCESS
+    R((a0, a1), (az0, az1), fill='none', stroke='#555', sw=0.7)
+    R(f['board'], b['board'][1:], fill='#fff', stroke='#8e5a2b', sw=0.8)
+    R(f['open'], (z0, z1), sw=1.2, **C_LEAF)
+    R(f['closed'], (z0, z1), fill='none', stroke='#8e5a2b', sw=0.8, extra='stroke-dasharray="12 5 3 5"')
+    R(f['track'], (zt - b['track']['h'] / 2, zt + b['track']['h'] / 2), fill='#444', stroke='#222', sw=0.4)
+    for t in (f['open'][0] + 5, f['open'][1] - 5):               # hangers
+        R((t - 1, t + 1), (z1 - 6, zt + 3.4), fill='#444', stroke='none')
+    for t in f['lags']:
+        det.out.append(f'<circle cx="{X(t) * 10:.1f}" cy="{-zt * 10:.1f}" r="7" fill="#fff" stroke="#222" stroke-width="1.5"/>')
+    R(f['guide'], (0, 2.0), fill='#444', stroke='none')
+    mid = lambda t: X(sum(t) / 2)
+    for i, s in enumerate(('open', f'{b["slab"][0]:g}" x {b["slab"][1]:g}"', 'slab')):
+        det.text((mid(f['open']), 53 - 6.2 * i), s, 8, anchor='middle', fill='#5b3a1a')
+    det.dim((X(f['fin'][1]), 0), (X(f['fin'][0]), 0), (0, -7), fin(b['opening'][0]))
+    det.dim((X(f['open'][0]), 0), (X(bed0), 0), (0, -7), fin(f['open'][0] - bed0))
+    det.dim((X(f['track'][1]), TOP), (X(f['track'][0]), TOP), (0, 5), f'track {fmt_fi(b["track"]["L"])}')
+    tm = 63.0                                                    # in the opening, clear of its middle
+    det.dim((X(tm), 0), (X(tm), b['opening'][1]), (0.001, 0), fmt_fi(b['opening'][1]))
+    det.dim((X(f['closed'][1] + 4.5), 0), (X(f['closed'][1] + 4.5), zt), (0.001, 0), fmt_fi(zt))
+    xr = X(bed0) + 4
+    for p, z, ls in (((f['track'][0] + 2, zt), 92, ['track on a 1x6', 'board; 5 lags at', f'{b["track"]["cc"]:g}" on centre']),
+                     ((a0, 50), 62, ['shutoffs (P-103):', 'left bare']),
+                     ((f['open'][0] + 4, 27), 34, [f'open: {fin(b["jamb"])} clear of', 'the finished', 'opening']),
+                     ((sum(f['guide']) / 2, 1), 10, ['floor guide'])):
+        det.leader((X(p[0]), p[1]), (xr, z), ls[0])
+        for i, s in enumerate(ls[1:], 1):
+            det.text((xr + 1.0, z - 1.6 - 6.2 * i), s, 8, fill='#333')
+    det.text((mid(f['fin']) - 9.5, 40), 'closed: dash-dot', 8, anchor='middle', fill='#5b3a1a', rot=90)
+    return det
+
+
+def barn_sect():
+    """A-104 detail 2: section across the wall at the opening, the slab closed: head and foot,
+    the height between them cut out.  x = depth off the bedroom face (bedroom at right)."""
+    b, f = d.BARN, gf.barn_door()
+    det = Det(8, Q=10)
+    det.tick = 0.55
+    WOOD = dict(fill='#f3e3c3', stroke='#8e5a2b', sw=0.8)
+    CUT = 72.0                                                   # height taken out
+    LO, HI, TOP = 5.0, 77.0, 91.0                                # foot up to LO, head from HI
+    T, ply, zt = d.T6, d.PLY_T, f['z_track']
+    (z0, z1), (n0, n1), tr = f['z_slab'], f['n_slab'], b['track']
+    z = lambda q: q if q > HI - 1e-6 else q + CUT                # foot redrawn under the head
+    ro, op = b['ro_h'], b['opening'][1]
+    for x0, x1 in ((-T, ply - T), (-ply, 0.0)):                  # plywood skins
+        det.rect(x0, ro, x1, TOP, fill='#e7d3a8', stroke='#8e5a2b', sw=0.6)
+    for x0 in (ply - T, -ply - 1.5):                             # (2) 2x8 header, cripples over it
+        det.rect(x0, ro, x0 + 1.5, ro + b['header'], **WOOD)
+        det.line([(x0, ro), (x0 + 1.5, ro + b['header'])], stroke='#8e5a2b', sw=0.5)
+        det.line([(x0, ro + b['header']), (x0 + 1.5, ro)], stroke='#8e5a2b', sw=0.5)
+    det.rect(ply - T, ro + b['header'], -ply, TOP, fill='#fbf4e4', stroke='#8e5a2b', sw=0.6)
+    det.rect(-T, op, 0.0, op + b['jamb'], **WOOD)                # head liner
+    bt, bz0, bz1 = b['board']
+    det.rect(0, bz0, bt, bz1, **WOOD)
+    det.rect(0, op, bt, bz0, fill='#fff', stroke='#8e5a2b', sw=0.8)       # casing, under the board
+    det.rect(-T - bt, op, -T, bz0, fill='#fff', stroke='#8e5a2b', sw=0.8)
+    # slab, hanger, wheel, track, lag
+    det.poly([(n0, HI), (n1, HI), (n1, z1), (n0, z1)], sw=1.0, **C_LEAF)
+    det.rect(n0, z(z0), n1, z(LO), sw=1.0, **C_LEAF)
+    h = tr['h'] / 2
+    det.rect(f['n_track'][0] - 0.25, zt + h, f['n_track'][1] + 0.25, zt + h + 2.7, fill='#bbb', stroke='#333', sw=0.8)
+    det.rect(n1, z1 - 6, n1 + 0.25, zt + h + 2.4, fill='#444', stroke='none')
+    det.rect(f['n_track'][1], zt + h + 1.2, n1 + 0.25, zt + h + 1.5, fill='#444', stroke='none')
+    det.rect(bt, zt - 0.35, f['n_track'][0], zt + 0.35, fill='#ddd', stroke='#333', sw=0.7)
+    det.rect(f['n_track'][0], zt - h, f['n_track'][1], zt + h, fill='#444', stroke='#222', sw=0.6)
+    det.line([(f['n_track'][1] + 0.2, zt), (-ply - 1.5, zt)], stroke='#c0392b', sw=2.4)
+    # foot
+    det.rect(-T - 1.5, z(-1.8), n1 + 1.2, z(0), fill='#d8d8d8', stroke='none')
+    det.line([(-T - 1.5, z(0)), (n1 + 1.2, z(0))], sw=1.6)
+    gx = (n0 + n1) / 2
+    det.rect(gx - 0.15, z(0), gx + 0.15, z(1.6), fill='#444', stroke='none')
+    for zz in (z(LO), HI):                                       # break lines
+        det.line([(-T - 1.5, zz), (n1 + 1.5, zz)], stroke='#777', sw=0.6, extra='stroke-dasharray="9 3 2 3"')
+    det.text((-T / 2, (z(LO) + z(0)) / 2 - 0.4), 'opening', 8, anchor='middle', fill='#555')
+    det.text((-T / 2, z(-1.3)), 'bedroom FF', 8, anchor='middle', fill='#333')
+    det.text((-T + 0.1, 78.0), '< BATH', 8, fill='#555')
+    xr = n1 + 1.9
+    for p, zq, ls in (
+            ((n1 + 0.2, zt + h + 2.0), 90.6, ['hanger, wheel: kit']),
+            ((f['n_track'][1], zt + 0.5), 88.4, ['flat track, centre', f'{fmt_fi(zt)} AFF']),
+            ((1.2, zt), 85.0, ['5/16" lags, spacers,', '1-1/2" into framing']),
+            ((bt - 0.15, bz0 + 0.5), 81.6, ['1x6 board, screwed', 'to studs, header']),
+            ((n1 - 0.3, 78.0), 78.2, [f'slab {fin(b["slab"][2])} thick']),
+            ((n1 - 0.3, z(z0) + 0.02), z(2.9), [f'{fin(b["gap"])} gap', '(1/2" to 1")']),
+            ):
+        det.leader((p[0], p[1]), (xr, zq), ls[0])
+        for i, s in enumerate(ls[1:], 1):
+            det.text((xr + 0.25, zq - 0.35 - 1.4 * i), s, 8, fill='#333')
+    det.leader((gx, z(0.3)), (xr, z(-1.0)), 'floor guide')
+    det.leader((ply - T + 0.7, ro + 5.5), (-T - 1.6, ro + 6.5), '(2) 2x8', anchor='end')
+    det.text((-T - 1.85, ro + 4.75), 'header', 8, anchor='end', fill='#333')
+    det.dim((-T - bt, z(0)), (-T - bt, op), (-1.6, 0), fmt_fi(op))
+    return det
 
 
 def cove_facts():
@@ -1752,7 +1886,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
     items = [
         ('block', 0, sh_end, 30, 40, 'shower 2x10 @ 34"'),
         ('block', 0, sh_end, 60, 84, ''), ('text', 20.6, 61.0, '2x10 slide bar'),
-        ('open', d0, d1, 0, 84, 'BARN DOOR\nOPENING'),
+        ('open', d0 + d.BARN['jamb'], d1 - d.BARN['jamb'], 0, d.BARN['opening'][1], 'BARN DOOR\nOPENING\n(A-104)'),
         ('block', d1 + 1, L2, 30, 40, '2x10 @ 34"'),
         ('wc', L2 - d.TOILET_GAP, 'side', 'toilet'),
         ('bar', L2 - 36, L2 - 12, 34.5, '24" side bar'),
@@ -2602,8 +2736,7 @@ MB2_STUDS = ((-1.4, 0.1), (0.6, 2.1), (16.6, 18.1), (32.6, 34.1), (46.14, 47.64)
 def barn_leaf():
     """(t0, t1) of the parked (open) barn door leaf on P-MB-N leg 2, as
     gen_furnish.draw_door draws it."""
-    d0, d1 = d.MB_DOOR
-    return d0 - (d1 - d0) - 1, d0 + 1
+    return gf.barn_door()['open']
 
 
 def shower_piping(m: Model):
@@ -2698,8 +2831,9 @@ def write_shower_piping(m: Model, doc, sheet_of):
               (X(bed0), ceil(bed0))], **WOOD)
     for t0, t1 in MB2_STUDS:
         det.poly([(X(t0), 1.5), (X(t1), 1.5), (X(t1), ceil(t1) - 3), (X(t0), ceil(t0) - 3)], **WOOD)
-    R(47.64, j, 1.5, 84, **WOOD)
-    R(47.64, T1, 84, 91.25, **WOOD)
+    bd, bf = d.BARN, gf.barn_door()
+    R(47.64, j, 1.5, bd['ro_h'], **WOOD)
+    R(47.64, T1, bd['ro_h'], bd['ro_h'] + bd['header'], **WOOD)
     tp = f['tp']
     R(18.1, 32.6, 40, 48, fill='#f6d7a7', stroke='#b07800', sw=0.6, extra=DASH)    # bath side
     b0, b1 = next((a[1], b[0]) for a, b in zip(MB2_STUDS, MB2_STUDS[1:])
@@ -2728,7 +2862,13 @@ def write_shower_piping(m: Model, doc, sheet_of):
                    f'stroke="{C_MIX}" stroke-width="1.6"/>')
     R(sv - 3, sv + 3, 41, 47, fill='#fff', stroke='#333', sw=1.0)
     R(a0, a1, az0, az1, fill='none', stroke='#000', sw=2.0)
-    R(lt0, lt1, 0.5, 86, fill='none', stroke='#555', sw=1.2, extra='stroke-dasharray="12 5 3 5"')
+    R(lt0, lt1, *bf['z_slab'], fill='none', stroke='#555', sw=1.2, extra='stroke-dasharray="12 5 3 5"')
+    zk = bf['z_track']                                    # the barn door's track, board and lags (A-104)
+    R(bf['board'][0], T1, *bd['board'][1:], fill='none', stroke='#555', sw=0.9, extra='stroke-dasharray="6 4"')
+    R(bf['track'][0], T1, zk - bd['track']['h'] / 2, zk + bd['track']['h'] / 2, fill='none', stroke='#222', sw=1.4)
+    for t in bf['lags']:
+        if t < T1:
+            det.out.append(f'<circle cx="{X(t) * 10:.1f}" cy="{-zk * 10:.1f}" r="5" fill="#222"/>')
     ts = spout_point()[0]
     det.line([(X(ts), XS_BOX[2]), (X(ts), XS_SPOUT['z'])], stroke=C_DWV, sw=2.4)
     R(*XS_BOX, fill='#fff', stroke=C_DWV, sw=1.4)
@@ -2750,7 +2890,8 @@ def write_shower_piping(m: Model, doc, sheet_of):
             det.text((xr + 0.4, z - 0.5 - 3.3 * i), s, 8, fill='#333')
     for p, z, ls in (
             ((tp['M'], pp['z'] + 1.5), 98, ['overhead pipe', f'{fmt_fi(pp["z"])} AFF, blocking', 'on the bath side']),
-            ((turn, 66), 70, ['H, R, C down to', 'the slab']),
+            ((T1 - 1.2, zk), 82, ['barn door track', 'and board; its', 'lags hit studs or', 'header (A-104)']),
+            ((turn, 58), 62, ['H, R, C down to', 'the slab']),
             ((sv, 44), 44, ['shower valve,', 'bath side; mixed', 'lines purple']),
             ((sv + HAND_S, 46), 22, ['hand shower', 'outlet, bath', 'side'])):
         det.leader((X(p[0]), p[1]), (-3, z), ls[0], anchor='end')

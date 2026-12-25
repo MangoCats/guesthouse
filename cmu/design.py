@@ -982,6 +982,23 @@ DOOR_SWINGS = [
     dict(part='P-MB-N', door=0, kind='barn', side='L', park=0),   # master bath
 ]
 
+# The barn door (MB_DOOR, on the bedroom face; Dec 25, owner): stock parts.  z AFF, t along the
+# bath / bedroom leg from MB_CORNER, depths off the wall's plywood face.  Open, the slab clears
+# the whole finished opening; closed, it laps it `lap` each side.  The track's holes, 16" apart
+# as kits come, land on the studs at t 17.35 and 33.35 (gen_sheets.MB2_STUDS) and on the header:
+# no lag goes into a stud bay, where the shower's water lines run (P-103)
+BARN = dict(
+    slab=(38.0, 84.0, 1.375),             # w, h, thickness
+    gap=0.75,                             # under it, over the bedroom floor (owner: 1/2" to 1")
+    opening=(36.0, 80.0), jamb=0.5,       # finished opening; jamb liners, and the head's (+ 1/2" shim)
+    ro_h=81.0, header=7.25,               # rough opening's head; (2) 2x8 over it
+    lap=1.0,
+    board=(0.75, 83.5, 89.0),             # 1x6 on the plywood: thickness, z0, z1
+    off=1.5,                              # the slab's back: 3/4" clear of the board and the 1x4 casing
+    track=dict(t0=9.85, L=79.0, h=1.5, t=0.25, spacer=1.125, cc=16.0, n=5,
+               up=1.375),                 # its centre over the slab's top (kits: about 1-1/4" to 2-1/2")
+    guide=1.5)                            # floor guide, along the wall, ends at the finished opening
+
 # Room label positions on the furnished plan (default: the ROOMS position)
 FURNISHED_LABELS = {
     'OFFICE': (102, 72), 'HALF BATH': (172, 103), 'LIVING': (300, 268),

@@ -55,6 +55,24 @@ Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](
   is already at the W wall.
 - **Door openings:** A-104 gives every opening's width and position
   (`gen_sheets.door_openings`).
+- **Barn door D9 (2026-12-25, owner; `BARN` in design.py, `gen_furnish.barn_door`):** a stock
+  38" x 84" slab (was drawn 39" wide, lapping 1" into the opening when open). The 3'-1" x 6'-9"
+  rough opening is lined to 36" x 80". Open, the slab ends flush with the rough opening's N edge,
+  1/2" clear of the finished one; closed, it laps 1" each side. It hangs 3/4" over the bedroom
+  floor (owner: 1/2" to 1"). A wider stock slab would cover the outdoor shower's shutoffs.
+  - **Track:** 6'-7" (79"), centre 7'-2 1/8" AFF, on a 1x6 board; the head casing is a 1x4 under
+    the board. Drilled 16" on centre as [one kit](https://images.thdstatic.com/catalog/pdfImages/a5/a58a0e2a-89af-461f-b94b-99eb3d42ff9f.pdf)
+    is, its five holes land on two studs (t 17.35, 33.35) and the header. Other kits are drilled
+    otherwise ([17-3/4"](https://images.thdstatic.com/catalog/pdfImages/c1/c1f54f9e-1f81-4dda-8b2e-f3c069546bde.pdf)):
+    order one at 16", or undrilled. Water lines run in the bays behind, so no lag goes past the
+    plywood between studs.
+  - **Height:** makers put the track's centre about 1-1/4" to 2-1/2" over the slab's top, and
+    most assume a 3/8" to 1/2" gap at the floor ([Masonite's guide](https://images.thdstatic.com/catalog/pdfImages/5a/5a94a5b1-2b10-4ed3-847f-5f569f6e4578.pdf)).
+    Set it by the hangers on hand and hold the 3/4". The floor guide must reach up through it.
+  - **Lag length:** 1-1/2" into the framing takes about 4-1/4" with the spacer, board and plywood;
+    kits often come with 3-1/2".
+  - **Floor guide:** 1-1/2" long, ending at the finished opening. With only 1" of lap and the slab
+    fully clear when open, that is where it still holds the slab at both ends of its travel.
 - **Half bath toilet centered (2026-12-25, owner):** 17" from its centerline to each side
   wall (`HB_TOILET_S`), 1" S of where it was (18" / 16"). The drain, the rear bar and the
   3'-0" circle on X-4 follow; the water stop and the door stay.

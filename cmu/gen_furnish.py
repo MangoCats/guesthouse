@@ -507,23 +507,41 @@ def draw_door(v: Svg, ds):
     d0, d1 = sorted(p.doors)[ds['door']]
     side = ds['side']
     if ds.get('kind') == 'barn':
-        width = d1 - d0
-        park = ds.get('park', 0)
-        a0, a1 = (d0 - width - 1, d0 + 1) if park == 0 else (d1 - 1, d1 + width + 1)
-        c0, u = part_at(p, a0)
+        f = barn_door()
+        c0, u = part_at(p, d0)
         nrm = side_normal(u, side)
-        off = p.t / 2 + 0.75
-        q = [add(add(c0, u, s), nrm, n) for s, n in
-             ((0, off), (a1 - a0, off), (a1 - a0, off + 1.75), (0, off + 1.75))]
-        closed(v, q, sw=0.9)
-        r0, r1 = min(a0, d0), max(a1, d1)
-        c, _ = part_at(p, r0)
-        v.pline([add(c, nrm, off + 3.5), add(add(c, u, r1 - r0), nrm, off + 3.5)],
-                stroke=C_OVER, sw=0.5, extra='stroke-dasharray="3 2"')
+        q = lambda t, n: add(add(c0, u, t - design.MB_DOOR[0]), nrm, p.t / 2 + n)
+        box = lambda t, n: [q(t[0], n[0]), q(t[1], n[0]), q(t[1], n[1]), q(t[0], n[1])]
+        closed(v, box(f['open'], f['n_slab']), sw=0.9)
+        # overhead, dashed: the track, and the edge of the board it is on
+        v.pline([q(t, sum(f['n_track']) / 2) for t in f['track']],
+                stroke=C_OVER, sw=1.1, extra='stroke-dasharray="5 2"')
+        v.pline([q(f['board'][0], 0), q(f['board'][0], design.BARN['board'][0]),
+                 q(f['board'][1], design.BARN['board'][0]), q(f['board'][1], 0)],
+                stroke=C_OVER, sw=0.4, extra='stroke-dasharray="2 1.5"')
         return
     for h, tip, arc in part_door_swing(ds, 0, 90):
         v.pline([h, tip], stroke=C_FIX, sw=1.0)
         v.pline(arc, stroke=C_FIX, sw=0.5, extra='stroke-dasharray="3 3"')
+
+
+def barn_door():
+    """The barn door (design.BARN): the spans of its finished opening, slab (open, closed),
+    track, board, lags and floor guide in t along the bath / bedroom leg from MB_CORNER; z AFF;
+    n = depth off the wall's plywood face on the bedroom side."""
+    b, (r0, r1) = design.BARN, design.MB_DOOR
+    w, h, th = b['slab']
+    fin = (r0 + b['jamb'], r1 - b['jamb'])
+    assert abs(fin[1] - fin[0] - b['opening'][0]) < 1e-6 and abs(w - b['opening'][0] - 2 * b['lap']) < 1e-6
+    tr = b['track']
+    t1 = tr['t0'] + tr['L']
+    h0 = tr['t0'] + (tr['L'] - (tr['n'] - 1) * tr['cc']) / 2
+    zt = b['gap'] + h + tr['up']
+    n0 = b['board'][0] + tr['spacer']
+    return dict(fin=fin, open=(r0 - w, r0), closed=(fin[0] - b['lap'], fin[1] + b['lap']),
+                track=(tr['t0'], t1), board=(tr['t0'], t1), lags=[h0 + i * tr['cc'] for i in range(tr['n'])],
+                guide=(fin[0] - b['guide'], fin[0]), z_slab=(b['gap'], b['gap'] + h), z_track=zt,
+                n_slab=(b['off'], b['off'] + th), n_track=(n0, n0 + tr['t']))
 
 
 def part_door_swing(ds, a0, a1, n=13):
@@ -686,7 +704,7 @@ def doors_list(m: Model):
         d0, d1 = sorted(p.doors)[ds['door']]
         nm = names.get(p.id, [p.id] * 9)[ds['door']]
         if ds.get('kind') == 'barn':
-            out.append(f'{nm}: {fmt_fi(d1 - d0 + 2)} barn door, slides on '
+            out.append(f'{nm}: {fmt_fi(design.BARN["slab"][0])} barn door, slides on '
                        'the bedroom side')
         elif ds['hinge'] == 'pair':
             out.append(f'{nm}: pair, {fmt_fi((d1 - d0 - 1) / 2)} leaves')

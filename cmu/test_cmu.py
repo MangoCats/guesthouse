@@ -1697,7 +1697,7 @@ def test_a103_corners_table(tmp_path):
 def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     """ANSI C set: plan and elevation scale bars carry no ratio label in the
     drawing area (the title strip's SCALE block gives it; detail sheets
-    S-101 / A-301 / A-501 / A-401 / A-601 / M-103 / E-102 / X-3, with several scales, caption each);
+    S-101 / A-104 / A-301 / A-501 / A-401 / A-601 / M-103 / E-102 / X-3, with several scales, caption each);
     A-103 marks C_SE, the corner table's origin."""
     import re
     import fitz
@@ -1708,7 +1708,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     doc = fitz.open(str(p))
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
-        if nos[i] in ('S-101', 'A-301', 'A-501', 'A-401', 'A-601', 'P-103', 'M-103', 'E-102', 'X-3'):
+        if nos[i] in ('S-101', 'A-104', 'A-301', 'A-501', 'A-401', 'A-601', 'P-103', 'M-103', 'E-102', 'X-3'):
             continue
         for b in pg.get_text('blocks'):
             if b[2] <= tb.DRAW.x1 + 1:
@@ -3124,9 +3124,9 @@ def test_overhead_shower_pipe():
     h = next(q for q in st.wall_holes(m) if q['what'] == 'shower pipe')
     assert st.hole_status(m, h)[1] == 'in the tie beam' and st.hole_status(m, h)[0] >= 6
     # the frame wall: the tube under the cold trunk (1/2" foam); its blocking over the slide bar's
-    # (60"-84"); the hot and cold cross the studs low, under the barn door's track, then rise in its bay
+    # (60"-84"); the hot and cold cross the studs low, under the barn door's lags, then rise in its bay
     assert gs.HBE_PIPE_Z[2] - design.WATER_OD['C'] / 2 - (pp['z'] + pp['od'] / 2) >= 0.5
-    assert gs.PIPE_BLOCK[0] >= 84 and max(gs.XS_RUN_Z.values()) + 1.5 < 86
+    assert gs.PIPE_BLOCK[0] >= 84 and max(gs.XS_RUN_Z.values()) + 1.5 <= design.BARN['board'][1] < gf.barn_door()['z_track'] - 2
     assert design.XSHOWER_HEAD_Z == 80 and max(gs.drain_cups(m).values()) < 1        # P-103's "under 1 cup"
     assert m.geo['NE']['L'] - s - 2 - design.INSUL_T - design.STUCCO_T >= 0.75    # off NT's stucco
     assert abs((xa + xb) / 2 - pp['head'][0]) < 0.5
@@ -3141,6 +3141,43 @@ def test_overhead_shower_pipe():
     assert L['pts']['hand'][1] < L['pts']['shower'][1]
     ht = gs.shower_valve()[0] + gs.HAND_S
     assert ht < design.MB_DOOR[0] - 6 and all(ht < a - 1 or ht > b + 1 for a, b in gs.MB2_STUDS)
+
+
+def test_barn_door_track():
+    """Owner, Dec 25: a stock slab on a drawn track; open, it clears the whole finished opening
+    (36" x 80"); 1/2" to 1" over the floor.  Every lag of the stock track is in a stud or the
+    header, over the hot's bored hole: none in a stud bay, where the water lines run.  The slab
+    leaves the shutoffs' access door bare; the track stops short of the closet front."""
+    import gen_sheets as gs
+    gf, b = gs.gf, design.BARN
+    f = gf.barn_door()
+    r0, r1 = design.MB_DOOR
+    assert b['slab'] == (38, 84, 1.375) and b['opening'] == (36, 80) and 0.5 <= b['gap'] <= 1.0
+    assert f['fin'][1] - f['fin'][0] == pytest.approx(36) and r0 < f['fin'][0] and f['fin'][1] < r1
+    assert f['open'][1] <= r0 + 1e-9 and f['open'][0] > gs.XS_ACCESS[1]          # open: all clear, both ways
+    assert f['closed'][0] == pytest.approx(f['fin'][0] - 1) and f['closed'][1] == pytest.approx(f['fin'][1] + 1)
+    assert f['z_slab'][0] == b['gap'] and f['z_slab'][1] > b['opening'][1] + 2
+    # the track spans the slab in both places; its lags, 16" apart
+    assert f['track'][0] < f['open'][0] and f['closed'][1] < f['track'][1]
+    assert f['track'][1] - f['track'][0] == 79 and len(f['lags']) == 5
+    assert all(q - p == pytest.approx(16) for p, q in zip(f['lags'], f['lags'][1:]))
+    z, header = f['z_track'], (47.64, r1 + 1.5)
+    assert z == pytest.approx(86.125) and b['ro_h'] + 1.5 < z < b['ro_h'] + b['header'] - 1.5
+    for t in f['lags']:
+        assert header[0] + 0.5 < t < header[1] - 0.5 or any(p + 0.5 < t < q - 0.5 for p, q in gs.MB2_STUDS), t
+    assert z - 5 / 32 - (gs.XS_RUN_Z['H'] + 1.5) > 2
+    # depths: the slab clears the board and the 3/4" casing; the lag's bite
+    assert f['n_slab'][0] - b['board'][0] >= 0.5 and b['board'][1] < z - 1.75 and z + 1.75 < b['board'][2]
+    # the floor guide holds the slab in both places and is not in the finished opening
+    g = f['guide']
+    assert g[1] <= f['fin'][0] and min(g[1], f['open'][1]) - g[0] >= 0.9 and g[1] - f['closed'][0] >= 0.9
+    clo = gf.part_by_id('P-CLO')
+    v = (clo.pts[0][0] - design.MB_CORNER[0], clo.pts[0][1] - design.MB_CORNER[1])
+    assert f['track'][1] + 6 < v[0] * design._L2U[0] + v[1] * design._L2U[1] - clo.t / 2
+    a104, p103, a501 = _set_text('A-104'), _set_text('P-103'), _set_text('A-501')
+    assert all(s in a104 for s in ('38" slab', "track 6'-7\"", '38" x 84"', '16" on centre', "7'-2 1/8\"",
+                                   '3/4" gap', 'D9, HEAD AND FOOT'))
+    assert 'barn door track' in p103 and 'Barn door, 3/4" over bedroom FF' in a501
 
 
 def test_outdoor_shower_shutoffs():

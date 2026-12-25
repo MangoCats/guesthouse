@@ -684,26 +684,33 @@ def partitions(sc, open_deg):
             ds = swings.get((p.id, i), {})
             barn = ds.get('kind') == 'barn'
             e = 0.0 if barn else design.DOOR_RO_EXTRA / 2
-            holes.append((d0 - e, d1 + e, 0.0, A['int_door_ro_h']))
+            ro_h = design.BARN['ro_h'] if barn else A['int_door_ro_h']
+            holes.append((d0 - e, d1 + e, 0.0, ro_h))
             b = next(b for b in bands[p.id] if b.s0 - 1e-6 <= d0 and d1 <= b.s1 + 1e-6)
             H, tag = A['int_door_h'], f'{p.id} door {i + 1}'
-            jt = 1.0 if not barn else 0.75
+            jt = 1.0 if not barn else design.BARN['jamb']
             sc.add(f'Frame {tag}', O, 'frame', extrude(
                 Band(b.o, b.u, d0 - e, d1 + e), -h - 0.25, h + 0.25,
-                lambda s: [(0.0, A['int_door_ro_h'])],
-                holes=[(d0 - e + jt, d1 + e - jt, 0.0, A['int_door_ro_h'] - jt)]))
+                lambda s: [(0.0, ro_h)],
+                holes=[(d0 - e + jt, d1 + e - jt, 0.0, design.BARN['opening'][1] if barn else ro_h - jt)]))
             if not ds:
                 continue
             c0, u = gf.part_at(p, d0)
             nrm = gf.side_normal(u, ds['side'])
             if barn:
-                w = d1 - d0
-                a0, a1 = gs.barn_leaf() if ds.get('park', 0) == 0 else (d1 - 1, d1 + w + 1)
-                sg = 1 if ds['side'] == 'R' else -1
-                n = sorted((sg * (h + 0.75), sg * (h + 2.5)))
-                sc.add(f'Door {tag} (barn, parked)', O, 'door', box(b, a0, a1, *n, 0.5, H + 2.5))
-                sc.add(f'Barn rail {tag}', O, 'steel', box(
-                    b, min(a0, d0), max(a1, d1), *n, H + 2.5, H + 4.5))
+                bd, f = design.BARN, gf.barn_door()             # t -> s: the opening's N edge is d0
+                sg, so = 1 if ds['side'] == 'R' else -1, d0 - design.MB_DOOR[0]
+                part = lambda t, n, z: box(b, t[0] + so, t[1] + so, *sorted(sg * (h + q) for q in n), *z)
+                sc.add(f'Door {tag} (barn, parked)', O, 'door', part(f['open'], f['n_slab'], f['z_slab']))
+                sc.add(f'Barn door board {tag}', O, 'stud', part(f['board'], (0.0, bd['board'][0]), bd['board'][1:]))
+                zt, th = f['z_track'], bd['track']['h'] / 2
+                sc.add(f'Barn door track {tag}', O, 'steel', part(f['track'], f['n_track'], (zt - th, zt + th)))
+                n1 = f['n_slab'][1]
+                for i, t_ in enumerate((f['open'][0] + 5.0, f['open'][1] - 5.0)):    # hangers, from the kit
+                    sc.add(f'Barn door hanger {tag} {i + 1}', O, 'steel',
+                           part((t_ - 1.0, t_ + 1.0), (n1, n1 + 0.25), (f['z_slab'][1] - 6.0, zt + 3.5)))
+                    sc.add(f'Barn door wheel {tag} {i + 1}', O, 'steel',
+                           part((t_ - 1.3, t_ + 1.3), (f['n_track'][0] - 0.25, n1), (zt + th, zt + th + 2.6)))
                 continue
             for k, (hinge, tip, _) in enumerate(gf.part_door_swing(ds, 0, 0)):
                 toward = 1 if (ds['hinge'] == 0 or (ds['hinge'] == 'pair' and k == 0)) else -1

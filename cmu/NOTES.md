@@ -299,9 +299,9 @@ Updated 2026-12-25. Grouped by trade; each item names the sheet that carries it.
   out and the beam steps down to 7'-4" there (`BEAM_DROPS`); the beam's bars do not move and pass
   4-3/4" over the sleeve, 2" of concrete is under it (S-302, question 15 on S-001).
   Framer: the cold trunk crosses that stud bay at 7'-11", 1/2" over the tube, so the pipe's 2x10
-  stays on the bath side of it. The barn door's track is not drawn: it comes just over the leaf's
-  7'-2" on the bedroom side, so the hot and cold cross the studs below it (6'-10", 6'-2") and rise
-  only in the pipe's own bay. Plumber: three lines in it (mixed, plus H + C for the outdoor
+  stays on the bath side of it. The barn door's track (A-104, `BARN`) is on the bedroom side,
+  its centre 7'-2 1/8" AFF: the hot and cold cross the studs below its lags (6'-10", 6'-2") and
+  rise only in the pipe's own bay. Its lags go into studs and the header only, never into a bay. Plumber: three lines in it (mixed, plus H + C for the outdoor
   shower; 84-85: 1/2" foam, R-3, on the mixed line to the head and on the hot past it,
   the cold bare: two foamed lines do not fit; P-103 detail 6), no joints inside, sloped out, indoor stops and a
   drain-down; backflow protection on both hand / outdoor showers.
