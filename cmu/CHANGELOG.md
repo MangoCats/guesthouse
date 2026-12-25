@@ -304,3 +304,4 @@ Design notes and reasoning: [NOTES.md](NOTES.md) and the topic files in [notes/]
 | (2026-12-25, 112) Cove in the living side of the half bath wall, 10" removable panel under it with a 2-gang receptacle 27 and J5, ordinary 27 at 16" AFF | **applied** — `design.COVE`, `cove_det` (A-401 detail 6), all plans, E-101, E-103, Blender; half bath switches 2" E, off the king stud; notes/electrical.md |
 | (2026-12-25, 113) Top of the living cove 4" higher | **applied** — 60" to 64" AFF, `design.COVE` |
 | (2026-12-25, 114) Bore hole photo the morning after the 12-24 rain: water at about 38", up 4" to 5" | **notes only** — notes/site-septic.md, with rainfall (about 1") and comment; water table estimate and design unchanged |
+| (2026-12-25, 115) Round table and chairs: plan E-W midway between the dishwasher counter and the middle of the sofa's back | **applied** — `KIT_TABLE` x 117 to 114.7, about 2-1/4" W; follows the counter and the sofa |

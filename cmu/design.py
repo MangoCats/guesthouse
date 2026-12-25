@@ -643,7 +643,7 @@ SOFA_W, SOFA_D = 83.125, 34.625    # IKEA Stockholm sofa, overall
 SOFA_SEAT = (62.25, 23.25)          # its seat width, seat depth
 CHAIR_W, CHAIR_D = 26.0, 39.0       # IKEA HAVBERG swivel easy chair, overall
 CHAIR_SEAT = (25.25, 21.25)         # its seat width, seat depth
-KIT_TABLE, KIT_TABLE_D = (117.0, 233.0), 44.0   # kitchen round table centre, diameter
+KIT_TABLE_D = 44.0                  # kitchen round table, diameter (centre: KIT_TABLE, below)
 KIT_CHAIR_R = KIT_TABLE_D / 2 + 20 / 2 - 4      # table centre -> chair centre
 FOOTSTOOL = 25.25                   # HAVBERG footstool, square
 # middle of the line between the open D1 / half bath leaf edges, then slid
@@ -700,6 +700,9 @@ RANGE = dict(kind='range', w=23.625, d=23.625, handle=2.0, h=35.875,
                  '00591093/')
 KIT_CTR_S = KIT_REF_S + FRIDGE['w'] / 2 + FRIDGE['side']               # counter's S end, 190.5
 KIT_CTR_W, KIT_CTR_D, KIT_GAP = 30.0, 28.0, 1.0         # counter over the DW; gaps N of it (owner)
+# round table: plan E-W midway between that counter's E edge and the middle of the sofa's
+# back (W side) (Dec 25, owner); N-S as before
+KIT_TABLE = ((W_IN + INT_SKIM + KIT_CTR_D + SOFA_BACK[0]) / 2, 233.0)
 KIT_DW_S = KIT_CTR_S + KIT_CTR_W / 2
 KIT_SINK_S = KIT_CTR_S + KIT_CTR_W + KIT_GAP + KSINK['w'] / 2
 KIT_RANGE_S = KIT_SINK_S + KSINK['w'] / 2 + KIT_GAP + RANGE['w'] / 2
@@ -818,7 +821,7 @@ FIXTURES = [
     dict(kind='dw', at=('run', 'W', KIT_DW_S), w=24, d=24, label='DW'),     # under the counter
     dict(KSINK, at=('run', 'W', KIT_SINK_S)),                               # bowl under W3-K
     dict(RANGE, at=('run', 'W', KIT_RANGE_S)),
-    # 44" round table in the middle of the kitchen;
+    # 44" round table between the DW counter and the sofa;
     # 4 chairs (18" W x 20" D) NE / NW / SW / SE, seat front 4" under the top
     dict(kind='table', at=('xy', *KIT_TABLE), face=0, w=KIT_TABLE_D, d=KIT_TABLE_D),
     *[dict(kind='chair', face=h + 180, w=18, d=20,

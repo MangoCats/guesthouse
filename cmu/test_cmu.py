@@ -1214,20 +1214,26 @@ def test_ne_bump_square_and_sharp_corners():
 
 def test_kitchen_round_table_four_chairs():
     """Kitchen island + 3 stools replaced by a 44" round table and 4 chairs
-    facing it, seats 4" under the top; drawn on the furnished sheet."""
+    facing it, seats 4" under the top; drawn on the furnished sheet.  E-W it is
+    midway between the DW counter's E edge and the middle of the sofa's back."""
     import gen_furnish as gf
     fx = design.FIXTURES
     assert not any(f['kind'] in ('island', 'stool') for f in fx)
     t, = [f for f in fx if f['kind'] == 'table']
-    assert t['w'] == t['d'] == 44 and t['at'][1:] == (117, 233)
+    m = Model(design)
+    ctr, sofa = (next(f for f in fx if f['kind'] == k) for k in ('counter', 'sofa'))
+    east = max(gf.Local(*gf.frame(m, ctr))(x, ctr['d'])[0] for x in (-ctr['w'] / 2, ctr['w'] / 2))
+    back = sofa['at'][1] - math.cos(math.radians(sofa['face'])) * sofa['d'] / 2
+    tx = t['at'][1]
+    assert t['w'] == t['d'] == 44 and t['at'][2] == 233
+    assert tx - east == pytest.approx(back - tx) and tx == pytest.approx(114.714, abs=0.001)
     ch = [f for f in fx if f['kind'] == 'chair']
     assert len(ch) == 4
     for c in ch:
-        dx, dy = c['at'][1] - 117, c['at'][2] - 233
+        dx, dy = c['at'][1] - tx, c['at'][2] - 233
         assert math.hypot(dx, dy) == pytest.approx(22 + c['d'] / 2 - 4)
         f = (math.cos(math.radians(c['face'])), math.sin(math.radians(c['face'])))
         assert f[0] * dx + f[1] * dy == pytest.approx(-math.hypot(dx, dy))  # faces the table
-    m = Model(design)
     assert '<circle' in gf.draw_furnished_letter(m)
 
 
