@@ -628,7 +628,8 @@ OWNER_PLYWOOD = [
     'The contractor sets boxes, pipes and door jambs for the plywood, and still does the shower walls, water '
     'heater panel, coves and soffits, trim, ceiling, limewash on the block, and paint on everything else that is not wood.',
     'The plywood holds up the tops of the walls that do not carry the roof (S-502, detail 7): put it up '
-    'before the final inspection. EOR: which walls need it, and the nailing.']
+    'before the final inspection. EOR: which walls need it, and the nailing.',
+    'After the certificate of occupancy: LED strips, their power supplies, controllers and two ledges (E-102).']
 
 
 def limewash_spec():
@@ -714,7 +715,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
     scale_bar(pen, x, y, gen_cmu2.S * k, 10)
     if not extra_notes:                               # A-101, not X-4: right of the plan's N end
-        rest = notes_block(pen, fitz.Rect(d.x1 - 172 * U, d.y0 + 8 * U, d.x1 - g, d.y0 + 230 * U), [
+        rest = notes_block(pen, fitz.Rect(d.x1 - 172 * U, d.y0 + 8 * U, d.x1 - g, d.y0 + 262 * U), [
             ('WORK BY THE OWNER', OWNER_PLYWOOD)])
         assert not rest, rest
         rest = notes_block(pen, fitz.Rect(d.x0 + 190 * U, d.y1 - 76 * U, d.x1 - g, d.y1 - 3 * U), [

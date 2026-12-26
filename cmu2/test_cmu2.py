@@ -1475,7 +1475,7 @@ def test_ansi_c_set(tmp_path):
     assert all(f'ODU-{i}' in T('M-102') for i in (1, 2, 3))
     assert all(k in T('E-101') for k in ('K-A', 'K-B', 'K-C'))
     assert 'S/CO' in T('E-103') and 'S/CO' not in T('E-101')
-    assert 'up-light strip' in T('E-102') and 'LED STRIPS' in T('E-102')
+    assert 'up-light on the' in T('E-102') and 'LED STRIPS' in T('E-102')
     assert '1:72 on ANSI C' in cover
     assert "10'" in [norm(w[4]) for w in P['G-001'].get_text('words')]
     assert 'CHECK' not in ''.join(gen_elev.notes(m))      # L7 within 1/64"
@@ -3271,6 +3271,68 @@ def test_shower_light_is_wk_only():
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-14 '))
     assert '| Left out |' in row and 'E-102' in row and 'P-103' in row and ', CMU2-14)' in log
+
+
+def test_cmu2_15_strips_by_the_owner_later():
+    """CMU2-15 (owner, Dec 26): the LED strips, channels, power supplies and controllers are the owner's, after
+    the certificate of occupancy.  Built now: every strip switch and one switched outlet each, over the cove or
+    ledge its strip will sit on; and a plain light in the kitchen, where the NEC takes no outlet for one."""
+    import gen_sheets as gs
+    gf, m = gs.gf, Model(design)
+    assert sorted(k for _s, k in gs.STRIP_OUTLETS) == sorted(set(gs.STRIP_SWITCH.values())) == list('abelm')
+    runs = {r[0]: r for r in gs.strip_runs(m)}
+    for (kind, wall, s, side), k in gs.STRIP_OUTLETS:
+        # on a frame wall, on the face and within the length of one of its own strips
+        _n, _w, s0, s1, zf = next(r for n, r in runs.items() if r[1] == wall and gs.STRIP_SWITCH[n] == k
+                                  and gs.STRIP_SIDE.get(n, 'R') == side)
+        assert kind == 'part' and s0 < s < s1, k
+        z, ceil = gs.strip_outlet_z(m, (kind, wall, s, side)), m.tie_top(gf.part_at(gf.part_by_id(wall), s)[0])
+        if k == 'l':
+            assert z + 2.25 < zf(s) and z - 2.25 > design.ERV_HANG['rail'][1]     # under the later ledge, over the ERV's
+        else:
+            assert z - 2.25 > zf(s) + 2 + gs.VENT_OD['V1'] / 2 and z + 2.25 < ceil - 3        # over V1, under the plates
+        p = gf.part_by_id(wall)
+        assert all(s + 2 < a - 1.5 or s - 2 > b + 1.5 for a, b in p.doors), k
+    (la, _t), = [w for w in gs.WALL_LIGHTS if w[1] == 'La']
+    assert la[1] == 'P-KIT-S' and la[3] == 'L' and la[2] + 2.5 < design.HB_DOOR[0] - 3
+    assert next(r for r in gs.CIRCUITS if r[0] == '22')[4] == 'DF GFCI/AFCI'       # kitchen and half bath outlets
+    e102 = _set_text('E-102')
+    for s in ('LED STRIPS: BY THE OWNER', 'NOT IN CONTRACT: LED strips, channels, power supplies, controllers',
+              'after the certificate of occupancy', 'NO dimmers', 'five switched outlets', 'LED STRIPS LATER, THEIR OUTLETS NOW',
+              'La: plain lampholder and LED bulb', "the kitchen's only light until the strips are in"):
+        assert s in e102, s
+    assert 'LED strips, their power supplies, controllers and two ledges (E-102)' in _set_text('A-101')
+    assert 'LED strips, later (E-102)' in _set_text('G-001') and 'later, by the owner' in _set_text('M-103')
+    assert 'LED' not in _set_text('P-101')                                        # the coves are built now
+    led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
+    row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-15 '))
+    assert '| Owner builds |' in row and 'E-102' in row and ', CMU2-15)' in log
+
+
+def test_living_kitchen_daylight():
+    """The kitchen and living room are one room (no wall between them).  Its glass alone, with frames and sashes
+    taken off generously, is over 8% of the floor: daylight without counting any lamp."""
+    import gen_sheets as gs
+    gf, m, t = gs.gf, Model(design), Model(design).t_in
+    kit, lv = gf.part_by_id('P-KIT-S'), gf.part_by_id('P-LV-BR')
+    n = gf.side_normal(gf.part_at(lv, 50)[1], 'L')
+    yk = kit.pts[0][1] + kit.t / 2
+    def cross(p, q):
+        (x1, y1), (x2, y2), (x3, y3), (x4, y4) = *p, *q
+        D, a, b = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4), x1 * y2 - y1 * x2, x3 * y4 - y3 * x4
+        return (a * (x3 - x4) - (x1 - x2) * b) / D, (a * (y3 - y4) - (y1 - y2) * b) / D
+    f = lambda r: (m.pt(r, 0, t), m.pt(r, 10, t))
+    edges = [f('W'), ((0, yk), (10, yk)), tuple((p[0] + n[0] * lv.t / 2, p[1] + n[1] * lv.t / 2) for p in lv.pts),
+             f('E'), f('B'), f('NB'), f('N')]
+    pts = [cross(a, b) for a, b in zip(edges, edges[1:] + edges[:1])]
+    floor = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))) / 288
+    o = {q.id: q for q in m.openings}
+    size = lambda k: (o[k].width, o[k].head - o[k].sill)
+    glass = lambda k, fw, fh: (size(k)[0] - fw) * (size(k)[1] - fh) / 144
+    assert size('W2-LV') == (72, 56)                                               # 6'-0" x 4'-8", not 6 x 6
+    g = (glass('W2-LV', 5, 5) + glass('W3-K', 8, 8) + glass('W1', 11, 10.25) + 3 * glass('HW1', 8, 8)
+         + math.pi * 9.5 ** 2 / 144)
+    assert floor == pytest.approx(389.8, abs=0.5) and g > 45 > 1.4 * 0.08 * floor
 
 
 def test_barn_door_track():

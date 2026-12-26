@@ -1050,7 +1050,7 @@ def hpwh_ducts(sc):
     me = prism(rect(xf - 0.5, c0, xf, c1), lo, ct)
     me.join(prism(rect(x0, c0, xf - 0.5, c1), lo, lambda p: lo(p) + 0.5))
     me.join(prism(rect(x0, c0, xf - 0.5, c1), lambda p: ct(p) - 0.5, ct))
-    sc.add('WH duct cove', Q, 'wood', me, note='kitchen W wall, strip a on its front edge (E-102)')
+    sc.add('WH duct cove', Q, 'wood', me, note='kitchen W wall; the owner\'s later LED strip goes on its front edge (E-102)')
 
 
 def equipment(sc):

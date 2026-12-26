@@ -29,6 +29,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - Solar battery (ESS) location: outside on S2, the south wall
 - 2026-12-25: living room smoke alarm on NB
 - Shower light: Wk only, no strip on the pipe (CMU2-14)
+- 2026-12-26: LED strips by the owner, after move-in (CMU2-15)
 - 2026-12-25: cove in the half bath wall; receptacle 27 and J5 in it
 - 2026-12-25: receptacles and switches moved off clashes
 - 2026-12-25: surface boxes on the block (CMU2-9)
@@ -190,6 +191,7 @@ clear of it.
 
 ## Lighting
 *From: Answers to the 2026-12-19 follow-up questions*
+*(Since CMU2-15 the strips are the owner's, after move-in: last section.)*
 Done on E-102 (revised 2026-12-19):
 
 - **Every LED strip 1'-0" below the ceiling,** following the 2:12 roof:
@@ -654,3 +656,42 @@ and its driver. The wall light Wk, high on the shower's N wall and on switch $k,
   for damp locations, or wet where water can hit them. Read in summaries, not in the code itself: electrician to confirm.
 - **The pipe** does not change: 3" 304 stainless tube that has to survive somebody hanging from it (NOTES.md, P-103).
 - The strip's design, with its reasons and sources, is still in the CMU design's notes.
+
+## 2026-12-26: LED strips by the owner, after move-in (CMU2-15)
+*From: owner, 2026-12-26*
+The contractor puts in no LED strips, channels, power supplies or controllers. The owner adds them after the certificate of
+occupancy. The contractor leaves the switches ($a $b $e $l $m) and a switched outlet for each, all on circuit 22:
+
+| Switch | Outlet | Height | Feeds later |
+|---|---|---|---|
+| $a (3-way) | P-KIT-S, kitchen face, back of the $3a box | 9'-6" | kitchen W and P-KIT-S strips, both ways from about their middle |
+| $b (3-way) | P-LV-BR, living face, 1'-9" from the E wall | 10'-5" | living E and P-LV-BR, near the corner where they meet |
+| $e | P-LV-BR, bedroom face, 2'-11" from the E wall | 10'-4" | P-LV-BR and bedroom E, near their corner |
+| $l | P-CLO, closet face, back of $l | 8'-5" | closet |
+| $m | P-KIT-S, half bath face, over $i $m | 9'-6" | half bath |
+
+- **Outlets, not bare boxes:** a power supply with a plug then needs no wiring in the wall. They are over the coves, not in
+  them, so nothing electrical sits with the water lines.
+- **Plain switches, no dimmers:** a general-use dimmer may not feed an outlet (NEC 404.14(E)). Dim on the 24 V side. The switch
+  cuts the power to the controller too, so buy one that comes back on by itself.
+- **Breaker 22 is GFCI + AFCI:** outlets in a kitchen and a bathroom need both or GFCI (NEC 210.8(A)); the breaker can be reached, the
+  outlets cannot without a ladder.
+- **Coves stay in the contract:** they carry water lines, line sets, ducts, the vent and the data cable. Only two ledges carry
+  nothing but a strip, so they are the owner's too: bedroom (P-LV-BR) and closet.
+- **Kitchen light La:** NEC 210.70(A)(1) lets a switched outlet stand in for a light in living rooms and bedrooms, but not in
+  kitchens, laundry areas or bathrooms. Without the strips the kitchen had no light, so there is a plain lampholder and LED bulb over the
+  P-KIT-S cove, on $a. The living room has outlet $b, the bedroom $p $q, the office $f $n.
+
+**Daylight in the kitchen and living room.** They are one room: no wall between them, so the E wall window counts for both. The
+floor is 390 SF, and 8% of that is 31 SF of glass (FBC-R R303.1; the 9th Edition may have moved the section). With frames and sashes
+taken off generously there are about 47 SF, 12%:
+
+| W2-LV (6'-0" x 4'-8") | W1 | W3-K | HW1 to HW3 | RW1 | Total |
+|---|---|---|---|---|---|
+| 23.7 | 10.9 | 5.3 | 5.3 | 2.0 | 47 |
+
+So the building code asks for no artificial light there. The electrical code's kitchen light is a separate rule with no exception for daylight.
+
+Sources, read as summaries, not the code itself: [EC&M on lighting outlets](https://www.ecmweb.com/national-electrical-code/code-qa-lighting-outlet-requirements),
+[2023 NEC changes, Larimer County](https://www.larimer.gov/sites/default/files/uploads/2023/2023_nec_significant_code_changes.pdf),
+[EC&M on switches and dimmers](https://ecmweb.com/national-electrical-code/code-basics/article/21265031/nec-requirements-for-switches).

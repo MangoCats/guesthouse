@@ -319,7 +319,7 @@ def _section(m, r):
     o, aim = d.WH_DUCT['out'], d.WH_DUCT['aim']
     for p, (tx, z), lines in (
             ((W['H'][0], W['H'][1](yc)), (12.5, zt + 5.0), ['hot 3/4", R-6']),
-            ((xs, zt + 0.6), (28.0, zt + 5.0), ['LED strip a, up']),
+            ((xs, zt + 0.6), (28.0, zt + 5.0), ['LED strip a:', 'later, by the owner']),
             ((W['C'][0], W['C'][1](yc)), (11.0, 78.0), ['cold 3/4", 1/2" foam']),
             ((W['R'][0] + 0.6, W['R'][1](yc) - 0.6), (13.0, 84.0), ['recirc 1/2", R-6']),
             ((xb - 4, zc - 3), (19.5, 95.0), ['later:', 'exhaust', f'{gs.fin(r["w"])[:-1]} x {r["h"]:g},', '1" wrap']),
@@ -345,7 +345,7 @@ def write_hpwh(m: Model, doc, sheet_of):
             f'50 gal tank, {d.WH["w"]:g}" x {d.WH["h"]:g}": get its data sheet before the rough-in.',
             'No ducts, hood, grilles or sound seal.']),
         ('BUILD NOW FOR THE CHANGE', [
-            'W wall cove, full size: bottom and front SCREWED ON, no glue; the top, with strip a, on its own brackets.',
+            'W wall cove, full size: bottom and front SCREWED ON, no glue; the top, for later strip a, on its own brackets.',
             f'Two framed openings over the P-WH header, {oi[0]:g} x {oi[1]:g} (intake), {oe[0]:g} x {oe[1]:g} (exhaust), '
             '1/2" plywood covers screwed on.',
             'Unions and stops at the heater, 28" pan, condensate line through the W wall, capped (P-102).',

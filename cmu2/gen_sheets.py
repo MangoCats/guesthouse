@@ -450,7 +450,7 @@ SHEETS = [                                            # (no, title) in set order
     ('M-102', 'Mechanical: mini-splits, line sets, P-HALL-E stud bays'),
     ('M-103', 'Mechanical: ducts for a later heat pump water heater'),
     ('E-101', 'Electrical: panel, receptacles, GFCI / AFCI'),
-    ('E-102', 'Electrical: lighting, LED cove strips, switching'),
+    ('E-102', 'Electrical: lighting, switching, later LED strips'),
     ('E-103', 'Electrical: smoke / CO alarms, data'),
 ]
 SUPPLEMENTS = [('X-1', 'Reference: furnished plan'),            # unnumbered
@@ -497,7 +497,7 @@ def write_cover(m: Model, doc, sheet_of):
             'tile), including the curbless shower (A-501).',
             '7. First pass: nothing here is signed or sealed. Items marked EOR, AHJ, '
             'TBD or "confirm" are open.',
-            '8. BY THE OWNER: inside plywood, wood finish (A-101).'])])
+            '8. BY THE OWNER: inside plywood, wood finish (A-101); LED strips, later (E-102).'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     x0, y0 = dr.x0 + 30 * U, dr.y0 + 33 * U
     pen.text((x0, y0), 'ACCESSORY DWELLING UNIT: CMU2', 26, 'tbb')
@@ -2287,12 +2287,12 @@ def write_plumbing(m: Model, doc, sheet_of):
     sh = new_sheet(doc, fields('P-101', sheet_of, 'PLUMBING: WATER SUPPLY',
                                'Cold, hot + hot-water recirculation loop'), notes=[
         ('LEGEND', ['Red hot; blue cold; purple mixed; dashed magenta recirc return. '
-                    'Halo: gold in the LED cove boxes, grey under slab. Circle: fixture stop. Bow tie: main shutoff. Dot: '
+                    'Halo: gold in the cove boxes, grey under slab. Circle: fixture stop. Bow tie: main shutoff. Dot: '
                     'pump. Drains: P-102.']),
         ('ROUTING', [
             'Service: under the S2 slab edge, up the closet / bath wall\'s last stud bay; '
             'main shutoff (+ PRV if > 80 psi) at a closet panel.',
-            'H, R and C run HIGH: in the LED cove boxes (E-102) on the '
+            'H, R and C run HIGH: in the cove boxes (E-102) on the '
             'kitchen W wall (clear of a later duct, M-103; tested before the cove is closed) and P-KIT-S (over the doors; '
             f'box {fin(d.KIT_COVE_D)} x 7-1/2"); '
             'elsewhere in the frame walls: P-WH, P-HB-E, '
@@ -2551,7 +2551,7 @@ def write_dwv(m: Model, doc, sheet_of):
             (r['vents']['V1'], (262, 200), 'V1 2", the one dry vent: off the\nshower drain, up inside this wall', C_VNT, 'start'),
             (r['vents']['V3'], (150, 196), 'V3 1-1/2" in P-HALL-E: washer\n+ HB lav, back to back (M-102)',
              C_VNT, 'start'),
-            ((62.0, vf['p'][1]), (66, 218), 'V1: half bath LED ledge,\nthen this laundry wall', C_VNT, 'start'),
+            ((62.0, vf['p'][1]), (66, 218), 'V1: half bath ledge,\nthen this laundry wall', C_VNT, 'start'),
             (vf['p'], (-22, 186), 'VENT OUTLET: V1\nup past the roof\nedge (dashed;\ndetail)', C_VNT, 'end'),
             (r['sink'], (64, 250), 'kitchen sink: 2" drain, no\nvent of its own; DW via air\ngap', C_DWV, 'start'),
             (r['lav_mb'], (196, 2), 'MB sink: 2" drain,\nno vent of its own', C_DWV, 'end'),
@@ -3855,7 +3855,7 @@ CIRCUITS = [
     ('18, 27', 'Bedroom (A, B); 27 + cove', '120 V', '20 A each', 'AFCI'),
     ('28, 30', 'Office (A, B)', '120 V', '20 A each', 'AFCI'),
     ('20', 'Lighting + smoke alarms', '120 V', '15 A', 'AFCI'),
-    ('22', 'LED cove strips (E-102)', '120 V', '15 A', 'AFCI'),
+    ('22', 'Strip outlets, light La', '120 V', '15 A', 'DF GFCI/AFCI'),
     ('24', 'ERV', '120 V', '15 A', 'AFCI'),
     ('26', 'Outdoor + ODU service rec.', '120 V', '20 A', 'GFCI'),
 ]
@@ -4406,7 +4406,7 @@ def hbe_elev(m: Model):
     key = [(it['ducts'][1][2], f'ERV ducts 4" (M-101), centres {fmt_fi(ERV_BATH_Z)} AFF, between the H pipe and the top '
             'plates: E-1 half bath exhaust (S, red), the office supply (blue)'),
            ((DATA_JACK_S + 0.5, 85.0), 'J2-J3 cable from J2 up bay 1, then N to the half bath '
-            'LED cove (plan above)'),
+            'cove (plan above)'),
            ((10.0, HBE_PIPE_Z[1]), 'Water supply (PEX, P-101) bored high: H hot, R hot water recirc '
             'return, C cold. H, R: R-6 insulation, 3" and 2-3/4" holes; C 1"; '
             '< 60%, 1-1/4" from faces'),
@@ -4603,7 +4603,7 @@ def write_alarms_data(m: Model, doc, sheet_of):
             f'U/G DATA {DATA_CONDUIT} PVC\nfrom the residence, 12" E\nof the water; pull tape in',
             C_DATA, 'end')
     callout(v, along(ds['office'], 0.45)[0], (172, 210),
-            'J2-J3 cable: up P-HB-E, W in the\nhalf bath LED cove (strip m), down\n'
+            'J2-J3 cable: up P-HB-E, W in the\nhalf bath cove, down\n'
             'P-HALL-E, W in the office wall\nover the door header', C_DATA, 'middle')
     callout(v, add(ds['j3'][0], ds['j3'][1], 4), (60, 34),
             'J3 office data, 16" AFF,\n1\'-0" from the W wall', C_DATA, 'middle')
@@ -4795,9 +4795,21 @@ BOOST_BOX = (2.25, 3.75)
 BOOST_MB_T, BOOST_MB_Z = d.MB_DOOR[1] + 6 + 3.9, 48.0      # t along the bath / bedroom leg
 BOOST_HB_Z = 42.75
 SW_D3_S = d.OFFICE_DOOR[0] - d.DOOR_RO_EXTRA / 2 - 5.125
+# CMU2-15 (owner, Dec 26): the strips, channels, power supplies and controllers are the owner's, after the
+# certificate of occupancy.  Built now: the switches and one switched outlet each, STRIP_OUT_UP over the
+# cove or ledge the strip will sit on (over V1 on the half bath's), clear of the top plates; the closet's
+# under its later ledge.  All in stud bays that already hold a box lower down: a the $3a switch, b and e
+# the bedroom's / living room's receptacles on the other face, m $i $m, l $l.  (where, switch)
+STRIP_OUT_UP, STRIP_OUT_CLO = 5.5, 4.0
+STRIP_OUTLETS = [(('part', 'P-KIT-S', SW_D4_S, 'L'), 'a'), (('part', 'P-LV-BR', 134.0, 'L'), 'b'),
+                 (('part', 'P-LV-BR', 120.0, 'R'), 'e'), (('part', 'P-CLO', 78.0, 'L'), 'l'),
+                 (('part', 'P-KIT-S', d.HB_SWITCH_S, 'R'), 'm')]
+KIT_LIGHT_S = 138.0       # P-KIT-S, in the bay of counter receptacle K-C; as high as outlet a
 WALL_LIGHTS = [
     # office: no fixture (Dec 20 (8) owner): $f / $n switch receptacle halves
     # laundry: one over each door, both on $h (Dec 20 (8) owner)
+    # kitchen: a plain lampholder over the cove, its light until the owner's strips are in (CMU2-15)
+    (('part', 'P-KIT-S', KIT_LIGHT_S, 'L'), 'La'),
     (('part', 'P-KIT-S', LAUNDRY_DOOR_C, 'R'), 'Lh'),         # over the kitchen door
     (('part', 'P-OFF-N', OFFICE_DOOR_C, 'L'), 'Lh'),         # over the office door
     (('part', 'P-HALL-E', d.HB_DRAIN_S, 'R'), 'Vi'),                    # half bath vanity
@@ -4806,17 +4818,26 @@ WALL_LIGHTS = [
 ]
 
 
+def strip_outlet_z(m: Model, spec):
+    """Centre AFF of a strip outlet (STRIP_OUTLETS) or of the kitchen's La."""
+    zc = m.tie_top(gf.part_at(gf.part_by_id(spec[1]), spec[2])[0])
+    if spec[1] == 'P-CLO':
+        return zc - d.WALL_GAP - CLO_LEDGE_T - STRIP_OUT_CLO
+    return zc - STRIP_DROP + STRIP_OUT_UP
+
+
 def write_lighting(m: Model, doc, sheet_of):
     # LAUNDRY between the dryer and the door swing (clear of $h), SHOWER clear of Wk
     v = plan_base(m, label_at={'LAUNDRY': (49.0, 128, 90), 'SHOWER': (241.5, 91)})
     runs = strip_runs(m)
     rows = []
     lines = []
+    LATER = '#f7e3a6'                            # the owner's strips, after occupancy (CMU2-15)
     for name, wall, s0, s1, zf in runs:
         sd = STRIP_SIDE.get(name, 'R')
         pts = [strip_pts(m, wall, s0 + (s1 - s0) * i / 12, STRIP_OFF.get(name, 4.0), sd)
                for i in range(13)]
-        v.pline(pts, stroke='#e0a000', sw=5.0, extra='stroke-linecap="butt"')
+        v.pline(pts, stroke=LATER, sw=5.0, extra='stroke-linecap="butt"')
         lines.append(pts)
     for (na, ea), (nb, eb) in STRIP_JOINS:      # mitre the band at each square corner
         ra = next(r for r in runs if r[0] == na)
@@ -4825,13 +4846,13 @@ def write_lighting(m: Model, doc, sheet_of):
             sd, off = STRIP_SIDE.get(r[0], 'R'), STRIP_OFF.get(r[0], 4.0)
             return strip_pts(m, r[1], r[2 + e] + (6.0 if e == 0 else -6.0), off, sd)
         c = strip_pts(m, ra[1], ra[2 + ea], STRIP_OFF.get(na, 4.0), STRIP_SIDE.get(na, 'R'))
-        v.pline([near(ra, ea), c, near(rb, eb)], stroke='#e0a000', sw=5.0,
+        v.pline([near(ra, ea), c, near(rb, eb)], stroke=LATER, sw=5.0,
                 extra='stroke-linecap="butt" stroke-linejoin="miter"')
     for pts in lines:
         v.pline(pts, stroke='#7a5200', sw=1.0, extra='stroke-dasharray="6 3"')
     for name, wall, s0, s1, zf in runs:
         rows.append((name, s1 - s0, zf(s0), zf(s1)))
-        if name in ('HALF BATH', 'CLOSET'):      # its ledge, dashed outline
+        if name in ('HALF BATH', 'CLOSET', 'BEDROOM'):      # its ledge, dashed outline
             sd = STRIP_SIDE.get(name, 'R')
             w_ = CLO_LEDGE_W if name == 'CLOSET' else LEDGE
             v.poly([strip_pts(m, wall, s0, 0, sd), strip_pts(m, wall, s1, 0, sd),
@@ -4842,9 +4863,12 @@ def write_lighting(m: Model, doc, sheet_of):
              'BEDROOM': 'e: P-LV-BR bed.', 'BEDROOM E': 'e: bedroom E (ERV cove)',
              'HALF BATH': 'm: half bath (P-KIT-S)', 'CLOSET': 'l: closet (DOWN, ledge)'}
     rows = sorted([(label[r[0]],) + tuple(r[1:]) for r in rows], key=lambda r: r[0][0])
-    below = {label[k]: v_ for k, v_ in STRIP_BELOW.items()}
-    rows = [(n_, fmt_fi(L_), f'{fmt_fi(z0)} - {fmt_fi(z1)}',
-             f'{fmt_fi(z0 + below.get(n_, STRIP_DROP))} - {fmt_fi(z1 + below.get(n_, STRIP_DROP))}')
+    # what is built now for each switch, in the row of its first strip
+    at = {'a': 'back of $3a', 'l': 'back of $l', 'm': 'over $i $m'}
+    now = {k: '{}, {} AFF'.format(at.get(k) or fmt_fi(round(math.dist(*gf.part_by_id(q[1]).pts) - q[2])) + ' from E',
+                                  fmt_fi(round(strip_outlet_z(m, q)))) for q, k in STRIP_OUTLETS}
+    first = {r[0][0]: r[0] for r in reversed(rows)}
+    rows = [(n_, fmt_fi(L_), f'{fmt_fi(z0)} - {fmt_fi(z1)}', now[n_[0]] if first[n_[0]] == n_ else 'same')
             for n_, L_, z0, z1 in rows]
     env = d.INSUL_T + d.EIFS_T
     walls = [(where(m, spec, 1), tag) for spec, tag in WALL_LIGHTS] + \
@@ -4861,6 +4885,9 @@ def write_lighting(m: Model, doc, sheet_of):
             v.poly([add(p, u, -4), add(p, u, 4), add(add(p, u, 4), n, 3),
                     add(add(p, u, -4), n, 3)], fill='#fff6d8', stroke='#7a5200', sw=1.4)
         v.text(add(p, n, 10), tag, size=PX8, fill='#7a5200', weight='bold', dy=4, halo=True)
+    for spec, k in STRIP_OUTLETS:                # switched outlets for the later strips (CMU2-15)
+        p, n = where(m, spec)
+        receptacle(v, p, n, '' if k == 'm' else f'${k}')      # m: its switch's label is there
     # provision for later motors on the high windows (CMU2-10): raceway and boxes on the N wall's face
     lv = lambda x: add(*where(m, ('run', 'N', x - d.N_X0)), 2.5)
     hw = [o.offset + d.N_X0 + o.width / 2 for o in d.OPENINGS if o.id in ('HW1', 'HW2', 'HW3')]
@@ -4891,20 +4918,20 @@ def write_lighting(m: Model, doc, sheet_of):
         if name == 'KITCHEN S':
             mid = strip_pts(m, wall, 190.0, 4.0, 'L')
         q = {'KITCHEN W': (64, 200), 'KITCHEN S': (150, 190), 'LIVING E': (300, 300),
-             'LIVING LV': (262, 232), 'BEDROOM': (318, 186), 'BEDROOM E': (470, 150),
+             'LIVING LV': (250, 232), 'BEDROOM': (318, 186), 'BEDROOM E': (470, 150),
              'HALF BATH': (168, 66), 'CLOSET': (418, 22)}[name]
-        txt = {'KITCHEN W': 'a: up-light strip on the front\nedge of the duct cove (M-103)',
-               'KITCHEN S': 'a: strip continues along\nP-KIT-S (switched with a)',
-               'LIVING E': 'b: up-light strip on the\nliving E-wall cove (SA in it)',
-               'LIVING LV': 'b: continues along P-LV-BR\n(cove box: line sets, M-102)',
-               'BEDROOM': 'e: up-light strip, 1\'-0"\nbelow the ceiling',
-               'BEDROOM E': 'e: continues on the bedroom\nE-wall cove (ERV supply, M-101)',
-               'HALF BATH': 'm: half bath cove ($m),\n1\'-0" below the ceiling;\ncarries J2-J3 data',
-               'CLOSET': 'l: DOWN-firing strip under a\n6" x 3/4" ledge, 3/4" under the\nceiling, 4" off the wall ($l)'}[name]
+        txt = {'KITCHEN W': 'a: LATER, up-light on the front\nedge of the duct cove (M-103)',
+               'KITCHEN S': 'a: LATER, continues\nalong the P-KIT-S cove',
+               'LIVING E': 'b: LATER, up-light on the\nliving E-wall cove (SA in it)',
+               'LIVING LV': 'b: LATER, along P-LV-BR\n(cove box: line sets, M-102)',
+               'BEDROOM': 'e: LATER, up-light on\na ledge, also later',
+               'BEDROOM E': 'e: LATER, on the bedroom\nE-wall cove (ERV supply, M-101)',
+               'HALF BATH': 'm: LATER, on the\nhalf bath ledge (now:\nV1, J2-J3 data)',
+               'CLOSET': 'l: LATER, facing DOWN under a\n6" x 3/4" ledge, also later, 3/4"\nunder the ceiling'}[name]
         callout(v, mid, q, txt, '#7a5200', 'start')
     sh = new_sheet(doc, fields('E-102', sheet_of, 'ELECTRICAL: LIGHTING',
-                               'LED cove strips, fixtures, switching'), notes=[
-        ('LEGEND', ['Gold band: LED strip, up-light unless noted. Half-round: L wall '
+                               'Fixtures, switching, outlets for later LED strips'), notes=[
+        ('LEGEND', ['Pale dashed band: LED strip, LATER, by the owner. Circle with two bars: switched outlet for it. Half-round: L wall '
                     'light (sconce), W wet-rated; rectangle: V vanity / X exterior. The '
                     'letter after it is its switch: $a .. $q ($3 = 3-way). $f $n $p $q '
                     'switch split receptacles (E-101). HW, LV: see HIGH WINDOWS. BOOST: ERV timer (M-101), '
@@ -4913,33 +4940,28 @@ def write_lighting(m: Model, doc, sheet_of):
             'No ceiling lights: no holes in the ceiling. Every fixture is on an '
             'interior FRAME wall, except the code-required exterior door lights Xd / Xg '
             '(on the CMU, mounting block through the foam / EIFS).',
+            f'La: plain lampholder and LED bulb over the P-KIT-S cove, {fmt_fi(round(strip_outlet_z(m, WALL_LIGHTS[0][0])))} AFF, on $a: the '
+            'kitchen\'s only light until the strips are in. NEC 210.70(A)(1) wants a light there, not an outlet.',
             'Master bath: Lj on the bath wall; Wk, high on the shower\'s N wall, is the shower\'s '
-            'only light ($k): sealed, listed for WET locations. The lav is on the CMU pier, so any mirror light there is plug-in '
-            '/ owner option. Closet: strip l. Half bath: vanity light Vi ($i) + strip m ($m). Laundry: '
+            'only light ($k): sealed, listed for WET locations (NEC 410.10(D)). The lav is on the CMU pier, so any mirror light there is plug-in '
+            '/ owner option. Closet: no light until strip l. Half bath: vanity light Vi ($i). Laundry: '
             'Lh over each door, both on $h. 3-way: a at the entry and in the laundry (by D4); b at the entry and '
             'in the bedroom. Office: no fixture; $f / $n switch half of '
             'receptacles 30 / 28 (NEC 210.70(A)(1) Ex. 1). Bedroom: $p / $q switch '
             'half of 18 / 27.']),
-        ('STRIPS', [
-            'a: kitchen W wall + the kitchen face of P-KIT-S; b: the living E-wall '
-            'cove (S-3 supply, M-101) + the living face of P-LV-BR, meeting a at the '
-            'corner; e: the bedroom face of P-LV-BR + the bedroom E-wall ERV cove '
-            f'({fin(ERV_COVE_D)} x {fin(ERV_COVE_H)}, 5" supply, M-101); m: the half bath '
-            'face of P-KIT-S (J2-J3 cable, E-103). All up-facing (except l), 1\'-0" '
-            f'below the ceiling, following the 2:12 roof, in aluminum channel on '
-            'ledges or coves.',
-            'The kitchen strip sits on the front edge of the cove kept for a later water heater duct '
-            f'({fin(d.WH_COVE_W)} x {fin(d.WH_COVE_H)}, M-103). The living cove box on '
-            'P-LV-BR and the kitchen cove on P-KIT-S (W to P-HALL-E) house the line '
-            'sets (M-102); the kitchen W and P-KIT-S coves also carry the water lines '
-            '(P-101). Strips cross over the door heads.',
-            '24 V strips, CRI 90+, 2700-3000 K; drivers accessible in the coves / '
-            'closet; driver-matched dimmers.']),
+        ('LED STRIPS: BY THE OWNER', [
+            'NOT IN CONTRACT: LED strips, channels, power supplies, controllers, the bedroom ledge on P-LV-BR, '
+            'the closet ledge. The owner adds them after the certificate of occupancy.',
+            'CONTRACTOR: switches $a $b $e $l $m, plain on / off, NO dimmers (they feed outlets, NEC 404.14(E)); wiring '
+            'and five switched outlets (table), over the coves. All other coves and the half bath ledge, for the pipes, line sets, '
+            'ducts and data they carry: tops flat and clear.',
+            'LATER, by the owner: listed plug-in Class 2 24 V supplies and their wire on top of the coves, never '
+            'inside with the water lines. Dim on the 24 V side; controllers that come back on after a power cut. '
+            'Closet: enclosed (diffused) channel, >= 6" from the storage space (410.16(C)(2)).']),
         ('REQUIRED', [
-            'A wall-switched lighting outlet in every habitable room, bath, and at '
-            'each exterior door (NEC 210.70, FBC-R R303.8). Shower light Wk listed for wet locations (410.10(D)); '
-            'closet strip l: enclosed (diffused) channel, >= 6" from the storage space '
-            '(410.16(C)(2)). Circuits 20 + 22 (E-101), AFCI.'])])
+            'Switched lights in the kitchen, baths, laundry and at each exterior door: La, Vi, Lj, Wk, Lh, Xd, Xg. In the other '
+            'rooms a switched outlet will do: living $b, bedroom $p $q, office $f $n (NEC 210.70(A), FBC-R R303.8). '
+            'Circuits 20 + 22 (E-101).'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     band = 150 * U
     place_plan(sh, v, extra_bottom=band - 6 * U)
@@ -4951,10 +4973,10 @@ def write_lighting(m: Model, doc, sheet_of):
             '18/4 cable (0.17" thick at most) from HW to each and to the kitchen cove for a later 24 V supply; Wiremold 700, '
             f'5748WH boxes, {fmt_fi(HW_LV_Z)} AFF. Blank covers, HW marked "future window motors"; 12" spare, no power.'])])
     assert not rest, rest
-    cols = ('STRIP', 'LENGTH', 'HEIGHT AFF', 'CEILING AFF')
+    cols = ('STRIP, LATER', 'LENGTH', 'HEIGHT AFF', 'SWITCHED OUTLET, NOW')
     tw = sum(max(pen.width(str(r[i]), 'tbb' if r is cols else 'tb', 8 * U)
                  for r in [cols] + rows) + 8 * U for i in range(len(cols)))
-    w, h = table_block(pen, dr.x1 - g - tw, dr.y1 - band, 'LED STRIPS', cols, rows, size=8)
+    w, h = table_block(pen, dr.x1 - g - tw, dr.y1 - band, 'LED STRIPS LATER, THEIR OUTLETS NOW', cols, rows, size=8)
     assert h <= band - g
     # cove details (1:8): kitchen / living ledge, bedroom cove box
     det = Det(16, Q=10)
@@ -4988,30 +5010,36 @@ def write_lighting(m: Model, doc, sheet_of):
             det.text((ox + 2, -4.2), 'half bath: 2"', 7.5, fill=C_VNT)
             det.text((ox + 2, -6.8), 'vent (P-102)', 7.5, fill=C_VNT)
         x2 = ox + (ERV_COVE_D if box == 'erv' else 11 if box else LEDGE)
-        det.rect(x2 - 2.2, 0, x2 - 0.4, 0.7, fill='#e0a000', stroke='#7a5200', sw=0.6)
+        det.rect(x2 - 2.2, 0, x2 - 0.4, 0.7, fill=LATER, stroke='#7a5200', sw=0.6, extra='stroke-dasharray="2 1.5"')
+        if box != 'erv':                       # the switched outlet, in the frame wall
+            det.rect(ox - 2.5, STRIP_OUT_UP - 1.9, ox, STRIP_OUT_UP + 1.9, fill='#fff', stroke=C_EL, sw=1.2)
+            det.text((ox - 7.4, STRIP_OUT_UP + 2.6), 'outlet', 7.5, fill=C_EL)
         for a in (60, 90, 120):
             det.line([(x2 - 1.3, 0.8), (x2 - 1.3 + 6 * math.cos(math.radians(a)),
                                          0.8 + 6 * math.sin(math.radians(a)))],
                      stroke='#e0a000', sw=0.6, extra='stroke-dasharray="1.5 1"')
         det.text((ox - 8, 14), title, 8, weight='bold')
-        det.text((ox + 1, 8), 'LED strip, up', 7.5, fill='#7a5200')
-    rd = fitz.Rect(dr.x0 + 140 * U, dr.y1 - band, dr.x1 - g - tw - 10 * U, dr.y1 - g)
+        det.text((ox + 1, 8), 'strip, LATER', 7.5, fill='#7a5200')
+    rd = fitz.Rect(dr.x0 + 118 * U, dr.y1 - band, dr.x1 - g - tw - 10 * U, dr.y1 - g)
     place_det(sh, det, rd, 'COVE DETAILS', '1:16 on ANSI C', align='top',
               title_x=dr.x0 + 200 * U)          # clear of the scale bar and the table
     # closet ledge (strip l, down-firing), its own detail right of the plan
     dc = Det(16, Q=10)
     dc.rect(-6, 0, 0, 12, fill='#ececec', stroke='#000', sw=0.8)            # P-CLO
     dc.line([(-6, 12 + d.WALL_GAP), (16, 12 + d.WALL_GAP)], stroke='#000', sw=0.8)   # ceiling
-    dc.rect(0, 12 - CLO_LEDGE_T, CLO_LEDGE_W, 12, fill='#f6e7c8', stroke='#7a5200', sw=1.0)
+    dc.rect(0, 12 - CLO_LEDGE_T, CLO_LEDGE_W, 12, fill='#fff', stroke='#7a5200', sw=1.0, extra='stroke-dasharray="3 2"')
+    zo = 12 - CLO_LEDGE_T - STRIP_OUT_CLO
+    dc.rect(-2.5, zo - 1.9, 0, zo + 1.9, fill='#fff', stroke=C_EL, sw=1.2)
+    dc.text((-6.6, zo - 0.7), 'outlet', 7.5, anchor='end', fill=C_EL)
     xs = CLO_STRIP_OFF
-    dc.rect(xs - 0.9, 12 - CLO_LEDGE_T - 0.7, xs + 0.9, 12 - CLO_LEDGE_T, fill='#e0a000',
-            stroke='#7a5200', sw=0.6)
+    dc.rect(xs - 0.9, 12 - CLO_LEDGE_T - 0.7, xs + 0.9, 12 - CLO_LEDGE_T, fill=LATER,
+            stroke='#7a5200', sw=0.6, extra='stroke-dasharray="2 1.5"')
     for a in (-60, -90, -120):
         dc.line([(xs, 10.4), (xs + 6 * math.cos(math.radians(a)),
                               10.4 + 6 * math.sin(math.radians(a)))],
                 stroke='#e0a000', sw=0.6, extra='stroke-dasharray="1.5 1"')
-    dc.text((7, 9), f'ledge {fin(CLO_LEDGE_W)} x {fin(CLO_LEDGE_T)}', 7.5, fill='#7a5200')
-    dc.text((7, 6), 'LED strip, down,', 7.5, fill='#7a5200')
+    dc.text((7, 9), f'LATER: ledge {fin(CLO_LEDGE_W)} x {fin(CLO_LEDGE_T)}', 7.5, fill='#7a5200')
+    dc.text((7, 6), 'and strip, down,', 7.5, fill='#7a5200')
     dc.text((7, 3), f'{fin(CLO_STRIP_OFF)} off the wall', 7.5, fill='#7a5200')
     dc.text((-6, 0.5 - 3), 'closet side', 7.5)
     place_det(sh, dc, fitz.Rect(dr.x1 - 135 * U, dr.y1 - band - 84 * U, dr.x1 - g,
