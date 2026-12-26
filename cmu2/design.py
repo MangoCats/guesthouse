@@ -170,8 +170,9 @@ ROOF_SHARP = True       # eave corners over any curved wall: straight edges
                         # run on to a sharp corner (no rounded eaves)
 # plan run labels moved further out (in) where the roof edge runs close
 RUN_LABEL_SHIFT = {'S': 6, 'BD': 17, 'WN': 10, 'S2': 12}      # S2: off the CIP corner's label too
+RUN_LABEL_ALONG = {'NE': -9, 'NT': 3, 'WR': -7}   # on the ANSI C plans: slid along the wall, clear of their neighbours
 # sharp CIP corner labels: centre this far back from the block run's end (default 26)
-CIP_LABEL_BACK = {'C_A7': 42}       # clear of the notch room name
+CIP_LABEL_BACK = {'C_A7': 48}       # clear of the notch room name
 
 # Chain walk starts here, walking CLOCKWISE (building interior on the right).
 START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north
@@ -749,7 +750,7 @@ ROOMS = [
     Room('HALF BATH', 178, 128, d_at=137),
     Room('KITCHEN', 66, 236, dims='d', d_at=DIM_X_W), Room('LIVING', 256, 290, d_at=226.25, w_at=250.42), Room('BEDROOM', 309.1, 131.3, 30, d_at=DIM_30_E, w_at=DIM_30_N),
     Room('CLOSET', 369.8, 38.7, 30, dims='d', d_at=DIM_30_E, rot=True), Room('MASTER BATH', 255, 31, dims=''), Room('WH', 24, 340, d_at=40),
-    Room('(ext. notch)', 172, 22),
+    Room('(ext. notch)', 167, 22),
 ]
 
 # --------------------------------------------------------------------------
@@ -1026,7 +1027,7 @@ FIXTURES = [
     # daybed on the living face of the bedroom wall): 30" wide x 36" deep,
     # against the daybed's west end
     dict(kind='clearance', at=('part', 'P-LV-BR', 153.3 - DAYBED_W - 15, 'L'),
-         w=30, d=36, label='PANEL CLR'),
+         w=30, d=36, label='PANEL CLR', label_x=6, label_y=30.5),    # clear of X-4's door circle
     # wall mini-split heads (high on the wall).  Bedroom and living heads
     # back to back, centred over the bedroom door (door 4.30-41.30 along
     # P-LV-BR: centre 22.80)

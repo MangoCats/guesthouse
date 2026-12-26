@@ -63,8 +63,9 @@ VIEWS = {                     # name: (direction from building toward viewer)
 
 
 class Sheet:
-    def __init__(self, w=PAGE_W, h=PAGE_H):
+    def __init__(self, w=PAGE_W, h=PAGE_H, min_px=0.0):
         self.el = []
+        self.min_px = min_px                     # smallest text (the ANSI C sheets: 8 pt at 11x17)
         self.w, self.h = w, h
 
     def add(self, s):
@@ -89,6 +90,7 @@ class Sheet:
 
     def text(self, x, y, s, size=9, anchor='start', fill='#111', weight='normal',
              rot=0.0):
+        size = max(size, self.min_px)
         tr = f' transform="rotate({rot:.2f} {x:.2f} {y:.2f})"' if rot else ''
         self.add(f'<text x="{x:.2f}" y="{y:.2f}" font-size="{size}"{tr} '
                  f'font-family="Helvetica, Arial, sans-serif" '
@@ -978,13 +980,13 @@ def write_letters(m: Model):
 
 
 def w1_section_det(m):
-    """Det, 1:6: W1 and its counter cut N-S, looking east (outside at the left): the sill
+    """Det, 1:8: W1 and its counter cut N-S, looking east (outside at the left): the sill
     and the head, the glass between broken out.  x = n, inches in from the outside block face."""
     from gen_sheets import Det
     from gen_cmu2 import C_EIFS, C_INSUL
     c, w, t = design.W1_CTR, design.W1_WIN, design.WALL_T
     env, fo, ei = design.INSUL_T + design.EIFS_T, design.INSUL_T, design.EIFS_T
-    det = Det(6)
+    det = Det(8)
     det.tick = 0.35
     Z0, Z1, Z2, Z3 = 33.0, 48.0, 74.5, 87.6         # shown: Z0..Z1 and Z2..Z3
     lo = lambda z: z - Z0
@@ -1115,8 +1117,8 @@ def w1_spec():
         'clear of the bars; window maker and EOR to accept them. Cover the granite until the end.'])
 
 
-ANSIC_SCALE = 36          # individual ANSI C sheets: 1:36 (1" = 3'-0")
-ANSIC_SCALE_ALL = 72      # composite: 1:72 (1/6" = 1'-0"), the four stacked
+ANSIC_RATIO = 48          # individual ANSI C sheets
+ANSIC_RATIO_ALL = 64      # composite, two by two
 ANSIC_NO = {'ALL': 'A-201', 'NORTH': 'A-202', 'SOUTH': 'A-203', 'EAST': 'A-204',
             'WEST': 'A-205'}
 
@@ -1126,7 +1128,7 @@ def gutter_det(m):
     import gen_sheets as gs
     from gen_cmu2 import gutter_profile
     d, g, q = design, gutter(m), design.GUTTER
-    det = gs.Det(6)
+    det = gs.Det(8)
     det.tick = 0.4
     sl, deck, t = d.ROOF_SLOPE, 0.0, d.ROOF_LAYERS[2][1]     # z = 0: the deck's top at the roof edge
     z = lambda x: deck - x * sl                              # x to the right, out
@@ -1284,7 +1286,7 @@ def elev_legend():
 
 def view_body(m: Model, name: str, oy: float = 0.0, label: bool = False):
     """One elevation in plan inches (FF at y = oy): the view with its roof
-    height and overall dimensions; optionally its title under it."""
+    height and overall dimensions; optionally its title, left of the lower dimension."""
     v = View(m, name, VIEWS[name], 0.0, oy, 1.0)
     body = Sheet()
     draw_view(body, v, title=False)
@@ -1292,9 +1294,8 @@ def view_body(m: Model, name: str, oy: float = 0.0, label: bool = False):
     hdim(body, v, w0, w1, oy + 20, f'{fmt_fi(w1 - w0)} EIFS face to face', ext_from=oy)
     hdim(body, v, r0, r1, oy + 38, f'{fmt_fi(r1 - r0)} roof, eave to eave')
     if label:
-        body.text(0, oy + 64, f'{name} ELEVATION', size=16, weight='bold')
-        body.text(260, oy + 64, f'viewed from plan {name.lower()}', size=11,
-                  fill='#444')
+        body.text(0, oy + 35.5, f'{name} ELEVATION', size=14, weight='bold')
+        body.text(v.width, oy + 35.5, f'from plan {name.lower()}', size=11, anchor='end', fill='#444')
     return v, body
 
 
@@ -1564,13 +1565,13 @@ def _fields(name, no, of, scale, title, sub):
 
 def write_ansic(m: Model, doc, sheet_of=None):
     """Append the five standard ANSI C elevation sheets (titleblock.py) to
-    doc: A-201 all four views stacked at 1:72, then A-202..A-205 one view
-    each at 1:36.  sheet_of(i) gives sheet i's 'n OF N' (i = 0 for A-201)."""
+    doc: A-201 all four views stacked at 3/16" = 1'-0", then A-202..A-205 one view
+    each at 1/4" = 1'-0".  sheet_of(i) gives sheet i's 'n OF N' (i = 0 for A-201)."""
     import fitz
     from svgdash import undash
     import titleblock as tb
     sheet_of = sheet_of or (lambda i: f'{i + 1} OF 5')
-    from titleblock import body_svg, notes_block, place_svg, scale_bar, scale_text
+    from titleblock import body_svg, notes_block, place_svg, scale_bar
     U = tb.U
     order = ['NORTH', 'SOUTH', 'EAST', 'WEST']
     view_note = ('VIEW', ['Viewed from the named plan side (sheet axes, not true '
@@ -1590,16 +1591,16 @@ def write_ansic(m: Model, doc, sheet_of=None):
         body.el += view_body(m, name, oy, label=True)[1].el
         cursor = oy + bt + 14                       # 14" between views
         if name == 'SOUTH':                         # room for the scale bar
-            bar_y = cursor + 12
-            cursor += 30
-    gnotes = [('NOTES', notes(m))] + elev_legend()
+            bar_y = cursor + 8
+            cursor += 14
+    gnotes = [('NOTES', notes(m))]
     sh = tb.new_sheet(doc, _fields('ALL', ANSIC_NO['ALL'], sheet_of(0),
-                                   f'1:{ANSIC_SCALE_ALL} on ANSI C', 'EXTERIOR ELEVATIONS',
+                                   tb.scale_name(ANSIC_RATIO_ALL), 'EXTERIOR ELEVATIONS',
                                    'CMU2 ADU: north, south, east, west'),
-                      notes=[view_note])
+                      notes=[view_note] + elev_legend())
     page, pen, d = sh['page'], sh['pen'], sh['draw']
     g = 14 * U
-    k = 72 / ANSIC_SCALE_ALL
+    k = 72 / ANSIC_RATIO_ALL
     svg = body_svg(body.el)
     bx0, _, bx1, _ = svg_bbox(body.el)
     w = bx1 - bx0 + 8                                # body_svg pads 4 a side
@@ -1634,12 +1635,12 @@ def write_ansic(m: Model, doc, sheet_of=None):
         legend = [] if name in ('WEST', 'NORTH') else elev_legend()   # A-205: the notch view, A-202: W1's details; key: A-201
         area = legend + [s for s in secs if s[0].startswith('WALLS')]
         sh = tb.new_sheet(doc, _fields(
-            name, ANSIC_NO[name], sheet_of(i + 1), f'1:{ANSIC_SCALE} on ANSI C',
+            name, ANSIC_NO[name], sheet_of(i + 1), tb.scale_name(ANSIC_RATIO),
             f'{name} ELEVATION', {'NORTH': 'Exterior; window W1 and its counter', 'SOUTH': 'Exterior; gutter and downspout'}.get(
                 name, 'CMU2 ADU, exterior')), notes=strip)
         page, pen, d = sh['page'], sh['pen'], sh['draw']
         g = 14 * U
-        k = 72 / ANSIC_SCALE
+        k = 72 / ANSIC_RATIO
         got = {}
         place_svg(page, body_svg(body.el), fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g),
                   align='top', k=k, out=got)
@@ -1668,9 +1669,9 @@ def write_ansic(m: Model, doc, sheet_of=None):
             import gen_sheets as gs
             x2 = nx + tw + 20 * U
             pr = gs.place_det(sh, w1_section_det(m), fitz.Rect(x2, r.y1 + 8 * U, d.x1 - 6 * U, d.y1 - g),
-                              '1  W1 AND ITS COUNTER, LOOKING EAST', '1:6 on ANSI C (2" = 1\'-0")', align='top', halign='left')
+                              '1  W1 AND ITS COUNTER, LOOKING EAST', '', align='top', halign='left')
             gs.place_det(sh, w1_bars_det(m), fitz.Rect(x2, pr.y1 + 34 * U, d.x1 - 6 * U, d.y1 - 4 * U),
-                         '2  BARS UNDER THE COUNTER, PLAN', '1:12 on ANSI C (1" = 1\'-0"). Outside up; dashed: granite, '
+                         '2  BARS UNDER THE COUNTER, PLAN', '. Outside up; dashed: granite, '
                          'window frame', align='top', halign='left')
             rest = notes_block(pen, fitz.Rect(nx, y, nx + tw, d.y1 - 6 * U), list(sh['overflow']) + area + [w1_spec()])
         elif name == 'SOUTH':               # the gutter: details, heights, spec at the right
@@ -1678,10 +1679,10 @@ def write_ansic(m: Model, doc, sheet_of=None):
             x2 = nx + tw + 26 * U
             yt = got['rect'].y1 + 10 * U
             pr = gs.place_det(sh, gutter_det(m), fitz.Rect(x2, yt, d.x1 - 6 * U, d.y1 - g),
-                              '1  GUTTER AT THE S EDGE, LOOKING EAST', '1:6 on ANSI C (2" = 1\'-0")', align='top', halign='left')
+                              '1  GUTTER AT THE S EDGE, LOOKING EAST', '', align='top', halign='left')
             y2 = pr.y1 + 35 * U
             pd = gs.place_det(sh, downspout_det(m), fitz.Rect(d.x1 - 150 * U, yt, d.x1 - 6 * U, d.y1 - 4 * U),
-                              '2  DOWNSPOUT AT R5', '1:24 on ANSI C (1/2" = 1\'-0")', align='top', halign='left')
+                              '2  DOWNSPOUT AT R5', '', align='top', halign='left')
             _w, th = tb.table_block(pen, x2, y2, 'GUTTER HEIGHTS, from FF (corners: A-103)',
                                     ('', 'ROOF EDGE', 'LIP', 'BOTTOM'), gutter_rows(m))
             rest = notes_block(pen, fitz.Rect(x2, max(y2 + th + 10 * U, pd.y1 + 31 * U), d.x1 - 8 * U, d.y1 - 3 * U), [gutter_spec(m)])
@@ -1689,7 +1690,7 @@ def write_ansic(m: Model, doc, sheet_of=None):
             ends = {}
             rest = notes_block(pen, fitz.Rect(nx, y, x2 - 14 * U, d.y1 - g), list(sh['overflow']) + area, out=ends)
             gs.place_det(sh, outlet_det(m), fitz.Rect(nx, ends['y'] + 8 * U, x2 - 14 * U, d.y1 - 4 * U),
-                         '3  GUTTER TO DOWNSPOUT', '1:8 on ANSI C (1-1/2" = 1\'-0")', align='top', halign='left',
+                         '3  GUTTER TO DOWNSPOUT', '', align='top', halign='left',
                          title_dy=-17 * U)                        # beside the elbow
         else:
             rest = notes_block(pen, fitz.Rect(nx, y, d.x1 - g, d.y1 - g),

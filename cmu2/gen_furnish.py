@@ -293,7 +293,7 @@ def draw_fixture(v: Svg, m: Model, fx):
                    stroke='#a8a8a8')
             c += step
         if fx.get('label'):
-            v.text(L(0, d / 2), fx['label'], size=FIX_TEXT * 0.8, fill='#555',
+            v.text(L(fx.get('label_x', 0), fx.get('label_y', d / 2)), fx['label'], size=FIX_TEXT * 0.8, fill='#555',
                    dy=FIX_TEXT * 0.3, halo=True,
                    rot=upright(math.degrees(math.atan2(L.a[1], L.a[0]))))
     elif k in ('counter', 'cab', 'island'):
@@ -314,7 +314,7 @@ def draw_fixture(v: Svg, m: Model, fx):
         for x in (-hw + r, hw - r):
             for y in (r, d - r):
                 circle(x, y, r, sw=0.6)
-        v.text(L(fx['label_x'], 12.5), fx['label'], size=FIX_TEXT * 0.9, fill='#333',
+        v.text(fx.get('label_at', L(fx['label_x'], 12.5)), fx['label'], size=FIX_TEXT * 0.9, fill='#333',
                dy=FIX_TEXT * 0.32)
     elif k == 'ref':                  # case, door, handle; the door's swing dashed
         y0, y1, s_ = fx['gap'], fx['gap'] + fx['case_d'], -1 if fx['hinge'] == 'left' else 1

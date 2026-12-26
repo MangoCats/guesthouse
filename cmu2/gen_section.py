@@ -11,7 +11,7 @@ import design as d
 import gen_cmu2
 import gen_sheets as gs
 from cmu2_model import MOD, Model, fmt_fi, fmt_in
-from titleblock import U, new_sheet, notes_block
+from titleblock import U, new_sheet, notes_block, scale_name
 
 RATIO = 16                      # 3/4" = 1'-0"
 DROP = 48                       # page points: the drawing starts this far under the key's top
@@ -206,7 +206,7 @@ def write_wall_section(m: Model, doc, sheet_of):
     b, s = f['B'], f['S']
     sh = new_sheet(doc, gs.fields(
         'A-301', sheet_of, 'WALL SECTION', 'Slab, wall and roof edge',
-        scale=f'1:{RATIO} on ANSI C', file='cmu2/gen_section.py'), notes=[
+        scale=scale_name(RATIO), file='cmu2/gen_section.py'), notes=[
         ('SECTION', [
             'Looking east. High wall: B, N side of the living room. Low wall: S side of '
             'the office. Both cut through solid wall; the room between is broken out.',
@@ -291,7 +291,7 @@ def write_wall_section(m: Model, doc, sheet_of):
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     g = 10 * U
     r = gs.place_det(sh, det, fitz.Rect(dr.x0 + g, dr.y0 + g + DROP, dr.x1 - g, dr.y1 - g),
-                     'WALL SECTION, LOOKING EAST', f'1:{RATIO} on ANSI C (3/4" = 1\'-0")',
+                     'WALL SECTION, LOOKING EAST', '',
                      align='top', halign='left')
     kx = r.x0 + (XB + ROOM + gap + 12) * det.k * det.Q
     rest = notes_block(pen, fitz.Rect(kx, dr.y0 + g, dr.x1 - g, dr.y0 + 336),
@@ -352,5 +352,5 @@ def _door_slab(sh, m, rect):
     det.dim((e, 0), (L, 0), (0, 3), fmt_fi(d.DOOR_SLAB_PAST))
     gs.place_det(sh, det, rect,
                  'SLAB AT THE NOTCH, LOOKING EAST (ENTRY ALCOVE SIMILAR, FALLS N)',
-                 f'1:{RATIO} on ANSI C. Falls 1/4" per ft: 2% minimum, FBC-R R401.3 (2023). Alcove edge {fmt_in(-alc["z"](alc["y1"]))} below FF. Spec: A-101.',
+                 f'. Falls 1/4" per ft: 2% minimum (R401.3, 2023). Alcove edge {fmt_in(-alc["z"](alc["y1"]))} below FF.',
                  align='top', halign='left')

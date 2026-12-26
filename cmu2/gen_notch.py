@@ -27,7 +27,7 @@ SCREEN_DOOR_W = 36.0         # screen door leaf
 SCREEN_DOOR_H = 80.0         # 6'-8" leaf, from the landing
 SCREEN_POST = 2.0            # aluminum frame members (2x2 posts / rails, drawn)
 KICK_H = 24.0                # kick rail top above the landing (side panels)
-ELEV_SCALE, KEY_SCALE = 18, 36
+ELEV_RATIO, KEY_RATIO = 16, 32
 SCREEN_W_SIDE = 24.0        # W fixed screen panel, EIFS face to the door (owner)
 
 C_STUC = (0.94, 0.91, 0.84)
@@ -72,7 +72,7 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
     sh = tb.new_sheet(doc, dict(
         gs.fields('X-3', sheet_of, 'NOTCH: FUTURE SCREEN WALL',
                   'S elevation under the concrete beam',
-                  scale=f'1:{ELEV_SCALE}, 1:{KEY_SCALE} on ANSI C',
+                  scale='As noted',
                   file='cmu2/gen_notch.py')), notes=[
         ('STATUS', ['Reference only: a POTENTIAL future screen wall closing the notch '
                     'under the concrete notch beam. Not in the permit scope; if '
@@ -102,8 +102,8 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     g = 14 * U
 
-    # ---- elevation, 1:12: plan x across, z up -------------------------------
-    k = 72 / ELEV_SCALE
+    # ---- elevation: plan x across, z up -------------------------------
+    k = 72 / ELEV_RATIO
     xl, xr = sw - 24, se + 24                    # 2' of each wall beyond the notch
     z_top = z_fas + d.ROOF_SEAM
     ox = dr.x0 + g + 80 * U                      # room for the vertical dims
@@ -202,13 +202,13 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
         pen.text((X(xr + 16), Z(z) + 3 * U), lbl, 8, color=C_DIM)   # past the eave
     ex0 = dr.x0 + g
     pen.text((ex0, yC + 34 * U), 'SOUTH ELEVATION AT THE NOTCH', 12, 'tbb')
-    pen.text((ex0, yC + 48 * U), f'1:{ELEV_SCALE} on ANSI C; looking plan north; '
+    pen.text((ex0, yC + 48 * U), tb.scale_label(ELEV_RATIO) + '; looking plan north; '
              'potential future screen wall', 9)
     tb.scale_bar(pen, ex0, yC + 72 * U, k, 10)
     y_tab = yC + 92 * U
 
-    # ---- key plan, 1:36 ----------------------------------------------------
-    k2 = 72 / KEY_SCALE
+    # ---- key plan ----------------------------------------------------------
+    k2 = 72 / KEY_RATIO
     win = fitz.Rect(sw - 30, -36, se + 40, 96)      # plan window (y up)
     kx0 = dr.x1 - g - win.width * k2
     ky0 = Z(zl - 8) + 30 * U
@@ -252,7 +252,7 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
     pen.text((ax + 6 * U, ay - 4 * U), 'elevation, looking N', 8)
     kb = PX((win.x0, win.y0))
     pen.text((kx0, kb[1] + 18 * U), 'KEY PLAN', 12, 'tbb')
-    pen.text((kx0, kb[1] + 32 * U), f'1:{KEY_SCALE} on ANSI C; plan north up', 9)
+    pen.text((kx0, kb[1] + 32 * U), tb.scale_label(KEY_RATIO, '; plan north up'), 9)
     tb.scale_bar(pen, kx0, kb[1] + 56 * U, k2, 10)
     page.draw_rect(fitz.Rect(PX((win.x0, win.y1)), PX((win.x1, win.y0))), color=(0.6, 0.6, 0.6),
                    width=0.4)

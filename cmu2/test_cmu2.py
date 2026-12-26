@@ -1381,8 +1381,8 @@ def test_titleblock_ansi_c(tmp_path):
 def test_ansi_c_set(tmp_path):
     """The ANSI C drawing sheets are pages of one PDF, in sheet order
     (gen_sheets.SHEETS: G-001 cover, A-101 rooms plan, A-102 course 2 +
-    footing, A-103 roof plan, A-201 elevations (all four, 1:72), A-202..A-205
-    one view each (1:36), A-501, A-401, A-402, A-601, M-101, M-102, E-101), then
+    footing, A-103 roof plan, A-201 elevations (all four, 3/16"), A-202..A-205
+    one view each (1/4"), A-501, A-401, A-402, A-601, M-101, M-102, E-101), then
     supplements X-1 and X-2; every page 22 x 17, text >= 8 pt printed on
     11x17, text inside the drawing area or the title strip, sheet n OF N.
     A-201 and A-204 carry the east elevation cut at mid NT (OE, south to the
@@ -1419,13 +1419,14 @@ def test_ansi_c_set(tmp_path):
                         assert tb.DRAW.contains(o) or tb.STRIP.contains(o), (no, s['text'])
     T = lambda no: norm(P[no].get_text())
     east = T('A-204')
-    assert '1:36 on ANSI C' in east and 'OPENINGS SEEN' in east and 'W2-BR (E)' not in east
+    quarter = '1/4" = 1\'-0"'
+    assert quarter in east and 'OPENINGS SEEN' in east and 'W2-BR (E)' not in east
     for no in ('A-202', 'A-203', 'A-204', 'A-205'):   # openings seen as a table
         txt = T(no)
         assert all(c in txt for c in gen_elev.OPENING_COLS)
         assert 'RO, sill' not in txt
     comp = T('A-201')
-    assert '1:72 on ANSI C' in comp
+    assert '3/16" = 1\'-0"' in comp
     for txt in (east, comp):
         assert 'EAST ELEVATION AT NOTCH' in txt and 'CUT' in txt and 'D2-OE' in txt
     for name in ('EAST', 'WEST'):        # A-201: notch views' FF level with theirs
@@ -1439,7 +1440,7 @@ def test_ansi_c_set(tmp_path):
         assert gone not in sup, gone             # X-1: plain walls, no wall text
     tape = T('X-2')                    # supplement 2: tape distances + outline
     assert 'TAPE' in tape and 'DISTANCES' in tape and f'OF {N}' not in tape
-    assert '1:60 on ANSI C' in tape
+    assert '3/16" = 1\'-0"' in tape
     import gen_stakes
     stc = gen_stakes.stakes(m, -(design.INSUL_T + design.EIFS_T))
     assert fmt_fi(math.dist(stc['ST1'], stc['ST2'])) in tape
@@ -1450,13 +1451,13 @@ def test_ansi_c_set(tmp_path):
     assert 'W3-MB' in west and 'OPENINGS SEEN' in west and 'LEGEND' not in west
     plans = ('S-101', 'S-102', 'S-201', 'A-101', 'A-102', 'A-103', 'M-101', 'M-102', 'E-101', 'E-102')
     for no in plans + ('A-202', 'A-203', 'A-204', 'A-205'):     # standard scales
-        assert '1:36 on ANSI C' in T(no), no
+        assert quarter in T(no), no
     for no in plans + ('A-201', 'A-202', 'A-203', 'A-204', 'A-205', 'X-1', 'X-2'):
         ws = [norm(w[4]) for w in P[no].get_text('words')]    # 10' scale bar
         assert "10'" in ws and "5'" not in ws, no
     roof = T('A-103')
     assert 'ROOF PLAN' in roof and 'CORNERS' in roof and 'PLAN N' in roof
-    assert all(f'R{i}' in roof for i in range(1, 7)) and '1:36 on ANSI C' in roof
+    assert all(f'R{i}' in roof for i in range(1, 7)) and quarter in roof
     assert 'ROOM' in T('A-101') and 'PLAN N' in T('A-101')
     cover = T('G-001')
     assert 'FBC' in cover and '9th' in cover.replace('9TH', '9th') and 'VOLUNTARY' in cover.upper()
@@ -1476,7 +1477,7 @@ def test_ansi_c_set(tmp_path):
     assert all(k in T('E-101') for k in ('K-A', 'K-B', 'K-C'))
     assert 'S/CO' in T('E-103') and 'S/CO' not in T('E-101')
     assert 'cove box: line sets' in T('E-102') and 'LATER, up-light' not in T('E-102')
-    assert '1:72 on ANSI C' in cover
+    assert '1/8" = 1\'-0"' in cover
     assert "10'" in [norm(w[4]) for w in P['G-001'].get_text('words')]
     assert 'CHECK' not in ''.join(gen_elev.notes(m))      # L7 within 1/64"
 
@@ -1803,7 +1804,7 @@ def test_a103_corners_table(tmp_path):
 def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     """ANSI C set: plan and elevation scale bars carry no ratio label in the
     drawing area (the title strip's SCALE block gives it; detail sheets
-    S-101 / A-104 / A-202 / A-203 / A-301 / A-501 / A-401 / A-402 / A-601 / M-103 / E-102 / X-3 / X-5, with several scales, caption
+    S-101 / A-104 / A-202 / A-203 / A-301 / A-501 / A-401 / A-402 / A-601 / P-102 ... E-103 / X-3 / X-5 ... X-8, with several scales, caption
     each);
     A-103 marks C_SE, the corner table's origin."""
     import re
@@ -1815,14 +1816,43 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     doc = fitz.open(str(p))
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
-        if nos[i] in ('S-101', 'A-104', 'A-202', 'A-203', 'A-301', 'A-501', 'A-401', 'A-402', 'A-601', 'P-103',
-                      'M-103', 'E-102', 'X-3', 'X-5', 'X-6', 'X-7', 'X-8'):
+        if nos[i] in ('S-101', 'A-104', 'A-202', 'A-203', 'A-301', 'A-501', 'A-401', 'A-402', 'A-601', 'P-102', 'P-103', 'M-101', 'M-102',
+                      'M-103', 'E-102', 'E-103', 'X-3', 'X-5', 'X-6', 'X-7', 'X-8'):
             continue
         for b in pg.get_text('blocks'):
             if b[2] <= tb.DRAW.x1 + 1:
-                assert not re.search(r'1:\d+ on', b[4].replace('\xa0', ' ')), (i, b[4])
+                assert not re.search(r'(1:\d+|\d") on ANSI', b[4].replace('\xa0', ' ')), (i, b[4])
     words = [w for w in doc[nos.index('A-103')].get_text('words') if w[2] <= tb.DRAW.x1]
     assert any(w[4] == design.STAKE_REF for w in words)
+
+
+def test_ansi_c_scales_on_a_triangular_scale(tmp_path):
+    """Owner, 2026-12-26: every scale printed in the ANSI C set is an edge of
+    an architect's triangular scale, or of an engineer's (site: 1" = 10' to
+    60', and 1" = 5' read on the 50; small pipe parts: 1:2 to 1:6)."""
+    import re
+    import fitz
+    import titleblock as tb
+    arch = {'3': 4, '1-1/2': 8, '1': 12, '3/4': 16, '1/2': 24, '3/8': 32, '1/4': 48, '3/16': 64, '1/8': 96, '3/32': 128}
+    assert tb.ARCH_SCALES == {1: 'FULL SIZE', **{r: f'{s}" = 1\'-0"' for s, r in arch.items()}}
+    p = tmp_path / 'set.pdf'
+    tb.write_set(Model(design), str(p))
+    seen = set()
+    for pg in fitz.open(str(p)):
+        txt = ' '.join(pg.get_text().replace('\xa0', ' ').replace('\xad', '-').split())
+        strip = re.search(r'SCALE \(22 X 17\) (.*?) VERSION', txt)[1]
+        found = re.findall(r'[\d/-]+" ?= ?\d+\'(?:-0")?(?= VERSION| on ANSI C|,|\.|;| |$)', txt) + \
+            re.findall(r'(\S+) on ANSI C', txt)
+        for s in found:
+            a = re.fullmatch(r'([\d/-]+)" ?= ?1\'-0"', s)
+            e = re.fullmatch(r'1" ?= ?(\d+)\'', s)
+            if re.match(r"[\d/-]+[\"']", s) and '=' not in s:
+                continue                                  # the end of one counted above
+            assert (a and a[1] in arch) or (e and int(e[1]) in (5, 10, 20, 30, 40, 50, 60)) or \
+                re.fullmatch(r'1:[2-6]', s), (pg.number + 1, s)
+            seen.add(s)
+        assert strip.upper() in ('AS NOTED', 'NONE') or any(s in strip for s in found), (pg.number + 1, strip)
+    assert {'1/4" = 1\'-0"', '3/16" = 1\'-0"', '1/8" = 1\'-0"', '3" = 1\'-0"', '1:3', '1" = 5\''} <= seen
 
 
 def test_dec19_mep_and_shower_geometry():
@@ -2096,7 +2126,7 @@ def test_dec20_6_notch_screen():
     fx = gn.screen_facts(m)
     assert fx['side'][0] == pytest.approx(24.0) == pytest.approx(gn.SCREEN_W_SIDE)
     assert fx['side'][1] > fx['side'][0]
-    assert (gn.ELEV_SCALE, gn.KEY_SCALE) == (18, 36)
+    assert (gn.ELEV_RATIO, gn.KEY_RATIO) == (16, 32)
     assert fx['side'][0] + fx['side'][1] + gn.SCREEN_DOOR_W == pytest.approx(fx['clear'])
     assert fx['top'] == pytest.approx(m.tie_top((fx['xc'], 0.0)))
     assert fx['us'] == pytest.approx(fx['soffit'] - design.EIFS_T)

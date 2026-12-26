@@ -778,7 +778,7 @@ def write_later_drain(m, doc, sheet_of='Reference'):
     foot = _foot(rw[-1], LINE_TOP, LINE_BOT)
     to_s = math.dist(rw[-1], foot) / SURVEY_PT_FT
     sh = tb.new_sheet(doc, gs.fields('X-5', sheet_of, 'LATER: ROOF WATER PIPE', 'From the downspout to the bamboo grove',
-                                     scale='1:60, 1:12 on ANSI C', file='cmu2/gen_site.py'), notes=[
+                                     scale='As noted', file='cmu2/gen_site.py'), notes=[
         ('STATUS', ['Reference only. Put off: not in the contract or the permit set. It can go in any time after move-in, weeks or '
                     'years later. Until then the downspout empties onto a splash block (A-203, C-101).']),
         ('BUILT NOW, READY FOR IT', [
@@ -842,9 +842,9 @@ def write_later_drain(m, doc, sheet_of='Reference'):
     x = v.rect.x1 + 30 * U
     h = (dr.y1 - dr.y0) * 0.42
     pr = gs.place_det(sh, _joint_later_det(), fitz.Rect(x, dr.y0 + g + 16 * U, dr.x1 - g, dr.y0 + h), '1  FOOT OF THE DOWNSPOUT, PIPE ADDED',
-                      '1:12 on ANSI C (1" = 1\'-0")', align='top', halign='left')
+                      '', align='top', halign='left')
     gs.place_det(sh, _outlet_later_det(), fitz.Rect(x, pr.y1 + 56 * U, dr.x1 - g, dr.y1 - g), '2  OUTLET IN THE BAMBOO GROVE',
-                 '1:12 on ANSI C (1" = 1\'-0")', align='top', halign='left')
+                 '', align='top', halign='left')
     # the notes that did not fit the strip, under the route
     if sh['overflow']:
         sh['overflow'] = tb.notes_block(pen, fitz.Rect(v.rect.x0, v.rect.y1 + 40 * U, v.rect.x1, dr.y1 - g), sh['overflow'], cols=2)

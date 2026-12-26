@@ -19,7 +19,7 @@ import gen_cmu2
 import gen_sheets as gs
 import titleblock as tb
 from cmu2_model import MOD, Model, add, fmt_fi, fmt_in
-from titleblock import PLAN_K, PLAN_SCALE, U, new_sheet, notes_block, table_block
+from titleblock import PLAN_K, PLAN_RATIO, PLAN_SCALE, U, new_sheet, notes_block, table_block
 
 FILE = 'cmu2/gen_struct.py'
 CREDIT = 'Claude Opus 5.6'
@@ -323,7 +323,7 @@ def box_status(m: Model, q):
 # ==========================================================================
 # unrolled wall elevations (S-301, S-302), seen from inside: s runs to the right
 # ==========================================================================
-EQ = 3.0                                              # px per inch at 1:36
+EQ = 3.0                                              # px per inch
 
 
 def _hatch(det, x0, z0, x1, z1, step=3.0, col=C_KO, sw=0.8):
@@ -796,7 +796,7 @@ KO_TAG = [(16, 14), (15, -12), (-14, -19), (14, -17), (17, 14), (-15, 11), (-12,
 def write_slab_steel(m: Model, doc, sheet_of):
     """S-102: slab, slab edge and bearing footing steel, wall dowels, sill anchors
     and the keep-outs in the foundation, over a quiet plan."""
-    v = gen_cmu2.Svg(m)
+    v = gen_cmu2.Svg(m, min_px=tb.plan_px())
     gen_cmu2.draw_plan_body(v, m, 1, clean=True, rooms=False, roof=False, footing=False, op_labels=False,
                            lintel_tags=False, run_labels=False, arc_labels=False, one_fill='#ededed',
                            erv=False, item_text=False, partition_opacity=0.18,
@@ -945,7 +945,7 @@ def _detail(sh, det, cell, no, title, notes=''):
     pen.text((cell.x0 + 9 * U, y + 0.6 * U), str(no), 10, 'tbb', align='center')
     assert pen.width(title, 'tbb', 9 * U) <= cell.width - 22 * U, ('detail title too wide', title)
     pen.text((cell.x0 + 21 * U, y - 3 * U), title, 9, 'tbb')
-    pen.text((cell.x0 + 21 * U, y + 7 * U), f'1:{det.ratio}', 8)
+    pen.text((cell.x0 + 21 * U, y + 7 * U), tb.scale_name(det.ratio), 8)
     for i, ln in enumerate(lines):
         pen.text((cell.x0, y + 18 * U + 9.8 * U * i), ln, 8)
     src = gs._src_page(det.svg(), det.k)
@@ -1102,7 +1102,7 @@ def det_corners(m):
 
 def det_pier(m):
     """5: the poured pier between W1 and D1, in plan at counter height."""
-    det = gs.Det(6)
+    det = gs.Det(8)
     det.tick = 0.5
     t, env = d.WALL_T, d.INSUL_T + d.EIFS_T
     X = lambda x: x - 128.0                                  # plan x; outside face up the page
@@ -1312,7 +1312,7 @@ def det_rafter_wall(m):
 
 def det_lap(m):
     """2: the rafters lap on the bearing wall."""
-    det = gs.Det(6)
+    det = gs.Det(8)
     det.tick = 0.6
     s, g = d.ROOF_SLOPE, d.RAFTER_SEAT
     z = lambda x: s * x                                      # falls plan S (left)
@@ -1816,7 +1816,7 @@ def write_wall_steel(m: Model, doc, sheet_of, part=1):
     g = 6 * U
     y, rects = dr.y0 + g, []
     for rr in rows_:
-        det = gs.Det(36, Q=EQ)
+        det = gs.Det(PLAN_RATIO, Q=EQ)
         x = 0.0
         tot = sum(b - a for a, b in (elev_span(m, r) for r in rr))
         gap = min(36.0, ((dr.width - 2 * g) / PLAN_K - tot - 13) / (len(rr) - 1))

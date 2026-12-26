@@ -413,12 +413,12 @@ def write_laundry(m: Model, doc, sheet_of):
     top = dr.y0 + 10 * U + h + 30 * U                       # the two details, under the table
     assert w <= dr.x1 - right - 2 * U and top < dr.y0 + dr.height * 0.35, (w, h)
     gs.place_det(sh, plan_det(m, f), fitz.Rect(dr.x0 + 6 * U, dr.y0 + 8 * U, right - 6 * U, split),
-                 '1  PLAN', '1:16 on ANSI C (3/4" = 1\'-0")', align='top', halign='left')
+                 '1  PLAN', '', align='top', halign='left')
     gs.place_det(sh, elev_det(m, f), fitz.Rect(dr.x0 + 6 * U, split + 8 * U, right, dr.y1 - 6 * U),
-                 '2  LOOKING N (N WALL BEYOND)', '1:16 on ANSI C (3/4" = 1\'-0")', align='top', halign='left')
+                 '2  LOOKING N (N WALL BEYOND)', '', align='top', halign='left')
     mid = top + (dr.y1 - top) * 0.47
     gs.place_det(sh, duct_det(m, f), fitz.Rect(right, top, dr.x1 - 6 * U, mid),
-                 '3  DRYER DUCT, CUT LOOKING N', '1:12 on ANSI C (1" = 1\'-0")', align='top')
+                 '3  DRYER DUCT, CUT LOOKING N', '', align='top')
     gs.place_det(sh, wall_det(m, f), fitz.Rect(right, mid + 16 * U, dr.x1 - 6 * U, dr.y1 - 6 * U),
-                 '4  W WALL FROM INSIDE', '1:12 on ANSI C (1" = 1\'-0")', align='top')
+                 '4  W WALL FROM INSIDE', '', align='top')
     return sh

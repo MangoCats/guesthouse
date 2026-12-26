@@ -8,6 +8,7 @@ import design as d
 import gen_furnish as gf
 import gen_hpwh
 import gen_sheets as gs
+import titleblock as tb
 from cmu2_model import Model, fmt_fi
 from titleblock import U, new_sheet
 
@@ -62,7 +63,8 @@ def window_det(m: Model):
 
 def closet_plan(m: Model):
     """The plan with the furniture and the closet pairs' swings."""
-    v = gs.plan_base(m, kinds=(), label_at={'CLOSET': (410, 58, 30), 'BEDROOM': (352, 140, 30)})
+    v = gs.plan_base(m, kinds=(), label_at={'CLOSET': (410, 58, 30), 'BEDROOM': (352, 140, 30),
+                                          'MASTER BATH': (212, 50)})
     for fx in sorted(d.FIXTURES, key=gf.fixture_order):
         if fx['kind'] != 'toilet':                         # the crop would cut through it
             gf.draw_fixture(v, m, fx)
@@ -106,15 +108,15 @@ def write_later_small(m: Model, doc, sheet_of):
     g = 8 * U
     y1, y2 = dr.y0 + 4.5 * 72, dr.y0 + 10.0 * 72
     gs.place_det(sh, gs.wh_panel_seal_det(m), fitz.Rect(dr.x0 + g, dr.y0 + g, dr.x1 - g, y1),
-                 '1  P-WH PANEL: SOUND SEAL', '1:4 on ANSI C (3" = 1\'-0")', align='top', halign='left')
+                 '1  P-WH PANEL: SOUND SEAL', '', align='top', halign='left')
     gs.place_det(sh, window_det(m), fitz.Rect(dr.x0 + g, y1 + g, dr.x1 - g, y2),
-                 '2  HIGH WINDOWS: MOTORS', '1:24 on ANSI C. N wall from the kitchen, from 3\'-0" AFF up. Blue: built now. Red: to add.',
+                 '2  HIGH WINDOWS: MOTORS', '. N wall from the kitchen, from 3\'-0" AFF up. Blue: built now. Red: to add.',
                  align='top', halign='left')
     v, out = closet_plan(m), {}
-    gs.place_crop(page, gs.crop_svg(v.out, v, 262, 0, 485, 172), fitz.Rect(dr.x0 + g, y2 + g, dr.x0 + g + 223 / 36 * 72, dr.y1 - 34 * U),
-                  gs.PLAN_K / gs.S, out=out)
+    gs.place_crop(page, gs.crop_svg(v.out, v, 262, 0, 485, 172), fitz.Rect(dr.x0 + g, y2 + g, dr.x0 + g + 223 / gen_hpwh.PART_RATIO * 72, dr.y1 - 34 * U),
+                  72 / gen_hpwh.PART_RATIO / gs.S, out=out)
     pr = out['rect']
     pen.text((pr.x0, pr.y1 + 14 * U), '3  CLOSET DOORS, D7 AND D8', 10, 'tbb')
-    pen.text((pr.x0, pr.y1 + 26 * U), '1:36 on ANSI C. Plan N is up. Furniture as on X-1.', 8)
+    pen.text((pr.x0, pr.y1 + 26 * U), tb.scale_label(gen_hpwh.PART_RATIO, '. Plan N is up. Furniture as on X-1.'), 8)
     gs.overflow_box(pen, sh, fitz.Rect(pr.x1 + 20 * U, y2 + 30 * U, pr.x1 + 300 * U, dr.y1 - g))
     return sh

@@ -211,7 +211,7 @@ casements at W3-OW and W3-MB. The legend explains the marks.
   EIFS face, the visible beam end, to the door); the E fixed panel is
   **3'-2 3/8"** (owner, 2026-12-20 (7); first drawn centred, 2'-7 1/16" each
   side).
-- **Scales:** elevation 1:18, key plan 1:36, a 10' scale bar for each.
+- **Scales:** elevation 3/4" = 1'-0", key plan 3/8" = 1'-0", a 10' scale bar for each.
 - **Above the door:** the head-to-beam transom is 10 1/16" (with the slab).
 - **Frame:** posts scribed to the angled BD face, a 2'-0" kick rail and kick
   panel, and screen transom.

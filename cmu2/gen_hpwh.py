@@ -15,8 +15,11 @@ import design as d
 import gen_cmu2
 import gen_furnish as gf
 import gen_sheets as gs
+import titleblock as tb
 from cmu2_model import Model, fmt_fi
 from titleblock import BLACK, U, body_svg, new_sheet, notes_block, scale_bar, table_block
+
+PART_RATIO = 48                  # partial plans and wall views on M-103, X-6, X-8
 
 C_IN, C_EX = '#1f6fd1', '#8e5a2b'
 LATER = 'stroke-dasharray="6 3"'
@@ -238,7 +241,7 @@ def _west(m, r, later):
 
 def _north(m, r, later):
     """N wall from the kitchen / living: W at left (plan x), heights from FF.  later: with the ducts (X-6)."""
-    det = gs.Det(36)
+    det = gs.Det(PART_RATIO)
     y = r['n_face']
     top = r['ceil'](y)
     x0, x1 = d.W_IN, 214.0
@@ -419,7 +422,7 @@ def write_hpwh(m: Model, doc, sheet_of, later=False):
                              scale='As noted', file='cmu2/gen_hpwh.py'), notes=ref if later else now)
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     g = 8 * U
-    # row 1: plan crop (1:36), W wall (1:24)
+    # row 1: plan crop (PART_RATIO), W wall (1:24)
     v = gs.plan_base(m, label_at={'KITCHEN': (128, 205)})
     (g0, g1), xf = r['out_y'], r['front']
     ip = [p[:2] for p in r['intake'][1:]]
@@ -447,7 +450,7 @@ def write_hpwh(m: Model, doc, sheet_of, later=False):
                          ((r['w_face'] + d.WH_COVE_W, 262), (64, 262), f'COVE {d.WH_COVE_W:g} x {d.WH_COVE_H:g}, full length:\nwater lines on the wall', C_EX),
                          ((r['cx'] + 4, r['cove_y'][1] + 3), (72, 292), 'two framed openings over\nthe header, covered', '#c62828')):
         gs.callout(v, p, t, s, col)
-    k = gs.PLAN_K / gs.S
+    k = 72 / PART_RATIO / gs.S
     x_split = dr.x0 + 6.1 * 72
     h1 = 7.35 * 72
     out = {}
@@ -455,15 +458,15 @@ def write_hpwh(m: Model, doc, sheet_of, later=False):
                   k, out=out)
     pr = out['rect']
     pen.text((pr.x0, pr.y1 + 14 * U), 'PLAN', 10, 'tbb')
-    pen.text((pr.x0, pr.y1 + 26 * U), '1:36 on ANSI C. Plan N is up.', 8)
+    pen.text((pr.x0, pr.y1 + 26 * U), tb.scale_label(PART_RATIO, '. Plan N is up.'), 8)
     gs.place_det(sh, _west(m, r, later), fitz.Rect(x_split + g, dr.y0 + g, dr.x1 - g, dr.y0 + h1 + 30 * U),
-                 'W WALL, FROM THE KITCHEN', '1:24 on ANSI C. N at right; the alcove is cut open.', align='top')
+                 'W WALL, FROM THE KITCHEN', '. N at right; the alcove is cut open.', align='top')
     y2 = dr.y0 + h1 + 36 * U
     if later:
         pen.text((dr.x0 + g, y2 - 7 * U), 'BLUE AND BROWN DUCTS, DASHED HEATER: LATER. NOT INSTALLED FOR FIRST OCCUPANCY.',
                  9.5, 'tbb', color=(0.78, 0.16, 0.16))
     pr = gs.place_det(sh, _north(m, r, later), fitz.Rect(dr.x0 + g, y2, dr.x0 + 6.4 * 72, dr.y1 - g),
-                      'N WALL, FROM THE KITCHEN', '1:36 on ANSI C. The roof is cut at the wall.', align='top')
+                      'N WALL, FROM THE KITCHEN', '. The roof is cut at the wall.', align='top')
     left = [] if not later else notes_block(pen, fitz.Rect(pr.x0, pr.y1 + 40 * U, dr.x0 + 6.05 * 72, dr.y1 - 4 * U), [('SOUND', [
         'The long ducts stir the air of the kitchen / living room and keep the fan noise in the alcove.',
         'Panel: two layers, gaskets all round (X-8). Over its header: plywood on both sides, mineral wool between; '
@@ -472,7 +475,7 @@ def write_hpwh(m: Model, doc, sheet_of, later=False):
         'The 24" removable section: 1" lined, 10" inside, 12" outside. No lining in the exhaust: cold, can get wet.'])])
     assert not left, left
     gs.place_det(sh, _section(m, r, later), fitz.Rect(dr.x0 + 7.05 * 72, y2, dr.x0 + 11.25 * 72, dr.y1 - g),
-                 'SECTION AT THE REFRIGERATOR', '1:12 on ANSI C, looking N', align='top')
+                 'SECTION AT THE REFRIGERATOR', ', looking N', align='top')
     th = -10 * U
     if later:
         _w, th = table_block(pen, dr.x0 + 11.4 * 72, y2 + 10 * U, '10" DUCT, EQUIVALENT FT (EST.)', ('PART', 'FT'),

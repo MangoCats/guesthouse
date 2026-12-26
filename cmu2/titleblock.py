@@ -73,8 +73,28 @@ def source(end='First pass, not for construction.'):
     plan came from the architect's drawings (unsigned, unsealed: G-001 note 1), so no
     sheet cites them as its source."""
     return f'Generated from cmu2/design.py. {end}'
-PLAN_K = 72 / 36                 # plan sheets at 1:36: page pt per real inch
-PLAN_SCALE = '1:36 on ANSI C'
+# Every scale in the set can be read off a printed triangular scale: ratio -> its name.
+ARCH_SCALES = {128: '3/32" = 1\'-0"', 96: '1/8" = 1\'-0"', 64: '3/16" = 1\'-0"', 48: '1/4" = 1\'-0"',
+               32: '3/8" = 1\'-0"', 24: '1/2" = 1\'-0"', 16: '3/4" = 1\'-0"', 12: '1" = 1\'-0"',
+               8: '1-1/2" = 1\'-0"', 4: '3" = 1\'-0"', 1: 'FULL SIZE'}     # architect's: buildings
+MECH_SCALES = {n: f'1:{n}' for n in (2, 3, 5, 6)}                  # engineer's: small mechanical parts
+SITE_SCALES = {12 * n: f'1" = {n}\'' for n in (5, 10, 20, 30, 40, 50, 60)}  # engineer's: site (5: the 50 edge)
+
+
+def scale_name(ratio, site=False):
+    """'1/4" = 1\'-0"' for 48: the drawn ratio as the triangular scale names it; a ratio
+    that no edge has is an error."""
+    return (SITE_SCALES if site else {**MECH_SCALES, **ARCH_SCALES})[ratio]
+
+
+def scale_label(ratio, note='', site=False):
+    """The line under a drawing's title."""
+    return f'{scale_name(ratio, site)} on ANSI C{note}'
+
+
+PLAN_RATIO = 48                  # plan sheets
+PLAN_K = 72 / PLAN_RATIO         # page pt per real inch
+PLAN_SCALE = scale_name(PLAN_RATIO)
 DEFAULTS = dict(
     company='MangoCats',
     project=['CMU2 ADU PDQ: COST-DOWN', '11910 Hood Landing Rd.'],   # tells this set from cmu/'s
@@ -82,6 +102,12 @@ DEFAULTS = dict(
     scale='AS NOTED', date='', drawn=DRAWN_BY, checked='', version='', file='',
     source='', revisions=[], notes_title='NOTES',
 )
+
+
+def plan_px(ratio=PLAN_RATIO):
+    """The smallest text on a sheet, 8 pt printed on 11x17, in px of a gen_cmu2 plan drawn at ratio."""
+    from gen_cmu2 import S
+    return MIN_PT * U / (72 / ratio / S) + 0.01
 
 
 def rgb(h):
@@ -295,7 +321,7 @@ def _strip(pen, f, notes):
     for i, (k, v) in enumerate(cells):
         cr = fitz.Rect(x0 if i % 2 == 0 else xm, r.y0 + ch * (i // 2),
                        xm if i % 2 == 0 else x1, r.y0 + ch * (i // 2 + 1))
-        pen.label(cr, k)
+        pen.label(cr, 'scale (22 x 17)' if k == 'scale' else k)
         pen.fit(fitz.Rect(cr.x0 + 3, cr.y0 + 11, cr.x1 - 2, cr.y1), v or '', 9)
         if i % 2 == 0:
             pen.line((xm, cr.y0), (xm, cr.y1))
@@ -510,12 +536,6 @@ def scale_bar(pen, x, y, k, feet=10):
         pen.text((x + i * ft * step, y - 7 * u), f"{i * step}'", MIN_PT, align='center')
 
 
-def scale_text(k):
-    """'1:N on ANSI C, 1:M on 11x17' for k page pt per real inch."""
-    r = 72 / k
-    return f'1:{r:.0f} on ANSI C, 1:{r * U:.0f} on 11x17'
-
-
 def save(doc, path):
     """Save with the embedded fonts subset to the glyphs used (Verdana and
     Comic Sans whole are ~1.5 MB a sheet)."""
@@ -574,7 +594,7 @@ def body_svg(elements, pad=4.0):
 X4_LABEL_AT = {'HALF BATH': (174, 101.5, 0.0, 18), 'MASTER BATH': (279, 37, -60.0, 14),
                'KITCHEN': (122, 181, 0.0, 18), 'LIVING': (267, 265, 0.0, 18),
                'BEDROOM': (365.6, 89, 30.0, 18), 'OFFICE': (68, 77.5, 0.0, 18)}
-X4_DOOR_TEXT_AT = {'D1': (150.6, 375)}         # outside, N of the door: circles fill the room side
+X4_DOOR_TEXT_AT = {'D1': (150.6, 402)}         # outside, N of the door: circles fill the room side
 
 
 def write_clearance_sheet(m, doc, sheet_of='Reference'):
@@ -675,7 +695,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
     import datetime
     import design
     import gen_cmu2
-    v = gen_cmu2.Svg(m)
+    v = gen_cmu2.Svg(m, min_px=plan_px())
     gen_cmu2.draw_plan_body(v, m, 1, clean=True, dim_opacity=dim_opacity,
                            circles=circles, fixtures=fixtures,
                            label_at=label_at, op_label_at=op_label_at,
@@ -768,7 +788,7 @@ def _place_plan_centred(sh, v, k, rect=None):
 
 def _course2_body(m, footing):
     import gen_cmu2
-    v = gen_cmu2.Svg(m)
+    v = gen_cmu2.Svg(m, min_px=plan_px())
     gen_cmu2.draw_plan_body(v, m, 2, clean=True, rooms=False, roof=False,
                            footing=footing, erv=False, op_labels=False,
                            footing_dims=footing, lintel_tags=False, item_text=False,
@@ -901,8 +921,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     _layout_marks(v, rows)
     tail = v.out[v.deco_from:]                    # the MB sink drain, for the EOR
     del v.out[v.deco_from:]
-    gs.callout(v, gs.eor_mark(v, m, 1.0), (187, 28), 'KO2, EOR TO\nAPPROVE: sink\ndrain at the slab\n'
-               'edge (S-102)', gs.C_EOR, 'end')
+    gs.callout(v, gs.eor_mark(v, m, 1.0), (120, -34), 'KO2, EOR TO APPROVE: sink\ndrain at the slab edge (S-102)', gs.C_EOR)
     inv = gs.dwv_facts(m)['inv_out']              # the 3" building drain, S wall
     gs.callout(v, (gs.DWV_MAIN_X, design.EDGE_W / 2), (34, 66),
                f'KO1, EOR TO APPROVE:\n3" drain ~{inv:.0f}" below FF,\nthrough the {design.EDGE_D:g}" edge:\n'
@@ -967,12 +986,12 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     g = 6 * U
     ny = ty + max(h1, h2)
     pr = _place_plan_centred(sh, v, PLAN_K / gen_cmu2.S,
-                             rect=fitz.Rect(d.x0 + g, ny + 3 * U, d.x1 - g, d.y1 - 22 * U))
+                             rect=fitz.Rect(d.x0 + g, ny + 3 * U, d.x0 + g + 11.7 * 72, ny + 3 * U + 10.1 * 72))
     pen.text((d.x1 - 372 * U, d.y0 + 18 * U), 'TERMITE TREATMENT (FBC-R R318)', 9, 'tbb')
     rest = notes_block(pen, fitz.Rect(d.x1 - 372 * U, d.y0 + 21 * U, d.x1 - 6 * U, ny + 2 * U),
                        [(None, TERMITE)], cols=3, gap=9.0)
     assert not rest, rest
-    _slab_edge_detail(sh, pr)
+    _slab_edge_detail(sh, ny)
     return doc
 
 
@@ -1008,10 +1027,10 @@ def _shower_recess(v, m):
                 step=((p[0] + q[0]) / 2, (p[1] + q[1]) / 2))
 
 
-def _slab_edge_detail(sh, pr):
-    """S-101: the monolithic slab's edge, a boxed 1:16 section with its key on
-    the open living / kitchen floor, and the site preparation notes outside
-    the E wall.  pr: the placed plan (page points)."""
+def _slab_edge_detail(sh, ny):
+    """S-101: the monolithic slab's edge, a boxed section with its key at the
+    bottom right, and the site preparation notes right of the E wall, under the
+    termite notes (which end at ny)."""
     import design
     import gen_sheets as gs
     from cmu2_model import fmt_in
@@ -1061,19 +1080,17 @@ def _slab_edge_detail(sh, pr):
         det.poly([(q[0] + 1.9 * math.cos(math.pi * j / 8), q[1] + 1.9 * math.sin(math.pi * j / 8))
                   for j in range(16)], fill='#fff', stroke='#333', sw=0.8)
         det.text((q[0], q[1] - 0.95), str(i + 1), 8, anchor='middle', weight='bold')
-    # the box: clear floor between the entry door swing and the bearing line
-    x0, y0 = pr.x0 + EDGE_BOX[0], pr.y0 + EDGE_BOX[1]
-    box = fitz.Rect(x0, y0, x0 + EDGE_BOX[2], y0 + EDGE_BOX[3])
+    dr, g = sh['draw'], 6 * U
+    box = fitz.Rect(dr.x1 - g - EDGE_BOX[0], dr.y1 - g - EDGE_BOX[1], dr.x1 - g, dr.y1 - g)
     page.draw_rect(box, color=BLACK, fill=(1, 1, 1), width=1.0 * U)
     pen.text((box.x0 + 5 * U, box.y0 + 12 * U),
              'MONOLITHIC SLAB: THICKENED EDGE', 9, 'tbb')
     r = gs.place_det(sh, det, fitz.Rect(box.x0 + 5 * U, box.y0 + 15 * U, box.x1, box.y1 - 2 * U),
-                     'SECTION, 1:16 on ANSI C', '', align='top', halign='left')
+                     'SECTION', '', align='top', halign='left')
     rest = notes_block(pen, fitz.Rect(r.x1 + 6 * U, box.y0 + 20 * U, box.x1 - 4 * U, box.y1 - 2 * U),
                        [('KEY', [f'{i + 1}: {k[2]}' for i, k in enumerate(keys)])])
     assert not rest, rest
-    x0, y0 = pr.x0 + PREP_BOX[0], pr.y0 + PREP_BOX[1]
-    rest = notes_block(pen, fitz.Rect(x0, y0, x0 + PREP_BOX[2], y0 + PREP_BOX[3]), [
+    rest = notes_block(pen, fitz.Rect(dr.x1 - g - PREP_BOX[0], ny + 20 * U, dr.x1 - g, ny + 20 * U + PREP_BOX[1]), [
         ('SITE PREPARATION', [
             'Strip rooty topsoil under the slab and 3\' beyond; dig out large roots. '
             'Test holes set the depth.',
@@ -1085,9 +1102,8 @@ def _slab_edge_detail(sh, pr):
     assert not rest, rest
 
 
-# where they go, page points from the placed plan's top left: x, y, w, h
-EDGE_BOX = (113, 236, 405, 231)
-PREP_BOX = (786, 60, 254, 230)
+EDGE_BOX = (405, 240)                              # their sizes on S-101, page points
+PREP_BOX = (254, 230)
 
 
 def bearing_faces(m):
@@ -1174,7 +1190,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     import gen_sheets as gs
     import gen_struct as st
     from cmu2_model import fmt_fi, fmt_in
-    v = gen_cmu2.Svg(m)
+    v = gen_cmu2.Svg(m, min_px=plan_px())
     gen_cmu2.draw_plan_body(v, m, 1, clean=True, rooms=False, roof=False, footing=False,
                            op_labels=False, lintel_tags=False, run_labels=False,
                            arc_labels=False, one_fill='#cfcfcf', erv=False,
@@ -1397,7 +1413,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     dr = sh['draw']
     g = 6 * U
     k = place_svg(page, body_svg(gen_roof.draw(m, body_only=True)),
-                  fitz.Rect(dr.x0 + g, dr.y0 + g, dr.x1 - g, dr.y1 - 40 * U),
+                  fitz.Rect(dr.x0 + 16 * U, dr.y0 + 72 * U, dr.x1 - 100 * U, dr.y1 - 76 * U),
                   k=PLAN_K / gen_roof.K)
     x, y = dr.x0 + 12 * U, dr.y1 - 12 * U
     page.draw_polyline([(x, y - 18 * U), (x + 6 * U, y - 40 * U), (x + 12 * U, y - 18 * U),
@@ -1408,7 +1424,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     scale_bar(pen, x, y, kk, 10)
     for r, sec in ((fitz.Rect(dr.x1 - 274 * U, dr.y0 + 3 * U, dr.x1 - 4 * U, dr.y0 + 71 * U),
                     ('EAVES', eaves_spec())),               # over the N edge's extension line
-                   (fitz.Rect(dr.x1 - 160 * U, dr.y0 + 72 * U, dr.x1 - 18 * U, dr.y0 + 262 * U),
+                   (fitz.Rect(dr.x1 - 142 * U, dr.y0 + 80 * U, dr.x1 - 4 * U, dr.y0 + 270 * U),
                     ('SOFFITS', soffit_spec()))):
         rest = notes_block(pen, r, [sec])
         assert not rest, rest
@@ -1421,11 +1437,11 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
 
 def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
     """Append the furnished plan (gen_furnish's body: appliances, fixtures,
-    furniture, door swings) on the standard ANSI C sheet at 1:36."""
+    furniture, door swings) on the standard ANSI C sheet."""
     import datetime
     import gen_cmu2
     import gen_furnish
-    v = gen_cmu2.Svg(m)
+    v = gen_cmu2.Svg(m, min_px=plan_px())
     gen_furnish.draw_furnished_body(v, m, plain=True)
     deco, v.out = v.out[v.deco_from:], v.out[:v.deco_from]
     gen_furnish.draw_sightlines(v, m)
@@ -1483,14 +1499,14 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
     return sh
 
 
-TAPE_SCALE = 60                  # X-2 stake outline at 1:60 on ANSI C
+TAPE_RATIO = 64                  # X-2 stake outline
 
 
 def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
     """Append the corner-stake tape-distance table (gen_stakes) on the
     standard ANSI C sheet: the table fills the drawing area's width inside
     1/2" borders (top, left, right); the labelled stake outline is centred in
-    the space below it at 1:60; stake descriptions in the title strip."""
+    the space below it at 3/16" = 1'-0"; stake descriptions in the title strip."""
     import datetime
     import math
     import design as d
@@ -1506,7 +1522,7 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
     sh = new_sheet(doc, dict(
         sheet_title='CORNER STAKE TAPE DISTANCES', sheet_sub='EIFS face, corner to corner',
         sheet_no='X-2', sheet_of=sheet_of, date=today,
-        scale=f'1:{TAPE_SCALE} on ANSI C',
+        scale=scale_name(TAPE_RATIO),
         drawn=DRAWN_BY, file='cmu2/gen_stakes.py',
         source='Stakes: CORNER_STAKES in cmu2/design.py. Generated from it.',
         revisions=[('A', today, 'ANSI C sheet')]),
@@ -1516,7 +1532,7 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
                           f'EIFS faces ({d.INSUL_T:g}" insulation + {d.EIFS_T:g}" '
                           f'EIFS coats = {env:g}" outside the block face).',
                           'Blue dashed: the extended faces, from the wall to the '
-                          f'stake. Outline 1:{TAPE_SCALE} (scale bar); plan north up (sheet axes).',
+                          'stake. Plan north up (sheet axes).',
                           'Field aid only. The permit layout is the S-101 table '
                           '(exterior block face, K-numbers).'])])
     page, pen = sh['page'], sh['pen']
@@ -1554,7 +1570,7 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
     mnx, mxx = min(p[0] for p in pts), max(p[0] for p in pts)
     mny, mxy = min(p[1] for p in pts), max(p[1] for p in pts)
     pad = 30 * U                                     # room for the ST labels
-    k = 72 / TAPE_SCALE                              # page pt per real inch
+    k = 72 / TAPE_RATIO                              # page pt per real inch
     assert k <= min((rx1 - rx0 - 2 * pad) / (mxx - mnx),
                     (ry1 - ry0 - 2 * pad) / (mxy - mny)), 'X-2 outline does not fit'
     ox = (rx0 + rx1) / 2 - (mnx + mxx) / 2 * k

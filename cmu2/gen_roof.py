@@ -162,7 +162,12 @@ def draw(m: Model, body_only=False):
     """The 11x17 roof plan SVG; body_only: just the plan's drawing elements
     (no title, north arrow, scale bar or side panel), for the ANSI C sheet."""
     d = design
-    sh = Sheet()
+    if body_only:                             # A-103: no text under 8 pt printed on 11x17
+        from titleblock import MIN_PT, PLAN_K, U
+        sh = Sheet(min_px=MIN_PT * U / (PLAN_K / K) + 0.01)
+    else:
+        sh = Sheet()
+    row = max(9.0, sh.min_px * 1.12)          # from a line of text to the next
     pl = Plan(m, 80, 66)
     ring = roof_outline(m)
     segs = roof_segments(m)
@@ -196,7 +201,7 @@ def draw(m: Model, body_only=False):
                 stroke='none')
         sh.text(a[0] + 6, (a[1] + b[1]) / 2, f'{d.ROOF_SLOPE * 12:g}:12', size=8,
                 fill='#333', weight='bold')
-        sh.text(a[0] + 6, (a[1] + b[1]) / 2 + 10, 'DOWN', size=7, fill='#333')
+        sh.text(a[0] + 6, (a[1] + b[1]) / 2 + row + 1, 'DOWN', size=7, fill='#333')
 
     # edge lengths (outside), eave radii
     for sg in segs:
@@ -283,7 +288,7 @@ def draw(m: Model, body_only=False):
         if flip:                   # between the two dimension extension lines
             T, anchor, dy = (P_[0] + 14, P_[1]), 'start', 2
         sh.text(T[0], T[1] + dy, rid, size=8.5, anchor=anchor, weight='bold')
-        sh.text(T[0], T[1] + dy + 9, f'U/S {fmt_fi(m.tie_top(p))}', size=6.5,
+        sh.text(T[0], T[1] + dy + row, f'U/S {fmt_fi(m.tie_top(p))}', size=6.5,
                 anchor=anchor, fill='#444')
 
     if body_only:      # A-103: the corner table's dx, dy origin
@@ -297,7 +302,7 @@ def draw(m: Model, body_only=False):
 
     # high / low marks
     P_ = pl.P(hi[0])
-    sh.text(P_[0] + 60, P_[1] + 14, 'HIGH: ' + hi[2], size=8,
+    sh.text(P_[0] + (100 if body_only else 60), P_[1] + (20 if body_only else 14), 'HIGH: ' + hi[2], size=8,
             fill='#b00', weight='bold')
     P_ = pl.P(lo[0])
     sh.text(P_[0] + 22, P_[1] + 28, 'LOW: ' + lo[2], size=8, fill='#b00',
@@ -316,7 +321,7 @@ def draw(m: Model, body_only=False):
     T_ = pl.P((8.0, v_[1] + 8))
     sh.line([(T_[0] - 2, T_[1] - 2), (P_[0] + 2, P_[1] - 1)], stroke='#333', sw=0.5)
     sh.text(*T_, 'PLUMBING VENT past the edge, no hole', size=7, fill='#333')
-    sh.text(T_[0], T_[1] + 9, f'in the roof; open {gs.VENT_OVER:g}" over the seams (P-102)', size=7, fill='#333')
+    sh.text(T_[0], T_[1] + row, f'in the roof; open {gs.VENT_OVER:g}" over the seams (P-102)', size=7, fill='#333')
 
     if body_only:
         return sh.el

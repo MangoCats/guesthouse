@@ -50,8 +50,9 @@ C_INSUL, C_EIFS = '#f7c6d9', '#9e9e9e'
 
 # --------------------------------------------------------------------------
 class Svg:
-    def __init__(self, m: Model):
+    def __init__(self, m: Model, min_px=0.0):
         self.m = m
+        self.min_px = min_px                     # smallest text, px (the ANSI C sheets: 8 pt at 11x17)
         xs, ys = [], []
         for e in m.chain:
             g = m.geo[e.id]
@@ -102,6 +103,7 @@ class Svg:
     def text(self, p, s, size=10, anchor='middle', rot=0.0, fill='#111',
              weight='normal', px=False, dy=0.0, halo=False):
         x, y = (p if px else (self.X(p[0]), self.Y(p[1])))
+        size = max(size, self.min_px)
         tr = f' transform="rotate({rot:.2f} {x:.2f} {y:.2f})"' if rot else ''
         if halo:                  # white outline under the text: reads over lines
             self.add(f'<text x="{x:.2f}" y="{y + dy:.2f}" font-size="{size}" '
@@ -133,6 +135,7 @@ def text_lines(v, p, lines, size, rot=0.0, lead=None, centre=False, **kw):
     """Lines of text at plan point p (the first line's centre, or the block's
     with centre=True), each next line below the last in the text's own frame
     (rot = SVG rotation, as upright() gives)."""
+    size = max(size, v.min_px)
     lead = lead if lead is not None else size * 1.45 / S    # plan inches
     a = math.radians(rot)
     dn = (-math.sin(a), -math.cos(a))                       # text 'down', plan
@@ -869,7 +872,8 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
         if ln.mat == 'CIP' and L < 12:   # a sharp CIP corner's leg: one corner label
             continue
         if L < 100:     # short run: compact label, details in the table
-            v.text(m.pt(ln.id, L / 2, -13 - sh), f'{ln.id} {fmt_fi(L)}', size=9,
+            along = design.RUN_LABEL_ALONG.get(ln.id, 0.0) if v.min_px else 0.0
+            v.text(m.pt(ln.id, L / 2 + along, -13 - sh), f'{ln.id} {fmt_fi(L)}', size=9,
                    rot=rot, fill=col, weight='bold', dy=3)
             continue
         v.text(mid, f'{ln.id}  {fmt_fi(L)}  ({L / MOD:.2f} x 8")', size=11,
@@ -1085,7 +1089,7 @@ def draw_footing_dims(v: Svg, m: Model):
         v.pline([add(p, u, 2), add(p, u, 31)], stroke=C_FTG, sw=0.5)
     x0, y0, x1, y1 = footing_extents(m)
     ring = offset_outline(m, 0.0)
-    gap = 22.0                           # tight: S-101 fits at 1:36
+    gap = 44.0                           # past the wall and corner labels
     # extension lines from the slab's extreme points to the dimension lines
     west = min(ring, key=lambda p: (p[0], p[1]))
     east = max(ring, key=lambda p: (p[0], -p[1]))
@@ -1664,6 +1668,7 @@ def draw_temp_circles(v: Svg, m: Model, size: float = 9, circles=None):
               f'y1="{cy:.2f}" x2="{cx + 5:.2f}" y2="{cy:.2f}"/><line x1="{cx:.2f}" '
               f'y1="{cy - 5:.2f}" x2="{cx:.2f}" y2="{cy + 5:.2f}"/></g>')
         t0, t1 = spec.get('label_dy', (-6, -11))
+        t1 = min(t1, t0 - v.min_px * 1.05 / S)                # the second line clear of the first
         v.text((c[0], c[1] + t0), label, size=size, fill=C_TEMP, weight='bold',
                halo=True)
         ov = circle_overlap(m, c, r)
@@ -1783,6 +1788,7 @@ def draw_room_dims(v: Svg, m: Model, lsize: float = 11, dsize: float = 9, skip=(
     labels (not those in skip, drawn elsewhere); each value sits on the longer piece, slid along it clear of
     the other dimension lines (or past an indoor end when too short), and
     clear of the avoid polygons (furniture) where the line has room."""
+    lsize, dsize = max(lsize, v.min_px), max(dsize, v.min_px)
     rooms = {r.name: r for r in design.ROOMS}
     boxes = [label_box(r, lsize)[:4] for r in design.ROOMS if r.name not in skip]
     ring = offset_outline(m, m.t_in)
@@ -1945,8 +1951,9 @@ def draw_opening(v: Svg, m: Model, o, label: bool = True, label_at=None):
         # the open leaf for an inswing door, just in from the wall otherwise
         l1 = f'{o.label}  {fmt_fi(a1 - a0)}{mo}' + ('  Δ' if o.change and v.marks else '')
         l2 = hs[3:] if hs.startswith(' | ') else hs
-        n1 = t + ((o.leaf or o.ro) + 8 if o.swing == 'in' else 8)
-        text_lines(v, label_at or m.pt(lid, (j0 + j1) / 2, n1), [l1, l2], 9, rot=rot, fill=col, dy=3)
+        n1 = t + ((o.leaf or o.ro) + (5 if v.min_px else 8) if o.swing == 'in' else 8)
+        text_lines(v, label_at or m.pt(lid, (j0 + j1) / 2, n1), [l1, l2], 9, rot=rot, fill=col, dy=3,
+                   lead=v.min_px * 1.2 / S if v.min_px else None)
     elif label:
         v.text(m.pt(lid, (j0 + j1) / 2, n_lbl), lbl, size=9, fill=col, rot=rot,
                dy=3)
