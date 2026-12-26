@@ -951,7 +951,9 @@ FIXTURES = [
     dict(SST60, at=('run', 'N', KIT_SST60_S)),                              # under W1
     dict(SHELF, at=('part', 'P-KIT-S', KIT_SHELF_S, 'L')),                  # between D4 and D5
     dict(FRIDGE, at=('run', 'W', KIT_REF_S)),
-    dict(kind='dw', at=('run', 'W', KIT_DW_S), w=24, d=24, label='DW'),     # under the counter
+    # under the counter, its front in line with the counter's: the 4" behind it takes the surface
+    # box of circuit 10, water and drain hose (CMU2-9)
+    dict(kind='dw', at=('run', 'W', KIT_DW_S), w=24, d=KIT_CTR_D, gap=KIT_CTR_D - 24, label='DW'),
     dict(KSINK, at=('run', 'W', KIT_SINK_S)),                               # bowl under W3-K
     dict(RANGE, at=('run', 'W', KIT_RANGE_S)),
     # 44" round table between the DW counter and the sofa;

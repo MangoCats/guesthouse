@@ -126,6 +126,11 @@ finish on all wood. The contractor keeps the shower walls, the water heater pane
 trim and the paint on everything that is not wood. A-101 says so; the order of work and the
 certificate of occupancy: notes/interiors.md.
 
+### Surface boxes on the block (CMU2-9)
+**2026-12-25, owner:** seven outlets on block walls are surface boxes with surface conduit (SM on E-101): the W wall
+counter and corner table, dishwasher, range, living room E wall and both on the office S wall. The refrigerator's
+is on the frame wall beside it. The other boxes on block walls stay set in the wall: notes/electrical.md.
+
 ### LATER: GE 50 water heater and its ducts (branch HPWH only)
 2026-12-24 (79). M-103, `gen_hpwh.py`, `design.WH` / `WH_DUCT`. GE Profile GeoSpring
 PH50S10BPY (now `design.WH_LATER`), 24" x 68-1/4", centred in the alcove: 8-3/8" each side, 7-7/8" behind (GE: 7"),

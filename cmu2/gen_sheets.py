@@ -172,10 +172,10 @@ def callout(v, p, q, txt, col='#333', anchor='start', size=None):
                dy=sz * 0.35 + i * sz * 1.15, halo=True)
 
 
-def receptacle(v, p, n, tag='', col=C_EL, kind='duplex', toff=13.5, half=''):
+def receptacle(v, p, n, tag='', col=C_EL, kind='duplex', toff=13.5, half='', sm=False):
     """Duplex receptacle symbol on the wall face at p, its tag toff along n
     (negative: behind the wall, with a leader).  half = switch letter: a
-    split receptacle, its outer half (filled) on that wall switch."""
+    split receptacle, its outer half (filled) on that wall switch.  sm: a surface box."""
     c = add(p, n, 4.0)
     r = 3.2 * S
     x, y = v.X(c[0]), v.Y(c[1])
@@ -189,6 +189,8 @@ def receptacle(v, p, n, tag='', col=C_EL, kind='duplex', toff=13.5, half=''):
         tag = f'{tag}/{half}' if tag else half
     if kind == '2g':                                # 2-gang: two duplexes
         tag = f'{tag} 2G'
+    if sm:
+        tag = f'{tag} SM'
     for sg in (-1, 1):                              # the two prongs
         a = add(add(c, u, -2.4), n, sg * 1.0)
         b = add(add(c, u, 2.4), n, sg * 1.0)
@@ -3985,10 +3987,13 @@ CIRCUITS = [
 # the 18" poured pier between W1 and D1 (x 128 to 146) takes K-A and the entry switches side
 # by side, in boxes 2-1/2" deep at most: the pier's two bars (S-301) pass behind them
 PIER_RECEPT_X, PIER_SWITCH_X = 131.5, 140.0
+# kitchen: W counter, dishwasher, range (wall W s; surface boxes, SURFACE_RECEPT below)
+KIT_KA_S, REC_DW_S, REC_RANGE_S = d.KIT_DW_S - 6.5, 216.0, 300.0
+REC_REF_S = 14.0          # refrigerator: P-KIT-S s, kitchen face, in the gap beside its case
 # 6 counter-level GFCI receptacles on 3 circuits, neighbours on different
 # circuits: (where, circuit)
 KITCHEN_COUNTER = [
-    (('run', 'W', d.KIT_DW_S - 6.5), '2'),              # W counter, S of the sink (over DW)
+    (('run', 'W', KIT_KA_S), '2'),                      # W counter, S of the sink (over DW)
     (('run', 'W', d.KIT_SST_S), '4'),             # over the SS work table
     (('run', 'N', 56 - d.N_X0), '6'),                   # W1 counter, W end
     (('run', 'N', PIER_RECEPT_X - d.N_X0), '2'),        # W1 counter, E end (18" poured pier)
@@ -4022,6 +4027,21 @@ SWITCHED_RECEPT = {('P-OFF-N', OFF_REC30_S): 'f', ('S', 106): 'n',
 # (Dec 20 (30); asked as "4-gang" in (16) / (17), meaning two duplexes); on a
 # split one, the top half of each duplex is switched
 RECEPT_KIND = {('P-HB-E', HB_REC_S): '2g', **{(w[1], w[2]): '2g' for w, _c in OFFICE_RECEPT}}
+# surface boxes on the block (CMU2-9, owner): nothing is set in the wall for them.  (wall, s) ->
+# (centre AFF, box width, where its conduit comes from).  The other boxes in block stay flush.
+# 10 stays behind the dishwasher, in the 4" under the 28" deep counter: its conduit drops in the
+# 1" gap between counter and sink and enters the box from the N side, never from the top.
+# 1-3 is just N of the range, under the work table's top and over its shelf: reached by moving the
+# table; its conduit drops in the 1-3/8" gap between range and table.
+SURFACE_RECEPT = {
+    ('W', KIT_KA_S): (44.0, 3.0, 'the cove above'),
+    ('W', REC_DW_S): (18.0, 3.0, 'N side, by the sink'),
+    ('W', REC_RANGE_S): (20.0, 4.7, 'S side, by the range'),
+    ('W', d.KIT_SST_S): (44.0, 3.0, 'the cove above'),
+    ('E', d.E_S0 + 105): (18.0, 3.0, 'the cove above'),
+    ('S', 106): (18.0, 4.0, 'the laundry wall'),
+    ('S', 30): (18.0, 4.0, 'box 28'),
+}
 # receptacles not at the standard height: (wall, s) -> centre AFF (E-101 tag "+54\"")
 # the living cove (design.COVE): in the hidden space a 2-gang 27 (two duplexes, owner) on the
 # door-side lining and J5, single-gang, across from it; under them an ordinary 27 on the door-side stud
@@ -4068,8 +4088,8 @@ MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     (('part', 'P-OFF-N', DRYER_REC_S, 'L'), '9-11', '240'),   # laundry face, Dec 20 (33)
     (('part', 'P-HALL-E', PHE_REC12_S, 'L'), '12', ''),   # off the P-OFF-N junction
     (('part', 'P-HALL-E', PHE_REC14_S, 'R'), '14', ''),
-    (('run', 'W', d.KIT_REF_S), '8', ''), (('run', 'W', 216), '10', ''),
-    (('run', 'W', d.KIT_RANGE_S), '1-3', '240'),
+    (('part', 'P-KIT-S', REC_REF_S, 'L'), '8', ''), (('run', 'W', REC_DW_S), '10', ''),
+    (('run', 'W', REC_RANGE_S), '1-3', '240'),
     *[(w, 'K-' + 'ABC'[('2', '4', '6').index(c)], '') for w, c in KITCHEN_COUNTER],
     (('part', 'P-KIT-S', COVE_LOW_S, 'L'), '27', ''),   # living face, under the cove (Dec 25)
     (('part', 'P-KIT-S', COVE_REC_S, 'L'), '27', '2g'),   # in the cove's hidden space
@@ -4275,9 +4295,10 @@ def write_electrical(m: Model, doc, sheet_of):
             p, tag = add(p, n, 7.6), f'{tag} +{COVE_LOW_Z:g}", +{z:g}"'
         elif z:
             tag = f'{tag} +{z:g}"'
+        sm = spec[1:3] in SURFACE_RECEPT
         receptacle(v, p, n, tag, kind=kind,
-                   toff=out_w if spec[:2] == ('run', 'W') else 13.5,
-                   half=SWITCHED_RECEPT.get((spec[1], spec[2]), ''))
+                   toff=out_w - 5 * sm if spec[:2] == ('run', 'W') else 19 if sm and spec[1] == 'E' else 13.5,
+                   half=SWITCHED_RECEPT.get((spec[1], spec[2]), ''), sm=sm)
     for p, n, tag in odu_disc(m):
         receptacle(v, p, n, tag, kind='240', toff=ODU_STANDOFF + ODU_D + 12)
     env = d.INSUL_T + d.EIFS_T
@@ -4314,21 +4335,20 @@ def write_electrical(m: Model, doc, sheet_of):
         ('LEGEND', ['Circle with two bars: duplex receptacle, tagged with its panel '
                     'circuit (W-wall tags outside the wall). Half filled: split '
                     'receptacle, one half on a wall switch (30/f: circuit 30, switch $f, '
-                    'E-102). 2G: 2-gang, two duplexes. Triangle: 240 V outlet / '
+                    'E-102). 2G: 2-gang, two duplexes. SM: surface box (table). Triangle: 240 V outlet / '
                     'disconnect. K-A / K-B / K-C: '
                     'kitchen circuits 2 / 4 / 6. Black box: panel, dashed: 30" x 36" '
                     'working space (NEC 110.26). Alarms and data: E-103.']),
         ('KITCHEN COUNTERS', [
             'Six counter-level GFCI receptacles on three 20 A circuits (K-A 2, K-B 4, '
-            'K-C 6; two each, neighbours on different circuits): by the sink, over the '
-            'corner table, both ends of the W1 counter (window between), two behind '
+            'K-C 6; two each, neighbours on different circuits): W counter and corner table '
+            '(surface mounted), both ends of the W1 counter (window between), two behind '
             'the shelving on the laundry wall. NEC 210.11(C)(1), 210.52(C).']),
         ('OFFICE + BEDROOM', [
             'Office: circuits 28 + 30, one of each on the laundry wall and on the S '
-            'wall (boxes set in the block). No light fixture: $f switches half of 30 '
+            'wall (surface mounted). No light fixture: $f switches half of 30 '
             '(N wall), $n half of 28 (S wall), NEC 210.70(A)(1) Ex. 1. All four are '
-            '2-gang (on a split one the top half of each duplex is switched); the S-wall '
-            'ones are masonry boxes set as the block is laid.',
+            '2-gang (on a split one the top half of each duplex is switched).',
             'Bedroom: circuits 18 + 27, one of each on the living wall; 18 on the '
             'closet front (E corner), 27 on the half bath wall (a 2-gang at its S end, '
             '5\'-0" AFF; it also powers the router on the shelf: E-103). $p switches half of '
@@ -4370,9 +4390,27 @@ def write_electrical(m: Model, doc, sheet_of):
                      for r in [cols] + rr) + 8 * U for i in range(len(cols)))
         x -= tw
         w, h = table_block(pen, x, y0 + hp + gap, head, cols, rr, size=8)
+        tables_w = tw
         assert abs(h - table_h(len(rr))) < 0.01, (h, table_h(len(rr)))
         assert y0 + hp + gap + h <= dr.y1 - 6 * U, ('panel schedule runs off the sheet', dr, hp, h, ink)
         x -= 12 * U
+    # surface boxes: their table W of the panel's two, the rules under the 240 V one
+    x240, yt = x + 12 * U, y0 + hp + gap
+    head, cols = 'SURFACE BOXES (SM)', ('CKT', 'WALL', 'AFF', 'CONDUIT FROM')
+    ckt = {spec[1:3]: tag for spec, tag, _k in MEP_RECEPT}
+    sm = [(ckt[q], q[0], f'{z:g}"', how) for q, (z, _w, how) in SURFACE_RECEPT.items()]
+    tw = sum(max(pen.width(str(r[i]), 'tbb' if r is cols else 'tb', 8 * U) for r in [cols] + sm) + 8 * U
+             for i in range(len(cols)))
+    assert dr.x0 + g + tw < x240 - 6 * U, ('surface box table over the panel schedule', tw)
+    table_block(pen, dr.x0 + g, yt, head, cols, sm, size=8)
+    y1 = yt + table_h(len(tables[1][1])) + 6 * U
+    rest = notes_block(pen, fitz.Rect(x240, y1, x240 + tables_w, dr.y1 - g), [('HOW THE SURFACE BOXES GO ON', [
+        'Metal boxes and conduit on the face of the block, nothing in its cells or the slab. Other boxes '
+        'on block walls are set in the wall.',
+        '10: behind the dishwasher, under the 28" counter. Conduit into its SIDE, not its top; box and '
+        'plug 4" deep at most.',
+        '1-3: N of the range; move the table to reach it.'])], cols=1)
+    assert not rest, rest
     overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.775, dr.y0 + g, dr.x1 - g,
                                     dr.y0 + dr.height * 0.37))
     return sh

@@ -865,7 +865,7 @@ def fixture_solids(fx):
     if k in ('dw', 'cab', 'range'):
         h = {'dw': 34, 'range': fx.get('h')}.get(k, 36)
         out = [b('wood' if k == 'cab' else 'steel' if k in ('dw', 'range') else 'white',
-                 -hw, 0, hw, d, 0, h)]
+                 -hw, fx.get('gap', 0), hw, d, 0, h)]
         if k == 'range':
             out += [c('dark', x - hw, y, dia / 2, h, h + 0.06) for x, y, dia in fx['elements']]
             out.append(b('dark', -hw + 2, d, hw - 2, d + fx['handle'], 28.5, 29.7))

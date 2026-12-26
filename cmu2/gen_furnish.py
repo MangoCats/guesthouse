@@ -329,7 +329,7 @@ def draw_fixture(v: Svg, m: Model, fx):
         Ln([at(d - y1, t0)] + [at(r, t0 + (90 - a1 - t0) * i / 16) for i in range(17)], sw=0.5, extra='stroke-dasharray="3 3"')
         label(fx.get('label'), y=(y0 + y1) / 2)
     elif k == 'dw':                   # under the counter: dashed
-        P(rect(-hw, 0, hw, d), fill='none', sw=0.6, extra='stroke-dasharray="4 2"')
+        P(rect(-hw, fx['gap'], hw, d), fill='none', sw=0.6, extra='stroke-dasharray="4 2"')
         label(fx.get('label'))
     elif k == 'range':
         P(rect(-hw, 0, hw, d))

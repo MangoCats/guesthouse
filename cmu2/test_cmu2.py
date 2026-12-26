@@ -3590,7 +3590,7 @@ def test_struct_wall_bars():
         full_bars += sum(q['n'] for q in bars if q['z0'] < -10)
     # one dowel each; a shared corner cell counts once, the three poured corners add one
     square = [e for e in m.chain if isinstance(e, Corner) and e.angle == 90]
-    assert len(square) == 10 and len(st.dowels(m)) == full_bars - len(square) + 3 == 52
+    assert len(square) == 10 and len(st.dowels(m)) == full_bars - len(square) + 3 == 51
 
 
 def test_struct_foundation():
@@ -3725,6 +3725,55 @@ def test_cmu2_8_owner_plywood():
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-8 '))
     assert '| Owner builds |' in row and 'A-101' in row and ', CMU2-8)' in log
+
+
+def test_cmu2_9_surface_boxes():
+    """CMU2-9: seven surface boxes on the block, tagged on E-101 and left out of the wall steel; the
+    refrigerator's outlet on the frame wall beside its case; the range's just N of the range, behind
+    the table and between its top and shelf; the dishwasher's behind it, in the 4" under the counter."""
+    import gen_sheets as gs
+    import gen_struct as st
+    d, m = design, Model(design)
+    sm = st.surface_boxes(m)
+    assert [(q['tag'], q['run']) for q in sm] == [('K-A', 'W'), ('10', 'W'), ('1-3', 'W'), ('K-B', 'W'),
+                                                 ('16', 'E'), ('28', 'S'), ('30', 'S')]
+    assert not {(q['run'], q['s']) for q in st.boxes(m)} & set(gs.SURFACE_RECEPT)
+    fx = {f['kind']: f for f in d.FIXTURES if f['kind'] in ('dw', 'range') or f.get('label') == 'TABLE'
+          and f['at'][1] == 'W'}
+    span = lambda f: (f['at'][2] - f['w'] / 2, f['at'][2] + f['w'] / 2)
+    q = {b['tag']: b for b in sm}
+    edge = lambda b: (b['s'] - b['w'] / 2, b['s'] + b['w'] / 2)
+    # range: N of it, inside the table's width, over its shelf and under its top
+    r, t = q['1-3'], fx['worktable']
+    assert span(fx['range'])[1] < span(t)[0] < edge(r)[0] and edge(r)[1] < span(t)[1]
+    assert t['shelf'] < r['z'] - r['h'] / 2 and r['z'] + r['h'] / 2 < t['h']
+    assert span(t)[0] - span(fx['range'])[1] > 0.922 + 0.25                    # 3/4" EMT in the gap
+    # dishwasher: behind it, 4" of room; its conduit's gap at the sink takes 1/2" EMT, clear of W3-K
+    w = q['10']
+    assert span(fx['dw'])[0] < edge(w)[0] and edge(w)[1] < span(fx['dw'])[1] and fx['dw']['gap'] == 4
+    assert fx['dw']['d'] == d.KIT_CTR_D == 28 and d.KIT_GAP > 0.706
+    assert d.KIT_CTR_S + d.KIT_CTR_W + 0.706 < m.op_s['W3-K'][0]
+    # refrigerator: kitchen face of the frame wall, beside the case (not behind it), W of the D4 opening
+    at, = [w_ for w_, c, _k in gs.MEP_RECEPT if c == '8']
+    assert at == ('part', 'P-KIT-S', gs.REC_REF_S, 'L') and d.FRIDGE['hinge_gap'] > 6
+    assert d.FRIDGE['gap'] < at[2] < min(d.FRIDGE['gap'] + d.FRIDGE['case_d'], d.LAUNDRY_DOOR[0] - 3)
+    # surface boxes clear of each other, the flush boxes, the openings and the sleeves
+    rect = lambda b: (b['s'] - b['w'] / 2, b['s'] + b['w'] / 2, b['z'] - b['h'] / 2, b['z'] + b['h'] / 2)
+    other = [(b['run'], rect(b)) for b in st.boxes(m) if b['side'] == 'in'] + \
+        [(o.run, (*m.op_s[o.id], o.sill, o.head)) for o in m.openings if o.kind != 'penetration'] + \
+        [(h['run'], (h['s'] - h['dia'] / 2, h['s'] + h['dia'] / 2, h['z'] - h['dia'] / 2, h['z'] + h['dia'] / 2))
+         for h in st.wall_holes(m)]
+    for i, b in enumerate(sm):
+        for run, a in other + [(c['run'], rect(c)) for c in sm[i + 1:]]:
+            e = rect(b)
+            assert run != b['run'] or a[0] >= e[1] or a[1] <= e[0] or a[2] >= e[3] or a[3] <= e[2], (b['tag'], a)
+    e101, s301 = _set_text('E-101'), _set_text('S-301')
+    for s in ('K-A SM', 'K-B SM', '1-3 SM', '10 SM', '16 SM', '28/n 2G SM', '30 2G SM', 'Conduit into its SIDE, not its top',
+              '(surface mounted)'):
+        assert s in e101, s
+    assert 'masonry boxes' not in e101 and 'E-101, SM' in s301
+    led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
+    assert '| CMU2-9 |' in led and ', CMU2-9)' in log
 
 
 def test_struct_fixes_dec25():

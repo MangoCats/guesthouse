@@ -54,15 +54,23 @@ LUMBER_MAX = 240.0            # longest rafter most yards stock
 # ==========================================================================
 # what needs a hole or a pocket (positions from the model and the MEP sheets)
 # ==========================================================================
+def surface_boxes(m: Model):
+    """The boxes on the face of the block (gs.SURFACE_RECEPT, CMU2-9), as boxes(): they need no cell
+    and no hole, so no bar has to miss them and the wall sheets do not show them."""
+    tag = {spec[1:3]: t for spec, t, _k in gs.MEP_RECEPT}
+    return [dict(run=q[0], s=float(q[1]), z=z, w=w, h=4.7 if w > 4.5 else 4.0, side='in', tag=tag[q])
+            for q, (z, w, _how) in gs.SURFACE_RECEPT.items()]
+
+
 def boxes(m: Model):
-    """Electrical boxes in the block and poured walls: dicts with run, s, z, w,
+    """Electrical boxes set in the block and poured walls: dicts with run, s, z, w,
     h, side 'in' | 'out', tag.  Heights are typical ones where E-101 / E-102
-    give none."""
-    zs = {'30': 18, '28': 18, '8': 18, '10': 18, '1-3': 8, 'K-A': 44, 'K-B': 44, 'K-C': 48,
+    give none.  Not the surface ones."""
+    zs = {'K-C': 48,
           '16': 18, '24': gs.RECEPT_Z[gs.ERV_REC], '14': 44, '26': 18, '5-7': 48}
     out = []
     for spec, tag, kind in gs.MEP_RECEPT:
-        if spec[0] not in ('run', 'ext'):
+        if spec[0] not in ('run', 'ext') or spec[1:3] in gs.SURFACE_RECEPT:
             continue
         z = 48 if (spec[1], tag) == ('N', 'K-A') else zs[tag]      # over the 42" W1 counter
         out.append(dict(run=spec[1], s=float(spec[2]), z=z, w=4.0 if kind == '2g' else 3.0,
@@ -1846,11 +1854,11 @@ def _wall_tables(sh, m, runs, y, rects):
 TO_SETTLE = {
     'W': [
         'Wires to the boxes: no sheet shows the path yet. Up a cell from a stub in the slab, or down '
-        'a cell from a cove. A wire cell stays open, so pick the paths before the slab pour.',
+        'a cell from a cove. A wire cell stays open, so pick the paths before the slab pour. '
+        'The surface boxes on W, E and S (E-101, SM) need none.',
         'RW1: 24" round form in a poured panel 3\'-4" x 2\'-0", cast with the tie beam that carries it '
         '(S-501). The bars at 2\'-4" and 5\'-0" run through it.',
         'Boxes marked "bar in this cell" (outside, by the entry door): surface boxes, or one cell over.',
-        'Boxes marked "on a web": 2" to 4" along the wall puts them on a cell.',
         'Plumbing vent ({plumbing_vent}): a 3" sleeve cast in the tie beam, midway between its top and '
         'bottom bars, no stirrup or anchor in it (P-102).'],
     'E': [
@@ -1860,5 +1868,6 @@ TO_SETTLE = {
         'ERV exhaust ({ERV_exhaust}): its sleeve ends 1" under the tie beam; not one course higher.',
         'Shower pipe ({shower_pipe}): leave out the half block at the notch corner; the tie beam steps '
         'down to 7\'-4" there and the 4" sleeve is cast in it, under the bottom bars (P-103).',
+        'Box 24 is on a web: 4" along the wall puts it on a cell.',
         'KO1 to KO5 are in or under the slab edge: S-102.'],
 }
