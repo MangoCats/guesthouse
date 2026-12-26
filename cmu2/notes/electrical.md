@@ -32,6 +32,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-25: cove in the half bath wall; receptacle 27 and J5 in it
 - 2026-12-25: receptacles and switches moved off clashes
 - 2026-12-25: surface boxes on the block (CMU2-9)
+- 2026-12-26: Wiremold raceway for the surface boxes (CMU2-11)
 - History (superseded): Office smoke alarm closer to the door?
 
 ## Electric service at the bedroom / living wall and the E wall (E-101)
@@ -550,7 +551,7 @@ intake duct covered it. NB is the short block wall E of the entry door.
   the outdoor units, where nobody can reach them.
 
 ## 2026-12-25: surface boxes on the block (CMU2-9)
-*From: owner, 2026-12-25*
+*From: owner, 2026-12-25. Since CMU2-11 (next section) "conduit" here is Wiremold raceway, except at the range.*
 **Applied** (`SURFACE_RECEPT`; "SM" and a table on E-101). Boxes and conduit are on the face of the block: no cell
 to keep open, no cut block, no slab stub.
 
@@ -575,6 +576,33 @@ to keep open, no cut block, no slab stub.
 - **Not changed:** both ends of the W1 counter, NB, B, the master bath, the ERV's and the outside boxes are still set
   in the wall, and still need a wire path.
 - **Steel:** with those cells free, wall W needs nine full-height bars, not ten, still 48" apart at most.
+
+## 2026-12-26: Wiremold raceway for the surface boxes (CMU2-11)
+*From: owner, 2026-12-26*
+**Applied** (`SM_BOX`, `SM_RACEWAY`, `SURFACE_RECEPT`; table and rules on E-101). Legrand Wiremold 700 series: one-piece
+steel raceway 3/4" wide x 21/32" deep, with its own boxes and fittings, white (WH part numbers). The finish can be
+painted over with latex paint. Heights and places are those of CMU2-9.
+
+| Circuit | Box | W x H x depth | Why this one |
+|---|---|---|---|
+| K-A, K-B | 5744WH, extra deep | 2-7/8" x 4-5/8" x 2-3/4" | GFCI receptacles |
+| 10, 16 | 5748WH | 2-7/8" x 4-5/8" x 1-3/4" | ordinary receptacles |
+| 28, 30 | 5748-2WH, 2-gang | 4-3/4" x 4-3/4" x 1-3/4" | ordinary receptacles |
+| 1-3 range | **not Wiremold:** 4-11/16" steel box, 3/4" EMT, painted to match | | see below |
+
+- **Range:** the maker lists the 700 for #14 to #10 wire. A 50 A circuit needs #8 or #6.
+- **Dishwasher:** its box is hidden, but the drop from the cove shows above the counter, so it is Wiremold too. The
+  raceway fits the 1" gap at the sink. The box leaves 2-1/4" of the 4" behind the machine for the plug.
+- **Office:** the run to box 28 carries six #12 wires (two hots, 28's switched hot, two neutrals, ground). The 700
+  holds seven, the smaller 500 only five.
+- **Exposed work only (NEC 386), dry places only.** It may not run hidden inside a cove, so each drop changes to
+  cable at the cove, in a box that can still be reached.
+- **High windows (E-102):** the cable for later motors (CMU2-10) runs in its own 700 raceway with 5748WH boxes, never
+  together with power. Four 18/4 cables rise together from box HW. Four fit at 0.17" thick, but not at 0.18", which
+  is just as common: buy the thinner one, or run a second raceway up from the box.
+- **Open, electrician:** where each drop changes to cable, and the fittings; whether the 5748WH can be entered from
+  its side behind the dishwasher (if not, a 5744WH, which leaves 1-1/4" for the plug: too little for most).
+- **Source:** Legrand data sheet ED532R18 (September 2016) for sizes and wire counts. Check against the current one.
 
 ## History (superseded)
 

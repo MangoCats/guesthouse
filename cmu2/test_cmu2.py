@@ -3768,7 +3768,7 @@ def test_cmu2_9_surface_boxes():
             e = rect(b)
             assert run != b['run'] or a[0] >= e[1] or a[1] <= e[0] or a[2] >= e[3] or a[3] <= e[2], (b['tag'], a)
     e101, s301 = _set_text('E-101'), _set_text('S-301')
-    for s in ('K-A SM', 'K-B SM', '1-3 SM', '10 SM', '16 SM', '28/n 2G SM', '30 2G SM', 'Conduit into its SIDE, not its top',
+    for s in ('K-A SM', 'K-B SM', '1-3 SM', '10 SM', '16 SM', '28/n 2G SM', '30 2G SM', 'raceway into the SIDE of the box, not its top',
               '(surface mounted)'):
         assert s in e101, s
     assert 'masonry boxes' not in e101 and 'E-101, SM' in s301
@@ -3791,6 +3791,40 @@ def test_cmu2_10_hand_cranked_high_windows():
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-10 '))
     assert '| Put off |' in row and 'E-102' in row and ', CMU2-10)' in log
+
+
+def test_cmu2_11_wiremold():
+    """CMU2-11: Wiremold 700 raceway and boxes for every surface box but the range's, whose wire is too
+    big for it; extra deep boxes for the two GFCIs; the raceways fit their gaps and the wires fit them."""
+    import gen_sheets as gs
+    d = design
+    ckt = {w[1:3]: t for w, t, _k in gs.MEP_RECEPT}
+    box = {ckt[q]: b for q, (_z, b, _how) in gs.SURFACE_RECEPT.items()}
+    assert box == {'K-A': '5744WH', 'K-B': '5744WH', '10': '5748WH', '16': '5748WH', '28': '5748-2WH',
+                   '30': '5748-2WH', '1-3': 'steel'}
+    # 2-gang boxes exactly where E-101 shows 2-gang receptacles
+    for q, (_z, b, _how) in gs.SURFACE_RECEPT.items():
+        assert (gs.RECEPT_KIND.get(q) == '2g') == ('-2' in b), q
+    # dishwasher: raceway in the 1" gap at the sink; 2" left for the plug behind the machine
+    dw, = [f for f in d.FIXTURES if f['kind'] == 'dw']
+    assert gs.SM_RACEWAY[0] < d.KIT_GAP and dw['gap'] - gs.SM_BOX['5748WH'][2] > 2
+    # to box 28: two hots, 28's switched hot, two neutrals, ground
+    n = 2 + (('S', 106) in gs.SWITCHED_RECEPT) + (('S', 30) in gs.SWITCHED_RECEPT) + 2 + 1
+    assert n == 6 <= gs.SM_FILL_12
+    # window cables: four in one raceway, no more than seven #12 (0.130") take up; boxes under the sills
+    assert 4 * gs.HW_LV_OD ** 2 < gs.SM_FILL_12 * 0.130 ** 2 < 4 * 0.18 ** 2
+    hw = [o for o in Model(d).openings if o.high and o.id != 'RW1']
+    assert all(gs.HW_LV_Z + gs.SM_BOX['5748WH'][1] / 2 < o.head - o.high for o in hw)
+    e102 = _set_text('E-102')
+    for s in ('0.17" thick at most', 'Wiremold 700, 5748WH boxes', 'no power'):
+        assert s in e102, s
+    e101 = _set_text('E-101')
+    for s in ('Wiremold 700', '700WH', '5744WH', '5748WH', '5748-2WH', 'NOT Wiremold', 'painted to match',
+              'Exposed work only', '7 wires at most'):
+        assert s in e101, s
+    led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
+    row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-11 '))
+    assert '| Upgrade |' in row and 'E-101' in row and ', CMU2-11)' in log
 
 
 def test_struct_fixes_dec25():

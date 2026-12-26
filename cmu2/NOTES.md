@@ -126,10 +126,12 @@ finish on all wood. The contractor keeps the shower walls, the water heater pane
 trim and the paint on everything that is not wood. A-101 says so; the order of work and the
 certificate of occupancy: notes/interiors.md.
 
-### Surface boxes on the block (CMU2-9)
+### Surface boxes on the block (CMU2-9, CMU2-11)
 **2026-12-25, owner:** seven outlets on block walls are surface boxes with surface conduit (SM on E-101): the W wall
 counter and corner table, dishwasher, range, living room E wall and both on the office S wall. The refrigerator's
 is on the frame wall beside it. The other boxes on block walls stay set in the wall: notes/electrical.md.
+**2026-12-26, owner (CMU2-11):** they are Legrand Wiremold 700 raceway and boxes, white. Only the range keeps a
+steel box and conduit, painted to match: its wire is too big for the raceway.
 
 ### High windows: hand cranks now, motors later (CMU2-10)
 **2026-12-26, owner:** HW1 to HW3 are cranked by hand with a long pole. Motors are wanted in the future and are not in the

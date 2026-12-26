@@ -58,8 +58,8 @@ def surface_boxes(m: Model):
     """The boxes on the face of the block (gs.SURFACE_RECEPT, CMU2-9), as boxes(): they need no cell
     and no hole, so no bar has to miss them and the wall sheets do not show them."""
     tag = {spec[1:3]: t for spec, t, _k in gs.MEP_RECEPT}
-    return [dict(run=q[0], s=float(q[1]), z=z, w=w, h=4.7 if w > 4.5 else 4.0, side='in', tag=tag[q])
-            for q, (z, w, _how) in gs.SURFACE_RECEPT.items()]
+    return [dict(run=q[0], s=float(q[1]), z=z, w=gs.SM_BOX[box][0], h=gs.SM_BOX[box][1], side='in', tag=tag[q])
+            for q, (z, box, _how) in gs.SURFACE_RECEPT.items()]
 
 
 def boxes(m: Model):

@@ -4032,19 +4032,30 @@ SWITCHED_RECEPT = {('P-OFF-N', OFF_REC30_S): 'f', ('S', 106): 'n',
 # split one, the top half of each duplex is switched
 RECEPT_KIND = {('P-HB-E', HB_REC_S): '2g', **{(w[1], w[2]): '2g' for w, _c in OFFICE_RECEPT}}
 # surface boxes on the block (CMU2-9, owner): nothing is set in the wall for them.  (wall, s) ->
-# (centre AFF, box width, where its conduit comes from).  The other boxes in block stay flush.
-# 10 stays behind the dishwasher, in the 4" under the 28" deep counter: its conduit drops in the
+# (centre AFF, box, where its raceway comes from).  The other boxes in block stay flush.
+# 10 stays behind the dishwasher, in the 4" under the 28" deep counter: its raceway drops in the
 # 1" gap between counter and sink and enters the box from the N side, never from the top.
 # 1-3 is just N of the range, under the work table's top and over its shelf: reached by moving the
 # table; its conduit drops in the 1-3/8" gap between range and table.
+# CMU2-11 (owner): Legrand Wiremold 700 steel raceway, white, and its boxes.  Not 1-3: the 700 takes
+# #10 wire at most and a 50 A circuit needs #8 or #6, so it keeps a steel box and 3/4" EMT, painted.
+SM_BOX = {                # box -> width, height, depth (Legrand ED532R18)
+    '5744WH': (2.875, 4.625, 2.75),        # 1-gang, extra deep: GFCI receptacles
+    '5748WH': (2.875, 4.625, 1.75),        # 1-gang
+    '5748-2WH': (4.75, 4.75, 1.75),        # 2-gang
+    'steel': (4.6875, 4.6875, 2.125),      # 4-11/16" square
+}
+SM_RACEWAY = (0.75, 21 / 32)               # 700: width, depth
+SM_FILL_12 = 7                             # 700: #12 THHN, at most (40% fill)
+HW_LV_OD = 0.17                            # window cable 18/4: four rise together from box HW
 SURFACE_RECEPT = {
-    ('W', KIT_KA_S): (44.0, 3.0, 'the cove above'),
-    ('W', REC_DW_S): (18.0, 3.0, 'N side, by the sink'),
-    ('W', REC_RANGE_S): (20.0, 4.7, 'S side, by the range'),
-    ('W', d.KIT_SST_S): (44.0, 3.0, 'the cove above'),
-    ('E', d.E_S0 + 105): (18.0, 3.0, 'the cove above'),
-    ('S', 106): (18.0, 4.0, 'the laundry wall'),
-    ('S', 30): (18.0, 4.0, 'box 28'),
+    ('W', KIT_KA_S): (44.0, '5744WH', 'cove'),
+    ('W', REC_DW_S): (18.0, '5748WH', 'N side'),
+    ('W', REC_RANGE_S): (20.0, 'steel', 'S side'),
+    ('W', d.KIT_SST_S): (44.0, '5744WH', 'cove'),
+    ('E', d.E_S0 + 105): (18.0, '5748WH', 'cove'),
+    ('S', 106): (18.0, '5748-2WH', 'laundry'),
+    ('S', 30): (18.0, '5748-2WH', 'box 28'),
 }
 # receptacles not at the standard height: (wall, s) -> centre AFF (E-101 tag "+54\"")
 # the living cove (design.COVE): in the hidden space a 2-gang 27 (two duplexes, owner) on the
@@ -4400,20 +4411,26 @@ def write_electrical(m: Model, doc, sheet_of):
         x -= 12 * U
     # surface boxes: their table W of the panel's two, the rules under the 240 V one
     x240, yt = x + 12 * U, y0 + hp + gap
-    head, cols = 'SURFACE BOXES (SM)', ('CKT', 'WALL', 'AFF', 'CONDUIT FROM')
+    head, cols = 'SURFACE BOXES (SM)', ('CKT', 'AFF', 'BOX', 'FED FROM')
     ckt = {spec[1:3]: tag for spec, tag, _k in MEP_RECEPT}
-    sm = [(ckt[q], q[0], f'{z:g}"', how) for q, (z, _w, how) in SURFACE_RECEPT.items()]
+    sm = [(ckt[q], f'{q[0]} {z:g}"', box, how) for q, (z, box, how) in SURFACE_RECEPT.items()]
     tw = sum(max(pen.width(str(r[i]), 'tbb' if r is cols else 'tb', 8 * U) for r in [cols] + sm) + 8 * U
              for i in range(len(cols)))
-    assert dr.x0 + g + tw < x240 - 6 * U, ('surface box table over the panel schedule', tw)
+    assert dr.x0 + g + tw < x240 - 6 * U, ('surface box table over the panel schedule', tw, x240 - 6 * U - dr.x0 - g)
     table_block(pen, dr.x0 + g, yt, head, cols, sm, size=8)
     y1 = yt + table_h(len(tables[1][1])) + 6 * U
     rest = notes_block(pen, fitz.Rect(x240, y1, x240 + tables_w, dr.y1 - g), [('HOW THE SURFACE BOXES GO ON', [
-        'Metal boxes and conduit on the face of the block, nothing in its cells or the slab. Other boxes '
-        'on block walls are set in the wall.',
-        '10: behind the dishwasher, under the 28" counter. Conduit into its SIDE, not its top; box and '
-        'plug 4" deep at most.',
-        '1-3: N of the range; move the table to reach it.'])], cols=1)
+        'Legrand Wiremold 700 steel raceway (700WH), its boxes and fittings, white. All on the face of the '
+        'block, nothing in its cells or the slab. Other boxes on block walls are set in the wall.',
+        'Exposed work only (NEC 386): change to cable at the cove or frame wall, in a box that can be '
+        'reached. #12: 7 wires at most. Pull a ground wire.'])], cols=1)
+    assert not rest, rest
+    # the two hidden ones, under the office, over the tables
+    rest = notes_block(pen, fitz.Rect(dr.x0 + g, yt - 80, x240 + 0.6 * tables_w, yt - 4 * U), [
+        ('SURFACE BOXES 10 AND 1-3', [
+            '10: raceway into the SIDE of the box, not its top; box and plug 4" deep at most.',
+            '1-3: NOT Wiremold (wire over #10): 4-11/16" steel box, 3/4" EMT, painted to match. Move the table to '
+            'reach it.'])], cols=1)
     assert not rest, rest
     overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.775, dr.y0 + g, dr.x1 - g,
                                     dr.y0 + dr.height * 0.37))
@@ -5064,12 +5081,12 @@ def write_lighting(m: Model, doc, sheet_of):
     band = 150 * U
     place_plan(sh, v, extra_bottom=band - 6 * U)
     g = 8 * U
-    rest = notes_block(pen, fitz.Rect(dr.x0 + g, dr.y1 - band - 72 * U, dr.x0 + 340 * U, dr.y1 - band + 2 * U), [
+    rest = notes_block(pen, fitz.Rect(dr.x0 + g, dr.y1 - band - 76 * U, dr.x0 + 340 * U, dr.y1 - band - 2 * U), [
         ('HIGH WINDOWS: MOTORS LATER, NOT IN CONTRACT', [
             'HW1-HW3: hand cranks (A-601). Motorized opening is WANTED IN FUTURE. Do NOT install motors, keypad, rain sensor or '
             'power supply. Install only (LV): box HW, 1-gang, over $3a $3b $d; a box under each sill; '
-            '18/4 cable from HW to each and to the kitchen cove for a later 24 V supply; raceway as E-101, '
-            f'{fmt_fi(HW_LV_Z)} AFF. Blank covers, HW marked "future window motors"; 12" spare, no power.'])])
+            '18/4 cable (0.17" thick at most) from HW to each and to the kitchen cove for a later 24 V supply; Wiremold 700, '
+            f'5748WH boxes, {fmt_fi(HW_LV_Z)} AFF. Blank covers, HW marked "future window motors"; 12" spare, no power.'])])
     assert not rest, rest
     cols = ('STRIP', 'LENGTH', 'HEIGHT AFF', 'CEILING AFF')
     tw = sum(max(pen.width(str(r[i]), 'tbb' if r is cols else 'tb', 8 * U)

@@ -183,7 +183,7 @@ Done on A-601 (HW4, on the W wall, was dropped 2026-12-24). Things this changes:
 - **Later, wanted but not in the contract:** motors, a wall control, a rain sensor. Until then nothing closes the
   windows by itself. They sit about 4'-6" back under the entry roof.
 - **Built now for that** (E-102): a 1-gang box over the entry switches, a box under each sill, 18/4 cable from the
-  first to each of the three, and a fourth cable to the kitchen W cove, all in surface raceway as on E-101. No power.
+  first to each of the three, and a fourth cable to the kitchen W cove, all in surface raceway as on E-101 (Wiremold 700, CMU2-11). No power.
 - **To be settled with the motors:** the maker's cable (18/4 is a guess that suits most 24 V operators), and an
   unswitched 120 V outlet in the kitchen cove for the 24 V supply. The strip's feed there is switched.
 - **Approvals:** the awning approval must cover impact and DP at 24" x 24", direct to masonry, with the hand
