@@ -227,8 +227,8 @@ sound. Rough numbers for discussion, not engineering.
   rooty topsoil, 8-16" (owner), over light damp fine sand. Strip the topsoil;
   dig test holes at the corners, the middle and the S side facing the dead oak
   (notes/trees.md).
-- **Water:** 42-43" below grade on 2026-12-21 / 22, about 38" on 12-25 after about 1" of rain
-  (notes/site-septic.md); not a wet-season high. The
+- **Water:** 42-43" below grade on 2026-12-21 / 22, about 38" on 12-25 and 36-1/2" on
+  12-26, after 1.27" of rain on 12-24 (notes/site-septic.md); not a wet-season high. The
   soil survey gives 21" typical for Albany soil but 12" for Sapelo, the unit
   mapped at the parcel. At 12" the edge would stand in water in the wet
   season: borings govern, and dig in a dry spell.

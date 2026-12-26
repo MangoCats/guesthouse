@@ -20,7 +20,7 @@ The notes are split by topic. Read this index first, then the one topic file a q
 | File | Covers |
 |---|---|
 | [notes/code-permit.md](notes/code-permit.md) | Code editions, wind, floor height and flood, sheet set order and numbering, the permit set without the X sheets, review findings, termite treatment, the energy code with the R-20 roof. |
-| [notes/site-septic.md](notes/site-septic.md) | C-101 placement, the OSTDS zone, water table, alternatives, tanks and setbacks. |
+| [notes/site-septic.md](notes/site-septic.md) | C-101 placement, the OSTDS zone, water table, bore hole readings and photos, alternatives, tanks and setbacks. |
 | [notes/structure.md](notes/structure.md) | Real 7-5/8" block, the office east wall move, the A6 corner, first-pass steel and keep-out zones, the rafter roof (CMU2-7); the roof panels it replaced, under History. |
 | [notes/envelope.md](notes/envelope.md) | The EIFS outside finish (CMU2-6), direct-mounted windows, bucks vs direct mounting, the N high wall, window types, the notch screen wall. |
 | [notes/plumbing.md](notes/plumbing.md) | Water service, supply and recirculation routing, kitchen sink, drain/waste/vent, kitchen drain outside the slab, condensate, curbless shower, step-down, sloped liner. |
@@ -346,6 +346,9 @@ Updated 2026-12-25. Grouped by trade; each item names the sheet that carries it.
   trunk about 6'-6" from the W line and 45' from the S line: about 9-1/2'
   outside the zone); its dripline is not measured yet (notes/trees.md,
   notes/site-septic.md).
+- Bore hole, SW corner: water 42-43" below grade on 12-21 / 22, about 36-1/2" on 12-26, still
+  rising two days after 1.27" of rain. Not the wet-season high, but already too high for a
+  field wholly in the ground (notes/site-septic.md). Keep taking daily readings.
 
 **Plumbing**
 - **EOR to approve:** the master bath sink's pipes rise inside its pedestal
