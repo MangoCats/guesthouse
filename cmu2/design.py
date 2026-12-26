@@ -140,7 +140,7 @@ ROOF_SEAM = 1.5         # standing-seam metal on top (seam height, assumed)
 # its metal (owner, 2026-12-26, CMU2-16): bare, no paint.  AZ55 is the coating sold for bare use (painted: AZ50)
 ROOF_METAL = dict(name='bare Galvalume', spec='ASTM A792, AZ55', finish='clear acrylic coat, no paint',
                   brackish='Julington Creek, 1.4 miles S')      # A-103; the nearest: notes/envelope.md
-SOFFIT_T = 0.3125       # fiber cement under every overhang, the entry recess and the notch; EIFS_COLOR, or a board rated for no paint (A-103)
+SOFFIT_T = 0.3125       # fiber cement under every overhang, the entry recess and the notch, painted EIFS_COLOR (A-103)
 # Gutter on the low roof edges (owner, 2026-12-26, CMU2-18): S, BD and S2, all falling to the BD / S2 corner,
 # the roof's lowest.  `fall`: in. per ft along the S edge, the only level one; BD's gutter runs parallel to its
 # sloping edge, S2's leaves its own by the same amount, so the lips meet.  w x h: 6" K-style; lip: its back

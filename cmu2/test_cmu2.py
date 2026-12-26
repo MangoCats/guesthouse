@@ -3341,9 +3341,9 @@ def test_eaves_finished_and_weather_protected():
     for s in ('EAVES', 'Edge and soffits: all by the contractor, finished before the final inspection', 'No bare wood left in view',
               "fascia of the roof's metal over the whole face of the 2x10", 'lapped under the drip edge', 'bottom turned under',
               'SOFFITS', 'Overhangs, entry and notch: 5/16" fiber cement, factory primed', 'Florida approved', 'Prime cut edges',
-              'the line at the EIFS', '2 coats of exterior acrylic, to match the EIFS color, "Marinia" (A-301)',
-              'OR NO PAINT: only a board whose maker states in writing', 'resists mold unpainted', 'Primed board does not count'):
+              'the line at the EIFS', '2 coats of exterior acrylic, to match the EIFS color, "Marinia" (A-301)'):
         assert s in a103, s
+    assert 'OR NO PAINT' not in a103                       # owner, Dec 26: painted, no other choice
     assert "all other paint, the eaves' too (A-103)" in a101 and 'finish on all inside wood' in a101
     assert 'Soffits: closed, painted (A-103)' in s201 and 'metal fascia over it (A-103)' in s201
     assert '13: Eave: metal fascia over the 2x10, painted soffit: A-103' in a301 and 'METAL FASCIA' in a301

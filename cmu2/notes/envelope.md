@@ -295,9 +295,9 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
 - **Soffit:** 5/16" fiber cement, factory primed, under the overhangs, the entry recess and the notch. Cut edges primed, joints and
   the line at the EIFS sealed, stainless or hot-dip galvanized fasteners, 2 coats of exterior acrylic.
 - **Who:** the contractor, all of it, before the final inspection. A-101 gave the owner the finish on "all wood"; it now says inside wood.
-- **Color (owner, 2026-12-26):** painted to match the EIFS, "Marinia" (`EIFS_COLOR`), **or** bare, if the board is rated as needing no
-  paint and resists mold well enough without it. A-103 asks for that in writing from the maker, and for a sample.
-  - Primed board does not qualify: [HardieSoffit, primed](https://lowes.com/pd/James-Hardie-8-in-x-96-in-Primed-HZ10-Primed-Fiber-Cement-Vented-Soffit/5014508453)
+- **Color (owner, 2026-12-26):** painted to match the EIFS, "Marinia" (`EIFS_COLOR`). A bare board, if rated for it, was allowed
+  for a short time; the owner took that out of A-103 the same day. What was found about it:
+  - Primed board cannot stay bare: [HardieSoffit, primed](https://lowes.com/pd/James-Hardie-8-in-x-96-in-Primed-HZ10-Primed-Fiber-Cement-Vented-Soffit/5014508453)
     has to be painted within 180 days.
   - Factory-finished soffits exist ([Hardie, Arctic White](https://www.lowes.com/pd/-/5013236221)), with a
     [15-year finish warranty](https://www.jameshardie.com/faq/). They need no paint on site, but come in the maker's colors; no match to

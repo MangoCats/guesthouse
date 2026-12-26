@@ -127,7 +127,7 @@ plywood and a 5/8" gypsum ceiling, instead of insulated roof panels.
 
 ### Eaves: metal fascia, painted soffit
 **2026-12-26, owner:** Galvalume fascia over the whole face of the 2x10 at the roof edge; fiber cement soffit, primed and
-painted to match the EIFS ("Marinia"), or left bare if its maker rates it in writing for no paint and mold; all by the contractor (A-103). Why: notes/envelope.md.
+painted to match the EIFS ("Marinia"); all by the contractor (A-103). Why: notes/envelope.md.
 
 ### Gutter on the low roof edges (CMU2-18)
 **2026-12-26, owner:** a gutter along S, BD and S2, all draining to the BD / S2 corner, with an "aggressive" slope: 1/8" per ft on

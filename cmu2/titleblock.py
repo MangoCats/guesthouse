@@ -1320,16 +1320,14 @@ def eaves_spec():
 
 
 def soffit_spec():
-    """The soffit and its paint, or none (A-103; owner, 2026-12-26)."""
+    """The soffit and its paint (A-103; owner, 2026-12-26)."""
     import design
     import gen_sheets as gs
     return [
         f'Overhangs, entry and notch: {gs.fin(design.SOFFIT_T)} fiber cement, factory primed, Florida approved for the '
         'EOR\'s pressures. Stainless or hot-dip galvanized fasteners. Prime cut edges; seal the joints and the line '
         'at the EIFS.',
-        f'PAINT: 2 coats of exterior acrylic, to match the EIFS color, "{design.EIFS_COLOR["color"]}" (A-301).',
-        'OR NO PAINT: only a board whose maker states in writing that it needs none outdoors and resists mold '
-        'unpainted. Primed board does not count. Owner OKs a sample.']
+        f'PAINT: 2 coats of exterior acrylic, to match the EIFS color, "{design.EIFS_COLOR["color"]}" (A-301).']
 
 
 # solar panels are not drawn; what the roof must allow for them (A-103, notes/envelope.md)
