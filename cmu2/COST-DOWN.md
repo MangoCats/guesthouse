@@ -12,6 +12,7 @@ under the same number.
 - **Owner supplies:** you buy it, the contractor installs it.
 - **Owner builds:** you do the work.
 - **Put off:** left out for first occupancy. The money is spent later, not saved for good.
+- **Left out:** taken out of the design. Nothing replaces it.
 - **Upgrade:** costs more than what it replaces. You chose it for its looks.
 
 | No. | Change | Kind | Sheets | Built now, ready for later | To add it later |
@@ -28,6 +29,7 @@ under the same number.
 | CMU2-11 | Legrand Wiremold 700 raceway and boxes, white, for the surface boxes of CMU2-9, instead of utility boxes and conduit. The range keeps a steel box and conduit, painted to match: its wire is too big for the raceway. The high windows' cable (CMU2-10) runs in the same kind of raceway | Upgrade | E-101, E-102 | | Does not apply |
 | CMU2-12 | Limewash, James Alexander "Montagna Rossa", brushed straight on the bare inside block, instead of a 1/4" cement skim coat and paint. The block is laid to be seen; the barrier under the EIFS becomes the wall's air seal | Swap | A-101, A-301, G-001, A-104 | | A skim coat can still go on later, over a bonding agent |
 | CMU2-13 | Kitchen window W1: a two-panel impact slider, white vinyl (Wincore 8800 Double Slider or equal), centered in the wall, no insect screen, instead of a custom four-panel one. Its counter: granite on three hidden flat stainless bars instead of 2" mahogany | Swap | A-202, A-601, S-501 | | Does not apply |
+| CMU2-14 | No LED strip on the overhead shower pipe, so no stainless channel welded to it and no driver. The wall light Wk, sealed and listed for wet locations, is the shower's only light. The pipe itself does not change | Left out | E-102, P-103 | | Not planned. The pipe comes as a plain tube |
 
 **Before the plumber's rough-in:** the data sheet of the heater you have (gallons, watts, diameter, height,
 where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 59", 4,500 W.

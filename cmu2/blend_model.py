@@ -966,16 +966,6 @@ def fixtures(sc):
             sc.add('Overhead shower pipe', X, 'steel', tube((xa, y, z), (xb, y, z), r), smooth=True)
             sc.add('Overhead shower head', X, 'steel', tube((hx, y, z - r - 1.5), (hx, y, z - r), dia / 2, 40)
                    .join(tube((hx, y, z - r), (hx, y, z - r + 0.4), 0.75)))
-            st, led = gs.shower_strip(m), design.SHOWER_LED                # its LED channel, a bar on top
-            sec = st['box'](r - st['gap'], r + led['t'] + led['leg'], -st['w'] / 2, st['w'] / 2)
-            e0, e1 = ([(x_, *p) for p in sec] for x_ in led['x'])
-            me = Mesh()
-            me.face(e0[::-1])
-            me.face(e1)
-            for i in range(4):
-                j = (i + 1) % 4
-                me.face([e0[i], e0[j], e1[j], e1[i]])
-            sc.add('Shower LED channel', X, 'steel', me, note='strip k, lights the N wall / ceiling corner (E-102)')
             continue
         o, f = gf.frame(m, fx)
         L = gf.Local(o, f)

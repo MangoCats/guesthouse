@@ -903,18 +903,8 @@ XSHOWER_HEAD_Z = 80.0                  # top of the outdoor head: it did not ris
 SHOWER_PIPE = dict(y=83.25, z=92.0, od=3.0, id=2.76, head=(234.7, 10.0), pex=0.625,
                    inside=dict(E=dict(M=(0.0, -0.5, 0.5), H=(-0.6, 0.8, 0.0), C=(0.6, 0.8, 0.0)),
                                W=dict(H=(-0.45, 0.2, 0.5), C=(0.6, 0.8, 0.0))))
-# LED channel on the overhead pipe (Dec 25, owner): a strip that lights the corner of the shower's N
-# wall and the ceiling.  aim (owner): deg over the horizontal, to the N.  At 44 deg, straight at the
-# corner, the pipe and the channel's upper side made a 1/4" deep gutter; at 75 deg water runs off both
-# sides of the pipe, and a 120 deg strip still sends the corner 4/5 of its peak.
-# Nobody is meant to hang from the pipe, but someone may: pipe and channel have to survive it.  So the
-# tube and the channel are both 304 stainless, the channel (inside width, leg, 14 ga) stitch-welded on
-# (weld, spacing) before the water lines go in; no screws.  The strip (w, h with its jacket) nearly
-# fills it; clear silicone over it, domed (dome) over the legs, so nothing stands in there either;
-# bead: silicone along both edges.  x: clear of both walls (the E one is slanted); w_ft: the most the
-# strip may draw, stainless being a poor heat sink
-SHOWER_LED = dict(x=(208.7, 259.7), aim=75.0, inside=0.5, leg=0.25, t=0.078, strip=(0.47, 0.19), dome=1 / 16,
-                  bead=1 / 8, beam=120, w_ft=4.0, volts=24, stitch=(0.5, 6.0))
+# The tube is 304 stainless and bare outside: nobody is meant to hang from it, but someone may, and it
+# has to survive that.  No LED strip on it since CMU2-14 (owner, Dec 26): the shower's light is Wk.
 # Master bath sink (Dec 24, owner): Miuara 22" x 15" vitreous china pedestal
 # sink, from the maker's dimensioned photo.  Printed there: 22 x 15 x 33-1/4
 # (basin 6-1/2 over a 26-3/4 pedestal), 1-3/8" faucet hole, 1-5/8" drain,

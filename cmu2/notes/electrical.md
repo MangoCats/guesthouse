@@ -28,7 +28,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-24: P-HALL-E stud bays (M-102); washer receptacle 12 moved
 - Solar battery (ESS) location: outside on S2, the south wall
 - 2026-12-25: living room smoke alarm on NB
-- 2026-12-25: LED strip on the shower pipe (strip k)
+- Shower light: Wk only, no strip on the pipe (CMU2-14)
 - 2026-12-25: cove in the half bath wall; receptacle 27 and J5 in it
 - 2026-12-25: receptacles and switches moved off clashes
 - 2026-12-25: surface boxes on the block (CMU2-9)
@@ -645,47 +645,12 @@ corner (stud faces 11-1/8" and 25-5/8" from the opening). No stud of the bearing
   (mechanical.md, "boost timers").
 - This replaces J5 and receptacle 27 at 4'-6" (2026-12-20 (31)).
 
-## 2026-12-25: LED strip on the shower pipe (strip k)
-*From: owner, 2026-12-25*
-Indirect light for the shower: a strip on top of the overhead pipe, for the corner of the N wall and the
-ceiling, 2'-5" away. From inside the shower, eyes lower than about 7' above the floor do not see the LEDs
-themselves. Drawn on E-102 (plan, table, detail) and P-103 (details 4, 6 and 7, "LED channel").
+## Shower light: Wk only, no strip on the pipe (CMU2-14)
+*From: owner, 2026-12-26*
+The LED strip on top of the overhead shower pipe (strip k, 2026-12-25) is out, with its welded stainless channel, its silicone
+and its driver. The wall light Wk, high on the shower's N wall and on switch $k, is the shower's only light.
 
-**Aimed 75 deg up (owner), not at the corner itself (44 deg).** At 44 deg the pipe and the channel's upper side made
-a gutter 1/4" deep on top of the pipe. It would drain at its open ends (3 fl oz at most if they were blocked), but never
-dry: scale, mildew, and pits in the stainless under the channel. At 75 deg:
-- Water runs off both sides of the pipe. The S bead of silicone reaches just past the pipe's crown.
-- The corner is 33 deg off the beam's middle and gets 84% of the peak (120 deg strip). The ceiling right over
-  the pipe, 1'-4" away, is the brightest spot.
-- A hand on top pushes the channel onto the pipe instead of bending its side.
-- The channel is 1/4" deep, not 1/2": the strip is about 0.19" thick, so there is no trough over it to fill.
-  Clear silicone over it, domed 1/16" over the edges.
-
-**The pipe is not meant for hanging, but has to survive it** (owner), and so does the channel:
-
-| Part | Choice | Why |
-|---|---|---|
-| Pipe | 3" 304 stainless tube | Same metal as the channel: no galvanic couple in a wet place. Coated steel would rust at the first scratch under a hand. |
-| Channel | 304 stainless U, 14 ga, 1/2" x 1/4" inside, 4'-3" long, folded to order, edges rounded | Hands close on it: thin aluminum profiles would bend or cut. Almost the whole pipe is covered, so no hand is kept off it by a gap. |
-| Fixing | Shop welds, 1/2" every 6" on each side, before the water lines go in; or toughened epoxy, full length. Then a 1/8" silicone bead along both edges and round the ends, over the welds | No screws: they would go into the bay where the water lines run. The bead keeps water out from under the channel. |
-| Strip | Listed for WET locations, diffused silicone jacket, 120 deg beam, 24 V DC, 4 W/ft at most | To replace it, cut the clear silicone out. Stainless carries heat away about a tenth as well as aluminum, so the strip stays weak: 17 W in all. Diffused: glossy tile would mirror the dots. |
-| Driver, switch | Class 2 driver beside strip l's in the closet; on $k with the wall light Wk | The bay beside the barn door has no room for a third switch and the boost timer. |
-
-Rough numbers, first pass, EOR to replace them (300 lb still, simple span, 0.12" wall assumed):
-- Tube in bending: 5.4 ksi, against 30 ksi yield. Somebody swinging or jumping on is two to three times that.
-  The ends decide, not the tube: blocking in the frame wall, sleeve in the tie beam.
-- One hand (150 lb) pulling a channel leg sideways: 11 ksi, against 30 ksi.
-- One hand on the epoxy: about 350 psi. 3M gives about 3,900 psi in shear for DP420NS on stainless; it is
-  much weaker in peel, so the welds are the first choice.
-
-For the electrician to confirm: NEC 410.10(D) (within 3' of the shower and 8' over it, fixtures are listed for
-damp locations, or wet where water can hit them) and NEC 411 (30 V DC at most where wet contact is likely). Both were
-read in summaries, not in the code itself.
-
-Wk stays (owner, 2026-12-25): both lights are drawn, on $k together.
-
-Sources: [a 24 V, IP67 strip listed for wet locations](https://www.superbrightleds.com/led-strips-and-bars/high-cri-led-strip-lights/5m-white-led-strip-light-lux-series-led-tape-light-high-density-high-cri-24v-ip67+color-warm~2700k)
-(an example: 0.47" wide, about 0.19" thick, 120 deg, "suitable for wet locations"; it draws 7.3 W/ft at full, so it would have to be dimmed or a weaker one bought),
-[3M DP420NS data](https://multimedia.3m.com/mws/media/2365922O/3M-Scotch-Weld-Epoxy-Adhesive-DP420NS-Black.pdf),
-[NIH on galvanic corrosion](https://orf.od.nih.gov/TechnicalResources/Documents/Technical%20Bulletins/26TB/Galvanic%20Corrosion%20in%20Design%20and%20Construction%20-%20June%202026%20TB_508.pdf),
-[NFPA on NEC 411](https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2022_NEC_P18_SD_SRStatements.pdf).
+- **Wk:** a sealed fixture listed for WET locations. NEC 410.10(D): within 3' of the shower and 8' over it, fixtures are listed
+  for damp locations, or wet where water can hit them. Read in summaries, not in the code itself: electrician to confirm.
+- **The pipe** does not change: 3" 304 stainless tube that has to survive somebody hanging from it (NOTES.md, P-103).
+- The strip's design, with its reasons and sources, is still in the CMU design's notes.
