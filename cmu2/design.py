@@ -1064,6 +1064,7 @@ FIXTURES = [
 # 'pair'; side = 'L' | 'R' of the polyline direction the leaf swings to;
 # leaf = opening - 1" (each leaf of a pair: (opening - 1") / 2).
 # kind 'barn': a surface sliding door on that side, parked toward park.
+# later: only the framed opening is built; the entry is the door it is sized for.
 # A-104: dashed continuation of a door's swing arc past 90 deg (degrees
 # beyond open-square), to show a wide opening.  Key: an exterior door
 # Opening id, or (partition, door index) of a DOOR_SWINGS entry
@@ -1076,10 +1077,14 @@ DOOR_SWINGS = [
     dict(part='P-KIT-S', door=1, hinge=0, side='L'),      # half bath: W (sink) hinge, into kitchen
     dict(part='P-OFF-N', door=0, hinge=1, side='L'),      # office: east hinge, into laundry
     dict(part='P-LV-BR', door=0, hinge=1, side='R'),      # bedroom: into bedroom, hinged E
-    dict(part='P-CLO', door=0, hinge='pair', side='R'),   # closet: pairs into bedroom
-    dict(part='P-CLO', door=1, hinge='pair', side='R'),
+    dict(part='P-CLO', door=0, hinge='pair', side='R', later=True),   # closet: pairs into bedroom, later
+    dict(part='P-CLO', door=1, hinge='pair', side='R', later=True),
     dict(part='P-MB-N', door=0, kind='barn', side='L', park=0),   # master bath
 ]
+
+# The closet's two openings (owner, Dec 26, CMU2-17): framed for standard prehung 5'-0" x 6'-8" pairs,
+# no doors or jambs now.  Rough opening's head AFF, and the owner's plywood strips over its raw edges
+CLOSET_RO_H, CLOSET_STRIP = 82.5, PLY_T
 
 # The barn door (MB_DOOR, on the bedroom face; Dec 25, owner): stock parts.  z AFF, t along the
 # bath / bedroom leg from MB_CORNER, depths off the wall's plywood face.  Open, the slab clears

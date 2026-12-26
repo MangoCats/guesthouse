@@ -705,16 +705,20 @@ def partitions(sc, open_deg):
             ds = swings.get((p.id, i), {})
             barn = ds.get('kind') == 'barn'
             e = 0.0 if barn else design.DOOR_RO_EXTRA / 2
-            ro_h = design.BARN['ro_h'] if barn else A['int_door_ro_h']
+            later = ds.get('later')                     # framed opening only, the owner's strips in it
+            ro_h = design.BARN['ro_h'] if barn else design.CLOSET_RO_H if later else A['int_door_ro_h']
             holes.append((d0 - e, d1 + e, 0.0, ro_h))
             b = next(b for b in bands[p.id] if b.s0 - 1e-6 <= d0 and d1 <= b.s1 + 1e-6)
             H, tag = A['int_door_h'], f'{p.id} door {i + 1}'
             jt = 1.0 if not barn else design.BARN['jamb']
-            sc.add(f'Frame {tag}', O, 'frame', extrude(
-                Band(b.o, b.u, d0 - e, d1 + e), -h - 0.25, h + 0.25,
+            if later:
+                jt = design.CLOSET_STRIP
+            lap = 0.0 if later else 0.25
+            sc.add(f'{"Strips" if later else "Frame"} {tag}', O, 'plywood' if later else 'frame', extrude(
+                Band(b.o, b.u, d0 - e, d1 + e), -h - lap, h + lap,
                 lambda s: [(0.0, ro_h)],
                 holes=[(d0 - e + jt, d1 + e - jt, 0.0, design.BARN['opening'][1] if barn else ro_h - jt)]))
-            if not ds:
+            if not ds or later:
                 continue
             c0, u = gf.part_at(p, d0)
             nrm = gf.side_normal(u, ds['side'])

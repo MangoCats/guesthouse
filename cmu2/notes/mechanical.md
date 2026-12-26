@@ -44,7 +44,7 @@ Until 2026-12-25 the exhaust was at s = 120, on a web, 10'-2 3/16" away.
   to 7'-7 1/2". The ducts that turn back over the unit lie **on** the rails (next section). The
   rails are just past the unit's ends, so they come down 3/4" beside it. A closet rod at 66" leaves
   about 1'-1" for a shelf over it.
-- **Access:** the filter door faces down and opens behind D8, from the open closet front.
+- **Access:** the filter door faces down and opens inside opening D8, which has no doors for now (CMU2-17).
   Filters every 2 to 3 months (maker).
 - **Other:** a receptacle within reach (E-101 circuit 24, 5'-8" AFF under the unit). The maker
   does not give the length of the unit's cord. Duct OA and EA with insulated, vapor-retarded

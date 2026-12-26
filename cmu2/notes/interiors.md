@@ -16,6 +16,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - Washer, dryer and the dryer duct
 - 2026-12-25: inside plywood and wood finish by the owner (CMU2-8)
 - 2026-12-26: limewash on the bare block, no skim coat (CMU2-12)
+- 2026-12-26: bedroom closet openings without doors (CMU2-17)
 
 ## Toilets (both bathrooms)
 *From: 2026-12-24 (57)*
@@ -333,3 +334,18 @@ over block and tie beam onto every frame and sleeve (A-301).
 
 Sources: [product page](https://jamesalexanderpaint.com/products/limewash-paint?variant=49860542136596),
 [data sheet](https://cdn.shopify.com/s/files/1/0557/4878/8294/files/James_Alexander_Limewash_PDS_a4af0286-51ea-4c1f-9a29-03bef4cec14e.pdf?v=1678317952).
+
+## 2026-12-26: bedroom closet openings without doors (CMU2-17)
+*From: owner, 2026-12-26*
+**Built now:** the two closet openings, D7 and D8, framed as they were drawn, for standard prehung 5'-0" x 6'-8" pairs. No
+doors, jambs or hardware (A-104; `later=True` in `DOOR_SWINGS`).
+- **Size:** 62-1/2" wide, as before, and now 82-1/2" high from the finished floor (`CLOSET_RO_H`). The sheet used to leave the height
+  to the units chosen. Both are usual sizes for such a pair: check them against a real unit before framing.
+- **Raw edges:** you cover them with 1/2" plywood strips, with the rest of your plywood (A-101). Screws, no glue.
+- **Casings:** still the contractor's, on both sides.
+
+**To add doors later:** take off the casings and the strips, set a prehung pair in each opening, put the casings back.
+
+**Without doors**
+- The ERV, 6'-9 1/2" up, is in view from the bedroom, and its fan is probably easier to hear. Its filters are easier to reach.
+- Nothing in the ventilation counts on the doors.

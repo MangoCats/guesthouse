@@ -503,8 +503,13 @@ def draw_fixture(v: Svg, m: Model, fx):
         raise ValueError(f'unknown fixture kind {k!r}')
 
 
-def draw_door(v: Svg, ds):
-    """An interior door in a partition opening (design.DOOR_SWINGS)."""
+def draw_door(v: Svg, ds, later=False):
+    """An interior door in a partition opening (design.DOOR_SWINGS).  One marked later is left
+    out; with later=True its swing is drawn pale (A-104)."""
+    if ds.get('later'):
+        for h, tip, arc in part_door_swing(ds, 0, 90) if later else ():
+            v.pline([h, tip] + arc[::-1], stroke='#aaa', sw=0.5, extra='stroke-dasharray="1.5 2.5"')
+        return
     p = part_by_id(ds['part'])
     d0, d1 = sorted(p.doors)[ds['door']]
     side = ds['side']
@@ -708,6 +713,8 @@ def doors_list(m: Model):
         if ds.get('kind') == 'barn':
             out.append(f'{nm}: {fmt_fi(design.BARN["slab"][0])} barn door, slides on '
                        'the bedroom side')
+        elif ds.get('later'):
+            out.append(f'{nm}: two framed openings, no doors now')
         elif ds['hinge'] == 'pair':
             out.append(f'{nm}: pair, {fmt_fi((d1 - d0 - 1) / 2)} leaves')
         else:

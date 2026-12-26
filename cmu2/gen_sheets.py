@@ -1472,9 +1472,9 @@ def door_openings(m: Model):
              hall_e, x_(d.HB_E_X - d.T6 / 2), ('laundry wall', 'bedroom wall')),
             ('D6', 'P-LV-BR', 0, 0, 'L', 'Bedroom / living', 'E hinge, into bedroom',
              None, face('E'), ('', 'E wall')),
-            ('D7', 'P-CLO', 1, 0, 'L', 'Bedroom closet, W pair', 'pair, into bedroom',
+            ('D7', 'P-CLO', 1, 0, 'L', 'Bedroom closet, W pair', 'none now; pair later',
              None, bed, ('', 'master bath wall')),
-            ('D8', 'P-CLO', 0, 0, 'L', 'Bedroom closet, E pair', 'pair, into bedroom',
+            ('D8', 'P-CLO', 0, 0, 'L', 'Bedroom closet, E pair', 'none now; pair later',
              face('E'), None, ('E wall', '')),
             ('D9', 'P-MB-N', 0, 2, 'R', 'Master bath / bedroom', 'barn door, parks N',
              None, face('S2'), ('', 'S2 wall'))):
@@ -1495,6 +1495,9 @@ def write_doors(m: Model, doc, sheet_of):
     v = plan_base(m, kinds=(), label_at={
         'LAUNDRY': (108, 122), 'HALF BATH': (172, 108), 'OFFICE': (75, 50),
         'CLOSET': (410, 58, 30), 'MASTER BATH': (236, 50), 'BEDROOM': (352, 140, 30)})
+    for ds in d.DOOR_SWINGS:
+        if ds.get('later'):
+            gf.draw_door(v, ds, later=True)
     ops = door_openings(m)
     rows = []
 
@@ -1563,7 +1566,7 @@ def write_doors(m: Model, doc, sheet_of):
             'on the living side, runs to the 150-degree corner with the bedroom wall. The cove in that wall: A-401.',
             f'D5: hang the leaf {fin(D5_GAP)} above the finished floor; D4: {fin(D4_GAP)}. No thresholds: the half bath\'s '
             'exhaust air and the dryer\'s makeup air come in under them (M-101, A-402).',
-            'D3-D8 opening heights: from the units chosen.',
+            'D3-D6 opening heights: from the units chosen.',
             'Inside plywood: by the owner (A-101).']),
         ('BARN DOOR (D9)', [
             f'RO {fin(d.MB_DOOR[1] - d.MB_DOOR[0])} x {fmt_fi(d.BARN["ro_h"])} high, lined to {d.BARN["opening"][0]:g}" x '
@@ -1587,6 +1590,14 @@ def write_doors(m: Model, doc, sheet_of):
     place_det(sh, barn_sect(), fitz.Rect(dr.x0 + 6 * U, dr.y1 - 230 * U, dr.x0 + 186 * U, dr.y1 - 54 * U),
               '2  D9, HEAD AND FOOT', '1:8 on ANSI C (1-1/2" = 1\'-0")', align='top', halign='left')
     overflow_box(sh['pen'], sh, fitz.Rect(dr.x1 - 165 * U, dr.y1 - 268 * U, dr.x1 - 6 * U, dr.y1 - 162 * U))
+    half = lambda x: f'{x - 0.5:.0f}-1/2"'                       # in inches, as doors are sold
+    rest = notes_block(sh['pen'], fitz.Rect(dr.x1 - 114 * U, dr.y0 + 200 * U, dr.x1 - 4 * U, dr.y0 + 330 * U), [
+        ('CLOSET, D7 AND D8', [
+            f'No doors or jambs now. Frame both {half(by["D7"]["s"][1] - by["D7"]["s"][0])} x {half(d.CLOSET_RO_H)} '
+            'high from the finished floor, for standard prehung 5\'-0" x 6\'-8" pairs later (pale swings).',
+            f'Owner: {fin(d.CLOSET_STRIP)} plywood strips on the raw edges, screwed, not glued.',
+            'Contractor: casings, both sides.'])])
+    assert not rest, rest
     return sh
 
 
@@ -3382,7 +3393,7 @@ def write_erv(m: Model, doc, sheet_of):
         ('DOORS + ERV', [f'Half bath door D5: a {fin(D5_GAP)} gap under its leaf, {36 * D5_GAP:.0f} sq in, lets in the air '
                          'E-1 takes out (A-104). The barn door vents at its edges.',
                          'ERV: basis of design Panasonic FV-11ES1, 28-5/8" x 20-1/2" x 10", 51 lb, hung flat, '
-                         'filter door down (opens behind D8), controls toward the closet front, '
+                         'filter door down (reached through opening D8), controls toward the closet front, '
                          'standard ports; nothing is fastened to the rafters.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     band = 190 * U

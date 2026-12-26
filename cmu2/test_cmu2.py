@@ -3334,6 +3334,37 @@ def test_cmu2_16_bare_galvalume_roof():
     assert sum(design.ENERGY['credits'].values()) >= design.ENERGY['need']       # without the reflective roof's credits
 
 
+def test_cmu2_17_closet_openings_without_doors():
+    """CMU2-17 (owner, Dec 26): the bedroom closet's two openings are framed for standard prehung pairs, with no doors
+    or jambs now.  Their sizes are on A-104; no plan draws a leaf in them; A-104 shows where the later ones swing."""
+    import gen_sheets as gs
+    gf, m = gs.gf, Model(design)
+    later = [ds for ds in design.DOOR_SWINGS if ds.get('later')]
+    assert [(ds['part'], ds['door']) for ds in later] == [('P-CLO', 0), ('P-CLO', 1)]
+    ops = {o['mark']: o for o in gs.door_openings(m)}
+    for k in ('D7', 'D8'):
+        assert ops[k]['leaf'] == '2 x 30"' and 'none now' in ops[k]['op']
+        assert ops[k]['s'][1] - ops[k]['s'][0] == pytest.approx(60 + 2.5)
+    assert design.CLOSET_RO_H == 80 + 2.5
+    for ds in later:
+        v = gs.gen_cmu2.Svg(m)
+        n = len(v.out)
+        gf.draw_door(v, ds)
+        assert len(v.out) == n                                   # not on the plans
+        gf.draw_door(v, ds, later=True)
+        assert len(v.out) == n + 2                               # both leaves' swings, A-104
+    assert 'closet: two framed openings, no doors now' in gf.doors_list(m)
+    a104 = _set_text('A-104')
+    for s in ('CLOSET, D7 AND D8', 'No doors or jambs now', '62-1/2" x 82-1/2" high', 'screwed, not glued',
+              'D3-D6 opening heights'):
+        assert s in a104, s
+    assert 'raw edges of the two closet openings' in _set_text('A-101') and 'reached through opening D8' in _set_text('M-101')
+    led, log, inn = (open(os.path.join(HERE, *f.split('/')), encoding='utf-8').read() for f in (
+        'COST-DOWN.md', 'CHANGELOG.md', 'notes/interiors.md'))
+    row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-17 '))
+    assert '| Put off |' in row and 'A-104' in row and ', CMU2-17)' in log and '(CMU2-17)' in inn
+
+
 def test_living_kitchen_daylight():
     """The kitchen and living room are one room (no wall between them).  Its glass alone, with frames and sashes
     taken off generously, is over 8% of the floor: daylight without counting any lamp."""
