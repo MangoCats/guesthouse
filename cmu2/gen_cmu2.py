@@ -186,41 +186,41 @@ def entry_beam(m: Model):
 def door_slabs(m: Model):
     """The two poured slabs at the doors (design.DOOR_SLAB_*), as dicts: name, pts (plan
     outline), y0 (back wall's slab edge), y1 (outer edge), z(y) the surface AFF,
-    plane (a, b, c) with z = a + b x + c y, sf, edge (the ring the thickened edge
-    reaches in to), edge_len (along its middle), joints (sawn, plan lines).  They fill the recess between
+    plane (a, b, c) with z = a + b x + c y, sf, edge (outline of the
+    thickened part: the open outer edges and one width back past the wall corners), edge_in (its inside line),
+    edge_len (along its middle), joints (sawn, plan lines).  They fill the recess between
     the slab edges (= block faces, under the foam) and keep its width out to
     the edge; the notch's E side follows the NE and BD walls."""
     past = design.INSUL_T + design.EIFS_T + design.ROOF_OVERHANG + design.DOOR_SLAB_PAST
     f = lambda lid: m.pt(lid, 0.0, 0.0)
     xw, xe, yn = f('WR')[0], f('NB')[0], f('N')[1]
     y_out = m.geo['B']['p0'][1] + past
-    xm = (xw + xe) / 2
-    out = [('ENTRY ALCOVE', [(xw, yn), (xw, y_out), (xe, y_out), (xe, yn)], yn, y_out, [((xm, yn), (xm, y_out))])]
+    xm, w = (xw + xe) / 2, design.DOOR_SLAB_EDGE[0]
+    out = [('ENTRY ALCOVE', [(xw, yn), (xw, y_out), (xe, y_out), (xe, yn)], yn, y_out, [((xm, yn), (xm, y_out))],
+            [(xw, y_out - past - w), (xw + w, y_out - past - w), (xw + w, y_out - w),
+             (xe - w, y_out - w), (xe - w, y_out - past - w), (xe, y_out - past - w)])]
     xo, xn, ys = f('OE')[0], f('NE')[0], f('NT')[1]
     y_out = -past
     u = m.geo['BD']['u']
     bd = lambda y: f('BD')[0] + u[0] / u[1] * (y - f('BD')[1])     # BD's face at y
     y_c = f('BD')[1] + u[1] / u[0] * (xn - f('BD')[0])             # where it meets NE's
     out.append(('NOTCH', [(xo, ys), (xn, ys), (xn, y_c), (bd(y_out), y_out), (xo, y_out)],
-                ys, y_out, [((xo, y_c), (xn, y_c)), ((xn, y_c), (xn, y_out))]))       # from the inside corner
+                ys, y_out, [((xo, y_c), (xn, y_c)), ((xn, y_c), (xn, y_out))],         # from the inside corner
+                [(xo, w), (xo + w, w), (xo + w, y_out + w), (bd(y_out + w), y_out + w)]))         # BD's wall ends it on the E
     res = []
-    w = design.DOOR_SLAB_EDGE[0]
-    for name, pts, y0, y1, joints in out:
+    for name, pts, y0, y1, joints, inner in out:
         c = design.DOOR_SLAB_SLOPE * (1 if y1 < y0 else -1)            # falls toward y1
         a = design.DOOR_SLAB_TOP - c * y0
         sf = abs(sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(pts, pts[1:] + pts[:1]))) / 288
-        mid = inset_ring(pts, w / 2)
-        res.append(dict(name=name, pts=pts, y0=y0, y1=y1, plane=(a, 0.0, c), sf=sf, joints=joints, edge=inset_ring(pts, w),
-                        edge_len=sum(math.dist(p, q) for p, q in zip(mid, mid[1:] + mid[:1])),
+        rim = sorted(p for p in pts if abs(p[1] - y1) < 1e-6)         # the outer corners, W and E
+        leg = abs(y1 - inner[0][1]) - w / 2
+        if name == 'NOTCH':
+            run = leg + (rim[1][0] + inner[-1][0]) / 2 - rim[0][0] - w / 2
+        else:
+            run = 2 * leg + rim[1][0] - rim[0][0] - w
+        res.append(dict(name=name, pts=pts, y0=y0, y1=y1, plane=(a, 0.0, c), sf=sf, joints=joints, edge=inner + rim[::-1], edge_in=inner, edge_len=run,
                         z=lambda y, a=a, c=c: a + c * y))
     return res
-
-
-def inset_ring(pts, d):
-    """Closed plan ring moved d inward, mitred corners."""
-    if sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(pts, pts[1:] + pts[:1])) < 0:
-        d = -d                                                     # clockwise: inside is to the right
-    return offset_pline(pts[-1:] + pts + pts[:1], d)[1:-1]
 
 
 def draw_door_slabs(v, m: Model, label=True):
@@ -229,7 +229,7 @@ def draw_door_slabs(v, m: Model, label=True):
     texts = []
     for q in door_slabs(m):
         v.poly(q['pts'], fill='#f1f1ef', stroke='#8a8a86', sw=1.2)
-        v.poly(q['edge'], fill='none', stroke='#a5a5a0', sw=0.8, extra='stroke-dasharray="7 4"')
+        v.pline(q['edge_in'], stroke='#8a8a86', sw=0.9, extra='stroke-dasharray="7 4"')
         for a, b in q['joints']:
             v.pline([a, b], stroke='#8a8a86', sw=0.8)
         if label:

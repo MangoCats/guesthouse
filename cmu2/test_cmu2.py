@@ -3646,7 +3646,8 @@ def test_dec24_a301_wall_section():
 
 def test_cmu2_19_door_slabs():
     """CMU2-19 (owner, Dec 26): poured 4" slabs in the entry alcove and the notch, 5" below FF at the back wall, falling
-    1/4" per ft (the 2% minimum of FBC-R R401.3, 2023) to plan N / plan S, out to 1' past the roof edge, above grade all the way; edges thickened to 12"."""
+    1/4" per ft (the 2% minimum of FBC-R R401.3, 2023) to plan N / plan S, out to 1' past the roof edge, above grade all the way; the open outer
+    edges thickened to 12", 12" wide, and 12" on past the wall corners."""
     import blend_model
     import gen_cmu2
     m = Model(design)
@@ -3665,17 +3666,21 @@ def test_cmu2_19_door_slabs():
         assert q['z'](q['y1']) > -design.FF_GRADE + 0.5
         assert q['z'](q['y1']) - design.DOOR_SLAB_EDGE[1] > -design.EDGE_D         # no digging below the house's edge
         assert 50 < q['sf'] < 80
-        inner = [math.dist(a, b) for a, b in zip(q['edge'], q['edge'][1:] + q['edge'][:1])]
-        assert len(q['edge']) == len(q['pts']) and min(inner) > 0
-        assert 28 < q['edge_len'] / 12 < 40
+    w = design.DOOR_SLAB_EDGE[0]
+    assert w == 12
+    wn, s = m.pt('B', 0, 0)[1], m.pt('S', 0, 0)[1]                   # the wall corners the open edges end at
+    assert {round(p[1] - wn, 6) for p in alc['edge_in']} == {-w, round(alc['y1'] - w - wn, 6)}
+    assert notch['edge_in'][0][1] == pytest.approx(s + w) and min(p[1] for p in alc['edge']) > alc['y0'] + 24
+    assert alc['edge_len'] == pytest.approx(2 * (alc['y1'] - wn + w - w / 2) + 144 - w)
+    assert 13 < notch['edge_len'] / 12 < 13.6
     sc = blend_model.build(m)
     names = [o['name'] for o in sc.objects]
     for n in ('Door slab entry alcove', 'Door slab notch', 'Door slab edge entry alcove', 'Door slab edge notch'):
         assert n in names, n
     a101, a301, c101, s101, g001 = (_set_text(k) for k in ('A-101', 'A-301', 'C-101', 'S-101', 'G-001'))
-    for x in ('ENTRY AND NOTCH SLABS', '1/4" per ft (2% minimum, FBC-R R401.3, 2023)', 'thickened to 12"', 'not tied to the house slab', 'SLAB 5" TO 7 3/8" BELOW FF'):
+    for x in ('ENTRY AND NOTCH SLABS', '1/4" per ft (2% minimum, FBC-R R401.3, 2023)', 'open outer edges thickened to 12"', '12" on past the wall corners', '(2) #5 bars', 'not tied to the house slab', 'SLAB 5" TO 7 3/8" BELOW FF'):
         assert x in a101, x
-    assert 'SLAB AT THE NOTCH' in a301 and 'treat the soil under them' in s101 
+    assert 'SLAB AT THE NOTCH' in a301 and '(2) #5' in a301 and 'treat the soil under them' in s101 
     for x in (a101, a301, c101, g001, _set_text('X-3')):
         assert 'R401.3' in x and '2% minimum' in x and '3/16" per f' not in x
     for x in (a101, a301, c101, s101, g001, _set_text('X-3')):

@@ -35,7 +35,7 @@ under the same number.
 | CMU2-16 | Bare Galvalume for the standing seam roof: steel with an aluminum-zinc coating and a clear acrylic coat, no paint; drip edge, fascia and trim the same | Swap | A-103, A-301, S-201 | | Does not apply |
 | CMU2-17 | No doors on the two bedroom closet openings (D7, D8) | Put off | A-104, A-101, M-101 | Two openings framed for standard prehung 5'-0" x 6'-8" pairs, 62-1/2" x 82-1/2", with headers and casings; your plywood strips cover the raw edges | Take off the casings and strips, set a prehung pair in each opening, put the casings back |
 | CMU2-18 | Gutter on the S, BD and S2 roof edges, one 4" round PVC downspout at the BD / S2 corner, a drain pipe E to an outlet away from the drainfield | Added | A-203, A-103, A-201 to A-205, A-301, C-101 | | Does not apply |
-| CMU2-19 | Poured 4" concrete slabs at the entry and the notch, their edges thickened to 12", instead of concrete pavers | Swap | A-101, A-301, C-101, S-101, G-001, X-3 | | Does not apply |
+| CMU2-19 | Poured 4" concrete slabs at the entry and the notch, their open outer edges thickened to 12", instead of concrete pavers | Swap | A-101, A-301, C-101, S-101, G-001, X-3 | | Does not apply |
 
 **Before the plumber's rough-in:** the data sheet of the heater you have (gallons, watts, diameter, height,
 where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 59", 4,500 W.

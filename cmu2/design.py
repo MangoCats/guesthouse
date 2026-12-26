@@ -51,12 +51,12 @@ EDGE_D = 22.0           # finished floor to the bottom of the edge
 FF_GRADE = 8.0          # finished floor above finished grade
 # Poured concrete slabs fill the entry alcove (N) and the notch (S), wall to wall (owner, 2026-12-26, CMU2-19;
 # pavers before): DOOR_SLAB_TOP at the back wall, falling away from it to DOOR_SLAB_PAST beyond the roof edge;
-# a thickened edge all round.  Their own pour, never tied to the house slab.  gen_cmu2.door_slabs.
+# the open outer edges thickened against washout.  Their own pour, never tied to the house slab.  gen_cmu2.door_slabs.
 DOOR_SLAB_TOP = -5.0            # top at the back wall, from FF
 DOOR_SLAB_SLOPE = 0.25 / 12      # 2.1%: the 2% minimum of FBC-R R401.3 (2023), to the next 1/4" per ft (owner, 2026-12-26)
 DOOR_SLAB_PAST = 12.0
 DOOR_SLAB_T = 4.0
-DOOR_SLAB_EDGE = (12.0, 12.0)   # its thickened edge: width at the bottom, depth from the slab's top
+DOOR_SLAB_EDGE = (12.0, 12.0)   # thickened edge: width at the bottom (also how far it runs on past the wall corners), depth from the slab's top
 DOOR_SLAB_JOINT = 0.5           # rubber strip against the house slab, sealed on top
 # Exterior finish: EIFS (synthetic stucco) glued to the block, in place of 1/2" cement
 # stucco on lath over the same foam (owner, 2026-12-25, CMU2-6).

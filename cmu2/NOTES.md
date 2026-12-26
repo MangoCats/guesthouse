@@ -290,7 +290,7 @@ liner in a pre-sloped slab recess, polished to match. Plan for it:
 The finished floor (FF) is **8" above the adjacent finished
 grade** (owner, 2026-12-24; before that "at least 6""). Poured
 4" slabs fill the entry alcove (D1) and the notch (D2): 5" below FF at the back wall,
-falling N and S at 1/4" per ft (2% minimum, R401.3) to 1' past the roof edge, their edges thickened to 12"
+falling N and S at 1/4" per ft (2% minimum, R401.3) to 1' past the roof edge, their open outer edges thickened to 12"
 (owner, 2026-12-26, CMU2-19; `design.DOOR_SLAB_*`, notes/code-permit.md; pavers before). IFP S100 note 7 (16"–24") does not
 apply. Details are in the answer further down.
 

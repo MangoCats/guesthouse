@@ -65,8 +65,9 @@ per ft. That works if these are met:
 - **Entry and notch slabs (owner, 2026-12-26, CMU2-19; concrete pavers before):** poured, 4" thick, in the entry alcove
   (66 SF) and the notch (67 SF). 5" below FF at the back wall, falling 1/4" per ft to 1' past the roof edge: N at the
   entry door and W1, S in the notch (`gen_cmu2.door_slabs`).
-  - **Edges** thickened to 12", 12" wide at the bottom with a 45 degree inside face, all round, also against the house. They end
-    3" above the bottom of the house's own edge, so nothing undermines it.
+  - **Open outer edges** thickened against washout (owner): 12" deep and 12" wide at the bottom, the usual trench for a patio slab,
+    with a 45 degree inside face and (2) #5 bars, bent round the corners, 3" from the soil (owner). It runs 12" on past each wall corner, beside the house. In the notch the BD wall ends it on
+    the E. Along the back and side walls the slab stays 4": the house's own 22" edge is there.
   - **Outer edge:** alcove 6-3/8" below FF, notch 7-3/8", so 1-5/8" and 5/8" above grade: hold the finished grade there.
   - **Slope (owner, 2026-12-26): the minimum R401.3 requires,** cited on the sheets. [FBC-R R401.3
     (2023)](https://up.codes/viewer/florida/fl-residential-code-2023/chapter/4/foundations): impervious surfaces within 10 ft of the

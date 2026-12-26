@@ -1131,7 +1131,7 @@ def site(sc):
         a, b, c = q['plane']
         nm, t = q['name'].lower(), a - design.DOOR_SLAB_T
         sc.plate(f'Door slab {nm}', S, 'broomed', q['pts'], (t, b, c), (a, b, c), area_sf=round(q['sf'], 1))
-        sc.plate(f'Door slab edge {nm}', S, 'broomed', q['pts'], (a - design.DOOR_SLAB_EDGE[1], b, c), (t, b, c), [q['edge']],
+        sc.plate(f'Door slab edge {nm}', S, 'broomed', q['edge'], (a - design.DOOR_SLAB_EDGE[1], b, c), (t, b, c),
                  width_in=design.DOOR_SLAB_EDGE[0])
 
 

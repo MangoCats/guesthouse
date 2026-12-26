@@ -316,13 +316,15 @@ def _door_slab(sh, m, rect):
     lo, hi = -19.5, 5
     det.rect(-14, lo, L + 14, g, fill=C['soil'], stroke='none')
     det.poly([(j, z(j)), (L, z(L)), (L, z(L) - dp), (L - w, z(L - w) - dp), (L - w - h, z(L - w - h) - t),
-              (j + w + h, z(j + w + h) - t), (j + w, z(j + w) - dp), (j, z(j) - dp)], fill=C['conc'], sw=1.0)
-    det.rect(0, z(0) - dp, j, z(0), fill='#222', stroke='none')          # rubber strip
+              (j, z(j) - t)], fill=C['conc'], sw=1.0)
+    det.rect(0, z(0) - t, j, z(0), fill='#222', stroke='none')          # rubber strip
     red = '#c0392b'
     det.line([(j + 2, z(j + 2) - 1.75), (L - 2, z(L - 2) - 1.75)], stroke=red, sw=0.9, extra='stroke-dasharray="6 2"')
-    for x in (j + 3.25, j + w - 3.0, L - w + 3.0, L - 3.25):
+    for x in (L - w + 3.0, L - 3.25):
         c = z(x) - dp + 3.25
         det.poly([(x + 0.45 * math.cos(a * math.pi / 4), c + 0.45 * math.sin(a * math.pi / 4)) for a in range(8)], fill=red, stroke='none')
+    xb = L - w + 3.0
+    det.leader((xb, z(xb) - dp + 3.25), (L - w - h - 3, -17.4), '(2) #5', anchor='end', col=red)
     xj = abs(q['joints'][0][0][1] - q['y0'])                # sawn joint
     det.line([(xj, z(xj)), (xj, z(xj) - 1)], stroke='#000', sw=1.6)
     det.line([(L, g), (L + 14, g)], sw=1.8)
@@ -340,6 +342,8 @@ def _door_slab(sh, m, rect):
     det.text((L - 8, -4), f'{fmt_in(-z(L))} at the edge', 8, weight='bold', fill=grn, anchor='end')
     det.dim((L + 4, z(L) - dp), (L + 4, z(L)), (-0.01, 0), '', at='mid')
     det.text((L + 6, z(L) - dp / 2 - 1.5), f'{dp:g}"', 8, weight='bold', fill=grn)
+    det.dim((L - w, z(L) - dp + 0.4), (L, z(L) - dp + 0.4), (0, -0.01), '', at='mid')
+    det.text((L - w / 2, z(L) - dp + 5.4), f'{w:g}"', 8, weight='bold', fill=grn, anchor='middle')
     det.text((L / 2, z(L / 2) - t - 4), f'{t:g}" slab, compacted sand', 8, anchor='middle')
     det.leader((xj, z(xj) - 0.2), (xj + 4, -2.6), 'sawn joint', anchor='start')
     e = L - d.DOOR_SLAB_PAST                                # under the roof edge

@@ -639,8 +639,8 @@ def door_slab_spec():
     return [
         f'{d.DOOR_SLAB_T:g}" concrete, 3,000 psi, {-d.DOOR_SLAB_TOP:g}" below FF at the back wall, falling 1/4" per ft (2% minimum, FBC-R R401.3, 2023): the '
         'entry\'s to plan N, the notch\'s to plan S (A-301). Broom finish.',
-        f'Dashed: edge thickened to {dp:g}", {w:g}" wide at the bottom, all round. (2) #4 bars in it, 3" from the soil; welded wire in the '
-        'slab. EOR to confirm.',
+        f'Dashed: open outer edges thickened to {dp:g}", {w:g}" wide at the bottom; run it {w:g}" on past the wall corners. '
+        '(2) #5 bars, bent round corners, 3" from the soil; welded wire in the slab. EOR to confirm.',
         'Own pour, not tied to the house slab: 1/2" rubber strip between (ASTM D1752), sealed on top. No foam or wood fiber.',
         'Thin lines: joints sawn 1" deep within 12 hours. On compacted, treated soil (S-101). Keep covered until the job is done.']
 
