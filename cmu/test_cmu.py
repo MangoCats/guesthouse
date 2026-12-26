@@ -23,6 +23,18 @@ def _out_to_tmp(tmp_path, monkeypatch):
         monkeypatch.setattr(g, 'OUT', str(tmp_path))
 
 
+def test_all_writes_the_standalone_drawings(tmp_path, monkeypatch):
+    """gen_cmu.py --all, which no other test runs from end to end."""
+    import gen_cmu
+    import titleblock
+    monkeypatch.setattr(titleblock, 'write_blank', lambda m: None)      # writes to out/; test_titleblock_ansi_c has it
+    gen_cmu.write_extras(Model(design))
+    made = set(os.listdir(tmp_path))
+    assert {f'cmu_{n}.pdf' for n in ('plan_c1', 'plan_c2', 'plan_c1_letter', 'plan_c2_letter', 'plan_rooms_letter',
+            'plan_furnished_letter', 'stakes', 'tape_distances', 'elevations', 'elev_north_letter', 'roof')} <= made
+    assert all(f.startswith('cmu_') for f in made), made
+
+
 def mk(chain, openings=(), start=None):
     return types.SimpleNamespace(
         WALL_T=8.0, START=start or dict(x=0.0, y=0.0, heading=90.0),

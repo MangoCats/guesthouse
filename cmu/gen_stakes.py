@@ -31,8 +31,9 @@ SCALE = 3 / 16 / 12              # 3/16" = 1'-0"  (sheet in per real in)
 K = SCALE * U                    # SVG units per real inch
 
 
-def stakes(m: Model, n: float):
-    return {sid: m.wall_intersection(a, b, n)
+def stakes(m: Model, n: float, walls=None):
+    """walls: stake id -> (ref_a, ref_b) in place of the design's"""
+    return {sid: m.wall_intersection(*(walls or {}).get(sid, (a, b)), n)
             for sid, _, a, b in design.CORNER_STAKES}
 
 
@@ -65,7 +66,7 @@ def build(m: Model) -> str:
     ids = [s[0] for s in design.CORNER_STAKES]
     desc = {s[0]: s[1] for s in design.CORNER_STAKES}
     pdf = Model(pdf_asdrawn)
-    pdf_stc = stakes(pdf, -env)
+    pdf_stc = stakes(pdf, -env, pdf_asdrawn.STAKE_WALLS)
     sw = ids[-1]                                   # ST9, held fixed for "moved"
 
     # plan placement
