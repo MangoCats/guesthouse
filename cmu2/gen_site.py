@@ -239,7 +239,7 @@ def _ft(v):
 # are in notes/site-septic.md.
 
 
-PAVER, PAVER_FILL = (0.60, 0.50, 0.34), (0.95, 0.91, 0.83)
+SLAB_C, SLAB_FILL = (0.45, 0.45, 0.43), (0.90, 0.90, 0.88)
 SEPTIC_FLOW_GPD = 200          # 62-6.008 Table I: 2 BR / 751-1,200 SF
 SEPTIC_SETBACK = 5.0           # property lines, foundations (62-6.005)
 UNOBSTRUCTED = 1.5             # 62-6.005(4)(a): open ground = 1.5 x drainfield
@@ -432,8 +432,8 @@ def write_site_plan(m, doc, sheet_of):
                        'permit; check by taping the diagonals. A form-board survey '
                        'confirms the setbacks before the slab pour.']),
         ('GRADES', [f'Finished floor {d.FF_GRADE:g}" above finished grade at the walls. '
-                    f'Concrete pavers fill the entry alcove and the notch, {-d.PAVER_TOP:g}" below '
-                    'finished floor at the wall, sloping away 1/4" per foot to 1\' past '
+                    f'Concrete slabs fill the entry alcove and the notch, {-d.DOOR_SLAB_TOP:g}" below '
+                    'finished floor at the wall, sloping away 1/4" per foot (2% minimum, FBC-R R401.3, 2023) to 1\' past '
                     'the roof edge (A-301). Grade slopes away from the '
                     'building 6" in the first 10\' (FBC-R R401.3) or to swales.']),
         ('FIRE ACCESS', ['Fire department access to the ADU is the same as to the '
@@ -449,8 +449,8 @@ def write_site_plan(m, doc, sheet_of):
     f1 = 0.75                                    # 30' -> 40'
     v1 = View(page, clip1, f1, (dr.x0 + g, dr.y0 + g + 16 * U))
     v1.base(src)
-    for q in gen_cmu2.paver_areas(m):
-        v1.poly([P(p) for p in q['pts']], color=PAVER, w=0.5, fill=PAVER_FILL)
+    for q in gen_cmu2.door_slabs(m):
+        v1.poly([P(p) for p in q['pts']], color=SLAB_C, w=0.5, fill=SLAB_FILL)
     v1.poly(fx['ring'], color=BLUE, w=1.4, fill=(0.75, 0.8, 1.0), fill_opacity=0.6)
     _zone_draw(pen, v1, P, zone_facts(m, P), label=False)
     pen.text((v1.rect.x0, v1.rect.y0 - 5 * U), 'SITE PLAN, WHOLE PARCEL', 11, 'tbb')
@@ -492,10 +492,10 @@ def write_site_plan(m, doc, sheet_of):
             fill=(0.85, 0.85, 0.85))
     v2.poly([P(p) for p in P.ring(m.t)], color=(0.3, 0.3, 0.3), w=0.5,
             fill=(1, 1, 1))
-    for q in gen_cmu2.paver_areas(m):
-        v2.poly([P(p) for p in q['pts']], color=PAVER, w=0.7, fill=PAVER_FILL)
-        for a_, b_ in gen_cmu2.paver_joints(q['pts'], 16, 8):
-            page.draw_line(v2(P(a_)), v2(P(b_)), color=PAVER, width=0.2)
+    for q in gen_cmu2.door_slabs(m):
+        v2.poly([P(p) for p in q['pts']], color=SLAB_C, w=0.7, fill=SLAB_FILL)
+        for a_, b_ in q['joints']:
+            page.draw_line(v2(P(a_)), v2(P(b_)), color=SLAB_C, width=0.3)
     v2.poly(fx['ring'], color=BLUE, w=1.4)
     cc = v2(_centroid(fx['ring']))
     for i, s in enumerate(('PROPOSED ADU', 'CMU, 1 STORY',
@@ -552,7 +552,7 @@ def write_site_plan(m, doc, sheet_of):
                 ('To W line', _ft(fx['to_west'])),
                 ('To residence', _ft(fx['to_residence'])),
                 ('Floor', f'FF {d.FF_GRADE:g}" above finished grade'),
-                ('Concrete pavers', ' + '.join(f'{q["sf"]:.0f}' for q in gen_cmu2.paver_areas(m))
+                ('Entry, notch slabs', ' + '.join(f'{q["sf"]:.0f}' for q in gen_cmu2.door_slabs(m))
                  + ' SF (alcove + notch)'),
                 ('Wind', 'Vult and exposure per EOR (see G-001)'),
                 ('Sewage', f'OSTDS (septic), {SEPTIC_FLOW_GPD} gpd design flow'),
@@ -583,7 +583,7 @@ def write_site_plan(m, doc, sheet_of):
     lx, ly = v1.rect.x1 + 30 * U, v1.rect.y0 + 20 * U
     pen.text((lx, ly), 'LEGEND', 9, 'tbb')
     for i, (col, w, dash, lab) in enumerate((
-            (PAVER, 1.4, None, 'concrete pavers: entry alcove and notch'),
+            (SLAB_C, 1.4, None, 'concrete slabs: entry alcove and notch'),
             (BLACK, 1.4, None, 'property line (survey)'),
             (BLUE, 1.4, None, 'proposed ADU, EIFS face'),
             ((0.3, 0.3, 0.3), 0.5, None, 'CMU wall (block face to inside face)'),

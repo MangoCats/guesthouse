@@ -58,8 +58,8 @@ unchanged. The real skin should come out at 2" or a little less.
 base coat, finish), but the patch shows until the wall is recoated. Seal any hole soon. Wash under 500 psi.
 Keep the color and texture codes, and some of both meshes and foam.
 
-**Open:** the system by name; whether the bidder adds 1.5 lb foam in the bottom 6 ft; the 2" gap over the
-pavers at the entry and the notch against the maker's minimum (code-permit.md).
+**Open:** the system by name; whether the bidder adds 1.5 lb foam in the bottom 6 ft; the 3" gap over the
+slabs at the entry and the notch against the maker's minimum (code-permit.md).
 
 ## Direct-mounted windows with exterior foam and EIFS: any issues?
 *From: Answers to the 2026-12-19 questions*
@@ -203,8 +203,8 @@ casements at W3-OW and W3-MB. The legend explains the marks.
   7-5/8" x 12" at its S face (replaced the 10" aluminum beam, 2026-12-24;
   notes/structure.md).
   - 8'-7 9/16" from the office SE block corner to the BD block face.
-  - Top = the roof bearing plane; finished soffit 6'-11 5/16" AFF, 7'-5 1/16"
-    above the notch pavers there (5 3/4" below FF).
+  - Top = the roof bearing plane; finished soffit 6'-11 5/16" AFF, 7'-6 1/16"
+    above the notch slab there (6 3/4" below FF).
   - The 12" roof eave hides the top couple of inches in elevation.
 - **Clear width** between the EIFS faces at the beam line: 8'-2 3/8".
 - **Screen door:** 36" x 6'-8". The W fixed screen panel is **2'-0"** (W
@@ -212,7 +212,7 @@ casements at W3-OW and W3-MB. The legend explains the marks.
   **3'-2 3/8"** (owner, 2026-12-20 (7); first drawn centred, 2'-7 1/16" each
   side).
 - **Scales:** elevation 1:18, key plan 1:36, a 10' scale bar for each.
-- **Above the door:** the head-to-beam transom is 9 1/16" (with the pavers).
+- **Above the door:** the head-to-beam transom is 10 1/16" (with the slab).
 - **Frame:** posts scribed to the angled BD face, a 2'-0" kick rail and kick
   panel, and screen transom.
 - **Permit:** this is a potential future addition, outside the permit scope.

@@ -36,7 +36,7 @@ MATERIALS = {
     'granite': ((0.03, 0.03, 0.035), 1, 0.2, 0), 'wood': ((0.40, 0.23, 0.11), 1, 0.5, 0),
     'fabric': ((0.20, 0.28, 0.36), 1, 0.95, 0), 'white': ((0.85, 0.85, 0.85), 1, 0.3, 0),
     'grey': ((0.35, 0.36, 0.37), 1, 0.4, 0), 'dark': ((0.03, 0.03, 0.03), 1, 0.5, 0),
-    'grass': ((0.12, 0.22, 0.06), 1, 1.0, 0), 'paver': ((0.42, 0.34, 0.26), 1, 0.9, 0),
+    'grass': ((0.12, 0.22, 0.06), 1, 1.0, 0), 'broomed': ((0.50, 0.49, 0.46), 1, 0.95, 0),
 }
 # view layer: collections left out (by number)
 LAYERS = {'Complete': (12,), 'Structure only': (4, 6, 7, 8, 9, 10, 12), 'Interior (roof off)': (6, 12)}
@@ -149,15 +149,6 @@ def in_blender(src):
                         ('Metallic', metal)):
             sh.inputs[name].default_value = v
         mt.diffuse_color = (*rgb, alpha)
-        if k == 'paver':                           # 4 x 8 running bond, in plan feet
-            nt = mt.node_tree
-            br, co = nt.nodes.new('ShaderNodeTexBrick'), nt.nodes.new('ShaderNodeTexCoord')
-            for nm, val in (('Color1', (*rgb, 1)), ('Color2', (*(c * 0.8 for c in rgb), 1)),
-                            ('Mortar', (0.10, 0.09, 0.08, 1)), ('Scale', 1.0),
-                            ('Mortar Size', 0.012), ('Brick Width', 8 / 12), ('Row Height', 4 / 12)):
-                br.inputs[nm].default_value = val
-            nt.links.new(co.outputs['Object'], br.inputs['Vector'])
-            nt.links.new(br.outputs['Color'], sh.inputs['Base Color'])
         if alpha < 1:
             mt.surface_render_method = 'BLENDED'
     colls = {}

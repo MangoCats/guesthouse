@@ -3644,28 +3644,44 @@ def test_dec24_a301_wall_section():
     assert 'Thickened edge 16" x 22"' in txt and 'Starter track with weeps' in txt
 
 
-def test_dec24_pavers():
-    """Pavers fill the entry alcove and the notch: 4" below FF at the back
-    wall, 1/4" per ft away from it to 1' past the roof edge, above grade all
-    the way; the sheets and the model use them."""
+def test_cmu2_19_door_slabs():
+    """CMU2-19 (owner, Dec 26): poured 4" slabs in the entry alcove and the notch, 5" below FF at the back wall, falling
+    1/4" per ft (the 2% minimum of FBC-R R401.3, 2023) to plan N / plan S, out to 1' past the roof edge, above grade all the way; edges thickened to 12"."""
     import blend_model
     import gen_cmu2
     m = Model(design)
     ring = gen_cmu2.roof_outline(m)
-    alc, notch = gen_cmu2.paver_areas(m)
-    assert alc['y1'] == pytest.approx(max(p[1] for p in ring) + 12)
-    assert notch['y1'] == pytest.approx(-14 - 12)          # the straight S eave
+    alc, notch = gen_cmu2.door_slabs(m)
+    assert alc['y1'] == pytest.approx(max(p[1] for p in ring) + 12) and alc['y1'] > alc['y0']        # falls N
+    assert notch['y1'] == pytest.approx(-14 - 12) and notch['y1'] < notch['y0']                     # S, past the straight eave
     assert alc['y0'] == pytest.approx(m.pt('N', 0, 0)[1])
     assert notch['y0'] == pytest.approx(m.pt('NT', 0, 0)[1])
+    assert design.DOOR_SLAB_T == 4 and design.DOOR_SLAB_EDGE[1] == 12
     for q in (alc, notch):
-        assert q['z'](q['y0']) == pytest.approx(-4.0)
+        assert q['z'](q['y0']) == pytest.approx(-5.0)
         run = abs(q['y1'] - q['y0'])
-        assert q['z'](q['y1']) == pytest.approx(-4.0 - run * 0.25 / 12)
-        assert q['z'](q['y1']) > -design.FF_GRADE
+        assert q['z'](q['y1']) == pytest.approx(-5.0 - run * 0.25 / 12)
+        assert 0.02 <= abs(q['plane'][2]) <= 0.25 / 12 + 1e-9                    # R401.3's least, R311.3's most
+        assert q['z'](q['y1']) > -design.FF_GRADE + 0.5
+        assert q['z'](q['y1']) - design.DOOR_SLAB_EDGE[1] > -design.EDGE_D         # no digging below the house's edge
         assert 50 < q['sf'] < 80
-    names = [o['name'] for o in blend_model.build(m).objects]
-    assert {'Pavers entry alcove', 'Pavers notch'} <= set(names)
-    assert not any(n.startswith('Landing') for n in names)
+        inner = [math.dist(a, b) for a, b in zip(q['edge'], q['edge'][1:] + q['edge'][:1])]
+        assert len(q['edge']) == len(q['pts']) and min(inner) > 0
+        assert 28 < q['edge_len'] / 12 < 40
+    sc = blend_model.build(m)
+    names = [o['name'] for o in sc.objects]
+    for n in ('Door slab entry alcove', 'Door slab notch', 'Door slab edge entry alcove', 'Door slab edge notch'):
+        assert n in names, n
+    a101, a301, c101, s101, g001 = (_set_text(k) for k in ('A-101', 'A-301', 'C-101', 'S-101', 'G-001'))
+    for x in ('ENTRY AND NOTCH SLABS', '1/4" per ft (2% minimum, FBC-R R401.3, 2023)', 'thickened to 12"', 'not tied to the house slab', 'SLAB 5" TO 7 3/8" BELOW FF'):
+        assert x in a101, x
+    assert 'SLAB AT THE NOTCH' in a301 and 'treat the soil under them' in s101 
+    for x in (a101, a301, c101, g001, _set_text('X-3')):
+        assert 'R401.3' in x and '2% minimum' in x and '3/16" per f' not in x
+    for x in (a101, a301, c101, s101, g001, _set_text('X-3')):
+        assert 'paver' not in x.lower()
+    led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
+    assert '| CMU2-19 ' in led and ', CMU2-19)' in log
 
 
 # ------------------------------------------- 25 Dec 2026: structural sheets, plan review fixes

@@ -1127,10 +1127,12 @@ def site(sc):
     g = A['grade']
     sc.plate('Ground (survey parcel)', S, 'grass', parcel, (g - 2, 0, 0), (g, 0, 0),
              [gen_cmu2.offset_outline(m, 0.0)])
-    for q in gen_cmu2.paver_areas(m):              # pavers on their base, down past grade
+    for q in gen_cmu2.door_slabs(m):              # the door slabs and their thickened edges
         a, b, c = q['plane']
-        sc.plate(f'Pavers {q["name"].lower()}', S, 'paver', q['pts'], (a - 6, b, c), (a, b, c),
-                 area_sf=round(q['sf'], 1))
+        nm, t = q['name'].lower(), a - design.DOOR_SLAB_T
+        sc.plate(f'Door slab {nm}', S, 'broomed', q['pts'], (t, b, c), (a, b, c), area_sf=round(q['sf'], 1))
+        sc.plate(f'Door slab edge {nm}', S, 'broomed', q['pts'], (a - design.DOOR_SLAB_EDGE[1], b, c), (t, b, c), [q['edge']],
+                 width_in=design.DOOR_SLAB_EDGE[0])
 
 
 def build(m=None, open_deg=90.0, recess=0.25):

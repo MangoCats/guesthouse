@@ -299,47 +299,54 @@ def write_wall_section(m: Model, doc, sheet_of):
     assert not rest, rest
     rest = notes_block(pen, fitz.Rect(dr.x1 - g - 158, dr.y0 + 345, dr.x1 - g, dr.y1 - 190), [_eifs_spec()])
     assert not rest, rest
-    _pavers(sh, m, fitz.Rect(r.x0 + 84 * det.k * det.Q, dr.y1 - 166, dr.x1 - g, dr.y1 - 4 * U))
+    _door_slab(sh, m, fitz.Rect(r.x0 + 84 * det.k * det.Q, dr.y1 - 173, dr.x1 - g, dr.y1 - 2 * U))
     return sh
 
 
-def _pavers(sh, m, rect):
-    """Section along the fall of the notch's pavers, back wall to outer edge
+def _door_slab(sh, m, rect):
+    """Section along the fall of the notch's slab, back wall to outer edge
     (the entry alcove's is the same, shorter and falling N)."""
-    alc, q = gen_cmu2.paver_areas(m)
+    alc, q = gen_cmu2.door_slabs(m)
     det = gs.Det(RATIO)
     env, g = d.INSUL_T + d.EIFS_T, -d.FF_GRADE
-    L = abs(q['y1'] - q['y0'])
-    z = lambda x: d.PAVER_TOP - d.PAVER_SLOPE * x           # x from the slab edge
-    base = 5.0                                              # sand + compacted base, drawn
-    det.rect(-14, -16, L + 14, g, fill=C['soil'], stroke='none')
-    det.poly([(0, z(0) - d.PAVER_T), (L, z(L) - d.PAVER_T), (L, z(L) - d.PAVER_T - base),
-              (0, z(0) - d.PAVER_T - base)], fill='#d9cba8', sw=0.4)
-    n = int(L // 8)
-    for i in range(n + 1):
-        a, b = i * 8.0, min((i + 1) * 8.0, L)
-        if b - a > 0.5:
-            det.poly([(a, z(a)), (b, z(b)), (b, z(b) - d.PAVER_T), (a, z(a) - d.PAVER_T)],
-                     fill='#cdb48c', sw=0.6)
-    det.rect(L, z(L) - 6, L + 1.5, z(L) - 0.3, fill='#777', sw=0.5)      # edge restraint
-    det.line([(L + 1.5, g), (L + 14, g)], sw=1.8)
-    det.rect(-14, -16, 0, 0, fill=C['conc'], sw=1.0)            # slab edge, its outside part
-    det.rect(-d.WALL_T, 0, 0, 7, fill=C['cmu'], sw=0.8)
+    L, j, t = abs(q['y1'] - q['y0']), d.DOOR_SLAB_JOINT, d.DOOR_SLAB_T
+    w, dp = d.DOOR_SLAB_EDGE
+    h = dp - t                                              # the thickening, its inside face at 45 degrees
+    z = lambda x: d.DOOR_SLAB_TOP - d.DOOR_SLAB_SLOPE * x   # x from the house slab's edge
+    lo, hi = -19.5, 5
+    det.rect(-14, lo, L + 14, g, fill=C['soil'], stroke='none')
+    det.poly([(j, z(j)), (L, z(L)), (L, z(L) - dp), (L - w, z(L - w) - dp), (L - w - h, z(L - w - h) - t),
+              (j + w + h, z(j + w + h) - t), (j + w, z(j + w) - dp), (j, z(j) - dp)], fill=C['conc'], sw=1.0)
+    det.rect(0, z(0) - dp, j, z(0), fill='#222', stroke='none')          # rubber strip
+    red = '#c0392b'
+    det.line([(j + 2, z(j + 2) - 1.75), (L - 2, z(L - 2) - 1.75)], stroke=red, sw=0.9, extra='stroke-dasharray="6 2"')
+    for x in (j + 3.25, j + w - 3.0, L - w + 3.0, L - 3.25):
+        c = z(x) - dp + 3.25
+        det.poly([(x + 0.45 * math.cos(a * math.pi / 4), c + 0.45 * math.sin(a * math.pi / 4)) for a in range(8)], fill=red, stroke='none')
+    xj = abs(q['joints'][0][0][1] - q['y0'])                # sawn joint
+    det.line([(xj, z(xj)), (xj, z(xj) - 1)], stroke='#000', sw=1.6)
+    det.line([(L, g), (L + 14, g)], sw=1.8)
+    det.rect(-14, lo, 0, 0, fill=C['conc'], sw=1.0)         # the house slab's edge, its outside part
+    det.rect(-d.WALL_T, 0, 0, hi, fill=C['cmu'], sw=0.8)
     stop = FOAM_STOP - d.FF_GRADE
-    det.rect(0, stop, d.INSUL_T, 7, fill=C['foam'], sw=0.5)
-    det.rect(d.INSUL_T, stop, env, 7, fill=C['eifs'], sw=0.5)
-    det.line([(env + 1, 0), (L + 14, 0)], stroke='#0b5d3b', sw=0.5, extra='stroke-dasharray="7 3 1 3"')
-    det.text((L + 15, -0.9), 'FF', 8, weight='bold', fill='#0b5d3b')
+    det.rect(0, stop, d.INSUL_T, hi, fill=C['foam'], sw=0.5)
+    det.rect(d.INSUL_T, stop, env, hi, fill=C['eifs'], sw=0.5)
+    grn = '#0b5d3b'
+    det.line([(env + 1, 0), (L + 14, 0)], stroke=grn, sw=0.5, extra='stroke-dasharray="7 3 1 3"')
+    det.text((L + 15, -0.9), 'FF', 8, weight='bold', fill=grn)
     det.dim((10, z(10)), (10, 0), (-0.01, 0), '', at='mid')
-    det.text((12, -3), f'{-d.PAVER_TOP:g}" at the wall', 8, weight='bold', fill='#0b5d3b')
+    det.text((12, -3), f'{-d.DOOR_SLAB_TOP:g}" at the wall', 8, weight='bold', fill=grn)
     det.dim((L - 6, z(L)), (L - 6, 0), (-0.01, 0), '', at='mid')
-    det.text((L - 8, -4), f'{fmt_in(-z(L))} at the edge', 8, weight='bold', fill='#0b5d3b', anchor='end')
-    e = L - d.PAVER_PAST                                    # under the roof edge
-    det.line([(e, 7), (e, z(e))], sw=0.6, extra='stroke-dasharray="4 3"')
-    det.text((e - 1.5, 3), 'roof edge above', 8, anchor='end')
-    det.dim((e, 0), (L, 0), (0, 4), fmt_fi(d.PAVER_PAST))
+    det.text((L - 8, -4), f'{fmt_in(-z(L))} at the edge', 8, weight='bold', fill=grn, anchor='end')
+    det.dim((L + 4, z(L) - dp), (L + 4, z(L)), (-0.01, 0), '', at='mid')
+    det.text((L + 6, z(L) - dp / 2 - 1.5), f'{dp:g}"', 8, weight='bold', fill=grn)
+    det.text((L / 2, z(L / 2) - t - 4), f'{t:g}" slab, compacted sand', 8, anchor='middle')
+    det.leader((xj, z(xj) - 0.2), (xj + 4, -2.6), 'sawn joint', anchor='start')
+    e = L - d.DOOR_SLAB_PAST                                # under the roof edge
+    det.line([(e, hi), (e, z(e))], sw=0.6, extra='stroke-dasharray="4 3"')
+    det.text((e - 1.5, 2), 'roof edge above', 8, anchor='end')
+    det.dim((e, 0), (L, 0), (0, 3), fmt_fi(d.DOOR_SLAB_PAST))
     gs.place_det(sh, det, rect,
-                 'PAVERS AT THE NOTCH, LOOKING EAST (ENTRY ALCOVE SIMILAR, FALLS N)',
-                 f'1:{RATIO} on ANSI C. {fmt_in(d.PAVER_T)} pavers (assumed) on sand + compacted base, '
-                 f'1/4" per ft. Alcove edge {fmt_in(-alc["z"](alc["y1"]))} below FF.',
+                 'SLAB AT THE NOTCH, LOOKING EAST (ENTRY ALCOVE SIMILAR, FALLS N)',
+                 f'1:{RATIO} on ANSI C. Falls 1/4" per ft: 2% minimum, FBC-R R401.3 (2023). Alcove edge {fmt_in(-alc["z"](alc["y1"]))} below FF. Spec: A-101.',
                  align='top', halign='left')

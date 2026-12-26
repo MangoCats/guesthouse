@@ -533,9 +533,8 @@ def write_cover(m: Model, doc, sheet_of):
         'Fire sprinklers: not required (one- and two-family dwellings, Florida).',
         'Accessibility: FBC-Accessibility / ADA not applicable (General Note 2).']),
         ('DESIGN CRITERIA', [
-        f'Finished floor (FF): {d.FF_GRADE:g}" above the adjacent finished grade. Concrete '
-        f'pavers at D1 / D2 start {-d.PAVER_TOP:g}" below FF, sloping away 1/4" per ft '
-        '(IFP S100 note 7, 16"-24", is superseded).',
+        f'Finished floor (FF): {d.FF_GRADE:g}" above finished grade. Slabs at D1 / D2 start {-d.DOOR_SLAB_TOP:g}" below FF, '
+        'falling 1/4" per ft (2% minimum, FBC-R R401.3, 2023). IFP S100 note 7 is superseded.',
         'Risk Category II. Exposure: B or C per EOR. First-pass structure for the EOR: S-001.',
         'Wind: Vult per FBC 9th Ed. Fig. R301.2.1 / 1609.3(1) (ASCE 7-22) for the '
         'site, from the UF / FBC WindSpeed address lookup: EOR to fill in. Do not use the '

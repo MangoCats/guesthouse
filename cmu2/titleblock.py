@@ -632,6 +632,19 @@ OWNER_PLYWOOD = [
     'After the certificate of occupancy: LED strips, their power supplies, controllers and two ledges (E-102).']
 
 
+def door_slab_spec():
+    """The poured slabs at the doors (owner, Dec 26, CMU2-19), on A-101."""
+    import design as d
+    w, dp = d.DOOR_SLAB_EDGE
+    return [
+        f'{d.DOOR_SLAB_T:g}" concrete, 3,000 psi, {-d.DOOR_SLAB_TOP:g}" below FF at the back wall, falling 1/4" per ft (2% minimum, FBC-R R401.3, 2023): the '
+        'entry\'s to plan N, the notch\'s to plan S (A-301). Broom finish.',
+        f'Dashed: edge thickened to {dp:g}", {w:g}" wide at the bottom, all round. (2) #4 bars in it, 3" from the soil; welded wire in the '
+        'slab. EOR to confirm.',
+        'Own pour, not tied to the house slab: 1/2" rubber strip between (ASTM D1752), sealed on top. No foam or wood fiber.',
+        'Thin lines: joints sawn 1" deep within 12 hours. On compacted, treated soil (S-101). Keep covered until the job is done.']
+
+
 def limewash_spec():
     """The finish on the inside of the block (CMU2-12), on A-101."""
     import design
@@ -669,7 +682,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
                            label_at=label_at, op_label_at=op_label_at,
                            dims_avoid=dims_avoid)
     if not extra_notes:                               # A-101, not X-4
-        gen_cmu2.draw_pavers(v, m)
+        gen_cmu2.draw_door_slabs(v, m)
     legend = [f'{nm}: {desc}' for nm, desc in (
         ('grey', 'full block 8x8x16 (actual 7-5/8 x 7-5/8 x 15-5/8)'), ('light blue', 'half block 8x8x8'),
         ('tan', 'cast-in-place concrete'), ('pink', 'insulation 1.5"'),
@@ -693,7 +706,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
                                 f'block face, {m.outline_area(m.t) / 144:.1f} SF inside the block.'])]),
             ('NOTES', [*extra_notes, 'Plan north is sheet up, not true north.',
                        *([] if extra_notes else [            # A-101 only
-                           'Door openings and positions: A-104. Pavers: C-101, A-301.',
+                           'Door openings and positions: A-104. Entry and notch slabs: A-301.',
                            'Block: 8" module, actual 7-5/8" x 7-5/8" x 15-5/8" units '
                            'with 3/8" joints; block-jambed masonry openings are '
                            'nominal + 3/8".']),
@@ -720,6 +733,9 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
         assert not rest, rest
         rest = notes_block(pen, fitz.Rect(d.x0 + 190 * U, d.y1 - 76 * U, d.x1 - g, d.y1 - 3 * U), [
             ('INSIDE OF THE BLOCK: LIMEWASH', limewash_spec())], cols=3)
+        assert not rest, rest
+        rest = notes_block(pen, fitz.Rect(d.x0 + g, d.y0 + 8 * U, d.x1 - 190 * U, d.y0 + 72 * U), [
+            ('ENTRY AND NOTCH SLABS', door_slab_spec())], cols=3)
         assert not rest, rest
     if sh['overflow']:              # strip full: the rest along the bottom
         rest = notes_block(pen, fitz.Rect(d.x0 + 200 * U, d.y1 - 40 * U, d.x1 - g,
@@ -967,7 +983,8 @@ TERMITE = [
     'and compaction, before the vapor retarder. Soil moved or rained on later: treat it again.',
     'No stakes or chair legs through the retarder.',
     'Trench, trap pit, other box-outs: permanent plastic or metal forms, so nobody digs there later.',
-    'After final grading: a barrier down the outside of the edge; also the soil under the pavers.',
+    'Entry and notch slabs (A-101): treat the soil under them just before their pour.',
+    'After final grading: a barrier down the outside of the edge.',
     'No foam within 6" of the soil. Certificate to the building department.',
     'Or a bait system: contract signed before the pour.']
 

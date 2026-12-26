@@ -61,20 +61,27 @@ per ft. That works if these are met:
   step at each door.
 - **Now 8" (owner, 2026-12-24):** FF is 8" above finished grade on every sheet
   (`design.FF_GRADE`), with the monolithic slab. The foam still stops 6" above
-  grade; paving at the doors stays 4" below FF.
-- **Pavers (owner, 2026-12-24):** concrete pavers fill the entry alcove (66 SF)
-  and the notch (67 SF), 4" below FF at the back wall, 1/4" per ft (2.1%) away
-  from it to 1' past the roof edge (`gen_cmu2.paver_areas`).
-  - Outer edge: alcove 5 3/8" below FF, notch 6 3/8", so 2 5/8" and 1 5/8" above
-    grade. They need an edge restraint, and a small step or graded soil.
-  - EIFS stops 2" below FF, 2" above the pavers at the back wall: just met the
-    stucco rule (R703.7.2.1), no tolerance. Check the EIFS maker's minimum.
-  - Termite inspection: only 2" of slab edge shows above the pavers at the back
-    wall, not 6". R318.7 asks for 4" above patios and entries (exception 3), and for
-    masonry walls lets the paving come up to the inside floor where the soil under it
-    is treated (exception 4). S-101 has that soil treated: ask the AHJ and the termite
-    contractor to accept it.
-  - Paver size 2 3/8" is assumed; bed, base and product still open.
+  grade.
+- **Entry and notch slabs (owner, 2026-12-26, CMU2-19; concrete pavers before):** poured, 4" thick, in the entry alcove
+  (66 SF) and the notch (67 SF). 5" below FF at the back wall, falling 1/4" per ft to 1' past the roof edge: N at the
+  entry door and W1, S in the notch (`gen_cmu2.door_slabs`).
+  - **Edges** thickened to 12", 12" wide at the bottom with a 45 degree inside face, all round, also against the house. They end
+    3" above the bottom of the house's own edge, so nothing undermines it.
+  - **Outer edge:** alcove 6-3/8" below FF, notch 7-3/8", so 1-5/8" and 5/8" above grade: hold the finished grade there.
+  - **Slope (owner, 2026-12-26): the minimum R401.3 requires,** cited on the sheets. [FBC-R R401.3
+    (2023)](https://up.codes/viewer/florida/fl-residential-code-2023/chapter/4/foundations): impervious surfaces within 10 ft of the
+    foundation slope at least 2% away from the building (the sentence sits in its exception for lots without room for 6" of fall in
+    10 ft). R311.3 lets a landing slope 1/4" per ft at most. 1/4" per ft is 2.1% and meets both, with almost no room either way: form
+    and check it with a level. The Building Commission's list of changes for the 9th edition does not mention R401.3.
+  - **Step at the doors:** 5" plus the threshold, under the 7-3/4" allowed (above).
+  - **EIFS** stops 2" below FF, 3" above the slab at the back wall: more than the stucco rule's 2" (R703.7.2.1). Check the EIFS
+    maker's minimum.
+  - **Termite inspection:** 3" of the house slab's edge shows above the slabs at the back wall, not 6". R318.7 asks for 4" above
+    patios and entries (exception 3), and for masonry walls lets the paving come up to the inside floor where the soil under it is
+    treated (exception 4). S-101 has that soil treated: ask the AHJ and the termite contractor to accept it.
+  - **Own pour,** on a trip the concrete crew makes anyway (after the house slab, or with the shower floor), never tied to the house
+    slab: a 1/2" rubber strip between them, sealed on top. No foam in the soil (R318.8), and no wood fiber, which feeds termites.
+  - **Joints** sawn from the notch's inside corner and across the middle of the alcove. Bars and wire: EOR to confirm.
 - **Flood zone.** Still check the FEMA FIRM panel. If the site is in a
   mapped flood zone, BFE + 1 ft governs over the 8" (R322).
 
@@ -220,7 +227,7 @@ will be made for submission / bid. No permit sheet refers to them.
 *From: owner, 2026-12-25*
 **Applied** as a note box on S-101 (FBC-R R318). The method on the sheet is soil treatment
 by a licensed pest control firm. That is a first pick, open to change: it is the ordinary
-method, and it also covers the soil under the pavers. What the crews have to respect:
+method, and it also covers the soil under the entry and notch slabs. What the crews have to respect:
 - **Order:** dig, compact, treat, then the vapor retarder, then steel and concrete. Soil
   moved or rained on after treatment is treated again. Nothing may be driven through
   the retarder.
@@ -228,8 +235,8 @@ method, and it also covers the soil under the pavers. What the crews have to res
   digs in treated soil later.
 - **Pipes through the slab floor:** thin sleeves, 0.010" at most, clamped (R318.2). The
   "two sizes up" sleeves are for the slab edge and the footing only.
-- **After final grading:** a barrier down the outside of the edge, and the soil within 1'
-  of the wall under pavers. No foam within 6" of the soil (R318.8). Condensate and
+- **After final grading:** a barrier down the outside of the edge. The soil under the entry and notch
+  slabs is treated just before they are poured. No foam within 6" of the soil (R318.8). Condensate and
   roof water end 1' or more from the wall (R318.5).
 - **Paper:** the firm's certificate of compliance goes to the building department.
 - **A bait system instead** needs a signed contract before the pour (R318.1.7).
