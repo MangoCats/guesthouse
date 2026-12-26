@@ -38,6 +38,7 @@ The change log (what was asked and what changed, by round) is in [CHANGELOG.md](
 from the bottom edge to 6 ft above grade. It replaces 1/2" cement stucco on lath over the same foam. The
 skin is still 2" thick, so "stucco face" and "to stucco" in older notes are the same line as the EIFS face
 now. Why, the spec and what is open: [notes/envelope.md](notes/envelope.md).
+**2026-12-26, owner:** finish color to match James Alexander Limewash "Marinia", one even color, no mottled look.
 
 ### Fire department access
 Fire department access for the ADU is the same as for the primary residence:

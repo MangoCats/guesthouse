@@ -40,6 +40,12 @@ glass mesh in it, and an acrylic finish. It replaces 1/2" one-coat cement stucco
 - Entry and notch beams: foam on the outside face; base coat, mesh and finish straight on the concrete on the
   soffit and back.
 - Medium sand texture and a light color hide patches best.
+- **Color (owner, 2026-12-26):** finish color to match James Alexander Limewash "Marinia" (LWG028,
+  [maker's page](https://jamesalexanderpaint.com/products/limewash-wall-paint-marinia-blue-green)), a pale gray-green. Color only:
+  one even tint mixed into the acrylic finish, not a mottled limewash look (`EIFS_COLOR`). Matched to the maker's
+  hand-painted card, dry, not to a screen. No limewash over the EIFS: it needs a porous mineral surface.
+  About 55% light reflectance, estimated from product photos; the EIFS maker confirms the real figure and that
+  its system allows it. Owner OKs a 2 x 2 ft sample in the real texture, seen in sun and shade, before it is ordered.
 - Lights, hose reels, shower clamps and outdoor unit brackets anchor into the block, never the finish.
 
 **Thickness:** drawn 2" in all, as before. The 1/2" outside the foam is an allowance: glue bed, leveling on

@@ -34,6 +34,7 @@ where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 5
 
 **Before the EIFS is ordered:** the system by name, with its Florida approval over concrete block at this
 house's wind pressures, both meshes, and a barrier rated for air as well as water (CMU2-12) in it ([notes/envelope.md](notes/envelope.md)).
+Its color matched to James Alexander Limewash "Marinia", and a 2 x 2 ft sample OK'd by you (A-301).
 
 **Before the block is ordered and laid:** the mason knows it stays in view inside (clean units, tooled joints), and you have OK'd
 the limewash color on a few loose blocks of the same kind (CMU2-12, A-101).

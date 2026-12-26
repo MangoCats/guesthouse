@@ -4308,7 +4308,8 @@ def test_cmu2_6_eifs():
     a301 = fitz.open()
     gen_section.write_wall_section(m, a301, '14 OF 26')
     t = flat(a301)
-    for s in ('ULTRA-HIGH IMPACT', '6\'-0" above grade', 'HEAVY MESH', 'liquid AIR and water barrier'):
+    for s in ('ULTRA-HIGH IMPACT', '6\'-0" above grade', 'HEAVY MESH', 'liquid AIR and water barrier',
+              'Finish color to match James Alexander Limewash "Marinia" (LWG028)', 'Owner OKs a 2 x 2 ft sample'):
         assert s in t, s
     a601 = fitz.open()
     gen_sheets.write_schedule(m, a601, '1 OF 1')

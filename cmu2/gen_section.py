@@ -209,6 +209,10 @@ def write_wall_section(m: Model, doc, sheet_of):
         ('ELEVATION', [
             'Outside of the B wall at the same levels, peeled back to show the '
             'layers: EIFS coats, foam, then block and tie beam.']),
+        ('EIFS COLOR', [
+            f'Finish color to match {d.EIFS_COLOR["name"]} "{d.EIFS_COLOR["color"]}" ({d.EIFS_COLOR["sku"]}), '
+            'from its hand-painted card. One even color, mixed into the finish. '
+            'Owner OKs a 2 x 2 ft sample first.']),
         ('GRADE', [
             f'FF {d.FF_GRADE:g}" above finished grade. Bottom of the slab edge '
             f'{d.EDGE_D - d.FF_GRADE:g}" below grade, on firm clean sand (S-101).']),

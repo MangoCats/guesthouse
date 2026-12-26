@@ -61,6 +61,8 @@ PAVER_T = 2.375         # standard 60 mm paver (assumed; product by owner)
 INSUL_T = 1.5           # its foam: standard EPS board, R-5.7 (R-4 asked outside a block wall)
 EIFS_T = 0.5            # allowance for glue bed, leveling, base coat, both meshes and finish
 EIFS_HI = 72.0          # ultra-high-impact mesh from the bottom edge up to here, above grade
+# Its color, mixed into the finish coat, matched to a limewash the owner likes (owner, 2026-12-26)
+EIFS_COLOR = dict(name='James Alexander Limewash', color='Marinia', sku='LWG028')      # A-301
 # Interior finishes: limewash straight on the bare block and CIP walls, no skim
 # coat (owner, 2026-12-26, CMU2-12; it was a 1/4" cement skim coat, painted);
 # nominal 1/2" plywood both faces of every stud partition.
