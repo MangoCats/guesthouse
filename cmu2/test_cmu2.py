@@ -4311,6 +4311,9 @@ def test_cmu2_6_eifs():
     for s in ('ULTRA-HIGH IMPACT', '6\'-0" above grade', 'HEAVY MESH', 'liquid AIR and water barrier',
               'Finish color to match James Alexander Limewash "Marinia" (LWG028)', 'Owner OKs a 2 x 2 ft sample'):
         assert s in t, s
+    import gen_blend
+    srgb = [round(255 * (1.055 * c ** (1 / 2.4) - 0.055)) for c in gen_blend.MATERIALS['eifs'][0]]
+    assert srgb == [0xC1, 0xC8, 0xC0]                                    # Marinia, in the Blender model too
     a601 = fitz.open()
     gen_sheets.write_schedule(m, a601, '1 OF 1')
     assert 'casing bead' not in flat(a601) and 'bonded to the base coat' in flat(a601)
