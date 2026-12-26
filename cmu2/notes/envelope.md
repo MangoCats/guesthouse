@@ -15,6 +15,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - Elevation window types (A-201 to A-205, then A-200 to A-204)
 - X-3: south elevation of the notch, future screen wall (reference)
 - 2026-12-26: bare Galvalume roof (CMU2-16)
+- 2026-12-26: eaves, metal fascia and painted soffit
 
 ## 2026-12-25: EIFS instead of cement stucco (CMU2-6)
 **Owner's choice:** EIFS on 1-1/2" standard EPS, ultra-high-impact mesh on the bottom 6 ft. EIFS
@@ -282,3 +283,17 @@ warranties of [Berridge](https://www.berridge.com/wp-content/uploads/2023/06/45Y
 [Englert, painted](https://www.englertinc.com/sites/default/files/SAMPLE%20REV%207_%20Englert%20U%20S%20%20Roof%20Warranty.pdf),
 [AZ50 and AZ55](https://sheffieldmetals.com/learning-center/metal-roof-warranty-types/),
 [white paint, aged SRI](https://www.metlspan.com/wp-content/uploads/2022/11/Cool-Roof-Data-v4.4-Metl-Span-002.pdf).
+
+## 2026-12-26: eaves, metal fascia and painted soffit
+*From: owner, 2026-12-26*
+The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, but no finish for either. Now on A-103, "EAVES"
+(`eaves_spec`); labels on A-301 (key 13), S-502 (detail 1) and S-201.
+
+- **Edge:** fascia of the roof's bare Galvalume over the whole face of the 2x10, its top lapped under the drip edge, its bottom turned
+  under, a little lower than the soffit so water drips off it. No wood is left to paint. If the 2x10 is treated, the barrier in
+  the ROOF METAL note goes behind the fascia.
+- **Soffit:** 5/16" fiber cement, factory primed, under the overhangs, the entry recess and the notch. Cut edges primed, joints and
+  the line at the EIFS sealed, stainless or hot-dip galvanized fasteners, 2 coats of exterior acrylic.
+- **Who:** the contractor, all of it, before the final inspection. A-101 gave the owner the finish on "all wood"; it now says inside wood.
+- **Open:** the soffit color (owner; my suggestion is the EIFS color or a plain off-white), and the board and its fastening by name,
+  with a Florida approval at the EOR's pressures.

@@ -3320,7 +3320,7 @@ def test_cmu2_16_bare_galvalume_roof():
     q = design.ROOF_METAL
     assert q['name'] == 'bare Galvalume' and 'A792' in q['spec'] and 'AZ55' in q['spec'] and 'no paint' in q['finish']
     a103 = _set_text('A-103')
-    for s in ('ROOF METAL', 'BARE GALVALUME steel (ASTM A792, AZ55), clear acrylic coat, no paint', 'drip edge and trim alike',
+    for s in ('ROOF METAL', 'BARE GALVALUME steel (ASTM A792, AZ55), clear acrylic coat, no paint', 'drip edge, fascia and trim alike',
               'No copper or lead on it', 'treated wood', 'EIFS base coat off', "maker's warranty in writing",
               'Nearest brackish water: Julington Creek, 1.4 miles S', 'SOLAR PANELS LATER',
               'Clamps on the seams only, no holes in the roof', "its maker's OK in writing", 'No bare copper wire on or over the metal', 'S-001 question 16'):
@@ -3332,6 +3332,22 @@ def test_cmu2_16_bare_galvalume_roof():
     row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-16 '))
     assert '| Swap |' in row and 'A-103' in row and ', CMU2-16)' in log and '(CMU2-16)' in env and '(CMU2-16)' in code
     assert sum(design.ENERGY['credits'].values()) >= design.ENERGY['need']       # without the reflective roof's credits
+
+
+def test_eaves_finished_and_weather_protected():
+    """Owner, Dec 26: the eaves are specified finished: metal fascia over the 2x10, painted fiber cement soffit, all by the
+    contractor (A-103).  S-201, A-301, S-502 and A-101 point there; the owner's wood finish is indoors only."""
+    a103, a101, s201, a301, s502 = (_set_text(k) for k in ('A-103', 'A-101', 'S-201', 'A-301', 'S-502'))
+    for s in ('EAVES', 'All by the contractor, finished before the final inspection', 'No bare wood left in view',
+              "fascia of the roof's metal over the whole face of the 2x10", 'lapped under the drip edge', 'bottom turned under',
+              'SOFFIT, entry and notch too: 5/16" fiber cement, factory primed', 'Florida approved', 'Prime cut edges',
+              'the line at the EIFS', '2 coats of exterior acrylic', 'Color: by the owner'):
+        assert s in a103, s
+    assert "all other paint, the eaves' too (A-103)" in a101 and 'finish on all inside wood' in a101
+    assert 'Soffits: closed, painted (A-103)' in s201 and 'metal fascia over it (A-103)' in s201
+    assert '13: Eave: metal fascia over the 2x10, painted soffit: A-103' in a301 and 'METAL FASCIA' in a301
+    assert 'metal fascia (A-103)' in s502 and 'painted' in s502
+    assert design.SOFFIT_T < design.RAFTER_SEAT            # the fascia's turned-under edge hangs below the soffit
 
 
 def test_cmu2_17_closet_openings_without_doors():

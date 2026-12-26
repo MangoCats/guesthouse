@@ -108,7 +108,10 @@ def _cut(det, m, f, X, room_x):
     ya = y0 + q * n_eave
     det.poly([(X(ya), zt(ya) + z), (X(yb), zt(yb) + z), (X(yb), zt(yb) + z + d.ROOF_SEAM),
               (X(ya), zt(ya) + z + d.ROOF_SEAM)], fill=C['metal'], sw=0.6)
-    det.line([(X(ya), zt(ya)), (X(ya), zt(ya) + z + d.ROOF_SEAM)], sw=1.6)
+    det.line([(X(ya), zt(ya)), (X(ya), zt(ya) + z + d.ROOF_SEAM)], sw=1.6)       # metal fascia
+    a, b = ya + q, y0 - q * (d.INSUL_T + d.EIFS_T)             # soffit board, fascia to EIFS
+    c_ = d.RAFTER_SEAT - d.SOFFIT_T / 2
+    det.line([(X(a), zt(a) + c_), (X(b), zt(b) + c_)], stroke='#777', sw=1.2)
     # uplift anchor, shown as a line only
     yc = y0 + q * c
     det.line([(X(yc), zt(yc) + z), (X(yc), zt(yc) - 7)], stroke='#7d3cb5', sw=1.6,
@@ -158,7 +161,7 @@ def _strip(det, m, f, x0, w):
     det.text(((xb + x1) / 2, 67), 'BLOCK', 8, anchor='middle', weight='bold')
     det.text(((xb + x1) / 2, (f['cmu'] + soffit) / 2 - 1), 'TIE BEAM', 8, anchor='middle',
              weight='bold')
-    det.text(((x0 + x1) / 2, eave + 4.5), 'ROOF EDGE', 8, anchor='middle', weight='bold', fill='#fff')
+    det.text(((x0 + x1) / 2, eave + 4.5), 'METAL FASCIA', 8, anchor='middle', weight='bold', fill='#fff')
     det.text(((x0 + x1) / 2, -4.9), 'SLAB EDGE', 8, anchor='middle', weight='bold')
     det.text(((x0 + x1) / 2, -16), 'below grade', 8, anchor='middle')
 
@@ -177,7 +180,8 @@ def _keys(m):
         'Cement finish on the bare slab edge: keep it visible for termite inspection',
         f'{gs.SLAB_T:g}" slab, polished, one pour with the edge',
         f'Thickened edge {d.EDGE_W:g}" x {d.EDGE_D:g}", dowels at the grouted cells; steel S-501 (EOR)',
-        '10 mil vapor retarder on compacted clean sand']
+        '10 mil vapor retarder on compacted clean sand',
+        'Eave: metal fascia over the 2x10, painted soffit: A-103']
 
 
 def _eifs_spec():
@@ -243,10 +247,12 @@ def write_wall_section(m: Model, doc, sheet_of):
          (Pb(-0.3, -5), Pb(-13, -3)),
          (Pb(30, -2), Pb(30, 8)),
          (Pb(12, -13), Pb(24, -13)),
-         (Pb(36, -4.4), Pb(36, -13))]
+         (Pb(36, -4.4), Pb(36, -13)),
+         ((xeb, zb(b['eave']) + 5), (xeb - 8, zb(b['eave']) + 5))]
     # the low wall repeats the numbers that differ or help there
     ks = [(3, Ps(m.t - 1.5, s['cmu'] + 5), Ps(17, s['cmu'] - 5)), (4, Ps(m.t - 2.5, 52), Ps(17, 52)),
-          (5, Ps(-1.2, 52), Ps(-10, 52)), (10, Ps(12, -13), Ps(24, -13))]
+          (5, Ps(-1.2, 52), Ps(-10, 52)), (10, Ps(12, -13), Ps(24, -13)),
+          (12, (xes, zs(s['eave']) + 5), (xes + 5.5, zs(s['eave']) + 5))]
     for i, p, q in [(i, *pq) for i, pq in enumerate(k)] + ks:
         det.line([p, q], stroke='#333', sw=0.6)
         r = 2.0
@@ -284,7 +290,7 @@ def write_wall_section(m: Model, doc, sheet_of):
                      'WALL SECTION, LOOKING EAST', f'1:{RATIO} on ANSI C (3/4" = 1\'-0")',
                      align='top', halign='left')
     kx = r.x0 + (XB + ROOM + gap + 12) * det.k * det.Q
-    rest = notes_block(pen, fitz.Rect(kx, dr.y0 + g, dr.x1 - g, dr.y0 + 318),
+    rest = notes_block(pen, fitz.Rect(kx, dr.y0 + g, dr.x1 - g, dr.y0 + 336),
                        [('KEY', [f'{i + 1}: {t}' for i, t in enumerate(_keys(m))])])
     assert not rest, rest
     rest = notes_block(pen, fitz.Rect(dr.x1 - g - 158, dr.y0 + 345, dr.x1 - g, dr.y1 - 190), [_eifs_spec()])

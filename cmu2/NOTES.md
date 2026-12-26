@@ -125,9 +125,13 @@ plywood and a 5/8" gypsum ceiling, instead of insulated roof panels.
 **2026-12-26, owner:** the standing seam roof, its drip edge and trim are bare Galvalume with a clear acrylic coat, no paint
 (A-103). What it must not touch, the warranty question and the energy credits: notes/envelope.md.
 
+### Eaves: metal fascia, painted soffit
+**2026-12-26, owner:** Galvalume fascia over the whole face of the 2x10 at the roof edge; fiber cement soffit, primed and
+painted; all by the contractor (A-103). Soffit color open. Why: notes/envelope.md.
+
 ### Inside plywood and wood finish: by the owner (CMU2-8)
 **2026-12-25, owner:** the owner supplies and puts up the 1/2" plywood on the inside stud walls and does the
-finish on all wood. The contractor keeps the shower walls, the water heater panel, the coves and soffits, the
+finish on all inside wood. The contractor keeps the shower walls, the water heater panel, the coves and soffits, the
 trim and the paint on everything that is not wood. A-101 says so; the order of work and the
 certificate of occupancy: notes/interiors.md.
 

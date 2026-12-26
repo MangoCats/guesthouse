@@ -622,11 +622,11 @@ def write_clearance_sheet(m, doc, sheet_of='Reference'):
 # the owner's part of the inside work (CMU2-8), on A-101
 OWNER_PLYWOOD = [
     'Supplies and puts up the 1/2" plywood on the inside stud walls and over the raw edges of the two closet openings '
-    '(A-104). Supplies and applies the finish on all wood: plywood, coves, doors, trim.',
+    '(A-104). Supplies and applies the finish on all inside wood: plywood, coves, doors, trim.',
     'Starts after the rough framing, electrical, plumbing and mechanical inspections pass. Done before '
     'the doors, trim, sinks, toilets and device covers go on.',
     'The contractor sets boxes, pipes and door jambs for it, and still does the shower walls, water '
-    'heater panel, coves and soffits, trim, ceiling, limewash on the block, and all other paint.',
+    'heater panel, coves and soffits, trim, ceiling, limewash on the block, and all other paint, the eaves\' too (A-103).',
     'The plywood holds up the tops of the walls that do not carry the roof (S-502, detail 7): put it up '
     'before the final inspection. EOR: which walls need it, and the nailing.',
     'After the certificate of occupancy: LED strips, their power supplies, controllers and two ledges (E-102).']
@@ -1230,7 +1230,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
         f'Bottom to top: {d.ROOF_LAYERS[0][0].split()[0]} {fmt_in(d.ROOF_LAYERS[0][1])}; 2x10 rafters '
         f'{d.RAFTER_OC:g}" apart; 19/32" plywood, nailed as the diaphragm; underlayment; standing-seam metal (A-103).',
         f'Insulation R-{d.ROOF_R}: {gs.fin(d.ROOF_FOAM)} open-cell spray foam on the underside of the plywood, '
-        'every bay, to the blocks over the walls. No roof vents. Soffits: 5/16" fiber cement, closed.']
+        'every bay, to the blocks over the walls. No roof vents. Soffits: closed, painted (A-103).']
     stock = {}                                    # boards to buy, by length: 2 ft steps, 1" to trim
     for q in rafters:
         for L in (q['n_len'], q['s_len']):
@@ -1251,7 +1251,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
             ('RAFTERS', [
                 f'Southern Pine No. 2. Longest clear spans: {fmt_fi(nmax[4])} N of the bearing line, '
                 f'{fmt_fi(smax[4])} S of it (span table: 18\'-9", wind not counted).',
-                f'Lookouts, 2x10 at 24", past the first and last rafter. 2x10 along the roof edge.']),
+                f'Lookouts, 2x10 at 24", past the first and last rafter. 2x10 along the roof edge, metal fascia over it (A-103).']),
             ('BEARING + BEAM', [
                 f'N, E and S block walls + tie beam (E: rafters {on_e[0]} to {on_e[-1]}); the 2x6 bearing '
                 'line (S-101).',
@@ -1304,17 +1304,31 @@ def roof_metal_spec():
     import design
     q = design.ROOF_METAL
     return [
-        f'{q["name"].upper()} steel ({q["spec"]}), {q["finish"]}: panels, drip edge and trim alike.',
+        f'{q["name"].upper()} steel ({q["spec"]}), {q["finish"]}: panels, drip edge, fascia and trim alike.',
         'Panel, gauge and clips: by the panel\'s Florida approval, for this deck, 2:12 and the EOR\'s pressures.',
         'No copper or lead on it or draining onto it. A barrier between it and treated wood. Keep wet '
         'mortar and EIFS base coat off; rinse spills.',
         f'Before ordering: the maker\'s warranty in writing for this address. Nearest brackish water: {q["brackish"]}.']
 
 
+def eaves_spec():
+    """The finished, weather-protected roof edge and soffit, all round (A-103; owner, 2026-12-26)."""
+    import design
+    import gen_sheets as gs
+    return [
+        'All by the contractor, finished before the final inspection. No bare wood left in view.',
+        'EDGE: fascia of the roof\'s metal over the whole face of the 2x10, its top lapped under the drip edge, its '
+        'bottom turned under.',
+        f'SOFFIT, entry and notch too: {gs.fin(design.SOFFIT_T)} fiber cement, factory primed, Florida approved for the '
+        'EOR\'s pressures. Stainless or hot-dip galvanized fasteners. Prime cut edges; seal the joints and the line '
+        'at the EIFS.',
+        'PAINT: 2 coats of exterior acrylic. Color: by the owner.']
+
+
 # solar panels are not drawn; what the roof must allow for them (A-103, notes/envelope.md)
 SOLAR_LATER = ('Clamps on the seams only, no holes in the roof: aluminum, with stainless setscrews. No bare copper wire on or '
-               'over the metal. No cutting or drilling over it.',
-               'Before ordering the roof: its maker\'s OK in writing. Loads: S-001 question 16.')
+               'over the metal. No cutting or drilling over it. '
+               'Before ordering the roof: its maker\'s OK in writing. Loads: S-001 question 16.',)
 
 
 def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
@@ -1349,7 +1363,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
         notes=[
             ('ROOF', [f'{d.ROOF_SLOPE * 12:g}:12 monoslope, down to plan south; '
                       f'{A:.1f} SF plan, {A * f:.1f} SF on the slope.',
-                      f'Rafter roof, {fmt_in(d.ROOF_T)} thick (S-201); standing-seam metal '
+                      f'Rafter roof, {fmt_in(d.ROOF_T)} thick; layers, spans, energy code, R-39 option: S-201. Standing-seam metal '
                       f'(~{d.ROOF_SEAM:g}" seams, drawn @ {gen_roof.SEAM_OC:g}" o.c.).',
                       f'Overhang {d.ROOF_OVERHANG:g}" past the EIFS face; S edge '
                       'runs over to the BD eave line (roofs the notch); sharp eave '
@@ -1375,12 +1389,12 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
     kk = gen_roof.K * k
     scale_bar(pen, x, y, kk, 10)
-    rest = notes_block(pen, fitz.Rect(dr.x1 - 160 * U, dr.y0 + 72 * U, dr.x1 - 24 * U,
-                                      dr.y0 + 262 * U),
-                       [('ROOF FRAMING', [f'2x10 rafters, R-{d.ROOF_R} foam, plywood; layers, spans, the energy '
-                                          'code and the R-39 option: S-201.']),
-                        ('SOLAR PANELS LATER', list(SOLAR_LATER))])
-    assert not rest, rest
+    for r, sec in ((fitz.Rect(dr.x1 - 274 * U, dr.y0 + 3 * U, dr.x1 - 4 * U, dr.y0 + 71 * U),
+                    ('SOLAR PANELS LATER', list(SOLAR_LATER))),               # over the N edge's extension line
+                   (fitz.Rect(dr.x1 - 160 * U, dr.y0 + 72 * U, dr.x1 - 18 * U, dr.y0 + 262 * U),
+                    ('EAVES', eaves_spec()))):
+        rest = notes_block(pen, r, [sec])
+        assert not rest, rest
     rest = notes_block(pen, fitz.Rect(dr.x0 + 190 * U, dr.y1 - 72 * U, dr.x1 - 6 * U, dr.y1 - 3 * U),
                        [('ROOF METAL', roof_metal_spec())])                  # the band under the plan
     assert not rest, rest

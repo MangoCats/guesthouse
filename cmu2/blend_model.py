@@ -630,8 +630,8 @@ def roof(sc):
     # ceiling and foam in one piece: on site they stop at the bearing wall and the rafters
     sc.plate('Roof gypsum ceiling', R, 'gypsum', room, pl(0), pl(g), thickness_in=g)
     sc.plate('Roof foam', R, 'eps', room, pl(z - design.ROOF_FOAM), pl(z), thickness_in=design.ROOF_FOAM)
-    sc.plate('Roof soffit', R, 'white', ring, pl(g - 0.3125), pl(g), [gen_cmu2.offset_outline(m, -ENV)],
-             thickness_in=0.3125)
+    sc.plate('Roof soffit', R, 'white', ring, pl(g - design.SOFFIT_T), pl(g), [gen_cmu2.offset_outline(m, -ENV)],
+             thickness_in=design.SOFFIT_T)
     w = design.RAFTER_W / 2
     lift = lambda dz: lambda p: m.tie_top(p) + dz
     wood = Mesh()

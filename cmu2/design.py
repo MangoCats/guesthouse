@@ -140,6 +140,7 @@ ROOF_SEAM = 1.5         # standing-seam metal on top (seam height, assumed)
 # its metal (owner, 2026-12-26, CMU2-16): bare, no paint.  AZ55 is the coating sold for bare use (painted: AZ50)
 ROOF_METAL = dict(name='bare Galvalume', spec='ASTM A792, AZ55', finish='clear acrylic coat, no paint',
                   brackish='Julington Creek, 1.4 miles S')      # A-103; the nearest: notes/envelope.md
+SOFFIT_T = 0.3125       # fiber cement under every overhang, the entry recess and the notch, painted
 WALL_GAP, HEAD_PLATE = 0.75, 1.5   # inside walls that do not carry the roof: slip gap between the
                         # head plate on the roof framing and the wall's own top plates (S-502/7)
 ROOF_OVERHANG = 12.0    # past the EIFS face, everywhere except:

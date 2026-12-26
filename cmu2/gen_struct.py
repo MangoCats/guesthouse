@@ -1283,6 +1283,13 @@ def det_rafter_wall(m):
     det.line([(eave, z(eave) + g - 0.2), (-b, z(-b) + g - 0.2)], stroke='#444', sw=2.0)
     det.poly([(eave, z(eave) + T), (24, z(24) + T), (24, z(24) + T + 1.5), (eave, z(eave) + T + 1.5)],
              fill=C_METAL, sw=0.6)
+    ze, f = z(eave), 0.35                                    # metal fascia, drawn thick, turned under the 2x10
+    det.poly([(eave - f, ze - 0.15), (eave + 1.0, ze - 0.15), (eave + 1.0, ze + 0.1), (eave, ze + 0.1),
+              (eave, ze + T + 1.5), (eave - f, ze + T + 1.5)], fill=C_METAL, sw=0.6)
+    det.leader((eave - f / 2, ze + 7.5), (-11.5, ze + T + 5.0), 'metal fascia (A-103)')
+    det.leader((-8.0, z(-8.0) + g - 0.2), (-12.5, -5.5), 'painted')
+    for k, w_ in enumerate(('soffit', '(A-103)')):
+        det.text((-12.3, -8.8 - 2.7 * k), w_, 8, fill='#333')
     c = t / 2
     det.poly([(1.6, -dep + 1.6), (t - 1.6, -dep + 1.6), (t - 1.6, z(t) - 3.1), (1.6, z(1.6) - 3.1)], stroke=C_BAR, sw=1.2)
     for x in (2.3, t - 2.3):
