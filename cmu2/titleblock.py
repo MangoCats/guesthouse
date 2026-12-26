@@ -986,7 +986,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     g = 6 * U
     ny = ty + max(h1, h2)
     pr = _place_plan_centred(sh, v, PLAN_K / gen_cmu2.S,
-                             rect=fitz.Rect(d.x0 + g, ny + 3 * U, d.x0 + g + 11.7 * 72, ny + 3 * U + 10.1 * 72))
+                             rect=fitz.Rect(d.x0 + g, ny + 1.5 * U, d.x0 + g + 11.7 * 72, ny + 1.5 * U + 10.0 * 72))
     pen.text((d.x1 - 372 * U, d.y0 + 18 * U), 'TERMITE TREATMENT (FBC-R R318)', 9, 'tbb')
     rest = notes_block(pen, fitz.Rect(d.x1 - 372 * U, d.y0 + 21 * U, d.x1 - 6 * U, ny + 2 * U),
                        [(None, TERMITE)], cols=3, gap=9.0)

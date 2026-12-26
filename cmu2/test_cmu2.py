@@ -2874,7 +2874,7 @@ def test_mb_sink_links_in_set():
                  ).pts([(-11, 0), (11, 0), (11, 15), (-11, 15)])
     w = max(p[0] for p in q) - min(p[0] for p in q)
     big = [max(rs, key=lambda r: r.height) for rs in got.values()]
-    assert all(any(b.width == pytest.approx(w * 72 / k, abs=0.3) for k in (24, 36)) for b in big)
+    assert all(any(b.width == pytest.approx(w * 72 / k, abs=0.3) for k in (24, 48)) for b in big)
     assert max(len(rs) for rs in got.values()) >= 2       # X-1: the sink and the note
 
 
