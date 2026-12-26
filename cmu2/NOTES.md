@@ -127,7 +127,7 @@ plywood and a 5/8" gypsum ceiling, instead of insulated roof panels.
 
 ### Eaves: metal fascia, painted soffit
 **2026-12-26, owner:** Galvalume fascia over the whole face of the 2x10 at the roof edge; fiber cement soffit, primed and
-painted; all by the contractor (A-103). Soffit color open. Why: notes/envelope.md.
+painted to match the EIFS ("Marinia"), or left bare if its maker rates it in writing for no paint and mold; all by the contractor (A-103). Why: notes/envelope.md.
 
 ### Inside plywood and wood finish: by the owner (CMU2-8)
 **2026-12-25, owner:** the owner supplies and puts up the 1/2" plywood on the inside stud walls and does the

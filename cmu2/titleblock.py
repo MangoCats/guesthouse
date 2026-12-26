@@ -1312,17 +1312,24 @@ def roof_metal_spec():
 
 
 def eaves_spec():
-    """The finished, weather-protected roof edge and soffit, all round (A-103; owner, 2026-12-26)."""
+    """The finished, weather-protected roof edge, all round (A-103; owner, 2026-12-26)."""
+    return [
+        'Edge and soffits: all by the contractor, finished before the final inspection. No bare wood left in view.',
+        'EDGE: fascia of the roof\'s metal over the whole face of the 2x10, its top lapped under the drip edge, its '
+        'bottom turned under.']
+
+
+def soffit_spec():
+    """The soffit and its paint, or none (A-103; owner, 2026-12-26)."""
     import design
     import gen_sheets as gs
     return [
-        'All by the contractor, finished before the final inspection. No bare wood left in view.',
-        'EDGE: fascia of the roof\'s metal over the whole face of the 2x10, its top lapped under the drip edge, its '
-        'bottom turned under.',
-        f'SOFFIT, entry and notch too: {gs.fin(design.SOFFIT_T)} fiber cement, factory primed, Florida approved for the '
+        f'Overhangs, entry and notch: {gs.fin(design.SOFFIT_T)} fiber cement, factory primed, Florida approved for the '
         'EOR\'s pressures. Stainless or hot-dip galvanized fasteners. Prime cut edges; seal the joints and the line '
         'at the EIFS.',
-        'PAINT: 2 coats of exterior acrylic. Color: by the owner.']
+        f'PAINT: 2 coats of exterior acrylic, to match the EIFS color, "{design.EIFS_COLOR["color"]}" (A-301).',
+        'OR NO PAINT: only a board whose maker states in writing that it needs none outdoors and resists mold '
+        'unpainted. Primed board does not count. Owner OKs a sample.']
 
 
 # solar panels are not drawn; what the roof must allow for them (A-103, notes/envelope.md)
@@ -1341,9 +1348,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     import gen_roof
     from cmu2_model import fmt_fi, fmt_in
     from gen_cmu2 import roof_outline
-    from gen_elev import roof_extremes
     ring = roof_outline(m)
-    hi, lo = roof_extremes(m)
     ref = m.geo[d.STAKE_REF]['p']
     rows, eaves = [], []
     for rid, p, desc in gen_roof.corners(m):
@@ -1367,15 +1372,14 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
                       f'(~{d.ROOF_SEAM:g}" seams, drawn @ {gen_roof.SEAM_OC:g}" o.c.).',
                       f'Overhang {d.ROOF_OVERHANG:g}" past the EIFS face; S edge '
                       'runs over to the BD eave line (roofs the notch); sharp eave '
-                      'corners.',
-                      f'High: {hi[2]}. Low: {lo[2]}.']),
-            ('CORNERS', [f'dx, dy from {d.STAKE_REF}; ROOF: top of roof (seam) '
-                         'from FF.',
+                      'corners.']),
+            ('CORNERS', [f'dx, dy from {d.STAKE_REF}; ROOF: top of seam, from FF.',
                          ('table', ('', 'dx', 'dy', 'ROOF'), rows),
                          'Eaves meeting at each corner: ' + ', '.join(eaves) + '.']),
             ('LEGEND', ['Heavy black: roof edge; dashed grey: EIFS face below; '
                         'green: dimensions. Plan north is sheet up. Use the scale bar '
-                        '(prints on 11x17 at 64.7%).'])])
+                        '(prints on 11x17 at 64.7%).']),
+            ('SOLAR PANELS LATER', list(SOLAR_LATER))])
     page, pen = sh['page'], sh['pen']
     dr = sh['draw']
     g = 6 * U
@@ -1390,9 +1394,9 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     kk = gen_roof.K * k
     scale_bar(pen, x, y, kk, 10)
     for r, sec in ((fitz.Rect(dr.x1 - 274 * U, dr.y0 + 3 * U, dr.x1 - 4 * U, dr.y0 + 71 * U),
-                    ('SOLAR PANELS LATER', list(SOLAR_LATER))),               # over the N edge's extension line
+                    ('EAVES', eaves_spec())),               # over the N edge's extension line
                    (fitz.Rect(dr.x1 - 160 * U, dr.y0 + 72 * U, dr.x1 - 18 * U, dr.y0 + 262 * U),
-                    ('EAVES', eaves_spec()))):
+                    ('SOFFITS', soffit_spec()))):
         rest = notes_block(pen, r, [sec])
         assert not rest, rest
     rest = notes_block(pen, fitz.Rect(dr.x0 + 190 * U, dr.y1 - 72 * U, dr.x1 - 6 * U, dr.y1 - 3 * U),

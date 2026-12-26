@@ -3338,10 +3338,11 @@ def test_eaves_finished_and_weather_protected():
     """Owner, Dec 26: the eaves are specified finished: metal fascia over the 2x10, painted fiber cement soffit, all by the
     contractor (A-103).  S-201, A-301, S-502 and A-101 point there; the owner's wood finish is indoors only."""
     a103, a101, s201, a301, s502 = (_set_text(k) for k in ('A-103', 'A-101', 'S-201', 'A-301', 'S-502'))
-    for s in ('EAVES', 'All by the contractor, finished before the final inspection', 'No bare wood left in view',
+    for s in ('EAVES', 'Edge and soffits: all by the contractor, finished before the final inspection', 'No bare wood left in view',
               "fascia of the roof's metal over the whole face of the 2x10", 'lapped under the drip edge', 'bottom turned under',
-              'SOFFIT, entry and notch too: 5/16" fiber cement, factory primed', 'Florida approved', 'Prime cut edges',
-              'the line at the EIFS', '2 coats of exterior acrylic', 'Color: by the owner'):
+              'SOFFITS', 'Overhangs, entry and notch: 5/16" fiber cement, factory primed', 'Florida approved', 'Prime cut edges',
+              'the line at the EIFS', '2 coats of exterior acrylic, to match the EIFS color, "Marinia" (A-301)',
+              'OR NO PAINT: only a board whose maker states in writing', 'resists mold unpainted', 'Primed board does not count'):
         assert s in a103, s
     assert "all other paint, the eaves' too (A-103)" in a101 and 'finish on all inside wood' in a101
     assert 'Soffits: closed, painted (A-103)' in s201 and 'metal fascia over it (A-103)' in s201

@@ -295,5 +295,13 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
 - **Soffit:** 5/16" fiber cement, factory primed, under the overhangs, the entry recess and the notch. Cut edges primed, joints and
   the line at the EIFS sealed, stainless or hot-dip galvanized fasteners, 2 coats of exterior acrylic.
 - **Who:** the contractor, all of it, before the final inspection. A-101 gave the owner the finish on "all wood"; it now says inside wood.
-- **Open:** the soffit color (owner; my suggestion is the EIFS color or a plain off-white), and the board and its fastening by name,
-  with a Florida approval at the EOR's pressures.
+- **Color (owner, 2026-12-26):** painted to match the EIFS, "Marinia" (`EIFS_COLOR`), **or** bare, if the board is rated as needing no
+  paint and resists mold well enough without it. A-103 asks for that in writing from the maker, and for a sample.
+  - Primed board does not qualify: [HardieSoffit, primed](https://lowes.com/pd/James-Hardie-8-in-x-96-in-Primed-HZ10-Primed-Fiber-Cement-Vented-Soffit/5014508453)
+    has to be painted within 180 days.
+  - Factory-finished soffits exist ([Hardie, Arctic White](https://www.lowes.com/pd/-/5013236221)), with a
+    [15-year finish warranty](https://www.jameshardie.com/faq/). They need no paint on site, but come in the maker's colors; no match to
+    Marinia was looked for.
+  - Not found (quick search, 2026-12-26): a maker that rates raw fiber cement for outdoor use unpainted in a humid climate, or mold
+    test results for one.
+- **Open:** the board and its fastening by name, with a Florida approval at the EOR's pressures.
