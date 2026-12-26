@@ -8,9 +8,9 @@ import math
 import fitz
 
 import design as d
-import gen_cmu
+import gen_cmu2
 import gen_sheets as gs
-from cmu_model import MOD, Model, fmt_fi, fmt_in
+from cmu2_model import MOD, Model, fmt_fi, fmt_in
 from titleblock import U, new_sheet, notes_block
 
 RATIO = 16                      # 3/4" = 1'-0"
@@ -26,7 +26,7 @@ def section_facts(m: Model):
     """Per cut: plan point, sign (interior direction in y), block and beam
     tops, the eave's y.  All heights AFF, at the exterior block face."""
     out = {}
-    ring = gen_cmu.roof_outline(m)
+    ring = gen_cmu2.roof_outline(m)
     for run, s in CUTS:
         x, y = m.pt(run, s, 0.0)
         inward = m.pt(run, s, 1.0)[1] - y                  # -1 at B, +1 at S
@@ -171,7 +171,7 @@ def write_wall_section(m: Model, doc, sheet_of):
     b, s = f['B'], f['S']
     sh = new_sheet(doc, gs.fields(
         'A-301', sheet_of, 'WALL SECTION', 'Slab, wall and roof edge',
-        scale=f'1:{RATIO} on ANSI C', file='cmu/gen_section.py'), notes=[
+        scale=f'1:{RATIO} on ANSI C', file='cmu2/gen_section.py'), notes=[
         ('SECTION', [
             'Looking east. High wall: B, N side of the living room. Low wall: S side of '
             'the office. Both cut through solid wall; the room between is broken out.',
@@ -260,7 +260,7 @@ def write_wall_section(m: Model, doc, sheet_of):
 def _pavers(sh, m, rect):
     """Section along the fall of the notch's pavers, back wall to outer edge
     (the entry alcove's is the same, shorter and falling N)."""
-    alc, q = gen_cmu.paver_areas(m)
+    alc, q = gen_cmu2.paver_areas(m)
     det = gs.Det(RATIO)
     env, g = d.INSUL_T + d.STUCCO_T, -d.FF_GRADE
     L = abs(q['y1'] - q['y0'])

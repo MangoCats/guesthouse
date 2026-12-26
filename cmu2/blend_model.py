@@ -1,12 +1,12 @@
-"""3D scene of the CMU ADU, derived from design.py: pure Python, no Blender.
+"""3D scene of the CMU2 ADU, derived from design.py: pure Python, no Blender.
 
-build(m) turns a cmu_model.Model into a list of solids (vertices and faces in
+build(m) turns a cmu2_model.Model into a list of solids (vertices and faces in
 plan INCHES, z = 0 at the finished floor, same axes and origin as design.py).
 gen_blend.py hands the list to Blender.
 
 Nothing about the building is redrawn here.  Runs, courses, openings,
 lintels, block tops, the tie-beam plane and the roof edge come from
-cmu_model / gen_cmu; doors, fixtures, the notch beam, the outdoor units and
+cmu2_model / gen_cmu2; doors, fixtures, the notch beam, the outdoor units and
 the parcel from design.py and the sheet generators.  Edit the design, run
 gen_blend.py again, and the model follows.  The few heights the 2D set does
 not record are the ASSUMED table below.
@@ -15,7 +15,7 @@ import math
 import re
 
 import design
-import gen_cmu
+import gen_cmu2
 import gen_furnish as gf
 import gen_hpwh
 import gen_roof
@@ -23,7 +23,7 @@ import gen_sheets as gs
 import gen_site
 import gen_section
 import titleblock as tb
-from cmu_model import JOINT, MOD, Arc, Corner, Line, Model, add, right
+from cmu2_model import JOINT, MOD, Arc, Corner, Line, Model, add, right
 
 ENV = design.INSUL_T + design.STUCCO_T
 TOL_C = 0.05                       # in; a run end, along s
@@ -326,7 +326,7 @@ def line_band(m, lid):
 def arc_solid(m, aid, n0, n1, lo, hi):
     k = max(12, int(m.by_id[aid].sweep / 3))
     z = lambda lev, p: m.tie_top(p) if lev == TOP else lev
-    out, inn = gen_cmu.arc_pts(m, aid, n0, k), gen_cmu.arc_pts(m, aid, n1, k)
+    out, inn = gen_cmu2.arc_pts(m, aid, n0, k), gen_cmu2.arc_pts(m, aid, n1, k)
     ring = out + inn[::-1]
     return prism(ring, lo, (lambda p: z(hi, p)) if hi == TOP else hi)
 
@@ -461,9 +461,9 @@ def cast_walls(sc):
         if isinstance(e, Arc):
             sc.add(f'CIP wall {e.id}', C, 'concrete', arc_solid(m, e.id, 0.0, m.t, 0.0, TOP),
                    smooth=True, radius_in=e.r, sweep_deg=e.sweep, source=e.name)
-        elif isinstance(e, Corner) and gen_cmu._cip_corner(m, e):
+        elif isinstance(e, Corner) and gen_cmu2._cip_corner(m, e):
             me = Mesh()
-            for lid in gen_cmu._cip_corner(m, e):
+            for lid in gen_cmu2._cip_corner(m, e):
                 me.join(extrude(line_band(m, lid), 0.0, m.t, lambda s: [(0.0, TOP)],
                                 plane=m.tie_top))
             sc.add(f'CIP corner {e.id}', C, 'concrete', me, source=e.name)
@@ -472,7 +472,7 @@ def cast_walls(sc):
 def entry_beam(sc):
     """The CIP beam over the entry recess and its finish: the front face's foam and
     stucco run on flush from WN and B; stucco on the soffit and the back."""
-    m, q = sc.m, gen_cmu.entry_beam(sc.m)
+    m, q = sc.m, gen_cmu2.entry_beam(sc.m)
     rect = lambda a, b, x0=q['x0'] + ENV, x1=q['x1'] - ENV: [(x0, a), (x1, a), (x1, b), (x0, b)]
     y0, y1, z, st = q['y0'], q['y1'], q['z'], design.STUCCO_T
     sc.add('Entry beam', C, 'tie', prism(rect(y0, y1, q['x0'], q['x1']), z, m.tie_top),
@@ -487,7 +487,7 @@ def entry_beam(sc):
 def notch_beam(sc):
     """The CIP beam over the notch and its finish: foam and stucco on the S face,
     flush with the office S wall; stucco on the soffit and the back."""
-    m, q = sc.m, gen_cmu.notch_beam(sc.m)
+    m, q = sc.m, gen_cmu2.notch_beam(sc.m)
     y0, y1, z, st, end = q['y0'], q['y1'], q['z'], design.STUCCO_T, q['end']
     w = q['x0'] + ENV                              # OE's stucco face
     strip = lambda a, b: [(w, a), (end(a, -ENV), a), (end(b, -ENV), b), (w, b)]
@@ -533,7 +533,7 @@ def foundation(sc):
     sc.add('Slab edge, inside the wall', F, 'concrete', haunch)
     me = Mesh()
     w = design.BEARING_FTG_W / 2
-    for b in polyline_bands(gen_cmu.bearing_line(m)):
+    for b in polyline_bands(gen_cmu2.bearing_line(m)):
         me.join(extrude(b, -w, w, lambda s: [(-gs.SLAB_T - design.BEARING_FTG_D, -gs.SLAB_T)]))
     sc.add('Bearing-wall footing', F, 'concrete', me, width_in=design.BEARING_FTG_W)
     # slab, with the curbless shower's sloped floor and trench drain
@@ -543,7 +543,7 @@ def foundation(sc):
     dx, dy = f['down']
     fall = (k * (dx * e[0] + dy * e[1]), -k * dx, -k * dy)     # z = -pitch x run
     low = (fall[0] - gs.TOP_T - gs.SLAB_T, *fall[1:])
-    sc.plate('Slab on grade', F, 'slab', gen_cmu.offset_outline(m, m.t), (-gs.SLAB_T, 0, 0),
+    sc.plate('Slab on grade', F, 'slab', gen_cmu2.offset_outline(m, m.t), (-gs.SLAB_T, 0, 0),
              (0, 0, 0), [ring])
     x0, y0, x1, y1 = f['trench']
     tr = [(x0 + 0.1, y0), (x1 - 0.1 - (y1 - y0) * 0.6, y0), (x1 - 0.1, y1), (x0 + 0.1, y1)]
@@ -576,8 +576,8 @@ def envelope(sc):
                 continue                           # bare CMU behind the WH panel
             # likewise the notch beam through OE's and BD's
             thru = []
-            for q, walls in ((gen_cmu.entry_beam(m), design.ENTRY_BEAM['ends']),
-                             (gen_cmu.notch_beam(m), ('OE', 'BD'))):
+            for q, walls in ((gen_cmu2.entry_beam(m), design.ENTRY_BEAM['ends']),
+                             (gen_cmu2.notch_beam(m), ('OE', 'BD'))):
                 if e.name not in walls:
                     continue
                 xw = q['x0'] if e.name == walls[0] else None
@@ -616,7 +616,7 @@ def envelope(sc):
 
 def roof(sc):
     m = sc.m
-    ring = gen_cmu.roof_outline(m)
+    ring = gen_cmu2.roof_outline(m)
     a = m.tie_top((0.0, 0.0))
     c = design.ROOF_SLOPE
     pl = lambda dz: (a + dz, 0.0, c)
@@ -629,7 +629,7 @@ def roof(sc):
     k = k if sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(k, k[1:] + k[:1])) < 0 else k[::-1]
     edge = []
     for p, q, w in zip(k[-1:] + k[:-1], k, k[1:] + k[:1]):
-        edge.append(gen_cmu.offset_pline([p, q, w], ASSUMED['edge_metal'])[1])
+        edge.append(gen_cmu2.offset_pline([p, q, w], ASSUMED['edge_metal'])[1])
     sc.plate('Roof edge metal', R, 'metal', edge, pl(0), pl(z + 0.05), [ring])
     seams, w = Mesh(), ASSUMED['seam_w'] / 2
     top = lambda dz: lambda p: m.tie_top(p) + dz
@@ -654,7 +654,7 @@ def partition_bands(m):
             cr = a.u[0] * b.u[1] - a.u[1] * b.u[0]
             if abs(cr) < 0.05:
                 continue
-            x = gen_cmu._line_x(p.pts[-1], a.u, q.pts[0], b.u)
+            x = gen_cmu2._line_x(p.pts[-1], a.u, q.pts[0], b.u)
             k = math.tan(math.atan2(cr, a.u[0] * b.u[0] + a.u[1] * b.u[1]) / 2)
             a.s1, a.m1 = (x[0] - a.o[0]) * a.u[0] + (x[1] - a.o[1]) * a.u[1], k
             b.s0, b.m0 = (x[0] - b.o[0]) * b.u[0] + (x[1] - b.o[1]) * b.u[1], -k
@@ -1079,8 +1079,8 @@ def site(sc):
     parcel = [P.inv(q) for q in (gen_site.LINE_TOP, gen_site.LINE_BOT, gen_site.BOT_LEFT, gen_site.TL_251)]
     g = A['grade']
     sc.plate('Ground (survey parcel)', S, 'grass', parcel, (g - 2, 0, 0), (g, 0, 0),
-             [gen_cmu.offset_outline(m, 0.0)])
-    for q in gen_cmu.paver_areas(m):              # pavers on their base, down past grade
+             [gen_cmu2.offset_outline(m, 0.0)])
+    for q in gen_cmu2.paver_areas(m):              # pavers on their base, down past grade
         a, b, c = q['plane']
         sc.plate(f'Pavers {q["name"].lower()}', S, 'paver', q['pts'], (a - 6, b, c), (a, b, c),
                  area_sf=round(q['sf'], 1))

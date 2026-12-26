@@ -2,7 +2,7 @@
 
 Service and disconnect, receptacles and circuits, switches, lighting strips, smoke/CO alarms, data line and P-HB-E.
 
-Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
+Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
 
 ## Contents
 - Electric service at the bedroom / living wall and the E wall (E-101)

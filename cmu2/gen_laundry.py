@@ -1,6 +1,6 @@
 """A-402, the laundry: the washer and dryer on their pedestals, the dryer duct and its
 core in the W wall, and the clearances LG asks for.  Sizes and positions are design.py's
-(PEDESTAL, WASHER, DRYER, DRYER_VENT, XFER); reasons and sources: cmu/notes/interiors.md.
+(PEDESTAL, WASHER, DRYER, DRYER_VENT, XFER); reasons and sources: cmu2/notes/interiors.md.
 
 Plan inches: x east, y north (= s along the W wall); z AFF."""
 import re
@@ -10,7 +10,7 @@ import fitz
 import design as d
 import gen_furnish as gf
 import gen_sheets as gs
-from cmu_model import Model, fmt_fi
+from cmu2_model import Model, fmt_fi
 from titleblock import U, link_words, new_sheet, table_block
 
 BLOCK, FOAM, STUCCO, SKIM, WOOD = '#d4d4d4', '#f6d9e2', '#bdb6a8', '#efe9da', '#f3e3c3'
@@ -381,7 +381,7 @@ def write_laundry(m: Model, doc, sheet_of):
     rows, nums = clearance_rows(f)
     assert all(got >= least - 1e-6 for _, least, got in nums), nums
     sh = new_sheet(doc, gs.fields('A-402', sheet_of, 'LAUNDRY', 'Washer, dryer, dryer duct', scale='As noted',
-                                  file='cmu/gen_laundry.py'), notes=[
+                                  file='cmu2/gen_laundry.py'), notes=[
         ('MACHINES (LG)', [
             f'Washer {d.WASHER["model"]}: {inch(d.WASHER["w"])} W x {inch(d.WASHER["h"])} H x '
             f'{inch(d.WASHER["d"])} D, 217 lb, 120 V.',

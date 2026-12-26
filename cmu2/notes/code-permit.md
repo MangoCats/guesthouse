@@ -2,7 +2,7 @@
 
 Code editions, wind, floor height and flood, sheet set order and numbering, the permit set without the X sheets, review findings.
 
-Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
+Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
 
 ## Contents
 - Wind speed for 11910 Hood Landing Rd (32258)
@@ -62,7 +62,7 @@ per ft. That works if these are met:
   grade; paving at the doors stays 4" below FF.
 - **Pavers (owner, 2026-12-24):** concrete pavers fill the entry alcove (66 SF)
   and the notch (67 SF), 4" below FF at the back wall, 1/4" per ft (2.1%) away
-  from it to 1' past the roof edge (`gen_cmu.paver_areas`).
+  from it to 1' past the roof edge (`gen_cmu2.paver_areas`).
   - Outer edge: alcove 5 3/8" below FF, notch 6 3/8", so 2 5/8" and 1 5/8" above
     grade. They need an edge restraint, and a small step or graded soil.
   - Stucco and foam stop 2" below FF, 2" above the pavers at the back wall:
@@ -162,7 +162,7 @@ will be made for submission / bid. No permit sheet refers to them.
   dimensions alone. X-2's tape table was the only place the outline closed
   in numbers.
 - **S-101 building layout table:** exterior block-face points by their
-  K-numbers (as in `out/cmu_points.csv`), E / N on plan axes from K19 (K22 when
+  K-numbers (as in `out/cmu2_points.csv`), E / N on plan axes from K19 (K22 when
   this was written), the office SW block corner. Corners carry interior angles.
   The joints between block and poured corners are left out (K6, K8, K10, K12, K13,
   K15; the plan notes the legs). K9-K11 is the S2 face, set parallel to the south

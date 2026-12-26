@@ -2,7 +2,7 @@
 
 Real 7-5/8" block, the office east wall move, the A6 and A7 corners, Innova roof panels, first-pass steel and keep-out zones.
 
-Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
+Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
 
 ## Contents
 - "Real" CMU sizes: corners, openings, wall thickness
@@ -37,7 +37,7 @@ every corner-to-corner run is short.
     wall's inside face, and the stopping block sits one joint short of it.
   - The ±3/16" goes into that piece's head joints toward a jamb or the
     other corner. Toward a pour, the blocks just shift and the pour takes it.
-- `cmu_report.md` lists every run's head joints and every opening's actual
+- `cmu2_report.md` lists every run's head joints and every opening's actual
   masonry opening.
 
 **1. Corner-to-corner runs.**
@@ -55,7 +55,7 @@ every corner-to-corner run is short.
   in both exactly 3/8" if the mason prefers. That is a 3/8" stake change at
   the two OE corners. **Done 2026-12-20; see "Office east wall 3/8" west" below.**
 
-**2. Masonry openings** (cmu_report.md, "MO actual"):
+**2. Masonry openings** (cmu2_report.md, "MO actual"):
 - Nominal + 3/8": W3-OW, W3-K, W2-BR, W2-LV, W3-MB, HW2.
 - Nominal + 3/16" (one jamb block right at a corner): D2-OE, HW1, HW3.
 - Nominal: W1 (corner side + D1 pier), D1 (poured), RW1 (round).
@@ -109,7 +109,7 @@ every corner-to-corner run is short.
   (about 3/64" per joint, open) and NT -3/8" (1/4"-9/32" joints).
 - **Model:** a corner-to-corner run within one joint of the 8" module keeps
   its nominal block count; its far corner face takes the difference
-  (`_layout_piece` / `_bodies` in cmu_model.py). No run has a head-joint
+  (`_layout_piece` / `_bodies` in cmu2_model.py). No run has a head-joint
   spread any more.
 - **Stakes:** only K20 (notch NW inside corner) and K21 (office SE corner),
   now K17 and K18, move, 3/8" west. Every other corner and the E / S2 closure are unchanged.
@@ -238,7 +238,7 @@ corner. Neither wall line moves.
 
 ## 2026-12-24: notch beam in concrete, not aluminum
 *From: owner, 2026-12-24*
-**Applied** (branch HPWH). `design.NOTCH_BEAM`, `gen_cmu.notch_beam`.
+**Applied** (branch HPWH). `design.NOTCH_BEAM`, `gen_cmu2.notch_beam`.
 - **Section:** 7-5/8" wide (8" nominal), 12" deep at its S face, about 13-1/2"
   at its N face (level underside under a 2:12 top), flush with the office S
   block face.

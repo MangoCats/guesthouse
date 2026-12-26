@@ -1,7 +1,10 @@
-# CMU ADU: change log
+# CMU2 ADU: change log
 
 What was asked, round by round, and how the model and sheets answered it. Newest rows are at the end.
 Design notes and reasoning: [NOTES.md](NOTES.md) and the topic files in [notes/](notes/).
+
+**CMU2 started as a copy of the CMU design.** The rows up to (2026-12-25, 147) were made there, in `cmu/`,
+and keep that folder's file names (`gen_cmu.py` is `gen_cmu2.py` here, and so on). CMU2's own rows start at CMU2-1.
 
 ## Change notes → model status
 
@@ -337,3 +340,4 @@ Design notes and reasoning: [NOTES.md](NOTES.md) and the topic files in [notes/]
 | (2026-12-25, 145) The LED channel turned from 44 to 75 deg, so no water stands on the shower pipe; detailed section | **applied** — `SHOWER_LED` (aim, 1/4" legs, strip, dome, bead), `shower_strip`, `strip_channel`, `strip_detail`: P-103 detail 7 (twice full size), details 4 and 6, "LED channel"; E-102 (plan, table, detail), Blender; the corner still gets 84% of the peak; notes/electrical.md |
 | (2026-12-25, 146) Draw the grille over D4 and the 3/4" door gap in place of leaving a door open; washer and dryer linked on every sheet like the other appliances | **applied** — `T3`, `LAUNDRY_VENT_MIN`, `LH_D4_Z`, `D4_GAP`: A-402 (grille, gap, clearance rows, makeup air note), M-101, A-104, Blender door leaf; links to the Best Buy pages on the plans, A-402 and X-1; [interiors](notes/interiors.md) |
 | (2026-12-25, 147) Keep D3; its swing into the laundry is preferred to swinging into the office | **no change** — D3 stays as drawn; shut it to load the washer (A-402); [interiors](notes/interiors.md) |
+| (2026-12-25, CMU2-1) Make CMU2 a working, independent, clearly distinct design that starts as a copy of `cmu/` | **applied** — exact copy at commit 6479bd8, then renamed: `cmu2_model.py`, `gen_cmu2.py`, `test_cmu2.py`, all `out/cmu2_*` files, every command and file name in the notes; "CMU2 ADU PDQ: COST-DOWN" on every sheet, the cover's title and general note 1; two tests: every sheet says CMU2, and a pytest run that mixes the two folders stops. `gen_cmu2.py --all` works again: it stopped at the stake sheet, because the as-drawn plan has no wall WN (`pdf_asdrawn.STAKE_WALLS`), and now has a test. No dimension, material or detail changed |

@@ -1,8 +1,12 @@
-# CMU ADU: design notes, open decisions and answers
+# CMU2 ADU: design notes, open decisions and answers
 
-These notes go with the ANSI C set (`out/cmu_set_ansic.pdf`). Section numbers in
+These notes go with the ANSI C set (`out/cmu2_set_ansic.pdf`). Section numbers in
 brackets refer to the FBC-Residential 9th Edition (2026) unless marked
 otherwise. "EOR" means the engineer of record.
+
+**CMU2 is the cost-down version of the CMU design.** It started as a copy of `cmu/` on
+2026-12-25. Decisions and dates up to then were made for CMU and hold here until a CMU2
+decision changes them.
 
 **The IFP 11.29.2026 reference set** (A0xx, S5xx and the rest) is mostly copied from
 other projects. Beyond the rough floor plan, nothing in it reflects this design. It is

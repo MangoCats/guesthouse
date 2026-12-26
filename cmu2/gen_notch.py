@@ -1,26 +1,26 @@
 """X-3 (reference): south elevation of the exterior notch with a potential
 future screen wall and a 36" screen door under the cast-in-place notch beam
-(gen_cmu.notch_beam), plus a key plan.
+(gen_cmu2.notch_beam), plus a key plan.
 
 The beam is flush with the office S block face and runs due plan east from the
 office's SE block corner to the master bath block face (BD).  Its top is the
 roof bearing plane (Model.tie_top), design.NOTCH_BEAM deep at its S face.  The
 screen wall stands under its stuccoed soffit, between the two stucco faces; the door is set SCREEN_W_SIDE from the W stucco face (the W
 fixed screen panel), the E panel takes the rest.  Heights from FF; the
-notch's pavers fall S from its back wall (gen_cmu.paver_areas).
+notch's pavers fall S from its back wall (gen_cmu2.paver_areas).
 
-Run from gen_cmu.py via titleblock.write_set; plan inches, page points.
+Run from gen_cmu2.py via titleblock.write_set; plan inches, page points.
 """
 import math
 
 import fitz
 
 import design as d
-import gen_cmu
+import gen_cmu2
 import gen_sheets as gs
 import gen_site
 import titleblock as tb
-from cmu_model import fmt_fi, fmt_in
+from cmu2_model import fmt_fi, fmt_in
 from titleblock import BLACK, U
 
 SCREEN_DOOR_W = 36.0         # screen door leaf
@@ -42,16 +42,16 @@ ENV = d.INSUL_T + d.STUCCO_T
 def screen_facts(m):
     """Plan / height facts for the screen wall under the notch beam."""
     (bx0, by), (bx1, _) = tb.notch_beam(m)
-    q = gen_cmu.notch_beam(m)
-    ring = gen_cmu.offset_outline(m, -ENV)
-    xs = sorted(x for x in gen_cmu.cross_x(ring, by) if bx0 - 12 < x < bx1 + 12)
+    q = gen_cmu2.notch_beam(m)
+    ring = gen_cmu2.offset_outline(m, -ENV)
+    xs = sorted(x for x in gen_cmu2.cross_x(ring, by) if bx0 - 12 < x < bx1 + 12)
     sw, se = xs[0], xs[-1]                      # stucco faces at the beam line
     clear = se - sw
     xc = (sw + se) / 2
     door = (sw + SCREEN_W_SIDE, sw + SCREEN_W_SIDE + SCREEN_DOOR_W)
     top = m.tie_top((xc, q['y0']))              # roof bearing plane, beam's S face
     us = q['z'] - d.STUCCO_T                    # stuccoed soffit
-    zl = gen_cmu.paver_areas(m)[1]['z'](by)     # pavers under the beam's S face
+    zl = gen_cmu2.paver_areas(m)[1]['z'](by)     # pavers under the beam's S face
     return dict(beam=((bx0, by), (bx1, by)), sw=sw, se=se, clear=clear, xc=xc,
                 door=door, side=(door[0] - sw, se - door[1]), top=top, us=us,
                 landing=zl, clear_h=us - zl,
@@ -73,7 +73,7 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
         gs.fields('X-3', sheet_of, 'NOTCH: FUTURE SCREEN WALL',
                   'S elevation under the concrete beam',
                   scale=f'1:{ELEV_SCALE}, 1:{KEY_SCALE} on ANSI C',
-                  file='cmu/gen_notch.py')), notes=[
+                  file='cmu2/gen_notch.py')), notes=[
         ('STATUS', ['Reference only: a POTENTIAL future screen wall closing the notch '
                     'under the concrete notch beam. Not in the permit scope; if '
                     'added, it is its own permit (FBC-B 2002.4 screen enclosure, wind '
@@ -216,7 +216,7 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
     PX = lambda p: (kx0 + (p[0] - win.x0) * k2, ky0 + (win.y1 - p[1]) * k2)
     for off, col, w in ((-ENV, BLACK, 0.8), (0.0, (0.4, 0.4, 0.4), 0.5),
                         (m.t, BLACK, 0.8)):
-        ring = gen_cmu.offset_outline(m, off)
+        ring = gen_cmu2.offset_outline(m, off)
         for a, b in zip(ring, ring[1:] + ring[:1]):
             seg = gen_site._clip_seg(a, b, win)
             if seg:

@@ -10,10 +10,10 @@ import math
 import fitz
 
 import design as d
-import gen_cmu
+import gen_cmu2
 import gen_furnish as gf
 import gen_sheets as gs
-from cmu_model import Model, fmt_fi
+from cmu2_model import Model, fmt_fi
 from titleblock import BLACK, U, body_svg, new_sheet, notes_block, scale_bar, table_block
 
 C_IN, C_EX = '#1f6fd1', '#8e5a2b'
@@ -333,7 +333,7 @@ def write_hpwh(m: Model, doc, sheet_of):
     rows, tot = budget(m)
     sh = new_sheet(doc, gs.fields('M-103', sheet_of, 'MECHANICAL: WATER HEATER DUCTS',
                                   'Heat pump water heater, intake and exhaust', scale='As noted',
-                                  file='cmu/gen_hpwh.py'), notes=[
+                                  file='cmu2/gen_hpwh.py'), notes=[
         ('HEATER', [
             f'{W["name"]}: {W["w"]:g}" dia. x {fmt_fi(W["h"])}, 240 V, 30 A. {WH_LINK}.',
             'GE lists this model as no longer made: confirm stock, or re-check this sheet for its replacement.',

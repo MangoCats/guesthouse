@@ -2,7 +2,7 @@
 
 Master bath toilet, king bed, W1 mahogany counter, half bath door, interior wall moves.
 
-Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
+Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
 
 ## Contents
 - Toilets (both bathrooms)

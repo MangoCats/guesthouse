@@ -1,4 +1,4 @@
-"""C-101 site plan: the CMU ADU placed on the boundary survey
+"""C-101 site plan: the CMU2 ADU placed on the boundary survey
 (site/site_survey.pdf, 1" = 30').
 
 Placement (owner, Dec 20 2026), following the RA-26-01 site plan:
@@ -17,7 +17,7 @@ import os
 import fitz
 
 import design as d
-import gen_cmu
+import gen_cmu2
 import gen_sheets as gs
 import titleblock as tb
 from titleblock import BLACK, U
@@ -99,7 +99,7 @@ class Placement:
         return x, -my
 
     def ring(self, n=None):
-        return gen_cmu.offset_outline(self.m, -self.env if n is None else n)
+        return gen_cmu2.offset_outline(self.m, -self.env if n is None else n)
 
     def _solve(self, ring):
         """T so the S2 stucco line sits SITE_S_FT inside the 216.73' line and
@@ -365,7 +365,7 @@ def zone_facts(m, P=None):
     P = P or Placement(m)
     z = ostds_zone(m, P)
     bldg = [(x / 12, y / 12) for x, y in
-            gen_cmu.offset_outline(m, -(d.INSUL_T + d.STUCCO_T))]
+            gen_cmu2.offset_outline(m, -(d.INSUL_T + d.STUCCO_T))]
     pg = lambda q: P((q[0] * 12, q[1] * 12))
     to_line = lambda a, b: min(abs(_dist_line(pg(q), a, b)) for q in z) / SURVEY_PT_FT
     return dict(zone=z, area=_poly_area(z),
@@ -407,14 +407,14 @@ def _zone_draw(pen, v, P, zf, label=True):
 
 def write_site_plan(m, doc, sheet_of):
     """Append C-101 to doc; returns the sheet dict."""
-    from cmu_model import fmt_fi
+    from cmu2_model import fmt_fi
     fx = placement_facts(m)
     P = fx['P']
-    areas = gen_cmu.areas(m)
+    areas = gen_cmu2.areas(m)
     sh = tb.new_sheet(doc, gs.fields(
         'C-101', sheet_of, 'SITE PLAN',
         'Parcel, setbacks, building placement',
-        scale='1"=40\', 1"=10\'', file='cmu/gen_site.py'), notes=[
+        scale='1"=40\', 1"=10\'', file='cmu2/gen_site.py'), notes=[
         ('BASE', ['Boundary survey of the parcel (site/site_survey.pdf), '
                   'originally at 1"=30\', shown here at 1"=40\'. Property-line bearings, '
                   'easements and existing improvements are as surveyed; a current '
@@ -448,7 +448,7 @@ def write_site_plan(m, doc, sheet_of):
     f1 = 0.75                                    # 30' -> 40'
     v1 = View(page, clip1, f1, (dr.x0 + g, dr.y0 + g + 16 * U))
     v1.base(src)
-    for q in gen_cmu.paver_areas(m):
+    for q in gen_cmu2.paver_areas(m):
         v1.poly([P(p) for p in q['pts']], color=PAVER, w=0.5, fill=PAVER_FILL)
     v1.poly(fx['ring'], color=BLUE, w=1.4, fill=(0.75, 0.8, 1.0), fill_opacity=0.6)
     _zone_draw(pen, v1, P, zone_facts(m, P), label=False)
@@ -491,9 +491,9 @@ def write_site_plan(m, doc, sheet_of):
             fill=(0.85, 0.85, 0.85))
     v2.poly([P(p) for p in P.ring(m.t)], color=(0.3, 0.3, 0.3), w=0.5,
             fill=(1, 1, 1))
-    for q in gen_cmu.paver_areas(m):
+    for q in gen_cmu2.paver_areas(m):
         v2.poly([P(p) for p in q['pts']], color=PAVER, w=0.7, fill=PAVER_FILL)
-        for a_, b_ in gen_cmu.paver_joints(q['pts'], 16, 8):
+        for a_, b_ in gen_cmu2.paver_joints(q['pts'], 16, 8):
             page.draw_line(v2(P(a_)), v2(P(b_)), color=PAVER, width=0.2)
     v2.poly(fx['ring'], color=BLUE, w=1.4)
     cc = v2(_centroid(fx['ring']))
@@ -542,7 +542,7 @@ def write_site_plan(m, doc, sheet_of):
                 ('To W line', _ft(fx['to_west'])),
                 ('To residence', _ft(fx['to_residence'])),
                 ('Floor', f'FF {d.FF_GRADE:g}" above finished grade'),
-                ('Concrete pavers', ' + '.join(f'{q["sf"]:.0f}' for q in gen_cmu.paver_areas(m))
+                ('Concrete pavers', ' + '.join(f'{q["sf"]:.0f}' for q in gen_cmu2.paver_areas(m))
                  + ' SF (alcove + notch)'),
                 ('Wind', 'Vult and exposure per EOR (see G-001)'),
                 ('Sewage', f'OSTDS (septic), {SEPTIC_FLOW_GPD} gpd design flow'),

@@ -2,7 +2,7 @@
 
 Water service, supply and recirculation routing, kitchen sink, drain/waste/vent, condensate, curbless shower, step-down, sloped liner.
 
-Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
+Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
 
 ## Contents
 - P-101: water supply and hot-water recirculation

@@ -1,8 +1,8 @@
-"""Blender model of the CMU ADU, generated from design.py.
+"""Blender model of the CMU2 ADU, generated from design.py.
 
-    python cmu/gen_blend.py              # out/cmu_adu.blend
-    python cmu/gen_blend.py --render     # also a PNG from each camera
-    python cmu/gen_blend.py --doors 0    # interior door leaves closed (default: open 90)
+    python cmu2/gen_blend.py              # out/cmu2_adu.blend
+    python cmu2/gen_blend.py --render     # also a PNG from each camera
+    python cmu2/gen_blend.py --doors 0    # interior door leaves closed (default: open 90)
 
 blend_model.py builds the solids in plain Python; this script passes them to
 headless Blender ($BLENDER_EXE, or the newest installed), which makes the
@@ -17,7 +17,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'out')
-NAME = 'cmu_adu'
+NAME = 'cmu2_adu'
 
 # name: (linear RGB, alpha, roughness, metallic)
 MATERIALS = {
@@ -57,7 +57,7 @@ def manifest(sc):
     import blend_model as bm
     import design
     m = sc.m
-    ring = bm.gen_cmu.offset_outline(m, -bm.ENV)
+    ring = bm.gen_cmu2.offset_outline(m, -bm.ENV)
     xs, ys = [p[0] for p in ring], [p[1] for p in ring]
     c = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
     notch = m.pt('NT', m.geo['NT']['L'] / 2, 0)
@@ -75,7 +75,7 @@ def manifest(sc):
         o = {k: v for k, v in o.items() if k != 'mesh'}
         objs.append(o)
     return dict(objects=objs, cutters=sc.cutters, collections=bm.COLLECTIONS, cameras=cams,
-                scene={'source': 'cmu/design.py', 'generator': 'cmu/gen_blend.py',
+                scene={'source': 'cmu2/design.py', 'generator': 'cmu2/gen_blend.py',
                        'assumed (not in the design)': json.dumps(bm.ASSUMED),
                        'stucco face area sf': round(m.outline_area(-bm.ENV) / 144, 1),
                        'roof slope': design.ROOF_SLOPE})
@@ -131,7 +131,7 @@ def in_blender(src):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
     scene = bpy.context.scene
-    scene.name = 'CMU ADU'
+    scene.name = 'CMU2 ADU'
     us = scene.unit_settings
     us.system, us.length_unit, us.scale_length = 'IMPERIAL', 'FEET', 0.3048
     for k, v in data['scene'].items():
@@ -305,7 +305,7 @@ def in_blender(src):
 
 def main(argv=None):
     import argparse
-    ap = argparse.ArgumentParser(description='Build the Blender model of the CMU ADU.')
+    ap = argparse.ArgumentParser(description='Build the Blender model of the CMU2 ADU.')
     ap.add_argument('--render', action='store_true', help='also render a PNG from each camera')
     ap.add_argument('--doors', type=float, default=90.0, metavar='DEG',
                     help='interior door leaves open this far (default 90)')

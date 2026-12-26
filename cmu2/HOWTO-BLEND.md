@@ -1,6 +1,6 @@
-# HOWTO: the Blender model of the CMU ADU
+# HOWTO: the Blender model of the CMU2 ADU
 
-`out/cmu_adu.blend` is a 3D model generated from the design in `design.py`.
+`out/cmu2_adu.blend` is a 3D model generated from the design in `design.py`.
 Nobody draws it by hand: change the design, run one command, and the model is
 rebuilt to match.
 
@@ -8,11 +8,11 @@ rebuilt to match.
 
 From the repo root:
 
-1. Edit `cmu/design.py` as for any design change.
+1. Edit `cmu2/design.py` as for any design change.
 2. Rebuild:
 
    ```
-   python cmu/gen_blend.py
+   python cmu2/gen_blend.py
    ```
 
    It takes a few seconds and ends with a line like
@@ -20,19 +20,19 @@ From the repo root:
 3. If the .blend is already open in Blender, use **File > Revert** to load the
    new version.
 
-`gen_cmu.py` (the drawing set) does **not** rebuild the model, so run both
+`gen_cmu2.py` (the drawing set) does **not** rebuild the model, so run both
 after a design change. The .blend is not tracked in git: a fresh clone has
 none until you run the command.
 
-**Don't edit `cmu_adu.blend`.** Every run replaces it. To keep your own
+**Don't edit `cmu2_adu.blend`.** Every run replaces it. To keep your own
 lighting, cameras or edits, save a copy under another name.
 
 ### Options
 
 | command | result |
 |---|---|
-| `python cmu/gen_blend.py` | `cmu/out/cmu_adu.blend` |
-| `... --render` | also a PNG from each of the seven cameras, `cmu/out/cmu_adu_<camera>.png` (about 15 seconds in all) |
+| `python cmu2/gen_blend.py` | `cmu2/out/cmu2_adu.blend` |
+| `... --render` | also a PNG from each of the seven cameras, `cmu2/out/cmu2_adu_<camera>.png` (about 15 seconds in all) |
 | `... --doors 0` | interior doors closed; any angle works, the default is 90. Outside doors are always closed. |
 
 ### Requirements
@@ -59,14 +59,14 @@ lighting, cameras or edits, save a copy under another name.
 ## How it works
 
 ```
-design.py ──→ cmu_model.Model ──→ blend_model.py ──→ gen_blend.py ──→ cmu_adu.blend
+design.py ──→ cmu2_model.Model ──→ blend_model.py ──→ gen_blend.py ──→ cmu2_adu.blend
               + drawing code      solids, in inches   headless Blender
 ```
 
 1. **`blend_model.py`** (plain Python, no Blender) turns the design into a
    list of closed solids. It asks the same code that makes the drawings:
    block courses, lintels, stepped block tops and the roof plane from
-   `cmu_model.py`; the roof outline from `gen_cmu.py`; door swings and fixture
+   `cmu2_model.py`; the roof outline from `gen_cmu2.py`; door swings and fixture
    positions from `gen_furnish.py`; window types, the shower floor and outdoor
    units from `gen_sheets.py`; the parcel from `gen_site.py`.
 2. **`gen_blend.py`** passes the list to Blender running without a window.
@@ -119,7 +119,7 @@ Then run the 3D tests (closed solids, wall volume, roof heights, a design edit
 that must move the model, and a real Blender build):
 
 ```
-python -m pytest cmu/test_cmu.py -q -k blend
+python -m pytest cmu2/test_cmu2.py -q -k blend
 ```
 
 ## If it fails

@@ -2,7 +2,7 @@
 
 Direct-mounted windows and foam/stucco, bucks vs direct mounting, the N high wall, window types, the notch screen wall.
 
-Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
+Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
 
 ## Contents
 - Direct-mounted windows with exterior foam and stucco: any issues?
@@ -155,7 +155,7 @@ casements at W3-OW and W3-MB. The legend explains the marks.
 ## X-3: south elevation of the notch, future screen wall (reference)
 *From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
 **Applied** (new sheet X-3, `gen_notch.py`).
-- **Beam** (`gen_cmu.notch_beam`, also on S-201): cast-in-place concrete,
+- **Beam** (`gen_cmu2.notch_beam`, also on S-201): cast-in-place concrete,
   7-5/8" x 12" at its S face (replaced the 10" aluminum beam, 2026-12-24;
   notes/structure.md).
   - 8'-7 9/16" from the office SE block corner to the BD block face.

@@ -1,7 +1,7 @@
-"""Corner-stake sheet: out/cmu_stakes.svg (+ .pdf), 11x17 landscape, and
-out/cmu_tape_distances.pdf (corner-to-corner tape table, Letter landscape).
+"""Corner-stake sheet: out/cmu2_stakes.svg (+ .pdf), 11x17 landscape, and
+out/cmu2_tape_distances.pdf (corner-to-corner tape table, Letter landscape).
 
-    python cmu/gen_stakes.py        (also run by cmu/gen_cmu.py)
+    python cmu2/gen_stakes.py        (also run by cmu2/gen_cmu2.py)
 
 Every stake is the exact intersection of two extended STUCCO faces of the
 current design (design.CORNER_STAKES).  It also reports how far each stake moved from the same
@@ -21,8 +21,8 @@ sys.path.insert(0, HERE)
 
 import design                                          # noqa: E402
 import pdf_asdrawn                                     # noqa: E402
-from cmu_model import Line, Model, fmt_fi              # noqa: E402
-from gen_cmu import offset_outline                     # noqa: E402
+from cmu2_model import Line, Model, fmt_fi              # noqa: E402
+from gen_cmu2 import offset_outline                     # noqa: E402
 
 OUT = os.path.join(HERE, 'out')
 W_IN, H_IN = 17.0, 11.0          # sheet, inches
@@ -31,8 +31,9 @@ SCALE = 3 / 16 / 12              # 3/16" = 1'-0"  (sheet in per real in)
 K = SCALE * U                    # SVG units per real inch
 
 
-def stakes(m: Model, n: float):
-    return {sid: m.wall_intersection(a, b, n)
+def stakes(m: Model, n: float, walls=None):
+    """walls: stake id -> (ref_a, ref_b) in place of the design's"""
+    return {sid: m.wall_intersection(*(walls or {}).get(sid, (a, b)), n)
             for sid, _, a, b in design.CORNER_STAKES}
 
 
@@ -51,7 +52,7 @@ def git_rev():
                              capture_output=True, text=True).stdout.strip()
         dirty = subprocess.run(['git', 'status', '--porcelain', '--', '.'],
                                cwd=HERE, capture_output=True, text=True).stdout
-        dirty = any(ln[3:].startswith(('cmu/design.py', 'design.py', 'cmu/cmu_model'))
+        dirty = any(ln[3:].startswith(('cmu2/design.py', 'design.py', 'cmu2/cmu2_model'))
                     for ln in dirty.splitlines())
         return rev + (' + uncommitted design edits' if dirty else '')
     except OSError:
@@ -65,7 +66,7 @@ def build(m: Model) -> str:
     ids = [s[0] for s in design.CORNER_STAKES]
     desc = {s[0]: s[1] for s in design.CORNER_STAKES}
     pdf = Model(pdf_asdrawn)
-    pdf_stc = stakes(pdf, -env)
+    pdf_stc = stakes(pdf, -env, pdf_asdrawn.STAKE_WALLS)
     sw = ids[-1]                                   # ST9, held fixed for "moved"
 
     # plan placement
@@ -98,8 +99,8 @@ def build(m: Model) -> str:
     add(f'<rect width="100%" height="100%" fill="#fff"/>')
     add(f'<rect x="20" y="20" width="{W_IN * U - 40}" height="{H_IN * U - 40}" '
         'fill="none" stroke="#000" stroke-width="2"/>')
-    text(40, 60, 'CORNER STAKE LOCATIONS  -  CMU design', 26, weight='bold')
-    text(40, 86, f'11910 Hood Landing Rd ADU  |  cmu/design.py @ {git_rev()}  |  '
+    text(40, 60, 'CORNER STAKE LOCATIONS  -  CMU2 design', 26, weight='bold')
+    text(40, 86, f'11910 Hood Landing Rd ADU  |  cmu2/design.py @ {git_rev()}  |  '
          f'{datetime.date.today().isoformat()}  |  plan 3/16" = 1\'-0" on 11x17',
          12, fill='#444')
 
@@ -205,7 +206,7 @@ def build(m: Model) -> str:
         'Tape distances: set any stake by swinging arcs from two set stakes.',
         f'* moved: change vs. the same intersection on the IFP 11.29.2026',
         f'outline (stucco face), {sw} held fixed (x E, y N, inches).',
-        'Generated from cmu/design.py by cmu/gen_stakes.py; regenerate after',
+        'Generated from cmu2/design.py by cmu2/gen_stakes.py; regenerate after',
         'design changes and verify before staking.',
     ]
     text(tx, y, 'NOTES', 13, weight='bold')
@@ -246,7 +247,7 @@ def write_tape_pdf(m: Model, path: str):
     cw0, cw, rh = 50, 72, 27
     x0 = (pg.rect.width - cw0 - cw * len(ids)) / 2
     text(x0, 52, 'Corner stake tape distances (stucco face)', 17, BOLD)
-    text(x0, 70, f'11910 Hood Landing Rd ADU  |  cmu/design.py @ {git_rev()}  |  '
+    text(x0, 70, f'11910 Hood Landing Rd ADU  |  cmu2/design.py @ {git_rev()}  |  '
          f'{datetime.date.today().isoformat()}', 9, color=(0.33, 0.33, 0.33))
     ty = 86
     box(x0, ty, cw0, rh, blue)
@@ -267,8 +268,8 @@ def write_tape_pdf(m: Model, path: str):
     for ln in ('Bold = adjacent corners (perimeter). Each corner is the exact intersection of '
                'two extended stucco faces',
                f'({design.INSUL_T:g}" insulation + {design.STUCCO_T:g}" stucco = {env:g}" '
-               'outside the block face). Same points as out/cmu_stakes.pdf; regenerate with '
-               'python cmu/gen_cmu.py.'):
+               'outside the block face). Same points as out/cmu2_stakes.pdf; regenerate with '
+               'python cmu2/gen_cmu2.py.'):
         text(x0, y, ln, 9, color=(0.2, 0.2, 0.2))
         y += 12.5
     y += 10
@@ -319,7 +320,7 @@ def write_tape_pdf(m: Model, path: str):
 def write(m: Model | None = None):
     m = m or Model(design)
     os.makedirs(OUT, exist_ok=True)
-    svg_path = os.path.join(OUT, 'cmu_stakes.svg')
+    svg_path = os.path.join(OUT, 'cmu2_stakes.svg')
     with open(svg_path, 'w', encoding='utf-8') as f:
         f.write(build(m))
     try:
@@ -327,14 +328,14 @@ def write(m: Model | None = None):
         from svgdash import undash
         with fitz.open('svg', undash(build(m)).encode('utf-8')) as d:
             pdf = d.convert_to_pdf()
-        with open(os.path.join(OUT, 'cmu_stakes.pdf'), 'wb') as f:
+        with open(os.path.join(OUT, 'cmu2_stakes.pdf'), 'wb') as f:
             f.write(pdf)
     except ImportError:
         pass
     try:
-        write_tape_pdf(m, os.path.join(OUT, 'cmu_tape_distances.pdf'))
+        write_tape_pdf(m, os.path.join(OUT, 'cmu2_tape_distances.pdf'))
     except ImportError:
-        print('PyMuPDF not installed: skipped cmu_tape_distances.pdf')
+        print('PyMuPDF not installed: skipped cmu2_tape_distances.pdf')
     return svg_path
 
 

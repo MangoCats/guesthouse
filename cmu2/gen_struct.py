@@ -9,19 +9,19 @@ stand in block cells no hole needs, and what cannot be settled that way is
 listed on the sheets.
 
 Wall positions: s = inches along the exterior block face from the run's start
-corner (clockwise walk, cmu_model); n = inches in from that face; z AFF."""
+corner (clockwise walk, cmu2_model); n = inches in from that face; z AFF."""
 import math
 
 import fitz
 
 import design as d
-import gen_cmu
+import gen_cmu2
 import gen_sheets as gs
 import titleblock as tb
-from cmu_model import MOD, Model, add, fmt_fi, fmt_in
+from cmu2_model import MOD, Model, add, fmt_fi, fmt_in
 from titleblock import PLAN_K, PLAN_SCALE, U, new_sheet, notes_block, table_block
 
-FILE = 'cmu/gen_struct.py'
+FILE = 'cmu2/gen_struct.py'
 CREDIT = 'Claude Opus 5.6'
 C_BAR, C_KO, C_BOX = '#c0392b', gs.C_EOR, gs.C_EL
 C_CONC, C_BLOCK, C_GROUT, C_SOIL = '#e8cf8f', '#f3f3f3', '#cfcfcf', '#efe6d2'
@@ -569,7 +569,7 @@ def panel_joints(m: Model):
     """Plan x of the joints between roof panels (they run plan N-S): PANEL_W apart from the
     E roof corner, so that every corner piece rests on its walls.  What is left at the W
     edge is one panel, or, under PANEL_MIN, shared equally with the one beside it."""
-    xs = [p[0] for p in gen_cmu.roof_outline(m)]
+    xs = [p[0] for p in gen_cmu2.roof_outline(m)]
     x0, x1 = min(xs), max(xs)
     n = math.ceil((x1 - x0) / PANEL_W - 1e-6) - 1
     js = [x1 - PANEL_W * i for i in range(n, 0, -1)]
@@ -580,7 +580,7 @@ def panel_joints(m: Model):
 
 def roof_edge_y(m: Model, x):
     """(S, N) plan y of the roof edge at x."""
-    ring = gen_cmu.roof_outline(m)
+    ring = gen_cmu2.roof_outline(m)
     ys = [y0 + (y1 - y0) * (x - x0) / (x1 - x0) for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1])
           if abs(x1 - x0) > 1e-6 and min(x0, x1) - 1e-6 <= x <= max(x0, x1) + 1e-6]
     return min(ys), max(ys)
@@ -590,7 +590,7 @@ def end_joint(m: Model):
     """The line of the panels' end joints, W roof edge to E roof edge: the middle of the
     bearing walls, run on straight over the block walls to the roof edge at both ends."""
     line = tb.bearing_faces(m)[0]
-    ring = gen_cmu.roof_outline(m)
+    ring = gen_cmu2.roof_outline(m)
     (ax, ay), (bx, by) = line[-2], line[-1]
     for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
         den = (bx - ax) * (y1 - y0) - (by - ay) * (x1 - x0)
@@ -608,7 +608,7 @@ def panel_strips(m: Model):
     along the slope of the blank each half is cut from (None where there is no N half).
     A blank runs from the farthest point of the piece to the opposite one, so a skewed
     end makes it longer than either edge."""
-    ring, ej = gen_cmu.roof_outline(m), end_joint(m)
+    ring, ej = gen_cmu2.roof_outline(m), end_joint(m)
     k = math.sqrt(1 + d.ROOF_SLOPE ** 2)
 
     def split(x):
@@ -753,14 +753,14 @@ KO_TAG = [(16, 14), (15, -12), (-14, -19), (14, -17), (17, 14), (-15, 11), (-12,
 def write_slab_steel(m: Model, doc, sheet_of):
     """S-102: slab, slab edge and bearing footing steel, wall dowels, sill anchors
     and the keep-outs in the foundation, over a quiet plan."""
-    v = gen_cmu.Svg(m)
-    gen_cmu.draw_plan_body(v, m, 1, clean=True, rooms=False, roof=False, footing=False, op_labels=False,
+    v = gen_cmu2.Svg(m)
+    gen_cmu2.draw_plan_body(v, m, 1, clean=True, rooms=False, roof=False, footing=False, op_labels=False,
                            lintel_tags=False, run_labels=False, arc_labels=False, one_fill='#ededed',
                            erv=False, item_text=False, partition_opacity=0.18,
                            drop_items=('W1 counter', 'ext. shower'))
     v.out = v.out[:v.deco_from]
     v.poly(edge_ring(m, d.EDGE_W), stroke='#555', sw=1.1, extra='stroke-dasharray="8 5"')
-    gen_cmu.draw_bearing_footing(v, m, label=False)
+    gen_cmu2.draw_bearing_footing(v, m, label=False)
     ring = gs.shower_facts(m)['ring']
     v.poly(ring, stroke='#1f6fd1', sw=1.4, extra='stroke-dasharray="5 3"')
     r = gs.dwv_routes(m)
@@ -787,8 +787,8 @@ def write_slab_steel(m: Model, doc, sheet_of):
         for i in range(k + 1):
             a, b = (m.pt(e.id, s0 + i * SLAB_L_OC, n) for n in (2.5, d.EDGE_W + SLAB_L_IN))
             v.pline([a, b], stroke=C_BAR, sw=0.6, extra='stroke-opacity="0.6"')
-    cl = gen_cmu.bearing_line(m)
-    ends = [gen_cmu.offset_pline(cl, n) for n in (5.0, -5.0)]
+    cl = gen_cmu2.bearing_line(m)
+    ends = [gen_cmu2.offset_pline(cl, n) for n in (5.0, -5.0)]
     for pl in ends:
         v.pline(pl, stroke=C_BAR, sw=1.7)
     for (a, b), sg in zip([(pl[0], pl[1]) for pl in ends] + [(pl[-1], pl[-2]) for pl in ends], (1, -1, -1, 1)):
@@ -1357,7 +1357,7 @@ def det_door(m):
 def det_beam(m):
     """5: the notch beam, elevation from the S (the entry beam alike)."""
     det = gs.Det(24)
-    q = gen_cmu.notch_beam(m)
+    q = gen_cmu2.notch_beam(m)
     x0, x1, z, zt = q['x0'], q['x1'], q['z'], m.tie_top((0, 0))
     a, b = x0 - 38, x1 + 38
     X = lambda x: x - a
@@ -1477,7 +1477,7 @@ def write_details(m: Model, doc, sheet_of, part=1):
             (det_block(m), 'SLEEVES, BOXES IN BLOCK, PLAN', 'A sleeve opens its own cell; the next bar stands '
              'in the second cell or farther. A box over a bar is 2-1/2" deep at most.')]
     else:
-        nb, eb = gen_cmu.notch_beam(m), gen_cmu.entry_beam(m)
+        nb, eb = gen_cmu2.notch_beam(m), gen_cmu2.entry_beam(m)
         sh = new_sheet(doc, sheet_fields('S-502', sheet_of, 'STEEL DETAILS 2', 'Roof, beams, bearing wall',
                                          scale='AS NOTED'), notes=[
             first,

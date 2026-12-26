@@ -12,14 +12,14 @@ import math
 import fitz
 
 import design as d
-import gen_cmu
+import gen_cmu2
 import gen_furnish as gf
-from cmu_model import Model, add, fmt_fi, fmt_in
+from cmu2_model import Model, add, fmt_fi, fmt_in
 from titleblock import (BLACK, DRAWN_BY, MIN_PT, PLAN_K, PLAN_SCALE, U, add_links, body_svg,
                         new_sheet, notes_block, place_svg, scale_bar, source, svg_links,
                         table_block)
 
-S = gen_cmu.S
+S = gen_cmu2.S
 TODAY = datetime.date.today().isoformat()
 PX8 = MIN_PT * U / (PLAN_K / S)          # plan px for 8 pt printed on 11x17
 
@@ -28,7 +28,7 @@ C_EL, C_LS, C_ALM = '#a0306a', '#0d7a8a', '#d14d00'
 C_DATA = '#3f51b5'                              # data / low voltage (E-103, C-101)
 
 
-def fields(no, of, title, sub, scale=PLAN_SCALE, revs=None, file='cmu/gen_sheets.py'):
+def fields(no, of, title, sub, scale=PLAN_SCALE, revs=None, file='cmu2/gen_sheets.py'):
     return dict(sheet_title=title, sheet_sub=sub, sheet_no=no, sheet_of=of,
                 date=TODAY, scale=scale, drawn=DRAWN_BY, file=file,
                 source=source(),
@@ -53,7 +53,7 @@ def overflow_box(pen, sh, rect, cols=1):
 
 
 # ==========================================================================
-# plan bases and symbols (plan inches, gen_cmu.Svg px)
+# plan bases and symbols (plan inches, gen_cmu2.Svg px)
 # ==========================================================================
 BASE_FIX = ('counter', 'worktable', 'shelving', 'ref', 'dw', 'sink1', 'sink2', 'range', 'washer', 'dryer', 'lav',
             'toilet', 'shower', 'wh', 'cab')
@@ -64,8 +64,8 @@ def plan_base(m: Model, kinds=BASE_FIX, labels=True, label_at=None):
     fixed fixtures (no furniture), small grey room names.  label_at: room
     name (or the SHOWER fixture's label) -> (x, y[, heading]) replacing its
     FURNISHED_LABELS / ROOMS / fixture position here."""
-    v = gen_cmu.Svg(m)
-    gen_cmu.draw_plan_body(v, m, 1, clean=True, rooms=False, op_labels=False,
+    v = gen_cmu2.Svg(m)
+    gen_cmu2.draw_plan_body(v, m, 1, clean=True, rooms=False, op_labels=False,
                            lintel_tags=False, run_labels=False, arc_labels=False,
                            one_fill='#e4e4e4', erv=False, item_text=False,
                            roof=False, drop_items=('ext. shower',))
@@ -80,7 +80,7 @@ def plan_base(m: Model, kinds=BASE_FIX, labels=True, label_at=None):
         lab = dict(getattr(d, 'FURNISHED_LABELS', {}), **(label_at or {}))
         for r in d.ROOMS:
             lb = lab.get(r.name, (r.x, r.y))
-            rot = gen_cmu.upright(lb[2] if len(lb) > 2 else (r.axis if r.rot else 0.0))
+            rot = gen_cmu2.upright(lb[2] if len(lb) > 2 else (r.axis if r.rot else 0.0))
             v.text(lb[:2], r.name, size=15, fill='#9a9a9a', weight='bold', rot=rot, dy=5)
     v.deco_from = len(v.out)
     return v
@@ -144,7 +144,7 @@ def duct(v, pts, dia, col, label='', f=0.5, dash=False, side=1.0):
         p, h = along(pts, f)
         n = (-math.sin(math.radians(h)), math.cos(math.radians(h)))
         v.text(add(p, n, side * (dia / 2 + 6)), label, size=PX8 + 1, fill=col,
-               weight='bold', rot=gen_cmu.upright(h), dy=4)
+               weight='bold', rot=gen_cmu2.upright(h), dy=4)
 
 
 def register(v, p, n, col, tag, w=10.0, dep=3.0, tag_off=10.0):
@@ -371,7 +371,7 @@ class Det:
         self.line([pa, pb], stroke=col, sw=0.8)
         dd = math.dist(pa, pb) or 1.0
         u = ((pb[0] - pa[0]) / dd, (pb[1] - pa[1]) / dd)
-        t = gen_cmu.tick(u, self.tick)
+        t = gen_cmu2.tick(u, self.tick)
         for c in (pa, pb):
             self.line([(c[0] - t[0], c[1] - t[1]), (c[0] + t[0], c[1] + t[1])], stroke=col, sw=1.0)
         h = math.degrees(math.atan2(u[1], u[0]))
@@ -467,7 +467,7 @@ KEY_LABELS = {'MASTER BATH': (257.0, 52.0, -60.0, 30),
 def write_cover(m: Model, doc, sheet_of):
     from gen_elev import roof_extremes
     hi, lo = roof_extremes(m)
-    areas = dict(gen_cmu.areas(m))
+    areas = dict(gen_cmu2.areas(m))
     a_stucco = next(v for k, v in areas.items() if k.startswith('TOTAL'))
     a_block = next(v for k, v in areas.items() if k.startswith('to exterior block'))
     sh = new_sheet(doc, fields('G-001', sheet_of, 'COVER SHEET',
@@ -475,7 +475,9 @@ def write_cover(m: Model, doc, sheet_of):
                                scale=f'1:{KEY_RATIO} on ANSI C'),
                    notes=[
         ('GENERAL NOTES', [
-            '1. This set governs. The IFP 11.29.2026 drawings it started from are '
+            '1. CMU2 is the cost-down version of the CMU design. Both sets use the '
+            'same sheet numbers: do not mix their sheets. This set governs over the '
+            'IFP 11.29.2026 drawings behind it, which are '
             'mostly copied from other projects: nothing in them but the rough floor '
             'plan reflects this design. They are not signed, sealed or approved by '
             'anyone. Do not bid, permit or build from them.',
@@ -495,8 +497,8 @@ def write_cover(m: Model, doc, sheet_of):
             'TBD or "confirm" are open.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     x0, y0 = dr.x0 + 30 * U, dr.y0 + 33 * U
-    pen.text((x0, y0), 'ACCESSORY DWELLING UNIT', 26, 'tbb')
-    pen.text((x0, y0 + 26 * U), 'CMU + cast-in-place concrete, one story', 14, 'tb')
+    pen.text((x0, y0), 'ACCESSORY DWELLING UNIT: CMU2', 26, 'tbb')
+    pen.text((x0, y0 + 26 * U), 'Cost-down version. Concrete block (CMU) + cast-in-place concrete, one story', 14, 'tb')
     pen.text((x0, y0 + 46 * U), '11910 Hood Landing Rd., Jacksonville, FL 32258', 14, 'tb')
     pen.line((x0, y0 + 56 * U), (dr.x1 - 30 * U, y0 + 56 * U), 1.0)
     colw = (dr.width - 60 * U - 2 * 18 * U) / 3
@@ -554,8 +556,8 @@ def write_cover(m: Model, doc, sheet_of):
     wi, hi = table_block(pen, x0, yi, 'SHEET INDEX', ('SHEET', 'TITLE', 'NO.'), rows, size=8,
                          spacing=1.28)
     assert yi + hi < sh['draw'].y1 - 4 * U, ('sheet index runs off the sheet', yi + hi, sh['draw'].y1 - 4 * U)
-    v = gen_cmu.Svg(m)
-    gen_cmu.draw_plan_body(v, m, 1, clean=True, rooms=False, op_labels=False,
+    v = gen_cmu2.Svg(m)
+    gen_cmu2.draw_plan_body(v, m, 1, clean=True, rooms=False, op_labels=False,
                            lintel_tags=False, run_labels=False, arc_labels=False,
                            one_fill='#bdbdbd', erv=False, item_text=False)
     els = v.out[:v.deco_from]
@@ -565,7 +567,7 @@ def write_cover(m: Model, doc, sheet_of):
         x, y, h, size = r.x, r.y, 0.0, 34
         if r.name in KEY_LABELS:                 # (x, y, heading along a wall, px)
             x, y, h, size = KEY_LABELS[r.name]
-        rot = gen_cmu.upright(h) if h else 0.0
+        rot = gen_cmu2.upright(h) if h else 0.0
         X, Y = v.X(x), v.Y(y)
         tr = f' transform="rotate({rot:.2f} {X:.1f} {Y:.1f})"' if rot else ''
         els.append(f'<text x="{X:.1f}" y="{Y + size * 0.35:.1f}" font-size="{size}" '
@@ -1088,7 +1090,7 @@ def write_shower(m: Model, doc, sheet_of):
 
     # ---- (1) enlarged plan, 1:24
     v = plan_base(m, kinds=('shower', 'toilet', 'lav'), labels=False)
-    v2 = gen_cmu.Svg(m)
+    v2 = gen_cmu2.Svg(m)
     pts = f['pts']
     ring = f['ring']                          # recess = shower area
     dn = f['down']
@@ -1102,7 +1104,7 @@ def write_shower(m: Model, doc, sheet_of):
         segs, cur = [], []
         for i in range(0, 1201):
             q = add(o, nb, -40 + i * 0.1)
-            if gen_cmu.inside_ring(q, ring) and q[1] < y0 - 0.3:
+            if gen_cmu2.inside_ring(q, ring) and q[1] < y0 - 0.3:
                 cur.append(q)
             elif cur:
                 segs.append(cur)
@@ -1503,13 +1505,13 @@ def write_doors(m: Model, doc, sheet_of):
         if q[0] < p[0] - 1e-6:                     # left to right: text above its line
             p, q = q, p
         txt, tight = fin(abs(b - a)), 7.5 < abs(b - a) < 14
-        gen_cmu.dim_line(v, p, q, w, '' if tight else txt, size=PX8 + 1, col=C_DOOR)
+        gen_cmu2.dim_line(v, p, q, w, '' if tight else txt, size=PX8 + 1, col=C_DOOR)
         if tight:                                  # no room between the ticks: past the line
             h = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0]))
             e = (math.cos(math.radians(h)), math.sin(math.radians(h)))
             v.text(add(add(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), w, 1 + 5.5 / off), e, shift),
                    txt, size=PX8 + 1, fill=C_DOOR, weight='bold',
-                   rot=gen_cmu.upright(h), dy=4, halo=True)
+                   rot=gen_cmu2.upright(h), dy=4, halo=True)
 
     by = {o['mark']: o for o in ops}
     pier = (by['D8']['s'][1], by['D7']['s'][0])    # closet wall between the pairs
@@ -1870,10 +1872,10 @@ def write_grab_bars(m: Model, doc, sheet_of):
     f = shower_facts(m)
     A, B, u = f['leg2']
     # wall lengths (finish faces)
-    a2, b2 = gen_cmu.leg_face(mb, 2, 1)                      # bath face of leg 2
+    a2, b2 = gen_cmu2.leg_face(mb, 2, 1)                      # bath face of leg 2
     t2 = (a2[0] - A[0]) * u[0] + (a2[1] - A[1]) * u[1]       # its corner, off the centreline's
     L2 = f['door'][1] - t2 + MB_DOOR_FROM_S2                 # to S2's finish face
-    a1, b1 = gen_cmu.leg_face(mb, 1, 1)                      # bath face of leg 1
+    a1, b1 = gen_cmu2.leg_face(mb, 1, 1)                      # bath face of leg 1
     L1 = math.dist(a1, b1)
     d0, d1 = (t - t2 for t in f['door'])         # along the bath face
     sh_end = f['edge_end'] - t2
@@ -1985,7 +1987,7 @@ FTG_CLEAR = 3.0                      # under-slab pipe (its outside) to the thic
 def ftg_inner(m: Model):
     """The thickened slab edge's inside face, a closed ring (plan in.):
     EDGE_W in from the exterior block face."""
-    return gen_cmu.offset_outline(m, d.EDGE_W)
+    return gen_cmu2.offset_outline(m, d.EDGE_W)
 
 
 def ftg_clear(ring, p, r=0.0):
@@ -1997,7 +1999,7 @@ def ftg_clear(ring, p, r=0.0):
         t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
         return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
     dmin = min(seg(a, b) for a, b in zip(ring, ring[1:] + ring[:1]))
-    return (dmin if gen_cmu.inside_ring(p, ring) else -dmin) - r
+    return (dmin if gen_cmu2.inside_ring(p, ring) else -dmin) - r
 
 
 def offset_pline(pts, off):
@@ -2035,7 +2037,7 @@ def shower_valve():
     (P-MB-N leg 2): the middle of the shower's extent along that wall, from
     the N wall face to the shower edge at the barn door's N jamb (Dec 24,
     owner).  t from the leg's corner point, s from the N wall face."""
-    a, _b = gen_cmu.leg_face(gf.part_by_id('P-MB-N'), 2, 1)
+    a, _b = gen_cmu2.leg_face(gf.part_by_id('P-MB-N'), 2, 1)
     u = d._L2U
     t = lambda p: (p[0] - d.MB_CORNER[0]) * u[0] + (p[1] - d.MB_CORNER[1]) * u[1]
     mid = (t(a) + t(d.SHOWER_END)) / 2
@@ -2486,7 +2488,7 @@ def vent_facts(m: Model):
         if not intake and (o.kind not in ('window', 'door') or o.id == 'W2-LV'):
             continue                                   # W2-LV and RW1 are fixed
         s0, s1 = m.op_s[o.id]
-        dist = gen_cmu.seg_dist(p, m.pt(o.run, s0, 0.0), m.pt(o.run, s1, 0.0))
+        dist = gen_cmu2.seg_dist(p, m.pt(o.run, s0, 0.0), m.pt(o.run, s1, 0.0))
         head = m.pen_z(o) + o.width / 2 if intake else o.head
         near.append((o.id, dist, z - head))
     return dict(routes=r, p=p, z=z, grade=z + d.FF_GRADE, over=z - roof_top_z(m, p), near=sorted(near, key=lambda q: q[1]),
@@ -2653,7 +2655,7 @@ def vent_lot(m: Model, p):
     import gen_site
     pl = gen_site.Placement(m)
     lot = [pl.inv(q) for q in (gen_site.LINE_TOP, gen_site.LINE_BOT, gen_site.BOT_LEFT, gen_site.TL_251)]
-    return min(gen_cmu.seg_dist(p, a, b) for a, b in zip(lot, lot[1:] + lot[:1]))
+    return min(gen_cmu2.seg_dist(p, a, b) for a, b in zip(lot, lot[1:] + lot[:1]))
 
 
 def vent_edge_det(m: Model):
@@ -3318,7 +3320,7 @@ def erv_ducts(m: Model):
 
 def erv_routes(m: Model):
     """M-101 in plan (plan inches): the ducts, registers, grilles, dampers, transfer.  See
-    cmu/notes/mechanical.md for the reasoning."""
+    cmu2/notes/mechanical.md for the reasoning."""
     ducts = {q['id']: q for q in erv_ducts(m)}
     def flat(pts):                                       # plan view: a riser is one point
         out = []
@@ -3378,20 +3380,20 @@ def write_erv(m: Model, doc, sheet_of):
     s0, s1 = m.item_span(it)
     # bedroom E-wall ERV cove (Dec 20 (2)): plan outline, dashed
     b0, b1 = bedroom_e_span(m)
-    cv = gen_cmu.band(m, 'E', b0, b1, m.t_in, m.t_in + ERV_COVE_D)
+    cv = gen_cmu2.band(m, 'E', b0, b1, m.t_in, m.t_in + ERV_COVE_D)
     v.pline(cv + [cv[0]], stroke='#7a5200', sw=1.0, extra='stroke-dasharray="5 3"')
     # living E-wall cove (Dec 20 (11)): same section, strip b on it
     l0 = next(r_[2] for r_ in strip_runs(m) if r_[0] == 'LIVING E')
-    cv = gen_cmu.band(m, 'E', l0 - 2, living_e_face_s(m), m.t_in, m.t_in + ERV_COVE_D)
+    cv = gen_cmu2.band(m, 'E', l0 - 2, living_e_face_s(m), m.t_in, m.t_in + ERV_COVE_D)
     v.pline(cv + [cv[0]], stroke='#7a5200', sw=1.0, extra='stroke-dasharray="5 3"')
     lower = [k for k, q in r['ducts'].items() if k not in ('EA', 'SA5')]
     for k in lower:
         duct(v, r['plan'][k], r['ducts'][k]['dia'], ERV_COL[r['ducts'][k]['sys']])
-    v.poly(gen_cmu.band(m, 'S2', s0, s1, it.n0, it.n1), fill='#dfe9f7', stroke='#123', sw=1.4)
+    v.poly(gen_cmu2.band(m, 'S2', s0, s1, it.n0, it.n1), fill='#dfe9f7', stroke='#123', sw=1.4)
     for k in ('EA', 'SA5'):                              # these two pass over the unit
         duct(v, r['plan'][k], r['ducts'][k]['dia'], ERV_COL[r['ducts'][k]['sys']])
     v.text(m.pt('S2', (s0 + s1) / 2, 20.6), 'ERV', size=PX8 + 1, weight='bold', fill='#123', dy=4,
-           rot=gen_cmu.upright(m.geo['S2']['h']), halo=True)
+           rot=gen_cmu2.upright(m.geo['S2']['h']), halo=True)
     # S-2 tap off the E-wall branch (4"), balancing dampers
     duct(v, [r['dampers']['D2'][0], r['s2'][0]], 4, C_SA)
     side = {'D4': -9.0, 'D5': 0.0}
@@ -3457,7 +3459,7 @@ def write_erv(m: Model, doc, sheet_of):
     pi, po, sep = erv_hoods(m)
     v.pline([pi, po], stroke='#555', sw=0.8, extra='stroke-dasharray="3 4"')
     q = m.pt('S2', 62.0, -13.0)
-    v.text(q, f'{fmt_fi(sep)} OA-EA', size=PX8, fill='#555', rot=gen_cmu.upright(math.degrees(
+    v.text(q, f'{fmt_fi(sep)} OA-EA', size=PX8, fill='#555', rot=gen_cmu2.upright(math.degrees(
         math.atan2(po[1] - pi[1], po[0] - pi[0]))))
     boost = lambda *ks: ' / '.join(str(ERV_CFM[k][1]) for k in ks)
     hbe_b = fmt_fi(ERV_BATH_Z - 3.0)
@@ -3836,13 +3838,13 @@ def write_minisplit(m: Model, doc, sheet_of):
     lens = ls_lengths(m)
     for oid, room, s0, s1 in odus(m):
         n0, n1 = -env - ODU_STANDOFF, -env - ODU_STANDOFF - ODU_D
-        v.poly(gen_cmu.band(m, 'E', s0, s1, n0, n1), fill='#cfe7ea', stroke=C_LS, sw=1.6)
-        v.poly(gen_cmu.band(m, 'E', s0, s1, n1 - 2, n1 - 26), fill='none', stroke=C_LS,
+        v.poly(gen_cmu2.band(m, 'E', s0, s1, n0, n1), fill='#cfe7ea', stroke=C_LS, sw=1.6)
+        v.poly(gen_cmu2.band(m, 'E', s0, s1, n1 - 2, n1 - 26), fill='none', stroke=C_LS,
                sw=0.7, extra='stroke-dasharray="3 3"')
         v.text(m.pt('E', (s0 + s1) / 2, (n0 + n1) / 2), oid, size=PX8 + 1, weight='bold',
-               fill=C_LS, rot=gen_cmu.upright(m.geo['E']['h']), dy=4)
+               fill=C_LS, rot=gen_cmu2.upright(m.geo['E']['h']), dy=4)
         # disconnect on the wall above the unit, mid-length
-        v.poly(gen_cmu.band(m, 'E', (s0 + s1) / 2 - 2.5, (s0 + s1) / 2 + 2.5, -env, -env - 3),
+        v.poly(gen_cmu2.band(m, 'E', (s0 + s1) / 2 - 2.5, (s0 + s1) / 2 + 2.5, -env, -env - 3),
                fill=C_EL, stroke='none')
     # exterior line-hide behind the units, ~12" above grade, to the riser
     lo = odus(m)[-1]
@@ -4274,7 +4276,7 @@ def write_electrical(m: Model, doc, sheet_of):
     svc = m.pt('E', (o2[3] + o1[2]) / 2, -env)        # ODU service GFCI between units
     receptacle(v, svc, tuple(-c for c in m.geo['E']['n']), '26', toff=ODU_STANDOFF + ODU_D + 12)
     for oid, _r, s0, s1 in odus(m):                    # the ODUs, faint
-        v.poly(gen_cmu.band(m, 'E', s0, s1, -env - ODU_STANDOFF, -env - ODU_STANDOFF - ODU_D),
+        v.poly(gen_cmu2.band(m, 'E', s0, s1, -env - ODU_STANDOFF, -env - ODU_STANDOFF - ODU_D),
                fill='none', stroke='#999', sw=0.8, extra='stroke-dasharray="4 3"')
     # panel
     lv = gf.part_by_id('P-LV-BR')

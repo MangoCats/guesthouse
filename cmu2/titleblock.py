@@ -1,5 +1,5 @@
 """Standard ANSI C (22 x 17 in) landscape sheet: a bold border and a
-MangoCats title strip, for the CMU drawings (plans, elevations, roof,
+MangoCats title strip, for the CMU2 drawings (plans, elevations, roof,
 overlays, furnished plans).  Sized so it also prints on 11x17 (tabloid):
 reduced to fit, 11/17 = 64.7%.
 
@@ -23,7 +23,7 @@ Layout (points, 72 / in; page 1584 x 1224):
 
 Use:
     doc = fitz.open()
-    sh = new_sheet(doc, dict(sheet_title='CMU PLAN', sheet_no='C-101', ...),
+    sh = new_sheet(doc, dict(sheet_title='CMU2 PLAN', sheet_no='C-101', ...),
                    notes=[('LEGEND', [...]), ...])
     k = place_svg(sh['page'], svg_text, sh['draw'])          # a drawing
     doc.save(path); assert min_font_pt(path) >= MIN_PT
@@ -72,12 +72,12 @@ def source(end='First pass, not for construction.'):
     """The line at the foot of the notes (FILE names the script).  Only the rough floor
     plan came from the architect's drawings (unsigned, unsealed: G-001 note 1), so no
     sheet cites them as its source."""
-    return f'Generated from cmu/design.py. {end}'
+    return f'Generated from cmu2/design.py. {end}'
 PLAN_K = 72 / 36                 # plan sheets at 1:36: page pt per real inch
 PLAN_SCALE = '1:36 on ANSI C'
 DEFAULTS = dict(
     company='MangoCats',
-    project=['CMU ADU PDQ', '11910 Hood Landing Rd.'],
+    project=['CMU2 ADU PDQ: COST-DOWN', '11910 Hood Landing Rd.'],   # tells this set from cmu/'s
     sheet_title='SHEET TITLE', sheet_sub='', sheet_no='X-000', sheet_of='',
     scale='AS NOTED', date='', drawn=DRAWN_BY, checked='', version='', file='',
     source='', revisions=[], notes_title='NOTES',
@@ -543,7 +543,7 @@ def write_template(path):
     sh = new_sheet(doc, dict(
         sheet_title='SHEET TITLE', sheet_sub='subtitle / view', sheet_no='X-000',
         sheet_of='1 OF 1', date='YYYY-MM-DD', drawn='initials', checked='initials',
-        file='cmu/gen_*.py', source=source(),
+        file='cmu2/gen_*.py', source=source(),
         revisions=[('A', 'YYYY-MM-DD', 'Description of the revision')]),
         notes=[('LEGEND', ['Legend, key and notes for the drawing go here, 8 pt '
                            'minimum printed on 11x17.']),
@@ -560,7 +560,7 @@ def write_template(path):
 def body_svg(elements, pad=4.0):
     """A standalone SVG of drawing elements (plan px), cropped to their
     bounding box."""
-    from gen_cmu import svg_bbox
+    from gen_cmu2 import svg_bbox
     bx0, by0, bx1, by1 = svg_bbox(elements)
     bx0, by0, bx1, by1 = bx0 - pad, by0 - pad, bx1 + pad, by1 + pad
     w, h = bx1 - bx0, by1 - by0
@@ -590,7 +590,7 @@ def write_clearance_sheet(m, doc, sheet_of='Reference'):
     def fixtures(v):
         for fx in sorted(design.FIXTURES, key=gf.fixture_order):
             gf.draw_fixture(v, m, fx)
-    from gen_cmu import fixture_front, temp_circles
+    from gen_cmu2 import fixture_front, temp_circles
     (_l, c, rad), = temp_circles(m, design.HB_CLEAR_CIRCLE)
     a, b = (fixture_front(m, p) for p in design.HB_CLEAR_CIRCLE[0]['between'])
     gap = ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5 / 2 - rad
@@ -602,7 +602,7 @@ def write_clearance_sheet(m, doc, sheet_of='Reference'):
     return write_rooms_sheet(
         m, doc, sheet_of, sheet_no='X-4', fixtures=fixtures,
         label_at=X4_LABEL_AT, op_label_at=X4_DOOR_TEXT_AT,
-        dims_avoid=gf.footprints(m), title='CMU PLAN: CLEARANCES',
+        dims_avoid=gf.footprints(m), title='CMU2 PLAN: CLEARANCES',
         sub='A-101 with the 5\'-0" and 3\'-0" circles', dim_opacity=0.25,
         circles=design.MB_TURNING_CIRCLE + design.HB_CLEAR_CIRCLE +
         design.DOOR_CIRCLES + design.KIT_CIRCLES,
@@ -620,7 +620,7 @@ def write_clearance_sheet(m, doc, sheet_of='Reference'):
 
 
 def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
-                      title='CMU PLAN: ROOM DIMENSIONS',
+                      title='CMU2 PLAN: ROOM DIMENSIONS',
                       sub='Block layout, course 1', dim_opacity=1.0, circles=None,
                       extra_notes=(), fixtures=None, label_at=None,
                       op_label_at=None, dims_avoid=()):
@@ -628,14 +628,14 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
     (also X-4, write_clearance_sheet)."""
     import datetime
     import design
-    import gen_cmu
-    v = gen_cmu.Svg(m)
-    gen_cmu.draw_plan_body(v, m, 1, clean=True, dim_opacity=dim_opacity,
+    import gen_cmu2
+    v = gen_cmu2.Svg(m)
+    gen_cmu2.draw_plan_body(v, m, 1, clean=True, dim_opacity=dim_opacity,
                            circles=circles, fixtures=fixtures,
                            label_at=label_at, op_label_at=op_label_at,
                            dims_avoid=dims_avoid)
     if not extra_notes:                               # A-101, not X-4
-        gen_cmu.draw_pavers(v, m)
+        gen_cmu2.draw_pavers(v, m)
     legend = [f'{nm}: {desc}' for nm, desc in (
         ('grey', 'full block 8x8x16 (actual 7-5/8 x 7-5/8 x 15-5/8)'), ('light blue', 'half block 8x8x8'),
         ('tan', 'cast-in-place concrete'), ('pink', 'insulation 1.5"'),
@@ -644,7 +644,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
         sheet_title=title, sheet_sub=sub,
         sheet_no=sheet_no, sheet_of=sheet_of, date=datetime.date.today().isoformat(),
         scale=PLAN_SCALE,
-        drawn=DRAWN_BY, file='cmu/titleblock.py',
+        drawn=DRAWN_BY, file='cmu2/titleblock.py',
         source=source(),
         revisions=[('A', datetime.date.today().isoformat(), 'Standard 11x17 sheet'),
                    ('B', datetime.date.today().isoformat(), 'ANSI C sheet')]),
@@ -671,14 +671,14 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
     g = 6 * U
     k = place_svg(page, body_svg(v.out[:v.deco_from]),
                   fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g),
-                  k=PLAN_K / gen_cmu.S)
+                  k=PLAN_K / gen_cmu2.S)
     # north arrow + 10' graphic scale, bottom left of the drawing area
     x, y = d.x0 + 12 * U, d.y1 - 12 * U
     page.draw_polyline([(x, y - 18 * U), (x + 6 * U, y - 40 * U), (x + 12 * U, y - 18 * U),
                         (x + 6 * U, y - 23 * U), (x, y - 18 * U)],
                        color=BLACK, fill=BLACK, width=0.6)
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
-    scale_bar(pen, x, y, gen_cmu.S * k, 10)
+    scale_bar(pen, x, y, gen_cmu2.S * k, 10)
     if sh['overflow']:              # strip full: the rest along the bottom
         rest = notes_block(pen, fitz.Rect(d.x0 + 200 * U, d.y1 - 40 * U, d.x1 - g,
                                           d.y1 - g), sh['overflow'], cols=2)
@@ -690,7 +690,7 @@ def _place_plan_centred(sh, v, k, rect=None):
     """Place a plan body (v.out up to its decorations) at scale k, centred on
     its inked extent in rect (default: the drawing area); the plan N arrow
     and scale bar at the bottom left.  Returns the placed rectangle."""
-    import gen_cmu
+    import gen_cmu2
     import gen_sheets as gs
     page, pen, d = sh['page'], sh['pen'], sh['draw']
     g = 6 * U
@@ -705,14 +705,14 @@ def _place_plan_centred(sh, v, k, rect=None):
                         (x + 6 * U, y - 23 * U), (x, y - 18 * U)],
                        color=BLACK, fill=BLACK, width=0.6)
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
-    scale_bar(pen, x, y, gen_cmu.S * k, 10)
+    scale_bar(pen, x, y, gen_cmu2.S * k, 10)
     return r
 
 
 def _course2_body(m, footing):
-    import gen_cmu
-    v = gen_cmu.Svg(m)
-    gen_cmu.draw_plan_body(v, m, 2, clean=True, rooms=False, roof=False,
+    import gen_cmu2
+    v = gen_cmu2.Svg(m)
+    gen_cmu2.draw_plan_body(v, m, 2, clean=True, rooms=False, roof=False,
                            footing=footing, erv=False, op_labels=False,
                            footing_dims=footing, lintel_tags=False, item_text=False,
                            partition_opacity=0.25,
@@ -733,7 +733,7 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
     is on S-101)."""
     import datetime
     import design
-    import gen_cmu
+    import gen_cmu2
     v = _course2_body(m, footing=False)
     legend = [f'{nm}: {desc}' for nm, desc in _base_legend(m) + [
         ('dashed blue box', 'precast lintel (overhead)'),
@@ -742,7 +742,7 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
     sh = new_sheet(doc, dict(
         sheet_title='MASONRY PLAN: COURSE 2', sheet_sub='Block layout, course 2',
         sheet_no='A-102', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
-        drawn=DRAWN_BY, file='cmu/titleblock.py',
+        drawn=DRAWN_BY, file='cmu2/titleblock.py',
         source=source(),
         revisions=[('A', today, 'ANSI C sheet')]),
         notes=[
@@ -757,19 +757,19 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
             ('NOTES', ['Plan north is sheet up, not true north.',
                        'ANSI C sheet; prints on 11x17 at 64.7%: use the scale bar.'])])
     assert not sh['overflow'], sh['overflow']
-    _place_plan_centred(sh, v, PLAN_K / gen_cmu.S)
+    _place_plan_centred(sh, v, PLAN_K / gen_cmu2.S)
     return doc
 
 
 def layout_points(m):
     """S-101 building layout table: the exterior block-face key points (the
-    K-numbers of out/cmu_points.csv), E / N in plan inches from K19 (office
+    K-numbers of out/cmu2_points.csv), E / N in plan inches from K19 (office
     SW block corner).  Corners carry their interior angle, arc centres their
     radius.  The CIP leg joints (J:) are left out.  Returns [(K, kid, (E, N), note, label_dir)]."""
     import math
-    import gen_cmu
-    from cmu_model import Arc, Corner
-    kp = gen_cmu.stake_points(m)
+    import gen_cmu2
+    from cmu2_model import Arc, Corner
+    kp = gen_cmu2.stake_points(m)
     org = next(p for kid, _, p, _, _ in kp if kid == 'C_SW')
     chain = m.chain
     idx = {e.id: i for i, e in enumerate(chain)}
@@ -783,7 +783,7 @@ def layout_points(m):
             continue
         q = (p[0] - org[0], p[1] - org[1])
         if kid.startswith('C:'):
-            rows.append((f'K{i + 1}', kid, q, f'{kid[2:]} ctr, R {gen_cmu.fmt_fi(r)}', None))
+            rows.append((f'K{i + 1}', kid, q, f'{kid[2:]} ctr, R {gen_cmu2.fmt_fi(r)}', None))
             continue
         if kid.startswith('C_'):
             j = idx[kid]
@@ -810,7 +810,7 @@ def layout_points(m):
 def _layout_marks(v, rows):
     """Red K-number marks at the layout points, spliced into the plan body
     (before its north arrow / scale bar)."""
-    import gen_cmu
+    import gen_cmu2
     head, tail = v.out[:v.deco_from], v.out[v.deco_from:]
     v.out = head
     for k, kid, q, _, dr in rows:
@@ -831,8 +831,8 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     the course 2 block layout.  Structural: for the EOR to complete and seal."""
     import datetime
     import design
-    import gen_cmu
-    from cmu_model import fmt_in
+    import gen_cmu2
+    from cmu2_model import fmt_in
     import gen_sheets as gs
     v = _course2_body(m, footing=True)
     rows = layout_points(m)
@@ -859,7 +859,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
                C_REC)
     v.deco_from = len(v.out)
     v.out += tail
-    x0, y0, x1, y1 = gen_cmu.footing_extents(m)
+    x0, y0, x1, y1 = gen_cmu2.footing_extents(m)
     legend = [
         'Grey: full block. Light blue: half block. Tan: poured concrete. Pink: foam. Dark grey: stucco.',
         f'Dashed: thickened edge, {fmt_in(design.EDGE_W)} in from the outside block face; band under the '
@@ -869,7 +869,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     sh = new_sheet(doc, dict(
         sheet_title='FOUNDATION PLAN', sheet_sub='Monolithic slab, thickened edge',
         sheet_no='S-101', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
-        drawn=DRAWN_BY, file='cmu/titleblock.py',
+        drawn=DRAWN_BY, file='cmu2/titleblock.py',
         source=source('First pass for the EOR.'),
         revisions=[('A', today, 'ANSI C sheet (from A-102)')]),
         notes=[
@@ -878,8 +878,8 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
                 f'{gs.SLAB_T:g}" slab and a continuous {design.EDGE_W:g}" wide x '
                 f'{design.EDGE_D:g}" deep thickened edge in one pour, under the CMU and '
                 'the CIP corners, every return and the doors. Steel: S-102, S-501.',
-                f'Outside to outside: {gen_cmu.fmt_fi(x1 - x0)} E-W, '
-                f'{gen_cmu.fmt_fi(y1 - y0)} N-S. FF {design.FF_GRADE:g}" above grade.',
+                f'Outside to outside: {gen_cmu2.fmt_fi(x1 - x0)} E-W, '
+                f'{gen_cmu2.fmt_fi(y1 - y0)} N-S. FF {design.FF_GRADE:g}" above grade.',
                 'S2 (K9-K11) is parallel to the S property line (C-101).']),
             ('BEARING WALLS', [
                 'P-KIT-S + P-LV-BR: LOAD-BEARING (roof mid-span), W wall to E wall.',
@@ -899,7 +899,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     pen = sh['pen']
     # building layout table, top left (two halves side by side)
     tx, ty = d.x0 + 8 * U, d.y0 + 8 * U
-    fmt = gen_cmu.fmt_fi
+    fmt = gen_cmu2.fmt_fi
     body = [(k, fmt(q[0]), fmt(q[1]), note) for k, _, q, note, _ in rows]
     half = (len(body) + 1) // 2
     cols = ('PT', 'E', 'N', 'ANGLE')
@@ -909,7 +909,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     assert tx + w1 + 10 * U + w2 < d.x1 - 372 * U - 6 * U, 'layout table too wide'
     g = 6 * U
     ny = ty + max(h1, h2)
-    pr = _place_plan_centred(sh, v, PLAN_K / gen_cmu.S,
+    pr = _place_plan_centred(sh, v, PLAN_K / gen_cmu2.S,
                              rect=fitz.Rect(d.x0 + g, ny + 3 * U, d.x1 - g, d.y1 - 22 * U))
     pen.text((d.x1 - 372 * U, d.y0 + 18 * U), 'TERMITE TREATMENT (FBC-R R318)', 9, 'tbb')
     rest = notes_block(pen, fitz.Rect(d.x1 - 372 * U, d.y0 + 21 * U, d.x1 - 6 * U, ny + 2 * U),
@@ -956,7 +956,7 @@ def _slab_edge_detail(sh, pr):
     the E wall.  pr: the placed plan (page points)."""
     import design
     import gen_sheets as gs
-    from cmu_model import fmt_in
+    from cmu2_model import fmt_in
     page, pen = sh['page'], sh['pen']
     w, dp, ff = design.EDGE_W, design.EDGE_D, design.FF_GRADE
     t, st = design.WALL_T, gs.SLAB_T
@@ -1036,7 +1036,7 @@ def bearing_faces(m):
     """The interior bearing line (P-KIT-S + P-LV-BR) as one polyline W -> E,
     and its north / south stud faces (plywood excluded: the studs bear)."""
     import design as d
-    import gen_cmu
+    import gen_cmu2
     by = {p.id: p for p in d.PARTITIONS}
     legs = []
     for pid in d.BEARING_WALLS:
@@ -1044,11 +1044,11 @@ def bearing_faces(m):
         legs += list(zip(q[:-1], q[1:]))
     line = [legs[0][0]]
     for (a, b), (c, e) in zip(legs, legs[1:]):
-        line.append(gen_cmu._line_x(a, (b[0] - a[0], b[1] - a[1]), c,
+        line.append(gen_cmu2._line_x(a, (b[0] - a[0], b[1] - a[1]), c,
                                     (e[0] - c[0], e[1] - c[1])))
     line.append(legs[-1][1])
     h = 5.5 / 2
-    return line, gen_cmu.offset_pline(line, h), gen_cmu.offset_pline(line, -h)
+    return line, gen_cmu2.offset_pline(line, h), gen_cmu2.offset_pline(line, -h)
 
 
 def _ray_y(ring, x, y, up):
@@ -1071,9 +1071,9 @@ def roof_spans(m):
     """Clear spans of the roof panels (plan N-S), block inside face to the
     bearing line's stud faces: [('N' | 'S', x, y_from, y_to, length)], the
     longest each side first."""
-    import gen_cmu
+    import gen_cmu2
     line, nf, sf = bearing_faces(m)
-    ring = gen_cmu.offset_outline(m, m.t)
+    ring = gen_cmu2.offset_outline(m, m.t)
     out = {'N': [], 'S': []}
     for side, face, up in (('N', nf, True), ('S', sf, False)):
         for (a, b) in zip(face[:-1], face[1:]):
@@ -1097,9 +1097,9 @@ def roof_spans(m):
 
 
 def notch_beam(m):
-    """Plan centreline of the CIP beam over the notch (gen_cmu.notch_beam)."""
-    import gen_cmu
-    q = gen_cmu.notch_beam(m)
+    """Plan centreline of the CIP beam over the notch (gen_cmu2.notch_beam)."""
+    import gen_cmu2
+    q = gen_cmu2.notch_beam(m)
     y = (q['y0'] + q['y1']) / 2
     return (q['x0'], y), (q['x1'], y)
 
@@ -1112,19 +1112,19 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     first pass for the EOR."""
     import datetime
     import design as d
-    import gen_cmu
+    import gen_cmu2
     import gen_sheets as gs
     import gen_struct as st
-    from cmu_model import fmt_fi, fmt_in
-    v = gen_cmu.Svg(m)
-    gen_cmu.draw_plan_body(v, m, 1, clean=True, rooms=False, roof=False, footing=False,
+    from cmu2_model import fmt_fi, fmt_in
+    v = gen_cmu2.Svg(m)
+    gen_cmu2.draw_plan_body(v, m, 1, clean=True, rooms=False, roof=False, footing=False,
                            op_labels=False, lintel_tags=False, run_labels=False,
                            arc_labels=False, one_fill='#cfcfcf', erv=False,
                            item_text=False, partition_opacity=0.25)
     cut = v.deco_from
     els = v.out[:cut]
     v.out = els
-    ring = gen_cmu.roof_outline(m)
+    ring = gen_cmu2.roof_outline(m)
     v.pline(ring + [ring[0]], stroke='#000', sw=2.2)
     line, nf, sf = bearing_faces(m)
     for x in st.panel_joints(m):                  # side joints of the panels
@@ -1141,19 +1141,19 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     for q in strips:                              # strip numbers, outside the high edge
         x = (q['x0'] + q['x1']) / 2
         y = st.roof_edge_y(m, x)[1] + (9 if q['x1'] < 300 else 16)
-        v.add(f'<circle cx="{v.X(x):.1f}" cy="{v.Y(y):.1f}" r="{5.6 * gen_cmu.S:.1f}" fill="#fff" '
+        v.add(f'<circle cx="{v.X(x):.1f}" cy="{v.Y(y):.1f}" r="{5.6 * gen_cmu2.S:.1f}" fill="#fff" '
               f'stroke="{C_JOINT}" stroke-width="1.2"/>')
         v.text((x, y), str(q['no']), size=11, fill=C_JOINT, weight='bold', dy=4)
     C = '#1a5e9a'
     (b0, b1) = notch_beam(m)
-    nb = gen_cmu.notch_beam(m)
+    nb = gen_cmu2.notch_beam(m)
     v.poly(nb['pts'], fill='#dbe7f3', stroke=C, sw=1.6, extra='stroke-dasharray="10 4"')
     v.text(((b0[0] + b1[0]) / 2, nb['y0'] - 12),
            f'CONCRETE BEAM {fmt_in(m.t)} x {fmt_in(d.NOTCH_BEAM['depth'], 2)} (EOR)', size=11,
            fill=C, weight='bold', halo=True)
     v.text(((b0[0] + b1[0]) / 2, nb['y0'] - 22),
            f'{fmt_fi(nb["clear"])} clear, underside {fmt_fi(nb["z"])} AFF', size=9, fill=C, halo=True)
-    eb = gen_cmu.entry_beam(m)
+    eb = gen_cmu2.entry_beam(m)
     v.poly([(eb['x0'], eb['y0']), (eb['x1'], eb['y0']), (eb['x1'], eb['y1']), (eb['x0'], eb['y1'])],
            fill='#dbe7f3', stroke=C, sw=1.6, extra='stroke-dasharray="10 4"')
     xm = (eb['x0'] + eb['x1']) / 2
@@ -1165,7 +1165,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     spans = roof_spans(m)
     for side, x, y0_, y1_, L in spans:            # drawn N to S: the text then sits E of the line
         near = any(x - 2 < j < x + 14 for j in st.panel_joints(m))
-        gen_cmu.dim_line(v, (x, max(y0_, y1_)), (x, min(y0_, y1_)), (-12, 0) if near else (0, 0),
+        gen_cmu2.dim_line(v, (x, max(y0_, y1_)), (x, min(y0_, y1_)), (-12, 0) if near else (0, 0),
                          f'{fmt_fi(L)} max. clear span ({side})', size=12, col=C)
     for x, y in ((90, 250), (300, 300), (60, 60), (330, 60)):
         v.pline([(x, y - 30), (x, y + 30)], stroke='#555', sw=1.2)
@@ -1176,7 +1176,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
         v.text((105, y_), t_, size=11, fill='#c05a00', weight='bold', halo=True)   # W of the D1 swing
     for off, t_ in ((33, 'BEARING: E block wall'), (25, f'+ tie beam (strips {on_e[0]} to {on_e[-1]})')):
         v.text(m.pt('E', 250, -off), t_, size=11, fill='#c05a00', weight='bold', halo=True,
-               rot=gen_cmu.upright(m.geo['E']['h']))
+               rot=gen_cmu2.upright(m.geo['E']['h']))
     v.text((120, 158), 'BEARING LINE: 2x6 P-KIT-S + P-LV-BR; ALL END JOINTS ON IT', size=11,
            fill='#c05a00', weight='bold', halo=True)
     v.text((20, -36), 'BEARING: S block walls + tie beam (low side)', size=11,
@@ -1196,7 +1196,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     sh = new_sheet(doc, dict(
         sheet_title='ROOF FRAMING', sheet_sub='SIP roof panels, bearing lines, spans',
         sheet_no='S-201', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
-        drawn=DRAWN_BY, file='cmu/titleblock.py',
+        drawn=DRAWN_BY, file='cmu2/titleblock.py',
         source=source('First pass for the EOR.'),
         revisions=[('A', today, 'Spec moved from A-103')]),
         notes=[
@@ -1216,7 +1216,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
             ('LEGEND', ['Heavy black: roof edge. Orange: bearing line. Purple: panel joints, strip '
                         'numbers. Blue dashed: beams. Arrows: span. No roof vents.'])])
     assert not sh['overflow'], sh['overflow']
-    _place_plan_centred(sh, v, PLAN_K / gen_cmu.S)
+    _place_plan_centred(sh, v, PLAN_K / gen_cmu2.S)
     dr, pen = sh['draw'], sh['pen']
     up = lambda q: '-' if q is None else fmt_fi(math.ceil(q * 2 - 0.02) / 2) + (' *' if q > PANEL_MAX else '')
     rows = [(str(q['no']), fmt_fi(round((q['x1'] - q['x0']) * 2) / 2), up(q['n']), up(q['s'])) for q in strips]
@@ -1247,8 +1247,8 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     import math
     import design as d
     import gen_roof
-    from cmu_model import fmt_fi
-    from gen_cmu import roof_outline
+    from cmu2_model import fmt_fi
+    from gen_cmu2 import roof_outline
     from gen_elev import roof_extremes
     ring = roof_outline(m)
     hi, lo = roof_extremes(m)
@@ -1263,9 +1263,9 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     f = math.sqrt(1 + d.ROOF_SLOPE ** 2)
     today = datetime.date.today().isoformat()
     sh = new_sheet(doc, dict(
-        sheet_title='ROOF PLAN', sheet_sub='CMU ADU, view from above the roof',
+        sheet_title='ROOF PLAN', sheet_sub='CMU2 ADU, view from above the roof',
         sheet_no='A-103', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
-        drawn=DRAWN_BY, file='cmu/gen_roof.py',
+        drawn=DRAWN_BY, file='cmu2/gen_roof.py',
         source=source(),
         revisions=[('A', today, 'ANSI C sheet')]),
         notes=[
@@ -1310,9 +1310,9 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
     """Append the furnished plan (gen_furnish's body: appliances, fixtures,
     furniture, door swings) on the standard ANSI C sheet at 1:36."""
     import datetime
-    import gen_cmu
+    import gen_cmu2
     import gen_furnish
-    v = gen_cmu.Svg(m)
+    v = gen_cmu2.Svg(m)
     gen_furnish.draw_furnished_body(v, m, plain=True)
     deco, v.out = v.out[v.deco_from:], v.out[:v.deco_from]
     gen_furnish.draw_sightlines(v, m)
@@ -1320,10 +1320,10 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
     v.out += deco
     today = datetime.date.today().isoformat()
     sh = new_sheet(doc, dict(
-        sheet_title='CMU PLAN: FURNISHED', sheet_sub='Appliances, fixtures, doors',
+        sheet_title='CMU2 PLAN: FURNISHED', sheet_sub='Appliances, fixtures, doors',
         sheet_no='X-1', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
-        drawn=DRAWN_BY, file='cmu/gen_furnish.py',
-        source='Source: FIXTURES and DOOR_SWINGS in cmu/design.py. '
+        drawn=DRAWN_BY, file='cmu2/gen_furnish.py',
+        source='Source: FIXTURES and DOOR_SWINGS in cmu2/design.py. '
                'Generated from it.',
         revisions=[('A', today, 'ANSI C sheet')]),
         notes=[('KEY', list(gen_furnish.KEY_LINES) + [
@@ -1340,13 +1340,13 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
     g = 6 * U
     k = place_svg(page, body_svg(v.out[:v.deco_from]),
                   fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g),
-                  k=PLAN_K / gen_cmu.S)
+                  k=PLAN_K / gen_cmu2.S)
     x, y = d.x0 + 12 * U, d.y1 - 12 * U
     page.draw_polyline([(x, y - 18 * U), (x + 6 * U, y - 40 * U), (x + 12 * U, y - 18 * U),
                         (x + 6 * U, y - 23 * U), (x, y - 18 * U)],
                        color=BLACK, fill=BLACK, width=0.6)
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
-    scale_bar(pen, x, y, gen_cmu.S * k, 10)
+    scale_bar(pen, x, y, gen_cmu2.S * k, 10)
     if sh['overflow']:                  # strip full: the rest bottom right
         rest = notes_block(pen, fitz.Rect(d.x1 - 440 * U, d.y1 - 112 * U, d.x1 - g,
                                           d.y1 - g), sh['overflow'], cols=2)
@@ -1383,8 +1383,8 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
     import math
     import design as d
     import gen_stakes
-    from cmu_model import fmt_fi
-    from gen_cmu import offset_outline
+    from cmu2_model import fmt_fi
+    from gen_cmu2 import offset_outline
     env = d.INSUL_T + d.STUCCO_T
     stc = gen_stakes.stakes(m, -env)
     ids = [s[0] for s in d.CORNER_STAKES]
@@ -1395,8 +1395,8 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
         sheet_title='CORNER STAKE TAPE DISTANCES', sheet_sub='Stucco face, corner to corner',
         sheet_no='X-2', sheet_of=sheet_of, date=today,
         scale=f'1:{TAPE_SCALE} on ANSI C',
-        drawn=DRAWN_BY, file='cmu/gen_stakes.py',
-        source='Stakes: CORNER_STAKES in cmu/design.py. Generated from it.',
+        drawn=DRAWN_BY, file='cmu2/gen_stakes.py',
+        source='Stakes: CORNER_STAKES in cmu2/design.py. Generated from it.',
         revisions=[('A', today, 'ANSI C sheet')]),
         notes=[('STAKES', [f'{sid}: {desc[sid]}' for sid in ids]),
                ('NOTES', ['Bold = adjacent corners (perimeter).',
@@ -1468,10 +1468,7 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
     return sh
 
 
-SET_NAME = 'cmu_set_ansic.pdf'
-_OLD = ('cmu_rooms_ansic.pdf', 'cmu_elevations_ansic.pdf',
-        'cmu_elev_north_ansic.pdf', 'cmu_elev_south_ansic.pdf',
-        'cmu_elev_east_ansic.pdf', 'cmu_elev_west_ansic.pdf')
+SET_NAME = 'cmu2_set_ansic.pdf'
 
 
 # The roof panel as the sheets name it (soft hyphens and line breaks aside).
@@ -1555,17 +1552,13 @@ def write_set(m, path):
 
 
 def write_blank(m):
-    """gen_cmu.py --all hook: the blank sheet format."""
-    p = write_template(os.path.join(HERE, 'out', 'cmu_sheet_template_ansic.pdf'))
+    """gen_cmu2.py --all hook: the blank sheet format."""
+    p = write_template(os.path.join(HERE, 'out', 'cmu2_sheet_template_ansic.pdf'))
     assert min_font_pt(p) >= MIN_PT - 1e-3, (p, min_font_pt(p))
 
 
 def write(m):
-    """gen_cmu.py hook: the ANSI C sheet set."""
+    """gen_cmu2.py hook: the ANSI C sheet set."""
     out = os.path.join(HERE, 'out')
     p = write_set(m, os.path.join(out, SET_NAME))
     assert min_font_pt(p) >= MIN_PT - 1e-3, (p, min_font_pt(p))
-    for f in _OLD:                       # superseded by the set
-        q = os.path.join(out, f)
-        if os.path.exists(q):
-            os.remove(q)

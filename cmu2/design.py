@@ -1,8 +1,8 @@
-"""CMU ADU design definition: EDIT THIS FILE, then run  python cmu/gen_cmu.py
+"""CMU2 ADU design definition: EDIT THIS FILE, then run  python cmu2/gen_cmu2.py
 
 Source: "11910 Hood Landing Rd. - IFP - 11.29.2026.pdf" sheets A100
 (foundation plan, p10) and A200 (dimensioned floor plan, p12), with the
-edits from cmu/changeNotes.txt applied.  Values were taken from the PDF's
+edits from cmu2/changeNotes.txt applied.  Values were taken from the PDF's
 vector linework (scale 1/2" = 1'-0"), which agrees between the two sheets
 within about 0.05".  Where the dimension text disagrees with the linework,
 see README.md -> "PDF discrepancies".
@@ -18,7 +18,7 @@ changed, and the drawing highlights it.
 """
 import math
 
-from cmu_model import (SOLVE, Arc, Corner, Line, Opening, Partition, Room,
+from cmu2_model import (SOLVE, Arc, Corner, Line, Opening, Partition, Room,
                        WallItem)
 
 
@@ -51,7 +51,7 @@ EDGE_D = 22.0           # finished floor to the bottom of the edge
 FF_GRADE = 8.0          # finished floor above finished grade
 # Concrete pavers fill the entry alcove (N) and the notch (S), wall to wall
 # (owner, 2026-12-24): PAVER_TOP at the back wall, falling away from it to
-# PAVER_PAST beyond the roof edge.  gen_cmu.paver_areas.
+# PAVER_PAST beyond the roof edge.  gen_cmu2.paver_areas.
 PAVER_TOP = -4.0        # top of the pavers at the back wall's slab edge, from FF
 PAVER_SLOPE = 0.25 / 12
 PAVER_PAST = 12.0
@@ -84,7 +84,7 @@ LINTEL_NOTCH_KINDS = ('door',)   # windows get flush lintels: RO head = head
 TIE_LINTEL = ('W3-MB',)
 LINTEL_TYPE = '8x8 precast lintel (doors: 2-1/2" recess; windows: flush)'
 
-# Roof / tie beam (elevations, cmu/gen_elev.py).  Monoslope 2:12 rising to
+# Roof / tie beam (elevations, cmu2/gen_elev.py).  Monoslope 2:12 rising to
 # plan north (A300: low eave S, high eave N).  The CIP tie beam caps every
 # block wall; its top is the roof bearing plane.  At the S (office south)
 # wall the block is S_WALL_CMU high with a TIE_MIN beam on it; everywhere
@@ -116,7 +116,7 @@ NOTCH_BEAM = dict(depth=12.0)
 # placeholder).  12 mm MgO interior face, EPS Type II (1.35 pcf, R-4.0/in)
 # core, 1/2" CDX plywood top: ~R-38 (FBC-EC 9th prescriptive ceiling, CZ2)
 # with the skins and air films; spans and splines per the panel engineer
-# (cmu/notes/structure.md, A-103).
+# (cmu2/notes/structure.md, A-103).
 ROOF_LAYERS = [('MgO 12 mm', 0.47), ('EPS II core', 9.28), ('CDX plywood', 0.5)]
 ROOF_PANEL = sum(t for _, t in ROOF_LAYERS)        # 10.25"
 ROOF_PANEL_URL = 'https://innovapanel.com/plywood-sip-panel/'   # the set links the panel's name here
@@ -280,7 +280,7 @@ CHAIN = [
 # Point all other coordinates (stake-out table) are reported from.
 STAKE_REF = 'C_SE'
 
-# Corner stakes (out/cmu_stakes.svg/.pdf): the 9 corners requested on
+# Corner stakes (out/cmu2_stakes.svg/.pdf): the 9 corners requested on
 # "...IFP - 11.29.2026 - Corner Stake location requests.png", each the exact
 # intersection of two extended wall faces of THIS design.  A ref is a Line id
 # or 'ARC@heading' (tangent to the arc where the clockwise walk has that
@@ -697,7 +697,7 @@ ROOMS = [
 ]
 
 # --------------------------------------------------------------------------
-# Furnished plan (out/cmu_plan_furnished_letter.pdf, cmu/gen_furnish.py):
+# Furnished plan (out/cmu2_plan_furnished_letter.pdf, cmu2/gen_furnish.py):
 # appliances, plumbing fixtures, furniture and door swings.  This list is
 # their only definition.
 # Each fixture: kind, at = anchor, w = width (across), d = depth (back to

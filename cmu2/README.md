@@ -1,4 +1,14 @@
-# CMU design: editable model
+# CMU2 design: editable model
+
+**CMU2 is the cost-down version of the CMU design.** It started on 2026-12-25 as an exact copy of
+`cmu/` (commit 6479bd8) and is a separate design from then on, with its own model, drawings, notes
+and change log. In these files "CMU2" is the design; "CMU" by itself is concrete block, or the
+design in `cmu/` where a note says so.
+
+- **What differs from CMU:** `git diff --no-index cmu/design.py cmu2/design.py`
+- **The two sets share their sheet numbers.** The project line, "CMU2 ADU PDQ: COST-DOWN", and the
+  FILE box tell the sheets apart. Don't mix them.
+- **Test the two folders in separate pytest runs.** Some modules have the same names in both.
 
 A plan model of the CMU / cast-in-place exterior wall, first transcribed from
 `11910 Hood Landing Rd. - IFP - 11.29.2026.pdf` (sheets A100 p10 and A200 p12)
@@ -9,54 +19,55 @@ interval so you can see where the coursing works and where it doesn't.
 rough floor plan, nothing in them reflects this design. They are not signed, not sealed
 and not approved by anyone. The set in `out/` replaces them.
 
-All CMU work stays in this folder. Nothing here imports from, or writes to,
-the rest of the repo (the legacy curved-wall DB / generators).
+All CMU2 work stays in this folder. Nothing here imports from, or writes to, `cmu/` or
+the rest of the repo (the legacy curved-wall DB / generators). The one file read from
+outside it is the boundary survey, `site/site_survey.pdf`.
 
 ## Files
 
-`gen_cmu.py` writes only `cmu_set_ansic.pdf`, `cmu_report.md`,
-`cmu_points.csv` and `cmu_overlay_a200_letter.pdf` (a separate sheet, not in
+`gen_cmu2.py` writes only `cmu2_set_ansic.pdf`, `cmu2_report.md`,
+`cmu2_points.csv` and `cmu2_overlay_a200_letter.pdf` (a separate sheet, not in
 the set). Every other `out/` file below is a standalone drawing the set
-does not use, written only by `gen_cmu.py --all`.
+does not use, written only by `gen_cmu2.py --all`.
 
 | file | what |
 |---|---|
 | `design.py` | **The editable design.** Exterior chain, openings, wall items, partitions, rooms. Units are inches. |
-| `cmu_model.py` | Chain-walk geometry, closure solver, block-course layout engine |
-| `gen_cmu.py` | Renders `out/` from `design.py` |
-| `test_cmu.py` | Engine tests plus a check that the design still matches the PDF linework |
+| `cmu2_model.py` | Chain-walk geometry, closure solver, block-course layout engine |
+| `gen_cmu2.py` | Renders `out/` from `design.py` |
+| `test_cmu2.py` | Engine tests plus a check that the design still matches the PDF linework |
 | `NOTES.md` | Design notes index: owner decisions, open items, and pointers to the topic files |
 | `notes/*.md` | Topic notes: code/permit, site/septic, structure, envelope, plumbing, mechanical, electrical, interiors |
 | `CHANGELOG.md` | Change notes: each request and its model status, by round |
-| `out/cmu_plan_c1.svg` / `.pdf` | Plan with course-1 (odd course) block joints |
-| `out/cmu_plan_c2.svg` / `.pdf` | Same, course 2 (even courses): flip between the two to see the bond |
-| `out/cmu_plan_c1_letter.pdf` / `cmu_plan_c2_letter.pdf` | The same plans on letter landscape: the plan, cropped to its content and at a true 1:1 aspect, fills the height inside 1/2" margins (about 1:58); title, north arrow, 5' scale bar, legend and floor area in the column on the right. The full-size PDFs and `cmu_report.md` keep the tables. |
-| `out/cmu_plan_rooms_letter.pdf` | Letter-landscape **room dimensions** plan (course 1 block layout). Same layout as the c1 letter sheet, minus the module rulers, footing outline, stake points, window labels and the removed-wall markup. Changes are drawn normally (no magenta, no Δ). Room labels and dimension values are double size. Clear room dimensions in green, block face / partition face to face, along each room's axes (`Room.axis`, `Room.dims`; the bedroom and closet run at 30°). Doorways count as wall. |
-| `out/cmu_plan_furnished_letter.pdf` | Letter-landscape **furnished** plan (`gen_furnish.py`): the rooms view without room dimensions, plus the appliances, plumbing fixtures, furniture, mini-split heads and interior door swings. Data: `design.FIXTURES`, `DOOR_SWINGS`, `FURNISHED_LABELS`. |
-| `out/cmu_overlay_a200_letter.pdf` | Letter-landscape **overlay**: the rooms view with IFP A200 (dimensioned floor plan, p12) redrawn over it in red at the same scale (`gen_overlay.py`). A200's vector linework and text at 1/2" = 1'-0" (3 pt / in), registered at the SW exterior block corner, plan north up. Needs the (untracked) IFP PDF in `cmu/`; skipped without it. |
-| `out/cmu_sheet_template_ansic.pdf` | The **standard ANSI C (22 x 17) landscape sheet** (`titleblock.py`), blank: bold border, 1" binding / 1/2" margins, 16.000" x 16.000" drawing area, 4.50" MangoCats title strip (wordmark, project, notes, revisions, drawn / checked / date / scale / version / file, sheet title, drawing no. and sheet). Prints on 11x17 at 64.7% with all text >= 8 pt there (>= 12.36 pt on the C sheet); black linework and text, colour only in the black-outlined wordmark letters; no filled backgrounds. |
-| `out/cmu_set_ansic.pdf` | **The ANSI C drawing set**, one PDF, a page per sheet in `gen_sheets.SHEETS` order (`titleblock.write_set`, new sheets in `gen_sheets.py`, the site plan in `gen_site.py`): **G-001** cover (project data, code basis FBC 9th Ed. 2026 / NEC 2023 / FFPC 9th, design criteria, general notes incl. the voluntary-accessibility note, sheet index, key plan at 1:72 with a 10' bar); **C-101** site plan on the boundary survey (parcel 1"=40', ADU 1"=10'; S2 stucco 11.5' from the 216.73' line, 25.5' from the 275.08' line; OSTDS zone in the SW corner, design by others); the S sheets, all first passes for the EOR: **S-001** structural notes, starting values, bar table, open questions; **S-101** foundation plan: monolithic slab with a 16" x 22" thickened edge, the 16" wide footing under the bearing walls P-KIT-S / P-LV-BR, the shower recess and the termite treatment; **S-102** slab steel, dowels, anchors and keep-out zones KO1 to KO9; **S-201** roof framing: Innova 10-1/4" panel spec, panel layout with every end joint on the bearing wall, concrete notch and entry beams; **S-301 / S-302** steel of every block wall, unrolled, with keep-out zones KO10 to KO23 and the electrical boxes; **S-501 / S-502** steel details; **A-101** rooms-dimension plan (1:36; finish-face dimensions); **A-102** masonry plan, course 2; **A-103** roof plan; **A-201** all four elevations at 1:72; **A-202..A-205** one view each at 1:36; **A-301** wall section at 1:16; **A-401** grab-bar blocking elevations (1:24); **A-402** laundry: washer and dryer on pedestals, the dryer duct through the W wall and the clearances (`gen_laundry.py`); **A-501** curbless shower, polished concrete over a PVC liner; **A-601** window + door schedule (direct-to-masonry impact units) and the water heater panel with its sound seal; **P-101** water supply routed high in the frame walls, hot-water recirculation loop ending at the master bath lav; **P-102** drain, waste + vent: 3" building drain, one vent outlet past the roof's W edge, cleanouts, DFU schedule, stack diagram; **P-103** outdoor shower; **M-101** ERV ducting; **M-102** three mini-split systems (ODUs on E), line sets in the living / kitchen coves, condensate; **M-103** heat pump water heater, intake and exhaust ducts (`gen_hpwh.py`); **E-101** power, GFCI / AFCI, split (half-switched) receptacles, panel schedule; **E-102** lighting: LED cove strips 1'-0" below the ceiling, frame-wall fixtures, switching; **E-103** wall-mounted smoke / CO alarms and the data service. Plan sheets are centred on their inked extent. Numbered n OF 33 (the G-001 index lists only these); then X-1 furnished plan with the sightlines from the master bath window into the bedroom, X-2 corner-stake tape distances, X-3 notch south elevation with a potential future screen wall (`gen_notch.py`) and X-4 A-101 with the furniture of X-1, faded room dimensions and the 5'-0" and 3'-0" clearance circles ("Reference") outside the numbering. Strip notes that don't fit are placed in the drawing area; the build fails if any would be dropped. Text >= 8 pt printed on 11x17 (the survey base on C-101 is an image). |
-| `out/cmu_report.md` | Floor areas, run / opening schedules, cut and CIP-fill summary, stake-out table |
-| `out/cmu_points.csv` | Stake-out key points (exterior block face) |
-| `gen_stakes.py` | Corner-stake sheet generator (also run by `gen_cmu.py --all`) |
+| `out/cmu2_plan_c1.svg` / `.pdf` | Plan with course-1 (odd course) block joints |
+| `out/cmu2_plan_c2.svg` / `.pdf` | Same, course 2 (even courses): flip between the two to see the bond |
+| `out/cmu2_plan_c1_letter.pdf` / `cmu2_plan_c2_letter.pdf` | The same plans on letter landscape: the plan, cropped to its content and at a true 1:1 aspect, fills the height inside 1/2" margins (about 1:58); title, north arrow, 5' scale bar, legend and floor area in the column on the right. The full-size PDFs and `cmu2_report.md` keep the tables. |
+| `out/cmu2_plan_rooms_letter.pdf` | Letter-landscape **room dimensions** plan (course 1 block layout). Same layout as the c1 letter sheet, minus the module rulers, footing outline, stake points, window labels and the removed-wall markup. Changes are drawn normally (no magenta, no Δ). Room labels and dimension values are double size. Clear room dimensions in green, block face / partition face to face, along each room's axes (`Room.axis`, `Room.dims`; the bedroom and closet run at 30°). Doorways count as wall. |
+| `out/cmu2_plan_furnished_letter.pdf` | Letter-landscape **furnished** plan (`gen_furnish.py`): the rooms view without room dimensions, plus the appliances, plumbing fixtures, furniture, mini-split heads and interior door swings. Data: `design.FIXTURES`, `DOOR_SWINGS`, `FURNISHED_LABELS`. |
+| `out/cmu2_overlay_a200_letter.pdf` | Letter-landscape **overlay**: the rooms view with IFP A200 (dimensioned floor plan, p12) redrawn over it in red at the same scale (`gen_overlay.py`). A200's vector linework and text at 1/2" = 1'-0" (3 pt / in), registered at the SW exterior block corner, plan north up. Needs the (untracked) IFP PDF in `cmu2/`; skipped without it. |
+| `out/cmu2_sheet_template_ansic.pdf` | The **standard ANSI C (22 x 17) landscape sheet** (`titleblock.py`), blank: bold border, 1" binding / 1/2" margins, 16.000" x 16.000" drawing area, 4.50" MangoCats title strip (wordmark, project, notes, revisions, drawn / checked / date / scale / version / file, sheet title, drawing no. and sheet). Prints on 11x17 at 64.7% with all text >= 8 pt there (>= 12.36 pt on the C sheet); black linework and text, colour only in the black-outlined wordmark letters; no filled backgrounds. |
+| `out/cmu2_set_ansic.pdf` | **The ANSI C drawing set**, one PDF, a page per sheet in `gen_sheets.SHEETS` order (`titleblock.write_set`, new sheets in `gen_sheets.py`, the site plan in `gen_site.py`): **G-001** cover (project data, code basis FBC 9th Ed. 2026 / NEC 2023 / FFPC 9th, design criteria, general notes incl. the voluntary-accessibility note, sheet index, key plan at 1:72 with a 10' bar); **C-101** site plan on the boundary survey (parcel 1"=40', ADU 1"=10'; S2 stucco 11.5' from the 216.73' line, 25.5' from the 275.08' line; OSTDS zone in the SW corner, design by others); the S sheets, all first passes for the EOR: **S-001** structural notes, starting values, bar table, open questions; **S-101** foundation plan: monolithic slab with a 16" x 22" thickened edge, the 16" wide footing under the bearing walls P-KIT-S / P-LV-BR, the shower recess and the termite treatment; **S-102** slab steel, dowels, anchors and keep-out zones KO1 to KO9; **S-201** roof framing: Innova 10-1/4" panel spec, panel layout with every end joint on the bearing wall, concrete notch and entry beams; **S-301 / S-302** steel of every block wall, unrolled, with keep-out zones KO10 to KO23 and the electrical boxes; **S-501 / S-502** steel details; **A-101** rooms-dimension plan (1:36; finish-face dimensions); **A-102** masonry plan, course 2; **A-103** roof plan; **A-201** all four elevations at 1:72; **A-202..A-205** one view each at 1:36; **A-301** wall section at 1:16; **A-401** grab-bar blocking elevations (1:24); **A-402** laundry: washer and dryer on pedestals, the dryer duct through the W wall and the clearances (`gen_laundry.py`); **A-501** curbless shower, polished concrete over a PVC liner; **A-601** window + door schedule (direct-to-masonry impact units) and the water heater panel with its sound seal; **P-101** water supply routed high in the frame walls, hot-water recirculation loop ending at the master bath lav; **P-102** drain, waste + vent: 3" building drain, one vent outlet past the roof's W edge, cleanouts, DFU schedule, stack diagram; **P-103** outdoor shower; **M-101** ERV ducting; **M-102** three mini-split systems (ODUs on E), line sets in the living / kitchen coves, condensate; **M-103** heat pump water heater, intake and exhaust ducts (`gen_hpwh.py`); **E-101** power, GFCI / AFCI, split (half-switched) receptacles, panel schedule; **E-102** lighting: LED cove strips 1'-0" below the ceiling, frame-wall fixtures, switching; **E-103** wall-mounted smoke / CO alarms and the data service. Plan sheets are centred on their inked extent. Numbered n OF 33 (the G-001 index lists only these); then X-1 furnished plan with the sightlines from the master bath window into the bedroom, X-2 corner-stake tape distances, X-3 notch south elevation with a potential future screen wall (`gen_notch.py`) and X-4 A-101 with the furniture of X-1, faded room dimensions and the 5'-0" and 3'-0" clearance circles ("Reference") outside the numbering. Strip notes that don't fit are placed in the drawing area; the build fails if any would be dropped. Text >= 8 pt printed on 11x17 (the survey base on C-101 is an image). |
+| `out/cmu2_report.md` | Floor areas, run / opening schedules, cut and CIP-fill summary, stake-out table |
+| `out/cmu2_points.csv` | Stake-out key points (exterior block face) |
+| `gen_stakes.py` | Corner-stake sheet generator (also run by `gen_cmu2.py --all`) |
 | `pdf_asdrawn.py` | The as-drawn PDF footprint, used only for "moved vs PDF" comparisons |
-| `out/cmu_stakes.svg` / `.pdf` | **Corner-stake sheet**, 11x17 at 3/16" = 1'-0": the 9 requested corners as exact intersections of the extended wall faces (`CORNER_STAKES` in `design.py`), at the stucco face, with a full corner-to-corner tape-distance table and the movement vs. the PDF |
-| `out/cmu_tape_distances.pdf` | The corner-to-corner tape-distance table on its own (8.5x11 landscape) |
+| `out/cmu2_stakes.svg` / `.pdf` | **Corner-stake sheet**, 11x17 at 3/16" = 1'-0": the 9 requested corners as exact intersections of the extended wall faces (`CORNER_STAKES` in `design.py`), at the stucco face, with a full corner-to-corner tape-distance table and the movement vs. the PDF |
+| `out/cmu2_tape_distances.pdf` | The corner-to-corner tape-distance table on its own (8.5x11 landscape) |
 | `gen_struct.py` | First-pass structural sheets: S-001 notes, S-102 slab steel, S-301 / S-302 wall steel and keep-out zones, S-501 / S-502 details. Guesses for the EOR to confirm. The bars follow the openings, sleeves and electrical boxes |
 | `gen_section.py` | A-301 wall section (slab, block wall, tie beam, roof edge) |
 | `gen_laundry.py` | A-402 laundry: plan, elevation, dryer duct section and W wall blocks, clearance table |
-| `gen_elev.py` | Elevation sheet generator (also run by `gen_cmu.py --all`; the set uses its drawing code) |
-| `blend_model.py`, `gen_blend.py` | **3D model**: `blend_model.py` turns the design into solids (plain Python), `gen_blend.py` has headless Blender write `out/cmu_adu.blend` (see [HOWTO-BLEND.md](HOWTO-BLEND.md)) |
-| `gen_roof.py` | Roof plan generator (also run by `gen_cmu.py --all`; the set uses its drawing code) |
-| `out/cmu_elevations.svg` / `.pdf` | **Exterior elevations**, 11x17 at 3/16" = 1'-0": N / S / E / W projected views with the stepped block tops, the CIP tie beam, roof panel and standing seam on the roof outline, top-of-roof / lowest-panel-underside dimensions, running-bond joints, openings, high windows and precast lintels (red where they cut into the minimum tie beam), plus the office east wall (OE) seen from the notch at 1/4" = 1'-0" |
-| `out/cmu_elev_north_letter.pdf` / `_south_` / `_east_` / `_west_` | One **letter-landscape elevation** per projected view (`draw_elev_letter`): the view, with its roof-height dims and overall stucco-face and eave-to-eave dims, scaled uniformly to fill the space inside 1/2" margins right of an information column (about 1:63 to 1:70). The column holds the title, scale and scale bar, heights from FF, roof build-up, overall dims, walls and openings seen (RO, sill, head, lintel), and the legend; no titles on the drawing itself. |
-| `out/cmu_roof.svg` / `.pdf` | **Roof plan**, 11x17 at 1/4" = 1'-0": roof edge over the walls below, edge / overall / overhang dimensions, sharp eave corners R1-R6 with coordinates and heights, roof area |
+| `gen_elev.py` | Elevation sheet generator (also run by `gen_cmu2.py --all`; the set uses its drawing code) |
+| `blend_model.py`, `gen_blend.py` | **3D model**: `blend_model.py` turns the design into solids (plain Python), `gen_blend.py` has headless Blender write `out/cmu2_adu.blend` (see [HOWTO-BLEND.md](HOWTO-BLEND.md)) |
+| `gen_roof.py` | Roof plan generator (also run by `gen_cmu2.py --all`; the set uses its drawing code) |
+| `out/cmu2_elevations.svg` / `.pdf` | **Exterior elevations**, 11x17 at 3/16" = 1'-0": N / S / E / W projected views with the stepped block tops, the CIP tie beam, roof panel and standing seam on the roof outline, top-of-roof / lowest-panel-underside dimensions, running-bond joints, openings, high windows and precast lintels (red where they cut into the minimum tie beam), plus the office east wall (OE) seen from the notch at 1/4" = 1'-0" |
+| `out/cmu2_elev_north_letter.pdf` / `_south_` / `_east_` / `_west_` | One **letter-landscape elevation** per projected view (`draw_elev_letter`): the view, with its roof-height dims and overall stucco-face and eave-to-eave dims, scaled uniformly to fill the space inside 1/2" margins right of an information column (about 1:63 to 1:70). The column holds the title, scale and scale bar, heights from FF, roof build-up, overall dims, walls and openings seen (RO, sill, head, lintel), and the legend; no titles on the drawing itself. |
+| `out/cmu2_roof.svg` / `.pdf` | **Roof plan**, 11x17 at 1/4" = 1'-0": roof edge over the walls below, edge / overall / overhang dimensions, sharp eave corners R1-R6 with coordinates and heights, roof area |
 
 ```
-python cmu/gen_cmu.py                 # out/: the set, cmu_report.md, cmu_points.csv, A200 overlay
-python cmu/gen_cmu.py --all           # also the standalone drawings (not in the set)
-python cmu/gen_blend.py               # out/cmu_adu.blend (needs Blender); --render: PNG views
-python -m pytest cmu/test_cmu.py -q   # not collected by the root pytest config
+python cmu2/gen_cmu2.py                 # out/: the set, cmu2_report.md, cmu2_points.csv, A200 overlay
+python cmu2/gen_cmu2.py --all           # also the standalone drawings (not in the set)
+python cmu2/gen_blend.py                # out/cmu2_adu.blend (needs Blender); --render: PNG views
+python -m pytest cmu2/test_cmu2.py -q   # not collected by the root pytest config
 ```
 
 ## How the model works
@@ -116,7 +127,7 @@ the opening's `head` (80" = 10 courses) and fills the 11th course.
   so their lintels butt on it with 8" bearing each.
 
 The plan draws lintels as dashed blue boxes (L#), and both the panel and
-`out/cmu_report.md` list them. Current findings:
+`out/cmu2_report.md` list them. Current findings:
 
 - Every lintel bears 8" on block at both ends, and every lintel end lands on the 8" module measured from its run's
   corner end. The lintel course needs no cut block.
@@ -133,7 +144,7 @@ heights are taken at the exterior block face.
 - **Roof panel**, bottom to top: 12 mm MgO board, 9-1/4" foam, 1/2" plywood
   (10-1/4"), with standard standing-seam metal on top (drawn as 1-1/2" seams).
   It bears on the tie-beam top plane.
-- **Roof edge** (`gen_cmu.roof_outline`): 12" past the stucco face, with two
+- **Roof edge** (`gen_cmu2.roof_outline`): 12" past the stucco face, with two
   exceptions:
   - N: a straight edge 12" beyond B, running straight across N from the W
     rake (over the WH alcove's NW corner) to its corner with the E eave.
@@ -178,7 +189,7 @@ heights are taken at the exterior block face.
     (10-1/4" Innova panel, `ROOF_LAYERS`).
   - Lowest underside of the roof panel (the S2 / BD eave corner over A6):
     7'-3 5/8".
-- **Roof plan** (`out/cmu_roof.*`, 1/4" = 1'-0", view from above):
+- **Roof plan** (`out/cmu2_roof.*`, 1/4" = 1'-0", view from above):
   - The roof edge with edge lengths, overall size (41'-5 15/16" x
     35'-9 7/8"), and overhangs from the stucco face.
   - No rounded eaves (`ROOF_SHARP`): every eave corner is sharp, as the
@@ -190,9 +201,9 @@ heights are taken at the exterior block face.
 
 ## 3D model (Blender)
 
-`out/cmu_adu.blend` is a 3D model of the whole design, generated from
+`out/cmu2_adu.blend` is a 3D model of the whole design, generated from
 `design.py`. After a design change, rebuild it with
-`python cmu/gen_blend.py` (needs Blender; `gen_cmu.py` does not do it). Don't
+`python cmu2/gen_blend.py` (needs Blender; `gen_cmu2.py` does not do it). Don't
 edit the .blend: the next run replaces it.
 
 **[HOWTO-BLEND.md](HOWTO-BLEND.md)** explains regenerating it, how it works,
@@ -211,14 +222,14 @@ treated as true circular segments.
 | exterior block face | 907.0 SF |
 | inside block face | 816.3 SF |
 
-These are the values at this commit. `out/cmu_report.md` always has the
+These are the values at this commit. `out/cmu2_report.md` always has the
 current ones. Check: the same calculation on the as-drawn PDF footprint gives
 892.3 SF, against 892.5 SF from the PDF's own linework polygon and the cover
 sheet's "approximately 892 SF".
 
 ## What the model shows right now
 
-Current values (2026-12-20 review). `out/cmu_report.md` is regenerated
+Current values (2026-12-20 review). `out/cmu2_report.md` is regenerated
 with every build and is the authority for every number; this section is a
 summary.
 
