@@ -3855,7 +3855,7 @@ CIRCUITS = [
     ('18, 27', 'Bedroom (A, B); 27 + cove', '120 V', '20 A each', 'AFCI'),
     ('28, 30', 'Office (A, B)', '120 V', '20 A each', 'AFCI'),
     ('20', 'Lighting + smoke alarms', '120 V', '15 A', 'AFCI'),
-    ('22', 'Strip outlets, light La', '120 V', '15 A', 'DF GFCI/AFCI'),
+    ('22', 'Strip outlets, sink light', '120 V', '15 A', 'DF GFCI/AFCI'),
     ('24', 'ERV', '120 V', '15 A', 'AFCI'),
     ('26', 'Outdoor + ODU service rec.', '120 V', '20 A', 'GFCI'),
 ]
@@ -4782,7 +4782,7 @@ def _mb_leg1_s(x):
 
 
 # Light fixtures: all on interior FRAME walls (none on the ceiling, none on
-# the CMU), except the two code-required exterior door lights.  (where,
+# the CMU), except the kitchen sink light and the two code-required exterior door lights.  (where,
 # tag): the first letter is the type, the rest its switch.
 LAUNDRY_DOOR_C = (d.LAUNDRY_DOOR[0] + d.LAUNDRY_DOOR[1]) / 2
 OFFICE_DOOR_C = (d.OFFICE_DOOR[0] + d.OFFICE_DOOR[1]) / 2
@@ -4804,12 +4804,16 @@ STRIP_OUT_UP, STRIP_OUT_CLO = 5.5, 4.0
 STRIP_OUTLETS = [(('part', 'P-KIT-S', SW_D4_S, 'L'), 'a'), (('part', 'P-LV-BR', 134.0, 'L'), 'b'),
                  (('part', 'P-LV-BR', 120.0, 'R'), 'e'), (('part', 'P-CLO', 78.0, 'L'), 'l'),
                  (('part', 'P-KIT-S', d.HB_SWITCH_S, 'R'), 'm')]
-KIT_LIGHT_S = 138.0       # P-KIT-S, in the bay of counter receptacle K-C; as high as outlet a
+# kitchen sink light (owner, Dec 26; it was a bare lampholder over the P-KIT-S cove): the kitchen's own
+# light, on $a, with its own on / off switch.  On the block over W3-K, centred on it, in a Wiremold round
+# box (diameter, depth); its raceway comes down from the W cove.  Not on the cove, whose bottom comes off
+SINK_LIGHT_Z, SINK_LIGHT_BOX = 88.0, ('5738WH', 4.75, 1.0)
+SINK_LIGHT_CORD_Z = 66.0  # end of its pull cord, AFF: its switch is out of reach over the counter
+W3K_C = next(o.offset + o.width / 2 for o in d.OPENINGS if o.id == 'W3-K')
 WALL_LIGHTS = [
     # office: no fixture (Dec 20 (8) owner): $f / $n switch receptacle halves
     # laundry: one over each door, both on $h (Dec 20 (8) owner)
-    # kitchen: a plain lampholder over the cove, its light until the owner's strips are in (CMU2-15)
-    (('part', 'P-KIT-S', KIT_LIGHT_S, 'L'), 'La'),
+    (('run', 'W', W3K_C), 'La'),         # over the kitchen sink
     (('part', 'P-KIT-S', LAUNDRY_DOOR_C, 'R'), 'Lh'),         # over the kitchen door
     (('part', 'P-OFF-N', OFFICE_DOOR_C, 'L'), 'Lh'),         # over the office door
     (('part', 'P-HALL-E', d.HB_DRAIN_S, 'R'), 'Vi'),                    # half bath vanity
@@ -4819,7 +4823,7 @@ WALL_LIGHTS = [
 
 
 def strip_outlet_z(m: Model, spec):
-    """Centre AFF of a strip outlet (STRIP_OUTLETS) or of the kitchen's La."""
+    """Centre AFF of a strip outlet (STRIP_OUTLETS)."""
     zc = m.tie_top(gf.part_at(gf.part_by_id(spec[1]), spec[2])[0])
     if spec[1] == 'P-CLO':
         return zc - d.WALL_GAP - CLO_LEDGE_T - STRIP_OUT_CLO
@@ -4938,10 +4942,11 @@ def write_lighting(m: Model, doc, sheet_of):
                     f'Panasonic FV-SWLV1060, own 1-gang box, 18/4 cable: beside $j $k; under $i $m, {fmt_fi(BOOST_HB_Z)} AFF.']),
         ('FIXTURES', [
             'No ceiling lights: no holes in the ceiling. Every fixture is on an '
-            'interior FRAME wall, except the code-required exterior door lights Xd / Xg '
+            'interior FRAME wall, except La and the exterior door lights Xd / Xg '
             '(on the CMU, mounting block through the foam / EIFS).',
-            f'La: plain lampholder and LED bulb over the P-KIT-S cove, {fmt_fi(round(strip_outlet_z(m, WALL_LIGHTS[0][0])))} AFF, on $a: the '
-            'kitchen\'s only light until the strips are in. NEC 210.70(A)(1) wants a light there, not an outlet.',
+            f'La: kitchen sink light, LED, hardwired, on $a, with its OWN on / off switch: pull cord to {fmt_fi(SINK_LIGHT_CORD_Z)} AFF. Centred over '
+            f'W3-K, {fmt_fi(SINK_LIGHT_Z)} AFF, on the block, in a Wiremold {SINK_LIGHT_BOX[0]} box, 700 raceway from the W cove (E-101). Under 10 lb, base '
+            'over 5" wide. The kitchen light NEC 210.70(A)(1) requires.',
             'Master bath: Lj on the bath wall; Wk, high on the shower\'s N wall, is the shower\'s '
             'only light ($k): sealed, listed for WET locations (NEC 410.10(D)). The lav is on the CMU pier, so any mirror light there is plug-in '
             '/ owner option. Closet: no light until strip l. Half bath: vanity light Vi ($i). Laundry: '

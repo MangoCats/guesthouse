@@ -1891,7 +1891,7 @@ def test_dec19b_doors_alarms_lights_plumbing(tmp_path):
             c = (m.tie_top(m.pt(wall, s, m.t_in)) if wall in m.geo else
                  m.tie_top(gf.part_at(gf.part_by_id(wall), s)[0]))
             assert c - zf(s) == pytest.approx(gs.STRIP_BELOW.get(name, gs.STRIP_DROP))
-    assert all(spec[0] == 'part' for spec, _t in gs.WALL_LIGHTS)
+    assert all(spec[0] == 'part' for spec, t in gs.WALL_LIGHTS if t != 'La')      # La: over the sink (CMU2-15)
     nos = [n for n, _t in gs.SHEETS]
     assert nos.index('P-101') == nos.index('A-601') + 1
     L = gs.plumb_lines(m)
@@ -3276,7 +3276,8 @@ def test_shower_light_is_wk_only():
 def test_cmu2_15_strips_by_the_owner_later():
     """CMU2-15 (owner, Dec 26): the LED strips, channels, power supplies and controllers are the owner's, after
     the certificate of occupancy.  Built now: every strip switch and one switched outlet each, over the cove or
-    ledge its strip will sit on; and a plain light in the kitchen, where the NEC takes no outlet for one."""
+    ledge its strip will sit on; and a light over the kitchen sink, where the NEC takes no outlet for one, on $a,
+    with its own switch, on the block between the window and the cove."""
     import gen_sheets as gs
     gf, m = gs.gf, Model(design)
     assert sorted(k for _s, k in gs.STRIP_OUTLETS) == sorted(set(gs.STRIP_SWITCH.values())) == list('abelm')
@@ -3294,19 +3295,23 @@ def test_cmu2_15_strips_by_the_owner_later():
         p = gf.part_by_id(wall)
         assert all(s + 2 < a - 1.5 or s - 2 > b + 1.5 for a, b in p.doors), k
     (la, _t), = [w for w in gs.WALL_LIGHTS if w[1] == 'La']
-    assert la[1] == 'P-KIT-S' and la[3] == 'L' and la[2] + 2.5 < design.HB_DOOR[0] - 3
+    w3, sink = m.op_s['W3-K'], next(f for f in design.FIXTURES if f['kind'] == 'sink1')
+    assert la[:2] == ('run', 'W') and la[2] == pytest.approx(sum(w3) / 2) and abs(la[2] - sink['at'][2]) < sink['w'] / 2
+    r, head = gs.SINK_LIGHT_BOX[1] / 2, next(o.head for o in m.openings if o.id == 'W3-K')
+    cove = m.tie_top(m.pt('W', la[2], m.t_in)) - gs.STRIP_DROP - design.WH_COVE_H
+    assert head + 3 < gs.SINK_LIGHT_Z - r and gs.SINK_LIGHT_Z + r < cove - 12 and 48 < gs.SINK_LIGHT_CORD_Z < 72
     assert next(r for r in gs.CIRCUITS if r[0] == '22')[4] == 'DF GFCI/AFCI'       # kitchen and half bath outlets
     e102 = _set_text('E-102')
     for s in ('LED STRIPS: BY THE OWNER', 'NOT IN CONTRACT: LED strips, channels, power supplies, controllers',
               'after the certificate of occupancy', 'NO dimmers', 'five switched outlets', 'LED STRIPS LATER, THEIR OUTLETS NOW',
-              'La: plain lampholder and LED bulb', "the kitchen's only light until the strips are in"):
+              'La: kitchen sink light, LED, hardwired, on $a, with its OWN on / off switch', 'Wiremold 5738WH box'):
         assert s in e102, s
     assert 'LED strips, their power supplies, controllers and two ledges (E-102)' in _set_text('A-101')
     assert 'LED strips, later (E-102)' in _set_text('G-001') and 'later, by the owner' in _set_text('M-103')
     assert 'LED' not in _set_text('P-101')                                        # the coves are built now
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-15 '))
-    assert '| Owner builds |' in row and 'E-102' in row and ', CMU2-15)' in log
+    assert '| Owner builds |' in row and 'E-102' in row and ', CMU2-15)' in log and 'lampholder' not in e102 + row
 
 
 def test_living_kitchen_daylight():

@@ -678,9 +678,14 @@ occupancy. The contractor leaves the switches ($a $b $e $l $m) and a switched ou
   outlets cannot without a ladder.
 - **Coves stay in the contract:** they carry water lines, line sets, ducts, the vent and the data cable. Only two ledges carry
   nothing but a strip, so they are the owner's too: bedroom (P-LV-BR) and closet.
-- **Kitchen light La:** NEC 210.70(A)(1) lets a switched outlet stand in for a light in living rooms and bedrooms, but not in
-  kitchens, laundry areas or bathrooms. Without the strips the kitchen had no light, so there is a plain lampholder and LED bulb over the
-  P-KIT-S cove, on $a. The living room has outlet $b, the bedroom $p $q, the office $f $n.
+- **Kitchen light La, over the sink (owner, same day; it was first a bare lampholder over the P-KIT-S cove):** NEC 210.70(A)(1) lets a
+  switched outlet stand in for a light in living rooms and bedrooms, but not in kitchens, laundry areas or bathrooms. Without the
+  strips the kitchen had no light. The living room has outlet $b, the bedroom $p $q, the office $f $n.
+  - Hardwired, on $a at the entry and in the laundry, which is what the code asks for. Its own on / off switch lets it stay off while
+    the later strips are on: a pull cord to 5'-6", because the light is 7'-4" up behind a 24" deep sink.
+  - On the block over W3-K, centred on the window, in a Wiremold 5738WH round box (4-3/4" across, 1" deep); the 700 raceway drops
+    2 ft from the W cove. Not on the cove itself: its bottom comes off for later ducts.
+  - Under 10 lb (the maker's limit for a sister box, the 5738AWH), base over 5" wide to cover the box.
 
 **Daylight in the kitchen and living room.** They are one room: no wall between them, so the E wall window counts for both. The
 floor is 390 SF, and 8% of that is 31 SF of glass (FBC-R R303.1; the 9th Edition may have moved the section). With frames and sashes
@@ -694,4 +699,5 @@ So the building code asks for no artificial light there. The electrical code's k
 
 Sources, read as summaries, not the code itself: [EC&M on lighting outlets](https://www.ecmweb.com/national-electrical-code/code-qa-lighting-outlet-requirements),
 [2023 NEC changes, Larimer County](https://www.larimer.gov/sites/default/files/uploads/2023/2023_nec_significant_code_changes.pdf),
-[EC&M on switches and dimmers](https://ecmweb.com/national-electrical-code/code-basics/article/21265031/nec-requirements-for-switches).
+[EC&M on switches and dimmers](https://ecmweb.com/national-electrical-code/code-basics/article/21265031/nec-requirements-for-switches),
+[Legrand 5738WH](https://www.legrand.us/wire-and-cable-management/raceway-and-cord-covers/steel/500-700-solid-base-fixture-box-fitting/p/5738wh).
