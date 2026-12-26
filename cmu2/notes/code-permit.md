@@ -144,8 +144,8 @@ M-102, E-101 / E-102, then the reference sheets.
 
 ## Sheet renumbering (applied)
 *From: Answers to the 2026-12-20 questions*
-The set is now 33 numbered sheets plus five reference sheets (it was 20 + 2
-when this renumbering was applied; P-102, P-103, E-103, M-103, A-301, X-3 to X-5 and
+The set is now 33 numbered sheets plus eight reference sheets (it was 20 + 2
+when this renumbering was applied; P-102, P-103, E-103, M-103, A-301, X-3 to X-8 and
 six S sheets came later):
 
 | Was | Now |
@@ -160,7 +160,8 @@ six S sheets came later):
 
 Order: G-001, C-101, S-001, S-101, S-102, S-201, S-301, S-302, S-501, S-502,
 A-101, A-102, A-103, A-104, A-201..A-205, A-301, A-401, A-501, A-601, P-101, P-102,
-P-103, M-101, M-102, M-103, E-101, E-102, E-103, then X-1, X-2, X-3, X-4. The S
+P-103, M-101, M-102, M-103, E-101, E-102, E-103, then X-1 to X-8. X-5 to X-8 are the projects put off until after
+occupancy; the permit sheets show only what is built now, or kept ready, and do not name them. The S
 sheets are first passes for the EOR to complete and seal.
 
 ## Permit set without the X sheets (2026-12-20)

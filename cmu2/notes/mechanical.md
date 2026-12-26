@@ -299,9 +299,9 @@ The living and bedroom heads are still drawn 46".
 *From: owner, 2026-12-25*
 **Not installed for first occupancy** (CMU2-4, CMU2-5; last section). This is for the later heat pump heater.
 
-**The 45 ft of duct is there on purpose** (M-103): the long run from the refrigerator to
+**The 45 ft of duct is there on purpose** (X-6): the long run from the refrigerator to
 NB stirs the air of the kitchen / living room, and it keeps the fan noise in the alcove.
-A louvered panel would lose both. So the panel in P-WH is now a sound seal (A-601,
+A louvered panel would lose both. So the panel in P-WH gets a sound seal then (X-8,
 `gen_sheets.wh_panel_seal_det`):
 - **Panel:** 1/2" plywood, a 1 lb per SF vinyl sound barrier (1/8"), then a second 1/2"
   plywood plug that fits inside the opening. Two pieces with a lapped joint 42" up,
@@ -309,7 +309,7 @@ A louvered panel would lose both. So the panel in P-WH is now a sound seal (A-60
   comes off with ordinary tools.
 - **Gaps matter more than weight.** Closed-cell gaskets all round, a foam strip in the
   joint, a bulb gasket on the floor. The plug leaves 7-1/4" to the heater: GE asks for 7".
-- **The other ways out** (M-103, SOUND): plywood both sides and mineral wool over the
+- **The other ways out** (X-6, SOUND): plywood both sides and mineral wool over the
   header, a seal round each duct and pipe, none touching the framing; a short flexible
   collar at the hood and the boot (10" at most in the model code); rubber pads under the
   heater; the 24" removable intake section lined. No lining in the exhaust: it is cold
@@ -331,7 +331,7 @@ Construction Specifier; flexible connector limit in the model code text,
 **The duct and its grille are not installed for first occupancy** (CMU2-4). The cove and the water lines are.
 
 The exhaust used to drop to a 33 x 2 slot that blew down the 2" gap behind the refrigerator. It now
-ends in a 30 x 8 grille in the front of the W wall cove, over the refrigerator (M-103,
+ends in a 30 x 8 grille in the front of the W wall cove, over the refrigerator (X-6,
 `WH_DUCT` out / aim, `gen_hpwh.routes`).
 
 | | Down behind the refrigerator (before) | Grille near the ceiling (drawn) |
@@ -362,8 +362,8 @@ the heater can change the duct size and the riser's place, so check the 3/4" aga
 
 ## 2026-12-25: plain electric water heater now, heat pump one later (CMU2-2 to CMU2-5)
 *From: owner, 2026-12-25*
-The owner already has a new electric resistance heater. M-103 now shows it, what is built now for a
-change to a heat pump heater, and (dashed) that heater's ducts.
+The owner already has a new electric resistance heater. M-103 shows it and what is built now for a
+change to a heat pump heater; that heater and its ducts are on X-6.
 
 - **The heater is not known yet.** Drawn: a usual tall 50 gallon tank, 21" x 59", 4,500 W at 240 V.
   Published sizes run from about 20-1/4" to 21" in diameter and 58-3/8" to 59" in height. It suits the 30 A
@@ -373,7 +373,7 @@ change to a heat pump heater, and (dashed) that heater's ducts.
   heat pump heater. Until then only the office, living and bedroom heads and the ERV move air.
 - **Work after the change:** [COST-DOWN.md](COST-DOWN.md), last column. Nothing has to be cut but the grille's
   hole in the cove's front.
-- **Later heater:** the GE drawn is no longer made. Re-check M-103 (sizes, hood, outlet, duct length)
+- **Later heater:** the GE drawn is no longer made. Re-check X-6 (sizes, hood, outlet, duct length)
   for the one bought.
 - **Installer:** some contractors give no warranty on a heater they did not sell. Ask in the bid.
 

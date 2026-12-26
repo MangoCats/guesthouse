@@ -157,7 +157,7 @@ bedroom B on circuit 27".
   closet face of P-CLO, under a 6" x 3/4" ledge 3/4" under the ceiling, the
   strip 4" off the wall, on $l. NEC 410.16(C)(2): an enclosed (diffused)
   channel at least 6" from the storage space; the storage space stops at
-  the highest rod or shelf (or 6 ft), well below the ceiling. E-102 has a
+  the highest rod or shelf (or 6 ft), well below the ceiling. X-7 has a
   CLOSET LEDGE detail and an LED STRIPS row.
 - **S-3 living supply (M-101):** the 5" branch no longer turns W along the
   bedroom face of P-LV-BR. It runs straight on N along the E wall, through
@@ -192,7 +192,7 @@ clear of it.
 ## Lighting
 *From: Answers to the 2026-12-19 follow-up questions*
 *(Since CMU2-15 the strips are the owner's, after move-in: last section.)*
-Done on E-102 (revised 2026-12-19):
+Done on E-102 (revised 2026-12-19; the strips are on X-7 since 2026-12-26):
 
 - **Every LED strip 1'-0" below the ceiling,** following the 2:12 roof:
   kitchen W wall (9'-1" to 11'-5" AFF), living E wall (11'-10" to 10'-2"),
@@ -659,7 +659,7 @@ and its driver. The wall light Wk, high on the shower's N wall and on switch $k,
 
 ## 2026-12-26: LED strips by the owner, after move-in (CMU2-15)
 *From: owner, 2026-12-26*
-The contractor puts in no LED strips, channels, power supplies or controllers. The owner adds them after the certificate of
+The strips are on X-7; E-102 shows the coves, switches and outlets. The contractor puts in no LED strips, channels, power supplies or controllers. The owner adds them after the certificate of
 occupancy. The contractor leaves the switches ($a $b $e $l $m) and a switched outlet for each, all on circuit 22:
 
 | Switch | Outlet | Height | Feeds later |

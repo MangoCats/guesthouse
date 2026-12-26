@@ -338,7 +338,7 @@ Sources: [product page](https://jamesalexanderpaint.com/products/limewash-paint?
 ## 2026-12-26: bedroom closet openings without doors (CMU2-17)
 *From: owner, 2026-12-26*
 **Built now:** the two closet openings, D7 and D8, framed as they were drawn, for standard prehung 5'-0" x 6'-8" pairs. No
-doors, jambs or hardware (A-104; `later=True` in `DOOR_SWINGS`).
+doors, jambs or hardware (A-104; `later=True` in `DOOR_SWINGS`). The later doors are on X-8.
 - **Size:** 62-1/2" wide, as before, and now 82-1/2" high from the finished floor (`CLOSET_RO_H`). The sheet used to leave the height
   to the units chosen. Both are usual sizes for such a pair: check them against a real unit before framing.
 - **Raw edges:** you cover them with 1/2" plywood strips, with the rest of your plywood (A-101). Screws, no glue.

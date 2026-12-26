@@ -1475,7 +1475,7 @@ def test_ansi_c_set(tmp_path):
     assert all(f'ODU-{i}' in T('M-102') for i in (1, 2, 3))
     assert all(k in T('E-101') for k in ('K-A', 'K-B', 'K-C'))
     assert 'S/CO' in T('E-103') and 'S/CO' not in T('E-101')
-    assert 'up-light on the' in T('E-102') and 'LED STRIPS' in T('E-102')
+    assert 'cove box: line sets' in T('E-102') and 'LATER, up-light' not in T('E-102')
     assert '1:72 on ANSI C' in cover
     assert "10'" in [norm(w[4]) for w in P['G-001'].get_text('words')]
     assert 'CHECK' not in ''.join(gen_elev.notes(m))      # L7 within 1/64"
@@ -1816,7 +1816,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
         if nos[i] in ('S-101', 'A-104', 'A-202', 'A-203', 'A-301', 'A-501', 'A-401', 'A-402', 'A-601', 'P-103',
-                      'M-103', 'E-102', 'X-3', 'X-5'):
+                      'M-103', 'E-102', 'X-3', 'X-5', 'X-6', 'X-7', 'X-8'):
             continue
         for b in pg.get_text('blocks'):
             if b[2] <= tb.DRAW.x1 + 1:
@@ -1992,7 +1992,7 @@ def test_dec20_site_routing_strips():
     assert all(t != 'Lc' for _s, t in gs.WALL_LIGHTS)
     nos = [n for n, _ in gs.SHEETS]
     assert 'A-200' not in nos and 'A-502' not in nos and nos[1] == 'C-101'
-    assert [n for n, _ in gs.SUPPLEMENTS] == ['X-1', 'X-2', 'X-3', 'X-4', 'X-5']
+    assert [n for n, _ in gs.SUPPLEMENTS] == [f'X-{i}' for i in range(1, 9)]
 
 
 def test_dec20b_cove_piping_erv_walls():
@@ -3045,8 +3045,8 @@ def test_kitchen_w_wall():
         for q in pg.get_links():
             n.setdefault(q.get('uri'), set()).add(pg.number)
     # wherever the dishwasher's neighbour is drawn, the half bath sink is too
-    # (M-103's plan is cropped N of the half bath)
-    m103 = {[k for k, _ in gs.SHEETS].index('M-103')}
+    # (the plan of M-103 and X-6 is cropped N of the half bath)
+    m103 = {[k for k, _ in gs.SHEETS].index('M-103'), len(gs.SHEETS) + 5}
     for K in (F, design.RANGE, design.KSINK, design.SST, design.SST60, design.SHELF):
         assert len(n[K['url']]) >= 5 and n[K['url']] - m103 == n[design.HB_SINK['url']]
 
@@ -3164,7 +3164,8 @@ def test_hpwh_ducts():
     nos = [n for n, _ in gs.SHEETS]
     uris = lambda i: [q.get('uri') for q in doc[i].get_links()]
     p = nos.index('M-103')
-    assert wh['url'] in uris(p) and design.WH_DUCT['url'] in uris(p)
+    for u in (wh['url'], design.WH_DUCT['url']):
+        assert u in uris(len(nos) + 5) and u not in uris(p)                  # X-6 only
     sc = bm.build()
     span = lambda n, i: (min(v[i] for v in sc.named(n)[0]['verts']), max(v[i] for v in sc.named(n)[0]['verts']))
     assert span('WH exhaust grille', 1) == pytest.approx((g0 - 1, g1 + 1)) and not sc.named('WH exhaust drop')
@@ -3302,13 +3303,22 @@ def test_cmu2_15_strips_by_the_owner_later():
     assert head + 3 < gs.SINK_LIGHT_Z - r and gs.SINK_LIGHT_Z + r < cove - 12 and 48 < gs.SINK_LIGHT_CORD_Z < 72
     assert next(r for r in gs.CIRCUITS if r[0] == '22')[4] == 'DF GFCI/AFCI'       # kitchen and half bath outlets
     e102 = _set_text('E-102')
-    for s in ('LED STRIPS: BY THE OWNER', 'NOT IN CONTRACT: LED strips, channels, power supplies, controllers',
-              'after the certificate of occupancy', 'NO dimmers', 'five switched outlets', 'LED STRIPS LATER, THEIR OUTLETS NOW',
+    for s in ('by the owner after the certificate of occupancy: strips NOT IN CONTRACT', 'NO dimmers',
+              'SWITCHED OUTLETS OVER THE COVES',
               'La: kitchen sink light, LED, hardwired, on $a, with its OWN on / off switch', 'Wiremold 5738WH box'):
         assert s in e102, s
-    assert 'LED strips, their power supplies, controllers and two ledges (E-102)' in _set_text('A-101')
-    assert 'LED strips, later (E-102)' in _set_text('G-001') and 'later, by the owner' in _set_text('M-103')
-    assert 'LED' not in _set_text('P-101')                                        # the coves are built now
+    x7 = _set_text('X-7')
+    for s in ('not in the contract or the permit set', 'Class 2 24 V supplies', 'ITS OUTLET, BUILT NOW', 'CLOSET LEDGE',
+              'Dim on the 24 V side', '410.16(C)(2)'):
+        assert s in x7, s
+    assert all('LED strip' not in _set_text(k) for k in ('A-101', 'M-103', 'P-101'))
+    # the coves' front edges: square corners where they meet, nothing where a ledge is still to come
+    cove = {q[0]: q for q in gs.strip_runs(m, gs.COVE_FRONT, gs.COVE_JOINS)}
+    for (a, i), (b, j) in gs.COVE_JOINS:
+        pa, pb = (gs.strip_pts(m, cove[k][1], cove[k][2 + e], gs.COVE_FRONT[k], gs.STRIP_SIDE.get(k, 'R'))
+                  for k, e in ((a, i), (b, j)))
+        assert pa == pytest.approx(pb), (a, b)
+    assert gs.COVE_FRONT['BEDROOM'] == gs.COVE_FRONT['CLOSET'] == 0
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-15 '))
     assert '| Owner builds |' in row and 'E-102' in row and ', CMU2-15)' in log and 'lampholder' not in e102 + row
@@ -3353,14 +3363,14 @@ def test_eaves_finished_and_weather_protected():
 
 def test_cmu2_17_closet_openings_without_doors():
     """CMU2-17 (owner, Dec 26): the bedroom closet's two openings are framed for standard prehung pairs, with no doors
-    or jambs now.  Their sizes are on A-104; no plan draws a leaf in them; A-104 shows where the later ones swing."""
+    or jambs now.  Their sizes are on A-104; no plan draws a leaf in them; X-8 shows where the later ones swing."""
     import gen_sheets as gs
     gf, m = gs.gf, Model(design)
     later = [ds for ds in design.DOOR_SWINGS if ds.get('later')]
     assert [(ds['part'], ds['door']) for ds in later] == [('P-CLO', 0), ('P-CLO', 1)]
     ops = {o['mark']: o for o in gs.door_openings(m)}
     for k in ('D7', 'D8'):
-        assert ops[k]['leaf'] == '2 x 30"' and 'none now' in ops[k]['op']
+        assert ops[k]['leaf'] == 'none' and ops[k]['op'] == 'no door: open'
         assert ops[k]['s'][1] - ops[k]['s'][0] == pytest.approx(60 + 2.5)
     assert design.CLOSET_RO_H == 80 + 2.5
     for ds in later:
@@ -3368,13 +3378,13 @@ def test_cmu2_17_closet_openings_without_doors():
         n = len(v.out)
         gf.draw_door(v, ds)
         assert len(v.out) == n                                   # not on the plans
-        gf.draw_door(v, ds, later=True)
-        assert len(v.out) == n + 2                               # both leaves' swings, A-104
+        assert len(list(gf.part_door_swing(ds, 0, 90))) == 2     # both leaves, X-8
     assert 'closet: two framed openings, no doors now' in gf.doors_list(m)
     a104 = _set_text('A-104')
-    for s in ('CLOSET, D7 AND D8', 'No doors or jambs now', '62-1/2" x 82-1/2" high', 'screwed, not glued',
+    for s in ('CLOSET, D7 AND D8', 'Open: no doors or jambs', '62-1/2" x 82-1/2" high', 'screwed, not glued',
               'D3-D6 opening heights'):
         assert s in a104, s
+    assert 'take off the casings and the strips, set a prehung' in _set_text('X-8')
     assert 'raw edges of the two closet openings' in _set_text('A-101') and 'reached through opening D8' in _set_text('M-101')
     led, log, inn = (open(os.path.join(HERE, *f.split('/')), encoding='utf-8').read() for f in (
         'COST-DOWN.md', 'CHANGELOG.md', 'notes/interiors.md'))
@@ -3920,10 +3930,12 @@ def test_cmu2_10_hand_cranked_high_windows():
     each sill and the cable for later motors, and says motors are wanted but not in the contract."""
     import gen_sheets as gs
     a601, e102, e101 = _set_text('A-601'), _set_text('E-102'), _set_text('E-101')
-    assert 'Awning, motorized' not in a601 and 'pole eye' in a601 and 'NOT IN CONTRACT' in a601
+    assert 'Awning, motorized' not in a601 and 'pole eye' in a601 and 'no motors in the contract' in a601
     for s in ('MOTORS LATER, NOT IN CONTRACT', 'WANTED IN FUTURE', 'Do NOT install motors', 'box HW, 1-gang',
               'a box under each sill', '18/4 cable', 'later 24 V supply', 'future window motors', 'no power'):
         assert s in e102, s
+    x8 = _set_text('X-8')
+    assert '24 V chain motor' in x8 and 'power that is always on' in x8
     assert 'keypad for the' not in e102 and 'window operators' not in e101
     hw = [o for o in Model(design).openings if o.high and o.id != 'RW1']
     assert len(hw) == 3 and all(0 < o.head - o.high - gs.HW_LV_Z < 4 for o in hw)          # just under the sills
@@ -4244,17 +4256,31 @@ def re_revision(txt):
 
 
 def test_wh_panel_sound_seal():
-    """LATER (CMU2-5): P-WH's panel (A-601): two layers with a sound barrier between, gaskets all round,
-    in two pieces; GE's 7" of air still in front of the heater; M-103 says why."""
+    """LATER (CMU2-5): P-WH's panel (X-8): two layers with a sound barrier between, gaskets all round,
+    in two pieces; GE's 7" of air still in front of the heater; X-6 says why."""
     import gen_sheets as gs
     f = gs.wh_panel_facts()
     assert f['later'] - f['back'] >= design.WH_FRONT_MIN == 7.0
     assert f['outer'][0] < f['open'][0] and f['outer'][1] > f['open'][1]        # laps the jambs
     p = next(q for q in design.PARTITIONS if q.id == 'P-WH')
     assert 30 < design.WH_PANEL_SPLIT < p.panel_h - 30
-    a601, m103 = _set_text('A-601'), _set_text('M-103')
-    assert 'SOUND SEAL' in a601 and 'gasket' in a601
-    assert 'keep the fan noise in the alcove' in m103 and 'A-601' in m103
+    x6, x8 = _set_text('X-6'), _set_text('X-8')
+    assert 'SOUND SEAL' in x8 and 'gasket' in x8 and 'SOUND SEAL' not in _set_text('A-601')
+    assert 'keep the fan noise in the alcove' in x6 and 'X-8' in x6
+
+
+def test_put_off_projects_on_x_sheets():
+    """Owner, 2026-12-26: work put off until after occupancy is on the X sheets.  The permit sheets show what is
+    built now or kept ready; only the cover's index names the X sheets."""
+    import re
+    import gen_sheets as gs
+    for no, _t in gs.SHEETS:
+        assert no == 'G-001' or not re.search(r'\bX-[1-9]\b', _set_text(no)), no
+    for no in ('X-5', 'X-6', 'X-7', 'X-8'):
+        t = _set_text(no)
+        assert 'not in the contract or the permit set' in t or no == 'X-5', no
+        assert 'Reference' in t and 'LATER' in t, no
+    assert not [w for w in ('DUCT, EQUIVALENT', 'GE Profile', 'LATER') if w in _set_text('M-103')]
 
 
 def test_plain_water_heater_now_heat_pump_later():
@@ -4270,8 +4296,9 @@ def test_plain_water_heater_now_heat_pump_later():
     assert 'owner-supplied' in wh['name'] and 'url' not in wh and wh['at'][1:] == design.WH_AT
     assert wh['w'] <= design.WH_LATER['w'] and wh['h'] <= design.WH_LATER['h']        # the space is kept
     t = {k: _set_text(k) for k in ('M-103', 'A-601', 'P-101', 'P-102', 'E-101', 'X-1')}
-    assert 'SUPPLIED BY THE OWNER' in t['M-103'] and 'NOT INSTALLED FOR FIRST OCCUPANCY' in t['M-103']
-    assert 'OWNER-SUPPLIED' in t['A-601'] and 'SOUND SEAL, LATER' in t['A-601'] and 'capped' in t['P-102']
+    assert 'SUPPLIED BY THE OWNER' in t['M-103'] and 'KEEP CLEAR' in t['M-103']
+    assert 'NOT INSTALLED FOR FIRST OCCUPANCY' in _set_text('X-6')
+    assert 'OWNER-SUPPLIED' in t['A-601'] and 'capped' in t['P-102']
     assert 'GeoSpring' not in t['X-1'] + t['A-601'] and '30 A 2P' in t['E-101']
     # the framed openings take the wrapped ducts
     r, (iw, ih), (ew, eh) = gh.routes(m), design.WH_OPEN['intake'], design.WH_OPEN['exhaust']

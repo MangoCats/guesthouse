@@ -1025,10 +1025,10 @@ def fixtures(sc):
 
 
 def hpwh_ducts(sc):
-    """The cove casing, and the ducts of a later heat pump water heater (gen_hpwh.routes, M-103):
+    """The cove casing, and the ducts of a later heat pump water heater (gen_hpwh.routes, X-6):
     those are in their own collection, off in every view layer (CMU2-4)."""
     r, q = gen_hpwh.routes(sc.m), design.WH_DUCT
-    note = 'M-103; hood and outlet heights scaled from the maker\'s drawings'
+    note = 'X-6; hood and outlet heights scaled from the maker\'s drawings'
     rect = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     a, b, c, e = r['intake']
     ri, cx = r['ri'], r['cx']
@@ -1088,7 +1088,7 @@ def hpwh_ducts(sc):
     me = prism(rect(xf - 0.5, c0, xf, c1), lo, ct)
     me.join(prism(rect(x0, c0, xf - 0.5, c1), lo, lambda p: lo(p) + 0.5))
     me.join(prism(rect(x0, c0, xf - 0.5, c1), lambda p: ct(p) - 0.5, ct))
-    sc.add('WH duct cove', Q, 'wood', me, note='kitchen W wall; the owner\'s later LED strip goes on its front edge (E-102)')
+    sc.add('WH duct cove', Q, 'wood', me, note='kitchen W wall; the owner\'s later LED strip goes on its front edge (X-7)')
 
 
 def equipment(sc):

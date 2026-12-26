@@ -155,10 +155,10 @@ steel box and conduit, painted to match: its wire is too big for the raceway.
 
 ### High windows: hand cranks now, motors later (CMU2-10)
 **2026-12-26, owner:** HW1 to HW3 are cranked by hand with a long pole. Motors are wanted in the future and are not in the
-contract. The contractor installs only the cable and boxes for them (E-102): notes/envelope.md.
+contract. The contractor installs only the cable and boxes for them (E-102); the motors are on X-8: notes/envelope.md.
 
 ### LATER: GE 50 water heater and its ducts (branch HPWH only)
-2026-12-24 (79). M-103, `gen_hpwh.py`, `design.WH` / `WH_DUCT`. GE Profile GeoSpring
+2026-12-24 (79). X-6 (M-103 has what is built now), `gen_hpwh.py`, `design.WH` / `WH_DUCT`. GE Profile GeoSpring
 PH50S10BPY (now `design.WH_LATER`), 24" x 68-1/4", centred in the alcove: 8-3/8" each side, 7-7/8" behind (GE: 7"),
 its front 35-1/8" from the range (81). **GE's page says this model is no longer made**:
 confirm stock or pick its replacement before anything is built around it.
@@ -178,7 +178,7 @@ confirm stock or pick its replacement before anything is built around it.
   in the cove, on the wall behind the duct (139). Wrap the exhaust: the air is cold.
 - **Purpose of the long run** (owner, 2026-12-25): it stirs the air of the kitchen / living
   room and keeps the noise in the alcove. The P-WH panel is now a sound seal: two layers,
-  gaskets, two pieces (A-601, M-103, notes/mechanical.md).
+  gaskets, two pieces (X-8, X-6, notes/mechanical.md).
 - **Open:** GE to accept the boot in the 7" rear clearance; hood and rear outlet heights
   (scaled from GE's drawings).
 

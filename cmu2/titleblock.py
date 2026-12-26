@@ -628,8 +628,7 @@ OWNER_PLYWOOD = [
     'The contractor sets boxes, pipes and door jambs for it, and still does the shower walls, water '
     'heater panel, coves and soffits, trim, ceiling, limewash on the block, and all other paint, the eaves\' too (A-103).',
     'The plywood holds up the tops of the walls that do not carry the roof (S-502, detail 7): put it up '
-    'before the final inspection. EOR: which walls need it, and the nailing.',
-    'After the certificate of occupancy: LED strips, their power supplies, controllers and two ledges (E-102).']
+    'before the final inspection. EOR: which walls need it, and the nailing.']
 
 
 def door_slab_spec():
@@ -1611,7 +1610,8 @@ def write_set(m, path):
     elevations, section, baths, shower, schedule), plumbing (P), mechanical (M) and
     electrical (E); then the reference sheets X-1 (furnished plan), X-2 (stake tape
     distances), X-3 (notch screen wall), X-4 (A-101 with the clearance
-    circles) and X-5 (the later roof water pipe), outside the n OF N numbering."""
+    circles), and the projects put off: X-5 (roof water pipe), X-6 (heat pump water heater),
+    X-7 (LED strips), X-8 (panel seal, window motors, closet doors), outside the n OF N numbering."""
     import gen_elev
     import gen_hpwh
     import gen_laundry
@@ -1653,6 +1653,11 @@ def write_set(m, path):
     write_clearance_sheet(m, doc, 'Reference')
     ld = gen_site.write_later_drain(m, doc, 'Reference')
     assert not ld['overflow'], ld['overflow']
+    import gen_later
+    for w in (lambda *a: gen_hpwh.write_hpwh(*a, later=True), lambda *a: gs.write_lighting(*a, later=True),
+              gen_later.write_later_small):
+        sh = w(m, doc, 'Reference')
+        assert not sh['overflow'], sh['overflow']
     assert len(doc) == n + len(gs.SUPPLEMENTS)
     for pg, (no, _) in zip(doc, gs.SHEETS + gs.SUPPLEMENTS):
         assert no in pg.get_text().replace('\xad', '-'), (no, pg.number)

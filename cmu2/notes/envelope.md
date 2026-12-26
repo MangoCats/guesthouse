@@ -178,7 +178,7 @@ Done on A-601 (HW4, on the W wall, was dropped 2026-12-24). Things this changes:
 - **Now (owner, 2026-12-26, CMU2-10):** cranked by hand from the floor. The sills are 9'-4" up, so each
   operator gets a pole eye, and one crank pole reaches about 10 ft. The counter table and W1 are below HW1 and
   HW2: the pole works at an angle, so ask for an angled (universal joint) eye.
-- **Later, wanted but not in the contract:** motors, a wall control, a rain sensor. Until then nothing closes the
+- **Later, wanted but not in the contract (X-8):** motors, a wall control, a rain sensor. Until then nothing closes the
   windows by itself. They sit about 4'-6" back under the entry roof.
 - **Built now for that** (E-102): a 1-gang box over the entry switches, a box under each sill, 18/4 cable from the
   first to each of the three, and a fourth cable to the kitchen W cove, all in surface raceway as on E-101 (Wiremold 700, CMU2-11). No power.
