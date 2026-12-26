@@ -1,0 +1,176 @@
+# Envelope: windows, doors, walls
+
+Direct-mounted windows and foam/stucco, bucks vs direct mounting, the N high wall, window types, the notch screen wall.
+
+Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
+
+## Contents
+- Direct-mounted windows with exterior foam and stucco: any issues?
+- S500 detail 6 (wood bucks) vs direct-to-masonry: costs and merits
+- High N wall: steel-stud, cement-board "pony wall" for HW1–HW3?
+- W2-LV as one fixed impact lite (6'-0" x 4'-8" RO): feasible?
+- W1 as fixed / slide / slide / fixed (OXXO), meeting in the middle with no bar?
+- HW1–HW3 as motorized awnings
+- Elevation window types (A-201 to A-205, then A-200 to A-204)
+- X-3: south elevation of the notch, future screen wall (reference)
+
+## Direct-mounted windows with exterior foam and stucco: any issues?
+*From: Answers to the 2026-12-19 questions*
+Yes, but manageable. The set assumes flangeless impact units (Pella Impervia
+or equal) set with the frame flush to the **exterior block face**. The
+1-1/2" foam and 1/2" stucco then form a 2" deep reveal around each unit.
+Points to detail:
+
+- **Water at the reveal:** use a sloped sill (pan or mortar wash) with
+  liquid-applied flashing over the block opening before setting. The foam /
+  stucco sill return slopes out, and the stucco needs a drip at the sill.
+- **Joint:** stucco casing bead 1/4" off the frame, backer rod and sealant.
+  Never stucco tight to the frame.
+- **Anchors:** through the frame into grouted cells or the CIP pours, per the
+  product approval's masonry anchor schedule (embedment, edge distance,
+  spacing). No anchor passes through the foam. The approval must cover a
+  masonry substrate without bucks. FL26584 (Impervia 2.0 Impact Direct Set)
+  and FL35284 (fixed / casement) are the documents to check.
+- **Thermal bridge:** the block jamb bypasses the foam at every opening. It
+  is small in climate zone 2. A thin foam return on the reveal is fine where
+  the frame depth allows.
+- **Tolerance:** the ROs must be true to about ±1/4". Field-measure before
+  ordering.
+
+## S500 detail 6 (wood bucks) vs direct-to-masonry: costs and merits
+*From: Answers to the 2026-12-19 questions*
+
+| | Wood bucks (S500-6 style) | Direct to masonry (as drawn) |
+|---|---|---|
+| Material / labor | PT bucks + Tapcons + a second sealant joint: roughly an extra $75–150 and 1–2 labor hours per opening | Anchors only. Masons must hold RO tolerance |
+| Products | Flanged units allowed (cheaper, more choice) | Block-frame (flangeless) units with a masonry-substrate approval |
+| Water | Two joints (block–buck, buck–frame), more paths | One frame-to-masonry joint |
+| Durability | Wood in the wall (rot, termites) | No wood |
+| Structure | Buck anchorage becomes part of the wind load path and needs engineering | Load path per the window's approval only |
+| Tolerance | Bucks absorb rough openings | Rough openings must be accurate |
+
+Fiberglass prehung doors: many impact door approvals list a 1x PT buck as
+the required substrate. Check each door approval. If it requires a buck, use
+a buck at the doors only. Overall, direct-to-masonry is usually cheaper and
+more durable when the block work is accurate. That is the basis on A-601.
+
+## High N wall: steel-stud, cement-board "pony wall" for HW1–HW3?
+*From: Answers to the 2026-12-19 questions*
+Pros:
+- No lintels or block cutting around HW1–HW3, whose jambs land on lintels
+  today.
+- Lighter, faster, with easy wiring and insulation in the cavity.
+- Standard window installation in a framed opening.
+
+Cons:
+- The N wall is the **high bearing wall** for the roof panels. The pony wall
+  becomes a bearing and shear element at the highest wind exposure. It needs
+  engineered studs (e.g. 600S162-54 or heavier), a continuous top track
+  anchored for panel uplift, and hold-downs into a bond beam at its base.
+- The tie beam would sit below the pony wall instead of at the roof, so the
+  roof-to-masonry tie becomes indirect.
+- Two substrates: the stucco needs a control joint at the CMU / framing line,
+  where cracks are likely, and different lath and attachment.
+- Steel studs bridge heat unless sheathed with continuous foam.
+- The impact window approvals must cover the steel-framed substrate.
+- Cost is roughly a wash. The extra engineering and connectors offset the
+  saved block.
+
+Net: feasible, but the EOR must redesign the N wall load path. Keeping the
+block with the tie beam as the window head (as drawn) is structurally
+simpler.
+
+## W2-LV as one fixed impact lite (6'-0" x 4'-8" RO): feasible?
+*From: Answers to the 2026-12-19 follow-up questions*
+Yes. A 71-1/2" x 55-1/2" unit is about 28 SF of glass. That is well within
+what impact-rated fixed (direct-set) windows are approved for. Many Florida
+product approvals for fixed impact units run to 6 ft x 8 ft or more. Large
+fixed lites also tend to carry high design pressures, because no sash or
+meeting rail weakens them.
+
+- **The rating to check is the DP, not "120 mph".** The EOR's components-
+  and-cladding pressure for a wall zone on a one-story house at 130–140 mph
+  is likely around DP 40–50. Confirm that the chosen approval (Pella
+  Impervia fixed, or equal) lists this size at that DP **and** a direct-to-
+  masonry installation.
+- **Weight and handling:** laminated impact IG at this size runs about
+  250–300 lb with the frame. Set it with a glass lifter or three people.
+- **Glass:** laminated outer lite (large-missile), low-e, tempered or heat-
+  strengthened per the approval. The sill is 24" above the floor now, so the rule
+  for large lites within 18" of it (R308.4.3) no longer asks for safety glazing;
+  laminated glass qualifies in any case.
+- **Lead time and cost:** a single big fixed lite is usually cheaper than a
+  mulled casement / fixed / casement unit. Replacement after damage means
+  one large lite.
+
+## W1 as fixed / slide / slide / fixed (OXXO), meeting in the middle with no bar?
+*From: Answers to the 2026-12-19 follow-up questions*
+Possible, with caveats:
+
+- **"No central bar":** OXXO has no fixed centre mullion. The two sliding
+  sashes meet and latch at an **interlock**. When closed, their two meeting
+  stiles still read as one vertical member, about 2"–3" wide in impact
+  frames. When open, the centre is fully clear.
+- **Clear opening:** the two centre sashes slide behind the fixed ones, so
+  about half the width opens. At 64" overall each panel is about 16" wide,
+  giving about 28"–30" clear, minus frames.
+- **Availability:** impact-rated OXXO is common in sliding glass *doors*. In
+  impact *windows*, most lines offer XO / OX / XOX only. Check whether
+  Impervia, or an equal (PGT, CGI, ES), has an OXXO window approval at 64" x
+  40" at the needed DP. Small, narrow panels may be below a line's minimum
+  size.
+- **Alternatives:**
+  - XOX (two end sashes slide toward the middle; the centre is fixed);
+  - a single XO with a 32" opening;
+  - an impact-rated folding window system that opens fully (check
+    availability and approvals).
+
+  For a pass-through counter, XO or XOX is the most available impact option.
+- **Counter:** the sill track sits on the counter, which runs through. Keep
+  the sill pan and weeps clear of the mahogany.
+
+A-601 now lists W1 as OXXO, with this check noted.
+
+## HW1–HW3 as motorized awnings
+*From: Answers to the 2026-12-19 follow-up questions*
+Done on A-601 (HW4, on the W wall, was dropped 2026-12-24). Things this changes:
+
+- **Operable now,** so they count as "openings" for exhaust terminations.
+  That forced the range vent move above. The ERV terminations on E / S2 are
+  far from them.
+- **Power and controls:** a low-voltage operator per unit, a keypad by D1
+  (E-102 "HW"), and a rain sensor that closes them. Circuit 24 (E-101).
+- **Approvals:** the awning approval must cover impact and DP at 24" x 24",
+  direct to masonry, with the operator fitted.
+- **Ventilation:** high operable windows on the N wall plus the low E / W
+  windows give useful stack ventilation in mild weather.
+
+## Elevation window types (A-201 to A-205, then A-200 to A-204)
+*From: Answers to the 2026-12-19 questions (round 3)*
+Fixed. The elevations now draw each window as A-601 does: twin casement
+W2-BR with both sashes hinged outboard, fixed single-lite W2-LV, W1 as
+fixed / slide / slide / fixed with arrows, awning marks on HW1–HW3 and W3-K,
+casements at W3-OW and W3-MB. The legend explains the marks.
+
+## X-3: south elevation of the notch, future screen wall (reference)
+*From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
+**Applied** (new sheet X-3, `gen_notch.py`).
+- **Beam** (`gen_cmu.notch_beam`, also on S-201): cast-in-place concrete,
+  7-5/8" x 12" at its S face (replaced the 10" aluminum beam, 2026-12-24;
+  notes/structure.md).
+  - 8'-7 9/16" from the office SE block corner to the BD block face.
+  - Top = the roof bearing plane; stuccoed soffit 6'-11 5/16" AFF, 7'-5 1/16"
+    above the notch pavers there (5 3/4" below FF).
+  - The 12" roof eave hides the top couple of inches in elevation.
+- **Clear width** between the stucco faces at the beam line: 8'-2 3/8".
+- **Screen door:** 36" x 6'-8". The W fixed screen panel is **2'-0"** (W
+  stucco face, the visible beam end, to the door); the E fixed panel is
+  **3'-2 3/8"** (owner, 2026-12-20 (7); first drawn centred, 2'-7 1/16" each
+  side).
+- **Scales:** elevation 1:18, key plan 1:36, a 10' scale bar for each.
+- **Above the door:** the head-to-beam transom is 9 1/16" (with the pavers).
+- **Frame:** posts scribed to the angled BD face, a 2'-0" kick rail and kick
+  panel, and screen transom.
+- **Permit:** this is a potential future addition, outside the permit scope.
+  If built, it is its own permit (FBC-B 2002.4 screen enclosures; wind loads
+  per ASCE 7 at the site Vult).

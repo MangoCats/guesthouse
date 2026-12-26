@@ -1,0 +1,379 @@
+# Site and septic (OSTDS)
+
+C-101 placement, the OSTDS zone, water table, alternatives, tanks and setbacks.
+
+Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
+
+## Contents
+- C-101 site plan
+- Septic system (OSTDS), SW corner (C-101)
+- As drawn now (2026-12-20 (22)): OSTDS zone, design by others
+- 2026-12-24: design in flux; high-capacity chambers likely; the cedar taped
+- Wet-season water table: preliminary estimate (2026-12-20, public data)
+- Bore hole water readings (2026-12-21 to 2026-12-25, owner's photos)
+- Alternative: ATU with a drip field (2026-12-20, preliminary)
+- Commonly available tank sizes
+- Setbacks (62-6.005, effective 6/8/2026)
+- Before design
+- History (superseded): Earlier concept (superseded on C-101): nested L trenches, 900 gal tank; Layouts compared
+
+## C-101 site plan
+*From: Answers to the 2026-12-20 questions*
+Drawn on the boundary survey (`site/site_survey.pdf`, the base the RA-26-01
+plan used): the whole parcel at 1" = 40' and the ADU at 1" = 10'.
+- **S2's stucco face is parallel to the 216.73' (south) line, 11.5' from
+  it.** The building then slides along that line until its nearest stucco
+  point is **25.5' from the 275.08' (west) line**, the same offsets as the
+  RA plan.
+- The nearest point is then **about 18.8' from the residence corner** (the
+  RA plan showed 18.6' for the earlier outline).
+- Overall stucco extents and the water (W) and electric (E) entry points
+  are marked, along with the ODUs on the E wall.
+- **Still needed for the permit:** a current survey with the ADU staked, the
+  flood zone and FIRM panel, the drainfield and septic setbacks (FDOH; the RA
+  plan's "new drainfield" location isn't carried over), and the impervious
+  area.
+
+## Septic system (OSTDS), SW corner (C-101)
+
+## As drawn now (2026-12-20 (22)): OSTDS zone, design by others
+*From: Septic system (OSTDS), SW corner (C-101)*
+C-101 shows only a hatched **OSTDS zone**: the ground 5' or more inside the
+216.73' S line and the 275.08' W line, 5' or more from the stucco face
+(62-6.005(2)), west of the W wall line and south of the SW corner line.
+About 455 SF (`gen_site.ostds_zone`, `zone_facts`; 450 before the monolithic
+slab of 2026-12-24 removed the projecting footing). The septic tank,
+distribution box and drainfield are designed and permitted by others
+(DOH-Duval) after the soil and wet-season water table evaluation. The
+building sewer runs from CO-1 (P-102) to the zone edge.
+- **Not settled (owner, 2026-12-25):** an independent certified evaluation of the soil
+  and the wet-season water table comes first. C-101 says so in note 1. The areas below
+  are for a field in the ground; the water table sections further down expect a raised
+  one, which takes more room.
+- The zone holds the drainfield, its 1.5x unobstructed ground
+  (62-6.005(4): contiguous to the drainfield and in addition to the
+  setbacks) and the tank. Sand, conventional: 250 / 375 SF, fits;
+  moderately limited soil conventional 308 / 462 SF does not; with an ATU
+  or PBTS it does (C-101 table).
+- Why a zone, not a layout: the nested L trenches below (History, superseded; bent trenches no longer pursued) are 47.5', 31.4'
+  and 8.1' long, against 62-6.014(5)(i) ("as near as practical, the same
+  length"); and an existing cedar (79" circumference, 25" DBH) appears to
+  stand about 5' inside the W line near the SW corner line, within 6-14'
+  of the drawn trenches and tank. Conclusions on the drainfield are on hold
+  until the tree and the building corners are surveyed. **Updated
+  2026-12-24:** the cedar is now taped (next section); it stands outside the
+  zone.
+
+## 2026-12-24: design in flux; high-capacity chambers likely; the cedar taped
+*From: owner, 2026-12-24*
+- **Design still in flux,** by the septic designer and DOH-Duval. The
+  bent / nested-L trench concept (History) is dropped; nothing here assumes a
+  trench layout.
+- **Likely: high-capacity chambers.** Chamber products are credited by their
+  DOH approval with more absorption area than they physically occupy, which
+  is what this small corner needs. Candidates: ADS / Infiltrator Quick4 Plus
+  High Capacity, Infiltrator Low Profile chambers, Prinsco chambers. The
+  credit, row count and spacing, any pump, and the fill come from the
+  product approval and the designer, after the soil and seasonal high water
+  evaluation.
+- **Cedar (owner tape, notes/trees.md):** 79" circumference (25.1" DBH),
+  trunk surface 6'-6" from the 275.08' W line and 45' from the 216.73' S line
+  (measured along the W line, 7'-6" in). That puts the trunk centre about
+  21.9' W and 9.3' N of the office SW block corner, about 9-1/2' outside the
+  455 SF zone and 21.7' from the stucco. Its protection zone still matters:
+
+  | Protection radius | Zone left | Note |
+  |---|---|---|
+  | 10 ft | 454 SF | |
+  | 15 ft | 417 SF | |
+  | 20 ft | 344 SF | under the 375 SF conventional sand needs with its 1.5x |
+  | 25 ft (1 ft per inch of DBH, a rule of thumb) | 257 SF | only the 40% reduced types fit |
+
+  The dripline (the usual measure) is not taped yet. A survey of the tree
+  and the staked corners confirms the tape.
+
+## Wet-season water table: preliminary estimate (2026-12-20, public data)
+*From: Septic system (OSTDS), SW corner (C-101)*
+
+> **WARNING (2026-12-24): this estimate was looked up at the wrong place.**
+> The geocoded point below is about 800 ft NE of the parcel. Do not use this
+> section as site data for the septic or foundation design.
+> - **Soil:** at the ADU the USDA map shows unit 63, **Sapelo fine sand**
+>   (poorly drained), not Albany. Its wet-season high water table is typically
+>   **12" below grade, range 6"-18"**, against 21" (12"-30") for Albany.
+>   Albany is mapped about 300 ft NW of the ADU; map lines are approximate.
+> - **Bore hole:** no dark band was seen, which looks more like Albany than
+>   Sapelo (next section). An indication only: treat 21" as provisional and
+>   12" or less as possible.
+> - **Ground:** about 24.1 ft NAVD88 at the ADU (USGS 3DEP lidar, parcel placed
+>   by county GIS lines), not 24.9 to 25.0 ft.
+> - The soil evaluator's borings at the drainfield govern.
+
+Not a soil evaluation. From the USDA soil survey (SSURGO, via Soil Data
+Access) at the geocoded address (30.1555 N, 81.5990 W); the house, the SW
+corner and the ground around them are all in one map unit.
+- **Map unit 2, Albany fine sand, 0-5% slopes.** Albany 86%: somewhat poorly
+  drained, hydrologic group A/D. Wet-season high water table **typically 21"
+  (53 cm) below natural grade, range 12"-30" (30-76 cm)**, listed wet January
+  to October.
+- Layers: 0-50" fine sand (about 95% sand, very permeable; Table III sand,
+  0.80 gpd/SF trench); 50-63" fine sandy loam; below 63" sandy clay loam.
+- Minor soils (14%): Mascotte, Sapelo, Pelham (poorly drained, water table
+  near the surface) and Blanton (better drained). A poorly drained pocket
+  under the drainfield would put the water table near the surface.
+- Ground: USGS 3DEP about 24.9 ft NAVD88 at the house, 25.0 ft at the SW
+  corner; flat.
+
+With 24" required between the drainfield bottom and the wet-season water
+table:
+
+| Water table | Drainfield bottom | Top of system (12" stone + 6" cover) |
+|---|---|---|
+| 30" (best) | 6" below grade | about 12" above grade |
+| **21" (typical)** | **3" above grade** | **about 21-24" above grade** |
+| 12" (worst) | 12" above grade | about 30"+ above grade |
+
+- At the typical value the drainfield is a **filled system** about 2 ft high.
+  The fill's shoulder and side slopes widen the footprint well beyond the
+  trenches; whether that fits the SW corner's setbacks (and what it does to
+  the cedar's roots) is for the septic designer.
+- **A pump is likely.** With FF 8" above grade (monolithic slab, S-101) the 3"
+  building drain leaves about 12" below grade, through the slab edge (flagged
+  there for the EOR), and the tank outlet is lower by the pipe's fall, under a
+  raised drainfield: a pump tank with an alarm. With a pump, a longer pipe
+  from the tank to the drainfield costs little extra.
+- Alternatives to ask about: a higher floor (also helps any flood-zone
+  requirement), or an approved system permitted with less separation.
+- The permit value comes from the soil evaluator's borings at the drainfield
+  site (redoximorphic features), and may fall anywhere in or outside this
+  range.
+
+## Bore hole water readings (2026-12-21 to 2026-12-25, owner's photos)
+*From: owner, 2026-12-24 and 2026-12-25*
+Field observation, not a soil evaluation. Water stood in a hand-dug hole. The
+owner gives the water surface as **42" below grade** on 12-21 and 12-22. After the
+12-24 rain it was about **38"**.
+
+| Photo taken (camera clock, EST) | Tape at the ground surface, read from the photo | Photo |
+|---|---|---|
+| Mon 2026-12-21, 2:45 PM | about 42" | [borehole-2026-12-21-1445.jpg](photos/borehole-2026-12-21-1445.jpg) |
+| Tue 2026-12-22, 8:25 AM | about 43" | [borehole-2026-12-22-0825.jpg](photos/borehole-2026-12-22-0825.jpg) |
+| Fri 2026-12-25, 10:16 AM | about 38" | [borehole-2026-12-25-1016.jpg](photos/borehole-2026-12-25-1016.jpg) |
+
+**After the 2026-12-24 rain: water up about 4" to 5"** (from 42"-43" to about 38"), to about
+20.7 ft NAVD88, approximate like the figure below.
+- **Rain:** about 1", from about 10 AM to 8 PM on 12-24 (hourly, NAS Jacksonville). Gauges
+  5 to 7 miles away: 1.04" (Jacksonville 9.6 SE) and 1.07" (NAS); others in Duval County
+  0.70" to 1.43". Fruit Cove 1.9 N, the nearest, had not reported yet: add it. Between
+  the 12-22 reading and the storm it had only 0.12".
+- **Ratio:** 4" to 5" of rise for about 1" of rain. That is normal for a shallow water table
+  in fine sand: water fills only the open pores. If all the rain got there, those are about
+  20% to 25% of the soil. The rise is well over the reading error of about +/- 1" each.
+- **Not known to be the peak.** One reading, about 14 hours after the rain ended; the level may
+  still have been rising, or already falling. No reading was taken just before the storm.
+- **Open hole:** rain and runoff also fall straight into it, through a mouth wider than the
+  hole. In sand that should mostly drain away overnight, but it can make the rise look bigger. Keep
+  the hole covered between readings.
+- **Tape:** its end was just touching the water surface in all three photos (owner,
+  2026-12-25), so the reading at the ground is the depth to water.
+- **What it suggests:** the level moves quickly with rain. At the same ratio the 4.24" of mid
+  December would be a rise of about 17" to 21", so levels near the soil survey's 12" to 21"
+  are believable after big storms in a wet season. A crude scaling, not a design value.
+
+- **Location: approximate, not mapped yet (owner).** Near the SW property
+  corner (216.73' S line / 275.08' W line). Two rough figures were given:
+  about 12' from the property corner at about equal angles to both lines, and
+  about 20' from the building's SW corner. They do not agree (12' would put it
+  about 29' from the office SW block corner), and neither is preferred.
+  Whether the hole is inside the OSTDS zone is likely but not established.
+  Map it before using any distance from it: tape square to each property line.
+- **Water elevation about 20.4 ft NAVD88**, approximate: ground about 23.9 ft
+  there (USGS 3DEP 1 m lidar, placed by the county parcel lines, which differ
+  from the survey) less 42".
+- **Hole (owner):** dug by hand with a post hole digger until the sand was too
+  wet to lift out; the digger reached **about 50" below grade**. Water at 42"
+  is then about 8" deep in the hole. Sand to the bottom; the hole stops short
+  of the finer layer the soil survey maps below about 56" to 63", so it says
+  nothing about that layer.
+- **Soil out of the hole**, laid out in order, surface at the left:
+  [borehole-soil-2026-12-21-1439.jpg](photos/borehole-soil-2026-12-21-1439.jpg)
+  (Mon 2026-12-21, 2:39 PM EST). From the photo: dark gray topsoil with roots,
+  a mixed zone, then pale yellowish tan, paler and grayer in the last pieces.
+  The deeper pieces hold the shape of the digger because they were damp:
+  **damp fine sand, not clay (owner, who dug it)**. Depths of the changes not
+  measured.
+- **Gray layer (owner):** 8" to 16" thick, with thin roots and a few larger,
+  softening ones in the top 12"; light golden sand below.
+- **No dark brown or black band seen (owner).** Sapelo soil normally has one
+  (a spodic horizon; soil survey about 23" to 32"); Albany does not. So this
+  hole looks more like Albany than Sapelo. An indication only: the soil
+  evaluator classifies the soil and reads the wet-season marks (gray or
+  rust-colored spots), which this photo is not good enough to show or rule out.
+- **Dead oak (owner, approximate):** on the 216.73' S property line, about 24'
+  along it from the SW corner; estimated 36" DBH, trunk about 15' high, dead
+  about 5 years, crown fell 2 years ago. About 6' E of the OSTDS zone. Old roots may run into the zone: tell the septic
+  designer, and have it located by the survey.
+- **Timing:** the digger was still standing in the hole at 2:39 PM and the
+  first water reading was 6 minutes later, so that reading may not have
+  settled. The next morning's (about 43", 18 hours later) had time to, and
+  agrees within the tape's precision.
+- **Precision about +/- 1".** The rim is uneven and the tape leans. The 1"
+  difference is within that, so it does not show the water falling. The tape's
+  lower end is not legible, but the owner confirms it was just touching the
+  water.
+- **Rain before the readings** (NOAA / CoCoRaHS): the nearest gauge, Fruit
+  Cove 1.9 N, about 2 miles away, had 4.24" in its 12-14 and 12-15 morning
+  reports, then about 0.06" from 12-16 through 12-22. So the first two readings follow
+  about 6 nearly dry days: not a peak after rain.
+- **Season:** Oct 1 to late December rain was about 2.6 to 2.9 times normal at
+  Jacksonville Intl, Craig and NAS Jacksonville. This was not a dry-season low.
+- **Not the wet-season high water table.** Do not design to 42"; the soil
+  evaluator's determination governs.
+- Not recorded: when digging started, and the measured depths of the soil
+  color changes. Record them with any further readings.
+- Next: daily readings from a fixed mark at grade until the level has fallen back; one
+  just before the next storm.
+- Photos are reduced copies with the original date and time kept in the file.
+  No GPS position was recorded. Originals: PXL_20261221_193953090.jpg
+  (soil), PXL_20261221_194539403.jpg and PXL_20261222_132500708.jpg (names are
+  in UTC).
+
+## Alternative: ATU with a drip field (2026-12-20, preliminary)
+*From: Septic system (OSTDS), SW corner (C-101)*
+Rule references are 62-6 F.A.C. (10/04/2024 text). Working hypothesis until
+the cedar, the corners and the soil borings are surveyed; the septic designer
+(an engineer, for drip) chooses.
+- **Train, from the house:** ATU tank near the SW building corner (single
+  precast tank: settling, aeration with a small blower, clarifier; e.g. Jet
+  J-500CF, 5'-0" x 10'-0 3/8", 1,167 gal; ADU minimum 400 gpd treatment,
+  62-6.012 Table IV; tank still 5' from property lines and the building) ->
+  visual + audible alarm and a 4" sampling port (62-6.012(2)) -> pump chamber
+  (in the ATU tank or separate) with disc filter, timed dosing and automatic
+  line flushing -> drip field.
+- **Drip field (62-6.009(5)):** engineer-designed; lines 2' apart, emitters
+  2' apart, 6-12" cover, continuous loop, air-release valve at the high
+  point. Area as for an ATU: **188 SF** in sand (25% off 250, 62-6.012(2)(h)),
+  counted to 1' beyond the outer lines; about 9 lines x 20 ft.
+  **Setbacks 2' from property lines and foundations**, measured from the
+  emitter lines: the zone within the owner's limits grows from about 455 to
+  about 620 SF.
+- **Water table:** the 24" separation is measured from the emitter. Water
+  table 30": emitters 6" below grade, in-ground, fill 18" past the lines.
+  **21" (typical): emitters 3" above grade, a low mound about 10-12" high**
+  (18" shoulder past the outer lines, then 2:1), about 400-450 SF overall,
+  fits. 12": mound about 18-20" high.
+- **Compared with a filled trench system:** trench bottoms need the 24", so
+  fill is about 2 ft high with a 4' shoulder past the trenches and slopes
+  (62-6.009(3)(f)): about 900-1,000 SF overall even with the ATU's 188 SF of
+  trench. Does not fit. An ATU with trenches or a bed has the same problem.
+- **PBTS** (e.g. a recirculating media filter): higher treatment, 30-40%
+  reductions, engineer and operating permit; worth it if nitrogen limits
+  apply. **Nitrogen-reducing media layers** only where a nutrient BMAP
+  requires them; the designer confirms whether this part of the Lower St.
+  Johns basin does (the permit application must say so).
+- **Owner obligations:** biennial operating permit, a maintenance contract
+  with an approved entity, inspections (no occupancy without them; a few
+  hundred dollars a year); power for the blower and pump (about 1-3 kWh/day,
+  its own circuit; no treatment in an outage). Installed cost typically about
+  1.5-2.5x a conventional system.
+- **Cedar:** drip lines are shallow and narrow, often plowed in; they bend
+  around roots and cut far fewer than trenches. A mound over roots still
+  harms them, so the shallow, low-fill case is best for the tree.
+- **S2 tank idea:** the 5'-wide ATU tank needs the house about 15' from the
+  S line (15'-6" if measured to the footing); the pump line to the drip field
+  can be any length.
+
+## Commonly available tank sizes
+*From: Septic system (OSTDS), SW corner (C-101)*
+From DEP's HS20 concrete tank list (10/9/2026), exterior width x length:
+900 gal tanks 54"x84" (13-094-52, Medley), 66"x96" (13-045-31), 70"x97";
+1,050 gal tanks 60"x108", 66"x110", 70"x103", 66"x114", 66"x123". AA Precast
+in Jacksonville lists 48"x136" tanks (905 gal at 32" liquid, 1,101 gal at 40")
+and, on DEP's ATU list (9/24/2026), a 60"x120-3/8" 1,167 gal tank housing the
+Jet J-500CF ATU (NSF 245). DEP posts only the HS20 and ATU lists online; the
+full approved-tank list was not available. 62-6.013 sets no length-to-width
+ratio, only a liquid depth of 40" to 84".
+
+## Setbacks (62-6.005, effective 6/8/2026)
+*From: Septic system (OSTDS), SW corner (C-101)*
+- 5' from property lines (tank and drainfield alike); the exceptions are
+  lines on utility easements without underground utilities, and recorded
+  shared-system easements. Effluent lines of Sch 40 PVC: 2'.
+- 5' from building foundations and pool walls; nothing under buildings, and
+  no drainfield under sidewalks, decks or patios.
+- Private potable well 75'; public wells 100' / 200'; non-potable well 50'.
+  The survey's 1-1/4" well (on the 216.73' line, 29.2' from the SE corner)
+  is about 187' away. **Neighbours' wells within 75' of the drainfield
+  would block this location; check both adjoining lots.**
+- Potable water lines 10' (or sleeved / Sch 40), never within 24"; lines
+  within 5' not below the absorption surface. Storm sewer 10' (5' min).
+- Surface water 75'; swale, retention and dry-ditch design high water 15';
+  groundwater interceptor drains 15'.
+- Unobstructed area at least 1.5 times the required absorption area,
+  contiguous, in addition to the setbacks; soil between trenches counts.
+  The corner holds about 450 SF less the tank (about 400 SF), against 281 SF
+  for the ATU-credit area.
+- Lot flow: 1,500 gpd/acre with a private well (1,830 gpd for 1.22 ac),
+  2,500 with public water; the residence plus 200 gpd for the ADU must fit.
+- Duval adds no different property-line distance that I found; the permit
+  is through DOH-Duval / FDEP.
+
+## Before design
+*From: Septic system (OSTDS), SW corner (C-101)*
+Soil evaluation for texture (loading rate) and the seasonal high water
+table; trench bottom 24" min above it. If the water table is high, a mound
+or filled system needs 4' shoulders and will not fit here. Confirm JEA
+central sewer is not available (F.S. 381.00655). Chamber credit (above)
+from the chosen product's DOH approval.
+
+## History (superseded)
+
+### Earlier concept (superseded on C-101): nested L trenches, 900 gal tank
+*From: Septic system (OSTDS), SW corner (C-101)*
+- **Design flow:** 200 gpd (62-6.008 Table I: 2 bedrooms counting the office,
+  or 751-1,200 SF; the footprint is 925.8 SF to stucco).
+- **Tank:** 900 gal precast, two compartments, 54" x 84" top exterior, 61.5"
+  liquid depth (DEP HS20 list tank 13-094-52D-C4, the smallest listed
+  900 gal tank), or equal. It sits at the north end of the inner L, 1'-9"
+  clear of the trenches, inlet toward the building's SW corner, outlet to a
+  distribution box.
+- **Drainfield:** three nested L-shaped trenches, 3'-0" wide with 2'-0"
+  between them (62-6.014). Each L has one leg parallel to the 216.73' S line
+  and one parallel to the 275.08' W line, 5', 10' and 15' inside both
+  (the property corner is 77 deg, so each L turns about 103 deg).
+  - First (outer) L: S leg 20' from the 5'/5' setback corner, as you set it;
+    this leg runs about 5'-2" east of the W wall line extended, well clear
+    of the building (about 18' from the footing).
+  - Second and third L: S legs stop 2' short of the first (18') to keep
+    clear of the roots of the existing trees.
+  - W legs run north to the building's SW corner line, the inner one to 1'-9"
+    short of the tank.
+  - **261 SF of trench bottom.**
+- **Setbacks drawn:** 5.0' to the 216.73' S line, 5.0' to the 275.08' W line,
+  5.6' to the footing.
+- **Sizing:** 261 SF meets the 250 SF conventional requirement in slightly
+  limited (sand) soil, so no treatment unit is needed there. In moderately
+  limited soil (308 SF) it falls short: an ATU (the Jet J-500CF tank, 5'-0" x
+  10'-0", in place of the septic tank) with a PBTS credit would then be
+  needed (215 SF at 30%).
+
+  | Soil | conventional | ATU 25% | PBTS 30% | PBTS 40% |
+  |---|---|---|---|---|
+  | slightly limited (sand, 0.80 gpd/SF) | 250 | 187.5 | 175 | 150 |
+  | moderately limited (0.65 gpd/SF) | 308 | n/a | 215 | 185 |
+
+- **Bent trenches:** 62-6.014 requires a level trench bottom, a level header
+  and a distribution box with level outlets; I found nothing that forbids a
+  trench with a bend. The septic designer and DOH-Duval decide. The
+  fallback, two straight legs each fed from the distribution box, gives the
+  same area less the shared corner square.
+
+### Layouts compared
+*From: Septic system (OSTDS), SW corner (C-101)*
+| Layout | Tank | Trench bottom |
+|---|---|---|
+| six E-W trenches (first pass) | 5'-4" x 9'-6" | 188 SF |
+| three trenches along the W line | ATU 5'-0" x 10'-0" | 202.5 SF |
+| three trenches along the W line | 900 gal 4'-6" x 7'-0" | 222 SF |
+| nested L, legs ending at the W wall line | 900 gal 4'-6" x 7'-0" | about 259 SF |
+| **nested L, first S leg 20', others 18' (drawn)** | **900 gal 4'-6" x 7'-0"** | **261 SF** |

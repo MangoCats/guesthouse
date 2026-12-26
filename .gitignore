@@ -8,10 +8,11 @@ __pycache__/
 adu.egg-info/
 .git_describe
 nul
-cmu/out/*.blend
+# cmu* covers cmu/ and copies of it, such as cmu2/
+cmu*/out/*.blend
 # CMU plan review working papers (kept local)
-cmu/REVIEW.md
-cmu/REVIEW-CALCS.md
-cmu/ROADMAP.md
-cmu/RECEPTACLES.md
-cmu/ATTENTION.md
+cmu*/REVIEW.md
+cmu*/REVIEW-CALCS.md
+cmu*/ROADMAP.md
+cmu*/RECEPTACLES.md
+cmu*/ATTENTION.md

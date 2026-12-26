@@ -1,0 +1,272 @@
+# Interiors: finishes, rooms, bath clearances
+
+Master bath toilet, king bed, W1 mahogany counter, half bath door, interior wall moves.
+
+Part of the CMU ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
+
+## Contents
+- Toilets (both bathrooms)
+- Master bath toilet clearance
+- King bed: what said 13 3/4" each side?
+- W1 counter of solid 8/4 mahogany with marine varnish
+- Half bath door: position (round 3)
+- Half bath door: hinge side
+- Wall moves
+- Interior wall moves (A-101 and every plan)
+- Washer, dryer and the dryer duct
+
+## Toilets (both bathrooms)
+*From: 2026-12-24 (57)*
+**Glacier Bay N2428E-17**, two-piece, elongated, 1.28 GPF, white
+(`design.TOILET`; click a toilet in the set PDF for its page).
+- **From the maker's dimensioned photo:** tank 18" wide, 29.5" deep overall,
+  32.8" high, rim 17" above the floor, 0.5" seat (17.5" to the seat top),
+  12" rough-in, trip lever at the left front, marked ADA compliant.
+- **Not printed there, so scaled or typical:** tank depth (7.6"), bowl width
+  (14.2"), foot (10-1/4" x 20-1/4"). No maker's spec sheet was found: check
+  these, and the 1" tank gap, against the unit before the flange is set.
+- **Placement:** both tanks 1" off the finish face (`TOILET_GAP`), so the
+  front is 30-1/2" out and the drain 12" from the finish face. P-102 had the
+  master bath drain at 13" and the half bath tank touching the wall.
+- **Clearances in front:** 30-1/2" to the master bath sink (21" required);
+  39" from the front to the 5' turning circle.
+- **Half bath sink (60):** Swiss Madison Chateau SM-WS325, wall hung
+  (`design.HB_SINK`): 29-15/16" x 17-3/4" x 5-1/8", 44 lb, shelf on the left
+  (S), 15-3/4" bowl and the faucet on the right (N). Sizes are the maker's spec
+  sheet's. **Check on the unit:** the sheet prints the drain 11-5/8" off the
+  wall, but its bowl figures make it 9-5/8" (used); an older sheet gives a
+  14-3/16" bowl. Scaled: the straight part's depth (13.9") and the bolts.
+  The sink ends 4" from the kitchen wall (owner, 61; `HB_SINK_N`): the drain is
+  in the plumbing bay, 2-1/8" N of its centre; only the trap arm and the vanity
+  light follow it, the supplies and vent stay. The sink stands 3-1/4" short of D5's opening;
+  41-3/4" to the toilet. Rim 34" AFF (assumed: the ADA maximum); 2x8 blocking
+  behind both bolts, clear of the pipes (M-102 stud-bay detail).
+- **Half bath door:** moved 2-1/2" W (`HB_DOOR_OFF`, 30-1/2" from the E wall
+  finish) so the E end of its rough opening lines up with the toilet front
+  again. The laundry-wall cabinet is 2-1/2" shorter to keep the casing clear.
+  *(Replaced 2026-12-25 by chrome wire shelving, 5 shelves, 18" x 60" x 96" high,
+  centred between the D4 and D5 rough openings, 3-3/32" to each: door casings there can
+  be 3" wide at most. About 5" under the pipe cove box. Anchor it to the wall studs:
+  tall and shallow, between two doors.)*
+- **Laundry doors (58, 59):** in the 9'-11 7/8" between the W wall and the half
+  bath wall, D4 (laundry / kitchen) is 2" E of centre and D3 (office /
+  laundry) 2" W. Switches and lights follow; the laundry-wall cabinet's W end
+  moved 1-13/16" E with D4. The office mini-split head stays put, over D3's
+  opening but 2-3/16" E of its centre: the smoke alarm needs 36" from it and
+  is already at the W wall.
+- **Door openings:** A-104 gives every opening's width and position
+  (`gen_sheets.door_openings`).
+- **Barn door D9 (2026-12-25, owner; `BARN` in design.py, `gen_furnish.barn_door`):** a stock
+  38" x 84" slab (was drawn 39" wide, lapping 1" into the opening when open). The 3'-1" x 6'-9"
+  rough opening is lined to 36" x 80". Open, the slab ends flush with the rough opening's N edge,
+  1/2" clear of the finished one; closed, it laps 1" each side. It hangs 3/4" over the bedroom
+  floor (owner: 1/2" to 1"). A wider stock slab would cover the outdoor shower's shutoffs.
+  - **Track:** 6'-7" (79"), centre 7'-2 1/8" AFF, on a 1x6 board; the head casing is a 1x4 under
+    the board. Drilled 16" on centre as [one kit](https://images.thdstatic.com/catalog/pdfImages/a5/a58a0e2a-89af-461f-b94b-99eb3d42ff9f.pdf)
+    is, its five holes land on two studs (t 17.35, 33.35) and the header. Other kits are drilled
+    otherwise ([17-3/4"](https://images.thdstatic.com/catalog/pdfImages/c1/c1f54f9e-1f81-4dda-8b2e-f3c069546bde.pdf)):
+    order one at 16", or undrilled. Water lines run in the bays behind, so no lag goes past the
+    plywood between studs.
+  - **Height:** makers put the track's centre about 1-1/4" to 2-1/2" over the slab's top, and
+    most assume a 3/8" to 1/2" gap at the floor ([Masonite's guide](https://images.thdstatic.com/catalog/pdfImages/5a/5a94a5b1-2b10-4ed3-847f-5f569f6e4578.pdf)).
+    Set it by the hangers on hand and hold the 3/4". The floor guide must reach up through it.
+  - **Lag length:** 1-1/2" into the framing takes about 4-1/4" with the spacer, board and plywood;
+    kits often come with 3-1/2".
+  - **Floor guide:** 1-1/2" long, ending at the finished opening. With only 1" of lap and the slab
+    fully clear when open, that is where it still holds the slab at both ends of its travel.
+- **Half bath toilet centered (2026-12-25, owner):** 17" from its centerline to each side
+  wall (`HB_TOILET_S`), 1" S of where it was (18" / 16"). The drain, the rear bar and the
+  3'-0" circle on X-4 follow; the water stop and the door stay.
+- **Half bath side bars (A-401, future):** 28" clear between them, 14" each side of the
+  centerline. S wall: 24", 12" to 36" from the E wall (detail 5). N wall: **18"**, 8" to 26"
+  from the E wall (`HB_BAR_N`, detail 7): a 24" bar at 12" to 36" would run into D5, whose
+  opening starts at 30-1/2". The living cove takes the stud bay behind the N bar, so its
+  blocking is a flat 2x10 at the back of the cove's lined space (`COVE['back']`), and the
+  door's studs. Bar screws 2" long at most, so they stay out of the lined space.
+- **Rear grab bars (A-401, future):** drawn with the top at 36", which leaves
+  1.7" over the tank.
+
+## Master bath toilet clearance
+*From: Answers to the 2026-12-19 questions*
+**Current (2026-12-20 review):** A6 is now a sharp corner, so the BD wall
+beside the toilet is straight. The toilet sits at a normal 12" rough-in
+from the S2 finish face, centred 18" from the bath / closet wall. From the
+centreline to the BD finish face it is **15.0" at the tank back**, rising to
+**18" at 9" forward**, so the 15" side clearance is met everywhere. A-101
+now gives 3'-0" (W3-MB S jamb; 3'-3 1/2" before the window moved S,
+2026-12-24), and A-401 shows the barn door opening
+ending 3'-9" from S2's finish face (it said 3'-7 5/16" until
+2026-12-24: measured from the wall's centreline corner by mistake). The rest of this section is **superseded**: it
+was computed with the old A6 curve and a 2-1/16" tank gap.
+
+*Superseded:* with the toilet centred 18" from the master bath / closet wall's finish face
+(`MB_TOILET_S` = 188 along S2), the tank back must sit **2-1/16" off the
+flat S2 finish face** to keep 1" clear of the curved A6 / BD side.
+
+The bath / closet wall is **parallel** to the toilet axis, perpendicular to
+S2. Earlier A-502 (now A-401) text said it ran 30° off the axis; that was wrong and is
+corrected.
+
+**Clearance from the centreline to the curved wall**, measured from the S2
+finish face:
+
+| Forward of the tank back | From the S2 face | To the curved wall |
+|---|---|---|
+| 0 (tank back) | 2-1/16" | 11-9/16" |
+| 1" | 3-1/16" | 13-1/8" |
+| 2" | 4-1/16" | 14-3/8" |
+| **3"** | 5-1/16" | **15-7/16"** |
+| 5" | 7-1/16" | 17-1/16" |
+| 9" | 11-1/16" | 19" |
+| 15-3/8" (W3-MB jamb) | 17-7/16" | **21-5/8"** |
+| 28" (bowl front) | 30-1/16" | 26-1/2" |
+
+**The A-101 3'-3 5/8" dimension and the "15" from about 3" forward" claim
+are both correct.** They measure different points.
+
+- The 3'-3 5/8" runs from W3-MB's S jamb (the interior corner of the
+  window, on BD) parallel to S2 to the bath / closet wall face. That jamb
+  is 17-7/16" in front of the S2 face, about 15-3/8" in front of the tank
+  back. There the centreline-to-wall distance is 39-5/8" − 18" = 21-5/8".
+- The 15" figure is measured **3" forward of the back of the tank**, where
+  the curve is 15-7/16" from the centreline.
+
+Does that address the concerns?
+
+- **Sides:** FBC-P 405.3.1 asks for 15" from the centreline to a side wall.
+  The bowl and seat zone clear it from 3" forward of the tank back. Only the
+  tank's back corner is closer (11-9/16"). Most inspectors measure at the
+  bowl. Getting a full 15" at the tank back needs about a 4-1/2" gap. The
+  other side is 18" (the bath / closet wall).
+- **Front:** 48.6" to the lav (21" required).
+- **Rough-in:** 12" + 2-1/16" means a 14" rough-in toilet, a 12" toilet on a
+  2" furred ledge, or an offset flange.
+- **Grab bars (2026-12-19, 2):** no 42" side bar. It is not wanted, and the
+  barn door opening ends 3'-6 15/16" from S2. A **24" side bar** on the bath
+  / closet wall, 12"–36" from S2, fits clear of the opening. A rear bar on
+  S2 is optional. The half bath gets a 24" side bar too (A-401).
+
+## King bed: what said 13 3/4" each side?
+*From: Answers to the 2026-12-19 questions*
+A stale figure in `README.md`, from an earlier bed position. It was not
+measured from the current plan. In the current furnished plan (X-1, was A-104), the
+corridor on the west (door) side is **about 44"**, which meets a 36"
+route. The east side is about 25". The 36" bedroom door does line up with a
+36" route down one side of the bed. README corrected.
+
+---
+
+## W1 counter of solid 8/4 mahogany with marine varnish
+*From: Answers to the 2026-12-19 questions*
+Workable, with care:
+
+- **Movement:** a 24"+ wide slab of 8/4 mahogany moves about 1/8"–1/4" across
+  the grain between Florida's wet and dry seasons. Fix it at one line (the
+  window sill / wall line) with slotted fasteners elsewhere. Never trap it
+  in the masonry RO.
+- **Through-wall:** a single slab spanning inside to outside sees two climates.
+  Cupping and checks start at the wall line. Two pieces, one inside and one
+  outside, butted at the window frame with a sealant joint and the outer
+  piece sloped about 1/4" per foot, are more durable and easier to replace.
+- **Finish:** marine spar varnish (or an epoxy sealer with a UV-stable
+  varnish) on all six faces, end grain flooded. The exterior part, even
+  under partial cover facing north, needs a light sand and recoat every
+  12–24 months. The interior part lasts many years.
+- **Water:** cut a drip kerf under the exterior edge. Seal the sill
+  interface with flashing under the counter and the window sill pan.
+- **Species:** genuine (Honduran) mahogany is scarce and CITES-listed. Sapele
+  or khaya are the usual substitutes, similar but with more interlocked
+  grain.
+
+## Half bath door: position (round 3)
+*From: Answers to the 2026-12-19 questions (round 3)*
+Moved 5-3/4" west: the east end of its rough opening (opening + 3/4") now
+lines up with the front of the 28" elongated toilet. The laundry-wall
+cabinet is shortened to 64" so the door casing clears it.
+**Superseded in part:** the door later moved 1-5/8" E with P-HB-E (see
+"Wall moves"), still ending at the toilet front, and is hinged on the W
+(next section). Since 2026-12-24 the toilet is 29.5" deep and the door
+2-1/2" further W: see "Toilets (both bathrooms)".
+
+## Half bath door: hinge side
+*From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
+Hinged on the W (sink) side, still swinging into the kitchen. The wider
+swing it needed is dropped, so only D1 keeps one.
+
+## Wall moves
+*From: Answers to the 2026-12-20 questions (2)*
+- **Laundry / half bath wall (P-HALL-E):** moved 5/8" east. Its laundry /
+  office face is now flush with the office E wall's skim-coat face (x
+  128-1/8"). The laundry was then 10'-0 1/4", the same as the office; it is
+  9'-11 7/8" since the office east wall moved 3/8" west.
+- **Half bath / bedroom wall (P-HB-E):** moved 1-5/8" east (centre x
+  227-7/8"), so the **half bath is 7'-6" finish to finish**. The half bath
+  door still ends at the front of the elongated toilet, so it moved 1-5/8"
+  east too.
+
+---
+
+## Interior wall moves (A-101 and every plan)
+*From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
+**Applied.** Walls moved without rotating:
+- **Closet / bedroom wall (P-CLO):** moved 3/8" toward the living room, so
+  the closet is 2'-4" deep.
+- **Bedroom / living wall (P-LV-BR):** moved 3/8" toward the living room, so
+  the bedroom stays 11'-8" deep. The living room is 28'-8 3/4" x 17'-3 5/8".
+- **Bedroom / master bath wall (the bath / bedroom leg of P-MB-N):** moved
+  3/8" into the bath, so the bedroom is **13'-0"** wide. The barn door,
+  closet front and closet doors follow.
+- **Master bath toilet:** set back to a normal **12" rough-in** from the
+  finished flat S2 face, with the tank about 1" off the wall
+  (`TOILET_GAP`).
+
+---
+
+## Washer, dryer and the dryer duct (2026-12-25)
+
+Owner's machines: LG SIGNATURE **WM9901HBA** washer and **DLEX9900B** vented electric dryer, each on a **WDP8B**
+storage pedestal (13-5/8" high). `PEDESTAL`, `WASHER`, `DRYER`, `DRYER_PORT`, `DRYER_VENT` in design.py.
+
+| | W x D x H | Behind | Beside |
+|---|---|---|---|
+| Washer | 29" x 31-1/8" x 40-3/4" | 4" at least | 1" at least |
+| Dryer | 29" x 31-1/2" x 40-7/8" | 5" at least | 1" at least |
+
+- The laundry is 36" clear between its walls. The **dryer** stands 1" off the kitchen wall, the **washer** 1" off the
+  office wall, which leaves 6" at the switches beside the kitchen door.
+- **Exhaust port:** LG prints no height for this model. 3-3/4" above the bottom of the cabinet and 3/4" north of the
+  centre line: scaled from the rear view in the owner's manual, and LG gives 3-3/4" for the DLEX4000B. On the pedestal
+  (the dryer's own feet retracted) that is **17-3/8" AFF**. **Measure the delivered dryer before coring.**
+- **Core:** 4-1/2" for a 4" rigid metal duct, centred **10'-11-5/8" along wall W, 17" AFF**. It stays inside one block
+  cell, so no web or block end is cut, and the wall bars are unchanged. It is 3/8" from the port sideways (the hole's
+  slack takes most of that) and 3/8" below it, so the duct falls to the outside (owner: straight run, 1/4" fall at least).
+- It crosses the bed joint at 16". The ladder wire goes in the joints at 8", 24", 40" ... so the core misses it (EOR).
+- Outside: hood with a backdraft damper and no screen, more than 3'-0" from any opening (FBC-R M1502.3; W3-OW is the nearest).
+- **Washer box** raised 6", to 3'-7-1/2" to 4'-4-1/2" AFF: LG wants the drain hose's end at least 24" above the washer's
+  feet, 37-5/8" on the pedestal (an older LG sheet says 29-1/2", 43-1/8").
+
+**Sheet A-402** (`gen_laundry.py`) draws it to build from: plan, the room looking N, the cut through the duct, the
+W wall from inside, and a clearance table worked out from the model.
+- **Transfer duct** (M-101, T-1 / T-2): it had no height. It crosses over the dryer, so it is now at 7'-0" AFF
+  (`XFER`): 26-1/2" above the dryer (LG: 18" to a shelf or cabinet), and its grille stays under the office smoke
+  alarm, which shares the office face of that wall.
+- **D3** swings into the laundry and, open 90 deg, stands 8-5/16" in front of the washer: it is shut to load it.
+  Kept (owner, 2026-12-25): into the laundry, not the office.
+- **Makeup air (owner):** LG asks a closet with doors for openings of 48 sq in no lower than 6'-0" and 24 sq in no
+  higher than 1'-0". FBC-R 9th Ed. M1502.6.1 makes the maker's instructions the requirement for a dryer in a closet
+  ([the state's analysis of changes](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/Analysis_Code_Changes/Analysis_of_changes_9th_Edition-2026-FBC-Residential.pdf), p. 24; the summary was read, not the code text).
+  - **High:** grille **T-3**, 20" x 6", centred over D4 at 8'-0-1/2" AFF, one on each face of P-KIT-S with the bay open
+    between them; 48 sq in free at least each. 6" high because only about 9-1/2" lies between D4's header and the
+    kitchen-side pipe cove box.
+  - **Low:** D4 hung 3/4" off the floor (`D4_GAP`), no threshold: about 27 sq in.
+  - The Lh light over D4 sits on the header, centred 7'-3" AFF (`LH_D4_Z`).
+  - Not chosen: a powered exhaust, an outside intake or window, the ERV (too little air), and a high cut in D4 (seen).
+    T-1's two 6" holes are only 57 sq in before any grille.
+  - Framer and EOR: the grille opening is in the cripple space over the header of a bearing wall.
+- **Links:** washer and dryer open their Best Buy pages on every sheet that draws them; LG's spec sheets are below.
+
+Sources:
+[washer](https://www.lg.com/us/support/products/documents/WM9900HSA_WM9901HBA_LG_SIGNATURE_Spec_Sheets.pdf),
+[dryer](https://www.lg.com/us/support/products/documents/DLEX9900S_DLGX9901S_DLEX9900B_DLGX9901B_LG_SIGNATURE_Spec_Sheets_Dryer.pdf),
+[dryer owner's manual](https://static.pcrichard.com/docs/DLGX9901S_Owners-Manual_01.pdf),
+[LG's answer on the DLEX4000B port](https://www.bestbuy.com/site/questions/lg-7-4-cu-ft-stackable-smart-electric-dryer-with-steam-and-built-in-intelligence-black-steel/6419629/question/a6099edc-0d87-31e5-bef1-c7e3ff711170).

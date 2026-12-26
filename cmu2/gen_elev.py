@@ -1,0 +1,1350 @@
+"""Exterior elevations of the CMU design: cmu/out/cmu_elevations.svg / .pdf,
+plus one letter-landscape sheet per view: cmu/out/cmu_elev_<view>_letter.pdf
+
+    python cmu/gen_elev.py        (also run by gen_cmu.py)
+
+Four projected views (from plan north, south, east, west: SHEET axes, not
+true north) plus an unfolded elevation of the office east wall (OE) seen
+from the notch, which a projected view cannot show.
+
+Heights come from the model (cmu_model.Model):
+  * the CIP tie-beam top is the roof bearing plane: S_WALL_CMU + S_WALL_TIE
+    at the S wall's exterior block face, rising ROOF_SLOPE toward plan north;
+  * the roof panel (ROOF_LAYERS) + standing seam sits on that plane; its edge
+    is gen_cmu.roof_outline (overhang, with the straight N and S edges);
+  * block stops at the highest whole course leaving >= TIE_MIN of tie beam
+    (stepping at 8" module joints); the beam fills the rest;
+  * high windows sit with their head at the top of the block (the beam is
+    their lintel);
+  * precast lintels whose top would cut into the TIE_MIN beam are drawn red.
+"""
+from __future__ import annotations
+
+import math
+import os
+import sys
+from xml.sax.saxutils import escape
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import design                                    # noqa: E402
+from cmu_model import MOD, Arc, Line, Model, fmt_fi   # noqa: E402
+from gen_cmu import (LETTER_H, LETTER_MARGIN, LETTER_W, arc_pts, entry_beam, notch_beam,   # noqa: E402
+                     offset_outline, roof_outline, svg_bbox, wrap)
+
+OUT = os.path.join(HERE, 'out')
+PAGE_W, PAGE_H = 1224, 792        # 17 x 11 in at 72 px/in
+K = 13.5 / 12                     # 3/16" = 1'-0": px per inch
+KD = 18 / 12                      # 1/4" = 1'-0" for the OE detail
+
+C_WALL = '#f4f4f4'
+C_TIE = '#d9c08a'
+C_CIP = '#e8cf8f'
+C_ROOF = '#cfcfcf'
+C_METAL = '#8f9ba6'
+C_LINTEL = '#1f5fa8'
+C_BAD = '#d01818'
+C_HIGH = '#1b1a6b'
+C_COURSE = '#c8c8c8'
+C_WARN = '#b85a00'
+C_DIM = '#0b5d3b'
+
+ENV = design.INSUL_T + design.STUCCO_T          # stucco face is ENV outside block
+
+VIEWS = {                     # name: (direction from building toward viewer)
+    'NORTH': (0.0, 1.0),
+    'SOUTH': (0.0, -1.0),
+    'EAST': (1.0, 0.0),
+    'WEST': (-1.0, 0.0),
+}
+
+
+class Sheet:
+    def __init__(self, w=PAGE_W, h=PAGE_H):
+        self.el = []
+        self.w, self.h = w, h
+
+    def add(self, s):
+        self.el.append(s)
+
+    def poly(self, pts, fill='none', stroke='#000', sw=0.6, extra=''):
+        """Filled polygon; its outline is a separate closed polyline (the
+        PDF conversion drops a stroked polygon's closing side)."""
+        d = ' '.join(f'{x:.2f},{y:.2f}' for x, y in pts)
+        if fill != 'none':
+            self.add(f'<polygon points="{d}" fill="{fill}" stroke="none"/>')
+        if stroke != 'none':
+            x0, y0 = pts[0]
+            self.add(f'<polyline points="{d} {x0:.2f},{y0:.2f}" fill="none" '
+                     f'stroke="{stroke}" stroke-width="{sw}" '
+                     f'stroke-linejoin="miter" {extra}/>')
+
+    def line(self, pts, stroke='#000', sw=0.6, extra=''):
+        d = ' '.join(f'{x:.2f},{y:.2f}' for x, y in pts)
+        self.add(f'<polyline points="{d}" fill="none" stroke="{stroke}" '
+                 f'stroke-width="{sw}" {extra}/>')
+
+    def text(self, x, y, s, size=9, anchor='start', fill='#111', weight='normal',
+             rot=0.0):
+        tr = f' transform="rotate({rot:.2f} {x:.2f} {y:.2f})"' if rot else ''
+        self.add(f'<text x="{x:.2f}" y="{y:.2f}" font-size="{size}"{tr} '
+                 f'font-family="Helvetica, Arial, sans-serif" '
+                 f'text-anchor="{anchor}" fill="{fill}" font-weight="{weight}">'
+                 f'{escape(s)}</text>')
+
+    def svg(self):
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" '
+                f'height="{self.h}" viewBox="0 0 {self.w} {self.h}">\n'
+                f'<rect width="100%" height="100%" fill="#fff"/>\n'
+                + '\n'.join(self.el) + '\n</svg>\n')
+
+
+def course_joints(m, lid, zc):
+    """Head-joint positions (s) in the course at zc on run lid: every block
+    end strictly inside the run, including a piece's first / last block end.
+    At a corner the course that stops 8" short of the run end butts the
+    perpendicular wall's block, seen end-on: that joint is drawn too."""
+    L = m.lengths[lid]
+    return {round(e, 4) for pc in m.course_pieces(lid, zc) for u in pc.units
+            for e in (u.s0, u.s1) if 1e-6 < e < L - 1e-6}
+
+
+def joint_holes(m, lid):
+    """(s0, s1, z0, z1) boxes on run lid where head joints are not drawn:
+    each opening from sill to head, and its precast lintel (8" bearing past
+    each jamb) in the lintel course only; below that course the jamb block's
+    joints are real and are drawn.  Round windows are not holes: their white
+    ellipse covers the joints behind them."""
+    holes = []
+    for o in m.openings:
+        if (o.run == lid and o.kind not in ('penetration', 'round')
+                and o.head is not None):
+            j0, j1 = m.op_s[o.id]
+            holes.append((j0, j1, o.sill or 0.0, o.head))
+            for a, b in m.cip_s[o.id]:          # poured piers: no block joints
+                holes.append((a, b, 0.0, o.head))
+            if m.has_lintel(o):
+                b = design.LINTEL_BEARING
+                holes.append((j0 - b, j1 + b, o.head, o.head + design.LINTEL_H))
+    return holes
+
+
+def lintel_outline(m, li):
+    """Precast lintel outline in (s, z): the underside steps up by the notch
+    depth across each notched (door) rough opening, so a door lintel reads
+    as the notched section it is, not a plain 8" rectangle."""
+    z0, z1 = li['bottom'], li['bottom'] + design.LINTEL_H
+    n = li.get('notch', 0.0)
+    pts = [(li['s0'], z0)]
+    if n > 0:
+        for a, b in sorted(li['notches']):
+            a, b = max(a, li['s0']), min(b, li['s1'])
+            if b - a > 1e-6:
+                pts += [(a, z0), (a, z0 + n), (b, z0 + n), (b, z0)]
+    return pts + [(li['s1'], z0), (li['s1'], z1), (li['s0'], z1)]
+
+
+# --------------------------------------------------------------------------
+def facets(m: Model):
+    """Exterior stucco-face facets: dicts with pa, pb (plan), nrm (outward),
+    mat, and for Lines the run id and block-face s range."""
+    out = []
+    for e in m.chain:
+        if isinstance(e, Line):
+            sa, sb = m.face_s(e.id, -ENV)
+            n = m.geo[e.id]['n']
+            out.append(dict(pa=m.pt(e.id, sa, -ENV), pb=m.pt(e.id, sb, -ENV),
+                            nrm=(-n[0], -n[1]), mat=e.mat, lid=e.id, sa=sa, sb=sb))
+        elif isinstance(e, Arc):
+            pts = arc_pts(m, e.id, -ENV, k=max(12, int(e.sweep / 3)))
+            for a, b in zip(pts, pts[1:]):
+                u = (b[0] - a[0], b[1] - a[1])
+                L = math.hypot(*u)
+                # clockwise walk: exterior is on the LEFT of the direction
+                out.append(dict(pa=a, pb=b, nrm=(-u[1] / L, u[0] / L), mat='CIP',
+                                lid=None))
+    return out
+
+
+class View:
+    """Orthographic elevation: viewer on side `d`, looking along -d."""
+
+    def __init__(self, m, name, d, ox, oy, k):
+        self.m, self.name, self.d, self.k = m, name, d, k
+        look = (-d[0], -d[1])
+        self.r = (look[1], -look[0])             # viewer's right hand
+        self.look = look
+        ring = roof_outline(m)
+        xs = [self.h(p) for p in ring]
+        self.x0 = min(xs)
+        self.width = (max(xs) - self.x0) * k
+        self.ox, self.oy = ox, oy
+
+    def h(self, p):
+        return p[0] * self.r[0] + p[1] * self.r[1]
+
+    def depth(self, p):
+        return p[0] * self.look[0] + p[1] * self.look[1]
+
+    def P(self, p, z):
+        return (self.ox + (self.h(p) - self.x0) * self.k, self.oy - z * self.k)
+
+
+def lerp(a, b, t):
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+
+
+def _poly_pts(e):
+    d = e.split('points="', 1)[1].split('"', 1)[0]
+    return [tuple(map(float, xy.split(','))) for xy in d.split()]
+
+
+def _text_xy(e):
+    return (float(e.split(' x="', 1)[1].split('"', 1)[0]),
+            float(e.split(' y="', 1)[1].split('"', 1)[0]))
+
+
+def _inside(q, pts):
+    """Point q strictly inside polygon pts (even-odd)."""
+    x, y = q
+    c = False
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            c = not c
+    return c
+
+
+def draw_view(sh: Sheet, v: View, title: bool = True):
+    m = v.m
+    d = design
+    # roof (filled first; walls in front cover its far, lower parts):
+    # panel (MgO / foam / plywood) on the tie-beam plane, standing-seam
+    # metal on top
+    ring = roof_outline(m)
+    base = [m.tie_top(p) for p in ring]
+    layers = [(0.0, d.ROOF_PANEL, C_ROOF),
+              (d.ROOF_PANEL, d.ROOF_PANEL + d.ROOF_SEAM, C_METAL)]
+    top_z = [z + layers[-1][1] for z in base]
+    # roof surfaces, far side first: from the low (south) side the top is
+    # visible, from the high side the soffit
+    surf = [(0.0, C_ROOF), (d.ROOF_PANEL, C_ROOF),
+            (d.ROOF_PANEL + d.ROOF_SEAM, C_METAL)]
+    top_seen = v.d[1] * d.ROOF_SLOPE < 0
+    for dz, col in (surf if top_seen else surf[::-1]):
+        sh.poly([v.P(p, z + dz) for p, z in zip(ring, base)], fill=col,
+                stroke='none')
+    edges = []
+    for i in range(len(ring)):
+        j = (i + 1) % len(ring)
+        a, b = ring[i], ring[j]
+        if math.dist(a, b) < 1e-6:
+            continue
+        u = (b[0] - a[0], b[1] - a[1])
+        L = math.hypot(*u)
+        nrm = (-u[1] / L, u[0] / L)              # outward (left of CW walk)
+        quads = [([v.P(a, base[i] + z0), v.P(b, base[j] + z0),
+                   v.P(b, base[j] + z1), v.P(a, base[i] + z1)], col)
+                 for z0, z1, col in layers]
+        for q, col in quads:
+            sh.poly(q, fill=col, stroke='none')
+        if nrm[0] * v.d[0] + nrm[1] * v.d[1] > 1e-6:
+            edges.append((v.depth(lerp(a, b, 0.5)), 'roof', quads))
+
+    # walls and roof edges (fascia), painter's order: far to near
+    items = [(v.depth(lerp(f['pa'], f['pb'], 0.5)), 'wall', f)
+             for f in facets(m)
+             if f['nrm'][0] * v.d[0] + f['nrm'][1] * v.d[1] > 1e-6]
+    if v.d[1] > 1e-6:                            # the entry beam, seen from the N only
+        q = entry_beam(m)
+        a, b = (q['x0'] + ENV, q['y1'] + ENV), (q['x1'] - ENV, q['y1'] + ENV)
+        items.append((v.depth(lerp(a, b, 0.5)), 'beam', (a, b, q['z'], 'ENTRY BEAM (CIP)')))
+    if v.d[1] < -1e-6:                           # the notch beam, seen from the S only
+        q = notch_beam(m)
+        a, b = (q['end'](-ENV, -ENV), -ENV), (q['x0'] + ENV, -ENV)
+        items.append((v.depth(lerp(a, b, 0.5)), 'beam', (a, b, q['z'], 'NOTCH BEAM (CIP)')))
+    i0 = len(sh.el)
+    owner = []                    # painter item index of each element from i0
+    for k_, (_, kind, obj) in enumerate(sorted(items + edges, key=lambda e: -e[0])):
+        if kind == 'wall':
+            draw_facet(sh, v, obj)
+        elif kind == 'beam':
+            a, b, z, name_ = obj
+            sh.poly([v.P(a, z), v.P(b, z), v.P(b, m.tie_top(b)), v.P(a, m.tie_top(a))],
+                    fill=C_TIE, stroke='#555', sw=0.5)
+            x, y = v.P(lerp(a, b, 0.5), z)
+            dy = -4 * v.k
+            if name_.startswith('NOTCH'):        # under the beam, clear of L7's label
+                x, y = v.P(lerp(a, b, 0.7), z)
+                dy = 11 * v.k
+            if name_.startswith('NOTCH') and abs(v.d[0]) > 1e-6:
+                name_ = ''                   # oblique view: no room, the tan says it
+            sh.text(x, y + dy, name_, size=6, anchor='middle', fill='#5a4310')
+        else:
+            draw_edge(sh, obj)
+        owner += [k_] * (len(sh.el) - i0 - len(owner))
+
+    # the walls are all under the roof: where the roof's top surface faces the
+    # viewer (rising away from it), it hides every wall above the eave
+    if top_seen:
+        sh.poly([v.P(p, z) for p, z in zip(ring, top_z)], fill=C_METAL,
+                stroke='#333', sw=0.6)
+        for _, _, quads in edges:
+            draw_edge(sh, quads)
+    # wall text on top, so a nearer fascia or pour cannot clip a label; a
+    # label whose anchor a nearer face covers stays hidden (dropped)
+    seg = sh.el[i0:]
+    owner += [len(items) + len(edges)] * (len(seg) - len(owner))   # roof top
+    polys = [(owner[i], _poly_pts(e)) for i, e in enumerate(seg)
+             if e.startswith('<polygon')]
+    keep = []
+    for i, e in enumerate(seg):
+        if e.startswith('<text'):
+            q = _text_xy(e)
+            if any(k > owner[i] and _inside(q, pts) for k, pts in polys):
+                continue
+            keep.append(e)
+    sh.el[i0:] = [e for e in seg if not e.startswith('<text')] + keep
+
+    # the plumbing vent past the roof's W edge (P-102), outside everything there
+    if v.name in ('WEST', 'SOUTH', 'NORTH'):
+        import gen_sheets as gs
+        pts, r = gs.vent_routes(m)['V1'][-3:], gs.VENT_OD['V1'] / 2
+        x1 = v.P(pts[1][:2], 0)[0]
+        z0, z1 = pts[1][2], pts[2][2]
+        Q = lambda dh, z: (x1 + dh * v.k, v.oy - z * v.k)
+        if v.name != 'WEST':                     # the level piece, from the stucco out; from the S the
+            # roof slopes up in front of it, so it shows only past the roof's edge
+            xs = v.P((-ENV - (design.ROOF_OVERHANG if v.name == 'SOUTH' else 0.0), pts[0][1]), 0)[0]
+            sh.poly([(xs, Q(0, z0 - r)[1]), Q(0, z0 - r), Q(0, z0 + r), (xs, Q(0, z0 + r)[1])], fill='#fff', sw=0.6)
+        sh.poly([Q(-r, z0 - r), Q(r, z0 - r), Q(r, z1), Q(-r, z1)], fill='#fff', sw=0.6)
+        if v.name == 'WEST':
+            sh.text(*Q(r + 3, z1 - 3), 'plumbing vent', size=5.5)
+
+    # roof height dimensions (from FF)
+    hi, lo = roof_extremes(m)
+    dims = {'NORTH': (hi,), 'SOUTH': (lo,), 'EAST': (hi, lo), 'WEST': (hi, lo)}
+    short = {id(hi): 'T.O. roof', id(lo): 'U/S panel'}
+    for e in dims.get(v.name, ()):
+        level_dim(sh, v, e[0], e[1], f'{fmt_fi(e[1])} {short[id(e)]}')
+
+    # finished floor line + title
+    xa, xb = v.ox - 6, v.ox + v.width + 6
+    sh.line([(xa, v.oy), (xb, v.oy)], stroke='#333', sw=0.8,
+            extra='stroke-dasharray="6 3"')
+    sh.text(xa, v.oy + 11, 'FF 0\'-0"', size=8, fill='#333')
+    if not title:
+        return
+    sh.text(v.ox, v.oy + 30, f'{v.name} ELEVATION', size=12, weight='bold')
+    sh.text(v.ox + 150, v.oy + 30, '3/16" = 1\'-0"  (viewed from plan '
+            f'{v.name.lower()}, sheet axes)', size=8, fill='#444')
+
+
+def roof_extremes(m: Model):
+    """((p, z, label) of the highest roof point: top of the standing seam,
+    (p, z, label) of the lowest underside of the roof panel)."""
+    d = design
+    ring = roof_outline(m)
+    ph = max(ring, key=m.tie_top)
+    pl = min(ring, key=m.tie_top)
+    zh = m.tie_top(ph) + d.ROOF_PANEL + d.ROOF_SEAM
+    zl = m.tie_top(pl)
+    return ((ph, zh, f'{fmt_fi(zh)} top of roof (seam), N edge'),
+            (pl, zl, f'{fmt_fi(zl)} underside of roof panel, S2 / BD eave corner (CIP corner)'))
+
+
+def level_dim(sh: Sheet, v, p, z, label):
+    """Vertical dimension FF -> z beside the view, on the side nearer p,
+    with a dashed extension from the point."""
+    hx = (v.h(p) - v.x0) * v.k
+    right = hx > v.width / 2
+    x = v.ox + v.width + 14 if right else v.ox - 14
+    px, py = v.P(p, z)
+    y0 = v.oy
+    sh.line([(px, py), (x + (4 if right else -4), py)], stroke=C_DIM, sw=0.4,
+            extra='stroke-dasharray="3 2"')
+    sh.line([(x, y0), (x, py)], stroke=C_DIM, sw=0.6)
+    for yy in (y0, py):
+        sh.line([(x - 3, yy - 3), (x + 3, yy + 3)], stroke=C_DIM, sw=0.9)   # as gen_cmu.tick
+    if not right:                                    # room for the text: the page sets it larger
+        sh.line([(x - 11, y0), (x - 11, py)], stroke='none', sw=0)
+    outer = x + (10 if right else -4)
+    tx = outer if outer + 2 < PAGE_W else x - 4      # inside near the page edge
+    sh.text(tx, (y0 + py) / 2, label, size=7, anchor='middle', fill=C_DIM,
+            weight='bold', rot=-90)
+
+
+def draw_edge(sh: Sheet, quads):
+    """Roof edge (fascia): one quad per layer, bottom to top."""
+    for q, col in quads:
+        sh.poly(q, fill=col, stroke='#333', sw=0.5)
+
+
+def cells(sa, sb, L):
+    """8" module cells (from the run start) covering [sa, sb], including the
+    stucco wrap before the block start (sa < 0) at a corner."""
+    i = int(math.floor(sa / MOD))
+    out = []
+    while True:
+        a, b = max(sa, i * MOD), min(sb, (i + 1) * MOD)
+        if b - a > 1e-6:
+            out.append((a, b, min(max((a + b) / 2, 0.0), L)))
+        if (i + 1) * MOD >= sb:
+            break
+        i += 1
+    return out
+
+
+def draw_facet(sh: Sheet, v: View, f):
+    m = v.m
+    pa, pb = f['pa'], f['pb']
+    ta, tb = m.tie_top(pa), m.tie_top(pb)
+    wall = [v.P(pa, 0), v.P(pb, 0), v.P(pb, tb), v.P(pa, ta)]
+    if f['mat'] == 'CIP':          # stroked in its fill: no seams between facets
+        sh.poly(wall, fill=C_CIP, stroke=C_CIP, sw=0.4)
+        sh.line([v.P(pa, ta), v.P(pb, tb)], stroke='#555', sw=0.5)
+        sh.line([v.P(pa, 0), v.P(pb, 0)], stroke='#000', sw=0.8)
+        return
+    lid = f['lid']
+    L = m.geo[lid]['L']
+    sh.poly(wall, fill=C_WALL, stroke='none')
+    P = lambda s, z: v.P(m.pt(lid, s, -ENV), z)
+    cl = cells(f['sa'], f['sb'], L)
+    # tie beam band over the stepped block top
+    top = [P(a, m.tie_top(m.pt(lid, a, -ENV))) for a, _, _ in cl] + \
+          [P(cl[-1][1], m.tie_top(m.pt(lid, cl[-1][1], -ENV)))]
+    step = []
+    for a, b, c in cl:
+        z = m.cmu_top(lid, c)
+        step += [P(a, z), P(b, z)]
+    sh.poly(top + step[::-1], fill=C_TIE, stroke='#555', sw=0.5)
+    # course lines (light)
+    zmax = max(m.cmu_top(lid, c) for _, _, c in cl)
+    for zc in range(int(MOD), int(zmax), int(MOD)):
+        run = []
+        for a, b, c in cl:
+            if m.cmu_top(lid, c) > zc + 1e-6:
+                if run and abs(run[-1][1] - a) < 1e-6:
+                    run[-1] = (run[-1][0], b)
+                else:
+                    run.append((a, b))
+        for a, b in run:
+            sh.line([P(a, zc), P(b, zc)], stroke=C_COURSE, sw=0.35)
+    # head joints (running bond), skipping openings and lintels
+    holes = joint_holes(m, lid)
+    for zc in range(0, int(zmax), int(MOD)):
+        joints = course_joints(m, lid, zc)
+        for sj in sorted(joints):
+            if not (f['sa'] + 1e-6 < sj < f['sb'] - 1e-6):
+                continue
+            if any(m.cmu_top(lid, x) <= zc + 1e-6
+                   for x in (max(sj - 0.01, 0), min(sj + 0.01, L))):
+                continue
+            if any(h0 - 1e-6 <= sj <= h1 + 1e-6 and s0 - 1e-6 <= zc < s1 - 1e-6
+                   for h0, h1, s0, s1 in holes):
+                continue
+            sh.line([P(sj, zc), P(sj, zc + MOD)], stroke=C_COURSE, sw=0.35)
+    # tie-beam heads: the beam drops to the opening head (no precast lintel)
+    for bl in m.beam_lintels:
+        if bl['run'] != lid:
+            continue
+        a, b = bl['s0'], bl['s1']
+        sh.poly([P(a, bl['bottom']), P(b, bl['bottom']),
+                 P(b, m.tie_top(m.pt(lid, b, -ENV))),
+                 P(a, m.tie_top(m.pt(lid, a, -ENV)))],
+                fill=C_TIE, stroke='#555', sw=0.5)
+        x, y = P((a + b) / 2, bl['bottom'])
+        sh.text(x, y - 3, f'{bl["id"]} beam {bl["depth"][0]:.2f}"+',
+                size=6, anchor='middle',
+                fill=C_WARN if bl['short'] > 1 / 64 else '#5a4310')
+    # wall penetrations: plain circles, centred in their block course
+    for o in m.openings:
+        if o.run != lid or o.kind != 'penetration':
+            continue
+        if o.run == 'NE':          # faces the office across the notch: hidden in every view
+            continue
+        s0, s1 = m.op_s[o.id]
+        zc = m.pen_z(o)
+        c = P((s0 + s1) / 2, zc)
+        u = m.geo[lid]['u']
+        sx = abs(u[0] * v.r[0] + u[1] * v.r[1])
+        rx, ry = (s1 - s0) / 2 * sx * v.k, (s1 - s0) / 2 * v.k
+        sh.add(f'<ellipse cx="{c[0]:.2f}" cy="{c[1]:.2f}" rx="{rx:.2f}" '
+               f'ry="{ry:.2f}" fill="#fff" stroke="#000" stroke-width="0.8"/>')
+        # label right of the circle, dropped below it (clear of the tie beam)
+        # unless the penetration is low on the wall
+        sh.text(c[0] + rx + 1.5, c[1] + (2 if zc < 30 else ry + 6), o.id, size=5.5,
+                anchor='start', fill='#000')
+    # openings
+    for o in m.openings:
+        if o.run != lid or o.kind == 'penetration':
+            continue
+        r0, r1 = m.ro_s[o.id]
+        sill = o.sill or 0.0
+        head = m.frame_head(o) if o.head is not None else sill
+        col = C_HIGH if o.high else '#000'
+        if o.kind == 'round':
+            c = P((r0 + r1) / 2, (sill + head) / 2)
+            u = m.geo[lid]['u']
+            sx = abs(u[0] * v.r[0] + u[1] * v.r[1])
+            rx, ry = (r1 - r0) / 2 * sx * v.k, (head - sill) / 2 * v.k
+            sh.add(f'<ellipse cx="{c[0]:.2f}" cy="{c[1]:.2f}" rx="{rx:.2f}" '
+                   f'ry="{ry:.2f}" fill="#fff" stroke="{col}" stroke-width="1"/>')
+            sh.text(c[0], c[1] + 2.3, o.id, size=6.5, anchor='middle', fill=col)
+            continue
+        rect = [P(r0, sill), P(r1, sill), P(r1, head), P(r0, head)]
+        sh.poly(rect, fill='#fff', stroke=col, sw=1.0 if o.high else 0.8)
+        for a, b in m.cip_s[o.id]:          # piers + jamb pours, floor up
+            top = head if (r0 - 1e-6 <= a and b <= r1 + 1e-6) or \
+                (a < r0 < b) or (a < r1 < b) else o.head
+            sh.poly([P(a, 0), P(b, 0), P(b, top), P(a, top)],
+                    fill=C_CIP, stroke='#555', sw=0.4)
+        if o.kind == 'window':                 # operation marks as A-601
+            import gen_sheets
+            typ = gen_sheets.WINDOWS.get(o.id, ('', 'fixed', ''))[1]
+            flip = P(r0, 0)[0] > P(r1, 0)[0]       # run s grows to the viewer's left
+            Q = lambda fx, fz: P(r1 - fx * (r1 - r0) if flip else r0 + fx * (r1 - r0),
+                                 sill + fz * (head - sill))
+
+            def ln(pts, kind):
+                if kind == 'swing':
+                    sh.line(pts, stroke=col, sw=0.5, extra='stroke-dasharray="3 2"')
+                elif kind == 'arrow':
+                    sh.line(pts, stroke=col, sw=0.5)
+                    (ax, ay), (bx, by) = pts
+                    sg = 1 if bx > ax else -1
+                    sh.line([(bx - sg * 2, by - 1.2), (bx, by), (bx - sg * 2, by + 1.2)],
+                            stroke=col, sw=0.5)
+                else:
+                    sh.line(pts, stroke=col, sw=0.9 if kind == 'meet' else 0.5)
+            gen_sheets.window_glyph(typ, Q, ln)
+        lx, ly = P((r0 + r1) / 2, sill)
+        sh.text(lx, ly - 3, o.id, size=6.5, anchor='middle', fill=col)
+    # precast lintels
+    for li in m.lintels:
+        if li['run'] != lid:
+            continue
+        bad = li['tie_clear'] is not None and li['tie_clear'] < 0
+        col = C_BAD if bad else C_LINTEL
+        z0, z1 = li['bottom'], li['bottom'] + design.LINTEL_H
+        sh.poly([P(s, z) for s, z in lintel_outline(m, li)],
+                fill='none', stroke=col, sw=0.9 if bad else 0.6,
+                extra='stroke-dasharray="3 2"')
+        if bad:
+            x, y = P((li['s0'] + li['s1']) / 2, z1)
+            sh.text(x, y - 2, f'{li["id"]} {li["tie_clear"]:+.1f}"', size=6.5,
+                    anchor='middle', fill=C_BAD, weight='bold')
+    sh.line([P(f['sa'], 0), P(f['sb'], 0)], stroke='#000', sw=0.8)
+    sh.poly(wall, fill='none', stroke='#000', sw=0.8)
+
+
+# --------------------------------------------------------------------------
+def draw_oe_detail(sh: Sheet, m: Model, ox, oy):
+    """OE (office east wall) unfolded, seen from the notch (east): plan north
+    on the right."""
+    lid = 'OE'
+    k = KD
+    sa, sb = m.face_s(lid, -ENV)
+    L = m.geo[lid]['L']
+    # viewer faces west: right hand = north = toward s = 0
+    X = lambda s: ox + (sb - s) * k
+    Y = lambda z: oy - z * k
+    P = lambda s, z: (X(s), Y(z))
+    tz = lambda s: m.tie_top(m.pt(lid, s, -ENV))
+    cl = cells(sa, sb, L)
+    sh.poly([P(sa, 0), P(sb, 0), P(sb, tz(sb)), P(sa, tz(sa))], fill=C_WALL,
+            stroke='none')
+    top = [P(a, tz(a)) for a, _, _ in cl] + [P(cl[-1][1], tz(cl[-1][1]))]
+    step = []
+    for a, b, c in cl:
+        z = m.cmu_top(lid, c)
+        step += [P(a, z), P(b, z)]
+    sh.poly(top + step[::-1], fill=C_TIE, stroke='#555', sw=0.6)
+    for zc in range(8, int(max(m.cmu_top(lid, c) for *_, c in cl)), 8):
+        for a, b, c in cl:
+            if m.cmu_top(lid, c) > zc:
+                sh.line([P(a, zc), P(b, zc)], stroke=C_COURSE, sw=0.4)
+    # TIE_MIN line: lowest the beam bottom may go
+    sh.line([P(sa, tz(sa) - design.TIE_MIN), P(sb, tz(sb) - design.TIE_MIN)],
+            stroke=C_BAD, sw=0.7, extra='stroke-dasharray="5 3"')
+    xr, yr = P(sa, tz(sa) - design.TIE_MIN)
+    sh.text(xr + 6, yr - 3, f'{design.TIE_MIN:g}" min tie beam: lowest '
+            'beam bottom', size=7, fill=C_BAD)
+    for o in m.openings:
+        if o.run != lid or o.kind == 'penetration':
+            continue
+        r0, r1 = m.ro_s[o.id]
+        head = m.frame_head(o)
+        sh.poly([P(r0, 0), P(r1, 0), P(r1, head), P(r0, head)], fill='#fff',
+                stroke='#000', sw=0.9)
+        sh.text((X(r0) + X(r1)) / 2, Y(head / 2), f'{o.id}', size=8,
+                anchor='middle')
+        sh.text((X(r0) + X(r1)) / 2, Y(head / 2) + 10,
+                f'{fmt_fi(o.ro)} x {fmt_fi(head)} RO', size=7, anchor='middle')
+    for li in m.lintels:
+        if li['run'] != lid:
+            continue
+        bad = li['tie_clear'] < 0
+        col = C_BAD if bad else C_LINTEL
+        z0, z1 = li['bottom'], li['bottom'] + design.LINTEL_H
+        sh.poly([P(s, z) for s, z in lintel_outline(m, li)],
+                fill='#fbe3e3' if bad else 'none', stroke=col, sw=1.0)
+        sh.text((X(li['s0']) + X(li['s1'])) / 2, Y(z0) - 8 * k / 2 + 3,
+                f'{li["id"]} precast 8x8, top {fmt_fi(z1)}', size=7,
+                anchor='middle', fill=col)
+        # where does the beam-bottom line cross the lintel top?
+        s_s = max(li['s0'], li['s1'])                # south end (s grows S)
+        lim = tz(s_s) - design.TIE_MIN
+        x, y = P(s_s, z1)
+        sh.line([(x, y), (x + 22, y - 26)], stroke=col, sw=0.5)
+        sh.text(x + 24, y - 28, f'S end: beam bottom may be {fmt_fi(lim)}, '
+                f'lintel top {fmt_fi(z1)}: {li["tie_clear"]:+.2f}"', size=7,
+                fill=col, weight='bold')
+    sh.line([P(sa, 0), P(sb, 0)], stroke='#000', sw=0.9)
+    sh.poly([P(sa, 0), P(sb, 0), P(sb, tz(sb)), P(sa, tz(sa))], fill='none',
+            stroke='#000', sw=0.9)
+    # level marks
+    for z, lbl in ((0, 'FF 0\'-0"'), (design.S_WALL_CMU, 'S-wall block top 6\'-8"')):
+        sh.line([(X(sb) - 10, Y(z)), (X(sa) + 6, Y(z))], stroke='#888', sw=0.4,
+                extra='stroke-dasharray="2 2"')
+        sh.text(X(sa) + 8, Y(z) + 3, lbl, size=7, fill='#555')
+    sh.text(X(sa), oy + 12, 'N (K17) ->', size=7, anchor='end', fill='#555')
+    sh.text(X(sb), oy + 12, '<- S (K18)', size=7, fill='#555')
+    sh.text(X(sb), oy + 30, 'OFFICE EAST WALL (OE) from the notch', size=11,
+            weight='bold')
+    sh.text(X(sb), oy + 42, '1/4" = 1\'-0"; S end on the left, N end (K17) on '
+            'the right', size=8, fill='#444')
+
+
+def notes(m: Model):
+    d = design
+    beam = getattr(d, 'S_WALL_TIE', d.TIE_MIN)
+    lo = min(m.tie_top(p) for p in offset_outline(m, 0))
+    hi = max(m.tie_top(p) for p in offset_outline(m, 0))
+    l8 = next(li for li in m.lintels if 'D2-OE' in li['over'])
+    bad = [li for li in m.lintels if li['tie_clear'] < 0]
+    need = beam - min(li['tie_clear'] for li in bad) if bad else None
+    build = ' + '.join(f'{t:g}" {n}' for n, t in d.ROOF_LAYERS)
+    L = [
+        f'ROOF: {d.ROOF_SLOPE * 12:g}:12 monoslope rising to plan north (A300); '
+        f'panel {build} = {d.ROOF_PANEL:g}", standing-seam metal over '
+        f'(~{d.ROOF_SEAM:g}" seams).',
+        f'Overhang {d.ROOF_OVERHANG:g}" past the stucco; N edge straight across N, '
+        f'{d.ROOF_OVERHANG:g}" beyond B; S edge straight over to BD (roofs the notch)'
+        + ('; sharp eave corners (no rounded eaves).'
+           if getattr(d, 'ROOF_SHARP', False) else '.'),
+        f'TIE BEAM: CIP. S wall: block {fmt_fi(d.S_WALL_CMU)} (10 courses) + '
+        f'{fmt_fi(beam)} beam = {fmt_fi(d.S_WALL_CMU + beam)}; {d.TIE_MIN:g}" min. '
+        'elsewhere. Heights at the exterior block face.',
+        f'Tie-beam top (exterior block face): low {fmt_fi(lo)} (master bath S '
+        f'corner, CIP), high {fmt_fi(hi)} (B).',
+        'Block stops at the highest course leaving the minimum beam, stepping '
+        'at module joints; beam (tan) fills to the roof plane.',
+        'High windows HW1-3 + RW1: head at the block top, tie beam is the lintel; '
+        'square HW jambs on the 8" block module (no cuts).',
+        f'L8 (D2 office door) / L1: lintel top {fmt_fi(l8["bottom"] + d.LINTEL_H)}, '
+        f'clearance under the {d.TIE_MIN:g}" min. beam {l8["tie_clear"]:+.2f}" '
+        + ('(clears).' if l8['tie_clear'] >= 0 else ': DOES NOT CLEAR.'),
+        (f'{", ".join(li["id"] for li in bad)} still cuts the min. beam '
+         f'({min(li["tie_clear"] for li in bad):+.2f}"): NOT CLEAR. Needs an S-wall beam '
+         f'>= {fmt_fi(need)}, or the tie beam dropped to serve as its lintel.')
+        if bad else 'All precast lintels clear the tie beam.',
+    ] + [
+        f'{bl["id"]} ({" + ".join(bl["over"])}): no precast lintel; the tie beam '
+        f'drops to the {fmt_fi(bl["bottom"])} head, {bl["depth"][0]:.2f}-'
+        f'{bl["depth"][1]:.2f}" deep'
+        + (f' (CHECK: {bl["short"]:.2f}" under the {d.TIE_MIN:g}" min. at the S jamb).'
+           if bl['short'] > 1 / 64 else '.')
+        for bl in m.beam_lintels
+    ] + [
+        'Roof heights (green, from FF): ' + '; '.join(lbl for *_, lbl in roof_extremes(m))
+        + '.',
+    ]
+    return L
+
+
+def draw(m: Model) -> str:
+    sh = Sheet()
+    sh.text(24, 26, 'CMU ADU: EXTERIOR ELEVATIONS', size=15, weight='bold')
+    sh.text(330, 26, 'generated by cmu/gen_elev.py from cmu/design.py; '
+            'heights from the model (tie-beam plane, stepped block tops)',
+            size=8, fill='#555')
+    # layout: two columns x two rows of projected views, detail + notes below
+    col_x = (40, 640)
+    row_y = (230, 470)                 # finished-floor baselines
+    order = (('NORTH', 0, 0), ('SOUTH', 1, 0), ('EAST', 0, 1), ('WEST', 1, 1))
+    for name, c, r in order:
+        v = View(m, name, VIEWS[name], col_x[c], row_y[r], K)
+        draw_view(sh, v)
+    draw_oe_detail(sh, m, 70, 735)
+    # notes
+    x, y = 470, 560
+    sh.text(x, y, 'NOTES', size=11, weight='bold')
+    y += 15
+    for ln in notes(m):
+        bad = 'NOT' in ln
+        warn = 'CHECK' in ln
+        sh.text(x, y, ln, size=8,
+                fill=C_BAD if bad else C_WARN if warn else '#111',
+                weight='bold' if bad or warn else 'normal')
+        y += 13
+    y += 6
+    legend = [(C_TIE, 'CIP tie beam'), (C_CIP, 'CIP wall / jamb pour'),
+              (C_WALL, 'CMU (joints light grey)'), (C_ROOF, 'roof panel'),
+              (C_METAL, 'standing seam')]
+    for i, (c, s) in enumerate(legend):
+        xx = x + i * 140
+        sh.add(f'<rect x="{xx}" y="{y}" width="18" height="10" fill="{c}" '
+               'stroke="#333" stroke-width="0.5"/>')
+        sh.text(xx + 23, y + 9, s, size=8)
+    y += 22
+    sh.line([(x, y - 4), (x + 18, y - 4)], stroke=C_LINTEL, sw=0.8,
+            extra='stroke-dasharray="3 2"')
+    sh.text(x + 23, y, 'precast lintel (red = cuts into the min. tie beam)', size=8)
+    sh.line([(x + 300, y - 4), (x + 318, y - 4)], stroke=C_HIGH, sw=1.2)
+    sh.text(x + 323, y, 'high window (head at tie beam)', size=8)
+    return sh.svg()
+
+
+def seen(v: View, f):
+    """Facet faces the viewer."""
+    return f['nrm'][0] * v.d[0] + f['nrm'][1] * v.d[1] > 1e-6
+
+
+def view_extents(m: Model, v: View):
+    """(roof eave to eave, stucco face to face) horizontal extents in the
+    view: ((h0, h1), (h0, h1)) in plan inches along the viewer's right."""
+    rh = [v.h(p) for p in roof_outline(m)]
+    wh = [v.h(p) for f in facets(m) for p in (f['pa'], f['pb'])]
+    return (min(rh), max(rh)), (min(wh), max(wh))
+
+
+def hdim(sh: Sheet, v: View, h0, h1, y, label, ext_from=None):
+    """Horizontal dimension under the view at sheet y, with ticks and light
+    extension lines up to ext_from (sheet y) when given."""
+    xa, xb = v.ox + (h0 - v.x0) * v.k, v.ox + (h1 - v.x0) * v.k
+    sh.line([(xa, y), (xb, y)], stroke=C_DIM, sw=0.6)
+    for x in (xa, xb):
+        sh.line([(x - 3, y + 3), (x + 3, y - 3)], stroke=C_DIM, sw=0.9)
+        if ext_from is not None:
+            sh.line([(x, ext_from + 2), (x, y + 3)], stroke=C_DIM, sw=0.3,
+                    extra='stroke-dasharray="2 2"')
+    sh.text((xa + xb) / 2, y - 2.5, label, size=7, anchor='middle', fill=C_DIM,
+            weight='bold')
+
+
+def elev_sections(m: Model, name: str, v: View):
+    """The per-view information as [(heading, [line, ...])]: heights, roof,
+    overall sizes, walls and openings seen (left to right).  Returns
+    (sections, runs seen, openings seen)."""
+    d = design
+    (r0, r1), (w0, w1) = view_extents(m, v)
+    hi, lo = roof_extremes(m)
+    ring0 = offset_outline(m, 0)
+    tlo = min(m.tie_top(p) for p in ring0)
+    thi = max(m.tie_top(p) for p in ring0)
+    beam = getattr(d, 'S_WALL_TIE', d.TIE_MIN)
+    secs = [('HEIGHTS (from FF)', ['- ' + s for s in (
+        f'Top of roof (seam), N edge: {fmt_fi(hi[1])}',
+        f'Underside of roof panel, lowest (S2 / BD eave corner, CIP corner): '
+        f'{fmt_fi(lo[1])}',
+        f'Tie-beam top at the exterior block face: {fmt_fi(tlo)} low (S2 / BD corner) '
+        f'to {fmt_fi(thi)} high (B)',
+        f'S wall: block {fmt_fi(d.S_WALL_CMU)} (10 courses) + {fmt_fi(beam)} '
+        f'CIP tie beam = {fmt_fi(d.S_WALL_CMU + beam)}',
+        f'Tie beam {d.TIE_MIN:g}" min. elsewhere; block steps at 8" '
+        'module joints, beam fills to the roof plane')])]
+    if name == 'NORTH':
+        q = entry_beam(m)
+        secs[0][1].append(f'- Entry beam: {fmt_fi(q["clear"])} clear, underside {fmt_fi(q["z"])}')
+    if name == 'SOUTH':
+        q = notch_beam(m)
+        secs[0][1].append(f'- Notch beam: {fmt_fi(q["clear"])} clear, underside {fmt_fi(q["z"])}')
+    build = ' + '.join(f'{t:g}" {n}' for n, t in d.ROOF_LAYERS)
+    secs.append(('ROOF', ['- ' + s for s in (
+        f'{d.ROOF_SLOPE * 12:g}:12 monoslope rising to plan north',
+        f'Panel {build} = {d.ROOF_PANEL:g}", standing-seam metal '
+        f'(~{d.ROOF_SEAM:g}" seams)',
+        f'Overhang {d.ROOF_OVERHANG:g}" past the stucco; N edge straight '
+        f'across N; S edge straight over to BD'
+        + ('; sharp eave corners' if getattr(d, 'ROOF_SHARP', False) else ''))]))
+    secs.append(('OVERALL (this view)', [f'- Roof, eave to eave: {fmt_fi(r1 - r0)}',
+                                         f'- Walls, stucco face to face: {fmt_fi(w1 - w0)}']))
+    fs = [f for f in facets(m) if seen(v, f) and f['lid']]
+    runs = []
+    for f in sorted(fs, key=lambda f: v.h(lerp(f['pa'], f['pb'], 0.5))):
+        if f['lid'] not in runs:
+            runs.append(f['lid'])
+    secs.append(('WALLS SEEN (left to right)',
+                 ['; '.join(f'{lid} {fmt_fi(m.geo[lid]["L"])}' for lid in runs)
+                  + ' (block face lengths)']))
+    ops = [o for o in m.openings if o.run in runs and o.kind != 'penetration']
+    ops.sort(key=lambda o: v.h(m.pt(o.run, sum(m.ro_s[o.id]) / 2, 0)))
+    lines = []
+    for o, (oid, run, kind, wh, sill, hd, lin) in zip(ops, opening_rows(m, ops)):
+        lint = next((bl['id'] for bl in m.beam_lintels if o.id in bl['over']), None)
+        li = next((li['id'] for li in m.lintels if o.id in li['over']), None)
+        extra = (f'; tie beam {lint} is the lintel' if lint else
+                 f'; precast lintel {li}' if li else
+                 '; tie beam is the lintel' if o.high else '')
+        lines.append(f'- {oid} ({run}) {kind}: {wh} RO, sill {sill}, head {hd}'
+                     + extra)
+    if lines:
+        secs.append(('OPENINGS SEEN (left to right)', lines))
+    return secs, runs, ops
+
+
+OPENING_COLS = ('OPENING', 'WALL', 'TYPE', 'RO W x H', 'SILL', 'HEAD', 'LINTEL')
+
+
+from cmu_model import fmt_in  # noqa: E402
+
+
+def opening_rows(m: Model, ops):
+    """One row per opening, OPENING_COLS order: id, wall, type, rough
+    opening width x height, sill, head (from FF), lintel."""
+    rows = []
+    for o in ops:
+        r0_, r1_ = m.ro_s[o.id]
+        sill = o.sill or 0.0
+        hd = m.frame_head(o) if o.head is not None else sill
+        kind = 'high window' if o.high else o.kind
+        lint = next((bl['id'] for bl in m.beam_lintels if o.id in bl['over']), None)
+        li = next((li['id'] for li in m.lintels if o.id in li['over']), None)
+        lin = (f'tie beam {lint}' if lint else f'precast {li}' if li else
+               'tie beam' if o.high else '-')
+        rows.append((o.id, o.run, kind, f'{fmt_in(r1_ - r0_)} x {fmt_in(hd - sill)}',
+                     fmt_fi(sill), fmt_fi(hd), lin))
+    return rows
+
+
+LETTER_COL = 150          # pt: info column on the left of the letter sheets
+
+
+def draw_elev_letter(m: Model, name: str, info: dict | None = None) -> str:
+    """Letter landscape sheet for one projected view: the elevation (with
+    its roof-height and overall dimensions) scaled uniformly to fill the
+    space right of an information column, inside 1/2" margins."""
+    d = design
+    v = View(m, name, VIEWS[name], 0.0, 0.0, 1.0)     # plan inches as units
+    body = Sheet()
+    draw_view(body, v, title=False)
+    (r0, r1), (w0, w1) = view_extents(m, v)
+    hdim(body, v, w0, w1, 20, f'{fmt_fi(w1 - w0)} stucco face to face', ext_from=0)
+    hdim(body, v, r0, r1, 38, f'{fmt_fi(r1 - r0)} roof, eave to eave')
+    bx0, by0, bx1, by1 = svg_bbox(body.el)
+    pad = 4
+    bx0, by0, bx1, by1 = bx0 - pad, by0 - pad, bx1 + pad, by1 + pad
+    M, gap = LETTER_MARGIN, 10
+    ax = M + LETTER_COL + gap
+    aw, ah = LETTER_W - M - ax, LETTER_H - 2 * M
+    k = min(aw / (bx1 - bx0), ah / (by1 - by0))
+    pw, ph = (bx1 - bx0) * k, (by1 - by0) * k
+    ox, oy = ax + (aw - pw) / 2, M + (ah - ph) / 2
+    sh = Sheet(LETTER_W, LETTER_H)
+    sh.add(f'<g transform="translate({ox:.3f},{oy:.3f}) scale({k:.6f}) '
+           f'translate({-bx0:.3f},{-by0:.3f})">')
+    sh.el += body.el
+    sh.add('</g>')
+    # information column
+    x, cw = M, LETTER_COL
+    sh.line([(ax - gap / 2, M), (ax - gap / 2, LETTER_H - M)], stroke='#bbb', sw=0.4)
+    y = M
+
+    def text(s, size, weight='normal', fill='#111', dx=0.0, lead=1.25):
+        nonlocal y
+        for ln in wrap(s, size, cw - dx):
+            y += size * lead
+            sh.text(x + dx, y, ln, size=size, weight=weight, fill=fill)
+
+    def head(s):
+        nonlocal y
+        y += 7
+        text(s, 7.5, 'bold')
+        y += 1
+
+    text(f'{name} ELEVATION', 13, 'bold')
+    text('CMU ADU, exterior', 7, 'bold', fill='#444')
+    y += 2
+    text(f'Viewed from plan {name.lower()} (sheet axes, not true north). '
+         'Heights from finished floor, FF = 0\'-0".', 5.5, fill='#444')
+    real = 72 / k                                   # real inches per paper inch
+    text(f'Scale 1:{real:.0f} on letter paper (use the scale bar).', 5.5,
+         fill='#444')
+    y += 9
+    seg = 12 * k * 2                                # 2 ft
+    for i in range(5):
+        sh.add(f'<rect x="{x + i * seg:.2f}" y="{y:.2f}" width="{seg:.2f}" '
+               f'height="3" fill="{"#333" if i % 2 == 0 else "#fff"}" '
+               'stroke="#333" stroke-width="0.4"/>')
+    for i in (0, 5):
+        sh.text(x + i * seg, y - 1.5, f"{2 * i}'", size=5, anchor='middle')
+    y += 4
+
+    secs, runs, ops = elev_sections(m, name, v)
+    for h, lines in secs:
+        head(h)
+        for ln in lines:
+            text(ln, 6)
+    head('LEGEND')
+    for c, s in ((C_TIE, 'CIP tie beam'), (C_CIP, 'CIP wall / jamb pour'),
+                 (C_WALL, 'CMU (joints light grey)'), (C_ROOF, 'roof panel'),
+                 (C_METAL, 'standing-seam metal')):
+        sh.add(f'<rect x="{x:.2f}" y="{y + 2:.2f}" width="11" height="6" '
+               f'fill="{c}" stroke="#333" stroke-width="0.4"/>')
+        sh.text(x + 15, y + 7.5, s, size=6)
+        y += 9
+    sh.line([(x, y + 5), (x + 11, y + 5)], stroke=C_LINTEL, sw=0.8,
+            extra='stroke-dasharray="3 2"')
+    sh.text(x + 15, y + 7.5, 'precast lintel', size=6)
+    y += 9
+    sh.line([(x, y + 5), (x + 11, y + 5)], stroke=C_HIGH, sw=1.2)
+    sh.text(x + 15, y + 7.5, 'high window (head at the tie beam)', size=6)
+    y += 9
+    sh.line([(x, y + 5), (x + 11, y + 5)], stroke=C_DIM, sw=0.8)
+    sh.text(x + 15, y + 7.5, 'dimensions (green)', size=6)
+    y += 9
+    sh.text(x, LETTER_H - M, 'Generated by cmu/gen_elev.py from cmu/design.py.',
+            size=5, fill='#777')
+    if info is not None:                            # layout, for the tests
+        info.update(k=k, draw=(ox, oy, ox + pw, oy + ph), area=(ax, M, ax + aw, M + ah),
+                    col_bottom=y, runs=runs, openings=[o.id for o in ops])
+    return sh.svg()
+
+
+def write_letters(m: Model):
+    """cmu_elev_<view>_letter.pdf, one per projected view."""
+    import fitz
+    from svgdash import undash
+    out = []
+    for name in VIEWS:
+        svg = draw_elev_letter(m, name)
+        doc = fitz.open('svg', undash(svg).encode('utf-8'))
+        pdf = fitz.open('pdf', doc.convert_to_pdf())
+        p = os.path.join(OUT, f'cmu_elev_{name.lower()}_letter.pdf')
+        pdf.save(p)
+        out.append(p)
+    return out
+
+
+ANSIC_SCALE = 36          # individual ANSI C sheets: 1:36 (1" = 3'-0")
+ANSIC_SCALE_ALL = 72      # composite: 1:72 (1/6" = 1'-0"), the four stacked
+ANSIC_NO = {'ALL': 'A-201', 'NORTH': 'A-202', 'SOUTH': 'A-203', 'EAST': 'A-204',
+            'WEST': 'A-205'}
+
+
+def elev_legend():
+    """Legend lines, colours named (they print as greys in B&W)."""
+    return [('LEGEND', ['- tan: CIP tie beam, entry and notch beams', '- light tan: CIP wall / jamb pour',
+                        '- light grey: CMU (joints light grey lines)',
+                        '- grey: roof panel', '- blue-grey: standing-seam metal',
+                        '- dashed blue: precast lintel (red = cuts into the min. '
+                        'tie beam)',
+                        '- heavy dark blue: high window (head at the tie beam); '
+                        'circle RW1: round window',
+                        '- small circles: wall penetrations (ERV, dryer, range, plumbing)',
+                        '- windows as A-601, seen from outside: dashed V = operating '
+                        'sash, apex on the hinge side (awning: hinged at the head); '
+                        'arrows = sliding sash; no marks = fixed',
+                        '- green: dimensions (from FF)'])]
+
+
+def view_body(m: Model, name: str, oy: float = 0.0, label: bool = False):
+    """One elevation in plan inches (FF at y = oy): the view with its roof
+    height and overall dimensions; optionally its title under it."""
+    v = View(m, name, VIEWS[name], 0.0, oy, 1.0)
+    body = Sheet()
+    draw_view(body, v, title=False)
+    (r0, r1), (w0, w1) = view_extents(m, v)
+    hdim(body, v, w0, w1, oy + 20, f'{fmt_fi(w1 - w0)} stucco face to face', ext_from=oy)
+    hdim(body, v, r0, r1, oy + 38, f'{fmt_fi(r1 - r0)} roof, eave to eave')
+    if label:
+        body.text(0, oy + 64, f'{name} ELEVATION', size=16, weight='bold')
+        body.text(260, oy + 64, f'viewed from plan {name.lower()}', size=11,
+                  fill='#444')
+    return v, body
+
+
+def notch_section_body(m: Model, oy: float = 0.0, label: bool = True):
+    """East elevation at the notch, cut at the middle of NT: looking west at
+    the office east wall (OE) with everything east of the cut removed; NT and
+    the roof drawn in section; from NT's interior face south to the roof
+    edge.  Plan inches, FF at y = oy.  Returns (view, body)."""
+    from gen_cmu import C_INSUL, C_STUCCO
+    d = design
+    t = m.t
+    L = m.geo['NT']['L']
+    xc = m.pt('NT', L / 2, 0)[0]                    # the cut plane (x)
+    v = View(m, 'EAST', VIEWS['EAST'], 0.0, oy, 1.0)
+    at = lambda y: (xc, y)
+    # roof south edge at the cut
+    ring = roof_outline(m)
+    ys = []
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        if (a[0] - xc) * (b[0] - xc) <= 0 and abs(b[0] - a[0]) > 1e-9:
+            ys.append(a[1] + (xc - a[0]) / (b[0] - a[0]) * (b[1] - a[1]))
+    y_s = min(ys)
+    nt = lambda n: m.pt('NT', L / 2, n)[1]          # NT faces along y at the cut
+    y_ext, y_ins, y_blk, y_int = nt(-ENV), nt(-d.INSUL_T), nt(0.0), nt(t)
+    v.x0, v.width = y_s, (y_int - y_s) * v.k
+    body = Sheet()
+    P = lambda y, z: v.P(at(y), z)
+    tz = lambda y: m.tie_top(at(y))
+    # OE beyond the cut (its full face: blocks, tie beam, door, lintel)
+    f = next(f for f in facets(m) if f.get('lid') == 'OE')
+    draw_facet(body, v, f)
+    # NT in section: stucco, insulation, block (to its top course), tie beam
+    s_nt = L / 2
+    ztop = m.cmu_top('NT', s_nt)
+    for y0, y1, col in ((y_ext, y_ins, C_STUCCO), (y_ins, y_blk, C_INSUL)):
+        body.poly([P(y0, 0), P(y1, 0), P(y1, tz(y1)), P(y0, tz(y0))], fill=col,
+                  stroke='#000', sw=0.6)
+    body.poly([P(y_blk, 0), P(y_int, 0), P(y_int, ztop), P(y_blk, ztop)],
+              fill='#d6d6d6', stroke='#000', sw=0.9)
+    for zc in range(int(MOD), int(ztop), int(MOD)):
+        body.line([P(y_blk, zc), P(y_int, zc)], stroke='#888', sw=0.4)
+    body.poly([P(y_blk, ztop), P(y_int, ztop), P(y_int, tz(y_int)),
+               P(y_blk, tz(y_blk))], fill=C_TIE, stroke='#000', sw=0.9)
+    # the notch beam in section: foam and stucco outside, stucco soffit and back
+    nb = notch_beam(m)
+    b0, b1, zb, st = nb['y0'], nb['y1'], nb['z'], d.STUCCO_T
+    for ya, yb, col in ((b0 - ENV, b0 - d.INSUL_T, C_STUCCO), (b0 - d.INSUL_T, b0, C_INSUL),
+                        (b0, b1, C_TIE), (b1, b1 + st, C_STUCCO)):
+        body.poly([P(ya, zb), P(yb, zb), P(yb, tz(yb)), P(ya, tz(ya))], fill=col,
+                  stroke='#000', sw=0.6)
+    body.poly([P(b0 - ENV, zb - st), P(b1 + st, zb - st), P(b1 + st, zb), P(b0 - ENV, zb)],
+              fill=C_STUCCO, stroke='#000', sw=0.4)
+    # roof in section, NT interior face to the south edge
+    for z0, z1, col in ((0.0, d.ROOF_PANEL, C_ROOF),
+                        (d.ROOF_PANEL, d.ROOF_PANEL + d.ROOF_SEAM, C_METAL)):
+        body.poly([P(y_s, tz(y_s) + z0), P(y_int, tz(y_int) + z0),
+                   P(y_int, tz(y_int) + z1), P(y_s, tz(y_s) + z1)],
+                  fill=col, stroke='#000', sw=0.9)
+    # floor line, cut marks
+    body.line([P(y_s - 6, 0), P(y_int + 6, 0)], stroke='#333', sw=0.8,
+              extra='stroke-dasharray="6 3"')
+    zr = tz(y_int) + d.ROOF_PANEL + d.ROOF_SEAM
+    for z in (-6.0, zr + 6):
+        x, y = P(y_int, z)
+        body.line([(x - 5, y), (x + 5, y)], stroke='#000', sw=1.2)
+    body.text(*P(y_ins, zr + 12), 'CUT', size=7, anchor='middle', weight='bold')
+    # dimensions: heights at the cut, overhang, wall
+    y_oe = m.pt('OE', m.face_s('OE', -ENV)[1], -ENV)[1]   # OE south stucco face
+    hdim(body, v, y_oe, y_ext, oy + 20, f'{fmt_fi(y_ext - y_oe)} OE, stucco face',
+         ext_from=oy)
+    hdim(body, v, y_s, y_oe, oy + 34, '', ext_from=oy)
+    xa, _ = P(y_oe, 0)
+    body.text(xa + 4, oy + 36.5, f'{fmt_fi(y_oe - y_s)} overhang', size=7,
+              fill=C_DIM, weight='bold')
+    for yy, z, lbl in ((y_s, tz(y_s), f'{fmt_fi(tz(y_s))} U/S panel, S edge'),
+                       (y_int, zr, f'{fmt_fi(zr)} T.O. roof at NT')):
+        level_dim(body, v, at(yy), z, lbl)
+    if label:
+        title = 'EAST ELEVATION AT NOTCH'
+        x0 = P(y_s, 0)[0]
+        body.add(f'<rect x="{x0:.2f}" y="{oy + 42:.2f}" width="{_title_w(title):.2f}" '
+                 'height="16" fill="none" stroke="none"/>')   # room for the title
+        body.text(x0, oy + 56, title, size=14, weight='bold')
+        body.text(P(y_s, 0)[0], oy + 69, 'cut at mid NT, looking west at OE',
+                  size=10, fill='#444')
+    return v, body
+
+
+def _clip_poly(pts, x0, x1):
+    """Sutherland-Hodgman: the polygon pts clipped to x0 <= x <= x1."""
+    for edge, inside in ((x0, lambda p: p[0] >= x0 - 1e-9),
+                         (x1, lambda p: p[0] <= x1 + 1e-9)):
+        out = []
+        for i, q in enumerate(pts):
+            p = pts[i - 1]
+            if inside(q):
+                if not inside(p):
+                    out.append(_x_at(p, q, edge))
+                out.append(q)
+            elif inside(p):
+                out.append(_x_at(p, q, edge))
+        pts = out
+        if not pts:
+            break
+    return pts
+
+
+def _x_at(p, q, x):
+    t = (x - p[0]) / (q[0] - p[0])
+    return (x, p[1] + t * (q[1] - p[1]))
+
+
+def _clip_seg(p, q, x0, x1):
+    """The segment p-q clipped to x0 <= x <= x1, or None."""
+    if p[0] > q[0]:
+        p, q = q, p
+        r = _clip_seg(p, q, x0, x1)
+        return None if r is None else (r[1], r[0])
+    if q[0] < x0 - 1e-9 or p[0] > x1 + 1e-9:
+        return None
+    if p[0] < x0 and q[0] > p[0]:
+        p = _x_at(p, q, x0)
+    if q[0] > x1 and q[0] > p[0]:
+        q = _x_at(p, q, x1)
+    return p, q
+
+
+def clip_x(elements, x0, x1):
+    """SVG elements (polygon / polyline / text / ellipse, as Sheet makes
+    them) clipped to the band x0 <= x <= x1: polygons and closed outlines
+    by Sutherland-Hodgman, open polylines piecewise; text and ellipses kept
+    only when their anchor / centre is inside."""
+    import re
+    out = []
+    num = r'(-?[\d.]+)'
+    for el in elements:
+        mm = re.search(r'points="([^"]*)"', el)
+        if mm:
+            pts = [tuple(float(c) for c in pr.split(','))
+                   for pr in mm.group(1).split()]
+            closed = el.startswith('<polygon') or (
+                len(pts) > 2 and math.dist(pts[0], pts[-1]) < 1e-6)
+            if closed:
+                core = pts if el.startswith('<polygon') else pts[:-1]
+                c = _clip_poly(core, x0, x1)
+                if len(c) < 3:
+                    continue
+                if not el.startswith('<polygon'):
+                    c = c + c[:1]
+                pieces = [c]
+            else:
+                pieces, cur = [], []
+                for p, q in zip(pts, pts[1:]):
+                    r = _clip_seg(p, q, x0, x1)
+                    if r is None:
+                        if len(cur) > 1:
+                            pieces.append(cur)
+                        cur = []
+                        continue
+                    if cur and math.dist(cur[-1], r[0]) < 1e-6:
+                        cur.append(r[1])
+                    else:
+                        if len(cur) > 1:
+                            pieces.append(cur)
+                        cur = [r[0], r[1]]
+                if len(cur) > 1:
+                    pieces.append(cur)
+            for pc in pieces:
+                d = ' '.join(f'{x:.2f},{y:.2f}' for x, y in pc)
+                out.append(el[:mm.start(1)] + d + el[mm.end(1):])
+            continue
+        mm = re.search(r'<text x="' + num, el) or re.search(r'<ellipse cx="' + num, el)
+        if mm and not (x0 - 1e-6 <= float(mm.group(1)) <= x1 + 1e-6):
+            continue
+        out.append(el)
+    return out
+
+
+def _title_w(s, size=14):
+    """Width of a bold Helvetica title (SVG units), for an invisible box
+    that keeps the title inside the cropped body (svg_bbox guesses)."""
+    import fitz
+    from svgdash import undash
+    return fitz.Font('hebo').text_length(s, size) + 4
+
+
+def sw_notch_body(m: Model, oy: float = 0.0, label: bool = True):
+    """Southwest elevation at the notch: looking square at the bath diagonal
+    wall BD (along its inward normal), cut by a vertical plane through the
+    NE / NT outside (stucco) corner, everything left of it removed, on past
+    S2 to its corner with E and the roof's E / S2 eave corner.
+    Plan inches, FF at y = oy.  Returns (view, body)."""
+    d = design
+    n = m.geo['BD']['n']                            # inward
+    v = View(m, 'SOUTHWEST', (-n[0], -n[1]), 0.0, oy, 1.0)
+    corner = m.pt('NT', m.face_s('NT', -ENV)[0], -ENV)   # NE / NT stucco corner
+    ring = roof_outline(m)
+    south = min(ring, key=lambda p: p[1])           # S2 / BD eave corner
+    h0, h1 = v.h(corner), max(v.h(p) for p in ring)  # to the E / S2 eave corner
+    v.x0, v.width = h0, (h1 - h0) * v.k
+    tmp = Sheet()
+    draw_view(tmp, v, title=False)
+    body = Sheet()
+    body.el = clip_x([e for e in tmp.el if 'FF 0' not in e], v.ox, v.ox + v.width)
+
+    def on_line(h):                 # plan points where the roof edge meets h
+        hits = []
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            ha, hb = v.h(a), v.h(b)
+            if (ha - h) * (hb - h) <= 0 and abs(hb - ha) > 1e-9:
+                hits.append(lerp(a, b, (h - ha) / (hb - ha)))
+        return hits
+    top = d.ROOF_PANEL + d.ROOF_SEAM
+    pc = max(on_line(h0), key=m.tie_top)            # highest roof point at the cut
+    zc = m.tie_top(pc) + top
+    # cut line (the plane is edge-on) with marks and label
+    x, _ = v.P(corner, 0)
+    body.line([(x, oy + 6), (x, v.P(pc, zc)[1] - 6)], stroke='#000', sw=1.4,
+              extra='stroke-dasharray="10 3 2 3"')
+    body.text(x, v.P(pc, zc)[1] - 10, 'CUT', size=7, anchor='middle', weight='bold')
+    # dimensions: BD block (between its CIP corners), BD eave, heights
+    L = m.geo['BD']['L']
+    sa, sb = m.face_s('BD', -ENV)
+    pa, pb = m.pt('BD', sa, -ENV), m.pt('BD', sb, -ENV)
+    ha, hb = sorted((v.h(pa), v.h(pb)))
+    hdim(body, v, ha, hb, oy + 22, f'{fmt_fi(math.dist(pa, pb))} BD, block',
+         ext_from=oy)
+    sa, sb = m.face_s('S2', -ENV)                   # S2 seen obliquely
+    qa, qb = m.pt('S2', sa, -ENV), m.pt('S2', sb, -ENV)
+    i = ring.index(south)
+    r6 = min([ring[i - 1], ring[(i + 1) % len(ring)]], key=v.h)   # BD eave's other end
+    hdim(body, v, v.h(r6), v.h(south), oy + 40, f'{fmt_fi(math.dist(r6, south))} BD eave')
+    hdim(body, v, *sorted((v.h(qa), v.h(qb))), oy + 58,
+         f'S2 {fmt_fi(math.dist(qa, qb))} (oblique)', ext_from=oy)
+    for p, z, lbl in ((pc, zc, f'{fmt_fi(zc)} T.O. roof at the cut'),
+                      (south, m.tie_top(south), f'{fmt_fi(m.tie_top(south))} U/S panel')):
+        level_dim(body, v, p, z, lbl)
+    if label:
+        title = 'SOUTHWEST ELEVATION AT NOTCH'
+        x0 = v.ox
+        body.add(f'<rect x="{x0:.2f}" y="{oy + 66:.2f}" width="{_title_w(title):.2f}" '
+                 'height="16" fill="none" stroke="none"/>')   # room for the title
+        body.text(x0, oy + 80, title, size=14, weight='bold')
+        body.text(x0, oy + 94, 'looking NE, square to BD', size=9, fill='#444')
+        body.text(x0, oy + 108, 'cut at the NE / NT corner; S2 to its corner with E',
+                  size=9, fill='#444')
+    return v, body
+
+
+A200_FF = {}     # A-201 page y: view -> (its FF, its notch view's FF); 'bar'
+
+
+def _fields(name, no, of, scale, title, sub):
+    import datetime
+    import titleblock as tb
+    return dict(sheet_title=title, sheet_sub=sub, sheet_no=no, sheet_of=of,
+                scale=scale, date=datetime.date.today().isoformat(),
+                drawn=tb.DRAWN_BY, file='cmu/gen_elev.py',
+                source=tb.source(),
+                revisions=[('A', datetime.date.today().isoformat(), 'First issue')])
+
+
+def write_ansic(m: Model, doc, sheet_of=None):
+    """Append the five standard ANSI C elevation sheets (titleblock.py) to
+    doc: A-201 all four views stacked at 1:72, then A-202..A-205 one view
+    each at 1:36.  sheet_of(i) gives sheet i's 'n OF N' (i = 0 for A-201)."""
+    import fitz
+    from svgdash import undash
+    import titleblock as tb
+    sheet_of = sheet_of or (lambda i: f'{i + 1} OF 5')
+    from titleblock import body_svg, notes_block, place_svg, scale_bar, scale_text
+    U = tb.U
+    order = ['NORTH', 'SOUTH', 'EAST', 'WEST']
+    view_note = ('VIEW', ['Viewed from the named plan side (sheet axes, not true '
+                          'north). Heights from finished floor, FF = 0\'-0".',
+                          'ANSI C sheet; prints on 11x17 at 64.7%: use the scale '
+                          'bar. Text under 8 pt printed on 11x17 is set to 8 pt.'])
+    # composite: the four views stacked, notes to the right
+    body = Sheet()
+    cursor = 0.0
+    ff = {}                                         # view name: FF y (body)
+    bar_y = None                                    # scale bar, south / east gap
+    for name in order:
+        _, b0 = view_body(m, name, 0.0, label=True)
+        _, t, _, bt = svg_bbox(b0.el)               # extents with FF at 0
+        oy = cursor - t
+        ff[name] = oy
+        body.el += view_body(m, name, oy, label=True)[1].el
+        cursor = oy + bt + 14                       # 14" between views
+        if name == 'SOUTH':                         # room for the scale bar
+            bar_y = cursor + 12
+            cursor += 30
+    gnotes = [('NOTES', notes(m))] + elev_legend()
+    sh = tb.new_sheet(doc, _fields('ALL', ANSIC_NO['ALL'], sheet_of(0),
+                                   f'1:{ANSIC_SCALE_ALL} on ANSI C', 'EXTERIOR ELEVATIONS',
+                                   'CMU ADU: north, south, east, west'),
+                      notes=[view_note])
+    page, pen, d = sh['page'], sh['pen'], sh['draw']
+    g = 14 * U
+    k = 72 / ANSIC_SCALE_ALL
+    svg = body_svg(body.el)
+    bx0, _, bx1, _ = svg_bbox(body.el)
+    w = bx1 - bx0 + 8                                # body_svg pads 4 a side
+    got = {}
+    place_svg(page, svg, fitz.Rect(d.x0 + g, d.y0 + g, d.x0 + g + w * k, d.y1 - g),
+              align='top', k=k, out=got)
+    r = got['rect']
+    by0 = svg_bbox(body.el)[1] - 4                  # body_svg pads 4
+    page_y = lambda y: r.y0 + (y - by0) * k         # body y -> page y
+    scale_bar(pen, d.x0 + g, page_y(bar_y), k, 10)
+    nrect = fitz.Rect(r.x1 + 16 * U, d.y0 + g, d.x1 - g, d.y1 - g)
+    ends = {}
+    rest = notes_block(pen, nrect, list(sh['overflow']) + gnotes, out=ends)
+    assert not rest, rest
+    # the east elevation at the notch, under the notes, same scale
+    # the elevations at the notch, their FF level with the east / west views'
+    for fn, name in ((notch_section_body, 'EAST'), (sw_notch_body, 'WEST')):
+        _, nb = fn(m)
+        top = page_y(ff[name]) - (0 - (svg_bbox(nb.el)[1] - 4)) * k
+        assert top > ends['y'], (name, top, ends['y'])
+        got = {}
+        place_svg(page, body_svg(nb.el), fitz.Rect(nrect.x0, top, nrect.x1, d.y1 - g),
+                  align='top', k=k, out=got)
+        A200_FF[name] = (page_y(ff[name]),
+                         got['rect'].y0 + (0 - (svg_bbox(nb.el)[1] - 4)) * k)
+    A200_FF['bar'] = page_y(bar_y)
+    for i, name in enumerate(order):
+        v, body = view_body(m, name)
+        secs, runs, ops = elev_sections(m, name, v)
+        strip = [view_note] + [s for s in secs if not s[0].startswith(('WALLS', 'OPEN'))]
+        legend = [] if name == 'WEST' else elev_legend()   # A-205: room for the notch view
+        area = legend + [s for s in secs if s[0].startswith('WALLS')]
+        sh = tb.new_sheet(doc, _fields(
+            name, ANSIC_NO[name], sheet_of(i + 1), f'1:{ANSIC_SCALE} on ANSI C',
+            f'{name} ELEVATION', 'CMU ADU, exterior'), notes=strip)
+        page, pen, d = sh['page'], sh['pen'], sh['draw']
+        g = 14 * U
+        k = 72 / ANSIC_SCALE
+        got = {}
+        place_svg(page, body_svg(body.el), fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g),
+                  align='top', k=k, out=got)
+        r = got['rect']
+        y = r.y1 + 18 * U
+        extra = {'EAST': notch_section_body,        # + the elevation at the notch
+                 'WEST': sw_notch_body}.get(name)
+        scale_bar(pen, d.x0 + g, y, k, 10)
+        y += 10 * U
+        nx = d.x0 + g
+        if extra:                           # notch view at the left, notes beside it
+            _, nb = extra(m)
+            bx0, _, bx1, _ = svg_bbox(nb.el)
+            w = (bx1 - bx0 + 8) * k          # body_svg pads 4 a side
+            got = {}
+            place_svg(page, body_svg(nb.el), fitz.Rect(nx, y + 8 * U, nx + w, d.y1 - g),
+                      align='top', k=k, out=got)
+            nx = got['rect'].x1 + 14 * U
+        rows = opening_rows(m, ops)
+        if rows:                            # openings seen: a table, then the notes
+            tw, th = tb.table_block(pen, nx, y, 'OPENINGS SEEN (left to right)',
+                                    OPENING_COLS, rows)
+            assert nx + tw <= d.x1 - g + 0.5, (name, nx + tw, d.x1 - g)
+            y += th + 14 * U
+        rest = notes_block(pen, fitz.Rect(nx, y, d.x1 - g, d.y1 - g),
+                           list(sh['overflow']) + area, cols=2, gap=18)
+        assert not rest, (name, rest)
+    return doc
+
+
+def write(m: Model | None = None):
+    import fitz
+    from svgdash import undash
+    m = m or Model(design)
+    os.makedirs(OUT, exist_ok=True)
+    svg = draw(m)
+    p = os.path.join(OUT, 'cmu_elevations.svg')
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(svg)
+    doc = fitz.open('svg', undash(svg).encode('utf-8'))
+    pdf = fitz.open('pdf', doc.convert_to_pdf())
+    pdf.save(os.path.join(OUT, 'cmu_elevations.pdf'))
+    write_letters(m)          # ANSI C sheets: titleblock.write (one set PDF)
+    return p
+
+
+if __name__ == '__main__':
+    print('wrote', write())
