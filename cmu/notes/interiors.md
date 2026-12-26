@@ -251,7 +251,7 @@ W wall from inside, and a clearance table worked out from the model.
   (`XFER`): 26-1/2" above the dryer (LG: 18" to a shelf or cabinet), and its grille stays under the office smoke
   alarm, which shares the office face of that wall.
 - **D3** swings into the laundry and, open 90 deg, stands 8-5/16" in front of the washer: it is shut to load it.
-  Not changed (the swing is the owner's).
+  Kept (owner, 2026-12-25): into the laundry, not the office.
 - **Makeup air (owner):** LG asks a closet with doors for openings of 48 sq in no lower than 6'-0" and 24 sq in no
   higher than 1'-0". FBC-R 9th Ed. M1502.6.1 makes the maker's instructions the requirement for a dryer in a closet
   ([the state's analysis of changes](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/Analysis_Code_Changes/Analysis_of_changes_9th_Edition-2026-FBC-Residential.pdf), p. 24; the summary was read, not the code text).
