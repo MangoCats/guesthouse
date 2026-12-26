@@ -3844,7 +3844,9 @@ def test_cmu2_12_limewash_on_bare_block():
     assert sc.named('Interior limewash B') and not [o for o in sc.objects if 'skim' in o['name'].lower()]
     a101, a301 = _set_text('A-101'), _set_text('A-301')
     for w in ('James Alexander Limewash Paint', 'MONTAGNA ROSSA (LWG031)', 'NO skim coat, filler, primer or sealer',
-              'Not in the shower', 'densifier in the last', 'not splashproof', "sample for the owner's OK"):
+              'Not in the shower', 'densifier in the last', 'not splashproof',
+              'LIMEWASH SAMPLES', "Owner's OK on each", 'a few loose blocks, before the walls go up',
+              '3 x 4 ft high in the water heater alcove, before the heater is set'):
         assert w in a101, w
     for w in ('no skim coat (A-101)', 'liquid AIR and water barrier', 'ONLY air seal'):
         assert w in a301, w

@@ -320,8 +320,15 @@ Rossa**, gallon LWG031. The owner's link opened the color *Fusa* (LWG019); the c
 - **Block laid to be seen** (my note): without a skim coat, chips, smeared joints and patches show through. Poured piers and
   tie beams will look smoother than the block beside them.
 
+**Samples (owner, 2026-12-26), in two steps:**
+1. **Color:** a few loose blocks from the same supplier, mortared together, before the walls go up. Look at them in the rooms' kind of light.
+2. **Coats, brushwork, sealer:** 3 ft wide x 4 ft high in the water heater alcove, before the heater is set. The back wall is
+   3'-4 3/4" wide, so 4 x 4 ft does not fit; the side walls (about 2'-10") take a second and third version. There is no window:
+   use a good lamp. Allow about four days for three coats and the sealer. The samples stay, behind the panel; the
+   rest of the alcove stays bare.
+
 **Paint needed:** about 1,150 SF of inside face. The maker says 300 SF a gallon for two coats, on smooth walls. Raw block
-takes more: allow 150 SF a gallon, about 8 gallons ($89 each on 2026-12-26). The sample panel gives the real figure.
+takes more: allow 150 SF a gallon, about 8 gallons ($89 each on 2026-12-26). The alcove samples give the real figure.
 
 **Air tightness.** Block is porous; the skim coat helped seal it and limewash does not. The R-20 roof depends on a blower door
 test below 3 ACH50 (CMU2-7), so the liquid barrier under the EIFS has to be rated for air as well as water, and run unbroken

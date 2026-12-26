@@ -637,14 +637,19 @@ def limewash_spec():
     q = design.LIMEWASH
     return [
         f'{q["name"]}, color {q["color"].upper()} ({q["sku"]}), on the inside of all block, '
-        'poured piers and tie beams. NO skim coat, filler, primer or sealer under it. Not in the shower '
-        'or behind the water heater panel.',
+        'poured piers and tie beams. NO skim coat, filler, primer or sealer under it. Not in the shower; '
+        'behind the water heater panel only the samples.',
         'The block stays in view: clean, unchipped units, concave joints, no smears or patches. No form oil on '
         'poured concrete.',
         'By brush: 2 thin coats, a third if needed, 24 hours apart, wall misted first; its densifier in the last.',
         'Kitchen W wall and round the bath sink: 2 coats of its matte sealer on top. Wipeable, not splashproof.',
         '55 to 90 F, humidity under 80%. Each wall in one go. Before the plywood, raceway and trim. '
-        'Cover the floor. FIRST a 4 x 4 ft sample for the owner\'s OK.']
+        'Cover the floor.']
+
+
+LIMEWASH_SAMPLES = [
+    'Owner\'s OK on each. Color: a few loose blocks, before the walls go up. Coats, brushwork, sealer: 3 x 4 ft '
+    'high in the water heater alcove, before the heater is set.']
 
 
 def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
@@ -692,7 +697,8 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
                            'with 3/8" joints; block-jambed masonry openings are '
                            'nominal + 3/8".']),
                        'ANSI C sheet; prints on 11x17 at 64.7%: use the scale bar.',
-                       'Text under 8 pt printed on 11x17 is set to 8 pt.'])])
+                       'Text under 8 pt printed on 11x17 is set to 8 pt.']),
+            *([] if extra_notes else [('LIMEWASH SAMPLES', LIMEWASH_SAMPLES)])])      # A-101 only
     assert not sh['overflow'], (sheet_no, sh['overflow'])
     page, pen = sh['page'], sh['pen']
     d = sh['draw']

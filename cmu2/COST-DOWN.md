@@ -35,7 +35,10 @@ where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 5
 house's wind pressures, both meshes, and a barrier rated for air as well as water (CMU2-12) in it ([notes/envelope.md](notes/envelope.md)).
 
 **Before the block is ordered and laid:** the mason knows it stays in view inside (clean units, tooled joints), and you have OK'd
-a limewash sample on the same block (CMU2-12, A-101).
+the limewash color on a few loose blocks of the same kind (CMU2-12, A-101).
+
+**Before the water heater is set:** 3 x 4 ft limewash samples on the alcove's block walls, OK'd by you: number of coats, brushwork,
+sealer (CMU2-12, A-101).
 
 **Before the slab is poured:** the electrician confirms the surface raceway runs and where each one changes to cable at a
 cove (CMU2-11), and the inspector the outlet behind the dishwasher ([notes/electrical.md](notes/electrical.md), CMU2-9).
