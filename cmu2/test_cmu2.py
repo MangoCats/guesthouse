@@ -521,7 +521,7 @@ def test_room_dimension_sheet():
     assert ('KITCHEN', 0) not in dims and ('KITCHEN', 90) in dims   # open plan
     assert ('(ext. notch)', 0) not in dims
     # closet depth: P-CLO face to the S2 interior face, square to the closet
-    assert dims[('CLOSET', 120)] == pytest.approx(28.0, abs=0.01)   # 2'-4" deep (Dec 20 (2))
+    assert dims[('CLOSET', 120)] == pytest.approx(28.25, abs=0.01)   # 2'-4" deep (Dec 20 (2)) + 1/4" (CMU2-12)
     svg = gen_cmu2.draw_plan_letter(m, 1, clean=True)
     full = gen_cmu2.draw_plan_letter(m, 1)
     from html import escape
@@ -563,7 +563,7 @@ def test_partition_moves_dec17():
     P = {p.id: p for p in design.PARTITIONS}
     # WH wall later 2x6 (dec18), kitchen face held on the N wall inside face
     # studs inset (dec19): kitchen plywood face flush with the N wall skim face
-    assert P['P-WH'].pts[0][1] == P['P-WH'].pts[1][1] == 323.0 + design.DT
+    assert P['P-WH'].pts[0][1] == P['P-WH'].pts[1][1] == 323.25 + design.DT
     assert P['P-WH'].t == design.T6 == 6.5
     assert P['P-WH'].pts[0][1] - P['P-WH'].t / 2 == design.N_IN - design.INT_SKIM
     assert P['P-OFF-N'].pts[0][1] == 106.75
@@ -611,7 +611,7 @@ def test_extra_dim_mb_window_to_closet_wall():
     mb = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
     assert gen_cmu2.seg_dist(b, mb.pts[2], mb.pts[3]) == pytest.approx(mb.t / 2)
     assert mb.pts[3][1] < b[1] < 23.9                     # the closet stretch
-    assert fmt_fi(math.dist(a, b)) == '3\'-0"'
+    assert fmt_fi(math.dist(a, b)) == '3\'-0 1/4"'
 
 
 def test_bedroom_13ft():
@@ -623,7 +623,7 @@ def test_bedroom_13ft():
     m = Model(design)
     dims = {(n, round(ax) % 180): math.dist(a, b)
             for n, ax, a, b in gen_cmu2.room_dims(m)}
-    assert dims[('BEDROOM', 30)] == pytest.approx(156.0, abs=0.02)   # 13'-0" finish to finish
+    assert dims[('BEDROOM', 30)] == pytest.approx(156.25, abs=0.02)   # 13'-0" + the skim coat's 1/4" (CMU2-12)
     # closet width (no longer dimensioned on the sheet): along 30 deg
     # through the closet label
     segs = gen_cmu2.room_obstacles(m)
@@ -631,7 +631,7 @@ def test_bedroom_13ft():
     rc = next(r for r in design.ROOMS if r.name == 'CLOSET')
     w = (gen_cmu2.ray_hit((rc.x, rc.y), u, segs)
          + gen_cmu2.ray_hit((rc.x, rc.y), (-u[0], -u[1]), segs))
-    assert w == pytest.approx(156.0, abs=0.02)
+    assert w == pytest.approx(156.236, abs=0.02)
     clo = next(p for p in design.PARTITIONS if p.id == 'P-CLO')
     Lc = math.dist(*clo.pts)
     assert clo.doors[0][0] == pytest.approx(Lc - clo.doors[-1][1], abs=0.02)
@@ -657,8 +657,8 @@ def test_room_targets_dec17b():
     assert dims[('LAUNDRY', 0)] == pytest.approx(
         (design.OE_X - design.WALL_T - design.INT_SKIM) - (design.W_IN + design.INT_SKIM), abs=0.01)
     assert dims[('HALF BATH', 0)] == pytest.approx(90.0, abs=0.01)
-    assert dims[('BEDROOM', 30)] == pytest.approx(156.0, abs=0.02)
-    assert dims[('CLOSET', 120)] == pytest.approx(28.0, abs=0.01)
+    assert dims[('BEDROOM', 30)] == pytest.approx(156.25, abs=0.02)
+    assert dims[('CLOSET', 120)] == pytest.approx(28.25, abs=0.01)
     P = {p.id: p for p in design.PARTITIONS}
     kit, mb = P['P-KIT-S'], P['P-MB-N']
     face_kit = kit.pts[0][1] - kit.t / 2
@@ -693,7 +693,7 @@ def test_living_ns_dim_b_to_half_bath_wall():
     g = m.geo['B']
     assert b[1] == pytest.approx(g['p0'][1] - m.t_in)
     assert g['p0'][0] <= b[0] <= g['p1'][0]
-    assert math.dist(a, b) == pytest.approx(208 - 0.75 + design.DT)
+    assert math.dist(a, b) == pytest.approx(208 - 0.5 + design.DT)
 
 
 def test_mb_width_from_n_corner_parallel_s2():
@@ -717,7 +717,7 @@ def test_mb_width_from_n_corner_parallel_s2():
     assert abs(d[0] * u[1] - d[1] * u[0]) < 1e-9          # parallel to S2
     mb = next(p for p in design.PARTITIONS if p.id == 'P-MB-N')
     assert gen_cmu2.seg_dist(b, mb.pts[2], mb.pts[3]) == pytest.approx(mb.t / 2)
-    assert math.dist(a, b) == pytest.approx(68.624, abs=1 / 32)    # 5'-8 5/8"
+    assert math.dist(a, b) == pytest.approx(68.914, abs=1 / 32)    # 5'-8 15/16"
 
 
 def test_mb_stub_flush_and_depth_parallel_e():
@@ -743,7 +743,7 @@ def test_mb_stub_flush_and_depth_parallel_e():
     assert n_in == pytest.approx(m.t_in)                   # on S2 skim face
     assert gen_cmu2.ray_hit(a, d, gen_cmu2.room_obstacles(m)) == \
         pytest.approx(math.dist(a, b))                    # nothing in between
-    assert math.dist(a, b) == pytest.approx(139.441, abs=1 / 32)  # 11'-7 7/16" (leg moved, Dec 20 (2))
+    assert math.dist(a, b) == pytest.approx(139.754, abs=1 / 32)  # 11'-7 3/4" (no skim, CMU2-12)
 
 
 def test_living_wall_junction_and_dims_dec17c():
@@ -1332,8 +1332,8 @@ def test_kitchen_round_table_four_chairs():
     east = max(gf.Local(*gf.frame(m, ctr))(x, ctr['d'])[0] for x in (-ctr['w'] / 2, ctr['w'] / 2))
     back = sofa['at'][1] - math.cos(math.radians(sofa['face'])) * sofa['d'] / 2
     tx = t['at'][1]
-    assert t['w'] == t['d'] == 44 and t['at'][2] == pytest.approx(233.3125)
-    assert tx - east == pytest.approx(back - tx) and tx == pytest.approx(114.714, abs=0.001)
+    assert t['w'] == t['d'] == 44 and t['at'][2] == pytest.approx(233.4375)
+    assert tx - east == pytest.approx(back - tx) and tx == pytest.approx(114.589, abs=0.001)
     ch = [f for f in fx if f['kind'] == 'chair']
     assert len(ch) == 4
     for c in ch:
@@ -1693,7 +1693,7 @@ def test_bedroom_width_in_line_with_master_bath_width():
     off = mb[0][0][0] * u2[0] + mb[0][0][1] * u2[1]
     br = [r for r in gen_cmu2.room_dims(m) if r[0] == 'BEDROOM' and r[1] == 30][0]
     assert abs(br[2][0] * u2[0] + br[2][1] * u2[1] - off) < 0.01
-    assert gen_cmu2.fmt_fi(math.dist(br[2], br[3])) == "13'-0\""
+    assert gen_cmu2.fmt_fi(math.dist(br[2], br[3])) == "13'-0 1/4\""
 
 
 def test_wall_penetrations_on_elevations():
@@ -2665,7 +2665,7 @@ def test_x4_shower_clearance_sheet():
     tb.write_clearance_sheet(m, doc)
     a101, x4 = (p.get_text().replace('\xa0', ' ').replace('\xad', '-') for p in doc)
     assert 'A-101' in a101 and 'turning circle' not in a101
-    assert 'X-4' in x4 and 'turning circle' in x4 and "28'-8 3/4" in x4
+    assert 'X-4' in x4 and 'turning circle' in x4 and "28'-9 5/16" in x4
     assert 'clear of all walls' in x4
     for s in ('TABLE', 'REF', 'DW', 'SHOWER', 'SOFA', 'TWIN XL DAYBED', 'KING'):
         assert s in x4 and s not in a101, s
@@ -2945,23 +2945,23 @@ def test_door_plan():
     assert w('D7') == pytest.approx(62.5) == w('D8') and w('D1') == pytest.approx(48)
     span = lambda k: ops[k]['refs'][1] - ops[k]['refs'][0]
     assert span('D5') == pytest.approx(design.HB_W)
-    assert [span('D3'), span('D4')] == pytest.approx([119.875] * 2)              # office, laundry
+    assert [span('D3'), span('D4')] == pytest.approx([120.375] * 2)              # office, laundry
     ctr = lambda k: (sum(ops[k]['s']) - sum(ops[k]['refs'])) / 2
     assert (ctr('D4'), ctr('D3')) == (pytest.approx(2), pytest.approx(-2))  # owner, Dec 24
     assert ops['D8']['s'][1] < ops['D7']['s'][0]                           # E pair first
-    assert ops['D7']['refs'][1] - ops['D8']['refs'][0] == pytest.approx(156, abs=0.05)
+    assert ops['D7']['refs'][1] - ops['D8']['refs'][0] == pytest.approx(156.24, abs=0.05)
     assert ops['D5']['refs'][1] - ops['D5']['s'][1] == pytest.approx(
         design.TOILET_GAP + design.TOILET['d'])
-    assert ops['D9']['refs'][1] - ops['D9']['s'][1] == pytest.approx(44.975, abs=0.01)
+    assert ops['D9']['refs'][1] - ops['D9']['s'][1] == pytest.approx(45.225, abs=0.01)
     doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
     nos = [no for no, _ in gs.SHEETS]
     pg, a401 = doc[nos.index('A-104')], doc[nos.index('A-401')]
-    assert 'ends 3\'-9" from S2' in ' '.join(a401.get_text().replace('\xa0', ' ')
+    assert 'ends 3\'-9 1/4" from S2' in ' '.join(a401.get_text().replace('\xa0', ' ')
                                                .replace('\xad', '-').split())
     txt = ' '.join(pg.get_text().replace('\xa0', ' ').replace('\xad', '-').split())
     pier = ops['D7']['s'][0] - ops['D8']['s'][1]                # closet wall between the pairs
     corner = design.KIT_E - design.W_IN - ops['D5']['s'][1]     # half bath RO to the 150 deg corner
-    assert pier == pytest.approx(9.5) and corner == pytest.approx(36.81, abs=0.01)
+    assert pier == pytest.approx(9.5) and corner == pytest.approx(36.558, abs=0.01)
     assert txt.count(gs.fin(pier)) >= 3 and gs.fin(corner) in txt
     for o in ops.values():
         assert txt.count(gs.fin(o['s'][1] - o['s'][0])) >= 2               # plan and table
@@ -3011,13 +3011,13 @@ def test_kitchen_w_wall():
     assert span(fx['range'])[0] - span(fx['sink1'])[1] == pytest.approx(1)
     wh = gf.part_by_id('P-WH')
     gap = span(t)[0] - span(fx['range'])[1]
-    assert (t['w'], t['d']) == (24, 24) and gap == pytest.approx(1.375)
+    assert (t['w'], t['d']) == (24, 24) and gap == pytest.approx(1.5)
     assert wh.pts[0][1] - wh.t / 2 - span(t)[1] == pytest.approx(gap)
     # the 60 x 24 table: back on N's finish face centred under W1
     t2 = next(f for f in design.FIXTURES if f.get('name') == design.SST60['name'])
     A, B = gf.Local(*gf.frame(m, t2)), gf.Local(*gf.frame(m, t))
     xs2 = sorted(A(x, 0)[0] for x in (-t2['w'] / 2, t2['w'] / 2))
-    assert (t2['w'], t2['d']) == (60, 24) and xs2[0] - B(0, t['d'])[0] == pytest.approx(34.125)
+    assert (t2['w'], t2['d']) == (60, 24) and xs2[0] - B(0, t['d'])[0] == pytest.approx(34.375)
     assert A(0, 0)[1] == pytest.approx(design.N_IN - design.INT_SKIM)
     w1 = sorted(m.pt('N', s)[0] for s in m.op_s['W1'])
     assert sum(xs2) == pytest.approx(sum(w1)) and w1[0] <= xs2[0] and xs2[1] <= w1[1]
@@ -3027,7 +3027,7 @@ def test_kitchen_w_wall():
     import gen_sheets as gs
     ro = {o['mark']: o['s'] for o in gs.door_openings(m) if o['mark'] in ('D4', 'D5')}
     gaps = t3['at'][2] - t3['w'] / 2 - ro['D4'][1], ro['D5'][0] - t3['at'][2] - t3['w'] / 2
-    assert (t3['w'], t3['d'], t3['h'], t3['n']) == (60, 18, 96, 5) and gaps == pytest.approx((3.09375, 3.09375))
+    assert (t3['w'], t3['d'], t3['h'], t3['n']) == (60, 18, 96, 5) and gaps == pytest.approx((3.21875, 3.21875))
     assert gf.frame(m, t3)[0][1] == pytest.approx(design.KIT_Y + design.T6 / 2)
     assert m.tie_top(gf.frame(m, t3)[0]) - gs.STRIP_DROP - 7.5 - t3['h'] > 4
     # the round table: N-S midway between the W1 table's S face and the shelving's N face,
@@ -3036,7 +3036,7 @@ def test_kitchen_w_wall():
     ys = gf.Local(*gf.frame(m, t3))(0, t3['d'])[1]
     rt = next(f for f in design.FIXTURES if f['kind'] == 'table')['at']
     ch = [f['at'] for f in design.FIXTURES if f['kind'] == 'chair']
-    assert yn - rt[2] == pytest.approx(rt[2] - ys) and rt[1] == pytest.approx(114.714, abs=0.001)
+    assert yn - rt[2] == pytest.approx(rt[2] - ys) and rt[1] == pytest.approx(114.589, abs=0.001)
     assert [sum(c[k] for c in ch) / 4 for k in (1, 2)] == pytest.approx(rt[1:])
     assert not [f for f in design.FIXTURES if f['kind'] == 'cab']          # it replaced the cabinet
     doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
@@ -3096,13 +3096,13 @@ def test_wh_access_panel():
     ys = sorted({round(q[1], 6) for s_ in subs for q in gen_cmu2.band_poly(s_, p.t / 2 - design.PLY_T)})
     assert ys[1] - ys[0] == 5.5 and ys[0] - design.PLY_T == design.N_IN - design.INT_SKIM
     assert min(q[1] for q in gen_cmu2.panel_poly(p)) == pytest.approx(design.N_IN - design.INT_SKIM)
-    ring = gen_cmu2.finish_outline(m)                       # no skim coat behind it
-    for q in ((design.W_IN, 360.375), (design.WH_E_IN, 360.375), (design.W_IN, f['y'][0])):
+    ring = gen_cmu2.finish_outline(m)                       # the bare block, there as elsewhere
+    for q in ((design.W_IN, 360.375), (design.WH_E_IN, 360.375)):
         assert min(math.dist(q, r) for r in ring) < 1e-6, q
     import blend_model as bm
     sc = bm.build()
-    assert not sc.named('P-WH plywood L') and not sc.named('Interior skim WN') and not sc.named('Interior skim WR')
-    assert max(v[1] for v in sc.named('Interior skim W')[0]['verts']) == pytest.approx(f['y'][0])
+    assert not sc.named('P-WH plywood L') and not sc.named('Interior limewash WN') and not sc.named('Interior limewash WR')
+    assert max(v[1] for v in sc.named('Interior limewash W')[0]['verts']) == pytest.approx(f['y'][0])
     assert [w for w, c, _k in gs.MEP_RECEPT if c == '5-7'] == [('run', 'WR', design.WH_N - 332)]
 
 
@@ -3215,7 +3215,7 @@ def test_overhead_shower_pipe():
     m = Model(design)
     pp = design.SHOWER_PIPE
     xa, xb = gf.pipe_ends(m)
-    assert xb - xa == pytest.approx(53.6, abs=0.1)
+    assert xb - xa == pytest.approx(53.9, abs=0.1)
     o = next(o for o in m.openings if o.id == 'SHWR-PIPE')
     s = sum(m.op_s['SHWR-PIPE']) / 2
     assert m.pt('NE', s, 0)[1] == pytest.approx(pp['y']) and m.pen_z(o) == pp['z']
@@ -3827,6 +3827,36 @@ def test_cmu2_11_wiremold():
     assert '| Upgrade |' in row and 'E-101' in row and ', CMU2-11)' in log
 
 
+def test_cmu2_12_limewash_on_bare_block():
+    """CMU2-12: limewash on the bare block, no skim coat: the finish face is the block, the bearing wall
+    runs up to it, the color and the rules are on A-101, and the EIFS barrier outside is the air seal."""
+    import blend_model as bm
+    import gen_cmu2
+    d, m = design, Model(design)
+    assert d.INT_SKIM == 0 and m.t_in == m.t
+    ring = gen_cmu2.offset_outline(m, m.t)
+    for pid in ('P-LV-BR', 'P-MB-N', 'P-OFF-N', 'P-KIT-S', 'P-WH'):       # ends on the block, not past it
+        p = next(q for q in d.PARTITIONS if q.id == pid)
+        gap = min(min(gen_cmu2.seg_dist(q, a, b) for a, b in zip(ring, ring[1:] + ring[:1]) if math.dist(a, b) > 1e-6)
+                  for q in (p.pts[0], p.pts[-1]))
+        assert gap < 0.06, (pid, gap)
+    sc = bm.build()
+    assert sc.named('Interior limewash B') and not [o for o in sc.objects if 'skim' in o['name'].lower()]
+    a101, a301 = _set_text('A-101'), _set_text('A-301')
+    for w in ('James Alexander Limewash Paint', 'MONTAGNA ROSSA (LWG031)', 'NO skim coat, filler, primer or sealer',
+              'Not in the shower', 'densifier in the last', 'not splashproof', "sample for the owner's OK"):
+        assert w in a101, w
+    for w in ('no skim coat (A-101)', 'liquid AIR and water barrier', 'ONLY air seal'):
+        assert w in a301, w
+    import fitz
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    txt = ' '.join(' '.join(p.get_text() for p in doc).split())
+    assert not re.search(r'skim coat on|skim on concrete|interior skim', txt)
+    led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
+    row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-12 '))
+    assert '| Swap |' in row and 'A-101' in row and 'Montagna Rossa' in row and ', CMU2-12)' in log
+
+
 def test_struct_fixes_dec25():
     """Top bars and wall bars end under the 1-1/2" plate; the feeder trench stays outside a 45
     deg line from the bearing footing; the shower trap's pit is clear of the slab edge; the ERV hangs from S2 and P-CLO, under the ceiling."""
@@ -4242,7 +4272,7 @@ def test_cmu2_6_eifs():
     a301 = fitz.open()
     gen_section.write_wall_section(m, a301, '14 OF 26')
     t = flat(a301)
-    for s in ('ULTRA-HIGH IMPACT', '6\'-0" above grade', 'HEAVY MESH', 'liquid water barrier'):
+    for s in ('ULTRA-HIGH IMPACT', '6\'-0" above grade', 'HEAVY MESH', 'liquid AIR and water barrier'):
         assert s in t, s
     a601 = fitz.open()
     gen_sheets.write_schedule(m, a601, '1 OF 1')

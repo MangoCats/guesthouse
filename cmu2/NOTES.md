@@ -126,6 +126,11 @@ finish on all wood. The contractor keeps the shower walls, the water heater pane
 trim and the paint on everything that is not wood. A-101 says so; the order of work and the
 certificate of occupancy: notes/interiors.md.
 
+### Limewash on the bare block (CMU2-12)
+**2026-12-26, owner:** James Alexander limewash, Montagna Rossa, straight on the raw block inside. No skim coat. The finish
+face is the block, so rooms are 1/4" bigger at each block wall. The barrier under the EIFS is now the wall's air
+seal: notes/interiors.md.
+
 ### Surface boxes on the block (CMU2-9, CMU2-11)
 **2026-12-25, owner:** seven outlets on block walls are surface boxes with surface conduit (SM on E-101): the W wall
 counter and corner table, dishwasher, range, living room E wall and both on the office S wall. The refrigerator's

@@ -559,7 +559,7 @@ to keep open, no cut block, no slab stub.
 |---|---|---|---|
 | K-A | W wall counter, 16'-9 1/4" | 44" | down from the W cove |
 | 10 dishwasher | W 18'-0", behind the dishwasher | 18" | down the 1" gap between counter and sink, then S into the box's N side |
-| 1-3 range | W 25'-0", 5-1/4" from the range to the box's center, behind the corner table | 20" | down the 1-3/8" gap between range and table, then N into the box's S side |
+| 1-3 range | W 25'-0", 5-1/4" from the range to the box's center, behind the corner table | 20" | down the 1-1/2" gap between range and table, then N into the box's S side |
 | K-B | W wall, corner table, 25'-6 3/4" | 44" | down from the W cove |
 | 16 | living room E wall, 9'-5" | 18" | down from the living room cove |
 | 28, 30 | office S wall, 2-gang | 18" | from the laundry wall along W, under the window, then along S: about 16 ft |

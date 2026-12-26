@@ -78,14 +78,13 @@ def _cut(det, m, f, X, room_x):
     for n in (2.0, m.t - 2.0):
         for z in (f['cmu'] + 2.2, zt(y0 + q * n) - 2.2):
             _bar(det, *P(n, z))
-    # foam, EIFS (and the parge on the exposed slab edge), interior skim coat
+    # foam, EIFS (and the parge on the exposed slab edge), limewash inside
     for n0, n1, col in ((-d.INSUL_T, 0, 'foam'), (-env, -d.INSUL_T, 'eifs')):
         det.poly([P(n0, stop), P(n1, stop), P(n1, zt(y0 + q * n1)), P(n0, zt(y0 + q * n0))],
                  fill=C[col], sw=0.5)
     det.line([P(-env - 0.5, stop), P(0, stop)], sw=1.8)     # weep screed
     box(-0.4, g, 0, stop, fill='#9a9a9a', stroke='none')
-    det.poly([P(m.t, 0), P(m.t_in, 0), P(m.t_in, zt(y0 + q * m.t_in)), P(m.t, zt(y0 + q * m.t))],
-             fill='#999', sw=0.3)
+    det.line([P(m.t, 0), P(m.t, zt(y0 + q * m.t))], stroke='#7c5857', sw=1.6)       # limewash
     # roof layers (cut between two rafters) and the standing seam, eave to break
     n_eave = (f['eave'] - y0) * q
     z = 0.0
@@ -173,7 +172,7 @@ def _keys(m):
         f'Cast-in-place tie beam, {fmt_in(d.TIE_MIN)} minimum; bars S-301, S-302 (EOR)',
         f'8" block ({fmt_in(m.t)} actual); reinforced cells grouted: S-301, S-302 (EOR)',
         f'EIFS: {fmt_in(d.INSUL_T)} EPS foam, {fmt_in(d.EIFS_T)} for glue and coats',
-        f'{fmt_in(d.INT_SKIM)} interior skim coat',
+        'Limewash straight on the bare block, no skim coat (A-101)',
         f'Starter track with weeps; EIFS stops {FOAM_STOP:g}" above grade',
         'Cement finish on the bare slab edge: keep it visible for termite inspection',
         f'{gs.SLAB_T:g}" slab, polished, one pour with the edge',
@@ -185,12 +184,14 @@ def _eifs_spec():
     """The exterior finish, CMU2-6."""
     return ('EIFS (KEY 6)', [
         'Synthetic stucco: one maker\'s complete system, Florida approved over concrete block at the design '
-        'pressures: liquid water barrier on the block, '
+        'pressures: liquid AIR and water barrier on the block, '
         f'{fmt_in(d.INSUL_T)} EPS (1 lb/cu ft, R-5.7) glued on with drainage, base coat, mesh, acrylic finish.',
         f'Mesh: ULTRA-HIGH IMPACT (over 150 in-lb, ASTM E2486) under the standard mesh, all round, '
         f'from the bottom edge to {fmt_fi(d.EIFS_HI)} above grade; standard mesh above.',
         'Wrap every foam edge in base coat and mesh. Beam soffits and backs: base coat, mesh '
         'and finish straight on the concrete.',
+        'The barrier is the wall\'s ONLY air seal: limewash stops no air. Run it '
+        'unbroken over block and tie beam, onto every frame and sleeve.',
         'No paper, wood or paper-faced foam anywhere in it. Hang nothing from the finish: '
         'anchor into the block, sealed.'])
 

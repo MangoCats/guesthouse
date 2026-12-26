@@ -554,8 +554,11 @@ def foundation(sc):
              (fall[0] - 0.1, *fall[1:]))
 
 
+PAINT_T = 0.03                                 # the limewash's thickness in the model
+
+
 def envelope(sc):
-    """Foam, EIFS and the interior skim coat, cut at the frame openings."""
+    """Foam, EIFS and the limewash inside (drawn PAINT_T thick), cut at the frame openings."""
     m = sc.m
     t = m.t
     ends = []                                     # partition ends butting a wall
@@ -566,15 +569,15 @@ def envelope(sc):
                 ends.append((q, ((q[0] - r[0]) / d, (q[1] - r[1]) / d), p.t / 2))
     for name, mat, n0, n1 in (('Insulation', 'foam', -design.INSUL_T, 0.0),
                               ('EIFS', 'eifs', -ENV, -design.INSUL_T),
-                              ('Interior skim', 'skim', t, m.t_in)):
+                              ('Interior limewash', 'limewash', t, t + PAINT_T)):
         # foam and EIFS run down past FF, to 6" above grade (A-301)
-        base = 0.0 if name == 'Interior skim' else gen_section.FOAM_STOP - design.FF_GRADE
+        base = 0.0 if name == 'Interior limewash' else gen_section.FOAM_STOP - design.FF_GRADE
         for e in spans(m):
             if isinstance(e, Arc):
                 sc.add(f'{name} {e.id}', E_, mat, arc_solid(m, e.id, n0, n1, base, TOP), smooth=True)
                 continue
             # the entry beam runs through WR's and NB's foam and EIFS to the block
-            if name == 'Interior skim' and e.name in ('WN', 'WR'):
+            if name == 'Interior limewash' and e.name in ('WN', 'WR'):
                 continue                           # bare CMU behind the WH panel
             # likewise the notch beam through OE's and BD's
             thru = []
@@ -589,13 +592,13 @@ def envelope(sc):
                 sy = sorted((p[0] - e.band.o[0]) * e.band.u[0]
                             + (p[1] - e.band.o[1]) * e.band.u[1] for p in pts)
                 thru.append((*sy, q['z'], TOP))
-            holes = list(e.ops) + (thru if name != 'Interior skim' else [])
+            holes = list(e.ops) + (thru if name != 'Interior limewash' else [])
             r = design.EIFS_T                # EIFS returns into the reveals, over the foam
             wide = [(a - r, b + r, z0 - r if z0 > 0 else z0, z1 + r) for a, b, z0, z1 in e.ops]
             wide_i = wide + thru
             if name == 'Insulation':
                 holes = wide_i
-            if name == 'Interior skim':
+            if name == 'Interior limewash':
                 b = e.band
                 if e.name == 'W':                  # the same, N of P-WH's kitchen face
                     wh = gf.part_by_id('P-WH')

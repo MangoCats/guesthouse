@@ -61,10 +61,12 @@ PAVER_T = 2.375         # standard 60 mm paver (assumed; product by owner)
 INSUL_T = 1.5           # its foam: standard EPS board, R-5.7 (R-4 asked outside a block wall)
 EIFS_T = 0.5            # allowance for glue bed, leveling, base coat, both meshes and finish
 EIFS_HI = 72.0          # ultra-high-impact mesh from the bottom edge up to here, above grade
-# Interior finishes: a cement skim coat on the interior face of the block
-# and CIP walls; nominal 1/2" plywood both faces of every stud partition.
+# Interior finishes: limewash straight on the bare block and CIP walls, no skim
+# coat (owner, 2026-12-26, CMU2-12; it was a 1/4" cement skim coat, painted);
+# nominal 1/2" plywood both faces of every stud partition.
 # Room dimensions are finish face to finish face.
-INT_SKIM = 0.25         # interior skim coat on concrete / CMU (assumed 1/4")
+INT_SKIM = 0.0          # interior skim coat on concrete / CMU: none, the finish face is the block
+LIMEWASH = dict(name='James Alexander Limewash Paint', color='Montagna Rossa', sku='LWG031')      # A-101
 PLY_T = 0.5             # plywood skin over the studs, each face
 
 # Precast lintels over every window and door in a block run (not the round
@@ -493,7 +495,7 @@ KIT_Y = 149.25                       # kitchen / laundry N wall
 HB_DOOR_OFF = 30.5
 DOOR_RO_EXTRA = 1.5
 # laundry / half bath wall (Dec 20 owner): its laundry / office face flush
-# with the office's E wall finish (OE inside face less the skim coat)
+# with the office's E wall finish (OE inside face)
 HALL_X = OE_X - WALL_T - INT_SKIM + T6 / 2
 # half bath / bedroom wall (Dec 20 owner): half bath 7'-6" finish to finish
 HB_W = 90.0
@@ -585,8 +587,9 @@ PARTITIONS = [
                                      'the NE inside face, x 208); N leg longer, '
                                      'bath/bedroom leg and its door unmoved; ends at '
                                      'the S2 interior face'),
-    Partition('P-LV-BR', [LV_P0, (366.041 + LV_U[0] * DT + _TO_LV[0] * CLO_SHIFT,
-                              226.532 + LV_U[1] * DT + _TO_LV[1] * CLO_SHIFT)], T6,
+    # (its E end on the bare block since CMU2-12: 0.22" longer)
+    Partition('P-LV-BR', [LV_P0, (366.041 + LV_U[0] * (DT + 0.22) + _TO_LV[0] * CLO_SHIFT,
+                              226.532 + LV_U[1] * (DT + 0.22) + _TO_LV[1] * CLO_SHIFT)], T6,
               doors=[(4.30, 41.30)], note='living / bedroom'),
     # (its W end on the bath wall's bedroom plywood face, doors centred)
     Partition('P-CLO', [(438.810 + LV_U[0] * DT + _TO_LV[0] * CLO_SHIFT,
@@ -701,7 +704,7 @@ DIM_X_W = 93.89       # office / laundry / kitchen N-S dimensions line up here
 DIM_30_E = 252 * math.cos(math.radians(30)) + (WH_N - WALL_T - INT_SKIM) * math.sin(math.radians(30))
 # bedroom width on the same line as the master bath width (the BD / NE corner's
 # inside face, parallel to S2): its coordinate across the 30 deg room axis
-DIM_30_N = -70.2505        # (-70.3834 at the middle of the old A7 curve)
+DIM_30_N = -70.2297        # (-70.3834 at the middle of the old A7 curve)
 ROOMS = [
     Room('OFFICE', 64, 52, d_at=DIM_X_W), Room('LAUNDRY', 68, 128, d_at=DIM_X_W),
     Room('HALF BATH', 178, 128, d_at=137),

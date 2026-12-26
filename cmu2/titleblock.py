@@ -626,9 +626,25 @@ OWNER_PLYWOOD = [
     'Starts after the rough framing, electrical, plumbing and mechanical inspections pass. Plywood done before '
     'the doors, trim, sinks, toilets and device covers go on.',
     'The contractor sets boxes, pipes and door jambs for the plywood, and still does the shower walls, water '
-    'heater panel, coves and soffits, trim, ceiling, and paint on everything that is not wood.',
+    'heater panel, coves and soffits, trim, ceiling, limewash on the block, and paint on everything else that is not wood.',
     'The plywood holds up the tops of the walls that do not carry the roof (S-502, detail 7): put it up '
     'before the final inspection. EOR: which walls need it, and the nailing.']
+
+
+def limewash_spec():
+    """The finish on the inside of the block (CMU2-12), on A-101."""
+    import design
+    q = design.LIMEWASH
+    return [
+        f'{q["name"]}, color {q["color"].upper()} ({q["sku"]}), on the inside of all block, '
+        'poured piers and tie beams. NO skim coat, filler, primer or sealer under it. Not in the shower '
+        'or behind the water heater panel.',
+        'The block stays in view: clean, unchipped units, concave joints, no smears or patches. No form oil on '
+        'poured concrete.',
+        'By brush: 2 thin coats, a third if needed, 24 hours apart, wall misted first; its densifier in the last.',
+        'Kitchen W wall and round the bath sink: 2 coats of its matte sealer on top. Wipeable, not splashproof.',
+        '55 to 90 F, humidity under 80%. Each wall in one go. Before the plywood, raceway and trim. '
+        'Cover the floor. FIRST a 4 x 4 ft sample for the owner\'s OK.']
 
 
 def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
@@ -662,7 +678,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
                    ('B', datetime.date.today().isoformat(), 'ANSI C sheet')]),
         notes=[
             ('LEGEND', legend + ['Green: clear room dimensions, '
-                                 'finish face to finish face: skim coat on block, plywood on '
+                                 'finish face to finish face: bare block, plywood on '
                                  'studs (doorways counted as wall).']),
             ('FLOOR AREA', [f'{m.outline_area(-design.INSUL_T - design.EIFS_T) / 144:.1f} SF, '
                             'to the outside of the walls (EIFS).',
@@ -694,6 +710,9 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
     if not extra_notes:                               # A-101, not X-4: right of the plan's N end
         rest = notes_block(pen, fitz.Rect(d.x1 - 172 * U, d.y0 + 8 * U, d.x1 - g, d.y0 + 230 * U), [
             ('WORK BY THE OWNER', OWNER_PLYWOOD)])
+        assert not rest, rest
+        rest = notes_block(pen, fitz.Rect(d.x0 + 190 * U, d.y1 - 76 * U, d.x1 - g, d.y1 - 3 * U), [
+            ('INSIDE OF THE BLOCK: LIMEWASH', limewash_spec())], cols=3)
         assert not rest, rest
     if sh['overflow']:              # strip full: the rest along the bottom
         rest = notes_block(pen, fitz.Rect(d.x0 + 200 * U, d.y1 - 40 * U, d.x1 - g,

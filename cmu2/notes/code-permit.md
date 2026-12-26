@@ -264,7 +264,7 @@ Statute 553.9065. It accepts R-20 air-tight foam in an unvented rafter roof if *
 
 | # | Condition | How this design meets it | Still at risk |
 |---|---|---|---|
-| 1 | Blower door below 3 ACH50 | Block walls, foam under the whole deck and out to the blocks, gaskets and sealant (A-601) | **Yes.** Only the test at the end proves it. The usual limit is 7. |
+| 1 | Blower door below 3 ACH50 | Block walls, an air and water barrier on their outside (A-301; the inside is bare block since CMU2-12), foam under the whole deck and out to the blocks, gaskets and sealant (A-601) | **Yes.** Only the test at the end proves it. The usual limit is 7. |
 | 2 | Balanced, positive-input or hybrid whole-house ventilation | The ERV, tested and balanced (M-101) | Little |
 | 3 | Insulation under the deck, rafters covered by R-3 or by a finished ceiling | 5/8" gypsum under every rafter | Little |
 | 4 | All heating, cooling and ventilation equipment and ducts inside the insulated shell | Ductless heads, the ERV and all its ducts are indoors (M-101, M-102) | Outdoor units: standard for heat pumps, but the rater confirms |

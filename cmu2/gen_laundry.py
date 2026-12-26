@@ -128,7 +128,7 @@ def plan_det(m: Model, f):
     lo, hi = ya - 4.0, yb + 4.0
     # W wall: EIFS, foam, block, skim
     for a, b, c in ((XS, -d.INSUL_T, EIFS), (-d.INSUL_T, 0.0, FOAM), (0.0, d.W_IN, BLOCK),
-                    (d.W_IN, x0, SKIM)):
+                    *([(d.W_IN, x0, SKIM)] if d.INT_SKIM else [])):
         det.rect(a, lo, b, hi, fill=c, stroke='#555', sw=0.5)
     # partitions, their door openings cut
     for a, b, (j0, j1) in ((ya, y0, f['d3']), (y1, yb, f['d4'])):
@@ -219,7 +219,7 @@ def elev_det(m: Model, f):
     det.text((XS - 6, -d.FF_GRADE - 4.0), 'grade', 8)
     det.rect(XS, -4.0, E, 0.0, fill=BLOCK, stroke='#000', sw=0.8)
     for a, b_, col in ((XS, -d.INSUL_T, EIFS), (-d.INSUL_T, 0.0, FOAM), (0.0, d.W_IN, BLOCK),
-                       (d.W_IN, x0, SKIM)):
+                       *([(d.W_IN, x0, SKIM)] if d.INT_SKIM else [])):
         det.rect(a, 0.0, b_, H, fill=col, stroke='#555', sw=0.5)
     for k in range(1, int(H // 8)):
         det.line([(0.0, 8.0 * k), (d.W_IN, 8.0 * k)], stroke='#555', sw=0.5)
@@ -306,7 +306,8 @@ def duct_det(m: Model, f):
     shell = 1.25
     det.rect(XS, 0.0, -d.INSUL_T, H, fill=EIFS, stroke='#555', sw=0.5)
     det.rect(-d.INSUL_T, 0.0, 0.0, H, fill=FOAM, stroke='#555', sw=0.5)
-    det.rect(d.W_IN, 0.0, x0, H, fill=SKIM, stroke='#555', sw=0.5)
+    if d.INT_SKIM:
+        det.rect(d.W_IN, 0.0, x0, H, fill=SKIM, stroke='#555', sw=0.5)
     det.rect(shell, 0.0, d.W_IN - shell, H, fill='#f4f4f4', stroke='#999', sw=0.5)      # the cell
     for a in (0.0, d.W_IN - shell):
         det.rect(a, 0.0, a + shell, H, fill=BLOCK, stroke='#000', sw=0.8)

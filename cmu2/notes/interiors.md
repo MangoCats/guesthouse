@@ -15,6 +15,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - Interior wall moves (A-101 and every plan)
 - Washer, dryer and the dryer duct
 - 2026-12-25: inside plywood and wood finish by the owner (CMU2-8)
+- 2026-12-26: limewash on the bare block, no skim coat (CMU2-12)
 
 ## Toilets (both bathrooms)
 *From: 2026-12-24 (57)*
@@ -276,7 +277,7 @@ Sources:
 **Owner's work:** supply and put up the 1/2" plywood on the inside stud walls; supply and apply the finish on
 all wood (plywood, coves, doors, trim). **Contractor's work:** everything else, including the shower walls (backer
 board, not plywood), the water heater panel, the coves and soffits, the trim, the gypsum ceiling and the paint on it
-and on the skim coat. The split of the trim and coves is my reading of the request; change it on A-101 if you want more.
+and the limewash on the block (CMU2-12; it was paint on a skim coat). The split of the trim and coves is my reading of the request; change it on A-101 if you want more.
 
 **Order of work**
 1. Rough framing, electrical, plumbing and mechanical inspections pass. Nothing is covered before that.
@@ -300,3 +301,36 @@ and on the skim coat. The split of the trim and coves is my reading of the reque
 (110.3, 111), [FBC-R chapter 3](https://up.codes/viewer/florida/fl-residential-code-2023/chapter/3/building-planning),
 [F.S. 489.103](http://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0489/Sections/0489.103.html),
 [City inspection list](https://www.jacksonville.gov/departments/public-works/building-inspection-division/inspections) ("Building temp final").
+
+## 2026-12-26: limewash on the bare block, no skim coat (CMU2-12)
+*From: owner, 2026-12-26*
+**Applied** (`INT_SKIM` 0, `LIMEWASH`; spec on A-101, key 7 on A-301). James Alexander Limewash Paint, color **Montagna
+Rossa**, gallon LWG031. The owner's link opened the color *Fusa* (LWG019); the color named in the request was used.
+
+**Why each rule is on A-101** (from the maker's data sheet unless marked)
+- **No primer or sealer under it:** unsealed masonry takes limewash directly. Block filler, form oil and
+  water-repellent block would stop it soaking in.
+- **Thin coats, 24 hours apart, wall misted, 55 to 90 F, under 80% humidity.** In a Florida summer that means running
+  the heat pumps or a dehumidifier while painting (my note).
+- **Densifier in the last coat:** plain limewash chalks onto hands and clothes.
+- **Matte sealer on the kitchen W wall and by the bath sink:** makes it wipeable. It adds a slight sheen, can shift a deep
+  color, and makes touch-ups harder.
+- **Not in the shower, and not where water splashes.** Grease and food stain it, and cleaning can mark it.
+- **Before plywood, raceway and trim** (my note): lime marks wood and metal, and the maker advises against cutting in.
+- **Block laid to be seen** (my note): without a skim coat, chips, smeared joints and patches show through. Poured piers and
+  tie beams will look smoother than the block beside them.
+
+**Paint needed:** about 1,150 SF of inside face. The maker says 300 SF a gallon for two coats, on smooth walls. Raw block
+takes more: allow 150 SF a gallon, about 8 gallons ($89 each on 2026-12-26). The sample panel gives the real figure.
+
+**Air tightness.** Block is porous; the skim coat helped seal it and limewash does not. The R-20 roof depends on a blower door
+test below 3 ACH50 (CMU2-7), so the liquid barrier under the EIFS has to be rated for air as well as water, and run unbroken
+over block and tie beam onto every frame and sleeve (A-301).
+
+**Dimensions:** the finish face is the block. Rooms are 1/4" bigger at each square block wall: bedroom 13'-0 1/4", closet
+2'-4 1/4" deep, living room 28'-9 5/16" x 17'-3 7/8", office 10'-0 3/8" wide.
+
+**Open:** what goes behind the kitchen sink and range and round the bath sink. Limewash there, even sealed, will stain.
+
+Sources: [product page](https://jamesalexanderpaint.com/products/limewash-paint?variant=49860542136596),
+[data sheet](https://cdn.shopify.com/s/files/1/0557/4878/8294/files/James_Alexander_Limewash_PDS_a4af0286-51ea-4c1f-9a29-03bef4cec14e.pdf?v=1678317952).

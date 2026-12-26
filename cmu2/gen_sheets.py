@@ -492,7 +492,7 @@ def write_cover(m: Model, doc, sheet_of):
             '4. Engineer of record (EOR) to confirm wind design, foundation, '
             'lintels, tie beam, rafters and connections.',
             '5. Dimensions: plan inches from the SW block corner; room dimensions '
-            'finish face to finish face (1/4" skim on concrete, 1/2" plywood on studs).',
+            'finish face to finish face (bare block, 1/2" plywood on studs).',
             '6. Interior floors: polished, sealed concrete slab throughout (no '
             'tile), including the curbless shower (A-501).',
             '7. First pass: nothing here is signed or sealed. Items marked EOR, AHJ, '
@@ -877,7 +877,7 @@ def wh_panel_det(m: Model):
     det.rect(X0 + e, Y(w0), X1 - e, Y(w0 + d.PLY_T), fill='#d9b779', stroke='#a05a00', sw=0.6)
     det.rect(X0 + 0.25, Y(lo), X0 + 0.25 + d.RANGE['d'], Y(r1), fill='#fff', stroke='#555', sw=0.9)
     det.text((X0 + 13, Y(lo + 1.2)), 'RANGE', 8, anchor='middle', fill='#555')
-    for q in ((X0, lo, X0 + d.INT_SKIM, w0), (X1, w0, X1 + 7.625, w0 + d.INT_SKIM)):       # skim coat
+    for q in ((X0, lo, X0 + d.INT_SKIM, w0), (X1, w0, X1 + 7.625, w0 + d.INT_SKIM)) if d.INT_SKIM else ():
         det.rect(q[0], Y(q[1]), q[2], Y(q[3]), fill='#999', stroke='#555', sw=0.4)
     sx0, sy0, sx1, sy1 = f['space']
     det.rect(sx0, Y(sy0), sx1, Y(sy1), fill='#e8f3ea', stroke='#2e7d32', sw=1.2, extra=dash)
@@ -930,7 +930,8 @@ def wh_panel_seal_det(m: Model):
     xe, top = 7.2, 6.9
     det.rect(-2.2, -1.0, 0, top, fill=GREY, stroke='none')
     det.line([(0, -1.0), (0, top)], stroke='#555', sw=1.0)
-    det.rect(0, -1.0, d.INT_SKIM, 0, fill='#999', stroke='none')
+    if d.INT_SKIM:
+        det.rect(0, -1.0, d.INT_SKIM, 0, fill='#999', stroke='none')
     det.rect(0, P, J, P + 5.5, fill=WOOD, stroke=EDGE, sw=1.0)
     det.line([(J, P + 2.75), (-1.6, P + 2.75)], stroke='#555', sw=1.6)
     layer(d.INT_SKIM + 0.125, 0, xe, P)
@@ -1551,7 +1552,7 @@ def write_doors(m: Model, doc, sheet_of):
             'Green: door openings and their positions along each wall. Red: door marks, '
             'as in the table.',
             f'Interior doors (D3-D9): RO, the framed rough opening, from finish face to '
-            f'RO edge. Finish = {d.INT_SKIM:g}" skim coat on block, {d.PLY_T:g}" plywood on studs: '
+            f'RO edge. Finish = the bare block, {d.PLY_T:g}" plywood on studs: '
             'allow for it when setting out studs before the finishes go on.',
             f'RO = leaf width + {1 + d.DOOR_RO_EXTRA:g}" (jambs and shims): check against the '
             'prehung unit before framing.',
@@ -1974,7 +1975,7 @@ C_HW, C_CW, C_RC = '#c0392b', '#1f6fd1', '#b03a7a'
 PIPE_OFF = 1.6                       # hot / cold / return side by side in a 2x6 wall (plan in.)
 C_MIX = '#7d3cb5'                    # mixed water, shower valve to heads
 C_EOR = '#d35400'                    # marked for the engineer's approval
-MB_STUB_Y = 8.5                      # MB sink H / C / R risers, off the BD finish face:
+MB_STUB_Y = 8.75                     # MB sink H / C / R risers, off the BD finish face:
                                      # inside the pedestal, in front of the trap
 MB_DROP_Y = 3.4                      # its drain riser: at the pedestal's open back
 DOOR_BAY = 7.5                       # riser N of the barn door RO: king + jack studs (3")
@@ -2395,7 +2396,7 @@ def dwv_routes(m: Model):
     # pedestal's open back; the 2" riser stands over the slab edge,
     # crossed square and sleeved (EOR to approve)
     lav_mb = at_run(m, 'BD', d.MB_PED_S, MB_DROP_Y)[0]
-    lav_q = at_run(m, 'BD', d.MB_PED_S, 12.375)[0]     # FTG_CLEAR off the slab edge
+    lav_q = at_run(m, 'BD', d.MB_PED_S, 20.25 - m.t_in)[0]     # FTG_CLEAR off the slab edge
     lav_hb = at_part('P-HALL-E', d.HB_DRAIN_S, 'R', 5.0)[0]
     washer = at_part('P-HALL-E', 32, 'L', 1)[0]
     trap = shower_outlet()                              # A-501, clear of the slab edge
@@ -4036,7 +4037,7 @@ RECEPT_KIND = {('P-HB-E', HB_REC_S): '2g', **{(w[1], w[2]): '2g' for w, _c in OF
 # 10 stays behind the dishwasher, in the 4" under the 28" deep counter: its raceway drops in the
 # 1" gap between counter and sink and enters the box from the N side, never from the top.
 # 1-3 is just N of the range, under the work table's top and over its shelf: reached by moving the
-# table; its conduit drops in the 1-3/8" gap between range and table.
+# table; its conduit drops in the 1-1/2" gap between range and table.
 # CMU2-11 (owner): Legrand Wiremold 700 steel raceway, white, and its boxes.  Not 1-3: the 700 takes
 # #10 wire at most and a 50 A circuit needs #8 or #6, so it keeps a steel box and 3/4" EMT, painted.
 SM_BOX = {                # box -> width, height, depth (Legrand ED532R18)
