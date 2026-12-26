@@ -23,6 +23,7 @@ under the same number.
 | CMU2-7 | R-20 roof on 2x10 rafters 16" apart (19/32" plywood, 5-1/2" open-cell foam under it, 5/8" gypsum ceiling) instead of 10-1/4" insulated roof panels; standing seam metal stays | Swap | S-201, S-502, S-001, S-102, A-103, A-201 to A-205, A-301, A-601, G-001, M-101, M-102, E-102 | Only until the metal goes on: the same rafters take the R-39 roof (S-201, S-502 detail 3) | R-39 before the metal: R-30 batts between the rafters, not the foam, and a 2" insulated nail base over the plywood. Later, from inside: 3-3/4" of closed-cell foam under the R-20 |
 | CMU2-8 | The owner supplies and puts up the 1/2" plywood on the inside walls, and does the finish on all wood (plywood, coves, doors, trim) | Owner builds | A-101, A-104, A-401, G-001 | Contractor sets boxes, pipes and door jambs for the plywood | Does not apply |
 | CMU2-9 | Surface boxes and conduit on the block instead of boxes set in it: W wall counter and corner table, dishwasher, range, living room E wall, both on the office S wall. The refrigerator's outlet moves to the frame wall beside it | Swap | E-101, S-301, S-302 | | Does not apply |
+| CMU2-10 | The three high windows (HW1 to HW3) are cranked by hand with a long pole. No motors, keypad, rain sensor or power supply | Put off | A-601, E-101, E-102 | A box by the entry switches, a box under each sill, and 18/4 cable between them and on to the kitchen W cove; an operator that can take a motor | Fit the maker's motors, a 24 V supply in the kitchen cove (it needs an unswitched 120 V outlet there), a wall control in the box and a rain sensor |
 
 **Before the plumber's rough-in:** the data sheet of the heater you have (gallons, watts, diameter, height,
 where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 59", 4,500 W.
@@ -32,6 +33,9 @@ house's wind pressures and both meshes in it ([notes/envelope.md](notes/envelope
 
 **Before the slab is poured:** the electrician confirms the surface conduit runs, and the inspector the outlet behind
 the dishwasher ([notes/electrical.md](notes/electrical.md), CMU2-9).
+
+**Before the high windows are ordered:** the maker's name for the operator, that a motor can be fitted to it later without
+losing the window's Florida approval, and that the pole reaches: the sills are 9'-4" above the floor (CMU2-10).
 
 **Before the contract is signed:** write the owner's plywood into it (CMU2-8): when the walls are handed over, how
 many days you have, and who fixes what if the plywood shows a wire or pipe in the wrong place

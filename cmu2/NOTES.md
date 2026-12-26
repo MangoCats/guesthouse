@@ -131,6 +131,10 @@ certificate of occupancy: notes/interiors.md.
 counter and corner table, dishwasher, range, living room E wall and both on the office S wall. The refrigerator's
 is on the frame wall beside it. The other boxes on block walls stay set in the wall: notes/electrical.md.
 
+### High windows: hand cranks now, motors later (CMU2-10)
+**2026-12-26, owner:** HW1 to HW3 are cranked by hand with a long pole. Motors are wanted in the future and are not in the
+contract. The contractor installs only the cable and boxes for them (E-102): notes/envelope.md.
+
 ### LATER: GE 50 water heater and its ducts (branch HPWH only)
 2026-12-24 (79). M-103, `gen_hpwh.py`, `design.WH` / `WH_DUCT`. GE Profile GeoSpring
 PH50S10BPY (now `design.WH_LATER`), 24" x 68-1/4", centred in the alcove: 8-3/8" each side, 7-7/8" behind (GE: 7"),

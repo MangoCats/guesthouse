@@ -1469,7 +1469,7 @@ def test_ansi_c_set(tmp_path):
     assert "11.5'" in site and "25.5'" in site and 'RA-26-01' in site
     # Dec 19 (2): window types, polished shower, three ODUs, kitchen circuits,
     # lighting, cover key plan at a true scale with a 10' bar
-    assert 'OXXO' in sched and sched.count('Awning, motorized') == 3
+    assert 'OXXO' in sched and sched.count('Awning, hand crank') == 3
     assert 'Fixed, single lite' in sched
     assert 'polished' in T('A-501').lower() and 'primer' in T('A-501')
     assert all(f'ODU-{i}' in T('M-102') for i in (1, 2, 3))
@@ -3774,6 +3774,23 @@ def test_cmu2_9_surface_boxes():
     assert 'masonry boxes' not in e101 and 'E-101, SM' in s301
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     assert '| CMU2-9 |' in led and ', CMU2-9)' in log
+
+
+def test_cmu2_10_hand_cranked_high_windows():
+    """CMU2-10: the three high windows are cranked by hand; E-102 keeps a box by the entry, a box under
+    each sill and the cable for later motors, and says motors are wanted but not in the contract."""
+    import gen_sheets as gs
+    a601, e102, e101 = _set_text('A-601'), _set_text('E-102'), _set_text('E-101')
+    assert 'Awning, motorized' not in a601 and 'pole eye' in a601 and 'NOT IN CONTRACT' in a601
+    for s in ('MOTORS LATER, NOT IN CONTRACT', 'WANTED IN FUTURE', 'Do NOT install motors', 'box HW, 1-gang',
+              'a box under each sill', '18/4 cable', 'later 24 V supply', 'future window motors', 'no power'):
+        assert s in e102, s
+    assert 'keypad for the' not in e102 and 'window operators' not in e101
+    hw = [o for o in Model(design).openings if o.high and o.id != 'RW1']
+    assert len(hw) == 3 and all(0 < o.head - o.high - gs.HW_LV_Z < 4 for o in hw)          # just under the sills
+    led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
+    row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-10 '))
+    assert '| Put off |' in row and 'E-102' in row and ', CMU2-10)' in log
 
 
 def test_struct_fixes_dec25():

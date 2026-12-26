@@ -606,9 +606,9 @@ WINDOWS = {   # mark: (location, type / operation, notes)
               'heavy (~250 lb): glass lifter / 3-person set'),
     'W3-MB': ('Master bath, BD wall', 'Casement, obscure laminated',
               'SAFETY GLAZING: within 60" of the shower (R308.4.5)'),
-    'HW1': ('Kitchen, N wall, high', 'Awning, motorized', 'tie beam is the lintel'),
-    'HW2': ('Living, N wall, high', 'Awning, motorized', 'tie beam is the lintel'),
-    'HW3': ('Living, N wall, high', 'Awning, motorized', 'tie beam is the lintel'),
+    'HW1': ('Kitchen, N wall, high', 'Awning, hand crank', 'tie beam is the lintel'),
+    'HW2': ('Living, N wall, high', 'Awning, hand crank', 'tie beam is the lintel'),
+    'HW3': ('Living, N wall, high', 'Awning, hand crank', 'tie beam is the lintel'),
     'RW1': ('Living, NE bump, high', 'Fixed round (special)',
             '24" round form in a poured infill, 3 courses high, cast with the tie '
             'beam, which carries it (S-301; EOR)'),
@@ -769,8 +769,8 @@ def write_schedule(m: Model, doc, sheet_of):
         det.text((x + W / 2, y0 - 29), f'x {fmt_fi(H)}', 8, anchor='middle')
         x += max(W, 34) + 22
     rem = [f'{k}: {WINDOWS[k][2]}' for k, *_r in rows if not k.startswith('HW')]
-    rem.insert(6, 'HW1-HW3: awning, motorized (low-voltage operator, remote + wall '
-                  'control, rain sensor closes them); the tie beam (TB) is the lintel')
+    rem.insert(6, 'HW1-HW3: hand crank, pole eye, 10 ft pole; TB is the lintel. Motors LATER, NOT IN '
+                  'CONTRACT (E-102): use an operator that can take one')
     # a jamb whose only block is set flush with an inside corner face has no
     # head joint to take the 3/16" in alternate courses: that MO is narrower
     hw = {k: m.mo_s[k][1] - m.mo_s[k][0] for k, *_r in rows if k.startswith('HW')}
@@ -3981,12 +3981,16 @@ CIRCUITS = [
     ('28, 30', 'Office (A, B)', '120 V', '20 A each', 'AFCI'),
     ('20', 'Lighting + smoke alarms', '120 V', '15 A', 'AFCI'),
     ('22', 'LED cove strips (E-102)', '120 V', '15 A', 'AFCI'),
-    ('24', 'ERV + HW window operators', '120 V', '15 A', 'AFCI'),
+    ('24', 'ERV', '120 V', '15 A', 'AFCI'),
     ('26', 'Outdoor + ODU service rec.', '120 V', '20 A', 'GFCI'),
 ]
 # the 18" poured pier between W1 and D1 (x 128 to 146) takes K-A and the entry switches side
 # by side, in boxes 2-1/2" deep at most: the pier's two bars (S-301) pass behind them
 PIER_RECEPT_X, PIER_SWITCH_X = 131.5, 140.0
+# high windows, CMU2-10: hand cranks now; for later motors, a box over the entry switches, a box under
+# each sill and 18/4 cable in surface raceway just under the sills, on W into the kitchen W cove
+HW_LV_Z = 109.5           # raceway centre AFF, under the 9'-4" sills
+
 # kitchen: W counter, dishwasher, range (wall W s; surface boxes, SURFACE_RECEPT below)
 KIT_KA_S, REC_DW_S, REC_RANGE_S = d.KIT_DW_S - 6.5, 216.0, 300.0
 REC_REF_S = 14.0          # refrigerator: P-KIT-S s, kitchen face, in the gap beside its case
@@ -4974,6 +4978,15 @@ def write_lighting(m: Model, doc, sheet_of):
             v.poly([add(p, u, -4), add(p, u, 4), add(add(p, u, 4), n, 3),
                     add(add(p, u, -4), n, 3)], fill='#fff6d8', stroke='#7a5200', sw=1.4)
         v.text(add(p, n, 10), tag, size=PX8, fill='#7a5200', weight='bold', dy=4, halo=True)
+    # provision for later motors on the high windows (CMU2-10): raceway and boxes on the N wall's face
+    lv = lambda x: add(*where(m, ('run', 'N', x - d.N_X0)), 2.5)
+    hw = [o.offset + d.N_X0 + o.width / 2 for o in d.OPENINGS if o.id in ('HW1', 'HW2', 'HW3')]
+    y = lv(hw[0])[1]
+    cx = lines[0][0][0]                          # strip a: the W cove's front edge
+    v.pline([(cx, lines[0][0][1]), (cx, y), (max(hw), y)], stroke=C_DATA, sw=1.6, extra='stroke-dasharray="7 2 1.5 2"')
+    for x in hw:
+        v.poly([(x - 3, y - 2), (x + 3, y - 2), (x + 3, y + 2), (x - 3, y + 2)], fill='#dfe3f6', stroke=C_DATA, sw=1.0)
+    callout(v, (hw[1] - 12, y), (70, 262), 'LV: cable + 3 boxes for LATER\nwindow motors, HW1-HW3', C_DATA, 'start')
     # switches: (where, label)
     sw = [(('run', 'N', PIER_SWITCH_X - d.N_X0), '$3a $3b\n$d HW'),
           (('part', 'P-HB-E', HBE_SW_S, 'R'), '$e $p $q\n$3b'), (('part', 'P-OFF-N', SW_D3_S, 'R'), '$f $n $g'),
@@ -5011,8 +5024,7 @@ def write_lighting(m: Model, doc, sheet_of):
         ('LEGEND', ['Gold band: LED strip, up-light unless noted. Half-round: L wall '
                     'light (sconce), W wet-rated; rectangle: V vanity / X exterior. The '
                     'letter after it is its switch: $a .. $q ($3 = 3-way). $f $n $p $q '
-                    'switch split receptacles (E-101). HW: low-voltage keypad for the '
-                    'motorized high windows, in its own box over $3a $3b $d. BOOST: ERV timer (M-101), '
+                    'switch split receptacles (E-101). HW, LV: see HIGH WINDOWS. BOOST: ERV timer (M-101), '
                     f'Panasonic FV-SWLV1060, own 1-gang box, 18/4 cable: beside $j $k; under $i $m, {fmt_fi(BOOST_HB_Z)} AFF.']),
         ('FIXTURES', [
             'No ceiling lights: no holes in the ceiling. Every fixture is on an '
@@ -5052,6 +5064,13 @@ def write_lighting(m: Model, doc, sheet_of):
     band = 150 * U
     place_plan(sh, v, extra_bottom=band - 6 * U)
     g = 8 * U
+    rest = notes_block(pen, fitz.Rect(dr.x0 + g, dr.y1 - band - 72 * U, dr.x0 + 340 * U, dr.y1 - band + 2 * U), [
+        ('HIGH WINDOWS: MOTORS LATER, NOT IN CONTRACT', [
+            'HW1-HW3: hand cranks (A-601). Motorized opening is WANTED IN FUTURE. Do NOT install motors, keypad, rain sensor or '
+            'power supply. Install only (LV): box HW, 1-gang, over $3a $3b $d; a box under each sill; '
+            '18/4 cable from HW to each and to the kitchen cove for a later 24 V supply; raceway as E-101, '
+            f'{fmt_fi(HW_LV_Z)} AFF. Blank covers, HW marked "future window motors"; 12" spare, no power.'])])
+    assert not rest, rest
     cols = ('STRIP', 'LENGTH', 'HEIGHT AFF', 'CEILING AFF')
     tw = sum(max(pen.width(str(r[i]), 'tbb' if r is cols else 'tb', 8 * U)
                  for r in [cols] + rows) + 8 * U for i in range(len(cols)))

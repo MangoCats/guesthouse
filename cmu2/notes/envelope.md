@@ -11,7 +11,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - High N wall: steel-stud, cement-board "pony wall" for HW1–HW3?
 - W2-LV as one fixed impact lite (6'-0" x 4'-8" RO): feasible?
 - W1 as fixed / slide / slide / fixed (OXXO), meeting in the middle with no bar?
-- HW1–HW3 as motorized awnings
+- HW1–HW3 as awnings: hand cranks now, motors later (CMU2-10)
 - Elevation window types (A-201 to A-205, then A-200 to A-204)
 - X-3: south elevation of the notch, future screen wall (reference)
 
@@ -170,17 +170,24 @@ Possible, with caveats:
 
 A-601 now lists W1 as OXXO, with this check noted.
 
-## HW1–HW3 as motorized awnings
+## HW1–HW3 as awnings: hand cranks now, motors later (CMU2-10)
 *From: Answers to the 2026-12-19 follow-up questions*
 Done on A-601 (HW4, on the W wall, was dropped 2026-12-24). Things this changes:
 
 - **Operable now,** so they count as "openings" for exhaust terminations.
   That forced the range vent move above. The ERV terminations on E / S2 are
   far from them.
-- **Power and controls:** a low-voltage operator per unit, a keypad by D1
-  (E-102 "HW"), and a rain sensor that closes them. Circuit 24 (E-101).
-- **Approvals:** the awning approval must cover impact and DP at 24" x 24",
-  direct to masonry, with the operator fitted.
+- **Now (owner, 2026-12-26, CMU2-10):** cranked by hand from the floor. The sills are 9'-4" up, so each
+  operator gets a pole eye, and one crank pole reaches about 10 ft. The counter table and W1 are below HW1 and
+  HW2: the pole works at an angle, so ask for an angled (universal joint) eye.
+- **Later, wanted but not in the contract:** motors, a wall control, a rain sensor. Until then nothing closes the
+  windows by itself. They sit about 4'-6" back under the entry roof.
+- **Built now for that** (E-102): a 1-gang box over the entry switches, a box under each sill, 18/4 cable from the
+  first to each of the three, and a fourth cable to the kitchen W cove, all in surface raceway as on E-101. No power.
+- **To be settled with the motors:** the maker's cable (18/4 is a guess that suits most 24 V operators), and an
+  unswitched 120 V outlet in the kitchen cove for the 24 V supply. The strip's feed there is switched.
+- **Approvals:** the awning approval must cover impact and DP at 24" x 24", direct to masonry, with the hand
+  operator. Ask the maker whether it still holds with the motor.
 - **Ventilation:** high operable windows on the N wall plus the low E / W
   windows give useful stack ventilation in mild weather.
 
