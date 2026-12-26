@@ -1311,6 +1311,12 @@ def roof_metal_spec():
         f'Before ordering: the maker\'s warranty in writing for this address. Nearest brackish water: {q["brackish"]}.']
 
 
+# solar panels are not drawn; what the roof must allow for them (A-103, notes/envelope.md)
+SOLAR_LATER = ('Clamps on the seams only, no holes in the roof: aluminum, with stainless setscrews. No bare copper wire on or '
+               'over the metal. No cutting or drilling over it.',
+               'Before ordering the roof: its maker\'s OK in writing. Loads: S-001 question 16.')
+
+
 def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     """Append A-103, the roof plan (gen_roof's plan body) on the standard
     ANSI C sheet; corners and roof notes in the title strip (the roof's
@@ -1372,7 +1378,8 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     rest = notes_block(pen, fitz.Rect(dr.x1 - 160 * U, dr.y0 + 72 * U, dr.x1 - 24 * U,
                                       dr.y0 + 262 * U),
                        [('ROOF FRAMING', [f'2x10 rafters, R-{d.ROOF_R} foam, plywood; layers, spans, the energy '
-                                          'code and the R-39 option: S-201.'])])
+                                          'code and the R-39 option: S-201.']),
+                        ('SOLAR PANELS LATER', list(SOLAR_LATER))])
     assert not rest, rest
     rest = notes_block(pen, fitz.Rect(dr.x0 + 190 * U, dr.y1 - 72 * U, dr.x1 - 6 * U, dr.y1 - 3 * U),
                        [('ROOF METAL', roof_metal_spec())])                  # the band under the plan

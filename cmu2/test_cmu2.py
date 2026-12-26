@@ -3322,8 +3322,10 @@ def test_cmu2_16_bare_galvalume_roof():
     a103 = _set_text('A-103')
     for s in ('ROOF METAL', 'BARE GALVALUME steel (ASTM A792, AZ55), clear acrylic coat, no paint', 'drip edge and trim alike',
               'No copper or lead on it', 'treated wood', 'EIFS base coat off', "maker's warranty in writing",
-              'Nearest brackish water: Julington Creek, 1.4 miles S'):
+              'Nearest brackish water: Julington Creek, 1.4 miles S', 'SOLAR PANELS LATER',
+              'Clamps on the seams only, no holes in the roof', "its maker's OK in writing", 'No bare copper wire on or over the metal', 'S-001 question 16'):
         assert s in a103, s
+    assert '16. Solar panels may come later, clamped to the roof seams' in _set_text('S-001')
     assert 'bare Galvalume' in _set_text('A-301') and 'standing-seam metal (A-103)' in _set_text('S-201')
     led, log, env, code = (open(os.path.join(HERE, *f.split('/')), encoding='utf-8').read() for f in (
         'COST-DOWN.md', 'CHANGELOG.md', 'notes/envelope.md', 'notes/code-permit.md'))

@@ -1745,16 +1745,18 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '7. Roof diaphragm: which plywood nailing, and which blocks over the walls?',
             '8. Wall N is nearly all window and door. Do WN and B carry the wind along that side?',
             '9. Pier W1 / D1: 18" of wall takes the wind on 6 ft of it. Are (3) #5 enough?',
-            f'10. Bars {BAR_OC:g}" apart in walls up to 13\'-1" high: enough for the wind?',
-            '11. Control joints: W is 30\'-8" long, E 28\'-0". None is drawn.',
+            f'10. Bars {BAR_OC:g}" apart in walls up to 13\'-1": enough for wind?',
+            '11. Control joints, none drawn: W is 30\'-8", E 28\'-0".',
             '12. The block sits level with the floor: a flat way in for rain. Drop its seat 3/4" to 1-1/2"? '
-            'That moves every course.',
+            'Moves every course.',
             '13. The vapor retarder under the slab edge keeps its steel off the earth: no electrical ground. '
             'Stop it at the inside face, or ground rods? (with the electrician)',
             '14. Notch beam on wall BD (S-502/5): they meet at an angle, so a tenth of the seat, at the inside '
             'face, is over the master bath window, on 10-1/2" of concrete. Enough?',
             '15. Two sleeves cast in the tie beam: KO11, 3", between its bars in wall W (S-301); KO23, 4", in an '
-            '8" step under its bars in wall NE (S-302), for a pipe that may carry 300 lb. More bars or ties?'])], cols=2)
+            '8" step under its bars in wall NE (S-302), for a pipe that may carry 300 lb. More bars or ties?',
+            '16. Solar panels may come later, clamped to the roof seams: weight and wind uplift at points. Allow for them now '
+            'in the metal\'s clips and screws, plywood, rafters and ties? For what load?'])], cols=2)
     assert not rest, rest
     assert not sh['overflow'], sh['overflow']
     return sh

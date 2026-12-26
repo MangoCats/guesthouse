@@ -230,9 +230,10 @@ sold for bare use; painted panels usually have AZ50), with the maker's **clear a
 - **Looks:** bright at first, then an uneven dull gray.
 - **What spoils it, and voids most warranties:** copper or lead on it or draining onto it, and wet or treated wood against it. Wet
   mortar and EIFS base coat are alkaline and stain it, so the EIFS crew covers the roof edge. Wet leaves should not lie on it.
-- **Warranty:** makers set different limits near salt water. The strictest found stops within half a mile, and one of those counts
-  brackish water, though its text is for painted panels. **This lot is clear of it: about 1.4 miles** (next section). Still get the
-  warranty in writing for the address before ordering.
+- **Warranty:** makers set different limits near salt water. Most found are half a mile or less, and Englert's half mile counts
+  brackish water, for bare Galvalume too. **This lot is clear of those: about 1.4 miles** (next section). One is stricter: Union
+  Corrugating leaves out anything within 2 miles of "saltwater marine atmospheres". Whether Julington Creek is one is for Union to
+  say. Get the warranty in writing for the address before ordering.
 - **Energy credits:** the spare 5 credits for a reflective roof ask for an aged SRI of 50. Our estimate for bare Galvalume is about
   40 (reflectance 0.58, emittance 0.19), white paint tests at about 85. The planned 13 credits do not count on it and 10 are needed
   ([code-permit.md](code-permit.md)). If the rater turns any of them down, look at white paint before ordering.
@@ -249,10 +250,29 @@ sold for bare use; painted panels usually have AZ50), with the maker's **clear a
 - **Why Julington Creek counts:** the wetlands map calls it estuarine, and the USGS gage at Hood Landing measures salt in it. From
   October 2015 to December 2026 half of the daily means were 0.2 parts per thousand or less, which is fresh. But 26% were 0.5 or more, the
   usual start of brackish. The peak was 11 in April 2026, a salty year; seawater is about 35. The newest readings are provisional.
-- **Against the limits found:** half a mile is 2,640 ft, so even the dug channel is over 2-1/2 times as far.
+- **Against the limits found:** half a mile is 2,640 ft, so even the dug channel is over 2-1/2 times as far. Union's 2 miles is
+  10,560 ft, and Julington Creek is inside it.
 - Maps: [National Wetlands Inventory](https://www.fws.gov/program/national-wetlands-inventory) (classes E1 and E2 estuarine, R1 tidal
   river), [National Hydrography Dataset](https://www.usgs.gov/national-hydrography). Gage:
   [USGS 300803081354500](https://waterdata.usgs.gov/monitoring-location/300803081354500/), daily salinity.
+
+**Solar panels later, clamped to the seams** (looked up 2026-12-26; note on A-103, question 16 on S-001)
+- **The metals go together.** Aluminum clamps suit Galvalume. The risks are bare copper (ground wire, runoff), steel filings from
+  cutting or drilling over the roof, and leaves or dirt held wet under the panels.
+- **Warranty:** PAC-CLAD's is void where solar panels are attached, and it does not pay to take them off. Englert's is voided by any
+  attachment it has not approved, solar panels included. The Sheffield (2020 sample) and Union texts do not name solar. Several painted-metal
+  warranties leave it out too, so paint is no way round it. PAC-CLAD and Drexel also leave out metal that rain does not
+  wash: they name eaves and soffits, but a maker could say the same of the roof under the panels.
+- **Load:** the S-5! clamps' Florida report says they can put point loads on the roof that its design did not count, and wants an
+  engineer to check them and the match of metals. Clamp strength is listed by panel, gauge and clamp, and many panels have no uplift
+  value. The clips and their screws into the 19/32" plywood may be weaker than the clamps (our guess, not checked).
+- **Not found:** a long-term field study of bare Galvalume under solar panels.
+- Sources, read in full or in part: warranties of
+  [PAC-CLAD](https://www.pac-clad.com/wordpress2021/wp-content/uploads/2026/02/PAC-25-Year-Acrylic-Coated-Galvalume_FINAL26.pdf),
+  [Union](https://www.unioncorrugating.com/wp-content/uploads/Widen%20Assets/Warranties/MTL26_UCC_Fillable-Galvalume-Plus-Warranty_1201229991103_RevC_MS_0726_WEB.pdf),
+  [Sheffield](https://sheffieldmetals.com/wp-content/uploads/2020/06/AZ55-Acrylic-Coated-Galvalume-Substrate-Warranty-SAMPLE-2.pdf),
+  Englert and Drexel (below); [S-5! report, FL46688](https://www.floridabuilding.org/upload/PR_Tech_Docs/FL46688_R3_AE_ER_0945.pdf);
+  [dissimilar metals bulletin](https://www.atas.com/wp-content/uploads/2019/07/071216-Dissimilar-Metal-FINAL2.pdf).
 
 **Sources** (search results and extracts, 2026-12-26):
 [60-year study](https://www.fmlink.com/mca-study-verifies-steel-roofs-can-last-as-long-as-buildings-they-cover-typically-60-years/),
