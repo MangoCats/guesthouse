@@ -22,7 +22,7 @@ sys.path.insert(0, HERE)
 
 import design                                    # noqa: E402
 from cmu2_model import Model, fmt_fi, fmt_in              # noqa: E402
-from gen_cmu2 import offset_outline, roof_outline, roof_segments   # noqa: E402
+from gen_cmu2 import gutter, offset_outline, roof_outline, roof_segments   # noqa: E402
 from gen_elev import (C_DIM, C_METAL, ENV, PAGE_H, PAGE_W, Sheet,  # noqa: E402
                       roof_extremes)
 
@@ -31,6 +31,7 @@ K = 18 / 12                     # 1/4" = 1'-0": px per inch
 SEAM_OC = 16.0                  # standing-seam spacing drawn (illustrative)
 C_ROOF_TOP = '#e3e7eb'
 C_WALL_BELOW = '#7a7a7a'
+C_GUT, C_GUT_FILL = '#1f5f8f', '#d3e6f6'
 
 
 def corners(m: Model):
@@ -128,6 +129,36 @@ def dim(sh: Sheet, pl: Plan, a, b, off, text=None, size=7.5, col=C_DIM,
             fill=col, rot=ang)
 
 
+def draw_gutter(sh: Sheet, pl: Plan, m: Model):
+    """The gutter outside the S2, BD and S edges, arrows downhill, the downspout."""
+    import gen_sheets as gs
+    g = gutter(m)
+    for q in g['legs']:
+        sh.poly([pl.P(q[k]) for k in ('a', 'b', 'bo', 'ao')], fill=C_GUT_FILL, stroke=C_GUT, sw=0.8)
+        a, b = (q['a'], q['b']) if q['za'] > q['zb'] else (q['b'], q['a'])
+        u, w = unit(a, b), design.GUTTER['w'] / 2
+        e = unit(q['a'], q['b'])
+        n = (-e[1], e[0])                                  # outward
+        for t in ((0.5,) if q['L'] < 80 else (0.12, 0.37, 0.63, 0.88)):
+            c = (a[0] + (b[0] - a[0]) * t + n[0] * w, a[1] + (b[1] - a[1]) * t + n[1] * w)
+            sh.poly([pl.P((c[0] + u[0] * 5, c[1] + u[1] * 5)),
+                     pl.P((c[0] - u[0] * 4 - u[1] * 2, c[1] - u[1] * 4 + u[0] * 2)),
+                     pl.P((c[0] - u[0] * 4 + u[1] * 2, c[1] - u[1] * 4 - u[0] * 2))], fill=C_GUT, stroke='none')
+        f = f'{gs.fin(round(q["fall"] * 8) / 8)} per ft'
+        s = {'S': f'GUTTER, falls {f}', 'BD': f, 'S2': f'GUTTER, falls {f} to the DOWNSPOUT'}[q['id']]
+        up = n[1] > 0
+        M = ((q['a'][0] + q['b'][0]) / 2 + n[0] * 8.5, (q['a'][1] + q['b'][1]) / 2 + n[1] * 8.5)
+        A, B, M = pl.P(q['a']), pl.P(q['b']), pl.P(M)
+        ang = math.degrees(math.atan2(B[1] - A[1], B[0] - A[0]))
+        ang += -180 if ang > 90 else 180 if ang <= -90 else 0
+        r = math.radians(ang)
+        k = 0 if up else 5.5
+        sh.text(M[0] - k * math.sin(r), M[1] + k * math.cos(r), s, size=6.5, anchor='middle', fill=C_GUT, rot=ang)
+    (ox, oy), u, n = g['ds']['path'][0][0], g['ds']['u'], g['ds']['n']
+    sh.poly([pl.P((ox + u[0] * i + n[0] * j, oy + u[1] * i + n[1] * j))
+             for i, j in ((-2, -1.5), (2, -1.5), (2, 1.5), (-2, 1.5))], fill='#000', stroke='none')
+
+
 def draw(m: Model, body_only=False):
     """The 11x17 roof plan SVG; body_only: just the plan's drawing elements
     (no title, north arrow, scale bar or side panel), for the ANSI C sheet."""
@@ -150,6 +181,7 @@ def draw(m: Model, body_only=False):
     for x, y0, y1 in seam_lines(ring):
         sh.line([pl.P((x, y0)), pl.P((x, y1))], stroke=C_METAL, sw=0.45)
 
+    draw_gutter(sh, pl, m)
     # walls below (EIFS face), dashed
     sh.poly([pl.P(p) for p in offset_outline(m, -ENV)], stroke=C_WALL_BELOW,
             sw=0.7, extra='stroke-dasharray="5 3"')

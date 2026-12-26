@@ -368,6 +368,47 @@ def roof_outline(m: Model):
     return out
 
 
+def gutter(m: Model):
+    """The gutter on the S2, BD and S roof edges (design.GUTTER) and its downspout:
+    pts, outer (plan, R4 R5 R6 R1), lip (heights AFF), legs (id, a, b, ao, bo, za,
+    zb, L, fall in. per ft), ds (corners' plan centre, u along S2, n outward,
+    path [(plan, z)] from the outlet to grade), pipe (plan) and its length."""
+    d, q = design, design.GUTTER
+    seg = {s['id']: s['pts'] for s in roof_segments(m)}
+    pts = [seg['S2'][0], seg['S2'][-1], seg['BD'][-1], seg['S'][-1]]
+    drop = math.dist(pts[2], pts[3]) / 12 * q['fall']
+    deck = lambda p: m.tie_top(p) + d.ROOF_T
+    lip = [deck(p) - q['lip'] - x for p, x in zip(pts, (0.0, drop, drop, 0.0))]
+    outer = offset_pline(pts, q['w'])
+    legs = []
+    for i, k in enumerate(('S2', 'BD', 'S')):
+        L = math.dist(pts[i], pts[i + 1])
+        legs.append(dict(id=k, a=pts[i], b=pts[i + 1], ao=outer[i], bo=outer[i + 1], za=lip[i], zb=lip[i + 1],
+                         L=L, fall=abs(lip[i] - lip[i + 1]) / L * 12))
+    # the downspout, on S2's side of the poured corner, its middle 6" from the EIFS corner
+    env = d.INSUL_T + d.EIFS_T
+    u, n = m.geo['S2']['u'], [-c for c in m.geo['S2']['n']]
+    c = add(m.pt('S2C', m.face_s('S2C', -env)[1], -env), u, -6.0)
+    w = add(c, n, q['gap'] + q['ds'][0] / 2)
+    o = add(c, n, d.ROOF_OVERHANG + q['w'] / 2)
+    t = math.dist(add(o, n, -q['w'] / 2), pts[1]) / legs[0]['L']
+    z0 = lip[1] + (lip[0] - lip[1]) * t - q['h']                       # gutter bottom at the outlet
+    z1 = m.tie_top(add(o, n, -q['w'] / 2)) - 2.0                       # clear of the fascia, then back
+    path = [(o, z0), (o, z1), (w, z1 - math.dist(o, w) * 0.6), (w, -d.FF_GRADE)]
+    s0 = -env - q['pipe_off']
+    far = add(m.pt('S2', m.face_s('S2', -env)[0], s0), u, -q['pipe_past'])
+    pipe = [w, add(c, n, q['pipe_off']), far]
+    return dict(pts=pts, outer=outer, lip=lip, drop=drop, legs=legs, ds=dict(u=u, n=n, path=path), pipe=pipe,
+                length=sum(g['L'] for g in legs), pipe_len=sum(math.dist(a, b) for a, b in zip(pipe, pipe[1:])))
+
+
+def gutter_profile():
+    """K-style section: (out from its back, up from its lip), back to front."""
+    w, h = design.GUTTER['w'], design.GUTTER['h']
+    return [(0, 0), (0, -h), (0.62 * w, -h), (0.66 * w, -0.62 * h), (0.8 * w, -0.42 * h), (w, -0.24 * h), (w, 0),
+            (w - 0.6, 0)]
+
+
 def _cip_corner(m, e):
     """Ids of the CIP Lines on both sides of Corner e, or () if not both CIP."""
     i = m.chain.index(e)

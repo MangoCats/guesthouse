@@ -173,7 +173,7 @@ def _keys(m):
         'ceiling (S-201)',
         'Rafter to tie beam: treated plate, steel ties, S-502 (EOR)',
         f'Cast-in-place tie beam, {fmt_in(d.TIE_MIN)} minimum; bars S-301, S-302 (EOR)',
-        f'8" block ({fmt_in(m.t)} actual); reinforced cells grouted: S-301, S-302 (EOR)',
+        f'8" block ({fmt_in(m.t)} actual); grouted cells: S-301, S-302 (EOR)',
         f'EIFS: {fmt_in(d.INSUL_T)} EPS foam, {fmt_in(d.EIFS_T)} for glue and coats',
         'Limewash straight on the bare block, no skim coat (A-101)',
         f'Starter track with weeps; EIFS stops {FOAM_STOP:g}" above grade',
@@ -181,7 +181,8 @@ def _keys(m):
         f'{gs.SLAB_T:g}" slab, polished, one pour with the edge',
         f'Thickened edge {d.EDGE_W:g}" x {d.EDGE_D:g}", dowels at the grouted cells; steel S-501 (EOR)',
         '10 mil vapor retarder on compacted clean sand',
-        'Eave: metal fascia over the 2x10, painted soffit: A-103']
+        'Eave: metal fascia over the 2x10, painted soffit: A-103',
+        'Gutter on the S, BD and S2 edges, A-203']
 
 
 def _eifs_spec():
@@ -235,6 +236,9 @@ def write_wall_section(m: Model, doc, sheet_of):
     Pb, zb, rt, xeb = _cut(det, m, b, Xb, b['y'] - ROOM)
     Ps, zs, _rt, xes = _cut(det, m, s, Xs, s['y'] + ROOM)
     _strip(det, m, b, 6.0, 48.0)
+    q = gen_cmu2.gutter(m)['legs'][-1]                     # the S edge's gutter at this cut
+    zg = q['za'] + (q['zb'] - q['za']) * (s['x'] - q['a'][0]) / (q['b'][0] - q['a'][0])
+    det.line([(xes + a, zg + c) for a, c in gen_cmu2.gutter_profile()], sw=1.4)
     # keys: number bubbles, the list at the upper right
     k = [((Xb(b['y'] - 30), zb(b['y'] - 30) + rt - 0.7), (Xb(b['y'] - 30), zb(b['y'] - 30) + rt + 8)),
          ((Xb(b['y'] - 20), zb(b['y'] - 20) + 5), (Xb(b['y'] - 24), zb(b['y'] - 24) - 9)),
@@ -252,7 +256,7 @@ def write_wall_section(m: Model, doc, sheet_of):
     # the low wall repeats the numbers that differ or help there
     ks = [(3, Ps(m.t - 1.5, s['cmu'] + 5), Ps(17, s['cmu'] - 5)), (4, Ps(m.t - 2.5, 52), Ps(17, 52)),
           (5, Ps(-1.2, 52), Ps(-10, 52)), (10, Ps(12, -13), Ps(24, -13)),
-          (12, (xes, zs(s['eave']) + 5), (xes + 5.5, zs(s['eave']) + 5))]
+          (13, (xes + d.GUTTER['w'], zg - 0.6), (xes + 6, zs(s['eave']) + rt + 4.5))]
     for i, p, q in [(i, *pq) for i, pq in enumerate(k)] + ks:
         det.line([p, q], stroke='#333', sw=0.6)
         r = 2.0

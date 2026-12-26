@@ -41,6 +41,7 @@ BLUE = (0, 0, 0.6)              # proposed work
 RED = (0.75, 0, 0)
 GREEN = (0, 0.45, 0)
 INDIGO = (0.25, 0.32, 0.71)      # data (E-103)
+TEAL = (0, 0.42, 0.5)            # roof water (A-203)
 
 
 def _unit(a, b):
@@ -525,6 +526,15 @@ def write_site_plan(m, doc, sheet_of):
     _overall_dims(pen, v2, m, P, fx['ring'])
     # utilities, ODUs
     _utilities(pen, v2, m, P)
+    # roof water: downspout, drain pipe, outlet
+    gut = gen_cmu2.gutter(m)
+    pipe = [v2(P(q)) for q in gut['pipe']]
+    page.draw_polyline(pipe, color=TEAL, width=1.3, dashes='[7 2 2 2] 0')
+    page.draw_rect(fitz.Rect(pipe[0][0] - 2 * U, pipe[0][1] - 2 * U, pipe[0][0] + 2 * U, pipe[0][1] + 2 * U),
+                   color=TEAL, fill=TEAL, width=0.5)
+    page.draw_circle(pipe[-1], 3 * U, color=TEAL, fill=(1, 1, 1), width=1.1)
+    to_s = _dist_line(P(gut['pipe'][-1]), LINE_TOP, LINE_BOT) / SURVEY_PT_FT
+    pen.text((pipe[-1][0], pipe[-1][1] - 5 * U), 'RW', 8, 'tbb', color=TEAL, align='center')
     _zone_dims(pen, v2, m, P, sf)
     # N arrow (true north, survey) for view 2, clear of the septic corner
     _survey_north(page, pen, (v2.rect.x1 - 34 * U, (v2.rect.y0 + v2.rect.y1) / 2 + 40 * U))
@@ -583,11 +593,19 @@ def write_site_plan(m, doc, sheet_of):
             (BLUE, 0.6, None, 'ODU-1..3 mini-split outdoor units on pads (M-102)'),
             (BLUE, 1.0, '[5 2] 0', 'OSTDS zone (hatched): septic tank + drainfield by others'),
             (BLUE, 1.0, '[6 2] 0', 'building sewer from cleanout CO-1 (o) to the zone'),
+            (TEAL, 1.3, '[7 2 2 2] 0', 'RW: roof water, 4" solid pipe from the downspout to its outlet (o)'),
             (RED, 0.8, '[4 3] 0', 'limit of the enlarged view'))):
         y = ly + (i + 1) * 14 * U
         page.draw_line((lx, y - 3 * U), (lx + 30 * U, y - 3 * U), color=col,
                        width=w, dashes=dash)
         pen.text((lx + 38 * U, y), lab, 8)
+    rest = tb.notes_block(pen, fitz.Rect(lx + 14 * U, y + 14 * U, dr.x1 - g, avail.y0 + 4 * U), [('ROOF WATER', [
+        'The gutter on the S, BD and S2 roof edges takes the whole roof to one downspout at the BD / S2 corner (A-203).',
+        f'From there {d.GUTTER["pipe"]:g}" solid pipe, 1/8" per ft at least, E along S2, over or under the W and D lines, to a '
+        f'pop-up outlet {abs(to_s):.0f}\' from the S line. Nothing drains toward the drainfield (62-6.006(5)), onto the neighbor, or '
+        'within 1\' of the wall (FBC-R R318.5).',
+        'The outlet is a first guess: set it when the survey gives spot levels. It must run downhill all the way.'])])
+    assert not rest, rest
     src.close()
     return sh
 

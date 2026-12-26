@@ -658,6 +658,37 @@ def roof(sc):
         seams.join(prism([(x - w, y0), (x + w, y0), (x + w, y1), (x - w, y1)],
                          top(z + 0.05), top(z + design.ROOF_SEAM)))
     sc.add('Standing seams', R, 'metal', seams, spacing_in=gen_roof.SEAM_OC)
+    gutters(sc)
+
+
+def gutters(sc):
+    """The gutter (three legs, two end caps) and its downspout (gen_cmu2.gutter)."""
+    g, q, t = gen_cmu2.gutter(sc.m), design.GUTTER, 0.1
+    rows = [gen_cmu2.offset_pline(g['pts'], x) for x in (2 * t, 3 * t, q['w'] - t, q['w'])]
+    me = Mesh()
+    for i, leg in enumerate(g['legs']):
+        a, b, L = leg['a'], leg['b'], leg['L']
+        u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+        lip = lambda p: leg['za'] + (leg['zb'] - leg['za']) * ((p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1]) / L
+        at = lambda dz: lambda p: lip(p) + dz
+        for r0, r1, lo, hi in ((0, 1, -q['h'], 0), (2, 3, -q['h'], 0), (1, 2, -q['h'], t - q['h'])):
+            me.join(prism([rows[r0][i], rows[r0][i + 1], rows[r1][i + 1], rows[r1][i]], at(lo), at(hi)))
+        for k, s in ((i, 1), (i + 1, -1)):
+            if k in (0, 3):                                 # an end cap
+                p0, p1 = rows[1][k], rows[2][k]
+                me.join(prism([p0, p1, add(p1, u, s * t), add(p0, u, s * t)], at(t - q['h']), at(0)))
+    sc.add('Gutter', R, 'metal', me, fall_in_per_ft=q['fall'])
+    ds, (d_, w) = g['ds'], q['ds']
+    u, n, me = ds['u'], ds['n'], Mesh()
+    box = lambda p, i0=-d_ / 2, i1=d_ / 2: [add(add(p, u, s * w / 2), n, i) for s, i in (
+        (-1, i0), (1, i0), (1, i1), (-1, i1))]
+    (o, z0), (_o, z1), (c, z2), (_c, z3) = ds['path']
+    me.join(prism(box(o), z1, z0))
+    run = math.dist(o, c)
+    mid = lambda p: z2 + (z1 - z2) * ((p[0] - c[0]) * n[0] + (p[1] - c[1]) * n[1]) / run
+    me.join(prism(box(c, d_ / 2, run - d_ / 2), lambda p: mid(p) - d_ / 2, lambda p: mid(p) + d_ / 2))
+    me.join(prism(box(c), z3, z2 + d_ / 2))
+    sc.add('Downspout', R, 'metal', me)
 
 
 # --------------------------------------------------------------------------

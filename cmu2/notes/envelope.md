@@ -305,3 +305,25 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
   - Not found (quick search, 2026-12-26): a maker that rates raw fiber cement for outdoor use unpainted in a humid climate, or mold
     test results for one.
 - **Open:** the board and its fastening by name, with a Florida approval at the EOR's pressures.
+
+## Gutter on the low roof edges (CMU2-18)
+*From: owner, 2026-12-26: "Add the gutter to the plans, along the S, BD, and S2 roof edges, all draining toward the BD-S2 corner with
+'aggressive' slope (would that be 3/8:12?)"*
+**Applied** (`design.GUTTER`, `gen_cmu2.gutter`; details, heights and spec on A-203).
+- **Slope:** usual is [1/4" in 10 ft, 1/2" where it rains hard](https://angi.com/articles/how-much-slope-does-gutter-need.htm).
+  - 1/8:12 (1/8" per ft) is 1-1/4" in 10 ft: 5 times the usual, and it still fits on the fascia. **Drawn.**
+  - 3/8:12 is 3-3/4" in 10 ft. Over the 21'-1" S edge that is 7-7/8": the low end would hang 2-15/16" below the fascia, and
+    the roof water would have to drop 8" into it.
+- **Only the S edge is level.** The roof falls to plan S, so the BD and S2 edges already slope to that corner, its lowest point.
+  Their gutters fall 1-1/4" and 1-1/8" per ft. S2's leaves its edge by the same 2-5/8" as S's, so all the lips meet at R5.
+- **Size:** 1,143.6 SF at 5" an hour is 59 gallons a minute. A 6" half-round gutter at 1/8" per ft is rated 110, a 2 x 4 leader 92
+  ([IPC 2024, Tables 1106.6 and 1106.3](https://up.codes/viewer/utah/ipc-2024/chapter/11/storm-drainage)). 5" an hour is the rate used
+  in Miami-Dade; Jacksonville's was not found. At 7-3/4" the 2 x 4 figure would be used up; ours is 3 x 4.
+- **R5:** S2's water arrives fast, so splash guards on both sides of the corner.
+- **Material:** aluminum: no copper on or below bare Galvalume (CMU2-16).
+- **Where it goes:** 4" solid pipe E along S2 to a pop-up outlet about 10' from the S line and over 40' from the drainfield zone. A guess
+  until the survey gives spot levels: it may not drain onto the drainfield (62-6.006(5)) or the neighbor.
+- **Setback (owner, 2026-12-26):** the gutter stands 6" past the 1'-0" eave. S2's outside face is 11'-6" from the S line, so the
+  gutter's edge is 10'-0" from it, which meets the 10' setback with nothing to spare. A later revision will probably move the
+  house to 12'-0" or more, which leaves 6" or more.
+- **Open:** outlet, hangers for wind (EOR), the rain rate, leaf guards.

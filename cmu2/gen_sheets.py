@@ -435,7 +435,7 @@ SHEETS = [                                            # (no, title) in set order
     ('A-104', 'Door plan: opening widths and positions, barn door track'),
     ('A-201', 'Elevations: all four (key sheet)'),
     ('A-202', 'North elevation; kitchen window W1 and its counter'),
-    ('A-203', 'South elevation'),
+    ('A-203', 'South elevation; gutter and downspout'),
     ('A-204', 'East elevation'),
     ('A-205', 'West elevation'),
     ('A-301', 'Wall section: slab, block wall, tie beam, roof edge'),

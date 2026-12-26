@@ -129,6 +129,11 @@ plywood and a 5/8" gypsum ceiling, instead of insulated roof panels.
 **2026-12-26, owner:** Galvalume fascia over the whole face of the 2x10 at the roof edge; fiber cement soffit, primed and
 painted to match the EIFS ("Marinia"), or left bare if its maker rates it in writing for no paint and mold; all by the contractor (A-103). Why: notes/envelope.md.
 
+### Gutter on the low roof edges (CMU2-18)
+**2026-12-26, owner:** a gutter along S, BD and S2, all draining to the BD / S2 corner, with an "aggressive" slope: 1/8" per ft on
+the level S edge (A-203); BD and S2 follow their sloping edges. One downspout there, then a pipe E, away from the drainfield (C-101).
+The numbers: notes/envelope.md.
+
 ### Inside plywood and wood finish: by the owner (CMU2-8)
 **2026-12-25, owner:** the owner supplies and puts up the 1/2" plywood on the inside stud walls and does the
 finish on all inside wood. The contractor keeps the shower walls, the water heater panel, the coves and soffits, the

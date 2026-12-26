@@ -1627,7 +1627,7 @@ def test_partition_wedge_filled():
 def test_sw_notch_view_clipped():
     """Southwest elevation at the notch: viewer square to BD (outward
     normal), drawing clipped at the NE / NT EIFS corner and running on
-    past S2 to the roof's E / S2 eave corner; clip_x keeps nothing outside
+    past S2 to the end of its gutter, at the roof's E / S2 eave corner; clip_x keeps nothing outside
     its band."""
     import re
     import gen_elev as ge
@@ -1636,8 +1636,8 @@ def test_sw_notch_view_clipped():
     n = m.geo['BD']['n']
     assert v.d == (-n[0], -n[1])
     assert abs(v.h(m.pt('NT', 2.0, -ge.ENV)) - v.x0) < 1e-9
-    from gen_cmu2 import roof_outline
-    assert abs(v.x0 + v.width - max(v.h(p) for p in roof_outline(m))) < 1e-9
+    from gen_cmu2 import gutter, roof_outline
+    assert abs(v.x0 + v.width - max(v.h(p) for p in roof_outline(m) + gutter(m)['outer'])) < 1e-9
     assert any('S2 16' in e for e in body.el)
     clipped = ge.clip_x(['<polygon points="-5,0 5,0 5,5 -5,5" fill="#f00"/>',
                          '<polyline points="-5,1 15,1" stroke="#000"/>',
@@ -1803,7 +1803,7 @@ def test_a103_corners_table(tmp_path):
 def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     """ANSI C set: plan and elevation scale bars carry no ratio label in the
     drawing area (the title strip's SCALE block gives it; detail sheets
-    S-101 / A-104 / A-202 / A-301 / A-501 / A-401 / A-402 / A-601 / M-103 / E-102 / X-3, with several scales, caption
+    S-101 / A-104 / A-202 / A-203 / A-301 / A-501 / A-401 / A-402 / A-601 / M-103 / E-102 / X-3, with several scales, caption
     each);
     A-103 marks C_SE, the corner table's origin."""
     import re
@@ -1815,8 +1815,8 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     doc = fitz.open(str(p))
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
-        if nos[i] in ('S-101', 'A-104', 'A-202', 'A-301', 'A-501', 'A-401', 'A-402', 'A-601', 'P-103', 'M-103',
-                      'E-102', 'X-3'):
+        if nos[i] in ('S-101', 'A-104', 'A-202', 'A-203', 'A-301', 'A-501', 'A-401', 'A-402', 'A-601', 'P-103',
+                      'M-103', 'E-102', 'X-3'):
             continue
         for b in pg.get_text('blocks'):
             if b[2] <= tb.DRAW.x1 + 1:
@@ -4454,3 +4454,43 @@ def test_cmu2_6_no_cement_stucco_left():
             for i, line in enumerate(fh, 1):
                 if re.search('stucco', re.sub(r'synthetic stucco|in place of 1/2" cement|^# stucco on lath', '', line, flags=re.I), re.I):
                     raise AssertionError((os.path.basename(fn), i, line.strip()))
+
+
+def test_cmu2_18_gutter():
+    """CMU2-18 (owner, Dec 26): a gutter on the S, BD and S2 roof edges, all falling to the BD / S2 corner; it stays on the
+    fascia; one downspout there; its pipe leads away from the drainfield."""
+    import blend_model
+    import gen_cmu2
+    import gen_roof
+    import gen_site
+    m = Model(design)
+    g, q = gen_cmu2.gutter(m), design.GUTTER
+    corner = {r: p for r, p, _d in gen_roof.corners(m)}
+    assert [math.dist(p, corner[k]) < 1e-6 for p, k in zip(g['pts'], ('R4', 'R5', 'R6', 'R1'))] == [True] * 4
+    assert g['lip'][1] == min(g['lip']) and m.tie_top(g['pts'][1]) == min(m.tie_top(p) for p in corner.values())
+    s2, bd, s = g['legs']
+    assert (s2['id'], bd['id'], s['id']) == ('S2', 'BD', 'S')
+    assert s['fall'] == pytest.approx(1 / 8) and s['zb'] > s['za'] and s2['fall'] > 1 and bd['fall'] > 1
+    for p, z in zip(g['pts'], g['lip']):                       # on the fascia: under the deck, over the fascia's bottom
+        assert m.tie_top(p) + 2 < z - q['h'] and z < m.tie_top(p) + design.ROOF_T
+    # 3/8" per ft, asked about, would hang below the fascia
+    assert g['lip'][3] - s['L'] / 12 * 3 / 8 - q['h'] < m.tie_top(g['pts'][2])
+    (o, z0), *_mid, (w, zg) = g['ds']['path']
+    assert zg == -design.FF_GRADE and z0 > g['lip'][1] - q['h']
+    # the outlet: 5' or more inside the S line, farther from the drainfield zone than the downspout is
+    fx = gen_site.placement_facts(m)
+    P, pt = fx['P'], gen_site.SURVEY_PT_FT
+    zone = [P((c[0] * 12, c[1] * 12)) for c in gen_site.zone_facts(m, P)['zone']]
+    far = [min(math.dist(P(e), c) for c in zone) / pt for e in (g['pipe'][0], g['pipe'][-1])]
+    assert far[1] > far[0] > 10
+    assert abs(gen_site._dist_line(P(g['pipe'][-1]), gen_site.LINE_TOP, gen_site.LINE_BOT)) / pt > 5
+    a203, a103, a301, c101 = (_set_text(k) for k in ('A-203', 'A-103', 'A-301', 'C-101'))
+    for t in ('GUTTER AT THE S EDGE', 'DOWNSPOUT AT R5', 'GUTTER HEIGHTS', '1/8" per ft', 'No copper', 'Splash guards'):
+        assert t in a203, t
+    assert 'GUTTER, falls 1/8" per ft' in a103 and '14: Gutter on the S, BD and S2 edges, A-203' in a301
+    assert 'ROOF WATER' in c101 and 'Nothing drains toward the drainfield' in c101
+    sc = blend_model.build(m)
+    for n in ('Gutter', 'Downspout'):
+        assert sc.named(n), n
+    led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
+    assert '| Added |' in next(ln for ln in led.splitlines() if ln.startswith('| CMU2-18 ')) and ', CMU2-18)' in log

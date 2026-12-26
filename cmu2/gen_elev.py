@@ -30,7 +30,7 @@ sys.path.insert(0, HERE)
 
 import design                                    # noqa: E402
 from cmu2_model import MOD, Arc, Line, Model, fmt_fi   # noqa: E402
-from gen_cmu2 import (LETTER_H, LETTER_MARGIN, LETTER_W, arc_pts, entry_beam, notch_beam,   # noqa: E402
+from gen_cmu2 import (LETTER_H, LETTER_MARGIN, LETTER_W, arc_pts, entry_beam, gutter, notch_beam,   # noqa: E402
                      offset_outline, roof_outline, svg_bbox, wrap)
 
 OUT = os.path.join(HERE, 'out')
@@ -43,6 +43,7 @@ C_TIE = '#d9c08a'
 C_CIP = '#e8cf8f'
 C_ROOF = '#cfcfcf'
 C_METAL = '#8f9ba6'
+C_GUTTER = '#fbfbfb'
 C_LINTEL = '#1f5fa8'
 C_BAD = '#d01818'
 C_HIGH = '#1b1a6b'
@@ -264,11 +265,24 @@ def draw_view(sh: Sheet, v: View, title: bool = True):
         q = notch_beam(m)
         a, b = (q['end'](-ENV, -ENV), -ENV), (q['x0'] + ENV, -ENV)
         items.append((v.depth(lerp(a, b, 0.5)), 'beam', (a, b, q['z'], 'NOTCH BEAM (CIP)')))
+    rims = [(v.depth(c), 'gutter', q) for c, n, q in gutter_faces(m)
+            if n[0] * v.d[0] + n[1] * v.d[1] > 1e-6]
+    items += rims
+    ds = gutter(m)['ds']
+    if v.name != 'NORTH':                        # the downspout: in front of S2 where S2 is seen
+        z_ = v.depth(ds['path'][-1][0])
+        if ds['n'][0] * v.d[0] + ds['n'][1] * v.d[1] > 1e-6:
+            z_ = min([z_] + [i[0] for i in items if i[1] == 'wall' and i[2].get('lid') in ('S2', 'S2C')]) - 0.01
+        items.append((z_, 'downspout', None))
     i0 = len(sh.el)
     owner = []                    # painter item index of each element from i0
     for k_, (_, kind, obj) in enumerate(sorted(items + edges, key=lambda e: -e[0])):
         if kind == 'wall':
             draw_facet(sh, v, obj)
+        elif kind == 'gutter':
+            sh.poly([v.P(*q) for q in obj], fill=C_GUTTER, stroke='#333', sw=0.6)
+        elif kind == 'downspout':
+            draw_downspout(sh, v)
         elif kind == 'beam':
             a, b, z, name_ = obj
             sh.poly([v.P(a, z), v.P(b, z), v.P(b, m.tie_top(b)), v.P(a, m.tie_top(a))],
@@ -292,6 +306,8 @@ def draw_view(sh: Sheet, v: View, title: bool = True):
                 stroke='#333', sw=0.6)
         for _, _, quads in edges:
             draw_edge(sh, quads)
+        for _, _, q in sorted(rims, key=lambda e: -e[0]):
+            sh.poly([v.P(*p) for p in q], fill=C_GUTTER, stroke='#333', sw=0.6)
     # wall text on top, so a nearer fascia or pour cannot clip a label; a
     # label whose anchor a nearer face covers stays hidden (dropped)
     seg = sh.el[i0:]
@@ -373,6 +389,35 @@ def level_dim(sh: Sheet, v, p, z, label):
     tx = outer if outer + 2 < PAGE_W else x - 4      # inside near the page edge
     sh.text(tx, (y0 + py) / 2, label, size=7, anchor='middle', fill=C_DIM,
             weight='bold', rot=-90)
+
+
+def gutter_faces(m: Model):
+    """The gutter's outside faces and end caps: (middle, outward normal, [(plan, z)...])."""
+    g, h = gutter(m), design.GUTTER['h']
+    out = []
+    for q in g['legs']:
+        u = (q['b'][0] - q['a'][0], q['b'][1] - q['a'][1])
+        n = (-u[1] / q['L'], u[0] / q['L'])
+        out.append((lerp(q['ao'], q['bo'], 0.5), n,
+                    [(q['ao'], q['za'] - h), (q['bo'], q['zb'] - h), (q['bo'], q['zb']), (q['ao'], q['za'])]))
+    for q, s, a, b, z in ((g['legs'][0], -1, 'a', 'ao', 'za'), (g['legs'][-1], 1, 'b', 'bo', 'zb')):
+        u = [s * (q['b'][i] - q['a'][i]) / q['L'] for i in (0, 1)]
+        out.append((lerp(q[a], q[b], 0.5), u, [(q[a], q[z] - h), (q[b], q[z] - h), (q[b], q[z]), (q[a], q[z])]))
+    return out
+
+
+def draw_downspout(sh: Sheet, v):
+    """The downspout in view v, as wide as its box looks from there."""
+    ds, (t, w) = gutter(v.m)['ds'], design.GUTTER['ds']
+    dot = lambda q: abs(q[0] * v.r[0] + q[1] * v.r[1])
+    hw = (dot(ds['u']) * w + dot(ds['n']) * t) / 2 * v.k
+    p = [v.P(*q) for q in ds['path']]
+    for a, b in zip(p, p[1:]):
+        if abs(a[0] - b[0]) < 0.01:
+            sh.poly([(a[0] - hw, a[1]), (a[0] + hw, a[1]), (b[0] + hw, b[1]), (b[0] - hw, b[1])], fill=C_GUTTER, sw=0.6)
+        else:                                    # the piece back to the wall
+            e = t / 2 * v.k * 1.2
+            sh.poly([(a[0], a[1] - e), (a[0], a[1] + e), (b[0], b[1] + e), (b[0], b[1] - e)], fill=C_GUTTER, sw=0.6)
 
 
 def draw_edge(sh: Sheet, quads):
@@ -1083,11 +1128,119 @@ ANSIC_NO = {'ALL': 'A-201', 'NORTH': 'A-202', 'SOUTH': 'A-203', 'EAST': 'A-204',
             'WEST': 'A-205'}
 
 
+def gutter_det(m):
+    """A-203 detail 1: the S edge and its gutter, looking east: high end solid, low end dashed."""
+    import gen_sheets as gs
+    from gen_cmu2 import gutter_profile
+    d, g, q = design, gutter(m), design.GUTTER
+    det = gs.Det(6)
+    det.tick = 0.4
+    sl, deck, t = d.ROOF_SLOPE, 0.0, d.ROOF_LAYERS[2][1]     # z = 0: the deck's top at the roof edge
+    z = lambda x: deck - x * sl                              # x to the right, out
+    X = -11.0
+    slab = lambda x0, x1, lo, hi, **kw: det.poly(
+        [(x0, z(x0) + lo), (x1, z(x1) + lo), (x1, z(x1) + hi), (x0, z(x0) + hi)], **kw)
+    bot = -d.ROOF_T + d.RAFTER_SEAT                          # rafter's underside
+    slab(X, -1.5, bot, -t, fill='#f3e2c0', sw=0.7)
+    slab(-1.5, 0, bot, -t, fill='#c59a5f', sw=0.9)
+    slab(X, 0, -t, 0, fill='#d9b27a', sw=0.7)
+    slab(X, 0, bot - d.SOFFIT_T, bot, fill='#d0d0d0', sw=0.7)
+    slab(X, 0.4, 0.05, 0.3, fill='#5a7085', sw=0.7)          # roof metal
+    det.line([(0.12, -t), (0.12, bot - 0.3), (-0.5, bot - 0.2)], stroke='#5a7085', sw=2.2)          # fascia
+    det.line([(-1.6, 0.35), (0.3, 0.02), (0.75, -1.3)], stroke='#7d3cb5', sw=2.0)                     # drip edge
+    pr = gutter_profile()
+    lo = -q['lip'] - g['drop']
+    det.line([(0.2 + a, lo + c) for a, c in pr], stroke='#1f5f8f', sw=1.4, extra='stroke-dasharray="7 4"')
+    det.line([(0.2 + a, -q['lip'] + c) for a, c in pr], stroke='#1f5f8f', sw=2.6)
+    det.line([(-1.4, -1.1), (0.2, -1.1), (q['w'] - 0.3, -1.1)], sw=1.4)                                # hanger
+    b = -d.ROOF_T
+    det.leader((q['w'], -2.0), (9.4, 0.2), 'high end, R1 (solid)', col='#1f5f8f')
+    det.leader((q['w'] + 0.2, lo - 0.6), (9.4, -5.6), 'low end, R6 (dashed)', col='#1f5f8f')
+    det.leader((2.8, -1.1), (3.6, 1.6), 'hidden hanger, screw into the 2x10')
+    det.leader((0.55, -0.7), (1.6, 3.6), 'drip edge laps into the gutter', col='#7d3cb5')
+    det.leader((-0.8, -6.5), (-9.0, -14.0), '2x10 roof edge, metal fascia over it')
+    det.dim((q['w'] + 0.2, -q['lip']), (q['w'] + 0.2, lo), (1.4, 0), '')
+    det.text((q['w'] + 2.2, (lo - q['lip']) / 2 - 0.35), gs.fin(round(g['drop'] * 8) / 8), 8, weight='bold', fill='#0b5d3b')
+    det.dim((1.6, lo - q['h']), (1.6, b), (0.01, 0), '')
+    det.text((2.2, (lo - q['h'] + b) / 2 - 0.35), f'{gs.fin(lo - q["h"] - b)} left above the soffit', 8,
+             weight='bold', fill='#0b5d3b')
+    return det
+
+
+def downspout_det(m):
+    """A-203 detail 2: the downspout at R5, across the S2 wall, house at the right."""
+    import gen_sheets as gs
+    from gen_cmu2 import gutter_profile
+    d, q, ds = design, design.GUTTER, gutter(m)['ds']
+    (o, z0), (_o, z1), (w, z2), (_w, zg) = ds['path']
+    det, t = gs.Det(24), q['ds'][0]
+    xw = -(q['gap'] + t / 2)                                 # x = 0: EIFS face; out is minus
+    xo, xe = -math.dist(o, w) + xw, -d.ROOF_OVERHANG
+    up = m.tie_top(add2(o, ds['n'], -q['w'] / 2))            # U/S roof at the edge
+    env, k = ENV, 0.5 * d.ROOF_SLOPE * 0                     # drawn level: the fall along this cut is small
+    det.rect(-34, d.FF_GRADE * -1 - 16, 14, -d.FF_GRADE, fill='#eee4cc', stroke='none')
+    det.rect(env, -d.FF_GRADE - 10, env + 9, 0, fill='#d6d6d6', sw=0.8)
+    det.rect(env, 0, env + d.WALL_T, up + 1.5, fill='#e6cf93', sw=0.8)
+    det.rect(d.EIFS_T, -2, env, up + 1.5, fill='#f6cbd5', sw=0.5)
+    det.rect(0, -2, d.EIFS_T, up + 1.5, fill='#8a8a8a', sw=0.5)
+    det.poly([(xe, up), (14, up + 3.0), (14, up + 3.0 + d.ROOF_T), (xe, up + d.ROOF_T)], fill='#ececec', sw=0.8)
+    det.line([(-34, -d.FF_GRADE), (env, -d.FF_GRADE)], sw=1.8)
+    det.line([(xe - a, z0 + q['h'] + c) for a, c in gutter_profile()], stroke='#1f5f8f', sw=2.2)
+    kw = dict(fill='#dbe9f5', stroke='#1f5f8f', sw=1.2)
+    det.rect(xo - t / 2, z1, xo + t / 2, z0, **kw)
+    det.poly([(xo - t / 2, z1 + 1.5), (xo + t / 2, z1 + 1.5), (xw + t / 2, z2 + 1.5), (xw - t / 2, z2 - 1.5)], **kw)
+    det.rect(xw - t / 2, zg + 6, xw + t / 2, z2 + 0.5, **kw)
+    det.rect(xw - 2.6, zg, xw + 2.6, zg + 6, fill='#fff', stroke='#1f5f8f', sw=1.2)          # cleanout
+    det.line([(xw, zg), (xw, zg - 8), (-30, zg - 8.7)], stroke='#1f5f8f', sw=5.0)
+    for z in (70.0, 38.0, 10.0):
+        det.line([(xw - t / 2 - 0.4, z), (env + 3, z)], sw=1.6)
+        det.rect(xw + t / 2, z - 1, 0, z + 1, fill='#555', stroke='none')
+    det.leader((xw - t / 2, 54), (-12, 54), '3 x 4 downspout', anchor='end')
+    det.leader((xw - t / 2, 38), (-12, 33), 'strap, standoff,', anchor='end')
+    det.text((-13, 28.2), 'anchor in the', 8, anchor='end', fill='#333')
+    det.text((-13, 24.4), 'poured corner', 8, anchor='end', fill='#333')
+    det.leader((xw - 2.6, zg + 3), (-12, 8), 'cleanout', anchor='end')
+    det.text((-33, zg - 14.5), f'{q["pipe"]:g}" solid pipe, C-101', 8, fill='#1f5f8f')
+    return det
+
+
+def add2(p, n, k):
+    return (p[0] + n[0] * k, p[1] + n[1] * k)
+
+
+def gutter_rows(m):
+    """Heights from FF at the gutter's four corners."""
+    g = gutter(m)
+    return [(k, fmt_fi(m.tie_top(p) + design.ROOF_T), fmt_fi(z), fmt_fi(z - design.GUTTER['h']))
+            for k, p, z in sorted(zip(('R4', 'R5', 'R6', 'R1'), g['pts'], g['lip']), key=lambda r: ('R1', 'R6', 'R5', 'R4').index(r[0]))]
+
+
+def gutter_spec(m):
+    """The gutter's spec on A-203 (CMU2-18)."""
+    import gen_sheets as gs
+    from gen_roof import poly_area
+    q, g = design.GUTTER, gutter(m)
+    s2, bd, s = (gs.fin(round(x['fall'] * 8) / 8) for x in g['legs'])
+    gpm = poly_area(roof_outline(m)) / 144 * 5 / 96.23
+    return ('GUTTER AND DOWNSPOUT', [
+        f'{q["w"]:g}" K-style, {q["h"]:g}" deep, seamless aluminum, 0.032", its color close to the roof metal. No copper. '
+        f'Stainless screws only. Hidden hangers {q["hanger"]:g}" apart into the 2x10; EOR to check them for wind.',
+        f'S edge: level roof edge, gutter falls {s} per ft, {gs.fin(round(g["drop"] * 8) / 8)} in all, toward R6. BD: parallel to '
+        f'its own sloping edge, {bd} per ft. S2: {s2} per ft. All meet at R5, the BD / S2 corner, the lowest.',
+        'Drip edge laps into the gutter; where the gutter hangs lower, a metal apron carries on down behind it. Sealed '
+        'miters at R6 and R5. Splash guards on both sides of R5: the water from S2 arrives fast.',
+        f'Downspout {q["ds"][0]:g} x {q["ds"][1]:g} at R5, down the S2 side of the poured corner, clear of W3-MB. Seal every anchor '
+        'through the EIFS.',
+        f'Size: {gpm:.0f} gallons a minute off the whole roof at 5" of rain an hour. A 6" half-round gutter at 1/8" per ft is '
+        'rated 110, a 2 x 4 downspout 92 (IPC 1106). Contractor confirms the local rain rate.'])
+
+
 def elev_legend():
     """Legend lines, colours named (they print as greys in B&W)."""
     return [('LEGEND', ['- tan: CIP tie beam, entry and notch beams', '- light tan: CIP wall / jamb pour',
                         '- light grey: CMU (joints light grey lines)',
                         '- grey: roof edge', '- blue-grey: standing-seam metal',
+                        '- white, on the roof edge and the corner: gutter, downspout (A-203)',
                         '- dashed blue: precast lintel (red = cuts into the min. '
                         'tie beam)',
                         '- heavy dark blue: high window (head at the tie beam); '
@@ -1171,6 +1324,11 @@ def notch_section_body(m: Model, oy: float = 0.0, label: bool = True):
         body.poly([P(y_s, tz(y_s) + z0), P(y_int, tz(y_int) + z0),
                    P(y_int, tz(y_int) + z1), P(y_s, tz(y_s) + z1)],
                   fill=col, stroke='#000', sw=0.9)
+    # the S edge's gutter, cut
+    q = gutter(m)['legs'][-1]
+    zg = q['za'] + (q['zb'] - q['za']) * (xc - q['a'][0]) / (q['b'][0] - q['a'][0])
+    w, h = d.GUTTER['w'], d.GUTTER['h']
+    body.poly([P(y_s - w, zg - h), P(y_s, zg - h), P(y_s, zg), P(y_s - w, zg)], fill=C_GUTTER, stroke='#000', sw=0.7)
     # floor line, cut marks
     body.line([P(y_s - 6, 0), P(y_int + 6, 0)], stroke='#333', sw=0.8,
               extra='stroke-dasharray="6 3"')
@@ -1311,7 +1469,7 @@ def sw_notch_body(m: Model, oy: float = 0.0, label: bool = True):
     corner = m.pt('NT', m.face_s('NT', -ENV)[0], -ENV)   # NE / NT EIFS corner
     ring = roof_outline(m)
     south = min(ring, key=lambda p: p[1])           # S2 / BD eave corner
-    h0, h1 = v.h(corner), max(v.h(p) for p in ring)  # to the E / S2 eave corner
+    h0, h1 = v.h(corner), max(v.h(p) for p in ring + gutter(m)['outer'])  # to the E / S2 eave corner
     v.x0, v.width = h0, (h1 - h0) * v.k
     tmp = Sheet()
     draw_view(tmp, v, title=False)
@@ -1448,7 +1606,8 @@ def write_ansic(m: Model, doc, sheet_of=None):
         area = legend + [s for s in secs if s[0].startswith('WALLS')]
         sh = tb.new_sheet(doc, _fields(
             name, ANSIC_NO[name], sheet_of(i + 1), f'1:{ANSIC_SCALE} on ANSI C',
-            f'{name} ELEVATION', 'Exterior; window W1 and its counter' if name == 'NORTH' else 'CMU2 ADU, exterior'), notes=strip)
+            f'{name} ELEVATION', {'NORTH': 'Exterior; window W1 and its counter', 'SOUTH': 'Exterior; gutter and downspout'}.get(
+                name, 'CMU2 ADU, exterior')), notes=strip)
         page, pen, d = sh['page'], sh['pen'], sh['draw']
         g = 14 * U
         k = 72 / ANSIC_SCALE
@@ -1485,6 +1644,20 @@ def write_ansic(m: Model, doc, sheet_of=None):
                          '2  BARS UNDER THE COUNTER, PLAN', '1:12 on ANSI C (1" = 1\'-0"). Outside up; dashed: granite, '
                          'window frame', align='top', halign='left')
             rest = notes_block(pen, fitz.Rect(nx, y, nx + tw, d.y1 - 6 * U), list(sh['overflow']) + area + [w1_spec()])
+        elif name == 'SOUTH':               # the gutter: details, heights, spec at the right
+            import gen_sheets as gs
+            x2 = nx + tw + 26 * U
+            yt = got['rect'].y1 + 10 * U
+            pr = gs.place_det(sh, gutter_det(m), fitz.Rect(x2, yt, d.x1 - 6 * U, d.y1 - g),
+                              '1  GUTTER AT THE S EDGE, LOOKING EAST', '1:6 on ANSI C (2" = 1\'-0")', align='top', halign='left')
+            y2 = pr.y1 + 44 * U
+            pd = gs.place_det(sh, downspout_det(m), fitz.Rect(d.x1 - 150 * U, yt, d.x1 - 6 * U, d.y1 - 4 * U),
+                              '2  DOWNSPOUT AT R5', '1:24 on ANSI C (1/2" = 1\'-0")', align='top', halign='left')
+            _w, th = tb.table_block(pen, x2, y2, 'GUTTER HEIGHTS, from FF (corners: A-103)',
+                                    ('', 'ROOF EDGE', 'LIP', 'BOTTOM'), gutter_rows(m))
+            rest = notes_block(pen, fitz.Rect(x2, max(y2 + th, pd.y1 + 30 * U) + 10 * U, d.x1 - 8 * U, d.y1 - 4 * U), [gutter_spec(m)])
+            assert not rest, rest
+            rest = notes_block(pen, fitz.Rect(nx, y, x2 - 14 * U, d.y1 - g), list(sh['overflow']) + area)
         else:
             rest = notes_block(pen, fitz.Rect(nx, y, d.x1 - g, d.y1 - g),
                                list(sh['overflow']) + area, cols=2, gap=18)
