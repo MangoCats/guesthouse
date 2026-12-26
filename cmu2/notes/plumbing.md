@@ -738,7 +738,7 @@ of rules, so it passes whichever one the City applies.
 - **The hole is in the tie beam** (KO11): a 3" sleeve midway between its top and bottom bars, set
   before the pour. No stirrup or anchor in it. **The EOR has to approve it.** Lower down it would be in
   the block, but V1 has to pass over the ERV ducts in the half bath, and may not come down again.
-- Outdoors: a clamp on the roof panel's edge, 3-1/4" from the edge to the pipe's centre for the metal
+- Outdoors: a clamp on the roof's edge, 3-1/4" from the edge to the pipe's centre for the metal
   trim. Paint the PVC against the sun.
 
 **Instead: up through the overhang, W of the wall**
@@ -746,10 +746,10 @@ of rules, so it passes whichever one the City applies.
 | | Past the edge (drawn) | Hole in the overhang |
 |---|---|---|
 | Code | the rules do not name it; the City confirms | plainly "through the roof" |
-| Roof | not touched | a hole through panel and metal, a flashing boot, foam edges to seal |
-| A leak later | none possible at the roof | into the panel's core at the overhang; not into the house |
-| Wind | 2'-3" of pipe on a clamp | held and hidden by the panel; the boot sits in the roof's edge zone |
-| Who else agrees | the metal roofer, for the clamp | Innova and the metal roofer |
+| Roof | not touched | a hole through soffit, plywood and metal, a flashing boot |
+| A leak later | none possible at the roof | into the overhang; not into the house |
+| Wind | 2'-3" of pipe on a clamp | held and hidden by the overhang; the boot sits in the roof's edge zone |
+| Who else agrees | the metal roofer, for the clamp | the metal roofer |
 
 The way through the house and the sleeve are the same for both. If the City insists on "through the
 roof", only the last 2 ft change.

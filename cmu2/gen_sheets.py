@@ -422,7 +422,7 @@ SHEETS = [                                            # (no, title) in set order
     ('S-001', 'Structural notes: assumptions, bar schedule, EOR questions'),
     ('S-101', 'Foundation plan: slab, shower recess, termite treatment'),
     ('S-102', 'Foundation steel and keep-out zones'),
-    ('S-201', 'Roof framing: SIP panels, joints, bearing lines, spans'),
+    ('S-201', 'Roof framing: rafters, spans, energy code'),
     ('S-301', 'Wall steel and keep-out zones: W, N, B walls'),
     ('S-302', 'Wall steel and keep-out zones: E, S, notch walls'),
     ('S-501', 'Steel details: foundation and masonry'),
@@ -488,7 +488,7 @@ def write_cover(m: Model, doc, sheet_of):
             '3. Fire department access to the ADU: identical to the access for '
             'the primary residence (same driveway and address approach).',
             '4. Engineer of record (EOR) to confirm wind design, foundation, '
-            'lintels, tie beam, roof panel spans and connections.',
+            'lintels, tie beam, rafters and connections.',
             '5. Dimensions: plan inches from the SW block corner; room dimensions '
             'finish face to finish face (1/4" skim on concrete, 1/2" plywood on studs).',
             '6. Interior floors: polished, sealed concrete slab throughout (no '
@@ -509,7 +509,7 @@ def write_cover(m: Model, doc, sheet_of):
         'Scope: new detached one-story accessory dwelling unit (ADU) on a lot '
         'with an existing single-family residence.',
         'Use: one-family dwelling accessory use; FBC-Residential. Construction: '
-        '8" CMU + CIP concrete walls, structural insulated roof panels.',
+        '8" CMU + CIP concrete walls, wood rafter roof.',
         'Zoning: RR-Acre, City of Jacksonville. ADU size authority: Reasonable '
         'Accommodation RA-26-01 (approved 2026-06-10): up to 950 SF; personal to '
         'the applicants, does not run with the land (Ord. 656.112(f)). Withdrawn '
@@ -539,7 +539,8 @@ def write_cover(m: Model, doc, sheet_of):
         '120 mph of the 2007 Duval map (an older kind of wind speed) as Vult.',
         'Wind-borne debris region: per EOR. Impact-rated glazing and doors '
         'are specified regardless (A-601).',
-        'Climate zone 2A (Duval): ceiling R-38 / U-0.030 prescriptive (S-201).',
+        f'Energy: zone 2A, prescriptive. R-{d.ROOF_R} roof by R402.1 Exception 3 (blower door below '
+        f'{d.ENERGY["ach50"]:g} ACH50), or the R-39 roof: S-201.',
         'Roof live load 20 psf; soil bearing 1,500 psf presumptive (FBC-R '
         'R401.4.1) unless tested.'])]
     ybot = top
@@ -687,13 +688,13 @@ def write_schedule(m: Model, doc, sheet_of):
         ('PRODUCT BASIS', [
             'Windows: Pella Impervia (fiberglass) impact / Hurricane Shield Series, '
             'or equal impact-rated units with a current Florida Product Approval '
-            '(non-HVHZ) covering the size, the design pressure and a DIRECT-TO-'
-            'MASONRY installation.',
+            '(non-HVHZ) for the size, design pressure and DIRECT-TO-MASONRY '
+            f'installation. At most U-{d.ENERGY["win_u"]:g}, average SHGC {d.ENERGY["win_shgc"]:g} (S-201).',
             'Doors: fiberglass prehung impact-rated doors with Florida Product '
             'Approval. D1: anchored through its cast jambs into the grouted block '
             'behind; D2-OE: into its grouted jamb cells.',
-            'Impact rating is by DESIGN PRESSURE (DP) for each opening, from the '
-            'EOR\'s ASCE 7-22 components-and-cladding pressures, not by an mph label.']),
+            'DESIGN PRESSURE (DP) of each opening: by the EOR (ASCE 7-22 components '
+            'and cladding), not by an mph label.']),
         ('INSTALLATION', [
             'Units sized to the masonry rough opening: unit = RO - 1/2" each way '
             '(1/4" shim / sealant joint). Field-measure ROs before ordering.',
@@ -2440,13 +2441,13 @@ VENT_OD = {'V1': 2.375, 'V3': 1.9}
 VENT_SLOPE = 0.125        # in. per ft, both
 VENT_WALL_Z = 107.0       # V1 leaves the master bath N wall: under its top plates
 VENT_HB_OFF = 1.3         # V1's rise in the soffit, off that wall's half bath face
-VENT_EDGE_OFF = 3.25      # V1 outdoors: its centre past the roof panel's edge (metal trim, a gap)
+VENT_EDGE_OFF = 3.25      # V1 outdoors: its centre past the roof's edge (metal trim, a gap)
 VENT_OVER = 8.0           # its open end over the standing seams beside it (FBC-P 903.1.1: 6")
 
 
 def roof_top_z(m: Model, p):
     """Top of the standing seams over plan point p."""
-    return m.tie_top(p) + d.ROOF_PANEL * math.hypot(1.0, d.ROOF_SLOPE) + d.ROOF_SEAM
+    return m.tie_top(p) + d.ROOF_T * math.hypot(1.0, d.ROOF_SLOPE) + d.ROOF_SEAM
 
 
 def vent_routes(m: Model):
@@ -2668,14 +2669,14 @@ def vent_edge_det(m: Model):
     zb, zt = m.cmu_top('W', y), m.tie_top(m.pt('W', y))
     kr = math.hypot(1.0, d.ROOF_SLOPE)
     ex, env, t = -(d.INSUL_T + d.EIFS_T + d.ROOF_OVERHANG), d.INSUL_T + d.EIFS_T, m.t
-    zp, zm = zt + d.ROOF_PANEL * kr, roof_top_z(m, (ex, y))
+    zp, zm = zt + d.ROOF_T * kr, roof_top_z(m, (ex, y))
     x1, lo = t + 9.0, zb - 4.5
     det = Det(16, Q=10)
     det.rect(0, lo, t, zb, fill='#ececec', stroke='#555', sw=0.7)                           # block
     det.rect(0, zb, t, zt, fill='#d6d6d6', stroke='#333', sw=0.9)                           # tie beam
     det.rect(-d.INSUL_T, lo, 0, zt, fill='#f7cdd8', stroke='#999', sw=0.5)
     det.rect(-env, lo, -d.INSUL_T, zt, fill='#8a8580', stroke='none')
-    det.rect(ex, zt, x1, zp, fill='#fdf3cf', stroke='#8a7a40', sw=0.8)                      # roof panel
+    det.rect(ex, zt, x1, zp, fill='#fdf3cf', stroke='#8a7a40', sw=0.8)                      # roof edge
     det.rect(ex - 0.6, zp - 3.0, x1, zm, fill='none', stroke='none')
     det.poly([(ex - 0.5, zp - 3.5), (ex, zp - 3.5), (ex, zp), (x1, zp), (x1, zm), (ex - 0.5, zm)],
              fill='#5b7085', stroke='#333', sw=0.5)                                         # metal and its edge trim
@@ -2688,7 +2689,7 @@ def vent_edge_det(m: Model):
     det.rect(-env, zs - 1.75, t, zs + 1.75, fill='#fff', stroke='#333', sw=0.8)             # sleeve
     det.poly([(x1, zs - r + 0.1), (xo - r, ze - r), (xo - r, zo), (xo + r, zo), (xo + r, ze + r), (x1, zs + r + 0.1)],
              fill='#fff', stroke=C_VNT, sw=1.6)
-    zc = zt + 4.0                                                                           # clamp on the panel's edge
+    zc = zt + 4.0                                                                           # clamp on the roof's edge
     det.rect(xo - r - 0.4, zc - 0.6, ex, zc + 0.6, fill='none', stroke='#333', sw=1.0)
     det.tick = 0.9
     det.line([(ex, zm), (xo - 6.0, zm)], stroke='#0b5d3b', sw=0.5)
@@ -3475,7 +3476,7 @@ def write_erv(m: Model, doc, sheet_of):
             f'Boost 100 cfm: S {boost("S-1", "S-2", "S-3")}, E {boost("E-1", "E-2")}, by a timer '
             'at each bath\'s light switch (BOOST, E-102; two at most).',
             'D-1 office, D-2 bedroom, D-3 living; D-4 half bath, D-5 master bath, behind their grilles. '
-            'Set at start-up.']),
+            'Set and TESTED BALANCED at start-up: the energy code route needs it (S-201).']),
         ('DUCTS', [
             'OA, EA 6", insulated, ~8" over the jacket. RA 6", then 4" to each bath. '
             'SA 6" at the unit, then 5" to the coves (1" wrap), 4" to the office. Smooth metal, joints sealed.',
@@ -3483,7 +3484,7 @@ def write_erv(m: Model, doc, sheet_of):
             'EA and the 5" SA lie on the ERV\'s rails, on wide saddles: they go in before the rails. OA, EA '
             'fall to their hoods.']),
         ('ROUTING', [
-            'No roof-panel penetrations. RA and the office SA pass P-CLO just under its top plates (RA beside '
+            'Nothing goes through the roof. RA and the office SA pass P-CLO just under its top plates (RA beside '
             'D7, SA over D7\'s header), then run up the bedroom side of the bath wall in a plywood '
             f'soffit that rises with the ceiling, bottom {fmt_fi(math.floor(ERV_CLO_Z[0] - 3.75))} to {hbe_b} AFF.',
             f'E-2: down to {fmt_fi(ERV_E2[1])} AFF, through the shower wall under the water pipes. '
@@ -3503,7 +3504,7 @@ def write_erv(m: Model, doc, sheet_of):
                          'E-1 takes out (A-104). The barn door vents at its edges.',
                          'ERV: basis of design Panasonic FV-11ES1, 28-5/8" x 20-1/2" x 10", 51 lb, hung flat, '
                          'filter door down (opens behind D8), controls toward the closet front, '
-                         'standard ports; nothing is fastened to the roof panels.'])])
+                         'standard ports; nothing is fastened to the rafters.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     band = 190 * U
     place_plan(sh, v, extra_bottom=band, valign='top',
@@ -3658,7 +3659,7 @@ def erv_level_det(m: Model, upper):
 
 def erv_hang_facts(m: Model):
     """Across the closet at the ERV's middle, n in from S2's outside face: s, the unit's and
-    P-CLO's faces, the rails' s, and the roof panel's underside z(n)."""
+    P-CLO's faces, the rails' s, and the ceiling z(n)."""
     h, g = d.ERV_HANG, m.geo['S2']
     it = next(i for i in m.items if i.id == 'ERV')
     s0, s1 = m.item_span(it)
@@ -3685,9 +3686,13 @@ def erv_hang_det(m: Model):
     det.poly([(-env, 88), (0, 88), (0, z(0)), (-env, z(-env))], fill='#f6cdd6', stroke='#555', sw=0.5)
     det.rect(0, lo, t, 88, fill='#ececec', sw=0.8)
     det.line([(0, 80), (t, 80)], stroke='#888', sw=0.6)
-    det.poly([(0, 88), (t, 88), (t, z(t) - 1.5), (0, z(0) - 1.5)], fill='#e9cf8f', sw=1.0)
-    band_(0, t, -1.5, 0, fill='#b9d3a2', sw=0.8)
-    band_(-env, c1 + 2, 0, d.ROOF_PANEL, fill='#fdf3c8', sw=1.0)
+    det.poly([(0, 88), (t, 88), (t, z(t) + d.RAFTER_SEAT - 1.5), (0, z(0) + d.RAFTER_SEAT - 1.5)], fill='#e9cf8f', sw=1.0)
+    gy, (rh, rt) = d.RAFTER_SEAT, (q for _n, q in d.ROOF_LAYERS[1:])
+    band_(0, t, gy - 1.5, gy, fill='#b9d3a2', sw=0.8)
+    band_(-env, c1 + 2, gy, gy + rh, fill=WOOD, sw=1.0)
+    band_(1.5, c1 + 2, gy + rh - d.ROOF_FOAM, gy + rh, fill='#fdf3c8', sw=0.6)
+    band_(-env, c1 + 2, gy + rh, gy + rh + rt, fill='#b98f5a', sw=0.8)
+    band_(t, c1 + 2, 0, gy, fill='#e3e3e3', sw=0.6)
     g, hp = d.WALL_GAP, d.HEAD_PLATE                            # P-CLO over its door
     band_(c0 + d.PLY_T, c1 - d.PLY_T, -hp, 0, fill='#d9b779', stroke=EDGE, sw=0.8)
     band_(c0 + d.PLY_T, c1 - d.PLY_T, -hp - g - 3, -hp - g, fill=WOOD, stroke=EDGE, sw=0.8)
@@ -3722,12 +3727,12 @@ def erv_hang_det(m: Model):
     det.dim((f['face'], lo + 2.0), (c0, lo + 2.0), (0, 0), fmt_fi(c0 - f['face']))
     det.dim((e0 + 5.0, lo + 3.5), (e0 + 5.0, u0), (0, 0), '')
     det.text((e0 + 7.0, (lo + u0) / 2 + 0.6), fmt_fi(u0) + ' AFF', 8, fill='#0b5d3b', weight='bold')
-    xl, yl = f['face'] + lt / 2, z(20) + d.ROOF_PANEL + 8.5
+    xl, yl = f['face'] + lt / 2, z(20) + d.ROOF_T + 8.5
     det.leader((xl, r1 - 0.7), (xl, yl), 'PT 2x4 ledger on the S2 tie beam,')
     det.text((xl + 0.4, yl - 3.2), '1/4" concrete screws, 1-1/2" into it', 8, fill='#333')
     x = c1 + 4.0
     for p_, y, lines in (
-            ((c1 + 0.5, z(c1) + 5), 119.8, ('roof panel: nothing is', 'fastened to it')),
+            ((c1 + 0.5, z(c1) + 5), 119.8, ('rafters: nothing is', 'fastened to them')),
             ((c0 + 2.2, z(c0 + 2.2) - hp - g / 2), 112.9, ('gap over the wall P-CLO:', 'S-502 detail 7')),
             ((n_hi + 3.2, ERV_UP_Z), 106.0, ('EA, SA lie on the rails,', 'on wide saddles')),
             ((c0 - lt / 2, r1 - 0.6), 99.1, ('2x4 ledger, screws into', 'every stud of P-CLO')),
@@ -3901,6 +3906,8 @@ def write_minisplit(m: Model, doc, sheet_of):
             'ODU-2 living, ODU-3 office. Heads: living + bedroom back to back over the '
             'bedroom door (P-LV-BR), office over the office door (P-OFF-N). Size by '
             'Manual J / S (est. 9k / 12k / 9k BTU).',
+            f'ENERGY CODE (S-201): each system at least {d.ENERGY["seer2"]:g} SEER2 and {d.ENERGY["hspf2"]:g} HSPF2, no '
+            'electric heat strips. This earns the credits the roof route needs.',
             'Heads are over doors on purpose: a clear, unfurnished spot for '
             'filter cleaning and service, with nothing set under them.',
             f'ODUs on the E wall going NW from W2-BR: ODU-1 {fin(ODU_FROM_WINDOW)} from '
@@ -4497,7 +4504,7 @@ def hbe_elev(m: Model):
     det.dim((0, 0), (34, 0), (0, -10.5), "2'-10\"", at='start')
     det.dim((1.5, 0), (16, 0), (0, -3.5), '14-1/2"', at='start')
     ang = math.degrees(math.atan2(ceil(34) - ceil(0), 34.0))
-    det.text((-2.0, ceil(0) - 2.0 * sl - 5.0), 'Panel underside', 7.5, anchor='end',
+    det.text((-2.0, ceil(0) - 2.0 * sl - 5.0), 'Ceiling', 7.5, anchor='end',
              fill='#555', rot=ang)                     # under the line, left of the wall
     return det
 
@@ -4636,7 +4643,7 @@ def phe_elev(m: Model):
     det.dim((0, 0), (L, 0), (0, -18.5), fmt_fi(L))
     det.dim((PHE_STUDS[3][1], 0), (PHE_STUDS[4][0], 0), (0, -9.0), fin(bay))   # under the slab
     ang = math.degrees(math.atan2(ceil(L) - ceil(0), L))
-    det.text((2.0, ceil(2.0) + 1.5), 'Panel underside', 7.5, fill='#555', rot=ang)
+    det.text((2.0, ceil(2.0) + 1.5), 'Ceiling', 7.5, fill='#555', rot=ang)
     return det
 
 
@@ -4720,7 +4727,7 @@ def write_alarms_data(m: Model, doc, sheet_of):
 # ==========================================================================
 # E-102 lighting
 # ==========================================================================
-STRIP_DROP = 12.0            # every LED strip: 1'-0" below the ceiling (panel underside)
+STRIP_DROP = 12.0            # every LED strip: 1'-0" below the ceiling
 LEDGE = 7.0                  # cove ledge depth off the wall
 # bedroom E-wall cove (Dec 20 (2)): bigger than the strip ledges, top still
 # 1'-0" below the ceiling; carries the 5" ERV supply (M-101) and strip e
@@ -4968,7 +4975,7 @@ def write_lighting(m: Model, doc, sheet_of):
                     'motorized high windows, in its own box over $3a $3b $d. BOOST: ERV timer (M-101), '
                     f'Panasonic FV-SWLV1060, own 1-gang box, 18/4 cable: beside $j $k; under $i $m, {fmt_fi(BOOST_HB_Z)} AFF.']),
         ('FIXTURES', [
-            'No ceiling lights: no boxes in the SIP panels. Every fixture is on an '
+            'No ceiling lights: no holes in the ceiling. Every fixture is on an '
             'interior FRAME wall, except the code-required exterior door lights Xd / Xg '
             '(on the CMU, mounting block through the foam / EIFS).',
             'Master bath: Lj on the bath wall + Wk (wet-rated, high) on the shower\'s '

@@ -1,4 +1,4 @@
-"""A-301: wall section.  The slab, block wall, tie beam and roof panel in one
+"""A-301: wall section.  The slab, block wall, tie beam and rafter roof in one
 cut looking east, at the high N wall (run B) and the low S wall (run S), beside
 a peeled-back exterior elevation of the B wall at the same levels.  Heights,
 layers and overhangs come from the model; bars, anchors and other connections
@@ -18,7 +18,7 @@ DROP = 48                       # page points: the drawing starts this far under
 CUTS = (('B', 12.0), ('S', 70.0))   # run, s of each cut: solid wall
 ROOM = 44.0                     # how much slab and roof shows inside each wall
 FOAM_STOP = 6.0                 # foam and EIFS stop this far above grade
-C = dict(conc='#d8d8d8', cmu='#ececec', grout='#c4c4c4', foam='#f6cdd6', eifs='#777777',
+C = dict(gyp='#e3e3e3', wood='#f3e3c3', conc='#d8d8d8', cmu='#ececec', grout='#c4c4c4', foam='#f6cdd6', eifs='#777777',
          soil='#efe6d2', eps='#fdf3c8', board='#b98f5a', metal='#5b7083', bar='#c0392b')
 
 
@@ -86,14 +86,27 @@ def _cut(det, m, f, X, room_x):
     box(-0.4, g, 0, stop, fill='#9a9a9a', stroke='none')
     det.poly([P(m.t, 0), P(m.t_in, 0), P(m.t_in, zt(y0 + q * m.t_in)), P(m.t, zt(y0 + q * m.t))],
              fill='#999', sw=0.3)
-    # roof panel layers and the standing seam, eave to break
+    # roof layers (cut between two rafters) and the standing seam, eave to break
     n_eave = (f['eave'] - y0) * q
     z = 0.0
-    for (_n, t), col in zip(d.ROOF_LAYERS, ('board', 'eps', 'board')):
-        ya, yb = y0 + q * n_eave, y0 + q * n_room
+    yb = y0 + q * n_room
+    for (_n, t), col, n0 in zip(d.ROOF_LAYERS, ('gyp', 'wood', 'board'), (m.t_in, n_eave, n_eave)):
+        ya = y0 + q * n0                       # gypsum: indoors only
         det.poly([(X(ya), zt(ya) + z), (X(yb), zt(yb) + z), (X(yb), zt(yb) + z + t),
                   (X(ya), zt(ya) + z + t)], fill=C[col], sw=0.6)
+        if col == 'wood':                      # foam between them, indoors; the block over the wall; the edge 2x10
+            h = z + t
+            for n0, n1, lo, c_ in ((1.5, n_room, h - d.ROOF_FOAM, 'eps'), (0, 1.5, z, 'board'),
+                                   (n_eave, n_eave + 1.5, z, 'board')):
+                a, b = y0 + q * n0, y0 + q * n1
+                det.poly([(X(a), zt(a) + lo), (X(b), zt(b) + lo), (X(b), zt(b) + h), (X(a), zt(a) + h)],
+                         fill=C[c_], sw=0.6)
         z += t
+    # treated plate in the beam, proud by the gypsum's thickness
+    lo, hi = d.RAFTER_SEAT - 1.5, d.RAFTER_SEAT
+    a, b = y0, y0 + q * m.t
+    det.poly([(X(a), zt(a) + lo), (X(b), zt(b) + lo), (X(b), zt(b) + hi), (X(a), zt(a) + hi)], fill='#b9d3a2', sw=0.7)
+    ya = y0 + q * n_eave
     det.poly([(X(ya), zt(ya) + z), (X(yb), zt(yb) + z), (X(yb), zt(yb) + z + d.ROOF_SEAM),
               (X(ya), zt(ya) + z + d.ROOF_SEAM)], fill=C['metal'], sw=0.6)
     det.line([(X(ya), zt(ya)), (X(ya), zt(ya) + z + d.ROOF_SEAM)], sw=1.6)
@@ -114,7 +127,7 @@ def _strip(det, m, f, x0, w):
     """Exterior elevation of the wall, peeled back: EIFS, foam, block."""
     g, stop = -d.FF_GRADE, FOAM_STOP - d.FF_GRADE
     env = d.INSUL_T + d.EIFS_T
-    soffit = m.tie_top((f['x'], f['y'] + env))             # wall meets the panel
+    soffit = m.tie_top((f['x'], f['y'] + env))             # wall meets the soffit
     eave = m.tie_top((f['x'], f['eave']))
     x1, xa, xb = x0 + w, x0 + w * 0.32, x0 + w * 0.56
     det.rect(x0 - 4, -d.EDGE_D - 5, x1 + 4, g, fill=C['soil'], stroke='none')
@@ -138,7 +151,7 @@ def _strip(det, m, f, x0, w):
     det.rect(x0, stop, xa, zh, fill='#aea698', sw=0.8)
     det.text(((x0 + xa) / 2 + 1, 28), 'HEAVY MESH', 8, anchor='middle', weight='bold', rot=90)
     det.rect(x0 - 4, soffit, x1 + 4, eave, fill='#e2dccf', sw=0.6)       # soffit, seen from below
-    det.rect(x0 - 4, eave, x1 + 4, eave + d.ROOF_PANEL + d.ROOF_SEAM, fill=C['metal'], sw=1.0)
+    det.rect(x0 - 4, eave, x1 + 4, eave + d.ROOF_T + d.ROOF_SEAM, fill=C['metal'], sw=1.0)
     det.line([(x0 - 7, g), (x1 + 7, g)], sw=2.0)
     for xm, z, s in (((x0 + xa) / 2, 86, 'EIFS'), ((xa + xb) / 2, 62, 'FOAM')):
         det.text((xm + 1, z), s, 8, anchor='middle', weight='bold', rot=90)
@@ -152,12 +165,11 @@ def _strip(det, m, f, x0, w):
 
 
 def _keys(m):
-    mgo, eps, ply = d.ROOF_LAYERS
     return [
         f'Standing-seam metal roof, {fmt_in(d.ROOF_SEAM)} seams (assumed), 2:12',
-        f'Roof panel {fmt_in(d.ROOF_PANEL)}: plywood, EPS core, MgO face down '
-        '(thermal barrier: S-201)',
-        'Panel to tie beam: plate and uplift anchors, S-502 (EOR)',
+        f'2x10 rafters, 19/32" plywood over, {gs.fin(d.ROOF_FOAM)} foam under it (R-{d.ROOF_R}), 5/8" gypsum '
+        'ceiling (S-201)',
+        'Rafter to tie beam: treated plate, steel ties, S-502 (EOR)',
         f'Cast-in-place tie beam, {fmt_in(d.TIE_MIN)} minimum; bars S-301, S-302 (EOR)',
         f'8" block ({fmt_in(m.t)} actual); reinforced cells grouted: S-301, S-302 (EOR)',
         f'EIFS: {fmt_in(d.INSUL_T)} EPS foam, {fmt_in(d.EIFS_T)} for glue and coats',
@@ -202,7 +214,7 @@ def write_wall_section(m: Model, doc, sheet_of):
         ('FOR THE EOR', [
             'Bars, dowels, grout spacing, uplift anchors and laps are shown to place '
             'them, not to size them: S-001 to S-502. Wind and soil basis: G-001, S-001.']),
-        ('SEE ALSO', ['Foundation S-101; roof panel and bearing S-201; shower recess A-501; '
+        ('SEE ALSO', ['Foundation S-101; rafters, energy code and bearing S-201; shower recess A-501; '
                       'openings and lintels A-601. Inside walls under the roof: S-502 detail 7.'])])
     assert not sh['overflow'], sh['overflow']
     det = gs.Det(RATIO)

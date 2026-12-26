@@ -200,7 +200,7 @@ Done on E-102 (revised 2026-12-19):
   - The kitchen strip is unbroken since 2026-12-24: the range vent now goes
     out 1'-0" under it (before, it had a gap at the sleeve).
   - The bedroom strip stops short of the bedroom mini-split head.
-- **No ceiling fixtures:** nothing cuts the SIP's MgO face. Every fixture is
+- **No ceiling fixtures:** nothing cuts the gypsum ceiling, which is part of the air seal (CMU2-7). Every fixture is
   on an interior frame wall: Lc over the laundry-wall cabinet (replaced by
   strip a on 2026-12-20; the kitchen table pendant is dropped), Lf office, Lh laundry, Vi half bath vanity, Lj
   master bath (bath wall), Wk wet-rated over the shower trench on the
@@ -247,8 +247,8 @@ of the high side**.
   - hardwired, interconnected, battery backup (R314).
 
   E-101 shows all three on walls.
-- **Why walls help:** no boxes cut into the SIP's MgO face, and no wiring
-  chases in the panels.
+- **Why walls help:** no boxes cut into the ceiling, which is part of the air
+  seal, and no wiring in the foam of the roof (CMU2-7).
 
 ## Office smoke alarm off the frame wall: the code reason
 *From: Electrical round (2026-12-20, 9)*
@@ -342,7 +342,7 @@ the route and conduit below still hold.
   of that bay (`DATA_STUB_S`), 0.7" clear of the $e $p $q gang, into the DE
   bottom. Receptacle 25 (bay 1) feeds the duplex in DE through the middle
   stud.
-- "Panel underside" now runs along the 2:12 line; the 14-1/2" and 2'-10"
+- "Panel underside" (now "Ceiling") runs along the 2:12 line; the 14-1/2" and 2'-10"
   labels sit left of their dimension lines.
 - (R-6 since 2026-12-24 (84), 3" and 2-3/4" holes.) The hot and recirc lines are drawn insulated: R-3 is required on
   recirculating hot water piping (FBC-Energy R403.5.3), which makes them

@@ -67,8 +67,8 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
     top, us, zl = fx['top'], fx['us'], fx['landing']
     zh = zl + SCREEN_DOOR_H                       # door head
     eave_y = -ENV - d.ROOF_OVERHANG               # eave line, straight across the notch
-    z_eave = m.tie_top((fx['xc'], eave_y))        # panel underside at the eave
-    z_fas = z_eave + d.ROOF_PANEL
+    z_eave = m.tie_top((fx['xc'], eave_y))        # roof underside at the eave
+    z_fas = z_eave + d.ROOF_T
     sh = tb.new_sheet(doc, dict(
         gs.fields('X-3', sheet_of, 'NOTCH: FUTURE SCREEN WALL',
                   'S elevation under the concrete beam',
@@ -121,7 +121,7 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
                    width=0.5)
     pen.text((X(sw + 6), Z(us - 14)), 'NT wall beyond', 8, color=(0.4, 0.4, 0.4))
     pen.text((X(200 - ENV + 4), Z(us - 14)), 'NE wall beyond', 8, color=(0.4, 0.4, 0.4))
-    # walls either side (EIFS faces), up to the panel underside
+    # walls either side (EIFS faces), up to the roof underside
     for x0, x1, lbl in ((xl, sw, ('office', 'S wall', '(EIFS)')),
                         (se, xr, ('master bath', 'BD wall', '(EIFS)'))):
         rect(x0, zl - 8, x1, z_eave, fill=C_STUC, w=0.8)

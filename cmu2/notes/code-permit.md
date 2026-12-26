@@ -13,6 +13,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - Review findings addressed (2026-12-20 (12))
 - 2026-12-25: termite treatment on S-101
 - 2026-12-25: section numbers brought to the 9th Edition
+- 2026-12-25: energy code with the R-20 roof (CMU2-7)
 
 ## Wind speed for 11910 Hood Landing Rd (32258)
 *From: Answers to the 2026-12-19 questions*
@@ -108,7 +109,7 @@ A-5 details, A-6 schedules. Notes:
   requires on the drawings (Vult, risk category, exposure, enclosure,
   components-and-cladding pressures), termite protection (R318), and the
   **product approval list** (Florida Product Approval numbers for windows,
-  doors, roof panels, roofing and the EIFS).
+  doors, roofing and the EIFS).
 - **Structural** (S-001 notes, S-101 foundation plan, S-201 roof framing /
   panel layout with the concrete notch beam, S-501 details: footings,
   bearing wall, lintels, tie beam, vertical reinforcing, uplift
@@ -120,8 +121,8 @@ A-5 details, A-6 schedules. Notes:
   at least one.
 - **Plumbing DWV riser / isometric**: done as P-102 (plan + stack diagram).
 - **Electrical riser and load calculation** (on E-101 or E-001).
-- **Energy compliance** (FBC-EC Form R405 or prescriptive R402; tighter from December 31, 2026, and the
-  plain electric water heater makes it harder: notes/mechanical.md, CMU2-2) and Manual
+- **Energy compliance** (FBC-EC, prescriptive R402 intended; tighter from December 31, 2026: last section
+  of this file) and Manual
   J / S / D: submittals rather than sheets.
 - An interior door and room finish schedule (the bid package needs it more
   than the permit).
@@ -141,7 +142,7 @@ six S sheets came later):
 | Was | Now |
 |---|---|
 | A-102 footing | **S-101** foundation plan (monolithic slab, bearing-wall footing) |
-| A-103 roof panel spec | **S-201** roof framing (panel spec, bearing lines, spans, notch beam) |
+| A-103 roof panel spec | **S-201** roof framing (rafters since CMU2-7, bearing lines, spans, notch beam) |
 | A-102 | A-102 masonry plan, course 2, without the footing |
 | A-200 / A-201..A-204 | **A-201** key elevations / A-202..A-205 |
 | A-502 | **A-401** enlarged baths (grab-bar blocking) |
@@ -252,3 +253,70 @@ Compared with the contents pages of the new books:
 [Residential](https://shop.iccsafe.org/media/wysiwyg/material/5610L26-TOC.pdf),
 [Plumbing](https://shop.iccsafe.org/media/wysiwyg/material/5621L26-TOC.pdf), and the State's
 [analysis of changes](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/Analysis_Code_Changes/Analysis_of_changes_9th_Edition-2026-FBC-Residential.pdf).
+
+## 2026-12-25: energy code with the R-20 roof (CMU2-7)
+*From: owner, 2026-12-25*
+The FBC Energy Conservation code, 9th Ed. (2026), governs permit applications from December 31, 2026. The site is in
+climate zone 2, where the usual ceiling minimum is R-38 (U-0.030). S-201 carries the short form of this section.
+
+**Intended: the prescriptive route (R401.2 item 1), with R402.1 Exception 3.** The exception comes from Florida
+Statute 553.9065. It accepts R-20 air-tight foam in an unvented rafter roof if **all four** hold:
+
+| # | Condition | How this design meets it | Still at risk |
+|---|---|---|---|
+| 1 | Blower door below 3 ACH50 | Block walls, foam under the whole deck and out to the blocks, gaskets and sealant (A-601) | **Yes.** Only the test at the end proves it. The usual limit is 7. |
+| 2 | Balanced, positive-input or hybrid whole-house ventilation | The ERV, tested and balanced (M-101) | Little |
+| 3 | Insulation under the deck, rafters covered by R-3 or by a finished ceiling | 5/8" gypsum under every rafter | Little |
+| 4 | All heating, cooling and ventilation equipment and ducts inside the insulated shell | Ductless heads, the ERV and all its ducts are indoors (M-101, M-102) | Outdoor units: standard for heat pumps, but the rater confirms |
+
+**10 credits from at least two measures (R407).** Planned: 13.
+
+| Measure | Credits, zone 2 | Needs |
+|---|---|---|
+| Heat pumps, at least 16.5 SEER2 and 8.2 HSPF2 | 9 | Stated on M-102; check on the units ordered |
+| Ductless system indoors | 4 | As drawn |
+| *Spare:* reflective roof metal, aged SRI at least 50 on 90% of the roof | 5 | A light color, from the metal's data sheet |
+| *Spare:* heat pump water heater, UEF at least 3.0 | 6 | The later change (CMU2-2) |
+| *Spare:* thermostat that answers the utility's signals; whole-house lighting control; better windows | 1 each | |
+
+**These values are from the State's draft form, marked "for testing only", not from the code's own table.** The
+rater has to confirm them, and that the two heat pump measures may both be counted.
+
+**The plain electric water heater does not stand in the way here.** It earns no credits, and none are needed from
+it. An earlier note called it the risk. That is true only on the calculation route below. It still has to meet the
+minimum: UEF 0.93 for a 50 gallon tank. Read it off the label of the heater already bought.
+
+**Other prescriptive limits**
+
+| Part | Limit | Design |
+|---|---|---|
+| Block wall, insulated outside | R-4 | R-5.7 (1-1/2" EPS) |
+| Windows and glass doors | U-0.40, impact-rated U-0.65; SHGC 0.25 on average | Stated on A-601; no window ordered yet |
+| Space heating | No electric resistance heat | No heat strips (M-102) |
+| New in 2026 | Airflow test of the ventilation, control of the bath exhaust, programmable thermostat, off switch for the hot water loop | For the contractor |
+
+**If that fails: the R-39 roof.** Same rafters, R-30 batts and a 2" insulated nail base (R-9.2) over the plywood.
+R-39.2 meets R-38 with no exception, so 3 ACH50 drops back to 7. The 10 credits are still needed. Use it if:
+- the rater or the building department refuses the exception, or
+- the first blower door test, before the gypsum, stays well above 3 ACH50.
+
+**Order of work**
+1. Before the permit: the rater confirms the route and the credits, or R-39 goes into the permit set.
+2. Roof deck on, underlayment as the temporary roof, foam in, windows in: first blower door test, before the
+   gypsum **and before the metal roof**. This is the last point to choose R-39 at its normal cost: the foam would come
+   out for the batts, so choose earlier if there is doubt.
+3. At the end: the test that counts. If it fails, seal and test again.
+4. Last resort after that: 3-3/4" of closed-cell foam under the R-20, from inside, about R-44. The ceiling has to
+   come down for it.
+
+**Not intended: the calculation route (R405).** The house may use at most 0.85 of the reference energy (it was 0.95).
+There, R-20 and the plain water heater both count against it. Not calculated.
+
+**Sources** (read 2026-12-25; the 2026 code text itself was not found free to read, so section numbers and
+wording come from the State's papers and the 2023 code):
+[State overview](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/2026_DBPR_Energy_Code_Changes_Overview.pdf),
+[State's list of changes](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/Analysis_Code_Changes/Analysis_of_changes_9th_Edition-2026_FBC-Energy-Residential.pdf),
+[draft R402 form with the credits](https://www.floridabuilding.org/fbc/commission/FBC_0926/Energy_TAC/EnergyGauge-USA-Prescriptive_R402_RValue_Report.pdf),
+[Statute 553.9065](https://flsenate.gov/Laws/Statutes/2025/0553.9065),
+[FBC-EC 2023, chapter 4](https://up.codes/viewer/florida/fl-energy-conservation-code-2023/chapter/RE_4/re-residential-energy-efficiency),
+[FBC-R 2023, R806.5](https://up.codes/viewer/florida/fl-residential-code-2023/chapter/8/roof-ceiling-construction).

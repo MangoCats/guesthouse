@@ -20,6 +20,7 @@ under the same number.
 | CMU2-4 | No intake or exhaust duct, hood, boot or grilles | Put off | M-103, P-101, E-102 | Kitchen cove at full size, its bottom and front screwed on, not glued; two framed openings over the panel's header, covered with plywood; water lines on the wall behind the duct's space; the N wall over the high windows kept clear | Take off the cove's front and bottom and the two covers, hang the ducts, cut the 30 x 8 grille into the cove's front |
 | CMU2-5 | No sound seal on the water heater panel: one screwed plywood sheet | Put off | A-601, M-103 | Panel frame set back for the thicker panel | Vinyl sound barrier, plywood plug and gaskets (A-601 detail) |
 | CMU2-6 | EIFS (synthetic stucco) on 1-1/2" standard EPS foam, ultra-high-impact mesh on the bottom 6 ft, instead of 1/2" cement stucco on lath over the same foam | Swap | A-301, A-601, A-201 to A-205 | | Does not apply |
+| CMU2-7 | R-20 roof on 2x10 rafters 16" apart (19/32" plywood, 5-1/2" open-cell foam under it, 5/8" gypsum ceiling) instead of 10-1/4" insulated roof panels; standing seam metal stays | Swap | S-201, S-502, S-001, S-102, A-103, A-201 to A-205, A-301, A-601, G-001, M-101, M-102, E-102 | Only until the metal goes on: the same rafters take the R-39 roof (S-201, S-502 detail 3) | R-39 before the metal: R-30 batts between the rafters, not the foam, and a 2" insulated nail base over the plywood. Later, from inside: 3-3/4" of closed-cell foam under the R-20 |
 
 **Before the plumber's rough-in:** the data sheet of the heater you have (gallons, watts, diameter, height,
 where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 59", 4,500 W.
@@ -27,5 +28,27 @@ where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 5
 **Before the EIFS is ordered:** the system by name, with its Florida approval over concrete block at this
 house's wind pressures and both meshes in it ([notes/envelope.md](notes/envelope.md)).
 
-**Before the permit:** run the energy calculation with this heater
-([notes/mechanical.md](notes/mechanical.md), "plain electric water heater").
+## CMU2-7: the energy code with an R-20 roof
+
+**Intended:** the prescriptive route, FBC-EC 9th Ed. (2026), R402.1 Exception 3. It accepts R-20 foam under
+the roof deck, where R-38 is the usual minimum, if **all four** of these hold:
+
+1. Blower door test **below 3 ACH50** (the usual limit is 7).
+2. Balanced whole-house ventilation: the ERV (M-101).
+3. The rafters covered by a finished ceiling: the 5/8" gypsum.
+4. All heating, cooling and ventilation equipment and ducts indoors (M-101, M-102).
+
+The route also asks for 10 credits (R407). The heat pumps should give 13, if they are at least 16.5 SEER2 and
+8.2 HSPF2. The plain water heater (CMU2-2) needs no credits, so it does not stand in the way.
+
+**If that fails:** the R-39 roof on the same rafters. It meets R-38 with no exception.
+
+**When to decide**
+
+- **Before the permit:** an energy rater confirms the route and the credits. If the rater or the building
+  department says no, build R-39.
+- **Before the gypsum goes up:** a first blower door test, while leaks can still be sealed.
+- **Before the metal roof goes on:** last chance for R-39 at its normal cost.
+- **At the end:** the test that counts. If only this one fails, seal and test again.
+
+Reasons, credits and sources: [notes/code-permit.md](notes/code-permit.md), "energy code with the R-20 roof".

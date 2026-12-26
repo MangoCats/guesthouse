@@ -24,7 +24,7 @@ glass mesh in it, and an acrylic finish. It replaces 1/2" one-coat cement stucco
 - It costs less (local estimate), and nothing in it is wood or paper. Lath for cement stucco often comes with
   a paper backing.
 - **Energy code:** Florida asks for R-4 when the insulation is outside a block wall, R-6 when most of it is
-  inside (zone 2, same in 2023 and 2026). 1-1/2" EPS is about R-5.7. Plain 1" is R-3.8 and fails.
+  inside (zone 2, same in 2023 and 2026; the roof: notes/code-permit.md). 1-1/2" EPS is about R-5.7. Plain 1" is R-3.8 and fails.
 - **Not chosen:** graphite foam (R-7, about $15 a year saved), 2" foam, factory-finished panels (Dryvit
   Fedderlite is approved over block, but likely costs more), painted block and stucco straight on the block
   (cheaper, but lose the foam).
@@ -102,7 +102,7 @@ Pros:
 - Standard window installation in a framed opening.
 
 Cons:
-- The N wall is the **high bearing wall** for the roof panels. The pony wall
+- The N wall is the **high bearing wall** for the roof. The pony wall
   becomes a bearing and shear element at the highest wind exposure. It needs
   engineered studs (e.g. 600S162-54 or heavier), a continuous top track
   anchored for panel uplift, and hold-downs into a bond beam at its base.

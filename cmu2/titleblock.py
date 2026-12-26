@@ -1068,7 +1068,7 @@ def _ray_y(ring, x, y, up):
 
 
 def roof_spans(m):
-    """Clear spans of the roof panels (plan N-S), block inside face to the
+    """Clear spans of the rafters (plan N-S), block inside face to the
     bearing line's stud faces: [('N' | 'S', x, y_from, y_to, length)], the
     longest each side first."""
     import gen_cmu2
@@ -1085,9 +1085,9 @@ def roof_spans(m):
                 if yy is not None:
                     out[side].append((side, x, y, yy, abs(yy - y)))
     # the first of the longest, 5" along it or more where that is as long: its dimension
-    # line then stands clear of the wall and its text, E of it, of the panel joints
+    # line then stands clear of the wall and its text, E of it, of the heavier rafters
     import gen_struct as st
-    js = st.panel_joints(m)
+    js = st.tie_rafters(m)
     best = []
     for q in (out['N'], out['S']):
         r = max(q, key=lambda r: r[4])
@@ -1105,11 +1105,11 @@ def notch_beam(m):
 
 
 def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
-    """Append S-201, roof framing: the SIP roof panels on the three bearing
+    """Append S-201, roof framing: the 2x10 rafters on the three bearing
     lines (N block wall + tie beam, the interior 2x6 bearing line, the S
-    block walls + tie beam), their joints and blank lengths, the longest clear
-    spans, the two concrete beams and the panel specification.  Structural
-    first pass for the EOR."""
+    block walls + tie beam), their lengths, the longest clear spans, the two
+    concrete beams, the roof's layers, how it is to meet the energy code and the
+    R-39 roof if it does not.  Structural first pass for the EOR."""
     import datetime
     import design as d
     import gen_cmu2
@@ -1127,20 +1127,20 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     ring = gen_cmu2.roof_outline(m)
     v.pline(ring + [ring[0]], stroke='#000', sw=2.2)
     line, nf, sf = bearing_faces(m)
-    for x in st.panel_joints(m):                  # side joints of the panels
-        lo, hi = st.roof_edge_y(m, x)
-        v.pline([(x, lo), (x, hi)], stroke=C_JOINT, sw=1.3, extra='stroke-dasharray="14 4"')
-    v.pline(st.end_joint(m), stroke=C_JOINT, sw=2.0)
+    rafters, ties = st.rafters(m), st.tie_rafters(m)
+    for q in rafters:                             # both pieces of each; heavier over a tie-down
+        w_ = 1.9 if q['x'] in ties else 1.0
+        for x, piece in ((q['x'], q['n']), (q['xs'], q['s'])):
+            if piece:
+                v.pline([(x, piece[0]), (x, piece[1])], stroke=C_JOINT, sw=w_)
+    for p_, q_ in st.lookouts(m):
+        v.pline([p_, q_], stroke=C_JOINT, sw=1.0)
     v.pline(line, stroke='#c05a00', sw=6.0, extra='stroke-opacity="0.85"')
-    strips = st.panel_strips(m)
-    full = max(q['x1'] - q['x0'] for q in strips)
-    odd = ', '.join(str(q['no']) for q in strips if q['x1'] - q['x0'] < full - 0.5)
     e0 = m.geo['E']['p0'][0]
-    on_e = [q['no'] for q in strips if q['x1'] > e0 + 8]      # N ends on wall E
-    n_corner = max(q['no'] for q in strips if q['n'])
-    for q in strips:                              # strip numbers, outside the high edge
-        x = (q['x0'] + q['x1']) / 2
-        y = st.roof_edge_y(m, x)[1] + (9 if q['x1'] < 300 else 16)
+    on_e = [q['no'] for q in rafters if q['x'] > e0]          # N ends on wall E
+    for q in rafters:                             # rafter numbers, outside the high edge
+        x = q['x']
+        y = st.roof_edge_y(m, x)[1] + (9 if x < 300 else 16)
         v.add(f'<circle cx="{v.X(x):.1f}" cy="{v.Y(y):.1f}" r="{5.6 * gen_cmu2.S:.1f}" fill="#fff" '
               f'stroke="{C_JOINT}" stroke-width="1.2"/>')
         v.text((x, y), str(q['no']), size=11, fill=C_JOINT, weight='bold', dy=4)
@@ -1164,7 +1164,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
         v.text((xm, y_), t_, size=sz, fill=C, weight=wt, halo=True)
     spans = roof_spans(m)
     for side, x, y0_, y1_, L in spans:            # drawn N to S: the text then sits E of the line
-        near = any(x - 2 < j < x + 14 for j in st.panel_joints(m))
+        near = any(x - 2 < j < x + 14 for j in ties)
         gen_cmu2.dim_line(v, (x, max(y0_, y1_)), (x, min(y0_, y1_)), (-12, 0) if near else (0, 0),
                          f'{fmt_fi(L)} max. clear span ({side})', size=12, col=C)
     for x, y in ((90, 250), (300, 300), (60, 60), (330, 60)):
@@ -1174,80 +1174,98 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
                    stroke='none')
     for y_, t_ in ((306, 'BEARING: N block wall'), (299, '+ tie beam (high side)')):
         v.text((105, y_), t_, size=11, fill='#c05a00', weight='bold', halo=True)   # W of the D1 swing
-    for off, t_ in ((33, 'BEARING: E block wall'), (25, f'+ tie beam (strips {on_e[0]} to {on_e[-1]})')):
+    for off, t_ in ((45, 'BEARING: E block wall'), (37, f'+ tie beam (rafters {on_e[0]} to {on_e[-1]})')):
         v.text(m.pt('E', 250, -off), t_, size=11, fill='#c05a00', weight='bold', halo=True,
                rot=gen_cmu2.upright(m.geo['E']['h']))
-    v.text((120, 158), 'BEARING LINE: 2x6 P-KIT-S + P-LV-BR; ALL END JOINTS ON IT', size=11,
+    v.text((120, 158), 'BEARING LINE: 2x6 P-KIT-S + P-LV-BR; ALL RAFTERS LAP ON IT', size=11,
            fill='#c05a00', weight='bold', halo=True)
     v.text((20, -36), 'BEARING: S block walls + tie beam (low side)', size=11,
            fill='#c05a00', weight='bold', anchor='start', halo=True)
     v.deco_from = len(v.out)
     nmax, smax = spans
-    panel = [
-        'Innova MgO / plywood SIP, 10-1/4": 12 mm MgO (interior) + 9-1/4" EPS II + '
-        '1/2" CDX, FL 16979 (confirm); about R-38 / U-0.028: meets FBC-EC 9th Ed. '
-        'CZ2 ceiling U-0.030.',
-        f'Panels span plan N-S (2:12 monoslope, high N). Longest clear spans: '
-        f'{fmt_fi(nmax[4])} N of the bearing line, {fmt_fi(smax[4])} S of it.',
-        'Two panels in each strip, end to end on the bearing wall, not staggered. Side joints '
-        f'4\'-0" apart (strips {odd} less), double LVL splines. No published span tables: spans, splines, fastening and '
-        'deflection by Innova + EOR.']
+    f, en = d.ROOF_R39, d.ENERGY
+    roof = [
+        f'Bottom to top: {d.ROOF_LAYERS[0][0].split()[0]} {fmt_in(d.ROOF_LAYERS[0][1])}; 2x10 rafters '
+        f'{d.RAFTER_OC:g}" apart; 19/32" plywood, nailed as the diaphragm; underlayment; standing-seam metal.',
+        f'Insulation R-{d.ROOF_R}: {gs.fin(d.ROOF_FOAM)} open-cell spray foam on the underside of the plywood, '
+        'every bay, to the blocks over the walls. No roof vents. Soffits: 5/16" fiber cement, closed.']
+    stock = {}                                    # boards to buy, by length: 2 ft steps, 1" to trim
+    for q in rafters:
+        for L in (q['n_len'], q['s_len']):
+            if L:
+                b_ = 2 * math.ceil((L + 1.0) / 24)
+                stock[b_] = stock.get(b_, 0) + 1
+    longest = max(max(q['n_len'] or 0, q['s_len']) for q in rafters)
+    assert longest <= st.LUMBER_MAX, longest
     today = datetime.date.today().isoformat()
     sh = new_sheet(doc, dict(
-        sheet_title='ROOF FRAMING', sheet_sub='SIP roof panels, bearing lines, spans',
+        sheet_title='ROOF FRAMING', sheet_sub='Rafters, bearing lines, energy code',
         sheet_no='S-201', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu2/titleblock.py',
         source=source('First pass for the EOR.'),
-        revisions=[('A', today, 'Spec moved from A-103')]),
+        revisions=[('A', today, 'R-20 rafter roof')]),
         notes=[
-            ('ROOF PANEL', panel),
+            ('ROOF', roof),
+            ('RAFTERS', [
+                f'Southern Pine No. 2. Longest clear spans: {fmt_fi(nmax[4])} N of the bearing line, '
+                f'{fmt_fi(smax[4])} S of it (span table: 18\'-9", wind not counted).',
+                f'Lookouts, 2x10 at 24", past the first and last rafter. 2x10 along the roof edge.']),
             ('BEARING + BEAM', [
-                f'Bearing: N and E block walls + tie beam (E: strips {on_e[0]} to {on_e[-1]}); the 2x6 bearing '
-                'line (S-101); S block walls + tie beam. A stud under each side joint.',
-                f'Notch beam: CIP, {fmt_in(d.NOTCH_BEAM["depth"], 2)} deep at its S face, '
-                'office S wall to the master bath wall; panels bear on it.',
-                'Entry beam: CIP tie beam carried on, WR to NB; panels bear on it, '
-                f'{fmt_fi(eb["past"])} past it. Bars of both: S-502 (EOR).']),
+                f'N, E and S block walls + tie beam (E: rafters {on_e[0]} to {on_e[-1]}); the 2x6 bearing '
+                'line (S-101).',
+                'Notch beam and entry beam: concrete, rafters bear on them. Bars: S-502 (EOR).']),
             ('CONNECTIONS', [
-                'First pass on S-502: plate on the tie beam, strap over the end joints; '
-                'tie-downs on S-102. Sizes by Innova + EOR for the ASCE 7-22 pressures.',
-                'MgO face: no NFPA 275 listing found; add 1/2" gypsum or obtain one '
-                '(FBC-R R316.4).']),
-            ('LEGEND', ['Heavy black: roof edge. Orange: bearing line. Purple: panel joints, strip '
-                        'numbers. Blue dashed: beams. Arrows: span. No roof vents.'])])
+                'S-502: a tie at both ends of every rafter. S-102: tie-downs under every third one. '
+                'Sizes by the EOR for the ASCE 7-22 pressures.']),
+            ('LEGEND', ['Heavy black: roof edge. Orange: bearing line. Purple: rafters, heavier over '
+                        'a tie-down; their numbers. Blue dashed: beams.'])])
     assert not sh['overflow'], sh['overflow']
     _place_plan_centred(sh, v, PLAN_K / gen_cmu2.S)
     dr, pen = sh['draw'], sh['pen']
-    up = lambda q: '-' if q is None else fmt_fi(math.ceil(q * 2 - 0.02) / 2) + (' *' if q > PANEL_MAX else '')
-    rows = [(str(q['no']), fmt_fi(round((q['x1'] - q['x0']) * 2) / 2), up(q['n']), up(q['s'])) for q in strips]
-    x = dr.x1 - 196 * U
-    w, h = table_block(pen, x, dr.y0 + 8 * U, 'PANEL BLANKS, ALONG THE SLOPE',
-                       ('STRIP', 'WIDTH', 'N HALF', 'S HALF'), rows)
-    assert x + w <= dr.x1 - 4 * U, ('panel table too wide', x + w, dr.x1)
-    r = fitz.Rect(x, dr.y0 + 12 * U + h, dr.x1 - 8 * U, dr.y0 + 120 * U + h)
-    rest = notes_block(pen, r, [(None, [
-        f'* over {fmt_fi(PANEL_MAX)}: check with Innova (its web page says up to 24\') and the freight company.',
-        f'Skewed ends make a blank longer than its edges. Strip {n_corner} has an N corner piece over the E '
-        'wall.',
-        f'Laid out from the E corner, so every corner piece rests on its walls; strips {odd} share the '
-        'rest. Overhang, uplift: Innova + EOR.'])])
+    ls = sorted(stock)                            # under the plan, W
+    table_block(pen, dr.x0 + 186 * U, dr.y1 - 62 * U, 'RAFTER BOARDS, 2x10, BEFORE THE END CUTS',
+                ('LENGTH', *(f"{b_}'" for b_ in ls)), [('COUNT', *(str(stock[b_]) for b_ in ls))])
+    w = 196 * U                                    # the energy route, E of the roof
+    r = fitz.Rect(dr.x1 - w, dr.y0 + 6 * U, dr.x1 - 6 * U, dr.y0 + 300 * U)
+    cr = en['credits']
+    rest = notes_block(pen, r, [(f'ENERGY CODE: THE R-{d.ROOF_R} ROOF', [
+        'Climate zone 2, PRESCRIPTIVE route (FBC-EC 9th Ed., 2026). R-38 is the usual minimum. R402.1, '
+        f'Exception 3 (Florida Statute 553.9065) takes R-{d.ROOF_R} foam if ALL FOUR hold:',
+        f'1. Blower door BELOW {en["ach50"]:g} ACH50 (usual: 7).',
+        '2. Balanced ventilation: the ERV (M-101).',
+        '3. Gypsum ceiling under every rafter.',
+        '4. Heating, cooling and ventilation units and all ducts indoors: they are (M-101, M-102).',
+        f'Also {en["need"]} credits (R407). The heat pumps give {sum(cr.values())}: {cr["heat_pump"]} if they are at least '
+        f'{en["seer2"]:g} SEER2 and {en["hspf2"]:g} HSPF2, {cr["ductless"]} for having no ducts (M-102). Enough '
+        'with the plain water heater. Windows: A-601.',
+        'Air test twice: before the gypsum, and at the end (the one that counts).',
+        'BEFORE THE PERMIT the energy rater confirms this route, and the credits (from the State\'s draft form).'])])
+    assert not rest, rest
+    r = fitz.Rect(dr.x1 - 222 * U, dr.y1 - 136 * U, dr.x1 - 6 * U, dr.y1 - 4 * U)
+    rest = notes_block(pen, r, [('IF THAT FAILS: THE R-39 ROOF', [
+        f'Same rafters. R-{f["batt"]} batts between them, tight to the plywood, in place of the foam, and a {f["base"]:g}" '
+        f'insulated nail base (R-{f["base_r"]:.0f}) over it, under the metal. R-39 meets R-38 with no exception '
+        f'(FBC-R R806.5 allows it unvented). The roof top rises {f["rise"]:g}". S-502 detail 3.',
+        'Use it if the building department or the rater refuses the exception, or doubts the blower door result. '
+        'DECIDE BEFORE THE METAL ROOF GOES ON.',
+        f'If only the last air test fails: seal and test again. Last resort, from inside: {gs.fin(f["inside"])} of '
+        f'closed-cell foam under the R-{d.ROOF_R}, about R-44.'])])
     assert not rest, rest
     return doc
 
 
 C_JOINT = '#7d3cb5'
-PANEL_MAX = 240.0                                  # longest panel the owner expects, in.
 
 
 def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     """Append A-103, the roof plan (gen_roof's plan body) on the standard
-    ANSI C sheet; corners and roof notes in the title strip (the panel
-    specification is on S-201)."""
+    ANSI C sheet; corners and roof notes in the title strip (the roof's
+    layers are on S-201)."""
     import datetime
     import math
     import design as d
     import gen_roof
-    from cmu2_model import fmt_fi
+    from cmu2_model import fmt_fi, fmt_in
     from gen_cmu2 import roof_outline
     from gen_elev import roof_extremes
     ring = roof_outline(m)
@@ -1257,7 +1275,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     for rid, p, desc in gen_roof.corners(m):
         z = m.tie_top(p)
         rows.append((rid, fmt_fi(p[0] - ref[0]), fmt_fi(p[1] - ref[1]),
-                     fmt_fi(z + d.ROOF_PANEL + d.ROOF_SEAM)))
+                     fmt_fi(z + d.ROOF_T + d.ROOF_SEAM)))
         eaves.append(f'{rid} {desc.split(" eave")[0].replace(" / ", "/")}')
     A = gen_roof.poly_area(ring) / 144
     f = math.sqrt(1 + d.ROOF_SLOPE ** 2)
@@ -1271,7 +1289,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
         notes=[
             ('ROOF', [f'{d.ROOF_SLOPE * 12:g}:12 monoslope, down to plan south; '
                       f'{A:.1f} SF plan, {A * f:.1f} SF on the slope.',
-                      f'Panel {d.ROOF_PANEL:g}" (ROOF PANEL); standing-seam metal '
+                      f'Rafter roof, {fmt_in(d.ROOF_T)} thick (S-201); standing-seam metal '
                       f'(~{d.ROOF_SEAM:g}" seams, drawn @ {gen_roof.SEAM_OC:g}" o.c.).',
                       f'Overhang {d.ROOF_OVERHANG:g}" past the EIFS face; S edge '
                       'runs over to the BD eave line (roofs the notch); sharp eave '
@@ -1299,8 +1317,8 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     scale_bar(pen, x, y, kk, 10)
     rest = notes_block(pen, fitz.Rect(dr.x1 - 160 * U, dr.y0 + 72 * U, dr.x1 - 24 * U,
                                       dr.y0 + 262 * U),
-                       [('ROOF PANEL', ['10-1/4" Innova MgO / plywood SIP; specification, '
-                                        'spans, bearing lines and the notch beam: S-201.'])])
+                       [('ROOF FRAMING', [f'2x10 rafters, R-{d.ROOF_R} foam, plywood; layers, spans, the energy '
+                                          'code and the R-39 option: S-201.'])])
     assert not rest, rest
     assert not sh['overflow'], sh['overflow']        # strip notes must all fit
     return doc
@@ -1470,13 +1488,6 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
 SET_NAME = 'cmu2_set_ansic.pdf'
 
 
-# The roof panel as the sheets name it (soft hyphens and line breaks aside).
-PANEL_WORDS = (r'Innova MgO / plywood SIP, 10-1/4": 12 mm MgO \(interior\) \+ 9-1/4" EPS II \+ 1/2" CDX',
-               r'10-1/4" Innova MgO / plywood SIP', r'Panel 10\.25" \(ROOF PANEL\)',
-               r'[Pp]anel 0\.47" MgO 12 mm \+ 9\.28" EPS II core \+ 0\.5" CDX plywood = 10\.25"',
-               r'Roof panel 10 1/4": plywood, EPS core, MgO face down')
-
-
 def link_words(page, patterns, url):
     """PDF links over the words that match any of the patterns, one per line of
     text; nothing is drawn.  Returns the number of matches."""
@@ -1546,7 +1557,6 @@ def write_set(m, path):
     assert len(doc) == n + len(gs.SUPPLEMENTS)
     for pg, (no, _) in zip(doc, gs.SHEETS + gs.SUPPLEMENTS):
         assert no in pg.get_text().replace('\xad', '-'), (no, pg.number)
-        link_words(pg, PANEL_WORDS, m.d.ROOF_PANEL_URL)
     return save(doc, path)
 
 

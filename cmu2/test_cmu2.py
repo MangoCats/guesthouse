@@ -370,7 +370,7 @@ def test_l7_tie_beam_lintel():
 
 
 def test_roof_heights_and_plan(tmp_path):
-    """Highest roof = top of the standing seam at the N edge; lowest panel
+    """Highest roof = top of the standing seam at the N edge; lowest
     underside at the A6 eave; roof plan sheet renders with its corners."""
     import fitz
     import gen_elev
@@ -380,8 +380,8 @@ def test_roof_heights_and_plan(tmp_path):
     (ph, zh, _), (pl, zl, _) = gen_elev.roof_extremes(m)
     off = design.INSUL_T + design.EIFS_T + design.ROOF_OVERHANG
     assert ph[1] == pytest.approx(m.geo['B']['p0'][1] + off)
-    assert zh == pytest.approx(m.tie_top(ph) + 10.25 + design.ROOF_SEAM)
-    assert design.ROOF_PANEL == pytest.approx(10.25)     # Innova 10-1/4" (dec19)
+    assert zh == pytest.approx(m.tie_top(ph) + design.ROOF_T + design.ROOF_SEAM)
+    assert design.ROOF_T == pytest.approx(0.625 + 9.25 + 19 / 32)     # CMU2-7
     assert zl == pytest.approx(min(m.tie_top(p) for p in roof_outline(m)))
     cs = gen_roof.corners(m)
     # sharp eave corners (ROOF_SHARP): six corners, no arcs; the low point is
@@ -404,7 +404,7 @@ def test_roof_heights_and_plan(tmp_path):
     assert 'ROOF PLAN' in svg and 'R6' in svg and 'R7' not in svg and 'T.O. roof' in svg
     doc = fitz.open('svg', svg.encode('utf-8'))
     assert len(doc) == 1
-    assert 'T.O. roof' in gen_elev.draw(m) and 'U/S panel' in gen_elev.draw(m)
+    assert 'T.O. roof' in gen_elev.draw(m) and 'U/S roof' in gen_elev.draw(m)
 
 
 def test_high_windows_on_block_module():
@@ -879,7 +879,7 @@ def test_elevation_letter_sheets():
         assert a0 >= 36 and a1 <= 792 - 36 + 1e-6 and b1 <= 612 - 36 + 1e-6
         assert info['col_bottom'] < 612 - 36 - 12
         assert f'{name} ELEVATION' in svg and svg.count('ELEVATION') == 1
-        assert 'T.O. roof' in svg or 'U/S panel' in svg
+        assert 'T.O. roof' in svg or 'U/S roof' in svg
         assert 'EIFS face to face' in svg and 'eave to eave' in svg
         p = os.path.join(gen_elev.OUT, f'cmu2_elev_{name.lower()}_letter.pdf')
         pg = fitz.open(p)[0]
@@ -1464,7 +1464,7 @@ def test_ansi_c_set(tmp_path):
     assert 'PRIVATE SINGLE-FAMILY ADU' in cover and 'do not apply' in cover
     sched = T('A-601')
     assert all(o in sched for o in ('W3-OW', 'W2-BR', 'HW3', 'RW1', 'D1', 'D2-OE'))
-    assert 'BEARING' in T('S-101') and 'Innova' in T('S-201') and 'S-201' in T('A-103')
+    assert 'BEARING' in T('S-101') and '2x10 rafters' in T('S-201') and 'S-201' in T('A-103')
     site = T('C-101')                    # site plan on the survey
     assert "11.5'" in site and "25.5'" in site and 'RA-26-01' in site
     # Dec 19 (2): window types, polished shower, three ODUs, kitchen circuits,
@@ -1785,14 +1785,14 @@ def test_undash_expands_dashes():
 
 def test_a103_corners_table(tmp_path):
     """A-103 CORNERS: a ruled table (corner, dx, dy, top of roof), no
-    underside-of-panel column."""
+    underside-of-roof column."""
     import fitz
     import titleblock as tb
     doc = fitz.open()
     tb.write_roof_sheet(Model(design), doc, '3 OF 8')
     words = [w[4] for w in doc[0].get_text('words')]
     txt = doc[0].get_text().replace('\xa0', ' ')
-    assert 'U/S panel / T.O. roof' not in txt
+    assert 'U/S roof / T.O. roof' not in txt
     i = words.index('CORNERS')
     j = words.index('dx', i)
     assert words[j:j + 3] == ['dx', 'dy', 'ROOF']          # table header row
@@ -3437,13 +3437,15 @@ def test_notch_beam():
 
 def test_blend_heights_match_the_elevations():
     import blend_model as bm
+    import gen_cmu2
     import gen_elev
     sc = bm.build()
     (_, zh, _), (_, zl, _) = gen_elev.roof_extremes(sc.m)
     seams = max(v[2] for v in sc.named('Standing seams')[0]['verts'])
     assert zh - 0.05 < seams <= zh + 1e-6
-    p = sc.named('Roof MgO')[0]['plate']
-    assert min(p['lo'][0] + p['lo'][2] * y for _, y in p['outer']) == pytest.approx(zl)
+    p = sc.named('Roof gypsum ceiling')[0]['plate']
+    ring = gen_cmu2.roof_outline(sc.m)                       # the ceiling's plane, run on to the eaves
+    assert min(p['lo'][0] + p['lo'][2] * y for _, y in ring) == pytest.approx(zl)
     assert {o['props']['over'] for o in sc.named('Lintel')} == {
         ', '.join(li['over']) for li in sc.m.lintels}
 
@@ -3626,58 +3628,89 @@ def test_struct_foundation():
                 assert not hit(h['s'] - r, h['s'] + r, h['z'] - r, h['z'] + r), (a['tag'], h['what'])
 
 
-def test_struct_roof_panels():
-    """S-201: joints 4'-0" apart from the E corner, the rest shared by the first two strips;
-    the end and corner pieces balanced on their walls; no plumbing vent through one, every end joint on
-    the bearing walls' center; the blanks cover the roof; those over 20' are marked."""
-    import gen_roof
+def test_struct_rafters():
+    """S-201 (CMU2-7): 2x10 rafters 16" apart from the E corner; both pieces of each lap over the whole
+    bearing wall and reach the 2x10 at the roof edge; spans inside the table; no board over 20'; a
+    tie-down under every third; lookouts where no rafter goes; no plumbing vent through the roof."""
     import gen_cmu2
-    import gen_elev
     import gen_sheets as gs
     import gen_struct as st
     import titleblock as tb
     m = Model(design)
-    js = st.panel_joints(m)
     ring = gen_cmu2.roof_outline(m)
     x0, x1 = min(p[0] for p in ring), max(p[0] for p in ring)
-    ws = [b - a for a, b in zip([x0] + js, js + [x1])]
-    assert ws[2:] == pytest.approx([48] * (len(ws) - 2)) and ws[0] == pytest.approx(ws[1]) and 28 <= ws[0] <= 48
-    wall_ = gen_cmu2.offset_outline(m, 0.0)
-    ej_ = st.end_joint(m)
-    n_ = ej_ + sorted((p for p in ring if p[1] > 200), reverse=True)
-    s_ = ej_[::-1] + sorted(p for p in ring if p[1] < 200)
-    seen = 0
-    for half in (n_, s_):                                          # the end panels' middles over the house
-        for a_, b_ in zip([x0] + js, js + [x1]):
-            pc = gen_elev._clip_poly(half, a_, b_)
-            cr = [(a[0] * b[1] - b[0] * a[1], a, b) for a, b in zip(pc, pc[1:] + pc[:1])]
-            if abs(sum(c for c, _a, _b in cr)) < 1:
-                continue
-            seen += 1
-            if a_ > x0 and b_ < 290:                               # between them, over walls and beams
-                continue
-            cg = [sum(c * (a[i] + b[i]) for c, a, b in cr) / (3 * sum(c for c, _a, _b in cr)) for i in (0, 1)]
-            assert gen_cmu2.inside_ring(cg, wall_), (a_, cg)
-    assert seen == len(ws) + sum(1 for q in st.panel_strips(m) if q['n'])
-    over = max(p[0] for p in ring) - max(p[0] for p in wall_)
-    assert 48 >= 2 * over                                           # Premier SIPS R-2, rule 1
-    ex = min(p[0] for p in ring)
-    for v, pl in gs.vent_facts(m)['routes'].items():                 # the vents stay under the panels
+    q, xs = st.rafters(m), st.rafter_lines(m)
+    assert [r['x'] for r in q] == xs and [b - a for a, b in zip(xs, xs[1:])] == pytest.approx([16.0] * (len(xs) - 1))
+    assert x1 - xs[-1] == pytest.approx(32) and 32 <= xs[0] - x0 < 48
+    wall = gen_cmu2.offset_outline(m, 0.0)
+    assert xs[0] > min(p[0] for p in wall) + design.WALL_T and xs[-1] < max(p[0] for p in wall)
+    _line, nf, sf = tb.bearing_faces(m)
+
+    def at(face, x):
+        return next(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) for a, b in zip(face, face[1:])
+                    if a[0] - 1 <= x <= b[0] + 1)
+    lap = [r for r in q if r['n']]
+    for r in q:
+        lo, hi = st.roof_edge_y(m, r['x'])
+        assert 0 < (hi - (r['n'] or r['s'])[1]) < 4 and 0 < r['s'][0] - st.roof_edge_y(m, r['xs'])[0] < 4
+        assert max(r['n_len'] or 0, r['s_len']) + 1 <= st.LUMBER_MAX
+    for r in lap:
+        if nf[0][0] < r['xs'] and r['x'] < min(nf[-1][0], sf[-1][0]):
+            assert r['n'][0] <= at(sf, r['x']) + 0.05 and r['s'][1] >= at(nf, r['xs']) - 0.05     # full lap
+            assert r['x'] - r['xs'] == design.RAFTER_W
+    assert max(s[4] for s in tb.roof_spans(m)) < 18 * 12 + 9                # Southern Pine No. 2, 16" apart
+    t = st.tie_rafters(m)
+    assert set(t) < set(xs) and t[0] == xs[0] and {round(b - a) for a, b in zip(t[1:], t[2:])} == {48}
+    for a, b in st.lookouts(m):
+        assert b[0] in (xs[0], xs[-1]) and abs(a[0] - b[0]) > 8
+    ex = x0
+    for v, pl in gs.vent_facts(m)['routes'].items():                 # the vents stay under the ceiling
         assert all(z + 1.2 < m.tie_top(p) for *p, z in pl if p[0] >= ex), v
-    assert all(p[0] < ex - 1.2 for p in gs.vent_routes(m)['V1'][-2:])       # but past their edge
-    ej, wall = st.end_joint(m), tb.bearing_faces(m)[0]
-    assert ej[1:-1] == wall[1:-1] and ej[0][1] == wall[0][1]
-    (ax, ay), (bx, by), (cx, cy) = wall[-2], wall[-1], ej[-1]
-    assert (bx - ax) * (cy - ay) == pytest.approx((by - ay) * (cx - ax))       # straight on
-    strips = st.panel_strips(m)
-    area = sum((q['x1'] - q['x0']) * ((q['n'] or 0) + q['s']) for q in strips) / 144
-    roof = abs(gen_roof.poly_area(gen_cmu2.roof_outline(m))) * math.sqrt(1 + design.ROOF_SLOPE ** 2) / 144
-    assert roof < area < 1.12 * roof
-    long_ = [q['no'] for q in strips if max(q['n'] or 0, q['s']) > 240]
-    s201 = _set_text('S-201')
-    assert long_ == [8, 9] and 'E block wall' in s201 and 'N and E block walls' in s201
-    assert s201[s201.index('PANEL BLANKS'):s201.index("* over 20'-0")].count('" * ') == 2
-    assert max(max(q['n'] or 0, q['s']) for q in strips) < 24 * 12              # Innova's longest
+    assert all(p[0] < ex - 1.2 for p in gs.vent_routes(m)['V1'][-2:])       # but past the roof's edge
+    s201, s502, s001 = _set_text('S-201'), _set_text('S-502'), _set_text('S-001')
+    e0 = m.geo['E']['p0'][0]
+    on_e = [r['no'] for r in q if r['x'] > e0]
+    assert f'E: rafters {on_e[0]} to {on_e[-1]}' in s201 and 'RAFTER BOARDS, 2x10' in s201
+    assert 'RAFTERS LAP ON THE BEARING WALL' in s502 and 'both ends of every rafter' in s001
+
+
+def test_r20_roof_and_its_energy_route():
+    """CMU2-7: the R-20 rafter roof, its ceiling on the old ceiling plane; S-201 says how it meets the
+    energy code (R402.1 Exception 3, all four conditions, the credits) and gives the R-39 roof if that
+    fails; the sheets that must deliver a condition say so; the old panels are gone from the set."""
+    import fitz
+    import gen_sheets as gs
+    import gen_struct as st
+    d, e, f = design, design.ENERGY, design.ROOF_R39
+    assert [n for n, _ in d.ROOF_LAYERS] == ['gypsum ceiling', '2x10 rafters', 'plywood deck']
+    assert d.RAFTER_SEAT == d.ROOF_LAYERS[0][1] >= 0.5 and st.PLATE_T > d.RAFTER_SEAT       # a 15-minute barrier
+    assert 3.6 * d.ROOF_FOAM >= d.ROOF_R - 0.3 and d.ROOF_FOAM < d.ROOF_LAYERS[1][1]
+    assert sum(e['credits'].values()) == 13 >= e['need'] == 10
+    assert f['batt'] + f['base_r'] >= 38 and f['base_r'] >= 5                # FBC-R Table R806.5, zone 2A
+    # under the R-20, from inside: 5-1/2" at R-3.7 and closed-cell at R-6.5, and it fits
+    assert 3.7 * d.ROOF_FOAM + 6.5 * f['inside'] >= 38 and d.ROOF_FOAM + f['inside'] <= d.ROOF_LAYERS[1][1]
+    t = _set_text('S-201')
+    for w in ('ENERGY CODE: THE R-20 ROOF', 'PRESCRIPTIVE route', 'R402.1, Exception 3', '553.9065', 'ALL FOUR',
+              '1. Blower door BELOW 3 ACH50', '2. Balanced ventilation: the ERV', '3. Gypsum ceiling under every rafter',
+              'all ducts indoors', '10 credits (R407)', '16.5 SEER2 and 8.2 HSPF2', 'before the gypsum',
+              'BEFORE THE PERMIT the energy rater confirms', 'IF THAT FAILS: THE R-39 ROOF', 'R-30 batts',
+              'DECIDE BEFORE THE METAL ROOF GOES ON', '3-3/4" of closed-cell foam'):
+        assert w in t, w
+    assert 'R402.1 Exception 3' in _set_text('G-001') and 'S-201' in _set_text('G-001')
+    assert 'at least 16.5 SEER2 and 8.2 HSPF2' in _set_text('M-102') and 'BALANCED' in _set_text('M-101')
+    assert 'U-0.65, average SHGC 0.25' in _set_text('A-601') and 'OPTION: R-39' in _set_text('S-502')
+    assert '5-1/2" foam under it (R-20)' in _set_text('A-301')
+    # every heating, cooling and ventilation unit and duct that must be indoors is
+    m = Model(d)
+    for q in gs.erv_ducts(m):
+        assert all(p[2] < m.tie_top(p[:2]) for p in q['pts']), q['id']
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    txt = ' '.join(p.get_text().replace('\xad', '-') for p in doc)
+    for w in ('Innova', 'MgO', ' SIP', 'roof panel', 'LVL'):
+        assert w not in txt, w
+    led = open(os.path.join(HERE, 'COST-DOWN.md'), encoding='utf-8').read()
+    row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-7 '))
+    assert 'R-20' in row and 'R-39' in led and '3 ACH50' in led
 
 
 def test_struct_fixes_dec25():
@@ -3706,7 +3739,7 @@ def test_struct_fixes_dec25():
     assert h['at'][0] + h['t'] / 2 < 0 and h['at'][1] - h['t'] / 2 > 28.625
     s502, m101 = _set_text('S-502'), _set_text('M-101')
     assert 'NON-BEARING WALL HEAD' in s502 and 'WALLS THAT DO NOT CARRY THE ROOF' in s502
-    assert 'HANGING THE ERV' in m101 and 'nothing is fastened to the roof panels' in m101
+    assert 'HANGING THE ERV' in m101 and 'nothing is fastened to the rafters' in m101
     s001 = _set_text('S-001')
     assert '14. Notch beam on wall BD' in s001 and '15. Two sleeves cast in the tie beam' in s001
     assert 'KO11 plumbing vent' in _set_text('S-301') and 'KO23 shower pipe' in _set_text('S-302')     # as S-001 calls them
@@ -3748,7 +3781,7 @@ def test_dec25_erv_doubled_back():
     """M-101 (owner, Dec 25): both hoods stay; the maker's 2'-0" or more of straight duct at every
     port, so the exhaust doubles back over the unit; supply 20 / 10 / 10; a 4" branch and a damper
     for each bath.  Every duct clear of the others, the unit, its rails and chains, the pipes, the
-    vents, the walls' top plates and the roof panels."""
+    vents, the walls' top plates and the ceiling."""
     import itertools
     import gen_sheets as gs
     m = Model(design)
@@ -3808,7 +3841,7 @@ def test_dec25_erv_doubled_back():
             assert G(q, seg, design.WATER_OD[k] / 2) >= 0.5, (q['id'], k)
         for k in ('V1', 'V3'):
             assert G(q, vents[k], gs.VENT_OD[k] / 2) >= 0.3, (q['id'], k)
-        for a, b in zip(q['pts'], q['pts'][1:]):               # under the roof panels
+        for a, b in zip(q['pts'], q['pts'][1:]):               # under the ceiling
             for i in range(21):
                 p = [x + (y - x) * i / 20 for x, y in zip(a, b)]
                 r = q['od'] / 2                                # the ceiling falls 1/7 across the duct's top
@@ -3863,25 +3896,6 @@ def test_dec25_half_bath_gap_and_boost_timers():
     n = lambda p: sum((p[k] - g['p0'][k]) * g['n'][k] for k in (0, 1))
     mb, clo = gs.gf.part_by_id('P-MB-N'), gs.gf.part_by_id('P-CLO')
     assert n(gs.gf.part_at(mb, gs._mb_leg2_s(gs.BOOST_MB_T))[0]) - bw / 2 > n(clo.pts[-1]) + clo.t / 2 + 1
-
-
-def test_roof_panel_links():
-    """The roof panel's name links to Innova's page on every sheet that spells it out,
-    over the words, and nowhere else."""
-    import fitz
-    import gen_sheets as gs
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
-    nos = [n for n, _ in gs.SHEETS]
-    got = {}
-    for i, pg in enumerate(doc):
-        for ln in pg.get_links():
-            if ln.get('uri') == design.ROOF_PANEL_URL:
-                t = pg.get_textbox(ln['from'] + (0, 3, 0, -3)).replace('\xad', '-').replace('\xa0', ' ')
-                got.setdefault(nos[i], []).append(' '.join(t.split()))
-    assert sorted(got) == ['A-103', 'A-201', 'A-202', 'A-203', 'A-204', 'A-205', 'A-301', 'S-201'], got
-    s201 = ' '.join(got['S-201'])
-    assert s201.startswith('Innova MgO / plywood SIP') and 'CDX' in s201 and len(got['S-201']) == 2, got['S-201']
-    assert len(got['A-103']) == 3 and any('ROOF PANEL' in t for t in got['A-103'])
 
 
 def test_struct_sheets_say_first_pass():

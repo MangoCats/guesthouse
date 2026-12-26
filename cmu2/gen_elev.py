@@ -10,7 +10,7 @@ from the notch, which a projected view cannot show.
 Heights come from the model (cmu2_model.Model):
   * the CIP tie-beam top is the roof bearing plane: S_WALL_CMU + S_WALL_TIE
     at the S wall's exterior block face, rising ROOF_SLOPE toward plan north;
-  * the roof panel (ROOF_LAYERS) + standing seam sits on that plane; its edge
+  * the roof (ROOF_LAYERS) + standing seam sits on that plane; its edge
     is gen_cmu2.roof_outline (overhang, with the straight N and S edges);
   * block stops at the highest whole course leaving >= TIE_MIN of tie beam
     (stepping at 8" module joints); the beam fills the rest;
@@ -220,17 +220,17 @@ def draw_view(sh: Sheet, v: View, title: bool = True):
     m = v.m
     d = design
     # roof (filled first; walls in front cover its far, lower parts):
-    # panel (MgO / foam / plywood) on the tie-beam plane, standing-seam
+    # ceiling, rafters and plywood on the tie-beam plane, standing-seam
     # metal on top
     ring = roof_outline(m)
     base = [m.tie_top(p) for p in ring]
-    layers = [(0.0, d.ROOF_PANEL, C_ROOF),
-              (d.ROOF_PANEL, d.ROOF_PANEL + d.ROOF_SEAM, C_METAL)]
+    layers = [(0.0, d.ROOF_T, C_ROOF),
+              (d.ROOF_T, d.ROOF_T + d.ROOF_SEAM, C_METAL)]
     top_z = [z + layers[-1][1] for z in base]
     # roof surfaces, far side first: from the low (south) side the top is
     # visible, from the high side the soffit
-    surf = [(0.0, C_ROOF), (d.ROOF_PANEL, C_ROOF),
-            (d.ROOF_PANEL + d.ROOF_SEAM, C_METAL)]
+    surf = [(0.0, C_ROOF), (d.ROOF_T, C_ROOF),
+            (d.ROOF_T + d.ROOF_SEAM, C_METAL)]
     top_seen = v.d[1] * d.ROOF_SLOPE < 0
     for dz, col in (surf if top_seen else surf[::-1]):
         sh.poly([v.P(p, z + dz) for p, z in zip(ring, base)], fill=col,
@@ -325,7 +325,7 @@ def draw_view(sh: Sheet, v: View, title: bool = True):
     # roof height dimensions (from FF)
     hi, lo = roof_extremes(m)
     dims = {'NORTH': (hi,), 'SOUTH': (lo,), 'EAST': (hi, lo), 'WEST': (hi, lo)}
-    short = {id(hi): 'T.O. roof', id(lo): 'U/S panel'}
+    short = {id(hi): 'T.O. roof', id(lo): 'U/S roof'}
     for e in dims.get(v.name, ()):
         level_dim(sh, v, e[0], e[1], f'{fmt_fi(e[1])} {short[id(e)]}')
 
@@ -343,15 +343,15 @@ def draw_view(sh: Sheet, v: View, title: bool = True):
 
 def roof_extremes(m: Model):
     """((p, z, label) of the highest roof point: top of the standing seam,
-    (p, z, label) of the lowest underside of the roof panel)."""
+    (p, z, label) of the roof's lowest underside)."""
     d = design
     ring = roof_outline(m)
     ph = max(ring, key=m.tie_top)
     pl = min(ring, key=m.tie_top)
-    zh = m.tie_top(ph) + d.ROOF_PANEL + d.ROOF_SEAM
+    zh = m.tie_top(ph) + d.ROOF_T + d.ROOF_SEAM
     zl = m.tie_top(pl)
     return ((ph, zh, f'{fmt_fi(zh)} top of roof (seam), N edge'),
-            (pl, zl, f'{fmt_fi(zl)} underside of roof panel, S2 / BD eave corner (CIP corner)'))
+            (pl, zl, f'{fmt_fi(zl)} underside of roof, S2 / BD eave corner (CIP corner)'))
 
 
 def level_dim(sh: Sheet, v, p, z, label):
@@ -633,10 +633,9 @@ def notes(m: Model):
     l8 = next(li for li in m.lintels if 'D2-OE' in li['over'])
     bad = [li for li in m.lintels if li['tie_clear'] < 0]
     need = beam - min(li['tie_clear'] for li in bad) if bad else None
-    build = ' + '.join(f'{t:g}" {n}' for n, t in d.ROOF_LAYERS)
     L = [
         f'ROOF: {d.ROOF_SLOPE * 12:g}:12 monoslope rising to plan north (A300); '
-        f'panel {build} = {d.ROOF_PANEL:g}", standing-seam metal over '
+        f'{d.ROOF_BUILD} = {fmt_in(d.ROOF_T)}, standing-seam metal over '
         f'(~{d.ROOF_SEAM:g}" seams).',
         f'Overhang {d.ROOF_OVERHANG:g}" past the EIFS; N edge straight across N, '
         f'{d.ROOF_OVERHANG:g}" beyond B; S edge straight over to BD (roofs the notch)'
@@ -699,7 +698,7 @@ def draw(m: Model) -> str:
         y += 13
     y += 6
     legend = [(C_TIE, 'CIP tie beam'), (C_CIP, 'CIP wall / jamb pour'),
-              (C_WALL, 'CMU (joints light grey)'), (C_ROOF, 'roof panel'),
+              (C_WALL, 'CMU (joints light grey)'), (C_ROOF, 'roof edge'),
               (C_METAL, 'standing seam')]
     for i, (c, s) in enumerate(legend):
         xx = x + i * 140
@@ -755,7 +754,7 @@ def elev_sections(m: Model, name: str, v: View):
     beam = getattr(d, 'S_WALL_TIE', d.TIE_MIN)
     secs = [('HEIGHTS (from FF)', ['- ' + s for s in (
         f'Top of roof (seam), N edge: {fmt_fi(hi[1])}',
-        f'Underside of roof panel, lowest (S2 / BD eave corner, CIP corner): '
+        f'Underside of roof, lowest (S2 / BD eave corner, CIP corner): '
         f'{fmt_fi(lo[1])}',
         f'Tie-beam top at the exterior block face: {fmt_fi(tlo)} low (S2 / BD corner) '
         f'to {fmt_fi(thi)} high (B)',
@@ -769,10 +768,9 @@ def elev_sections(m: Model, name: str, v: View):
     if name == 'SOUTH':
         q = notch_beam(m)
         secs[0][1].append(f'- Notch beam: {fmt_fi(q["clear"])} clear, underside {fmt_fi(q["z"])}')
-    build = ' + '.join(f'{t:g}" {n}' for n, t in d.ROOF_LAYERS)
     secs.append(('ROOF', ['- ' + s for s in (
         f'{d.ROOF_SLOPE * 12:g}:12 monoslope rising to plan north',
-        f'Panel {build} = {d.ROOF_PANEL:g}", standing-seam metal '
+        f'{d.ROOF_BUILD} = {fmt_in(d.ROOF_T)}, standing-seam metal '
         f'(~{d.ROOF_SEAM:g}" seams)',
         f'Overhang {d.ROOF_OVERHANG:g}" past the EIFS; N edge straight '
         f'across N; S edge straight over to BD'
@@ -897,7 +895,7 @@ def draw_elev_letter(m: Model, name: str, info: dict | None = None) -> str:
             text(ln, 6)
     head('LEGEND')
     for c, s in ((C_TIE, 'CIP tie beam'), (C_CIP, 'CIP wall / jamb pour'),
-                 (C_WALL, 'CMU (joints light grey)'), (C_ROOF, 'roof panel'),
+                 (C_WALL, 'CMU (joints light grey)'), (C_ROOF, 'roof edge'),
                  (C_METAL, 'standing-seam metal')):
         sh.add(f'<rect x="{x:.2f}" y="{y + 2:.2f}" width="11" height="6" '
                f'fill="{c}" stroke="#333" stroke-width="0.4"/>')
@@ -946,7 +944,7 @@ def elev_legend():
     """Legend lines, colours named (they print as greys in B&W)."""
     return [('LEGEND', ['- tan: CIP tie beam, entry and notch beams', '- light tan: CIP wall / jamb pour',
                         '- light grey: CMU (joints light grey lines)',
-                        '- grey: roof panel', '- blue-grey: standing-seam metal',
+                        '- grey: roof edge', '- blue-grey: standing-seam metal',
                         '- dashed blue: precast lintel (red = cuts into the min. '
                         'tie beam)',
                         '- heavy dark blue: high window (head at the tie beam); '
@@ -1025,15 +1023,15 @@ def notch_section_body(m: Model, oy: float = 0.0, label: bool = True):
     body.poly([P(b0 - ENV, zb - st), P(b1 + st, zb - st), P(b1 + st, zb), P(b0 - ENV, zb)],
               fill=C_EIFS, stroke='#000', sw=0.4)
     # roof in section, NT interior face to the south edge
-    for z0, z1, col in ((0.0, d.ROOF_PANEL, C_ROOF),
-                        (d.ROOF_PANEL, d.ROOF_PANEL + d.ROOF_SEAM, C_METAL)):
+    for z0, z1, col in ((0.0, d.ROOF_T, C_ROOF),
+                        (d.ROOF_T, d.ROOF_T + d.ROOF_SEAM, C_METAL)):
         body.poly([P(y_s, tz(y_s) + z0), P(y_int, tz(y_int) + z0),
                    P(y_int, tz(y_int) + z1), P(y_s, tz(y_s) + z1)],
                   fill=col, stroke='#000', sw=0.9)
     # floor line, cut marks
     body.line([P(y_s - 6, 0), P(y_int + 6, 0)], stroke='#333', sw=0.8,
               extra='stroke-dasharray="6 3"')
-    zr = tz(y_int) + d.ROOF_PANEL + d.ROOF_SEAM
+    zr = tz(y_int) + d.ROOF_T + d.ROOF_SEAM
     for z in (-6.0, zr + 6):
         x, y = P(y_int, z)
         body.line([(x - 5, y), (x + 5, y)], stroke='#000', sw=1.2)
@@ -1046,7 +1044,7 @@ def notch_section_body(m: Model, oy: float = 0.0, label: bool = True):
     xa, _ = P(y_oe, 0)
     body.text(xa + 4, oy + 36.5, f'{fmt_fi(y_oe - y_s)} overhang', size=7,
               fill=C_DIM, weight='bold')
-    for yy, z, lbl in ((y_s, tz(y_s), f'{fmt_fi(tz(y_s))} U/S panel, S edge'),
+    for yy, z, lbl in ((y_s, tz(y_s), f'{fmt_fi(tz(y_s))} U/S roof, S edge'),
                        (y_int, zr, f'{fmt_fi(zr)} T.O. roof at NT')):
         level_dim(body, v, at(yy), z, lbl)
     if label:
@@ -1184,7 +1182,7 @@ def sw_notch_body(m: Model, oy: float = 0.0, label: bool = True):
             if (ha - h) * (hb - h) <= 0 and abs(hb - ha) > 1e-9:
                 hits.append(lerp(a, b, (h - ha) / (hb - ha)))
         return hits
-    top = d.ROOF_PANEL + d.ROOF_SEAM
+    top = d.ROOF_T + d.ROOF_SEAM
     pc = max(on_line(h0), key=m.tie_top)            # highest roof point at the cut
     zc = m.tie_top(pc) + top
     # cut line (the plane is edge-on) with marks and label
@@ -1207,7 +1205,7 @@ def sw_notch_body(m: Model, oy: float = 0.0, label: bool = True):
     hdim(body, v, *sorted((v.h(qa), v.h(qb))), oy + 58,
          f'S2 {fmt_fi(math.dist(qa, qb))} (oblique)', ext_from=oy)
     for p, z, lbl in ((pc, zc, f'{fmt_fi(zc)} T.O. roof at the cut'),
-                      (south, m.tie_top(south), f'{fmt_fi(m.tie_top(south))} U/S panel')):
+                      (south, m.tie_top(south), f'{fmt_fi(m.tie_top(south))} U/S roof')):
         level_dim(body, v, p, z, lbl)
     if label:
         title = 'SOUTHWEST ELEVATION AT NOTCH'

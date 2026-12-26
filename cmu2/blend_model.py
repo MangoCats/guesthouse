@@ -21,6 +21,7 @@ import gen_hpwh
 import gen_roof
 import gen_sheets as gs
 import gen_site
+import gen_struct as st_
 import gen_section
 import titleblock as tb
 from cmu2_model import JOINT, MOD, Arc, Corner, Line, Model, add, right
@@ -39,7 +40,7 @@ ASSUMED = dict(
     head_z=92.0, head_h=12.0,      # mini-split wall heads
     odu_top=25.0, odu_pad=3.0,     # above grade (notes/mechanical.md)
     seam_w=0.75,
-    edge_metal=0.1,                # flashing over the roof panel's cut edge
+    edge_metal=0.1,                # flashing over the roof's edge
 )
 
 F, M_, C, E_, B_, R, P_, O, X, Q, S, LATER = COLLECTIONS = (
@@ -621,10 +622,27 @@ def roof(sc):
     a = m.tie_top((0.0, 0.0))
     c = design.ROOF_SLOPE
     pl = lambda dz: (a + dz, 0.0, c)
-    z = 0.0
-    for (name, t), mat in zip(design.ROOF_LAYERS, ('mgo', 'foam', 'plywood')):
-        sc.plate(f'Roof {name}', R, mat, ring, pl(z), pl(z + t), thickness_in=t)
-        z += t
+    g, h, t = (q for _n, q in design.ROOF_LAYERS)
+    room = gen_cmu2.offset_outline(m, m.t_in)
+    z = g + h                                     # underside of the plywood
+    # ceiling and foam in one piece: on site they stop at the bearing wall and the rafters
+    sc.plate('Roof gypsum ceiling', R, 'gypsum', room, pl(0), pl(g), thickness_in=g)
+    sc.plate('Roof foam', R, 'eps', room, pl(z - design.ROOF_FOAM), pl(z), thickness_in=design.ROOF_FOAM)
+    sc.plate('Roof soffit', R, 'white', ring, pl(g - 0.3125), pl(g), [gen_cmu2.offset_outline(m, -ENV)],
+             thickness_in=0.3125)
+    w = design.RAFTER_W / 2
+    lift = lambda dz: lambda p: m.tie_top(p) + dz
+    wood = Mesh()
+    for r_ in st_.rafters(m):
+        for x, piece in ((r_['x'], r_['n']), (r_['xs'], r_['s'])):
+            if piece:
+                wood.join(prism([(x - w, piece[0]), (x + w, piece[0]), (x + w, piece[1]), (x - w, piece[1])],
+                                lift(g), lift(z)))
+    sc.add('Roof rafters', R, 'stud', wood, spacing_in=design.RAFTER_OC)
+    sc.plate('Roof edge 2x10', R, 'stud', ring, pl(g), pl(z), [gen_cmu2.offset_pline(
+        [ring[-1]] + ring + [ring[0]], -design.RAFTER_W)[1:-1]])
+    sc.plate('Roof plywood', R, 'plywood', ring, pl(z), pl(z + t), thickness_in=t)
+    z += t
     sc.plate('Roof metal pan', R, 'metal', ring, pl(z), pl(z + 0.05))
     k = clean_ring(ring)                          # clockwise: outside is on the left
     k = k if sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(k, k[1:] + k[:1])) < 0 else k[::-1]

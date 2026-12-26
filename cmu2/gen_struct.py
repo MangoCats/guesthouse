@@ -35,21 +35,20 @@ EDGE_BARS_N = (3.4, 12.6)     # slab edge, bottom bars: in from the outside face
 EDGE_BAR_Z = -d.EDGE_D + COVER_EDGE + 0.3
 EDGE_TOP_Z = -2.3
 TIE_IN = 2.5                  # tie beam bars: centre up from its bottom
-PLATE_T = 1.5                 # treated plate let into the top of every beam (S-502)
-TIE_TOP = PLATE_T + 2.4       # top bars: centre below the roof panel (plate, cover, tie)
+PLATE_T = 1.5                 # treated plate in the top of every beam, d.RAFTER_SEAT proud of it (S-502)
+TIE_TOP = PLATE_T + 2.4       # top bars: centre below the ceiling plane (plate, cover, tie)
 HOOK_TOP = TIE_TOP + 0.4      # wall bars end, hooked, just under them
 TIE_CORE = 12.0               # where the block steps, all four bars run with the slope
                               # inside this depth under the roof plane
 LAP_MAS = {4: 24, 5: 30}      # masonry, 48 bar diameters
 LAP_CONC = {4: 29, 5: 36}     # concrete, ACI 318 class B, f'c 3,000, bottom bars
 SLAB_L_OC, SLAB_L_IN = 24.0, 36.0     # #4 slab-to-edge bars: spacing, reach into the slab
-HOLDDOWN_OC = 48.0            # bearing wall: one tie-down per roof panel joint
+HOLDDOWN_OC = 48.0            # bearing wall: a tie-down at every third rafter
 DROP_DEEP, DROP_FLAT = 6.0, 24.0      # slab edge deepened under the 3" drain
 JOG_N = 8.5                   # the inside edge bars where a pipe rises in the edge
 BOLT_OC, BOLT_END = 32.0, 6.0         # 5/8" sill anchors, bearing wall
 ANCHOR_CLEAR = 8.0            # sill anchors and tie-downs to the centre of any keep-out
-PANEL_W, PANEL_MIN = 48.0, 28.0       # roof panels, plan N-S: width; a narrower rest at the W
-                              # edge is shared with the panel beside it (panel_joints)
+LUMBER_MAX = 240.0            # longest rafter most yards stock
 
 
 # ==========================================================================
@@ -563,19 +562,24 @@ def foundation_kos(m: Model):
 
 
 # ==========================================================================
-# roof panel joints, sill anchors
+# rafters, sill anchors
 # ==========================================================================
-def panel_joints(m: Model):
-    """Plan x of the joints between roof panels (they run plan N-S): PANEL_W apart from the
-    E roof corner, so that every corner piece rests on its walls.  What is left at the W
-    edge is one panel, or, under PANEL_MIN, shared equally with the one beside it."""
+def rafter_lines(m: Model):
+    """Plan x of the rafters, W to E (they run plan N-S): d.RAFTER_OC apart from the E roof
+    corner.  The first and last are two spacings or more in from the W edge and the E corner:
+    lookouts carry the roof past them."""
     xs = [p[0] for p in gen_cmu2.roof_outline(m)]
-    x0, x1 = min(xs), max(xs)
-    n = math.ceil((x1 - x0) / PANEL_W - 1e-6) - 1
-    js = [x1 - PANEL_W * i for i in range(n, 0, -1)]
-    if js[0] - x0 < PANEL_MIN:
-        js[0] = (x0 + js[1]) / 2
-    return js
+    x0, x1, oc = min(xs), max(xs), d.RAFTER_OC
+    n = int((x1 - 2 * oc - x0 - 2 * oc) // oc)
+    return [x1 - 2 * oc - oc * i for i in range(n, -1, -1)]
+
+
+def tie_rafters(m: Model):
+    """Plan x of the rafters over the bearing walls' tie-downs: every third one, and the first."""
+    xs = rafter_lines(m)
+    k = int(round(HOLDDOWN_OC / d.RAFTER_OC))
+    top = max(p[0] for p in gen_cmu2.roof_outline(m))
+    return [x for i, x in enumerate(xs) if i == 0 or round((top - x) / d.RAFTER_OC) % k == 0]
 
 
 def roof_edge_y(m: Model, x):
@@ -586,8 +590,8 @@ def roof_edge_y(m: Model, x):
     return min(ys), max(ys)
 
 
-def end_joint(m: Model):
-    """The line of the panels' end joints, W roof edge to E roof edge: the middle of the
+def lap_line(m: Model):
+    """The line the rafters lap on, W roof edge to E roof edge: the middle of the
     bearing walls, run on straight over the block walls to the roof edge at both ends."""
     line = tb.bearing_faces(m)[0]
     ring = gen_cmu2.roof_outline(m)
@@ -603,35 +607,66 @@ def end_joint(m: Model):
     return [(min(p[0] for p in ring), line[0][1])] + line[1:-1] + [e]
 
 
-def panel_strips(m: Model):
-    """The roof panels strip by strip, W to E: dicts with no, x0, x1 and n / s, the length
-    along the slope of the blank each half is cut from (None where there is no N half).
-    A blank runs from the farthest point of the piece to the opposite one, so a skewed
-    end makes it longer than either edge."""
-    ring, ej = gen_cmu2.roof_outline(m), end_joint(m)
-    k = math.sqrt(1 + d.ROOF_SLOPE ** 2)
+def rafters(m: Model):
+    """The rafters, W to E: dicts with no, x (the N piece's middle), xs (the S piece's: beside
+    it where they lap), n / s = (y0, y1) of each piece or None, and n_len / s_len, its length
+    along the slope with the skewed ends.  Pieces lap over the whole bearing wall and stop
+    at the 2x10 along the roof edge."""
+    lap, k, w = lap_line(m), math.sqrt(1 + d.ROOF_SLOPE ** 2), d.RAFTER_W
+    half = 5.5 / 2                                          # the studs, plywood out
 
-    def split(x):
-        for (x0, y0), (x1, y1) in zip(ej[:-1], ej[1:]):
+    def on(x):                                              # (y, half the wall across the rafter, its fall)
+        for (x0, y0), (x1, y1) in zip(lap[:-1], lap[1:]):
             if x0 - 1e-6 <= x <= x1 + 1e-6:
-                return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+                f = (y1 - y0) / (x1 - x0)
+                return y0 + f * (x - x0), half * math.hypot(1, f), abs(f)
         return None
-    xs = [min(p[0] for p in ring)] + panel_joints(m) + [max(p[0] for p in ring)]
+
+    def edge(x, i):                                         # roof edge less the edge 2x10, and its skew
+        a, b = roof_edge_y(m, x - 0.5)[i], roof_edge_y(m, x + 0.5)[i]
+        f = abs(b - a)
+        return roof_edge_y(m, x)[i] + (1, -1)[i] * w * math.hypot(1, f), f
     out = []
-    for i, (a, b) in enumerate(zip(xs[:-1], xs[1:])):
-        pts = sorted({a, b} | {p[0] for p in ring + ej if a < p[0] < b})
-        n = [(split(x), roof_edge_y(m, x)[1]) for x in pts if split(x) is not None]
-        s = [(roof_edge_y(m, x)[0], split(x) if split(x) is not None else roof_edge_y(m, x)[1]) for x in pts]
-        length = lambda q: (max(t for _b, t in q) - min(b_ for b_, _t in q)) * k
-        out.append(dict(no=i + 1, x0=a, x1=b, n=length(n) if len(n) > 1 else None, s=length(s)))
+    for i, x in enumerate(rafter_lines(m)):
+        q, xs = on(x), x
+        (lo, fl), (hi, fh) = edge(x, 0), edge(x, 1)
+        r = dict(no=i + 1, x=x, n=None, n_len=None)
+        if q:
+            xs = x - w
+            q2 = on(xs) or q
+            (lo, fl) = edge(xs, 0)
+            r.update(n=(q[0] - q[1], hi), n_len=(hi - q[0] + q[1] + w * max(fh, q[2])) * k)
+            s, f2 = (lo, q2[0] + q2[1]), q2[2]
+        else:
+            s, f2 = (lo, hi), fh
+        r.update(xs=xs, s=s, s_len=(s[1] - s[0] + w * max(fl, f2)) * k)
+        out.append(r)
+    return out
+
+
+def lookouts(m: Model):
+    """[(p, q)] of the 2x10 lookouts, 24" apart: at the W edge, from the first rafter over wall W
+    to the edge; at the E corner, from the last rafter to the edge, square to it."""
+    ring, xs, w, oc = gen_cmu2.roof_outline(m), rafter_lines(m), d.RAFTER_W, 24.0
+    x0, x1 = min(p[0] for p in ring), max(p[0] for p in ring)
+    lo, hi = roof_edge_y(m, x0 + 0.01)
+    n = int((hi - lo - 2 * w) // oc)
+    ys = [(lo + hi) / 2 + (i - n / 2) * oc for i in range(n + 1)]
+    out = [((x0 + w, y), (xs[0], y)) for y in ys]
+    lo, hi = roof_edge_y(m, xs[-1])
+    for f in (0.25, 0.5, 0.75):
+        y = lo + (hi - lo) * f
+        x = next(x for x in (x1 - 0.25 * i for i in range(400))
+                 if roof_edge_y(m, x)[0] + 2 < y < roof_edge_y(m, x)[1] - 2)
+        out.append(((x, y), (xs[-1], y)))
     return out
 
 
 def sill_anchors(m: Model):
     """[(point, unit along the wall, 'bolt' | 'tie', partition id, s)] for the
     bearing walls: 5/8" bolts BOLT_OC apart and BOLT_END from every end and door;
-    a tie-down where a roof panel joint crosses the wall, at both jambs where
-    the joint is over a door."""
+    a tie-down under every third rafter (tie_rafters), at both jambs where
+    that rafter is over a door."""
     out = []
     kos = [h['at'] for h in foundation_kos(m)]
 
@@ -652,7 +687,7 @@ def sill_anchors(m: Model):
                 segs.append((s, a))
             s = b
         ties = set()
-        for x in panel_joints(m):
+        for x in tie_rafters(m):
             for i, (a, b) in enumerate(zip(p.pts[:-1], p.pts[1:])):
                 lo, hi = sorted((a[0], b[0]))
                 if not lo < x < hi:
@@ -822,7 +857,7 @@ def write_slab_steel(m: Model, doc, sheet_of):
        'BEARING FOOTING: (2) #5 bottom,\n#5 L-bars into the edge')
     lv = [a for a in sill_anchors(m) if a[3] == 'P-LV-BR']
     co(next(a[0] for a in lv if a[2] == 'tie' and a[4] > 60), (296, 272),
-       'TIE-DOWN at each roof\npanel joint + door jamb', 'end', '#000')
+       'TIE-DOWN at every third\nrafter + door jamb', 'end', '#000')
     co(next(a[0] for a in lv if a[2] == 'bolt' and a[4] > 68), (280, 246),
        f'5/8" ANCHOR BOLTS\n{BOLT_OC:g}" apart at most', 'end', '#000')
     c17 = inside_corners(m)
@@ -1202,34 +1237,41 @@ def det_block(m):
 C_EPS, C_BOARD, C_METAL, C_PT = '#fdf3c8', '#b98f5a', '#5b7083', '#b9d3a2'
 
 
-def _panel(det, x0, x1, z, cap0=False, cap1=False, tb_=1.5):
-    """A length of roof panel in section: z(x) its underside; cap: a solid end block."""
-    a = 0.0
-    for (_n, t), col in zip(d.ROOF_LAYERS, (C_BOARD, C_EPS, C_BOARD)):
-        det.poly([(x0, z(x0) + a), (x1, z(x1) + a), (x1, z(x1) + a + t), (x0, z(x0) + a + t)], fill=col, sw=0.7)
-        if col == C_EPS:
-            for on, p, q in ((cap0, x0, x0 + tb_), (cap1, x1 - tb_, x1)):
-                if on:
-                    det.poly([(p, z(p) + a), (q, z(q) + a), (q, z(q) + a + t), (p, z(p) + a + t)], fill=C_WOOD, sw=0.8)
-        a += t
-    return a
+def _roof(det, x0, x1, z, gyp=(None, None), foam=None, deck=True):
+    """A length of roof cut between two rafters: z(x) the ceiling plane.  The foam is cut, the
+    rafter is seen past it; gyp, foam: (from, to) of the ceiling and the foam, None = not here."""
+    g, (h, t) = d.RAFTER_SEAT, (q for _n, q in d.ROOF_LAYERS[1:])
+    band = lambda a, b, lo, hi, **k: det.poly([(a, z(a) + lo), (b, z(b) + lo), (b, z(b) + hi), (a, z(a) + hi)], **k)
+    band(x0, x1, g, g + h, fill=C_WOOD, sw=0.8)
+    if foam:
+        band(*foam, g + h - d.ROOF_FOAM, g + h, fill=C_EPS, sw=0.6)
+    if gyp[0] is not None:
+        band(*gyp, 0, g, fill='#e3e3e3', sw=0.6)
+    if deck:
+        band(x0, x1, g + h, g + h + t, fill=C_BOARD, sw=0.7)
+    return g + h + t
 
 
-def det_panel_wall(m):
-    """1: roof panel on the tie beam, high wall, outside at the left."""
+def det_rafter_wall(m):
+    """1: rafter on the tie beam, high wall, outside at the left."""
     det = gs.Det(12)
-    t, s = d.WALL_T, d.ROOF_SLOPE
-    z = lambda x: -s * x                                     # roof plane: 0 at the outside face
+    t, s, g = d.WALL_T, d.ROOF_SLOPE, d.RAFTER_SEAT
+    z = lambda x: -s * x                                     # ceiling plane: 0 at the outside face
     dep = d.TIE_MIN + s * t
     _wall_cut(det, -dep - 16, 2)
-    det.poly([(0, -dep), (t, -dep), (t, z(t) - 1.5), (0, z(0) - 1.5)], fill=C_CONC, sw=1.1)
-    det.poly([(0.2, z(0.2) - 1.5), (t - 0.2, z(t) - 1.5), (t - 0.2, z(t)), (0.2, z(0.2))], fill=C_PT, sw=1.0)
+    p0, p1 = g - PLATE_T, g                                  # the plate, proud of the plane
+    det.poly([(0, -dep), (t, -dep), (t, z(t) + p0), (0, z(0) + p0)], fill=C_CONC, sw=1.1)
+    det.poly([(0.2, z(0.2) + p0), (t - 0.2, z(t) + p0), (t - 0.2, z(t) + p1), (0.2, z(0.2) + p1)], fill=C_PT, sw=1.0)
     a = d.INSUL_T
     det.poly([(-a, -dep - 16), (0, -dep - 16), (0, z(0)), (-a, z(-a))], fill='#f6cdd6', sw=0.5)
     b = a + d.EIFS_T
     det.poly([(-b, -dep - 16), (-a, -dep - 16), (-a, z(-a)), (-b, z(-b))], fill='#777', sw=0.5)
     eave = -(b + d.ROOF_OVERHANG)
-    T = _panel(det, eave, 24, z, cap0=True)
+    T = _roof(det, eave, 24, z, gyp=(t, 24), foam=(1.5, 24))
+    det.poly([(0, z(0) + g), (1.5, z(1.5) + g), (1.5, z(1.5) + T - 0.6), (0, z(0) + T - 0.6)], fill='#d9b779', sw=0.9)
+    det.poly([(eave, z(eave) + g), (eave + 1.5, z(eave + 1.5) + g), (eave + 1.5, z(eave + 1.5) + T - 0.6),
+              (eave, z(eave) + T - 0.6)], fill='#d9b779', sw=0.9)
+    det.line([(eave, z(eave) + g - 0.2), (-b, z(-b) + g - 0.2)], stroke='#444', sw=2.0)
     det.poly([(eave, z(eave) + T), (24, z(24) + T), (24, z(24) + T + 1.5), (eave, z(eave) + T + 1.5)],
              fill=C_METAL, sw=0.6)
     c = t / 2
@@ -1238,67 +1280,90 @@ def det_panel_wall(m):
         _dotb(det, x, -dep + 2.4)
         _dotb(det, x, z(x) - 3.9)
     _bar(det, [(c - 0.8, -dep - 16), (c - 0.8, -4.9), (c + 1.7, -4.9)])
-    det.line([(c + 0.5, z(c) - 0.3), (c + 0.5, -9.4), (c + 2.2, -9.4)], stroke='#333', sw=2.0)
-    det.rect(c - 0.5, z(c) - 0.9, c + 1.5, z(c) - 0.5, fill='#333')
-    for x in (1.6, t - 1.4):
-        det.line([(x, z(x) + T), (x, z(x) - 1.3)], stroke='#7d3cb5', sw=1.6)
+    det.line([(c + 0.5, z(c) + g + 0.2), (c + 0.5, -9.4), (c + 2.2, -9.4)], stroke='#333', sw=2.0)
+    det.rect(c - 0.5, z(c) + g, c + 1.5, z(c) + g + 0.4, fill='#333')
+    x = t - 1.2                                              # the tie, plate to rafter
+    det.rect(x - 0.6, z(x) - 0.8, x + 0.6, z(x) + g + 5.0, fill='#7d3cb5', stroke='none')
     x = 13.0
-    det.leader((t - 1.4, z(t) + T - 2), (x, T + 5.5), 'panel screws into the plate')
-    det.leader((t - 0.8, z(t) - 0.7), (x, -6.2), 'PT 2x8 plate, cut to the slope')
+    det.leader((t - 1.2, z(t) + 4.6), (x, T + 5.5), 'steel tie, every rafter')
+    det.leader((0.8, 7.0), (x, T + 9.0), '2x10 block over the wall, sealed')
+    det.leader((t - 0.8, z(t) - 0.2), (x, -6.2), 'PT 2x8 plate, cut to the slope')
     det.leader((c + 0.5, -7.2), (x, -9.6), '5/8" bolts @ 24", 7" in')
     det.leader((t - 2.3, -dep + 2.4), (x, -13.0), '(4) #5, #3 ties @ 24"')
     det.leader((c - 0.8, -18), (x, -18), 'wall bar hooked into the beam')
     return det
 
 
-def det_joint(m):
-    """2: two roof panels end to end on the bearing wall."""
+def det_lap(m):
+    """2: the rafters lap on the bearing wall."""
     det = gs.Det(6)
     det.tick = 0.6
-    s = d.ROOF_SLOPE
+    s, g = d.ROOF_SLOPE, d.RAFTER_SEAT
     z = lambda x: s * x                                      # falls plan S (left)
-    w = 2.75
+    w, h = 2.75, d.ROOF_LAYERS[1][1]
     det.rect(-w, -15, w, -4.0, fill=C_WOOD, sw=0.9)
     det.rect(-w, -4.0, w, -2.5, fill=C_WOOD, sw=0.9)
-    det.poly([(-w, -2.5), (w, -2.5), (w, z(w)), (-w, z(-w))], fill=C_WOOD, sw=1.0)
-    T = _panel(det, -11, -0.1, z, cap1=True)
-    _panel(det, 0.1, 11, z, cap0=True)
-    det.line([(-w, z(-w)), (w, z(w))], stroke='#1f6fd1', sw=2.6)
-    det.line([(0, z(0)), (0, z(0) + T)], stroke='#1f6fd1', sw=2.2)
-    det.line([(-2, z(-2) + T + 0.12), (2, z(2) + T + 0.12)], stroke='#1f6fd1', sw=2.2)
-    det.line([(-9, z(-9) + T + 0.4), (9, z(9) + T + 0.4)], stroke='#333', sw=2.2)
-    for x in (-1.5, 1.5):
-        det.line([(x, z(x) + T + 0.4), (x, z(x) - 2.6)], stroke='#7d3cb5', sw=1.7)
+    det.poly([(-w, -2.5), (w, -2.5), (w, z(w) + g), (-w, z(-w) + g)], fill=C_WOOD, sw=1.0)
+    T = _roof(det, -11, 11, z, foam=(-11, 11))
+    for a, b in ((-11, -w), (w, 11)):
+        det.poly([(a, z(a)), (b, z(b)), (b, z(b) + g), (a, z(a) + g)], fill='#e3e3e3', sw=0.6)
+    for x, dash in ((w, ''), (-w, 'stroke-dasharray="4 3"')):             # the two rafters' ends
+        det.line([(x, z(x) + g), (x, z(x) + g + h)], stroke='#8e5a2b', sw=1.8, extra=dash)
+    for x in (-1.4, 0, 1.4):
+        for q in (2.0, 6.5):
+            det.poly([(x + 0.18 * math.cos(math.pi * i / 6), z(x) + g + q + 0.18 * math.sin(math.pi * i / 6))
+                      for i in range(12)], fill='#7d3cb5', stroke='none')
+    det.rect(1.0, z(1.6) - 1.9, 2.2, z(1.6) + g + 4.0, fill='#7d3cb5', stroke='none')
     det.tick = 0.25
-    det.dim((-w, -5), (0, -5), (0, -1), fmt_in(w))
-    det.dim((0, -5), (w, -5), (0, -1), fmt_in(w))
+    det.dim((-w, -5), (w, -5), (0, -1), fmt_in(2 * w))
     x = 12.2
-    det.leader((8, z(8) + T + 0.4), (x, T + 5.2), 'steel strap over the joint')
-    det.leader((1.5, z(1.5) + T - 3), (x, T - 0.2), 'screws, both panels')
-    det.leader((0.8, 3.0), (x, 4.4), '2x10 in each panel end')
-    det.leader((0.02, 1.4), (x, 0.4), 'foam + tape in, under, over')
-    det.leader((2.2, -1.6), (x, -3.0), 'top plate cut to the slope')
-    det.leader((2.2, -12), (x, -12), '2x6 stud under each spline')
+    det.leader((8, z(8) + T - 0.3), (x, T + 5.2), 'plywood runs through')
+    det.leader((7, z(7) + 6.5), (x, T - 0.2), f'{gs.fin(d.ROOF_FOAM)} foam on the plywood')
+    det.leader((w, z(w) + g + 2.0), (x, 4.4), 'S rafter ends here')
+    det.leader((1.4, z(1.4) + g + 2.0), (x, 1.6), 'nails through the lap')
+    det.leader((1.6, z(1.6) - 1.4), (x, -1.4), 'steel tie, each rafter')
+    det.leader((2.4, -3.2), (x, -4.2), 'plates, top one sloped')
+    det.leader((2.2, -12), (x, -12), '2x6 studs 16" apart')
     return det
 
 
-def det_spline(m):
-    """3: two roof panels side by side."""
-    det = gs.Det(6)
-    det.tick = 0.6
-    z = lambda x: 0.0
-    T = _panel(det, -8, -0.06, z)
-    _panel(det, 0.06, 17, z)
-    a = d.ROOF_LAYERS[0][1]
-    h = d.ROOF_LAYERS[1][1]
-    det.rect(-1.75, a, 0, a + h, fill=C_WOOD, sw=0.9)
-    det.rect(0, a, 1.75, a + h, fill=C_WOOD, sw=0.9)
-    det.line([(-1.5, -0.12), (1.5, -0.12)], stroke='#1f6fd1', sw=2.4)
-    for x in (-0.9, 0.9):
-        det.line([(x, T), (x, T - 2.5)], stroke='#7d3cb5', sw=1.7)
-        det.line([(x, 0), (x, 2.0)], stroke='#7d3cb5', sw=1.7)
-    det.leader((-1.0, 5), (-3.0, -3.0), '(2) 1-3/4" x 9-1/4" LVL', anchor='start')
-    det.leader((-0.9, T - 1), (-4.6, T + 2.0), 'screws', anchor='end')
+def det_layers(m):
+    """3: the roof cut across the rafters: R-20 as drawn, and the R-39 option."""
+    det = gs.Det(12)
+    g, (h, t) = d.RAFTER_SEAT, (q for _n, q in d.ROOF_LAYERS[1:])
+    f, L = d.ROOF_R39, 19.0
+    for x0, alt in ((0.0, False), (L + 5.0, True)):
+        det.rect(x0, 0, x0 + L, g, fill='#e3e3e3', sw=0.7)
+        lo = g if alt else g + h - d.ROOF_FOAM
+        det.rect(x0, lo, x0 + L, g + h, fill='#f3c6d3' if alt else C_EPS, stroke='none')
+        for x in (x0 + 0.75, x0 + 0.75 + d.RAFTER_OC):
+            det.rect(x, g, x + d.RAFTER_W, g + h, fill=C_WOOD, sw=0.9)
+        det.rect(x0, g + h, x0 + L, g + h + t, fill=C_BOARD, sw=0.7)
+        q = g + h + t
+        if alt:
+            det.rect(x0, q, x0 + L, q + f['base'] - 0.44, fill=C_EPS, sw=0.6)
+            det.rect(x0, q + f['base'] - 0.44, x0 + L, q + f['base'], fill=C_BOARD, sw=0.6)
+            q += f['base']
+        det.rect(x0, q, x0 + L, q + 0.5, fill=C_METAL, sw=0.6)
+        for x in (x0 + 1.5, x0 + 1.5 + 16):
+            det.rect(x - 0.2, q + 0.5, x + 0.2, q + 1.5, fill=C_METAL, sw=0.5)
+    b, top = L + 5.0, g + h + t
+    det.text((L / 2, 18.6), f'AS DRAWN: R-{d.ROOF_R}', 9, anchor='middle', weight='bold')
+    det.text((b + L / 2, 18.6), 'OPTION: R-39', 9, anchor='middle', weight='bold')
+    for p, y, a in (
+            ((3.4, top + 0.25), 4, 'metal roof, underlayment'),
+            ((5.0, top - 0.3), 3, '19/32" plywood'),
+            ((6.6, top - 2.5), 2, f'{gs.fin(d.ROOF_FOAM)} open-cell foam'),
+            ((8.2, 2.4), 1, 'air space'),
+            ((9.8, 0.3), 0, '5/8" gypsum'),
+            ((b + 3.4, top + f['base'] - 0.9), 2, f'nail base, {f["base"]:g}", R-{f["base_r"]:.0f}'),
+            ((b + 6.6, 5.0), 0, 'R-30 batts, tight to'), (None, 1, 'the plywood')):
+        yy = -3.6 - 2.7 * y
+        if p:
+            det.line([p, (p[0], yy + 1.6)], stroke='#777', sw=0.6)
+            det.poly([(p[0] + 0.25 * math.cos(math.pi * i / 6), p[1] + 0.25 * math.sin(math.pi * i / 6))
+                      for i in range(12)], fill='#333', stroke='none')
+        det.text(((p[0] if p else b + 6.6) + 0.4, yy), a, 8, fill='#333')
     return det
 
 
@@ -1309,7 +1374,7 @@ def det_door(m):
     a, b = [(q - d.DOOR_RO_EXTRA / 2, r + d.DOOR_RO_EXTRA / 2) for q, r in p.doors][-1]
     x0, x1 = a - 20, b + 20
     X = lambda s: s - x0
-    H = m.tie_top((100.0, p.pts[0][1]))
+    H = m.tie_top((100.0, p.pts[0][1])) + d.RAFTER_SEAT
     head = 82.5
     det.rect(X(x0) - 3, -16, X(x1) + 3, -4, fill=C_SLAB, sw=0.9)
     det.rect(X(x0) - 3, -4, X(x1) + 3, 0, fill=C_SLAB, sw=0.9)
@@ -1329,11 +1394,16 @@ def det_door(m):
         st(s, head + 9.25, H - 3)
     det.rect(X(x0), H - 3, X(x1), H - 1.5, fill=C_WOOD, sw=0.8)
     det.rect(X(x0), H - 1.5, X(x1), H, fill=C_WOOD, sw=0.8)
-    det.rect(X(x0) - 3, H, X(x1) + 3, H + d.ROOF_PANEL, fill=C_EPS, sw=0.9)
-    js = [x - p.pts[0][0] for x in panel_joints(m) if x0 < x - p.pts[0][0] < x1]
+    h, t = (q for _n, q in d.ROOF_LAYERS[1:])
+    det.rect(X(x0) - 3, H + h - d.ROOF_FOAM, X(x1) + 3, H + h, fill=C_EPS, stroke='none')
+    det.rect(X(x0) - 3, H + h, X(x1) + 3, H + h + t, fill=C_BOARD, sw=0.7)
+    for x in rafter_lines(m):                                 # both rafters of each lap, cut
+        for e in (0.0, -d.RAFTER_W):
+            if x0 - 2 < x + e - p.pts[0][0] < x1 + 2:
+                det.rect(X(x + e - p.pts[0][0]) - 0.75, H, X(x + e - p.pts[0][0]) + 0.75, H + h, fill=C_WOOD, sw=0.7)
+    js = [x - p.pts[0][0] for x in tie_rafters(m) if x0 < x - p.pts[0][0] < x1]
     ties = [s for *_q, k, pid, s in sill_anchors(m) if k == 'tie' and pid == p.id and x0 < s < x1]
     for jx in js:
-        det.line([(X(jx), H), (X(jx), H + d.ROOF_PANEL)], sw=1.6)
         if not a - 5.5 < jx < b + 5.5:                        # its own stud
             st(jx, 1.5, H - 3)
     for s in ties:                                            # strap over the plates, tie-down
@@ -1345,7 +1415,7 @@ def det_door(m):
             det.poly([(X(s) - 7, z1 + 5), (X(s) - 9, z1), (X(s) - 5, z1)], fill='#7d3cb5', stroke='none')
     det.dim((X(a), 0), (X(b), 0), (0, 9), f'{fmt_fi(b - a)} opening')
     e = X(x1) + 5
-    det.leader((X(js[-1]), H + 5), (e, H + 8), 'panel joint')
+    det.leader((X(js[-1]), H + 5), (e, H + 8), 'rafters, lapped')
     det.leader((X(ties[-1]), H - 18), (e, H - 14), 'strap over the plates')
     det.leader((X(b - 6), head + 5), (e, head + 5), '(2) 2x10 header')
     det.leader((X(b + 3.75), 50), (e, 50), '(1) jack, (2) kings')
@@ -1368,7 +1438,7 @@ def det_beam(m):
         det.line([(X(x0 if v_ == x0 else x1), 40), (X(x0 if v_ == x0 else x1), 80)], sw=0.9)
     det.poly([(X(a), 80), (X(x0), 80), (X(x0), z), (X(x1), z), (X(x1), 80), (X(b), 80), (X(b), zt), (X(a), zt)],
              fill=C_CONC, sw=1.1)
-    det.rect(X(a), zt - PLATE_T, X(b), zt, fill=C_PT, sw=0.8)
+    det.rect(X(a), zt + d.RAFTER_SEAT - PLATE_T, X(b), zt + d.RAFTER_SEAT, fill=C_PT, sw=0.8)
     for u, v_ in ((a, x0), (x1, b)):                          # tie beam bars
         for zz in (80 + TIE_IN, zt - TIE_TOP):
             _bar(det, [(X(u), zz), (X(v_), zz)], sw=1.4)
@@ -1399,15 +1469,17 @@ def det_beam_cut(m):
     t, s = d.WALL_T, d.ROOF_SLOPE
     dep = d.NOTCH_BEAM['depth']
     z = lambda x: dep + s * x                                # soffit at 0; S face at x 0
-    det.poly([(0, 0), (t, 0), (t, z(t) - 1.5), (0, z(0) - 1.5)], fill=C_CONC, sw=1.2)
-    det.poly([(0.2, z(0.2) - 1.5), (t - 0.2, z(t) - 1.5), (t - 0.2, z(t)), (0.2, z(0.2))], fill=C_PT, sw=1.0)
+    p1 = d.RAFTER_SEAT
+    p0 = p1 - PLATE_T
+    det.poly([(0, 0), (t, 0), (t, z(t) + p0), (0, z(0) + p0)], fill=C_CONC, sw=1.2)
+    det.poly([(0.2, z(0.2) + p0), (t - 0.2, z(t) + p0), (t - 0.2, z(t) + p1), (0.2, z(0.2) + p1)], fill=C_PT, sw=1.0)
     det.poly([(1.6, 1.6), (t - 1.6, 1.6), (t - 1.6, z(t) - 3.1), (1.6, z(1.6) - 3.1)], stroke=C_BAR, sw=1.6)
     for x in (2.35, t - 2.35):
         _dotb(det, x, 2.35, 0.31)
         _dotb(det, x, z(x) - 3.9, 0.31)
     det.dim((0, 0), (t, 0), (0, -2.0), fmt_in(t))
     det.dim((0, 0), (0, z(0)), (-1.6, 0), fmt_in(dep))
-    det.leader((t - 0.8, z(t) - 0.7), (t + 2, z(t) + 0.6), 'PT plate')
+    det.leader((t - 0.8, z(t) - 0.1), (t + 2, z(t) + 1.0), 'PT plate')
     det.leader((t - 2.35, z(t) - 3.9), (t + 2, z(t) - 4.4), '(2) #5')
     det.leader((t - 1.6, 5.5), (t + 2, 5.5), '#3 ties')
     det.leader((t - 2.35, 2.35), (t + 2, 2.35), '(2) #5')
@@ -1419,7 +1491,7 @@ def det_wall_gap(m):
     det = gs.Det(8)
     det.tick = 0.5
     g, hp, w, p = d.WALL_GAP, d.HEAD_PLATE, d.T6 / 2 - d.PLY_T, d.PLY_T
-    T = _panel(det, -7.5, 6.5, lambda x: 0.0)
+    T = _roof(det, -7.5, 6.5, lambda x: 0.0, gyp=(-7.5, 6.5), foam=(-7.5, 6.5))
     top = -hp - g                                             # the wall's own top plates
     det.rect(-w, top - 6.0, w, top - 3.0, fill=C_WOOD, sw=0.8)
     for z in (top - 3.0, top - 1.5):
@@ -1429,14 +1501,14 @@ def det_wall_gap(m):
     for sg in (-1, 1):
         det.rect(sg * w, top - 6.0, sg * (w + p), -g, fill=C_BOARD, sw=0.7)
         det.rect(sg * w, -g, sg * (w + p), 0, fill='#1f6fd1', stroke='#1f6fd1', sw=0.6)
-        det.line([(sg * 1.3, T), (sg * 1.3, -1.2)], stroke='#7d3cb5', sw=1.6)
+        det.line([(sg * 1.3, 3.0), (sg * 1.3, -hp)], stroke='#7d3cb5', sw=1.6)
         det.line([(sg * (w + p + 0.2), top - 0.8), (sg * (w - 1.0), top - 0.8)], stroke='#7d3cb5', sw=1.4)
     x = 8.0
-    det.leader((1.3, 7.2), (x, 8.0), 'screws from above')
-    det.leader((5.5, 0.25), (x, 4.2), 'nothing else touches')
-    det.text((x + 0.4, 2.5), 'or holds the panel', 8, fill='#333')
+    det.leader((5.0, 2.5), (x, 8.0), 'rafter or 2x10 block')
+    det.leader((5.5, 0.3), (x, 4.2), 'gypsum runs through;')
+    det.text((x + 0.4, 2.5), 'nothing else touches it', 8, fill='#333')
     det.leader((w + p, -g / 2), (x, 0.0), 'sealant on backer rod')
-    det.leader((2.0, -hp / 2), (x, -2.4), 'head plate, on the panel')
+    det.leader((2.0, -hp / 2), (x, -2.4), 'head plate, screwed up')
     det.leader((1.6, -hp - g / 2), (x, -4.6), f'{fmt_in(g)} gap, mineral wool')
     det.leader((w + p / 2, top - 4.0), (x, -6.8), 'plywood, on the wall only')
     return det
@@ -1481,22 +1553,22 @@ def write_details(m: Model, doc, sheet_of, part=1):
         sh = new_sheet(doc, sheet_fields('S-502', sheet_of, 'STEEL DETAILS 2', 'Roof, beams, bearing wall',
                                          scale='AS NOTED'), notes=[
             first,
-            ('ROOF PANEL ON CONCRETE', [
-                'Panel screws need wood to hold. The other sheets rest the panel straight on the tie beam; '
-                'this first guess sets a 1-1/2" treated plate into the top of the beam, so no height changes. '
-                'The beam is then 10-1/2" deep at its shallowest. Innova and the EOR choose.']),
-            ('PANELS END ON THE BEARING WALL', [
-                'Each panel spans once, wall to wall, with its end joint on P-KIT-S / P-LV-BR. The published '
-                'SIP reports ask for 1-1/2" of bearing; 2-3/4" is there, so the joint may miss the center of '
-                'the wall by 1-1/4" at most.',
-                'Panel faces may not splice the edge members of the roof diaphragm: the strap does.']),
+            ('RAFTERS ON CONCRETE', [
+                'A 1-1/2" treated plate, let into the top of the beam, stands 5/8" above it: the thickness of the '
+                'gypsum, so the ceiling is level with the top of the beam all round. The beam is then 11-1/8" deep '
+                'at its shallowest, under the plate.',
+                'Every rafter is tied down at both ends. The EOR sizes the ties.']),
+            ('RAFTERS LAP ON THE BEARING WALL', [
+                'Each rafter spans once, wall to wall. They lap side by side over the whole of P-KIT-S / P-LV-BR.',
+                'The plywood runs over the lap and is the roof diaphragm: its nailing, and the blocks between '
+                'the rafters over every wall, by the EOR.']),
             ('WALLS THAT DO NOT CARRY THE ROOF', [
-                'Every inside wall but P-KIT-S and P-LV-BR: detail 7. The panels may sag about 1/2" at mid-span. '
+                'Every inside wall but P-KIT-S and P-LV-BR: detail 7. The rafters may sag about 1/2" at mid-span. '
                 f'With no gap they would come down on these walls. Size of the gap ({fmt_in(d.WALL_GAP)} drawn): '
-                'Innova + EOR.',
+                'EOR.',
                 'The plywood laps the head plate and holds the wall upright, but is not fastened to it. Coves, '
                 'soffits and ledges: fasten them to walls only, sealed at the ceiling the same way.']),
-            ('SEE', ['Panel layout S-201. Sill anchors and tie-downs S-102. Walls S-301, S-302.'])])
+            ('SEE', ['Rafters S-201. Sill anchors and tie-downs S-102. Walls S-301, S-302.'])])
         cells = _det_cells(sh['draw'], [(470, [350, 444, 358]), (530, [396, 566, 190])])
         rows = [(name, fmt_fi(q['clear']), fmt_fi(q['z']), gs.fin(q['depth'][1]), gs.fin(q['depth'][0]))
                 for name, q in (('Notch', nb), ('Entry', eb))]
@@ -1509,14 +1581,13 @@ def write_details(m: Model, doc, sheet_of, part=1):
         cells[5] = fitz.Rect(cells[5].x0, gap_.y1, cells[5].x1, cells[5].y1)
         cells.append(gap_)
         jobs = [
-            (det_panel_wall(m), 'ROOF PANEL ON THE TIE BEAM', 'High wall shown; the others alike, the '
-             'plate always in the plane of the roof. Screw spacing from the wind uplift.'),
-            (det_joint(m), 'PANEL ENDS ON THE BEARING WALL', 'Looking plan W. Tape on the plate before the '
-             'panels go down.'),
-            (det_spline(m), 'PANEL SIDE JOINT', '4\'-0" apart or less. No pipe, duct or vent goes through the '
-             'roof (P-102, M-101).'),
-            (det_door(m), 'BEARING WALL AT A DOOR', 'Half bath door, a panel joint beside each jamb. At the '
-             'other two doors a joint is over the opening: tie-downs at both jambs.'),
+            (det_rafter_wall(m), 'RAFTER ON THE TIE BEAM', 'High wall shown; the others alike, the '
+             'plate always in the slope of the roof. The foam stops at the block over the wall.'),
+            (det_lap(m), 'RAFTERS LAP ON THE BEARING WALL', 'Looking plan W. Ceiling: 5/8" gypsum, both sides.'),
+            (det_layers(m), 'THE ROOF, LAYER BY LAYER', 'Which one, and why: S-201. No pipe, duct or vent goes '
+             'through the roof (P-102, M-101).'),
+            (det_door(m), 'BEARING WALL AT A DOOR', 'Half bath door, a tie-down beside each jamb. At the '
+             'other two doors one falls over the opening: tie-downs at both jambs.'),
             (det_beam(m), 'NOTCH BEAM; ENTRY BEAM ALIKE', 'From the S. Its bars carry on into the tie beams at '
              'both ends. Seat on wall BD: question 14 on S-001.'),
             (det_beam_cut(m), 'BEAM SECTION', 'Same bars in both.'),
@@ -1563,10 +1634,10 @@ def write_struct_notes(m: Model, doc, sheet_of):
         ('HOLES ADDED LATER', [
             'Free to drill: an open cell (white on S-301 and S-302), up to 3" across.',
             'Never: tie beam, free beams, lintels, sill courses, grouted cells, poured pier and corners, '
-            'slab edge, bearing footing, splines of the roof panels.',
+            'slab edge, bearing footing, rafters.',
             'Anything else: ask the EOR first.']),
         ('STARTING VALUES FROM', [
-            'FBC-R R606; CMHA TEK 05-11, 12-04D (block); ACI 318 (laps, cover); SIPA FL30056 (panels). '
+            'FBC-R R606; CMHA TEK 05-11, 12-04D (block); ACI 318 (laps, cover); Southern Pine Council span tables (rafters). '
             'The owner has the links.'])])
     pen, dr = sh['pen'], sh['draw']
     g, gap = 6 * U, 10 * U
@@ -1576,7 +1647,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
     loads = [('Code', 'FBC-Residential 9th Ed. (2026), ASCE 7-22'), ('Risk category', 'II'),
              ('Wind speed, Vult', 'open; 130 to 140 mph looked at'), ('Exposure', 'open; B and C looked at'),
              ('Enclosure', 'enclosed, impact-rated openings'), ('Roof live load', '20 psf'),
-             ('Roof weight', '7.5 psf, panels + metal'), ('Block wall', '57 psf'),
+             ('Roof weight', '10 psf, with the ceiling'), ('Block wall', '57 psf'),
              ('Soil bearing', '1,500 psf, presumptive, no test yet'), ('Flood zone, BFE', 'not looked up yet'),
              ('Uplift, bearing wall', f'{UPLIFT_BW[0]} to {UPLIFT_BW[1]} lb per ft')]
     mats = [('Concrete', "f'c 3,000 psi; 3/8\" stone in piers and beams"), ('Block', "ASTM C90, 8x8x16, f'm 2,000 psi"),
@@ -1608,9 +1679,9 @@ def write_struct_notes(m: Model, doc, sheet_of):
         ('Notch beam, entry beam', '(2) #5 top, (2) #5 bottom, 3\'-0" into the walls; #3 ties @ 5"', 'S-502/5, 6'),
         ('Plate on the tie beam', '5/8" bolts @ 24", 7" in', 'S-502/1'),
         ('Bearing wall sill', f'5/8" bolts @ {BOLT_OC:g}" at most, 7" in', 'S-102, S-501/5'),
-        ('Bearing wall tie-downs', 'one per roof panel joint, both jambs where that is over a door; '
+        ('Bearing wall tie-downs', 'one at every third rafter, both jambs where that is over a door; '
          f'{round(UPLIFT_BW[0] * 4, -1):,} to {round(UPLIFT_BW[1] * 4, -1):,} lb', 'S-102, S-502/4'),
-        ('Panels over the bearing wall', 'steel strap across the joint, screws into both panels', 'S-502/2')]
+        ('Rafter ties', 'one steel tie at both ends of every rafter; nails through the laps', 'S-502/1, 2')]
     w, h = table_block(pen, x0, y, 'BARS AND ANCHORS', ('WHERE', 'STARTING GUESS', 'DRAWN ON', 'SET BY THE EOR'),
                        [(*r, blank) for r in bars], width=W)
     assert w <= W + 0.5, ('S-001 bar table too wide', w, W)
@@ -1645,8 +1716,9 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '3. Before the grout: cells clean, bars lapped and held, cleanouts where a pour is over 5\'-4" high.',
             '4. Before the tie beam pour: corner bars, beam bars, RW1 form, smoke alarm box in wall NB, plate '
             'bolts, sleeves KO11 and KO23.',
-            '5. Before the roof panels: plates in one plane, tape on the bearing wall, straps ready.',
-            '6. After the panels: strap and screws over the bearing wall; no hole through a panel.',
+            '5. Before the rafters: plates in one plane. Before the metal roof: ties, blocks, plywood nailing; and '
+            'R-20 or R-39 decided (S-201).',
+            '6. Before the gypsum: foam on all of the plywood, 5-1/2" deep; air leak test (S-201).',
             'The building department\'s inspections come on top.'])])
     assert not rest, rest
     rest = notes_block(pen, r2, [
@@ -1659,8 +1731,9 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '4. KO6: kitchen drain through the bearing footing, or outside the slab?',
             f'5. Uplift at the bearing wall is {UPLIFT_BW[0]} to {UPLIFT_BW[1]} lb per ft; the wall and its footing '
             'hold down about 217. Deeper footing, or count on the slab too?',
-            '6. Panels on concrete: treated plate as drawn, or an anchor straight into the beam?',
-            '7. The joint over the bearing wall cuts the roof diaphragm in two. Is the strap enough?',
+            '6. Rafters, 2x10 at 16" on a treated plate: right for the wind uplift? Which tie at each end? Lookouts as '
+            'drawn at the W edge and the E corner (S-201)?',
+            '7. Roof diaphragm: which plywood nailing, and which blocks over the walls?',
             '8. Wall N is nearly all window and door. Do WN and B carry the wind along that side?',
             '9. Pier W1 / D1: 18" of wall takes the wind on 6 ft of it. Are (3) #5 enough?',
             f'10. Bars {BAR_OC:g}" apart in walls up to 13\'-1" high: enough for the wind?',

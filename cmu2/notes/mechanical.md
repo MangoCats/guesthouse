@@ -34,10 +34,10 @@ Until 2026-12-25 the exhaust was at s = 120, on a web, 10'-2 3/16" away.
   treated 2x4 ledger on the S2 tie beam to a 2x4 ledger on the studs of P-CLO, the closet
   front. The unit hangs under the rails on four chains, 66 lb or more each, as the maker asks. The chains
   hook to the maker's L plates at the unit's **bottom** corners, 31" x 23-3/4" apart.
-  Better than hanging from the roof panels:
+  Better than hanging from the roof (reasons from the panel roof; with rafters the last one still holds):
   - The S2 ledger sits on solid concrete. The 12 mm MgO ceiling face holds screws poorly, and in the
     new panel layout only one spline crosses the unit.
-  - Nothing vibrates against the roof panels, and the gap over P-CLO stays free (S-502
+  - Nothing vibrates against the roof, and the gap over P-CLO stays free (S-502
     detail 7).
 - **Screws into S2:** 1/4" concrete screws, 1-1/2" into the beam, so they stop short of its ties.
 - **Height (owner, 2026-12-25):** ledgers and rails 7'-6 3/4" to 7'-10 1/4" AFF, the unit 6'-9 1/2"
@@ -377,12 +377,11 @@ change to a heat pump heater, and (dashed) that heater's ducts.
   for the one bought.
 - **Installer:** some contractors give no warranty on a heater they did not sell. Ask in the bid.
 
-**The energy code is the risk.** The 9th Edition applies to permit applications from December 31, 2026:
-- By calculation (R405), the house may now use at most 0.85 of the reference energy; it was 0.95.
-- By the list (R402), new section R407 asks for 10 credits from at least two measures. A better water
-  heater is one of the ways to earn them.
-- A plain electric heater gives up what the heat pump one would have added. How much is **not calculated**.
-  Run the energy calculation before the permit set is final. If it fails, other measures have to make it up.
+**Energy code (corrected 2026-12-25 with CMU2-7).** This heater does not stand in the way on the route now
+intended, the prescriptive one: it earns no credits, and the heat pumps alone should give the 10 that are needed. It
+counts against the house only on the calculation route (R405, at most 0.85 of the reference energy). It must still
+meet the minimum, UEF 0.93 for 50 gallons: read it off the label. Full account:
+[code-permit.md](code-permit.md), "energy code with the R-20 roof".
 
 **Sources** (read 2026-12-25): State of Florida,
 [overview of the energy code changes](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/2026_DBPR_Energy_Code_Changes_Overview.pdf);

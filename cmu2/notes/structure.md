@@ -1,6 +1,6 @@
-# Structure: block, corners, roof panels
+# Structure: block, corners, roof
 
-Real 7-5/8" block, the office east wall move, the A6 and A7 corners, Innova roof panels, first-pass steel and keep-out zones.
+Real 7-5/8" block, the office east wall move, the A6 and A7 corners, first-pass steel and keep-out zones, the rafter roof.
 
 Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
 
@@ -8,16 +8,15 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - "Real" CMU sizes: corners, openings, wall thickness
 - Office east wall 3/8" west (2026-12-20)
 - A6: sharp cast-in-place corner instead of the R24 arc
-- Innova roof panels: are the span and spline data enough?
-- Do the Innova MgO faces have a documented 15-minute thermal barrier?
 - 2026-12-24: master bath window W3-MB moved 8" S
 - 2026-12-24: A7 also a sharp cast-in-place corner, BD 8'-0"
 - 2026-12-24: notch beam in concrete, not aluminum
 - 2026-12-24: monolithic slab, the only foundation in the set
 - 2026-12-25: first-pass steel and keep-out zones (S-001, S-102, S-301 to S-502)
-- 2026-12-25: roof panel joints on the bearing wall
 - 2026-12-25: tops of the inside walls, beam bars, beam seat, trap pit
+- 2026-12-25: R-20 rafter roof (CMU2-7)
 - Sources for the S sheets
+- History: the insulated roof panels (replaced by CMU2-7)
 
 ## "Real" CMU sizes: corners, openings, wall thickness
 *From: Answers to the 2026-12-19 questions (round 4)*
@@ -141,58 +140,6 @@ every corner-to-corner run is short.
   - The W3-MB window and the corner stake (K13 then, K10 now: on the S2 face 8"
     past the old tangent) are updated.
 
-## Innova roof panels: are the span and spline data enough?
-*From: Answers to the 2026-12-19 questions*
-No. Innova's site (innovapanel.com, plywood SIP page) lists the build-ups:
-
-- 12 mm MgO interior face;
-- EPS Type II core (1.35 pcf, about R-4.0 per inch);
-- 1/2" CDX top, nominal 6-1/2" to 12-1/4".
-
-It also cites Florida Product Approval FL 16979. It publishes **no roof span
-or load tables and no spline capacities**. With the bearing walls added, the
-longest clear span (panels running N-S) is **about 17'-7"**, from the
-P-KIT-S / P-LV-BR bearing line to the N wall face over the kitchen and
-living. Spans elsewhere are 14' to 17'. Wind uplift at 130+ mph Vult also
-governs the panel-to-tie-beam connections. **Now (S-201):** 17'-4 3/8" N of the
-bearing line, 16'-8 1/16" S of it.
-
-Options, roughly in order of preference:
-
-1. **Ask Innova for project engineering**: stamped shop drawings with spans,
-   spline type and spacing, and fasteners and uplift connectors to the tie
-   beam. This is the normal route for SIP roofs, and the EOR reviews it.
-2. **Stronger splines** at the 4 ft joints: double 2x or LVL, or an I-joist
-   spline (the panel becomes a stressed skin over joists at 4 ft). Steel
-   tube splines are another option. Surface (plywood strip) splines add no
-   bending strength.
-3. **A thicker panel**: 12-1/4" if Innova offers it in this build-up. It
-   gains both stiffness and R-value.
-4. **A mid-span beam** perpendicular to the panels (glulam or steel), on
-   posts or pockets in the CMU. It cuts the 17'-7" span to about 9'.
-5. **The notch beam** (CIP concrete since 2026-12-24; section at the end of
-   this file). It carries the panel ends over the notch.
-
-**Specified on S-201 (was A-103):** the Innova 10-1/4" panel (12 mm MgO + 9-1/4" EPS II
-+ 1/2" CDX). That is about R-38 / U-0.028 with lumber splines, and it meets
-the FBC-Energy 9th Ed. climate zone 2 ceiling requirement (R-38 / U-0.030).
-The 10-1/4" passes energy on its own. Span adequacy is confirmed only by
-option 1.
-
-## Do the Innova MgO faces have a documented 15-minute thermal barrier?
-*From: Answers to the 2026-12-19 questions*
-Not that I could find. R316.4 requires foam plastic to be separated from the
-interior by an approved 15-minute thermal barrier. That means 1/2" gypsum
-board, or a material tested to NFPA 275. MgO board is noncombustible and
-many MgO boards pass NFPA 275. Innova publishes no NFPA 275 report or
-listing for this panel, and FL 16979's scope must be checked. Two ways out:
-
-- get Innova's NFPA 275 test or an evaluation report (ICC-ES or similar)
-  naming the MgO face as the thermal barrier;
-- add 1/2" gypsum board (or a listed MgO or cement board) under the panels.
-
-S-201 notes this.
-
 ## 2026-12-24: master bath window W3-MB moved 8" S
 *From: owner, 2026-12-24*
 - One module toward the S corner (toilet wall). The N pier on BD is now 48",
@@ -311,7 +258,7 @@ materials, the bar table with an empty column for the EOR, and the open question
   - Eight of the fourteen wall holes land on a block web. Moves of 3/4" to 4" fix them.
   - RW1: two wall bars have to run through its poured panel.
   - The W1 / D1 pier: three bars, so the boxes in it are 2-1/2" deep at most.
-  - Panel screws need wood: S-502 lets a 1-1/2" treated plate into the tie beam.
+  - The rafters need wood to sit on: S-502 lets a 1-1/2" treated plate into the tie beam.
 - **Checked, and only roughly:** the pier, the uplift on the bearing wall, the bending
   of the slab at the edge. The rest is usual practice for one-story reinforced
   block, not a calculation.
@@ -319,7 +266,134 @@ materials, the bar table with an empty column for the EOR, and the open question
   how wires reach the boxes in the block; the three poured corners are tight for
   bars and laps.
 
-## 2026-12-25: roof panel joints on the bearing wall
+## 2026-12-25: tops of the inside walls, beam bars, beam seat, trap pit
+*From: owner, 2026-12-25*
+- **Inside walls that do not carry the roof** (all but P-KIT-S and P-LV-BR) stop 3/4" short
+  of a head plate screwed up into the rafters or 2x10 blocks: S-502 detail 7. The gap was set for the
+  panels, which sagged about 1/2" at mid-span under full load; rafters sag too. A wall built tight to them would become a support with only the
+  4" slab under it.
+  - Mineral wool in the gap, acoustical sealant on backer rod along both faces. The
+    plywood laps the head plate and keeps the wall upright, but is not fastened to it.
+  - WoodWorks gives no fixed gap for wood framing: the engineer sets it from the expected
+    movement, 1/2" to 1" being common
+    ([Detailing Non-bearing Wood Partition Walls](https://www.woodworks.org/resources/detailing-non-bearing-wood-partition-walls-below-floor-or-roof-framing/)).
+    It says nothing about sound: the EOR confirms the gap.
+  - Coves, soffits and ledges are fastened to walls only. The closet's LED ledge moved 3/4"
+    down for this (E-102).
+- **Top bars of the tie beam** are 3.9" under the ceiling plane on every sheet: 1-1/2" plate,
+  1-1/2" cover, the tie. S-301 and S-302 had them at 2-1/2", which left 3/4" of cover.
+- **The E wall is a bearing wall:** it carries the ends of rafters 19 to 28. S-201 says so.
+- **Notch beam on BD:** the two meet at an angle, so at the inside face about a tenth of the
+  seat (9 of 93 sq in) is over the W3-MB window. Question 14 for the EOR on S-001.
+- **Shower trap pit:** the outlet is 2" farther E, 14-3/4" from the trench's W end, so the 12" pit
+  clears the thickened slab edge (it overlapped it by 1-3/8").
+
+## 2026-12-25: R-20 rafter roof (CMU2-7)
+*From: owner, 2026-12-25. Replaces the insulated panels (History, below)*
+
+| From inside | |
+|---|---|
+| Ceiling | 5/8" gypsum, also the 15-minute barrier over the foam (FBC-R R316.4) |
+| Rafters | 2x10 Southern Pine No. 2, 16" apart |
+| Insulation | 5-1/2" open-cell foam on the underside of the plywood, R-20; unvented (FBC-R R806.5) |
+| Deck | 19/32" plywood, nailed as the roof's diaphragm |
+| Covering | Underlayment, standing seam metal |
+
+- **The ceiling plane did not move.** The rafters stand on a plate 5/8" higher than the panels did, so the
+  gypsum's face is where the panel's face was. No wall, duct or cove changed. The roof top rose 1/4".
+- **Spans:** at most 17'-4 3/8" N of the bearing wall and 16'-8 1/16" S of it. The Southern Pine table allows
+  18'-9", for gravity loads only. Wind uplift may govern: EOR.
+- **Every rafter is two pieces that lap on the bearing wall**, nailed side by side. No board is over 20'
+  (S-201 lists them). The laps also tie the two halves of the roof together.
+- **The roof is light:** about 10 psf with the ceiling (S-001), so uplift governs the ties.
+- **Ties:** one at both ends of every rafter (S-502 details 1 and 2). The bearing wall's tie-downs are under every
+  third rafter (S-102).
+- **Lookouts:** 2x10 at 24" carry the W edge and the E corner past the last rafters.
+- **R-39 fallback, same rafters:** R-30 batts tight to the plywood and a 2" insulated nail base (R-9.2) over it. FBC-R Table
+  R806.5 asks for at least R-5 above the deck here. The roof top rises 2" more. The metal roof's approval has to
+  cover a nail base, and the EOR sizes its long screws. S-502 detail 3 shows both roofs.
+- **What it gives up:** about 140 kWh a year (roughly $20) against R-39, by our estimate.
+- **Open for the EOR:** rafters under wind load, ties, diaphragm nailing, lookouts, the overhang at the E corner.
+
+Energy code: [code-permit.md](code-permit.md), "energy code with the R-20 roof". Span table:
+[Southern Pine, maximum spans](https://www.southernpine.com/wp-content/uploads/2023/09/202_SP_MAXspans_0917L.pdf);
+nail base, one example: [PAC-CLAD](https://www.pac-clad.com/products/insulation/roof/pac-shield-nail-base/).
+
+## Sources for the S sheets
+Read 2026-12-25. They back the starting values; the EOR's own references govern.
+- **Roof panels (History):** [Innova plywood panel](https://innovapanel.com/plywood-sip-panel/)
+  (4' wide, up to 24' long), [course handout](https://innovapanel.com/wp-content/uploads/2011/07/IEBS0701-W_Handout.pdf)
+  (MgO board up to 10' long, splines), [design article, December 2026](https://innovapanel.com/wp-content/uploads/2026/12/Understanding-the-Structural-Design-Philosophy-of-InnovaPanel-Load-Bearing-SIPs.docx)
+  (panels on a ridge beam, straps).
+- **SIP design and joints:** [SIPA engineering design guide](https://epsbuildings.com/wp-content/uploads/2024/06/SIP-Engineering-Design-Guide-July2019.pdf)
+  (sections 8.3, 8.4.4), [SIPA installation guide, FL28131](https://floridabuilding.org/upload/PR_Instl_Docs/FL28131_R1_II_SIPA%20Structural%20Insulated%20Panel%20Installation%20Guidelines%20v2.pdf),
+  [Insulspan installation guide](https://www.insulspan.com/wp-content/uploads/2019/02/InsulspanInstallationGuide.pdf)
+  (end joints supported), [Murus manual](https://murus.com/wp-content/uploads/2021/10/eps-manual-2-19.pdf)
+  (the opposite view).
+- **Panel spans, for comparison only (History):** [FL30056 roof evaluation, 2026 code](https://www.floridabuilding.org/upload/PR_Tech_Docs/FL30056_R4_AE_SIPA060523-71r4%20SIP%20Roof%20Evaluation%20Report.pdf):
+  OSB faces, not MgO. A 10-1/4" panel at 18' carries 36 psf at L/240, at 20' 29 psf;
+  with I-joist splines 51 and 46.
+- **Reinforced block:** [CMHA TEK 05-11](https://www.cmha.org/resource/tek-05-11/) (bars at corners,
+  jambs and wall ends, laps), [TEK 12-04D](https://www.cmha.org/resource/tek-12-04d/) (cover),
+  [FBC-R chapter 6, 2023](https://up.codes/viewer/florida/fl-residential-code-2023/chapter/6/wall-construction)
+  (grout, joint reinforcement, lifts, lintel bearing).
+
+## History: the insulated roof panels (replaced by CMU2-7)
+The design up to 2026-12-25, and still the one in `cmu/`. S-201 and S-502 no longer show it.
+
+### Innova roof panels: are the span and spline data enough?
+*From: Answers to the 2026-12-19 questions*
+No. Innova's site (innovapanel.com, plywood SIP page) lists the build-ups:
+
+- 12 mm MgO interior face;
+- EPS Type II core (1.35 pcf, about R-4.0 per inch);
+- 1/2" CDX top, nominal 6-1/2" to 12-1/4".
+
+It also cites Florida Product Approval FL 16979. It publishes **no roof span
+or load tables and no spline capacities**. With the bearing walls added, the
+longest clear span (panels running N-S) is **about 17'-7"**, from the
+P-KIT-S / P-LV-BR bearing line to the N wall face over the kitchen and
+living. Spans elsewhere are 14' to 17'. Wind uplift at 130+ mph Vult also
+governs the panel-to-tie-beam connections. **Now (S-201):** 17'-4 3/8" N of the
+bearing line, 16'-8 1/16" S of it.
+
+Options, roughly in order of preference:
+
+1. **Ask Innova for project engineering**: stamped shop drawings with spans,
+   spline type and spacing, and fasteners and uplift connectors to the tie
+   beam. This is the normal route for SIP roofs, and the EOR reviews it.
+2. **Stronger splines** at the 4 ft joints: double 2x or LVL, or an I-joist
+   spline (the panel becomes a stressed skin over joists at 4 ft). Steel
+   tube splines are another option. Surface (plywood strip) splines add no
+   bending strength.
+3. **A thicker panel**: 12-1/4" if Innova offers it in this build-up. It
+   gains both stiffness and R-value.
+4. **A mid-span beam** perpendicular to the panels (glulam or steel), on
+   posts or pockets in the CMU. It cuts the 17'-7" span to about 9'.
+5. **The notch beam** (CIP concrete since 2026-12-24; section at the end of
+   this file). It carries the panel ends over the notch.
+
+**Specified on S-201 (was A-103):** the Innova 10-1/4" panel (12 mm MgO + 9-1/4" EPS II
++ 1/2" CDX). That is about R-38 / U-0.028 with lumber splines, and it meets
+the FBC-Energy 9th Ed. climate zone 2 ceiling requirement (R-38 / U-0.030).
+The 10-1/4" passes energy on its own. Span adequacy is confirmed only by
+option 1.
+
+### Do the Innova MgO faces have a documented 15-minute thermal barrier?
+*From: Answers to the 2026-12-19 questions*
+Not that I could find. R316.4 requires foam plastic to be separated from the
+interior by an approved 15-minute thermal barrier. That means 1/2" gypsum
+board, or a material tested to NFPA 275. MgO board is noncombustible and
+many MgO boards pass NFPA 275. Innova publishes no NFPA 275 report or
+listing for this panel, and FL 16979's scope must be checked. Two ways out:
+
+- get Innova's NFPA 275 test or an evaluation report (ICC-ES or similar)
+  naming the MgO face as the thermal barrier;
+- add 1/2" gypsum board (or a listed MgO or cement board) under the panels.
+
+S-201 notes this.
+
+### 2026-12-25: roof panel joints on the bearing wall
 *From: owner, 2026-12-25: panels cut to size at the factory, 20' at most; every end
 joint on the bearing wall, not staggered*
 **A normal way to build it. Nothing found against it.** S-201 lists the panels, S-502
@@ -366,44 +440,3 @@ details 2 and 3 draw the joints.
   off the panels. Panels turned square to them would span about 14'-5", have square
   ends and stay under 20'. But the bath / bedroom wall (barn door) would then have to
   carry roof, on its own footing.
-
-## 2026-12-25: tops of the inside walls, beam bars, beam seat, trap pit
-*From: owner, 2026-12-25*
-- **Inside walls that do not carry the roof** (all but P-KIT-S and P-LV-BR) stop 3/4" short
-  of a head plate fixed to the roof panel: S-502 detail 7. The panels sag about 1/2" at
-  mid-span under full load. A wall built tight to them would become a support with only the
-  4" slab under it.
-  - Mineral wool in the gap, acoustical sealant on backer rod along both faces. The
-    plywood laps the head plate and keeps the wall upright, but is not fastened to it.
-  - WoodWorks gives no fixed gap for wood framing: the engineer sets it from the expected
-    movement, 1/2" to 1" being common
-    ([Detailing Non-bearing Wood Partition Walls](https://www.woodworks.org/resources/detailing-non-bearing-wood-partition-walls-below-floor-or-roof-framing/)).
-    It has no detail for SIP roofs and says nothing about sound: Innova and the EOR confirm.
-  - Coves, soffits and ledges are fastened to walls only. The closet's LED ledge moved 3/4"
-    down for this (E-102).
-- **Top bars of the tie beam** are 3.9" under the roof panel on every sheet: 1-1/2" plate,
-  1-1/2" cover, the tie. S-301 and S-302 had them at 2-1/2", which left 3/4" of cover.
-- **The E wall is a bearing wall:** it carries the ends of strips 8 to 11. S-201 says so.
-- **Notch beam on BD:** the two meet at an angle, so at the inside face about a tenth of the
-  seat (9 of 93 sq in) is over the W3-MB window. Question 14 for the EOR on S-001.
-- **Shower trap pit:** the outlet is 2" farther E, 14-3/4" from the trench's W end, so the 12" pit
-  clears the thickened slab edge (it overlapped it by 1-3/8").
-
-## Sources for the S sheets
-Read 2026-12-25. They back the starting values; the EOR's own references govern.
-- **Roof panels:** [Innova plywood panel](https://innovapanel.com/plywood-sip-panel/)
-  (4' wide, up to 24' long), [course handout](https://innovapanel.com/wp-content/uploads/2011/07/IEBS0701-W_Handout.pdf)
-  (MgO board up to 10' long, splines), [design article, December 2026](https://innovapanel.com/wp-content/uploads/2026/12/Understanding-the-Structural-Design-Philosophy-of-InnovaPanel-Load-Bearing-SIPs.docx)
-  (panels on a ridge beam, straps).
-- **SIP design and joints:** [SIPA engineering design guide](https://epsbuildings.com/wp-content/uploads/2024/06/SIP-Engineering-Design-Guide-July2019.pdf)
-  (sections 8.3, 8.4.4), [SIPA installation guide, FL28131](https://floridabuilding.org/upload/PR_Instl_Docs/FL28131_R1_II_SIPA%20Structural%20Insulated%20Panel%20Installation%20Guidelines%20v2.pdf),
-  [Insulspan installation guide](https://www.insulspan.com/wp-content/uploads/2019/02/InsulspanInstallationGuide.pdf)
-  (end joints supported), [Murus manual](https://murus.com/wp-content/uploads/2021/10/eps-manual-2-19.pdf)
-  (the opposite view).
-- **Spans, for comparison only:** [FL30056 roof evaluation, 2026 code](https://www.floridabuilding.org/upload/PR_Tech_Docs/FL30056_R4_AE_SIPA060523-71r4%20SIP%20Roof%20Evaluation%20Report.pdf):
-  OSB faces, not MgO. A 10-1/4" panel at 18' carries 36 psf at L/240, at 20' 29 psf;
-  with I-joist splines 51 and 46.
-- **Reinforced block:** [CMHA TEK 05-11](https://www.cmha.org/resource/tek-05-11/) (bars at corners,
-  jambs and wall ends, laps), [TEK 12-04D](https://www.cmha.org/resource/tek-12-04d/) (cover),
-  [FBC-R chapter 6, 2023](https://up.codes/viewer/florida/fl-residential-code-2023/chapter/6/wall-construction)
-  (grout, joint reinforcement, lifts, lintel bearing).

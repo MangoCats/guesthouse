@@ -30,7 +30,7 @@ PIPE_C = {'H': gs.C_HW, 'R': gs.C_RC, 'C': gs.C_CW}
 def routes(m: Model):
     """Plan inches and heights of both ducts."""
     q, wh, (cx, cy) = d.WH_DUCT, d.WH_LATER, d.WH_AT
-    ceil = lambda y: m.tie_top((cx, y))                   # panel underside
+    ceil = lambda y: m.tie_top((cx, y))                   # ceiling
     r = q['dia'] / 2
     n_face = d.N_IN - d.INT_SKIM                          # N wall finish (y)
     w_face = d.W_IN + d.INT_SKIM                          # W wall finish (x)
@@ -147,7 +147,7 @@ def _west(m, r):
     det.rect(y1, 0, y1 + 7.6, T(y1), fill='#e4e4e4', stroke='#555', sw=0.6)
     det.rect(y0 - d.T6, 0, y0, T(y0), fill='#f3e3c3', stroke='#8e5a2b', sw=0.6)
     det.line([(y0 - 7, T(y0 - 7)), (y1 + 7.6, T(y1 + 7.6))], sw=1.4)
-    det.text((224, T(224) + 3), 'roof panel underside, 2:12', 8, rot=math.degrees(math.atan(1 / 6)), fill='#555')
+    det.text((224, T(224) + 3), 'ceiling, 2:12', 8, rot=math.degrees(math.atan(1 / 6)), fill='#555')
     # things on / in front of the wall
     lo, hi = m.op_s['W3-K']
     o = next(x for x in m.openings if x.id == 'W3-K')

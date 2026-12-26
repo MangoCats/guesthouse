@@ -5,6 +5,12 @@ A plan model of the CMU / cast-in-place exterior wall, first transcribed from
 and changed a good deal since. It draws every 8" block
 interval so you can see where the coursing works and where it doesn't.
 
+> **No cost-down changes in this folder.** Anything done to lower the cost of the build belongs only in
+> [`../cmu2/`](../cmu2/README.md): cheaper materials, items put off, items the owner supplies or builds.
+> `cmu/` stays the full design they are compared with. The changes made so far are listed in
+> [`../cmu2/COST-DOWN.md`](../cmu2/COST-DOWN.md). Corrections and other changes to the CMU design itself still
+> go here, and are not copied to `cmu2/` unless asked for.
+
 **About those IFP drawings:** they are mostly copied from other projects. Beyond the
 rough floor plan, nothing in them reflects this design. They are not signed, not sealed
 and not approved by anyone. The set in `out/` replaces them.

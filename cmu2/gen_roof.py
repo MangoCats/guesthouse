@@ -7,9 +7,9 @@ from gen_cmu2.roof_segments, the EIFS face of the walls below (dashed),
 edge / overhang / overall dimensions, eave radii (if any), the corners R1.. with
 their coordinates from the stake reference and their heights.
 
-Heights: the underside of the roof panel is the tie-beam top plane
+Heights: the underside of the roof is the tie-beam top plane
 (Model.tie_top, set at the exterior block face, extended to the eaves);
-top of roof = that + ROOF_PANEL + ROOF_SEAM.
+top of roof = that + ROOF_T + ROOF_SEAM.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import design                                    # noqa: E402
-from cmu2_model import Model, fmt_fi              # noqa: E402
+from cmu2_model import Model, fmt_fi, fmt_in              # noqa: E402
 from gen_cmu2 import offset_outline, roof_outline, roof_segments   # noqa: E402
 from gen_elev import (C_DIM, C_METAL, ENV, PAGE_H, PAGE_W, Sheet,  # noqa: E402
                       roof_extremes)
@@ -315,14 +315,14 @@ def side_panel(sh: Sheet, m: Model, cs, ring, hi, lo):
             'north); heights AFF', size=7, fill='#444')
     y += 14
     cols = [0, 26, 92, 150, 208, 262]
-    for c, t in zip(cols, ('id', 'corner', 'dx', 'dy', 'U/S panel', 'T.O. roof')):
+    for c, t in zip(cols, ('id', 'corner', 'dx', 'dy', 'U/S roof', 'T.O. roof')):
         sh.text(x + c, y, t, size=7.5, weight='bold')
     y += 12
     for rid, p, desc in cs:
         z = m.tie_top(p)
         row = (rid, desc.replace(' eave tangent', ' tan.'),
                fmt_fi(p[0] - ref[0]), fmt_fi(p[1] - ref[1]), fmt_fi(z),
-               fmt_fi(z + d.ROOF_PANEL + d.ROOF_SEAM))
+               fmt_fi(z + d.ROOF_T + d.ROOF_SEAM))
         for c, t in zip(cols, row):
             sh.text(x + c, y, t, size=7.5)
         y += 11
@@ -338,18 +338,17 @@ def roof_notes(m: Model, ring, hi, lo):
     d = design
     A = poly_area(ring) / 144
     f = math.sqrt(1 + d.ROOF_SLOPE ** 2)
-    build = ' + '.join(f'{t:g}" {n}' for n, t in d.ROOF_LAYERS)
     return [t for t, _ in [
         (f'Plan area {A:.1f} SF; on the {d.ROOF_SLOPE * 12:g}:12 slope '
          f'{A * f:.1f} SF.', None),
-        (f'Panel: {build} = {d.ROOF_PANEL:g}",', None),
+        (f'{d.ROOF_BUILD} = {fmt_in(d.ROOF_T)},', None),
         (f'standard standing-seam metal over (~{d.ROOF_SEAM:g}" seams; seams', None),
         (f'drawn @ {SEAM_OC:g}" o.c., illustrative), running with the slope.', None),
         (f'Overhang {d.ROOF_OVERHANG:g}" past the EIFS face, except:', None),
         (f'  N: straight edge {d.ROOF_OVERHANG:g}" beyond B, straight across N', None),
         ('     (over the WH alcove), to a sharp corner with E.', None),
         ('  S: S eave straight over to the BD eave line (roofs the notch).', None),
-        ('Heights at the exterior block face: the panel underside (U/S)', None),
+        ('Heights at the exterior block face: the underside (U/S)', None),
         ('is the tie-beam top plane, extended to the eaves.', None),
         (f'S wall: {fmt_fi(d.S_WALL_CMU)} block + {fmt_fi(d.S_WALL_TIE)} beam = '
          f'{fmt_fi(d.S_WALL_CMU + d.S_WALL_TIE)} U/S at its block face.', None),

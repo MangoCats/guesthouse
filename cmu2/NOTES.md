@@ -19,9 +19,9 @@ The notes are split by topic. Read this index first, then the one topic file a q
 
 | File | Covers |
 |---|---|
-| [notes/code-permit.md](notes/code-permit.md) | Code editions, wind, floor height and flood, sheet set order and numbering, the permit set without the X sheets, review findings, termite treatment. |
+| [notes/code-permit.md](notes/code-permit.md) | Code editions, wind, floor height and flood, sheet set order and numbering, the permit set without the X sheets, review findings, termite treatment, the energy code with the R-20 roof. |
 | [notes/site-septic.md](notes/site-septic.md) | C-101 placement, the OSTDS zone, water table, alternatives, tanks and setbacks. |
-| [notes/structure.md](notes/structure.md) | Real 7-5/8" block, the office east wall move, the A6 corner, Innova roof panels, first-pass steel and keep-out zones, roof panel joints. |
+| [notes/structure.md](notes/structure.md) | Real 7-5/8" block, the office east wall move, the A6 corner, first-pass steel and keep-out zones, the rafter roof (CMU2-7); the roof panels it replaced, under History. |
 | [notes/envelope.md](notes/envelope.md) | The EIFS outside finish (CMU2-6), direct-mounted windows, bucks vs direct mounting, the N high wall, window types, the notch screen wall. |
 | [notes/plumbing.md](notes/plumbing.md) | Water service, supply and recirculation routing, kitchen sink, drain/waste/vent, kitchen drain outside the slab, condensate, curbless shower, step-down, sloped liner. |
 | [notes/mechanical.md](notes/mechanical.md) | ERV location, hanging and ducts, range hood, mini-split systems, line sets, ODU and head sizes, supply routing, coves, water heater (electric now, heat pump later), its ducts and sound seal. |
@@ -89,7 +89,8 @@ commit 0f55bb6. It gave the alcove 8" more depth.
   behind it (7-5/8" as drawn, 80); GE asks for 7". An 8" duct elbow does not fit behind it: the exhaust has to
   turn up or over the top. Check against GE's duct kit before choosing.
 - **The roof over the entry recess** without a beam cantilevers 4'-6" past the N wall's
-  block, 12'-0" wide between WR and NB. Innova publishes no cantilever data. Another
+  block, 12'-0" wide between WR and NB. (Reasoned for the roof panels, before CMU2-7; the
+  rafters bear on the beam too.) Innova publishes no cantilever data. Another
   maker's bulletin (Premier SIPS R-2, OSB faces) stops at 4'-0" on plain block splines, and
   allows 6'-0" with I-joist or double 2x splines at 4'-0" and a back span of twice the
   overhang (10-1/4" panel: 91 psf). Uplift is the worst case: it puts the MgO face in
@@ -108,6 +109,16 @@ commit 0f55bb6. It gave the alcove 8" more depth.
 already has. No ducts and no sound seal are installed. The alcove, the cove, two covered openings over
 the P-WH header, the circuit, the pan and a capped condensate line are built ready for a heat pump
 heater. List: [COST-DOWN.md](COST-DOWN.md); reasons and open items: notes/mechanical.md.
+
+### Roof: R-20 rafters for now (CMU2-7)
+**2026-12-25, owner:** 2x10 rafters 16" apart under the standing seam metal, with R-20 foam under the
+plywood and a 5/8" gypsum ceiling, instead of insulated roof panels.
+- **Energy code, intended:** FBC-EC R402.1 Exception 3, which accepts R-20 if four conditions hold. The hard one
+  is a blower door test below 3 ACH50. Plus 10 credits, from the heat pumps.
+- **If that fails:** R-39 on the same rafters, R-30 batts and a 2" insulated nail base. Decide before the
+  metal goes on.
+- S-201 states both. Reasons: notes/code-permit.md (energy), notes/structure.md (rafters);
+  list: [COST-DOWN.md](COST-DOWN.md).
 
 ### LATER: GE 50 water heater and its ducts (branch HPWH only)
 2026-12-24 (79). M-103, `gen_hpwh.py`, `design.WH` / `WH_DUCT`. GE Profile GeoSpring
@@ -231,8 +242,8 @@ liner in a pre-sloped slab recess, polished to match. Plan for it:
 - no curing compound that blocks the densifier.
 
 ### Decided 2026-12-25 (after the plan review)
-- **Roof panels** come cut to size from the factory, 20' long at most, and all end joints
-  sit on the bearing wall, not staggered (S-201, S-502, notes/structure.md).
+- **Roof panels**, cut at the factory with all end joints on the bearing wall: replaced by the
+  rafter roof the same day (CMU2-7). The rafters lap on that wall.
 - **Structural sheets** with best guesses and keep-out zones for the EOR (S-001 to S-502).
 - **Drainfield:** nothing is settled until an independent certified evaluation (C-101).
 - **Living room smoke alarm** on the short NB wall (E-103, notes/electrical.md).
@@ -258,12 +269,13 @@ Updated 2026-12-25. Grouped by trade; each item names the sheet that carries it.
 - Control joints in the block walls and in the slab: on no sheet yet.
 - Vult, exposure, debris region; window and door DPs (A-601). W1 OXXO impact
   approval at its size; W2-LV fixed-lite approval at the DP.
-- Innova roof engineering: spans, splines, uplift, and the three panels over 20' (S-201).
+- Rafter roof (S-201, S-502): the EOR sizes the ties at both ends of every rafter, the plywood
+  nailing, the lookouts and the rafters under wind load.
+- **Energy route for the R-20 roof** (S-201, CMU2-7): a rater confirms R402.1 Exception 3 and the 10
+  credits before the permit; blower door below 3 ACH50. Fallback: R-39, before the metal goes on.
 - Notch beam (S-201, X-3): CIP, 7-5/8" x 12" at its S face; EOR to size bars,
   uplift anchors and the ties into the tie beams. Its BD end bears about 5" from
   the W3-MB north jamb.
-- Thermal barrier under the MgO face: no NFPA 275 listing found; add 1/2"
-  gypsum or obtain one (S-201, FBC-R R316.4).
 - Bearing-wall thickened slab and headers (S-101); monolithic slab edge per the
   EOR and geotech (presumptive 1,500 psf; wet-season water table by borings).
   Nine pipes and conduits touch the edge or the bearing footing (S-102, KO1 to KO9). The
