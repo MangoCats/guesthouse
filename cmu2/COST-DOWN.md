@@ -31,6 +31,7 @@ under the same number.
 | CMU2-13 | Kitchen window W1: a two-panel impact slider, white vinyl (Wincore 8800 Double Slider or equal), centered in the wall, no insect screen, instead of a custom four-panel one. Its counter: granite on three hidden flat stainless bars instead of 2" mahogany | Swap | A-202, A-601, S-501 | | Does not apply |
 | CMU2-14 | No LED strip on the overhead shower pipe, so no stainless channel welded to it and no driver. The wall light Wk, sealed and listed for wet locations, is the shower's only light. The pipe itself does not change | Left out | E-102, P-103 | | Not planned. The pipe comes as a plain tube |
 | CMU2-15 | The owner supplies and puts in all the LED strips after the certificate of occupancy: strips, channels, power supplies, controllers, and the two ledges that hold nothing but a strip (bedroom, closet) | Owner builds | E-102, E-101, A-101, M-103 | Switches $a $b $e $l $m, plain on / off; a switched outlet for each, over its cove, on circuit 22; the coves and the half bath ledge; a light over the kitchen sink (La), on $a with its own on / off switch, because the electrical code wants a light in the kitchen before move-in | Put up the two ledges, stick the channels on, plug a 24 V power supply and controller into each outlet (E-102). Ask the City first whether it wants a permit |
+| CMU2-16 | Bare Galvalume for the standing seam roof: steel with an aluminum-zinc coating and a clear acrylic coat, no paint; drip edge and trim the same | Swap | A-103, A-301, S-201 | | Does not apply |
 
 **Before the plumber's rough-in:** the data sheet of the heater you have (gallons, watts, diameter, height,
 where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 59", 4,500 W.
@@ -41,6 +42,10 @@ Its color matched to James Alexander Limewash "Marinia", and a 2 x 2 ft sample O
 
 **Before the block is ordered and laid:** the mason knows it stays in view inside (clean units, tooled joints), and you have OK'd
 the limewash color on a few loose blocks of the same kind (CMU2-12, A-101).
+
+**Before the roof metal is ordered:** the maker's warranty in writing for this address, because some stop within half a mile of salt or
+brackish water; the panel's Florida approval at 2:12; and the energy rater's word that the 13 planned credits hold. If they do not, white
+paint may earn 5 more, which bare metal probably cannot (CMU2-16, [notes/envelope.md](notes/envelope.md)).
 
 **Before W1 and its counter are ordered:** the window's Florida approval under the 2026 code at the pressure the engineer sets; the
 engineer's OK on the bars, their bolts and the sill anchors through the granite; whether the inspector wants an insect screen. The granite

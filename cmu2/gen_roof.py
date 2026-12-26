@@ -342,7 +342,7 @@ def roof_notes(m: Model, ring, hi, lo):
         (f'Plan area {A:.1f} SF; on the {d.ROOF_SLOPE * 12:g}:12 slope '
          f'{A * f:.1f} SF.', None),
         (f'{d.ROOF_BUILD} = {fmt_in(d.ROOF_T)},', None),
-        (f'standard standing-seam metal over (~{d.ROOF_SEAM:g}" seams; seams', None),
+        (f'{d.ROOF_METAL["name"]} standing-seam metal over (~{d.ROOF_SEAM:g}" seams; seams', None),
         (f'drawn @ {SEAM_OC:g}" o.c., illustrative), running with the slope.', None),
         (f'Overhang {d.ROOF_OVERHANG:g}" past the EIFS face, except:', None),
         (f'  N: straight edge {d.ROOF_OVERHANG:g}" beyond B, straight across N', None),

@@ -297,7 +297,7 @@ materials, the bar table with an empty column for the EOR, and the open question
 | Rafters | 2x10 Southern Pine No. 2, 16" apart |
 | Insulation | 5-1/2" open-cell foam on the underside of the plywood, R-20; unvented (FBC-R R806.5) |
 | Deck | 19/32" plywood, nailed as the roof's diaphragm |
-| Covering | Underlayment, standing seam metal |
+| Covering | Underlayment, standing seam metal: bare Galvalume (CMU2-16, [envelope.md](envelope.md)) |
 
 - **The ceiling plane did not move.** The rafters stand on a plate 5/8" higher than the panels did, so the
   gypsum's face is where the panel's face was. No wall, duct or cove changed. The roof top rose 1/4".

@@ -275,7 +275,7 @@ Statute 553.9065. It accepts R-20 air-tight foam in an unvented rafter roof if *
 |---|---|---|
 | Heat pumps, at least 16.5 SEER2 and 8.2 HSPF2 | 9 | Stated on M-102; check on the units ordered |
 | Ductless system indoors | 4 | As drawn |
-| *Spare:* reflective roof metal, aged SRI at least 50 on 90% of the roof | 5 | A light color, from the metal's data sheet |
+| *Spare:* reflective roof metal, aged SRI at least 50 on 90% of the roof | 5 | White or light paint. The bare Galvalume chosen on 2026-12-26 (CMU2-16) probably misses it: about 40 by our estimate |
 | *Spare:* heat pump water heater, UEF at least 3.0 | 6 | The later change (CMU2-2) |
 | *Spare:* thermostat that answers the utility's signals; whole-house lighting control; better windows | 1 each | |
 

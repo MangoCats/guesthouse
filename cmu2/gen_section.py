@@ -165,7 +165,7 @@ def _strip(det, m, f, x0, w):
 
 def _keys(m):
     return [
-        f'Standing-seam metal roof, {fmt_in(d.ROOF_SEAM)} seams (assumed), 2:12',
+        f'Standing-seam roof, {d.ROOF_METAL["name"]}, {fmt_in(d.ROOF_SEAM)} seams: A-103',
         f'2x10 rafters, 19/32" plywood over, {gs.fin(d.ROOF_FOAM)} foam under it (R-{d.ROOF_R}), 5/8" gypsum '
         'ceiling (S-201)',
         'Rafter to tie beam: treated plate, steel ties, S-502 (EOR)',

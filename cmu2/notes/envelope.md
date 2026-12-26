@@ -14,6 +14,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - HW1–HW3 as awnings: hand cranks now, motors later (CMU2-10)
 - Elevation window types (A-201 to A-205, then A-200 to A-204)
 - X-3: south elevation of the notch, future screen wall (reference)
+- 2026-12-26: bare Galvalume roof (CMU2-16)
 
 ## 2026-12-25: EIFS instead of cement stucco (CMU2-6)
 **Owner's choice:** EIFS on 1-1/2" standard EPS, ultra-high-impact mesh on the bottom 6 ft. EIFS
@@ -216,3 +217,30 @@ casements at W3-OW and W3-MB. The legend explains the marks.
 - **Permit:** this is a potential future addition, outside the permit scope.
   If built, it is its own permit (FBC-B 2002.4 screen enclosures; wind loads
   per ASCE 7 at the site Vult).
+
+## 2026-12-26: bare Galvalume roof (CMU2-16)
+*From: owner, 2026-12-26*
+The standing seam roof, its drip edge and trim: steel with a 55% aluminum-zinc coating, **ASTM A792, AZ55** (the heavier coating
+sold for bare use; painted panels usually have AZ50), with the maker's **clear acrylic coat** and no paint
+(`ROOF_METAL`, A-103). Often sold as "Galvalume Plus" or "acrylic coated Galvalume".
+
+- **Not set here:** the panel by name, its gauge, seam and clips. They come with the panel's Florida approval, for plywood on
+  rafters, 2:12 and the EOR's pressures.
+- **Life:** a study of unpainted standing seam roofs projects 60 years or more. Paint would add color, not much life.
+- **Looks:** bright at first, then an uneven dull gray.
+- **What spoils it, and voids most warranties:** copper or lead on it or draining onto it, and wet or treated wood against it. Wet
+  mortar and EIFS base coat are alkaline and stain it, so the EIFS crew covers the roof edge. Wet leaves should not lie on it.
+- **Warranty, to ask before ordering:** makers set different limits near salt water. Some stop within half a mile, and at least one
+  counts brackish water, though its text is for painted panels. **How far this lot is from brackish water has not been measured.**
+- **Energy credits:** the spare 5 credits for a reflective roof ask for an aged SRI of 50. Our estimate for bare Galvalume is about
+  40 (reflectance 0.58, emittance 0.19), white paint tests at about 85. The planned 13 credits do not count on it and 10 are needed
+  ([code-permit.md](code-permit.md)). If the rater turns any of them down, look at white paint before ordering.
+
+**Sources** (search results and extracts, 2026-12-26):
+[60-year study](https://www.fmlink.com/mca-study-verifies-steel-roofs-can-last-as-long-as-buildings-they-cover-typically-60-years/),
+warranties of [Berridge](https://www.berridge.com/wp-content/uploads/2023/06/45YR-Acrylic-Coated-Galalume-Warranty-Final-063023-Sample.pdf),
+[Central States](https://centralstatesco.com/csm_files/Warranties/Warranty_AZ55.pdf),
+[Drexel](https://www.drexmet.com/wp-content/uploads/2023/10/25-Year_DREXLUME_Warranty-SAMPLE.pdf) and
+[Englert, painted](https://www.englertinc.com/sites/default/files/SAMPLE%20REV%207_%20Englert%20U%20S%20%20Roof%20Warranty.pdf),
+[AZ50 and AZ55](https://sheffieldmetals.com/learning-center/metal-roof-warranty-types/),
+[white paint, aged SRI](https://www.metlspan.com/wp-content/uploads/2022/11/Cool-Roof-Data-v4.4-Metl-Span-002.pdf).

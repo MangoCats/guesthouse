@@ -1228,7 +1228,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     f, en = d.ROOF_R39, d.ENERGY
     roof = [
         f'Bottom to top: {d.ROOF_LAYERS[0][0].split()[0]} {fmt_in(d.ROOF_LAYERS[0][1])}; 2x10 rafters '
-        f'{d.RAFTER_OC:g}" apart; 19/32" plywood, nailed as the diaphragm; underlayment; standing-seam metal.',
+        f'{d.RAFTER_OC:g}" apart; 19/32" plywood, nailed as the diaphragm; underlayment; standing-seam metal (A-103).',
         f'Insulation R-{d.ROOF_R}: {gs.fin(d.ROOF_FOAM)} open-cell spray foam on the underside of the plywood, '
         'every bay, to the blocks over the walls. No roof vents. Soffits: 5/16" fiber cement, closed.']
     stock = {}                                    # boards to buy, by length: 2 ft steps, 1" to trim
@@ -1299,6 +1299,18 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
 C_JOINT = '#7d3cb5'
 
 
+def roof_metal_spec():
+    """The standing seam roof's metal, CMU2-16 (A-103)."""
+    import design
+    q = design.ROOF_METAL
+    return [
+        f'{q["name"].upper()} steel ({q["spec"]}), {q["finish"]}: panels, drip edge and trim alike.',
+        'Panel, gauge and clips: by the panel\'s Florida approval, for this deck, 2:12 and the EOR\'s pressures.',
+        'No copper or lead on it or draining onto it. A barrier between it and treated wood. Keep wet '
+        'mortar and EIFS base coat off; rinse spills.',
+        'Before ordering: the maker\'s warranty in writing for this address (salt or brackish water nearby).']
+
+
 def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     """Append A-103, the roof plan (gen_roof's plan body) on the standard
     ANSI C sheet; corners and roof notes in the title strip (the roof's
@@ -1361,6 +1373,9 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
                                       dr.y0 + 262 * U),
                        [('ROOF FRAMING', [f'2x10 rafters, R-{d.ROOF_R} foam, plywood; layers, spans, the energy '
                                           'code and the R-39 option: S-201.'])])
+    assert not rest, rest
+    rest = notes_block(pen, fitz.Rect(dr.x0 + 190 * U, dr.y1 - 72 * U, dr.x1 - 6 * U, dr.y1 - 3 * U),
+                       [('ROOF METAL', roof_metal_spec())])                  # the band under the plan
     assert not rest, rest
     assert not sh['overflow'], sh['overflow']        # strip notes must all fit
     return doc

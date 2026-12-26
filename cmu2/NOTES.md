@@ -121,6 +121,10 @@ plywood and a 5/8" gypsum ceiling, instead of insulated roof panels.
 - S-201 states both. Reasons: notes/code-permit.md (energy), notes/structure.md (rafters);
   list: [COST-DOWN.md](COST-DOWN.md).
 
+### Roof metal: bare Galvalume (CMU2-16)
+**2026-12-26, owner:** the standing seam roof, its drip edge and trim are bare Galvalume with a clear acrylic coat, no paint
+(A-103). What it must not touch, the warranty question and the energy credits: notes/envelope.md.
+
 ### Inside plywood and wood finish: by the owner (CMU2-8)
 **2026-12-25, owner:** the owner supplies and puts up the 1/2" plywood on the inside stud walls and does the
 finish on all wood. The contractor keeps the shower walls, the water heater panel, the coves and soffits, the

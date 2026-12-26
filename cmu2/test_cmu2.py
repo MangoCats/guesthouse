@@ -3314,6 +3314,23 @@ def test_cmu2_15_strips_by_the_owner_later():
     assert '| Owner builds |' in row and 'E-102' in row and ', CMU2-15)' in log and 'lampholder' not in e102 + row
 
 
+def test_cmu2_16_bare_galvalume_roof():
+    """CMU2-16 (owner, Dec 26): the standing seam roof is bare Galvalume, no paint.  A-103 says what it is and what
+    must stay off it; no sheet calls it painted; the energy note no longer counts on a light color."""
+    q = design.ROOF_METAL
+    assert q['name'] == 'bare Galvalume' and 'A792' in q['spec'] and 'AZ55' in q['spec'] and 'no paint' in q['finish']
+    a103 = _set_text('A-103')
+    for s in ('ROOF METAL', 'BARE GALVALUME steel (ASTM A792, AZ55), clear acrylic coat, no paint', 'drip edge and trim alike',
+              'No copper or lead on it', 'treated wood', 'EIFS base coat off', "maker's warranty in writing"):
+        assert s in a103, s
+    assert 'bare Galvalume' in _set_text('A-301') and 'standing-seam metal (A-103)' in _set_text('S-201')
+    led, log, env, code = (open(os.path.join(HERE, *f.split('/')), encoding='utf-8').read() for f in (
+        'COST-DOWN.md', 'CHANGELOG.md', 'notes/envelope.md', 'notes/code-permit.md'))
+    row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-16 '))
+    assert '| Swap |' in row and 'A-103' in row and ', CMU2-16)' in log and '(CMU2-16)' in env and '(CMU2-16)' in code
+    assert sum(design.ENERGY['credits'].values()) >= design.ENERGY['need']       # without the reflective roof's credits
+
+
 def test_living_kitchen_daylight():
     """The kitchen and living room are one room (no wall between them).  Its glass alone, with frames and sashes
     taken off generously, is over 8% of the floor: daylight without counting any lamp."""

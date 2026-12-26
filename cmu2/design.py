@@ -137,6 +137,8 @@ ENERGY = dict(ach50=3.0, seer2=16.5, hspf2=8.2, credits=dict(heat_pump=9, ductle
 # from below (in.), when only the last blower door test fails
 ROOF_R39 = dict(batt=30, base_r=9.2, base=2.0, rise=2.0, u=0.027, inside=3.75)
 ROOF_SEAM = 1.5         # standing-seam metal on top (seam height, assumed)
+# its metal (owner, 2026-12-26, CMU2-16): bare, no paint.  AZ55 is the coating sold for bare use (painted: AZ50)
+ROOF_METAL = dict(name='bare Galvalume', spec='ASTM A792, AZ55', finish='clear acrylic coat, no paint')      # A-103
 WALL_GAP, HEAD_PLATE = 0.75, 1.5   # inside walls that do not carry the roof: slip gap between the
                         # head plate on the roof framing and the wall's own top plates (S-502/7)
 ROOF_OVERHANG = 12.0    # past the EIFS face, everywhere except:
