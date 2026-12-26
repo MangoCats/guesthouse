@@ -296,9 +296,10 @@ apply. Details are in the answer further down.
 
 ---
 
-## Open items (for the EOR / architect)
+## Open items (for the EOR)
 
-Updated 2026-12-25. Grouped by trade; each item names the sheet that carries it.
+No architect: the owner goes straight to the EOR (2026-12-26; [code-permit](notes/code-permit.md), last section).
+Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
 
 **Structure and envelope**
 - **Every bar, size and anchor on the S sheets is a guess** until the EOR confirms it.

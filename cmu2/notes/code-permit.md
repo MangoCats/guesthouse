@@ -14,6 +14,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-25: termite treatment on S-101
 - 2026-12-25: section numbers brought to the 9th Edition
 - 2026-12-25: energy code with the R-20 roof (CMU2-7)
+- 2026-12-26: no architect, straight to the engineer
 
 ## Wind speed for 11910 Hood Landing Rd (32258)
 *From: Answers to the 2026-12-19 questions*
@@ -328,3 +329,32 @@ wording come from the State's papers and the 2023 code):
 [Statute 553.9065](https://flsenate.gov/Laws/Statutes/2025/0553.9065),
 [FBC-EC 2023, chapter 4](https://up.codes/viewer/florida/fl-energy-conservation-code-2023/chapter/RE_4/re-residential-energy-efficiency),
 [FBC-R 2023, R806.5](https://up.codes/viewer/florida/fl-residential-code-2023/chapter/8/roof-ceiling-construction).
+
+## 2026-12-26: no architect, straight to the engineer
+
+**Owner, 2026-12-26:** no architect. The owner hires a structural engineer (the EOR) directly, work goes on in this
+set, and a draftsman may clean it up.
+
+- **Allowed.** No architect's license is needed for plans of "any one-family or two-family residence building" or a
+  domestic outbuilding that belongs to one, "regardless of cost" (F.S. 481.229(1)(b)).
+- **What has to be sealed.** The City's "New Building - 1 & 2 Family Checklist" (April 21, 2026): the structural plans
+  "shall be digitally signed and sealed". The architectural plans only "if the drawings are prepared by a design
+  professional". Each goes in as one PDF of its own.
+- **The EOR has to make or approve the engineering decisions** (responsible charge, F.A.C. 61G15-18.011). The S sheets
+  here are only a starting point for that design, not something to stamp.
+- **Electrical, plumbing, HVAC:** the licensed contractor who installs a system may design it, up to 600 A, under 250
+  fixture units, 15 tons and $125,000 per system (F.S. 471.003(2)(h)). To confirm: that the City takes the E, P and M
+  sheets of this set on that basis.
+- **On the City's checklist, not in this set yet:** on the cover, occupancy R-3 and occupant load, construction type,
+  floor live load, conditioned area and volume, high-efficacy lighting, and that the roof is unvented; the structural plans as
+  their own PDF with index, wind speed, exposure and component and cladding pressures on the first page; a sheathing
+  fastener schedule; on the site plan, the driveway and drainage before and after; Manual S and Manual D
+  with Manual J; the product approval sheets.
+- **Order:** engineer first, draftsman last. The set is made by scripts and exists only as PDF, so after a redraw in
+  CAD every change would have to be made twice.
+
+**Sources** (read 2026-12-26):
+[F.S. 481.229](http://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0481/Sections/0481.229.html),
+[F.S. 471.003](http://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0471/Sections/0471.003.html),
+[F.A.C. 61G15-18.011](https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-61G15-18-011),
+[City checklists](https://www.jacksonville.gov/departments/public-works/building-inspection-division/checklists,-forms-and-documents).
