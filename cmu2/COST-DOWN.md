@@ -43,8 +43,8 @@ Its color matched to James Alexander Limewash "Marinia", and a 2 x 2 ft sample O
 **Before the block is ordered and laid:** the mason knows it stays in view inside (clean units, tooled joints), and you have OK'd
 the limewash color on a few loose blocks of the same kind (CMU2-12, A-101).
 
-**Before the roof metal is ordered:** the maker's warranty in writing for this address, because some stop within half a mile of salt or
-brackish water; the panel's Florida approval at 2:12; and the energy rater's word that the 13 planned credits hold. If they do not, white
+**Before the roof metal is ordered:** the maker's warranty in writing for this address (some stop within half a mile of salt or brackish
+water; Julington Creek, the nearest, is about 1.4 miles away); the panel's Florida approval at 2:12; and the energy rater's word that the 13 planned credits hold. If they do not, white
 paint may earn 5 more, which bare metal probably cannot (CMU2-16, [notes/envelope.md](notes/envelope.md)).
 
 **Before W1 and its counter are ordered:** the window's Florida approval under the 2026 code at the pressure the engineer sets; the

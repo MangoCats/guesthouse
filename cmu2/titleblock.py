@@ -1308,7 +1308,7 @@ def roof_metal_spec():
         'Panel, gauge and clips: by the panel\'s Florida approval, for this deck, 2:12 and the EOR\'s pressures.',
         'No copper or lead on it or draining onto it. A barrier between it and treated wood. Keep wet '
         'mortar and EIFS base coat off; rinse spills.',
-        'Before ordering: the maker\'s warranty in writing for this address (salt or brackish water nearby).']
+        f'Before ordering: the maker\'s warranty in writing for this address. Nearest brackish water: {q["brackish"]}.']
 
 
 def write_roof_sheet(m, doc, sheet_of='1 OF 1'):

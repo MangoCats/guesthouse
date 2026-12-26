@@ -230,11 +230,29 @@ sold for bare use; painted panels usually have AZ50), with the maker's **clear a
 - **Looks:** bright at first, then an uneven dull gray.
 - **What spoils it, and voids most warranties:** copper or lead on it or draining onto it, and wet or treated wood against it. Wet
   mortar and EIFS base coat are alkaline and stain it, so the EIFS crew covers the roof edge. Wet leaves should not lie on it.
-- **Warranty, to ask before ordering:** makers set different limits near salt water. Some stop within half a mile, and at least one
-  counts brackish water, though its text is for painted panels. **How far this lot is from brackish water has not been measured.**
+- **Warranty:** makers set different limits near salt water. The strictest found stops within half a mile, and one of those counts
+  brackish water, though its text is for painted panels. **This lot is clear of it: about 1.4 miles** (next section). Still get the
+  warranty in writing for the address before ordering.
 - **Energy credits:** the spare 5 credits for a reflective roof ask for an aged SRI of 50. Our estimate for bare Galvalume is about
   40 (reflectance 0.58, emittance 0.19), white paint tests at about 85. The planned 13 credits do not count on it and 10 are needed
   ([code-permit.md](code-permit.md)). If the rater turns any of them down, look at white paint before ordering.
+
+**Distance to brackish water** (measured on public maps, 2026-12-26, from the geocoded address; good to a few hundred feet)
+
+| Water, nearest point | Distance | Salt? |
+|---|---|---|
+| Ponds and creek branches near the lot | from about 800 ft | Fresh: mapped as freshwater, and several feet above Julington Creek (owner) |
+| Tidal reach of a side creek, SSW | 6,600 ft, 1.25 miles | Mapped as tidal but fresh |
+| Dug channel off Julington Creek, S | 7,200 ft, 1.36 miles | Mapped as estuarine |
+| **Julington Creek, open water, SSW** | **7,600 ft, 1.43 miles** | **Counted as brackish** |
+
+- **Why Julington Creek counts:** the wetlands map calls it estuarine, and the USGS gage at Hood Landing measures salt in it. From
+  October 2015 to December 2026 half of the daily means were 0.2 parts per thousand or less, which is fresh. But 26% were 0.5 or more, the
+  usual start of brackish. The peak was 11 in April 2026, a salty year; seawater is about 35. The newest readings are provisional.
+- **Against the limits found:** half a mile is 2,640 ft, so even the dug channel is over 2-1/2 times as far.
+- Maps: [National Wetlands Inventory](https://www.fws.gov/program/national-wetlands-inventory) (classes E1 and E2 estuarine, R1 tidal
+  river), [National Hydrography Dataset](https://www.usgs.gov/national-hydrography). Gage:
+  [USGS 300803081354500](https://waterdata.usgs.gov/monitoring-location/300803081354500/), daily salinity.
 
 **Sources** (search results and extracts, 2026-12-26):
 [60-year study](https://www.fmlink.com/mca-study-verifies-steel-roofs-can-last-as-long-as-buildings-they-cover-typically-60-years/),

@@ -3321,7 +3321,8 @@ def test_cmu2_16_bare_galvalume_roof():
     assert q['name'] == 'bare Galvalume' and 'A792' in q['spec'] and 'AZ55' in q['spec'] and 'no paint' in q['finish']
     a103 = _set_text('A-103')
     for s in ('ROOF METAL', 'BARE GALVALUME steel (ASTM A792, AZ55), clear acrylic coat, no paint', 'drip edge and trim alike',
-              'No copper or lead on it', 'treated wood', 'EIFS base coat off', "maker's warranty in writing"):
+              'No copper or lead on it', 'treated wood', 'EIFS base coat off', "maker's warranty in writing",
+              'Nearest brackish water: Julington Creek, 1.4 miles S'):
         assert s in a103, s
     assert 'bare Galvalume' in _set_text('A-301') and 'standing-seam metal (A-103)' in _set_text('S-201')
     led, log, env, code = (open(os.path.join(HERE, *f.split('/')), encoding='utf-8').read() for f in (
