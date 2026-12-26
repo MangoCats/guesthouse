@@ -1123,6 +1123,28 @@ def test_laundry_sheet_a402():
     assert [no for no, _ in gs.SHEETS].index('A-402') == [no for no, _ in gs.SHEETS].index('A-401') + 1
 
 
+def test_laundry_makeup_air_and_machine_links():
+    """Dec 25 (owner): the dryer's makeup air drawn (grille T-3 over D4, a 3/4" gap under it,
+    FBC-R 9th Ed. M1502.6.1) in place of leaving a door open; washer and dryer link to their
+    product pages on every sheet that draws them."""
+    import fitz
+    import gen_sheets as gs
+    assert gs.D4_GAP == 0.75
+    low = design.LAUNDRY_VENT_MIN
+    assert design.T3['w'] * design.T3['h'] >= low['high']
+    assert design.T3['z'] - design.T3['h'] / 2 >= low['high_z']
+    a402, m101, a104 = (_set_text(no) for no in ('A-402', 'M-101', 'A-104'))
+    assert 'MAKEUP AIR' in a402 and 'T-3' in a402 and 'leave a door open' not in a402.lower()
+    assert 'T-3 20" x 6"' in m101
+    assert 'D4: 3/4"' in a104
+    doc = fitz.open(os.path.join(HERE, 'out', 'cmu_set_ansic.pdf'))
+    ids = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
+    for no in ('A-402', 'P-101', 'P-102', 'M-101', 'M-102', 'E-101', 'E-102', 'E-103',
+               'X-1', 'X-4'):
+        uris = {ln.get('uri') for ln in doc[ids.index(no)].get_links()}
+        assert {design.WASHER['url'], design.DRYER['url']} <= uris, no
+
+
 def test_no_island_pendants():
     """The kitchen island pendant lights are removed."""
     assert not any(f['kind'] == 'pendant' for f in design.FIXTURES)

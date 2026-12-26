@@ -1348,7 +1348,7 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
     scale_bar(pen, x, y, gen_cmu.S * k, 10)
     if sh['overflow']:                  # strip full: the rest bottom right
-        rest = notes_block(pen, fitz.Rect(d.x1 - 440 * U, d.y1 - 100 * U, d.x1 - g,
+        rest = notes_block(pen, fitz.Rect(d.x1 - 440 * U, d.y1 - 112 * U, d.x1 - g,
                                           d.y1 - g), sh['overflow'], cols=2)
         assert not rest, rest
     for words, fx in ((gen_furnish.SINK_LINK, gen_furnish.design.MB_SINK),
@@ -1360,7 +1360,9 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
                       (gen_furnish.SHELF_LINK, gen_furnish.design.SHELF),
                       (gen_furnish.KSINK_LINK, gen_furnish.design.KSINK),
                       (gen_furnish.WH_LINK, gen_furnish.design.WH),
-                      (gen_furnish.TOILET_LINK, gen_furnish.design.TOILET)):
+                      (gen_furnish.TOILET_LINK, gen_furnish.design.TOILET),
+                      (gen_furnish.WASHER_LINK, gen_furnish.design.WASHER),
+                      (gen_furnish.DRYER_LINK, gen_furnish.design.DRYER)):
         hits = page.search_for(words)                 # the note's words link too
         assert hits, words
         for q in hits:

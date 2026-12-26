@@ -736,6 +736,8 @@ SST60_LINK = '60 x 24 page'
 SHELF_LINK = '18 x 60 page'
 KSINK_LINK = 'open the kitchen sink page'
 WH_LINK = 'open the water heater page'
+WASHER_LINK = 'washer page'
+DRYER_LINK = 'dryer page'
 FIXTURE_LINES = ('Kitchen: '
                  f'{fmt_fi((design.N_IN - design.INT_SKIM) - (design.KIT_Y + design.T6 / 2))} '
                  'N-S, finish to finish; 44" round table and 4 chairs; sink on '
@@ -751,6 +753,7 @@ FIXTURE_LINES = ('Kitchen: '
                  f'Regency tables: {SST_LINK}, {SST60_LINK}. '
                  f'Shelves: {SHELF_LINK}. '
                  f'GE GeoSpring 50: {WH_LINK}. '
+                 f'LG {WASHER_LINK}, {DRYER_LINK}. '
                  'Drawn ones link too.',
                  'Bed head on the living wall, clear of the door swing.')
 

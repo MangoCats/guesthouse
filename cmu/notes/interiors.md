@@ -252,8 +252,18 @@ W wall from inside, and a clearance table worked out from the model.
   alarm, which shares the office face of that wall.
 - **D3** swings into the laundry and, open 90 deg, stands 8-5/16" in front of the washer: it is shut to load it.
   Not changed (the swing is the owner's).
-- **Venting the room:** LG asks a closet with doors for openings of 48 sq in high and 24 sq in low. With D3 and D4
-  both shut there are none. Open for the owner: louvre or undercut a door, or open T-1 into the laundry.
+- **Makeup air (owner):** LG asks a closet with doors for openings of 48 sq in no lower than 6'-0" and 24 sq in no
+  higher than 1'-0". FBC-R 9th Ed. M1502.6.1 makes the maker's instructions the requirement for a dryer in a closet
+  ([the state's analysis of changes](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/Analysis_Code_Changes/Analysis_of_changes_9th_Edition-2026-FBC-Residential.pdf), p. 24; the summary was read, not the code text).
+  - **High:** grille **T-3**, 20" x 6", centred over D4 at 8'-0-1/2" AFF, one on each face of P-KIT-S with the bay open
+    between them; 48 sq in free at least each. 6" high because only about 9-1/2" lies between D4's header and the
+    kitchen-side pipe cove box.
+  - **Low:** D4 hung 3/4" off the floor (`D4_GAP`), no threshold: about 27 sq in.
+  - The Lh light over D4 sits on the header, centred 7'-3" AFF (`LH_D4_Z`).
+  - Not chosen: a powered exhaust, an outside intake or window, the ERV (too little air), and a high cut in D4 (seen).
+    T-1's two 6" holes are only 57 sq in before any grille.
+  - Framer and EOR: the grille opening is in the cripple space over the header of a bearing wall.
+- **Links:** washer and dryer open their Best Buy pages on every sheet that draws them; LG's spec sheets are below.
 
 Sources:
 [washer](https://www.lg.com/us/support/products/documents/WM9900HSA_WM9901HBA_LG_SIGNATURE_Spec_Sheets.pdf),

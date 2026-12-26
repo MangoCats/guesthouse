@@ -716,7 +716,8 @@ def partitions(sc, open_deg):
                 toward = 1 if (ds['hinge'] == 0 or (ds['hinge'] == 'pair' and k == 0)) else -1
                 leaf(sc, f'Door {tag}' + (f' leaf {k + 1}' if ds['hinge'] == 'pair' else ''),
                      hinge, (u[0] * toward, u[1] * toward), nrm, math.dist(hinge, tip), H, 1.375, open_deg,
-                     gs.D5_GAP if (p.id, i) == ('P-KIT-S', 1) else 0.5, partition=p.id)   # half bath: M-101
+                     {1: gs.D5_GAP, 0: gs.D4_GAP}[i] if p.id == 'P-KIT-S' else 0.5,   # half bath, laundry
+                     partition=p.id)
         cove = []
         if p.id == design.COVE['part']:           # hidden space, then the open cove over its shelf
             f = gs.cove_facts()

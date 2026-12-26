@@ -1435,6 +1435,7 @@ def part_s_at(pid, leg, q, n):
 
 # the half bath door's gap over the finished floor (owner, Dec 25): the air E-1 takes out, M-101
 D5_GAP = 1.0
+D4_GAP = 0.75                        # laundry / kitchen door: makeup air low (design.T3, A-402)
 
 
 def door_openings(m: Model):
@@ -1556,8 +1557,8 @@ def write_doors(m: Model, doc, sheet_of):
             'Bath side of the barn door wall: A-401.',
             'D5: the E edge of its RO lines up with the front of the half bath toilet. The dimension E of it, '
             'on the living side, runs to the 150-degree corner with the bedroom wall. The cove in that wall: A-401.',
-            f'D5: hang the leaf {fin(D5_GAP)} above the finished floor, no threshold: the half bath\'s exhaust air comes in '
-            'under it (M-101).',
+            f'D5: hang the leaf {fin(D5_GAP)} above the finished floor; D4: {fin(D4_GAP)}. No thresholds: the half bath\'s '
+            'exhaust air and the dryer\'s makeup air come in under them (M-101, A-402).',
             'D3-D8 opening heights: from the units chosen.']),
         ('BARN DOOR (D9)', [
             f'RO {fin(d.MB_DOOR[1] - d.MB_DOOR[0])} x {fmt_fi(d.BARN["ro_h"])} high, lined to {d.BARN["opening"][0]:g}" x '
@@ -3423,6 +3424,9 @@ def write_erv(m: Model, doc, sheet_of):
     for q, nn in ((t1, (0, -1)), ((20.0, 106.75 + 3.25), (0, 1)), ((20.0, 146.0), (0, -1)),
                   (t2, (0, 1))):
         register(v, q, nn, C_TR, '', w=10, dep=3)
+    t3x = gf.part_by_id('P-KIT-S').pts[0][0] + sum(d.LAUNDRY_DOOR) / 2     # T-3, over D4
+    for y, nn in ((146.0, (0, -1)), (152.5, (0, 1))):
+        register(v, (t3x, y), nn, C_TR, '', w=d.T3['w'], dep=3)
     # callouts into open floor / outside the walls (plan inches)
     P2 = lambda s, n: m.pt('S2', s, n)
     cfm = lambda k: f'{ERV_CFM[k][0]} cfm'
@@ -3445,7 +3449,9 @@ def write_erv(m: Model, doc, sheet_of):
             (along(r['tr'], 0.5)[0], (64, 197), f'PASSIVE 6" transfer, {fmt_fi(d.XFER["z"])} AFF\n(office to kitchen)',
              C_TR, 'start'),
             (add(t1, (0, -1), 3), (36, 80), 'T-1', C_TR, 'start'),     # W of S-1
-            (add(t2, (0, 1), 3), (64, 211), 'T-2', C_TR, 'start')):
+            (add(t2, (0, 1), 3), (64, 211), 'T-2', C_TR, 'start'),
+            ((t3x, 155.5), (88, 182), f'T-3 {d.T3["w"]:g}" x {d.T3["h"]:g}", {fmt_fi(d.T3["z"])} AFF\n'
+             f'(dryer air; D4 gap {fin(D4_GAP)})', C_TR, 'start')):
         callout(v, pt_, q, txt, col, anc)
     # separation check, OA hood to EA hood
     pi, po, sep = erv_hoods(m)

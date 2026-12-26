@@ -308,12 +308,18 @@ PEDESTAL = dict(model='WDP8B', w=29.0, d=29.5, h=13.625)
 # min: LG's clearances; top = over the washer, over = to a shelf above the dryer, cord = how far
 # from a side its receptacle may be, drain = the drain hose's top, above the washer's base
 _LG = 'https://www.lg.com/us/support/products/documents/'
+# url: the page a click on the machine opens; spec: LG's sheet, the sizes' source
+_BB = 'https://www.bestbuy.com/product/lg-signature-'
 WASHER = dict(model='WM9901HBA', w=29.0, d=31.125, h=40.75, gap=4.0, open=54.3125, drawer=44.75,
               min=dict(back=4.0, side=1.0, top=0.25, cord=60.0, drain=24.0),
-              url=_LG + 'WM9900HSA_WM9901HBA_LG_SIGNATURE_Spec_Sheets.pdf')
+              spec=_LG + 'WM9900HSA_WM9901HBA_LG_SIGNATURE_Spec_Sheets.pdf',
+              url=_BB + '5-8-cu-ft-high-efficiency-stackable-smart-front-load-washer-with-steam-and-'
+                  'ezdispense-brushed-black-steel/JJ8VPZWS2L/sku/6643766')
 DRYER = dict(model='DLEX9900B', w=29.0, d=31.5, h=40.875, gap=5.0, open=53.375, drawer=45.5625,
              min=dict(back=5.0, side=1.0, front=1.0, over=18.0, cord=24.0),
-             url=_LG + 'DLEX9900S_DLGX9901S_DLEX9900B_DLGX9901B_LG_SIGNATURE_Spec_Sheets_Dryer.pdf')
+             spec=_LG + 'DLEX9900S_DLGX9901S_DLEX9900B_DLGX9901B_LG_SIGNATURE_Spec_Sheets_Dryer.pdf',
+             url=_BB + '9-0-cu-ft-stackable-smart-electric-dryer-with-turbosteam-and-ai-sensor-dry-'
+                 'brushed-black-steel/JJ8VPZWHTL')
 APPL_SIDE = 1.0
 # The dryer's rear exhaust port: its centre `north` of the dryer's centre line and `up` above the
 # bottom of the cabinet.  LG prints neither for this model: scaled from the rear view in its owner's
@@ -332,6 +338,14 @@ DRYER_VENT = dict(s=131.625, z=17.0, d=4.5)
 # AFF.  Over the dryer, so clear of LG's 18" above it, and under the office smoke alarm that
 # shares the office face of P-OFF-N (A-402)
 XFER = dict(dia=6.0, z=84.0)
+# Laundry makeup air (owner, Dec 25; FBC-R 9th Ed. M1502.6.1: as the dryer's maker says, and LG
+# asks a closet with doors for 48 sq in at 6'-0" or higher and 24 sq in within 1'-0" of the floor).
+# High: T-3, a grille on each face of P-KIT-S centred over D4, the stud bay open between.  It
+# sits between D4's header and the kitchen face's pipe cove box.  Low: the gap under D4
+# (gen_sheets.D4_GAP).  LH_D4_Z: the laundry light over D4, on the header, under the grille
+T3 = dict(w=20.0, h=6.0, z=96.5)
+LAUNDRY_VENT_MIN = dict(high=48.0, high_z=72.0, low=24.0)             # sq in, sq in, AFF
+LH_D4_Z = 87.0
 
 # --------------------------------------------------------------------------
 # Openings.  offset is measured on the EXTERIOR block face:
@@ -977,9 +991,9 @@ FIXTURES = [
     # laundry: dryer at the west wall, washer on the half bath wall (swapped), both on pedestals
     # (h: the top of the machine)
     dict(kind='dryer', at=('run', 'W', DRYER_S, DRYER['gap']), w=DRYER['w'], d=DRYER['d'],
-         h=PEDESTAL['h'] + DRYER['h'], label='D'),
+         h=PEDESTAL['h'] + DRYER['h'], label='D', url=DRYER['url']),
     dict(kind='washer', at=('part', 'P-HALL-E', WASHER_S, 'L', WASHER['gap']), w=WASHER['w'], d=WASHER['d'],
-         h=PEDESTAL['h'] + WASHER['h'], label='W'),
+         h=PEDESTAL['h'] + WASHER['h'], label='W', url=WASHER['url']),
     # half bath
     dict(HB_SINK, at=('part', 'P-HALL-E',
                       HB_DRAIN_S - HB_SINK['drain'][0] + HB_SINK['w'] / 2, 'R')),
