@@ -14,6 +14,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - Wall moves
 - Interior wall moves (A-101 and every plan)
 - Washer, dryer and the dryer duct
+- 2026-12-25: inside plywood and wood finish by the owner (CMU2-8)
 
 ## Toilets (both bathrooms)
 *From: 2026-12-24 (57)*
@@ -270,3 +271,32 @@ Sources:
 [dryer](https://www.lg.com/us/support/products/documents/DLEX9900S_DLGX9901S_DLEX9900B_DLGX9901B_LG_SIGNATURE_Spec_Sheets_Dryer.pdf),
 [dryer owner's manual](https://static.pcrichard.com/docs/DLGX9901S_Owners-Manual_01.pdf),
 [LG's answer on the DLEX4000B port](https://www.bestbuy.com/site/questions/lg-7-4-cu-ft-stackable-smart-electric-dryer-with-steam-and-built-in-intelligence-black-steel/6419629/question/a6099edc-0d87-31e5-bef1-c7e3ff711170).
+
+## 2026-12-25: inside plywood and wood finish by the owner (CMU2-8)
+**Owner's work:** supply and put up the 1/2" plywood on the inside stud walls; supply and apply the finish on
+all wood (plywood, coves, doors, trim). **Contractor's work:** everything else, including the shower walls (backer
+board, not plywood), the water heater panel, the coves and soffits, the trim, the gypsum ceiling and the paint on it
+and on the skim coat. The split of the trim and coves is my reading of the request; change it on A-101 if you want more.
+
+**Order of work**
+1. Rough framing, electrical, plumbing and mechanical inspections pass. Nothing is covered before that.
+2. Photos of every wall: blocking (A-401), pipes, wires.
+3. Owner: plywood. Put the finish on before the trades come back, or mask later.
+4. Contractor: trim, doors, sinks, toilets, device covers, barn door track.
+5. Final inspection.
+
+**Can it wait until after the certificate of occupancy (CO)?** Read in the 2023 code; check the 9th Edition.
+- **Finish on the wood: very likely.** No section found that asks for it.
+- **Plywood: ask the City.** No section found that flatly asks for a covering on inside walls, but the final inspection
+  comes when the building is "completed and ready for occupancy", open cable in a living space may be refused, and
+  the sheets show plywood. It also holds up the tops of the walls that do not carry the roof (S-502, detail 7), and
+  the EOR may count on it to brace the bearing walls. Plan to have it up.
+- **Not these:** the gypsum ceiling (it separates the spray foam from the rooms, R316.4, and is part of the R-20
+  energy route), shower walls (nonabsorbent to 6 ft, R307.2), a kitchen sink and a full bath (R306), covers, alarms, fireblocking.
+- **If it runs late:** the building official may issue a temporary certificate for a set time (111.3). An owner may also
+  finish the permit once the City finds the contractor has substantially completed the house (F.S. 489.103(7)(a)4).
+
+**Sources:** [FBC-Building chapter 1](https://up.codes/viewer/florida/fl-building-code-2023/chapter/1/scope-and-administration)
+(110.3, 111), [FBC-R chapter 3](https://up.codes/viewer/florida/fl-residential-code-2023/chapter/3/building-planning),
+[F.S. 489.103](http://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0489/Sections/0489.103.html),
+[City inspection list](https://www.jacksonville.gov/departments/public-works/building-inspection-division/inspections) ("Building temp final").

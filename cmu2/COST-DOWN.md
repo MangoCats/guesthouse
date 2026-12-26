@@ -21,12 +21,17 @@ under the same number.
 | CMU2-5 | No sound seal on the water heater panel: one screwed plywood sheet | Put off | A-601, M-103 | Panel frame set back for the thicker panel | Vinyl sound barrier, plywood plug and gaskets (A-601 detail) |
 | CMU2-6 | EIFS (synthetic stucco) on 1-1/2" standard EPS foam, ultra-high-impact mesh on the bottom 6 ft, instead of 1/2" cement stucco on lath over the same foam | Swap | A-301, A-601, A-201 to A-205 | | Does not apply |
 | CMU2-7 | R-20 roof on 2x10 rafters 16" apart (19/32" plywood, 5-1/2" open-cell foam under it, 5/8" gypsum ceiling) instead of 10-1/4" insulated roof panels; standing seam metal stays | Swap | S-201, S-502, S-001, S-102, A-103, A-201 to A-205, A-301, A-601, G-001, M-101, M-102, E-102 | Only until the metal goes on: the same rafters take the R-39 roof (S-201, S-502 detail 3) | R-39 before the metal: R-30 batts between the rafters, not the foam, and a 2" insulated nail base over the plywood. Later, from inside: 3-3/4" of closed-cell foam under the R-20 |
+| CMU2-8 | The owner supplies and puts up the 1/2" plywood on the inside walls, and does the finish on all wood (plywood, coves, doors, trim) | Owner builds | A-101, A-104, A-401, G-001 | Contractor sets boxes, pipes and door jambs for the plywood | Does not apply |
 
 **Before the plumber's rough-in:** the data sheet of the heater you have (gallons, watts, diameter, height,
 where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 59", 4,500 W.
 
 **Before the EIFS is ordered:** the system by name, with its Florida approval over concrete block at this
 house's wind pressures and both meshes in it ([notes/envelope.md](notes/envelope.md)).
+
+**Before the contract is signed:** write the owner's plywood into it (CMU2-8): when the walls are handed over, how
+many days you have, and who fixes what if the plywood shows a wire or pipe in the wrong place
+([notes/interiors.md](notes/interiors.md)).
 
 ## CMU2-7: the energy code with an R-20 roof
 

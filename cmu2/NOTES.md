@@ -120,6 +120,12 @@ plywood and a 5/8" gypsum ceiling, instead of insulated roof panels.
 - S-201 states both. Reasons: notes/code-permit.md (energy), notes/structure.md (rafters);
   list: [COST-DOWN.md](COST-DOWN.md).
 
+### Inside plywood and wood finish: by the owner (CMU2-8)
+**2026-12-25, owner:** the owner supplies and puts up the 1/2" plywood on the inside stud walls and does the
+finish on all wood. The contractor keeps the shower walls, the water heater panel, the coves and soffits, the
+trim and the paint on everything that is not wood. A-101 says so; the order of work and the
+certificate of occupancy: notes/interiors.md.
+
 ### LATER: GE 50 water heater and its ducts (branch HPWH only)
 2026-12-24 (79). M-103, `gen_hpwh.py`, `design.WH` / `WH_DUCT`. GE Profile GeoSpring
 PH50S10BPY (now `design.WH_LATER`), 24" x 68-1/4", centred in the alcove: 8-3/8" each side, 7-7/8" behind (GE: 7"),

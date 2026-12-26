@@ -3713,6 +3713,20 @@ def test_r20_roof_and_its_energy_route():
     assert 'R-20' in row and 'R-39' in led and '3 ACH50' in led
 
 
+def test_cmu2_8_owner_plywood():
+    """CMU2-8: the inside plywood and the finish on wood are the owner's work.  A-101 says what, when
+    and what stays the contractor's; the ledger, the change log and the cover point to it."""
+    a101 = _set_text('A-101')
+    for s in ('WORK BY THE OWNER', '1/2" plywood on the inside stud walls', 'inspections pass',
+              'still does the shower walls', 'before the final inspection'):
+        assert ' '.join(s.split()) in a101, s
+    assert 'BY THE OWNER' in _set_text('G-001') and 'by the owner, A-101' in _set_text('A-401')
+    assert 'by the owner (A-101)' in _set_text('A-104') and 'WORK BY THE OWNER' not in _set_text('X-4')
+    led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
+    row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-8 '))
+    assert '| Owner builds |' in row and 'A-101' in row and ', CMU2-8)' in log
+
+
 def test_struct_fixes_dec25():
     """Top bars and wall bars end under the 1-1/2" plate; the feeder trench stays outside a 45
     deg line from the bearing footing; the shower trap's pit is clear of the slab edge; the ERV hangs from S2 and P-CLO, under the ceiling."""

@@ -494,7 +494,8 @@ def write_cover(m: Model, doc, sheet_of):
             '6. Interior floors: polished, sealed concrete slab throughout (no '
             'tile), including the curbless shower (A-501).',
             '7. First pass: nothing here is signed or sealed. Items marked EOR, AHJ, '
-            'TBD or "confirm" are open.'])])
+            'TBD or "confirm" are open.',
+            '8. BY THE OWNER: inside plywood, wood finish (A-101).'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     x0, y0 = dr.x0 + 30 * U, dr.y0 + 33 * U
     pen.text((x0, y0), 'ACCESSORY DWELLING UNIT: CMU2', 26, 'tbb')
@@ -1562,7 +1563,8 @@ def write_doors(m: Model, doc, sheet_of):
             'on the living side, runs to the 150-degree corner with the bedroom wall. The cove in that wall: A-401.',
             f'D5: hang the leaf {fin(D5_GAP)} above the finished floor; D4: {fin(D4_GAP)}. No thresholds: the half bath\'s '
             'exhaust air and the dryer\'s makeup air come in under them (M-101, A-402).',
-            'D3-D8 opening heights: from the units chosen.']),
+            'D3-D8 opening heights: from the units chosen.',
+            'Inside plywood: by the owner (A-101).']),
         ('BARN DOOR (D9)', [
             f'RO {fin(d.MB_DOOR[1] - d.MB_DOOR[0])} x {fmt_fi(d.BARN["ro_h"])} high, lined to {d.BARN["opening"][0]:g}" x '
             f'{d.BARN["opening"][1]:g}". Open, the slab clears all of it; closed, it laps {d.BARN["lap"]:g}" each side. '
@@ -1845,7 +1847,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
             'full-height 2x6 blocking at the corners.',
             'Bars and fasteners for 250 lbf in any direction (ADA 609.8 basis), '
             '1-1/2" dia., 1-1/2" clear of the wall.',
-            'Mark the blocking on a photo record before the plywood / backer goes on.']),
+            'Mark the blocking on a photo record before the plywood (by the owner, A-101) / backer goes on.']),
         ('CMU / CIP WALLS', [
             'S2 (toilet rear wall) and NE (shower W wall): fill the cells behind each '
             'future bar flange with grout (a grouted band at course 4-5, 24"-40" AFF) '
