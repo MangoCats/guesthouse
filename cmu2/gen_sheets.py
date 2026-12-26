@@ -401,14 +401,14 @@ class Det:
 
 
 def place_det(sh, det, rect, title, scale_txt, align='center', title_x=None,
-              halign='center'):
-    """A detail in rect with its title (and scale) under it."""
+              halign='center', title_dy=0.0):
+    """A detail in rect with its title (and scale) under it (title_dy: moved down from there)."""
     page, pen = sh['page'], sh['pen']
     r = fitz.Rect(rect.x0, rect.y0, rect.x1, rect.y1 - 26 * U)
     out = {}
     place_svg(page, det.svg(), r, k=det.k, align=align, out=out, halign=halign)
     pr = out['rect']
-    y = pr.y1 + 14 * U
+    y = pr.y1 + 14 * U + title_dy
     tx = pr.x0 if title_x is None else max(pr.x0, title_x)
     pen.text((tx, y), title, 10, 'tbb')
     pen.text((tx, y + 12 * U), scale_txt, 8)

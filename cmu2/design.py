@@ -144,8 +144,10 @@ SOFFIT_T = 0.3125       # fiber cement under every overhang, the entry recess an
 # Gutter on the low roof edges (owner, 2026-12-26, CMU2-18): S, BD and S2, all falling to the BD / S2 corner,
 # the roof's lowest.  `fall`: in. per ft along the S edge, the only level one; BD's gutter runs parallel to its
 # sloping edge, S2's leaves its own by the same amount, so the lips meet.  w x h: 6" K-style; lip: its back
-# below the deck's top at the high ends; ds: downspout, out x along the wall.  gen_cmu2.gutter.
-GUTTER = dict(w=6.0, h=5.0, lip=0.5, fall=1 / 8, hanger=16.0, ds=(3.0, 4.0), gap=1.0,
+# below the deck's top at the high ends; ds: downspout, 4" round PVC like the
+# buried pipe (owner, 2026-12-26): od; `outlet`: the gutter's own, aluminum, its
+# middle `out` from the gutter's back, an adapter under the fascia.  gen_cmu2.gutter.
+GUTTER = dict(w=6.0, h=5.0, lip=0.5, fall=1 / 8, hanger=16.0, ds=4.0, od=4.5, outlet=(3.0, 4.0), out=1.9, gap=1.0,
               pipe=4.0, pipe_off=20.0, pipe_past=36.0)      # drain pipe: size, off the EIFS, past the S2 / E corner
 WALL_GAP, HEAD_PLATE = 0.75, 1.5   # inside walls that do not carry the roof: slip gap between the
                         # head plate on the roof framing and the wall's own top plates (S-502/7)

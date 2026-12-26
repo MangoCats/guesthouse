@@ -593,7 +593,7 @@ def write_site_plan(m, doc, sheet_of):
             (BLUE, 0.6, None, 'ODU-1..3 mini-split outdoor units on pads (M-102)'),
             (BLUE, 1.0, '[5 2] 0', 'OSTDS zone (hatched): septic tank + drainfield by others'),
             (BLUE, 1.0, '[6 2] 0', 'building sewer from cleanout CO-1 (o) to the zone'),
-            (TEAL, 1.3, '[7 2 2 2] 0', 'RW: roof water, 4" solid pipe from the downspout to its outlet (o)'),
+            (TEAL, 1.3, '[7 2 2 2] 0', 'RW: roof water, 4" solid PVC from the downspout to its outlet (o)'),
             (RED, 0.8, '[4 3] 0', 'limit of the enlarged view'))):
         y = ly + (i + 1) * 14 * U
         page.draw_line((lx, y - 3 * U), (lx + 30 * U, y - 3 * U), color=col,
@@ -601,7 +601,7 @@ def write_site_plan(m, doc, sheet_of):
         pen.text((lx + 38 * U, y), lab, 8)
     rest = tb.notes_block(pen, fitz.Rect(lx + 14 * U, y + 14 * U, dr.x1 - g, avail.y0 + 4 * U), [('ROOF WATER', [
         'The gutter on the S, BD and S2 roof edges takes the whole roof to one downspout at the BD / S2 corner (A-203).',
-        f'From there {d.GUTTER["pipe"]:g}" solid pipe, 1/8" per ft at least, E along S2, over or under the W and D lines, to a '
+        f'From there {d.GUTTER["pipe"]:g}" solid PVC, 1/8" per ft at least, E along S2, over or under the W and D lines, to a '
         f'pop-up outlet {abs(to_s):.0f}\' from the S line. Nothing drains toward the drainfield (62-6.006(5)), onto the neighbor, or '
         'within 1\' of the wall (FBC-R R318.5).',
         'The outlet is a first guess: set it when the survey gives spot levels. It must run downhill all the way.'])])

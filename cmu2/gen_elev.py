@@ -31,7 +31,7 @@ sys.path.insert(0, HERE)
 import design                                    # noqa: E402
 from cmu2_model import MOD, Arc, Line, Model, fmt_fi   # noqa: E402
 from gen_cmu2 import (LETTER_H, LETTER_MARGIN, LETTER_W, arc_pts, entry_beam, gutter, notch_beam,   # noqa: E402
-                     offset_outline, roof_outline, svg_bbox, wrap)
+                     offset_outline, offset_pline, roof_outline, svg_bbox, wrap)
 
 OUT = os.path.join(HERE, 'out')
 PAGE_W, PAGE_H = 1224, 792        # 17 x 11 in at 72 px/in
@@ -407,17 +407,9 @@ def gutter_faces(m: Model):
 
 
 def draw_downspout(sh: Sheet, v):
-    """The downspout in view v, as wide as its box looks from there."""
-    ds, (t, w) = gutter(v.m)['ds'], design.GUTTER['ds']
-    dot = lambda q: abs(q[0] * v.r[0] + q[1] * v.r[1])
-    hw = (dot(ds['u']) * w + dot(ds['n']) * t) / 2 * v.k
-    p = [v.P(*q) for q in ds['path']]
-    for a, b in zip(p, p[1:]):
-        if abs(a[0] - b[0]) < 0.01:
-            sh.poly([(a[0] - hw, a[1]), (a[0] + hw, a[1]), (b[0] + hw, b[1]), (b[0] - hw, b[1])], fill=C_GUTTER, sw=0.6)
-        else:                                    # the piece back to the wall
-            e = t / 2 * v.k * 1.2
-            sh.poly([(a[0], a[1] - e), (a[0], a[1] + e), (b[0], b[1] + e), (b[0], b[1] - e)], fill=C_GUTTER, sw=0.6)
+    """The round downspout in view v: a band as wide as the pipe, mitred at its elbows."""
+    p, r = [v.P(*q) for q in gutter(v.m)['ds']['path']], design.GUTTER['od'] / 2 * v.k
+    sh.poly(offset_pline(p, r) + offset_pline(p, -r)[::-1], fill=C_GUTTER, sw=0.6)
 
 
 def draw_edge(sh: Sheet, quads):
@@ -1173,10 +1165,10 @@ def downspout_det(m):
     from gen_cmu2 import gutter_profile
     d, q, ds = design, design.GUTTER, gutter(m)['ds']
     (o, z0), (_o, z1), (w, z2), (_w, zg) = ds['path']
-    det, t = gs.Det(24), q['ds'][0]
+    det, t = gs.Det(24), q['od']
     xw = -(q['gap'] + t / 2)                                 # x = 0: EIFS face; out is minus
     xo, xe = -math.dist(o, w) + xw, -d.ROOF_OVERHANG
-    up = m.tie_top(add2(o, ds['n'], -q['w'] / 2))            # U/S roof at the edge
+    up = m.tie_top(add2(o, ds['n'], -q['out']))            # U/S roof at the edge
     env, k = ENV, 0.5 * d.ROOF_SLOPE * 0                     # drawn level: the fall along this cut is small
     det.rect(-34, d.FF_GRADE * -1 - 16, 14, -d.FF_GRADE, fill='#eee4cc', stroke='none')
     det.rect(env, -d.FF_GRADE - 10, env + 9, 0, fill='#d6d6d6', sw=0.8)
@@ -1187,20 +1179,51 @@ def downspout_det(m):
     det.line([(-34, -d.FF_GRADE), (env, -d.FF_GRADE)], sw=1.8)
     det.line([(xe - a, z0 + q['h'] + c) for a, c in gutter_profile()], stroke='#1f5f8f', sw=2.2)
     kw = dict(fill='#dbe9f5', stroke='#1f5f8f', sw=1.2)
-    det.rect(xo - t / 2, z1, xo + t / 2, z0, **kw)
-    det.poly([(xo - t / 2, z1 + 1.5), (xo + t / 2, z1 + 1.5), (xw + t / 2, z2 + 1.5), (xw - t / 2, z2 - 1.5)], **kw)
-    det.rect(xw - t / 2, zg + 6, xw + t / 2, z2 + 0.5, **kw)
-    det.rect(xw - 2.6, zg, xw + 2.6, zg + 6, fill='#fff', stroke='#1f5f8f', sw=1.2)          # cleanout
+    from gen_cmu2 import offset_pline
+    p = [(xo, ds['zp']), (xo, z1), (xw, z2), (xw, zg)]
+    det.poly(offset_pline(p, t / 2) + offset_pline(p, -t / 2)[::-1], **kw)
+    det.rect(xo - q['outlet'][0] / 2, ds['zp'], xo + q['outlet'][0] / 2, z0, fill='#fff', stroke='#1f5f8f', sw=1.0)        # aluminum outlet
+    det.rect(xw - t / 2 - 0.4, zg + 1.5, xw + t / 2 + 0.4, zg + 9, fill='#fff', stroke='#1f5f8f', sw=1.2)    # cleanout
+    det.rect(xw - t / 2 - 2.4, zg + 3.2, xw - t / 2 - 0.4, zg + 7.2, fill='#fff', stroke='#1f5f8f', sw=1.2)
     det.line([(xw, zg), (xw, zg - 8), (-30, zg - 8.7)], stroke='#1f5f8f', sw=5.0)
-    for z in (70.0, 38.0, 10.0):
+    for z in (64.0, 38.0, 12.0):
         det.line([(xw - t / 2 - 0.4, z), (env + 3, z)], sw=1.6)
         det.rect(xw + t / 2, z - 1, 0, z + 1, fill='#555', stroke='none')
-    det.leader((xw - t / 2, 54), (-12, 54), '3 x 4 downspout', anchor='end')
+    det.leader((xw - t / 2, 50), (-12, 50), '4" PVC', anchor='end')
     det.leader((xw - t / 2, 38), (-12, 33), 'strap, standoff,', anchor='end')
     det.text((-13, 28.2), 'anchor in the', 8, anchor='end', fill='#333')
     det.text((-13, 24.4), 'poured corner', 8, anchor='end', fill='#333')
-    det.leader((xw - 2.6, zg + 3), (-12, 8), 'cleanout', anchor='end')
-    det.text((-33, zg - 14.5), f'{q["pipe"]:g}" solid pipe, C-101', 8, fill='#1f5f8f')
+    det.leader((xw - t / 2 - 2.4, zg + 5.2), (-13, 8), 'cleanout', anchor='end')
+    det.leader((xo - t / 2, z1 + 2), (-21, 78), 'detail 3', anchor='end')
+    det.text((-33, zg - 14.5), f'{q["pipe"]:g}" solid PVC, C-101', 8, fill='#1f5f8f')
+    return det
+
+
+def outlet_det(m):
+    """A-203 detail 3: from the aluminum gutter to the PVC downspout, the same cut as detail 2."""
+    import gen_sheets as gs
+    from gen_cmu2 import gutter_profile, offset_pline
+    q, ds = design.GUTTER, gutter(m)['ds']
+    (o, z0), (_o, z1), (w, _z2), _g = ds['path']
+    up = m.tie_top(add2(o, ds['n'], -q['out'])) - z0          # z = 0: the gutter's bottom; x = 0: its back, out is minus
+    det, x, r, blue = gs.Det(8), -q['out'], q['od'] / 2, '#1f5f8f'
+    t, zp, e = q['outlet'][0] / 2, ds['zp'] - z0, z1 - z0
+    det.rect(0.12, up, 1.62, up + 9.25, fill='#c59a5f', sw=0.9)
+    det.line([(0.12, up - 0.2), (0.12, up + 9.6)], stroke='#5a7085', sw=2.2)
+    kw = dict(fill='#dbe9f5', stroke=blue, sw=1.4)
+    p = [(x, zp - 2.6), (x, e), (x + 4.2, e - 4.2)]
+    det.poly(offset_pline(p, r) + offset_pline(p, -r)[::-1], **kw)                       # pipe, elbow
+    det.poly([(x - t - 0.3, zp), (x + t + 0.3, zp), (x + t + 0.3, zp - 1.6), (x + r + 0.25, zp - 2.6), (x + r + 0.25, zp - 4.2),
+              (x - r - 0.25, zp - 4.2), (x - r - 0.25, zp - 2.6), (x - t - 0.3, zp - 1.6)], **kw)      # the adapter
+    det.line([(-a, q['h'] + c) for a, c in gutter_profile()], stroke='#222', sw=2.4)
+    for s in (-1, 1):                                        # the outlet: flange in the gutter, tail in the adapter
+        det.line([(x + s * (t + 0.3), 0.2), (x + s * t, 0.2), (x + s * t, zp - 2.0)], stroke='#222', sw=2.0)
+    det.leader((x - t, -1.0), (-9.0, 1.2), '3 x 4 aluminum outlet,', anchor='end', col='#222')
+    det.text((-9.3, -0.7), 'riveted and sealed to the gutter', 8, anchor='end', fill='#222')
+    det.leader((x - t, zp - 1.0), (-9.0, zp - 1.0), 'its tail 2" inside the adapter, loose:', anchor='end')
+    det.text((-9.3, zp - 2.9), 'no glue, 1/2" to move in', 8, anchor='end', fill='#333')
+    det.leader((x - r - 0.25, zp - 3.6), (-9.0, zp - 5.6), 'adapter, 3 x 4 to 4" round PVC', anchor='end', col=blue)
+    det.leader((x - r, e + 0.3), (-9.0, e - 2.2), '45 deg elbow, back to the wall', anchor='end', col=blue)
     return det
 
 
@@ -1227,12 +1250,13 @@ def gutter_spec(m):
         f'Stainless screws only. Hidden hangers {q["hanger"]:g}" apart into the 2x10; EOR to check them for wind.',
         f'S edge: level roof edge, gutter falls {s} per ft, {gs.fin(round(g["drop"] * 8) / 8)} in all, toward R6. BD: parallel to '
         f'its own sloping edge, {bd} per ft. S2: {s2} per ft. All meet at R5, the BD / S2 corner, the lowest.',
-        'Drip edge laps into the gutter; where the gutter hangs lower, a metal apron carries on down behind it. Sealed '
-        'miters at R6 and R5. Splash guards on both sides of R5: the water from S2 arrives fast.',
-        f'Downspout {q["ds"][0]:g} x {q["ds"][1]:g} at R5, down the S2 side of the poured corner, clear of W3-MB. Seal every anchor '
-        'through the EIFS.',
-        f'Size: {gpm:.0f} gallons a minute off the whole roof at 5" of rain an hour. A 6" half-round gutter at 1/8" per ft is '
-        'rated 110, a 2 x 4 downspout 92 (IPC 1106). Contractor confirms the local rain rate.'])
+        'Drip edge laps into the gutter; a metal apron behind it where it hangs lower. Sealed miters at R6 '
+        'and R5. Splash guards on both sides of R5: water from S2 arrives fast.',
+        f'Downspout at R5, down the S2 side of the poured corner: {q["ds"]:g}" round PVC, Schedule 40. '
+        'Its adapter (detail 3) is made for Schedule 40 (NDS 9P09 or equal), not for sewer and drain pipe.',
+        'Stainless straps carry the pipe, not the gutter; seal their anchors through the EIFS. Paint against the sun: 2 coats of '
+        f'acrylic latex, EIFS color "{design.EIFS_COLOR["color"]}".',
+        f'Size: {gpm:.0f} gallons a minute at 5" of rain an hour. Rated: 6" half-round gutter 110, 4" downspout 192 (IPC 1106). Confirm the local rain rate.'])
 
 
 def elev_legend():
@@ -1657,7 +1681,11 @@ def write_ansic(m: Model, doc, sheet_of=None):
                                     ('', 'ROOF EDGE', 'LIP', 'BOTTOM'), gutter_rows(m))
             rest = notes_block(pen, fitz.Rect(x2, max(y2 + th, pd.y1 + 30 * U) + 10 * U, d.x1 - 8 * U, d.y1 - 4 * U), [gutter_spec(m)])
             assert not rest, rest
-            rest = notes_block(pen, fitz.Rect(nx, y, x2 - 14 * U, d.y1 - g), list(sh['overflow']) + area)
+            ends = {}
+            rest = notes_block(pen, fitz.Rect(nx, y, x2 - 14 * U, d.y1 - g), list(sh['overflow']) + area, out=ends)
+            gs.place_det(sh, outlet_det(m), fitz.Rect(nx, ends['y'] + 8 * U, x2 - 14 * U, d.y1 - 4 * U),
+                         '3  GUTTER TO DOWNSPOUT', '1:8 on ANSI C (1-1/2" = 1\'-0")', align='top', halign='left',
+                         title_dy=-17 * U)                        # beside the elbow
         else:
             rest = notes_block(pen, fitz.Rect(nx, y, d.x1 - g, d.y1 - g),
                                list(sh['overflow']) + area, cols=2, gap=18)

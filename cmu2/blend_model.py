@@ -678,17 +678,17 @@ def gutters(sc):
                 p0, p1 = rows[1][k], rows[2][k]
                 me.join(prism([p0, p1, add(p1, u, s * t), add(p0, u, s * t)], at(t - q['h']), at(0)))
     sc.add('Gutter', R, 'metal', me, fall_in_per_ft=q['fall'])
-    ds, (d_, w) = g['ds'], q['ds']
-    u, n, me = ds['u'], ds['n'], Mesh()
-    box = lambda p, i0=-d_ / 2, i1=d_ / 2: [add(add(p, u, s * w / 2), n, i) for s, i in (
-        (-1, i0), (1, i0), (1, i1), (-1, i1))]
-    (o, z0), (_o, z1), (c, z2), (_c, z3) = ds['path']
-    me.join(prism(box(o), z1, z0))
-    run = math.dist(o, c)
-    mid = lambda p: z2 + (z1 - z2) * ((p[0] - c[0]) * n[0] + (p[1] - c[1]) * n[1]) / run
-    me.join(prism(box(c, d_ / 2, run - d_ / 2), lambda p: mid(p) - d_ / 2, lambda p: mid(p) + d_ / 2))
-    me.join(prism(box(c), z3, z2 + d_ / 2))
-    sc.add('Downspout', R, 'metal', me)
+    # the round PVC downspout, painted; each piece runs on into its elbow
+    p, r = [(*c, z) for c, z in g['ds']['path']], q['od'] / 2
+    k, d45 = r * math.tan(math.pi / 8), 0.7071
+    n = g['ds']['n']
+    me = tube((*p[0][:2], g['ds']['zp']), (*p[1][:2], p[1][2] - k), r)
+    me.join(tube((*add(p[1][:2], n, k * d45), p[1][2] + k * d45), (*add(p[2][:2], n, -k * d45), p[2][2] - k * d45), r))
+    me.join(tube((*p[2][:2], p[2][2] + k), p[3], r))
+    sc.add('Downspout', R, 'eifs', me, pipe='4 in. PVC, Schedule 40')
+    sc.add('Gutter outlet', R, 'metal', prism(
+        [add(add(p[0][:2], g['ds']['u'], i * q['outlet'][1] / 2), n, j * q['outlet'][0] / 2)
+         for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], g['ds']['zp'], p[0][2]))
 
 
 # --------------------------------------------------------------------------

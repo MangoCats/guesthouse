@@ -4484,13 +4484,19 @@ def test_cmu2_18_gutter():
     far = [min(math.dist(P(e), c) for c in zone) / pt for e in (g['pipe'][0], g['pipe'][-1])]
     assert far[1] > far[0] > 10
     assert abs(gen_site._dist_line(P(g['pipe'][-1]), gen_site.LINE_TOP, gen_site.LINE_BOT)) / pt > 5
+    # 4" round PVC, the buried pipe's size; it starts under the fascia, and the outlet's tail reaches into it
+    assert q['ds'] == q['pipe'] == 4 and q['od'] == 4.5 and q['od'] > q['outlet'][0]
+    n = g['ds']['n']
+    fascia = m.tie_top((o[0] - n[0] * q['out'], o[1] - n[1] * q['out']))        # its bottom, behind the outlet
+    assert _mid[0][1] < g['ds']['zp'] < fascia and g['ds']['zp'] + 2 < z0
     a203, a103, a301, c101 = (_set_text(k) for k in ('A-203', 'A-103', 'A-301', 'C-101'))
-    for t in ('GUTTER AT THE S EDGE', 'DOWNSPOUT AT R5', 'GUTTER HEIGHTS', '1/8" per ft', 'No copper', 'Splash guards'):
+    for t in ('GUTTER AT THE S EDGE', 'DOWNSPOUT AT R5', 'GUTTER HEIGHTS', '1/8" per ft', 'No copper', 'Splash guards',
+              'GUTTER TO DOWNSPOUT', '4" round PVC', 'NDS 9P09', 'no glue'):
         assert t in a203, t
     assert 'GUTTER, falls 1/8" per ft' in a103 and '14: Gutter on the S, BD and S2 edges, A-203' in a301
     assert 'ROOF WATER' in c101 and 'Nothing drains toward the drainfield' in c101
     sc = blend_model.build(m)
-    for n in ('Gutter', 'Downspout'):
+    for n in ('Gutter', 'Gutter outlet', 'Downspout'):
         assert sc.named(n), n
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     assert '| Added |' in next(ln for ln in led.splitlines() if ln.startswith('| CMU2-18 ')) and ', CMU2-18)' in log

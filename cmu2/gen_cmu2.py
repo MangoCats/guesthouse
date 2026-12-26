@@ -372,7 +372,7 @@ def gutter(m: Model):
     """The gutter on the S2, BD and S roof edges (design.GUTTER) and its downspout:
     pts, outer (plan, R4 R5 R6 R1), lip (heights AFF), legs (id, a, b, ao, bo, za,
     zb, L, fall in. per ft), ds (corners' plan centre, u along S2, n outward,
-    path [(plan, z)] from the outlet to grade), pipe (plan) and its length."""
+    path [(plan, z)] from the outlet to grade, zp where the PVC starts), pipe (plan) and its length."""
     d, q = design, design.GUTTER
     seg = {s['id']: s['pts'] for s in roof_segments(m)}
     pts = [seg['S2'][0], seg['S2'][-1], seg['BD'][-1], seg['S'][-1]]
@@ -389,16 +389,17 @@ def gutter(m: Model):
     env = d.INSUL_T + d.EIFS_T
     u, n = m.geo['S2']['u'], [-c for c in m.geo['S2']['n']]
     c = add(m.pt('S2C', m.face_s('S2C', -env)[1], -env), u, -6.0)
-    w = add(c, n, q['gap'] + q['ds'][0] / 2)
-    o = add(c, n, d.ROOF_OVERHANG + q['w'] / 2)
-    t = math.dist(add(o, n, -q['w'] / 2), pts[1]) / legs[0]['L']
+    w = add(c, n, q['gap'] + q['od'] / 2)
+    o = add(c, n, d.ROOF_OVERHANG + q['out'])
+    t = math.dist(add(o, n, -q['out']), pts[1]) / legs[0]['L']
     z0 = lip[1] + (lip[0] - lip[1]) * t - q['h']                       # gutter bottom at the outlet
-    z1 = m.tie_top(add(o, n, -q['w'] / 2)) - 2.0                       # clear of the fascia, then back
-    path = [(o, z0), (o, z1), (w, z1 - math.dist(o, w) * 0.6), (w, -d.FF_GRADE)]
+    zp = m.tie_top(add(o, n, -q['out'])) - 0.3                         # the adapter's top, just under the fascia
+    z1 = zp - 5.5                                                      # its elbow: back to the wall at 45 deg
+    path = [(o, z0), (o, z1), (w, z1 - math.dist(o, w)), (w, -d.FF_GRADE)]
     s0 = -env - q['pipe_off']
     far = add(m.pt('S2', m.face_s('S2', -env)[0], s0), u, -q['pipe_past'])
     pipe = [w, add(c, n, q['pipe_off']), far]
-    return dict(pts=pts, outer=outer, lip=lip, drop=drop, legs=legs, ds=dict(u=u, n=n, path=path), pipe=pipe,
+    return dict(pts=pts, outer=outer, lip=lip, drop=drop, legs=legs, ds=dict(u=u, n=n, path=path, zp=zp), pipe=pipe,
                 length=sum(g['L'] for g in legs), pipe_len=sum(math.dist(a, b) for a, b in zip(pipe, pipe[1:])))
 
 

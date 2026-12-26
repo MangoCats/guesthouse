@@ -154,9 +154,8 @@ def draw_gutter(sh: Sheet, pl: Plan, m: Model):
         r = math.radians(ang)
         k = 0 if up else 5.5
         sh.text(M[0] - k * math.sin(r), M[1] + k * math.cos(r), s, size=6.5, anchor='middle', fill=C_GUT, rot=ang)
-    (ox, oy), u, n = g['ds']['path'][0][0], g['ds']['u'], g['ds']['n']
-    sh.poly([pl.P((ox + u[0] * i + n[0] * j, oy + u[1] * i + n[1] * j))
-             for i, j in ((-2, -1.5), (2, -1.5), (2, 1.5), (-2, 1.5))], fill='#000', stroke='none')
+    x, y = pl.P(g['ds']['path'][0][0])
+    sh.add(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{design.GUTTER["ds"] / 2 * K:.2f}" fill="#000"/>')
 
 
 def draw(m: Model, body_only=False):

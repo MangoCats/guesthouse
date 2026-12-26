@@ -316,9 +316,19 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
     the roof water would have to drop 8" into it.
 - **Only the S edge is level.** The roof falls to plan S, so the BD and S2 edges already slope to that corner, its lowest point.
   Their gutters fall 1-1/4" and 1-1/8" per ft. S2's leaves its edge by the same 2-5/8" as S's, so all the lips meet at R5.
-- **Size:** 1,143.6 SF at 5" an hour is 59 gallons a minute. A 6" half-round gutter at 1/8" per ft is rated 110, a 2 x 4 leader 92
+- **Size:** 1,143.6 SF at 5" an hour is 59 gallons a minute. A 6" half-round gutter at 1/8" per ft is rated 110, a 4" round
+  downspout 192
   ([IPC 2024, Tables 1106.6 and 1106.3](https://up.codes/viewer/utah/ipc-2024/chapter/11/storm-drainage)). 5" an hour is the rate used
-  in Miami-Dade; Jacksonville's was not found. At 7-3/4" the 2 x 4 figure would be used up; ours is 3 x 4.
+  in Miami-Dade; Jacksonville's was not found.
+- **Downspout (owner, 2026-12-26: round PVC, with the transition specified):** 4" Schedule 40, the size of the buried pipe. A-203 detail 3:
+  - The gutter's 3 x 4 aluminum outlet, the [usual one for a 6" K-style](https://www.homedepot.com/p/Amerimax-Home-Products-6-in-White-Aluminum-K-Style-Gutter-End-with-3-in-x-4-in-Drop-Outlet-47080/202677631),
+    goes 2" into a 3 x 4 to 4" round adapter under the fascia. No glue there: aluminum and PVC move differently with heat. The straps
+    hold the pipe up, so the gutter carries none of it.
+  - The adapter must be the Schedule 40 kind (4.5" pipe). [NDS](https://www.ndspro.com/us/en/products/drainage/drainage-fittings/downspout-adapters)
+    sells that as 9P09; its 9P06 is for sewer and drain pipe (4.215"). If the buried pipe is that thinner kind, it needs a
+    transition coupling at grade.
+  - Paint: [Charlotte Pipe](https://charlottepipe.com/articles/combating-uv-degradation-in-plastic-piping-systems) says to paint PVC left in
+    the sun with a light-colored water-based acrylic or latex. "Marinia" matches the wall.
 - **R5:** S2's water arrives fast, so splash guards on both sides of the corner.
 - **Material:** aluminum: no copper on or below bare Galvalume (CMU2-16).
 - **Where it goes:** 4" solid pipe E along S2 to a pop-up outlet about 10' from the S line and over 40' from the drainfield zone. A guess
