@@ -626,7 +626,7 @@ For the electrician to confirm: NEC 410.10(D) (within 3' of the shower and 8' ov
 damp locations, or wet where water can hit them) and NEC 411 (30 V DC at most where wet contact is likely). Both were
 read in summaries, not in the code itself.
 
-Open: Wk is on the wall the strip lights. It can be dropped if the strip turns out to be enough.
+Wk stays (owner, 2026-12-25): both lights are drawn, on $k together.
 
 Sources: [a 24 V, IP67 strip listed for wet locations](https://www.superbrightleds.com/led-strips-and-bars/high-cri-led-strip-lights/5m-white-led-strip-light-lux-series-led-tape-light-high-density-high-cri-24v-ip67+color-warm~2700k)
 (an example: 0.47" wide, about 0.19" thick, 120 deg, "suitable for wet locations"; it draws 7.3 W/ft at full, so it would have to be dimmed or a weaker one bought),
