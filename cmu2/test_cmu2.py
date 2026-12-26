@@ -4479,7 +4479,8 @@ def test_cmu2_6_no_cement_stucco_left():
 
 def test_cmu2_18_gutter():
     """CMU2-18 (owner, Dec 26): a gutter on the S, BD and S2 roof edges, all falling to the BD / S2 corner; it stays on the
-    fascia; one downspout there; its pipe leads away from the drainfield."""
+    fascia; one downspout there; its pipe runs to the S2 / E corner, then 25' to an open end in
+    the bamboo grove, 20' from the S line and away from the drainfield."""
     import blend_model
     import gen_cmu2
     import gen_roof
@@ -4498,13 +4499,15 @@ def test_cmu2_18_gutter():
     assert g['lip'][3] - s['L'] / 12 * 3 / 8 - q['h'] < m.tie_top(g['pts'][2])
     (o, z0), *_mid, (w, zg) = g['ds']['path']
     assert zg == -design.FF_GRADE and z0 > g['lip'][1] - q['h']
-    # the outlet: 5' or more inside the S line, farther from the drainfield zone than the downspout is
+    # the outlet: 20' inside the S line, farther from the drainfield zone than the downspout is
     fx = gen_site.placement_facts(m)
     P, pt = fx['P'], gen_site.SURVEY_PT_FT
     zone = [P((c[0] * 12, c[1] * 12)) for c in gen_site.zone_facts(m, P)['zone']]
     far = [min(math.dist(P(e), c) for c in zone) / pt for e in (g['pipe'][0], g['pipe'][-1])]
     assert far[1] > far[0] > 10
-    assert abs(gen_site._dist_line(P(g['pipe'][-1]), gen_site.LINE_TOP, gen_site.LINE_BOT)) / pt > 5
+    to_s = [abs(gen_site._dist_line(P(e), gen_site.LINE_TOP, gen_site.LINE_BOT)) / pt for e in g['pipe']]
+    assert to_s[1] == pytest.approx(to_s[2], abs=0.01) and to_s[3] == pytest.approx(20, abs=0.05)
+    assert math.dist(*g['pipe'][2:]) == pytest.approx(25 * 12)
     # 4" round PVC, the buried pipe's size; it starts under the fascia, and the outlet's tail reaches into it
     assert q['ds'] == q['pipe'] == 4 and q['od'] == 4.5 and q['od'] > q['outlet'][0]
     n = g['ds']['n']
@@ -4515,7 +4518,9 @@ def test_cmu2_18_gutter():
               'GUTTER TO DOWNSPOUT', '4" round PVC', 'NDS 9P09', 'no glue'):
         assert t in a203, t
     assert 'GUTTER, falls 1/8" per ft' in a103 and '14: Gutter on the S, BD and S2 edges, A-203' in a301
-    assert 'ROOF WATER' in c101 and 'Nothing drains toward the drainfield' in c101
+    for t in ('ROOF WATER', 'Nothing drains toward the drainfield', 'in the bamboo grove', 'OUTLET above the ground', 'RW outlet'):
+        assert t in c101, t
+    assert 'pop-up' not in c101
     sc = blend_model.build(m)
     for n in ('Gutter', 'Gutter outlet', 'Downspout'):
         assert sc.named(n), n

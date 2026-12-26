@@ -331,9 +331,16 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
     the sun with a light-colored water-based acrylic or latex. "Marinia" matches the wall.
 - **R5:** S2's water arrives fast, so splash guards on both sides of the corner.
 - **Material:** aluminum: no copper on or below bare Galvalume (CMU2-16).
-- **Where it goes:** 4" solid pipe E along S2 to a pop-up outlet about 10' from the S line and over 40' from the drainfield zone. A guess
-  until the survey gives spot levels: it may not drain onto the drainfield (62-6.006(5)) or the neighbor.
+- **Where it goes (owner, 2026-12-26):** 4" solid pipe at or below ground, E along S2 to the S2 / E wall corner, then 25' more to
+  a point about 20' from the S line, inside a bamboo grove. The end stands above the ground, so roots and runners cannot get in.
+  44' in all (`GUTTER` `pipe_run`, `pipe_end_s`, `pipe_up`; C-101). It drains away from the drainfield (62-6.006(5)) and the neighbor.
+  - Schedule 40 PVC, buried joints all glued, no holes: bamboo gets in at loose joints and open ends.
+  - Fall: 1/8" per ft at least, 5-7/16" over the 44'. A 4" pipe carries about 105 gallons a minute at that, 59 needed.
+  - Claude's choices, not the owner's: the opening about 6" above the ground, a removable screen, a splash block.
+  - The finished grade at the house is raised, so the pipe may come out above the ground by itself. The survey tells. If not, turn
+    the end up: the gutter is far higher, so it still flows, but the pipe stays full between rains. The screen then keeps mosquitoes out,
+    and the cleanout at the downspout (A-203) is where to pump it out.
 - **Setback (owner, 2026-12-26):** the gutter stands 6" past the 1'-0" eave. S2's outside face is 11'-6" from the S line, so the
   gutter's edge is 10'-0" from it, which meets the 10' setback with nothing to spare. A later revision will probably move the
   house to 12'-0" or more, which leaves 6" or more.
-- **Open:** outlet, hangers for wind (EOR), the rain rate, leaf guards.
+- **Open:** levels along the drain pipe (survey), hangers for wind (EOR), the rain rate, leaf guards.

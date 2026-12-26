@@ -132,7 +132,8 @@ painted to match the EIFS ("Marinia"); all by the contractor (A-103). Why: notes
 ### Gutter on the low roof edges (CMU2-18)
 **2026-12-26, owner:** a gutter along S, BD and S2, all draining to the BD / S2 corner, with an "aggressive" slope: 1/8" per ft on
 the level S edge (A-203); BD and S2 follow their sloping edges. One downspout there, 4" round PVC with an adapter
-under the fascia (owner; A-203 detail 3), then a pipe E, away from the drainfield (C-101). The numbers: notes/envelope.md.
+under the fascia (owner; A-203 detail 3), then a buried pipe E past the S2 / E corner to an open end above
+the ground in the bamboo grove, about 20' from the S line (owner; C-101). The numbers: notes/envelope.md.
 
 ### Inside plywood and wood finish: by the owner (CMU2-8)
 **2026-12-25, owner:** the owner supplies and puts up the 1/2" plywood on the inside stud walls and does the

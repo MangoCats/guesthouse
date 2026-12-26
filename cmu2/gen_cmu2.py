@@ -392,8 +392,10 @@ def gutter(m: Model):
     z1 = zp - 5.5                                                      # its elbow: back to the wall at 45 deg
     path = [(o, z0), (o, z1), (w, z1 - math.dist(o, w)), (w, -d.FF_GRADE)]
     s0 = -env - q['pipe_off']
-    far = add(m.pt('S2', m.face_s('S2', -env)[0], s0), u, -q['pipe_past'])
-    pipe = [w, add(c, n, q['pipe_off']), far]
+    bend = m.pt('S2', m.face_s('S2', -env)[0], s0)                      # off the S2 / E corner
+    away = q['pipe_end_s'] - (d.SITE_S_FT * 12 - q['pipe_off'])         # farther from the S line than the bend
+    end = add(add(bend, n, -away), u, -math.sqrt(q['pipe_run'] ** 2 - away ** 2))
+    pipe = [w, add(c, n, q['pipe_off']), bend, end]
     return dict(pts=pts, outer=outer, lip=lip, drop=drop, legs=legs, ds=dict(u=u, n=n, path=path, zp=zp), pipe=pipe,
                 length=sum(g['L'] for g in legs), pipe_len=sum(math.dist(a, b) for a, b in zip(pipe, pipe[1:])))
 

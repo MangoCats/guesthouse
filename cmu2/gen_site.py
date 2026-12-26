@@ -34,7 +34,7 @@ RESIDENCE_LR = (661.35, 380.80)  # existing residence, corner nearest the ADU
 SURVEY_PT_FT = 2.4              # survey page points per foot (1" = 30')
 K = SURVEY_PT_FT / 12           # survey points per plan inch
 
-SITE_S_FT = 11.5                # S2 EIFS face to the 216.73' line
+SITE_S_FT = d.SITE_S_FT         # S2 EIFS face to the 216.73' line
 SITE_W_FT = 25.5                # nearest EIFS to the 275.08' line
 
 BLUE = (0, 0, 0.6)              # proposed work
@@ -445,7 +445,7 @@ def write_site_plan(m, doc, sheet_of):
     g = 8 * U
 
     # ---- view 1: whole parcel, 1" = 40' (survey shown at 3/4) -----------
-    clip1 = fitz.Rect(70, 22, 870, 592)
+    clip1 = fitz.Rect(70, 37, 870, 592)
     f1 = 0.75                                    # 30' -> 40'
     v1 = View(page, clip1, f1, (dr.x0 + g, dr.y0 + g + 16 * U))
     v1.base(src)
@@ -458,8 +458,12 @@ def write_site_plan(m, doc, sheet_of):
               v1.rect.y0 - 5 * U), '1" = 40\' on ANSI C', 9)
     # the enlarged window (view 2)
     xs, ys = [p[0] for p in fx['ring']], [p[1] for p in fx['ring']]
-    clip2 = fitz.Rect(min(xs) - 22, min(ys) - 34, max(xs) + 66,
-                      fx['near_w'][1] + SITE_W_FT * SURVEY_PT_FT + 10)
+    gut = gen_cmu2.gutter(m)
+    rw = [P(q) for q in gut['pipe']]             # roof water: downspout to outlet
+    clip2 = fitz.Rect(min(xs) - 22, min(min(ys) - 34, rw[-1][1] - 12), max(xs) + 66,
+                      fx['near_w'][1] + SITE_W_FT * SURVEY_PT_FT + 4.5)
+    page.draw_polyline([v1(q) for q in rw], color=TEAL, width=0.8)
+    page.draw_circle(v1(rw[-1]), 1.5 * U, color=TEAL, fill=(1, 1, 1), width=0.8)
     a, b = v1(clip2.tl), v1(clip2.br)
     page.draw_rect(fitz.Rect(a, b), color=RED, width=0.8, dashes='[4 3] 0')
     pen.text((b[0] + 5 * U, (a[1] + b[1]) / 2), 'PROPOSED', 8, 'tbb', color=BLUE)
@@ -467,11 +471,12 @@ def write_site_plan(m, doc, sheet_of):
     pen.text((b[0] + 5 * U, (a[1] + b[1]) / 2 + 20 * U), '(enlarged', 8, 'tb', color=RED)
     pen.text((b[0] + 5 * U, (a[1] + b[1]) / 2 + 30 * U), 'below)', 8, 'tb', color=RED)
     _survey_north(page, pen, (v1.rect.x0 + 60 * U, v1.rect.y1 - 40 * U))
-    tb.scale_bar(pen, v1.rect.x0 + 140 * U, v1.rect.y1 + 14 * U, SURVEY_PT_FT * f1 / 12, 100)
+    tb.scale_bar(pen, v1.rect.x0 + 154 * U, v1.rect.y1 - 27 * U, SURVEY_PT_FT * f1 / 12, 100)
 
     # ---- view 2: the ADU, 1" = 10' ---------------------------------------
     f2 = 3.0                                     # 30' -> 10'
-    top2 = v1.rect.y1 + 34 * U
+    top2 = v1.rect.y1 + 15 * U
+    ty0 = v1.rect.y1 + 54 * U                    # top of the tables beside it
     avail = fitz.Rect(dr.x0 + g, top2, dr.x1 - g, dr.y1 - g)
     w2, h2 = clip2.width * f2, clip2.height * f2
     assert w2 <= avail.width and h2 <= avail.height, (w2, avail.width, h2, avail.height)
@@ -527,18 +532,22 @@ def write_site_plan(m, doc, sheet_of):
     # utilities, ODUs
     _utilities(pen, v2, m, P)
     # roof water: downspout, drain pipe, outlet
-    gut = gen_cmu2.gutter(m)
-    pipe = [v2(P(q)) for q in gut['pipe']]
+    pipe = [v2(q) for q in rw]
     page.draw_polyline(pipe, color=TEAL, width=1.3, dashes='[7 2 2 2] 0')
     page.draw_rect(fitz.Rect(pipe[0][0] - 2 * U, pipe[0][1] - 2 * U, pipe[0][0] + 2 * U, pipe[0][1] + 2 * U),
                    color=TEAL, fill=TEAL, width=0.5)
     page.draw_circle(pipe[-1], 3 * U, color=TEAL, fill=(1, 1, 1), width=1.1)
-    to_s = _dist_line(P(gut['pipe'][-1]), LINE_TOP, LINE_BOT) / SURVEY_PT_FT
-    pen.text((pipe[-1][0], pipe[-1][1] - 5 * U), 'RW', 8, 'tbb', color=TEAL, align='center')
+    to_s = abs(_dist_line(rw[-1], LINE_TOP, LINE_BOT)) / SURVEY_PT_FT
+    _text_along(pen, tuple((a_ + b_) / 2 for a_, b_ in zip(pipe[2], pipe[3])), pipe[3], pipe[2],
+                f"{d.GUTTER['pipe_run'] / 12:g}'", 9, TEAL, 'tbb')
+    foot = v2(_foot(rw[-1], LINE_TOP, LINE_BOT))
+    _dim(pen, (pipe[-1][0] + 4 * U, pipe[-1][1] - 1 * U), foot, f"{to_s:.0f}'\u00b1", color=TEAL, off=-11.0)
+    pen.text((pipe[-1][0] - 6 * U, pipe[-1][1] + 1 * U), 'RW outlet,', 8, 'tbb', color=TEAL, align='right')
+    pen.text((pipe[-1][0] - 6 * U, pipe[-1][1] + 11 * U), 'in the bamboo', 8, color=TEAL, align='right')
     _zone_dims(pen, v2, m, P, sf)
     # N arrow (true north, survey) for view 2, clear of the septic corner
     _survey_north(page, pen, (v2.rect.x1 - 34 * U, (v2.rect.y0 + v2.rect.y1) / 2 + 40 * U))
-    tb.scale_bar(pen, v2.rect.x0 + 10 * U, v2.rect.y1 - 10 * U, SURVEY_PT_FT * f2 / 12, 20)
+    tb.scale_bar(pen, v2.rect.x0 + 10 * U, v2.rect.y1 - 24 * U, SURVEY_PT_FT * f2 / 12, 20)
 
     # ---- data table beside view 2 --------------------------------------
     tx = v2.rect.x1 + 24 * U
@@ -558,7 +567,7 @@ def write_site_plan(m, doc, sheet_of):
                 ('Sewage', f'OSTDS (septic), {SEPTIC_FLOW_GPD} gpd design flow'),
                 ('OSTDS zone', f'{sf["area"]:.0f} SF, SW corner; design by others')]
         tw = dr.x1 - g - tx
-        _w, th = tb.table_block(pen, tx, avail.y0 + 20 * U, 'SITE DATA', ['ITEM', 'VALUE'],
+        _w, th = tb.table_block(pen, tx, ty0, 'SITE DATA', ['ITEM', 'VALUE'],
                                 rows, width=tw)
         # drainfield area required, and with its 1.5x open ground, vs the zone
         req = []
@@ -571,7 +580,7 @@ def write_site_plan(m, doc, sheet_of):
                 a_ = septic_required(ld, rd)
                 row.append(f'{a_:.0f} / {UNOBSTRUCTED * a_:.0f}')
             req.append(row)
-        ty = avail.y0 + 20 * U + th + 20 * U
+        ty = ty0 + th + 20 * U
         _w, th2 = tb.table_block(
             pen, tx, ty, f'DRAINFIELD SF / x1.5 OPEN GROUND (zone {sf["area"]:.0f} SF)',
             ['SOIL (TABLE III)'] + [n for n, _r in SEPTIC_REDUCTIONS], req, width=tw)
@@ -580,7 +589,7 @@ def write_site_plan(m, doc, sheet_of):
                                for h, ps in SEPTIC_NOTES], cols=2)
         assert not left, (left, ty + th2, dr.y1)
     # ---- legend beside view 1 -------------------------------------------
-    lx, ly = v1.rect.x1 + 30 * U, v1.rect.y0 + 20 * U
+    lx, ly = v1.rect.x1 + 30 * U, v1.rect.y0 + 8 * U
     pen.text((lx, ly), 'LEGEND', 9, 'tbb')
     for i, (col, w, dash, lab) in enumerate((
             (SLAB_C, 1.4, None, 'concrete slabs: entry alcove and notch'),
@@ -595,16 +604,20 @@ def write_site_plan(m, doc, sheet_of):
             (BLUE, 1.0, '[6 2] 0', 'building sewer from cleanout CO-1 (o) to the zone'),
             (TEAL, 1.3, '[7 2 2 2] 0', 'RW: roof water, 4" solid PVC from the downspout to its outlet (o)'),
             (RED, 0.8, '[4 3] 0', 'limit of the enlarged view'))):
-        y = ly + (i + 1) * 14 * U
+        y = ly + (i + 1) * 13 * U
         page.draw_line((lx, y - 3 * U), (lx + 30 * U, y - 3 * U), color=col,
                        width=w, dashes=dash)
         pen.text((lx + 38 * U, y), lab, 8)
-    rest = tb.notes_block(pen, fitz.Rect(lx + 14 * U, y + 14 * U, dr.x1 - g, avail.y0 + 4 * U), [('ROOF WATER', [
+    q = d.GUTTER
+    rest = tb.notes_block(pen, fitz.Rect(lx + 14 * U, y + 14 * U, dr.x1 - g, ty0 - 12 * U), [('ROOF WATER', [
         'The gutter on the S, BD and S2 roof edges takes the whole roof to one downspout at the BD / S2 corner (A-203).',
-        f'From there {d.GUTTER["pipe"]:g}" solid PVC, 1/8" per ft at least, E along S2, over or under the W and D lines, to a '
-        f'pop-up outlet {abs(to_s):.0f}\' from the S line. Nothing drains toward the drainfield (62-6.006(5)), onto the neighbor, or '
-        'within 1\' of the wall (FBC-R R318.5).',
-        'The outlet is a first guess: set it when the survey gives spot levels. It must run downhill all the way.'])])
+        f'From there {q["pipe"]:g}" solid PVC at or below ground: E along S2 to the S2 / E corner, then {q["pipe_run"] / 12:g}\' more to an '
+        f'open end in the bamboo grove, about {to_s:.0f}\' from the S line. {gut["pipe_len"] / 12:.0f}\' in all, 1/8" per ft '
+        'at least, over or under W and D. Buried joints all glued: no way in for roots.',
+        f'OUTLET above the ground, opening about {q["pipe_up"]:g}" up, clear of roots and runners; removable screen, splash block. '
+        'If the ground does not fall enough, turn the end up; the pipe then stays full between rains.',
+        'Nothing drains toward the drainfield (62-6.006(5)), onto the neighbor, or within 1\' of the wall (FBC-R R318.5). '
+        'The survey sets the levels.'])])
     assert not rest, rest
     src.close()
     return sh
