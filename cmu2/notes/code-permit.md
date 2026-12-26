@@ -119,7 +119,8 @@ A-5 details, A-6 schedules. Notes:
   at least one.
 - **Plumbing DWV riser / isometric**: done as P-102 (plan + stack diagram).
 - **Electrical riser and load calculation** (on E-101 or E-001).
-- **Energy compliance** (FBC-EC Form R405 or prescriptive R402) and Manual
+- **Energy compliance** (FBC-EC Form R405 or prescriptive R402; tighter from December 31, 2026, and the
+  plain electric water heater makes it harder: notes/mechanical.md, CMU2-2) and Manual
   J / S / D: submittals rather than sheets.
 - An interior door and room finish schedule (the bid package needs it more
   than the permit).

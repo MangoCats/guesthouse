@@ -1,10 +1,12 @@
-"""M-103 heat pump water heater ducts (branch HPWH): the GE GeoSpring 50 in the
+"""M-103, LATER: heat pump water heater ducts, not installed for first occupancy (CMU2-2 to
+CMU2-5).  Now: the owner's electric heater (design.WH), the cove, framed openings over P-WH's
+header, and the lines, ready for the change.  Later: a GE GeoSpring 50 (design.WH_LATER) in the
 alcove, its intake duct high along the N wall and its exhaust in a cove along
 the W wall, in front of the water lines, to a grille in the cove's front.
 
 routes(m) is the only definition of the ducts: M-103, the strip on the cove
 (E-102) and the Blender model (blend_model.hpwh_ducts) use it.  Sizes are in
-design.WH_DUCT, the heater in design.WH."""
+design.WH_DUCT, the heater in design.WH_LATER."""
 import math
 
 import fitz
@@ -17,7 +19,8 @@ from cmu2_model import Model, fmt_fi
 from titleblock import BLACK, U, body_svg, new_sheet, notes_block, scale_bar, table_block
 
 C_IN, C_EX = '#1f6fd1', '#8e5a2b'
-WH_LINK = gf.WH_LINK
+LATER = 'stroke-dasharray="6 3"'
+WH_LINK = 'open the water heater page'
 KIT_LINK = 'open the duct kit page'
 
 
@@ -26,8 +29,7 @@ PIPE_C = {'H': gs.C_HW, 'R': gs.C_RC, 'C': gs.C_CW}
 
 def routes(m: Model):
     """Plan inches and heights of both ducts."""
-    q, wh = d.WH_DUCT, next(f for f in d.FIXTURES if f['kind'] == 'wh')
-    cx, cy = wh['at'][1:]
+    q, wh, (cx, cy) = d.WH_DUCT, d.WH_LATER, d.WH_AT
     ceil = lambda y: m.tie_top((cx, y))                   # panel underside
     r = q['dia'] / 2
     n_face = d.N_IN - d.INT_SKIM                          # N wall finish (y)
@@ -180,8 +182,8 @@ def _west(m, r):
              stroke=C_EX, sw=1.2, extra='stroke-dasharray="6 3"')
     # the grille in the cove's front, along its slope; the joint of the duct that comes off
     band = lambda a, b, lo, hi, **k: det.poly([(a, zx(a) + lo), (b, zx(b) + lo), (b, zx(b) + hi), (a, zx(a) + hi)], **k)
-    band(g0 - 1, g1 + 1, -e - 1, e + 1, fill='#fff', stroke=C_EX, sw=1.0)
-    band(g0, g1, -e, e, fill='#ecd9c0', stroke=C_EX, sw=1.0)
+    band(g0 - 1, g1 + 1, -e - 1, e + 1, fill='#fff', stroke=C_EX, sw=1.0, extra=LATER)
+    band(g0, g1, -e, e, fill='#ecd9c0', stroke=C_EX, sw=1.0, extra=LATER)
     for i in range(1, 8):
         det.line([(g0, zx(g0) - e + i * r['h'] / 8), (g1, zx(g1) - e + i * r['h'] / 8)], stroke=C_EX, sw=0.6)
     yj = r['joint_y']
@@ -191,36 +193,38 @@ def _west(m, r):
     for y, c in ((ch0 + 2.0, gs.C_CW), (ch0 + 5.0, gs.C_HW)):              # kitchen H + C
         det.line([(y, 36), (y, r['cove_bot'](y))], stroke=c, sw=1.4)
     # heater, boot, riser
-    W, q = d.WH, d.WH_DUCT
+    W, q = d.WH_LATER, d.WH_DUCT
     f0 = r['cy'] - W['d'] / 2
-    det.rect(f0, 0, r['back'], W['h'], fill='#fff', stroke='#000', sw=1.0)
-    det.line([(f0, W['shroud_z']), (r['back'], W['shroud_z'])], sw=0.7)
-    det.text((r['cy'], 30), 'GE 50', 8, anchor='middle', weight='bold')
+    det.rect(f0, 0, r['back'], W['h'], fill='#fff', stroke='#555', sw=0.8, extra=LATER)
+    det.rect(r['cy'] - d.WH['d'] / 2, 0, r['cy'] + d.WH['d'] / 2, d.WH['h'], fill='#fff', stroke='#000', sw=1.2)
+    det.text((r['cy'], 34), 'NOW:', 8, anchor='middle', weight='bold')
+    det.text((r['cy'], 28.5), 'electric', 8, anchor='middle')
+    det.text((r['cy'], W['h'] - 6.2), 'later: GE 50', 8, anchor='middle', fill='#555')
     det.poly([(f0, W['h']), (r['back'] - 5, W['h']), (r['back'] - 7, q['hood_top']), (f0 + 5, q['hood_top'])],
-             fill='#eef4fc', stroke=C_IN, sw=0.9)
-    det.rect(r['back'], q['outlet_z'] - 5, r['yr'] + r['rd'] / 2, q['outlet_z'] + 5, fill='#ecd9c0', stroke=C_EX, sw=1.0)
-    det.rect(r['yr'] - r['rd'] / 2, q['outlet_z'] + 5, r['yr'] + r['rd'] / 2, zx(r['yr']) - ea, fill='#ecd9c0', stroke=C_EX, sw=1.0)
+             fill='#eef4fc', stroke=C_IN, sw=0.9, extra=LATER)
+    det.rect(r['back'], q['outlet_z'] - 5, r['yr'] + r['rd'] / 2, q['outlet_z'] + 5, fill='#ecd9c0', stroke=C_EX, sw=1.0, extra=LATER)
+    det.rect(r['yr'] - r['rd'] / 2, q['outlet_z'] + 5, r['yr'] + r['rd'] / 2, zx(r['yr']) - ea, fill='#ecd9c0', stroke=C_EX, sw=1.0, extra=LATER)
     # intake: riser and the S leg, then its end going E (circle)
     a, b, c, _ = r['intake']
     ri = r['ri']
-    det.rect(a[1] - ri, a[2], a[1] + ri, b[2] - ri, fill='#dbe8fb', stroke=C_IN, sw=1.0)
-    det.rect(c[1], c[2] - ri, a[1] + ri, c[2] + ri, fill='#dbe8fb', stroke=C_IN, sw=1.0)
-    circ(c[1], c[2], ri, fill='#dbe8fb', stroke=C_IN, sw=1.2)
+    det.rect(a[1] - ri, a[2], a[1] + ri, b[2] - ri, fill='#dbe8fb', stroke=C_IN, sw=1.0, extra=LATER)
+    det.rect(c[1], c[2] - ri, a[1] + ri, c[2] + ri, fill='#dbe8fb', stroke=C_IN, sw=1.0, extra=LATER)
+    circ(c[1], c[2], ri, fill='#dbe8fb', stroke=C_IN, sw=1.2, extra=LATER)
     det.line([(a[1] - ri, a[2] + 4), (a[1] + ri, a[2] + 4)], stroke=C_IN, sw=0.7)
     det.line([(a[1] - ri, a[2] + 28), (a[1] + ri, a[2] + 28)], stroke=C_IN, sw=0.7)
     ym = 219.0
     det.dim((ym, 0), (ym, r['cove_bot'](ym)), (-6, 0), fmt_fi(r['cove_bot'](ym)))
     for p, t, lines, an in (
             ((ch0 + 5, 40), (230, 36), ['kitchen H + C, straight', 'down in a chase'], 'start'),
-            (((g0 + g1) / 2, zx((g0 + g1) / 2) - e + 1), (153.5, 86), [f'exhaust grille {d.WH_DUCT["out"][0]:g} x {d.WH_DUCT["out"][1]:g},',
+            (((g0 + g1) / 2, zx((g0 + g1) / 2) - e + 1), (153.5, 86), [f'later: grille {d.WH_DUCT["out"][0]:g} x {d.WH_DUCT["out"][1]:g},',
                                                           f'centre {fmt_fi(zx((g0 + g1) / 2))} AFF'], 'start'),
-            ((yj, r['cove_bot'](yj) + 0.5), (225, 93), [f'the last {fmt_fi(d.WH_DUCT["last"])} of duct and', 'cove front come off (tees)'], 'start'),
+            ((yj, r['cove_bot'](yj) + 0.5), (225, 93), [f'the last {fmt_fi(d.WH_DUCT["last"])} of cove front', '(later: and duct) comes off (tees)'], 'start'),
             ((vy - 3, vz), (vy - 10, vz - 15), ['range vent sleeve'], 'end'),
             ((a[1] - ri, a[2] + 16), (a[1] - 27, a[2] + 24), ['24" removable', 'section: filters'], 'end')):
         det.leader(p, t, lines[0], anchor=an)
         for i, s in enumerate(lines[1:]):
             det.text((t[0] + (0.8 if an == 'start' else -0.8), t[1] - 5.0 * (i + 1) - 1.0), s, 8, anchor=an, fill='#333')
-    det.text((255, zx(255) - 1.4), 'exhaust 11-1/2 x 8, water lines behind it', 8, anchor='middle', fill=C_EX,
+    det.text((255, zx(255) - 1.4), 'cove: now. Exhaust 11-1/2 x 8 in it: later', 8, anchor='middle', fill=C_EX,
              weight='bold', rot=math.degrees(math.atan(1 / 6)))
     return det
 
@@ -252,18 +256,18 @@ def _north(m, r):
     z1 = r['ceil'](c1) - gs.STRIP_DROP
     det.rect(r['w_face'], z1 - d.WH_COVE_H, r['w_face'] + d.WH_COVE_W, z1, fill='#f6e7c8', stroke='#7a5200', sw=0.9)
     det.rect(r['xc'] - r['w'] / 2, r['zx'](c1) - r['h'] / 2, r['xc'] + r['w'] / 2, r['zx'](c1) + r['h'] / 2,
-             fill='#ecd9c0', stroke=C_EX, sw=0.9)
+             fill='#ecd9c0', stroke=C_EX, sw=0.9, extra=LATER)
     for k, (x, z, q) in water(m).items():
         det.poly([(x + q * math.cos(math.pi * i / 8), z(c1) + q * math.sin(math.pi * i / 8)) for i in range(16)],
                  fill=PIPE_C[k], stroke='none')
     ri, zi, xi = r['ri'], r['zi'], d.WH_DUCT['intake_x']
-    det.rect(r['cx'] - ri, zi - ri, xi, zi + ri, fill='#dbe8fb', stroke=C_IN, sw=1.2)
-    det.rect(xi, zi - 5.5, xi + 1.5, zi + 5.5, fill='#fff', stroke=C_IN, sw=1.2)
-    det.text((112, zi - 1.6), 'intake 10" round', 8, anchor='middle', fill=C_IN, weight='bold')
+    det.rect(r['cx'] - ri, zi - ri, xi, zi + ri, fill='#dbe8fb', stroke=C_IN, sw=1.2, extra=LATER)
+    det.rect(xi, zi - 5.5, xi + 1.5, zi + 5.5, fill='#fff', stroke=C_IN, sw=1.2, extra=LATER)
+    det.text((112, zi - 1.6), 'later: intake 10" round', 8, anchor='middle', fill=C_IN, weight='bold')
     det.dim((140, 0), (140, zi - ri), (0.01, 0), fmt_fi(zi - ri))
-    det.leader((xi + 1, zi - 4), (190, 104), 'intake opening', anchor='end')
+    det.leader((xi + 1, zi - 4), (190, 104), 'later: intake end', anchor='end')
     det.text((188.8, 94.5), 'at NB, faces E', 8, anchor='end', fill='#333')
-    det.leader((r['xc'], r['zx'](c1) - 3), (58, 104), 'exhaust, W wall cove')
+    det.leader((r['xc'], r['zx'](c1) - 3), (58, 104), 'W wall cove (now)')
     return det
 
 
@@ -283,13 +287,13 @@ def _section(m, r):
     zc = r['zx'](yc)
     e, ins, xf = r['h'] / 2, r['ins'], r['front']
     det.rect(xa - ins, zc - e - ins, xb + ins, zc + e + ins, fill='#f3ead9', stroke='#999', sw=0.6)
-    det.rect(xa, zc - e, xb, zc + e, fill='#ecd9c0', stroke=C_EX, sw=1.2)
+    det.rect(xa, zc - e, xb, zc + e, fill='#ecd9c0', stroke=C_EX, sw=1.2, extra=LATER)
     # its E side is open to the grille: neck, frame, blades tilted up
     det.rect(xb, zc - e, xf, zc + e, fill='#ecd9c0', stroke='none')
     for z in (zc - e, zc + e):
         det.line([(xb, z), (xf, z)], stroke=C_EX, sw=1.2)
     for z in (zc - e - 1, zc + e):
-        det.rect(xf, z, xf + 0.5, z + 1, fill='#fff', stroke=C_EX, sw=0.8)
+        det.rect(xf, z, xf + 0.5, z + 1, fill='#fff', stroke=C_EX, sw=0.8, extra=LATER)
     up = math.tan(math.radians(d.WH_DUCT['aim'][1]))
     for i in range(1, 8):
         z = zc - e + i * r['h'] / 8
@@ -318,8 +322,9 @@ def _section(m, r):
             ((xs, zt + 0.6), (28.0, zt + 5.0), ['LED strip a, up']),
             ((W['C'][0], W['C'][1](yc)), (11.0, 78.0), ['cold 3/4", 1/2" foam']),
             ((W['R'][0] + 0.6, W['R'][1](yc) - 0.6), (13.0, 84.0), ['recirc 1/2", R-6']),
-            ((xb - 4, zc - 3), (19.5, 95.0), [f'exhaust {gs.fin(r["w"])[:-1]} x {r["h"]:g} inside,', '1" wrap, vapor jacket']),
-            ((xf + 0.4, zc - e + 0.6), (30.0, 101.0), [f'grille {o[0]:g} x {o[1]:g}'])):
+            ((xb - 4, zc - 3), (19.5, 95.0), ['later:', 'exhaust', f'{gs.fin(r["w"])[:-1]} x {r["h"]:g},', '1" wrap']),
+            ((xf + 0.4, zc - e + 0.6), (30.0, 101.0), ['front: blank now,', f'grille {o[0]:g} x {o[1]:g} later']),
+            ((x0 + d.WH_COVE_W - 1.5, zb + 0.25), (29.5, 93.5), ['bottom: screwed on,', 'no glue'])):
         det.leader(p, (tx, z), lines[0])
         for i, t in enumerate(lines[1:]):
             det.text((tx + 0.5, z - 2.5 * (i + 1) - 0.6), t, 8, fill='#333')
@@ -327,47 +332,49 @@ def _section(m, r):
 
 
 def write_hpwh(m: Model, doc, sheet_of):
-    r, q, W = routes(m), d.WH_DUCT, d.WH
+    r, q, W = routes(m), d.WH_DUCT, d.WH_LATER
     bad = {k: v for k, v in checks(m).items() if v < 0}
     assert not bad, bad
     rows, tot = budget(m)
-    sh = new_sheet(doc, gs.fields('M-103', sheet_of, 'MECHANICAL: WATER HEATER DUCTS',
-                                  'Heat pump water heater, intake and exhaust', scale='As noted',
+    oi, oe = d.WH_OPEN['intake'], d.WH_OPEN['exhaust']
+    sh = new_sheet(doc, gs.fields('M-103', sheet_of, 'MECHANICAL: LATER WATER HEATER DUCTS',
+                                  'Future heat pump water heater', scale='As noted',
                                   file='cmu2/gen_hpwh.py'), notes=[
-        ('HEATER', [
-            f'{W["name"]}: {W["w"]:g}" dia. x {fmt_fi(W["h"])}, 240 V, 30 A. {WH_LINK}.',
-            'GE lists this model as no longer made: confirm stock, or re-check this sheet for its replacement.',
-            f'Duct kit PH10VK (10"): {KIT_LINK}. Single-room use only: both ends are in the open kitchen / living room.',
-            f'Sides {gs.fin(checks(m)["side"] + 7)} or more and {gs.fin(checks(m)["rear"] + 7)} behind (GE: 7"). The boot '
-            'takes up the space behind: make it removable. ASK GE to accept it.']),
-        ('INTAKE (blue)', [
-            '10" round rigid, bare. Up off the kit\'s hood, S over the P-WH header, E along the N wall 1" over the '
-            'high windows, open end at NB, 14 x 14 screened grille set low and S to clear the wall and ceiling. '
-            '24" removable section over the '
-            'hood for filter cleaning.']),
-        ('EXHAUST (brown)', [
-            'Rear outlet to a shallow fabricated boot (a round 10" elbow does not fit), 18 x 5 riser, '
+        ('NOW, FIRST OCCUPANCY', [
+            'Plain electric water heater, SUPPLIED BY THE OWNER, set by the contractor: 240 V, 30 A circuit. Drawn as a usual '
+            f'50 gal tank, {d.WH["w"]:g}" x {d.WH["h"]:g}": get its data sheet before the rough-in.',
+            'No ducts, hood, grilles or sound seal.']),
+        ('BUILD NOW FOR THE CHANGE', [
+            'W wall cove, full size: bottom and front SCREWED ON, no glue; the top, with strip a, on its own brackets.',
+            f'Two framed openings over the P-WH header, {oi[0]:g} x {oi[1]:g} (intake), {oe[0]:g} x {oe[1]:g} (exhaust), '
+            '1/2" plywood covers screwed on.',
+            'Unions and stops at the heater, 28" pan, condensate line through the W wall, capped (P-102).',
+            'N wall over the high windows: keep clear.']),
+        ('WATER LINES, NOW', [
+            f'On the W wall, strapped every 32"; they cross low in P-WH. Hot, recirc: 1" foam, {gs.fin(d.WATER_OD["H"])}, '
+            f'{gs.fin(d.WATER_OD["R"])} outside; cold 1/2" foam. Test before the cove is closed. No joints but the kitchen tees.']),
+        ('LATER: HEATER', [
+            f'{W["name"]}: {W["w"]:g}" x {fmt_fi(W["h"])}, 240 V, 30 A. {WH_LINK}. '
+            'No longer made: re-check this sheet for the one bought.',
+            f'Duct kit PH10VK: {KIT_LINK}. '
+            f'Sides {gs.fin(checks(m)["side"] + 7)}, behind {gs.fin(checks(m)["rear"] + 7)} (GE: 7"); the boot there '
+            'must come off, GE to accept.']),
+        ('LATER: INTAKE (blue)', [
+            '10" round rigid. Off the kit\'s hood, S over the P-WH header, E 1" over the '
+            'high windows to NB; 14 x 14 screened grille. 24" removable section over the hood for filters.']),
+        ('LATER: EXHAUST (brown)', [
+            'Shallow boot (a 10" elbow does not fit), 18 x 5 riser, '
             f'{r["wa"]:g} x {gs.fin(r["ha"])[:-1]} past the intake riser ({gs.fin(checks(m)["intake_exhaust"] + 0.5)} clear), '
-            f'a taper in P-WH, then {gs.fin(r["w"])[:-1]} x {r["h"]:g} in a cove on the W wall, falling 2:12. '
-            '1" wrap, sealed vapor jacket: the air is cold.',
-            f'End: {q["out"][0]:g} x {q["out"][1]:g} double-deflection grille in the cove\'s front, vanes behind it. Blades '
-            f'{q["aim"][1]:g} deg up and {q["aim"][0]:g} deg N of E: across the room, past the living room head (M-102).']),
-        ('WATER LINES', [
-            'On the W wall behind the duct, strapped every 32" (P-101); they cross under it inside P-WH. '
-            f'Hot and recirc R-6: 1" foam, '
-            f'{gs.fin(d.WATER_OD["H"])} and {gs.fin(d.WATER_OD["R"])} outside; cold 1/2" foam.',
-            f'Install, foam and pressure test BEFORE the duct goes up. No joints behind it but the kitchen tees: '
-            f'there the last {fmt_fi(q["last"])} of duct and cove front come off.']),
-        ('DUCT LIMIT', [
-            f'GE: at most {q["max_ft"]:g} ft of equivalent 10" rigid duct, both ducts together (8": 68 ft). '
-            f'Estimate {tot:.0f} ft. GE publishes no airflow or fitting losses: HVAC contractor to verify. '
-            'Heights of the hood and the rear outlet are scaled from GE\'s drawings. Drains: P-102.'])])
+            f'taper in P-WH, {gs.fin(r["w"])[:-1]} x {r["h"]:g} in the cove. '
+            '1" wrap, sealed vapor jacket: cold air.',
+            f'{q["out"][0]:g} x {q["out"][1]:g} double-deflection grille, blades '
+            f'{q["aim"][1]:g} deg up, {q["aim"][0]:g} deg N of E. Duct table: HVAC contractor to verify; heights scaled from GE\'s drawings.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     g = 8 * U
     # row 1: plan crop (1:36), W wall (1:24)
     v = gs.plan_base(m, label_at={'KITCHEN': (128, 205)})
     v.poly(exhaust_ring(r), fill=C_EX, stroke='none', extra='fill-opacity="0.28"')
-    v.poly(exhaust_ring(r), stroke=C_EX, sw=1.0)
+    v.poly(exhaust_ring(r), stroke=C_EX, sw=1.0, extra=LATER)
     (g0, g1), xf = r['out_y'], r['front']
     v.pline([(xf, g0), (xf, g1)], stroke=C_EX, sw=3.0)
     t = math.radians(q['aim'][0])
@@ -383,10 +390,10 @@ def write_hpwh(m: Model, doc, sheet_of):
     v.poly([(r['w_face'], r['cove_y'][0]), (r['w_face'] + d.WH_COVE_W, r['cove_y'][0]),
             (r['w_face'] + d.WH_COVE_W, r['cove_y'][1]), (r['w_face'], r['cove_y'][1])], fill='none',
            stroke='#7a5200', sw=1.0, extra='stroke-dasharray="5 3"')
-    for p, t, s, col in (((120, ip[-1][1]), (112, 292), 'INTAKE 10", over the\nhigh windows', C_IN),
-                         ((e[0], e[1] - 5), (150, 262), 'opening at NB', C_IN),
-                         ((r['xc'], 262), (64, 262), f'EXHAUST {gs.fin(r["w"])[:-1]} x {r["h"]:g}\nin the W wall cove', C_EX),
-                         ((xf, g1 - 1), (64, 214), f'GRILLE {q["out"][0]:g} x {q["out"][1]:g} in the\ncove\'s front', C_EX)):
+    for p, t, s, col in (((120, ip[-1][1]), (112, 292), 'LATER: INTAKE 10",\nover the high windows', C_IN),
+                         ((e[0], e[1] - 5), (150, 262), 'later: open end', C_IN),
+                         ((r['xc'], 262), (64, 262), f'LATER: EXHAUST\n{gs.fin(r["w"])[:-1]} x {r["h"]:g} in the cove', C_EX),
+                         ((xf, g1 - 1), (64, 214), f'LATER: GRILLE {q["out"][0]:g} x {q["out"][1]:g}\nin its front', C_EX)):
         gs.callout(v, p, t, s, col)
     k = gs.PLAN_K / gs.S
     x_split = dr.x0 + 6.1 * 72
@@ -400,9 +407,11 @@ def write_hpwh(m: Model, doc, sheet_of):
     gs.place_det(sh, _west(m, r), fitz.Rect(x_split + g, dr.y0 + g, dr.x1 - g, dr.y0 + h1 + 30 * U),
                  'W WALL, FROM THE KITCHEN', '1:24 on ANSI C. N at right; the alcove is cut open.', align='top')
     y2 = dr.y0 + h1 + 36 * U
+    pen.text((dr.x0 + g, y2 - 7 * U), 'BLUE AND BROWN DUCTS, DASHED HEATER, SOUND SEAL: LATER. NOT INSTALLED FOR FIRST OCCUPANCY.',
+             9.5, 'tbb', color=(0.78, 0.16, 0.16))
     pr = gs.place_det(sh, _north(m, r), fitz.Rect(dr.x0 + g, y2, dr.x0 + 6.4 * 72, dr.y1 - g),
                       'N WALL, FROM THE KITCHEN', '1:36 on ANSI C. The roof is cut at the wall.', align='top')
-    left = notes_block(pen, fitz.Rect(pr.x0, pr.y1 + 40 * U, dr.x0 + 6.05 * 72, dr.y1 - 4 * U), [('SOUND', [
+    left = notes_block(pen, fitz.Rect(pr.x0, pr.y1 + 40 * U, dr.x0 + 6.05 * 72, dr.y1 - 4 * U), [('LATER: SOUND', [
         'The long ducts stir the air of the kitchen / living room and keep the fan noise in the alcove.',
         'Panel: two layers, gaskets all round (A-601). Over its header: plywood on both sides, mineral wool between; '
         'seal round every duct and pipe, none touching the framing.',

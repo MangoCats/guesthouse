@@ -42,10 +42,11 @@ ASSUMED = dict(
     edge_metal=0.1,                # flashing over the roof panel's cut edge
 )
 
-F, M_, C, E_, B_, R, P_, O, X, Q, S = COLLECTIONS = (
+F, M_, C, E_, B_, R, P_, O, X, Q, S, LATER = COLLECTIONS = (
     '01 Foundation', '02 Masonry', '03 Cast concrete', '04 Envelope finishes',
     '05 Notch beam', '06 Roof', '07 Partitions', '08 Windows and doors',
-    '09 Fixtures and furniture', '10 Equipment', '11 Site')
+    '09 Fixtures and furniture', '10 Equipment', '11 Site',
+    '12 Later, water heater ducts')
 
 
 # --------------------------------------------------------------------------
@@ -915,7 +916,7 @@ def fixture_solids(fx):
         return [('fabric', gf.rrect(-hw * 0.7, 5, hw * 0.7, d - 1, 4), 16, 19), c('dark', 0, d / 2 + 2, 1.2, 2, 16),
                 ('fabric', gf.rrect(-hw * 0.8, 2, hw * 0.8, 5, 1.4), 20, 38), c('dark', 0, d / 2 + 2, 10, 0, 2)]
     if k == 'wh':
-        return [c('white', 0, d / 2, hw, 0, fx['shroud_z']), c('dark', 0, d / 2, hw, fx['shroud_z'], fx['h'])]
+        return [c('white', 0, d / 2, hw, 0, fx['h'])]
     if k == 'ms':
         return [b('white', -hw, 0, hw, d, ASSUMED['head_z'], ASSUMED['head_z'] + ASSUMED['head_h'])]
     return None
@@ -973,26 +974,27 @@ def fixtures(sc):
 
 
 def hpwh_ducts(sc):
-    """The water heater's ducts and the cove casing (gen_hpwh.routes, M-103)."""
+    """The cove casing, and the ducts of a later heat pump water heater (gen_hpwh.routes, M-103):
+    those are in their own collection, off in every view layer (CMU2-4)."""
     r, q = gen_hpwh.routes(sc.m), design.WH_DUCT
     note = 'M-103; hood and outlet heights scaled from the maker\'s drawings'
     rect = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     a, b, c, e = r['intake']
     ri, cx = r['ri'], r['cx']
     lap = lambda p, t, k: tuple(v + (w - v) * k / math.dist(p, t) for v, w in zip(p, t))
-    sc.add('WH intake hood', Q, 'steel', tube((cx, a[1], design.WH['h']), (cx, a[1], a[2]), 9.0), smooth=True, note=note)
+    sc.add('WH intake hood', LATER, 'steel', tube((cx, a[1], design.WH_LATER['h']), (cx, a[1], a[2]), 9.0), smooth=True, note=note)
     for i, (p, t) in enumerate(((a, b), (b, c), (c, e)), 1):
         p0 = lap(p, t, -ri) if i > 1 else p
         t0 = lap(t, p, -ri) if i < 3 else t
-        sc.add(f'WH intake duct {i}', Q, 'steel', tube(p0, t0, ri, 32), smooth=True, dia_in=q['dia'], note=note)
+        sc.add(f'WH intake duct {i}', LATER, 'steel', tube(p0, t0, ri, 32), smooth=True, dia_in=q['dia'], note=note)
     ins, zx = r['ins'], r['zx']
     yb = r['yr'] + r['rd'] / 2 + ins                          # back of the riser's wrap
     hh, ha = r['h'] / 2 + ins, r['ha'] / 2 + ins
-    sc.add('WH exhaust boot', Q, 'steel', tube((cx, r['back'], q['outlet_z']), (cx, r['yr'], q['outlet_z']), 5.0, 32), note=note)
+    sc.add('WH exhaust boot', LATER, 'steel', tube((cx, r['back'], q['outlet_z']), (cx, r['yr'], q['outlet_z']), 5.0, 32), note=note)
     top = lambda p: zx(p[1]) + ha
-    sc.add('WH exhaust riser', Q, 'foam', prism(rect(cx - r['rw'] / 2 - ins, yb - r['rd'] - 2 * ins, cx + r['rw'] / 2 + ins, yb),
+    sc.add('WH exhaust riser', LATER, 'foam', prism(rect(cx - r['rw'] / 2 - ins, yb - r['rd'] - 2 * ins, cx + r['rw'] / 2 + ins, yb),
                                                q['outlet_z'] - 6.0, lambda p: zx(p[1]) - ha), size='18 x 5 + 1 in. wrap', note=note)
-    sc.add('WH exhaust leg W', Q, 'foam', prism(rect(r['xw'] + r['wa'] + ins, yb - r['wa'] - 2 * ins, cx + r['rw'] / 2 + ins, yb),
+    sc.add('WH exhaust leg W', LATER, 'foam', prism(rect(r['xw'] + r['wa'] + ins, yb - r['wa'] - 2 * ins, cx + r['rw'] / 2 + ins, yb),
                                                lambda p: zx(p[1]) - ha, top), size='9 x 10-1/2 + 1 in. wrap', note=note)
     # the duct: full size in the cove, a taper in P-WH, narrower and higher in the alcove
     xw, xe, xa = r['xw'] - ins, r['xw'] + r['w'] + ins, r['xw'] + r['wa'] + ins
@@ -1006,7 +1008,7 @@ def hpwh_ducts(sc):
         for i in range(4):
             j = (i + 1) % 4
             me.face([lo[j], lo[i], hi[i], hi[j]])
-    sc.add('WH exhaust duct', Q, 'foam', me, size='11-1/2 x 8 + 1 in. wrap; 9 x 10-1/2 in the alcove', note=note)
+    sc.add('WH exhaust duct', LATER, 'foam', me, size='11-1/2 x 8 + 1 in. wrap; 9 x 10-1/2 in the alcove', note=note)
     # its grille in the cove's front, along the slope: neck, frame, blades tilted up
     e, k = r['h'] / 2, math.tan(math.radians(q['aim'][1]))
     slab = lambda x_, x2, a_, b_, lo, hi: prism(rect(x_, a_, x2, b_), lambda p: zx(p[1]) + lo, lambda p: zx(p[1]) + hi)
@@ -1018,7 +1020,7 @@ def hpwh_ducts(sc):
         c_ = -e + i * r['h'] / 8
         tilt = lambda p, c_=c_: zx(p[1]) + c_ + (p[0] - xf) * k
         me.join(prism(rect(xf - 0.8, g0, xf + 0.5, g1), lambda p: tilt(p) - 0.04, lambda p: tilt(p) + 0.04))
-    sc.add('WH exhaust grille', Q, 'aluminum', me, size=f'30 x 8 in., blades {q["aim"][1]:g} deg up, {q["aim"][0]:g} deg N of E', note=note)
+    sc.add('WH exhaust grille', LATER, 'aluminum', me, size=f'30 x 8 in., blades {q["aim"][1]:g} deg up, {q["aim"][0]:g} deg N of E', note=note)
     # water lines in the cove, on the wall behind the duct, and the kitchen drop's chase
     zb = lambda y: r['cove_bot'](y)
     c0, c1 = r['cove_y']
@@ -1029,13 +1031,10 @@ def hpwh_ducts(sc):
     ch = design.WATER_CHASE_S
     sc.add('Kitchen water chase', Q, 'white', prism(rect(x0, ch, x0 + d_, ch + w_), lambda p: 36.0, lambda p: zb(p[1])),
            note='H + C, M-103')
-    # cove casing in the kitchen: bottom, top and front (open at the grille), 1/2" plywood
+    # cove casing in the kitchen: bottom, top and front, 1/2" plywood (the grille comes later)
     ct = lambda p: r['ceil'](p[1]) - gs.STRIP_DROP
     lo = lambda p: zb(p[1])
-    me = prism(rect(xf - 0.5, c0, xf, g0), lo, ct)
-    me.join(prism(rect(xf - 0.5, g1, xf, c1), lo, ct))
-    me.join(prism(rect(xf - 0.5, g0, xf, g1), lo, lambda p: zx(p[1]) - e))
-    me.join(prism(rect(xf - 0.5, g0, xf, g1), lambda p: zx(p[1]) + e, ct))
+    me = prism(rect(xf - 0.5, c0, xf, c1), lo, ct)
     me.join(prism(rect(x0, c0, xf - 0.5, c1), lo, lambda p: lo(p) + 0.5))
     me.join(prism(rect(x0, c0, xf - 0.5, c1), lambda p: ct(p) - 0.5, ct))
     sc.add('WH duct cove', Q, 'wood', me, note='kitchen W wall, strip a on its front edge (E-102)')

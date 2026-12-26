@@ -545,6 +545,8 @@ MB_X = NE_IN + INT_SKIM - T6 / 2
 # the panel is unfinished: bare CMU, no skim coat, no skin on the wall's heater side.
 WH_E_IN = N_X0 - WALL_T       # inside block face of WR (x)
 WH_JAMB = 1.5                 # 2x6 furring, flat on the block
+# CMU2-5: for first occupancy the panel is one 1/2" plywood sheet; the sound seal described
+# next comes with the heat pump heater (WH_LATER)
 WH_PANEL_H = 84.0             # underside of the header
 WH_SPACE = 30.0               # working space, square (M1305.1, FBC-P 502.5)
 # The panel also keeps the heater's fan noise out of the kitchen (owner, Dec 25): two
@@ -816,19 +818,23 @@ KIT_SHELF_S = (LAUNDRY_DOOR[1] + HB_DOOR[0]) / 2         # P-KIT-S s (centre)
 KIT_TABLE = ((W_IN + INT_SKIM + KIT_CTR_D + SOFA_BACK[0]) / 2,
              (N_IN - INT_SKIM - SST60['d'] + KIT_Y + T6 / 2 + SHELF['d']) / 2)
 KIT_SST60_S = next(o.offset + o.width / 2 for o in OPENINGS if o.id == 'W1')      # N run s (centre)
-# Heat pump water heater (Dec 24 (79), owner; branch HPWH): GE GeoSpring 50, from
-# GE's sheet (6/25): 24" dia. x 68-1/4"; 7" clear at the sides and behind; GE's page
-# says the model is no longer made.  shroud_z scaled from GE's drawing.
-WH = dict(kind='wh', w=24.0, d=24.0, h=68.25, shroud_z=44.0,
+# Water heater for first occupancy (CMU2-2, CMU2-3): plain electric, supplied by the owner.
+# Its model is not known yet: a usual tall 50 gal, 4,500 W, 240 V tank is drawn
+WH = dict(kind='wh', w=21.0, d=21.0, h=59.0, name='Electric water heater, owner-supplied, 50 gal assumed')
+# LATER, not installed now: heat pump water heater (Dec 24 (79), owner; branch HPWH): GE
+# GeoSpring 50, from GE's sheet (6/25): 24" dia. x 68-1/4"; 7" clear at the sides and behind;
+# GE's page says the model is no longer made.  shroud_z scaled from GE's drawing.
+WH_LATER = dict(kind='wh', w=24.0, d=24.0, h=68.25, shroud_z=44.0,
           name='GE Profile GeoSpring PH50S10BPY, 50 gal',
           url='https://www.geappliances.com/appliance/GE-Profile-GEOSPRING-Smart-Hybrid-Heat-Pump-'
               'Water-Heater-50-gallon-240V-FlexCapacity-PH50S10BPY')
 # centred in the alcove, WH_REAR off its bare back wall (80, owner: 7-5/8" with a
 # 1/4" skim coat there; none since 83, the heater did not move):
-# the front is then 35-1/8" from the range
+# its front is then 35-1/8" from the range.  The heater set now has the same centre
 WH_REAR = 7.875
-WH_AT = ((W_IN + WH_E_IN) / 2, WH_N - WALL_T - WH_REAR - WH['d'] / 2)
-# Its ducts (gen_hpwh.routes).  dia: GE's kit PH10VK; max_ft: GE's limit, both ducts
+WH_AT = ((W_IN + WH_E_IN) / 2, WH_N - WALL_T - WH_REAR - WH_LATER['d'] / 2)
+# Ducts of WH_LATER (gen_hpwh.routes), not installed now (CMU2-4): the cove, the framed openings
+# over P-WH's header and the lines are built ready for them.  dia: GE's kit PH10VK; max_ft: GE's limit, both ducts
 # together.  hood_top (the intake collar) and outlet_z (rear outlet centre) are scaled
 # from the kit's drawings.  riser, flat, alcove: inside sizes (wide, high), each about
 # equal to 10" round or more: flat in the cove, alcove past the intake riser.  intake_x: the
@@ -840,7 +846,8 @@ WH_DUCT = dict(dia=10.0, max_ft=216.0, hood_top=74.0, outlet_z=55.0, riser=(18.0
                free=0.7, last=42.0,
                url='https://www.geappliances.com/appliance/GE-Profile-GEOSPRING-Heat-Pump-Water-Heater-'
                    'Duct-Accessory-Kit-PH10VK')
-WH_COVE_W, WH_COVE_H = 18.0, 11.0      # its cove on the kitchen W wall, strip a on top
+WH_COVE_W, WH_COVE_H = 18.0, 11.0      # its cove on the kitchen W wall, strip a on top: built now
+WH_OPEN = dict(intake=(12.0, 12.0), exhaust=(14.0, 13.0))   # framed now over P-WH's header, covered
 KIT_COVE_D = 11.0                      # the P-KIT-S cove's depth (P-101, M-102); the grille stops short of it
 # Water lines in that cove (Dec 24 (84), owner: inside, not on top; hot and recirc R-6
 # all the way).  Stacked H, R, C on the wall, behind the duct (Dec 25, owner; before, on its

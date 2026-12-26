@@ -24,7 +24,7 @@ The notes are split by topic. Read this index first, then the one topic file a q
 | [notes/structure.md](notes/structure.md) | Real 7-5/8" block, the office east wall move, the A6 corner, Innova roof panels, first-pass steel and keep-out zones, roof panel joints. |
 | [notes/envelope.md](notes/envelope.md) | Direct-mounted windows and foam/stucco, bucks vs direct mounting, the N high wall, window types, the notch screen wall. |
 | [notes/plumbing.md](notes/plumbing.md) | Water service, supply and recirculation routing, kitchen sink, drain/waste/vent, kitchen drain outside the slab, condensate, curbless shower, step-down, sloped liner. |
-| [notes/mechanical.md](notes/mechanical.md) | ERV location, hanging and ducts, range hood, mini-split systems, line sets, ODU and head sizes, supply routing, coves, water heater ducts and sound seal. |
+| [notes/mechanical.md](notes/mechanical.md) | ERV location, hanging and ducts, range hood, mini-split systems, line sets, ODU and head sizes, supply routing, coves, water heater (electric now, heat pump later), its ducts and sound seal. |
 | [notes/electrical.md](notes/electrical.md) | Service and disconnect, receptacles and circuits, switches, lighting strips, smoke/CO alarms, data line and P-HB-E, solar battery location. |
 | [notes/interiors.md](notes/interiors.md) | Master bath toilet, king bed, W1 mahogany counter, half bath door, interior wall moves. |
 | [notes/trees.md](notes/trees.md) | Trees near the ADU: species, trunk size (dbh) and field tape distances to the property lines and the stakes. |
@@ -97,9 +97,15 @@ commit 0f55bb6. It gave the alcove 8" more depth.
 - RW1 is on the block module nearest the middle of B (76): 2'-8" from the square corner to
   its W edge, centre 2 15/16" W of the middle of the outside face, 4 9/16" W inside.
 
-### GE 50 water heater and its ducts (branch HPWH only)
+### Water heater: plain electric now, heat pump later
+**2026-12-25 (CMU2-2 to CMU2-5), owner:** first occupancy gets a plain electric heater, which the owner
+already has. No ducts and no sound seal are installed. The alcove, the cove, two covered openings over
+the P-WH header, the circuit, the pan and a capped condensate line are built ready for a heat pump
+heater. List: [COST-DOWN.md](COST-DOWN.md); reasons and open items: notes/mechanical.md.
+
+### LATER: GE 50 water heater and its ducts (branch HPWH only)
 2026-12-24 (79). M-103, `gen_hpwh.py`, `design.WH` / `WH_DUCT`. GE Profile GeoSpring
-PH50S10BPY, 24" x 68-1/4", centred in the alcove: 8-3/8" each side, 7-7/8" behind (GE: 7"),
+PH50S10BPY (now `design.WH_LATER`), 24" x 68-1/4", centred in the alcove: 8-3/8" each side, 7-7/8" behind (GE: 7"),
 its front 35-1/8" from the range (81). **GE's page says this model is no longer made**:
 confirm stock or pick its replacement before anything is built around it.
 - **Intake:** 10" round, up off GE's hood, over the P-WH header, E along the N wall, 1"
@@ -124,9 +130,9 @@ confirm stock or pick its replacement before anything is built around it.
 
 ### Water heater access
 The water heater is reached through a removable panel in the wall between
-the WH enclosure and the kitchen (P-WH). The panel is plywood (since 2026-12-25 two
-layers with a sound barrier between, in two pieces of about 45 lb), screwed, not glued
-or caulked, to the framing. Ordinary tools take it off. This is
+the WH enclosure and the kitchen (P-WH). The panel is one 1/2" plywood
+sheet, about 35 lb (CMU2-5; the later sound seal makes it two pieces of about 45 lb), screwed,
+not glued or caulked, to the framing. Ordinary tools take it off. This is
 acceptable under M1305.1 because the panel is not "permanent construction".
 
 That section also asks for three things, and the kitchen makes all three tight:
@@ -141,7 +147,7 @@ does not count as movable: FBC-P 502.5 (9th Ed.) wants access without removing
 "other appliances", with no exception for ones on a cord (FBC-R M1305.1: same
 rule in the model code; Florida text to be checked). But the 30" x 30" is
 measured in front of the heater's control side, not from the wall. The heater's
-front is 35-1/8" from the range (GE 50), so the space fits if it may run through the
+front is 36-5/8" from the range (35-1/8" with the GE 50), so the space fits if it may run through the
 wall. The opening is 37-3/4" clear (30-3/4" on main) and 7'-0" high, to the floor, no sill plate,
 controls facing the kitchen. Each side has a 2x6 flat on the bare block
 (5-1/2" along it, 1-1/2" proud), set 1/2" back so the panel's face is flush with the N wall's
@@ -163,7 +169,8 @@ window, its back on the N wall (`SST60`). It fits under the W1 counter only with
 turned in: the counter's underside is about 40-1/4" up (42" top, 8/4 board); the
 backsplash top is 38", plus 1-5/16" to 2-3/4" for the feet.
 
-The drain pan and the condensate line drain outdoors through the W wall; the T&P ends
+The drain pan drains outdoors through the W wall; the condensate line beside it is capped until
+there is a heat pump heater (CMU2-2). The T&P ends
 over the pan (P-102). A heat-pump water heater needs a large air volume or ducting. A
 resistance heater does not.
 

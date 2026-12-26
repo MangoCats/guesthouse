@@ -3089,7 +3089,7 @@ def test_wh_access_panel():
     x0, y0, x1, y1 = f['space']
     assert (x1 - x0, y1 - y0) == (30, 30)
     assert a <= x0 and x1 <= b and f['range_n'] < y0 and y1 == f['front'] > f['y'][1]
-    assert f['heater']['w'] < b - a
+    assert f['heater']['w'] < b - a > design.WH_LATER['w'] and f['later'] - 30 > f['range_n']
     subs = gen_cmu2.partition_subs(p)
     assert len(subs) == 2 and all(math.dist(*q) == pytest.approx(design.WH_JAMB) for q in subs)
     # 2x6 furring flat on the bare block, the panel's face flush with the N wall's finish
@@ -3107,7 +3107,7 @@ def test_wh_access_panel():
 
 
 def test_hpwh_ducts():
-    """GE GeoSpring 50 in the alcove with GE's 7" at the sides and behind; the
+    """LATER, not installed now (CMU2-4): GE GeoSpring 50 in the alcove with GE's 7" at the sides and behind; the
     intake just over the high windows as far as NB, the exhaust falling S in the W
     wall cove over the range vent, in front of the water lines, to a grille in the
     cove's front; both within GE's duct limit; heater and kit linked in the set; the
@@ -3117,10 +3117,10 @@ def test_hpwh_ducts():
     import gen_hpwh as gh
     import gen_sheets as gs
     m = Model(design)
-    wh = next(f for f in design.FIXTURES if f['kind'] == 'wh')
+    wh = design.WH_LATER
     assert (wh['w'], wh['h']) == (24, 68.25) and 'PH50S10BPY' in wh['name']
     f = gs.wh_panel_facts()
-    assert f['front'] - f['range_n'] == pytest.approx(35.125) and gh.checks(m)['rear'] == pytest.approx(0.875)
+    assert f['later'] - f['range_n'] == pytest.approx(35.125) and gh.checks(m)['rear'] == pytest.approx(0.875)
     c = gh.checks(m)
     r_face = design.W_IN + design.INT_SKIM
     assert all(v >= 0 for v in c.values()), c
@@ -3164,8 +3164,7 @@ def test_hpwh_ducts():
     nos = [n for n, _ in gs.SHEETS]
     uris = lambda i: [q.get('uri') for q in doc[i].get_links()]
     p = nos.index('M-103')
-    assert uris(p).count(wh['url']) >= 2 and design.WH_DUCT['url'] in uris(p)
-    assert uris(len(nos)).count(wh['url']) >= 2                    # X-1: the heater and the note
+    assert wh['url'] in uris(p) and design.WH_DUCT['url'] in uris(p)
     sc = bm.build()
     span = lambda n, i: (min(v[i] for v in sc.named(n)[0]['verts']), max(v[i] for v in sc.named(n)[0]['verts']))
     assert span('WH exhaust grille', 1) == pytest.approx((g0 - 1, g1 + 1)) and not sc.named('WH exhaust drop')
@@ -3912,17 +3911,47 @@ def re_revision(txt):
 
 
 def test_wh_panel_sound_seal():
-    """P-WH's panel (A-601): two layers with a sound barrier between, gaskets all round,
+    """LATER (CMU2-5): P-WH's panel (A-601): two layers with a sound barrier between, gaskets all round,
     in two pieces; GE's 7" of air still in front of the heater; M-103 says why."""
     import gen_sheets as gs
     f = gs.wh_panel_facts()
-    assert f['front'] - f['back'] >= design.WH_FRONT_MIN == 7.0
+    assert f['later'] - f['back'] >= design.WH_FRONT_MIN == 7.0
     assert f['outer'][0] < f['open'][0] and f['outer'][1] > f['open'][1]        # laps the jambs
     p = next(q for q in design.PARTITIONS if q.id == 'P-WH')
     assert 30 < design.WH_PANEL_SPLIT < p.panel_h - 30
     a601, m103 = _set_text('A-601'), _set_text('M-103')
     assert 'SOUND SEAL' in a601 and 'gasket' in a601
     assert 'keep the fan noise in the alcove' in m103 and 'A-601' in m103
+
+
+def test_plain_water_heater_now_heat_pump_later():
+    """CMU2-2 to CMU2-5: the owner's plain electric heater now; no ducts, no sound seal; the cove,
+    the framed openings and the capped line stay ready.  Each change has its own row in both lists."""
+    import re
+    import blend_model as bm
+    import gen_blend as gb
+    import gen_hpwh as gh
+    import gen_sheets as gs
+    m = Model(design)
+    wh, = (f for f in design.FIXTURES if f['kind'] == 'wh')
+    assert 'owner-supplied' in wh['name'] and 'url' not in wh and wh['at'][1:] == design.WH_AT
+    assert wh['w'] <= design.WH_LATER['w'] and wh['h'] <= design.WH_LATER['h']        # the space is kept
+    t = {k: _set_text(k) for k in ('M-103', 'A-601', 'P-101', 'P-102', 'E-101', 'X-1')}
+    assert 'SUPPLIED BY THE OWNER' in t['M-103'] and 'NOT INSTALLED FOR FIRST OCCUPANCY' in t['M-103']
+    assert 'OWNER-SUPPLIED' in t['A-601'] and 'SOUND SEAL, LATER' in t['A-601'] and 'capped' in t['P-102']
+    assert 'GeoSpring' not in t['X-1'] + t['A-601'] and '30 A 2P' in t['E-101']
+    # the framed openings take the wrapped ducts
+    r, (iw, ih), (ew, eh) = gh.routes(m), design.WH_OPEN['intake'], design.WH_OPEN['exhaust']
+    assert min(iw, ih) >= design.WH_DUCT['dia'] + 1
+    assert ew >= max(r['w'], r['wa']) + 2 * r['ins'] and eh >= max(r['h'], r['ha']) + 2 * r['ins']
+    # 3D: the ducts are in a collection no view layer shows; the cove's front is closed
+    sc = bm.build()
+    later = [o['name'] for o in sc.objects if o['coll'] == bm.LATER]
+    assert len(later) == 9 and all(n.startswith(('WH intake', 'WH exhaust')) for n in later), later
+    assert all(int(bm.LATER[:2]) in off for off in gb.LAYERS.values())
+    log, cd = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('CHANGELOG.md', 'COST-DOWN.md'))
+    rows = re.findall(r'^\| (CMU2-\d+) \|', cd, re.M)
+    assert rows[:4] == ['CMU2-2', 'CMU2-3', 'CMU2-4', 'CMU2-5'] and all(f', {k})' in log for k in rows)
 
 
 def test_living_alarm_on_nb():

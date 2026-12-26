@@ -446,7 +446,7 @@ SHEETS = [                                            # (no, title) in set order
     ('P-103', 'Plumbing: shower piping elevations, outdoor shower shutoffs'),
     ('M-101', 'Mechanical: ERV ducting'),
     ('M-102', 'Mechanical: mini-splits, line sets, P-HALL-E stud bays'),
-    ('M-103', 'Mechanical: heat pump water heater, intake + exhaust ducts'),
+    ('M-103', 'Mechanical: ducts for a later heat pump water heater'),
     ('E-101', 'Electrical: panel, receptacles, GFCI / AFCI'),
     ('E-102', 'Electrical: lighting, LED cove strips, switching'),
     ('E-103', 'Electrical: smoke / CO alarms, data'),
@@ -794,8 +794,8 @@ def write_schedule(m: Model, doc, sheet_of):
     place_det(sh, wh_panel_det(m), rr, 'WATER HEATER ACCESS PANEL (P-WH)',
               '1:24 on ANSI C (1/2" = 1\'-0")', align='top')
     place_det(sh, wh_panel_seal_det(m), fitz.Rect(dr.x0 + g, y1, x1 + 10 * U, dr.y1 - 4 * U),
-              'P-WH PANEL: SOUND SEAL', '1:4 on ANSI C (3" = 1\'-0"). Keeps the heater\'s noise in the '
-              'alcove; the rest: M-103.', align='top', halign='left')
+              'P-WH PANEL: SOUND SEAL, LATER', '1:4 on ANSI C (3" = 1\'-0"). NOT NOW: it comes with the heat pump '
+              'heater (M-103).', align='top', halign='left')
     return sh
 
 
@@ -811,10 +811,12 @@ def wh_panel_facts():
     e = d.INT_SKIM + 0.125
     outer, inner = (d.W_IN + e, d.WH_E_IN - e), (x0 + 0.25, x1 - 0.25)
     H = d.WH_PANEL_H
+    lb_now = 1.5 * (outer[1] - outer[0]) * (H + 0.5) / 144
     lb = (1.5 * (outer[1] - outer[0]) * (H + 0.5) + 2.5 * (inner[1] - inner[0]) * (H - 0.75)) / 144
     back = p.pts[0][1] - p.t / 2 + 2 * d.PLY_T + d.WH_MLV_T
-    assert front - back >= d.WH_FRONT_MIN, (front, back)
-    return dict(open=(x0, x1), front=front, cx=cx, heater=wh, outer=outer, inner=inner,
+    later = d.WH_AT[1] - d.WH_LATER['d'] / 2            # front of the heat pump heater to come
+    assert later - back >= d.WH_FRONT_MIN, (later, back)
+    return dict(open=(x0, x1), front=front, later=later, lb_now=lb_now, cx=cx, heater=wh, outer=outer, inner=inner,
                 back=back, lb=lb,
                 y=(p.pts[0][1] - p.t / 2, p.pts[0][1] + p.t / 2),
                 space=(sx - d.WH_SPACE / 2, front - d.WH_SPACE, sx + d.WH_SPACE / 2, front),
@@ -842,15 +844,14 @@ def wh_panel_det(m: Model):
         det.rect(x, H + 1.5, x + 1.5, Z, fill=WOOD, stroke=EDGE, sw=0.6)
     e = d.INT_SKIM + 0.125
     det.rect(X0 + e, 0.25, X1 - e, H + 0.75, stroke='#a05a00', sw=1.4, extra=dash)
-    det.line([(X0 + e, d.WH_PANEL_SPLIT), (X1 - e, d.WH_PANEL_SPLIT)], stroke='#a05a00', sw=1.4, extra=dash)
     det.dim((a, 0), (b, 0), (0, 28), fin(b - a))
     det.text(((a + b) / 2, 22), 'clear opening', 8, anchor='middle', fill='#0b5d3b')
     det.dim((X0, 0), (X0, H), (-11, 0), fmt_fi(H))
     for p, z, lines in (
-            ((X1 - 3, 92), 95, ['pipes (P-101) and ducts (M-103)', 'cross the wall above the header only']),
+            ((X1 - 3, 92), 95, ['pipes (P-101) and, later, ducts (M-103)', 'cross the wall above the header only']),
             ((30, H + 0.75), 81, ['2x6 header, flat, on the furring']),
-            ((X1 - e, 66), 69, ['panel (dashed), kitchen side only: two', '1/2" plywood layers, sound barrier',
-                                'between, gaskets; two pieces, screwed,', 'not glued or caulked (detail, left)']),
+            ((X1 - e, 66), 69, ['panel (dashed), kitchen side only: one', f'1/2" plywood sheet, {5 * round(f["lb_now"] / 5):g} lb, screwed',
+                                '12" o.c., not glued or caulked, two', 'pulls. Sound seal later (detail, left)']),
             (((b + X1) / 2, 40), 41, ['furring each side: 2x6 (1-1/2" x', '5-1/2") flat, anchored to bare CMU']),
             ((b - 5, 0), 10, ['NO SILL PLATE: slab and floor finish', 'run through level'])):
         det.leader(p, (tx, z), lines[0])
@@ -877,7 +878,6 @@ def wh_panel_det(m: Model):
     sx0, sy0, sx1, sy1 = f['space']
     det.rect(sx0, Y(sy0), sx1, Y(sy1), fill='#e8f3ea', stroke='#2e7d32', sw=1.2, extra=dash)
     det.rect(X0 + e, Y(w0), X1 - e, Y(w0 + d.PLY_T), fill='none', stroke='#a05a00', sw=1.0, extra=dash)
-    det.rect(f['inner'][0], Y(w0 + d.PLY_T), f['inner'][1], Y(f['back']), fill='none', stroke='#a05a00', sw=0.8)
     R = f['heater']['w'] / 2
     cy = f['front'] + R
     det.poly([(f['cx'] + R * math.cos(math.pi * i / 24), Y(cy + R * math.sin(math.pi * i / 24)))
@@ -887,7 +887,7 @@ def wh_panel_det(m: Model):
     det.text(((sx0 + sx1) / 2, Y(sy0 + 4.2)), 'working space', 8, anchor='middle', fill='#2e7d32')
     det.dim((X0, Y(r1)), (X0, Y(f['front'])), (-11, 0), fin(f['front'] - r1))
     for p, z, lines in (
-            ((f['cx'] + 6, Y(f['front'] + 1.8)), Y(350), ['heater: GE GeoSpring 50; controls', 'face the kitchen; ducts: M-103']),
+            ((f['cx'] + 6, Y(f['front'] + 1.8)), Y(350), ['heater: electric, OWNER-SUPPLIED; its', 'covers face the kitchen. Later: M-103']),
             ((X1, Y(332)), Y(338), ['disconnect flush in the block (E-101)']),
             ((X1 - 6, Y(w0 + 0.25)), Y(327), ['panel, off for service: face flush', 'with the finished N wall. Behind it', 'ALL UNFINISHED: bare CMU']),
             ((sx1, Y(311)), Y(311), ['level floor, 30" deep from the', "heater's front; the SS table stands", 'here (not fixed) and is lifted out',
@@ -940,7 +940,7 @@ def wh_panel_seal_det(m: Model):
     det.text((-2.2, top + 0.45), 'A  JAMB, from above (header alike)', 8, weight='bold')
     notes([((0.1, P + 5.6), 6.35, ['sealant, both edges of the 2x6']),
            ((-0.9, P + 2.75), 5.0, ['2x6 flat, anchored to the block']),
-           ((J + 0.13, t3 - 0.1), 3.4, [f'foam strip; {fin(f["front"] - f["back"])} left to',
+           ((J + 0.13, t3 - 0.1), 3.4, [f'foam strip; {fin(f["later"] - f["back"])} left to',
                                         f'the heater (GE: {d.WH_FRONT_MIN:g}")'])], 2.4)
     notes([((0.72, -0.05), -1.0, ['screws 8" o.c., finish washers']),
            ((1.2, P + 0.06), -1.85, ['1/8" x 1/2" closed-cell gasket, let in'])], 2.4)
@@ -2102,12 +2102,12 @@ def plumb_points(m: Model):
         # all inside the WH room (N of P-WH's WH-side face), fed in the WH room
         hb1=m.pt('W', hb1_s(), -env - 3), hb2=m.pt('S2', d.MB_TOILET_S - 14, -env - 3),
         hall=(hx, yk), hbe=(ex, my), xk=xk, yk=yk, wh_wall=wh_w.pts[0][1])
-    # kitchen W cove: stacked on the wall, behind the exhaust duct (gen_hpwh.water; drawn
+    # kitchen W cove: stacked on the wall, behind the later exhaust duct (gen_hpwh.water; drawn
     # side by side, the cold 3/4" off the finish), out of P-WH
     xc = d.W_IN + d.INT_SKIM + 0.75 + PIPE_OFF
     yc = yk + kit.t / 2 + PIPE_COVE                    # kitchen cove, off P-KIT-S
     pts.update(xc=xc, yc=yc)
-    trunk = [(d.WH_AT[0], d.WH_AT[1] - d.WH['d'] / 2 + 1.0), (d.WH_AT[0], wh_w.pts[0][1]), (xc, wh_w.pts[0][1]),
+    trunk = [(d.WH_AT[0], d.WH_AT[1] - d.WH_LATER['d'] / 2 + 1.0), (d.WH_AT[0], wh_w.pts[0][1]), (xc, wh_w.pts[0][1]),
              (xc, yc), (ex, yc), (ex, yk), (ex, my), corner, turn, lav_q, lav_mb]
     return pts, trunk, 9, (2, 4)
 
@@ -2258,7 +2258,7 @@ def write_plumbing(m: Model, doc, sheet_of):
             (pts['wh_in'], (-36, 352), 'WH cold inlet + stop', C_CW, 'end'),
             ((60.0, pts['yc']), (64, 196), 'H + R + C in the cove boxes\n(E-102), over the doors',
              '#333', 'start'),
-            ((pts['xc'], 251.0), (64, 254), 'H + R + C on the wall, behind\nthe exhaust duct (M-103)', '#333', 'start'),
+            ((pts['xc'], 251.0), (64, 254), 'H + R + C on the wall, behind\na later duct\'s space (M-103)', '#333', 'start'),
             (pts['turn'], (298, 92), 'H, R, C down in the stud bay N of\nthe barn door, then '
              'under the slab\n(grey) to the MB sink', '#333', 'start'),
             (eor, (196, -34), 'EOR TO APPROVE: sink pipes at the\nslab edge, up inside the '
@@ -2290,7 +2290,7 @@ def write_plumbing(m: Model, doc, sheet_of):
             'Service: under the S2 slab edge, up the closet / bath wall\'s last stud bay; '
             'main shutoff (+ PRV if > 80 psi) at a closet panel.',
             'H, R and C run HIGH: in the LED cove boxes (E-102) on the '
-            'kitchen W wall (behind the exhaust duct, in and tested before it: M-103) and P-KIT-S (over the doors; '
+            'kitchen W wall (clear of a later duct, M-103; tested before the cove is closed) and P-KIT-S (over the doors; '
             f'box {fin(d.KIT_COVE_D)} x 7-1/2"); '
             'elsewhere in the frame walls: P-WH, P-HB-E, '
             'P-MB-N (cold over the barn door).',
@@ -2307,7 +2307,7 @@ def write_plumbing(m: Model, doc, sheet_of):
             'demand only (FBC-EC R403.5.1.1). R-6 ON HOT + RETURN '
             'THROUGHOUT: 1" foam (ext. shower: P-103).']),
         ('WH + FIXTURES', [
-            'Electric WH (E-101): inlet shutoff, expansion tank. '
+            'WH, the owner\'s (E-101): stop, unions, expansion tank. '
             'Pressure-balance shower valve; washer + DW arrestors.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     rows = [(f, h, c, b, f'{w:g}' if w else '-') for f, h, c, b, w in PLUMB_FIXTURES]
@@ -2368,7 +2368,7 @@ DWV_FIXTURES = [   # (fixture, trap, fixture drain, DFU private, vent) FBC-P 709
     ('Shower, trench drain', '2"', '2"', 2, 'V1 2" (the one dry vent)'),
     ('Master bath lavatory', '1-1/4"', '2"', 1, 'its 2" drain (915)'),
     ('Master bath toilet', 'integral', '3"', 3, 'the 3" main (wet vent, 912)'),
-    ('WH pan, WH condensate', '-', '3/4" each', 0, 'two lines to daylight, W wall'),
+    ('WH pan; WH condensate, later', '-', '3/4" each', 0, 'to daylight, W wall; 2nd capped'),
     ('Mini-split condensate (3)', '-', 'indirect', 0, 'M-102'),
 ]
 
@@ -2562,8 +2562,8 @@ def write_dwv(m: Model, doc, sheet_of):
             (r['trap'], (246, 68), 'shower trap 2"', C_DWV, 'start'),
             (r['br']['wc_hb'][1], (262, 170), 'HB toilet 3",\non its own wye', C_DWV, 'start'),
             (r['wc_mb'], (300, -62), 'MB toilet 3"', C_DWV, 'start'),
-            (r['cond'][1], (-22, 364), 'WH pan drain +\ncondensate, 3/4" each,\n6"-24" above grade,\n'
-             '12" off the wall; T&P\nends over the pan', C_SA, 'end'),
+            (r['cond'][1], (-22, 364), 'WH pan drain, 3/4", and\ncondensate, 3/4", capped\nuntil M-103: 6"-24" above\n'
+             'grade, 12" off the wall;\nT&P ends over the pan', C_SA, 'end'),
             (ls['ag'], (300, 132), 'condensate (M-102): living + BR\nheads -> air gap -> '
              'shower\ntrap primer; office head ->\nwasher box port', C_SA, 'start')):
         callout(v, p_, q_, txt, col, anc)
@@ -4689,7 +4689,7 @@ def write_alarms_data(m: Model, doc, sheet_of):
             'Each >= 36" from a supply outlet, edge to edge (NFPA 72 29.11.3.4(4)): '
             'mini-split heads and ERV supplies. The office spot assumes a head no '
             'wider than 34" placed as on M-102: re-check with the chosen unit. The living '
-            f'one is {living_alarm_to_intake(m):.0f}" from the water heater\'s intake grille (M-103), a return: no '
+            f'one is {living_alarm_to_intake(m):.0f}" from the intake grille of a later heat pump water heater (M-103): no '
             'code distance, but some makers ask for 36".',
             'Hardwired on circuit 20, battery backup, interconnected, photoelectric '
             '(FBC-R R314); >= 10 ft from the range (R314.3.1). CO is not required in an '
@@ -4986,7 +4986,7 @@ def write_lighting(m: Model, doc, sheet_of):
             'face of P-KIT-S (J2-J3 cable, E-103). All up-facing (except l), 1\'-0" '
             f'below the ceiling, following the 2:12 roof, in aluminum channel on '
             'ledges or coves.',
-            'The kitchen strip sits on the front edge of the water heater exhaust cove '
+            'The kitchen strip sits on the front edge of the cove kept for a later water heater duct '
             f'({fin(d.WH_COVE_W)} x {fin(d.WH_COVE_H)}, M-103). The living cove box on '
             'P-LV-BR and the kitchen cove on P-KIT-S (W to P-HALL-E) house the line '
             'sets (M-102); the kitchen W and P-KIT-S coves also carry the water lines '

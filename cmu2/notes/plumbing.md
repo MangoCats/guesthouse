@@ -161,6 +161,8 @@ leg, over the barn door, then P-HB-E. The drops go to:
 The cove pieces have a gold halo on P-101.
 
 Notes for the cove:
+- **No duct for first occupancy** (CMU2-4): the cove is built at full size and the lines stay behind
+  the duct's space. The heater's condensate line is run and capped (P-102).
 - The kitchen W cove (84) is the exhaust duct's box, 18" x 11" (M-103): H, R and C
   stacked inside it, on the wall behind the duct since 2026-12-25 (139; before, on its room side).
   They cross under the duct inside P-WH, over the header, then rise behind it. Strapped to the

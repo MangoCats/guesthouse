@@ -36,7 +36,7 @@ MATERIALS = {
     'grass': ((0.12, 0.22, 0.06), 1, 1.0, 0), 'paver': ((0.42, 0.34, 0.26), 1, 0.9, 0),
 }
 # view layer: collections left out (by number)
-LAYERS = {'Complete': (), 'Structure only': (4, 6, 7, 8, 9, 10), 'Interior (roof off)': (6,)}
+LAYERS = {'Complete': (12,), 'Structure only': (4, 6, 7, 8, 9, 10, 12), 'Interior (roof off)': (6, 12)}
 
 
 # ------------------------------------------------------------ plain Python

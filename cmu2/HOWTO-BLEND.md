@@ -45,9 +45,11 @@ lighting, cameras or edits, save a copy under another name.
 
 - 1 Blender unit = 1 foot. z = 0 is the finished floor, +Y is plan north, and
   the origin is the SW block corner, as in `design.py` (which is in inches).
-- **Collections** 01 to 11 group the parts: foundation, masonry, cast
+- **Collections** 01 to 12 group the parts: foundation, masonry, cast
   concrete, envelope finishes, notch beam, roof, partitions, windows and
-  doors, fixtures and furniture, equipment, site.
+  doors, fixtures and furniture, equipment, site, and *12 Later, water heater ducts*:
+  not built for first occupancy (CMU2-4), so it is off in every view layer. To see it, tick
+  its box in the Outliner.
 - **View layers** (top right of the window): *Complete*, *Structure only*
   (bare block and concrete, no roof) and *Interior (roof off)*.
 - Objects are named after the design ids: `CMU W`, `Tie beam E`,

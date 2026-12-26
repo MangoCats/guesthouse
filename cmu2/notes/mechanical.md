@@ -20,6 +20,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - Typical head widths (wall-mounted, single zone)
 - 2026-12-25: water heater ducts and the panel's sound seal
 - 2026-12-25: water heater exhaust out of the cove's front, water lines on the wall
+- 2026-12-25: plain electric water heater now, heat pump one later (CMU2-2 to CMU2-5)
 
 ## ERV exhaust location (done)
 *From: Answers to the 2026-12-19 questions; moved 4" by the owner's redraw, 2026-12-25*
@@ -296,6 +297,8 @@ The living and bedroom heads are still drawn 46".
 
 ## 2026-12-25: water heater ducts and the panel's sound seal
 *From: owner, 2026-12-25*
+**Not installed for first occupancy** (CMU2-4, CMU2-5; last section). This is for the later heat pump heater.
+
 **The 45 ft of duct is there on purpose** (M-103): the long run from the refrigerator to
 NB stirs the air of the kitchen / living room, and it keeps the fan noise in the alcove.
 A louvered panel would lose both. So the panel in P-WH is now a sound seal (A-601,
@@ -325,6 +328,8 @@ Construction Specifier; flexible connector limit in the model code text,
 
 ## 2026-12-25: water heater exhaust out of the cove's front, water lines on the wall
 *From: owner, 2026-12-25 (139)*
+**The duct and its grille are not installed for first occupancy** (CMU2-4). The cove and the water lines are.
+
 The exhaust used to drop to a 33 x 2 slot that blew down the 2" gap behind the refrigerator. It now
 ends in a 30 x 8 grille in the front of the W wall cove, over the refrigerator (M-103,
 `WH_DUCT` out / aim, `gen_hpwh.routes`).
@@ -354,3 +359,36 @@ The last 3'-6" of duct and front stay removable, for the kitchen tees.
 
 **To check:** the HVAC contractor, the losses (our estimate; GE gives no airflow). A replacement for
 the heater can change the duct size and the riser's place, so check the 3/4" again then.
+
+## 2026-12-25: plain electric water heater now, heat pump one later (CMU2-2 to CMU2-5)
+*From: owner, 2026-12-25*
+The owner already has a new electric resistance heater. M-103 now shows it, what is built now for a
+change to a heat pump heater, and (dashed) that heater's ducts.
+
+- **The heater is not known yet.** Drawn: a usual tall 50 gallon tank, 21" x 59", 4,500 W at 240 V.
+  Published sizes run from about 20-1/4" to 21" in diameter and 58-3/8" to 59" in height. It suits the 30 A
+  circuit on E-101. A short, wide tank, or one with its pipes at the side, changes P-101 and maybe the pan.
+- **It needs no air and makes next to no noise**, so it needs no duct and no sound seal. It also moves no
+  room air: the stirring of the kitchen / living room air that the long ducts were for comes only with the
+  heat pump heater. Until then only the office, living and bedroom heads and the ERV move air.
+- **Work after the change:** [COST-DOWN.md](COST-DOWN.md), last column. Nothing has to be cut but the grille's
+  hole in the cove's front.
+- **Later heater:** the GE drawn is no longer made. Re-check M-103 (sizes, hood, outlet, duct length)
+  for the one bought.
+- **Installer:** some contractors give no warranty on a heater they did not sell. Ask in the bid.
+
+**The energy code is the risk.** The 9th Edition applies to permit applications from December 31, 2026:
+- By calculation (R405), the house may now use at most 0.85 of the reference energy; it was 0.95.
+- By the list (R402), new section R407 asks for 10 credits from at least two measures. A better water
+  heater is one of the ways to earn them.
+- A plain electric heater gives up what the heat pump one would have added. How much is **not calculated**.
+  Run the energy calculation before the permit set is final. If it fails, other measures have to make it up.
+
+**Sources** (read 2026-12-25): State of Florida,
+[overview of the energy code changes](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/2026_DBPR_Energy_Code_Changes_Overview.pdf);
+[Ekotrope](https://www.ekotrope.com/blog/whats-changing-in-the-2026-florida-energy-code) and
+[Stellar Building Performance](https://stellarbuildingperformance.com/2026-florida-building-code-energy-conservation-changes/)
+on the 0.85 and the credits; tank sizes from
+[Rheem](https://www.rheem.com/product/rheem-performance-with-demand-response-xe50t06cg45u0/) and
+[Reliance](https://www.doitbest.com/product/401984/reliance-50-gal-tall-6-year-4500-watt-elements-electric-water-heater-401984/);
+[owner-supplied heaters and warranty](https://www.hvacbase.org/water-heater-cost-to-install). The 30 A is from memory.
