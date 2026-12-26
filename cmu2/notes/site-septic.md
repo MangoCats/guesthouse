@@ -180,11 +180,10 @@ rain since the storm.
 - **Open hole:** rain and runoff also fall straight into it, through a mouth wider than the
   hole. In sand that should mostly have drained away by the next morning, so it is
   unlikely to explain a rise after that. Keep the hole covered between readings.
-- **Tape:** its end was just touching the water surface in the first three photos (owner,
-  2026-12-25), so the reading at the ground is the depth to water. **To confirm for 12-26:**
-  the end is too dark to see. If it hung short of the water, the water was lower than
-  36-1/2" and the last 1-1/2" of rise is not real. The tape also bows near the bottom;
-  a bow makes the reading too long, so it would put the water a little higher, not lower.
+- **Tape:** its end was just touching the water surface in all four photos (owner,
+  2026-12-25 and 2026-12-26), so the reading at the ground is the depth to water. On 12-26 the
+  tape bows near the bottom; a bow makes the reading too long, so the water may be a little
+  higher than 36-1/2", not lower.
 - **What it suggests for a wet season:** at the same ratio the 4.24" of mid December would be
   a rise of about 18" to 22". Starting from the 12-26 level, that would put the water about 15"
   to 18" below grade, so the soil survey's 12" to 21" is believable. A crude scaling,
