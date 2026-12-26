@@ -1659,13 +1659,14 @@ def write_struct_notes(m: Model, doc, sheet_of):
     g, gap = 6 * U, 10 * U
     x0, W, y = dr.x0 + g, dr.width - 2 * g, dr.y0 + g
     half = (W - gap) / 2
-    blank = ' ' * 24
+    blank, SP = ' ' * 24, 1.26                       # table rows, tight
     loads = [('Code', 'FBC-Residential 9th Ed. (2026), ASCE 7-22'), ('Risk category', 'II'),
              ('Wind speed, Vult', 'open; 130 to 140 mph looked at'), ('Exposure', 'open; B and C looked at'),
              ('Enclosure', 'enclosed, impact-rated openings'), ('Roof live load', '20 psf'),
              ('Roof weight', '10 psf, with the ceiling'), ('Block wall', '57 psf'),
              ('Soil bearing', '1,500 psf, presumptive, no test yet'), ('Flood zone, BFE', 'not looked up yet'),
-             ('Uplift, bearing wall', f'{UPLIFT_BW[0]} to {UPLIFT_BW[1]} lb per ft')]
+             ('Uplift, bearing wall', f'{UPLIFT_BW[0]} to {UPLIFT_BW[1]} lb per ft'),
+             ('C&C pressures, roof', 'open; psf by zone and area'), ('C&C pressures, walls', 'open; psf for each opening, A-601')]
     mats = [('Concrete', "f'c 3,000 psi; 3/8\" stone in piers and beams"), ('Block', "ASTM C90, 8x8x16, f'm 2,000 psi"),
             ('Mortar', 'ASTM C270, Type S'), ('Grout', 'ASTM C476, coarse, 8" to 11" slump'),
             ('Bars', 'ASTM A615, Grade 60'), ('Ladder wire', '9 gauge, galvanized, ASTM A951'),
@@ -1673,9 +1674,9 @@ def write_struct_notes(m: Model, doc, sheet_of):
             ('Anchor bolts', '5/8", ASTM F1554 Gr. 36, galvanized'), ('Lintels', 'precast U, open or notched ends'),
             ('Treated wood', 'for contact with concrete'), ('Straps, tie-downs', 'galvanized or stainless')]
     hs = []
-    for x, head, cols, rows in ((x0, 'DESIGN VALUES', ('ITEM', 'USED HERE', 'SET BY THE EOR'), loads),
+    for x, head, cols, rows in ((x0, 'BUILDING CODE ANALYSIS: DESIGN VALUES', ('ITEM', 'USED HERE', 'SET BY THE EOR'), loads),
                                 (x0 + half + gap, 'MATERIALS', ('ITEM', 'STARTING GUESS', 'EOR'), mats)):
-        w, h = table_block(pen, x, y, head, cols, [(*r, blank) for r in rows], width=half)
+        w, h = table_block(pen, x, y, head, cols, [(*r, blank) for r in rows], width=half, spacing=SP)
         assert w <= half + 0.5, ('S-001 table too wide', head, w, half)
         hs.append(h)
     y += max(hs) + 8 * U
@@ -1699,30 +1700,36 @@ def write_struct_notes(m: Model, doc, sheet_of):
          f'{round(UPLIFT_BW[0] * 4, -1):,} to {round(UPLIFT_BW[1] * 4, -1):,} lb', 'S-102, S-502/4'),
         ('Rafter ties', 'one steel tie at both ends of every rafter; nails through the laps', 'S-502/1, 2')]
     w, h = table_block(pen, x0, y, 'BARS AND ANCHORS', ('WHERE', 'STARTING GUESS', 'DRAWN ON', 'SET BY THE EOR'),
-                       [(*r, blank) for r in bars], width=W)
+                       [(*r, blank) for r in bars], width=W, spacing=SP)
     assert w <= W + 0.5, ('S-001 bar table too wide', w, W)
     y += h + 8 * U
-    # laps and cover; bars by wall in two halves
-    w, h1 = table_block(pen, x0, y, 'LAPS AND COVER', ('', 'IN BLOCK', 'IN CONCRETE'), [
-        ('#4 lap', f'{LAP_MAS[4]}"', f'{LAP_CONC[4]}"'), ('#5 lap', f'{LAP_MAS[5]}"', f'{LAP_CONC[5]}", top bars 47"'),
-        ('cover to soil', '2"', '3"'), ('cover to weather', '2"', '1-1/2"'), ('grout round a bar', '1/2"', '')])
+    # below: a narrow column (index of the S sheets, stops) and a wide one (counts, laps, questions)
+    third = (W - 2 * 12 * U) / 3
+    xr = x0 + third + 12 * U
+    nos = [i for i, (no, _t) in enumerate(gs.SHEETS, 1) if no[0] == 'S']
+    w, hi = table_block(pen, x0, y, f'STRUCTURAL SHEETS: {nos[0]} TO {nos[-1]} OF {len(gs.SHEETS)}', ('SHEET', 'TITLE'),
+                        [(no, t if len(t) < 50 else t.split(':')[0]) for no, t in gs.SHEETS if no[0] == 'S'], spacing=SP)
+    assert w <= third + 6 * U, ('S-001 index too wide', w, third)
+    # wall bars in two halves, how they count beside them, laps and cover under them
     rows = _bar_table(m, RUNS)
     k = (len(rows) + 1) // 2
     cols = ('WALL', 'LENGTH', 'FULL HEIGHT', 'SHORT')
-    x = x0 + w + gap
-    w, h2 = table_block(pen, x, y, 'WALL BARS, COUNT', cols, rows[:k])
-    x += w + 4 * U
-    w, _h = table_block(pen, x, y, ' ', cols, rows[k:])
+    w, h2 = table_block(pen, xr, y, 'WALL BARS, COUNT', cols, rows[:k], spacing=SP)
+    x = xr + w + 4 * U
+    w, _h = table_block(pen, x, y, ' ', cols, rows[k:], spacing=SP)
     x += w + gap
-    rest = notes_block(pen, fitz.Rect(x, y, x0 + W, y + h2 + 10 * U), [
-        ('COUNTING', [f'{len(dowels(m))} dowels in all. A bar in a corner cell counts for both of its walls; '
+    rest = notes_block(pen, fitz.Rect(x, y, x0 + W, y + h2 + 6 * U), [
+        ('COUNTING', [f'{len(dowels(m))} dowels in all. A corner bar counts for both walls; '
                       'the three poured corners add one each.',
-                      'Short bars stand under a wide sill or over a lintel.'])])
+                      'Short: under a wide sill or over a lintel.'])])
     assert not rest, rest
-    y += max(h1, h2) + 9 * U
-    third = (W - 2 * 12 * U) / 3
-    r = fitz.Rect(x0, y, x0 + third, dr.y1 - g)
-    r2 = fitz.Rect(r.x1 + 12 * U, y, x0 + W, dr.y1 - g)
+    yr = y + h2 + 7 * U
+    w, h1 = table_block(pen, xr, yr, 'LAPS AND COVER', ('', '#4 LAP', '#5 LAP', 'TO SOIL', 'TO WEATHER', 'GROUT ROUND A BAR'), [
+        ('in block', f'{LAP_MAS[4]}"', f'{LAP_MAS[5]}"', '2"', '2"', '1/2"'),
+        ('in concrete', f'{LAP_CONC[4]}"', f'{LAP_CONC[5]}", top bars 47"', '3"', '1-1/2"', '')], spacing=SP)
+    assert xr + w <= x0 + W + 0.5, ('S-001 lap table too wide', w)
+    r = fitz.Rect(x0, y + hi + 8 * U, x0 + third, dr.y1 - g)
+    r2 = fitz.Rect(xr, yr + h1 + 7 * U, x0 + W, dr.y1 - 3 * U)
     rest = notes_block(pen, r, [
         ('STOP AND CHECK', [
             f'1. Before the slab pour: bars on chairs; every dowel against S-301 and S-302; sleeves {f_no[0]} to '

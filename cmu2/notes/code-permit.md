@@ -345,10 +345,17 @@ set, and a draftsman may clean it up.
 - **Electrical, plumbing, HVAC:** the licensed contractor who installs a system may design it, up to 600 A, under 250
   fixture units, 15 tons and $125,000 per system (F.S. 471.003(2)(h)). To confirm: that the City takes the E, P and M
   sheets of this set on that basis.
-- **On the City's checklist, not in this set yet:** on the cover, occupancy R-3 and occupant load, construction type,
-  floor live load, conditioned area and volume, high-efficacy lighting, and that the roof is unvented; the structural plans as
-  their own PDF with index, wind speed, exposure and component and cladding pressures on the first page; a sheathing
-  fastener schedule; on the site plan, the driveway and drainage before and after; Manual S and Manual D
+- **Done for the checklist, 2026-12-26:** G-001 has a building code summary (`gen_sheets.code_summary`), and
+  `titleblock.write_parts` cuts the set into architectural (G, A, P, M, E), structural (S) and site (C-101) PDFs.
+  S-001 is the structural one's first page: index, design values, and rows for the component and cladding pressures.
+  - Group R-3 (FBC-B 310.5). Occupant load: 200 SF each (Table 1004.5) of the floor inside the outside walls (gross
+    floor area, chapter 2). Construction type V-B, because of the wood roof: my reading, the City may ask.
+  - Floor live load 40 psf, sleeping rooms 30 (FBC-R Table R301.5).
+  - Volume: the inside floor up to the sloped ceiling. The energy rater needs it for the blower door test too.
+  - Lighting: every fixed fixture, at least 45 lm/W, or lamps of 65 (FBC-EC R404.1). Also on E-102.
+  - All read in the 2023 codes. The 2026 text may number them differently.
+- **On the checklist, still missing:** wind speed, exposure and the pressures themselves (EOR); a sheathing fastener
+  schedule (EOR); on the site plan, the driveway and drainage before and after; Manual S and Manual D
   with Manual J; the product approval sheets.
 - **Order:** engineer first, draftsman last. The set is made by scripts and exists only as PDF, so after a redraw in
   CAD every change would have to be made twice.
@@ -357,4 +364,9 @@ set, and a draftsman may clean it up.
 [F.S. 481.229](http://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0481/Sections/0481.229.html),
 [F.S. 471.003](http://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0471/Sections/0471.003.html),
 [F.A.C. 61G15-18.011](https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-61G15-18-011),
-[City checklists](https://www.jacksonville.gov/departments/public-works/building-inspection-division/checklists,-forms-and-documents).
+[City checklists](https://www.jacksonville.gov/departments/public-works/building-inspection-division/checklists,-forms-and-documents);
+FBC 2023 on up.codes: [B chapter 2](https://up.codes/viewer/florida/fl-building-code-2023/chapter/2/definitions),
+[B chapter 3](https://up.codes/viewer/florida/fl-building-code-2023/chapter/3/occupancy-classification-and-use),
+[B chapter 10](https://up.codes/viewer/florida/fl-building-code-2023/chapter/10/means-of-egress),
+[R chapter 3](https://up.codes/viewer/florida/fl-residential-code-2023/chapter/3/building-planning),
+[EC R404](https://up.codes/viewer/florida/fl-energy-conservation-code-2023/chapter/RE_4/re-residential-energy-efficiency).

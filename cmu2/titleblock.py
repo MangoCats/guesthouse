@@ -1582,6 +1582,7 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
 
 
 SET_NAME = 'cmu2_set_ansic.pdf'
+PART_NAME = 'cmu2_{}_ansic.pdf'       # gen_sheets.PARTS
 
 
 def link_words(page, patterns, url):
@@ -1656,6 +1657,23 @@ def write_set(m, path):
     return save(doc, path)
 
 
+def write_parts(path):
+    """The set at path cut into the PDFs the City takes separately (gen_sheets.PARTS), next
+    to it: the same pages, not drawn again.  The reference sheets X stay out."""
+    import gen_sheets as gs
+    nos = [no for no, _title in gs.SHEETS]
+    assert sorted(k for _n, ks in gs.PARTS for k in ks) == sorted({no[0] for no in nos})
+    out = []
+    for name, letters in gs.PARTS:
+        doc = fitz.open(path)
+        doc.select([i for i, no in enumerate(nos) if no[0] in letters])
+        doc.set_metadata({'title': f'CMU2 ADU, {name} plans'})
+        out.append(os.path.join(os.path.dirname(path), PART_NAME.format(name)))
+        doc.save(out[-1], garbage=4, deflate=True)
+        doc.close()
+    return out
+
+
 def write_blank(m):
     """gen_cmu2.py --all hook: the blank sheet format."""
     p = write_template(os.path.join(HERE, 'out', 'cmu2_sheet_template_ansic.pdf'))
@@ -1667,3 +1685,4 @@ def write(m):
     out = os.path.join(HERE, 'out')
     p = write_set(m, os.path.join(out, SET_NAME))
     assert min_font_pt(p) >= MIN_PT - 1e-3, (p, min_font_pt(p))
+    write_parts(p)

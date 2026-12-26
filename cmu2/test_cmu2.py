@@ -4521,3 +4521,54 @@ def test_cmu2_18_gutter():
         assert sc.named(n), n
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     assert '| Added |' in next(ln for ln in led.splitlines() if ln.startswith('| CMU2-18 ')) and ', CMU2-18)' in log
+
+
+def test_cover_code_summary():
+    """G-001 carries what the City's checklist for new houses (April 21, 2026) wants on the first page."""
+    import gen_cmu2
+    import gen_sheets as gs
+    m = Model(design)
+    q = dict(gs.code_summary(m))
+    inside = m.outline_area(m.t) / 144
+    assert q['Occupant load'].startswith(f'{inside:.0f} SF / 200 = {math.ceil(inside / 200)} people')
+    # the volume, checked by adding up 2" squares under the sloped ceiling
+    ring = gen_cmu2.offset_outline(m, m.t)
+    xs, ys = zip(*ring)
+
+    def hit(x, y):
+        n = False
+        for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
+            if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+                n = not n
+        return n
+    vol = sum(m.tie_top((x, y)) * 4 / 1728 for x in range(int(min(xs)) - 1, int(max(xs)) + 2, 2)
+              for y in range(int(min(ys)) - 1, int(max(ys)) + 2, 2) if hit(x, y))
+    said = float(q['Conditioned space'].split(';')[1].split('cu')[0].replace(',', ''))
+    assert abs(said / vol - 1) < 0.01, (said, vol)
+    enclosed, open_ = (float(q[k].split()[0]) for k in ('Enclosed area', 'Unenclosed area'))
+    assert abs(enclosed + open_ - 1143.6) < 0.2                          # the roof's area on A-103
+    g = _set_text('G-001').replace('\u037e', ';')          # how the font's semicolon reads back
+    for k, v in q.items():
+        assert k in g and v in g, (k, v)
+
+
+def test_set_cut_into_the_citys_pdfs():
+    """The architectural, structural and site PDFs hold every numbered sheet once, as in the set, and no X sheet."""
+    import fitz
+    import gen_sheets as gs
+    import titleblock as tb
+    out = os.path.join(HERE, 'out')
+    whole = fitz.open(os.path.join(out, tb.SET_NAME))
+    pages = {no: whole[i].get_text() for i, (no, _t) in enumerate(gs.SHEETS)}
+    seen = []
+    for name, letters in gs.PARTS:
+        doc = fitz.open(os.path.join(out, tb.PART_NAME.format(name)))
+        nos = [no for no in pages if no[0] in letters]
+        assert [pg.get_text() for pg in doc] == [pages[no] for no in nos], name
+        seen += nos
+    assert sorted(seen) == sorted(pages)
+    first = lambda name: fitz.open(os.path.join(out, tb.PART_NAME.format(name)))[0].get_text().replace('\xad', '-').replace('\xa0', ' ')
+    assert 'COVER SHEET' in first('architectural')
+    s = first('structural')                       # its own index and code analysis
+    assert 'STRUCTURAL SHEETS' in s and 'BUILDING CODE ANALYSIS' in s and 'C&C pressures, roof' in s
+    assert all(no in s for no in pages if no[0] == 'S')

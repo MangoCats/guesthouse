@@ -453,10 +453,42 @@ SHEETS = [                                            # (no, title) in set order
     ('E-102', 'Electrical: lighting, switching, later LED strips'),
     ('E-103', 'Electrical: smoke / CO alarms, data'),
 ]
+# The City takes one PDF per folder (New Building - 1 & 2 Family Checklist, April 21, 2026):
+# titleblock.write_parts cuts the set into these, by the sheet number's letter.  Every
+# numbered sheet is in exactly one.  Only the structural one has to be sealed.
+PARTS = [('architectural', 'GAPME'), ('structural', 'S'), ('site', 'C')]
 SUPPLEMENTS = [('X-1', 'Reference: furnished plan'),            # unnumbered
                ('X-2', 'Reference: corner stake tape distances'),
                ('X-3', 'Reference: notch, future screen wall (S elevation)'),
                ('X-4', 'Reference: clearance circles, 5\'-0" and 3\'-0"')]
+
+
+def code_summary(m: Model):
+    """[(item, value)]: the building code summary the City's checklist wants on the cover.
+    The occupant load counts the floor inside the outside walls (gross floor area, FBC-B
+    chapter 2); the volume is that floor up to the sloped ceiling, which lies in the plane of
+    the tie beam's top (Model.tie_top), so it is the area times the height over its centroid."""
+    from gen_elev import roof_outline
+    inside, total = m.outline_area(m.t) / 144, m.outline_area(-(d.INSUL_T + d.EIFS_T)) / 144
+    ring = gen_cmu2.offset_outline(m, m.t)
+    cr = [(a[0] * b[1] - b[0] * a[1], a, b) for a, b in zip(ring, ring[1:] + ring[:1])]
+    A2 = sum(c for c, _a, _b in cr)
+    assert abs(abs(A2) / 288 - inside) < 0.5, (A2 / 288, inside)
+    c = [sum(k * (a[i] + b[i]) for k, a, b in cr) / (3 * A2) for i in (0, 1)]
+    volume = inside * m.tie_top(c) / 12
+    r = roof_outline(m)
+    roof = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1]))) / 288
+    return [
+        ('Code', 'FBC 9th Ed. (2026), Residential. FBC-B: Building'),
+        ('Occupancy group', 'R-3, one-family dwelling (FBC-B 310)'),
+        ('Occupant load', f'{inside:.0f} SF / 200 = {math.ceil(inside / 200)} people (FBC-B 1004.5)'),
+        ('Construction type', 'V-B, no sprinklers (FBC-B 602)'),
+        ('Floor live load', '40 psf, bedroom 30 psf (FBC-R R301.5)'),
+        ('Enclosed area', f'{total:.1f} SF, to the outside of the walls'),
+        ('Unenclosed area', f'{roof - total:.1f} SF under the roof: eaves, D1, D2'),
+        ('Conditioned space', f'{inside:.1f} SF, all of the inside; {round(volume, -1):,.0f} cu ft'),
+        ('Roof ventilation', 'none: unvented, foam on the deck (R806.5)'),
+        ('Fixed lighting', '100% high-efficacy, 45 lm/W min. (E-102)')]
 
 
 KEY_RATIO = 72                    # cover key plan, 1:72 on ANSI C (true scale)
@@ -531,7 +563,8 @@ def write_cover(m: Model, doc, sheet_of):
         'FBC applies. Some jurisdictions announce 2027-01-01 for the 9th Edition: '
         'confirm the edition and date with COJ Building Inspection at submittal.',
         'Fire sprinklers: not required (one- and two-family dwellings, Florida).',
-        'Accessibility: FBC-Accessibility / ADA not applicable (General Note 2).']),
+        'Accessibility: FBC-Accessibility / ADA not applicable (General Note 2).',
+        'For the City, in three PDFs: architectural (G, A, P, M, E), structural (S), site (C).']),
         ('DESIGN CRITERIA', [
         f'Finished floor (FF): {d.FF_GRADE:g}" above finished grade. Slabs at D1 / D2 start {-d.DOOR_SLAB_TOP:g}" below FF, '
         'falling 1/4" per ft (2% minimum, FBC-R R401.3, 2023). IFP S100 note 7 is superseded.',
@@ -582,8 +615,20 @@ def write_cover(m: Model, doc, sheet_of):
     pr = out['rect']
     assert pr.width <= kr.width + 0.5 and pr.height <= kr.height + 0.5, ('key plan', pr, kr)
     assert x0 + wi < pr.x0, ('sheet index runs into the key plan', x0 + wi, pr.x0)
-    pen.text((pr.x0, pr.y1 + 14 * U), 'KEY PLAN (plan north up)', 9, 'tbb')
-    scale_bar(pen, pr.x0, pr.y1 + 34 * U, kp, 10)
+    # its title and scale in the empty corner NE of the building
+    xr = dr.x1 - 30 * U
+    pen.text((xr, pr.y0 + 12 * U), 'KEY PLAN', 9, 'tbb', align='right')
+    pen.text((xr, pr.y0 + 24 * U), 'plan north up', 8, align='right')
+    scale_bar(pen, xr - 120 * kp, pr.y0 + 48 * U, kp, 10)
+    # code summary under it, its foot level with the sheet index
+    rows = code_summary(m)
+    size, sp = 8, 1.28
+    h = (size + 2 + 4) * U + (len(rows) + 1) * size * sp * U
+    ys = yi + hi - h
+    assert ys > pr.y1 - 8 * U, ('code summary runs into the key plan', ys, pr.y1)
+    w, _h = table_block(pen, pr.x0, ys, 'BUILDING CODE SUMMARY', ('ITEM', 'THIS BUILDING'), rows, size=size,
+                        width=xr - pr.x0, spacing=sp)
+    assert w <= xr - pr.x0 + 0.5, ('code summary too wide', w, xr - pr.x0)
     return sh
 
 
@@ -4951,7 +4996,7 @@ def write_lighting(m: Model, doc, sheet_of):
                     'switch split receptacles (E-101). HW, LV: see HIGH WINDOWS. BOOST: ERV timer (M-101), '
                     f'Panasonic FV-SWLV1060, own 1-gang box, 18/4 cable: beside $j $k; under $i $m, {fmt_fi(BOOST_HB_Z)} AFF.']),
         ('FIXTURES', [
-            'No ceiling lights: no holes in the ceiling. Every fixture is on an '
+            'All LED, 45 lm/W min. (FBC-EC R404.1). No ceiling lights: no holes in the ceiling. Every fixture is on an '
             'interior FRAME wall, except La and the exterior door lights Xd / Xg '
             '(on the CMU, mounting block through the foam / EIFS).',
             f'La: kitchen sink light, LED, hardwired, on $a, with its OWN on / off switch: pull cord to {fmt_fi(SINK_LIGHT_CORD_Z)} AFF. Centred over '
