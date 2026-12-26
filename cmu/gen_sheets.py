@@ -438,6 +438,7 @@ SHEETS = [                                            # (no, title) in set order
     ('A-205', 'West elevation'),
     ('A-301', 'Wall section: slab, block wall, tie beam, roof edge'),
     ('A-401', 'Grab-bar blocking: bath wall elevations; living wall cove'),
+    ('A-402', 'Laundry: washer, dryer, dryer duct, clearances'),
     ('A-501', 'Curbless shower: polished concrete floor, liner, trench drain'),
     ('A-601', 'Window and door schedule, water heater access panel'),
     ('P-101', 'Plumbing: water supply, cold / hot, hot-water recirculation'),
@@ -551,7 +552,7 @@ def write_cover(m: Model, doc, sheet_of):
     rows = [(n, t, str(i + 1)) for i, (n, t) in enumerate(SHEETS)]
     rows += [(n, t, 'ref.') for n, t in SUPPLEMENTS]     # unnumbered, for reference
     wi, hi = table_block(pen, x0, yi, 'SHEET INDEX', ('SHEET', 'TITLE', 'NO.'), rows, size=8,
-                         spacing=1.32)
+                         spacing=1.28)
     assert yi + hi < sh['draw'].y1 - 4 * U, ('sheet index runs off the sheet', yi + hi, sh['draw'].y1 - 4 * U)
     v = gen_cmu.Svg(m)
     gen_cmu.draw_plan_body(v, m, 1, clean=True, rooms=False, op_labels=False,
@@ -3359,7 +3360,8 @@ def write_erv(m: Model, doc, sheet_of):
             (add(p1, (-1, 0), 3), (70, 92), f'S-1 OFFICE,\n{cfm("S-1")}', C_SA, 'end'),
             (r['e1'], (205, 178), f'E-1 HALF BATH, {cfm("E-1")}', C_RA, 'middle'),
             (add(pe2, (0, -1), 3), (190, 60), f'E-2 MASTER\nBATH, {cfm("E-2")}', C_RA, 'end'),
-            (along(r['tr'], 0.5)[0], (64, 197), 'PASSIVE 6" transfer\n(office to kitchen)', C_TR, 'start'),
+            (along(r['tr'], 0.5)[0], (64, 197), f'PASSIVE 6" transfer, {fmt_fi(d.XFER["z"])} AFF\n(office to kitchen)',
+             C_TR, 'start'),
             (add(t1, (0, -1), 3), (36, 80), 'T-1', C_TR, 'start'),     # W of S-1
             (add(t2, (0, 1), 3), (64, 211), 'T-2', C_TR, 'start')):
         callout(v, pt_, q, txt, col, anc)

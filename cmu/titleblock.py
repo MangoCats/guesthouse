@@ -1508,6 +1508,7 @@ def write_set(m, path):
     circles), outside the n OF N numbering."""
     import gen_elev
     import gen_hpwh
+    import gen_laundry
     import gen_section
     import gen_sheets as gs
     import gen_site
@@ -1526,6 +1527,7 @@ def write_set(m, path):
             ('A-101', write_rooms_sheet), ('A-102', write_course2_sheet), ('A-103', write_roof_sheet),
             ('A-104', gs.write_doors), ('A-201', gen_elev.write_ansic),
             ('A-301', gen_section.write_wall_section), ('A-401', gs.write_grab_bars),
+            ('A-402', gen_laundry.write_laundry),
             ('A-501', gs.write_shower), ('A-601', gs.write_schedule),
             ('P-101', gs.write_plumbing), ('P-102', gs.write_dwv), ('P-103', gs.write_shower_piping),
             ('M-101', gs.write_erv), ('M-102', gs.write_minisplit), ('M-103', gen_hpwh.write_hpwh),

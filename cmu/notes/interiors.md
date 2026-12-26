@@ -245,6 +245,16 @@ storage pedestal (13-5/8" high). `PEDESTAL`, `WASHER`, `DRYER`, `DRYER_PORT`, `D
 - **Washer box** raised 6", to 3'-7-1/2" to 4'-4-1/2" AFF: LG wants the drain hose's end at least 24" above the washer's
   feet, 37-5/8" on the pedestal (an older LG sheet says 29-1/2", 43-1/8").
 
+**Sheet A-402** (`gen_laundry.py`) draws it to build from: plan, the room looking N, the cut through the duct, the
+W wall from inside, and a clearance table worked out from the model.
+- **Transfer duct** (M-101, T-1 / T-2): it had no height. It crosses over the dryer, so it is now at 7'-0" AFF
+  (`XFER`): 26-1/2" above the dryer (LG: 18" to a shelf or cabinet), and its grille stays under the office smoke
+  alarm, which shares the office face of that wall.
+- **D3** swings into the laundry and, open 90 deg, stands 8-5/16" in front of the washer: it is shut to load it.
+  Not changed (the swing is the owner's).
+- **Venting the room:** LG asks a closet with doors for openings of 48 sq in high and 24 sq in low. With D3 and D4
+  both shut there are none. Open for the owner: louvre or undercut a door, or open T-1 into the laundry.
+
 Sources:
 [washer](https://www.lg.com/us/support/products/documents/WM9900HSA_WM9901HBA_LG_SIGNATURE_Spec_Sheets.pdf),
 [dryer](https://www.lg.com/us/support/products/documents/DLEX9900S_DLGX9901S_DLEX9900B_DLGX9901B_LG_SIGNATURE_Spec_Sheets_Dryer.pdf),

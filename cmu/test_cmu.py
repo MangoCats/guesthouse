@@ -1105,6 +1105,24 @@ def test_laundry_dryer_duct():
     assert design.PEDESTAL['h'] + 24 <= gs.PHE_BOX[2] and gs.PHE_BOX[3] < fx['washer']['h']
 
 
+def test_laundry_sheet_a402():
+    """Dec 25 (owner): the laundry drawn to build from, every one of LG's clearances met; the
+    transfer duct over the dryer clear of LG's 18", and its grille under the office smoke alarm."""
+    import gen_laundry as gl
+    import gen_sheets as gs
+    m = Model(design)
+    f = gl.facts(m)
+    rows, nums = gl.clearance_rows(f)
+    assert all(got >= least - 1e-6 for _, least, got in nums), nums
+    assert len({r[0] for r in rows}) == len(rows)
+    assert f['washer']['x0'] - f['dryer']['x1'] >= 48                    # the aisle between them
+    assert f['dryer']['x1'] < f['swing'][0][0] - 36 - 3                  # D3's leaf clears the dryer
+    # the alarm at its lowest (top 12" under the ceiling) over a 10" grille on the same face
+    alarm_low = m.tie_top((f['xfer_x'], f['y0'] - f['off'].t)) - 12.0 - gs.ALARM_DIA
+    assert design.XFER['z'] + 5.0 <= alarm_low
+    assert [no for no, _ in gs.SHEETS].index('A-402') == [no for no, _ in gs.SHEETS].index('A-401') + 1
+
+
 def test_no_island_pendants():
     """The kitchen island pendant lights are removed."""
     assert not any(f['kind'] == 'pendant' for f in design.FIXTURES)
@@ -1312,7 +1330,7 @@ def test_ansi_c_set(tmp_path):
     """The ANSI C drawing sheets are pages of one PDF, in sheet order
     (gen_sheets.SHEETS: G-001 cover, A-101 rooms plan, A-102 course 2 +
     footing, A-103 roof plan, A-201 elevations (all four, 1:72), A-202..A-205
-    one view each (1:36), A-501, A-401, A-601, M-101, M-102, E-101), then
+    one view each (1:36), A-501, A-401, A-402, A-601, M-101, M-102, E-101), then
     supplements X-1 and X-2; every page 22 x 17, text >= 8 pt printed on
     11x17, text inside the drawing area or the title strip, sheet n OF N.
     A-201 and A-204 carry the east elevation cut at mid NT (OE, south to the
@@ -1331,7 +1349,7 @@ def test_ansi_c_set(tmp_path):
                         'S-501', 'S-502')
     assert nos[10:19] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-201', 'A-202', 'A-203', 'A-204',
                           'A-205')
-    assert nos[19:22] == ('A-301', 'A-401', 'A-501')
+    assert nos[19:23] == ('A-301', 'A-401', 'A-402', 'A-501')
     assert len(doc) == N + len(gs.SUPPLEMENTS)       # + the reference sheets
     assert tb.min_font_pt(doc) >= 8 - 1e-3
     P = {}
@@ -1733,7 +1751,8 @@ def test_a103_corners_table(tmp_path):
 def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     """ANSI C set: plan and elevation scale bars carry no ratio label in the
     drawing area (the title strip's SCALE block gives it; detail sheets
-    S-101 / A-104 / A-301 / A-501 / A-401 / A-601 / M-103 / E-102 / X-3, with several scales, caption each);
+    S-101 / A-104 / A-301 / A-501 / A-401 / A-402 / A-601 / M-103 / E-102 / X-3, with several scales, caption
+    each);
     A-103 marks C_SE, the corner table's origin."""
     import re
     import fitz
@@ -1744,7 +1763,8 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     doc = fitz.open(str(p))
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
-        if nos[i] in ('S-101', 'A-104', 'A-301', 'A-501', 'A-401', 'A-601', 'P-103', 'M-103', 'E-102', 'X-3'):
+        if nos[i] in ('S-101', 'A-104', 'A-301', 'A-501', 'A-401', 'A-402', 'A-601', 'P-103', 'M-103',
+                      'E-102', 'X-3'):
             continue
         for b in pg.get_text('blocks'):
             if b[2] <= tb.DRAW.x1 + 1:

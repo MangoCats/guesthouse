@@ -304,8 +304,16 @@ CORNER_STAKE_REF = 'ST3'
 # (LG: washer 4" at least, dryer 5"), APPL_SIDE = the least beside it (LG 1").  The laundry is 36"
 # clear N-S, between the wall faces at y 110 (office) and 146 (kitchen).  notes/interiors.md
 PEDESTAL = dict(model='WDP8B', w=29.0, d=29.5, h=13.625)
-WASHER = dict(model='WM9901HBA', w=29.0, d=31.125, h=40.75, gap=4.0)
-DRYER = dict(model='DLEX9900B', w=29.0, d=31.5, h=40.875, gap=5.0)
+# open / drawer: how far the door, and the pedestal's drawer, reach from the machine's back.
+# min: LG's clearances; top = over the washer, over = to a shelf above the dryer, cord = how far
+# from a side its receptacle may be, drain = the drain hose's top, above the washer's base
+_LG = 'https://www.lg.com/us/support/products/documents/'
+WASHER = dict(model='WM9901HBA', w=29.0, d=31.125, h=40.75, gap=4.0, open=54.3125, drawer=44.75,
+              min=dict(back=4.0, side=1.0, top=0.25, cord=60.0, drain=24.0),
+              url=_LG + 'WM9900HSA_WM9901HBA_LG_SIGNATURE_Spec_Sheets.pdf')
+DRYER = dict(model='DLEX9900B', w=29.0, d=31.5, h=40.875, gap=5.0, open=53.375, drawer=45.5625,
+             min=dict(back=5.0, side=1.0, front=1.0, over=18.0, cord=24.0),
+             url=_LG + 'DLEX9900S_DLGX9901S_DLEX9900B_DLGX9901B_LG_SIGNATURE_Spec_Sheets_Dryer.pdf')
 APPL_SIDE = 1.0
 # The dryer's rear exhaust port: its centre `north` of the dryer's centre line and `up` above the
 # bottom of the cabinet.  LG prints neither for this model: scaled from the rear view in its owner's
@@ -320,6 +328,10 @@ WASHER_S = 29.875                                                  # P-HALL-E s 
 # port's line as it can be without cutting a web.  Its centre is 3/8" below the port, so the duct
 # falls outward (owner: 1/4" at least); it crosses the bed joint at 16"
 DRYER_VENT = dict(s=131.625, z=17.0, d=4.5)
+# The passive transfer duct, office to kitchen across the laundry (M-101, T-1 / T-2): its centre
+# AFF.  Over the dryer, so clear of LG's 18" above it, and under the office smoke alarm that
+# shares the office face of P-OFF-N (A-402)
+XFER = dict(dia=6.0, z=84.0)
 
 # --------------------------------------------------------------------------
 # Openings.  offset is measured on the EXTERIOR block face:
