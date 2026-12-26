@@ -434,7 +434,7 @@ SHEETS = [                                            # (no, title) in set order
     ('A-103', 'Roof plan'),
     ('A-104', 'Door plan: opening widths and positions, barn door track'),
     ('A-201', 'Elevations: all four (key sheet)'),
-    ('A-202', 'North elevation'),
+    ('A-202', 'North elevation; kitchen window W1 and its counter'),
     ('A-203', 'South elevation'),
     ('A-204', 'East elevation'),
     ('A-205', 'West elevation'),
@@ -594,11 +594,10 @@ def write_cover(m: Model, doc, sheet_of):
 WINDOWS = {   # mark: (location, type / operation, notes)
     'W3-OW': ('Office, W wall', 'Casement', 'operable; screen'),
     'W3-K': ('Kitchen, W (sink)', 'Awning', 'operable; over the sink'),
-    'W1': ('Kitchen, N (counter)', 'OXXO slider, pass-thru',
-           'fixed / slide / slide / fixed: the two centre sashes meet and latch '
-           'at an interlock, no fixed centre mullion; the counter (top 42" AFF) runs '
-           'through over the 40" RO sill (verify an impact OXXO approval at this size); '
-           'E pane within 24" of D1: SAFETY GLAZING (R308.4.2)'),
+    'W1': ('Kitchen, N (counter)', 'Double slider, pass-thru',
+           'both sashes slide, so either side opens; white vinyl; NO INSECT SCREEN; stands on the '
+           f'granite counter (top {fmt_in(d.W1_CTR["top"])} AFF), CENTERED in the wall, not at its face: A-202; a '
+           'sash within 24" of D1: SAFETY GLAZING in both (R308.4.2)'),
     'W2-BR': ('Bedroom, E wall', 'Twin casement, EGRESS',
               'each sash >= 5.7 SF net clear, >= 20" W, >= 24" H; sill 24" AFF'),
     'W2-LV': ('Living, E wall', 'Fixed, single lite',
@@ -633,14 +632,10 @@ def window_glyph(typ, Q, line, text=None):
         line([Q(0.5, 0), Q(0.5, 1)], 'mull')
         sw([(0.5, 0), (0.0, 0.5), (0.5, 1)])
         sw([(0.5, 0), (1.0, 0.5), (0.5, 1)])
-    elif 'oxxo' in t:                              # fixed / slide / slide / fixed
-        for i in (1, 2, 3):
-            line([Q(i / 4, 0), Q(i / 4, 1)], 'meet' if i == 2 else 'mull')
-        for c, sg in ((0.375, -1), (0.625, 1)):    # each slider moves outboard
-            line([Q(c - 0.06 * sg, 0.5), Q(c + 0.06 * sg, 0.5)], 'arrow')
-        if text:
-            for c in (0.125, 0.875):
-                text(Q(c, 0.5), 'F')
+    elif 'double slider' in t:                     # both sashes slide, each toward the other
+        line([Q(0.5, 0), Q(0.5, 1)], 'meet')
+        line([Q(0.15, 0.5), Q(0.4, 0.5)], 'arrow')
+        line([Q(0.85, 0.5), Q(0.6, 0.5)], 'arrow')
     elif 'casement' in t:
         sw([(1, 0), (0, 0.5), (1, 1)])
     elif 'awning' in t:                            # hinged at the head
@@ -677,7 +672,8 @@ def schedule_rows(m: Model):
             mo, ro, unit = '24" dia.', '24" dia.', '23-1/2" dia.'
         else:
             ro = f'{fmt_fi(rw)} x {fmt_fi(rh)}'
-            unit = f'{fmt_fi(rw - 0.5)} x {fmt_fi(rh - 0.5)}'
+            uh = d.W1_WIN['h'] if k == 'W1' else rh - 0.5      # W1 stands on its counter
+            unit = f'{fmt_fi(rw - 0.5)} x {fmt_fi(uh)}'
         li = lint.get(k, 'TB' if o.high else '')
         rows.append((k, loc, typ, mo, ro, unit, f'{sill:g}" / {head:g}"', li))
     return rows
@@ -689,7 +685,7 @@ def write_schedule(m: Model, doc, sheet_of):
                                scale='As noted'),
                    notes=[
         ('PRODUCT BASIS', [
-            'Windows: Pella Impervia (fiberglass) impact / Hurricane Shield Series, '
+            'Windows (W1: A-202): Pella Impervia (fiberglass) impact / Hurricane Shield Series, '
             'or equal impact-rated units with a current Florida Product Approval '
             '(non-HVHZ) for the size, design pressure and DIRECT-TO-MASONRY '
             f'installation. At most U-{d.ENERGY["win_u"]:g}, average SHGC {d.ENERGY["win_shgc"]:g} (S-201).',
@@ -702,7 +698,7 @@ def write_schedule(m: Model, doc, sheet_of):
             'Units sized to the masonry rough opening: unit = RO - 1/2" each way '
             '(1/4" shim / sealant joint). Field-measure ROs before ordering.',
             'Flangeless (block-frame) units, set with the frame flush to the '
-            'exterior block face; anchors through the frame into grouted cells or '
+            'exterior block face (W1: mid-wall); anchors through the frame into grouted cells or '
             'the CIP pours, per the approval\'s anchor schedule (type, embedment, '
             'edge distance, spacing). Grout the jamb cells at the anchor zones.',
             'Before setting: liquid-applied flashing over the block opening '
@@ -711,6 +707,7 @@ def write_schedule(m: Model, doc, sheet_of):
             'held 1/2" off the frame, backer rod + sealant bonded to the base coat, not the finish. '
             'Diagonal mesh at the corners; sills slope out with a drip. No anchor passes through the foam.',
             'No wood bucks (IFP S500 detail 6 superseded).'])])
+    assert not sh['overflow'], sh['overflow']
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     cols = ('MARK', 'LOCATION', 'TYPE / OPERATION', 'MO W x H', 'RO W x H',
             'UNIT', 'SILL / HEAD', 'LINTEL')

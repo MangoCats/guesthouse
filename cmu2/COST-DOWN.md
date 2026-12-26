@@ -27,6 +27,7 @@ under the same number.
 | CMU2-10 | The three high windows (HW1 to HW3) are cranked by hand with a long pole. No motors, keypad, rain sensor or power supply | Put off | A-601, E-101, E-102 | A box by the entry switches, a box under each sill, and 18/4 cable between them and on to the kitchen W cove; an operator that can take a motor | Fit the maker's motors, a 24 V supply in the kitchen cove (it needs an unswitched 120 V outlet there), a wall control in the box and a rain sensor |
 | CMU2-11 | Legrand Wiremold 700 raceway and boxes, white, for the surface boxes of CMU2-9, instead of utility boxes and conduit. The range keeps a steel box and conduit, painted to match: its wire is too big for the raceway. The high windows' cable (CMU2-10) runs in the same kind of raceway | Upgrade | E-101, E-102 | | Does not apply |
 | CMU2-12 | Limewash, James Alexander "Montagna Rossa", brushed straight on the bare inside block, instead of a 1/4" cement skim coat and paint. The block is laid to be seen; the barrier under the EIFS becomes the wall's air seal | Swap | A-101, A-301, G-001, A-104 | | A skim coat can still go on later, over a bonding agent |
+| CMU2-13 | Kitchen window W1: a two-panel impact slider, white vinyl (Wincore 8800 Double Slider or equal), centered in the wall, no insect screen, instead of a custom four-panel one. Its counter: granite on three hidden flat stainless bars instead of 2" mahogany | Swap | A-202, A-601, S-501 | | Does not apply |
 
 **Before the plumber's rough-in:** the data sheet of the heater you have (gallons, watts, diameter, height,
 where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 59", 4,500 W.
@@ -36,6 +37,10 @@ house's wind pressures, both meshes, and a barrier rated for air as well as wate
 
 **Before the block is ordered and laid:** the mason knows it stays in view inside (clean units, tooled joints), and you have OK'd
 the limewash color on a few loose blocks of the same kind (CMU2-12, A-101).
+
+**Before W1 and its counter are ordered:** the window's Florida approval under the 2026 code at the pressure the engineer sets; the
+engineer's OK on the bars, their bolts and the sill anchors through the granite; whether the inspector wants an insect screen. The granite
+goes in before the window (CMU2-13, A-202).
 
 **Before the water heater is set:** 3 x 4 ft limewash samples on the alcove's block walls, OK'd by you: number of coats, brushwork,
 sealer (CMU2-12, A-101).

@@ -72,7 +72,7 @@ def boxes(m: Model):
     for spec, tag, kind in gs.MEP_RECEPT:
         if spec[0] not in ('run', 'ext') or spec[1:3] in gs.SURFACE_RECEPT:
             continue
-        z = 48 if (spec[1], tag) == ('N', 'K-A') else zs[tag]      # over the 42" W1 counter
+        z = 48 if (spec[1], tag) == ('N', 'K-A') else zs[tag]      # over the W1 counter
         out.append(dict(run=spec[1], s=float(spec[2]), z=z, w=4.0 if kind == '2g' else 3.0,
                         h=4.0, side='out' if spec[0] == 'ext' else 'in', tag=tag))
     out.append(dict(run='N', s=gs.PIER_SWITCH_X - d.N_X0, z=48, w=6.5, h=4.0, side='in', tag='switches'))
@@ -1109,7 +1109,8 @@ def det_pier(m):
     det.rect(X(128), 0, X(146), t, fill=C_CONC, sw=1.2)
     det.rect(X(128), t, X(146), t + d.INSUL_T, fill='#f6cdd6', sw=0.5)
     det.rect(X(128), t + d.INSUL_T, X(146), t + env, fill='#777', sw=0.5)
-    det.rect(X(128) - 1.6, 2.6, X(128) - 0.1, 5.6, fill='#fff', sw=0.8)      # frames of W1 and D1
+    w0, w1 = (t - d.W1_WIN['n'] - q for q in (d.W1_WIN['frame_d'], 0.0))     # W1 centred in the wall
+    det.rect(X(128) - 1.6, w0, X(128) - 0.1, w1, fill='#fff', sw=0.8)        # frames of W1 and D1
     det.rect(X(146) + 0.1, 1.6, X(146) + 1.6, 6.2, fill='#fff', sw=0.8)
     det.text((X(128) - 2.2, 3.7), 'W1', 8, anchor='end', weight='bold')
     det.text((X(146) + 2.2, 3.7), 'D1', 8, weight='bold')

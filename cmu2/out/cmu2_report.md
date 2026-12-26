@@ -48,7 +48,7 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 |---|---|---|---|---|---|---|---|---|---|
 | W3-OW | W | W3 office W | 32 3/8" | 32 3/8" | 3'-3 13/16" - 6'-0 3/16" | 24 | 80.0 | RO 3'-0" -> 2'-8"; 3'-2" -> 3'-4" from S block face |  |
 | W3-K | W | W3 kitchen | 40 3/8" | 40 3/8" | 18'-7 13/16" - 22'-0 3/16" | 48 | 80.0 | RO 3'-0" -> 3'-4"; 16" N (Dec 24), over the sink: 12'-8" above office window |  |
-| W1 | N | W1 | 64" | 64" | 0'-8" - 6'-0" | 40 | 80.0 | RO sill 40" AFF; add counter; 8" west (16" pier to D1); 6'-0" -> 5'-4": 8" more wall on the west side | 24" deep counter, top @ 42" AFF, 2" inside interior face |
+| W1 | N | W1 | 64" | 64" | 0'-8" - 6'-0" | 40 | 80.0 | RO sill 40" AFF; add counter; 8" west (16" pier to D1); 6'-0" -> 5'-4": 8" more wall on the west side | 24" deep granite counter on stainless bars, top @ 41-3/4" AFF, 2" inside interior face; window stands on it, centred in the wall (A-202) |
 | D1 | N | D1 entry | 48" | 44 1/2" (cast jambs 2" + 1.5") | 7'-4" - 11'-4" | 0 | 82.5 | 3'-6" RO -> 4'-0" masonry / 3'-8 1/2" RO, cast jambs; 18" poured pier W1 / D1 (same ROs) | 4'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east (hinge side, hinges on the pour face) -> 44.5" RO for a 42" door; the 16" block pier to W1 and the 2" west pour are one 18" poured pier (W1 RO to D1 RO); insulation and EIFS run across the pours |
 | RW1 | B | 24" round fixed | 24" | 24" | 2'-8" - 4'-8" | 120.0 | 144.0 | new | on the block module nearest the middle of B; high: top ~12-16" below interior ceiling; block wall now: opening + support detailed at its elevation |
 | W2-BR | E | W2 bedroom | 72 3/8" | 72 3/8" | 15'-3 13/16" - 21'-4 3/16" | 24 | 80.0 | 6'-9" -> 6'-8" from S block face |  |

@@ -26,7 +26,7 @@ The notes are split by topic. Read this index first, then the one topic file a q
 | [notes/plumbing.md](notes/plumbing.md) | Water service, supply and recirculation routing, kitchen sink, drain/waste/vent, kitchen drain outside the slab, condensate, curbless shower, step-down, sloped liner. |
 | [notes/mechanical.md](notes/mechanical.md) | ERV location, hanging and ducts, range hood, mini-split systems, line sets, ODU and head sizes, supply routing, coves, water heater (electric now, heat pump later), its ducts and sound seal. |
 | [notes/electrical.md](notes/electrical.md) | Service and disconnect, receptacles and circuits, switches, lighting strips, smoke/CO alarms, data line and P-HB-E, solar battery location. |
-| [notes/interiors.md](notes/interiors.md) | Master bath toilet, king bed, W1 mahogany counter, half bath door, interior wall moves. |
+| [notes/interiors.md](notes/interiors.md) | Master bath toilet, king bed, W1 granite counter, half bath door, interior wall moves. |
 | [notes/trees.md](notes/trees.md) | Trees near the ADU: species, trunk size (dbh) and field tape distances to the property lines and the stakes. |
 
 The change log (what was asked and what changed, by round) is in [CHANGELOG.md](CHANGELOG.md).
@@ -205,7 +205,8 @@ not fastened down.
 
 A second Regency table (Dec 25), 600TSSB2460S, 60" x 24", stands under W1, centred on the
 window, its back on the N wall (`SST60`). It fits under the W1 counter only with its feet
-turned in: the counter's underside is about 40-1/4" up (42" top, 8/4 board); the
+turned in: the counter's underside is 40-1/2" up (granite on
+stainless bars, CMU2-13, A-202); the
 backsplash top is 38", plus 1-5/16" to 2-3/4" for the feet.
 
 The drain pan drains outdoors through the W wall; the condensate line beside it is capped until
@@ -289,8 +290,8 @@ Updated 2026-12-25. Grouped by trade; each item names the sheet that carries it.
 - **Every bar, size and anchor on the S sheets is a guess** until the EOR confirms it.
   S-001 lists the open questions, S-102, S-301 and S-302 the keep-out zones.
 - Control joints in the block walls and in the slab: on no sheet yet.
-- Vult, exposure, debris region; window and door DPs (A-601). W1 OXXO impact
-  approval at its size; W2-LV fixed-lite approval at the DP.
+- Vult, exposure, debris region; window and door DPs (A-601). W1's approval under
+  the 2026 code; W2-LV fixed-lite approval at the DP.
 - Rafter roof (S-201, S-502): the EOR sizes the ties at both ends of every rafter, the plywood
   nailing, the lookouts and the rafters under wind load.
 - **Energy route for the R-20 roof** (S-201, CMU2-7): a rater confirms R402.1 Exception 3 and the 10

@@ -1,6 +1,6 @@
 # Interiors: finishes, rooms, bath clearances
 
-Master bath toilet, king bed, W1 mahogany counter, half bath door, interior wall moves.
+Master bath toilet, king bed, W1 granite counter, half bath door, interior wall moves.
 
 Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
 
@@ -8,7 +8,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - Toilets (both bathrooms)
 - Master bath toilet clearance
 - King bed: what said 13 3/4" each side?
-- W1 counter of solid 8/4 mahogany with marine varnish
+- W1 counter: granite on flat stainless bars (CMU2-13)
 - Half bath door: position (round 3)
 - Half bath door: hinge side
 - Wall moves
@@ -158,27 +158,19 @@ route. The east side is about 25". The 36" bedroom door does line up with a
 
 ---
 
-## W1 counter of solid 8/4 mahogany with marine varnish
-*From: Answers to the 2026-12-19 questions*
-Workable, with care:
+## W1 counter: granite on flat stainless bars (CMU2-13)
+*2026-12-26, owner. Replaces a 2" mahogany slab, which needed varnish outside every 12 to 24 months.*
 
-- **Movement:** a 24"+ wide slab of 8/4 mahogany moves about 1/8"–1/4" across
-  the grain between Florida's wet and dry seasons. Fix it at one line (the
-  window sill / wall line) with slotted fasteners elsewhere. Never trap it
-  in the masonry RO.
-- **Through-wall:** a single slab spanning inside to outside sees two climates.
-  Cupping and checks start at the wall line. Two pieces, one inside and one
-  outside, butted at the window frame with a sealant joint and the outer
-  piece sloped about 1/4" per foot, are more durable and easier to replace.
-- **Finish:** marine spar varnish (or an epoxy sealer with a UV-stable
-  varnish) on all six faces, end grain flooded. The exterior part, even
-  under partial cover facing north, needs a light sand and recoat every
-  12–24 months. The interior part lasts many years.
-- **Water:** cut a drip kerf under the exterior edge. Seal the sill
-  interface with flashing under the counter and the window sill pan.
-- **Species:** genuine (Honduran) mahogany is scarce and CITES-listed. Sapele
-  or khaya are the usual substitutes, similar but with more interlocked
-  grain.
+- **Slab:** dark granite, 3 cm (1-1/4"), one piece 63-1/2" x 23-5/8", one level inside and out, about 170 lb. Top 41-3/4" AFF. It
+  reaches 12" past the EIFS and 2" inside the block. Falls 1/8" per ft outward; drip groove under the outer edge.
+- **Not quartz:** the resin in engineered stone yellows in the sun. Reseal the granite every 1 to 3 years.
+- **Bars:** three flat 304 stainless bars, 1/2" x 4" x 19", lying on the grouted sill course under the granite, 24" apart, two
+  flat-head bolts each. They reach 10" past the EIFS, 2" short of the edge, so nothing shows below.
+- **Why 1/2":** 250 lb on the outer edge, all on one bar, bends it 3,200 in-lb. A 1/2" x 4" bar takes about 4,500; a 3/8" x 3"
+  one only 1,900. The EOR confirms the bars and bolts (`W1_CTR`).
+- **EIFS:** the bars cross over the foam and must not rest on it. Backer rod and sealant close that joint.
+- **Order of work:** bars, granite, window, EIFS returns. So the granite is ordered early, and stays covered until the end.
+- The table under it (`SST60`) fits: the granite's underside is 40-1/2" up.
 
 ## Half bath door: position (round 3)
 *From: Answers to the 2026-12-19 questions (round 3)*

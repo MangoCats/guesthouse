@@ -12,7 +12,6 @@ gen_blend.py again, and the model follows.  The few heights the 2D set does
 not record are the ASSUMED table below.
 """
 import math
-import re
 
 import design
 import gen_cmu2
@@ -766,20 +765,22 @@ def partitions(sc, open_deg):
 
 
 def openings(sc):
-    """Windows (frame flush with the exterior block face, mullions as the
+    """Windows (frame flush with the exterior block face, W1 centred in the wall; mullions as the
     schedule's operation) and the two outside doors, closed."""
     m, A = sc.m, ASSUMED
     fd, fw = A['window_frame_d'], A['window_frame_w']
-    counters = []
-    for it in m.items:
-        z = re.search(r'top @ (\d+)" AFF', next((o.note for o in m.openings if o.run == it.run
-                                                 and o.label and it.label.startswith(o.id)), ''))
-        if z:
-            counters.append((it, m.item_span(it), float(z.group(1))))
-    for it, (s0, s1), z in counters:
-        g = m.geo[it.run]
-        sc.add(it.label.split(' @')[0], X, 'mahogany', box(Band(g['p0'], g['u'], 0, 1), s0, s1,
-                                                           it.n0, it.n1, z - 2.0, z))
+    c = design.W1_CTR                             # granite on flat stainless bars (A-202)
+    it = next(q for q in m.items if q.label.startswith('W1 counter'))
+    s0, s1 = m.item_span(it)
+    counters = [(it, (s0, s1), c['top'])]
+    g = m.geo[it.run]
+    b = Band(g['p0'], g['u'], 0, 1)
+    sc.add('W1 counter slab', X, 'granite', box(b, s0 + c['joint'], s1 - c['joint'], it.n0, it.n1,
+                                                      c['top'] - c['stone'], c['top']))
+    me = Mesh()
+    for s in c['bar_s']:
+        me.join(box(b, s0 + s - c['bar_w'] / 2, s0 + s + c['bar_w'] / 2, *c['bar_n'], c['sill'], c['sill'] + c['bar_t']))
+    sc.add('W1 counter bars', X, 'steel', me)
     for o in m.openings:
         if o.kind == 'penetration':
             continue
@@ -805,12 +806,13 @@ def openings(sc):
             edge = [s0, *sorted(bars), s1]
             lites = [(a + (fw if i == 0 else fw / 2), b - (fw if i == len(edge) - 2 else fw / 2),
                       z0 + fw, z1 - fw) for i, (a, b) in enumerate(zip(edge, edge[1:]))]
-            sc.add(f'Window {o.id} frame', O, 'frame', extrude(
-                Band(g['p0'], g['u'], s0, s1), 0.0, fd, lambda s: [(z0, z1)], holes=lites),
+            nw = design.W1_WIN['n'] if o.id == 'W1' else 0.0       # W1 is centred in the wall
+            sc.add(f'Window {o.id} frame', O, 'white' if o.id == 'W1' else 'frame', extrude(
+                Band(g['p0'], g['u'], s0, s1), nw, nw + fd, lambda s: [(z0, z1)], holes=lites),
                 type=typ, width_in=s1 - s0, height_in=z1 - z0)
             me = Mesh()
             for a, b, c, e in lites:
-                me.join(box(base, a, b, 1.2, 2.0, c, e))
+                me.join(box(base, a, b, nw + 1.2, nw + 2.0, c, e))
             sc.add(f'Window {o.id} glass', O, 'glass', me)
             continue
         out = o.swing == 'out'

@@ -371,6 +371,20 @@ LH_D4_Z = 87.0
 # sill / head are rough-opening heights above finished floor (head 80" is
 # assumed where the PDF does not say otherwise).
 # --------------------------------------------------------------------------
+# W1's counter and window (owner, 2026-12-26, CMU2-13; it was 2" mahogany and an OXXO unit).
+# n is measured in from the outside block face, s from the W jamb.  Granite in one piece on flat
+# stainless bars that lie on the grouted sill course: the block carries it, no brackets show.
+# 1/2" x 4" bars: 250 lb on the outer edge over ONE bar is 3,200 in-lb; that bar takes 4,500
+# (b t^2 / 6 at 0.9 x 30 ksi), a 3/8" x 3" one 1,900.  EOR to confirm bars and bolts
+W1_CTR = dict(sill=40.0, bar_t=0.5, bar_w=4.0, bar_n=(-12.0, 7.0), bar_s=(8.0, 32.0, 56.0),
+              bolts_n=(2.5, 5.5), stone=1.25, n=(-14.0, WALL_T + 2), joint=0.25, fall=0.125)
+W1_CTR['top'] = W1_CTR['sill'] + W1_CTR['bar_t'] + W1_CTR['stone']        # 41-3/4" AFF, at the window
+W1_WIN = dict(name='Wincore 8800 Double Slider (XX), impact', approval='FL16092.4', frame_d=3.25,
+              max=(74.0, 63.0), u=0.29, shgc=0.25)
+# centred in the finished wall: EIFS face to the inside face of the block
+W1_WIN['n'] = (WALL_T - INSUL_T - EIFS_T - W1_WIN['frame_d']) / 2          # outside of the frame
+W1_WIN['h'] = 80.0 - W1_CTR['top'] - 0.5                                  # stands on the counter
+
 OPENINGS = [
     Opening('W3-OW', 'W', 'start', fi(3, 4), fi(2, 8), sill=24, head=80,
             label='W3 office W',
@@ -380,7 +394,8 @@ OPENINGS = [
             change='RO 3\'-0" -> 3\'-4"; 16" N (Dec 24), over the sink: '
                    '12\'-8" above office window'),
     Opening('W1', 'N', 'start', 64 - N_X0, fi(5, 4), sill=40, head=80, label='W1',
-            note='24" deep counter, top @ 42" AFF, 2" inside interior face',
+            note='24" deep granite counter on stainless bars, top @ 41-3/4" AFF, 2" inside interior face; '
+                 'window stands on it, centred in the wall (A-202)',
             change='RO sill 40" AFF; add counter; 8" west (16" pier to D1); '
                    '6\'-0" -> 5\'-4": 8" more wall on the west side'),
     Opening('D1', 'N', 'start', 144 - N_X0, fi(4, 0), kind='door', sill=0, head=80,
@@ -471,8 +486,8 @@ WALL_ITEMS = [
                   'box\'s E part (the closet depth dimension crosses its W part); Panasonic '
                   'FV-11ES1, 28-5/8 x 20-1/2 x 10 (basis of design), named in the M-101 notes',
              change='new; real size, 25" SW (Dec 25)'),
-    WallItem('CTR', 'N', 'start', 64 - N_X0, fi(5, 4), -14, WALL_T + 2,
-             label='W1 counter 24" deep @ 42"', lbl_at=(0, -3),   # outdoors: the 60 x 24 table is inside
+    WallItem('CTR', 'N', 'start', 64 - N_X0, fi(5, 4), *W1_CTR['n'],
+             label='W1 counter (A-202)', lbl_at=(0, -3),   # outdoors: the 60 x 24 table is inside
              change='new; follows W1'),
     WallItem('SHWR', 'NE', 'end', 3 + 16, 18, -8, -2, label='ext. shower',   # 16" S (Dec 24)
              lbl_at=(-8, -22)),                  # out in the notch, S of the NE dim
@@ -816,7 +831,8 @@ SST = dict(kind='worktable', w=24.0, d=24.0, h=34.0, splash=(4.0, 1.0), leg=1.62
                'commercial-work-table-with-4-backsplash-and-undershelf/600TSSB2424S.html')
 KIT_SST_S = (KIT_RANGE_S + RANGE['w'] / 2 + next(p for p in PARTITIONS if p.id == 'P-WH').pts[0][1] - T6 / 2) / 2
 # Second work table (Dec 25, owner): Regency 600TSSB2460S, same series, 60 x 24, its back
-# on the N wall, centred under W1 (x 66 to 126; 34-1/8" E of the corner table).  Backsplash top 38" + feet (1-5/16" to 2-3/4") under the W1 counter (42" top).
+# on the N wall, centred under W1 (x 66 to 126; 34-1/8" E of the corner table).  Backsplash top 38" + feet (1-5/16" to 2-3/4") under the W1 counter
+# (its underside 40-1/2" up).
 # Leg positions as the 24 x 24's sheet
 SST60 = dict(SST, w=60.0, name='Regency 600TSSB2460S, 60" x 24" work table',
              url='https://www.webstaurantstore.com/regency-spec-line-24-x-60-14-gauge-stainless-steel-'

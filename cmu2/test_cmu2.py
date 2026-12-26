@@ -1469,7 +1469,7 @@ def test_ansi_c_set(tmp_path):
     assert "11.5'" in site and "25.5'" in site and 'RA-26-01' in site
     # Dec 19 (2): window types, polished shower, three ODUs, kitchen circuits,
     # lighting, cover key plan at a true scale with a 10' bar
-    assert 'OXXO' in sched and sched.count('Awning, hand crank') == 3
+    assert 'Double slider' in sched and 'OXXO' not in sched and sched.count('Awning, hand crank') == 3
     assert 'Fixed, single lite' in sched
     assert 'polished' in T('A-501').lower() and 'primer' in T('A-501')
     assert all(f'ODU-{i}' in T('M-102') for i in (1, 2, 3))
@@ -1803,7 +1803,7 @@ def test_a103_corners_table(tmp_path):
 def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     """ANSI C set: plan and elevation scale bars carry no ratio label in the
     drawing area (the title strip's SCALE block gives it; detail sheets
-    S-101 / A-104 / A-301 / A-501 / A-401 / A-402 / A-601 / M-103 / E-102 / X-3, with several scales, caption
+    S-101 / A-104 / A-202 / A-301 / A-501 / A-401 / A-402 / A-601 / M-103 / E-102 / X-3, with several scales, caption
     each);
     A-103 marks C_SE, the corner table's origin."""
     import re
@@ -1815,7 +1815,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     doc = fitz.open(str(p))
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
-        if nos[i] in ('S-101', 'A-104', 'A-301', 'A-501', 'A-401', 'A-402', 'A-601', 'P-103', 'M-103',
+        if nos[i] in ('S-101', 'A-104', 'A-202', 'A-301', 'A-501', 'A-401', 'A-402', 'A-601', 'P-103', 'M-103',
                       'E-102', 'X-3'):
             continue
         for b in pg.get_text('blocks'):
@@ -3857,6 +3857,40 @@ def test_cmu2_12_limewash_on_bare_block():
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-12 '))
     assert '| Swap |' in row and 'A-101' in row and 'Montagna Rossa' in row and ', CMU2-12)' in log
+
+
+def test_cmu2_13_w1_double_slider_on_granite():
+    """CMU2-13: W1 is an impact double slider centred in the finished wall, standing on a granite counter
+    that lies on flat stainless bars; no insect screen, and a removable one if the inspector asks."""
+    import blend_model as bm
+    import gen_sheets as gs
+    d, m = design, Model(design)
+    c, w = d.W1_CTR, d.W1_WIN
+    env = d.INSUL_T + d.EIFS_T
+    assert w['n'] + env == pytest.approx(d.WALL_T - w['n'] - w['frame_d']) == pytest.approx(3.1875)
+    assert c['top'] == 41.75 and w['h'] == pytest.approx(37.75)
+    o = next(q for q in d.OPENINGS if q.id == 'W1')
+    assert o.sill == c['sill'] and o.width <= w['max'][0] and w['h'] <= w['max'][1]
+    # 12" of counter past the EIFS on 10" of bar; one bar carries 250 lb on the edge; bolts in the block
+    assert -env - c['n'][0] == 12 and -env - c['bar_n'][0] == 10 and c['n'][1] == d.WALL_T + 2
+    assert 250 * (0.0 - c['n'][0]) <= 0.9 * 30000 * c['bar_w'] * c['bar_t'] ** 2 / 6
+    assert all(1.25 < n < d.WALL_T - 1.25 for n in c['bolts_n']) and c['bar_n'][1] < d.WALL_T
+    assert [s - r for r, s in zip((0, *c['bar_s']), (*c['bar_s'], o.width))] == [8, 24, 24, 8]
+    # the table under it, its feet turned in, still fits
+    assert d.SST60['h'] + d.SST60['splash'][0] + 1.3125 < c['top'] - c['stone']
+    row = next(r for r in gs.schedule_rows(m) if r[0] == 'W1')
+    assert row[5] == '5\'-3 1/2" x 3\'-1 3/4"'
+    sc = bm.build()
+    assert sc.named('W1 counter bars') and sc.named('W1 counter slab')
+    a202, a601 = _set_text('A-202'), _set_text('A-601')
+    for t in ('Wincore 8800 Double Slider (XX)', 'INSECT SCREEN: NONE', 'lifts out by hand, without tools', 'dark granite',
+              '1/2" x 4" x 19"', 'frame CENTERED, 3 3/16" each side', 'BARS UNDER THE COUNTER', 'must not bear on it'):
+        assert t in a202, t
+    for t in ('NO INSECT SCREEN', 'CENTERED in the wall', 'W1: mid-wall', 'No wood bucks'):
+        assert t in a601, t
+    led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
+    line = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-13 '))
+    assert '| Swap |' in line and 'A-202' in line and 'granite' in line and ', CMU2-13)' in log
 
 
 def test_struct_fixes_dec25():

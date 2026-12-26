@@ -10,7 +10,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - S500 detail 6 (wood bucks) vs direct-to-masonry: costs and merits
 - High N wall: steel-stud, cement-board "pony wall" for HW1–HW3?
 - W2-LV as one fixed impact lite (6'-0" x 4'-8" RO): feasible?
-- W1 as fixed / slide / slide / fixed (OXXO), meeting in the middle with no bar?
+- W1: impact double slider, centred in the wall (CMU2-13)
 - HW1–HW3 as awnings: hand cranks now, motors later (CMU2-10)
 - Elevation window types (A-201 to A-205, then A-200 to A-204)
 - X-3: south elevation of the notch, future screen wall (reference)
@@ -56,7 +56,7 @@ pavers at the entry and the notch against the maker's minimum (code-permit.md).
 ## Direct-mounted windows with exterior foam and EIFS: any issues?
 *From: Answers to the 2026-12-19 questions*
 Yes, but manageable. The set assumes flangeless impact units (Pella Impervia
-or equal) set with the frame flush to the **exterior block face**. The
+or equal) set with the frame flush to the **exterior block face** (W1 is centred in the wall: CMU2-13). The
 1-1/2" foam and 1/2" of EIFS coats then form a 2" deep reveal around each unit.
 Points to detail:
 
@@ -142,33 +142,23 @@ meeting rail weakens them.
   mulled casement / fixed / casement unit. Replacement after damage means
   one large lite.
 
-## W1 as fixed / slide / slide / fixed (OXXO), meeting in the middle with no bar?
-*From: Answers to the 2026-12-19 follow-up questions*
-Possible, with caveats:
+## W1: impact double slider, centred in the wall (CMU2-13)
+*2026-12-26, owner. Replaces the four-panel OXXO slider, whose impact approval at this size was never found.*
 
-- **"No central bar":** OXXO has no fixed centre mullion. The two sliding
-  sashes meet and latch at an **interlock**. When closed, their two meeting
-  stiles still read as one vertical member, about 2"–3" wide in impact
-  frames. When open, the centre is fully clear.
-- **Clear opening:** the two centre sashes slide behind the fixed ones, so
-  about half the width opens. At 64" overall each panel is about 16" wide,
-  giving about 28"–30" clear, minus frames.
-- **Availability:** impact-rated OXXO is common in sliding glass *doors*. In
-  impact *windows*, most lines offer XO / OX / XOX only. Check whether
-  Impervia, or an equal (PGT, CGI, ES), has an OXXO window approval at 64" x
-  40" at the needed DP. Small, narrow panels may be below a line's minimum
-  size.
-- **Alternatives:**
-  - XOX (two end sashes slide toward the middle; the centre is fixed);
-  - a single XO with a 32" opening;
-  - an impact-rated folding window system that opens fully (check
-    availability and approvals).
-
-  For a pass-through counter, XO or XOX is the most available impact option.
-- **Counter:** the sill track sits on the counter, which runs through. Keep
-  the sill pan and weeps clear of the mahogany.
-
-A-601 now lists W1 as OXXO, with this check noted.
+- **Unit:** Wincore 8800 Double Slider (XX), impact, white vinyl, or equal (Viwinco OceanView 2-Lite is the second price).
+  Both sashes slide, so either side opens, about 26" to 27" clear. One meeting stile stays in the middle.
+- **Size:** 5'-3 1/2" x 3'-1 3/4" (`W1_WIN`). It stands on the counter, so it is shorter than the 40" opening. The approval goes to
+  74" x 63". Measure over the finished counter before ordering.
+- **Approval:** FL16092.4 was for the 2023 code. Ask for the one current under the 2026 code, with the design pressure
+  the EOR sets, installed straight to masonry.
+- **Glass:** double low-E with argon, U-0.29 and SHGC 0.25 at most: better than the U-0.65 the energy route assumes. Both sashes
+  are safety glazing, because one is within 24" of D1 (R308.4.2).
+- **Place in the wall:** centred between the EIFS face and the inside block face, 3-3/16" of reveal each side. The other windows
+  stay flush with the outside block face. The EIFS coats and mesh turn in over the flashed jambs and lintel to the
+  frame. Jamb and head anchors land in the grout at the middle of the block. A deeper outside reveal also keeps more rain off.
+- **Insect screen:** none (owner). No rule that requires one was confirmed for this house; the City's property maintenance
+  code is the place to check. If the inspector asks: one full screen that lifts out by hand and leaves nothing behind.
+- Section, bar plan and rules: A-202. The counter: [interiors](interiors.md).
 
 ## HW1–HW3 as awnings: hand cranks now, motors later (CMU2-10)
 *From: Answers to the 2026-12-19 follow-up questions*
@@ -195,7 +185,7 @@ Done on A-601 (HW4, on the W wall, was dropped 2026-12-24). Things this changes:
 *From: Answers to the 2026-12-19 questions (round 3)*
 Fixed. The elevations now draw each window as A-601 does: twin casement
 W2-BR with both sashes hinged outboard, fixed single-lite W2-LV, W1 as
-fixed / slide / slide / fixed with arrows, awning marks on HW1–HW3 and W3-K,
+a slider with arrows (a double slider since CMU2-13), awning marks on HW1–HW3 and W3-K,
 casements at W3-OW and W3-MB. The legend explains the marks.
 
 ## X-3: south elevation of the notch, future screen wall (reference)

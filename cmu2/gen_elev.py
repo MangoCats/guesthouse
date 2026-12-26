@@ -511,6 +511,11 @@ def draw_facet(sh: Sheet, v: View, f):
         if o.kind == 'window':                 # operation marks as A-601
             import gen_sheets
             typ = gen_sheets.WINDOWS.get(o.id, ('', 'fixed', ''))[1]
+            if o.id == 'W1':                       # stands on its counter, seen edge on
+                ct = design.W1_CTR
+                sill = ct['top']
+                sh.poly([P(r0, sill - ct['stone']), P(r1, sill - ct['stone']), P(r1, sill), P(r0, sill)],
+                        fill='#666', stroke=col, sw=0.5)
             flip = P(r0, 0)[0] > P(r1, 0)[0]       # run s grows to the viewer's left
             Q = lambda fx, fz: P(r1 - fx * (r1 - r0) if flip else r0 + fx * (r1 - r0),
                                  sill + fz * (head - sill))
@@ -934,6 +939,144 @@ def write_letters(m: Model):
     return out
 
 
+def w1_section_det(m):
+    """Det, 1:6: W1 and its counter cut N-S, looking east (outside at the left): the sill
+    and the head, the glass between broken out.  x = n, inches in from the outside block face."""
+    from gen_sheets import Det
+    from gen_cmu2 import C_EIFS, C_INSUL
+    c, w, t = design.W1_CTR, design.W1_WIN, design.WALL_T
+    env, fo, ei = design.INSUL_T + design.EIFS_T, design.INSUL_T, design.EIFS_T
+    det = Det(6)
+    det.tick = 0.35
+    Z0, Z1, Z2, Z3 = 33.0, 48.0, 74.5, 87.6         # shown: Z0..Z1 and Z2..Z3
+    lo = lambda z: z - Z0
+    hi = lambda z: z - Z2 + (Z1 - Z0) + 1.5
+    CONC, STEEL, STONE, SEAL = '#d6d6d6', '#5a6b7a', '#77726e', '#1f5fbf'
+    n0, n1 = w['n'], w['n'] + w['frame_d']
+    # sill course, grouted, with its bar; EIFS below the counter
+    det.rect(0, lo(Z0), t, lo(c['sill']), fill=CONC, sw=1.0)
+    det.out.append(f'<circle cx="{t / 2 * det.Q:.1f}" cy="{-lo(36) * det.Q:.1f}" r="{0.31 * det.Q:.1f}" fill="#c0392b"/>')
+    det.rect(-ei - fo, lo(Z0), -fo, lo(c['sill']), fill=C_EIFS, sw=0.5)
+    det.rect(-fo, lo(Z0), 0, lo(c['sill'] - 0.2), fill=C_INSUL, sw=0.5)
+    det.rect(-fo, lo(c['sill'] - 0.2), 0, lo(c['sill']), fill=C_EIFS, stroke='none')
+    # bar, grout beside it, granite (it falls outward, too little to draw)
+    zb, zt = c['sill'] + c['bar_t'], c['top']
+    det.rect(0, lo(c['sill']), t, lo(zb), fill='#ececec', sw=0.5)
+    det.rect(c['bar_n'][0], lo(c['sill']), c['bar_n'][1], lo(zb), fill=STEEL, sw=0.8)
+    a, b = c['n']
+    det.poly([(a, lo(zb)), (a + 0.6, lo(zb)), (a + 0.6, lo(zb) + 0.2), (a + 0.85, lo(zb) + 0.2), (a + 0.85, lo(zb)),
+              (b, lo(zb)), (b, lo(zt)), (a, lo(zt))], fill=STONE, sw=1.0)
+    for n in c['bolts_n']:
+        det.line([(n, lo(zb)), (n, lo(c['sill'] - 3.0))], stroke='#111', sw=2.2)
+        det.line([(n - 0.4, lo(zb) - 0.03), (n + 0.4, lo(zb) - 0.03)], stroke='#111', sw=2.2)
+    # window: frame, tracks, the two sashes one behind the other
+    f0, f1 = zt + 0.25, zt + 0.25 + w['h']
+    assert abs(f1 - 79.75) < 1e-6, f1
+    det.rect(n0, lo(zt), n1, lo(f0), fill=SEAL, stroke='none')
+    det.rect(n0, lo(f0), n1, lo(f0 + 1.4), fill='#fff', sw=1.0)
+    det.rect(n0, hi(f1 - 1.4), n1, hi(f1), fill='#fff', sw=1.0)
+    for x in (n0 + 0.35, n1 - 1.55):
+        det.rect(x, lo(f0 + 0.7), x + 1.2, lo(f0 + 3.0), fill='#fff', sw=0.7)
+        det.rect(x, hi(f1 - 3.0), x + 1.2, hi(f1 - 0.7), fill='#fff', sw=0.7)
+        for z0, z1 in ((lo(f0 + 3.0), lo(Z1)), (hi(Z2), hi(f1 - 3.0))):
+            det.rect(x + 0.3, z0, x + 0.9, z1, fill='#dcebf9', stroke='#4a6f94', sw=0.6)
+    am = (n0 + n1) / 2
+    det.line([(am, lo(f0 + 0.6)), (am, lo(c['sill'] - 1.5))], stroke='#111', sw=1.4, extra='stroke-dasharray="5 3"')
+    # head: flush lintel, EIFS turned in under it to the frame
+    det.rect(0, hi(80), t, hi(Z3), fill=CONC, sw=1.0)
+    det.rect(-ei - fo, hi(79.8), -fo, hi(Z3), fill=C_EIFS, sw=0.5)
+    det.rect(-fo, hi(80), 0, hi(Z3), fill=C_INSUL, sw=0.5)
+    det.rect(-fo, hi(79.8), n0, hi(80), fill=C_EIFS, stroke='none')
+    for x in (n0, n1 - 0.3):
+        det.rect(x, hi(f1), x + 0.3, hi(80), fill=SEAL, stroke='none')
+    for z in (lo(Z1), hi(Z2)):                       # break
+        det.line([(n0 - 1.0, z), (am - 0.4, z), (am - 0.15, z + 0.5), (am + 0.15, z - 0.5), (am + 0.4, z),
+                  (n1 + 1.0, z)], stroke='#555', sw=0.7)
+    # dimensions
+    det.dim((a, lo(zt)), (-env, lo(zt)), (0, 3.0), fmt_in(-env - a))
+    det.dim((t, lo(zt)), (b, lo(zt)), (0, 3.0), fmt_in(b - t))
+    det.dim((c['bar_n'][0], lo(c['sill'])), (-env, lo(c['sill'])), (0, -2.4), fmt_in(-env - c['bar_n'][0]))
+    y = hi(f1) - 4.6
+    for p, q in ((-env, n0), (n1, t)):
+        det.dim((p, y), (q, y), (0, 0.01), 'EQ.')
+        assert abs((q - p) - (n0 + env)) < 1e-6
+    for x in (-env, t):
+        det.line([(x, y - 0.6), (x, hi(79.6))], stroke='#0b5d3b', sw=0.6, extra='stroke-dasharray="4 3"')
+    det.text((-13.8, hi(84)), 'OUTSIDE', 8, weight='bold')
+    det.text((-13.8, lo(zt) + 0.55), f'top {fmt_in(zt)} AFF', 8, weight='bold', fill='#0b5d3b')
+    det.leader((a + 0.72, lo(zb) + 0.1), (a + 1.6, lo(34.4)), 'drip groove')
+    X = 12.0
+    for p, z, s in (((5.0, hi(84)), hi(85.5), 'flush lintel L3'),
+                    ((0.4, hi(79.9)), hi(82.2), 'EIFS coats and mesh turned in'),
+                    (None, hi(82.2) - 1.2, 'to the frame, over the flashing'),
+                    ((n1 - 0.15, hi(79.87)), hi(79.2), 'backer rod + sealant all round'),
+                    ((n1 - 0.5, hi(f1 - 1.0)), hi(77.4), f'frame CENTERED, {fmt_in(n0 + env)} each side'),
+                    ((n1 - 0.65, hi(75.4)), hi(75.6), 'both sashes slide, either side opens'),
+                    ((n1 - 0.2, lo(zt) + 0.12), lo(44.4), 'full bed of sealant, no gap inside'),
+                    ((b - 0.5, lo(zt) - 0.6), lo(42.1), f'granite {fmt_in(c["stone"])}, one piece'),
+                    ((c['bar_n'][1] - 0.3, lo(c['sill']) + 0.25), lo(39.6),
+                     f'flat bar {fmt_in(c["bar_t"])} x {fmt_in(c["bar_w"])}, stainless'),
+                    ((c['bolts_n'][1], lo(38.0)), lo(37.2), '(2) flat-head stainless bolts a bar'),
+                    ((t / 2, lo(36.0)), lo(34.6), 'sill course, grouted, (1) #5')):
+        if p:
+            det.leader(p, (X, z), s)
+        else:
+            det.text((X + 0.25 * det.fs(8) / det.Q, z - 0.3 * det.fs(8) / det.Q), s, 8, fill='#333')
+    return det
+
+
+def w1_bars_det(m):
+    """Det, 1:12: the three bars under W1's counter, from above, outside up."""
+    from gen_sheets import Det
+    c, w, t = design.W1_CTR, design.W1_WIN, design.WALL_T
+    env = design.INSUL_T + design.EIFS_T
+    W = m.op_s['W1'][1] - m.op_s['W1'][0]
+    det = Det(12)
+    det.tick = 0.7
+    det.rect(-7, -t, W + 7, 0, fill='#e4e4e4', sw=0.8)
+    det.rect(-7, 0, W + 7, env, fill='#f6cdd6', sw=0.5)
+    det.rect(0, -t, W, env, fill='#fff', stroke='none')
+    for x in (0, W):
+        det.line([(x, -t), (x, env)], sw=1.0)
+    j = c['joint']
+    for s in c['bar_s']:
+        # from the outside at the top, W is on the right: s runs from the W jamb
+        x = W - s
+        det.rect(x - c['bar_w'] / 2, -c['bar_n'][1], x + c['bar_w'] / 2, -c['bar_n'][0], fill='#9fb0bf', sw=0.8)
+        for n in c['bolts_n']:
+            det.out.append(f'<circle cx="{x * det.Q:.1f}" cy="{n * det.Q:.1f}" r="{0.5 * det.Q:.1f}" fill="#111"/>')
+    det.rect(j, -c['n'][1], W - j, -c['n'][0], stroke='#333', sw=1.2, extra='stroke-dasharray="8 4"')
+    for n in (w['n'], w['n'] + w['frame_d']):
+        det.line([(j, -n), (W - j, -n)], stroke='#1f5fbf', sw=0.8, extra='stroke-dasharray="3 3"')
+    xs = sorted([0.0, W] + [W - s for s in c['bar_s']])
+    for p, q in zip(xs, xs[1:]):
+        det.dim((p, -c['n'][0]), (q, -c['n'][0]), (0, 2.0), fmt_in(q - p))
+    det.text((1.2, 8.0), 'E', 8, weight='bold')
+    det.text((W - 1.2, 8.0), 'W', 8, weight='bold', anchor='end')
+    return det
+
+
+def w1_spec():
+    """The window and the counter of W1 (CMU2-13), on A-202."""
+    c, w = design.W1_CTR, design.W1_WIN
+    ro = next(o for o in design.OPENINGS if o.id == 'W1').width
+    return ('W1: WINDOW AND COUNTER (details 1, 2)', [
+        f'Window: {w["name"]}, white vinyl, or equal; both sashes slide. U-{w["u"]:g} and SHGC {w["shgc"]:g} at most, both '
+        f'sashes safety glazing (R308.4.2). Unit {fmt_fi(ro - 0.5)} x {fmt_fi(w["h"])}: measure over the finished counter '
+        f'first. Approval current for the 2026 code (2023 code: {w["approval"]}); pressures by the EOR. It has no nailing '
+        'fin: jambs and head anchored into the grouted block at mid-wall.',
+        'INSECT SCREEN: NONE. If the inspector requires one: one full screen that lifts out by hand, without tools, and '
+        'leaves no track or clips behind.',
+        f'Counter: dark granite, {fmt_in(c["stone"])}, sealed, one piece {fmt_in(ro - 2 * c["joint"])} x '
+        f'{fmt_in(c["n"][1] - c["n"][0])}, edges eased, {fmt_in(c["joint"])} sealed joint at each jamb; falls '
+        f'{fmt_in(c["fall"])} per ft outward. No quartz (engineered stone): the sun yellows it.',
+        f'Bars: (3) 304 stainless, {fmt_in(c["bar_t"])} x {fmt_in(c["bar_w"])} x {fmt_in(c["bar_n"][1] - c["bar_n"][0])}, flat on '
+        'the sill course, shimmed at the inner bolt for the fall, bolted into the grout, grout bed between them, granite '
+        'bonded on. They cross over the EIFS and must not bear on it: seal there. EOR to confirm bars and bolts.',
+        'Order: bars, granite, window, then the EIFS turned in to the frame. Shop-drill the granite for the sill anchors, '
+        'clear of the bars; window maker and EOR to accept them. Cover the granite until the end.'])
+
+
 ANSIC_SCALE = 36          # individual ANSI C sheets: 1:36 (1" = 3'-0")
 ANSIC_SCALE_ALL = 72      # composite: 1:72 (1/6" = 1'-0"), the four stacked
 ANSIC_NO = {'ALL': 'A-201', 'NORTH': 'A-202', 'SOUTH': 'A-203', 'EAST': 'A-204',
@@ -1299,12 +1442,13 @@ def write_ansic(m: Model, doc, sheet_of=None):
     for i, name in enumerate(order):
         v, body = view_body(m, name)
         secs, runs, ops = elev_sections(m, name, v)
-        strip = [view_note] + [s for s in secs if not s[0].startswith(('WALLS', 'OPEN'))]
-        legend = [] if name == 'WEST' else elev_legend()   # A-205: room for the notch view
+        note = view_note if name in ('SOUTH', 'EAST') else (view_note[0], view_note[1] + ['Colors and marks: A-201.'])
+        strip = [note] + [s for s in secs if not s[0].startswith(('WALLS', 'OPEN'))]
+        legend = [] if name in ('WEST', 'NORTH') else elev_legend()   # A-205: the notch view, A-202: W1's details; key: A-201
         area = legend + [s for s in secs if s[0].startswith('WALLS')]
         sh = tb.new_sheet(doc, _fields(
             name, ANSIC_NO[name], sheet_of(i + 1), f'1:{ANSIC_SCALE} on ANSI C',
-            f'{name} ELEVATION', 'CMU2 ADU, exterior'), notes=strip)
+            f'{name} ELEVATION', 'Exterior; window W1 and its counter' if name == 'NORTH' else 'CMU2 ADU, exterior'), notes=strip)
         page, pen, d = sh['page'], sh['pen'], sh['draw']
         g = 14 * U
         k = 72 / ANSIC_SCALE
@@ -1332,8 +1476,18 @@ def write_ansic(m: Model, doc, sheet_of=None):
                                     OPENING_COLS, rows)
             assert nx + tw <= d.x1 - g + 0.5, (name, nx + tw, d.x1 - g)
             y += th + 14 * U
-        rest = notes_block(pen, fitz.Rect(nx, y, d.x1 - g, d.y1 - g),
-                           list(sh['overflow']) + area, cols=2, gap=18)
+        if name == 'NORTH':                 # W1: section and bar plan at the right, its spec under the legend
+            import gen_sheets as gs
+            x2 = nx + tw + 20 * U
+            pr = gs.place_det(sh, w1_section_det(m), fitz.Rect(x2, r.y1 + 8 * U, d.x1 - 6 * U, d.y1 - g),
+                              '1  W1 AND ITS COUNTER, LOOKING EAST', '1:6 on ANSI C (2" = 1\'-0")', align='top', halign='left')
+            gs.place_det(sh, w1_bars_det(m), fitz.Rect(x2, pr.y1 + 34 * U, d.x1 - 6 * U, d.y1 - 4 * U),
+                         '2  BARS UNDER THE COUNTER, PLAN', '1:12 on ANSI C (1" = 1\'-0"). Outside up; dashed: granite, '
+                         'window frame', align='top', halign='left')
+            rest = notes_block(pen, fitz.Rect(nx, y, nx + tw, d.y1 - 6 * U), list(sh['overflow']) + area + [w1_spec()])
+        else:
+            rest = notes_block(pen, fitz.Rect(nx, y, d.x1 - g, d.y1 - g),
+                               list(sh['overflow']) + area, cols=2, gap=18)
         assert not rest, (name, rest)
     return doc
 
