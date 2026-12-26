@@ -43,7 +43,7 @@ C_CIP_LINE = '#9a6b12'
 C_PLY = '#d9b779'                # plywood skins on the stud partitions
 C_STUD = '#f3e3c3'                   # bare 2x6
 C_JOINT, JOINT_W = '#222', 0.7     # every block-end / piece-end line
-C_INSUL, C_STUCCO = '#f7c6d9', '#9e9e9e'
+C_INSUL, C_EIFS = '#f7c6d9', '#9e9e9e'
 
 
 # --------------------------------------------------------------------------
@@ -180,7 +180,7 @@ def entry_beam(m: Model):
     z = e['soffit']
     return dict(x0=x0, x1=x1, y0=y0, y1=y1, z=z, clear=x1 - x0,
                 depth=(m.tie_top((x0, y1)) - z, m.tie_top((x0, y0)) - z),
-                past=design.INSUL_T + design.STUCCO_T + design.ROOF_OVERHANG)
+                past=design.INSUL_T + design.EIFS_T + design.ROOF_OVERHANG)
 
 
 def paver_areas(m: Model):
@@ -189,7 +189,7 @@ def paver_areas(m: Model):
     plane (a, b, c) with z = a + b x + c y, sf.  They fill the recess between
     the slab edges (= block faces, under the foam) and keep its width out to
     the edge; the notch's E side follows the NE and BD walls."""
-    past = design.INSUL_T + design.STUCCO_T + design.ROOF_OVERHANG + design.PAVER_PAST
+    past = design.INSUL_T + design.EIFS_T + design.ROOF_OVERHANG + design.PAVER_PAST
     f = lambda lid: m.pt(lid, 0.0, 0.0)
     xw, xe, yn = f('WR')[0], f('NB')[0], f('N')[1]
     y_out = m.geo['B']['p0'][1] + past
@@ -285,10 +285,10 @@ def roof_segments(m: Model):
     """Roof edge in plan, as segments in chain (clockwise) order: dicts with
     id (the wall it overhangs), kind 'line' | 'arc', pts, and for arcs the
     center c and edge radius r.  The edge is the outline offset ROOF_OVERHANG
-    past the stucco face, except that for each (a, b) in design.ROOF_STRAIGHT
+    past the EIFS face, except that for each (a, b) in design.ROOF_STRAIGHT
     the offset line of Line a runs on straight until it meets the offset line
     of Line b, bridging the walls between them."""
-    n = -(design.INSUL_T + design.STUCCO_T + design.ROOF_OVERHANG)
+    n = -(design.INSUL_T + design.EIFS_T + design.ROOF_OVERHANG)
     segs = []
     for e in m.chain:
         if isinstance(e, Line):
@@ -555,7 +555,7 @@ def draw_plan_letter(m: Model, course: int, clean: bool = False) -> str:
     for c, lbl in [(C_FULL, 'full block 8x8x16 (actual 7-5/8x7-5/8x15-5/8)'), (C_HALF, 'half block 8x8x8'),
                    (C_CUT, 'CUT block'), (C_CIP, 'cast-in-place'),
                    (C_INSUL, f'insulation {design.INSUL_T:g}"'),
-                   (C_STUCCO, f'stucco {design.STUCCO_T:g}"')]:
+                   (C_EIFS, f'EIFS coats {design.EIFS_T:g}"')]:
         el.append(f'<rect x="{x:.2f}" y="{y + 2:.2f}" width="11" height="6" '
                   f'fill="{c}" stroke="#222" stroke-width="0.4"/>')
         text(lbl, 5.8, dx=15, lead=1.0)
@@ -684,9 +684,9 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
         item_labels.append((m.pt(it.run, sl, n_lbl), it.label,
                             upright(m.geo[it.run]['h']), col))
 
-    # exterior insulation + stucco rings (outside the block face)
-    ins, stc = design.INSUL_T, design.STUCCO_T
-    for n_out, n_in, col in ((-ins - stc, -ins, C_STUCCO), (-ins, 0.0, C_INSUL)):
+    # exterior insulation + EIFS rings (outside the block face)
+    ins, stc = design.INSUL_T, design.EIFS_T
+    for n_out, n_in, col in ((-ins - stc, -ins, C_EIFS), (-ins, 0.0, C_INSUL)):
         d = ''
         for ring in (offset_outline(m, n_out), offset_outline(m, n_in)):
             d += 'M' + ' L'.join(v.P(p) for p in ring) + ' Z '
@@ -697,7 +697,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
         d = ''
         for ring in (offset_outline(m, t), finish_outline(m)):
             d += 'M' + ' L'.join(v.P(p) for p in ring) + ' Z '
-        v.add(f'<path d="{d}" fill="{C_STUCCO}" fill-rule="evenodd" stroke="#555" '
+        v.add(f'<path d="{d}" fill="{C_EIFS}" fill-rule="evenodd" stroke="#555" '
               'stroke-width="0.3"/>')
 
     # Wall pieces: fills first (no outlines), then the wall faces, then every
@@ -1812,7 +1812,7 @@ def door_swing(m: Model, o, a0: float, a1: float, n: int = 13):
     rough-opening jamb (the face of any cast jamb pour)."""
     j0, j1 = m.ro_s[o.id]
     t = m.t
-    n_env = -(design.INSUL_T + design.STUCCO_T)
+    n_env = -(design.INSUL_T + design.EIFS_T)
     out = o.swing == 'out'
     hs_ = j0 if o.hinge_end() == 'start' else j1
     toward = 1 if hs_ == j0 else -1      # closed leaf runs toward the other jamb
@@ -1848,10 +1848,10 @@ def draw_opening(v: Svg, m: Model, o, label: bool = True, label_at=None):
         return
     overhead = o.kind == 'round' or bool(o.high)     # above the plan cut
     dash = 'stroke-dasharray="4 3"' if overhead else ''
-    n_env = -(design.INSUL_T + design.STUCCO_T)
+    n_env = -(design.INSUL_T + design.EIFS_T)
     r0, r1 = m.ro_s[o.id]
     if not overhead:
-        # insulation + stucco are cut only at the frame RO: they run across
+        # insulation + EIFS are cut only at the frame RO: they run across
         # any cast jamb pour inside the masonry opening
         v.poly(band(m, lid, r0, r1, n_env - 0.3, 0.0), fill='#fff', stroke='none',
                sw=0)
@@ -1909,10 +1909,10 @@ def draw_opening(v: Svg, m: Model, o, label: bool = True, label_at=None):
 
 
 def areas(m: Model):
-    """[(label, square feet)], total-to-stucco first."""
-    env = design.INSUL_T + design.STUCCO_T
+    """[(label, square feet)], total-to-EIFS first."""
+    env = design.INSUL_T + design.EIFS_T
     return [
-        (f'TOTAL, to outside of stucco ({env:g}" outside block)',
+        (f'TOTAL, to outside of EIFS ({env:g}" outside block)',
          m.outline_area(-env) / 144),
         ('to exterior block face', m.outline_area(0) / 144),
         (f'inside block face (interior, {fmt_in(m.t)} wall)', m.outline_area(m.t) / 144),
@@ -1947,7 +1947,7 @@ def draw_panel(v: Svg, m: Model, course, kp):
     items = [(C_FULL, 'full block 8x8x16 (actual 7-5/8x7-5/8x15-5/8)'), (C_HALF, 'half block 8x8x8'),
              (C_CUT, 'CUT block'), (C_CIP, 'cast-in-place'),
              (C_INSUL, f'insulation {design.INSUL_T:g}"'),
-             (C_STUCCO, f'stucco {design.STUCCO_T:g}"')]
+             (C_EIFS, f'EIFS coats {design.EIFS_T:g}"')]
     for i, (c, s) in enumerate(items):
         xx = x0 + i * 168
         v.add(f'<rect x="{xx}" y="{y}" width="22" height="12" fill="{c}" '
@@ -2111,8 +2111,8 @@ def report(m: Model) -> str:
         L.append(f'| {lbl} | {sf:.1f} |')
     L.append('')
     L.append(f'Exterior envelope: {design.INSUL_T:g}" insulation + '
-             f'{design.STUCCO_T:g}" stucco outside the block face. Stake-out '
-             'points below are on the block face, not the stucco.\n')
+             f'{design.EIFS_T:g}" EIFS coats outside the block face. Stake-out '
+             'points below are on the block face, not the EIFS.\n')
     L.append('## Wall runs (exterior block face)\n')
     L.append(f'Blocks are actual {fmt_in(m.t)} x {fmt_in(m.t)} x 15 5/8" with 3/8" '
              'joints on the 8" module. "head joints": a run between two square '

@@ -48,7 +48,8 @@ per ft. That works if these are met:
   stop at floor level everywhere. Below the foam, a cementitious finish
   (under 5/8") goes directly on the slab edge. Keep the termite inspection
   gap visible.
-- **Stucco weep screed (R703.7.2.1):** 4" above earth, 2" above paving. Both
+- **EIFS starter track (CMU2-6; was a stucco weep screed, R703.7.2.1: 4" above earth, 2" above paving).**
+  Check the maker's own minimums too. Both
   are met at FF − 1" with grade at FF − 6" or lower and paving at FF − 4".
 - **Drainage (R401.3):** soil falls 6" in the first 10 ft. Paving within
   10 ft slopes at least 2% away; 1/4" per ft is 2.1%.
@@ -65,8 +66,8 @@ per ft. That works if these are met:
   from it to 1' past the roof edge (`gen_cmu2.paver_areas`).
   - Outer edge: alcove 5 3/8" below FF, notch 6 3/8", so 2 5/8" and 1 5/8" above
     grade. They need an edge restraint, and a small step or graded soil.
-  - Stucco and foam stop 2" below FF, 2" above the pavers at the back wall:
-    just meets R703.7.2.1, no tolerance.
+  - EIFS stops 2" below FF, 2" above the pavers at the back wall: just met the
+    stucco rule (R703.7.2.1), no tolerance. Check the EIFS maker's minimum.
   - Termite inspection: only 2" of slab edge shows above the pavers at the back
     wall, not 6". R318.7 asks for 4" above patios and entries (exception 3), and for
     masonry walls lets the paving come up to the inside floor where the soil under it
@@ -107,14 +108,14 @@ A-5 details, A-6 schedules. Notes:
   requires on the drawings (Vult, risk category, exposure, enclosure,
   components-and-cladding pressures), termite protection (R318), and the
   **product approval list** (Florida Product Approval numbers for windows,
-  doors, roof panels, roofing, stucco and foam).
+  doors, roof panels, roofing and the EIFS).
 - **Structural** (S-001 notes, S-101 foundation plan, S-201 roof framing /
   panel layout with the concrete notch beam, S-501 details: footings,
   bearing wall, lintels, tie beam, vertical reinforcing, uplift
   connections), sealed. **First passes of all of them are in the set since
   2026-12-25** (S-001, S-102, S-301, S-302, S-501, S-502 added, `gen_struct.py`):
   guesses for the EOR, not engineered, not sealed (notes/structure.md).
-- **Building / wall section**: done as A-301 (2026-12-24, `gen_section.py`): slab, footing, CMU, foam, stucco,
+- **Building / wall section**: done as A-301 (2026-12-24, `gen_section.py`): slab, footing, CMU, EIFS,
   tie beam, panel connection and overhang in one cut. Plan reviewers expect
   at least one.
 - **Plumbing DWV riser / isometric**: done as P-102 (plan + stack diagram).
@@ -174,7 +175,7 @@ will be made for submission / bid. No permit sheet refers to them.
   surveyor stakes the block-face corners from the S-101 table after permit,
   checks the diagonals, and a form-board survey confirms setbacks before the
   footing pour.
-- **X-2** is a field aid: still stucco-face stakes ST1-ST9, with a note that
+- **X-2** is a field aid: still EIFS-face stakes ST1-ST9, with a note that
   the permit layout is the S-101 table. This settles review item 5's
   reference face for the permit set (block face); ST vs K naming remains
   only between X-2 and the permit sheets.

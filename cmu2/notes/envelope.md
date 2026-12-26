@@ -1,11 +1,12 @@
 # Envelope: windows, doors, walls
 
-Direct-mounted windows and foam/stucco, bucks vs direct mounting, the N high wall, window types, the notch screen wall.
+The EIFS outside finish, direct-mounted windows, bucks vs direct mounting, the N high wall, window types, the notch screen wall.
 
 Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md](../NOTES.md). Each section is tagged with the round it came from. Sections later replaced are under History at the end.
 
 ## Contents
-- Direct-mounted windows with exterior foam and stucco: any issues?
+- 2026-12-25: EIFS instead of cement stucco (CMU2-6)
+- Direct-mounted windows with exterior foam and EIFS: any issues?
 - S500 detail 6 (wood bucks) vs direct-to-masonry: costs and merits
 - High N wall: steel-stud, cement-board "pony wall" for HW1–HW3?
 - W2-LV as one fixed impact lite (6'-0" x 4'-8" RO): feasible?
@@ -14,18 +15,56 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - Elevation window types (A-201 to A-205, then A-200 to A-204)
 - X-3: south elevation of the notch, future screen wall (reference)
 
-## Direct-mounted windows with exterior foam and stucco: any issues?
+## 2026-12-25: EIFS instead of cement stucco (CMU2-6)
+**Owner's choice:** EIFS on 1-1/2" standard EPS, ultra-high-impact mesh on the bottom 6 ft. EIFS
+(exterior insulation and finish system, synthetic stucco) is foam glued to the wall, a thin base coat with
+glass mesh in it, and an acrylic finish. It replaces 1/2" one-coat cement stucco on lath over the same foam.
+
+**Why**
+- It costs less (local estimate), and nothing in it is wood or paper. Lath for cement stucco often comes with
+  a paper backing.
+- **Energy code:** Florida asks for R-4 when the insulation is outside a block wall, R-6 when most of it is
+  inside (zone 2, same in 2023 and 2026). 1-1/2" EPS is about R-5.7. Plain 1" is R-3.8 and fails.
+- **Not chosen:** graphite foam (R-7, about $15 a year saved), 2" foam, factory-finished panels (Dryvit
+  Fedderlite is approved over block, but likely costs more), painted block and stucco straight on the block
+  (cheaper, but lose the foam).
+
+**Spec** (A-301, A-601)
+- One maker's complete system, Florida approved over concrete block at the EOR's pressures. Starting points:
+  Sto StoTherm ci CMU (FL47961), Dryvit Outsulation. Foam type, density and both meshes must be in the approval.
+- On the block: liquid water barrier, then EPS (1 lb per cu ft) glued on with a notched trowel so water can
+  drain, down to a starter track with weeps 6" above grade.
+- **Mesh:** ultra-high impact (over 150 in-lb, ASTM E2486) under the standard mesh, from the bottom edge to
+  6'-0" above grade (`EIFS_HI`), all round. Standard mesh above.
+- Foam edges wrapped in base coat and mesh. Sealant bonds to the base coat, not the finish.
+- Entry and notch beams: foam on the outside face; base coat, mesh and finish straight on the concrete on the
+  soffit and back.
+- Medium sand texture and a light color hide patches best.
+- Lights, hose reels, shower clamps and outdoor unit brackets anchor into the block, never the finish.
+
+**Thickness:** drawn 2" in all, as before. The 1/2" outside the foam is an allowance: glue bed, leveling on
+the block, base coat, two meshes and finish. So the outline, roof, stakes, site plan and the 931.3 SF are
+unchanged. The real skin should come out at 2" or a little less.
+
+**Living with it:** it dents more easily than cement stucco. Holes are simple to patch (foam plug, mesh,
+base coat, finish), but the patch shows until the wall is recoated. Seal any hole soon. Wash under 500 psi.
+Keep the color and texture codes, and some of both meshes and foam.
+
+**Open:** the system by name; whether the bidder adds 1.5 lb foam in the bottom 6 ft; the 2" gap over the
+pavers at the entry and the notch against the maker's minimum (code-permit.md).
+
+## Direct-mounted windows with exterior foam and EIFS: any issues?
 *From: Answers to the 2026-12-19 questions*
 Yes, but manageable. The set assumes flangeless impact units (Pella Impervia
 or equal) set with the frame flush to the **exterior block face**. The
-1-1/2" foam and 1/2" stucco then form a 2" deep reveal around each unit.
+1-1/2" foam and 1/2" of EIFS coats then form a 2" deep reveal around each unit.
 Points to detail:
 
 - **Water at the reveal:** use a sloped sill (pan or mortar wash) with
   liquid-applied flashing over the block opening before setting. The foam /
-  stucco sill return slopes out, and the stucco needs a drip at the sill.
-- **Joint:** stucco casing bead 1/4" off the frame, backer rod and sealant.
-  Never stucco tight to the frame.
+  EIFS sill return slopes out, and the EIFS needs a drip at the sill.
+- **Joint:** EIFS held 1/2" off the frame, its foam edge wrapped in base coat and mesh; backer
+  rod and sealant bonded to the base coat. Never run EIFS tight to the frame.
 - **Anchors:** through the frame into grouted cells or the CIP pours, per the
   product approval's masonry anchor schedule (embedment, edge distance,
   spacing). No anchor passes through the foam. The approval must cover a
@@ -159,12 +198,12 @@ casements at W3-OW and W3-MB. The legend explains the marks.
   7-5/8" x 12" at its S face (replaced the 10" aluminum beam, 2026-12-24;
   notes/structure.md).
   - 8'-7 9/16" from the office SE block corner to the BD block face.
-  - Top = the roof bearing plane; stuccoed soffit 6'-11 5/16" AFF, 7'-5 1/16"
+  - Top = the roof bearing plane; finished soffit 6'-11 5/16" AFF, 7'-5 1/16"
     above the notch pavers there (5 3/4" below FF).
   - The 12" roof eave hides the top couple of inches in elevation.
-- **Clear width** between the stucco faces at the beam line: 8'-2 3/8".
+- **Clear width** between the EIFS faces at the beam line: 8'-2 3/8".
 - **Screen door:** 36" x 6'-8". The W fixed screen panel is **2'-0"** (W
-  stucco face, the visible beam end, to the door); the E fixed panel is
+  EIFS face, the visible beam end, to the door); the E fixed panel is
   **3'-2 3/8"** (owner, 2026-12-20 (7); first drawn centred, 2'-7 1/16" each
   side).
 - **Scales:** elevation 1:18, key plan 1:36, a 10' scale bar for each.

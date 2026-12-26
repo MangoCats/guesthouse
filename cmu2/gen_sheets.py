@@ -110,8 +110,8 @@ def where(m, spec, off=0.0):
         return at_run(m, spec[1], spec[2], off)
     if spec[0] == 'part':
         return at_part(spec[1], spec[2], spec[3], off)
-    if spec[0] == 'ext':                          # outside the stucco face
-        env = d.INSUL_T + d.STUCCO_T
+    if spec[0] == 'ext':                          # outside the EIFS face
+        env = d.INSUL_T + d.EIFS_T
         return m.pt(spec[1], spec[2], -env - off), tuple(-c for c in m.geo[spec[1]]['n'])
     return (spec[1], spec[2]), (0.0, 1.0)
 
@@ -468,7 +468,7 @@ def write_cover(m: Model, doc, sheet_of):
     from gen_elev import roof_extremes
     hi, lo = roof_extremes(m)
     areas = dict(gen_cmu2.areas(m))
-    a_stucco = next(v for k, v in areas.items() if k.startswith('TOTAL'))
+    a_eifs = next(v for k, v in areas.items() if k.startswith('TOTAL'))
     a_block = next(v for k, v in areas.items() if k.startswith('to exterior block'))
     sh = new_sheet(doc, fields('G-001', sheet_of, 'COVER SHEET',
                                'Project data, code basis, sheet index',
@@ -514,7 +514,7 @@ def write_cover(m: Model, doc, sheet_of):
         'Accommodation RA-26-01 (approved 2026-06-10): up to 950 SF; personal to '
         'the applicants, does not run with the land (Ord. 656.112(f)). Withdrawn '
         'variance #6962 is replaced by RA-26-01.',
-        f'Floor area: {a_stucco:.1f} SF, to the outside of the walls (stucco). '
+        f'Floor area: {a_eifs:.1f} SF, to the outside of the walls (EIFS). '
         f'To the exterior block face: {a_block:.1f} SF. One story.',
         f'Roof: 2:12 monoslope; high point {hi_txt}.',
         'Utilities: all-electric (no fuel-burning appliances, no attached garage).']),
@@ -703,9 +703,9 @@ def write_schedule(m: Model, doc, sheet_of):
             'edge distance, spacing). Grout the jamb cells at the anchor zones.',
             'Before setting: liquid-applied flashing over the block opening '
             '(sill, jambs, head) and a sloped sill (pan or mortar wash).',
-            'The 1-1/2" foam and 1/2" stucco return 2" into each opening to the '
-            'frame: stucco casing bead 1/4" off the frame, backer rod + sealant. '
-            'No anchor passes through the foam.',
+            'The EIFS (A-301) forms a 2" deep reveal: foam edges wrapped in base coat and mesh, '
+            'held 1/2" off the frame, backer rod + sealant bonded to the base coat, not the finish. '
+            'Diagonal mesh at the corners; sills slope out with a drip. No anchor passes through the foam.',
             'No wood bucks (IFP S500 detail 6 superseded).'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     cols = ('MARK', 'LOCATION', 'TYPE / OPERATION', 'MO W x H', 'RO W x H',
@@ -1455,7 +1455,7 @@ def door_openings(m: Model):
                         s=m.mo_s[oid], refs=(0.0, m.geo[o.run]['L']),
                         names=('W block corner', 'E block corner') if oid == 'D1' else
                               ('N block corner', 'S block corner'),
-                        at=lambda s, off, r=o.run: m.pt(r, s, -d.INSUL_T - d.STUCCO_T - off)))
+                        at=lambda s, off, r=o.run: m.pt(r, s, -d.INSUL_T - d.EIFS_T - off)))
     face = lambda run: (m.pt(run, 0.0, m.t_in), m.geo[run]['n'])
     x_ = lambda x: ((x, 0.0), (1.0, 0.0))
     hall_w, hall_e = x_(d.HALL_X - d.T6 / 2), x_(d.HALL_X + d.T6 / 2)
@@ -1530,7 +1530,7 @@ def write_doors(m: Model, doc, sheet_of):
         mid = o['at']((s0 + s1) / 2, 0.0)
         far = o['at']((s0 + s1) / 2, 1.0)
         n = (far[0] - mid[0], far[1] - mid[1])
-        t = d.INSUL_T + d.STUCCO_T + m.t / 2 if o['kind'] == 'MO' else 3.25
+        t = d.INSUL_T + d.EIFS_T + m.t / 2 if o['kind'] == 'MO' else 3.25
         v.text(add(mid, n, -t), o['mark'], size=PX8 + 1, fill='#a01818', weight='bold',
                dy=4, halo=True)
         other = {('D7', 0): 'D8', ('D8', 1): 'D7'}
@@ -2062,7 +2062,7 @@ def plumb_points(m: Model):
     rising inside the pedestal.  Returns (pts, trunk, n_wall,
     cove): trunk[:n_wall] is above the slab, the rest under it; trunk
     indices cove[0]..cove[1] are in the cove boxes."""
-    env = d.INSUL_T + d.STUCCO_T
+    env = d.INSUL_T + d.EIFS_T
     # MB sink stubs: up inside the pedestal, in front of the trap; the turn
     # square to BD (lav_q) keeps the H / C / R bundle FTG_CLEAR off the slab edge
     ftg_in = d.EDGE_W
@@ -2378,7 +2378,7 @@ def dwv_routes(m: Model):
     One 3" building drain: from the master bath toilet NW beside BD, N past the shower, W under the half bath and laundry (y = DWV_MAIN_Y),
     S under the office (x = DWV_MAIN_X) and out under the S wall to the
     C-101 cleanout 2'-6" outside (2'-0" E of the SW corner)."""
-    env = d.INSUL_T + d.STUCCO_T
+    env = d.INSUL_T + d.EIFS_T
     fx = {f.get('label', f['kind']) + str(i): f for i, f in enumerate(d.FIXTURES)}
     def fpt(kind, n, back=None):
         f = [f for f in d.FIXTURES if f['kind'] == kind][n]
@@ -2459,7 +2459,7 @@ def vent_routes(m: Model):
     yc = d.NT_IN + PHE_V3_TURN_S                         # through P-HALL-E
     xe, xw, j = d.HALL_X + d.T6 / 2 + 2.0, d.HALL_X - d.T6 / 2 - 2.0, yk - yc
     ys = yf + d.T6 / 2 + VENT_HB_OFF
-    xo = -(d.INSUL_T + d.STUCCO_T + d.ROOF_OVERHANG) - VENT_EDGE_OFF
+    xo = -(d.INSUL_T + d.EIFS_T + d.ROOF_OVERHANG) - VENT_EDGE_OFF
     plan = [(xf, ys), (xf, yk), (xe + j, yk), (xe, yc), (d.HALL_X, yc), (xw, yc), (xw - j, yk),
             (m.t / 2, yk), (xo, yk)]
     at = [0.0]
@@ -2499,7 +2499,7 @@ def dwv_facts(m: Model):
     """Lengths, fall and inverts of the 3" building drain; the shower drain's centre
     at the main and at the trap, and at V1's foot, in. below FF."""
     r = dwv_routes(m)
-    run = pline_len(r['main'][:-1])                    # to the stucco face
+    run = pline_len(r['main'][:-1])                    # to the EIFS face
     fall = run / 12 * DWV_SLOPE
     dfu = sum(f[3] for f in DWV_FIXTURES)
     a = r['br']['shower']
@@ -2536,7 +2536,7 @@ def write_dwv(m: Model, doc, sheet_of):
     def ring(p, rr, fill, col, sw=1.3):
         v.add(f'<circle cx="{v.X(p[0]):.2f}" cy="{v.Y(p[1]):.2f}" r="{rr * S:.2f}" '
               f'fill="{fill}" stroke="{col}" stroke-width="{sw}"/>')
-    ex = -(d.INSUL_T + d.STUCCO_T + d.ROOF_OVERHANG)                         # the roof's W edge there
+    ex = -(d.INSUL_T + d.EIFS_T + d.ROOF_OVERHANG)                         # the roof's W edge there
     v.pline([(ex, vf['p'][1] + q) for q in (-22.0, 22.0)], stroke='#555', sw=1.0, extra='stroke-dasharray="6 3"')
     for k, p in r['co'].items():
         ring(p, 2.6, '#fff', C_CO, 1.2)
@@ -2667,7 +2667,7 @@ def vent_edge_det(m: Model):
     zs, ze, zo = v1[-3][2], v1[-2][2], v1[-1][2]          # at the wall, at the elbow, the open end
     zb, zt = m.cmu_top('W', y), m.tie_top(m.pt('W', y))
     kr = math.hypot(1.0, d.ROOF_SLOPE)
-    ex, env, t = -(d.INSUL_T + d.STUCCO_T + d.ROOF_OVERHANG), d.INSUL_T + d.STUCCO_T, m.t
+    ex, env, t = -(d.INSUL_T + d.EIFS_T + d.ROOF_OVERHANG), d.INSUL_T + d.EIFS_T, m.t
     zp, zm = zt + d.ROOF_PANEL * kr, roof_top_z(m, (ex, y))
     x1, lo = t + 9.0, zb - 4.5
     det = Det(16, Q=10)
@@ -2915,8 +2915,8 @@ def write_shower_piping(m: Model, doc, sheet_of):
             'corner, cast in the tie beam (S-302).'
             ' No joints inside. Foam: detail 6.']),
         ('OUTDOOR RUN', [
-            'On the stucco, 45 deg down, then plumb to the controls: copper or stainless (no PEX in '
-            'sunlight), foam (hot R-3, cold 3/8") in a UV jacket, standoff clamps. Seal and slope the sleeve. '
+            'On the EIFS, 45 deg down, then plumb to the controls: copper or stainless (no PEX in '
+            'sunlight), foam (hot R-3, cold 3/8") in a UV jacket, standoff clamps anchored in the block. Seal and slope the sleeve. '
             'Backflow protection on the outdoor and hand showers.']),
         ('RELATED', ['P-101, A-401, A-501. Studs assumed: keep the access and pipe bays clear.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
@@ -3090,7 +3090,7 @@ def write_shower_piping(m: Model, doc, sheet_of):
     xa, xb = gf.pipe_ends(m)
     s_ = LN - ye
     bx0, bx1 = m.pt('NE', s_, 0)[0], m.pt('NE', s_, m.t)[0]
-    fx = m.pt('NE', s_, -(d.INSUL_T + d.STUCCO_T))[0]
+    fx = m.pt('NE', s_, -(d.INSUL_T + d.EIFS_T))[0]
     wx = xb + d.T6 / -d._L2U[1]                               # the slanted wall, cut E-W
     O = lambda x, z: (x - fx, z)
     zc = lambda x: m.tie_top((x, pp['y']))
@@ -3272,7 +3272,7 @@ def erv_ducts(m: Model):
     s0, s1 = m.item_span(it)
     n_lo, n_hi = d.ERV_HANG['port']
     zl, zu, t = ERV_LOW_Z, ERV_UP_Z, m.t_in
-    env = d.INSUL_T + d.STUCCO_T
+    env = d.INSUL_T + d.EIFS_T
     P = lambda s, n, z: (*m.pt('S2', s, n), z)
     ops = {o.id: o for o in m.openings}
     ei, eo = (sum(m.op_s[k]) / 2 for k in ('ERV-IN', 'ERV-OUT'))
@@ -3410,7 +3410,7 @@ def write_erv(m: Model, doc, sheet_of):
     for k, col in (('ERV-IN', C_OA), ('ERV-OUT', C_EA)):
         o = next(x for x in m.openings if x.id == k)
         sm = sum(m.op_s[k]) / 2
-        p = m.pt(o.run, sm, -(d.INSUL_T + d.STUCCO_T))
+        p = m.pt(o.run, sm, -(d.INSUL_T + d.EIFS_T))
         nrm = tuple(-c for c in m.geo[o.run]['n'])
         register(v, p, nrm, col, '', w=9, dep=4)
         hoods[k] = add(p, nrm, 4)
@@ -3555,12 +3555,12 @@ def erv_level_det(m: Model, upper):
     g2, h = m.geo['S2'], d.ERV_HANG
     it = next(i for i in m.items if i.id == 'ERV')
     s0, s1 = m.item_span(it)
-    env, t, tf, smax = d.INSUL_T + d.STUCCO_T, d.WALL_T, m.t_in, ERV_LEVEL_S
+    env, t, tf, smax = d.INSUL_T + d.EIFS_T, d.WALL_T, m.t_in, ERV_LEVEL_S
     clo = gf.part_by_id('P-CLO')
     nc = sum((clo.pts[0][k] - g2['p0'][k]) * g2['n'][k] for k in (0, 1))
     c0, c1, ntop = nc - clo.t / 2, nc + clo.t / 2, nc + clo.t / 2 + 1.5
     R = lambda sa, sb, na, nb, **k: det.rect(-sa, na, -sb, nb, **k)
-    # walls: E (right) and S2 (bottom), foam + stucco outside
+    # walls: E (right) and S2 (bottom), foam + EIFS outside
     R(-env, smax, -env, 0, fill='#f6cdd6', stroke='#555', sw=0.5)
     R(-env, 0, -env, ntop, fill='#f6cdd6', stroke='#555', sw=0.5)
     R(0, smax, 0, t, fill='#e4e4e4', sw=0.8)
@@ -3678,7 +3678,7 @@ def erv_hang_det(m: Model):
     WOOD, EDGE = '#f3e3c3', '#8e5a2b'
     z, t, (c0, c1), lo = f['ceil'], d.WALL_T, f['clo'], 68.0
     (u0, u1), (r0, r1), lt = h['unit'], h['rail'], h['t']
-    env = d.INSUL_T + d.STUCCO_T
+    env = d.INSUL_T + d.EIFS_T
     band_ = lambda n0, n1, a, b, **k: det.poly([(n0, z(n0) + a), (n1, z(n1) + a), (n1, z(n1) + b),
                                                 (n0, z(n0) + b)], **k)
     det.rect(-env, lo, 0, 88, fill='#f6cdd6', stroke='#555', sw=0.5)
@@ -3828,12 +3828,12 @@ def ls_lengths(m: Model):
 
 def vent_cfm(m: Model, bedrooms):
     """Whole-house ventilation by the FBC-R M1507.3 formula (cfm)."""
-    return 0.01 * m.outline_area(-d.INSUL_T - d.STUCCO_T) / 144 + 7.5 * (bedrooms + 1)
+    return 0.01 * m.outline_area(-d.INSUL_T - d.EIFS_T) / 144 + 7.5 * (bedrooms + 1)
 
 
 def write_minisplit(m: Model, doc, sheet_of):
     v = plan_base(m, kinds=BASE_FIX + ('ms',))
-    env = d.INSUL_T + d.STUCCO_T
+    env = d.INSUL_T + d.EIFS_T
     r = ls_routes(m)
     lens = ls_lengths(m)
     for oid, room, s0, s1 in odus(m):
@@ -3905,7 +3905,7 @@ def write_minisplit(m: Model, doc, sheet_of):
             'filter cleaning and service, with nothing set under them.',
             f'ODUs on the E wall going NW from W2-BR: ODU-1 {fin(ODU_FROM_WINDOW)} from '
             f'the W2-BR NW jamb, {fin(ODU_GAP)} between units; ODU-3 under W2-LV '
-            '(fixed). Brackets or pad, 6" off the stucco, 24" clear in front. Tops ~25" '
+            '(fixed). Brackets or pad, 6" off the EIFS, 24" clear in front. Tops ~25" '
             'above grade: below the open casement sashes and the W2-LV sill.']),
         ('LINE SETS', [
             'Line-hide behind the units ~12" above grade to the riser just N of the '
@@ -4118,7 +4118,7 @@ def elec_service(m: Model):
     nl = gf.side_normal(u, 'L')                         # living side (panel face)
     g = m.geo['E']
     s_j = (B[0] - g['p0'][0]) * g['u'][0] + (B[1] - g['p0'][1]) * g['u'][1]
-    env = d.INSUL_T + d.STUCCO_T
+    env = d.INSUL_T + d.EIFS_T
     out = add(m.pt('E', s_j, -env - 8), nl, SVC_OFF)       # from the trench, behind ODU-2
     c, _u = gf.part_at(lv, PANEL_S)
     pts = [out, add(m.pt('E', s_j, 0.0), nl, SVC_OFF),
@@ -4153,7 +4153,7 @@ def data_service(m: Model):
     half bath LED cove (strip m, on P-KIT-S), W along it, down P-HALL-E to
     the office / laundry wall, W inside it over the office door header and
     down to J3 (Dec 20 (8), (32) owner)."""
-    env = d.INSUL_T + d.STUCCO_T
+    env = d.INSUL_T + d.EIFS_T
     g2 = m.geo['S2']
     s_w = ((d._L2B[0] - g2['p0'][0]) * g2['u'][0] + (d._L2B[1] - g2['p0'][1]) * g2['u'][1])
     s_d = s_w - DATA_EAST                             # S2 runs E -> W: east is -s
@@ -4247,7 +4247,7 @@ def circuits():
 
 def odu_disc(m: Model):
     """[(point, outward normal, circuit)] for the ODU disconnects on E."""
-    env = d.INSUL_T + d.STUCCO_T
+    env = d.INSUL_T + d.EIFS_T
     nrm = tuple(-c for c in m.geo['E']['n'])
     return [(m.pt('E', (s0 + s1) / 2, -env), nrm, c)
             for (oid, _r, s0, s1), c in zip(odus(m), ('13-15', '17-19', '21-23'))]
@@ -4256,7 +4256,7 @@ def odu_disc(m: Model):
 def write_electrical(m: Model, doc, sheet_of):
     # room names clear of the feeder callout (LIVING) and the BD receptacle 14
     v = plan_base(m, label_at={'LIVING': (255, 290), 'MASTER BATH': (268, 44)})
-    out_w = -(m.t_in + d.INSUL_T + d.STUCCO_T + 9)     # W wall tags: outside the wall
+    out_w = -(m.t_in + d.INSUL_T + d.EIFS_T + 9)     # W wall tags: outside the wall
     for spec, tag, kind in MEP_RECEPT:
         p, n = where(m, spec)
         z = RECEPT_Z.get((spec[1], spec[2]))
@@ -4271,7 +4271,7 @@ def write_electrical(m: Model, doc, sheet_of):
                    half=SWITCHED_RECEPT.get((spec[1], spec[2]), ''))
     for p, n, tag in odu_disc(m):
         receptacle(v, p, n, tag, kind='240', toff=ODU_STANDOFF + ODU_D + 12)
-    env = d.INSUL_T + d.STUCCO_T
+    env = d.INSUL_T + d.EIFS_T
     o1, o2, _o3 = odus(m)
     svc = m.pt('E', (o2[3] + o1[2]) / 2, -env)        # ODU service GFCI between units
     receptacle(v, svc, tuple(-c for c in m.geo['E']['n']), '26', toff=ODU_STANDOFF + ODU_D + 12)
@@ -4912,7 +4912,7 @@ def write_lighting(m: Model, doc, sheet_of):
     i = next(i for i, r in enumerate(rows) if r[0] > 'k')
     rows.insert(i, ('k: shower pipe (up)', fmt_fi(st['L']), fmt_fi(st['face'][1]),
                     fmt_fi(m.tie_top((235, st['face'][0])))))
-    env = d.INSUL_T + d.STUCCO_T
+    env = d.INSUL_T + d.EIFS_T
     walls = [(where(m, spec, 1), tag) for spec, tag in WALL_LIGHTS] + \
             [((m.pt('N', 144 - d.N_X0 - 10, -env - 1), (0, 1)), 'Xd'),
              ((m.pt('OE', 88 - 40 - 32 - 8, -env - 1), (1, 0)), 'Xg')]
@@ -4970,7 +4970,7 @@ def write_lighting(m: Model, doc, sheet_of):
         ('FIXTURES', [
             'No ceiling lights: no boxes in the SIP panels. Every fixture is on an '
             'interior FRAME wall, except the code-required exterior door lights Xd / Xg '
-            '(on the CMU, mounting block through the foam / stucco).',
+            '(on the CMU, mounting block through the foam / EIFS).',
             'Master bath: Lj on the bath wall + Wk (wet-rated, high) on the shower\'s '
             'N wall; the lav is on the CMU pier, so any mirror light there is plug-in '
             '/ owner option. Closet: strip l. Half bath: vanity light Vi ($i) + strip m ($m). Laundry: '

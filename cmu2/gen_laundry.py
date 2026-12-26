@@ -13,7 +13,7 @@ import gen_sheets as gs
 from cmu2_model import Model, fmt_fi
 from titleblock import U, link_words, new_sheet, table_block
 
-BLOCK, FOAM, STUCCO, SKIM, WOOD = '#d4d4d4', '#f6d9e2', '#bdb6a8', '#efe9da', '#f3e3c3'
+BLOCK, FOAM, EIFS, SKIM, WOOD = '#d4d4d4', '#f6d9e2', '#bdb6a8', '#efe9da', '#f3e3c3'
 BODY, PED, DUCT = '#e9eef5', '#cfd8e6', '#c7ccd4'
 C_OPEN, C_EL, C_WTR = '#7a5200', '#c0392b', '#1f6fd1'
 DOOR_RO_H = 82.5                                # interior door rough opening, AFF
@@ -22,7 +22,7 @@ COVE_H = 7.5                                    # the P-KIT-S pipe cove box's he
 GRILLE_FLANGE = 0.875                           # a grille's face past its opening, each side
 DASH = 'stroke-dasharray="5 3"'
 DOTS = 'stroke-dasharray="1.5 2.5"'
-XS = -(d.INSUL_T + d.STUCCO_T)                  # outside face of the stucco (x)
+XS = -(d.INSUL_T + d.EIFS_T)                  # outside face of the EIFS (x)
 
 
 def inch(v):
@@ -126,8 +126,8 @@ def plan_det(m: Model, f):
     off, kit, hall = f['off'], f['kit'], f['hall']
     ya, yb = y0 - off.t, y1 + kit.t                     # outer faces of the two partitions
     lo, hi = ya - 4.0, yb + 4.0
-    # W wall: stucco, foam, block, skim
-    for a, b, c in ((XS, -d.INSUL_T, STUCCO), (-d.INSUL_T, 0.0, FOAM), (0.0, d.W_IN, BLOCK),
+    # W wall: EIFS, foam, block, skim
+    for a, b, c in ((XS, -d.INSUL_T, EIFS), (-d.INSUL_T, 0.0, FOAM), (0.0, d.W_IN, BLOCK),
                     (d.W_IN, x0, SKIM)):
         det.rect(a, lo, b, hi, fill=c, stroke='#555', sw=0.5)
     # partitions, their door openings cut
@@ -218,7 +218,7 @@ def elev_det(m: Model, f):
     det.line([(XS - 6, -d.FF_GRADE), (XS, -d.FF_GRADE)], sw=1.4)
     det.text((XS - 6, -d.FF_GRADE - 4.0), 'grade', 8)
     det.rect(XS, -4.0, E, 0.0, fill=BLOCK, stroke='#000', sw=0.8)
-    for a, b_, col in ((XS, -d.INSUL_T, STUCCO), (-d.INSUL_T, 0.0, FOAM), (0.0, d.W_IN, BLOCK),
+    for a, b_, col in ((XS, -d.INSUL_T, EIFS), (-d.INSUL_T, 0.0, FOAM), (0.0, d.W_IN, BLOCK),
                        (d.W_IN, x0, SKIM)):
         det.rect(a, 0.0, b_, H, fill=col, stroke='#555', sw=0.5)
     for k in range(1, int(H // 8)):
@@ -304,7 +304,7 @@ def duct_det(m: Model, f):
     det.line([(XS - 6, -d.FF_GRADE), (XS, -d.FF_GRADE)], sw=1.4)
     det.rect(XS, -4.0, E, 0.0, fill=BLOCK, stroke='#000', sw=0.8)
     shell = 1.25
-    det.rect(XS, 0.0, -d.INSUL_T, H, fill=STUCCO, stroke='#555', sw=0.5)
+    det.rect(XS, 0.0, -d.INSUL_T, H, fill=EIFS, stroke='#555', sw=0.5)
     det.rect(-d.INSUL_T, 0.0, 0.0, H, fill=FOAM, stroke='#555', sw=0.5)
     det.rect(d.W_IN, 0.0, x0, H, fill=SKIM, stroke='#555', sw=0.5)
     det.rect(shell, 0.0, d.W_IN - shell, H, fill='#f4f4f4', stroke='#999', sw=0.5)      # the cell

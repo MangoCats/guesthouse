@@ -50,7 +50,8 @@ C_COURSE = '#c8c8c8'
 C_WARN = '#b85a00'
 C_DIM = '#0b5d3b'
 
-ENV = design.INSUL_T + design.STUCCO_T          # stucco face is ENV outside block
+ENV = design.INSUL_T + design.EIFS_T            # EIFS face is ENV outside block
+C_MESH = '#8a4b12'                              # top of the heavy mesh
 
 VIEWS = {                     # name: (direction from building toward viewer)
     'NORTH': (0.0, 1.0),
@@ -147,7 +148,7 @@ def lintel_outline(m, li):
 
 # --------------------------------------------------------------------------
 def facets(m: Model):
-    """Exterior stucco-face facets: dicts with pa, pb (plan), nrm (outward),
+    """Exterior EIFS-face facets: dicts with pa, pb (plan), nrm (outward),
     mat, and for Lines the run id and block-face s range."""
     out = []
     for e in m.chain:
@@ -313,7 +314,7 @@ def draw_view(sh: Sheet, v: View, title: bool = True):
         x1 = v.P(pts[1][:2], 0)[0]
         z0, z1 = pts[1][2], pts[2][2]
         Q = lambda dh, z: (x1 + dh * v.k, v.oy - z * v.k)
-        if v.name != 'WEST':                     # the level piece, from the stucco out; from the S the
+        if v.name != 'WEST':                     # the level piece, from the EIFS out; from the S the
             # roof slopes up in front of it, so it shows only past the roof's edge
             xs = v.P((-ENV - (design.ROOF_OVERHANG if v.name == 'SOUTH' else 0.0), pts[0][1]), 0)[0]
             sh.poly([(xs, Q(0, z0 - r)[1]), Q(0, z0 - r), Q(0, z0 + r), (xs, Q(0, z0 + r)[1])], fill='#fff', sw=0.6)
@@ -382,7 +383,7 @@ def draw_edge(sh: Sheet, quads):
 
 def cells(sa, sb, L):
     """8" module cells (from the run start) covering [sa, sb], including the
-    stucco wrap before the block start (sa < 0) at a corner."""
+    EIFS wrap before the block start (sa < 0) at a corner."""
     i = int(math.floor(sa / MOD))
     out = []
     while True:
@@ -395,6 +396,12 @@ def cells(sa, sb, L):
     return out
 
 
+def mesh_line(sh: Sheet, v: View, pa, pb):
+    """Top of the EIFS's ultra-high-impact mesh; openings are drawn over it."""
+    z = design.EIFS_HI - design.FF_GRADE
+    sh.line([v.P(pa, z), v.P(pb, z)], stroke=C_MESH, sw=0.8, extra='stroke-dasharray="7 3"')
+
+
 def draw_facet(sh: Sheet, v: View, f):
     m = v.m
     pa, pb = f['pa'], f['pb']
@@ -404,6 +411,7 @@ def draw_facet(sh: Sheet, v: View, f):
         sh.poly(wall, fill=C_CIP, stroke=C_CIP, sw=0.4)
         sh.line([v.P(pa, ta), v.P(pb, tb)], stroke='#555', sw=0.5)
         sh.line([v.P(pa, 0), v.P(pb, 0)], stroke='#000', sw=0.8)
+        mesh_line(sh, v, pa, pb)
         return
     lid = f['lid']
     L = m.geo[lid]['L']
@@ -444,6 +452,7 @@ def draw_facet(sh: Sheet, v: View, f):
                    for h0, h1, s0, s1 in holes):
                 continue
             sh.line([P(sj, zc), P(sj, zc + MOD)], stroke=C_COURSE, sw=0.35)
+    mesh_line(sh, v, pa, pb)
     # tie-beam heads: the beam drops to the opening head (no precast lintel)
     for bl in m.beam_lintels:
         if bl['run'] != lid:
@@ -629,7 +638,7 @@ def notes(m: Model):
         f'ROOF: {d.ROOF_SLOPE * 12:g}:12 monoslope rising to plan north (A300); '
         f'panel {build} = {d.ROOF_PANEL:g}", standing-seam metal over '
         f'(~{d.ROOF_SEAM:g}" seams).',
-        f'Overhang {d.ROOF_OVERHANG:g}" past the stucco; N edge straight across N, '
+        f'Overhang {d.ROOF_OVERHANG:g}" past the EIFS; N edge straight across N, '
         f'{d.ROOF_OVERHANG:g}" beyond B; S edge straight over to BD (roofs the notch)'
         + ('; sharp eave corners (no rounded eaves).'
            if getattr(d, 'ROOF_SHARP', False) else '.'),
@@ -712,7 +721,7 @@ def seen(v: View, f):
 
 
 def view_extents(m: Model, v: View):
-    """(roof eave to eave, stucco face to face) horizontal extents in the
+    """(roof eave to eave, EIFS face to face) horizontal extents in the
     view: ((h0, h1), (h0, h1)) in plan inches along the viewer's right."""
     rh = [v.h(p) for p in roof_outline(m)]
     wh = [v.h(p) for f in facets(m) for p in (f['pa'], f['pb'])]
@@ -765,11 +774,11 @@ def elev_sections(m: Model, name: str, v: View):
         f'{d.ROOF_SLOPE * 12:g}:12 monoslope rising to plan north',
         f'Panel {build} = {d.ROOF_PANEL:g}", standing-seam metal '
         f'(~{d.ROOF_SEAM:g}" seams)',
-        f'Overhang {d.ROOF_OVERHANG:g}" past the stucco; N edge straight '
+        f'Overhang {d.ROOF_OVERHANG:g}" past the EIFS; N edge straight '
         f'across N; S edge straight over to BD'
         + ('; sharp eave corners' if getattr(d, 'ROOF_SHARP', False) else ''))]))
     secs.append(('OVERALL (this view)', [f'- Roof, eave to eave: {fmt_fi(r1 - r0)}',
-                                         f'- Walls, stucco face to face: {fmt_fi(w1 - w0)}']))
+                                         f'- Walls, EIFS face to face: {fmt_fi(w1 - w0)}']))
     fs = [f for f in facets(m) if seen(v, f) and f['lid']]
     runs = []
     for f in sorted(fs, key=lambda f: v.h(lerp(f['pa'], f['pb'], 0.5))):
@@ -830,7 +839,7 @@ def draw_elev_letter(m: Model, name: str, info: dict | None = None) -> str:
     body = Sheet()
     draw_view(body, v, title=False)
     (r0, r1), (w0, w1) = view_extents(m, v)
-    hdim(body, v, w0, w1, 20, f'{fmt_fi(w1 - w0)} stucco face to face', ext_from=0)
+    hdim(body, v, w0, w1, 20, f'{fmt_fi(w1 - w0)} EIFS face to face', ext_from=0)
     hdim(body, v, r0, r1, 38, f'{fmt_fi(r1 - r0)} roof, eave to eave')
     bx0, by0, bx1, by1 = svg_bbox(body.el)
     pad = 4
@@ -946,7 +955,8 @@ def elev_legend():
                         '- windows as A-601, seen from outside: dashed V = operating '
                         'sash, apex on the hinge side (awning: hinged at the head); '
                         'arrows = sliding sash; no marks = fixed',
-                        '- green: dimensions (from FF)'])]
+                        '- dashed brown: top of heavy mesh (A-301); '
+                        'green: dimensions (from FF)'])]
 
 
 def view_body(m: Model, name: str, oy: float = 0.0, label: bool = False):
@@ -956,7 +966,7 @@ def view_body(m: Model, name: str, oy: float = 0.0, label: bool = False):
     body = Sheet()
     draw_view(body, v, title=False)
     (r0, r1), (w0, w1) = view_extents(m, v)
-    hdim(body, v, w0, w1, oy + 20, f'{fmt_fi(w1 - w0)} stucco face to face', ext_from=oy)
+    hdim(body, v, w0, w1, oy + 20, f'{fmt_fi(w1 - w0)} EIFS face to face', ext_from=oy)
     hdim(body, v, r0, r1, oy + 38, f'{fmt_fi(r1 - r0)} roof, eave to eave')
     if label:
         body.text(0, oy + 64, f'{name} ELEVATION', size=16, weight='bold')
@@ -970,7 +980,7 @@ def notch_section_body(m: Model, oy: float = 0.0, label: bool = True):
     the office east wall (OE) with everything east of the cut removed; NT and
     the roof drawn in section; from NT's interior face south to the roof
     edge.  Plan inches, FF at y = oy.  Returns (view, body)."""
-    from gen_cmu2 import C_INSUL, C_STUCCO
+    from gen_cmu2 import C_INSUL, C_EIFS
     d = design
     t = m.t
     L = m.geo['NT']['L']
@@ -993,10 +1003,10 @@ def notch_section_body(m: Model, oy: float = 0.0, label: bool = True):
     # OE beyond the cut (its full face: blocks, tie beam, door, lintel)
     f = next(f for f in facets(m) if f.get('lid') == 'OE')
     draw_facet(body, v, f)
-    # NT in section: stucco, insulation, block (to its top course), tie beam
+    # NT in section: EIFS, insulation, block (to its top course), tie beam
     s_nt = L / 2
     ztop = m.cmu_top('NT', s_nt)
-    for y0, y1, col in ((y_ext, y_ins, C_STUCCO), (y_ins, y_blk, C_INSUL)):
+    for y0, y1, col in ((y_ext, y_ins, C_EIFS), (y_ins, y_blk, C_INSUL)):
         body.poly([P(y0, 0), P(y1, 0), P(y1, tz(y1)), P(y0, tz(y0))], fill=col,
                   stroke='#000', sw=0.6)
     body.poly([P(y_blk, 0), P(y_int, 0), P(y_int, ztop), P(y_blk, ztop)],
@@ -1005,15 +1015,15 @@ def notch_section_body(m: Model, oy: float = 0.0, label: bool = True):
         body.line([P(y_blk, zc), P(y_int, zc)], stroke='#888', sw=0.4)
     body.poly([P(y_blk, ztop), P(y_int, ztop), P(y_int, tz(y_int)),
                P(y_blk, tz(y_blk))], fill=C_TIE, stroke='#000', sw=0.9)
-    # the notch beam in section: foam and stucco outside, stucco soffit and back
+    # the notch beam in section: foam and EIFS outside, EIFS soffit and back
     nb = notch_beam(m)
-    b0, b1, zb, st = nb['y0'], nb['y1'], nb['z'], d.STUCCO_T
-    for ya, yb, col in ((b0 - ENV, b0 - d.INSUL_T, C_STUCCO), (b0 - d.INSUL_T, b0, C_INSUL),
-                        (b0, b1, C_TIE), (b1, b1 + st, C_STUCCO)):
+    b0, b1, zb, st = nb['y0'], nb['y1'], nb['z'], d.EIFS_T
+    for ya, yb, col in ((b0 - ENV, b0 - d.INSUL_T, C_EIFS), (b0 - d.INSUL_T, b0, C_INSUL),
+                        (b0, b1, C_TIE), (b1, b1 + st, C_EIFS)):
         body.poly([P(ya, zb), P(yb, zb), P(yb, tz(yb)), P(ya, tz(ya))], fill=col,
                   stroke='#000', sw=0.6)
     body.poly([P(b0 - ENV, zb - st), P(b1 + st, zb - st), P(b1 + st, zb), P(b0 - ENV, zb)],
-              fill=C_STUCCO, stroke='#000', sw=0.4)
+              fill=C_EIFS, stroke='#000', sw=0.4)
     # roof in section, NT interior face to the south edge
     for z0, z1, col in ((0.0, d.ROOF_PANEL, C_ROOF),
                         (d.ROOF_PANEL, d.ROOF_PANEL + d.ROOF_SEAM, C_METAL)):
@@ -1029,8 +1039,8 @@ def notch_section_body(m: Model, oy: float = 0.0, label: bool = True):
         body.line([(x - 5, y), (x + 5, y)], stroke='#000', sw=1.2)
     body.text(*P(y_ins, zr + 12), 'CUT', size=7, anchor='middle', weight='bold')
     # dimensions: heights at the cut, overhang, wall
-    y_oe = m.pt('OE', m.face_s('OE', -ENV)[1], -ENV)[1]   # OE south stucco face
-    hdim(body, v, y_oe, y_ext, oy + 20, f'{fmt_fi(y_ext - y_oe)} OE, stucco face',
+    y_oe = m.pt('OE', m.face_s('OE', -ENV)[1], -ENV)[1]   # OE south EIFS face
+    hdim(body, v, y_oe, y_ext, oy + 20, f'{fmt_fi(y_ext - y_oe)} OE, EIFS face',
          ext_from=oy)
     hdim(body, v, y_s, y_oe, oy + 34, '', ext_from=oy)
     xa, _ = P(y_oe, 0)
@@ -1151,13 +1161,13 @@ def _title_w(s, size=14):
 def sw_notch_body(m: Model, oy: float = 0.0, label: bool = True):
     """Southwest elevation at the notch: looking square at the bath diagonal
     wall BD (along its inward normal), cut by a vertical plane through the
-    NE / NT outside (stucco) corner, everything left of it removed, on past
+    NE / NT outside (EIFS) corner, everything left of it removed, on past
     S2 to its corner with E and the roof's E / S2 eave corner.
     Plan inches, FF at y = oy.  Returns (view, body)."""
     d = design
     n = m.geo['BD']['n']                            # inward
     v = View(m, 'SOUTHWEST', (-n[0], -n[1]), 0.0, oy, 1.0)
-    corner = m.pt('NT', m.face_s('NT', -ENV)[0], -ENV)   # NE / NT stucco corner
+    corner = m.pt('NT', m.face_s('NT', -ENV)[0], -ENV)   # NE / NT EIFS corner
     ring = roof_outline(m)
     south = min(ring, key=lambda p: p[1])           # S2 / BD eave corner
     h0, h1 = v.h(corner), max(v.h(p) for p in ring)  # to the E / S2 eave corner

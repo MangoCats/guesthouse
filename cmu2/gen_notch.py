@@ -5,7 +5,7 @@ future screen wall and a 36" screen door under the cast-in-place notch beam
 The beam is flush with the office S block face and runs due plan east from the
 office's SE block corner to the master bath block face (BD).  Its top is the
 roof bearing plane (Model.tie_top), design.NOTCH_BEAM deep at its S face.  The
-screen wall stands under its stuccoed soffit, between the two stucco faces; the door is set SCREEN_W_SIDE from the W stucco face (the W
+screen wall stands under its finished soffit, between the two EIFS faces; the door is set SCREEN_W_SIDE from the W EIFS face (the W
 fixed screen panel), the E panel takes the rest.  Heights from FF; the
 notch's pavers fall S from its back wall (gen_cmu2.paver_areas).
 
@@ -28,7 +28,7 @@ SCREEN_DOOR_H = 80.0         # 6'-8" leaf, from the landing
 SCREEN_POST = 2.0            # aluminum frame members (2x2 posts / rails, drawn)
 KICK_H = 24.0                # kick rail top above the landing (side panels)
 ELEV_SCALE, KEY_SCALE = 18, 36
-SCREEN_W_SIDE = 24.0        # W fixed screen panel, stucco face to the door (owner)
+SCREEN_W_SIDE = 24.0        # W fixed screen panel, EIFS face to the door (owner)
 
 C_STUC = (0.94, 0.91, 0.84)
 C_BEYOND = (0.90, 0.90, 0.90)
@@ -36,7 +36,7 @@ C_BEAM = (0.86, 0.80, 0.66)
 C_SCREEN = (0.88, 0.93, 0.97)
 C_ROOFC = (0.55, 0.55, 0.58)
 C_DIM = (0, 0, 0.6)
-ENV = d.INSUL_T + d.STUCCO_T
+ENV = d.INSUL_T + d.EIFS_T
 
 
 def screen_facts(m):
@@ -45,12 +45,12 @@ def screen_facts(m):
     q = gen_cmu2.notch_beam(m)
     ring = gen_cmu2.offset_outline(m, -ENV)
     xs = sorted(x for x in gen_cmu2.cross_x(ring, by) if bx0 - 12 < x < bx1 + 12)
-    sw, se = xs[0], xs[-1]                      # stucco faces at the beam line
+    sw, se = xs[0], xs[-1]                      # EIFS faces at the beam line
     clear = se - sw
     xc = (sw + se) / 2
     door = (sw + SCREEN_W_SIDE, sw + SCREEN_W_SIDE + SCREEN_DOOR_W)
     top = m.tie_top((xc, q['y0']))              # roof bearing plane, beam's S face
-    us = q['z'] - d.STUCCO_T                    # stuccoed soffit
+    us = q['z'] - d.EIFS_T                    # finished soffit
     zl = gen_cmu2.paver_areas(m)[1]['z'](by)     # pavers under the beam's S face
     return dict(beam=((bx0, by), (bx1, by)), sw=sw, se=se, clear=clear, xc=xc,
                 door=door, side=(door[0] - sw, se - door[1]), top=top, us=us,
@@ -84,17 +84,17 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
                   'with the office S block face, from the office SE block corner to '
                   f'the BD block face, {fmt_fi(fx["beam_len"])}; shown on S-201. Poured '
                   'with the tie beams; bars and anchors: EOR.',
-                  f'Underside: concrete {fmt_fi(fx["soffit"])} AFF, stucco '
+                  f'Underside: concrete {fmt_fi(fx["soffit"])} AFF, EIFS '
                   f'{fmt_fi(us)} AFF, {fmt_fi(fx["clear_h"])} above the pavers there. No foam '
-                  'on the soffit, so the screen frame anchors through stucco only.']),
+                  'on the soffit, so the screen frame anchors through EIFS only.']),
         ('SCREEN WALL', [f'Aluminum frame ({SCREEN_POST:g}" members drawn): posts '
-                         'against the stucco (sealed, scribed to the angled BD face), '
+                         'against the EIFS (sealed, scribed to the angled BD face), '
                          f'door jamb posts, a header at the {fmt_fi(SCREEN_DOOR_H)} door '
                          f'head, a kick rail {fmt_fi(KICK_H)} up with a solid kick panel '
                          'below, screen transom over the header. Fiberglass or '
                          'no-see-um mesh; removable spline panels ease storm prep.']),
         ('DOOR', [f'{SCREEN_DOOR_W:g}" x {fmt_fi(SCREEN_DOOR_H)} aluminum screen door, '
-                  f'{fmt_fi(SCREEN_W_SIDE)} from the W stucco face (W fixed panel); swings out '
+                  f'{fmt_fi(SCREEN_W_SIDE)} from the W EIFS face (W fixed panel); swings out '
                   '(drawn hinged W), closer, latch; hand to suit.']),
         ('PAVERS', [f'Concrete pavers, {-d.PAVER_TOP:g}" below FF at the back wall and '
                     f'{fmt_in(-zl)} here, sloping 1/4" per foot S; the bottom rail '
@@ -121,9 +121,9 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
                    width=0.5)
     pen.text((X(sw + 6), Z(us - 14)), 'NT wall beyond', 8, color=(0.4, 0.4, 0.4))
     pen.text((X(200 - ENV + 4), Z(us - 14)), 'NE wall beyond', 8, color=(0.4, 0.4, 0.4))
-    # walls either side (stucco faces), up to the panel underside
-    for x0, x1, lbl in ((xl, sw, ('office', 'S wall', '(stucco)')),
-                        (se, xr, ('master bath', 'BD wall', '(stucco)'))):
+    # walls either side (EIFS faces), up to the panel underside
+    for x0, x1, lbl in ((xl, sw, ('office', 'S wall', '(EIFS)')),
+                        (se, xr, ('master bath', 'BD wall', '(EIFS)'))):
         rect(x0, zl - 8, x1, z_eave, fill=C_STUC, w=0.8)
         for i, t_ in enumerate(lbl):
             pen.text((X((x0 + x1) / 2), Z(44) + i * 10 * U), t_, 8, align='center')
@@ -133,7 +133,7 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
                    dashes='[6 3] 0')
     pen.text((X(xr + 8), Z(0) + 3 * U), 'FF 0\'-0"', 8)
     pen.text((X(xr + 8), Z(zl) + 9 * U), f'pavers -{fmt_in(-zl)}', 8)
-    # beam: visible between the stucco faces, hidden ends (bearing) and top
+    # beam: visible between the EIFS faces, hidden ends (bearing) and top
     bx0, bx1 = fx['beam'][0][0], fx['beam'][1][0]
     rect(sw, us, se, min(top, z_eave), fill=C_BEAM, w=1.0)
     rect(bx0, fx['soffit'], bx1, top, col=BLACK, w=0.6, dash='[4 2] 0')
@@ -143,7 +143,7 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
     rect(xl - 12, z_eave, xr + 12, z_fas, fill=C_ROOFC, w=0.8)
     rect(xl - 12, z_fas, xr + 12, z_top, fill=(0.75, 0.75, 0.78), w=0.6)
     pen.text((X(xl - 10), Z(z_fas) - 3 * U), f'roof eave, {d.ROOF_OVERHANG:g}" past the '
-             'stucco (straight across the notch)', 8)
+             'EIFS (straight across the notch)', 8)
     # screen frame
     p = SCREEN_POST
     for x0, x1 in ((sw, dx0), (dx1, se)):        # side panels
@@ -177,7 +177,7 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
     dim((X(sw), yA), (X(dx0), yA), fmt_fi(fx['side'][0]))
     dim((X(dx0), yA), (X(dx1), yA), fmt_fi(SCREEN_DOOR_W))
     dim((X(dx1), yA), (X(se), yA), fmt_fi(fx['side'][1]))
-    dim((X(sw), yB), (X(se), yB), f'{fmt_fi(fx["clear"])} clear, stucco face to stucco face '
+    dim((X(sw), yB), (X(se), yB), f'{fmt_fi(fx["clear"])} clear, EIFS face to EIFS face '
         '(beam\'s open span)')
     for x in (bx0, bx1):
         page.draw_line((X(x), Z(us)), (X(x), yC + 4 * U), color=C_DIM, width=0.4,
@@ -257,10 +257,10 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
     page.draw_rect(fitz.Rect(PX((win.x0, win.y1)), PX((win.x1, win.y0))), color=(0.6, 0.6, 0.6),
                    width=0.4)
     # summary table under the key plan
-    rows = [('Clear width (stucco to stucco)', fmt_fi(fx['clear'])),
+    rows = [('Clear width (EIFS to EIFS)', fmt_fi(fx['clear'])),
             ('Screen door', f'{SCREEN_DOOR_W:g}" x {fmt_fi(SCREEN_DOOR_H)}'),
-            ('Door to W stucco / beam end', fmt_fi(fx['side'][0])),
-            ('Door to E stucco / beam end', fmt_fi(fx['side'][1])),
+            ('Door to W EIFS / beam end', fmt_fi(fx['side'][0])),
+            ('Door to E EIFS / beam end', fmt_fi(fx['side'][1])),
             ('Pavers to beam underside', fmt_fi(fx['clear_h'])),
             ('Door head to beam underside', fmt_fi(fx['transom'])),
             ('Beam top / underside AFF', f'{fmt_fi(top)} / {fmt_fi(us)}'),

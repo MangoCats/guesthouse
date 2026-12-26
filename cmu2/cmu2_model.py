@@ -835,7 +835,7 @@ class Model:
 
     def outline_area(self, n):
         """Exact plan area (sq in) inside the outline offset n inward from
-        the exterior block face (n < 0 = outside, e.g. -2 = stucco face).
+        the exterior block face (n < 0 = outside, e.g. -2 = EIFS face).
         Chord polygon + circular segments for the arcs."""
         pts = []
         seg = 0.0

@@ -3,7 +3,7 @@ out/cmu2_tape_distances.pdf (corner-to-corner tape table, Letter landscape).
 
     python cmu2/gen_stakes.py        (also run by cmu2/gen_cmu2.py)
 
-Every stake is the exact intersection of two extended STUCCO faces of the
+Every stake is the exact intersection of two extended EIFS faces of the
 current design (design.CORNER_STAKES).  It also reports how far each stake moved from the same
 intersection on the as-drawn PDF footprint (pdf_asdrawn.py).
 """
@@ -60,8 +60,8 @@ def git_rev():
 
 
 def build(m: Model) -> str:
-    env = design.INSUL_T + design.STUCCO_T
-    stc = stakes(m, -env)                          # stucco face only
+    env = design.INSUL_T + design.EIFS_T
+    stc = stakes(m, -env)                          # EIFS face only
     ref = design.CORNER_STAKE_REF
     ids = [s[0] for s in design.CORNER_STAKES]
     desc = {s[0]: s[1] for s in design.CORNER_STAKES}
@@ -104,12 +104,12 @@ def build(m: Model) -> str:
          f'{datetime.date.today().isoformat()}  |  plan 3/16" = 1\'-0" on 11x17',
          12, fill='#444')
 
-    # building: stucco + insulation ring, block wall band
+    # building: EIFS + insulation ring, block wall band
     ring(-env, -design.INSUL_T, '#9e9e9e', 0.3)
     ring(-design.INSUL_T, 0.0, '#f7c6d9', 0.3)
     ring(0.0, m.t, '#d4d4d4', 0.7)
 
-    # extension lines (stucco face): actual stucco face -> stake
+    # extension lines (EIFS face): actual EIFS face -> stake
     for sid, _, a, b in design.CORNER_STAKES:
         for r in (a, b):
             q = nearest_face_point(m, r, stc[sid], -env)
@@ -156,12 +156,12 @@ def build(m: Model) -> str:
         r = pts[ref]
         return pts[sid][0] - r[0], pts[sid][1] - r[1]
 
-    text(tx, y, f'STUCCO FACE ({design.INSUL_T:g}" insulation + '
-         f'{design.STUCCO_T:g}" stucco = {env:g}" outside block): from {ref}',
+    text(tx, y, f'EIFS FACE ({design.INSUL_T:g}" insulation + '
+         f'{design.EIFS_T:g}" EIFS coats = {env:g}" outside block): from {ref}',
          15, weight='bold')
     y += 20
     Wd = [42, 330, 110, 110, 110]
-    row(['', 'location (stucco-face extensions)', 'dx (E)', 'dy (N)', 'moved*'],
+    row(['', 'location (EIFS-face extensions)', 'dx (E)', 'dy (N)', 'moved*'],
         Wd, y, 10.5, 'bold')
     y += 16
     for sid in ids:
@@ -175,7 +175,7 @@ def build(m: Model) -> str:
         y += 16
     y += 18
 
-    text(tx, y, 'TAPE DISTANCES, corner to corner (stucco face)', 15,
+    text(tx, y, 'TAPE DISTANCES, corner to corner (EIFS face)', 15,
          weight='bold')
     y += 16
     text(tx, y, 'bold = adjacent corners (perimeter)', 10, fill='#555')
@@ -197,15 +197,15 @@ def build(m: Model) -> str:
     y += 30
 
     notes = [
-        'Each stake is the exact intersection of the two extended STUCCO faces',
+        'Each stake is the exact intersection of the two extended EIFS faces',
         'named (dashed blue): the finished corners; no curved walls.',
-        f'Block face is {env:g}" inside the stucco face; the slab edge is '
+        f'Block face is {env:g}" inside the EIFS face; the slab edge is '
         'flush with the block.',
         'dx / dy are SHEET axes (plan north = along the west wall), not true',
         'north: orient on site from the site plan / survey.',
         'Tape distances: set any stake by swinging arcs from two set stakes.',
         f'* moved: change vs. the same intersection on the IFP 11.29.2026',
-        f'outline (stucco face), {sw} held fixed (x E, y N, inches).',
+        f'outline (EIFS face), {sw} held fixed (x E, y N, inches).',
         'Generated from cmu2/design.py by cmu2/gen_stakes.py; regenerate after',
         'design changes and verify before staking.',
     ]
@@ -222,10 +222,10 @@ def build(m: Model) -> str:
 
 
 def write_tape_pdf(m: Model, path: str):
-    """Corner-to-corner tape-distance table (stucco face): 11 x 8.5 in
+    """Corner-to-corner tape-distance table (EIFS face): 11 x 8.5 in
     landscape PDF, drawn directly with PyMuPDF (built-in Helvetica)."""
     import fitz                                        # PyMuPDF
-    env = design.INSUL_T + design.STUCCO_T
+    env = design.INSUL_T + design.EIFS_T
     stc = stakes(m, -env)
     ids = [s[0] for s in design.CORNER_STAKES]
     desc = {s[0]: s[1] for s in design.CORNER_STAKES}
@@ -246,7 +246,7 @@ def write_tape_pdf(m: Model, path: str):
     blue, grey, white = (0.87, 0.90, 0.95), (0.93, 0.93, 0.93), (1, 1, 1)
     cw0, cw, rh = 50, 72, 27
     x0 = (pg.rect.width - cw0 - cw * len(ids)) / 2
-    text(x0, 52, 'Corner stake tape distances (stucco face)', 17, BOLD)
+    text(x0, 52, 'Corner stake tape distances (EIFS face)', 17, BOLD)
     text(x0, 70, f'11910 Hood Landing Rd ADU  |  cmu2/design.py @ {git_rev()}  |  '
          f'{datetime.date.today().isoformat()}', 9, color=(0.33, 0.33, 0.33))
     ty = 86
@@ -266,8 +266,8 @@ def write_tape_pdf(m: Model, path: str):
                  BOLD if frozenset((a, b)) in nbr else REG, 'middle')
     y = ty + (len(ids) + 1) * rh + 26
     for ln in ('Bold = adjacent corners (perimeter). Each corner is the exact intersection of '
-               'two extended stucco faces',
-               f'({design.INSUL_T:g}" insulation + {design.STUCCO_T:g}" stucco = {env:g}" '
+               'two extended EIFS faces',
+               f'({design.INSUL_T:g}" insulation + {design.EIFS_T:g}" EIFS coats = {env:g}" '
                'outside the block face). Same points as out/cmu2_stakes.pdf; regenerate with '
                'python cmu2/gen_cmu2.py.'):
         text(x0, y, ln, 9, color=(0.2, 0.2, 0.2))
@@ -310,7 +310,7 @@ def write_tape_pdf(m: Model, path: str):
         d = math.hypot(dx, dy) or 1
         text(c.x + 9 * dx / d, c.y - 9 * dy / d + 3, sid, 7.5, BOLD, 'middle',
              color=(0.8, 0, 0))
-    cap = 'stake locations, stucco face (plan N = up, sheet axes)'
+    cap = 'stake locations, EIFS face (plan N = up, sheet axes)'
     text(rx1 - fitz.get_text_length(cap, fontname=REG, fontsize=7.5), ry1 + 12, cap,
          7.5, color=(0.33, 0.33, 0.33))
     doc.save(path)

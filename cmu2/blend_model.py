@@ -25,7 +25,7 @@ import gen_section
 import titleblock as tb
 from cmu2_model import JOINT, MOD, Arc, Corner, Line, Model, add, right
 
-ENV = design.INSUL_T + design.STUCCO_T
+ENV = design.INSUL_T + design.EIFS_T
 TOL_C = 0.05                       # in; a run end, along s
 TOP = math.inf                     # z level: the roof bearing plane
 
@@ -472,25 +472,25 @@ def cast_walls(sc):
 
 def entry_beam(sc):
     """The CIP beam over the entry recess and its finish: the front face's foam and
-    stucco run on flush from WN and B; stucco on the soffit and the back."""
+    EIFS run on flush from WN and B; EIFS on the soffit and the back."""
     m, q = sc.m, gen_cmu2.entry_beam(sc.m)
     rect = lambda a, b, x0=q['x0'] + ENV, x1=q['x1'] - ENV: [(x0, a), (x1, a), (x1, b), (x0, b)]
-    y0, y1, z, st = q['y0'], q['y1'], q['z'], design.STUCCO_T
+    y0, y1, z, st = q['y0'], q['y1'], q['z'], design.EIFS_T
     sc.add('Entry beam', C, 'tie', prism(rect(y0, y1, q['x0'], q['x1']), z, m.tie_top),
            clear_in=q['clear'], depth_in=q['depth'][0], status='EOR to size and reinforce')
     sc.add('Insulation entry beam', E_, 'foam', prism(rect(y1, y1 + design.INSUL_T), z, m.tie_top))
     me = prism(rect(y1 + design.INSUL_T, y1 + ENV), z, m.tie_top)
     me.join(prism(rect(y0 - st, y0), z, m.tie_top))
     me.join(prism(rect(y0 - st, y1 + ENV), z - st, z))
-    sc.add('Stucco entry beam', E_, 'stucco', me)
+    sc.add('EIFS entry beam', E_, 'eifs', me)
 
 
 def notch_beam(sc):
-    """The CIP beam over the notch and its finish: foam and stucco on the S face,
-    flush with the office S wall; stucco on the soffit and the back."""
+    """The CIP beam over the notch and its finish: foam and EIFS on the S face,
+    flush with the office S wall; EIFS on the soffit and the back."""
     m, q = sc.m, gen_cmu2.notch_beam(sc.m)
-    y0, y1, z, st, end = q['y0'], q['y1'], q['z'], design.STUCCO_T, q['end']
-    w = q['x0'] + ENV                              # OE's stucco face
+    y0, y1, z, st, end = q['y0'], q['y1'], q['z'], design.EIFS_T, q['end']
+    w = q['x0'] + ENV                              # OE's EIFS face
     strip = lambda a, b: [(w, a), (end(a, -ENV), a), (end(b, -ENV), b), (w, b)]
     sc.add('Notch beam', B_, 'tie', prism(q['pts'], z, m.tie_top),
            clear_in=q['clear'], depth_in=q['depth'][1], status='EOR to size and reinforce')
@@ -499,7 +499,7 @@ def notch_beam(sc):
     me = prism(strip(y0 - ENV, y0 - design.INSUL_T), z, m.tie_top)
     me.join(prism(strip(y1, y1 + st), z, m.tie_top))
     me.join(prism(strip(y0 - ENV, y1 + st), z - st, z))
-    sc.add('Stucco notch beam', E_, 'stucco', me)
+    sc.add('EIFS notch beam', E_, 'eifs', me)
 
 
 def polyline_bands(pts):
@@ -554,7 +554,7 @@ def foundation(sc):
 
 
 def envelope(sc):
-    """Foam, stucco and the interior skim coat, cut at the frame openings."""
+    """Foam, EIFS and the interior skim coat, cut at the frame openings."""
     m = sc.m
     t = m.t
     ends = []                                     # partition ends butting a wall
@@ -564,15 +564,15 @@ def envelope(sc):
                 d = math.dist(q, r)
                 ends.append((q, ((q[0] - r[0]) / d, (q[1] - r[1]) / d), p.t / 2))
     for name, mat, n0, n1 in (('Insulation', 'foam', -design.INSUL_T, 0.0),
-                              ('Stucco', 'stucco', -ENV, -design.INSUL_T),
+                              ('EIFS', 'eifs', -ENV, -design.INSUL_T),
                               ('Interior skim', 'skim', t, m.t_in)):
-        # foam and stucco run down past FF, to 6" above grade (A-301)
+        # foam and EIFS run down past FF, to 6" above grade (A-301)
         base = 0.0 if name == 'Interior skim' else gen_section.FOAM_STOP - design.FF_GRADE
         for e in spans(m):
             if isinstance(e, Arc):
                 sc.add(f'{name} {e.id}', E_, mat, arc_solid(m, e.id, n0, n1, base, TOP), smooth=True)
                 continue
-            # the entry beam runs through WR's and NB's foam and stucco to the block
+            # the entry beam runs through WR's and NB's foam and EIFS to the block
             if name == 'Interior skim' and e.name in ('WN', 'WR'):
                 continue                           # bare CMU behind the WH panel
             # likewise the notch beam through OE's and BD's
@@ -589,7 +589,7 @@ def envelope(sc):
                             + (p[1] - e.band.o[1]) * e.band.u[1] for p in pts)
                 thru.append((*sy, q['z'], TOP))
             holes = list(e.ops) + (thru if name != 'Interior skim' else [])
-            r = design.STUCCO_T                # stucco returns into the reveals, over the foam
+            r = design.EIFS_T                # EIFS returns into the reveals, over the foam
             wide = [(a - r, b + r, z0 - r if z0 > 0 else z0, z1 + r) for a, b, z0, z1 in e.ops]
             wide_i = wide + thru
             if name == 'Insulation':
@@ -607,12 +607,12 @@ def envelope(sc):
                         holes.append((s - h, s + h, 0.0, TOP))
             sc.add(f'{name} {e.name}', E_, mat, extrude(e.band, n0, n1, lambda s: [(base, TOP)],
                                                         holes=holes, plane=m.tie_top), cut=e.pens)
-            if name == 'Stucco':
+            if name == 'EIFS':
                 me = Mesh()
                 for (a, b, z0, z1), (c, d, y0, y1) in zip(e.ops, wide):
                     me.join(extrude(Band(e.band.o, e.band.u, c, d), n1, 0.0, lambda s: [(y0, y1)],
                                     holes=[(a, b, z0, z1)]))
-                sc.add(f'Stucco reveals {e.name}', E_, mat, me)
+                sc.add(f'EIFS reveals {e.name}', E_, mat, me)
 
 
 def roof(sc):

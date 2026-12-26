@@ -56,9 +56,12 @@ PAVER_TOP = -4.0        # top of the pavers at the back wall's slab edge, from F
 PAVER_SLOPE = 0.25 / 12
 PAVER_PAST = 12.0
 PAVER_T = 2.375         # standard 60 mm paver (assumed; product by owner)
-INSUL_T = 1.5           # exterior rigid insulation, outside the block face
-STUCCO_T = 0.5          # stucco over the insulation
-# Interior finishes: a skim coat of stucco on the interior face of the block
+# Exterior finish: EIFS (synthetic stucco) glued to the block, in place of 1/2" cement
+# stucco on lath over the same foam (owner, 2026-12-25, CMU2-6).
+INSUL_T = 1.5           # its foam: standard EPS board, R-5.7 (R-4 asked outside a block wall)
+EIFS_T = 0.5            # allowance for glue bed, leveling, base coat, both meshes and finish
+EIFS_HI = 72.0          # ultra-high-impact mesh from the bottom edge up to here, above grade
+# Interior finishes: a cement skim coat on the interior face of the block
 # and CIP walls; nominal 1/2" plywood both faces of every stud partition.
 # Room dimensions are finish face to finish face.
 INT_SKIM = 0.25         # interior skim coat on concrete / CMU (assumed 1/4")
@@ -123,7 +126,7 @@ ROOF_PANEL_URL = 'https://innovapanel.com/plywood-sip-panel/'   # the set links 
 ROOF_SEAM = 1.5         # standing-seam metal on top (seam height, assumed)
 WALL_GAP, HEAD_PLATE = 0.75, 1.5   # inside walls that do not carry the roof: slip gap between the
                         # head plate on the roof panel and the wall's own top plates (S-502/7)
-ROOF_OVERHANG = 12.0    # past the stucco face, everywhere except:
+ROOF_OVERHANG = 12.0    # past the EIFS face, everywhere except:
 # Straight roof edges (offset line A extended to meet offset line B, skipping
 # the walls between): N edge straight across N, 12" beyond B; S edge
 # straight from the S wall over to BD (roofing the notch).
@@ -375,7 +378,7 @@ OPENINGS = [
             note='4\'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east '
                  '(hinge side, hinges on the pour face) -> 44.5" RO for a 42" '
                  'door; the 16" block pier to W1 and the 2" west pour are one '
-                 '18" poured pier (W1 RO to D1 RO); insulation and stucco run '
+                 '18" poured pier (W1 RO to D1 RO); insulation and EIFS run '
                  'across the pours',
             change='3\'-6" RO -> 4\'-0" masonry / 3\'-8 1/2" RO, cast jambs; '
                    '18" poured pier W1 / D1 (same ROs)'),

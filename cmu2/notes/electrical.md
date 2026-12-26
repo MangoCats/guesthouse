@@ -206,7 +206,7 @@ Done on E-102 (revised 2026-12-19):
   master bath (bath wall), Wk wet-rated over the shower trench on the
   shower's N frame wall, Ll closet (over the mullion).
 - **Exceptions:** the code-required lights at D1 and D2 (Xd, Xg) are on
-  the CMU outside, on mounting blocks through the foam / stucco. The master
+  the CMU outside, on mounting blocks through the foam / EIFS. The master
   bath lav sits on the CMU pier; any mirror light there is plug-in or an
   owner option (a box cored in the block).
 
@@ -479,7 +479,7 @@ Example unit: Tesla Powerwall 3, 43.5" x 24" x 7.6", 291 lb installed (272.5 lb 
   to the panel, placed before the slab pour.
 - It faces nearly true south: give it a sunshade.
 - **To confirm:** equipment allowed in the 11.5' setback (COJ); clearance to the ERV
-  exhaust; anchorage through the foam and stucco (EOR / maker). Tesla's block detail is
+  exhaust; anchorage through the foam and EIFS (EOR / maker). Tesla's block detail is
   four 3/8" anchors, 2-3/4" embedment (Titen HD), 2,000 psi block, not in mortar joints,
   12" or more from the wall edge.
 

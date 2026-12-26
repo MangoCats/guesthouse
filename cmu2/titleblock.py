@@ -639,7 +639,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
     legend = [f'{nm}: {desc}' for nm, desc in (
         ('grey', 'full block 8x8x16 (actual 7-5/8 x 7-5/8 x 15-5/8)'), ('light blue', 'half block 8x8x8'),
         ('tan', 'cast-in-place concrete'), ('pink', 'insulation 1.5"'),
-        ('dark grey', 'stucco 0.5"'))]
+        ('dark grey', 'EIFS coats 0.5"'))]
     sh = new_sheet(doc, dict(
         sheet_title=title, sheet_sub=sub,
         sheet_no=sheet_no, sheet_of=sheet_of, date=datetime.date.today().isoformat(),
@@ -652,8 +652,8 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
             ('LEGEND', legend + ['Green: clear room dimensions, '
                                  'finish face to finish face: skim coat on block, plywood on '
                                  'studs (doorways counted as wall).']),
-            ('FLOOR AREA', [f'{m.outline_area(-design.INSUL_T - design.STUCCO_T) / 144:.1f} SF, '
-                            'to the outside of the walls (stucco).',
+            ('FLOOR AREA', [f'{m.outline_area(-design.INSUL_T - design.EIFS_T) / 144:.1f} SF, '
+                            'to the outside of the walls (EIFS).',
                             *([] if extra_notes else [      # A-101 only
                                 f'Other measures: {m.outline_area(0) / 144:.1f} SF to the exterior '
                                 f'block face, {m.outline_area(m.t) / 144:.1f} SF inside the block.'])]),
@@ -724,7 +724,7 @@ def _base_legend(m):
     return [('grey', 'full block 8x8x16 (actual 7-5/8 x 7-5/8 x 15-5/8)'),
             ('light blue', 'half block 8x8x8'),
             ('tan', 'cast-in-place concrete'), ('pink', 'insulation 1.5"'),
-            ('dark grey', 'stucco 0.5"')]
+            ('dark grey', 'EIFS coats 0.5"')]
 
 
 def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
@@ -861,7 +861,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     v.out += tail
     x0, y0, x1, y1 = gen_cmu2.footing_extents(m)
     legend = [
-        'Grey: full block. Light blue: half block. Tan: poured concrete. Pink: foam. Dark grey: stucco.',
+        'Grey: full block. Light blue: half block. Tan: poured concrete. Pink: foam. Dark grey: EIFS.',
         f'Dashed: thickened edge, {fmt_in(design.EDGE_W)} in from the outside block face; band under the '
         'bearing walls.',
         'Faint: partitions. Blue: shower recess.']
@@ -961,7 +961,7 @@ def _slab_edge_detail(sh, pr):
     w, dp, ff = design.EDGE_W, design.EDGE_D, design.FF_GRADE
     t, st = design.WALL_T, gs.SLAB_T
     xe, zg = 33.0, -ff                      # slab cut line; finished grade
-    foam = zg + 6                           # foam + stucco stop 6" above grade
+    foam = zg + 6                           # foam + EIFS stop 6" above grade
     det = gs.Det(16)
     det.rect(-9, -dp - 3, xe, zg, fill='#efe6d2', stroke='none')
     det.rect(0, zg, xe, -st, fill='#efe6d2', stroke='none')
@@ -976,7 +976,7 @@ def _slab_edge_detail(sh, pr):
     det.line([(0, 8), (0, 9)], sw=0.8)
     det.line([(t, 8), (t, 9)], sw=0.8)
     det.rect(-design.INSUL_T, foam, 0, 9, fill='#f6cdd6', sw=0.6)
-    det.rect(-design.INSUL_T - design.STUCCO_T, foam, -design.INSUL_T, 9, fill='#777', sw=0.6)
+    det.rect(-design.INSUL_T - design.EIFS_T, foam, -design.INSUL_T, 9, fill='#777', sw=0.6)
     det.line([(t / 2, 9), (t / 2, -dp + 4), (t / 2 + 6, -dp + 4)], stroke='#c0392b', sw=2.0)
     for x in (3.5, w - 3.5):
         for zc in (-dp + 3.4, -2.5):
@@ -996,7 +996,7 @@ def _slab_edge_detail(sh, pr):
     keys = [((x2 + 9, -st / 2), (x2 + 9, 4), f'{fmt_in(st)} slab, one pour with the edge'),
             ((w - 3.5, -dp + 3.4), (w - 2, -dp + 9), 'bars, dowels: S-501 (EOR)'),
             ((x2 + 7, -st - 0.4), (x2 + 9, -st - 5), '10 mil vapor retarder'),
-            ((-1, foam), (-5, foam + 6), 'foam + stucco stop 6" above grade'),
+            ((-1, foam), (-5, foam + 6), 'foam + EIFS stop 6" above grade'),
             ((-1.3, zg - 7), (-5.5, zg - 5), 'dots: soil treated against termites')]
     for i, (p, q, _t) in enumerate(keys):
         det.line([p, q], stroke='#333', sw=0.6)
@@ -1273,7 +1273,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
                       f'{A:.1f} SF plan, {A * f:.1f} SF on the slope.',
                       f'Panel {d.ROOF_PANEL:g}" (ROOF PANEL); standing-seam metal '
                       f'(~{d.ROOF_SEAM:g}" seams, drawn @ {gen_roof.SEAM_OC:g}" o.c.).',
-                      f'Overhang {d.ROOF_OVERHANG:g}" past the stucco face; S edge '
+                      f'Overhang {d.ROOF_OVERHANG:g}" past the EIFS face; S edge '
                       'runs over to the BD eave line (roofs the notch); sharp eave '
                       'corners.',
                       f'High: {hi[2]}. Low: {lo[2]}.']),
@@ -1281,7 +1281,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
                          'from FF.',
                          ('table', ('', 'dx', 'dy', 'ROOF'), rows),
                          'Eaves meeting at each corner: ' + ', '.join(eaves) + '.']),
-            ('LEGEND', ['Heavy black: roof edge; dashed grey: stucco face below; '
+            ('LEGEND', ['Heavy black: roof edge; dashed grey: EIFS face below; '
                         'green: dimensions. Plan north is sheet up. Use the scale bar '
                         '(prints on 11x17 at 64.7%).'])])
     page, pen = sh['page'], sh['pen']
@@ -1384,14 +1384,14 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
     import gen_stakes
     from cmu2_model import fmt_fi
     from gen_cmu2 import offset_outline
-    env = d.INSUL_T + d.STUCCO_T
+    env = d.INSUL_T + d.EIFS_T
     stc = gen_stakes.stakes(m, -env)
     ids = [s[0] for s in d.CORNER_STAKES]
     desc = {s[0]: s[1] for s in d.CORNER_STAKES}
     nbr = {frozenset(pr) for pr in zip(ids, ids[1:] + ids[:1])}
     today = datetime.date.today().isoformat()
     sh = new_sheet(doc, dict(
-        sheet_title='CORNER STAKE TAPE DISTANCES', sheet_sub='Stucco face, corner to corner',
+        sheet_title='CORNER STAKE TAPE DISTANCES', sheet_sub='EIFS face, corner to corner',
         sheet_no='X-2', sheet_of=sheet_of, date=today,
         scale=f'1:{TAPE_SCALE} on ANSI C',
         drawn=DRAWN_BY, file='cmu2/gen_stakes.py',
@@ -1400,8 +1400,8 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
         notes=[('STAKES', [f'{sid}: {desc[sid]}' for sid in ids]),
                ('NOTES', ['Bold = adjacent corners (perimeter).',
                           'Each corner is the exact intersection of two extended '
-                          f'stucco faces ({d.INSUL_T:g}" insulation + {d.STUCCO_T:g}" '
-                          f'stucco = {env:g}" outside the block face).',
+                          f'EIFS faces ({d.INSUL_T:g}" insulation + {d.EIFS_T:g}" '
+                          f'EIFS coats = {env:g}" outside the block face).',
                           'Blue dashed: the extended faces, from the wall to the '
                           f'stake. Outline 1:{TAPE_SCALE} (scale bar); plan north up (sheet axes).',
                           'Field aid only. The permit layout is the S-101 table '

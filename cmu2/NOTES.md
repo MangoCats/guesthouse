@@ -22,7 +22,7 @@ The notes are split by topic. Read this index first, then the one topic file a q
 | [notes/code-permit.md](notes/code-permit.md) | Code editions, wind, floor height and flood, sheet set order and numbering, the permit set without the X sheets, review findings, termite treatment. |
 | [notes/site-septic.md](notes/site-septic.md) | C-101 placement, the OSTDS zone, water table, alternatives, tanks and setbacks. |
 | [notes/structure.md](notes/structure.md) | Real 7-5/8" block, the office east wall move, the A6 corner, Innova roof panels, first-pass steel and keep-out zones, roof panel joints. |
-| [notes/envelope.md](notes/envelope.md) | Direct-mounted windows and foam/stucco, bucks vs direct mounting, the N high wall, window types, the notch screen wall. |
+| [notes/envelope.md](notes/envelope.md) | The EIFS outside finish (CMU2-6), direct-mounted windows, bucks vs direct mounting, the N high wall, window types, the notch screen wall. |
 | [notes/plumbing.md](notes/plumbing.md) | Water service, supply and recirculation routing, kitchen sink, drain/waste/vent, kitchen drain outside the slab, condensate, curbless shower, step-down, sloped liner. |
 | [notes/mechanical.md](notes/mechanical.md) | ERV location, hanging and ducts, range hood, mini-split systems, line sets, ODU and head sizes, supply routing, coves, water heater (electric now, heat pump later), its ducts and sound seal. |
 | [notes/electrical.md](notes/electrical.md) | Service and disconnect, receptacles and circuits, switches, lighting strips, smoke/CO alarms, data line and P-HB-E, solar battery location. |
@@ -32,6 +32,12 @@ The notes are split by topic. Read this index first, then the one topic file a q
 The change log (what was asked and what changed, by round) is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Owner decisions and design intent
+
+### Outside finish: EIFS, not cement stucco (CMU2-6)
+**2026-12-25, owner:** EIFS (synthetic stucco) on 1-1/2" standard EPS foam, with ultra-high-impact mesh
+from the bottom edge to 6 ft above grade. It replaces 1/2" cement stucco on lath over the same foam. The
+skin is still 2" thick, so "stucco face" and "to stucco" in older notes are the same line as the EIFS face
+now. Why, the spec and what is open: [notes/envelope.md](notes/envelope.md).
 
 ### Fire department access
 Fire department access for the ADU is the same as for the primary residence:
@@ -93,7 +99,7 @@ commit 0f55bb6. It gave the alcove 8" more depth.
   face (11 7/8" at the S), 12'-0" clear, underside 12'-0" AFF, level with the block tops
   of WN and B and 8" over the high windows. 1'-2" of roof past it. Pour it with the
   tie beam. **EOR:** size, bars (top bars lapped into WN and B), uplift anchors.
-  Finish as modelled: foam + stucco on the N face, stucco only on the soffit and back.
+  Finish as modelled: foam + EIFS on the N face; EIFS coats only, no foam, on the soffit and back.
 - RW1 is on the block module nearest the middle of B (76): 2'-8" from the square corner to
   its W edge, centre 2 15/16" W of the middle of the outside face, 4 9/16" W inside.
 
@@ -307,7 +313,7 @@ Updated 2026-12-25. Grouped by trade; each item names the sheet that carries it.
   It is not meant for hanging, but someone may, and it has to survive that (owner, 2026-12-25).
   EOR: design it and both ends for about 300 lb, more if they swing: solid blocking in the
   frame wall; at NE a 4" sleeve cast in the tie beam, 4-3/4" (centre) from the notch's inside
-  corner and 3/4" clear of the notch N wall's stucco. NE's last half block in course 12 is left
+  corner and 3/4" clear of the notch N wall's EIFS. NE's last half block in course 12 is left
   out and the beam steps down to 7'-4" there (`BEAM_DROPS`); the beam's bars do not move and pass
   4-3/4" over the sleeve, 2" of concrete is under it (S-302, question 15 on S-001).
   An LED strip in a stainless channel on top of it, aimed 75 deg up, lights the N wall's ceiling corner
@@ -355,7 +361,7 @@ Updated 2026-12-25. Grouped by trade; each item names the sheet that carries it.
   (owner, 2026-12-24). The range vent now goes straight out
   behind the range, in block (notes/mechanical.md).
 - Outdoor shower stays where it is (owner, 2026-12-24), 23-1/4" S of the pipe: its
-  lines run 45 deg down the stucco, then plumb to the controls (44" above FF,
+  lines run 45 deg down the EIFS, then plumb to the controls (44" above FF,
   so about 48" above the pavers, 4" below FF at the wall). Fixture still to be chosen.
 - The sink is modelled from the maker's dimensioned photo; check the parts
   scaled off it (rim curve, bowl, hole positions) against the sink itself

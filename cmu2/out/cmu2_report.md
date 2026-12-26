@@ -8,11 +8,11 @@ Chain closure error: 4.93e-14 in.  Solved lengths: E = 28'-0" (336.000"), S2 = 1
 
 | measured to | area (SF) |
 |---|---|
-| TOTAL, to outside of stucco (2" outside block) | 931.3 |
+| TOTAL, to outside of EIFS (2" outside block) | 931.3 |
 | to exterior block face | 907.0 |
 | inside block face (interior, 7 5/8" wall) | 816.3 |
 
-Exterior envelope: 1.5" insulation + 0.5" stucco outside the block face. Stake-out points below are on the block face, not the stucco.
+Exterior envelope: 1.5" insulation + 0.5" EIFS coats outside the block face. Stake-out points below are on the block face, not the EIFS.
 
 ## Wall runs (exterior block face)
 
@@ -49,7 +49,7 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 | W3-OW | W | W3 office W | 32 3/8" | 32 3/8" | 3'-3 13/16" - 6'-0 3/16" | 24 | 80.0 | RO 3'-0" -> 2'-8"; 3'-2" -> 3'-4" from S block face |  |
 | W3-K | W | W3 kitchen | 40 3/8" | 40 3/8" | 18'-7 13/16" - 22'-0 3/16" | 48 | 80.0 | RO 3'-0" -> 3'-4"; 16" N (Dec 24), over the sink: 12'-8" above office window |  |
 | W1 | N | W1 | 64" | 64" | 0'-8" - 6'-0" | 40 | 80.0 | RO sill 40" AFF; add counter; 8" west (16" pier to D1); 6'-0" -> 5'-4": 8" more wall on the west side | 24" deep counter, top @ 42" AFF, 2" inside interior face |
-| D1 | N | D1 entry | 48" | 44 1/2" (cast jambs 2" + 1.5") | 7'-4" - 11'-4" | 0 | 82.5 | 3'-6" RO -> 4'-0" masonry / 3'-8 1/2" RO, cast jambs; 18" poured pier W1 / D1 (same ROs) | 4'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east (hinge side, hinges on the pour face) -> 44.5" RO for a 42" door; the 16" block pier to W1 and the 2" west pour are one 18" poured pier (W1 RO to D1 RO); insulation and stucco run across the pours |
+| D1 | N | D1 entry | 48" | 44 1/2" (cast jambs 2" + 1.5") | 7'-4" - 11'-4" | 0 | 82.5 | 3'-6" RO -> 4'-0" masonry / 3'-8 1/2" RO, cast jambs; 18" poured pier W1 / D1 (same ROs) | 4'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east (hinge side, hinges on the pour face) -> 44.5" RO for a 42" door; the 16" block pier to W1 and the 2" west pour are one 18" poured pier (W1 RO to D1 RO); insulation and EIFS run across the pours |
 | RW1 | B | 24" round fixed | 24" | 24" | 2'-8" - 4'-8" | 120.0 | 144.0 | new | on the block module nearest the middle of B; high: top ~12-16" below interior ceiling; block wall now: opening + support detailed at its elevation |
 | W2-BR | E | W2 bedroom | 72 3/8" | 72 3/8" | 15'-3 13/16" - 21'-4 3/16" | 24 | 80.0 | 6'-9" -> 6'-8" from S block face |  |
 | W2-LV | E | W2 living | 72 3/8" | 72 3/8" | 1'-11 13/16" - 8'-0 3/16" | 24 | 80.0 | 8'-0 1/2" -> 7'-4" from bedroom window |  |

@@ -3,7 +3,7 @@
     python cmu2/gen_roof.py        (also run by gen_cmu2.py)
 
 Normal view from above the roof (plan north up, sheet axes): the roof edge
-from gen_cmu2.roof_segments, the stucco face of the walls below (dashed),
+from gen_cmu2.roof_segments, the EIFS face of the walls below (dashed),
 edge / overhang / overall dimensions, eave radii (if any), the corners R1.. with
 their coordinates from the stake reference and their heights.
 
@@ -150,7 +150,7 @@ def draw(m: Model, body_only=False):
     for x, y0, y1 in seam_lines(ring):
         sh.line([pl.P((x, y0)), pl.P((x, y1))], stroke=C_METAL, sw=0.45)
 
-    # walls below (stucco face), dashed
+    # walls below (EIFS face), dashed
     sh.poly([pl.P(p) for p in offset_outline(m, -ENV)], stroke=C_WALL_BELOW,
             sw=0.7, extra='stroke-dasharray="5 3"')
     sh.line([pl.P(p) for p in ring + ring[:1]], stroke='#000', sw=1.4,
@@ -202,7 +202,7 @@ def draw(m: Model, body_only=False):
         xx = max(p[0] for p in ring if abs(p[1] - yy) < 1e-6)
         sh.line([pl.P((xx + 2, yy)), pl.P((x1 + 43, yy))], stroke=C_DIM, sw=0.35)
 
-    # overhangs: stucco face -> roof edge (inside the roof)
+    # overhangs: EIFS face -> roof edge (inside the roof)
     def face(lid, s_frac):
         L = m.geo[lid]['L']
         return m.pt(lid, L * s_frac, -ENV)
@@ -345,7 +345,7 @@ def roof_notes(m: Model, ring, hi, lo):
         (f'Panel: {build} = {d.ROOF_PANEL:g}",', None),
         (f'standard standing-seam metal over (~{d.ROOF_SEAM:g}" seams; seams', None),
         (f'drawn @ {SEAM_OC:g}" o.c., illustrative), running with the slope.', None),
-        (f'Overhang {d.ROOF_OVERHANG:g}" past the stucco face, except:', None),
+        (f'Overhang {d.ROOF_OVERHANG:g}" past the EIFS face, except:', None),
         (f'  N: straight edge {d.ROOF_OVERHANG:g}" beyond B, straight across N', None),
         ('     (over the WH alcove), to a sharp corner with E.', None),
         ('  S: S eave straight over to the BD eave line (roofs the notch).', None),
@@ -355,9 +355,9 @@ def roof_notes(m: Model, ring, hi, lo):
          f'{fmt_fi(d.S_WALL_CMU + d.S_WALL_TIE)} U/S at its block face.', None),
         (f'Highest: {hi[2]}.', None),
         (f'Lowest: {lo[2]}.', None),
-        ('Dashed grey: stucco face of the walls below.', None),
+        ('Dashed grey: EIFS face of the walls below.', None),
         ('Green: dimensions (edge lengths outside the edge; overhangs', None),
-        ('from the stucco face inside).', None),
+        ('from the EIFS face inside).', None),
     ]]
 
 

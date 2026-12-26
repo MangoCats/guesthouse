@@ -2,9 +2,9 @@
 (site/site_survey.pdf, 1" = 30').
 
 Placement (owner, Dec 20 2026), following the RA-26-01 site plan:
-  * the S2 wall's stucco face runs parallel to the 216.73' (south) property
+  * the S2 wall's EIFS face runs parallel to the 216.73' (south) property
     line, SITE_S_FT from it;
-  * the building is slid along that line until its nearest stucco point is
+  * the building is slid along that line until its nearest EIFS point is
     SITE_W_FT from the 275.08' (west) property line.
 
 Survey calibration (page points of the survey PDF, y down) is shared with
@@ -34,8 +34,8 @@ RESIDENCE_LR = (661.35, 380.80)  # existing residence, corner nearest the ADU
 SURVEY_PT_FT = 2.4              # survey page points per foot (1" = 30')
 K = SURVEY_PT_FT / 12           # survey points per plan inch
 
-SITE_S_FT = 11.5                # S2 stucco face to the 216.73' line
-SITE_W_FT = 25.5                # nearest stucco to the 275.08' line
+SITE_S_FT = 11.5                # S2 EIFS face to the 216.73' line
+SITE_W_FT = 25.5                # nearest EIFS to the 275.08' line
 
 BLUE = (0, 0, 0.6)              # proposed work
 RED = (0.75, 0, 0)
@@ -67,7 +67,7 @@ class Placement:
 
     def __init__(self, m):
         self.m = m
-        self.env = d.INSUL_T + d.STUCCO_T
+        self.env = d.INSUL_T + d.EIFS_T
         g = m.geo['S2']
         u = g['u']                              # S2 direction (clockwise walk)
         n_in = (u[1], -u[0])                    # interior normal (y up)
@@ -102,8 +102,8 @@ class Placement:
         return gen_cmu2.offset_outline(self.m, -self.env if n is None else n)
 
     def _solve(self, ring):
-        """T so the S2 stucco line sits SITE_S_FT inside the 216.73' line and
-        the nearest stucco point is SITE_W_FT inside the 275.08' line."""
+        """T so the S2 EIFS line sits SITE_S_FT inside the 216.73' line and
+        the nearest EIFS point is SITE_W_FT inside the 275.08' line."""
         g = self.m.geo['S2']
         p_s2 = self.raw(self.m.pt('S2', g['L'] / 2, -self.env), (0, 0))
         pts = [self.raw(p, (0, 0)) for p in ring]
@@ -231,7 +231,7 @@ def _ft(v):
 # OSTDS ZONE in the SW corner of the parcel (Dec 20 owner: "OSTDS zone,
 # design by others").  Plan feet: x east, y north, the office block SW corner
 # at (0, 0).  The zone is the ground 5' or more inside the 216.73' S line and
-# the 275.08' W line, 5' or more from the building's stucco (62-6.005(2)), west of the
+# the 275.08' W line, 5' or more from the building's EIFS (62-6.005(2)), west of the
 # W wall line and south of the SW corner line (the owner's limits).  The
 # septic tank, distribution box and drainfield inside it are designed and
 # permitted by others after the soil evaluation; the trench concepts studied
@@ -346,9 +346,9 @@ def _clip_half(poly, keep):
 def ostds_zone(m, P):
     """The OSTDS zone outline, plan feet (see the header comment)."""
     fr = septic_frame(P)
-    st = (d.INSUL_T + d.STUCCO_T) / 12               # stucco face, off the block
+    st = (d.INSUL_T + d.EIFS_T) / 12               # EIFS face, off the block
     r = SEPTIC_SETBACK
-    c = (-st, -st)                                    # stucco SW corner
+    c = (-st, -st)                                    # EIFS SW corner
     ra = r / math.cos(math.radians(5))               # 10-deg chords stay outside r
     arc = [(c[0] + ra * math.cos(math.radians(a)), c[1] + ra * math.sin(math.radians(a)))
            for a in range(180, 271, 10)]
@@ -365,7 +365,7 @@ def zone_facts(m, P=None):
     P = P or Placement(m)
     z = ostds_zone(m, P)
     bldg = [(x / 12, y / 12) for x, y in
-            gen_cmu2.offset_outline(m, -(d.INSUL_T + d.STUCCO_T))]
+            gen_cmu2.offset_outline(m, -(d.INSUL_T + d.EIFS_T))]
     pg = lambda q: P((q[0] * 12, q[1] * 12))
     to_line = lambda a, b: min(abs(_dist_line(pg(q), a, b)) for q in z) / SURVEY_PT_FT
     return dict(zone=z, area=_poly_area(z),
@@ -420,11 +420,11 @@ def write_site_plan(m, doc, sheet_of):
                   'easements and existing improvements are as surveyed; a current '
                   'boundary survey showing the proposed ADU is to be provided as the '
                   'permit requires.']),
-        ('PLACEMENT', [f'S2 (the flat bedroom / closet / master bath wall) stucco '
+        ('PLACEMENT', [f'S2 (the flat bedroom / closet / master bath wall) EIFS '
                        f'face parallel to the 216.73\' south line, {_ft(SITE_S_FT)} '
-                       f'from it. Nearest stucco to the 275.08\' west line '
+                       f'from it. Nearest EIFS to the 275.08\' west line '
                        f'{_ft(SITE_W_FT)}. As approved in RA-26-01 (11.5\' / 25.5\').',
-                       'Dimensions on this sheet are to the stucco face (2" outside '
+                       'Dimensions on this sheet are to the EIFS face (2" outside '
                        'the block).',
                        'STAKING: a Florida-licensed surveyor stakes the exterior '
                        'block-face corners from the S-101 building layout table after '
@@ -486,7 +486,7 @@ def write_site_plan(m, doc, sheet_of):
         if seg:
             page.draw_line(v2(seg[0]), v2(seg[1]), color=BLACK, width=1.4)
     page.draw_rect(v2.rect, color=BLACK, width=0.5)
-    # building: block face filled, stucco ring outline
+    # building: block face filled, EIFS ring outline
     v2.poly([P(p) for p in P.ring(0.0)], color=(0.3, 0.3, 0.3), w=0.5,
             fill=(0.85, 0.85, 0.85))
     v2.poly([P(p) for p in P.ring(m.t)], color=(0.3, 0.3, 0.3), w=0.5,
@@ -521,7 +521,7 @@ def write_site_plan(m, doc, sheet_of):
         ux, uy = _unit(nr, rr)
         e = (nr[0] + ux * 40, nr[1] + uy * 40)
         _dim(pen, v2(nr), v2(e), f"{_ft(fx['to_residence'])} to residence corner")
-    # overall building extents in the S2 frame (stucco)
+    # overall building extents in the S2 frame (EIFS)
     _overall_dims(pen, v2, m, P, fx['ring'])
     # utilities, ODUs
     _utilities(pen, v2, m, P)
@@ -536,7 +536,7 @@ def write_site_plan(m, doc, sheet_of):
         rows = [('Parcel', 'Parcel "A", 1.22 ac (survey)'),
                 ('Address', '11910 Hood Landing Rd, Jacksonville FL 32258'),
                 ('Zoning relief', 'RA-26-01 (approved): ADU 950 SF max'),
-                ('Floor area', f'{areas[0][1]:.1f} SF, to the outside of the walls (stucco)'),
+                ('Floor area', f'{areas[0][1]:.1f} SF, to the outside of the walls (EIFS)'),
                 ('To block face', f'{areas[1][1]:.1f} SF'),
                 ('S2 to S line', ' / '.join(_ft(v) for v in fx['s2_to_south'])),
                 ('To W line', _ft(fx['to_west'])),
@@ -575,7 +575,7 @@ def write_site_plan(m, doc, sheet_of):
     for i, (col, w, dash, lab) in enumerate((
             (PAVER, 1.4, None, 'concrete pavers: entry alcove and notch'),
             (BLACK, 1.4, None, 'property line (survey)'),
-            (BLUE, 1.4, None, 'proposed ADU, stucco face'),
+            (BLUE, 1.4, None, 'proposed ADU, EIFS face'),
             ((0.3, 0.3, 0.3), 0.5, None, 'CMU wall (block face to inside face)'),
             (GREEN, 1.2, '[4 2] 0', 'W: water service entry (underground, from the residence)'),
             (INDIGO, 1.2, '[4 2] 0', 'D: data conduit to the residence, 12" E of W (E-103)'),
@@ -624,7 +624,7 @@ def _survey_north(page, pen, p):
 
 
 def _overall_dims(pen, v, m, P, ring):
-    """Overall stucco extents along S2 and across it, outside the building on
+    """Overall EIFS extents along S2 and across it, outside the building on
     the residence (north-west) side."""
     g = m.geo['S2']
     a, b = P(g['p0']), P(g['p1'])
@@ -681,7 +681,7 @@ def _marker(pen, v, p, out, tag, col):
 
 def _utilities(pen, v, m, P):
     """Water + data (S2) and electric (E) service entries, ODUs on E."""
-    env = d.INSUL_T + d.STUCCO_T
+    env = d.INSUL_T + d.EIFS_T
     # water: the P-MB-N bath / bedroom leg meets S2
     g = m.geo['S2']
     px = d._L2B
@@ -695,7 +695,7 @@ def _utilities(pen, v, m, P):
     B = gs.gf.part_by_id('P-LV-BR').pts[1]
     s_e = (B[0] - e['p0'][0]) * e['u'][0] + (B[1] - e['p0'][1]) * e['u'][1]
     _marker(pen, v, P(m.pt('E', s_e, -env)), P(m.pt('E', s_e, -env - 40)), 'E', RED)
-    # ODUs along E (outside the stucco)
+    # ODUs along E (outside the EIFS)
     for oid, _room, s0, s1 in gs.odus(m):
         q = [P(m.pt('E', s0, -env - 2)), P(m.pt('E', s1, -env - 2)),
              P(m.pt('E', s1, -env - 2 - 14)), P(m.pt('E', s0, -env - 2 - 14))]

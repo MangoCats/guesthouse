@@ -188,7 +188,7 @@ def test_corner_stakes_are_true_wall_intersections():
 
 def test_stake_offset_face_is_parallel_offset():
     m = Model(design)
-    # SE convex 90-degree corner: stucco-face corner is 2*sqrt(2)" out the bisector
+    # SE convex 90-degree corner: EIFS-face corner is 2*sqrt(2)" out the bisector
     a, b = m.wall_intersection('E', 'S2', 0), m.wall_intersection('E', 'S2', -2)
     assert math.dist(a, b) == pytest.approx(2 * math.sqrt(2))
 
@@ -378,7 +378,7 @@ def test_roof_heights_and_plan(tmp_path):
     from gen_cmu2 import roof_outline
     m = Model(design)
     (ph, zh, _), (pl, zl, _) = gen_elev.roof_extremes(m)
-    off = design.INSUL_T + design.STUCCO_T + design.ROOF_OVERHANG
+    off = design.INSUL_T + design.EIFS_T + design.ROOF_OVERHANG
     assert ph[1] == pytest.approx(m.geo['B']['p0'][1] + off)
     assert zh == pytest.approx(m.tie_top(ph) + 10.25 + design.ROOF_SEAM)
     assert design.ROOF_PANEL == pytest.approx(10.25)     # Innova 10-1/4" (dec19)
@@ -436,14 +436,14 @@ def test_high_windows_on_block_module():
 
 
 def test_roof_outline():
-    """Roof edge: 12" past the stucco face (14" off the block face), except
+    """Roof edge: 12" past the EIFS face (14" off the block face), except
     a straight N edge 12" beyond B from the W rake to a sharp corner with
     the E eave, and a straight S
     edge from the W rake over to the BD line (roofing the notch)."""
     from gen_cmu2 import roof_outline
     m = Model(design)
     r = roof_outline(m)
-    off = design.INSUL_T + design.STUCCO_T + design.ROOF_OVERHANG
+    off = design.INSUL_T + design.EIFS_T + design.ROOF_OVERHANG
     yB = m.geo['B']['p0'][1]
     assert (-off, yB + off) in [(pytest.approx(x), pytest.approx(y)) for x, y in r]
     xs_n = [x for x, y in r if abs(y - (yB + off)) < 1e-6]
@@ -880,7 +880,7 @@ def test_elevation_letter_sheets():
         assert info['col_bottom'] < 612 - 36 - 12
         assert f'{name} ELEVATION' in svg and svg.count('ELEVATION') == 1
         assert 'T.O. roof' in svg or 'U/S panel' in svg
-        assert 'stucco face to face' in svg and 'eave to eave' in svg
+        assert 'EIFS face to face' in svg and 'eave to eave' in svg
         p = os.path.join(gen_elev.OUT, f'cmu2_elev_{name.lower()}_letter.pdf')
         pg = fitz.open(p)[0]
         assert (pg.rect.width, pg.rect.height) == (792, 612)
@@ -1316,7 +1316,7 @@ def test_ne_bump_square_and_sharp_corners():
     old = lambda s: (300.7846 + g['u'][0] * s, 356 + g['u'][1] * s)
     for s, was in ((gs.LS_RISER_S, 134), (gs.ERV_S3_S, 12), (gs.ERV_S3_END_S, 6)):
         assert m.pt('E', s) == pytest.approx(old(was), abs=1e-3)
-    assert m.outline_area(-(design.INSUL_T + design.STUCCO_T)) / 144 < 950      # RA-26-01
+    assert m.outline_area(-(design.INSUL_T + design.EIFS_T)) / 144 < 950      # RA-26-01
 
 
 def test_kitchen_round_table_four_chairs():
@@ -1441,7 +1441,7 @@ def test_ansi_c_set(tmp_path):
     assert 'TAPE' in tape and 'DISTANCES' in tape and f'OF {N}' not in tape
     assert '1:60 on ANSI C' in tape
     import gen_stakes
-    stc = gen_stakes.stakes(m, -(design.INSUL_T + design.STUCCO_T))
+    stc = gen_stakes.stakes(m, -(design.INSUL_T + design.EIFS_T))
     assert fmt_fi(math.dist(stc['ST1'], stc['ST2'])) in tape
     assert all(s[0] in tape for s in design.CORNER_STAKES)
     west = T('A-205')
@@ -1626,7 +1626,7 @@ def test_partition_wedge_filled():
 
 def test_sw_notch_view_clipped():
     """Southwest elevation at the notch: viewer square to BD (outward
-    normal), drawing clipped at the NE / NT stucco corner and running on
+    normal), drawing clipped at the NE / NT EIFS corner and running on
     past S2 to the roof's E / S2 eave corner; clip_x keeps nothing outside
     its band."""
     import re
@@ -1961,7 +1961,7 @@ def test_real_cmu_7_5_8():
 
 
 def test_dec20_site_routing_strips():
-    """C-101: S2 stucco face 11.5' from the 216.73' line, nearest stucco 25.5'
+    """C-101: S2 EIFS face 11.5' from the 216.73' line, nearest EIFS 25.5'
     from the 275.08' line.  Line sets ride the living cove (P-LV-BR living
     face), LS-3 the kitchen cove then P-HALL-E.  Hot trunk in the frame walls
     until the MB lav leg.  Lc replaced by strip a on P-KIT-S; strip b on the
@@ -2099,7 +2099,7 @@ def test_dec20_6_notch_screen():
     assert (gn.ELEV_SCALE, gn.KEY_SCALE) == (18, 36)
     assert fx['side'][0] + fx['side'][1] + gn.SCREEN_DOOR_W == pytest.approx(fx['clear'])
     assert fx['top'] == pytest.approx(m.tie_top((fx['xc'], 0.0)))
-    assert fx['us'] == pytest.approx(fx['soffit'] - design.STUCCO_T)
+    assert fx['us'] == pytest.approx(fx['soffit'] - design.EIFS_T)
     assert fx['transom'] > 0                          # the door fits under the beam
     assert fx['sw'] > tb.notch_beam(m)[0][0] and fx['se'] < tb.notch_beam(m)[1][0]
     assert ('X-3' in [no for no, _ in gs.SUPPLEMENTS])
@@ -2344,8 +2344,8 @@ def test_dec20_18_septic_sw_corner():
     from cmu2_model import Model
     m = Model(design)
     f = gen_site.zone_facts(m)
-    stucco = (design.INSUL_T + design.STUCCO_T) / 12
-    assert f['max_y'] <= -stucco + 1e-9 and f['max_x'] <= -stucco + 1e-9
+    skin = (design.INSUL_T + design.EIFS_T) / 12
+    assert f['max_y'] <= -skin + 1e-9 and f['max_x'] <= -skin + 1e-9
     for k in ('to_south', 'to_west', 'to_building'):
         assert f[k] >= gen_site.SEPTIC_SETBACK - 1e-6, (k, f[k])
     assert f['area'] >= gen_site.UNOBSTRUCTED * gen_site.septic_required(0.80, 0.0)
@@ -2432,7 +2432,7 @@ def test_dec25_one_vent_outlet_past_the_roofs_w_edge():
     for k, dist, up in f['near']:
         assert dist > 120 or up >= 36, (k, dist, up)
     assert {'W3-OW', 'W3-K', 'HW1', 'HW2', 'HW3', 'D1', 'ERV-IN'} <= {q[0] for q in f['near']}
-    ex = -(design.INSUL_T + design.STUCCO_T + design.ROOF_OVERHANG)
+    ex = -(design.INSUL_T + design.EIFS_T + design.ROOF_OVERHANG)
     assert v1[-1][:2] == v1[-2][:2] and 1.0 <= ex - (v1[-1][0] + 2.375 / 2) <= 3.0
     # the sleeve: 1-1/2" of concrete to the beam's bars, top and bottom, and none in the block
     o = next(q for q in m.openings if q.id == 'PLBG-VENT')
@@ -3068,7 +3068,7 @@ def test_hpwh_option_1_alcove():
             js = {round(a.s1, 2) for p in ps for a in p.units[:-1]}
             assert not js & last, (lid, z)
             last = js
-    assert m.outline_area(-(design.INSUL_T + design.STUCCO_T)) / 144 < 950      # RA-26-01
+    assert m.outline_area(-(design.INSUL_T + design.EIFS_T)) / 144 < 950      # RA-26-01
 
 
 def test_wh_access_panel():
@@ -3177,7 +3177,7 @@ def test_shower_tube_contents():
     """Inside the 3" tube each side of the head: no line touches another or the
     tube; R-3 on the overhead supply to the head, on the outdoor hot past it; two
     foamed lines would not fit.  The branch's foam (hot R-6 in the wall, R-3 outdoors)
-    clears the other line in the shutoff loop, the stud bay and on the stucco."""
+    clears the other line in the shutoff loop, the stud bay and on the EIFS."""
     import gen_sheets as gs
     pp = design.SHOWER_PIPE
     R, p = pp['id'] / 2, pp['pex'] / 2
@@ -3235,7 +3235,7 @@ def test_overhead_shower_pipe():
     assert gs.HBE_PIPE_Z[2] - design.WATER_OD['C'] / 2 - (pp['z'] + pp['od'] / 2) >= 0.5
     assert gs.PIPE_BLOCK[0] >= 84 and max(gs.XS_RUN_Z.values()) + 1.5 <= design.BARN['board'][1] < gf.barn_door()['z_track'] - 2
     assert design.XSHOWER_HEAD_Z == 80 and max(gs.drain_cups(m).values()) < 1        # P-103's "under 1 cup"
-    assert m.geo['NE']['L'] - s - 2 - design.INSUL_T - design.STUCCO_T >= 0.75    # off NT's stucco
+    assert m.geo['NE']['L'] - s - 2 - design.INSUL_T - design.EIFS_T >= 0.75    # off NT's EIFS
     assert abs((xa + xb) / 2 - pp['head'][0]) < 0.5
     assert pp['z'] - pp['od'] / 2 - 2.3 >= 88
     L = gs.plumb_lines(m)
@@ -3505,7 +3505,7 @@ def test_dec24_a301_wall_section():
     import gen_section
     m = Model(design)
     f = gen_section.section_facts(m)
-    env = design.INSUL_T + design.STUCCO_T
+    env = design.INSUL_T + design.EIFS_T
     for run, s in gen_section.CUTS:
         q = f[run]
         assert q['beam'] == pytest.approx(m.tie_top(m.pt(run, s, 0.0)))
@@ -3521,7 +3521,7 @@ def test_dec24_a301_wall_section():
     txt = ' '.join(doc[0].get_text().replace('\xa0', ' ').replace('\xad', '-').split())
     for z in (f['B']['beam'], f['S']['beam']):
         assert f'ROOF BEARING {fmt_fi(z)}' in txt
-    assert 'Thickened edge 16" x 22"' in txt and 'Weep screed' in txt
+    assert 'Thickened edge 16" x 22"' in txt and 'Starter track with weeps' in txt
 
 
 def test_dec24_pavers():
@@ -4090,7 +4090,7 @@ def test_floor_area_wording():
     """No sheet says "footprint"; "floor area" is the figure to the outside of the walls."""
     import fitz
     import gen_sheets as gs
-    a = f"{Model(design).outline_area(-(design.INSUL_T + design.STUCCO_T)) / 144:.1f} SF"
+    a = f"{Model(design).outline_area(-(design.INSUL_T + design.EIFS_T)) / 144:.1f} SF"
     doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
     txt = [' '.join(p.get_text().replace('\xa0', ' ').replace('\xad', '-').split()).lower() for p in doc]
     assert not [i + 1 for i, t in enumerate(txt) if 'footprint' in t]
@@ -4098,3 +4098,43 @@ def test_floor_area_wording():
     for no in ('G-001', 'C-101', 'A-101'):
         t = txt[nos.index(no)]
         assert re.search(r'floor area:? ' + re.escape(a.lower()) + ', to the outside of the walls', t), no
+
+
+def test_cmu2_6_eifs():
+    """CMU2-6: EIFS on 1-1/2" standard EPS, ultra-high-impact mesh to 6' above grade, in
+    place of cement stucco on lath.  The skin stays 2" thick, so nothing else moves."""
+    import fitz
+    import gen_elev
+    import gen_section
+    import gen_sheets
+    assert design.INSUL_T == 1.5 and design.INSUL_T * 3.8 >= 4.0        # R-4 outside a block wall
+    assert design.INSUL_T + design.EIFS_T == 2.0 and design.EIFS_HI == 72.0
+    m = Model(design)
+    flat = lambda doc: ' '.join(' '.join(p.get_text() for p in doc).replace('\xa0', ' ').replace('\xad', '-').split())
+    a301 = fitz.open()
+    gen_section.write_wall_section(m, a301, '14 OF 26')
+    t = flat(a301)
+    for s in ('ULTRA-HIGH IMPACT', '6\'-0" above grade', 'HEAVY MESH', 'liquid water barrier'):
+        assert s in t, s
+    a601 = fitz.open()
+    gen_sheets.write_schedule(m, a601, '1 OF 1')
+    assert 'casing bead' not in flat(a601) and 'bonded to the base coat' in flat(a601)
+    for name in ('NORTH', 'SOUTH', 'EAST', 'WEST'):                      # the mesh line on every view
+        v, body = gen_elev.view_body(m, name)
+        y = v.oy - (design.EIFS_HI - design.FF_GRADE) * v.k
+        got = [e for e in body.el if gen_elev.C_MESH in e]
+        assert got and all(f'{y:.2f}'.rstrip('0').rstrip('.') in e for e in got), name
+
+
+def test_cmu2_6_no_cement_stucco_left():
+    """No drawing code still calls the outside finish stucco (other than "synthetic stucco")."""
+    import glob
+    import re
+    here = os.path.dirname(os.path.abspath(__file__))
+    for fn in glob.glob(os.path.join(here, '*.py')):
+        if os.path.basename(fn).startswith('test_'):
+            continue
+        with open(fn, encoding='utf-8') as fh:
+            for i, line in enumerate(fh, 1):
+                if re.search('stucco', re.sub(r'synthetic stucco|in place of 1/2" cement|^# stucco on lath', '', line, flags=re.I), re.I):
+                    raise AssertionError((os.path.basename(fn), i, line.strip()))

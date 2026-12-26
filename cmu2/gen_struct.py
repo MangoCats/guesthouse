@@ -954,7 +954,7 @@ def det_slab_edge(m):
     det.line([(-7, g), (0, g)], sw=1.6)
     _wall_cut(det, 0, 4)
     det.rect(-d.INSUL_T, g + 6, 0, 32, fill='#f6cdd6', sw=0.5)
-    det.rect(-d.INSUL_T - d.STUCCO_T, g + 6, -d.INSUL_T, 32, fill='#777', sw=0.5)
+    det.rect(-d.INSUL_T - d.EIFS_T, g + 6, -d.INSUL_T, 32, fill='#777', sw=0.5)
     c = d.WALL_T / 2
     _bar(det, [(c + 0.3, LAP_MAS[5]), (c + 0.3, EDGE_BAR_Z + 1), (c + 8.3, EDGE_BAR_Z + 1)])
     _bar(det, [(c - 0.7, 32.0), (c - 0.7, 1.0)])
@@ -1061,7 +1061,7 @@ def det_pier(m):
     """5: the poured pier between W1 and D1, in plan at counter height."""
     det = gs.Det(6)
     det.tick = 0.5
-    t, env = d.WALL_T, d.INSUL_T + d.STUCCO_T
+    t, env = d.WALL_T, d.INSUL_T + d.EIFS_T
     X = lambda x: x - 128.0                                  # plan x; outside face up the page
     det.rect(X(128), 0, X(146), t, fill=C_CONC, sw=1.2)
     det.rect(X(128), t, X(146), t + d.INSUL_T, fill='#f6cdd6', sw=0.5)
@@ -1226,7 +1226,7 @@ def det_panel_wall(m):
     det.poly([(0.2, z(0.2) - 1.5), (t - 0.2, z(t) - 1.5), (t - 0.2, z(t)), (0.2, z(0.2))], fill=C_PT, sw=1.0)
     a = d.INSUL_T
     det.poly([(-a, -dep - 16), (0, -dep - 16), (0, z(0)), (-a, z(-a))], fill='#f6cdd6', sw=0.5)
-    b = a + d.STUCCO_T
+    b = a + d.EIFS_T
     det.poly([(-b, -dep - 16), (-a, -dep - 16), (-a, z(-a)), (-b, z(-b))], fill='#777', sw=0.5)
     eave = -(b + d.ROOF_OVERHANG)
     T = _panel(det, eave, 24, z, cap0=True)

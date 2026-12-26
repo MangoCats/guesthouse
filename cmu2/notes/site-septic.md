@@ -21,13 +21,13 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 *From: Answers to the 2026-12-20 questions*
 Drawn on the boundary survey (`site/site_survey.pdf`, the base the RA-26-01
 plan used): the whole parcel at 1" = 40' and the ADU at 1" = 10'.
-- **S2's stucco face is parallel to the 216.73' (south) line, 11.5' from
-  it.** The building then slides along that line until its nearest stucco
+- **S2's EIFS face is parallel to the 216.73' (south) line, 11.5' from
+  it.** The building then slides along that line until its nearest EIFS
   point is **25.5' from the 275.08' (west) line**, the same offsets as the
   RA plan.
 - The nearest point is then **about 18.8' from the residence corner** (the
   RA plan showed 18.6' for the earlier outline).
-- Overall stucco extents and the water (W) and electric (E) entry points
+- Overall EIFS extents and the water (W) and electric (E) entry points
   are marked, along with the ODUs on the E wall.
 - **Still needed for the permit:** a current survey with the ADU staked, the
   flood zone and FIRM panel, the drainfield and septic setbacks (FDOH; the RA
@@ -39,7 +39,7 @@ plan used): the whole parcel at 1" = 40' and the ADU at 1" = 10'.
 ## As drawn now (2026-12-20 (22)): OSTDS zone, design by others
 *From: Septic system (OSTDS), SW corner (C-101)*
 C-101 shows only a hatched **OSTDS zone**: the ground 5' or more inside the
-216.73' S line and the 275.08' W line, 5' or more from the stucco face
+216.73' S line and the 275.08' W line, 5' or more from the EIFS face
 (62-6.005(2)), west of the W wall line and south of the SW corner line.
 About 455 SF (`gen_site.ostds_zone`, `zone_facts`; 450 before the monolithic
 slab of 2026-12-24 removed the projecting footing). The septic tank,
@@ -80,7 +80,7 @@ building sewer runs from CO-1 (P-102) to the zone edge.
   trunk surface 6'-6" from the 275.08' W line and 45' from the 216.73' S line
   (measured along the W line, 7'-6" in). That puts the trunk centre about
   21.9' W and 9.3' N of the office SW block corner, about 9-1/2' outside the
-  455 SF zone and 21.7' from the stucco. Its protection zone still matters:
+  455 SF zone and 21.7' from the EIFS. Its protection zone still matters:
 
   | Protection radius | Zone left | Note |
   |---|---|---|

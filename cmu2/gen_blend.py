@@ -24,7 +24,7 @@ MATERIALS = {
     'block': ((0.42, 0.42, 0.41), 1, 0.95, 0), 'mortar': ((0.60, 0.59, 0.56), 1, 1.0, 0),
     'concrete': ((0.55, 0.50, 0.40), 1, 0.85, 0), 'tie': ((0.62, 0.47, 0.24), 1, 0.85, 0),
     'lintel': ((0.22, 0.36, 0.55), 1, 0.8, 0), 'slab': ((0.45, 0.44, 0.42), 1, 0.25, 0),
-    'foam': ((0.85, 0.50, 0.60), 1, 0.9, 0), 'stucco': ((0.80, 0.74, 0.62), 1, 0.95, 0),
+    'foam': ((0.85, 0.50, 0.60), 1, 0.9, 0), 'eifs': ((0.80, 0.74, 0.62), 1, 0.95, 0),
     'skim': ((0.82, 0.80, 0.76), 1, 0.9, 0), 'mgo': ((0.80, 0.80, 0.78), 1, 0.8, 0),
     'plywood': ((0.62, 0.43, 0.23), 1, 0.7, 0), 'stud': ((0.75, 0.58, 0.36), 1, 0.8, 0),
     'metal': ((0.42, 0.47, 0.50), 1, 0.35, 0.8), 'aluminum': ((0.70, 0.72, 0.75), 1, 0.3, 0.9),
@@ -77,7 +77,7 @@ def manifest(sc):
     return dict(objects=objs, cutters=sc.cutters, collections=bm.COLLECTIONS, cameras=cams,
                 scene={'source': 'cmu2/design.py', 'generator': 'cmu2/gen_blend.py',
                        'assumed (not in the design)': json.dumps(bm.ASSUMED),
-                       'stucco face area sf': round(m.outline_area(-bm.ENV) / 144, 1),
+                       'EIFS face area sf': round(m.outline_area(-bm.ENV) / 144, 1),
                        'roof slope': design.ROOF_SLOPE})
 
 

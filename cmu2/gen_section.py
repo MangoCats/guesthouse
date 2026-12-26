@@ -17,8 +17,8 @@ RATIO = 16                      # 3/4" = 1'-0"
 DROP = 48                       # page points: the drawing starts this far under the key's top
 CUTS = (('B', 12.0), ('S', 70.0))   # run, s of each cut: solid wall
 ROOM = 44.0                     # how much slab and roof shows inside each wall
-FOAM_STOP = 6.0                 # foam and stucco stop this far above grade
-C = dict(conc='#d8d8d8', cmu='#ececec', grout='#c4c4c4', foam='#f6cdd6', stucco='#777777',
+FOAM_STOP = 6.0                 # foam and EIFS stop this far above grade
+C = dict(conc='#d8d8d8', cmu='#ececec', grout='#c4c4c4', foam='#f6cdd6', eifs='#777777',
          soil='#efe6d2', eps='#fdf3c8', board='#b98f5a', metal='#5b7083', bar='#c0392b')
 
 
@@ -53,7 +53,7 @@ def _cut(det, m, f, X, room_x):
     box = lambda n0, z0, n1, z1, **kw: det.poly([P(n0, z0), P(n1, z0), P(n1, z1), P(n0, z1)], **kw)
     n_room = (room_x - y0) * q
     g, stop, st = -d.FF_GRADE, FOAM_STOP - d.FF_GRADE, gs.SLAB_T
-    env = d.INSUL_T + d.STUCCO_T
+    env = d.INSUL_T + d.EIFS_T
     out = -20.0                                            # soil shown this far out
     # ground, vapor retarder, slab + thickened edge (one pour)
     box(out, -d.EDGE_D - 5, n_room, g, fill=C['soil'], stroke='none')
@@ -78,8 +78,8 @@ def _cut(det, m, f, X, room_x):
     for n in (2.0, m.t - 2.0):
         for z in (f['cmu'] + 2.2, zt(y0 + q * n) - 2.2):
             _bar(det, *P(n, z))
-    # foam, stucco (and the parge on the exposed slab edge), interior skim coat
-    for n0, n1, col in ((-d.INSUL_T, 0, 'foam'), (-env, -d.INSUL_T, 'stucco')):
+    # foam, EIFS (and the parge on the exposed slab edge), interior skim coat
+    for n0, n1, col in ((-d.INSUL_T, 0, 'foam'), (-env, -d.INSUL_T, 'eifs')):
         det.poly([P(n0, stop), P(n1, stop), P(n1, zt(y0 + q * n1)), P(n0, zt(y0 + q * n0))],
                  fill=C[col], sw=0.5)
     det.line([P(-env - 0.5, stop), P(0, stop)], sw=1.8)     # weep screed
@@ -111,9 +111,9 @@ def _cut(det, m, f, X, room_x):
 
 
 def _strip(det, m, f, x0, w):
-    """Exterior elevation of the wall, peeled back: stucco, foam, block."""
+    """Exterior elevation of the wall, peeled back: EIFS, foam, block."""
     g, stop = -d.FF_GRADE, FOAM_STOP - d.FF_GRADE
-    env = d.INSUL_T + d.STUCCO_T
+    env = d.INSUL_T + d.EIFS_T
     soffit = m.tie_top((f['x'], f['y'] + env))             # wall meets the panel
     eave = m.tie_top((f['x'], f['eave']))
     x1, xa, xb = x0 + w, x0 + w * 0.32, x0 + w * 0.56
@@ -134,10 +134,13 @@ def _strip(det, m, f, x0, w):
     det.rect(xa, stop, xb, soffit, fill=C['foam'], sw=0.8)
     det.rect(x0, stop, xa, soffit, fill='#c9c5bd', sw=0.8)
     det.line([(x0, stop), (xb, stop)], sw=1.8)
+    zh = d.EIFS_HI - d.FF_GRADE                            # heavy mesh up to here
+    det.rect(x0, stop, xa, zh, fill='#aea698', sw=0.8)
+    det.text(((x0 + xa) / 2 + 1, 28), 'HEAVY MESH', 8, anchor='middle', weight='bold', rot=90)
     det.rect(x0 - 4, soffit, x1 + 4, eave, fill='#e2dccf', sw=0.6)       # soffit, seen from below
     det.rect(x0 - 4, eave, x1 + 4, eave + d.ROOF_PANEL + d.ROOF_SEAM, fill=C['metal'], sw=1.0)
     det.line([(x0 - 7, g), (x1 + 7, g)], sw=2.0)
-    for xm, z, s in (((x0 + xa) / 2, 62, 'STUCCO'), ((xa + xb) / 2, 62, 'FOAM')):
+    for xm, z, s in (((x0 + xa) / 2, 86, 'EIFS'), ((xa + xb) / 2, 62, 'FOAM')):
         det.text((xm + 1, z), s, 8, anchor='middle', weight='bold', rot=90)
     det.rect((xb + x1) / 2 - 7, 65, (xb + x1) / 2 + 7, 71, fill='#fff', stroke='none')
     det.text(((xb + x1) / 2, 67), 'BLOCK', 8, anchor='middle', weight='bold')
@@ -157,13 +160,27 @@ def _keys(m):
         'Panel to tie beam: plate and uplift anchors, S-502 (EOR)',
         f'Cast-in-place tie beam, {fmt_in(d.TIE_MIN)} minimum; bars S-301, S-302 (EOR)',
         f'8" block ({fmt_in(m.t)} actual); reinforced cells grouted: S-301, S-302 (EOR)',
-        f'{fmt_in(d.STUCCO_T)} stucco on {fmt_in(d.INSUL_T)} rigid foam',
+        f'EIFS: {fmt_in(d.INSUL_T)} EPS foam, {fmt_in(d.EIFS_T)} for glue and coats',
         f'{fmt_in(d.INT_SKIM)} interior skim coat',
-        f'Weep screed; foam and stucco stop {FOAM_STOP:g}" above grade',
+        f'Starter track with weeps; EIFS stops {FOAM_STOP:g}" above grade',
         'Cement finish on the bare slab edge: keep it visible for termite inspection',
         f'{gs.SLAB_T:g}" slab, polished, one pour with the edge',
         f'Thickened edge {d.EDGE_W:g}" x {d.EDGE_D:g}", dowels at the grouted cells; steel S-501 (EOR)',
         '10 mil vapor retarder on compacted clean sand']
+
+
+def _eifs_spec():
+    """The exterior finish, CMU2-6."""
+    return ('EIFS (KEY 6)', [
+        'Synthetic stucco: one maker\'s complete system, Florida approved over concrete block at the design '
+        'pressures: liquid water barrier on the block, '
+        f'{fmt_in(d.INSUL_T)} EPS (1 lb/cu ft, R-5.7) glued on with drainage, base coat, mesh, acrylic finish.',
+        f'Mesh: ULTRA-HIGH IMPACT (over 150 in-lb, ASTM E2486) under the standard mesh, all round, '
+        f'from the bottom edge to {fmt_fi(d.EIFS_HI)} above grade; standard mesh above.',
+        'Wrap every foam edge in base coat and mesh. Beam soffits and backs: base coat, mesh '
+        'and finish straight on the concrete.',
+        'No paper, wood or paper-faced foam anywhere in it. Hang nothing from the finish: '
+        'anchor into the block, sealed.'])
 
 
 def write_wall_section(m: Model, doc, sheet_of):
@@ -178,7 +195,7 @@ def write_wall_section(m: Model, doc, sheet_of):
             'Heights are above finished floor (FF), at the exterior block face.']),
         ('ELEVATION', [
             'Outside of the B wall at the same levels, peeled back to show the '
-            'layers: stucco, foam, then block and tie beam.']),
+            'layers: EIFS coats, foam, then block and tie beam.']),
         ('GRADE', [
             f'FF {d.FF_GRADE:g}" above finished grade. Bottom of the slab edge '
             f'{d.EDGE_D - d.FF_GRADE:g}" below grade, on firm clean sand (S-101).']),
@@ -235,8 +252,8 @@ def write_wall_section(m: Model, doc, sheet_of):
     det.text(q, f'ROOF BEARING {fmt_fi(s["beam"])}', 8, weight='bold', fill='#0b5d3b', anchor='end')
     det.dim((XB, -d.EDGE_D), (XB + d.EDGE_W, -d.EDGE_D), (0, -4), f'{d.EDGE_W:g}"')
     det.dim((XS - d.EDGE_W, -d.EDGE_D), (XS, -d.EDGE_D), (0, -4), f'{d.EDGE_W:g}"')
-    # overhangs, from the stucco face
-    env = d.INSUL_T + d.STUCCO_T
+    # overhangs, from the EIFS face
+    env = d.INSUL_T + d.EIFS_T
     for xe, P, fx, zf in ((xeb, Pb, b, zb), (xes, Ps, s, zs)):
         xw = P(-env, 0)[0]
         z = zf(fx['eave']) - 5
@@ -253,6 +270,8 @@ def write_wall_section(m: Model, doc, sheet_of):
     rest = notes_block(pen, fitz.Rect(kx, dr.y0 + g, dr.x1 - g, dr.y0 + 318),
                        [('KEY', [f'{i + 1}: {t}' for i, t in enumerate(_keys(m))])])
     assert not rest, rest
+    rest = notes_block(pen, fitz.Rect(dr.x1 - g - 158, dr.y0 + 345, dr.x1 - g, dr.y1 - 190), [_eifs_spec()])
+    assert not rest, rest
     _pavers(sh, m, fitz.Rect(r.x0 + 84 * det.k * det.Q, dr.y1 - 166, dr.x1 - g, dr.y1 - 4 * U))
     return sh
 
@@ -262,7 +281,7 @@ def _pavers(sh, m, rect):
     (the entry alcove's is the same, shorter and falling N)."""
     alc, q = gen_cmu2.paver_areas(m)
     det = gs.Det(RATIO)
-    env, g = d.INSUL_T + d.STUCCO_T, -d.FF_GRADE
+    env, g = d.INSUL_T + d.EIFS_T, -d.FF_GRADE
     L = abs(q['y1'] - q['y0'])
     z = lambda x: d.PAVER_TOP - d.PAVER_SLOPE * x           # x from the slab edge
     base = 5.0                                              # sand + compacted base, drawn
@@ -281,7 +300,7 @@ def _pavers(sh, m, rect):
     det.rect(-d.WALL_T, 0, 0, 7, fill=C['cmu'], sw=0.8)
     stop = FOAM_STOP - d.FF_GRADE
     det.rect(0, stop, d.INSUL_T, 7, fill=C['foam'], sw=0.5)
-    det.rect(d.INSUL_T, stop, env, 7, fill=C['stucco'], sw=0.5)
+    det.rect(d.INSUL_T, stop, env, 7, fill=C['eifs'], sw=0.5)
     det.line([(env + 1, 0), (L + 14, 0)], stroke='#0b5d3b', sw=0.5, extra='stroke-dasharray="7 3 1 3"')
     det.text((L + 15, -0.9), 'FF', 8, weight='bold', fill='#0b5d3b')
     det.dim((10, z(10)), (10, 0), (-0.01, 0), '', at='mid')
