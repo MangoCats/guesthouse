@@ -2756,33 +2756,108 @@ def shower_piping(m: Model):
 
 
 def shower_strip(m: Model):
-    """The LED channel on the overhead pipe (design.SHOWER_LED): ang = its aim over the horizontal,
-    from the pipe's centre to the corner of the shower's N wall and the ceiling; corner = (y, z);
-    face = (y, z) of the middle of the strip's face; dist = from there to the corner; gap = under
-    the edges of its flat back on the round pipe; w = outside width; box(n0, n1, a, b) = a
-    rectangle n0..n1 off the pipe's centre along the aim, a..b across it, as (y, z) points."""
+    """The LED channel on the overhead pipe (design.SHOWER_LED): ang = its aim over the horizontal;
+    corner = (y, z) where the shower's N wall meets the ceiling; face = (y, z) of the middle of the
+    strip's face; dist, to = from there to the corner (inches, deg over the horizontal); off = the
+    corner, off the beam's middle, share = of the peak brightness there (a wide, cosine beam); gap =
+    under the edges of its flat back on the round pipe; w = outside width; at(n, a) = n off the pipe's
+    centre along the aim, a across it (up, S), as (y, z); box(n0, n1, a, b) = a rectangle there."""
     pp, f = d.SHOWER_PIPE, d.SHOWER_LED
     r, w = pp['od'] / 2, f['inside'] + 2 * f['t']
     yn = MB_FACE_Y
     zc = m.tie_top((sum(f['x']) / 2, yn))
-    dy, dz = yn - pp['y'], zc - pp['z']
-    ang = math.atan2(dz, dy)
+    ang = math.radians(f['aim'])
     c, s = math.cos(ang), math.sin(ang)
     at = lambda n, a: (pp['y'] + n * c - a * s, pp['z'] + n * s + a * c)
-    n = r + f['t'] + f['leg']
+    face = at(r + f['t'] + f['strip'][1], 0)
+    to = math.atan2(zc - face[1], yn - face[0])
     L = f['x'][1] - f['x'][0]
-    return dict(ang=math.degrees(ang), corner=(yn, zc), face=at(n, 0), dist=math.hypot(dy, dz) - n, r=r, w=w,
-                gap=r - math.sqrt(r * r - w * w / 4), L=L, watts=L / 12 * f['w_ft'],
+    return dict(ang=f['aim'], corner=(yn, zc), face=face, dist=math.dist(face, (yn, zc)), to=math.degrees(to),
+                off=f['aim'] - math.degrees(to), share=math.cos(ang - to), r=r, w=w,
+                gap=r - math.sqrt(r * r - w * w / 4), L=L, watts=L / 12 * f['w_ft'], at=at,
                 box=lambda n0, n1, a, b: [at(n0, a), at(n1, a), at(n1, b), at(n0, b)])
 
 
-def strip_channel(det, q, st):
-    """The LED channel's section on det: q((y, z)) = its drawing point."""
-    f, r, h = d.SHOWER_LED, st['r'], st['w'] / 2
-    n1 = r + f['t'] + f['leg']
-    det.poly([q(p) for p in st['box'](r + f['t'], n1, -h + f['t'], h - f['t'])], fill='#ffd257', stroke='none')
-    for part in ((r - st['gap'] / 2, r + f['t'], -h, h), (r, n1, -h, -h + f['t']), (r, n1, h - f['t'], h)):
-        det.poly([q(p) for p in st['box'](*part)], fill='#555', stroke='#222', sw=0.4)
+def strip_channel(det, q, st, weld=False):
+    """The LED channel's section on det: q((y, z)) = its drawing point; weld: cut at a stitch."""
+    f, r, h, at = d.SHOWER_LED, st['r'], st['w'] / 2, st['at']
+    t, (sw, sh_), rise = f['t'], f['strip'], f['dome']
+    n0, n1 = r + t, r + t + f['leg']
+    SIL = dict(fill='#cfe6f7', stroke='#3a78a8', sw=0.5)
+    for side in (-1, 1):                                   # the beads: up the leg, along the pipe
+        J, p0 = math.sqrt(r * r - h * h), math.radians(st['ang']) + side * math.asin(h / r)
+        arc = lambda b, k=6: [(d.SHOWER_PIPE['y'] + r * math.cos(p0 + side * b / r * i / k),
+                               d.SHOWER_PIPE['z'] + r * math.sin(p0 + side * b / r * i / k)) for i in range(k + 1)]
+        det.poly([q(p) for p in [at(J + f['bead'], side * h)] + arc(f['bead'])], **SIL)
+        if weld:
+            det.poly([q(p) for p in [at(J + 0.07, side * h)] + arc(0.07)], fill='#222', stroke='none')
+    R = (h * h + rise * rise) / (2 * rise)                 # clear silicone, domed over the legs
+    dome = [at(n1 + math.sqrt(R * R - a * a) - R + rise, a) for a in (h - h * i / 8 for i in range(17))]
+    det.poly([q(p) for p in [at(n0, -h + t), at(n1, -h + t)] + dome[::-1] + [at(n1, h - t), at(n0, h - t)]], **SIL)
+    det.poly([q(p) for p in st['box'](n0, n0 + sh_, -sw / 2, sw / 2)], fill='#ffd257', stroke='#7a5200', sw=0.5)
+    det.poly([q(p) for p in (at(r, -h), at(n1, -h), at(n1, -h + t), at(n0, -h + t), at(n0, h - t), at(n1, h - t),
+                             at(n1, h), at(r, h))], fill='#8b929a', stroke='#222', sw=0.7)
+
+
+def strip_detail(st):
+    """Detail 7 of P-103, twice full size: the channel on top of the pipe, looking E (N at left)."""
+    f, pp, r, h, at = d.SHOWER_LED, d.SHOWER_PIPE, st['r'], st['w'] / 2, st['at']
+    D = Det(0.5, Q=400)
+    q = lambda p: (pp['y'] - p[0], p[1] - pp['z'])
+    ri, n1 = pp['id'] / 2, r + f['t'] + f['leg']
+    on = lambda rad, a: (-rad * math.cos(math.radians(a)), rad * math.sin(math.radians(a)))
+    A0, A1 = 47.0, 108.0                                   # the piece of the tube drawn
+    sp = [A0 + (A1 - A0) * i / 40 for i in range(41)]
+    D.poly([on(r, a) for a in sp] + [on(ri, a) for a in reversed(sp)], fill='#c9ced4', stroke='none')
+    D.line([on(r, a) for a in sp], sw=1.6)
+    D.line([on(ri, a) for a in sp], sw=1.0)
+    for a in (A0, A1):                                     # break lines
+        D.line([on(ri - 0.06, a), on(r + 0.06, a)], stroke='#555', sw=0.6, extra='stroke-dasharray="7 3 2 3"')
+    strip_channel(D, q, st, weld=True)
+    # the aim and the way to the corner
+    o = q(st['face'])
+    far = lambda a, L, k=0.0: (o[0] - (k + L) * math.cos(math.radians(a)), o[1] + (k + L) * math.sin(math.radians(a)))
+    for a, L, dash in ((st['ang'], 0.50, '12 3 2 3'), (st['to'], 0.62, '5 3')):
+        D.line([far(a, 0), far(a, L)], stroke='#c07800', sw=1.0, extra=f'stroke-dasharray="{dash}"')
+        tip = far(a, L)
+        for b in (155, -155):
+            D.line([tip, (tip[0] - 0.05 * math.cos(math.radians(a + b)), tip[1] + 0.05 * math.sin(math.radians(a + b)))],
+                   stroke='#c07800', sw=1.0)
+    row = 0.088                                            # line pitch, 8 pt
+    e = far(st['ang'], 0.53)
+    D.text(e, 'aim', 8, anchor='middle', fill='#7a5200')
+    e = far(st['to'], 0.65)
+    D.text((e[0] - 0.06, e[1]), 'corner', 8, fill='#7a5200')
+    for i, s in enumerate((f'Aim: {st["ang"]:.0f} deg up, to the N.', f'The corner is {st["off"]:.0f} deg lower:',
+                           f'{st["share"] * 100:.0f}% of the peak there.')):
+        D.text((-1.02, 2.62 - row * i), s, 8, fill='#7a5200')
+    # water: off the dome, then down both sides of the pipe
+    for a0, a1, sg in ((97, 105, 1), (57, 49, -1)):
+        pts = [on(r + 0.05, a0 + (a1 - a0) * i / 8) for i in range(9)]
+        D.line(pts, stroke='#1f6fd0', sw=1.4)
+        (x1, z1), (x0, z0) = pts[-1], pts[-2]
+        L = math.hypot(x1 - x0, z1 - z0)
+        u = ((x1 - x0) / L, (z1 - z0) / L)
+        for g in (1, -1):
+            D.line([(x1, z1), (x1 - 0.06 * u[0] - g * 0.03 * u[1], z1 - 0.06 * u[1] + g * 0.03 * u[0])],
+                   stroke='#1f6fd0', sw=1.4)
+    D.text((-1.02, on(r, 50)[1] + 0.20), 'water', 8, fill='#1f6fd0')
+    D.text((on(r, 104)[0] - 0.10, on(r, 104)[1] + 0.12), 'water', 8, fill='#1f6fd0')
+    J = math.sqrt(r * r - h * h)
+    lab = lambda p, z, ls, x=0.0: (D.leader(q(p), (x, z), ls[0]),
+                                    [D.text((x + 0.0215, z - 0.0165 - row * i), s, 8, fill='#333')
+                                     for i, s in enumerate(ls[1:], 1)])
+    lab(at(n1 + f['dome'] * 0.6, 0.10), 2.42, ['clear silicone,', f'domed {fin(f["dome"])}'])
+    lab(at(r + f['t'] + 0.10, 0.17), 2.23, ['strip k,', f'{f["strip"][0]:g}" x {f["strip"][1]:g}"'])
+    lab(at(n1 - 0.06, h - f['t'] / 2), 2.04, ['304 U, 14 ga,', f'{fin(f["inside"])} x {fin(f["leg"])} inside'])
+    lab(at(J + 0.045, h + 0.035), 1.85, [f'{fin(f["bead"])} silicone', 'bead, both edges'])
+    x, z = -0.52, 1.06
+    D.leader(q(at(J + 0.03, -h - 0.02)), (x, z), f'weld {fin(f["stitch"][0])} every {fin(f["stitch"][1])},')
+    for i, s in enumerate(('both edges, under', 'the bead'), 1):
+        D.text((x + 0.0215, z - 0.0165 - row * i), s, 8, fill='#333')
+    for i, s in enumerate(('3" tube, 304 stainless', 'water lines inside: no screws')):
+        D.text((-0.75, 0.68 - row * i), s, 8, fill='#333')
+    return D
 
 
 def spout_point():
@@ -3040,16 +3115,20 @@ def write_shower_piping(m: Model, doc, sheet_of):
     d4.dim((hx - fx, 0), (hx - fx, zh), (0.001, 0), fmt_fi(math.floor(zh * 8 + 1e-6) / 8))
     d4.dim((xa - fx, 0), (hx - fx, 0), (0, -8), fin(hx - xa))
     d4.dim((hx - fx, 0), (xb - fx, 0), (0, -8), fin(xb - hx))
-    xl = wx - fx + 12
-    for p, zz, ls in (((xw + 1.6, z - 6), 62, ['bath / bedroom wall:', 'solid blocking at the', 'pipe (EOR)']),
-                      ((hx - fx + 8, z + r_ - 0.6), 100, ['3" tube: hot, cold,', 'mixed inside (6)']),
-                      ((lx1 - 5, z + r_ + 0.5), 82, ['LED channel on its', 'N shoulder (6)'])):
-        d4.leader(p, (xl, zz), ls[0])
+    xl = hx - fx + 3
+    for p, zz, ls in (((xl + 10, z - r_ + 0.6), 78, ['3" tube, lines', 'inside (6)']),
+                      ((xw + 1.6, z - 8), 63, ['blocking at', 'the pipe', '(EOR)'])):
+        end = p[0] > xb - fx                               # in the wall: from the words' right end
+        d4.leader(p, (xb - fx - 2, zz) if end else (xl, zz), ls[0], anchor='end' if end else 'start')
         for i, s in enumerate(ls[1:], 1):
-            d4.text((xl + 0.5, zz - 0.6 - 5.0 * i), s, 8, fill='#333')
-    d4.leader((bx1 - fx - 2, z - 3), (bx1 - fx + 5, 66), 'sleeve in')
+            d4.text((xb - fx - 2.5, zz - 0.6 - 5.0 * i) if end else (xl + 0.5, zz - 0.6 - 5.0 * i), s, 8,
+                    anchor='end' if end else 'start', fill='#333')
+    xl = hx - fx - 3
+    d4.leader((xl - 6, z + r_ + 0.3), (xl, 76), 'LED strip', anchor='end')
+    d4.text((xl - 0.5, 70.4), 'on top (7)', 8, anchor='end', fill='#333')
+    d4.leader((bx1 - fx - 2, z - 3), (bx1 - fx + 3, 65), 'sleeve in')
     for i, t_ in enumerate(('the tie', 'beam (EOR)')):
-        d4.text((bx1 - fx + 5.8, 60.5 - 5.0 * i), t_, 8, fill='#333')
+        d4.text((bx1 - fx + 3.8, 59.4 - 5.0 * i), t_, 8, fill='#333')
     d4.text((-6, 40), 'NOTCH', 8, anchor='middle', fill='#555', rot=90)
     d4.text(((xa + hx) / 2 - fx, 20), 'SHOWER', 8, anchor='middle', fill='#555')
 
@@ -3111,7 +3190,7 @@ def write_shower_piping(m: Model, doc, sheet_of):
         for i, s in enumerate(ls):
             d6.text((x0, -1.95 - 0.46 * i), s, 8, anchor='middle', weight='bold')
         strip_channel(d6, lambda p, x_=x0: (x_ - (p[0] - pp['y']), p[1] - pp['z']), st)       # N at left
-    d6.text((-1.5, 2.0), f'LED channel, aimed {st["ang"]:.0f} deg up to the N', 8, fill='#7a5200')
+    d6.text((-1.5, 2.15), 'LED channel on top: detail 7', 8, fill='#7a5200')
     for i, s in enumerate(('R-3: 1/2" foam, 1-5/8" outside.', 'Only one foamed line fits; the', 'others are bare. Hot branch: R-6',
                            'in the wall, R-3 outdoors.')):
         d6.text((-1.5, -3.55 - 0.46 * i), s, 8, fill='#333')
@@ -3128,17 +3207,20 @@ def write_shower_piping(m: Model, doc, sheet_of):
               title_x=lx + 4 * U)
     place_det(sh, d5, fitz.Rect(lx + 212 * U, ym + 6 * U, mid + 6 * U, dr.y1 - 8 * U),
               '5  CATCH BOX DRAIN', '1:12 on ANSI C (1" = 1\'-0"); looking N', align='top')
-    place_det(sh, d4, fitz.Rect(rx, ym + 6 * U, dr.x1 - 8 * U, dr.y1 - 8 * U),
-              '4  SECTION ALONG THE OVERHEAD PIPE, LOOKING N', '1:24 on ANSI C (1/2" = 1\'-0")', align='top')
+    place_det(sh, d4, fitz.Rect(dr.x1 - 351 * U, ym + 6 * U, dr.x1 - 166 * U, dr.y1 - 8 * U),
+              '4  SECTION ALONG THE OVERHEAD PIPE, LOOKING N', '1:24 on ANSI C (1/2" = 1\'-0")', align='top',
+              halign='left')
+    place_det(sh, strip_detail(st), fitz.Rect(dr.x1 - 163 * U, ym + 6 * U, dr.x1 - 4 * U, dr.y1 - 92 * U),
+              '7  LED CHANNEL ON PIPE', '2:1 on ANSI C, looking E', align='top', halign='left')
     place_det(sh, d6, fitz.Rect(dr.x1 - 190, dr.y0 + 322, dr.x1 - 8, dr.y0 + 592),
               '6  INSIDE THE 3" TUBE', '1:3 on ANSI C, looking E', align='top', title_x=dr.x1 - 204)
     led = d.SHOWER_LED
-    rest = notes_block(pen, fitz.Rect(dr.x1 - 141 * U, dr.y1 - 205 * U, dr.x1 - 3 * U, dr.y1 - 94 * U), [
+    rest = notes_block(pen, fitz.Rect(dr.x1 - 351 * U, dr.y1 - 61 * U, dr.x1 - 4 * U, dr.y1 - 2 * U), [
         ('LED CHANNEL', [
             f'304 stainless U, 14 ga, {fin(led["inside"])} x {fin(led["leg"])} inside, {fmt_fi(st["L"])} long, edges rounded. '
-            f'Shop-weld it on, {fin(led["stitch"][0])} every {fin(led["stitch"][1])} each side, before the lines go in; or '
-            'epoxy it full length. No screws: water lines inside.',
-            'Silicone its edges. Strip: E-102.'])])
+            'Shop-weld it on before the lines go in, or epoxy it full length. No screws.',
+            f'Silicone: {fin(led["bead"])} bead along both edges and round the ends, no gaps; clear over the strip, domed. '
+            'Test: wet it, no water may stand. Strip: E-102.'])])
     assert not rest, rest
     overflow_box(pen, sh, fitz.Rect(lx + 4 * U, dr.y1 - 119 * U, lx + 204 * U, dr.y1 - 4 * U))
     return sh
@@ -4798,7 +4880,7 @@ def write_lighting(m: Model, doc, sheet_of):
     pts = [(x, st['face'][0]) for x in d.SHOWER_LED['x']]
     v.pline(pts, stroke='#e0a000', sw=5.0, extra='stroke-linecap="butt"')
     lines.append(pts)
-    callout(v, (d.SHOWER_LED['x'][1] - 7, st['face'][0]), (284, 87), 'k: strip on the shower\npipe, aimed up at the\nN wall corner (P-103)',
+    callout(v, (d.SHOWER_LED['x'][1] - 7, st['face'][0]), (284, 87), 'k: strip on top of the\nshower pipe, lights the\nN wall corner (P-103)',
             '#7a5200', 'start')
     for pts in lines:
         v.pline(pts, stroke='#7a5200', sw=1.0, extra='stroke-dasharray="6 3"')
@@ -4820,7 +4902,7 @@ def write_lighting(m: Model, doc, sheet_of):
              f'{fmt_fi(z0 + below.get(n_, STRIP_DROP))} - {fmt_fi(z1 + below.get(n_, STRIP_DROP))}')
             for n_, L_, z0, z1 in rows]
     i = next(i for i, r in enumerate(rows) if r[0] > 'k')
-    rows.insert(i, ('k: shower pipe (N, up)', fmt_fi(st['L']), fmt_fi(st['face'][1]),
+    rows.insert(i, ('k: shower pipe (up)', fmt_fi(st['L']), fmt_fi(st['face'][1]),
                     fmt_fi(m.tie_top((235, st['face'][0])))))
     env = d.INSUL_T + d.STUCCO_T
     walls = [(where(m, spec, 1), tag) for spec, tag in WALL_LIGHTS] + \
@@ -4901,7 +4983,7 @@ def write_lighting(m: Model, doc, sheet_of):
             'P-LV-BR and the kitchen cove on P-KIT-S (W to P-HALL-E) house the line '
             'sets (M-102); the kitchen W and P-KIT-S coves also carry the water lines '
             '(P-101). Strips cross over the door heads.',
-            f'k: on the shower pipe (P-103), on $k with Wk. WET-location listed, frosted silicone jacket, '
+            f'k: on the shower pipe (P-103), on $k with Wk. WET-location listed, diffused silicone jacket, {d.SHOWER_LED["beam"]} deg beam, '
             f'{d.SHOWER_LED["volts"]} V DC (30 at most here, NEC 411), {d.SHOWER_LED["w_ft"]:g} W/ft at most. Class 2 driver '
             'by l\'s in the closet; cable sealed into the E wall.',
             '24 V strips, CRI 90+, 2700-3000 K; drivers accessible in the coves / '
@@ -4992,7 +5074,7 @@ def write_lighting(m: Model, doc, sheet_of):
     ds.poly([q(p) for p in ((yc, ZB), (yc + d.T6, ZB), (yc + d.T6, ceil(yc + d.T6)), (yc, zc))],
             fill='#f3e3c3', stroke='#8e5a2b', sw=0.8)
     ds.line([q((y, ceil(y))) for y in (yc + d.T6, pp['y'] - 8)], sw=1.4)
-    for da in (-40, -20, 0, 20, 40):                       # rays, to the wall or the ceiling
+    for da in (-60, -45, -st['off'], -15, 0, 15):          # rays of the beam, to the wall or the ceiling
         a = math.radians(st['ang'] + da)
         y0, z0 = st['face']
         kw = (yc - y0) / math.cos(a) if math.cos(a) > 1e-6 else 1e9
@@ -5000,16 +5082,16 @@ def write_lighting(m: Model, doc, sheet_of):
         kc = (ceil(y0) - z0) / (math.sin(a) - slope * math.cos(a)) if math.sin(a) > slope * math.cos(a) else 1e9
         k_ = min(kw, kc)
         ds.line([q((y0, z0)), q((y0 + k_ * math.cos(a), z0 + k_ * math.sin(a)))], stroke='#e0a000',
-                sw=1.2 if da == 0 else 0.7, extra='' if da == 0 else 'stroke-dasharray="4 3"')
+                sw=1.2 if da == -st['off'] else 0.7, extra='' if da == -st['off'] else 'stroke-dasharray="4 3"')
     ds.poly([(1.5 * math.cos(math.pi * i / 16), pp['z'] + 1.5 * math.sin(math.pi * i / 16)) for i in range(32)],
             fill='#dfe3e8', stroke='#000', sw=1.0)
     ds.rect(-0.5, pp['z'] - 3.0, 0.5, pp['z'] - 1.5, fill='#555', stroke='none')
     ds.rect(-pp['head'][1] / 2, pp['z'] - 3.8, pp['head'][1] / 2, pp['z'] - 3.0, fill='#555', stroke='none')
     strip_channel(ds, q, st)
     ds.dim((q((yc, ZB))[0], ZB), (0, ZB), (0, -2.5), fin(yc - pp['y']))
-    ds.text((-20.5, pp['z'] - 0.4), f'{st["ang"]:.0f} deg up,', 7.5, fill='#7a5200')
+    ds.text((-20.5, pp['z'] - 0.4), f'aim {st["ang"]:.0f} deg up;', 7.5, fill='#7a5200')
     ds.text((-20.5, pp['z'] - 3.0), f'{fmt_fi(round(st["dist"]))} to the', 7.5, fill='#7a5200')
-    ds.text((-20.5, pp['z'] - 5.6), 'corner', 7.5, fill='#7a5200')
+    ds.text((-20.5, pp['z'] - 5.6), 'corner (solid)', 7.5, fill='#7a5200')
     ds.text((q((yc, 0))[0] - d.T6 / 2, 95), 'N WALL', 7.5, anchor='middle', rot=90, fill='#555')
     place_det(sh, ds, fitz.Rect(dr.x1 - 122 * U, dr.y0 + 354 * U, dr.x1 - 3 * U, dr.y0 + 508 * U),
               'SHOWER STRIP k', '1:16 on ANSI C, looking E', align='top', halign='left')

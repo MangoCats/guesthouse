@@ -299,8 +299,8 @@ Updated 2026-12-25. Grouped by trade; each item names the sheet that carries it.
   corner and 3/4" clear of the notch N wall's stucco. NE's last half block in course 12 is left
   out and the beam steps down to 7'-4" there (`BEAM_DROPS`); the beam's bars do not move and pass
   4-3/4" over the sleeve, 2" of concrete is under it (S-302, question 15 on S-001).
-  An LED strip in a stainless channel on its N shoulder lights the N wall's ceiling corner
-  (E-102, P-103; notes/electrical.md, "LED strip on the shower pipe").
+  An LED strip in a stainless channel on top of it, aimed 75 deg up, lights the N wall's ceiling corner
+  (E-102, P-103 detail 7; notes/electrical.md, "LED strip on the shower pipe").
   Framer: the cold trunk crosses that stud bay at 7'-11", 1/2" over the tube, so the pipe's 2x10
   stays on the bath side of it. The barn door's track (A-104, `BARN`) is on the bedroom side,
   its centre 7'-2 1/8" AFF: the hot and cold cross the studs below its lags (6'-10", 6'-2") and

@@ -3201,30 +3201,42 @@ def test_overhead_shower_pipe():
 
 def test_shower_led_channel():
     """Owner, Dec 25: an LED strip on the overhead pipe lights the corner of the shower's N wall and
-    the ceiling.  Nobody is meant to hang from the pipe, but pipe and channel have to survive it."""
+    the ceiling.  Aimed 75 deg up, so no water stands on the pipe or in the channel.  Nobody is
+    meant to hang from the pipe, but pipe and channel have to survive it."""
     import gen_sheets as gs
     m, pp, f = Model(design), design.SHOWER_PIPE, design.SHOWER_LED
     st = gs.shower_strip(m)
-    # the aim: a line from the pipe's centre through the strip's face ends in the corner
-    (yf, zf), (yc, zc), a = st['face'], st['corner'], math.radians(st['ang'])
-    assert yc == gs.MB_FACE_Y and zc == pytest.approx(m.tie_top((234.2, yc))) and 40 < st['ang'] < 50
-    assert (yf + st['dist'] * math.cos(a), zf + st['dist'] * math.sin(a)) == pytest.approx((yc, zc))
+    r, h, at = st['r'], st['w'] / 2, st['at']
+    # the corner: in the 120 deg beam, over 80% of its peak
+    (yf, zf), (yc, zc), to = st['face'], st['corner'], math.radians(st['to'])
+    assert yc == gs.MB_FACE_Y and zc == pytest.approx(m.tie_top((234.2, yc))) and st['ang'] == f['aim'] == 75
+    assert (yf + st['dist'] * math.cos(to), zf + st['dist'] * math.sin(to)) == pytest.approx((yc, zc))
+    assert 0 < st['off'] < f['beam'] / 2 and st['share'] > 0.8
+    # water: the S bead covers the dip between the channel and the pipe's crown and falls S; the
+    # dome falls away from its top on both sides; the strip leaves no trough in the channel
+    J = math.sqrt(r * r - h * h)
+    toe = math.radians(st['ang']) + math.asin(h / r) + f['bead'] / r
+    assert toe > math.pi / 2 and at(J + f['bead'], h)[1] > pp['z'] + r * math.sin(toe)
+    R = (h * h + f['dome'] ** 2) / (2 * f['dome'])
+    assert math.degrees(math.asin(h / R)) > 90 - st['ang'] + 5
+    assert f['strip'][0] < f['inside'] and 0 < f['leg'] - f['strip'][1] < 0.1
     # under 8' and in the spray: wet location, 30 V DC at most; stainless is a poor heat sink
     assert zf < 96 and f['volts'] <= 30 and f['w_ft'] <= 4 and st['watts'] == pytest.approx(17)
     # clear of both walls; the E one is slanted, so the channel's N edge is the nearest to it
     xa, xb = gs.gf.pipe_ends(m)
-    yn = max(p[0] for p in st['box'](st['r'], st['r'] + f['t'] + f['leg'], -st['w'] / 2, st['w'] / 2))
+    yn = max(p[0] for p in st['box'](r, r + f['t'] + f['leg'], -h, h))
     x_wall = min(xb, xb + (yn - pp['y']) * design._L2U[0] / design._L2U[1])
     assert f['x'][0] - xa >= 0.75 and x_wall - f['x'][1] >= 0.75
     # someone hangs from it: 300 lb still on the tube (three times that if they swing), one hand
     # (150 lb on 3.5") pulling a leg of the channel sideways or one weld off; 304: 30 ksi yield
     I = math.pi / 64 * (pp['od'] ** 4 - pp['id'] ** 4)
     assert 3 * 300 * (xb - xa) / 4 / (I / (pp['od'] / 2)) < 30000 * 0.66
-    assert 150 * f['leg'] / (3.5 * f['t'] ** 2 / 6) < 30000 * 0.75
+    assert 150 * f['leg'] / (3.5 * f['t'] ** 2 / 6) < 30000 * 0.5
     assert 150 / (f['stitch'][0] * f['t'] * 0.707) < 30000 * 0.4
     e102, p103 = _set_text('E-102'), _set_text('P-103')
-    assert all(s in e102 for s in ('k: shower pipe (N, up)', 'SHOWER STRIP k', 'WET-location listed', '44 deg up'))
-    assert all(s in p103 for s in ('LED CHANNEL', '304 stainless U', 'No screws', 'person hanging (misuse)'))
+    assert all(s in e102 for s in ('k: shower pipe (up)', 'SHOWER STRIP k', 'WET-location listed', 'aim 75 deg up'))
+    assert all(s in p103 for s in ('LED CHANNEL ON PIPE', '304 stainless U', 'No screws', 'person hanging (misuse)',
+                                   'Aim: 75 deg up', '84% of the peak', 'domed 1/16"', 'no water may stand'))
 
 
 def test_barn_door_track():
