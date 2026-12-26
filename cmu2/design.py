@@ -150,9 +150,14 @@ SOFFIT_T = 0.3125       # fiber cement under every overhang, the entry recess an
 # buried pipe (owner, 2026-12-26): od; `outlet`: the gutter's own, aluminum, its
 # middle `out` from the gutter's back, an adapter under the fascia.  gen_cmu2.gutter.
 GUTTER = dict(w=6.0, h=5.0, lip=0.5, fall=1 / 8, hanger=16.0, ds=4.0, od=4.5, outlet=(3.0, 4.0), out=1.9, gap=1.0,
-              # its drain pipe (owner, 2026-12-26): size; along S2, `off` the EIFS, to the S2 / E corner; from there
-              # `run` more to an open end in the bamboo grove, `end_s` from the S line, its opening `up` above the ground
-              pipe=4.0, pipe_off=20.0, pipe_run=300.0, pipe_end_s=240.0, pipe_up=6.0)
+              # its foot, for now (CMU2-20): an elbow turned `turn` deg from straight out toward E, `reach` of pipe, its
+              # middle z above grade at both ends, onto a splash block (w, l, h).  A rubber coupling at `joint` above
+              # grade lets the foot come off for the later pipe
+              foot=dict(reach=24.0, turn=45.0, z=(6.5, 5.5), joint=(13.0, 17.0), block=(12.0, 30.0, 3.0)),
+              # LATER (owner, 2026-12-26, CMU2-20; X-5): the drain pipe: size; along S2, `off` the EIFS, to the S2 / E
+              # corner; from there `run` more to an open end in the bamboo grove, `end_s` from the S line, its opening
+              # `up` above the ground.  Kept for it now: a strip `keep` wide, other lines `cross` deep or more in it
+              pipe=4.0, pipe_off=20.0, pipe_run=300.0, pipe_end_s=240.0, pipe_up=6.0, keep=36.0, cross=18.0)
 SITE_S_FT = 11.5        # S2's EIFS face to the 216.73' S property line, parallel (RA-26-01; gen_site.py)
 WALL_GAP, HEAD_PLATE = 0.75, 1.5   # inside walls that do not carry the roof: slip gap between the
                         # head plate on the roof framing and the wall's own top plates (S-502/7)

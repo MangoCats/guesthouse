@@ -685,6 +685,9 @@ def gutters(sc):
     me = tube((*p[0][:2], g['ds']['zp']), (*p[1][:2], p[1][2] - k), r)
     me.join(tube((*add(p[1][:2], n, k * d45), p[1][2] + k * d45), (*add(p[2][:2], n, -k * d45), p[2][2] - k * d45), r))
     me.join(tube((*p[2][:2], p[2][2] + k), p[3], r))
+    (tip, zt), z0 = g['ds']['foot'], -design.FF_GRADE       # its foot and splash block, until the later pipe (X-5)
+    me.join(tube(p[3], (*tip, zt), r))
+    sc.add('Splash block', R, 'concrete', prism(g['ds']['block'], z0, z0 + q['foot']['block'][2]))
     sc.add('Downspout', R, 'eifs', me, pipe='4 in. PVC, Schedule 40')
     sc.add('Gutter outlet', R, 'metal', prism(
         [add(add(p[0][:2], g['ds']['u'], i * q['outlet'][1] / 2), n, j * q['outlet'][0] / 2)

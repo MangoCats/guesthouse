@@ -1803,7 +1803,7 @@ def test_a103_corners_table(tmp_path):
 def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     """ANSI C set: plan and elevation scale bars carry no ratio label in the
     drawing area (the title strip's SCALE block gives it; detail sheets
-    S-101 / A-104 / A-202 / A-203 / A-301 / A-501 / A-401 / A-402 / A-601 / M-103 / E-102 / X-3, with several scales, caption
+    S-101 / A-104 / A-202 / A-203 / A-301 / A-501 / A-401 / A-402 / A-601 / M-103 / E-102 / X-3 / X-5, with several scales, caption
     each);
     A-103 marks C_SE, the corner table's origin."""
     import re
@@ -1816,7 +1816,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
         if nos[i] in ('S-101', 'A-104', 'A-202', 'A-203', 'A-301', 'A-501', 'A-401', 'A-402', 'A-601', 'P-103',
-                      'M-103', 'E-102', 'X-3'):
+                      'M-103', 'E-102', 'X-3', 'X-5'):
             continue
         for b in pg.get_text('blocks'):
             if b[2] <= tb.DRAW.x1 + 1:
@@ -1992,7 +1992,7 @@ def test_dec20_site_routing_strips():
     assert all(t != 'Lc' for _s, t in gs.WALL_LIGHTS)
     nos = [n for n, _ in gs.SHEETS]
     assert 'A-200' not in nos and 'A-502' not in nos and nos[1] == 'C-101'
-    assert [n for n, _ in gs.SUPPLEMENTS] == ['X-1', 'X-2', 'X-3', 'X-4']
+    assert [n for n, _ in gs.SUPPLEMENTS] == ['X-1', 'X-2', 'X-3', 'X-4', 'X-5']
 
 
 def test_dec20b_cove_piping_erv_walls():
@@ -2716,7 +2716,7 @@ def test_x4_half_bath_circle():
         assert math.dist(c, (design.W_IN + s, yn)) > r
     assert math.dist(c, (design.MB_X - design.T6 / 2, design.MB_Y + design.T6 / 2)) > r
     assert c[1] - r > design.NT_IN + design.INT_SKIM
-    pg = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))[-1]
+    pg = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))[len(gs.SHEETS) + 3]
     txt = ' '.join(pg.get_text().replace('\xa0', ' ').replace('\xad', '-').split())
     assert '3\'-0" circle' in txt and '5\'-0" turning circle' in txt
     assert '2-7/8" clear of each' in txt and '1-3/8" inside the D5 doorway' in txt
@@ -4479,8 +4479,8 @@ def test_cmu2_6_no_cement_stucco_left():
 
 def test_cmu2_18_gutter():
     """CMU2-18 (owner, Dec 26): a gutter on the S, BD and S2 roof edges, all falling to the BD / S2 corner; it stays on the
-    fascia; one downspout there; its pipe runs to the S2 / E corner, then 25' to an open end in
-    the bamboo grove, 20' from the S line and away from the drainfield."""
+    fascia; one downspout there. CMU2-20: for now its foot turns E onto a splash block; the pipe to
+    the bamboo grove, 20' from the S line and away from the drainfield, is put off (X-5)."""
     import blend_model
     import gen_cmu2
     import gen_roof
@@ -4498,8 +4498,16 @@ def test_cmu2_18_gutter():
     # 3/8" per ft, asked about, would hang below the fascia
     assert g['lip'][3] - s['L'] / 12 * 3 / 8 - q['h'] < m.tie_top(g['pts'][2])
     (o, z0), *_mid, (w, zg) = g['ds']['path']
-    assert zg == -design.FF_GRADE and z0 > g['lip'][1] - q['h']
-    # the outlet: 20' inside the S line, farther from the drainfield zone than the downspout is
+    assert z0 > g['lip'][1] - q['h']
+    # the foot: water lands 1' or more from the wall (R318.5), going E and out, on a block that stays 5' or more off the S line
+    u, out, grade = g['ds']['u'], g['ds']['n'], -design.FF_GRADE
+    (tip, zt), dot = g['ds']['foot'], lambda a, b: a[0] * b[0] + a[1] * b[1]
+    off = lambda p: dot((p[0] - w[0], p[1] - w[1]), out) + q['gap'] + q['od'] / 2
+    assert off(tip) >= 12 and dot((tip[0] - w[0], tip[1] - w[1]), u) < 0 and zg > zt
+    assert zt - q['od'] / 2 >= grade + q['foot']['block'][2]
+    assert min(map(off, g['ds']['block'])) >= 12 and design.SITE_S_FT * 12 - max(map(off, g['ds']['block'])) > 60
+    assert zg + q['od'] / 2 < grade + q['foot']['joint'][0]           # the coupling clears the elbow
+    # LATER, the outlet: 20' inside the S line, farther from the drainfield zone than the downspout is
     fx = gen_site.placement_facts(m)
     P, pt = fx['P'], gen_site.SURVEY_PT_FT
     zone = [P((c[0] * 12, c[1] * 12)) for c in gen_site.zone_facts(m, P)['zone']]
@@ -4518,14 +4526,19 @@ def test_cmu2_18_gutter():
               'GUTTER TO DOWNSPOUT', '4" round PVC', 'NDS 9P09', 'no glue'):
         assert t in a203, t
     assert 'GUTTER, falls 1/8" per ft' in a103 and '14: Gutter on the S, BD and S2 edges, A-203' in a301
-    for t in ('ROOF WATER', 'Nothing drains toward the drainfield', 'in the bamboo grove', 'OUTLET above the ground', 'RW outlet'):
+    for t in ('ROOF WATER', 'Nothing drains toward the drainfield', 'splash block', 'KEEP CLEAR', '18" deep or more'):
         assert t in c101, t
-    assert 'pop-up' not in c101
+    assert 'pop-up' not in c101 and 'bamboo' not in c101 and 'X-5' not in c101 + a203
+    x5 = _set_text('X-5')
+    for t in ('Reference only', 'Put off', 'BUILT NOW, READY FOR IT', 'in the bamboo grove', "20'", "25'", 'cleanout'):
+        assert t in x5, t
+    assert 'rubber coupling' in a203 and 'splash block' in a203
     sc = blend_model.build(m)
-    for n in ('Gutter', 'Gutter outlet', 'Downspout'):
+    for n in ('Gutter', 'Gutter outlet', 'Downspout', 'Splash block'):
         assert sc.named(n), n
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     assert '| Added |' in next(ln for ln in led.splitlines() if ln.startswith('| CMU2-18 ')) and ', CMU2-18)' in log
+    assert '| Put off |' in next(ln for ln in led.splitlines() if ln.startswith('| CMU2-20 ')) and ', CMU2-20)' in log
 
 
 def test_cover_code_summary():

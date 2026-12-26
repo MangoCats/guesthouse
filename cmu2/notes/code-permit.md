@@ -144,8 +144,8 @@ M-102, E-101 / E-102, then the reference sheets.
 
 ## Sheet renumbering (applied)
 *From: Answers to the 2026-12-20 questions*
-The set is now 32 numbered sheets plus four reference sheets (it was 20 + 2
-when this renumbering was applied; P-102, P-103, E-103, M-103, A-301, X-3, X-4 and
+The set is now 33 numbered sheets plus five reference sheets (it was 20 + 2
+when this renumbering was applied; P-102, P-103, E-103, M-103, A-301, X-3 to X-5 and
 six S sheets came later):
 
 | Was | Now |

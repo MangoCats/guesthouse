@@ -460,7 +460,8 @@ PARTS = [('architectural', 'GAPME'), ('structural', 'S'), ('site', 'C')]
 SUPPLEMENTS = [('X-1', 'Reference: furnished plan'),            # unnumbered
                ('X-2', 'Reference: corner stake tape distances'),
                ('X-3', 'Reference: notch, future screen wall (S elevation)'),
-               ('X-4', 'Reference: clearance circles, 5\'-0" and 3\'-0"')]
+               ('X-4', 'Reference: clearance circles, 5\'-0" and 3\'-0"'),
+               ('X-5', 'Reference: roof water pipe to the bamboo grove, later')]
 
 
 def code_summary(m: Model):
@@ -531,14 +532,14 @@ def write_cover(m: Model, doc, sheet_of):
             'TBD or "confirm" are open.',
             '8. BY THE OWNER: inside plywood, wood finish (A-101); LED strips, later (E-102).'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
-    x0, y0 = dr.x0 + 30 * U, dr.y0 + 33 * U
+    x0, y0 = dr.x0 + 30 * U, dr.y0 + 27 * U
     pen.text((x0, y0), 'ACCESSORY DWELLING UNIT: CMU2', 26, 'tbb')
     pen.text((x0, y0 + 26 * U), 'Cost-down version. Concrete block (CMU) + cast-in-place concrete, one story', 14, 'tb')
     pen.text((x0, y0 + 46 * U), '11910 Hood Landing Rd., Jacksonville, FL 32258', 14, 'tb')
     pen.line((x0, y0 + 56 * U), (dr.x1 - 30 * U, y0 + 56 * U), 1.0)
     colw = (dr.width - 60 * U - 2 * 18 * U) / 3
     cx = [x0 + i * (colw + 18 * U) for i in range(3)]
-    top = y0 + 70 * U
+    top = y0 + 67 * U
     hi_txt = hi[2] if isinstance(hi[2], str) else ''
     data = [('PROJECT DATA', [
         'Scope: new detached one-story accessory dwelling unit (ADU) on a lot '

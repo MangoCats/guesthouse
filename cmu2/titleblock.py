@@ -1610,8 +1610,8 @@ def write_set(m, path):
     (gen_sheets.SHEETS): cover, site plan, structural (S), architectural (A: plans,
     elevations, section, baths, shower, schedule), plumbing (P), mechanical (M) and
     electrical (E); then the reference sheets X-1 (furnished plan), X-2 (stake tape
-    distances), X-3 (notch screen wall) and X-4 (A-101 with the clearance
-    circles), outside the n OF N numbering."""
+    distances), X-3 (notch screen wall), X-4 (A-101 with the clearance
+    circles) and X-5 (the later roof water pipe), outside the n OF N numbering."""
     import gen_elev
     import gen_hpwh
     import gen_laundry
@@ -1651,6 +1651,8 @@ def write_set(m, path):
     ns = gen_notch.write_notch_screen(m, doc, 'Reference')
     assert not ns['overflow'], ns['overflow']
     write_clearance_sheet(m, doc, 'Reference')
+    ld = gen_site.write_later_drain(m, doc, 'Reference')
+    assert not ld['overflow'], ld['overflow']
     assert len(doc) == n + len(gs.SUPPLEMENTS)
     for pg, (no, _) in zip(doc, gs.SHEETS + gs.SUPPLEMENTS):
         assert no in pg.get_text().replace('\xad', '-'), (no, pg.number)
