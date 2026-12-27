@@ -1695,6 +1695,7 @@ def write_set(m, path):
     (gen_sheets.SHEETS): cover, site plan, structural (S), architectural (A: plans,
     elevations, section, baths, shower, schedule), plumbing (P), mechanical (M) and
     electrical (E).  The reference sheets X are a PDF of their own (write_reference)."""
+    import gen_coves
     import gen_elev
     import gen_general
     import gen_hpwh
@@ -1715,9 +1716,9 @@ def write_set(m, path):
             ('S-301', part(st.write_wall_steel, 1)), ('S-302', part(st.write_wall_steel, 2)),
             ('S-501', part(st.write_details, 1)), ('S-502', part(st.write_details, 2)),
             ('A-101', write_rooms_sheet), ('A-102', write_course2_sheet), ('A-103', write_roof_sheet),
-            ('A-104', gs.write_doors), ('A-201', gen_elev.write_ansic),
+            ('A-104', gs.write_doors), ('A-105', gen_coves.write_coves), ('A-201', gen_elev.write_ansic),
             ('A-301', gen_section.write_wall_section), ('A-302', gen_elev.write_ext_details), ('A-401', gs.write_grab_bars),
-            ('A-402', gen_laundry.write_laundry),
+            ('A-402', gen_laundry.write_laundry), ('A-403', gen_coves.write_stud_bays),
             ('A-501', gs.write_shower), ('A-601', gs.write_schedule), ('A-602', gen_general.write_finishes),
             ('P-101', gs.write_plumbing), ('P-102', gs.write_dwv), ('P-103', gs.write_shower_piping),
             ('M-101', gs.write_erv), ('M-102', gs.write_minisplit), ('M-103', gen_hpwh.write_hpwh),

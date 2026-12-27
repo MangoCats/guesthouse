@@ -88,7 +88,7 @@ def write_later_small(m: Model, doc, sheet_of):
         ('STATUS', ['Reference only. Put off: not in the contract or the permit set. Each can be done alone, any time after move-in.']),
         ('1  SOUND SEAL', [
             'Only with the heat pump heater (X-6): it has a fan and a compressor. The plain electric heater needs none.',
-            'Built now: a one-sheet plywood panel on flat 2x6 furring (A-601), room behind it for the thicker one.',
+            'Built now: a one-sheet plywood panel on flat 2x6 furring (M-103), room behind it for the thicker one.',
             f'To add it: a new panel in two pieces, two layers of 1/2" plywood with vinyl between, about {10 * round(f["lb"] / 10):g} lb, '
             'gaskets on all four sides. Same furring and header.']),
         ('2  WINDOW MOTORS', [

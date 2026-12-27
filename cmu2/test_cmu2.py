@@ -1419,8 +1419,8 @@ def test_ansi_c_set(tmp_path):
     N = len(nos)
     assert nos[:11] == ('G-001', 'G-002', 'C-101', 'S-001', 'S-101', 'S-102', 'S-201', 'S-301', 'S-302',
                         'S-501', 'S-502')
-    assert nos[11:22] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-201', 'A-202', 'A-301', 'A-302',
-                          'A-401', 'A-402', 'A-501')
+    assert nos[11:24] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-105', 'A-201', 'A-202', 'A-301', 'A-302',
+                          'A-401', 'A-402', 'A-403', 'A-501')
     assert len(doc) == N + len(gs.SUPPLEMENTS)       # + the reference sheets
     assert tb.min_font_pt(doc) >= 8 - 1e-3
     P = {}
@@ -1489,7 +1489,7 @@ def test_ansi_c_set(tmp_path):
     assert all(f'ODU-{i}' in T('M-102') for i in (1, 2, 3))
     assert all(k in T('E-101') for k in ('K-A', 'K-B', 'K-C'))
     assert 'S/CO' in T('E-103') and 'S/CO' not in T('E-101')
-    assert 'cove box: line sets' in T('E-102') and 'LATER, up-light' not in T('E-102')
+    assert 'C3: cove, line sets' in T('E-102') and 'LATER, up-light' not in T('E-102')
     assert '1/8" = 1\'-0"' in cover
     assert "10'" in [norm(w[4]) for w in P['G-001'].get_text('words')]
     assert 'CHECK' not in ''.join(gen_elev.notes(m))      # L7 within 1/64"
@@ -1831,7 +1831,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     doc = _drawn(str(tmp_path))
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
-        if nos[i] in ('S-101', 'A-104', 'A-301', 'A-302', 'A-501', 'A-401', 'A-402', 'A-601', 'P-102', 'P-103', 'M-101', 'M-102',
+        if nos[i] in ('S-101', 'A-104', 'A-105', 'A-403', 'A-301', 'A-302', 'A-501', 'A-401', 'A-402', 'A-601', 'P-102', 'P-103', 'M-101', 'M-102',
                       'M-103', 'E-102', 'E-103', 'X-3', 'X-5', 'X-6', 'X-7', 'X-8'):
             continue
         for b in pg.get_text('blocks'):
@@ -2691,7 +2691,7 @@ def test_dec20_39_panel_legs_balanced():
 
 
 def test_dec20_39_phall_e_stud_bays():
-    """P-HALL-E (M-102): boxes clear of the studs, V3 beside the washer box,
+    """P-HALL-E (A-403): boxes clear of the studs, V3 beside the washer box,
     the 5" SA inside bay 1, receptacle 12 off the P-OFF-N junction, bores
     within 60% of the 2x6, washer trap / standpipe within FBC-P 802.4.3."""
     import gen_sheets as gs
@@ -2927,7 +2927,7 @@ def test_hb_sink_model_and_links():
     drain in the plumbing bay; its N end 4" off the kitchen wall; inside the wall, clear of the door
     opening and >= 21" from the toilet; bolts on blocking or a stud, the
     blocking out of the plumbing bay; PDF links wherever the toilets are drawn
-    in plan, on M-102's stud bays and in X-1's note."""
+    in plan, on A-403's stud bays and in X-1's note."""
     import fitz
     import gen_furnish as gf
     import gen_sheets as gs
@@ -2960,7 +2960,7 @@ def test_hb_sink_model_and_links():
     cnt = {i: sum(q.get('uri') == K['url'] for q in pg.get_links()) for i, pg in enumerate(doc)}
     for no in ('P-101', 'P-102', 'M-101', 'E-101', 'E-102', 'E-103'):
         assert cnt[nos.index(no)] == 1, no
-    assert cnt[nos.index('M-102')] == 2 and cnt[len(nos)] in (2, 3) and cnt[len(nos) + 3] == 1
+    assert cnt[nos.index('M-102')] == 1 and cnt[nos.index('A-403')] == 1 and cnt[len(nos)] in (2, 3) and cnt[len(nos) + 3] == 1
 
 
 def test_toilets_model_and_links():
@@ -3121,8 +3121,9 @@ def test_kitchen_w_wall():
     # wherever the dishwasher's neighbour is drawn, the half bath sink is too
     # (the plan of M-103 and X-6 is cropped N of the half bath)
     m103 = {[k for k, _ in gs.SHEETS].index('M-103'), len(gs.SHEETS) + 5}
+    a403 = {[k for k, _ in gs.SHEETS].index('A-403')}                       # the stud bays: the sink alone
     for K in (F, design.RANGE, design.KSINK, design.SST, design.SST60, design.SHELF):
-        assert len(n[K['url']]) >= 5 and n[K['url']] - m103 == n[design.HB_SINK['url']]
+        assert len(n[K['url']]) >= 5 and n[K['url']] - m103 == n[design.HB_SINK['url']] - a403
 
 
 def test_hpwh_option_1_alcove():
@@ -4309,7 +4310,7 @@ def test_dec25_erv_doubled_back():
         assert gs.HBE_STUDS[0][1] <= s - 2 and s + 2 <= gs.HBE_STUDS[1][0]
     assert gs.PHE_SA_Z + 2 <= m.tie_top((design.HALL_X, 99.75)) - plates - 0.5
     t = _set_text('M-101')
-    for w in ('SR-1 office 10, SR-2 bedroom 20, SR-3 living 10', 'no backdraft flap', 'LOWER CLOSET DUCTS', 'UPPER CLOSET DUCTS',
+    for w in ('SR-1 office 10, SR-2 bedroom 20, SR-3 living 10', 'bird screen, no flap', 'LOWER CLOSET DUCTS', 'UPPER CLOSET DUCTS',
               '28-5/8" x 20-1/2" x 10"', 'VD-4 half bath, VD-5 master bath', 'they go in before the rails'):
         assert w in t, w
 
@@ -4409,7 +4410,7 @@ def test_plain_water_heater_now_heat_pump_later():
     t = {k: _set_text(k) for k in ('M-103', 'A-601', 'P-101', 'P-102', 'E-101', 'X-1')}
     assert 'SUPPLIED BY THE OWNER' in t['M-103'] and 'KEEP CLEAR' in t['M-103']
     assert 'NOT INSTALLED FOR FIRST OCCUPANCY' in _set_text('X-6')
-    assert 'OWNER-SUPPLIED' in t['A-601'] and 'capped' in t['P-102']
+    assert 'OWNER-SUPPLIED' in t['M-103'] and 'ACCESS PANEL' in t['M-103'] and 'ACCESS PANEL' not in t['A-601'] and 'capped' in t['P-102']
     assert 'GeoSpring' not in t['X-1'] + t['A-601'] and '30 A 2P' in t['E-101']
     # the framed openings take the wrapped ducts
     r, (iw, ih), (ew, eh) = gh.routes(m), design.WH_OPEN['intake'], design.WH_OPEN['exhaust']
@@ -4509,9 +4510,9 @@ def test_living_cove():
     doc = _built()
     nos = [no for no, _ in gs.SHEETS]
     txt = {n: ' '.join(doc[nos.index(n)].get_text().replace('\xa0', ' ').replace('\xad', '-').split())
-           for n in ('A-401', 'A-104', 'E-101', 'E-103')}
-    assert 'COVE IN THE HALF BATH WALL' in txt['A-401'] and 'removable panel, 10" high' in txt['A-401']
-    assert 'A-401' in txt['A-104'] and '27 +16", +35" 2G' in txt['E-101'] and 'J5: living cove' in txt['E-103']
+           for n in ('A-403', 'A-104', 'E-101', 'E-103')}
+    assert 'COVE IN THE HALF BATH WALL' in txt['A-403'] and 'removable panel, 10" high' in txt['A-403']
+    assert 'A-403' in txt['A-104'] and '27 +16", +35" 2G' in txt['E-101'] and 'J5: living cove' in txt['E-103']
 
 
 def test_half_bath_grab_bars():
@@ -4532,7 +4533,7 @@ def test_half_bath_grab_bars():
     doc = _built()
     pg = doc[[no for no, _ in gs.SHEETS].index('A-401')]
     txt = ' '.join(pg.get_text().replace('\xa0', ' ').replace('\xad', '-').split())
-    assert '7 HB: N WALL' in txt and 'N wall alike' not in txt and '18" side bar' in txt
+    assert '6 HB: N WALL' in txt and 'N wall alike' not in txt and '18" side bar' in txt
     assert '1\'-5" to each side wall' in txt and '2\'-4" clear between' in txt
 
 
@@ -4899,3 +4900,49 @@ def test_office_door_three_quarter_lite():
     for i in range(3):                                      # the glass lies inside the leaf
         lo, hi = (f(v[i] for v in w['verts']) for f in (min, max))
         assert all(lo - 1e-6 <= v[i] <= hi + 1e-6 for v in g['verts'])
+
+
+def test_a105_coves_ledges_soffits():
+    """A-105: every cove, ledge and soffit once, with its size; each holds what the pipe, line set and duct sheets
+    put in it; the other sheets point there and give no sizes of their own."""
+    import gen_coves as gc
+    import gen_sheets as gs
+    m = Model(design)
+    assert min(gc.checks(m).values()) >= 0, gc.checks(m)
+    rows = gc.rows(m)
+    assert [r[0] for r in rows] == ['C1', 'C2', 'C3', 'C4', 'C5', 'L1', 'L2', 'F1', 'F2', 'F3'] == list(gc.shapes(m))
+    size = {r[0]: r[3] for r in rows}
+    assert size['C1'] == '18" x 11"' and size['C2'] == size['C3'] == '11" x 7 1/2"' and size['C4'] == size['C5'] == '10" x 9"'
+    # in plan, each duct and vent runs inside its box
+    import gen_cmu2
+    inside = lambda tag, p: gen_cmu2.inside_ring(p, gc.shapes(m)[tag])
+    q = {k['id']: k['pts'] for k in gs.erv_ducts(m)}
+    v1 = gs.vent_routes(m)['V1']
+    assert inside('F2', q['EG-1'][-1][:2]) and inside('F3', q['EG-2'][1][:2])
+    sa = q['SA4']
+    assert inside('F1', sa[-5][:2]) and all(inside('F2', p[:2]) for p in sa[-3:-1])
+    assert inside('L2', ((v1[3][0] + v1[4][0]) / 2, 132.0)) and inside('L1', (170.0, v1[4][1]))
+    t = _set_text('A-105')
+    for w in ('C1 KITCHEN, W WALL', 'F2 HALF BATH SOFFIT', 'WALLS ONLY', 'Bottom and front SCREWED ON', 'KEEP CLEAR', 'G-002'):
+        assert w in t, w
+    assert all(r[3] in t for r in rows)
+    for no in ('P-101', 'M-101', 'M-102', 'M-103', 'E-102'):
+        assert 'A-105' in _set_text(no), no
+    assert '7 1/2"' not in _set_text('P-101') and '7-1/2"' not in _set_text('P-101') and 'COVE DETAILS' not in _set_text('E-102')
+
+
+def test_a403_stud_bays():
+    """A-403: both stud walls that carry every trade and the living room cove, and no other sheet draws them."""
+    import gen_sheets as gs
+    t = _set_text('A-403')
+    for w in ('P-HALL-E STUD BAYS', 'P-HB-E STUD BAYS', 'COVE IN THE HALF BATH WALL', 'BLOCKING IN THESE WALLS'):
+        assert w in t, w
+        assert not [no for no, _ in gs.SHEETS if no not in ('A-403', 'G-001') and w in _set_text(no)], w
+    for no in ('A-104', 'A-401', 'E-101', 'E-103', 'M-101', 'M-102', 'P-102'):
+        assert 'A-403' in _set_text(no), no
+
+
+def test_no_torn_notes():
+    """No note that starts in the title strip goes on elsewhere on these sheets (the sheet review)."""
+    for no in ('M-101', 'M-102', 'A-401', 'E-103', 'E-102'):
+        assert '(cont.)' not in _set_text(no), no

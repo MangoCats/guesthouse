@@ -294,8 +294,8 @@ def _north(m, r, later):
     return det
 
 
-def _section(m, r, later):
-    """Cut across the W wall at the refrigerator, looking N: 1:12.  later: with the exhaust (X-6)."""
+def _section(m, r):
+    """X-6: cut across the W wall at the refrigerator, looking N, 1:12, with the later exhaust.  Without it: A-105, C1."""
     det = gs.Det(12)
     yc = d.KIT_REF_S
     T = r['ceil'](yc)
@@ -309,34 +309,30 @@ def _section(m, r, later):
     xa, xb = r['xc'] - r['w'] / 2, r['xc'] + r['w'] / 2
     zc = r['zx'](yc)
     e, ins, xf = r['h'] / 2, r['ins'], r['front']
-    if later:
-        det.rect(xa - ins, zc - e - ins, xb + ins, zc + e + ins, fill='#f3ead9', stroke='#999', sw=0.6)
-        det.rect(xa, zc - e, xb, zc + e, fill='#ecd9c0', stroke=C_EX, sw=1.2, extra=LATER)
-        # its E side is open to the grille: neck, frame, blades tilted up
-        det.rect(xb, zc - e, xf, zc + e, fill='#ecd9c0', stroke='none')
-        for z in (zc - e, zc + e):
-            det.line([(xb, z), (xf, z)], stroke=C_EX, sw=1.2)
-        for z in (zc - e - 1, zc + e):
-            det.rect(xf, z, xf + 0.5, z + 1, fill='#fff', stroke=C_EX, sw=0.8, extra=LATER)
-        up = math.tan(math.radians(d.WH_DUCT['aim'][1]))
-        for i in range(1, 8):
-            z = zc - e + i * r['h'] / 8
-            det.line([(xf - 0.8, z - 0.65 * up), (xf + 0.5, z + 0.65 * up)], stroke=C_EX, sw=1.0)
-        for z in (zc - 2.5, zc + 2.5):
-            q = (xf + 14, z + 13 * up)
-            t = math.radians(d.WH_DUCT['aim'][1])
-            det.line([(xf + 1, z), q], stroke=C_EX, sw=1.6)
-            det.line([(q[0] - 2 * math.cos(t + s_), q[1] - 2 * math.sin(t + s_)) if k else q
-                      for s_, k in ((0.45, 1), (0, 0), (-0.45, 1))], stroke=C_EX, sw=1.6)
-    else:
-        det.rect(xa - ins, zc - e - ins, xb + ins, zc + e + ins, fill='#fff', stroke='#999', sw=0.6, extra=LATER)
+    det.rect(xa - ins, zc - e - ins, xb + ins, zc + e + ins, fill='#f3ead9', stroke='#999', sw=0.6)
+    det.rect(xa, zc - e, xb, zc + e, fill='#ecd9c0', stroke=C_EX, sw=1.2, extra=LATER)
+    # its E side is open to the grille: neck, frame, blades tilted up
+    det.rect(xb, zc - e, xf, zc + e, fill='#ecd9c0', stroke='none')
+    for z in (zc - e, zc + e):
+        det.line([(xb, z), (xf, z)], stroke=C_EX, sw=1.2)
+    for z in (zc - e - 1, zc + e):
+        det.rect(xf, z, xf + 0.5, z + 1, fill='#fff', stroke=C_EX, sw=0.8, extra=LATER)
+    up = math.tan(math.radians(d.WH_DUCT['aim'][1]))
+    for i in range(1, 8):
+        z = zc - e + i * r['h'] / 8
+        det.line([(xf - 0.8, z - 0.65 * up), (xf + 0.5, z + 0.65 * up)], stroke=C_EX, sw=1.0)
+    for z in (zc - 2.5, zc + 2.5):
+        q = (xf + 14, z + 13 * up)
+        t = math.radians(d.WH_DUCT['aim'][1])
+        det.line([(xf + 1, z), q], stroke=C_EX, sw=1.6)
+        det.line([(q[0] - 2 * math.cos(t + s_), q[1] - 2 * math.sin(t + s_)) if k else q
+                  for s_, k in ((0.45, 1), (0, 0), (-0.45, 1))], stroke=C_EX, sw=1.6)
     gap = d.FRIDGE['gap']
     det.poly([(x0 + gap, z0), (x0 + gap, d.FRIDGE['case_h']), (x0 + gap + d.FRIDGE['case_d'], d.FRIDGE['case_h']),
               (x0 + gap + d.FRIDGE['case_d'], z0)], fill='#fff', stroke='#555', sw=0.9)
     det.text((x0 + 16.5, 60), 'REFRIGERATOR', 8, anchor='middle', fill='#555')
     xs = x0 + d.WH_COVE_W - 1.5
-    if later:
-        det.rect(xs - 0.9, zt, xs + 0.9, zt + 0.7, fill='#e0a000', stroke='#7a5200', sw=0.6)
+    det.rect(xs - 0.9, zt, xs + 0.9, zt + 0.7, fill='#e0a000', stroke='#7a5200', sw=0.6)
     W = water(m)
     ring = lambda x, z, q, **kw: det.poly([(x + q * math.cos(math.pi * i / 12), z + q * math.sin(math.pi * i / 12))
                                            for i in range(24)], **kw)
@@ -344,12 +340,9 @@ def _section(m, r, later):
         ring(x, z(yc), q, fill='#e9e4f2', stroke='#777', sw=0.6)
         ring(x, z(yc), d.WATER[k][0] / 2, fill=PIPE_C[k], stroke='none')
     o, aim = d.WH_DUCT['out'], d.WH_DUCT['aim']
-    space = f'{gs.fin(r["w"] + 2 * ins)[:-1]} x {r["h"] + 2 * ins:g}'
     for p, (tx, z), lines in (((xs, zt + 0.6), (28.0, zt + 5.0), ['LED strip a:', 'X-7']),
             ((xb - 4, zc - 3), (19.5, 95.0), ['later:', 'exhaust', f'{gs.fin(r["w"])[:-1]} x {r["h"]:g},', '1" wrap']),
-            ((xf + 0.4, zc - e + 0.6), (30.0, 101.0), ['front: blank now,', f'grille {o[0]:g} x {o[1]:g} later'])) if later else (
-            ((xb - 6, zc - 3), (17.0, 99.5), ['KEEP', 'CLEAR:', space.split(' x ')[0] + ' x', space.split(' x ')[1]]),
-            ((x0 + d.WH_COVE_W - 0.2, zc), (30.0, 101.0), ['front: screwed on,', 'no glue'])):
+            ((xf + 0.4, zc - e + 0.6), (30.0, 101.0), ['front: blank now,', f'grille {o[0]:g} x {o[1]:g} later'])):
         det.leader(p, (tx, z), lines[0])
         for i, t in enumerate(lines[1:]):
             det.text((tx + 0.5, z - 2.5 * (i + 1) - 0.6), t, 8, fill='#333')
@@ -375,10 +368,9 @@ def write_hpwh(m: Model, doc, sheet_of, later=False):
         ('WATER HEATER', [
             'Plain electric, SUPPLIED BY THE OWNER, set by the contractor: 240 V, 30 A circuit. Drawn as a usual '
             f'50 gal tank, {d.WH["w"]:g}" x {d.WH["h"]:g}": get its data sheet before the rough-in.',
-            'Unions and stops at the heater, 28" pan (P-101, P-102). Access panel: A-601.']),
+            'Unions and stops at the heater, 28" pan (P-101, P-102).']),
         ('COVE', [
-            f'W wall, {d.WH_COVE_W:g} x {d.WH_COVE_H:g} outside, full length, its top 1\'-0" below the ceiling. Bottom and front SCREWED ON, no '
-            'glue; the top on its own brackets, flat and clear.',
+            f'C1, {d.WH_COVE_W:g} x {d.WH_COVE_H:g} outside. How it is built, its section: A-105.',
             f'Keep the space beside the water lines clear from end to end: {gs.fin(r["w"] + 2 * r["ins"])} x {gs.fin(r["h"] + 2 * r["ins"])}. No wire, '
             'pipe, block or brace in it.']),
         ('WATER LINES', [
@@ -418,7 +410,7 @@ def write_hpwh(m: Model, doc, sheet_of, later=False):
             f'{q["aim"][1]:g} deg up, {q["aim"][0]:g} deg N of E. Duct table: HVAC contractor to verify; heights scaled from GE\'s drawings.'])]
     sh = new_sheet(doc, gs.fields('X-6', sheet_of, 'LATER: HEAT PUMP WATER HEATER', 'Its ducts',
                                   scale='As noted', file='cmu2/gen_hpwh.py') if later else
-                   gs.fields('M-103', sheet_of, 'MECHANICAL: KITCHEN COVE', 'W wall cove, water heater alcove',
+                   gs.fields('M-103', sheet_of, 'MECHANICAL: WATER HEATER', 'Alcove, access panel, kitchen W wall',
                              scale='As noted', file='cmu2/gen_hpwh.py'), notes=ref if later else now)
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     g = 8 * U
@@ -474,8 +466,12 @@ def write_hpwh(m: Model, doc, sheet_of, later=False):
         'Flexible collar, 10" long at most, at the hood and at the boot. Rubber pads under the heater.',
         'The 24" removable section: 1" lined, 10" inside, 12" outside. No lining in the exhaust: cold, can get wet.'])])
     assert not left, left
-    gs.place_det(sh, _section(m, r, later), fitz.Rect(dr.x0 + 7.05 * 72, y2, dr.x0 + 11.25 * 72, dr.y1 - g),
-                 'SECTION AT THE REFRIGERATOR', ', looking N', align='top')
+    if later:
+        gs.place_det(sh, _section(m, r), fitz.Rect(dr.x0 + 7.05 * 72, y2, dr.x0 + 11.25 * 72, dr.y1 - g),
+                     'SECTION AT THE REFRIGERATOR', ', looking N', align='top')
+    else:
+        gs.place_det(sh, gs.wh_panel_det(m), fitz.Rect(pr.x1 + 2 * g, y2, dr.x1 - 4, dr.y1 - g),
+                     'WATER HEATER ACCESS PANEL (P-WH)', '. Right: plan', align='top', halign='left')
     th = -10 * U
     if later:
         _w, th = table_block(pen, dr.x0 + 11.4 * 72, y2 + 10 * U, '10" DUCT, EQUIVALENT FT (EST.)', ('PART', 'FT'),

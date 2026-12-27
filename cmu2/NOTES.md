@@ -444,7 +444,7 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   concrete as the "nonabsorbent" shower floor (R307.2).
 - Condensate to the shower trap-primer tap: COJ plumbing acceptance (M-102,
   A-501).
-- P-HALL-E stud bays (M-102): plumber / HVAC to confirm V3 beside the washer
+- P-HALL-E stud bays (A-403): plumber / HVAC to confirm V3 beside the washer
   box (4-1/2" left for its 2-3/8" OD), the bare 4" S-1 duct in its 6-3/8"
   bay, and the LS-3 / Cat 6 bores passing V3.
 

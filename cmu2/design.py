@@ -645,7 +645,7 @@ WH_PANEL_H = 84.0             # underside of the header
 WH_SPACE = 30.0               # working space, square (M1305.1, FBC-P 502.5)
 # The panel also keeps the heater's fan noise out of the kitchen (owner, Dec 25): two
 # plywood layers with a vinyl sound barrier between, the inner layer a plug inside the
-# opening, gaskets all round, in two pieces for their weight (A-601)
+# opening, gaskets all round, in two pieces for their weight (X-8)
 WH_MLV_T = 0.125              # mass-loaded vinyl, 1 lb/SF
 WH_PANEL_SPLIT = 42.0         # joint between the two pieces, AFF
 WH_FRONT_MIN = 7.0            # GE: air space in front of the heater
@@ -691,7 +691,7 @@ PARTITIONS = [
                    '2x6, kitchen plywood face flush with the N wall skim face, none on the '
                    'heater side; bare CMU behind it; '
                    'removable plywood panel for WH access (kitchen side), '
-                   'no sill plate (A-601)',
+                   'no sill plate (M-103)',
               panel=(WH_JAMB, WH_E_IN - W_IN - WH_JAMB), panel_h=WH_PANEL_H),
     Partition('P-KIT-W', [(9.75, 152.5), (9.75, 320.5)], T4, status='removed',
               note='3.5" wall behind kitchen deleted: exposed pipes/conduit'),
@@ -946,7 +946,7 @@ WH_DUCT = dict(dia=10.0, max_ft=216.0, hood_top=74.0, outlet_z=55.0, riser=(18.0
                    'Duct-Accessory-Kit-PH10VK')
 WH_COVE_W, WH_COVE_H = 18.0, 11.0      # its cove on the kitchen W wall, strip a on top: built now
 WH_OPEN = dict(intake=(12.0, 12.0), exhaust=(14.0, 13.0))   # framed now over P-WH's header, covered
-KIT_COVE_D = 11.0                      # the P-KIT-S cove's depth (P-101, M-102); the grille stops short of it
+KIT_COVE_D, KIT_COVE_H = 11.0, 7.5     # the P-KIT-S and P-LV-BR coves (A-105); the grille stops short of the first
 # Water lines in that cove (Dec 24 (84), owner: inside, not on top; hot and recirc R-6
 # all the way).  Stacked H, R, C on the wall, behind the duct (Dec 25, owner; before, on its
 # room side).  (pipe OD, foam wall):

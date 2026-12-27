@@ -283,7 +283,7 @@ redrawn for the real unit".
 A larger cove, 10" deep x 9" tall, with its top 1' below the ceiling, runs
 along the bedroom E wall between the living and closet walls. It carries
 the 5" insulated ERV supply (SR-2 in its front face) and a continuation of
-strip **e**, switched with e. See the E-102 cove details.
+strip **e**, switched with e. All coves, ledges and soffits with their sizes: A-105 (since 2026-12-27).
 
 ## Typical head widths (wall-mounted, single zone)
 *From: Electrical round (2026-12-20, 9)*
