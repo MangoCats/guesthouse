@@ -438,6 +438,10 @@ W1_WIN = dict(name='Wincore 8800 Double Slider (XX), impact', approval='FL16092.
 W1_WIN['n'] = (WALL_T - INSUL_T - EIFS_T - W1_WIN['frame_d']) / 2          # outside of the frame
 W1_WIN['h'] = 80.0 - W1_CTR['top'] - 0.5                                  # stands on the counter
 
+# Glass in a block-wall door (owner, 2026-12-27: the office door is 3/4 lite, fixed): w, h, and z, its foot
+# above the door's bottom.  Typical 3/4 lite on a 30" slab; the maker's size counts
+DOOR_LITE = {'D2-OE': dict(w=18.0, h=48.0, z=25.0)}
+
 OPENINGS = [
     Opening('W3-OW', 'W', 'start', fi(3, 4), fi(2, 8), sill=24, head=80,
             label='W3 office W',

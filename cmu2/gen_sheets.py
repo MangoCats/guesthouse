@@ -87,6 +87,13 @@ def plan_base(m: Model, kinds=BASE_FIX, labels=True, label_at=None, ratio=PLAN_R
     return v
 
 
+def door_lite(o, r0, r1):
+    """(s0, s1, z0, z1) of the glass in a block-wall door, centred in its rough
+    opening r0..r1, z above the floor; None: a solid slab."""
+    g = d.DOOR_LITE.get(o.id)
+    return g and ((r0 + r1 - g['w']) / 2, (r0 + r1 + g['w']) / 2, g['z'], g['z'] + g['h'])
+
+
 def elev_hinge_right(o):
     """A-601 unit elevation (seen from outside): is the door's hinge jamb on
     the right?  The run's start jamb is on your right (the clockwise walk
@@ -664,7 +671,7 @@ WINDOWS = {   # mark: (location, type / operation, notes)
            'cast jambs; 18" poured pier to W1; hinges on the E pour; '
            'low threshold; solid slab, no glass'),
     'D2-OE': ('Office, E to notch', 'FG prehung, 30" slab, RH out',
-              'opens into the notch; solid slab, no glass'),
+              f'3/4 LITE: fixed impact SAFETY GLASS (R308.4.1), about {d.DOOR_LITE["D2-OE"]["w"]:g}" x {d.DOOR_LITE["D2-OE"]["h"]:g}"'),
 }
 
 
@@ -739,8 +746,8 @@ def write_schedule(m: Model, doc, sheet_of):
             '(non-HVHZ) for the size, design pressure and DIRECT-TO-MASONRY '
             f'installation. At most U-{d.ENERGY["win_u"]:g}, average SHGC {d.ENERGY["win_shgc"]:g} (S-201).',
             'Doors: fiberglass prehung impact-rated doors with Florida Product '
-            'Approval. D1: anchored through its cast jambs into the grouted block '
-            'behind; D2-OE: into its grouted jamb cells.',
+            'Approval. D1: through its cast jambs into the grouted block '
+            'behind; D2-OE: into its grouted jamb cells, approved WITH its glass (limits as the windows).',
             'DESIGN PRESSURE (DP) of each opening: the EOR fills in the DP column (ASCE 7-22 components '
             'and cladding); not by an mph label.']),
         ('INSTALLATION', [
@@ -750,8 +757,7 @@ def write_schedule(m: Model, doc, sheet_of):
             'exterior block face (W1: mid-wall); anchors through the frame into grouted cells or '
             'the CIP pours, per the approval\'s anchor schedule (type, embedment, '
             'edge distance, spacing). Grout the jamb cells at the anchor zones.',
-            'Before setting: liquid-applied flashing over the block opening '
-            '(sill, jambs, head) and a sloped sill (pan or mortar wash).',
+            'Before setting: liquid-applied flashing on sill, jambs and head, sill sloped (pan or mortar wash).',
             'The EIFS (A-301) forms a 2" deep reveal: foam edges wrapped in base coat and mesh, '
             'held 1/2" off the frame, backer rod + sealant bonded to the base coat, not the finish. '
             'Diagonal mesh at the corners; sills slope out with a drip. No anchor passes through the foam.',
@@ -794,6 +800,11 @@ def write_schedule(m: Model, doc, sheet_of):
             hinge_r = elev_hinge_right(o)
             hx = x + (W if hinge_r else 0)
             ox = x + (0 if hinge_r else W)
+            lite = door_lite(o, 0.0, W)
+            if lite:
+                a, b, z0, z1 = lite
+                det.rect(x + a, y0 + z0, x + b, y0 + z1, fill='#eef4fb', stroke='#000', sw=0.8)
+                det.text((x + W / 2, y0 + (z0 + z1) / 2 - 2), 'F', 9, anchor='middle', fill='#555')
             det.line(P([(ox, 0), (hx, H / 2), (ox, H)]), stroke='#555', sw=0.6, extra=dash)
         elif o.kind != 'round':
             def ln(pts, kind):

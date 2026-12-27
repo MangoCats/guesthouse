@@ -368,3 +368,23 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
   gutter's edge is 10'-0" from it, which meets the 10' setback with nothing to spare. A later revision will probably move the
   house to 12'-0" or more, which leaves 6" or more.
 - **Open:** levels for the swale and the later pipe (survey), hangers and arms for wind (EOR), the rain rate, leaf guards, the ERV hood by name.
+
+## Outside doors: glass, a 42" impact entry door, limewash on a door
+*2026-12-27, owner's questions*
+
+- **D2-OE:** 3/4 lite, fixed impact glass (`DOOR_LITE`, about 18" x 48"; the maker's size counts). Glass in a door is always
+  safety glazing (R308.4.1). The Florida approval must cover the door with its glass, outswing.
+- **The door the owner found for the entry** ([Steves & Sons Regency, 42" x 80", eight clear lites](https://www.homedepot.com/pep/Steves-Sons-Regency-42-in-x-80-in-8L-Modern-Clear-Glass-RHIS-Unfinished-Fiberglass-Prehung-Front-Door-w-4-in-Jamb-SIP0000028851/336164295)):
+  $1,480.10 unfinished, right or left hand. The part of the page read does not call it impact-rated. D1 is LEFT hand inswing.
+- **No 42" impact price found.** The impact approvals read stop at 36" doors (37-1/2" frame):
+  [Steves Palisade, FL46720.1](https://www.floridabuilding.org/upload/PR_Tech_Docs/FL46720_R2_AE_(e)%20Eval%2046720.1.pdf), 9th Ed. (2026), glazed, 50 psf, not HVHZ; Plastpro FL15210.4, 65 psf.
+  Therma-Tru Classic-Craft had a [3'-6" solid impact door, FL8871.2](https://www.engineeringplans.com/product-approvals/fl8871.2-r8), but the
+  listing read is on the 2017 code and expired 2021-12-31. Ask a Therma-Tru dealer for a current one.
+- **At 36":** Palisade 3/4 lite, impact, inswing, $1,560 at Home Depot.
+- **James Alexander limewash on an outside door: no.** Its
+  [data sheet](https://cdn.shopify.com/s/files/1/0557/4878/8294/files/James_Alexander_Limewash_PDS_a4af0286-51ea-4c1f-9a29-03bef4cec14e.pdf)
+  rules out outdoor surfaces that are not mineral, and says body oils damage it. The primer and the
+  [sealer](https://jamesalexanderpaint.com/products/matte-protective-sealer) are for indoors only.
+- **Same look instead (Claude's suggestion, not tested):** bonding primer, two coats of exterior acrylic door paint matched to the
+  Blu Notte card, a thin brushed coat a shade lighter for the strokes, then a matte exterior clear coat with UV protection.
+  Paint a sample board first. D1 faces N, so sun is easy on a dark color there.

@@ -4863,3 +4863,24 @@ def test_sheet_review_section_5():
     assert all(st.wire_from(q) in ('slab', 'cove', 'soffit', 'P-WH') for q in st.boxes(m))
     assert 'WIRE' in t['S-301'] and 'WIRE' in t['S-302'] and 'DP' in t['A-601']
     assert 'on pads' in t['C-101'] and 'on a pad' in t['M-102']
+
+
+def test_office_door_three_quarter_lite():
+    """D2-OE: fixed 3/4 lite glass (owner, 2026-12-27) on the schedule, the elevations and the model; D1 stays solid."""
+    import blend_model
+    import gen_sheets as gs
+    m = Model(design)
+    ops = {o.id: o for o in m.openings}
+    assert set(design.DOOR_LITE) == {'D2-OE'} and gs.door_lite(ops['D1'], *m.ro_s['D1']) is None
+    o, (r0, r1) = ops['D2-OE'], m.ro_s['D2-OE']
+    a, b, z0, z1 = gs.door_lite(o, r0, r1)
+    assert (a + b) / 2 == pytest.approx((r0 + r1) / 2) and (o.leaf - (b - a)) / 2 >= 5.5       # room for the lock
+    assert z0 >= 18 and 80 - z1 >= 5.5 and 0.5 < (z1 - z0) / 80 < 0.8
+    t = _set_text('A-601')
+    assert '3/4 LITE' in t and 'R308.4.1' in t and t.count('solid slab, no glass') == 1
+    obs = {q['name']: q for q in blend_model.build(m).objects}
+    g, w = obs['Door D2-OE glass'], obs['Door D2-OE']
+    assert g['origin'] == w['origin'] and g['rot'] == w['rot'] and 'Door D1 glass' not in obs
+    for i in range(3):                                      # the glass lies inside the leaf
+        lo, hi = (f(v[i] for v in w['verts']) for f in (min, max))
+        assert all(lo - 1e-6 <= v[i] <= hi + 1e-6 for v in g['verts'])

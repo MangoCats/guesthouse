@@ -575,6 +575,12 @@ def draw_facet(sh: Sheet, v: View, f):
                 else:
                     sh.line(pts, stroke=col, sw=0.9 if kind == 'meet' else 0.5)
             gen_sheets.window_glyph(typ, Q, ln)
+        if o.kind == 'door':
+            import gen_sheets
+            lite = gen_sheets.door_lite(o, r0, r1)
+            if lite:
+                a, b, za, zb = lite
+                sh.poly([P(a, za), P(b, za), P(b, zb), P(a, zb)], fill='#fff', stroke=col, sw=0.6)
         lx, ly = P((r0 + r1) / 2, sill)
         sh.text(lx, ly - 3, o.id, size=6.5, anchor='middle', fill=col)
     # precast lintels
