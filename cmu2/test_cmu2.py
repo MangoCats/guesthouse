@@ -1607,7 +1607,7 @@ def test_a102_course2_footing():
     assert svg.count('stroke-dasharray="8 5"') == 3  # slab edge + bearing footing
     assert 'BEARING FOOTING: 16" wide, 12" below the slab' in svg
     for gone in ('KITCHEN', 'BEDROOM', 'ERV', 'D1 entry', 'AFF', "14'-0",
-                 '>L1<', '>L4<', 'L7 beam', 'W1 counter', 'cold rinse'):
+                 '>L1<', '>L4<', 'L7 beam', 'W1 counter', 'hose bibb'):
         assert gone not in svg, gone
     # partitions: one translucent path, drawn after (over) the footing outline
     assert svg.count('opacity="0.25"/>') >= 1 and '#f4f4f4' not in svg
@@ -2742,7 +2742,7 @@ def test_x4_shower_clearance_sheet():
     assert 'A-101' in a101 and 'turning circle' not in a101
     assert 'X-4' in x4 and 'turning circle' in x4 and "28'-9 5/16" in x4
     assert 'clear of all walls' in x4
-    for s in ('TABLE', 'REF', 'DW', 'SOFA', 'TWIN XL DAYBED', 'KING'):
+    for s in ('TABLE', 'REF', 'OPEN', 'SOFA', 'TWIN XL DAYBED', 'KING'):
         assert s in x4 and s not in a101, s
     assert 'SHOWER' in x4.split('\n') and 'SHOWER' not in a101.split('\n')        # the drawn label; A-101's notes say it too
 
@@ -3302,7 +3302,7 @@ def test_overhead_shower_pipe():
     # (60"-84"); the cold crosses the studs low, under the barn door's lags, then rises in its bay
     assert gs.HBE_PIPE_Z[2] - design.WATER_OD['C'] / 2 - (pp['z'] + pp['od'] / 2) >= 0.5
     assert gs.PIPE_BLOCK[0] >= 84 and gs.XS_RUN_Z + 1.5 <= design.BARN['board'][1] < gf.barn_door()['z_track'] - 2
-    assert design.XSHOWER_HEAD_Z == 80 and gs.drain_cups(m) < 1        # P-103's "under 1 cup"
+    assert gs.drain_cups(m) < 1        # P-103's "under 1 cup"
     assert m.geo['NE']['L'] - s - 2 - design.INSUL_T - design.EIFS_T >= 0.75    # off NT's EIFS
     assert abs((xa + xb) / 2 - pp['head'][0]) < 0.5
     assert pp['z'] - pp['od'] / 2 - 2.3 >= 88
@@ -3522,12 +3522,14 @@ def test_barn_door_track():
     assert 'barn door track' in p103 and 'Barn door, 3/4" over bedroom FF' in a501
 
 
-def test_cmu2_22_cold_rinse_station():
-    """CMU2-22 (owner, Dec 27): the outdoor shower is a cold rinse station: one cold line, one valve, one
-    shutoff.  P-103: the shutoff (44" AFF) sits behind an access door
+def test_cmu2_22_hose_bibb_rinse_station():
+    """CMU2-22 (owner, Dec 27): the outdoor shower became a cold rinse station, then a standard hose bibb with a
+    vacuum breaker 4'-0" above the notch slab: one cold line, one shutoff.  P-103: the shutoff (44" AFF) sits behind an access door
     wholly on the bedroom face the parked barn door leaves bare, between the
     corner studs and the leaf; outside, the line runs 45 deg down from the
-    overhead pipe, never up, to the foot of the station's riser, where it empties."""
+    overhead pipe, then plumb to the bibb, its lowest point, where it empties."""
+    import blend_model as bm
+    import gen_cmu2
     import gen_sheets as gs
     m = Model(design)
     t0, t1, z0, z1 = gs.XS_ACCESS
@@ -3536,22 +3538,57 @@ def test_cmu2_22_cold_rinse_station():
     assert t1 < leaf and leaf + 1.876 == pytest.approx(13.03, abs=0.05)
     assert all(b <= t0 or a >= t1 for a, b in gs.MB2_STUDS)
     f = gs.shower_piping(m)
-    (a, za), (b, zb), (c, zc), foot = f['ext']
-    assert b - a == pytest.approx(za - zb) and b > a and zb > zc and c == b and foot[1] == zc == gs.XSH_Z
-    assert f['riser'] == [foot, (foot[0], design.XSHOWER_HEAD_Z)] and foot[0] - c == gs.XSH_DROP
+    (a, za), (b, zb), foot = f['ext']
+    assert b - a == pytest.approx(za - zb) and b > a and zb > foot[1] == gs.rinse_z(m) and foot[0] == b
+    slab = gen_cmu2.door_slabs(m)[1]['z'](m.pt('NE', m.geo['NE']['L'] - b, 0)[1])
+    assert foot[1] - slab == 48 and -6 < slab < -5 and 'riser' not in f
     assert m.pt('NE', m.geo['NE']['L'] - foot[0], 0)[1] == pytest.approx(gs.plumb_points(m)[0]['xshower'][1])
     assert foot[0] == 28                                # not moved: 23-1/4" S of the pipe
-    # cold only on every sheet; FBC-P Table E103.3(2): 1.0 for a shower's cold side alone
+    # cold only on every sheet; FBC-P Table E103.3(2): a hose bibb 2.5, each more 1.0
     row = next(r for r in gs.PLUMB_FIXTURES if 'rinse' in r[0])
     assert row[1:3] == ('', 'yes') and row[4] == 1.0 and sum(r[4] for r in gs.PLUMB_FIXTURES) == pytest.approx(15.9)
     p101, p103 = _set_text('P-101'), _set_text('P-103')
-    assert 'COLD RINSE STATION, cold only' in p101 and 'COLD ONLY, no hot line' in p103 and 'drain cock' in p103
+    assert 'HOSE BIBB/RINSE STATION' in p101 and 'HOSE BIBB/RINSE STATION' in p103 and 'COLD ONLY' in p103
+    assert 'vacuum breaker (ASSE 1011)' in p103 and "4'-0\" above the slab" in p103 and 'vacuum breakers (ASSE 1011)' in p101
+    # HB-1 and HB-2: 4'-0" above grade, 1" up off the joint 40" AFF, whose ladder wire the sleeve would cut
+    import gen_struct as st
+    assert gs.HB_Z + design.FF_GRADE == 49 and gs.HB_Z - 0.75 > 40
+    for h in (q for q in st.wall_holes(m) if q['what'].startswith('hose bibb')):
+        assert h['z'] == gs.HB_Z and st.hole_status(m, h)[1] == 'inside one cell', h
+    # HB-2's pipe never leaves the bath / closet wall: its 1" hole keeps 5/8" of wood each side (R602.6)
+    assert 5.5 / 2 - gs.HB2_OFF - 0.5 >= 0.625
+    sc = bm.build(m)
+    assert len(sc.named('Hose bibb')) == 3 and not sc.named('Cold rinse station')
     everything = ' '.join(pg.get_text().replace('\xad', '-') for pg in _built())
-    for t in ('ext. shower', 'xterior shower', 'utdoor shower', 'HOT shutoff', 'shutoffs H, C'):
+    for t in ('ext. shower', 'xterior shower', 'utdoor shower', 'HOT shutoff', 'shutoffs H, C', 'old rinse station', 'OLD RINSE STATION', 'rinse head'):
         assert t not in everything, t
     led, log = (open(os.path.join(HERE, f_), encoding='utf-8').read() for f_ in ('COST-DOWN.md', 'CHANGELOG.md'))
     assert '| CMU2-22 |' in led and ', CMU2-22)' in log
     assert [n for n, _ in gs.SHEETS].index('P-103') == [n for n, _ in gs.SHEETS].index('P-102') + 1
+
+
+def test_cmu2_24_open_space_and_laundry_models():
+    """CMU2-24 (owner, Dec 27): open space under the 30" counter in place of the dishwasher, with a capped cold stop
+    and circuit 10's outlet; the washer and dryer are the owner's and their models may vary."""
+    import blend_model as bm
+    import gen_sheets as gs
+    m = Model(design)
+    fx = next(f for f in design.FIXTURES if f['kind'] == 'dw')
+    assert fx['label'] == 'OPEN' and fx['w'] == 24
+    L = gs.plumb_lines(m)
+    ends = [k for k, pl in L['flex'] if pl[-1][0] == L['pts']['dw'][0] and abs(pl[-1][1] - L['pts']['dw'][1]) < 3]
+    assert ends == ['C']                                     # cold only there
+    row = next(r for r in gs.PLUMB_FIXTURES if r[0].startswith('Open space'))
+    assert row[1:3] == ('', 'yes') and row[4] == 1.4          # room kept for a dishwasher
+    assert ('10', 'Open space under counter', '120 V', '20 A', 'DF GFCI/AFCI') in gs.CIRCUITS
+    for no in ('P-101', 'P-102', 'E-101', 'X-1'):
+        assert not re.search(r'\bDW\b', _set_text(no)) and 'OPEN' in _set_text(no), no
+    assert 'later ice maker or dishwasher' in _set_text('P-101')
+    a402 = _set_text('A-402')
+    assert 'MACHINES (BY THE OWNER)' in a402 and 'Models may vary' in a402
+    assert bm.fixture_solids(fx) == []                        # nothing stands there
+    led, log = (open(os.path.join(HERE, f_), encoding='utf-8').read() for f_ in ('COST-DOWN.md', 'CHANGELOG.md'))
+    assert '| CMU2-24 |' in led and ', CMU2-24)' in log
 
 
 def test_catch_box_drain():

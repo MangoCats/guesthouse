@@ -69,7 +69,7 @@ def plan_base(m: Model, kinds=BASE_FIX, labels=True, label_at=None, ratio=PLAN_R
     gen_cmu2.draw_plan_body(v, m, 1, clean=True, rooms=False, op_labels=False,
                            lintel_tags=False, run_labels=False, arc_labels=False,
                            one_fill='#e4e4e4', erv=False, item_text=False,
-                           roof=False, drop_items=('cold rinse',))
+                           roof=False, drop_items=('hose bibb',))
     v.out = v.out[:v.deco_from]
     for fx in sorted(d.FIXTURES, key=gf.fixture_order):
         if fx['kind'] in kinds:
@@ -447,7 +447,7 @@ SHEETS = [                                            # (no, title) in set order
     ('A-601', 'Window and door schedule, water heater access panel'),
     ('P-101', 'Plumbing: water supply, cold / hot, hot-water recirculation'),
     ('P-102', 'Plumbing: drain, waste + vent, cleanouts, building sewer'),
-    ('P-103', 'Plumbing: shower piping elevations, cold rinse station'),
+    ('P-103', 'Plumbing: shower piping elevations, hose bibb/rinse station'),
     ('M-101', 'Mechanical: ERV ducting'),
     ('M-102', 'Mechanical: mini-splits, line sets, P-HALL-E stud bays'),
     ('M-103', 'Mechanical: kitchen W wall cove, water heater alcove'),
@@ -2091,7 +2091,9 @@ DOOR_BAY = 7.5                       # riser N of the barn door RO: king + jack 
 MB_NB = (d._L2U[1], -d._L2U[0])      # out of the bath / bedroom wall into the bath
 MB_FACE_Y = d.MB_Y - d.T6 / 2        # bath face of the master bath N wall
 HAND_S = 12.0                        # hand shower slide bar, S (right) of the valve (Dec 24, owner)
-XSHOWER_S = 3 + 16 + 9               # cold rinse station's valve and riser: SHWR's centre, off the notch corner
+XSHOWER_S = 28.0                     # hose bibb/rinse station: SHWR's centre, off the notch corner
+HB_Z = d.HB_ABOVE + d.HB_UP - d.FF_GRADE       # HB-1, HB-2: sleeve and bibb, AFF
+HB2_OFF = 1.5                        # HB-2 E of the bath / closet wall's centre: its pipe stays in that wall
 PIPE_R6 = 4.25                       # under the slab: outside of the R-6 bundle to the hot line
 PIPE_COVE = 3.0                      # hot line in a cove box: off the wall finish face
 FTG_CLEAR = 3.0                      # under-slab pipe (its outside) to the thickened
@@ -2144,6 +2146,18 @@ def hb1_s():
     wh = gf.part_by_id('P-WH')
     y = wh.pts[0][1] + wh.t / 2
     return (math.ceil(y / 8.0 - 1e-9) * 8.0) + 4.0
+
+
+def hb2_s(m: Model):
+    """S2 run s of hose bibb HB-2: straight out of the bath / closet wall's last stud bay, in one block cell."""
+    g = m.geo['S2']
+    return (d._L2B[0] - g['p0'][0]) * g['u'][0] + (d._L2B[1] - g['p0'][1]) * g['u'][1] - HB2_OFF
+
+
+def rinse_z(m: Model):
+    """The hose bibb/rinse station AFF: HB_ABOVE over the notch slab there."""
+    y = m.pt('NE', m.geo['NE']['L'] - XSHOWER_S, 0)[1]
+    return gen_cmu2.door_slabs(m)[1]['z'](y) + d.HB_ABOVE
 
 
 def shower_valve():
@@ -2202,7 +2216,7 @@ def plumb_points(m: Model):
         svc=m.pt('S2', s_j, -env - 14), svc_j=m.pt('S2', s_j, 0.0),
         # one H + C drop, straight down off the wall lines (Dec 25) in the chase N of the
         # refrigerator; its stops on the chase's face; flex along the wall to the
-        # sink (bowl centre), DW (H) and ice maker (C)
+        # sink (bowl centre), the open space (C) and the refrigerator's ice maker (C)
         kdrop=(d.W_IN + d.INT_SKIM + d.WATER_CHASE[1] + 3.1, d.WATER_CHASE_S + d.WATER_CHASE[0] / 2),
         sink=(18.5, d.KIT_SINK_S - 22.5 + 1.5 + 9.0), dw=(18.5, d.KIT_DW_S),
         ref=(18.5, d.KIT_REF_S),
@@ -2214,7 +2228,7 @@ def plumb_points(m: Model):
         lav_mb=lav_mb, lav_q=lav_q, turn=turn, hbe2=corner, wc_mb=wc_mb,
         # HB-1 (Dec 20 (2)): mid the first full 8" module whose inside face is
         # all inside the WH room (N of P-WH's WH-side face), fed in the WH room
-        hb1=m.pt('W', hb1_s(), -env - 3), hb2=m.pt('S2', d.MB_TOILET_S - 14, -env - 3),
+        hb1=m.pt('W', hb1_s(), -env - 3), hb2=m.pt('S2', hb2_s(m), -env - 3),
         hall=(hx, yk), hbe=(ex, my), xk=xk, yk=yk, wh_wall=wh_w.pts[0][1])
     # kitchen W cove: stacked on the wall, behind the later exhaust duct (gen_hpwh.water; drawn
     # side by side, the cold 3/4" off the finish), out of P-WH
@@ -2245,7 +2259,7 @@ def plumb_lines(m: Model):
     br = []
     # kitchen: ONE H + C drop from the W cove beside the refrigerator (cold is the
     # wall-side line, x - o); flex connectors run along the wall, low, to the
-    # sink (H + C), the DW (H) and the ice maker (C)
+    # sink (H + C), the open space under the counter (C, capped) and the ice maker (C)
     q = pts['kdrop']
     stops = {}
     for k_ in 'HC':
@@ -2254,7 +2268,7 @@ def plumb_lines(m: Model):
         br.append((k_, [(x, q[1]), stop]))
         stops[k_] = stop
     flex = []
-    for key, kinds in (('sink', 'HC'), ('dw', 'H'), ('ref', 'C')):
+    for key, kinds in (('sink', 'HC'), ('dw', 'C'), ('ref', 'C')):
         for k_ in kinds:
             yy = pts[key][1] + (1.5 if k_ == 'H' else -1.5)
             xf = q[0] - (1.5 if k_ == 'C' else 0.0)
@@ -2273,8 +2287,8 @@ def plumb_lines(m: Model):
         br.append((k_, [add(q, MB_NB, dn), add(q, MB_NB, d.T6 / 2 - 0.5)]))
     # cold to the MB sink: teed off the cold trunk in leg 2, down with the hot
     cl = offset_pline(tr[nw - 2:], -o)[1:]
-    # the cold rinse station (cold only, CMU2-22): teed off in leg 2 into the overhead
-    # shower pipe, through the NE block, then S on the wall face to its valve
+    # the hose bibb/rinse station (cold only, CMU2-22): teed off in leg 2 into the overhead
+    # shower pipe, through the NE block, then S and down on the wall face
     q = pts['xshower']
     y0 = d.SHOWER_PIPE['y']
     def in_leg2(y, dn):                                # a line dn off leg 2's centre, at plan y
@@ -2309,16 +2323,16 @@ def eor_mark(v, m, d0):
 
 PLUMB_FIXTURES = [   # (fixture, hot, cold, branch, WSFU private) FBC-P Table E103.3(2)
     ('Kitchen sink', 'yes', 'yes', '1/2"', 1.4),
-    ('Dishwasher (flex off the kitchen drop)', 'yes', '', '3/8"', 1.4),
+    ('Open space: capped cold stop', '', 'yes', '3/8"', 1.4),
     ('Refrigerator ice maker', '', 'yes', '1/4"', 0.0),
     ('Clothes washer (box)', 'yes', 'yes', '1/2"', 1.4),
     ('Half bath lavatory', 'yes', 'yes', '3/8"', 0.7),
     ('Half bath toilet (tank)', '', 'yes', '3/8"', 2.2),
     ('Shower: overhead + hand (diverter)', 'yes', 'yes', '1/2"', 1.4),
-    ('Cold rinse station, outdoors', '', 'yes', '1/2"', 1.0),
+    ('Hose bibb/rinse station', '', 'yes', '1/2"', 1.0),
     ('Master bath lavatory (loop end)', 'yes', 'yes', '3/8"', 0.7),
     ('Master bath toilet (tank)', '', 'yes', '3/8"', 2.2),
-    ('Hose bibbs (2), vacuum breakers', '', 'yes', '1/2"', 3.5),
+    ('Hose bibbs HB-1, HB-2', '', 'yes', '1/2"', 3.5),
 ]
 
 
@@ -2371,28 +2385,28 @@ def write_plumbing(m: Model, doc, sheet_of):
             (pts['wh_in'], (-36, 352), 'WH cold inlet + stop', C_CW, 'end'),
             ((60.0, pts['yc']), (64, 199), 'H + R + C in the cove boxes\n(E-102), over the doors',
              '#333', 'start'),
-            ((pts['xc'], 251.0), (64, 259), 'H + R + C on the wall, behind\nthe cove\'s empty space (M-103)', '#333', 'start'),
+            ((pts['xc'], 251.0), (64, 262), 'H + R + C on the wall, behind\nthe cove\'s empty space (M-103)', '#333', 'start'),
             (pts['turn'], (298, 97), 'H, R, C down in the stud bay N of\nthe barn door, then '
              'under the slab\n(grey) to the MB sink', '#333', 'start'),
             (eor, (196, -34), 'EOR TO APPROVE: sink pipes at the\nslab edge, up inside the '
              'pedestal', C_EOR, 'end'),
             (pump, (64, 282), 'recirc pump + check valve on the\nreturn; expansion tank; '
              'T&P ends over the pan', C_RC, 'start'),
-            (pts['kdrop'], (64, 236), 'kitchen H + C: ONE drop, in the\nchase N of REF (M-103); flex (dashed)\n'
-             'to the sink H/C, DW (H), ice maker (C)', '#333', 'start'),
+            (pts['kdrop'], (64, 239), 'kitchen H + C: ONE drop, in the\nchase N of REF (M-103); flex (dashed)\n'
+             'to the sink H/C, REF ice maker (C) and\na capped cold stop in the open space', '#333', 'start'),
             (pts['laundry'], (153.5, 181), 'washer box + HB lav H/C:\none stud bay, back to back',
              '#333', 'start'),
             (pts['wc_hb'], (262, 172), 'HB toilet C', '#333', 'start'),
-            (pts['xstop'], (296, 156), 'cold rinse shutoff behind an access\ndoor, bedroom face (P-103)', '#333', 'start'),
+            (pts['xstop'], (296, 156), 'rinse station shutoff behind an access\ndoor, bedroom face (P-103)', '#333', 'start'),
             (pts['shower'], (290, 133), 'shower valve; mixed (purple) to\nthe hand shower 12" S and to the\noverhead pipe + head', '#333',
              'start'),
-            (pts['xshower'], (182, 57), 'COLD RINSE STATION, cold only:\nvia the overhead pipe,\nthen 45 deg down (P-103)', '#333', 'end'),
+            (pts['xshower'], (182, 57), 'HOSE BIBB/RINSE STATION, 4\'-0" above\nthe slab, cold only: via the overhead\npipe, then 45 deg down (P-103)', '#333', 'end'),
             (pts['lav_mb'], (196, -8), 'MB pedestal sink H/C:\nEND OF THE RECIRC LOOP', C_RC, 'end'),
             (pts['wc_mb'], (282, -54), 'MB toilet C', '#333', 'end'),
-            (pts['hb2'], (328, -60), 'HB-2 hose bibb', '#333', 'start'),
+            (pts['hb2'], (328, -60), f'HB-2 hose bibb,\n{fmt_fi(d.HB_ABOVE + d.HB_UP)} above grade', '#333', 'start'),
             (data_service(m)['pts'][0], (345, -46), 'D: data conduit, 12" E (E-103)',
              C_DATA, 'start'),
-            (pts['hb1'], (-40, 300), 'HB-1 hose bibb\n(fed in the WH room)', '#333', 'end')):
+            (pts['hb1'], (-40, 300), f'HB-1 hose bibb,\n{fmt_fi(d.HB_ABOVE + d.HB_UP)} above grade\n(fed in the WH room)', '#333', 'end')):
         callout(v, p_, q_, txt, col, anc)
     sh = new_sheet(doc, fields('P-101', sheet_of, 'PLUMBING: WATER SUPPLY',
                                'Cold, hot + hot-water recirculation loop'), notes=[
@@ -2421,7 +2435,9 @@ def write_plumbing(m: Model, doc, sheet_of):
             'THROUGHOUT: 1" foam.']),
         ('WH + FIXTURES', [
             'WH, the owner\'s (E-101): stop, unions, expansion tank. '
-            'Pressure-balance shower valve; washer + DW arrestors.'])])
+            'Pressure-balance shower valve; washer arrestors.',
+            'Open space under the counter: for a later ice maker or dishwasher (hot from the sink\'s stop).',
+            'Hose bibbs: vacuum breakers (ASSE 1011). 4\'-1", not 4\'-0": ladder wire there.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     rows = [(f, h, c, b, f'{w:g}' if w else '-') for f, h, c, b, w in PLUMB_FIXTURES]
     rows.append(('TOTAL', '', '', '', f'{sum(r[4] for r in PLUMB_FIXTURES):g}'))
@@ -2434,7 +2450,7 @@ def write_plumbing(m: Model, doc, sheet_of):
     table_block(pen, dr.x1 - g - tw, dr.y1 - band, 'FIXTURE SUPPLY SCHEDULE', cols, rows, size=8)
     # loop schematic
     det = Det(48, Q=10)
-    chain = [('WH', 'pump + check'), ('KITCHEN SINK', '+ DW'), ('WASHER', '+ HB lav'),
+    chain = [('WH', 'pump + check'), ('KITCHEN SINK', ''), ('WASHER', '+ HB lav'),
              ('SHOWER', 'head + hand'), ('MB LAV', 'loop end')]
     bw, sp = 64, 78
     for i, (t1, t2) in enumerate(chain):
@@ -2451,7 +2467,7 @@ def write_plumbing(m: Model, doc, sheet_of):
              fill=C_RC)
     rd = fitz.Rect(dr.x0 + 10 * U, dr.y1 - band, dr.x1 - 2 * g - tw, dr.y1 - 60 * U)
     place_det(sh, det, rd, 'HOT-WATER LOOP', 'Not to scale', align='top')
-    overflow_box(pen, sh, fitz.Rect(dr.x0 + 205 * U, dr.y1 - 76 * U, dr.x1 - 2 * g - tw,
+    overflow_box(pen, sh, fitz.Rect(dr.x0 + 205 * U, dr.y1 - 92 * U, dr.x1 - 2 * g - tw,
                                     dr.y1 - g), cols=2)
     return sh
 
@@ -2474,7 +2490,7 @@ DWV_SLOPE = 0.25          # in. per ft
 DWV_INV0 = 10.0           # upstream invert (master bath toilet), in. below FF
 WH_PAN_S, WH_COND_S = 338.0, 346.0     # W run s of the heater's two drains (3/4", FBC-P 504.6, 504.7)
 DWV_FIXTURES = [   # (fixture, trap, fixture drain, DFU private, vent) FBC-P 709.1, 909.1
-    ('Kitchen sink + DW (air gap)', '1-1/2"', '2"', 2, 'its 2" drain (915)'),
+    ('Kitchen sink', '1-1/2"', '2"', 2, 'its 2" drain (915)'),
     ('Clothes washer (standpipe)', '2"', '2"', 2, 'V3 1-1/2", P-HALL-E'),
     ('Half bath lavatory', '1-1/4"', '1-1/2"', 1, 'V3 (back to back, 911)'),
     ('Half bath toilet', 'integral', '3"', 3, 'the 3" main (wet vent, 912)'),
@@ -2663,7 +2679,7 @@ def write_dwv(m: Model, doc, sheet_of):
              C_VNT, 'start'),
             ((62.0, vf['p'][1]), (66, 219), 'V1: half bath ledge,\nthen this laundry wall', C_VNT, 'start'),
             (vf['p'], (-22, 186), 'VENT OUTLET: V1\nup past the roof\nedge (dashed;\ndetail)', C_VNT, 'end'),
-            (r['sink'], (64, 250), 'kitchen sink: 2" drain, no\nvent of its own; DW via air\ngap', C_DWV, 'start'),
+            (r['sink'], (64, 250), 'kitchen sink: 2" drain, no\nvent of its own; a later machine\nunder the counter via air gap', C_DWV, 'start'),
             (r['lav_mb'], (196, 2), 'MB sink: 2" drain,\nno vent of its own', C_DWV, 'end'),
             (eor, (196, -18), 'EOR TO APPROVE: sink drain across\nthe slab edge, square, sleeved', C_EOR, 'end'),
             (r['co']['CO-1'], (40, -40), 'CO-1 2-way cleanout to grade;\n'
@@ -2722,7 +2738,7 @@ def write_dwv(m: Model, doc, sheet_of):
                 size=8)
     # stack / riser schematic: building drain left (downstream) to right
     det = Det(60, Q=10)
-    items = [('CO-1', 'to tank', None), ('KITCHEN', '+ DW', '915'),
+    items = [('CO-1', 'to tank', None), ('KITCHEN', '', '915'),
              ('WASHER', '+ HB lav', 'V3'), ('HB WC', '', '912'), ('SHOWER', '', 'V1'),
              ('MB LAV', '', '915'), ('MB WC', '', '912')]
     sp, base, roof, hdr = 56, 0.0, 36.0, 27.0
@@ -2824,7 +2840,7 @@ def vent_edge_det(m: Model):
 # ==========================================================================
 # P-103 shower piping elevations (Dec 24)
 # ==========================================================================
-# cold rinse station's shutoff (cold only since CMU2-22, owner, 2026-12-27; before, hot and cold) in the
+# hose bibb/rinse station's shutoff (cold only since CMU2-22, owner, 2026-12-27; before, hot and cold) in the
 # bath / bedroom wall (owner, Dec 24): in the strip of its bedroom face the parked barn door leaves bare.
 # t along P-MB-N leg 2 from MB_CORNER, z AFF
 XS_Z = 44.0
@@ -2837,8 +2853,6 @@ XS_RUN_Z = 74.0                                    # from the up leg S to the pi
 MIX_RUN_Z = 78.0                                   # both then rise in the pipe's own stud bay
 PIPE_BLOCK = (d.SHOWER_PIPE['z'] - 4.625, d.SHOWER_PIPE['z'] + 4.625)      # its 2x10, bath side: the cold
                                                    # trunk (HBE_PIPE_Z) passes behind it
-XSH_Z = 44.0                                       # the station's valve AFF
-XSH_DROP = 4.0                                     # its supply comes down this far N of the riser
 XS_BOX = (2.75, 9.75, 38.5, 41.25)                 # catch box t0, t1, bottom, rim
 XS_PORT_Z = 42.9                                   # mouth of the drain tube
 XS_SPOUT = dict(z=28.0, proud=0.25, od=1.05)       # its 3/4" drain's flat outlet: centre AFF, under
@@ -2854,14 +2868,13 @@ def barn_leaf():
 
 def shower_piping(m: Model):
     """P-103 geometry: wall t of the overhead pipe's two lines; on the NE face, as (S of the
-    notch corner, z), the rinse station's cold supply to the foot of its riser, and the riser."""
+    notch corner, z), the rinse station's cold supply, 45 deg down and then plumb to its hose bibb, the lowest point."""
     pp = d.SHOWER_PIPE
     t_at = lambda y: (y - d.MB_CORNER[1]) / d._L2U[1]
     tp = {'M': t_at(pp['y']), 'C': t_at(pp['y'] - 1)}
     yc = m.pt('NE', m.geo['NE']['L'], 0)[1]
-    a, b = yc - (pp['y'] - 1), XSHOWER_S - XSH_DROP                        # 45 deg, then plumb, then across
-    return dict(tp=tp, ext=[(a, pp['z']), (b, pp['z'] - (b - a)), (b, XSH_Z), (XSHOWER_S, XSH_Z)],
-                riser=[(XSHOWER_S, XSH_Z), (XSHOWER_S, d.XSHOWER_HEAD_Z)], yc=yc)
+    a, b = yc - (pp['y'] - 1), XSHOWER_S
+    return dict(tp=tp, ext=[(a, pp['z']), (b, pp['z'] - (b - a)), (b, rinse_z(m))], yc=yc)
 
 
 def spout_point():
@@ -2888,17 +2901,17 @@ def write_shower_piping(m: Model, doc, sheet_of):
     a0, a1, az0, az1 = XS_ACCESS
     bed0 = -d.T6 / 2 * math.tan(math.radians(30))         # bedroom face's N end (corner)
     sh = new_sheet(doc, fields('P-103', sheet_of, 'SHOWER PIPING ELEVATIONS',
-                               'Overhead pipe, cold rinse station',
+                               'Overhead pipe, hose bibb/rinse station',
                                scale='As noted'), notes=[
-        ('COLD RINSE STATION', [
-            f'COLD ONLY, no hot line. One quarter-turn valve, {XSH_Z:g}" AFF, a riser to a fixed head, '
-            'a drain cock at its foot, the lowest point.']),
+        ('HOSE BIBB/RINSE STATION', [
+            f'COLD ONLY. A standard hose bibb, {fmt_fi(d.HB_ABOVE)} above the slab, with a vacuum breaker '
+            '(ASSE 1011) that lets the line drain.']),
         ('ITS SHUTOFF', [
             f'One 1/2" quarter-turn stop-and-drain valve, {XS_Z:g}" AFF, tagged, behind an 8" x 8" flush access '
             f'door in the {fin(lt0 - bed0)} of bedroom wall the open barn door leaves bare. '
             'Foam stops at the door head.']),
         ('FREEZE DRAIN-DOWN', [
-            'Close the shutoff, open the outdoor valve and its drain cock, then the shutoff\'s drain port: under 1 cup, '
+            'Close the shutoff, open the hose bibb (the lowest point), then the shutoff\'s drain port: under 1 cup, '
             'into the catch box. High point at the pipe\'s frame-wall end: the line falls both ways from it.']),
         ('CATCH BOX + DRAIN', [
             'Open-top box under the shutoff, also catches drips (not a burst). The port\'s tube ends 1-1/2" above the rim: air gap.',
@@ -2913,9 +2926,9 @@ def write_shower_piping(m: Model, doc, sheet_of):
             'corner, cast in the tie beam (S-302).'
             ' No joints inside. Foam: detail 6.']),
         ('OUTDOOR RUN', [
-            'On the EIFS, 45 deg down, then plumb to the valve: copper or stainless (no PEX in '
+            'On the EIFS, 45 deg down, then plumb to the hose bibb: copper or stainless (no PEX in '
             'sunlight), 3/8" foam in a UV jacket, standoff clamps anchored in the block. Seal and slope the sleeve. '
-            'Backflow protection on the hand shower (and on any hose here).']),
+            'Hose bibb fixed to the block. Hand shower: backflow protection.']),
         ('RELATED', ['P-101, A-401, A-501. Studs assumed: keep the access and pipe bays clear.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     ceil = lambda t: m.tie_top(add(d.MB_CORNER, d._L2U, t))
@@ -3035,8 +3048,12 @@ def write_shower_piping(m: Model, doc, sheet_of):
     d3 = Det(16, Q=10)
     LN = m.geo['NE']['L']
     top = lambda e: m.tie_top(m.pt('NE', LN - e, 0))
-    d3.rect(-4, -3, LN + 4, 0, fill='#d9d9d9', stroke='#555', sw=0.7)
-    d3.poly([(0, 0), (LN, 0), (LN, top(LN)), (0, top(0))], fill='#f3f0ea', stroke='#000', sw=1.4)
+    zs = lambda e: gen_cmu2.door_slabs(m)[1]['z'](m.pt('NE', LN - e, 0)[1])           # the notch slab's top
+    d3.poly([(-4, zs(0)), (0, zs(0)), (LN + 4, zs(LN + 4)), (LN + 4, zs(LN + 4) - d.DOOR_SLAB_T), (-4, zs(0) - d.DOOR_SLAB_T)],
+            fill='#d9d9d9', stroke='#555', sw=0.7)
+    d3.poly([(0, zs(0)), (LN, zs(LN)), (LN, top(LN)), (0, top(0))], fill='#f3f0ea', stroke='#000', sw=1.4)
+    d3.line([(0, 0), (LN, 0)], stroke='#555', sw=0.6, extra='stroke-dasharray="8 4"')
+    d3.text((LN - 0.6, 0.8), 'finished floor', 8, anchor='end', fill='#555')
     sg = [LN * i / 480 for i in range(481)]
     ct = [m.cmu_top('NE', min(max(LN - e, 0.01), LN - 0.01)) for e in sg]
     d3.line(list(zip(sg, ct)), stroke='#999', sw=0.7, extra='stroke-dasharray="4 3"')
@@ -3048,27 +3065,22 @@ def write_shower_piping(m: Model, doc, sheet_of):
     d3.out.append(f'<circle cx="{ye * 10:.1f}" cy="{-pp["z"] * 10:.1f}" r="26" fill="#fff" '
                   f'stroke="#000" stroke-width="1.2"/>')
     xs = XSHOWER_S
-    zx = d.XSHOWER_HEAD_Z
-    d3.line(f['ext'] + f['riser'][1:], stroke=C_CW, sw=3.0, extra='stroke-linejoin="round"')
-    d3.line([(xs, XSH_Z), (xs, XSH_Z - 3.0)], stroke=C_CW, sw=3.0)                 # the drain cock at the riser's foot
-    d3.rect(xs - 0.9, XSH_Z - 4.4, xs + 0.9, XSH_Z - 2.8, fill='#fff', stroke='#333', sw=1.2)
-    d3.rect(xs - 4, zx - 1.5, xs + 4, zx, fill='#fff', stroke='#333', sw=1.2)      # the head
-    d3.out.append(f'<circle cx="{xs * 10:.1f}" cy="{-XSH_Z * 10:.1f}" r="16" fill="#fff" stroke="{C_CW}" stroke-width="2"/>')
-    d3.line([(xs - 1.6, XSH_Z), (xs + 3.4, XSH_Z)], stroke='#333', sw=2.2)          # its lever
+    zx = rinse_z(m)
+    d3.line(f['ext'], stroke=C_CW, sw=3.0, extra='stroke-linejoin="round"')
+    d3.rect(xs - 0.8, zx - 3.2, xs + 0.8, zx, fill='#fff', stroke='#333', sw=1.2)   # the hose bibb: spout, vacuum breaker
+    d3.out.append(f'<circle cx="{xs * 10:.1f}" cy="{-zx * 10:.1f}" r="14" fill="#fff" stroke="{C_CW}" stroke-width="2"/>')
+    d3.line([(xs - 1.9, zx), (xs + 1.9, zx)], stroke='#333', sw=2.2)                # its handle
     xl = LN + 7
     for p, z, ls in (((ye + 2.6, pp['z']), 98, [f'4" sleeve, {fmt_fi(pp["z"])} AFF,', f'{fin(ye)} from the corner,', 'cast in the tie beam,', 'stepped down there (EOR)']),
-                     ((xs + 4, zx - 0.7), 79, ['rinse head, fixed,', f'top {fmt_fi(zx)} AFF']),
-                     ((f['ext'][1][0], f['ext'][1][1]), 65, ['cold supply: 45 deg', 'down, then plumb']),
-                     ((xs + 3.4, XSH_Z), 50, [f'COLD valve, {XSH_Z:g}" AFF', '(the only control)'])):
+                     ((f['ext'][1][0], f['ext'][1][1] - 2), 72, ['cold supply: 45 deg', 'down, then plumb']),
+                     ((xs + 1.9, zx), 50, ['HOSE BIBB, vacuum', 'breaker; lowest point', 'of the line'])):
         d3.leader(p, (xl, z), ls[0])
         for i, s in enumerate(ls[1:], 1):
             d3.text((xl + 0.5, z - 0.6 - 3.3 * i), s, 8, fill='#333')
-    for i, s in enumerate(('drain cock,', 'lowest point')):
-        d3.text((xs, XSH_Z - 8.0 - 3.3 * i), s, 8, anchor='middle', fill='#333')
-    d3.dim((ye, 0), (xs, 0), (0, -8), fin(xs - ye))
-    d3.dim((xs, 0), (LN, 0), (0, -8), fin(LN - xs))
-    d3.dim((0, 0), (0, XSH_Z), (-6, 0), fin(XSH_Z))
-    d3.dim((0, 0), (0, pp['z']), (-14, 0), fmt_fi(pp['z']))
+    d3.dim((ye, -10), (xs, -10), (0, -5), fin(xs - ye))
+    d3.dim((xs, -10), (LN, -10), (0, -5), fin(LN - xs))
+    d3.dim((xs, zs(xs)), (xs, zx), (0.001, 0), f'{fmt_fi(d.HB_ABOVE)} above the slab')
+    d3.dim((0, 0), (0, pp['z']), (-8, 0), f'{fmt_fi(pp["z"])} AFF')
 
     # ---- 4: section along the pipe, looking N
     d4 = Det(24, Q=10)
@@ -3931,7 +3943,7 @@ CIRCUITS = [
     ('4', 'Kitchen counter K-B', '120 V', '20 A', 'DF GFCI/AFCI'),
     ('6', 'Kitchen counter K-C', '120 V', '20 A', 'DF GFCI/AFCI'),
     ('8', 'Refrigerator', '120 V', '20 A', 'DF GFCI/AFCI'),
-    ('10', 'Dishwasher', '120 V', '20 A', 'DF GFCI/AFCI'),
+    ('10', 'Open space under counter', '120 V', '20 A', 'DF GFCI/AFCI'),
     ('12', 'Washer', '120 V', '20 A', 'DF GFCI/AFCI'),
     ('14', 'Bathrooms (both)', '120 V', '20 A', 'GFCI'),
     ('16', 'Living, kitchen general', '120 V', '20 A', 'AFCI'),
@@ -4331,7 +4343,7 @@ def write_electrical(m: Model, doc, sheet_of):
             'feeds two on the living face of the half bath wall: 16" AFF, and 35" in the '
             'cove, behind its panel, beside J5 (2-gang, A-401).']),
         ('PROTECTION (NEC 2023)', [
-            'GFCI: baths, kitchen incl. 240 V, laundry, outdoors, DW, outdoor HVAC '
+            'GFCI: baths, kitchen incl. 240 V, laundry, outdoors, circuit 10, outdoor HVAC '
             '(210.8). AFCI: 120 V 15 / 20 A outlets in habitable rooms, kitchen, '
             'laundry, closets (210.12); DF breakers where both. TR (406.12). Outside '
             '(26): weather-resistant, covers that close over a plug (406.9(B)).']),

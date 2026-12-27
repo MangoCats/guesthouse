@@ -29,7 +29,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 ## P-101: water supply and hot-water recirculation
 *From: Answers to the 2026-12-19 questions (round 3)*
 New sheet. The 3/4" hot trunk runs under the slab from the water heater
-past the kitchen sink (DW off its hot stop), the washer box and half bath
+past the kitchen sink, the washer box and half bath
 lav (back to back in one stud bay), the shower valve (and the optional
 exterior shower), and ends at the master bath lav. A 1/2" dedicated return
 runs back to a pump and check valve at the water heater (loop about 85 ft).
@@ -85,7 +85,7 @@ hot (85, P-103 detail 6). The outdoor shower's hot branch (86): R-6 in the frame
 wall, R-3 outdoors in a UV jacket; its cold 1/2" foam in the wall, 3/8" outdoors. At the
 shutoffs the cold risers sit 2" behind the hot ones; the foam stops at the access door's
 head, and is trimmed where lines cross in the wall. A 4" tube was looked at and not taken.
-**Since 2026-12-27 (CMU2-22) there is no outdoor hot:** see "Cold rinse station" below.
+**Since 2026-12-27 (CMU2-22) there is no outdoor hot:** see "Hose bibb/rinse station" below.
 
 **What fitted at R-3:** insulated 3/4" PEX (R-3 required on the hot and the return)
 is about 1-7/8" OD. That is one pipe per hole even in a bearing stud, so
@@ -781,15 +781,18 @@ roof", only the last 2 ft change.
 edition takes effect 2026-12-31; I could read only
 [its 912.2.1](https://codes.iccsafe.org/s/FLPC2026V1.0/chapter-9-vents/FLPC2026V1.0-Ch09-Sec912.2.1).
 
-## Cold rinse station outdoors (CMU2-22)
-*From: owner, 2026-12-27: "Redraw the cold rinse station and associated plumbing, reduce the Hot/cold shutoff valves to cold only, on P-101,
-P-103 and any other affected sheets." Before that: "shower is being downgraded to a cold rinse station, rare-occasional use."*
-- **Drawn:** same place on NE, 1'-8" from its S end. One 1/2" cold line through the overhead pipe and the same 4" sleeve, 45 degrees down the
-  EIFS, then plumb to the foot of a riser. One quarter-turn valve 44" AFF, a fixed head with its top at 6'-8" AFF.
-- **Gone:** the outdoor hot, its stop-and-drain valve and its foam (R-6 in the wall, R-3 in the tube and outdoors); the mixer, and the
-  warning about an open mixer crossing hot and cold.
-- **Shutoff:** one stop-and-drain valve, 44" AFF, behind an 8 x 8 access door (was 8 x 12). Catch box and its 3/4" drain as before.
-- **Drain-down:** the outdoor valve is now above the lowest point, so a small drain cock at the riser's foot empties the outdoor side.
-- **Supply units:** 1.0 (FBC-P Table E103.3(2), a shower's cold side alone) instead of 1.4; total 15.9.
-- **Claude's choices, not the owner's:** the fixed head and its height (kept from the shower), the drain cock, the smaller door.
-  The fixture itself is still to be picked. If it gets a hose or hand spray, it needs a vacuum breaker.
+## Hose bibb/rinse station, hose bibbs, open space under the counter (CMU2-22, CMU2-24)
+*From: owner, 2026-12-27, three steps the same day: the outdoor shower became a cold rinse station, then "standard vacuum breaker equipped
+hose bib at 4' above slab", named "hose bibb/rinse station". "Other hose bibbs to be installed at 4' above grade."*
+- **Rinse station:** same place on NE, 1'-8" from its S end. One 1/2" cold line through the overhead pipe and its 4" sleeve, 45 degrees
+  down the EIFS, then plumb to a hose bibb 4'-0" above the notch slab, 3'-6 3/8" AFF. Vacuum breaker: ASSE 1011, one that lets the line drain.
+- **Gone:** the outdoor hot, the mixer, the riser, the fixed head and the drain cock. The bibb is the lowest point, so opening it empties the line.
+- **Kept (Claude's choice):** the indoor stop-and-drain shutoff, 44" AFF behind an 8 x 8 door, its catch box and 3/4" drain. The
+  line outdoors is exposed, so it has to be emptied before a freeze.
+- **HB-1 and HB-2:** 4'-1" above grade (41" AFF). At 4'-0" the sleeves sit on the block joint 40" AFF, which has ladder wire.
+  HB-2 moved 8-3/4" E: at the old spot, with the new height, its pipe would show on the bath wall over the toilet. Now it runs
+  straight out of the bath / closet wall's last stud bay, in one block cell.
+- **Open space under the 30" counter:** no dishwasher. A capped cold stop off the kitchen drop, and circuit 10's outlet. An ice maker that
+  makes clear ice also needs a drain: choose one with its own pump, to the sink through an air gap. A dishwasher later takes hot from the
+  sink's stop beside it. The 1.4 supply units and the drain allowance stay, so either one fits.
+- **Supply units:** three hose bibbs, 2.5 + 1.0 + 1.0 (FBC-P Table E103.3(2)); total still 15.9.

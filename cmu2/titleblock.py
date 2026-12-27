@@ -636,7 +636,7 @@ def write_clearance_sheet(m, doc, sheet_of='Reference'):
                      'doorway (A-104); the door swings away, into the kitchen.',
                      'Other 3\'-0" circles: centred on three doors, touching the dashed door '
                      'line; at the middle of the table under W1; at the front of the '
-                     'dishwasher counter, in line with the sink drain.'])
+                     '30" counter, in line with the sink drain.'])
 
 
 # the owner's part of the inside work (CMU2-8), on A-101

@@ -220,7 +220,7 @@ swing it needed is dropped, so only D1 keeps one.
 
 ## Washer, dryer and the dryer duct (2026-12-25)
 
-Owner's machines: LG SIGNATURE **WM9901HBA** washer and **DLEX9900B** vented electric dryer, each on a **WDP8B**
+Models may vary (owner, 2026-12-27): the owner supplies them, and these large ones are drawn so that large units fit later. Drawn: LG SIGNATURE **WM9901HBA** washer and **DLEX9900B** vented electric dryer, each on a **WDP8B**
 storage pedestal (13-5/8" high). `PEDESTAL`, `WASHER`, `DRYER`, `DRYER_PORT`, `DRYER_VENT` in design.py.
 
 | | W x D x H | Behind | Beside |

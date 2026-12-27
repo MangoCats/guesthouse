@@ -561,7 +561,7 @@ to keep open, no cut block, no slab stub.
 | Circuit | Where | Height | Conduit |
 |---|---|---|---|
 | K-A | W wall counter, 16'-9 1/4" | 44" | down from the W cove |
-| 10 dishwasher | W 18'-0", behind the dishwasher | 18" | down the 1" gap between counter and sink, then S into the box's N side |
+| 10 open space (was dishwasher) | W 18'-0", behind the dishwasher | 18" | down the 1" gap between counter and sink, then S into the box's N side |
 | 1-3 range | W 25'-0", 5-1/4" from the range to the box's center, behind the corner table | 20" | down the 1-1/2" gap between range and table, then N into the box's S side |
 | K-B | W wall, corner table, 25'-6 3/4" | 44" | down from the W cove |
 | 16 | living room E wall, 9'-5" | 18" | down from the living room cove |
@@ -574,7 +574,7 @@ to keep open, no cut block, no slab stub.
   would be in the way of the drop.
 - **Dishwasher:** drawn with its front in line with the 28" counter, which leaves 4" behind it for box and plug.
   Keep the water line and drain hose below the box. GFCI is at the breaker, since nobody can reach the outlet.
-- **Open, dishwasher:** NEC 422.16(B)(2) wants a built-in dishwasher's receptacle in the space *beside* it, so an
+- **Dishwasher, only if one goes in** (none since 2026-12-27, CMU2-24): NEC 422.16(B)(2) wants a built-in dishwasher's receptacle in the space *beside* it, so an
   inspector may refuse this one. Ways out: the same box under the sink (W 19'-0"), or wire the dishwasher in.
 - **Not changed:** both ends of the W1 counter, NB, B, the master bath, the ERV's and the outside boxes are still set
   in the wall, and still need a wire path.

@@ -933,7 +933,7 @@ def fixture_solids(fx):
                 b('steel', -hw, y0, hw, d, 2, 27.5), b('steel', -hw, y0, hw, d, 28, fx['h']),
                 b('dark', xa, d, xb, d + fx['handle'], 32, 60),
                 b('dark', -hw + 2, d, hw - 2, d + fx['handle'], 24, 25.2)]
-    if k == 'counter':                # over the dishwasher: a top on two end panels
+    if k == 'counter':                # a top on two end panels, open below
         return [b('wood', -hw, 0, hw, d, 34.5, 36), b('wood', -hw, 0, -hw + 0.75, d - 2, 0, 34.5),
                 b('wood', hw - 0.75, 0, hw, d - 2, 0, 34.5)]
     if k in ('washer', 'dryer'):      # LG, brushed black steel, on its storage pedestal
@@ -943,9 +943,11 @@ def fixture_solids(fx):
             x, z, gap = design.DRYER_PORT['north'], design.DRYER_VENT['z'], fx['at'][3]
             out.append(b('steel', x - 2, -gap, x + 2, 0, z - 2, z + 2))
         return out
-    if k in ('dw', 'cab', 'range'):
-        h = {'dw': 34, 'range': fx.get('h')}.get(k, 36)
-        out = [b('wood' if k == 'cab' else 'steel' if k in ('dw', 'range') else 'white',
+    if k == 'dw':
+        return []                     # the open space under the counter
+    if k in ('cab', 'range'):
+        h = {'range': fx.get('h')}.get(k, 36)
+        out = [b('wood' if k == 'cab' else 'steel' if k == 'range' else 'white',
                  -hw, fx.get('gap', 0), hw, d, 0, h)]
         if k == 'range':
             out += [c('dark', x - hw, y, dia / 2, h, h + 0.06) for x, y, dia in fx['elements']]
@@ -1147,10 +1149,12 @@ def equipment(sc):
                 rails = rails.join(w_)
             sc.add('ERV rails', Q, 'wood', rails, note='ledgers on S2 and P-CLO, two rails; M-101')
         elif it.id == 'SHWR':
-            p, q = m.pt(it.run, (s0 + s1) / 2, -4.5), m.pt(it.run, (s0 + s1) / 2, -14.0)
-            z = design.XSHOWER_HEAD_Z + 0.5
-            sc.add('Cold rinse station', Q, 'steel', tube((*p, 40), (*p, z), 0.6).join(
-                tube((*p, z), (*q, z), 0.5)).join(tube((*q, z - 2), (*q, z - 0.5), 4)), smooth=True)
+            f, L = gs.shower_piping(m), m.geo['NE']['L']      # its supply, down the wall from the overhead pipe
+            q = [(*m.pt('NE', L - s, -ENV - 1.0), z_) for s, z_ in f['ext']]
+            sc.add('Rinse station supply', Q, 'steel', tube(q[0], q[1], 0.45).join(tube(q[1], q[2], 0.45)), smooth=True)
+            hose_bibb(sc, 'Hose bibb, rinse station', 'NE', L - gs.XSHOWER_S, gs.rinse_z(m))
+    for no, run, s in (('HB-1', 'W', gs.hb1_s()), ('HB-2', 'S2', gs.hb2_s(m))):
+        hose_bibb(sc, f'Hose bibb {no}', run, s, gs.HB_Z)
     g = m.geo['E']
     b = Band(g['p0'], g['u'], 0.0, 1.0)
     n1 = -ENV - gs.ODU_STANDOFF
@@ -1159,6 +1163,13 @@ def equipment(sc):
     for name, serves, s0, s1 in gs.odus(m):
         sc.add(name, Q, 'white', box(b, s0, s1, n0, n1, z + A['odu_pad'], z + A['odu_top']), serves=serves)
         sc.add(f'{name} pad', Q, 'concrete', box(b, s0 - 2, s1 + 2, n0 - 2, n1 + 2, z, z + A['odu_pad']))
+
+
+def hose_bibb(sc, name, run, s, z):
+    """A hose bibb on the finished wall: body, vacuum breaker and handle; z = its centre AFF."""
+    at = lambda n, z_: (*sc.m.pt(run, s, -ENV - n), z_)
+    sc.add(name, Q, 'steel', tube(at(0.0, z), at(3.0, z), 0.5).join(tube(at(3.0, z + 0.4), at(3.0, z - 2.6), 0.65)).join(
+        tube(at(3.2, z + 0.6), at(3.2, z + 1.0), 1.1)), smooth=True)
 
 
 def site(sc):

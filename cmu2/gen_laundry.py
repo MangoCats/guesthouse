@@ -383,7 +383,8 @@ def write_laundry(m: Model, doc, sheet_of):
     assert all(got >= least - 1e-6 for _, least, got in nums), nums
     sh = new_sheet(doc, gs.fields('A-402', sheet_of, 'LAUNDRY', 'Washer, dryer, dryer duct', scale='As noted',
                                   file='cmu2/gen_laundry.py'), notes=[
-        ('MACHINES (LG)', [
+        ('MACHINES (BY THE OWNER)', [
+            'Models may vary. Drawn: large LG units, to keep room.',
             f'Washer {d.WASHER["model"]}: {inch(d.WASHER["w"])} W x {inch(d.WASHER["h"])} H x '
             f'{inch(d.WASHER["d"])} D, 217 lb, 120 V.',
             f'Dryer {d.DRYER["model"]} (electric): {inch(d.DRYER["w"])} W x {inch(d.DRYER["h"])} H x '
@@ -397,7 +398,7 @@ def write_laundry(m: Model, doc, sheet_of):
             f'Core {inch(f["core"]["d"])} through one block cell, {inch(f["y1"] - f["core"]["y"])} S of the '
             f'kitchen wall face ({fmt_fi(sum(m.op_s["DRYER-VENT"]) / 2)} along W) and {inch(f["core"]["z"])} AFF. '
             'It cuts no web or block end. Ladder wire in the joints at 8", 24", 40" (S-301).',
-            'The port position is estimated (LG gives none): MEASURE THE DELIVERED DRYER BEFORE CORING.']),
+            'Port position estimated: MEASURE THE DELIVERED DRYER BEFORE CORING.']),
         ('ROOM', [
             f'D3 open stands {inch(f["washer"]["x0"] - f["swing"][0][0])} in front of the washer: close it to load.',
             'MAKEUP AIR (FBC-R 9th Ed. M1502.6.1, LG): T-3 over D4, a grille on each face of the wall, the '

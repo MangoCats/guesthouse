@@ -101,8 +101,8 @@ def wall_holes(m: Model):
                             beam=m.pen_z(o) > m.cmu_top(o.run, (a + b) / 2)))
     out.append(dict(run='E', s=gs.LS_RISER_S, z=gs.LS_SLEEVE_Z, dia=6.0,
                     what='three line sets', ref='M-102'))
-    out.append(dict(run='W', s=gs.hb1_s(), z=18.0, dia=1.5, what='hose bibb HB-1', ref='P-101'))
-    out.append(dict(run='S2', s=d.MB_TOILET_S - 14, z=18.0, dia=1.5, what='hose bibb HB-2', ref='P-101'))
+    out.append(dict(run='W', s=gs.hb1_s(), z=gs.HB_Z, dia=1.5, what='hose bibb HB-1', ref='P-101'))
+    out.append(dict(run='S2', s=gs.hb2_s(m), z=gs.HB_Z, dia=1.5, what='hose bibb HB-2', ref='P-101'))
     for s, w in ((gs.WH_PAN_S, 'heater pan drain'), (gs.WH_COND_S, 'heater condensate')):
         out.append(dict(run='W', s=s, z=2.5, dia=1.5, what=w, ref='P-102'))
     for (p, _n, tag) in gs.odu_disc(m):
@@ -800,7 +800,7 @@ def write_slab_steel(m: Model, doc, sheet_of):
     gen_cmu2.draw_plan_body(v, m, 1, clean=True, rooms=False, roof=False, footing=False, op_labels=False,
                            lintel_tags=False, run_labels=False, arc_labels=False, one_fill='#ededed',
                            erv=False, item_text=False, partition_opacity=0.18,
-                           drop_items=('W1 counter', 'cold rinse'))
+                           drop_items=('W1 counter', 'hose bibb'))
     v.out = v.out[:v.deco_from]
     v.poly(edge_ring(m, d.EDGE_W), stroke='#555', sw=1.1, extra='stroke-dasharray="8 5"')
     gen_cmu2.draw_bearing_footing(v, m, label=False)

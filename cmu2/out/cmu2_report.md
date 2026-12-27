@@ -35,7 +35,7 @@ Blocks are actual 7 5/8" x 7 5/8" x 15 5/8" with 3/8" joints on the 8" module. "
 | BD | Master bath diagonal | 8'-0" | 12.000 | 3/2/0 | 3/2/0 | - | 3/8" | 6'-11 5/16" at 45 deg -> 6'-8" (10 modules) at 141.4 deg (6.4 deg off 45): A6 / A7 R24 with NE 8" west; window and 40" block at the A7 end; +8" block into the sharp CIP S corner (Dec 20), +8" into the sharp CIP N corner (Dec 24): 8'-0" |
 | BDN | BD CIP leg at the master bath N corner | 0'-5 1/8" | 0.642 | CIP | CIP | - | 3/8" | new: A7 curve -> sharp CIP corner (BD block +8") |
 | NEC | NE CIP leg at the master bath N corner | 0'-4 7/8" | 0.611 | CIP | CIP | - | 3/8" | new: A7 curve -> sharp CIP corner (NE block to 4'-0") |
-| NE | Notch east wall (cold rinse station) | 4'-0" | 6.000 | 3/1/0 | 3/0/0 | - | 3/8" | 3'-0" -> 4'-0" (6 modules): 8" west (K19); sharp CIP N corner |
+| NE | Notch east wall (hose bibb/rinse station) | 4'-0" | 6.000 | 3/1/0 | 3/0/0 | - | 3/8" | 3'-0" -> 4'-0" (6 modules): 8" west (K19); sharp CIP N corner |
 | NT | Notch north wall (half-bath south wall) | 5'-4 3/8" | 8.047 | 4/0/0 | 5/0/0 | - | 3/8" | 5'-8" -> 5'-4" (8 modules): K19 8" west; half bath stays 7'-6"; +3/8" (OE 3/8" W) for 3/8" head joints in real block |
 | OE | Office east wall | 7'-4" | 11.000 | 3/2/0 | 3/0/0 | - | 3/8" | 7'-2" -> 7'-4" (8" module); half-bath shelf 1'-4" -> 1'-2" |
 | S | Office south wall | 11'-3 5/8" | 16.953 | 8/0/0 | 8/0/0 | - | 3/8" | 11'-4" -> 11'-3 5/8": OE 3/8" W for 3/8" head joints in real block |

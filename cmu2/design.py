@@ -57,6 +57,9 @@ DOOR_SLAB_SLOPE = 0.25 / 12      # 2.1%: the 2% minimum of FBC-R R401.3 (2023), 
 DOOR_SLAB_PAST = 12.0
 DOOR_SLAB_T = 4.0
 DOOR_SLAB_EDGE = (12.0, 12.0)   # thickened edge: width at the bottom (also how far it runs on past the wall corners), depth from the slab's top
+# Hose bibbs (owner, 2026-12-27): 4'-0" above grade; the rinse station's 4'-0" above the notch slab.  HB_UP: at 4'-0" the
+# sleeves of HB-1 and HB-2 would lie on the joint 40" AFF and cut its ladder wire, so they are 1" higher
+HB_ABOVE, HB_UP = 48.0, 1.0
 DOOR_SLAB_JOINT = 0.5           # rubber strip against the house slab, sealed on top
 # Exterior finish: EIFS (synthetic stucco) glued to the block, in place of 1/2" cement
 # stucco on lath over the same foam (owner, 2026-12-25, CMU2-6).
@@ -322,7 +325,7 @@ CHAIN = [
     Corner('C_A7', 'R', angle=A7_SWEEP, name='Master bath N corner (CIP, sharp)'),
     Line('NEC', NEC_CIP, 'NE CIP leg at the master bath N corner', mat='CIP',
          change='new: A7 curve -> sharp CIP corner (NE block to 4\'-0")'),
-    Line('NE', NE_BLOCK, 'Notch east wall (cold rinse station)',
+    Line('NE', NE_BLOCK, 'Notch east wall (hose bibb/rinse station)',
          change='3\'-0" -> 4\'-0" (6 modules): 8" west (K19); sharp CIP N corner'),
     Corner('C_N1', 'L', name='Notch NE inside corner'),
     Line('NT', 200.0 - OE_X, 'Notch north wall (half-bath south wall)',
@@ -363,7 +366,8 @@ CORNER_STAKE_REF = 'ST3'
 
 # --------------------------------------------------------------------------
 # Laundry appliances (owner, Dec 25): LG SIGNATURE WM9901HBA washer and DLEX9900B vented electric
-# dryer, each on a WDP8B storage pedestal.  Sizes are LG's spec sheets; gap = behind the machine
+# dryer, each on a WDP8B storage pedestal; the models may vary (owner, 2026-12-27), these large ones keep room for large ones.
+#  Sizes are LG's spec sheets; gap = behind the machine
 # (LG: washer 4" at least, dryer 5"), APPL_SIDE = the least beside it (LG 1").  The laundry is 36"
 # clear N-S, between the wall faces at y 110 (office) and 146 (kitchen).  notes/interiors.md
 PEDESTAL = dict(model='WDP8B', w=29.0, d=29.5, h=13.625)
@@ -538,7 +542,7 @@ WALL_ITEMS = [
     WallItem('CTR', 'N', 'start', 64 - N_X0, fi(5, 4), *W1_CTR['n'],
              label='W1 counter (A-202)', lbl_at=(0, -3),   # outdoors: the 60 x 24 table is inside
              change='new; follows W1'),
-    WallItem('SHWR', 'NE', 'end', 3 + 16, 18, -8, -2, label='cold rinse',   # 16" S (Dec 24)
+    WallItem('SHWR', 'NE', 'end', 25, 6, -6, -2, label='hose bibb',   # same centre; a hose bibb since Dec 27
              lbl_at=(-8, -22)),                  # out in the notch, S of the NE dim
 ]
 
@@ -866,7 +870,9 @@ RANGE = dict(kind='range', w=23.625, d=23.625, handle=2.0, h=35.875,
              url='https://www.ikea.com/us/en/p/oerminge-range-with-induction-cooktop-stainless-steel-'
                  '00591093/')
 KIT_CTR_S = KIT_REF_S + FRIDGE['w'] / 2 + FRIDGE['side']               # counter's S end, 190.5
-KIT_CTR_W, KIT_CTR_D, KIT_GAP = 30.0, 28.0, 1.0         # counter over the DW; gaps N of it (owner)
+# Under the 30" counter: open (owner, 2026-12-27, CMU2-24), with a capped cold stop and circuit 10's outlet; an ice maker may
+# go there, or a dishwasher, or nothing.  Its fixture, 'dw', keeps a 24" machine's place
+KIT_CTR_W, KIT_CTR_D, KIT_GAP = 30.0, 28.0, 1.0         # counter; gaps N of it (owner)
 KIT_DW_S = KIT_CTR_S + KIT_CTR_W / 2
 KIT_SINK_S = KIT_CTR_S + KIT_CTR_W + KIT_GAP + KSINK['w'] / 2
 KIT_RANGE_S = KIT_SINK_S + KSINK['w'] / 2 + KIT_GAP + RANGE['w'] / 2
@@ -945,7 +951,6 @@ WATER_CHASE_S = KIT_REF_S + 16.5       # its S side: just N of the refrigerator
 # Inside (85, owner): 1/2" PEX lines; R-3 is 1/2" of foam (k 0.25), 1-5/8" outside.
 # The overhead supply (M) has it as far as the head; the cold is bare.  id: 0.12" wall assumed (the
 # thickest).  Sections {line: (x, z off the tube's centre, foam wall)}, looking E
-XSHOWER_HEAD_Z = 80.0                  # top of the rinse station's head: it did not rise with the pipe
 SHOWER_PIPE = dict(y=83.25, z=92.0, od=3.0, id=2.76, head=(234.7, 10.0), pex=0.625,
                    inside=dict(E=dict(M=(0.0, -0.5, 0.5), C=(0.6, 0.8, 0.0)),
                                W=dict(C=(0.6, 0.8, 0.0))))
@@ -1001,7 +1006,7 @@ TOILET = dict(kind='toilet', w=18.0, d=29.5, h=32.8, rim_z=17.0, seat=0.5, rough
                   'Single-Flush-Elongated-Toilet-in-White-Seat-Included-N2428E-17/336961030')
 FIXTURES = [
     # kitchen, from the west block face
-    # W wall, S to N: refrigerator, DW under a 30" x 28" counter, sink, range;
+    # W wall, S to N: refrigerator, 30" x 28" counter, open below, sink, range;
     # then the stainless work table in front of the WH wall, lifted out for WH access
     dict(kind='counter', at=('run', 'W', KIT_DW_S), w=KIT_CTR_W, d=KIT_CTR_D),
     dict(SST, at=('run', 'W', KIT_SST_S)),
@@ -1010,7 +1015,7 @@ FIXTURES = [
     dict(FRIDGE, at=('run', 'W', KIT_REF_S)),
     # under the counter, its front in line with the counter's: the 4" behind it takes the surface
     # box of circuit 10, water and drain hose (CMU2-9)
-    dict(kind='dw', at=('run', 'W', KIT_DW_S), w=24, d=KIT_CTR_D, gap=KIT_CTR_D - 24, label='DW'),
+    dict(kind='dw', at=('run', 'W', KIT_DW_S), w=24, d=KIT_CTR_D, gap=KIT_CTR_D - 24, label='OPEN'),
     dict(KSINK, at=('run', 'W', KIT_SINK_S)),                               # bowl under W3-K
     dict(RANGE, at=('run', 'W', KIT_RANGE_S)),
     # 44" round table between the DW counter and the sofa;

@@ -389,7 +389,7 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   rises only in the pipe's own bay. Its lags go into studs and the header only, never into a bay. Plumber: two lines in it (mixed, plus the cold for the outdoor
   rinse station; 1/2" foam, R-3, on the mixed line, the cold bare; P-103 detail 6), no joints inside, sloped out, indoor stops and a
   drain-down; backflow protection on the hand shower.
-- Cold rinse station's shutoff (P-103, owner 2026-12-24; cold only since 2026-12-27, CMU2-22): 44" AFF
+- Hose bibb/rinse station's shutoff (P-103, owner 2026-12-24; cold only since 2026-12-27, CMU2-22): 44" AFF
   behind an 8" x 8" access door in the bedroom face, in the 13" the open
   barn door leaves bare. Plumber: a stop-and-drain valve, tagged; lay the bay
   out with the grab-bar blocking behind it (the hand shower is now S of the
@@ -424,9 +424,8 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   centre is now 2-1/4" N of the window's, the nearest 8" block step)
   (owner, 2026-12-24). The range vent now goes straight out
   behind the range, in block (notes/mechanical.md).
-- Cold rinse station (owner, 2026-12-27, CMU2-22; before, a hot and cold outdoor shower) in the same place, 23-1/4" S of the pipe: its
-  line runs 45 deg down the EIFS, then plumb to one valve (44" above FF,
-  so about 49" above the notch slab, 5" below FF at the wall), a riser to a fixed head and a drain cock at its foot. Fixture still to be chosen.
+- Hose bibb/rinse station (owner, 2026-12-27, CMU2-22): a standard hose bibb with a vacuum breaker, 4'-0" above the notch slab, 23-1/4" S
+  of the pipe. HB-1 and HB-2: 4'-1" above grade. The space under the 30" counter stays open (CMU2-24). Reasons: notes/plumbing.md, last section.
 - The sink is modelled from the maker's dimensioned photo; check the parts
   scaled off it (rim curve, bowl, hole positions) against the sink itself
   before rough-in. Its two optional wall-mount holes are at about 30-1/2" AFF
