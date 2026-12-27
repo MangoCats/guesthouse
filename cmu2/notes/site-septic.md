@@ -11,7 +11,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-27: building setback, an extra trench, and the roof water
 - 2026-12-24: design in flux; high-capacity chambers likely; the cedar taped
 - Wet-season water table: preliminary estimate (2026-12-20, public data)
-- Bore hole water readings (2026-12-21 to 2026-12-26, owner's photos)
+- Bore hole water readings (2026-12-21 to 2026-12-27, owner's photos)
 - Alternative: ATU with a drip field (2026-12-20, preliminary)
 - Commonly available tank sizes
 - Setbacks (62-6.005, effective 6/8/2026)
@@ -219,11 +219,11 @@ table:
   site (redoximorphic features), and may fall anywhere in or outside this
   range.
 
-## Bore hole water readings (2026-12-21 to 2026-12-26, owner's photos)
-*From: owner, 2026-12-24 to 2026-12-26*
+## Bore hole water readings (2026-12-21 to 2026-12-27, owner's photos)
+*From: owner, 2026-12-24 to 2026-12-27*
 Field observation, not a soil evaluation. Water stood in a hand-dug hole. The
 owner gives the water surface as **42" below grade** on 12-21 and 12-22. After the
-12-24 rain it was about **38"** on 12-25 and **36-1/2"** on 12-26.
+12-24 rain it was about **38"** on 12-25, **36-1/2"** on 12-26 and **36"** on 12-27.
 
 | Photo taken (camera clock, EST) | Tape at the ground surface, read from the photo | Photo |
 |---|---|---|
@@ -231,38 +231,47 @@ owner gives the water surface as **42" below grade** on 12-21 and 12-22. After t
 | Tue 2026-12-22, 8:25 AM | about 43" | [borehole-2026-12-22-0825.jpg](photos/borehole-2026-12-22-0825.jpg) |
 | Fri 2026-12-25, 10:16 AM | about 38" | [borehole-2026-12-25-1016.jpg](photos/borehole-2026-12-25-1016.jpg) |
 | Sat 2026-12-26, 11:28 AM | about 36-1/2" | [borehole-2026-12-26-1128.jpg](photos/borehole-2026-12-26-1128.jpg) |
+| Sun 2026-12-27, 10:02 AM | about 36" | [borehole-2026-12-27-1002.jpg](photos/borehole-2026-12-27-1002.jpg) |
 
-**After the 2026-12-24 rain: water up about 6"**, from 42"-43" to about 36-1/2", to about
-20.9 ft NAVD88 (approximate, like the figure below). It was still rising on 12-26, with no
-rain since the storm.
+**After the 2026-12-24 rain: water up 6" to 7"**, from 42"-43" to about 36", or about
+20.9 ft NAVD88 (approximate, like the figure below). The rise has nearly stopped: about 5" by
+the first morning, 1-1/2" more the next day, then only 1/2" to 3/4". It has not started to fall.
 - **Rain:** 1.27" at Fruit Cove 1.9 N, the nearest gauge, in its 12-25 morning report, then
-  0.00" on 12-26. It fell from about 10 AM to 8 PM on 12-24 (hourly, NAS Jacksonville: 1.07",
-  and none since, through 10:53 AM on 12-26). The owner also saw no rain on site between
-  the last two photos. Between the 12-22 reading and the storm Fruit Cove had only 0.12".
+  0.00" on 12-26 and 0.02" on 12-27. It fell from about 10 AM to 8 PM on 12-24 (hourly, NAS
+  Jacksonville: 1.07", then only 0.01" through 9:53 AM on 12-27). The owner also saw no rain on
+  site between the 12-25 and 12-26 photos. Between the 12-22 reading and the storm Fruit Cove
+  had only 0.12".
 - **12-25 to 12-26: up about 1-1/2" more.** Checked against two marks in the hole wall that
   show in both photos, a stub of wood and a brown segmented piece: both sit 1-1/2" to 1-3/4"
   lower on the tape on 12-26. So this does not depend on where "grade" is read.
+- **12-26 to 12-27: up about 1/2" to 3/4" more, at the limit of what the photos show.** The tape
+  hangs in a different place at the rim, so the marks next to it count most: a grass clump at the
+  rim sits about 1/2" lower on the tape, and a root touching the tape near 26" about 5/8" lower.
+  The stub and the segmented piece, now farther from the tape, also sit lower, by roughly 1/2" to 1".
+  Part of this may be the bow in the 12-26 tape, not water.
 - **Why it can rise without rain:** water still draining down through the sand above, and
-  flowing in from the ground around. The 12-25 reading, about 14 hours after the rain ended,
-  was not the peak. The 12-26 one, about 39 hours after, may not be either.
-- **Ratio:** 5-1/2" to 6-1/2" of rise for 1.27" of rain, about 4.3" to 5.1" per inch. That is
+  flowing in from the ground around. The readings are about 14, 39 and 62 hours after the rain
+  ended. The slowing suggests the peak is near, but only a falling reading shows that it has passed.
+- **Ratio:** 6" to 7" of rise for 1.27" of rain, about 4.7" to 5.5" per inch. That is
   normal for a shallow water table in fine sand: water fills only the open pores, here about
-  20% to 23% of the soil if all the rain got there.
+  18% to 21% of the soil if all the rain got there.
 - **Open hole:** rain and runoff also fall straight into it, through a mouth wider than the
   hole. In sand that should mostly have drained away by the next morning, so it is
   unlikely to explain a rise after that. Keep the hole covered between readings.
-- **Tape:** its end was just touching the water surface in all four photos (owner,
-  2026-12-25 and 2026-12-26), so the reading at the ground is the depth to water. On 12-26 the
-  tape bows near the bottom; a bow makes the reading too long, so the water may be a little
-  higher than 36-1/2", not lower.
+- **Tape:** its end was just touching the water surface in the first four photos (owner,
+  2026-12-25 and 2026-12-26), so the reading at the ground is the depth to water. The 12-27
+  reading assumes the same; the owner has not confirmed it yet. On 12-26 the
+  tape bows near the bottom; a bow makes the reading too long, so the water may have been a little
+  higher than 36-1/2" that day, not lower.
 - **What it suggests for a wet season:** at the same ratio the 4.24" of mid December would be
-  a rise of about 18" to 22". Starting from the 12-26 level, that would put the water about 15"
-  to 18" below grade, so the soil survey's 12" to 21" is believable. A crude scaling,
+  a rise of about 20" to 23". Starting from the 12-27 level, that would put the water about 13"
+  to 16" below grade, so the soil survey's 12" to 21" is believable. A crude scaling,
   not a design value.
 - **What it means for the drainfield:** a field wholly in the ground, with 12" of stone and
   6" of cover, has its bottom 18" down and needs the water at 42" or lower (24" separation).
-  12-21 and 12-22 only just met that; 12-26 misses it by about 5-1/2", after one ordinary
-  storm. The rule uses the wet-season high, which is higher still. This supports the raised
+  12-21 and 12-22 only just met that; 12-27 misses it by about 6", after one ordinary
+  storm, and the water has stayed too high for at least two days. The rule uses the wet-season
+  high, which is higher still. This supports the raised
   field expected above, and changes no estimate or drawing.
 
 - **Location: approximate, not mapped yet (owner).** Near the SW property

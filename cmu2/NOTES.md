@@ -358,8 +358,8 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
 - Septic area, by the owner's stakes D1 to D5 (2026-12-27): install zone 396 SF, expansion area
   211 SF E of D3-D5, to where it narrows to 3'. Open: the building's setback (12' to 13', owner), an extra trench along S2,
   and where the roof water goes then (notes/site-septic.md).
-- Bore hole, SW corner: water 42-43" below grade on 12-21 / 22, about 36-1/2" on 12-26, still
-  rising two days after 1.27" of rain. Not the wet-season high, but already too high for a
+- Bore hole, SW corner: water 42-43" below grade on 12-21 / 22, about 36" on 12-27, the rise
+  nearly stopped three days after 1.27" of rain. Not the wet-season high, but already too high for a
   field wholly in the ground (notes/site-septic.md). Keep taking daily readings.
 
 **Plumbing**
