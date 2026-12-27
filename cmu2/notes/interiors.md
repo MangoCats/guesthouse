@@ -361,20 +361,27 @@ doors, jambs or hardware (A-104; `later=True` in `DOOR_SWINGS`). The later doors
 shower width (owner: keep it). So the block is leveled with about 1/4" of mortar, and the frame end's studs stand about 3/16" behind the
 block, so that the 0.42" board is flush. The plans still draw 1/2". Silicone, not grout, where block meets frame.
 
-**Above the tile:** a thin cement skim coat over board, block and poured beam, then Montagna Rossa, densifier, two coats of matte sealer.
+**Above the tile:** a thin cement skim coat over board, block and poured beam, then masonry primer and two coats of bath paint in Ghiaccio.
 HardieBacker, not Durock: USG limits Durock to tile, thin brick and stucco.
 
-**Against the maker's advice.** Its data sheet: not for "wet locations such as showers". Its FAQ: keep it out of showers, sealed or not.
-The owner chose the color there; it is above the tile only. Expect water marks near the head and the pipe. **Fallback:** the
-same skim coat, sealed with a masonry primer, and acrylic bath paint matched to the Montagna Rossa card.
+**Master bath: bath paint, no limewash** (owner, 2026-12-27). The limewash maker says to keep it out of showers, sealed or not. Colors are
+matched to its cards: Montagna Rossa on the bare block and poured concrete, Ghiaccio on the ceiling and above the tile. A matched
+paint is one even color, without the limewash's cloudy movement. The wall over the barn door and beside the toilet is plywood,
+matte clear, to the ceiling. The half bath has no shower: its ceiling stays limewash.
+**Paint:** Benjamin Moore Aura Bath & Spa (532), matte, or equal: made for humid baths, mildew resistant. For rough masonry its data sheet
+calls for a block filler, which would hide the block. So the sheets ask for a masonry primer (Loxon: pH 6 to 13, block cured 7 days),
+and for the paint maker's OK, because no data sheet covers the two makers' products together. About 51 SF of ceiling, 85 SF of block and
+30 SF above the tile: a gallon or so of each color.
 
-**Ghiaccio** (Light & Airy whites; the color the owner's link opens): the whole ceiling, and the block in the 1'-0" of wall between a cove's top
+**Ghiaccio limewash** (Light & Airy whites; the color the owner's link opens): the ceiling outside the master bath, and the block in the 1'-0" of wall between a cove's top
 and the ceiling: kitchen W, living E, bedroom E. Block without a cove over it is Montagna Rossa to the ceiling. On gypsum: a water-based
 sealing primer, then Lime-Prep. On block: straight on. **All plywood gets the same matte clear finish** (owner, 2026-12-27), above the coves too.
-About 830 SF of ceiling and 35 SF of block: 3 gallons, 4 to be safe, at the maker's 300 SF a gallon.
+About 780 SF of ceiling and 35 SF of block: 3 gallons, 4 to be safe, at the maker's 300 SF a gallon.
 
 Sources: [Montagna Rossa](https://jamesalexanderpaint.com/products/limewash-wall-paint-montagna-rossa),
 [Ghiaccio](https://jamesalexanderpaint.com/products/white-designer-limewash-paint?variant=49860557668628),
 [FAQ](https://jamesalexanderpaint.com/pages/faq-limewash),
+[bath paint data sheet](https://media.benjaminmoore.com/WebServices/prod/assets/stage/datasheets/TDS_0532/20200902%20532%20TDS%20US%20OKF.pdf),
+[masonry primer data sheet](https://www.buildsite.com/pdf/sherwinwilliams/Loxon-Concrete-and-Masonry-Primer-Sealer-Product-Data-2042656.pdf),
 [HardieBacker guide](https://res.cloudinary.com/amerhart/image/upload/Documents/Product/HardieBacker%20Installation%20Guide).
 

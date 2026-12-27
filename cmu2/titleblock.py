@@ -646,7 +646,7 @@ OWNER_PLYWOOD = [
     'Starts after the rough framing, electrical, plumbing and mechanical inspections pass. Done before '
     'the doors, trim, sinks, toilets and device covers go on.',
     'The contractor sets boxes, pipes and door jambs for it, and still does the shower walls, water '
-    'heater panel, coves and soffits, trim, ceiling, limewash (not on wood), and all other paint, the eaves\' too (A-103).',
+    'heater panel, coves and soffits, trim, ceiling, limewash and bath paint (not on wood), and all other paint, the eaves\' too (A-103).',
     'The plywood holds up the tops of the walls that do not carry the roof (S-502, detail 7): put it up '
     'before the final inspection. EOR: which walls need it, and the nailing.']
 
@@ -667,38 +667,43 @@ def door_slab_spec():
 def limewash_spec():
     """The finish on the inside of the block (CMU2-12), on A-101."""
     import design
-    q, hi = design.LIMEWASH, design.LIMEWASH_HIGH
+    q, hi, bp = design.LIMEWASH, design.LIMEWASH_HIGH, design.BATH_PAINT
     return [
         f'{q["name"]}. WALLS: color {q["color"].upper()} ({q["sku"]}), on the inside of all block, '
-        'poured piers and tie beams, and in the shower above the tile. NO skim coat, filler, primer or sealer under it, '
-        'except in the shower. Behind the water heater panel only the samples.',
+        'poured piers and tie beams, but not in the master bath. NO skim coat, filler, primer or sealer under it. '
+        'Behind the water heater panel only the samples.',
         f'CEILING, and the BLOCK ABOVE THE COVES up to it: color {hi["color"].upper()} ({hi["range"]} whites). On gypsum: a '
         'water-based sealing primer, then the maker\'s Lime-Prep primer. On block: straight on. Plywood above a cove '
         'stays clear, like the rest.',
-        'SHOWER, above the tile (A-401): on a thin cement skim coat, then 2 coats of the matte sealer; its ceiling, on '
-        'mold-resistant gypsum, sealed too. The maker advises against limewash in showers: owner\'s choice, above the tile only.',
+        f'MASTER BATH: NO LIMEWASH. 2 coats of acrylic bath paint, {bp["finish"]}, {bp["name"]} ({bp["no"]}) or equal, matched to '
+        f'the maker\'s color cards: {q["color"].upper()} on the bare block and poured concrete; {hi["color"].upper()} on the '
+        'ceiling (mold-resistant gypsum) and in the shower above the tile (A-401). Wall over the barn door and '
+        'beside the toilet: plywood, to the ceiling.',
+        f'Its PRIMER: on block, concrete and skim coat, {bp["primer"]} or equal, NO block '
+        'filler: the block shows. On gypsum, a water-based sealing primer. Paint maker to OK both.',
         'The block stays in view: clean, unchipped units, concave joints, no smears or patches. No form oil on '
         'poured concrete.',
         'By brush: 2 thin coats, a third if needed, 24 hours apart, bare block misted first; its densifier in the last.',
-        'Kitchen W wall and round the bath sink: 2 coats of its matte sealer on top. Wipeable, not splashproof.',
+        'Kitchen W wall: 2 coats of its matte sealer on top. Wipeable, not splashproof.',
         '55 to 90 F, humidity under 80%. Each wall in one go. Before the plywood, raceway and trim. '
         'Cover the floor.']
 
 
 LIMEWASH_SAMPLES = [
-    'Owner\'s OK on each. Colors: a few loose blocks, before the walls go up; a primed piece of gypsum; a skimmed piece of '
-    'backer board, sealed. Coats, brushwork, sealer: 3 x 4 ft '
+    'Owner\'s OK on each. Colors: a few loose blocks, before the walls go up; a primed piece of gypsum. '
+    'Bath paint: both colors on primed block, beside the cards. Coats, brushwork, sealer: 3 x 4 ft '
     'high in the water heater alcove, before the heater is set.']
 
 
 def limewash_links(page):
     """The paint's name opens the maker's color collection; each color's name opens its own page."""
     import design
-    q, hi, e = design.LIMEWASH, design.LIMEWASH_HIGH, design.EIFS_COLOR
+    q, hi, e, bp = design.LIMEWASH, design.LIMEWASH_HIGH, design.EIFS_COLOR, design.BATH_PAINT
     n = {k: link_words(page, [pat], url, underline=True) for k, pat, url in (
         ('name', r'James Alexander Limewash(?: Paint)?', q['collection']),
-        ('wall', re.escape(f'{q["color"].upper()} ({q["sku"]})'), q['url']),
+        ('wall', re.escape(q['color'].upper()) + rf'(?: \({q["sku"]}\))?', q['url']),
         ('high', re.escape(hi['color'].upper()), hi['url']),
+        ('bath', re.escape(bp['name']), bp['url']),
         ('eifs', re.escape(f'"{e["color"]}"'), e['url']))}
     assert any(n.values()), n
     return n
@@ -750,7 +755,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
                            'nominal + 3/8".']),
                        'ANSI C sheet; prints on 11x17 at 64.7%: use the scale bar.',
                        'Text under 8 pt printed on 11x17 is set to 8 pt.']),
-            *([] if extra_notes else [('LIMEWASH SAMPLES', LIMEWASH_SAMPLES)])])      # A-101 only
+            *([] if extra_notes else [('PAINT SAMPLES', LIMEWASH_SAMPLES)])])      # A-101 only
     assert not sh['overflow'], (sheet_no, sh['overflow'])
     page, pen = sh['page'], sh['pen']
     d = sh['draw']
@@ -769,8 +774,8 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
         rest = notes_block(pen, fitz.Rect(d.x1 - 182 * U, d.y0 + 8 * U, d.x1 - g, d.y0 + 262 * U), [
             ('WORK BY THE OWNER', OWNER_PLYWOOD)])
         assert not rest, rest
-        rest = notes_block(pen, fitz.Rect(d.x0 + 190 * U, d.y1 - 134 * U, d.x1 - g, d.y1 - 3 * U), [
-            ('INSIDE FINISH: LIMEWASH', limewash_spec())], cols=3)
+        rest = notes_block(pen, fitz.Rect(d.x0 + 190 * U, d.y1 - 154 * U, d.x1 - g, d.y1 - 3 * U), [
+            ('INSIDE FINISH: PAINT', limewash_spec())], cols=3)
         assert not rest, rest
         limewash_links(page)
         rest = notes_block(pen, fitz.Rect(d.x0 + g, d.y0 + 8 * U, d.x1 - 190 * U, d.y0 + 72 * U), [

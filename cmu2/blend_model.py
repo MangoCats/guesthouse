@@ -635,7 +635,7 @@ def high_walls(sc):
 
 
 def shower_walls(sc):
-    """The shower's tile and the limewash above it (CMU2-23): the W wall from the angled corner, the N wall, and
+    """The shower's tile and the bath paint above it, Ghiaccio (CMU2-23): the W wall from the angled corner, the N wall, and
     the bath / bedroom wall to the shower's edge."""
     m, f, tl = sc.m, gs.shower_facts(sc.m), gs.shower_tile(sc.m)
     x, yN = f['ring'][0][0], f['yF']
@@ -647,7 +647,7 @@ def shower_walls(sc):
         n = ((q[1] - p[1]) / L, -(q[0] - p[0]) / L)      # into the room: right of p -> q
         slab = lambda w: [p, q, add(q, n, w), add(p, n, w)]
         sc.add(f'Shower tile {i}', E_, 'white', prism(slab(t), tl['low'], top), courses=tl['courses'])
-        sc.add(f'Shower limewash {i}', E_, 'limewash', prism(slab(2 * PAINT_T), top, m.tie_top))
+        sc.add(f'Shower paint {i}', E_, 'limewash_high', prism(slab(2 * PAINT_T), top, m.tie_top))
 
 
 def roof(sc):

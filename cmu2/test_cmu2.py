@@ -4068,8 +4068,8 @@ def test_cmu2_12_limewash_on_bare_block():
     assert sc.named('Interior limewash B') and not [o for o in sc.objects if 'skim' in o['name'].lower()]
     a101, a301 = _set_text('A-101'), _set_text('A-301')
     for w in ('James Alexander Limewash Paint', 'MONTAGNA ROSSA (LWG031)', 'NO skim coat, filler, primer or sealer',
-              'except in the shower', 'densifier in the last', 'not splashproof',
-              'LIMEWASH SAMPLES', "Owner's OK on each", 'a few loose blocks, before the walls go up',
+              'but not in the master bath', 'densifier in the last', 'not splashproof',
+              'PAINT SAMPLES', "Owner's OK on each", 'a few loose blocks, before the walls go up',
               '3 x 4 ft high in the water heater alcove, before the heater is set'):
         assert w in a101, w
     for w in ('no skim coat (A-101)', 'liquid AIR and water barrier', 'ONLY air seal'):
@@ -4690,7 +4690,8 @@ def test_cmu2_21_downspout_run():
 
 def test_cmu2_23_shower_tile_and_high_walls():
     """CMU2-23 (owner, Dec 27): 12 x 24 tile in whole courses to the last one under the overhead pipe, backer board on
-    the frame only, Montagna Rossa over it; Ghiaccio on the ceiling and on the block above the coves, plywood matte clear; the names link to the maker."""
+    the frame only; bath paint, not limewash, in the master bath: Ghiaccio over the tile and on the ceiling, Montagna
+    Rossa on the block; the barn door wall is plywood; limewash: Ghiaccio on the ceiling and on the block above the coves, plywood matte clear; the names link to the maker."""
     import blend_model as bm
     import fitz
     import gen_sheets as gs
@@ -4700,12 +4701,16 @@ def test_cmu2_23_shower_tile_and_high_walls():
     assert t['courses'] == 7 and 72 < t['top'][0] < t['top'][1] < under
     assert under - t['top'][1] < d.SHOWER_TILE['h'][1]                     # one more course would reach the pipe
     a101, a401, a501 = (_set_text(n) for n in ('A-101', 'A-401', 'A-501'))
-    for w in ('GHIACCIO (Light & Airy whites)', 'BLOCK ABOVE THE COVES', 'Plywood above a cove stays clear', 'All plywood gets the same matte clear finish', 'in the shower above the tile', 'mold-resistant gypsum',
-              'maker advises against limewash in showers'):
+    for w in ('GHIACCIO (Light & Airy whites)', 'BLOCK ABOVE THE COVES', 'Plywood above a cove stays clear', 'All plywood gets the same matte clear finish', 'MASTER BATH: NO LIMEWASH', 'Aura Bath & Spa (532)',
+              'MONTAGNA ROSSA on the bare block', 'GHIACCIO on the ceiling (mold-resistant gypsum) and in the shower above the tile',
+              'NO block filler', 'over the barn door and beside the toilet: plywood', 'both colors on primed block'):
         assert w in a101, w
+    assert 'round the bath sink' not in a101 and 'limewash' not in a401.lower()
     for w in ('12 x 24 rectified', 'stacked', '7 courses', '6\'-10" to 6\'-11" AFF', 'HardieBacker 500', 'BLOCK: no board',
-              'SOFT JOINT', 'studs about 3/16" behind the block', 'SHOWER W WALL'):
+              'SOFT JOINT', 'studs about 3/16" behind the block', 'SHOWER W WALL',
+              'bath paint, color GHIACCIO (A-101)', 'plywood to the ceiling'):
         assert w in a401, w
+    assert d.LIMEWASH_HIGH['url'] in {q.get('uri') for q in _built()[[n for n, _ in gs.SHEETS].index('A-401')].get_links()}
     assert 'up to the top of the tile' in a501 and 'membrane to 72"' not in a501
     doc, nos = _built(), [n for n, _ in gs.SHEETS]
     uris = lambda n: {q.get('uri') for q in doc[nos.index(n)].get_links()}
@@ -4713,14 +4718,15 @@ def test_cmu2_23_shower_tile_and_high_walls():
     assert {d.LIMEWASH['collection'], d.EIFS_COLOR['url']} <= uris('A-301') and d.EIFS_COLOR['url'] in uris('A-103')
     assert 'variant=49860557668628' in d.LIMEWASH_HIGH['url']
     for q in doc[nos.index('A-101')].get_links():                          # each link lies on its own words
-        for u, w in ((d.LIMEWASH['url'], 'MONTAGNA'), (d.LIMEWASH_HIGH['url'], 'GHIACCIO')):
+        for u, w in ((d.LIMEWASH['url'], 'MONTAGNA|ROSSA'), (d.LIMEWASH_HIGH['url'], 'GHIACCIO')):
             if q.get('uri') == u:
-                assert w in doc[nos.index('A-101')].get_text('text', clip=fitz.Rect(q['from']))
+                assert re.search(w, doc[nos.index('A-101')].get_text('text', clip=fitz.Rect(q['from'])))
     sc = bm.build(m)
     high = sc.named('High wall limewash')
     assert {o['name'][19:] for o in high} == {'KITCHEN W', 'LIVING E', 'BEDROOM E'}
     assert all(o['mat'] == 'limewash_high' for o in high + sc.named('Roof gypsum ceiling'))
-    assert len(sc.named('Shower tile')) == len(sc.named('Shower limewash')) == 3
+    assert len(sc.named('Shower tile')) == len(sc.named('Shower paint')) == 3
+    assert all(o['mat'] == 'limewash_high' for o in sc.named('Shower paint'))
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     assert '| CMU2-23 |' in led and ', CMU2-23)' in log
 

@@ -15,7 +15,7 @@ import design as d
 import gen_cmu2
 import gen_furnish as gf
 from cmu2_model import Model, add, fmt_fi, fmt_in
-from titleblock import (BLACK, DRAWN_BY, MIN_PT, PLAN_K, PLAN_RATIO, PLAN_SCALE, U, add_links, body_svg,
+from titleblock import (BLACK, DRAWN_BY, MIN_PT, PLAN_K, PLAN_RATIO, PLAN_SCALE, U, add_links, body_svg, limewash_links,
                         new_sheet, notes_block, place_svg, scale_bar, scale_label, scale_name, source, svg_links,
                         table_block)
 
@@ -1990,6 +1990,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
         ('fix', d1 + BOOST_MB_T - d.MB_DOOR[1] - BOOST_BOX[0] / 2, d1 + BOOST_MB_T - d.MB_DOOR[1] + BOOST_BOX[0] / 2,
          46.1, 49.9, ''), ('text', d1 + 13.5, 52.0, '$j $k, BOOST'),
         ('text', so + 18, 23, 'shutoff drain, 28" (P-103)'), edge(0, sh_end),
+        ('text', d1 - 4, 87, 'plywood, to the ceiling'),
     ]
     elev_wall(det, 0, L2, H, '1  MB: BATH / CLOSET WALL, looking E',
               items, 'N (shower) at left; S2 at right')
@@ -2066,10 +2067,12 @@ def write_grab_bars(m: Model, doc, sheet_of):
             f'with the mortar: studs about {fin(round((q["board"] - q["level"]) * 16) / 16)} behind the block.',
             'MEMBRANE on both, up to the top of the tile. SOFT JOINT: silicone in the grout color, no grout, where block meets '
             'frame and in every inside corner, on up through the finish.',
-            'ABOVE THE TILE: thin cement skim coat over board, block and beam (board joints taped in mortar), then limewash (A-101).'])], cols=2)
+            'ABOVE THE TILE: thin cement skim coat over board, block and beam (board joints taped in mortar), then '
+            f'bath paint, color {d.LIMEWASH_HIGH["color"].upper()} (A-101). From the barn door jamb on: plywood to the ceiling.'])], cols=2)
     assert not rest, rest
     overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.485, dr.y0 + dr.height * 0.362,
                                     dr.x1 - 10 * U, dr.y0 + dr.height * 0.50), cols=2)
+    limewash_links(page)
     return sh
 
 
