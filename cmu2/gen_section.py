@@ -175,7 +175,7 @@ def _keys(m):
         f'Cast-in-place tie beam, {fmt_in(d.TIE_MIN)} minimum; bars S-301, S-302 (EOR)',
         f'8" block ({fmt_in(m.t)} actual); grouted cells: S-301, S-302 (EOR)',
         f'EIFS: {fmt_in(d.INSUL_T)} EPS foam, {fmt_in(d.EIFS_T)} for glue and coats',
-        'Limewash straight on the bare block, no skim coat (A-101)',
+        'Limewash straight on the bare block, no skim coat (A-602)',
         f'Starter track with weeps; EIFS stops {FOAM_STOP:g}" above grade',
         'Cement finish on the bare slab edge: keep it visible for termite inspection',
         f'{gs.SLAB_T:g}" slab, polished, one pour with the edge',
@@ -300,15 +300,14 @@ def write_wall_section(m: Model, doc, sheet_of):
     assert not rest, rest
     rest = notes_block(pen, fitz.Rect(dr.x1 - g - 158, dr.y0 + 345, dr.x1 - g, dr.y1 - 190), [_eifs_spec()])
     assert not rest, rest
-    _door_slab(sh, m, fitz.Rect(r.x0 + 84 * det.k * det.Q, dr.y1 - 173, dr.x1 - g, dr.y1 - 2 * U))
     return sh
 
 
-def _door_slab(sh, m, rect):
-    """Section along the fall of the notch's slab, back wall to outer edge
+def _door_slab(sh, m, rect, ratio=RATIO):
+    """S-101: section along the fall of the notch's slab, back wall to outer edge
     (the entry alcove's is the same, shorter and falling N)."""
     alc, q = gen_cmu2.door_slabs(m)
-    det = gs.Det(RATIO)
+    det = gs.Det(ratio)
     env, g = d.INSUL_T + d.EIFS_T, -d.FF_GRADE
     L, j, t = abs(q['y1'] - q['y0']), d.DOOR_SLAB_JOINT, d.DOOR_SLAB_T
     w, dp = d.DOOR_SLAB_EDGE
@@ -346,12 +345,12 @@ def _door_slab(sh, m, rect):
     det.dim((L - w, z(L) - dp + 0.4), (L, z(L) - dp + 0.4), (0, -0.01), '', at='mid')
     det.text((L - w / 2, z(L) - dp + 5.4), f'{w:g}"', 8, weight='bold', fill=grn, anchor='middle')
     det.text((L / 2, z(L / 2) - t - 4), f'{t:g}" slab, compacted sand', 8, anchor='middle')
-    det.leader((xj, z(xj) - 0.2), (xj + 4, -2.6), 'sawn joint', anchor='start')
+    det.leader((xj, z(xj) - 0.2), (xj + 3, -2.6), 'joint', anchor='start')
     e = L - d.DOOR_SLAB_PAST                                # under the roof edge
     det.line([(e, hi), (e, z(e))], sw=0.6, extra='stroke-dasharray="4 3"')
     det.text((e - 1.5, 2), 'roof edge above', 8, anchor='end')
     det.dim((e, 0), (L, 0), (0, 3), fmt_fi(d.DOOR_SLAB_PAST))
     gs.place_det(sh, det, rect,
-                 'SLAB AT THE NOTCH, LOOKING EAST (ENTRY ALCOVE SIMILAR, FALLS N)',
-                 f'. Falls 1/4" per ft: 2% minimum (R401.3, 2023). Alcove edge {fmt_in(-alc["z"](alc["y1"]))} below FF.',
+                 'SLAB AT THE NOTCH, LOOKING EAST',
+                 f'. The entry\'s is the same, but falls N: edge {fmt_in(-alc["z"](alc["y1"]))} below FF.',
                  align='top', halign='left')

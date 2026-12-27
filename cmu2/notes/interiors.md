@@ -271,7 +271,7 @@ Sources:
 **Owner's work:** supply and put up the 1/2" plywood on the inside stud walls; supply and apply the finish on
 all wood (plywood, coves, doors, trim). **Contractor's work:** everything else, including the shower walls (backer
 board, not plywood), the water heater panel, the coves and soffits, the trim, the gypsum ceiling and the paint on it
-and the limewash on the block (CMU2-12; it was paint on a skim coat). The split of the trim and coves is my reading of the request; change it on A-101 if you want more.
+and the limewash on the block (CMU2-12; it was paint on a skim coat). The split of the trim and coves is my reading of the request; change it on G-002 if you want more.
 
 **Order of work**
 1. Rough framing, electrical, plumbing and mechanical inspections pass. Nothing is covered before that.
@@ -298,10 +298,10 @@ and the limewash on the block (CMU2-12; it was paint on a skim coat). The split 
 
 ## 2026-12-26: limewash on the bare block, no skim coat (CMU2-12)
 *From: owner, 2026-12-26*
-**Applied** (`INT_SKIM` 0, `LIMEWASH`; spec on A-101, key 7 on A-301). James Alexander Limewash Paint, color **Montagna
+**Applied** (`INT_SKIM` 0, `LIMEWASH`; spec on A-602, key 7 on A-301). James Alexander Limewash Paint, color **Montagna
 Rossa**, gallon LWG031. The owner's link opened the color *Fusa* (LWG019); the color named in the request was used.
 
-**Why each rule is on A-101** (from the maker's data sheet unless marked)
+**Why each rule is on A-602** (from the maker's data sheet unless marked)
 - **No primer or sealer under it:** unsealed masonry takes limewash directly. Block filler, form oil and
   water-repellent block would stop it soaking in.
 - **Thin coats, 24 hours apart, wall misted, 55 to 90 F, under 80% humidity.** In a Florida summer that means running
@@ -342,7 +342,7 @@ Sources: [product page](https://jamesalexanderpaint.com/products/limewash-paint?
 doors, jambs or hardware (A-104; `later=True` in `DOOR_SWINGS`). The later doors are on X-8.
 - **Size:** 62-1/2" wide, as before, and now 82-1/2" high from the finished floor (`CLOSET_RO_H`). The sheet used to leave the height
   to the units chosen. Both are usual sizes for such a pair: check them against a real unit before framing.
-- **Raw edges:** you cover them with 1/2" plywood strips, with the rest of your plywood (A-101). Screws, no glue.
+- **Raw edges:** you cover them with 1/2" plywood strips, with the rest of your plywood (G-002). Screws, no glue.
 - **Casings:** still the contractor's, on both sides.
 
 **To add doors later:** take off the casings and the strips, set a prehung pair in each opening, put the casings back.

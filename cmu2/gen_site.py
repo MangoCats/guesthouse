@@ -502,8 +502,7 @@ def write_site_plan(m, doc, sheet_of):
                        'confirms the setbacks before the slab pour.']),
         ('GRADES', [f'Finished floor {d.FF_GRADE:g}" above finished grade at the walls. '
                     f'Concrete slabs fill the entry alcove and the notch, {-d.DOOR_SLAB_TOP:g}" below '
-                    'finished floor at the wall, sloping away 1/4" per foot (2% minimum, FBC-R R401.3, 2023) to 1\' past '
-                    'the roof edge (A-301). Grade slopes away from the '
+                    'finished floor at the wall and falling to 1\' past the roof edge (S-101). Grade slopes away from the '
                     'building 6" in the first 10\' (FBC-R R401.3) or to swales.']),
         ('FIRE ACCESS', ['Fire department access to the ADU is the same as to the '
                          'primary residence: the existing limerock drive from '

@@ -294,7 +294,7 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
   the ROOF METAL note goes behind the fascia.
 - **Soffit:** 5/16" fiber cement, factory primed, under the overhangs, the entry recess and the notch. Cut edges primed, joints and
   the line at the EIFS sealed, stainless or hot-dip galvanized fasteners, 2 coats of exterior acrylic.
-- **Who:** the contractor, all of it, before the final inspection. A-101 gave the owner the finish on "all wood"; it now says inside wood.
+- **Who:** the contractor, all of it, before the final inspection. A-101 (now G-002) gave the owner the finish on "all wood"; it now says inside wood.
 - **Color (owner, 2026-12-26):** painted to match the EIFS, "Marinia" (`EIFS_COLOR`). A bare board, if rated for it, was allowed
   for a short time; the owner took that out of A-103 the same day. What was found about it:
   - Primed board cannot stay bare: [HardieSoffit, primed](https://lowes.com/pd/James-Hardie-8-in-x-96-in-Primed-HZ10-Primed-Fiber-Cement-Vented-Soffit/5014508453)

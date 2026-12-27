@@ -139,7 +139,7 @@ block (CMU2-20). The buried pipe to the bamboo grove is put off: X-5, its strip 
 ### Inside plywood and wood finish: by the owner (CMU2-8)
 **2026-12-25, owner:** the owner supplies and puts up the 1/2" plywood on the inside stud walls and does the
 finish on all inside wood. The contractor keeps the shower walls, the water heater panel, the coves and soffits, the
-trim and the paint on everything that is not wood. A-101 says so; the order of work and the
+trim and the paint on everything that is not wood. G-002 says so; the order of work and the
 certificate of occupancy: notes/interiors.md.
 
 ### Limewash on the bare block (CMU2-12)

@@ -1417,9 +1417,9 @@ def test_ansi_c_set(tmp_path):
     norm = lambda s: s.replace('\xa0', ' ').replace('\xad', '-')
     nos = tuple(no for no, _ in gs.SHEETS)
     N = len(nos)
-    assert nos[:10] == ('G-001', 'C-101', 'S-001', 'S-101', 'S-102', 'S-201', 'S-301', 'S-302',
+    assert nos[:11] == ('G-001', 'G-002', 'C-101', 'S-001', 'S-101', 'S-102', 'S-201', 'S-301', 'S-302',
                         'S-501', 'S-502')
-    assert nos[10:21] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-201', 'A-202', 'A-301', 'A-302',
+    assert nos[11:22] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-201', 'A-202', 'A-301', 'A-302',
                           'A-401', 'A-402', 'A-501')
     assert len(doc) == N + len(gs.SUPPLEMENTS)       # + the reference sheets
     assert tb.min_font_pt(doc) >= 8 - 1e-3
@@ -1462,7 +1462,7 @@ def test_ansi_c_set(tmp_path):
     assert all(s[0] in tape for s in design.CORNER_STAKES)
     assert 'SOUTHWEST ELEVATION AT NOTCH' in ' '.join(a202.split()) and 'BD eave' in a202 and 'S2 16' in a202
     assert 'W3-MB' in a202 and 'W2-BR' in a202
-    plans = ('S-101', 'S-102', 'S-201', 'A-101', 'A-102', 'A-103', 'M-101', 'M-102', 'E-101', 'E-102')
+    plans = ('S-101', 'S-102', 'S-201', 'A-101', 'A-103', 'M-101', 'M-102', 'E-101', 'E-102')
     for no in plans + ('A-201', 'A-202'):     # standard scales
         assert quarter in T(no), no
     for no in plans + ('A-201', 'A-202', 'X-1', 'X-2'):
@@ -1617,9 +1617,13 @@ def test_a102_course2_footing():
     tb.write_course2_sheet(m, doc, '2 OF 7')
     tb.write_foundation_sheet(m, doc, '3 OF 7')
     txt = doc[0].get_text().replace('\xa0', ' ').replace('\xad', '-')
-    assert 'A-102' in txt and 'c2:' in txt and 'FOOTING' not in txt
+    assert 'A-102' in txt and 'FOOTING' not in txt and all(w in txt for w in ('COURSE 1', 'COURSE 2', 'C2 HALF', 'L4', 'L7 beam'))
+    for c in (1, 2):                                # the table is the drawn courses, counted
+        full = sum(m.run_stats(ln.id, c)[0]['full'] for ln in m.lines if ln.mat != 'CIP')
+        assert txt.split('\nALL\n')[1].split()[2 * (c - 1)] == str(full)
     txt = doc[1].get_text().replace('\xa0', ' ').replace('\xad', '-')
     assert 'S-101' in txt and '16" wide x 22" deep' in txt and 'BEARING' in txt
+    assert 'c2:' not in txt and 'x 8")' not in txt               # no block counts on the foundation plan
 
 
 def test_partition_wedge_filled():
@@ -1932,7 +1936,7 @@ def test_dec19b_doors_alarms_lights_plumbing(tmp_path):
             assert c - zf(s) == pytest.approx(gs.STRIP_BELOW.get(name, gs.STRIP_DROP))
     assert all(spec[0] == 'part' for spec, t in gs.WALL_LIGHTS if t != 'La')      # La: over the sink (CMU2-15)
     nos = [n for n, _t in gs.SHEETS]
-    assert nos.index('P-101') == nos.index('A-601') + 1
+    assert nos.index('P-101') == nos.index('A-602') + 1
     L = gs.plumb_lines(m)
     assert L['H'][-1] == L['pts']['lav_mb']             # the loop ends at the MB lav
 
@@ -2030,7 +2034,7 @@ def test_dec20_site_routing_strips():
     assert gs.STRIP_SWITCH['KITCHEN S'] == 'a' and gs.STRIP_SWITCH['LIVING LV'] == 'b'
     assert all(t != 'Lc' for _s, t in gs.WALL_LIGHTS)
     nos = [n for n, _ in gs.SHEETS]
-    assert 'A-200' not in nos and 'A-502' not in nos and nos[1] == 'C-101'
+    assert 'A-200' not in nos and 'A-502' not in nos and nos[2] == 'C-101'
     assert [n for n, _ in gs.SUPPLEMENTS] == [f'X-{i}' for i in range(1, 9)]
 
 
@@ -3408,14 +3412,15 @@ def test_cmu2_16_bare_galvalume_roof():
 def test_eaves_finished_and_weather_protected():
     """Owner, Dec 26: the eaves are specified finished: metal fascia over the 2x10, painted fiber cement soffit, all by the
     contractor (A-103).  S-201, A-301, S-502 and A-101 point there; the owner's wood finish is indoors only."""
-    a103, a101, s201, a301, s502 = (_set_text(k) for k in ('A-103', 'A-101', 'S-201', 'A-301', 'S-502'))
+    a103, g002, s201, a301, s502, a602 = (_set_text(k) for k in ('A-103', 'G-002', 'S-201', 'A-301', 'S-502', 'A-602'))
     for s in ('EAVES', 'Edge and soffits: all by the contractor, finished before the final inspection', 'No bare wood left in view',
               "fascia of the roof's metal over the whole face of the 2x10", 'lapped under the drip edge', 'bottom turned under',
-              'SOFFITS', 'Overhangs, entry and notch: 5/16" fiber cement, factory primed', 'Florida approved', 'Prime cut edges',
-              'the line at the EIFS', '2 coats of exterior acrylic, to match the EIFS color, "Marinia" (A-301)'):
+              'SOFFITS', 'Overhangs, entry and notch: 5/16" fiber cement, factory primed', 'Florida approved', 'PAINT: to match the EIFS, A-602'):
         assert s in a103, s
+    for s in ('prime cut edges', 'the line at the EIFS', '2 coats of exterior acrylic, to match the EIFS color, "Marinia" (A-301)'):
+        assert s in a602, s
     assert 'OR NO PAINT' not in a103                       # owner, Dec 26: painted, no other choice
-    assert "all other paint, the eaves' too (A-103)" in a101 and 'finish on all inside wood' in a101
+    assert 'all other paint, inside and out (A-602)' in g002 and 'finish on all inside wood' in g002
     assert 'Soffits: closed, painted (A-103)' in s201 and 'metal fascia over it (A-103)' in s201
     assert '13: Eave: metal fascia over the 2x10, painted soffit: A-103' in a301 and 'METAL FASCIA' in a301
     assert 'metal fascia (A-103)' in s502 and 'painted' in s502
@@ -3442,11 +3447,11 @@ def test_cmu2_17_closet_openings_without_doors():
         assert len(list(gf.part_door_swing(ds, 0, 90))) == 2     # both leaves, X-8
     assert 'closet: two framed openings, no doors now' in gf.doors_list(m)
     a104 = _set_text('A-104')
-    for s in ('CLOSET, D7 AND D8', 'Open: no doors or jambs', '62-1/2" x 82-1/2" high', 'screwed, not glued',
+    for s in ('CLOSET, D7 AND D8', 'Open: no doors or jambs', '62-1/2" x 82-1/2" high', "owner's plywood strips (G-002)",
               'D3-D6: RO 82.5" high'):
         assert s in a104, s
     assert 'take off the casings and the strips, set a prehung' in _set_text('X-8')
-    assert 'raw edges of the two closet openings' in _set_text('A-101') and 'reached through opening D8' in _set_text('M-101')
+    assert 'raw edges of the two closet openings' in _set_text('G-002') and 'screwed, not glued' in _set_text('G-002') and 'reached through opening D8' in _set_text('M-101')
     led, log, inn = (open(os.path.join(HERE, *f.split('/')), encoding='utf-8').read() for f in (
         'COST-DOWN.md', 'CHANGELOG.md', 'notes/interiors.md'))
     row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-17 '))
@@ -3729,7 +3734,7 @@ def test_dec24_monolithic_slab_only():
         assert not re.search(r'strip footing|perimeter footing|\bstem\b|24" footing', t, re.I), t[:80]
         assert 'ALTERNATE FOR EOR' not in t and 'ALTERNATE: ' not in t
         assert not re.search(r'6" min\S* above', t), t[:80]
-    assert '8" above' in pages[0] and '8" above' in pages[1]
+    assert '8" above' in pages[0] and '8" above' in pages[2]
 
 
 def test_dec24_a301_wall_section():
@@ -3793,10 +3798,11 @@ def test_cmu2_19_door_slabs():
         assert n in names, n
     a101, a301, c101, s101, g001 = (_set_text(k) for k in ('A-101', 'A-301', 'C-101', 'S-101', 'G-001'))
     for x in ('ENTRY AND NOTCH SLABS', '1/4" per ft (2% minimum, FBC-R R401.3, 2023)', 'open outer edges thickened to 12"', '12" on past the wall corners', '(2) #5 bars', 'not tied to the house slab', 'SLAB 5" TO 7 3/8" BELOW FF'):
-        assert x in a101, x
-    assert 'SLAB AT THE NOTCH' in a301 and '(2) #5' in a301 and 'treat the soil under them' in s101 
-    for x in (a101, a301, c101, g001, _set_text('X-3')):
-        assert 'R401.3' in x and '2% minimum' in x and '3/16" per f' not in x
+        assert x in s101, x
+    assert 'SLAB AT THE NOTCH' in s101 and 'SLAB AT THE NOTCH' not in a301 and 'treat the soil under them' in s101
+    for x in (a101, a301, c101, g001):                  # the slope and its code section: once, S-101
+        assert '2% minimum' not in x
+    assert '3/16" per f' not in s101 + c101
     for x in (a101, a301, c101, s101, g001, _set_text('X-3')):
         assert 'paver' not in x.lower()
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
@@ -3967,17 +3973,17 @@ def test_r20_roof_and_its_energy_route():
 
 
 def test_cmu2_8_owner_plywood():
-    """CMU2-8: the inside plywood and the finish on wood are the owner's work.  A-101 says what, when
+    """CMU2-8: the inside plywood and the finish on wood are the owner's work.  G-002 says what, when
     and what stays the contractor's; the ledger, the change log and the cover point to it."""
-    a101 = _set_text('A-101')
-    for s in ('WORK BY THE OWNER', '1/2" plywood on the inside stud walls', 'inspections pass',
+    g002 = _set_text('G-002')
+    for s in ('WORK BY THE OWNER', 'THE OWNER BUYS', 'Water heater', 'ERV (fresh air unit)', 'PUT OFF: NOT IN THE CONTRACT', '1/2" plywood on the inside stud walls', 'inspections pass',
               'still does the shower walls', 'before the final inspection'):
-        assert ' '.join(s.split()) in a101, s
-    assert 'BY THE OWNER' in _set_text('G-001') and 'by the owner, A-101' in _set_text('A-401')
-    assert 'by the owner (A-101)' in _set_text('A-104') and 'WORK BY THE OWNER' not in _set_text('X-4')
+        assert ' '.join(s.split()) in g002, s
+    assert 'BY THE OWNER' in _set_text('G-001') and 'by the owner, G-002' in _set_text('A-401')
+    assert 'by the owner (G-002)' in _set_text('A-104') and 'WORK BY THE OWNER' not in _set_text('X-4')
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-8 '))
-    assert '| Owner builds |' in row and 'A-101' in row and ', CMU2-8)' in log
+    assert '| Owner builds |' in row and 'G-002' in row and ', CMU2-8)' in log
 
 
 def test_cmu2_9_surface_boxes():
@@ -4084,7 +4090,7 @@ def test_cmu2_11_wiremold():
 
 def test_cmu2_12_limewash_on_bare_block():
     """CMU2-12: limewash on the bare block, no skim coat: the finish face is the block, the bearing wall
-    runs up to it, the color and the rules are on A-101, and the EIFS barrier outside is the air seal."""
+    runs up to it, the color and the rules are on A-602, and the EIFS barrier outside is the air seal."""
     import blend_model as bm
     import gen_cmu2
     d, m = design, Model(design)
@@ -4097,13 +4103,13 @@ def test_cmu2_12_limewash_on_bare_block():
         assert gap < 0.06, (pid, gap)
     sc = bm.build()
     assert sc.named('Interior limewash B') and not [o for o in sc.objects if 'skim' in o['name'].lower()]
-    a101, a301 = _set_text('A-101'), _set_text('A-301')
+    a602, a301 = _set_text('A-602'), _set_text('A-301')
     for w in ('James Alexander Limewash Paint', 'MONTAGNA ROSSA (LWG031)', 'NO skim coat, filler, primer or sealer',
               'but not in the master bath', 'densifier in the last', 'not splashproof',
               'PAINT SAMPLES', "Owner's OK on each", 'a few loose blocks, before the walls go up',
               '3 x 4 ft high in the water heater alcove, before the heater is set'):
-        assert w in a101, w
-    for w in ('no skim coat (A-101)', 'liquid AIR and water barrier', 'ONLY air seal'):
+        assert w in a602, w
+    for w in ('no skim coat (A-602)', 'liquid AIR and water barrier', 'ONLY air seal'):
         assert w in a301, w
     import fitz
     doc = _built()
@@ -4111,7 +4117,7 @@ def test_cmu2_12_limewash_on_bare_block():
     assert not re.search(r'skim coat on|skim on concrete|interior skim', txt)
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-12 '))
-    assert '| Swap |' in row and 'A-101' in row and 'Montagna Rossa' in row and ', CMU2-12)' in log
+    assert '| Swap |' in row and 'A-602' in row and 'Montagna Rossa' in row and ', CMU2-12)' in log
 
 
 def test_cmu2_13_w1_double_slider_on_granite():
@@ -4732,27 +4738,28 @@ def test_cmu2_23_shower_tile_and_high_walls():
     under = d.SHOWER_PIPE['z'] - d.SHOWER_PIPE['od'] / 2
     assert t['courses'] == 7 and 72 < t['top'][0] < t['top'][1] < under
     assert under - t['top'][1] < d.SHOWER_TILE['h'][1]                     # one more course would reach the pipe
-    a101, a401, a501 = (_set_text(n) for n in ('A-101', 'A-401', 'A-501'))
-    for w in ('GHIACCIO (Light & Airy whites)', 'BLOCK ABOVE THE COVES', 'Plywood above a cove stays clear', 'All plywood gets the same matte clear finish', 'MASTER BATH: NO LIMEWASH', 'Aura Bath & Spa (532)',
+    a602, a401, a501 = (_set_text(n) for n in ('A-602', 'A-401', 'A-501'))
+    for w in ('GHIACCIO (Light & Airy whites)', 'BLOCK ABOVE THE COVES', 'Plywood above a cove stays clear', 'MASTER BATH: NO LIMEWASH', 'Aura Bath & Spa (532)',
               'MONTAGNA ROSSA on the bare block', 'GHIACCIO on the ceiling (mold-resistant gypsum) and in the shower above the tile',
               'NO block filler', 'over the barn door and beside the toilet: plywood', 'both colors on primed block'):
-        assert w in a101, w
-    assert 'round the bath sink' not in a101 and 'limewash' not in a401.lower()
+        assert w in a602, w
+    assert 'All plywood gets the same matte clear finish' in _set_text('G-002')
+    assert 'round the bath sink' not in a602 and 'limewash' not in a401.lower()
     for w in ('12 x 24 rectified', 'stacked', '7 courses', '6\'-10" to 6\'-11" AFF', 'HardieBacker 500', 'BLOCK: no board',
               'SOFT JOINT', 'studs about 3/16" behind the block', 'SHOWER W WALL',
-              'bath paint, color GHIACCIO (A-101)', 'plywood to the ceiling'):
+              'bath paint, color GHIACCIO (A-602)', 'plywood to the ceiling'):
         assert w in a401, w
     assert d.LIMEWASH_HIGH['url'] in {q.get('uri') for q in _built()[[n for n, _ in gs.SHEETS].index('A-401')].get_links()}
     assert 'up to the top of the tile' in a501 and 'membrane to 72"' not in a501
     doc, nos = _built(), [n for n, _ in gs.SHEETS]
     uris = lambda n: {q.get('uri') for q in doc[nos.index(n)].get_links()}
-    assert {d.LIMEWASH['collection'], d.LIMEWASH['url'], d.LIMEWASH_HIGH['url']} <= uris('A-101')
-    assert {d.LIMEWASH['collection'], d.EIFS_COLOR['url']} <= uris('A-301') and d.EIFS_COLOR['url'] in uris('A-103')
+    assert {d.LIMEWASH['collection'], d.LIMEWASH['url'], d.LIMEWASH_HIGH['url']} <= uris('A-602')
+    assert {d.LIMEWASH['collection'], d.EIFS_COLOR['url']} <= uris('A-301') and d.EIFS_COLOR['url'] in uris('A-602')
     assert 'variant=49860557668628' in d.LIMEWASH_HIGH['url']
-    for q in doc[nos.index('A-101')].get_links():                          # each link lies on its own words
+    for q in doc[nos.index('A-602')].get_links():                          # each link lies on its own words
         for u, w in ((d.LIMEWASH['url'], 'MONTAGNA|ROSSA'), (d.LIMEWASH_HIGH['url'], 'GHIACCIO')):
             if q.get('uri') == u:
-                assert re.search(w, doc[nos.index('A-101')].get_text('text', clip=fitz.Rect(q['from'])))
+                assert re.search(w, doc[nos.index('A-602')].get_text('text', clip=fitz.Rect(q['from'])))
     sc = bm.build(m)
     high = sc.named('High wall limewash')
     assert {o['name'][19:] for o in high} == {'KITCHEN W', 'LIVING E', 'BEDROOM E'}
@@ -4866,7 +4873,10 @@ def test_entry_door_approval_and_door_paint():
     r0, r1 = m.ro_s['D1']
     assert r1 - r0 == pytest.approx(e['frame'] + 2 * e['shim'])
     t = _set_text('A-601')
-    for w in (e['approval'], '+60 / -65 psf', 'NOT LIMEWASH', 'BLU NOTTE', 'Emerald Urethane', 'washable', p['primer']):
+    for w in (e['approval'], '+60 / -65 psf', 'Paint of D1 and D2-OE: A-602'):
+        assert w in t, w
+    t = _set_text('A-602')
+    for w in ('NOT LIMEWASH', 'BLU NOTTE', 'Emerald Urethane', 'washable', p['primer']):
         assert w in t, w
 
 

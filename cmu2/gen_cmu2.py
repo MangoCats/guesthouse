@@ -671,7 +671,9 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
                    run_labels: bool = True, arc_labels: bool = True,
                    one_fill: str | None = None, dim_opacity: float = 1.0,
                    circles=None, fixtures=None, label_at=None,
-                   op_label_at=None, dims_avoid=()):
+                   op_label_at=None, dims_avoid=(), joints: bool = True,
+                   run_flags: bool = True, lintels: bool = True,
+                   label_slide: float = 1.0):
     """The plan drawing itself (plan region of v, below v.top): walls,
     blocks, openings, labels, north arrow, scale bar.  Returns the stake
     points.  clean: no footing outline, module rulers, stake points, window
@@ -694,7 +696,11 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     called before the room labels and dimensions, to draw under them.
     label_at: {room: (x, y, heading, size)} room labels moved (clean only).
     op_label_at: {opening id: (x, y)} door text moved.  dims_avoid: plan
-    polygons the room dimension figures slide clear of, where they can."""
+    polygons the room dimension figures slide clear of, where they can.
+    joints=False: the block walls plain grey, no units (A-102 shows them).
+    run_flags=False: wall names carry the length only, no block counts.
+    lintels=False: no dashed lintels or tie-beam heads.  label_slide: more
+    of RUN_LABEL_ALONG, for a smaller scale."""
     t = m.t
     v.marks = not clean               # magenta / Δ change marking
     v.one_fill = one_fill             # also the jamb pours (draw_opening)
@@ -803,7 +809,9 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
             if k1 != 'corner':
                 ends.append((m.pt(ln.id, b0, 0), m.pt(ln.id, b1, t)))
             continue
-        for pc in m.layout[course][ln.id]:
+        if not joints:                           # plain wall between openings and pours
+            _plain_run(m, ln, course, v, faces, ends)
+        for pc in m.layout[course][ln.id] if joints else ():
             for a, b in pc.cip:
                 piece(ln.id, a, b, one_fill or C_CIP, '#000', 0.9)
             for u in pc.units:
@@ -851,7 +859,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
             label_at=(op_label_at or {}).get(o.id))
 
     # precast lintels (overhead): dashed outline over the wall, notch dotted
-    for li in m.lintels:
+    for li in m.lintels if lintels else ():
         lid = li['run']
         v.poly(band(m, lid, li['s0'], li['s1']), stroke=C_LINTEL, sw=1.1,
                extra='stroke-dasharray="6 3"')
@@ -864,7 +872,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
                    rot=upright(m.geo[lid]['h']), dy=3, weight='bold')
 
     # tie-beam heads (beam drops to the head, no precast lintel)
-    for bl in getattr(m, 'beam_lintels', []):
+    for bl in getattr(m, 'beam_lintels', []) if lintels else ():
         lid = bl['run']
         v.poly(band(m, lid, bl['s0'], bl['s1']), stroke=C_CIP_LINE, sw=1.1,
                extra='stroke-dasharray="6 3"')
@@ -889,13 +897,14 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
         if ln.mat == 'CIP' and L < 12:   # a sharp CIP corner's leg: one corner label
             continue
         if L < 100:     # short run: compact label, details in the table
-            along = design.RUN_LABEL_ALONG.get(ln.id, 0.0) if v.min_px else 0.0
+            along = design.RUN_LABEL_ALONG.get(ln.id, 0.0) * label_slide if v.min_px else 0.0
             v.text(m.pt(ln.id, L / 2 + along, -13 - sh), f'{ln.id} {fmt_fi(L)}', size=9,
                    rot=rot, fill=col, weight='bold', dy=3)
             continue
-        v.text(mid, f'{ln.id}  {fmt_fi(L)}  ({L / MOD:.2f} x 8")', size=11,
+        v.text(mid, f'{ln.id}  {fmt_fi(L)}' + (f'  ({L / MOD:.2f} x 8")' if run_flags else ''), size=11,
                rot=rot, fill=col, weight='bold', dy=4)
-        v.text(m.pt(ln.id, L / 2, -33 - sh), flag, size=9, rot=rot, dy=3,
+        if run_flags:
+            v.text(m.pt(ln.id, L / 2, -33 - sh), flag, size=9, rot=rot, dy=3,
                fill='#a33' if 'cut' in flag else '#555')
     for e in m.chain if run_labels else ():
         if isinstance(e, Corner) and e.id in m.geo and _cip_corner(m, e):
@@ -973,6 +982,31 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     v.text((sx, sy - 4), "0", size=9, px=True)
     v.text((sx + 5 * 48 * S, sy - 4), "20'", size=9, px=True)
     return kp
+
+
+def _plain_run(m, ln, course, v, faces, ends):
+    """One block run without its units: grey between the openings, poured
+    parts tan, the faces mitred at the corners so that walls read as one."""
+    t, spans = m.t, []                           # [s0, s1, poured]
+    for pc in m.layout[course][ln.id]:
+        for a, b, cip in sorted([(a, b, True) for a, b in pc.cip] + [(*u.body, False) for u in pc.units]):
+            if spans and spans[-1][2] == cip and a - spans[-1][1] < 0.6:
+                spans[-1][1] = b
+            else:
+                spans.append([a, b, cip])
+    L = m.geo[ln.id]['L']
+    f0, f1 = m.face_s(ln.id, 0), m.face_s(ln.id, t)
+    k0, k1 = (e[0] == 'corner' for e in m.ends[ln.id])
+    for a, b, cip in spans:
+        at0, at1 = k0 and a < t + 1, k1 and b > L - t - 1        # this end is a corner
+        q = [[f0[0] if at0 else a, f0[1] if at1 else b], [f1[0] if at0 else a, f1[1] if at1 else b]]
+        v.poly([m.pt(ln.id, q[0][0], 0), m.pt(ln.id, q[0][1], 0), m.pt(ln.id, q[1][1], t), m.pt(ln.id, q[1][0], t)],
+               fill=v.one_fill or (C_CIP if cip else C_FULL), stroke='none')
+        for (x0, x1), n in zip(q, (0.0, t)):
+            faces.append(([m.pt(ln.id, x0, n), m.pt(ln.id, x1, n)], '#000', 0.9))
+        for i, corner in ((0, at0), (1, at1)):
+            if not corner:
+                ends.append((m.pt(ln.id, q[0][i], 0), m.pt(ln.id, q[1][i], t)))
 
 
 C_FTG = '#0b5d3b'

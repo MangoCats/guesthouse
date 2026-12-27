@@ -74,7 +74,7 @@ EIFS_COLOR = dict(name='James Alexander Limewash', color='Marinia', sku='LWG028'
 # nominal 1/2" plywood both faces of every stud partition.
 # Room dimensions are finish face to finish face.
 INT_SKIM = 0.0          # interior skim coat on concrete / CMU: none, the finish face is the block
-LIMEWASH = dict(name='James Alexander Limewash Paint', color='Montagna Rossa', sku='LWG031',      # A-101
+LIMEWASH = dict(name='James Alexander Limewash Paint', color='Montagna Rossa', sku='LWG031',      # A-602
                 collection='https://jamesalexanderpaint.com/collections/signature-limewash-color-collection',
                 url='https://jamesalexanderpaint.com/products/limewash-wall-paint-montagna-rossa')
 # The ceiling, and the block walls from the top of a cove up to it (owner, 2026-12-27, CMU2-23); plywood there stays

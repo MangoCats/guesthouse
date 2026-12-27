@@ -430,17 +430,18 @@ def place_det(sh, det, rect, title, note='', align='center', title_x=None,
 # ==========================================================================
 SHEETS = [                                            # (no, title) in set order
     ('G-001', 'Cover sheet: project data, code basis, sheet index'),
+    ('G-002', 'Work by the owner: plywood, purchases, what is put off'),
     ('C-101', 'Site plan: parcel, setbacks, building placement'),
     ('S-001', 'Structural notes: assumptions, bar schedule, EOR questions'),
-    ('S-101', 'Foundation plan: slab, shower recess, termite treatment'),
+    ('S-101', 'Foundation plan: slab, entry and notch slabs, termite treatment'),
     ('S-102', 'Foundation steel and keep-out zones'),
     ('S-201', 'Roof framing: rafters, spans, energy code'),
     ('S-301', 'Wall steel and keep-out zones: W, N, B walls'),
     ('S-302', 'Wall steel and keep-out zones: E, S, notch walls'),
     ('S-501', 'Steel details: foundation and masonry'),
     ('S-502', 'Steel details: roof, beams, bearing wall'),
-    ('A-101', 'Floor plan: room dimensions (block layout, course 1)'),
-    ('A-102', 'Masonry plan: block layout, course 2'),
+    ('A-101', 'Floor plan: rooms, dimensions, window and door marks'),
+    ('A-102', 'Masonry plan: block layout, courses 1 and 2'),
     ('A-103', 'Roof plan'),
     ('A-104', 'Door plan: opening widths and positions, barn door track'),
     ('A-201', 'Elevations: north and south'),
@@ -451,6 +452,7 @@ SHEETS = [                                            # (no, title) in set order
     ('A-402', 'Laundry: washer, dryer, dryer duct, clearances'),
     ('A-501', 'Curbless shower: polished concrete floor, liner, trench drain'),
     ('A-601', 'Window and door schedule, water heater access panel'),
+    ('A-602', 'Finish schedule: rooms, paints, samples'),
     ('P-101', 'Plumbing: water supply, cold / hot, hot-water recirculation'),
     ('P-102', 'Plumbing: drain, waste + vent, cleanouts, building sewer'),
     ('P-103', 'Plumbing: shower piping elevations, hose bibb/rinse station'),
@@ -542,7 +544,7 @@ def write_cover(m: Model, doc, sheet_of):
             'tile), including the curbless shower (A-501).',
             '7. First pass: nothing here is signed or sealed. Items marked EOR, AHJ, '
             'TBD or "confirm" are open.',
-            '8. BY THE OWNER: inside plywood, wood finish (A-101); supplies the water heater (M-103).'])])
+            '8. BY THE OWNER: inside plywood, wood finish, some appliances: G-002. Finishes: A-602.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     x0, y0 = dr.x0 + 30 * U, dr.y0 + 27 * U
     pen.text((x0, y0), 'ACCESSORY DWELLING UNIT: CMU2', 26, 'tbb')
@@ -580,7 +582,7 @@ def write_cover(m: Model, doc, sheet_of):
         'For the City, in three PDFs: architectural (G, A, P, M, E), structural (S), site (C).']),
         ('DESIGN CRITERIA', [
         f'Finished floor (FF): {d.FF_GRADE:g}" above finished grade. Slabs at D1 / D2 start {-d.DOOR_SLAB_TOP:g}" below FF, '
-        'falling 1/4" per ft (2% minimum, FBC-R R401.3, 2023).',
+        'falling 1/4" per ft (S-101).',
         'Risk Category II. Exposure: B or C per EOR. First-pass structure for the EOR: S-001.',
         'Wind: Vult per FBC 9th Ed. Fig. R301.2.1 / 1609.3(1) (ASCE 7-22) for the '
         'site, from the UF / FBC WindSpeed address lookup: EOR to fill in. Do not use the '
@@ -735,19 +737,16 @@ def schedule_rows(m: Model):
 
 
 def outside_door_spec():
-    """D1's approval and the paint of both outside doors, on A-601."""
-    e, p = d.ENTRY_DOOR, d.DOOR_PAINT
+    """D1's approval, on A-601."""
+    e = d.ENTRY_DOOR
     return [
         ('ENTRY DOOR D1', [
             f'Basis: {e["name"]}, solid, impact, Florida approval {e["approval"]} ({e["rev"]}, 9th Ed. 2026, not HVHZ), or equal.',
             f'Inswing: +{e["dp"][0]} / -{e["dp"][1]} psf. Frame at most {fmt_in(e["frame"])} wide, shims at most '
             f'{fmt_in(e["shim"])}, screwed straight into the poured jambs.',
-            'Lock and deadbolt from the approval\'s list only (Kwikset for full pressure).']),
-        ('PAINT: D1 AND D2-OE', [
-            f'Both faces, all edges and the frames. {p["finish"].upper()}, washable, matched to the dry color card of James '
-            f'Alexander {p["color"].upper()}. NOT LIMEWASH.',
-            f'Clean, scuff, 1 coat bonding primer ({p["primer"]} or equal), 2 coats {p["name"]} or equal.',
-            'Owner\'s OK on a painted sample first. Door maker to OK the dark color. No paint on glass, gaskets, hinges, locks.'])]
+            'Lock and deadbolt from the approval\'s list only (Kwikset for full pressure).',
+            'Paint of D1 and D2-OE: A-602.']),
+    ]
 
 
 def write_schedule(m: Model, doc, sheet_of):
@@ -867,10 +866,7 @@ def write_schedule(m: Model, doc, sheet_of):
     rest = notes_block(pen, fitz.Rect(r.x0, out['rect'].y1 + 44 * U, r.x0 + 0.6 * dr.width, dr.y1 - 6 * U),
                        outside_door_spec(), cols=2)
     assert not rest, rest
-    for pat, url in ((re.escape(d.ENTRY_DOOR['approval']), d.ENTRY_DOOR['url']),
-                     (re.escape(d.DOOR_PAINT['name']), d.DOOR_PAINT['url']),
-                     (d.DOOR_PAINT['color'].upper(), d.DOOR_PAINT['color_url'])):
-        assert link_words(page, [pat], url, underline=True), pat
+    assert link_words(page, [re.escape(d.ENTRY_DOOR['approval'])], d.ENTRY_DOOR['url'], underline=True)
     x1 = out['rect'].x1
     rr = fitz.Rect(x1 + 16 * U, ry + 126 * U, dr.x1 - 8 * U, dr.y1 - 6 * U)
     place_det(sh, wh_panel_det(m), rr, 'WATER HEATER ACCESS PANEL (P-WH)',
@@ -1673,7 +1669,7 @@ def write_doors(m: Model, doc, sheet_of):
             f'D5: hang the leaf {fin(D5_GAP)} above the finished floor; D4: {fin(D4_GAP)}. No thresholds: the half bath\'s '
             'exhaust air and the dryer\'s makeup air come in under them (M-101, A-402).',
             f'D3-D6: RO {d.CLOSET_RO_H:g}" high from the finished floor (6\'-8" leaves).',
-            'Inside plywood: by the owner (A-101).']),
+            'Inside plywood: by the owner (G-002).']),
         ('BARN DOOR (D9)', [
             f'RO {fin(d.MB_DOOR[1] - d.MB_DOOR[0])} x {fmt_fi(d.BARN["ro_h"])} high, lined to {d.BARN["opening"][0]:g}" x '
             f'{d.BARN["opening"][1]:g}". Open, the slab clears all of it; closed, it laps {d.BARN["lap"]:g}" each side. '
@@ -1701,8 +1697,7 @@ def write_doors(m: Model, doc, sheet_of):
         ('CLOSET, D7 AND D8', [
             f'Open: no doors or jambs. Frame both {half(by["D7"]["s"][1] - by["D7"]["s"][0])} x {half(d.CLOSET_RO_H)} '
             'high from the finished floor, the standard size for prehung 5\'-0" x 6\'-8" pairs.',
-            f'Owner: {fin(d.CLOSET_STRIP)} plywood strips on the raw edges, screwed, not glued.',
-            'Contractor: casings, both sides.'])])
+            'Raw edges: owner\'s plywood strips (G-002). Casings, both sides: contractor.'])])
     assert not rest, rest
     return sh
 
@@ -1976,7 +1971,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
             'full-height 2x6 blocking at the corners.',
             'Bars and fasteners for 250 lbf in any direction (ADA 609.8 basis), '
             '1-1/2" dia., 1-1/2" clear of the wall.',
-            'Mark the blocking on a photo record before the plywood (by the owner, A-101) / backer goes on.']),
+            'Mark the blocking on a photo record before the plywood (by the owner, G-002) / backer goes on.']),
         ('CMU / CIP WALLS', [
             'S2 (toilet rear wall) and NE (shower W wall): fill the cells behind each '
             'future bar flange with grout (a grouted band at course 4-5, 24"-40" AFF) '
@@ -2119,7 +2114,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
             'MEMBRANE on both, up to the top of the tile. SOFT JOINT: silicone in the grout color, no grout, where block meets '
             'frame and in every inside corner, on up through the finish.',
             'ABOVE THE TILE: thin cement skim coat over board, block and beam (board joints taped in mortar), then '
-            f'bath paint, color {d.LIMEWASH_HIGH["color"].upper()} (A-101). From the barn door jamb on: plywood to the ceiling.'])], cols=2)
+            f'bath paint, color {d.LIMEWASH_HIGH["color"].upper()} (A-602). From the barn door jamb on: plywood to the ceiling.'])], cols=2)
     assert not rest, rest
     overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.485, dr.y0 + dr.height * 0.362,
                                     dr.x1 - 10 * U, dr.y0 + dr.height * 0.50), cols=2)

@@ -96,7 +96,7 @@ def write_notch_screen(m, doc, sheet_of='Reference'):
         ('DOOR', [f'{SCREEN_DOOR_W:g}" x {fmt_fi(SCREEN_DOOR_H)} aluminum screen door, '
                   f'{fmt_fi(SCREEN_W_SIDE)} from the W EIFS face (W fixed panel); swings out '
                   '(drawn hinged W), closer, latch; hand to suit.']),
-        ('SLAB', [f'Poured concrete (A-101, A-301), {-d.DOOR_SLAB_TOP:g}" below FF at the back wall and '
+        ('SLAB', [f'Poured concrete (S-101), {-d.DOOR_SLAB_TOP:g}" below FF at the back wall and '
                     f'{fmt_in(-zl)} here, sloping 1/4" per foot S (2% minimum, FBC-R R401.3, 2023); the bottom rail '
                     'follows it.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
