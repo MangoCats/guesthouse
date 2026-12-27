@@ -345,9 +345,12 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   credit with more absorption area than they occupy. Still needed: soil /
   seasonal high water evaluation, neighbours' wells within 75', confirm no
   JEA sewer, and the cedar's protection zone. The cedar is taped (25.1" DBH,
-  trunk about 6'-6" from the W line and 45' from the S line: about 9-1/2'
-  outside the zone); its dripline is not measured yet (notes/trees.md,
+  trunk about 6'-6" from the W line and 45' from the S line: about 19'
+  outside the install zone); its dripline is not measured yet (notes/trees.md,
   notes/site-septic.md).
+- Septic area, by the owner's stakes D1 to D5 (2026-12-27): install zone 396 SF, expansion area
+  145 SF E of D3-D5. Open: whether the fences they were taped from stand on the property lines
+  (survey), and where the notch slab's water goes (notes/site-septic.md).
 - Bore hole, SW corner: water 42-43" below grade on 12-21 / 22, about 36-1/2" on 12-26, still
   rising two days after 1.27" of rain. Not the wet-season high, but already too high for a
   field wholly in the ground (notes/site-septic.md). Keep taking daily readings.

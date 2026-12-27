@@ -2382,20 +2382,45 @@ def test_dec20_17_office_two_gang():
 
 
 def test_dec20_18_septic_sw_corner():
-    """C-101 shows an OSTDS zone (design by others) in the SW corner: 5' from
-    both property lines and the building, west of the W wall line, south of
-    the SW corner, big enough for the sand drainfield plus its 1.5x open
-    ground; no tank or trenches drawn."""
-    import gen_site
+    """C-101 shows an OSTDS zone (design by others) in the SW corner, by the owner's five
+    stakes (Dec 27): every tape kept within 1/2"; the install zone past D4-D5 to 5' from the
+    building but not past D3-D5; the expansion area E of D3-D5, apart from it; the two big
+    enough for the sand drainfield plus its 1.5x open ground and a tank; no tank or trenches drawn."""
+    import math
+    import gen_cmu2
+    import gen_site as gs_
     from cmu2_model import Model
     m = Model(design)
-    f = gen_site.zone_facts(m)
-    skin = (design.INSUL_T + design.EIFS_T) / 12
-    assert f['max_y'] <= -skin + 1e-9 and f['max_x'] <= -skin + 1e-9
+    P = gs_.Placement(m)
+    f = gs_.zone_facts(m, P)
+    D = f['stakes']
+    assert len(gs_.SEPTIC_TAPES) == 10
+    for (a, b), t in gs_.SEPTIC_TAPES.items():
+        assert math.dist(D[a], D[b]) == pytest.approx(t, abs=0.5 / 12), (a, b)
+    pg = lambda q: P((q[0] * 12, q[1] * 12))
+    off = lambda k, a, b: abs(gs_._dist_line(pg(D[k]), a, b)) / gs_.SURVEY_PT_FT
+    S, W = (gs_.LINE_TOP, gs_.LINE_BOT), (gs_.BOT_LEFT, gs_.LINE_BOT)
+    for k, ln in (('D1', S), ('D3', S), ('D2', W)):
+        assert off(k, *ln) == pytest.approx(gs_.SEPTIC_FENCE, abs=0.5 / 12), k
     for k in ('to_south', 'to_west', 'to_building'):
-        assert f[k] >= gen_site.SEPTIC_SETBACK - 1e-6, (k, f[k])
-    assert f['area'] >= gen_site.UNOBSTRUCTED * gen_site.septic_required(0.80, 0.0)
-    assert not hasattr(gen_site, 'SEPTIC_LS') and not hasattr(gen_site, 'SEPTIC_TANK')
+        assert f[k] >= gs_.SEPTIC_SETBACK - 1e-6, (k, f[k])
+    assert f['to_building'] == pytest.approx(gs_.SEPTIC_SETBACK, abs=0.05)
+    # D3-D5 parts the two; the zone holds the stakes and more than their pentagon
+    side = gs_._side(D['D3'], D['D5'])
+    assert min(map(side, f['zone'])) > -1e-6 and max(map(side, f['exp'])) < 1e-6
+    assert f['area'] > gs_._poly_area([D[k] for k in ('D1', 'D2', 'D4', 'D5', 'D3')]) > 350
+    # the expansion area: 5' off the notch slab, 10' off the downspout
+    slab = next(q for q in gen_cmu2.door_slabs(m) if q['name'] == 'NOTCH')
+    assert gs_._poly_dist(f['exp'], [(x / 12, y / 12) for x, y in slab['pts']]) >= gs_.SEPTIC_SETBACK - 1e-6
+    rw = [c / 12 for c in gen_cmu2.gutter(m)['pipe'][0]]
+    assert min(math.dist(rw, q) for q in f['exp']) >= gs_.EXPANSION_OFF_RW
+    need, tank = gs_.septic_required(0.80, 0.0), 32
+    assert f['area'] >= need + tank and f['area'] + f['exp_area'] >= gs_.UNOBSTRUCTED * need + tank
+    assert not hasattr(gs_, 'SEPTIC_LS') and not hasattr(gs_, 'SEPTIC_TANK')
+    c101 = _set_text('C-101')
+    for t in ('OSTDS INSTALL ZONE', 'EXPANSION', 'D1', 'D2', 'D3', 'D4', 'D5', 'survey to confirm', 'but not D3-D5'):
+        assert t in c101, t
+
 
 def test_dec20_19_dwv_plan():
     """P-102: one 3" building drain from the master bath toilet out at the C-101 cleanout; V1
@@ -4581,7 +4606,8 @@ def test_cmu2_18_gutter():
     # LATER, the outlet: 20' inside the S line, farther from the drainfield zone than the downspout is
     fx = gen_site.placement_facts(m)
     P, pt = fx['P'], gen_site.SURVEY_PT_FT
-    zone = [P((c[0] * 12, c[1] * 12)) for c in gen_site.zone_facts(m, P)['zone']]
+    zf = gen_site.zone_facts(m, P)
+    zone = [P((c[0] * 12, c[1] * 12)) for c in zf['zone'] + zf['exp']]
     far = [min(math.dist(P(e), c) for c in zone) / pt for e in (g['pipe'][0], g['pipe'][-1])]
     assert far[1] > far[0] > 10
     to_s = [abs(gen_site._dist_line(P(e), gen_site.LINE_TOP, gen_site.LINE_BOT)) / pt for e in g['pipe']]

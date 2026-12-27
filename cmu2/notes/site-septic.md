@@ -7,7 +7,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 ## Contents
 - C-101 site plan
 - Septic system (OSTDS), SW corner (C-101)
-- As drawn now (2026-12-20 (22)): OSTDS zone, design by others
+- As drawn now (2026-12-27): the owner's five stakes, D1 to D5
 - 2026-12-24: design in flux; high-capacity chambers likely; the cedar taped
 - Wet-season water table: preliminary estimate (2026-12-20, public data)
 - Bore hole water readings (2026-12-21 to 2026-12-26, owner's photos)
@@ -36,25 +36,61 @@ plan used): the whole parcel at 1" = 40' and the ADU at 1" = 10'.
 
 ## Septic system (OSTDS), SW corner (C-101)
 
-## As drawn now (2026-12-20 (22)): OSTDS zone, design by others
-*From: Septic system (OSTDS), SW corner (C-101)*
-C-101 shows only a hatched **OSTDS zone**: the ground 5' or more inside the
-216.73' S line and the 275.08' W line, 5' or more from the EIFS face
-(62-6.005(2)), west of the W wall line and south of the SW corner line.
-About 455 SF (`gen_site.ostds_zone`, `zone_facts`; 450 before the monolithic
-slab of 2026-12-24 removed the projecting footing). The septic tank,
-distribution box and drainfield are designed and permitted by others
-(DOH-Duval) after the soil and wet-season water table evaluation. The
-building sewer runs from CO-1 (P-102) to the zone edge.
+## As drawn now (2026-12-27): the owner's five stakes, D1 to D5
+*From: owner's field notes and message, 2026-12-27*
+The owner staked the ground available for the tank and drainfield and taped it. C-101 draws the
+stakes and two areas (`gen_site.SEPTIC_TAPES`, `SEPTIC_STAKES`, `ostds_zone`, `expansion_area`).
+They replace the 455 SF zone of 2026-12-20 (W of the W wall line, S of the SW corner line).
+
+| Tape | Length | Tape | Length |
+|---|---|---|---|
+| D1-D2 | 22'-3" | D2-D5 | 22'-8" |
+| D1-D3 | 19'-8" | D3-D4 | 18'-7" |
+| D2-D3 | 26'-1" | D3-D5 | 7'-9" |
+| D1-D4 | 25'-3" | D4-D5 | 12'-4 1/2" |
+| D1-D5 | 23'-8" | D1 to the S fence | 5'-4" |
+| D2-D4 | 12'-8" | D3 to the S fence | 5'-4" |
+| | | D2 to the W fence | 5'-4" |
+
+- **The tapes agree.** Ten tapes between five points leave three to spare: the best fit misses none by
+  more than 1/4". The stakes' angle at D1 is 76.7 degrees; the survey's property corner is 77.0.
+- **Assumed: the fences stand on the property lines.** Not confirmed. If a fence is
+  more than 4" outside the line, the stakes next to it are inside the 5' setback. The survey settles it.
+
+| Stake | Along the S line from the SW corner | From the S line | From the W line | From the nearest EIFS |
+|---|---|---|---|---|
+| D1 | 6.6' | 5.3' | 5.2' | 32.7' |
+| D2 | 11.7' | 27.0' | 5.3' | 20.5' |
+| D3 | 26.3' | 5.3' | 24.4' | 20.6' |
+| D4 | 23.9' | 23.7' | 18.0' | 8.4' |
+| D5 | 29.1' | 12.5' | 25.6' | 12.9' |
+
+- **A check in the field,** which also tests the fence assumption: from the office SW corner stake (ST9) to
+  D4 8'-5" and to D5 13'-7"; from the office SE corner stake (ST8) to D4 18'-8" and to D5 15'-0".
+- **Install zone, 396 SF** (the five stakes alone hold 357): the tank and the first drainfield. The owner
+  allows it past D4-D5 up to the 5' setback from the building (62-6.005(2)); drawn between the lines
+  D2-D4 and D3-D5 extended.
+- **Expansion area, 145 SF, E of D3-D5:** the owner allows it for the +50% area only, not for the first
+  installation. The owner gave no E end. **Chosen here:** 5' from the building and the notch slab, along
+  D1-D3 extended, ending 10' W of the downspout.
+- **What fits, by area,** with about 32 SF for a 900 gal tank: sand, conventional, 250 SF in the install
+  zone and 375 SF with the open ground, of 541 in all. Moderately limited soil, conventional, 308 / 462
+  SF, now fits by area too; it did not in the 455 SF zone. Shape and trench layout are not checked.
+- **A raised field is tighter than before.** The low drip mound below needs about 400 to 450 SF overall;
+  the install zone has 396. Ask the designer whether the mound's shoulders and slopes may cross D3-D5
+  or come nearer the building.
+- **Notch slab:** it falls S, toward the expansion area, 5' away. Rain on it, and the outdoor shower's water, must be
+  led E to the swale: nothing may drain toward the drainfield (62-6.006(5)). Not drawn yet.
+- **Dead oak:** trunk centre about 6' from D3 (its place is good to about 2'). Take it down before digging.
+- The building sewer runs from CO-1 (P-102) straight S to the zone, about 2'-8". Tank, distribution box and
+  drainfield are designed and permitted by others (DOH-Duval).
 - **Not settled (owner, 2026-12-25):** an independent certified evaluation of the soil
   and the wet-season water table comes first. C-101 says so in note 1. The areas below
   are for a field in the ground; the water table sections further down expect a raised
   one, which takes more room.
-- The zone holds the drainfield, its 1.5x unobstructed ground
+- The two areas together hold the drainfield, its 1.5x unobstructed ground
   (62-6.005(4): contiguous to the drainfield and in addition to the
-  setbacks) and the tank. Sand, conventional: 250 / 375 SF, fits;
-  moderately limited soil conventional 308 / 462 SF does not; with an ATU
-  or PBTS it does (C-101 table).
+  setbacks) and the tank.
 - Why a zone, not a layout: the nested L trenches below (History, superseded; bent trenches no longer pursued) are 47.5', 31.4'
   and 8.1' long, against 62-6.014(5)(i) ("as near as practical, the same
   length"); and an existing cedar (79" circumference, 25" DBH) appears to
@@ -79,15 +115,16 @@ building sewer runs from CO-1 (P-102) to the zone edge.
 - **Cedar (owner tape, notes/trees.md):** 79" circumference (25.1" DBH),
   trunk surface 6'-6" from the 275.08' W line and 45' from the 216.73' S line
   (measured along the W line, 7'-6" in). That puts the trunk centre about
-  21.9' W and 9.3' N of the office SW block corner, about 9-1/2' outside the
-  455 SF zone and 21.7' from the EIFS. Its protection zone still matters:
+  21.9' W and 9.3' N of the office SW block corner, about 19' outside the
+  install zone (stakes of 2026-12-27; 9-1/2' from the old one) and 21.7' from the EIFS.
+  Its protection zone matters much less now:
 
   | Protection radius | Zone left | Note |
   |---|---|---|
-  | 10 ft | 454 SF | |
-  | 15 ft | 417 SF | |
-  | 20 ft | 344 SF | under the 375 SF conventional sand needs with its 1.5x |
-  | 25 ft (1 ft per inch of DBH, a rule of thumb) | 257 SF | only the 40% reduced types fit |
+  | 10 ft | 396 SF | all of it |
+  | 15 ft | 396 SF | all of it |
+  | 20 ft | 389 SF | |
+  | 25 ft (1 ft per inch of DBH, a rule of thumb) | 318 SF | plus the 145 SF expansion area |
 
   The dripline (the usual measure) is not taped yet. A survey of the tree
   and the staked corners confirms the tape.
@@ -200,7 +237,7 @@ rain since the storm.
   about 20' from the building's SW corner. They do not agree (12' would put it
   about 29' from the office SW block corner), and neither is preferred.
   Whether the hole is inside the OSTDS zone is likely but not established.
-  Map it before using any distance from it: tape square to each property line.
+  Map it before using any distance from it: tape it to stakes D1, D2 and D3.
 - **Water elevation about 20.4 ft NAVD88**, approximate: ground about 23.9 ft
   there (USGS 3DEP 1 m lidar, placed by the county parcel lines, which differ
   from the survey) less 42".
@@ -225,7 +262,7 @@ rain since the storm.
   rust-colored spots), which this photo is not good enough to show or rule out.
 - **Dead oak (owner, approximate):** on the 216.73' S property line, about 24'
   along it from the SW corner; estimated 36" DBH, trunk about 15' high, dead
-  about 5 years, crown fell 2 years ago. About 6' E of the OSTDS zone. Old roots may run into the zone: tell the septic
+  about 5 years, crown fell 2 years ago. About 6' from stake D3. Old roots may run into the zone: tell the septic
   designer, and have it located by the survey.
 - **Timing:** the digger was still standing in the hole at 2:39 PM and the
   first water reading was 6 minutes later, so that reading may not have
@@ -269,8 +306,8 @@ the cedar, the corners and the soil borings are surveyed; the septic designer
   point. Area as for an ATU: **188 SF** in sand (25% off 250, 62-6.012(2)(h)),
   counted to 1' beyond the outer lines; about 9 lines x 20 ft.
   **Setbacks 2' from property lines and foundations**, measured from the
-  emitter lines: the zone within the owner's limits grows from about 455 to
-  about 620 SF.
+  emitter lines. The stakes of 2026-12-27 now limit it: 396 SF, a little more where it may
+  come nearer the building than 5'.
 - **Water table:** the 24" separation is measured from the emitter. Water
   table 30": emitters 6" below grade, in-ground, fill 18" past the lines.
   **21" (typical): emitters 3" above grade, a low mound about 10-12" high**

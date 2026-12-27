@@ -229,15 +229,30 @@ def _ft(v):
 
 
 # ---------------------------------------------------------------- septic
-# OSTDS ZONE in the SW corner of the parcel (Dec 20 owner: "OSTDS zone,
-# design by others").  Plan feet: x east, y north, the office block SW corner
-# at (0, 0).  The zone is the ground 5' or more inside the 216.73' S line and
-# the 275.08' W line, 5' or more from the building's EIFS (62-6.005(2)), west of the
-# W wall line and south of the SW corner line (the owner's limits).  The
-# septic tank, distribution box and drainfield inside it are designed and
-# permitted by others after the soil evaluation; the trench concepts studied
-# are in notes/site-septic.md.
+# OSTDS ZONE in the SW corner of the parcel, by the owner's five stakes D1 to
+# D5 (field notes, 2026-12-27), which replace the limits of Dec 20.  Plan feet:
+# x east, y north, the office block SW corner at (0, 0).
+#   INSTALL ZONE: inside D1-D2, D1-D3 and D2-D4, W of D3-D5.  D4-D5 is not a
+#     limit: the zone runs on to 5' from the building's EIFS (62-6.005(2)),
+#     between the lines D2-D4 and D3-D5 extended.
+#   EXPANSION AREA: E of D3-D5, only for the +50% open ground, not for the first
+#     installation.  The owner set no E end; drawn here to 5' from the building
+#     and the notch slab and 10' W of the downspout.
+# The fences the stakes were taped from are taken as standing on the property
+# lines (survey to confirm).  The septic tank and drainfield are designed and
+# permitted by others after the soil evaluation; notes/site-septic.md.
 
+# the owner's tapes, ft: every pair of stakes, and the stakes to the fences
+SEPTIC_TAPES = {('D1', 'D2'): 22 + 3 / 12, ('D1', 'D3'): 19 + 8 / 12, ('D2', 'D3'): 26 + 1 / 12,
+                ('D1', 'D4'): 25 + 3 / 12, ('D1', 'D5'): 23 + 8 / 12, ('D2', 'D4'): 12 + 8 / 12,
+                ('D2', 'D5'): 22 + 8 / 12, ('D3', 'D4'): 18 + 7 / 12, ('D3', 'D5'): 7 + 9 / 12,
+                ('D4', 'D5'): 12 + 4.5 / 12}
+SEPTIC_FENCE = 5 + 4 / 12       # D1 and D3 to the S fence, D2 to the W fence
+# least-squares fit of those 13 tapes (all within 1/4"): ft along the S line from
+# the parcel's SW corner, ft inside the S line
+SEPTIC_STAKES = {'D1': (6.608, 5.333), 'D2': (11.684, 26.983), 'D3': (26.268, 5.333),
+                 'D4': (23.914, 23.747), 'D5': (29.149, 12.532)}
+EXPANSION_OFF_RW = 10.0         # its E end, W of the downspout (62-6.005: storm sewer 10')
 
 SLAB_C, SLAB_FILL = (0.45, 0.45, 0.43), (0.90, 0.90, 0.88)
 SEPTIC_FLOW_GPD = 200          # 62-6.008 Table I: 2 BR / 751-1,200 SF
@@ -255,16 +270,16 @@ SEPTIC_NOTES = [
         '1. NOT SETTLED until an independent certified evaluation of soil and '
         'water table. Tank and drainfield by others (DOH-Duval, 62-6), '
         'high-capacity chambers likely. 200 gpd (62-6.008). Confirm no JEA sewer.',
-        '2. Zone: 5\' min. inside both property lines and from the building '
-        '(62-6.005), W of the W wall line, S of the SW corner: ZONE SF for the '
-        'drainfield, its 1.5x unobstructed area (62-6.005(4)) and the tank. '
-        'Nothing built or paved over it.',
-        '3. Cedar, 25" DBH, taped 6\'-6" in from the W line: about 9-1/2\' '
-        'outside the zone; its protection zone may cut into it (survey to '
-        'confirm). Survey well about 187\' '
-        'away; check neighbours\' wells (75\').',
-        '4. Building sewer 4" from CO-1 (P-102) to the tank in the zone. Potable '
-        'water lines 10\' from the system unless Sch 40 / sleeved (62-6.005(2)(b)).']),
+        '2. D1 to D5: owner\'s stakes, taped 5\'-4" from the fences, which are taken '
+        'as on the property lines (survey to confirm).',
+        '3. INSTALL ZONE: tank and first drainfield. May pass D4-D5, to 5\' from '
+        'the building (62-6.005), but not D3-D5.',
+        '4. EXPANSION: only for the rest of the 1.5x unobstructed area '
+        '(62-6.005(4)). Nothing built or paved over either.',
+        '5. Cedar, 25" DBH: 19\' outside. Survey well: 145\' away; '
+        'check neighbours\' (75\').',
+        '6. Sewer 4" from CO-1 (P-102) to the tank. Potable water lines 10\' from the '
+        'system unless Sch 40 / sleeved (62-6.005(2)(b)).']),
 ]
 
 
@@ -344,41 +359,73 @@ def _clip_half(poly, keep):
     return out
 
 
-def ostds_zone(m, P):
-    """The OSTDS zone outline, plan feet (see the header comment)."""
+def _side(a, b):
+    """keep(q) for _clip_half: >= 0 to the left of a -> b (plan, y up)."""
+    return lambda q: (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])
+
+
+def septic_stakes(P):
+    """The owner's stakes D1 to D5, plan feet."""
     fr = septic_frame(P)
+    o, u, n = fr['o'], fr['uS'], fr['nS']
+    return {k: (o[0] + a * u[0] + b * n[0], o[1] + a * u[1] + b * n[1])
+            for k, (a, b) in SEPTIC_STAKES.items()}
+
+
+def _corner_arc(c, ra):
+    """10-deg chords round a SW building corner c, from W of it to S of it."""
+    return [(c[0] + ra * math.cos(math.radians(a)), c[1] + ra * math.sin(math.radians(a)))
+            for a in range(180, 271, 10)]
+
+
+def ostds_zone(m, P):
+    """The install zone outline, plan feet (see the header comment)."""
     st = (d.INSUL_T + d.EIFS_T) / 12               # EIFS face, off the block
-    r = SEPTIC_SETBACK
-    c = (-st, -st)                                    # EIFS SW corner
-    ra = r / math.cos(math.radians(5))               # 10-deg chords stay outside r
-    arc = [(c[0] + ra * math.cos(math.radians(a)), c[1] + ra * math.sin(math.radians(a)))
-           for a in range(180, 271, 10)]
-    far = -80.0
-    poly = [(far, -st), (c[0] - ra, -st)] + arc + [(-st, c[1] - ra), (-st, far), (far, far)]
-    o = fr['o']
-    for n in (fr['nS'], fr['nW']):
-        poly = _clip_half(poly, lambda q, n=n: (q[0] - o[0]) * n[0] + (q[1] - o[1]) * n[1] - r)
+    ra = SEPTIC_SETBACK / math.cos(math.radians(5))  # 10-deg chords stay outside the setback
+    D, far = septic_stakes(P), 80.0
+    poly = [(-far, -st)] + _corner_arc((-st, -st), ra) + [(far, -st - ra), (far, -far), (-far, -far)]
+    for a, b in (('D1', 'D3'), ('D2', 'D1'), ('D4', 'D2'), ('D3', 'D5')):
+        poly = _clip_half(poly, _side(D[a], D[b]))
+    return poly
+
+
+def expansion_area(m, P):
+    """The expansion area outline, plan feet: E of D3-D5, N of D1-D3 extended."""
+    st = (d.INSUL_T + d.EIFS_T) / 12
+    ra = SEPTIC_SETBACK / math.cos(math.radians(5))
+    D, far = septic_stakes(P), 80.0
+    slab = next(q for q in gen_cmu2.door_slabs(m) if q['name'] == 'NOTCH')
+    c = (min(p[0] for p in slab['pts']) / 12, slab['y1'] / 12)      # its SW corner
+    top = -st - ra
+    poly = [(-far, top)] + [q for q in _corner_arc(c, ra) if q[1] < top] + [(far, c[1] - ra), (far, -far), (-far, -far)]
+    u, rw = septic_frame(P)['uS'], [v / 12 for v in gen_cmu2.gutter(m)['pipe'][0]]
+    for keep in (_side(D['D1'], D['D3']), _side(D['D5'], D['D3']),
+                 lambda q: (rw[0] - q[0]) * u[0] + (rw[1] - q[1]) * u[1] - EXPANSION_OFF_RW):
+        poly = _clip_half(poly, keep)
     return poly
 
 
 def zone_facts(m, P=None):
-    """Setback check (feet) and area of the OSTDS zone."""
+    """Setback check (feet) and area of the install zone (zone, area) and of the
+    expansion area (exp, exp_area); the setbacks are the least of the two."""
     P = P or Placement(m)
-    z = ostds_zone(m, P)
-    bldg = [(x / 12, y / 12) for x, y in
+    z, x = ostds_zone(m, P), expansion_area(m, P)
+    bldg = [(a / 12, b / 12) for a, b in
             gen_cmu2.offset_outline(m, -(d.INSUL_T + d.EIFS_T))]
     pg = lambda q: P((q[0] * 12, q[1] * 12))
-    to_line = lambda a, b: min(abs(_dist_line(pg(q), a, b)) for q in z) / SURVEY_PT_FT
-    return dict(zone=z, area=_poly_area(z),
+    to_line = lambda a, b: min(abs(_dist_line(pg(q), a, b)) for q in z + x) / SURVEY_PT_FT
+    return dict(zone=z, area=_poly_area(z), exp=x, exp_area=_poly_area(x), stakes=septic_stakes(P),
                 to_south=to_line(LINE_TOP, LINE_BOT), to_west=to_line(BOT_LEFT, LINE_BOT),
-                to_building=_poly_dist(z, bldg),
-                max_x=max(q[0] for q in z), max_y=max(q[1] for q in z))
+                to_building=min(_poly_dist(z, bldg), _poly_dist(x, bldg)))
 
 
 def _zone_draw(pen, v, P, zf, label=True):
-    """The zone (hatched) and the building sewer to it, in view v."""
+    """The install zone (hatched), the expansion area (plain), the stakes and
+    the building sewer, in view v."""
     pg = lambda q: P((q[0] * 12, q[1] * 12))
     z = zf['zone']
+    v.poly([pg(q) for q in zf['exp']], color=BLUE, w=0.7 if label else 0.4, dashes='[2 2] 0',
+           fill=(0.94, 0.97, 1.0), fill_opacity=0.7)
     v.poly([pg(q) for q in z], color=BLUE, w=1.0 if label else 0.6, dashes='[5 2] 0',
            fill=(0.85, 0.92, 1.0), fill_opacity=0.7)
     if not label:
@@ -394,16 +441,21 @@ def _zone_draw(pen, v, P, zf, label=True):
             pts = sorted(hp, key=lambda q: q[0] + q[1])
             pen.page.draw_line(v(pg(pts[0])), v(pg(pts[-1])), color=BLUE, width=0.3)
         k += 2.5
-    # building sewer: CO-1 2'-6" outside the S wall (P-102), W to the zone
-    yy = -2.5
-    xe = max(q[0] for q in _clip_half(_clip_half(list(z), lambda q: q[1] - yy + 0.01),
-                                      lambda q: yy + 0.01 - q[1]))
-    so = [(2.0, -0.167), (2.0, yy), (xe, yy)]
+    # the stakes, and D4-D5, which the zone may pass
+    D = zf['stakes']
+    pen.page.draw_line(v(pg(D['D4'])), v(pg(D['D5'])), color=BLUE, width=0.6, dashes='[1 2] 0')
+    for k, q in D.items():
+        c, r = v(pg(q)), 2.2 * U
+        pen.page.draw_line((c[0] - r, c[1] - r), (c[0] + r, c[1] + r), color=BLACK, width=1.0)
+        pen.page.draw_line((c[0] - r, c[1] + r), (c[0] + r, c[1] - r), color=BLACK, width=1.0)
+    # building sewer: CO-1 2'-6" outside the S wall (P-102), on S to the zone
+    ye = max(q[1] for q in _clip_half(_clip_half(list(z), lambda q: q[0] - 1.99), lambda q: 2.01 - q[0]))
+    so = [(2.0, -0.167), (2.0, -2.5), (2.0, ye)]
     pen.page.draw_polyline([v(pg(q)) for q in so], color=BLUE, width=1.0, dashes='[6 2] 0')
     pen.page.draw_circle(v(pg(so[1])), 2.5 * U, color=BLUE, fill=(1, 1, 1), width=0.7)
-    e = v(pg(so[2]))
-    pen.page.draw_polyline([(e[0] + 4 * U, e[1] - 3 * U), e, (e[0] + 4 * U, e[1] + 3 * U)],
-                           color=BLUE, width=0.8)
+    e, (ux, uy) = v(pg(so[2])), _unit(v(pg(so[1])), v(pg(so[2])))
+    pen.page.draw_polyline([(e[0] - 4 * U * ux + k * 3 * U * uy, e[1] - 4 * U * uy - k * 3 * U * ux) if k else e
+                            for k in (-1, 0, 1)], color=BLUE, width=0.8)
 
 
 def write_site_plan(m, doc, sheet_of):
@@ -556,9 +608,9 @@ def write_site_plan(m, doc, sheet_of):
                  + ' SF (alcove + notch)'),
                 ('Wind', 'Vult and exposure per EOR (see G-001)'),
                 ('Sewage', f'OSTDS (septic), {SEPTIC_FLOW_GPD} gpd design flow'),
-                ('OSTDS zone', f'{sf["area"]:.0f} SF, SW corner; design by others')]
+                ('OSTDS zone', f'{sf["area"]:.0f} SF + {sf["exp_area"]:.0f} SF expansion; design by others')]
         tw = dr.x1 - g - tx
-        _w, th = tb.table_block(pen, tx, avail.y0 + 20 * U, 'SITE DATA', ['ITEM', 'VALUE'],
+        _w, th = tb.table_block(pen, tx, avail.y0 + 13 * U, 'SITE DATA', ['ITEM', 'VALUE'],
                                 rows, width=tw)
         # drainfield area required, and with its 1.5x open ground, vs the zone
         req = []
@@ -571,13 +623,12 @@ def write_site_plan(m, doc, sheet_of):
                 a_ = septic_required(ld, rd)
                 row.append(f'{a_:.0f} / {UNOBSTRUCTED * a_:.0f}')
             req.append(row)
-        ty = avail.y0 + 20 * U + th + 20 * U
+        ty = avail.y0 + 13 * U + th + 17 * U
         _w, th2 = tb.table_block(
-            pen, tx, ty, f'DRAINFIELD SF / x1.5 OPEN GROUND (zone {sf["area"]:.0f} SF)',
+            pen, tx, ty, f'DRAINFIELD SF / x1.5 OPEN GROUND ({sf["area"]:.0f} + {sf["exp_area"]:.0f} SF)',
             ['SOIL (TABLE III)'] + [n for n, _r in SEPTIC_REDUCTIONS], req, width=tw)
         left = tb.notes_block(pen, fitz.Rect(tx, ty + th2 + 14 * U, dr.x1 - g, dr.y1 - g),
-                              [(h, [x.replace('ZONE', f'{sf["area"]:.0f}') for x in ps])
-                               for h, ps in SEPTIC_NOTES], cols=2)
+                              SEPTIC_NOTES, cols=2)
         assert not left, (left, ty + th2, dr.y1)
     # ---- legend beside view 1 -------------------------------------------
     lx, ly = v1.rect.x1 + 30 * U, v1.rect.y0 + 12 * U
@@ -591,7 +642,8 @@ def write_site_plan(m, doc, sheet_of):
             (INDIGO, 1.2, '[4 2] 0', 'D: data conduit to the residence, 12" E of W (E-103)'),
             (RED, 1.2, '[4 2] 0', 'E: electric feeder entry (underground, from the residence)'),
             (BLUE, 0.6, None, 'ODU-1..3 mini-split outdoor units on pads (M-102)'),
-            (BLUE, 1.0, '[5 2] 0', 'OSTDS zone (hatched): septic tank + drainfield by others'),
+            (BLUE, 1.0, '[5 2] 0', 'OSTDS install zone (hatched): septic tank + drainfield by others'),
+            (BLUE, 0.7, '[2 2] 0', 'OSTDS expansion area: not for the first installation'),
             (BLUE, 1.0, '[6 2] 0', 'building sewer from cleanout CO-1 (o) to the zone'),
             (TEAL, 1.6, None, 'RW: downspout, its foot and splash block (A-203)'),
             (TEAL, 0.7, '[3 2] 0', 'strip kept clear for a later drain pipe'),
@@ -911,17 +963,27 @@ def _clip_seg(a, b, r):
 
 
 def _zone_dims(pen, v, m, P, sf):
-    """Zone setbacks to the S and W lines, and its label."""
+    """The stakes' tapes to the fences, their names, and the zone's labels."""
     pg = lambda q: P((q[0] * 12, q[1] * 12))
-    z = sf['zone']
-    for a, b, key in ((LINE_TOP, LINE_BOT, 'to_south'), (BOT_LEFT, LINE_BOT, 'to_west')):
-        q = min(z, key=lambda q: abs(_dist_line(pg(q), a, b)))
-        _dim(pen, v(pg(q)), v(_foot(pg(q), a, b)), _ft(sf[key]), size=8, off=3)
+    z, D = sf['zone'], sf['stakes']
+    for k, a, b in (('D1', LINE_TOP, LINE_BOT), ('D3', LINE_TOP, LINE_BOT), ('D2', BOT_LEFT, LINE_BOT)):
+        q = pg(D[k])
+        _dim(pen, v(q), v(_foot(q, a, b)), _fi(math.dist(q, _foot(q, a, b)) / SURVEY_PT_FT), size=8, off=3)
+    for k, dx, dy, al in (('D1', -5, -4, 'right'), ('D2', -5, 3, 'right'), ('D3', -5, 10, 'right'),
+                          ('D4', -5, 3, 'right'), ('D5', 5, -4, 'left')):
+        c = v(pg(D[k]))
+        w, x = pen.width(k, 'tbb', 8 * U), c[0] + dx * U
+        x0 = x - w if al == 'right' else x
+        pen.page.draw_rect(fitz.Rect(x0 - U, c[1] + (dy - 7.5) * U, x0 + w + U, c[1] + (dy + 1.5) * U), color=None, fill=(1, 1, 1))
+        pen.text((c[0] + dx * U, c[1] + dy * U), k, 8, 'tbb', color=BLACK, align=al)
     c = _centroid([pg(q) for q in z])
     tip = v(c)
-    lab = (v.rect.x0 + 14 * U, tip[1] + 4 * U)
+    lab = (v.rect.x0 + 14 * U, tip[1] + 18 * U)               # clear of the overall dimension's extension line
     l1 = 'tank + drainfield: design + permit'
     end = (lab[0] + pen.width(l1, 'tb', 8 * U) + 3 * U, lab[1] + 6.5 * U)
     pen.page.draw_line(end, tip, color=BLUE, width=0.5)
-    for i, s_ in enumerate(('OSTDS ZONE', l1, f'by others (DOH-Duval); {sf["area"]:.0f} SF')):
+    for i, s_ in enumerate(('OSTDS INSTALL ZONE', l1, f'by others (DOH-Duval); {sf["area"]:.0f} SF')):
         pen.text((lab[0], lab[1] + i * 9.5 * U), s_, 8, 'tbb' if i == 0 else 'tb', color=BLUE)
+    c = v(_centroid([pg(q) for q in sf['exp']]))
+    for i, s_ in enumerate(('EXPANSION', f'{sf["exp_area"]:.0f} SF')):
+        pen.text((c[0], c[1] + i * 9.5 * U), s_, 8, 'tb' if i else 'tbb', color=BLUE, align='center')
