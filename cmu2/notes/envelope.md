@@ -333,7 +333,7 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
 - **Material:** aluminum: no copper on or below bare Galvalume (CMU2-16).
 - **For now (owner, 2026-12-26, CMU2-20): no buried pipe.** The owner put it off, like the heat pump water heater: easy to add later, from
   weeks to years after move-in, and until then the water is got rid of "as simply as appropriately possible".
-  - An elbow and 24" of pipe, turned 45 degrees E (`GUTTER['foot']`), end 1'-8" from the wall over a 12 x 30 splash block. R318.5
+  - At the S2 / E corner since CMU2-21. An elbow and 24" of pipe, turned 45 degrees E (`GUTTER['foot']`), end 1'-8" from the wall over a 12 x 30 splash block. R318.5
     wants 1' or more from the wall.
   - The S line is 11'-6" off and the drainfield zone is W, so the water must go E: a shallow grassed swale between S2 and the S line,
     part of the finish grading (C-101). Its levels wait for the survey.
@@ -341,14 +341,30 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
   - Kept for the pipe: a rubber coupling 13" to 17" above grade, a clear strip 3' wide on its route, lines crossing it 18" deep or more.
 - **Later (owner, 2026-12-26; X-5):** 4" solid pipe at or below ground, E along S2 to the S2 / E wall corner, then 25' more to
   a point about 20' from the S line, inside a bamboo grove. The end stands above the ground, so roots and runners cannot get in.
-  44' in all (`GUTTER` `pipe_run`, `pipe_end_s`, `pipe_up`). It drains away from the drainfield (62-6.006(5)) and the neighbor.
+  44' in all then; 26' since the downspout comes down at the S2 / E corner (CMU2-21) (`GUTTER` `pipe_run`, `pipe_end_s`, `pipe_up`). It drains away from the drainfield (62-6.006(5)) and the neighbor.
   - Schedule 40 PVC, buried joints all glued, no holes: bamboo gets in at loose joints and open ends.
-  - Fall: 1/8" per ft at least, 5-7/16" over the 44'. A 4" pipe carries about 105 gallons a minute at that, 59 needed.
+  - Fall: 1/8" per ft at least, 3-1/2" over the 26'. A 4" pipe carries about 105 gallons a minute at that, 59 needed.
   - Claude's choices, not the owner's: the opening about 6" above the ground, a removable screen, a splash block.
   - The finished grade at the house is raised, so the pipe may come out above the ground by itself. The survey tells. If not, turn
     the end up: the gutter is far higher, so it still flows, but the pipe stays full between rains. The screen then keeps mosquitoes out,
     and the cleanout at the downspout is where to pump it out.
+- **The run along S2 (owner, 2026-12-27, CMU2-21):** "run the downspout pipe along the S2 wall under the eave and bring it down at the
+  east corner, show detail of the ERV exhaust clearance." `GUTTER['run']`, `ERV_HOOD`; A-203 details 2 to 4.
+  - **Not over the hood.** The gutter's outlet is at the low corner. Under the adapter and an elbow the pipe starts at 6'-10" AFF and, at
+    1/8" per ft, is at 6'-9 3/16" at ERV-OUT: its bottom is at 6'-6 15/16". The hood's middle is at 6'-4", so an 8" flange reaches 6'-8". Flat on the wall
+    the two would collide by about 1".
+  - **So in front of it.** The pipe's middle is 8-3/4" off the EIFS: 1" of air behind it for a hood 5-1/2" deep. The hood opens down, away
+    from the pipe. The pipe is still under the 12" eave.
+  - **The hood is not picked.** 8 x 8 x 5-1/2" is Claude's limit for it (`ERV_HOOD`). Some common 6" wall caps are
+    [listed 9" high](https://www.fergusonhome.com/broan-641/s285880); depth is what decides, because the pipe passes in front.
+  - **The other ways:** the sleeve a course lower (5'-8") would let the pipe hug the wall, but the exhaust duct would have to drop farther in the
+    closet; below the hood is not under the eave.
+  - The adapter (4" long at [Ferguson](https://www.ferguson.com/product/nds-3-x-4-x-4-in-pvc-dwv-downspout-adapter-n9p09/_/R-1836712)) and the
+    elbow are taken as 6-1/2" together, not from a maker's drawing. An inch either way does not matter to the 1" of air.
+  - Arms at 4'-4", 8'-4", 12'-4" and 15'-8" from the E end: three grouted cells and the tie beam, 48" apart at most, the usual
+    support spacing for PVC. Each carries about 30 lb with the pipe full. EOR checks the anchors for wind.
+  - A level pipe holds leaves better than a plumb one: leaf guards on the gutter matter more now.
 - **Setback (owner, 2026-12-26):** the gutter stands 6" past the 1'-0" eave. S2's outside face is 11'-6" from the S line, so the
   gutter's edge is 10'-0" from it, which meets the 10' setback with nothing to spare. A later revision will probably move the
   house to 12'-0" or more, which leaves 6" or more.
-- **Open:** levels for the swale and the later pipe (survey), hangers for wind (EOR), the rain rate, leaf guards.
+- **Open:** levels for the swale and the later pipe (survey), hangers and arms for wind (EOR), the rain rate, leaf guards, the ERV hood by name.

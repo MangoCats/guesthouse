@@ -1607,7 +1607,7 @@ def test_a102_course2_footing():
     assert svg.count('stroke-dasharray="8 5"') == 3  # slab edge + bearing footing
     assert 'BEARING FOOTING: 16" wide, 12" below the slab' in svg
     for gone in ('KITCHEN', 'BEDROOM', 'ERV', 'D1 entry', 'AFF', "14'-0",
-                 '>L1<', '>L4<', 'L7 beam', 'W1 counter', 'ext. shower'):
+                 '>L1<', '>L4<', 'L7 beam', 'W1 counter', 'cold rinse'):
         assert gone not in svg, gone
     # partitions: one translucent path, drawn after (over) the footing outline
     assert svg.count('opacity="0.25"/>') >= 1 and '#f4f4f4' not in svg
@@ -3251,9 +3251,8 @@ def test_hpwh_ducts():
 
 def test_shower_tube_contents():
     """Inside the 3" tube each side of the head: no line touches another or the
-    tube; R-3 on the overhead supply to the head, on the outdoor hot past it; two
-    foamed lines would not fit.  The branch's foam (hot R-6 in the wall, R-3 outdoors)
-    clears the other line in the shutoff loop, the stud bay and on the EIFS."""
+    tube; R-3 on the overhead supply to the head; the rinse station's cold is bare, and
+    no hot goes past the head (CMU2-22).  The cold's foam clears the stud bay at its shutoff."""
     import gen_sheets as gs
     pp = design.SHOWER_PIPE
     R, p = pp['id'] / 2, pp['pex'] / 2
@@ -3262,27 +3261,19 @@ def test_shower_tube_contents():
         assert all(math.hypot(x, z) + r <= R - 0.03 for x, z, r in q), side
         assert all(math.dist(a[:2], b[:2]) >= a[2] + b[2] + 0.03 for i, a in enumerate(q) for b in q[:i]), side
     f = {s: {k for k, v in ls.items() if v[2]} for s, ls in pp['inside'].items()}
-    assert f == {'E': {'M'}, 'W': {'H'}} and 'M' not in pp['inside']['W']
+    assert f == {'E': {'M'}, 'W': set()} and set(pp['inside']['W']) == {'C'} and set(pp['inside']['E']) == {'M', 'C'}
     r = p + 0.5
-    assert r * math.log(r / p) / 0.25 >= 3 and 4 * r > pp['id']
-    h, c = gs.XS_LOOP['H'], gs.XS_LOOP['C']
-    rh, rc = (p + gs.XS_FOAM[k] for k in 'HC')
-    assert rh * math.log(rh / p) / 0.25 >= 6
-    dy = gs.XS_DEPTH['C'] - gs.XS_DEPTH['H']
-    assert min(math.hypot(a - b, dy) for a, b in zip(h, c)) >= rh + rc + 0.1
-    assert gs.XS_DEPTH['H'] - rh > 0 and gs.XS_DEPTH['C'] + rc < 5.5
-    assert abs(h[0] - h[1]) >= 2 * rh and h[0] - rh > gs.MB2_STUDS[1][1] and c[1] + rc < gs.MB2_STUDS[2][0]
-    assert 2 * rh + 0.125 <= 0.6 * 5.5                        # the hot's hole in the next stud
-    ext = gs.shower_piping(Model(design))['ext']
-    ro = sum(p + gs.XS_FOAM_OUT[k] for k in 'HC')
-    leg = {k: (v[-3][0] + v[-3][1]) for k, v in ext.items()}  # s + z is constant on a 45 deg run
-    assert abs(leg['C'] - leg['H']) / math.sqrt(2) >= ro + 0.2 and abs(ext['C'][0][0] - ext['H'][0][0]) >= ro
+    assert r * math.log(r / p) / 0.25 >= 3
+    (a, b), rc = gs.XS_LOOP, p + gs.XS_FOAM
+    assert gs.XS_DEPTH - rc > 0 and gs.XS_DEPTH + rc < 5.5
+    assert b - a >= 2 * rc and a - rc > gs.MB2_STUDS[1][1] and b + rc < gs.MB2_STUDS[2][0]
+    assert 2 * rc + 0.125 <= 0.6 * 5.5                        # its hole in the next stud
 
 
 def test_overhead_shower_pipe():
     """The overhead pipe runs plan E-W (square to NE), 7'-8" AFF (Dec 25, owner), its sleeve
     cast in the tie beam where that steps down over NE's last half block; its head is midway
-    between its ends and leaves 7'-4" under it; the outdoor shower's H + C run inside it, none
+    between its ends and leaves 7'-4" under it; the rinse station's cold runs inside it, none
     under the slab; the hand shower is 12" S of the valve, on
     the shower side of the barn door."""
     import gen_struct as st
@@ -3307,16 +3298,16 @@ def test_overhead_shower_pipe():
     h = next(q for q in st.wall_holes(m) if q['what'] == 'shower pipe')
     assert st.hole_status(m, h)[1] == 'in the tie beam' and st.hole_status(m, h)[0] >= 6
     # the frame wall: the tube under the cold trunk (1/2" foam); its blocking over the slide bar's
-    # (60"-84"); the hot and cold cross the studs low, under the barn door's lags, then rise in its bay
+    # (60"-84"); the cold crosses the studs low, under the barn door's lags, then rises in its bay
     assert gs.HBE_PIPE_Z[2] - design.WATER_OD['C'] / 2 - (pp['z'] + pp['od'] / 2) >= 0.5
-    assert gs.PIPE_BLOCK[0] >= 84 and max(gs.XS_RUN_Z.values()) + 1.5 <= design.BARN['board'][1] < gf.barn_door()['z_track'] - 2
-    assert design.XSHOWER_HEAD_Z == 80 and max(gs.drain_cups(m).values()) < 1        # P-103's "under 1 cup"
+    assert gs.PIPE_BLOCK[0] >= 84 and gs.XS_RUN_Z + 1.5 <= design.BARN['board'][1] < gf.barn_door()['z_track'] - 2
+    assert design.XSHOWER_HEAD_Z == 80 and gs.drain_cups(m) < 1        # P-103's "under 1 cup"
     assert m.geo['NE']['L'] - s - 2 - design.INSUL_T - design.EIFS_T >= 0.75    # off NT's EIFS
     assert abs((xa + xb) / 2 - pp['head'][0]) < 0.5
     assert pp['z'] - pp['od'] / 2 - 2.3 >= 88
     L = gs.plumb_lines(m)
     ext = [pl for k, pl in L['br'] if abs(pl[-1][0] - L['pts']['xshower'][0]) < 2]
-    assert len(ext) == 2
+    assert len(ext) == 1 and not [k for k, pl in L['br'] if k == 'H' and pl[-1] == L['pts']['xshower']]      # cold only
     for pl in ext:
         assert abs(pl[0][1] - pp['y']) + 0.31 < pp['od'] / 2 and pl[0][1] == pl[1][1]
         assert pl[-1][1] == pytest.approx(L['pts']['xshower'][1])
@@ -3515,7 +3506,7 @@ def test_barn_door_track():
     assert z == pytest.approx(86.125) and b['ro_h'] + 1.5 < z < b['ro_h'] + b['header'] - 1.5
     for t in f['lags']:
         assert header[0] + 0.5 < t < header[1] - 0.5 or any(p + 0.5 < t < q - 0.5 for p, q in gs.MB2_STUDS), t
-    assert z - 5 / 32 - (gs.XS_RUN_Z['H'] + 1.5) > 2
+    assert z - 5 / 32 - (gs.XS_RUN_Z + 1.5) > 2
     # depths: the slab clears the board and the 3/4" casing; the lag's bite
     assert f['n_slab'][0] - b['board'][0] >= 0.5 and b['board'][1] < z - 1.75 and z + 1.75 < b['board'][2]
     # the floor guide holds the slab in both places and is not in the finished opening
@@ -3530,41 +3521,49 @@ def test_barn_door_track():
     assert 'barn door track' in p103 and 'Barn door, 3/4" over bedroom FF' in a501
 
 
-def test_outdoor_shower_shutoffs():
-    """P-103: the shutoffs (hot 50", cold 44" AFF) sit behind an access door
+def test_cmu2_22_cold_rinse_station():
+    """CMU2-22 (owner, Dec 27): the outdoor shower is a cold rinse station: one cold line, one valve, one
+    shutoff.  P-103: the shutoff (44" AFF) sits behind an access door
     wholly on the bedroom face the parked barn door leaves bare, between the
-    corner studs and the leaf; outside, both lines run 45 deg down from the
-    overhead pipe, never up, and end at the outdoor shower where it stands."""
+    corner studs and the leaf; outside, the line runs 45 deg down from the
+    overhead pipe, never up, to the foot of the station's riser, where it empties."""
     import gen_sheets as gs
     m = Model(design)
     t0, t1, z0, z1 = gs.XS_ACCESS
     leaf = gs.barn_leaf()[0]
-    assert gs.XS_Z == {'H': 50.0, 'C': 44.0}
-    assert all(z0 + 2 < z < z1 - 2 for z in gs.XS_Z.values())
+    assert gs.XS_Z == 44.0 and z0 + 2 < gs.XS_Z < z1 - 2 and (t1 - t0, z1 - z0) == (8, 8)
     assert t1 < leaf and leaf + 1.876 == pytest.approx(13.03, abs=0.05)
     assert all(b <= t0 or a >= t1 for a, b in gs.MB2_STUDS)
     f = gs.shower_piping(m)
-    for k, pl in f['ext'].items():
-        (a, za), (b, zb), (c, zc) = pl[-3:]
-        assert len(pl) == 3 or (k == 'C' and pl[0] == (a - gs.XS_JOG, za))
-        assert b - a == pytest.approx(za - zb) and b > a and zb > zc and c == b
-    mid = (f['ext']['H'][-1][0] + f['ext']['C'][-1][0]) / 2
-    assert m.pt('NE', m.geo['NE']['L'] - mid, 0)[1] == pytest.approx(gs.plumb_points(m)[0]['xshower'][1])
-    assert mid == 28                                    # not moved: 23-1/4" S of the pipe
+    (a, za), (b, zb), (c, zc), foot = f['ext']
+    assert b - a == pytest.approx(za - zb) and b > a and zb > zc and c == b and foot[1] == zc == gs.XSH_Z
+    assert f['riser'] == [foot, (foot[0], design.XSHOWER_HEAD_Z)] and foot[0] - c == gs.XSH_DROP
+    assert m.pt('NE', m.geo['NE']['L'] - foot[0], 0)[1] == pytest.approx(gs.plumb_points(m)[0]['xshower'][1])
+    assert foot[0] == 28                                # not moved: 23-1/4" S of the pipe
+    # cold only on every sheet; FBC-P Table E103.3(2): 1.0 for a shower's cold side alone
+    row = next(r for r in gs.PLUMB_FIXTURES if 'rinse' in r[0])
+    assert row[1:3] == ('', 'yes') and row[4] == 1.0 and sum(r[4] for r in gs.PLUMB_FIXTURES) == pytest.approx(15.9)
+    p101, p103 = _set_text('P-101'), _set_text('P-103')
+    assert 'COLD RINSE STATION, cold only' in p101 and 'COLD ONLY, no hot line' in p103 and 'drain cock' in p103
+    everything = ' '.join(pg.get_text().replace('\xad', '-') for pg in _built())
+    for t in ('ext. shower', 'xterior shower', 'utdoor shower', 'HOT shutoff', 'shutoffs H, C'):
+        assert t not in everything, t
+    led, log = (open(os.path.join(HERE, f_), encoding='utf-8').read() for f_ in ('COST-DOWN.md', 'CHANGELOG.md'))
+    assert '| CMU2-22 |' in led and ', CMU2-22)' in log
     assert [n for n, _ in gs.SHEETS].index('P-103') == [n for n, _ in gs.SHEETS].index('P-102') + 1
 
 
 def test_catch_box_drain():
-    """P-103 detail 5: the shutoffs' catch box fits the access bay with an air
-    gap under both drain tubes; its flat outlet is in line with the trench,
+    """P-103 detail 5: the shutoff's catch box fits the access bay with an air
+    gap under its drain tube; its flat outlet is in line with the trench,
     under the bar blocking (30" AFF) and the vertical bar, with fall from the
     box, far more than twice its bore above FF (where the curbless shower
-    overflows); under 1 cup per valve."""
+    overflows); under 1 cup."""
     import gen_sheets as gs
     m = Model(design)
     t0, t1, z0, rim = gs.XS_BOX
     assert gs.XS_ACCESS[0] <= t0 and t1 <= gs.XS_ACCESS[1]
-    assert gs.XS_PORT_Z - rim >= 1.5 and gs.XS_PORT_Z < gs.XS_Z['C']
+    assert gs.XS_PORT_Z - rim >= 1.5 and gs.XS_PORT_Z < gs.XS_Z
     t, p = gs.spout_point()
     assert t0 < t < t1
     x0, y0, x1, y1 = gs.gf.trench_box(next(f for f in design.FIXTURES
@@ -3574,7 +3573,7 @@ def test_catch_box_drain():
     z = gs.XS_SPOUT['z']
     assert z + r < 30 and z - r >= 2 * 0.75 and z0 - z > 6
     assert 0 < gs.XS_SPOUT['proud'] <= 0.5
-    assert all(0.6 < c < 1.0 for c in gs.drain_cups(m).values())
+    assert 0.6 < gs.drain_cups(m) < 1.0
 
 
 # ---------------------------------------------------------------- 3D model
@@ -4579,7 +4578,7 @@ def test_cmu2_6_no_cement_stucco_left():
 
 def test_cmu2_18_gutter():
     """CMU2-18 (owner, Dec 26): a gutter on the S, BD and S2 roof edges, all falling to the BD / S2 corner; it stays on the
-    fascia; one downspout there. CMU2-20: for now its foot turns E onto a splash block; the pipe to
+    fascia; one outlet there, its downspout: test_cmu2_21_downspout_run. CMU2-20: for now its foot turns E onto a splash block; the pipe to
     the bamboo grove, 20' from the S line and away from the drainfield, is put off (X-5)."""
     import blend_model
     import gen_cmu2
@@ -4597,7 +4596,7 @@ def test_cmu2_18_gutter():
         assert m.tie_top(p) + 2 < z - q['h'] and z < m.tie_top(p) + design.ROOF_T
     # 3/8" per ft, asked about, would hang below the fascia
     assert g['lip'][3] - s['L'] / 12 * 3 / 8 - q['h'] < m.tie_top(g['pts'][2])
-    (o, z0), *_mid, (w, zg) = g['ds']['path']
+    (o, z0), *_mid, (w, zg) = g['ds']['path']                 # w: at the S2 / E corner since CMU2-21
     assert z0 > g['lip'][1] - q['h']
     # the foot: water lands 1' or more from the wall (R318.5), going E and out, on a block that stays 5' or more off the S line
     u, out, grade = g['ds']['u'], g['ds']['n'], -design.FF_GRADE
@@ -4613,17 +4612,17 @@ def test_cmu2_18_gutter():
     zf = gen_site.zone_facts(m, P)
     zone = [P((c[0] * 12, c[1] * 12)) for c in zf['zone'] + zf['exp']]
     far = [min(math.dist(P(e), c) for c in zone) / pt for e in (g['pipe'][0], g['pipe'][-1])]
-    assert far[1] > far[0] >= 5                 # storm pipe: 10' if possible, never under 5' (62-6.005(1)(e))
+    assert far[1] > far[0] >= 20                # storm pipe: 10' if possible; a swale: 15' (62-6.005(1))
     to_s = [abs(gen_site._dist_line(P(e), gen_site.LINE_TOP, gen_site.LINE_BOT)) / pt for e in g['pipe']]
-    assert to_s[1] == pytest.approx(to_s[2], abs=0.01) and to_s[3] == pytest.approx(20, abs=0.05)
-    assert math.dist(*g['pipe'][2:]) == pytest.approx(25 * 12)
+    assert len(to_s) == 3 and to_s[2] == pytest.approx(20, abs=0.05)
+    assert math.dist(*g['pipe'][1:]) == pytest.approx(25 * 12) and g['pipe_len'] / 12 < 27
     # 4" round PVC, the buried pipe's size; it starts under the fascia, and the outlet's tail reaches into it
     assert q['ds'] == q['pipe'] == 4 and q['od'] == 4.5 and q['od'] > q['outlet'][0]
     n = g['ds']['n']
     fascia = m.tie_top((o[0] - n[0] * q['out'], o[1] - n[1] * q['out']))        # its bottom, behind the outlet
     assert _mid[0][1] < g['ds']['zp'] < fascia and g['ds']['zp'] + 2 < z0
     a203, a103, a301, c101 = (_set_text(k) for k in ('A-203', 'A-103', 'A-301', 'C-101'))
-    for t in ('GUTTER AT THE S EDGE', 'DOWNSPOUT AT R5', 'GUTTER HEIGHTS', '1/8" per ft', 'No copper', 'Splash guards',
+    for t in ('GUTTER AT THE S EDGE', 'THE DROP, E CORNER', 'AT THE ERV HOOD', 'GUTTER HEIGHTS', '1/8" per ft', 'No copper', 'Splash guards',
               'GUTTER TO DOWNSPOUT', '4" round PVC', 'NDS 9P09', 'no glue'):
         assert t in a203, t
     assert 'GUTTER, falls 1/8" per ft' in a103 and '14: Gutter on the S, BD and S2 edges, A-203' in a301
@@ -4640,6 +4639,52 @@ def test_cmu2_18_gutter():
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     assert '| Added |' in next(ln for ln in led.splitlines() if ln.startswith('| CMU2-18 ')) and ', CMU2-18)' in log
     assert '| Put off |' in next(ln for ln in led.splitlines() if ln.startswith('| CMU2-20 ')) and ', CMU2-20)' in log
+
+
+def test_cmu2_21_downspout_run():
+    """CMU2-21 (owner, Dec 27): from the outlet at R5 the pipe runs E along S2 under the eave and comes down at the
+    S2 / E corner.  It falls all the way, stays under the roof, and passes in front of the ERV exhaust hood with
+    1" of air for any hood no bigger than ERV_HOOD (A-203 detail 4)."""
+    import blend_model
+    import gen_cmu2
+    import gen_struct as st
+    m, q, h = Model(design), design.GUTTER, design.ERV_HOOD
+    ds, run, g2 = gen_cmu2.gutter(m)['ds'], q['run'], m.geo['S2']
+    path, env, r = ds['path'], design.INSUL_T + design.EIFS_T, q['od'] / 2
+    sn = lambda p: [sum((p[i] - g2['p0'][i]) * g2[k][i] for i in (0, 1)) for k in ('u', 'n')]
+    # along: always E, always down, 1/8" per ft or more; two 45 deg jogs; plumb at the corner cell
+    pts = [(*sn(p), z) for p, z in path]
+    assert len(pts) == 6 and pts[0][:2] == pts[1][:2] and pts[4][:2] == pts[5][:2]
+    for a, b in zip(pts[1:4], pts[2:5]):
+        L = math.dist(a[:2], b[:2])
+        assert b[0] < a[0] and (a[2] - b[2]) / L * 12 == pytest.approx(run['fall']) and run['fall'] >= 1 / 8
+    for a, b in ((pts[1], pts[2]), (pts[3], pts[4])):
+        assert abs(b[0] - a[0]) == pytest.approx(abs(b[1] - a[1]))
+    assert -pts[2][1] - env == pytest.approx(run['off']) == pytest.approx(-pts[3][1] - env)
+    assert pts[4][0] == pytest.approx(run['s']) and -pts[4][1] - env - r == pytest.approx(q['gap'])
+    # under the eave: within a gutter's lip of the roof edge, and below its underside
+    assert run['off'] + r <= design.ROOF_OVERHANG and all(z + r < m.tie_top(p) for p, z in path[1:5])
+    # past the hood: 1" behind the pipe; over it there is no room, which is why it stands off the wall
+    o = next(o for o in m.openings if o.id == 'ERV-OUT')
+    zp = gen_cmu2.downspout_z(m, sum(m.op_s['ERV-OUT']) / 2)
+    assert run['off'] - r - h['d'] >= 1.0 and h['w'] >= o.width + 1.5
+    assert zp - r < m.pen_z(o) + h['h'] / 2 < zp + r and zp - r > m.pen_z(o) + o.width / 2 - 0.2
+    # arms: 48" apart at most, off the hood, each on a grouted cell or in the tie beam
+    s = [pts[3][0], *run['brackets'], pts[2][0]]
+    assert max(b - a for a, b in zip(s, s[1:])) <= 48 and run['arm'] >= run['off'] + r
+    bars = {b['s'] for b in st.wall_bars(m, 'S2')}
+    for x in run['brackets']:
+        z = gen_cmu2.downspout_z(m, x) - r
+        assert x in bars or m.cmu_top('S2', x) <= z - 5, x
+        assert abs(x - sum(m.op_s['ERV-OUT']) / 2) > h['w'] / 2 + 2
+    assert run['s'] in bars                                    # the drop's straps: the grouted corner cell
+    a203, a103, c101 = (_set_text(k) for k in ('A-203', 'A-103', 'C-101'))
+    for t in ('GUTTER TO DOWNSPOUT', 'in front of the ERV exhaust hood', '8-3/4"', '1" air', '8 x 8 x 5-1/2"', 'stainless arm'):
+        assert t in a203, t
+    assert 'dashed blue: downspout' in a103 and 'under the S2 eave' in c101
+    assert blend_model.build(m).named('Downspout arms')
+    led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
+    assert '| CMU2-21 |' in led and ', CMU2-21)' in log
 
 
 def test_cover_code_summary():

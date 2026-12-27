@@ -131,8 +131,9 @@ painted to match the EIFS ("Marinia"); all by the contractor (A-103). Why: notes
 
 ### Gutter on the low roof edges (CMU2-18)
 **2026-12-26, owner:** a gutter along S, BD and S2, all draining to the BD / S2 corner, with an "aggressive" slope: 1/8" per ft on
-the level S edge (A-203); BD and S2 follow their sloping edges. One downspout there, 4" round PVC with an adapter
-under the fascia (owner; A-203 detail 3), then for now a foot turned E onto a splash
+the level S edge (A-203); BD and S2 follow their sloping edges. One outlet there, 4" round PVC with an adapter
+under the fascia (owner; A-203 detail 3). **2026-12-27, owner (CMU2-21):** the pipe runs E along S2 under the eave, in front of the
+ERV exhaust hood (detail 4), and comes down at the S2 / E corner, for now with a foot turned E onto a splash
 block (CMU2-20). The buried pipe to the bamboo grove is put off: X-5, its strip kept clear on C-101. The numbers: notes/envelope.md.
 
 ### Inside plywood and wood finish: by the owner (CMU2-8)
@@ -378,19 +379,18 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   No LED strip on it since CMU2-14 (owner, 2026-12-26): the wall light Wk is the shower's only light (E-102).
   Framer: the cold trunk crosses that stud bay at 7'-11", 1/2" over the tube, so the pipe's 2x10
   stays on the bath side of it. The barn door's track (A-104, `BARN`) is on the bedroom side,
-  its centre 7'-2 1/8" AFF: the hot and cold cross the studs below its lags (6'-10", 6'-2") and
-  rise only in the pipe's own bay. Its lags go into studs and the header only, never into a bay. Plumber: three lines in it (mixed, plus H + C for the outdoor
-  shower; 84-85: 1/2" foam, R-3, on the mixed line to the head and on the hot past it,
-  the cold bare: two foamed lines do not fit; P-103 detail 6), no joints inside, sloped out, indoor stops and a
-  drain-down; backflow protection on both hand / outdoor showers.
-- Outdoor shower shutoffs (P-103, owner 2026-12-24): hot 50" and cold 44" AFF
-  behind an 8" x 12" access door in the bedroom face, in the 13" the open
-  barn door leaves bare. Plumber: stop-and-drain valves, tagged; lay the bay
+  its centre 7'-2 1/8" AFF: the cold crosses the studs below its lags (6'-2") and
+  rises only in the pipe's own bay. Its lags go into studs and the header only, never into a bay. Plumber: two lines in it (mixed, plus the cold for the outdoor
+  rinse station; 1/2" foam, R-3, on the mixed line, the cold bare; P-103 detail 6), no joints inside, sloped out, indoor stops and a
+  drain-down; backflow protection on the hand shower.
+- Cold rinse station's shutoff (P-103, owner 2026-12-24; cold only since 2026-12-27, CMU2-22): 44" AFF
+  behind an 8" x 8" access door in the bedroom face, in the 13" the open
+  barn door leaves bare. Plumber: a stop-and-drain valve, tagged; lay the bay
   out with the grab-bar blocking behind it (the hand shower is now S of the
   shower valve, owner, 2026-12-24). Framer: keep
   that stud bay clear, and the next one S, which the overhead pipe now shares
   with the shower valve (stud layout assumed).
-- Catch box under those shutoffs (P-103, owner 2026-12-24): 3/4" drain, sloped
+- Catch box under that shutoff (P-103, owner 2026-12-24): 3/4" drain, sloped
   out, to a flat outlet 1/4" proud of the shower tile, 28" AFF: just under the
   grab bar (its lower end is at 36") and the 30"-40" blocking, in line with
   the trench grate. Plumber / AHJ: accept the shower as the receptor (FBC-P
@@ -418,9 +418,9 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   centre is now 2-1/4" N of the window's, the nearest 8" block step)
   (owner, 2026-12-24). The range vent now goes straight out
   behind the range, in block (notes/mechanical.md).
-- Outdoor shower stays where it is (owner, 2026-12-24), 23-1/4" S of the pipe: its
-  lines run 45 deg down the EIFS, then plumb to the controls (44" above FF,
-  so about 49" above the notch slab, 5" below FF at the wall). Fixture still to be chosen.
+- Cold rinse station (owner, 2026-12-27, CMU2-22; before, a hot and cold outdoor shower) in the same place, 23-1/4" S of the pipe: its
+  line runs 45 deg down the EIFS, then plumb to one valve (44" above FF,
+  so about 49" above the notch slab, 5" below FF at the wall), a riser to a fixed head and a drain cock at its foot. Fixture still to be chosen.
 - The sink is modelled from the maker's dimensioned photo; check the parts
   scaled off it (rim curve, bowl, hole positions) against the sink itself
   before rough-in. Its two optional wall-mount holes are at about 30-1/2" AFF

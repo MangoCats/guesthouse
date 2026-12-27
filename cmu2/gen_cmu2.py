@@ -371,9 +371,9 @@ def roof_outline(m: Model):
 def gutter(m: Model):
     """The gutter on the S2, BD and S roof edges (design.GUTTER) and its downspout:
     pts, outer (plan, R4 R5 R6 R1), lip (heights AFF), legs (id, a, b, ao, bo, za,
-    zb, L, fall in. per ft), ds (corners' plan centre, u along S2, n outward,
-    path [(plan, z)] from the outlet to the foot's elbow, foot: its open end (plan, z), block: splash block
-    (plan), zp where the PVC starts); and, LATER, pipe (plan) and its length."""
+    zb, L, fall in. per ft), ds (u along S2 to the W, n outward, path [(plan, z)]: the outlet, its elbow, the
+    run's two ends under the eave, the wall at the S2 / E corner, the foot's elbow; foot: its open end (plan, z),
+    block: splash block (plan), zp where the PVC starts); and, LATER, pipe (plan) and its length."""
     d, q = design, design.GUTTER
     seg = {s['id']: s['pts'] for s in roof_segments(m)}
     pts = [seg['S2'][0], seg['S2'][-1], seg['BD'][-1], seg['S'][-1]]
@@ -386,28 +386,43 @@ def gutter(m: Model):
         L = math.dist(pts[i], pts[i + 1])
         legs.append(dict(id=k, a=pts[i], b=pts[i + 1], ao=outer[i], bo=outer[i + 1], za=lip[i], zb=lip[i + 1],
                          L=L, fall=abs(lip[i] - lip[i + 1]) / L * 12))
-    # the downspout, on S2's side of the poured corner, its middle 6" from the EIFS corner
+    # the outlet, on S2's side of the poured corner, its middle 6" from the EIFS corner; the drop is at the other
+    # end of S2 (CMU2-21)
     env = d.INSUL_T + d.EIFS_T
     u, n = m.geo['S2']['u'], [-c for c in m.geo['S2']['n']]
     c = add(m.pt('S2C', m.face_s('S2C', -env)[1], -env), u, -6.0)
-    w = add(c, n, q['gap'] + q['od'] / 2)
+    ru, out = q['run'], q['gap'] + q['od'] / 2
+    w = m.pt('S2', ru['s'], -env - out)
     o = add(c, n, d.ROOF_OVERHANG + q['out'])
     t = math.dist(add(o, n, -q['out']), pts[1]) / legs[0]['L']
     z0 = lip[1] + (lip[0] - lip[1]) * t - q['h']                       # gutter bottom at the outlet
     zp = m.tie_top(add(o, n, -q['out'])) - 0.3                         # the adapter's top, just under the fascia
-    z1 = zp - 5.5                                                      # its elbow: back to the wall at 45 deg
-    path = [(o, z0), (o, z1), (w, z1 - math.dist(o, w)), (w, q['foot']['z'][0] - d.FF_GRADE)]
+    a = add(add(o, n, -(d.ROOF_OVERHANG + q['out'] - ru['off'])), u, -(d.ROOF_OVERHANG + q['out'] - ru['off']))
+    b = add(add(w, n, ru['off'] - out), u, ru['off'] - out)            # both jogs are at 45 deg
+    path, z = [(o, z0), (o, zp - ru['elbow'])], zp - ru['elbow']
+    for p0, p1 in ((o, a), (a, b), (b, w)):
+        z -= math.dist(p0, p1) / 12 * ru['fall']
+        path.append((p1, z))
+    path.append((w, q['foot']['z'][0] - d.FF_GRADE))
     f, a_ = q['foot'], math.radians(q['foot']['turn'])
     e = tuple(n[i] * math.cos(a_) - u[i] * math.sin(a_) for i in (0, 1))       # out from S2, turned E
     tip, (bw, bl, _h) = add(w, e, f['reach']), f['block']
     block = [add(add(tip, e, k), (-e[1], e[0]), s * bw / 2) for k, s in ((-3, -1), (bl - 3, -1), (bl - 3, 1), (-3, 1))]
-    s0 = -env - q['pipe_off']
-    bend = m.pt('S2', m.face_s('S2', -env)[0], s0)                      # off the S2 / E corner
+    bend = m.pt('S2', ru['s'], -env - q['pipe_off'])
     away = q['pipe_end_s'] - (d.SITE_S_FT * 12 - q['pipe_off'])         # farther from the S line than the bend
     end = add(add(bend, n, -away), u, -math.sqrt(q['pipe_run'] ** 2 - away ** 2))
-    pipe = [w, add(c, n, q['pipe_off']), bend, end]
+    pipe = [w, bend, end]
     return dict(pts=pts, outer=outer, lip=lip, drop=drop, legs=legs, ds=dict(u=u, n=n, path=path, zp=zp, foot=(tip, f['z'][1] - d.FF_GRADE), block=block), pipe=pipe,
                 length=sum(g['L'] for g in legs), pipe_len=sum(math.dist(a, b) for a, b in zip(pipe, pipe[1:])))
+
+
+def downspout_z(m: Model, s):
+    """Height AFF of the middle of the downspout's run where it passes s on S2."""
+    g, p = m.geo['S2'], gutter(m)['ds']['path']
+    at = lambda q: sum((q[i] - g['p0'][i]) * g['u'][i] for i in (0, 1))
+    (a, za), (b, zb) = p[2], p[3]
+    assert at(b) <= s <= at(a), s
+    return zb + (za - zb) * (s - at(b)) / (at(a) - at(b))
 
 
 def gutter_profile():

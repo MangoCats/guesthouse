@@ -150,14 +150,22 @@ SOFFIT_T = 0.3125       # fiber cement under every overhang, the entry recess an
 # buried pipe (owner, 2026-12-26): od; `outlet`: the gutter's own, aluminum, its
 # middle `out` from the gutter's back, an adapter under the fascia.  gen_cmu2.gutter.
 GUTTER = dict(w=6.0, h=5.0, lip=0.5, fall=1 / 8, hanger=16.0, ds=4.0, od=4.5, outlet=(3.0, 4.0), out=1.9, gap=1.0,
+              # its run (owner, 2026-12-27, CMU2-21): from an elbow `elbow` below the adapter's top, E along S2 under the
+              # eave, its middle `off` the EIFS, clear of the ERV exhaust hood (ERV_HOOD), falling `fall` in. per ft; down at
+              # the S2 / E corner, at `s` on S2, the middle of the corner cell.  `brackets`: s of the arms that carry it, each on
+              # a grouted cell or the tie beam, 48" apart at most
+              run=dict(elbow=6.5, off=8.75, fall=1 / 8, s=4.0, brackets=(52.0, 100.0, 148.0, 188.0), arm=12.0),
               # its foot, for now (CMU2-20): an elbow turned `turn` deg from straight out toward E, `reach` of pipe, its
               # middle z above grade at both ends, onto a splash block (w, l, h).  A rubber coupling at `joint` above
               # grade lets the foot come off for the later pipe
               foot=dict(reach=24.0, turn=45.0, z=(6.5, 5.5), joint=(13.0, 17.0), block=(12.0, 30.0, 3.0)),
-              # LATER (owner, 2026-12-26, CMU2-20; X-5): the drain pipe: size; along S2, `off` the EIFS, to the S2 / E
-              # corner; from there `run` more to an open end in the bamboo grove, `end_s` from the S line, its opening
+              # LATER (owner, 2026-12-26, CMU2-20; X-5): the drain pipe: size; from the downspout straight out to
+              # `off` the EIFS; from there `run` more to an open end in the bamboo grove, `end_s` from the S line, its opening
               # `up` above the ground.  Kept for it now: a strip `keep` wide, other lines `cross` deep or more in it
               pipe=4.0, pipe_off=20.0, pipe_run=300.0, pipe_end_s=240.0, pipe_up=6.0, keep=36.0, cross=18.0)
+# the largest ERV exhaust hood that fits behind the downspout's run (CMU2-21, A-203 detail 4); its make is open.
+# w x h flange, middle on the sleeve; d: out from the EIFS; it opens down
+ERV_HOOD = dict(w=8.0, h=8.0, d=5.5)
 SITE_S_FT = 11.5        # S2's EIFS face to the 216.73' S property line, parallel (RA-26-01; gen_site.py)
 WALL_GAP, HEAD_PLATE = 0.75, 1.5   # inside walls that do not carry the roof: slip gap between the
                         # head plate on the roof framing and the wall's own top plates (S-502/7)
@@ -298,7 +306,7 @@ CHAIN = [
     Corner('C_A7', 'R', angle=A7_SWEEP, name='Master bath N corner (CIP, sharp)'),
     Line('NEC', NEC_CIP, 'NE CIP leg at the master bath N corner', mat='CIP',
          change='new: A7 curve -> sharp CIP corner (NE block to 4\'-0")'),
-    Line('NE', NE_BLOCK, 'Notch east wall (outdoor shower)',
+    Line('NE', NE_BLOCK, 'Notch east wall (cold rinse station)',
          change='3\'-0" -> 4\'-0" (6 modules): 8" west (K19); sharp CIP N corner'),
     Corner('C_N1', 'L', name='Notch NE inside corner'),
     Line('NT', 200.0 - OE_X, 'Notch north wall (half-bath south wall)',
@@ -514,7 +522,7 @@ WALL_ITEMS = [
     WallItem('CTR', 'N', 'start', 64 - N_X0, fi(5, 4), *W1_CTR['n'],
              label='W1 counter (A-202)', lbl_at=(0, -3),   # outdoors: the 60 x 24 table is inside
              change='new; follows W1'),
-    WallItem('SHWR', 'NE', 'end', 3 + 16, 18, -8, -2, label='ext. shower',   # 16" S (Dec 24)
+    WallItem('SHWR', 'NE', 'end', 3 + 16, 18, -8, -2, label='cold rinse',   # 16" S (Dec 24)
              lbl_at=(-8, -22)),                  # out in the notch, S of the NE dim
 ]
 
@@ -916,16 +924,15 @@ WATER_CHASE_S = KIT_REF_S + 16.5       # its S side: just N of the refrigerator
 # Overhead shower pipe (Dec 24, owner): a 3" 304 stainless tube, plan E-W (square to the
 # NE block wall) from the bath / bedroom wall to NE, centred z AFF, mid-course
 # 12 (raised 8" with its head, Dec 25, owner).  It carries the mixed line to a straight-down showerhead (centre x,
-# diameter), midway between the pipe's ends, and the H + C to the outdoor
-# shower.  Moved N the same day: y 76, 84, then 83.25 (see SHWR-PIPE).
+# diameter), midway between the pipe's ends, and the cold to the outdoor
+# rinse station (cold only since CMU2-22, owner, 2026-12-27).  Moved N the same day: y 76, 84, then 83.25 (see SHWR-PIPE).
 # Inside (85, owner): 1/2" PEX lines; R-3 is 1/2" of foam (k 0.25), 1-5/8" outside.
-# Two foamed lines do not fit: the overhead supply (M) has it as far as the head, the
-# outdoor hot from there to the block; the cold is bare.  id: 0.12" wall assumed (the
+# The overhead supply (M) has it as far as the head; the cold is bare.  id: 0.12" wall assumed (the
 # thickest).  Sections {line: (x, z off the tube's centre, foam wall)}, looking E
-XSHOWER_HEAD_Z = 80.0                  # top of the outdoor head: it did not rise with the pipe
+XSHOWER_HEAD_Z = 80.0                  # top of the rinse station's head: it did not rise with the pipe
 SHOWER_PIPE = dict(y=83.25, z=92.0, od=3.0, id=2.76, head=(234.7, 10.0), pex=0.625,
-                   inside=dict(E=dict(M=(0.0, -0.5, 0.5), H=(-0.6, 0.8, 0.0), C=(0.6, 0.8, 0.0)),
-                               W=dict(H=(-0.45, 0.2, 0.5), C=(0.6, 0.8, 0.0))))
+                   inside=dict(E=dict(M=(0.0, -0.5, 0.5), C=(0.6, 0.8, 0.0)),
+                               W=dict(C=(0.6, 0.8, 0.0))))
 # The tube is 304 stainless and bare outside: nobody is meant to hang from it, but someone may, and it
 # has to survive that.  No LED strip on it since CMU2-14 (owner, Dec 26): the shower's light is Wk.
 # Master bath sink (Dec 24, owner): Miuara 22" x 15" vitreous china pedestal

@@ -680,18 +680,24 @@ def gutters(sc):
     sc.add('Gutter', R, 'metal', me, fall_in_per_ft=q['fall'])
     # the round PVC downspout, painted; each piece runs on into its elbow
     p, r = [(*c, z) for c, z in g['ds']['path']], q['od'] / 2
-    k, d45 = r * math.tan(math.pi / 8), 0.7071
-    n = g['ds']['n']
-    me = tube((*p[0][:2], g['ds']['zp']), (*p[1][:2], p[1][2] - k), r)
-    me.join(tube((*add(p[1][:2], n, k * d45), p[1][2] + k * d45), (*add(p[2][:2], n, -k * d45), p[2][2] - k * d45), r))
-    me.join(tube((*p[2][:2], p[2][2] + k), p[3], r))
-    (tip, zt), z0 = g['ds']['foot'], -design.FF_GRADE       # its foot and splash block, until the later pipe (X-5)
-    me.join(tube(p[3], (*tip, zt), r))
+    n, (tip, zt), z0 = g['ds']['n'], g['ds']['foot'], -design.FF_GRADE    # its foot and splash block, until the later pipe (X-5)
+    p = [(*p[0][:2], g['ds']['zp'])] + p[1:] + [(*tip, zt)]
+    dirs = [[(b[i] - a[i]) / math.dist(a, b) for i in range(3)] for a, b in zip(p, p[1:])]
+    ext = [0.0] + [r * math.tan(math.acos(sum(x * y for x, y in zip(e, f))) / 2) for e, f in zip(dirs, dirs[1:])] + [0.0]
+    me = Mesh()
+    for i, (a, b, e) in enumerate(zip(p, p[1:], dirs)):
+        me.join(tube([a[k] - e[k] * ext[i] for k in range(3)], [b[k] + e[k] * ext[i + 1] for k in range(3)], r))
+    arms, env = Mesh(), design.INSUL_T + design.EIFS_T      # what carries the run under the eave (CMU2-21)
+    for s in q['run']['brackets']:
+        z = gen_cmu2.downspout_z(sc.m, s) - r
+        c = [sc.m.pt('S2', s + i, -env - j) for i, j in ((-0.8, 0), (0.8, 0), (0.8, q['run']['arm']), (-0.8, q['run']['arm']))]
+        arms.join(prism(c, z - 1.6, z))
+    sc.add('Downspout arms', R, 'steel', arms)
     sc.add('Splash block', R, 'concrete', prism(g['ds']['block'], z0, z0 + q['foot']['block'][2]))
     sc.add('Downspout', R, 'eifs', me, pipe='4 in. PVC, Schedule 40')
     sc.add('Gutter outlet', R, 'metal', prism(
         [add(add(p[0][:2], g['ds']['u'], i * q['outlet'][1] / 2), n, j * q['outlet'][0] / 2)
-         for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], g['ds']['zp'], p[0][2]))
+         for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], g['ds']['zp'], g['ds']['path'][0][1]))
 
 
 # --------------------------------------------------------------------------
@@ -1111,7 +1117,7 @@ def equipment(sc):
         elif it.id == 'SHWR':
             p, q = m.pt(it.run, (s0 + s1) / 2, -4.5), m.pt(it.run, (s0 + s1) / 2, -14.0)
             z = design.XSHOWER_HEAD_Z + 0.5
-            sc.add('Exterior shower', Q, 'steel', tube((*p, 40), (*p, z), 0.6).join(
+            sc.add('Cold rinse station', Q, 'steel', tube((*p, 40), (*p, z), 0.6).join(
                 tube((*p, z), (*q, z), 0.5)).join(tube((*q, z - 2), (*q, z - 0.5), 4)), smooth=True)
     g = m.geo['E']
     b = Band(g['p0'], g['u'], 0.0, 1.0)

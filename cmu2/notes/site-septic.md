@@ -105,8 +105,8 @@ They replace the 455 SF zone of 2026-12-20 (W of the W wall line, S of the SW co
 ## 2026-12-27: building setback, an extra trench, and the roof water
 *From: owner, 2026-12-27, with our calculations*
 The building's corner stakes are approximate and will be set again, "likely with a 12' or 12'-6" setback from the fence,
-maybe even 13' if that means that an additional septic trench could be run through that space". Nothing is decided;
-C-101 still draws 11'-6" (`SITE_S_FT`). The septic areas follow the building when it moves.
+maybe even 13' if that means that an additional septic trench could be run through that space". **Owner, later the same day: "Keep the house on 11'-6"
+setback for now."** C-101 draws 11'-6" (`SITE_S_FT`). The septic areas follow the building when it moves.
 
 | S2 to the S line | Strip left, 5' off both | Gutter edge to the S line | To the residence |
 |---|---|---|---|
@@ -126,12 +126,12 @@ C-101 still draws 11'-6" (`SITE_S_FT`). The septic areas follow the building whe
   possible", never under 5'. 62-6.005(1)(f): 15' from the design high water of a swale. At 13' the
   trench ends 5' from the wall, so a buried pipe between them is always under 5' away, and the swale
   E of the downspout is ruled out. W and D cross there too: the water line sleeved or Schedule 40, and never within 24".
-- **Even without the trench,** the swale starts at the downspout, 5' from the end of the expansion area. Of its
+- **Before CMU2-21,** even without the trench, the swale started at the downspout, 5' from the end of the expansion area. Of its
   211 SF, 115 SF is 15' or more from the downspout (169 SF is 10' or more). With the install zone that is still 511 SF, enough for sand with a tank.
-- **Suggested, not decided:** carry the downspout pipe along the S2 wall, under the eave, to the S2 / E corner, and let it down
+- **Done (owner, 2026-12-27, CMU2-21; A-203, C-101):** carry the downspout pipe along the S2 wall, under the eave, to the S2 / E corner, and let it down
   there. No buried pipe and no swale in the strip; the water starts 17' farther E, 21' from the expansion area. It
-  replaces the splash block at the BD / S2 corner; the later pipe to the bamboo grove (X-5) then starts at the E corner and needs only its last 25'. To
-  check: the ERV exhaust hood just below its line, the look, and that a trench under S2 stops 15' short of a swale there.
+  replaces the splash block at the BD / S2 corner; the later pipe to the bamboo grove (X-5) then starts at the E corner and needs only its last 25'. The pipe passes
+  in front of the ERV exhaust hood, not over it (notes/envelope.md). To check: that a trench under S2 stops 15' short of a swale there.
 - The rule's text was read in a [copy amended in 2022](https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-62-6-005); the designer should use the current one.
 
 ## 2026-12-24: design in flux; high-capacity chambers likely; the cedar taped

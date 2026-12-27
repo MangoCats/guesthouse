@@ -1406,8 +1406,8 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
             ('CORNERS', [f'dx, dy from {d.STAKE_REF}; ROOF: top of seam, from FF.',
                          ('table', ('', 'dx', 'dy', 'ROOF'), rows),
                          'Eaves meeting at each corner: ' + ', '.join(eaves) + '.']),
-            ('LEGEND', ['Heavy black: roof edge; blue: gutter, arrows downhill, black dot in it: '
-                        'its outlet (A-203); dashed grey: EIFS face below. Use the scale bar.']),
+            ('LEGEND', ['Heavy black: roof edge; blue: gutter, arrows downhill, black dot: '
+                        'outlet; dashed blue: downspout (A-203); dashed grey: EIFS face.']),
             ('SOLAR PANELS LATER', list(SOLAR_LATER))])
     page, pen = sh['page'], sh['pen']
     dr = sh['draw']

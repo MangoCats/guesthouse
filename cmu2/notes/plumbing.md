@@ -85,6 +85,7 @@ hot (85, P-103 detail 6). The outdoor shower's hot branch (86): R-6 in the frame
 wall, R-3 outdoors in a UV jacket; its cold 1/2" foam in the wall, 3/8" outdoors. At the
 shutoffs the cold risers sit 2" behind the hot ones; the foam stops at the access door's
 head, and is trimmed where lines cross in the wall. A 4" tube was looked at and not taken.
+**Since 2026-12-27 (CMU2-22) there is no outdoor hot:** see "Cold rinse station" below.
 
 **What fitted at R-3:** insulated 3/4" PEX (R-3 required on the hot and the return)
 is about 1-7/8" OD. That is one pipe per hole even in a bearing stud, so
@@ -150,8 +151,9 @@ Redrawn. The trunk now runs:
 9. The exterior shower tees off in the bath / bedroom leg into the overhead
    shower pipe (`SHOWER_PIPE`, 2026-12-24; 7'-8" AFF since 2026-12-25), through a sleeve in NE's tie beam,
    then 45 deg down the wall face to its controls. Nothing for it goes under
-   the slab now. Its two shutoffs are in the same leg, behind an access door
-   in the bedroom face just N of the parked barn door; elevations on P-103.
+   the slab now. Its shutoff is in the same leg, behind an access door
+   in the bedroom face just N of the parked barn door; elevations on P-103. Cold only since
+   2026-12-27 (CMU2-22).
 
 The cold comes the same way from the service riser: up the bath / closet
 leg, over the barn door, then P-HB-E. The drops go to:
@@ -778,3 +780,16 @@ roof", only the last 2 ft change.
 [chapter 9](https://up.codes/viewer/florida/fl-plumbing-code-2023/chapter/9/vents). The next
 edition takes effect 2026-12-31; I could read only
 [its 912.2.1](https://codes.iccsafe.org/s/FLPC2026V1.0/chapter-9-vents/FLPC2026V1.0-Ch09-Sec912.2.1).
+
+## Cold rinse station outdoors (CMU2-22)
+*From: owner, 2026-12-27: "Redraw the cold rinse station and associated plumbing, reduce the Hot/cold shutoff valves to cold only, on P-101,
+P-103 and any other affected sheets." Before that: "shower is being downgraded to a cold rinse station, rare-occasional use."*
+- **Drawn:** same place on NE, 1'-8" from its S end. One 1/2" cold line through the overhead pipe and the same 4" sleeve, 45 degrees down the
+  EIFS, then plumb to the foot of a riser. One quarter-turn valve 44" AFF, a fixed head with its top at 6'-8" AFF.
+- **Gone:** the outdoor hot, its stop-and-drain valve and its foam (R-6 in the wall, R-3 in the tube and outdoors); the mixer, and the
+  warning about an open mixer crossing hot and cold.
+- **Shutoff:** one stop-and-drain valve, 44" AFF, behind an 8 x 8 access door (was 8 x 12). Catch box and its 3/4" drain as before.
+- **Drain-down:** the outdoor valve is now above the lowest point, so a small drain cock at the riser's foot empties the outdoor side.
+- **Supply units:** 1.0 (FBC-P Table E103.3(2), a shower's cold side alone) instead of 1.4; total 15.9.
+- **Claude's choices, not the owner's:** the fixed head and its height (kept from the shower), the drain cock, the smaller door.
+  The fixture itself is still to be picked. If it gets a hose or hand spray, it needs a vacuum breaker.

@@ -599,7 +599,7 @@ def write_site_plan(m, doc, sheet_of):
     gut = gen_cmu2.gutter(m)
     _strip_draw(v2, P, gut)
     _foot_draw(v2, P, gut)
-    q = P(gut['pipe'][2])
+    q = P(gut['pipe'][1])
     pen.text((v2(q)[0] - 38 * U, v2(q)[1] - 28 * U), 'KEEP CLEAR', 8, 'tbb', color=TEAL, align='right')
     pen.text((v2(q)[0] - 38 * U, v2(q)[1] - 18 * U), 'for a later pipe', 8, color=TEAL, align='right')
     t = v2(P(gut['pipe'][0]))
@@ -662,7 +662,7 @@ def write_site_plan(m, doc, sheet_of):
             (BLUE, 1.0, '[5 2] 0', 'OSTDS install zone (hatched): septic tank + drainfield by others'),
             (BLUE, 0.7, '[2 2] 0', 'OSTDS expansion area: not for the first installation'),
             (BLUE, 1.0, '[6 2] 0', 'building sewer from cleanout CO-1 (o) to the zone'),
-            (TEAL, 1.6, None, 'RW: downspout, its foot and splash block (A-203)'),
+            (TEAL, 1.6, None, 'RW: downspout, under the S2 eave to the E corner (A-203)'),
             (TEAL, 0.7, '[3 2] 0', 'strip kept clear for a later drain pipe'),
             (RED, 0.8, '[4 3] 0', 'limit of the enlarged view'))):
         y = ly + (i + 1) * 13.5 * U
@@ -671,12 +671,12 @@ def write_site_plan(m, doc, sheet_of):
         pen.text((lx + 38 * U, y), lab, 8)
     q = d.GUTTER
     rest = tb.notes_block(pen, fitz.Rect(lx + 14 * U, y + 12 * U, dr.x1 - g, avail.y0 + 8 * U), [('ROOF WATER', [
-        'The gutter on the S, BD and S2 roof edges takes the whole roof to one downspout at the BD / S2 corner. Its foot turns the '
-        'water E, away from the wall, onto a splash block (A-203).',
-        'Finish grade there: a shallow grassed swale between S2 and the S line, falling E. Nothing drains toward the drainfield '
+        'The gutter on the S, BD and S2 roof edges takes the whole roof to one downspout. Its pipe runs E under the S2 eave and '
+        'comes down at the S2 / E corner; its foot turns the water E onto a splash block (A-203).',
+        'Finish grade there: a shallow grassed swale, falling E, away from the house. Nothing drains toward the drainfield '
         '(62-6.006(5)), onto the neighbor, or within 1\' of the wall (FBC-R R318.5).',
-        f'KEEP CLEAR, for a drain pipe later: a strip {q["keep"] / 12:g}\' wide E along S2 and {q["pipe_run"] / 12:g}\' on past the S2 / E corner. No '
-        f'concrete, equipment, tank or new tree in it; lines that cross it (W, D) {q["cross"]:g}" deep or more.'])])
+        f'KEEP CLEAR, for a drain pipe later: a strip {q["keep"] / 12:g}\' wide from the downspout {q["pipe_run"] / 12:g}\' on to the E. No '
+        f'concrete, equipment, tank or new tree in it; lines that cross it {q["cross"]:g}" deep or more.'])])
     assert not rest, rest
     src.close()
     return sh
@@ -771,10 +771,11 @@ def _marker(pen, v, p, out, tag, col):
 
 def _strip(P, gut, clip):
     """The strip kept clear for the later drain pipe, survey points: its center line cut at `clip`, half the width each side."""
-    c = [P(q) for q in gut['pipe'][1:]]
-    seg = _clip_seg(c[1], c[2], clip)
-    return gen_cmu2.offset_pline([c[0], c[1], seg[1]], d.GUTTER['keep'] / 2 * K) + \
-        gen_cmu2.offset_pline([c[0], c[1], seg[1]], -d.GUTTER['keep'] / 2 * K)[::-1]
+    a, b = gut['pipe'][1:]
+    L, h = math.dist(a, b), d.GUTTER['keep'] / 2
+    a = tuple(a[i] - (b[i] - a[i]) / L * h for i in (0, 1))              # half a width behind the downspout
+    c = _clip_seg(P(a), P(b), clip)
+    return gen_cmu2.offset_pline(c, h * K) + gen_cmu2.offset_pline(c, -h * K)[::-1]
 
 
 def _strip_draw(v, P, gut):
@@ -783,12 +784,14 @@ def _strip_draw(v, P, gut):
 
 
 def _foot_draw(v, P, gut):
-    """The downspout in plan, its foot turned E, its splash block."""
+    """The downspout in plan: its run under the S2 eave, its foot turned E, its splash block."""
     ds, r = gut['ds'], d.GUTTER['od'] / 2
     w, tip = ds['path'][-1][0], ds['foot'][0]
     v.poly([P(q) for q in ds['block']], color=TEAL, w=0.6, fill=(0.88, 0.88, 0.88))
     v.poly([P(q) for q in gen_cmu2.offset_pline([w, tip], r) + gen_cmu2.offset_pline([w, tip], -r)[::-1]], color=TEAL, w=0.7,
            fill=(1, 1, 1))
+    run = [q[0] for q in ds['path'][1:5]]
+    v.poly([P(q) for q in gen_cmu2.offset_pline(run, r) + gen_cmu2.offset_pline(run, -r)[::-1]], color=TEAL, w=0.7)
     v.page.draw_circle(v(P(w)), r * K * v.f, color=TEAL, fill=TEAL, width=0.5)
 
 
@@ -801,7 +804,7 @@ def _joint_later_det():
     det.rect(-32, -18, 6, 0, fill='#eee4cc', stroke='none')
     det.rect(d.EIFS_T + d.INSUL_T, -14, 6, d.FF_GRADE, fill='#d6d6d6', sw=0.8)
     det.rect(0, d.FF_GRADE - 2, d.EIFS_T + d.INSUL_T, 26, fill='#f6cbd5', sw=0.5)
-    det.rect(d.EIFS_T + d.INSUL_T, d.FF_GRADE, 6, 26, fill='#e6cf93', sw=0.8)
+    det.rect(d.EIFS_T + d.INSUL_T, d.FF_GRADE, 6, 26, fill='#d6d6d6', sw=0.8)
     det.line([(-32, 0), (d.EIFS_T + d.INSUL_T, 0)], sw=1.8)
     p = [(xw, 26), (xw, -9), (-32, -9.3)]
     det.poly(gen_cmu2.offset_pline(p, t / 2) + gen_cmu2.offset_pline(p, -t / 2)[::-1], **kw)
@@ -868,7 +871,7 @@ def write_later_drain(m, doc, sheet_of='Reference'):
             f'Above the ground, its opening about {q["pipe_up"]:g}" up, clear of roots and runners (detail 2). Keep the bamboo cut back around it.',
             'If the ground does not fall enough, turn the end up. It still flows, but the pipe stays full between rains: the screen keeps '
             'mosquitoes out, and the cleanout is where to pump it out.']),
-        ('LEVELS', ['Not known yet. The survey gives them at the downspout, the S2 / E corner and the outlet.'])])
+        ('LEVELS', ['Not known yet. The survey gives them at the downspout and the outlet.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     src = fitz.open(SURVEY)
     f, g = 6.0, 8 * U                                          # 1" = 30' -> 5'
@@ -897,11 +900,12 @@ def write_later_drain(m, doc, sheet_of='Reference'):
     page.draw_circle(pipe[0], q['od'] / 2 * K * f, color=TEAL, fill=TEAL, width=0.5)
     page.draw_circle(pipe[-1], 3.5 * U, color=TEAL, fill=(1, 1, 1), width=1.3)
     _dim(pen, pipe[-1], v(foot), f"{to_s:.0f}'\u00b1", color=TEAL)
-    _text_along(pen, _mid(pipe[2], pipe[3], 0.5), pipe[3], pipe[2], f"{q['pipe_run'] / 12:g}'", 10, TEAL, 'tbb', off=14.0)
+    _text_along(pen, _mid(pipe[1], pipe[2], 0.5), pipe[2], pipe[1], f"{q['pipe_run'] / 12:g}'", 10, TEAL, 'tbb', off=14.0)
     tx = pipe[-1][0] - 16 * U
     for i, s in enumerate(('OUTLET, detail 2', 'in the bamboo grove')):
         pen.text((tx, pipe[-1][1] + (3 + 10 * i) * U), s, 8, 'tb' if i else 'tbb', color=TEAL, align='right')
-    pen.text((pipe[0][0] - 6 * U, pipe[0][1] + 16 * U), 'DOWNSPOUT, detail 1', 8, 'tbb', color=TEAL)
+    for i, s in enumerate(('DOWNSPOUT,', 'detail 1')):
+        pen.text((pipe[0][0] + 12 * U, pipe[0][1] + (16 + 10 * i) * U), s, 8, 'tbb', color=TEAL)
     c = v(P(m.pt('S2', m.geo['S2']['L'] * 0.35, 40)))
     pen.text((c[0], c[1]), 'ADU', 12, 'tbb', color=BLUE, align='right')
     page.draw_rect(v.rect, color=BLACK, width=0.5)
@@ -940,10 +944,13 @@ def _utilities(pen, v, m, P, clip=None):
     g = m.geo['S2']
     px = d._L2B
     s_w = (px[0] - g['p0'][0]) * g['u'][0] + (px[1] - g['p0'][1]) * g['u'][1]
-    _marker(pen, v, P(m.pt('S2', s_w, -env)), P(m.pt('S2', s_w, -env - 62)), 'W', GREEN)    # its tag clear of the splash block
+    seen = lambda p: clip is None or clip.contains(fitz.Point(P(p)))
+    if seen(m.pt('S2', s_w, -env)):
+        _marker(pen, v, P(m.pt('S2', s_w, -env)), P(m.pt('S2', s_w, -env - 62)), 'W', GREEN)    # its tag clear of the splash block
     # data: 12" E of the water (S2 runs E -> W), stub splayed E to clear W's tag
     s_d = s_w - gs.DATA_EAST
-    _marker(pen, v, P(m.pt('S2', s_d, -env)), P(m.pt('S2', s_d - 30, -env - 40)), 'D', INDIGO)
+    if seen(m.pt('S2', s_d, -env)):
+        _marker(pen, v, P(m.pt('S2', s_d, -env)), P(m.pt('S2', s_d - 30, -env - 40)), 'D', INDIGO)
     if clip:                                     # X-5: the S side only
         return
     # electric: P-LV-BR meets E

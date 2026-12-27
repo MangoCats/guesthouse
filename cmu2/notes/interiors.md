@@ -63,7 +63,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
   38" x 84" slab (was drawn 39" wide, lapping 1" into the opening when open). The 3'-1" x 6'-9"
   rough opening is lined to 36" x 80". Open, the slab ends flush with the rough opening's N edge,
   1/2" clear of the finished one; closed, it laps 1" each side. It hangs 3/4" over the bedroom
-  floor (owner: 1/2" to 1"). A wider stock slab would cover the outdoor shower's shutoffs.
+  floor (owner: 1/2" to 1"). A wider stock slab would cover the cold rinse station's shutoff.
   - **Track:** 6'-7" (79"), centre 7'-2 1/8" AFF, on a 1x6 board; the head casing is a 1x4 under
     the board. Drilled 16" on centre as [one kit](https://images.thdstatic.com/catalog/pdfImages/a5/a58a0e2a-89af-461f-b94b-99eb3d42ff9f.pdf)
     is, its five holes land on two studs (t 17.35, 33.35) and the header. Other kits are drilled

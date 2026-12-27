@@ -409,10 +409,13 @@ def gutter_faces(m: Model):
 
 
 def draw_downspout(sh: Sheet, v):
-    """The round downspout in view v: a band as wide as the pipe, mitred at its elbows."""
+    """The round downspout in view v: a band as wide as the pipe.  Two strokes, since a jog
+    seen from the side can turn back on itself, where a mitred outline would spike."""
     ds = gutter(v.m)['ds']
-    p, r = [v.P(*q) for q in (*ds['path'], ds['foot'])], design.GUTTER['od'] / 2 * v.k
-    sh.poly(offset_pline(p, r) + offset_pline(p, -r)[::-1], fill=C_GUTTER, sw=0.6)
+    q = ds['path'][:4] if v.name == 'WEST' else [*ds['path'], ds['foot']]           # its drop is behind the house
+    p, w = [v.P(*c) for c in q], design.GUTTER['od'] * v.k
+    for col, sw in (('#000', w + 0.6), (C_GUTTER, w - 0.6)):
+        sh.line(p, stroke=col, sw=sw, extra='stroke-linejoin="round"')
 
 
 def draw_edge(sh: Sheet, quads):
@@ -1162,65 +1165,89 @@ def gutter_det(m):
     return det
 
 
+PIPE_KW = dict(fill='#dbe9f5', stroke='#1f5f8f', sw=1.2)
+
+
+def _wall_cut(det, z0, z1, x_in=0.0):
+    """S2 in section, house at the right, x = 0 at the EIFS face: EIFS, foam, block."""
+    d = design
+    det.rect(ENV, z0, ENV + d.WALL_T - x_in, z1, fill='#d6d6d6', sw=0.8)
+    det.rect(d.EIFS_T, z0, ENV, z1, fill='#f6cbd5', sw=0.5)
+    det.rect(0, z0, d.EIFS_T, z1, fill='#8a8a8a', sw=0.5)
+
+
+def _bracket(det, zp, x_in=3.0):
+    """An arm of the downspout's run, its pipe's middle at zp: plate on the EIFS, arm, bolts."""
+    q, r = design.GUTTER, design.GUTTER['od'] / 2
+    a = zp - r
+    det.rect(-q['run']['arm'], a - 1.6, 0, a, fill='#9aa3ab', stroke='#222', sw=0.8)
+    det.rect(-0.4, a - 5.0, 0, a + 1.6, fill='#9aa3ab', stroke='#222', sw=0.8)
+    for z in (a + 0.8, a - 4.0):
+        det.line([(-0.8, z), (ENV + x_in, z)], sw=1.4)
+
+
 def downspout_det(m):
-    """A-203 detail 2: the downspout at R5, across the S2 wall, house at the right."""
+    """A-203 detail 2: the drop at the S2 / E corner, across the S2 wall, house at the right."""
     import gen_sheets as gs
-    from gen_cmu2 import gutter_profile
-    d, q, ds = design, design.GUTTER, gutter(m)['ds']
-    (o, z0), (_o, z1), (w, z2), (_w, ze) = ds['path']
-    det, t, zg, f = gs.Det(24), q['od'], -d.FF_GRADE, q['foot']
-    xw = -(q['gap'] + t / 2)                                 # x = 0: EIFS face; out is minus
-    xo, xe = -math.dist(o, w) + xw, -d.ROOF_OVERHANG
-    up = m.tie_top(add2(o, ds['n'], -q['out']))            # U/S roof at the edge
-    env, k = ENV, 0.5 * d.ROOF_SLOPE * 0                     # drawn level: the fall along this cut is small
-    det.rect(-44, d.FF_GRADE * -1 - 8, 14, -d.FF_GRADE, fill='#eee4cc', stroke='none')
-    det.rect(env, -d.FF_GRADE - 8, env + 9, 0, fill='#d6d6d6', sw=0.8)
-    det.rect(env, 0, env + d.WALL_T, up + 1.5, fill='#e6cf93', sw=0.8)
-    det.rect(d.EIFS_T, -2, env, up + 1.5, fill='#f6cbd5', sw=0.5)
-    det.rect(0, -2, d.EIFS_T, up + 1.5, fill='#8a8a8a', sw=0.5)
-    det.poly([(xe, up), (14, up + 3.0), (14, up + 3.0 + d.ROOF_T), (xe, up + d.ROOF_T)], fill='#ececec', sw=0.8)
-    det.line([(-44, -d.FF_GRADE), (env, -d.FF_GRADE)], sw=1.8)
-    det.line([(xe - a, z0 + q['h'] + c) for a, c in gutter_profile()], stroke='#1f5f8f', sw=2.2)
-    kw = dict(fill='#dbe9f5', stroke='#1f5f8f', sw=1.2)
     from gen_cmu2 import offset_pline
+    d, q, ds = design, design.GUTTER, gutter(m)['ds']
+    (_b, zb), (w, zw), (_w, ze) = ds['path'][3:]
+    det, t, zg, f = gs.Det(24), q['od'], -d.FF_GRADE, q['foot']
+    xw, xb, top = -(q['gap'] + t / 2), -q['run']['off'], 92.0            # x = 0: EIFS face; out is minus
+    det.rect(-44, zg - 8, 14, zg, fill='#eee4cc', stroke='none')
+    det.rect(ENV, zg - 8, ENV + 9, 0, fill='#d6d6d6', sw=0.8)
+    _wall_cut(det, 0, top)
+    det.rect(0, -2, d.EIFS_T, 0, fill='#8a8a8a', sw=0.5)
+    det.rect(d.EIFS_T, -2, ENV, 0, fill='#f6cbd5', sw=0.5)
+    det.line([(-44, zg), (ENV, zg)], sw=1.8)
+    det.line([(-1.5, top), (ENV + d.WALL_T + 1.5, top)], sw=0.8, extra='stroke-dasharray="6 3"')
     c = math.cos(math.radians(f['turn']))                    # the foot, turned E: seen shortened
     xt = xw - f['reach'] * c
     det.rect(xt + 3 * c - f['block'][1] * c, zg, xt + 3 * c, zg + f['block'][2], fill='#d6d6d6', sw=0.8)
-    p = [(xo, ds['zp']), (xo, z1), (xw, z2), (xw, ze), (xt, ds['foot'][1])]
-    det.poly(offset_pline(p, t / 2) + offset_pline(p, -t / 2)[::-1], **kw)
-    det.rect(xo - q['outlet'][0] / 2, ds['zp'], xo + q['outlet'][0] / 2, z0, fill='#fff', stroke='#1f5f8f', sw=1.0)        # aluminum outlet
+    det.poly([(x, z) for x, z in _circle(xb, zb, t / 2)], **PIPE_KW)     # the run, end on
+    p = [(xb, zb), (xw, zw), (xw, ze), (xt, ds['foot'][1])]
+    det.poly(offset_pline(p, t / 2) + offset_pline(p, -t / 2)[::-1], **PIPE_KW)
     j0, j1 = f['joint']
     det.rect(xw - t / 2 - 0.4, zg + j0, xw + t / 2 + 0.4, zg + j1, fill='#555', stroke='#111', sw=0.8)    # rubber coupling
-    for z in (64.0, 38.0, 12.0):
-        det.line([(xw - t / 2 - 0.4, z), (env + 3, z)], sw=1.6)
+    for z in DROP_STRAPS:
+        det.line([(xw - t / 2 - 0.4, z), (ENV + 3, z)], sw=1.6)
         det.rect(xw + t / 2, z - 1, 0, z + 1, fill='#555', stroke='none')
-    det.leader((xw - t / 2, 50), (-12, 50), '4" PVC', anchor='end')
-    det.leader((xw - t / 2, 38), (-12, 33), 'strap, standoff,', anchor='end')
-    det.text((-13, 28.2), 'anchor in the', 8, anchor='end', fill='#333')
-    det.text((-13, 24.4), 'poured corner', 8, anchor='end', fill='#333')
+    det.leader((xb - 1.0, zb), (-15, zb + 7), 'the run, from R5', anchor='end')
+    det.leader((xw - t / 2, 56), (-12, 56), '4" PVC', anchor='end')
+    det.leader((xw - t / 2, 38), (-12, 38), 'strap, standoff,', anchor='end')
+    det.text((-13, 33.2), 'anchor in the', 8, anchor='end', fill='#333')
+    det.text((-13, 29.4), 'grouted corner', 8, anchor='end', fill='#333')
     det.leader((xw - t / 2 - 0.4, zg + (j0 + j1) / 2), (-13, zg + 21), 'rubber coupling', anchor='end')
     det.leader((xt + 4, ds['foot'][1] + t / 2), (-24, zg + 14), 'foot, turned E', anchor='end')
-    det.leader((xo - t / 2, z1 + 2), (-21, 78), 'detail 3', anchor='end')
     det.text((-43, zg - 5.5), f'splash block, {f["block"][0]:g} x {f["block"][1]:g}', 8, fill='#333')
     return det
 
 
+DROP_STRAPS = (64.0, 38.0, 12.0)
+
+
+def _circle(x, z, r, n=36):
+    return [(x + r * math.cos(2 * math.pi * k / n), z + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+
+
 def outlet_det(m):
-    """A-203 detail 3: from the aluminum gutter to the PVC downspout, the same cut as detail 2."""
+    """A-203 detail 3: from the aluminum gutter to the PVC downspout, across the eave at R5, house at the right."""
     import gen_sheets as gs
     from gen_cmu2 import gutter_profile, offset_pline
     q, ds = design.GUTTER, gutter(m)['ds']
-    (o, z0), (_o, z1), (w, _z2), _g = ds['path']
+    (o, z0), (_o, z1) = ds['path'][:2]
     up = m.tie_top(add2(o, ds['n'], -q['out'])) - z0          # z = 0: the gutter's bottom; x = 0: its back, out is minus
     det, x, r, blue = gs.Det(8), -q['out'], q['od'] / 2, '#1f5f8f'
     t, zp, e = q['outlet'][0] / 2, ds['zp'] - z0, z1 - z0
     det.rect(0.12, up, 1.62, up + 9.25, fill='#c59a5f', sw=0.9)
     det.line([(0.12, up - 0.2), (0.12, up + 9.6)], stroke='#5a7085', sw=2.2)
     kw = dict(fill='#dbe9f5', stroke=blue, sw=1.4)
-    p = [(x, zp - 2.6), (x, e), (x + 4.2, e - 4.2)]
+    xr = design.ROOF_OVERHANG - q['run']['off']              # the run's middle, from the gutter's back
+    p = [(x, zp - 2.6), (x, e), (xr, e)]
     det.poly(offset_pline(p, r) + offset_pline(p, -r)[::-1], **kw)                       # pipe, elbow
-    det.poly([(x - t - 0.3, zp), (x + t + 0.3, zp), (x + t + 0.3, zp - 1.6), (x + r + 0.25, zp - 2.6), (x + r + 0.25, zp - 4.2),
-              (x - r - 0.25, zp - 4.2), (x - r - 0.25, zp - 2.6), (x - t - 0.3, zp - 1.6)], **kw)      # the adapter
+    det.poly(_circle(xr, e, r), **kw)                                                    # the run, end on
+    det.poly([(x - t - 0.3, zp), (x + t + 0.3, zp), (x + t + 0.3, zp - 1.6), (x + r + 0.25, zp - 2.6), (x + r + 0.25, zp - 4.0),
+              (x - r - 0.25, zp - 4.0), (x - r - 0.25, zp - 2.6), (x - t - 0.3, zp - 1.6)], **kw)      # the adapter
     det.line([(-a, q['h'] + c) for a, c in gutter_profile()], stroke='#222', sw=2.4)
     for s in (-1, 1):                                        # the outlet: flange in the gutter, tail in the adapter
         det.line([(x + s * (t + 0.3), 0.2), (x + s * t, 0.2), (x + s * t, zp - 2.0)], stroke='#222', sw=2.0)
@@ -1228,8 +1255,62 @@ def outlet_det(m):
     det.text((-9.3, -0.7), 'riveted and sealed to the gutter', 8, anchor='end', fill='#222')
     det.leader((x - t, zp - 1.0), (-9.0, zp - 1.0), 'its tail 2" inside the adapter, loose:', anchor='end')
     det.text((-9.3, zp - 2.9), 'no glue, 1/2" to move in', 8, anchor='end', fill='#333')
-    det.leader((x - r - 0.25, zp - 3.6), (-9.0, zp - 5.6), 'adapter, 3 x 4 to 4" round PVC', anchor='end', col=blue)
-    det.leader((x - r, e + 0.3), (-9.0, e - 2.2), '45 deg elbow, back to the wall', anchor='end', col=blue)
+    det.leader((x - r - 0.25, zp - 3.6), (-9.0, zp - 5.4), 'adapter, 3 x 4 to 4" round PVC', anchor='end', col=blue)
+    det.leader((x - r * 0.8, e - 0.6), (-9.0, e - 1.0), '90 deg elbow, turned E and in, then 45:', anchor='end', col=blue)
+    det.text((-9.3, e - 2.9), f'the run, {gs.fin(q["run"]["off"])} off the EIFS', 8, anchor='end', fill=blue)
+    return det
+
+
+def erv_det(m):
+    """A-203 detail 4: the downspout's run passing the ERV exhaust hood, across S2 at ERV-OUT, house at the right."""
+    import gen_sheets as gs
+    from gen_cmu2 import downspout_z, gutter_profile
+    d, q, h, blue, red = design, design.GUTTER, design.ERV_HOOD, '#1f5f8f', '#b3261e'
+    o = next(o for o in m.openings if o.id == 'ERV-OUT')
+    s = sum(m.op_s['ERV-OUT']) / 2
+    z, zp, r, off = m.pen_z(o), downspout_z(m, s), q['od'] / 2, q['run']['off']
+    at = lambda x: m.tie_top(m.pt('S2', s, x - ENV))         # x = 0: EIFS face; out is minus
+    zc, top = m.cmu_top('S2', s), at(ENV + d.WALL_T)
+    det = gs.Det(12)
+    _wall_cut(det, 60, top)
+    det.poly([(ENV, zc), (ENV + d.WALL_T, zc), (ENV + d.WALL_T, top), (ENV, at(ENV))], fill='#e6cf93', sw=0.8)
+    xe = -d.ROOF_OVERHANG
+    det.poly([(xe, at(xe)), (13, at(13)), (13, at(13) + 6), (xe, at(xe) + 6)], fill='#f3e2c0', sw=0.8)
+    det.line([(xe, at(xe) - 0.2), (0, at(0) - 0.2)], stroke='#777', sw=2.0)
+    leg = gutter(m)['legs'][0]
+    p = m.pt('S2', s, xe - ENV)
+    zl = leg['za'] + (leg['zb'] - leg['za']) * math.dist(p, leg['a']) / leg['L']
+    det.line([(xe - a, zl + c) for a, c in gutter_profile()], stroke='#222', sw=2.0)
+    _bracket(det, zp)                                        # the next arm, beyond
+    # the sleeve and the hood
+    det.rect(-0.3, z - 3, ENV + d.WALL_T + 2, z + 3, fill='#fff', stroke=red, sw=1.0)
+    det.rect(-0.3, z - h['h'] / 2, 0, z + h['h'] / 2, fill='#fff', stroke=red, sw=1.2)
+    det.poly([(0, z + 3.6), (-h['d'], z + 1.0), (-h['d'], z - 3.6), (0, z - 3.6)], fill='#fbe4e2', stroke=red, sw=1.4)
+    det.rect(-h['d'], z - h['h'] / 2, 0, z + h['h'] / 2, stroke=red, sw=0.9, extra='stroke-dasharray="5 3"')
+    for x in (-1.6, -3.6):
+        det.line([(x, z - 4.4), (x - 0.9, z - 8.2)], stroke=red, sw=1.2)
+        det.line([(x - 1.35, z - 7.2), (x - 0.9, z - 8.2), (x - 0.1, z - 7.5)], stroke=red, sw=1.2)
+    det.poly(_circle(-off, zp, r), **{**PIPE_KW, 'sw': 1.8})
+    det.poly(_circle(-off, zp, r - 0.24), fill='#fff', stroke=blue, sw=0.8)
+    air = off - r - h['d']
+    green = '#0b5d3b'
+    det.dim((-off, zp), (0, zp), (0, 8.0), '')
+    det.text((-off - 1.0, zp + 7.6), gs.fin(off), 8, anchor='end', fill=green, weight='bold')
+    zd = 62.5                                                # under the hood: its depth, the air to the pipe
+    det.line([(-off + r, zp), (-off + r, zd - 0.8)], stroke=green, sw=0.6, extra='stroke-dasharray="3 2"')
+    det.line([(-h['d'], z - h['h'] / 2 - 0.4), (-h['d'], zd - 0.8)], stroke=green, sw=0.6)
+    det.dim((-off + r, zd), (-h['d'], zd), (0, 0.001), '')
+    det.dim((-h['d'], zd), (0, zd), (0, 0.001), '')
+    det.text((-off + r - 1.0, zd - 0.6), f'{gs.fin(air)} air', 8, anchor='end', fill=green, weight='bold')
+    det.text((-h['d'] / 2, zd + 0.7), f'{gs.fin(h["d"])}', 8, anchor='middle', fill=green, weight='bold')
+    xl, row = -14.5, 1.95
+    for p, zt, col, ls in (
+            ((-off - r * 0.7, zp + r * 0.7), zp + 5.0, blue, ['downspout, 4" PVC,', f'{fmt_fi(zp)} from FF,', f'falls {gs.fin(q["run"]["fall"])} per ft E']),
+            ((-q['run']['arm'] + 0.4, zp - r - 0.8), zp - r - 1.4, '#333', ['stainless arm,', 'beyond']),
+            ((-h['d'], z - 2.6), z - 6.2, red, ['ERV hood, opens', f'down, {h["w"]:g} x {h["h"]:g} x {gs.fin(h["d"])}', f'at most, {fmt_fi(z)}', 'from FF'])):
+        det.leader(p, (xl, zt), ls[0], anchor='end', col=col)
+        for i, s_ in enumerate(ls[1:], 1):
+            det.text((xl - 0.4, zt - 0.6 - row * i), s_, 8, anchor='end', fill=col)
     return det
 
 
@@ -1251,6 +1332,7 @@ def gutter_spec(m):
     q, g = design.GUTTER, gutter(m)
     s2, bd, s = (gs.fin(round(x['fall'] * 8) / 8) for x in g['legs'])
     gpm = poly_area(roof_outline(m)) / 144 * 5 / 96.23
+    arms = ', '.join(fmt_fi(x) for x in q['run']['brackets'])
     return ('GUTTER AND DOWNSPOUT', [
         f'{q["w"]:g}" K-style, {q["h"]:g}" deep, seamless aluminum, 0.032", its color close to the roof metal. No copper. '
         f'Stainless screws only. Hidden hangers {q["hanger"]:g}" apart into the 2x10; EOR to check for wind.',
@@ -1258,12 +1340,15 @@ def gutter_spec(m):
         f'its own sloping edge, {bd} per ft. S2: {s2} per ft. All meet at R5, the BD / S2 corner, the lowest.',
         'Drip edge laps into the gutter; a metal apron behind it where it hangs lower. Sealed miters at R6 '
         'and R5. Splash guards on both sides of R5: water from S2 arrives fast.',
-        f'Downspout at R5, down the S2 side of the poured corner: {q["ds"]:g}" round PVC, Schedule 40. '
-        'Its adapter (detail 3) is made for Schedule 40 (NDS 9P09 or equal), not for sewer and drain pipe.',
+        f'Downspout: {q["ds"]:g}" round PVC, Schedule 40. Its adapter under the outlet at R5 (detail 3) is made for Schedule 40 '
+        '(NDS 9P09 or equal), not for sewer and drain pipe. From there it runs E along S2 under the eave, falling '
+        f'{gs.fin(q["run"]["fall"])} per ft, its middle {gs.fin(q["run"]["off"])} off the EIFS: in front of the ERV exhaust hood, not over it (detail 4). '
+        'It comes down at the S2 / E corner (detail 2).',
         f'Foot: {q["foot"]["reach"]:g}" of pipe, turned {q["foot"]["turn"]:g} deg E. It comes off at the coupling, for a later pipe (C-101).',
-        'Stainless straps carry the pipe; seal their anchors through the EIFS. Paint against the sun: 2 coats acrylic latex, '
+        f'{len(q["run"]["brackets"])} stainless arms, {arms} from the E end of S2 (block), each on a grouted cell or the tie beam, '
+        'carry the run; its clamps let it slide. Straps carry the drop. Seal the anchors through the EIFS; EOR to check them for wind. Paint against the sun: 2 coats acrylic latex, '
         f'EIFS color "{design.EIFS_COLOR["color"]}".',
-        f'Rain at 5" an hour (confirm): {gpm:.0f} gallons a minute. Rated: gutter 110, downspout 192 (IPC 1106).'])
+        f'Rain at 5" an hour (confirm): {gpm:.0f} gallons a minute. Rated: gutter 110, the run about 105, the drop 192 (IPC 1106).'])
 
 
 def elev_legend():
@@ -1271,7 +1356,7 @@ def elev_legend():
     return [('LEGEND', ['- tan: CIP tie beam, entry and notch beams', '- light tan: CIP wall / jamb pour',
                         '- light grey: CMU (joints light grey lines)',
                         '- grey: roof edge', '- blue-grey: standing-seam metal',
-                        '- white, on the roof edge and the corner: gutter, downspout (A-203)',
+                        '- white, at the roof edge and under the eave: gutter, downspout (A-203)',
                         '- dashed blue: precast lintel (red = cuts into the min. '
                         'tie beam)',
                         '- heavy dark blue: high window (head at the tie beam); '
@@ -1643,7 +1728,7 @@ def write_ansic(m: Model, doc, sheet_of=None):
         k = 72 / ANSIC_RATIO
         got = {}
         place_svg(page, body_svg(body.el), fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g),
-                  align='top', k=k, out=got)
+                  align='top', k=k, out=got, halign='left' if name == 'SOUTH' else 'center')
         r = got['rect']
         y = r.y1 + 18 * U
         extra = {'EAST': notch_section_body,        # + the elevation at the notch
@@ -1678,11 +1763,13 @@ def write_ansic(m: Model, doc, sheet_of=None):
             import gen_sheets as gs
             x2 = nx + tw + 26 * U
             yt = got['rect'].y1 + 10 * U
+            gs.place_det(sh, erv_det(m), fitz.Rect(got['rect'].x1 + 6 * U, d.y0 + 8 * U, d.x1 - 6 * U, yt - 4 * U),
+                         '4  AT THE ERV HOOD', '', align='top', halign='right', title_x=got['rect'].x1 + 24 * U)
             pr = gs.place_det(sh, gutter_det(m), fitz.Rect(x2, yt, d.x1 - 6 * U, d.y1 - g),
                               '1  GUTTER AT THE S EDGE, LOOKING EAST', '', align='top', halign='left')
             y2 = pr.y1 + 35 * U
-            pd = gs.place_det(sh, downspout_det(m), fitz.Rect(d.x1 - 150 * U, yt, d.x1 - 6 * U, d.y1 - 4 * U),
-                              '2  DOWNSPOUT AT R5', '', align='top', halign='left')
+            pd = gs.place_det(sh, downspout_det(m), fitz.Rect(d.x1 - 158 * U, yt, d.x1 - 6 * U, d.y1 - 4 * U),
+                              '2  THE DROP, E CORNER', '', align='top', halign='left')
             _w, th = tb.table_block(pen, x2, y2, 'GUTTER HEIGHTS, from FF (corners: A-103)',
                                     ('', 'ROOF EDGE', 'LIP', 'BOTTOM'), gutter_rows(m))
             rest = notes_block(pen, fitz.Rect(x2, max(y2 + th + 10 * U, pd.y1 + 31 * U), d.x1 - 8 * U, d.y1 - 3 * U), [gutter_spec(m)])
@@ -1691,7 +1778,7 @@ def write_ansic(m: Model, doc, sheet_of=None):
             rest = notes_block(pen, fitz.Rect(nx, y, x2 - 14 * U, d.y1 - g), list(sh['overflow']) + area, out=ends)
             gs.place_det(sh, outlet_det(m), fitz.Rect(nx, ends['y'] + 8 * U, x2 - 14 * U, d.y1 - 4 * U),
                          '3  GUTTER TO DOWNSPOUT', '', align='top', halign='left',
-                         title_dy=-17 * U)                        # beside the elbow
+                         title_dy=2 * U)                        # beside the elbow
         else:
             rest = notes_block(pen, fitz.Rect(nx, y, d.x1 - g, d.y1 - g),
                                list(sh['overflow']) + area, cols=2, gap=18)

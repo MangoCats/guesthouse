@@ -800,7 +800,7 @@ def write_slab_steel(m: Model, doc, sheet_of):
     gen_cmu2.draw_plan_body(v, m, 1, clean=True, rooms=False, roof=False, footing=False, op_labels=False,
                            lintel_tags=False, run_labels=False, arc_labels=False, one_fill='#ededed',
                            erv=False, item_text=False, partition_opacity=0.18,
-                           drop_items=('W1 counter', 'ext. shower'))
+                           drop_items=('W1 counter', 'cold rinse'))
     v.out = v.out[:v.deco_from]
     v.poly(edge_ring(m, d.EDGE_W), stroke='#555', sw=1.1, extra='stroke-dasharray="8 5"')
     gen_cmu2.draw_bearing_footing(v, m, label=False)

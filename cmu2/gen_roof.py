@@ -22,7 +22,7 @@ sys.path.insert(0, HERE)
 
 import design                                    # noqa: E402
 from cmu2_model import Model, fmt_fi, fmt_in              # noqa: E402
-from gen_cmu2 import gutter, offset_outline, roof_outline, roof_segments   # noqa: E402
+from gen_cmu2 import gutter, offset_outline, offset_pline, roof_outline, roof_segments   # noqa: E402
 from gen_elev import (C_DIM, C_METAL, ENV, PAGE_H, PAGE_W, Sheet,  # noqa: E402
                       roof_extremes)
 
@@ -130,7 +130,8 @@ def dim(sh: Sheet, pl: Plan, a, b, off, text=None, size=7.5, col=C_DIM,
 
 
 def draw_gutter(sh: Sheet, pl: Plan, m: Model):
-    """The gutter outside the S2, BD and S edges, arrows downhill, the downspout."""
+    """The gutter outside the S2, BD and S edges, arrows downhill, the downspout:
+    its outlet at R5, its run under the S2 eave (dashed), its drop at the S2 / E corner."""
     import gen_sheets as gs
     g = gutter(m)
     for q in g['legs']:
@@ -145,7 +146,7 @@ def draw_gutter(sh: Sheet, pl: Plan, m: Model):
                      pl.P((c[0] - u[0] * 4 - u[1] * 2, c[1] - u[1] * 4 + u[0] * 2)),
                      pl.P((c[0] - u[0] * 4 + u[1] * 2, c[1] - u[1] * 4 - u[0] * 2))], fill=C_GUT, stroke='none')
         f = f'{gs.fin(round(q["fall"] * 8) / 8)} per ft'
-        s = {'S': f'GUTTER, falls {f}', 'BD': f, 'S2': f'GUTTER, falls {f} to the DOWNSPOUT'}[q['id']]
+        s = {'S': f'GUTTER, falls {f}', 'BD': f, 'S2': f'GUTTER, falls {f} to the OUTLET'}[q['id']]
         up = n[1] > 0
         M = ((q['a'][0] + q['b'][0]) / 2 + n[0] * 8.5, (q['a'][1] + q['b'][1]) / 2 + n[1] * 8.5)
         A, B, M = pl.P(q['a']), pl.P(q['b']), pl.P(M)
@@ -154,8 +155,12 @@ def draw_gutter(sh: Sheet, pl: Plan, m: Model):
         r = math.radians(ang)
         k = 0 if up else 5.5
         sh.text(M[0] - k * math.sin(r), M[1] + k * math.cos(r), s, size=6.5, anchor='middle', fill=C_GUT, rot=ang)
-    x, y = pl.P(g['ds']['path'][0][0])
-    sh.add(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{design.GUTTER["ds"] / 2 * K:.2f}" fill="#000"/>')
+    p, r = [q[0] for q in g['ds']['path'][1:5]], design.GUTTER['od'] / 2
+    sh.poly([pl.P(q) for q in offset_pline(p, r) + offset_pline(p, -r)[::-1]], stroke=C_GUT, sw=0.8,
+            extra='stroke-dasharray="4 2.5"')
+    for c in (p[0], p[-1]):
+        x, y = pl.P(c)
+        sh.add(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{design.GUTTER["ds"] / 2 * K:.2f}" fill="#000"/>')
 
 
 def draw(m: Model, body_only=False):
