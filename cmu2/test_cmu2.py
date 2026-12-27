@@ -1417,9 +1417,9 @@ def test_ansi_c_set(tmp_path):
     norm = lambda s: s.replace('\xa0', ' ').replace('\xad', '-')
     nos = tuple(no for no, _ in gs.SHEETS)
     N = len(nos)
-    assert nos[:11] == ('G-001', 'G-002', 'C-101', 'S-001', 'S-101', 'S-102', 'S-201', 'S-301', 'S-302',
+    assert nos[:12] == ('G-001', 'G-002', 'G-003', 'C-101', 'S-001', 'S-101', 'S-102', 'S-201', 'S-301', 'S-302',
                         'S-501', 'S-502')
-    assert nos[11:24] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-105', 'A-201', 'A-202', 'A-301', 'A-302',
+    assert nos[12:25] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-105', 'A-201', 'A-202', 'A-301', 'A-302',
                           'A-401', 'A-402', 'A-403', 'A-501')
     assert len(doc) == N + len(gs.SUPPLEMENTS)       # + the reference sheets
     assert tb.min_font_pt(doc) >= 8 - 1e-3
@@ -2034,7 +2034,7 @@ def test_dec20_site_routing_strips():
     assert gs.STRIP_SWITCH['KITCHEN S'] == 'a' and gs.STRIP_SWITCH['LIVING LV'] == 'b'
     assert all(t != 'Lc' for _s, t in gs.WALL_LIGHTS)
     nos = [n for n, _ in gs.SHEETS]
-    assert 'A-200' not in nos and 'A-502' not in nos and nos[2] == 'C-101'
+    assert 'A-200' not in nos and 'A-502' not in nos and nos[3] == 'C-101'
     assert [n for n, _ in gs.SUPPLEMENTS] == [f'X-{i}' for i in range(1, 9)]
 
 
@@ -2308,7 +2308,7 @@ def test_dec20_12_hbe_stud_bays_fit():
 
 def test_dec20_13_barn_door_step():
     """Owner: the master bath step at the barn door is 3/8", beveled 1:2,
-    shown on A-501 (detail 5, plan 1, option c)."""
+    shown on A-501 (detail 4, plan 1)."""
     import re
     import fitz
     import gen_sheets as gs
@@ -2317,8 +2317,8 @@ def test_dec20_13_barn_door_step():
     doc = fitz.open()
     gs.write_shower(Model(design), doc, '14 OF 21')
     t = re.sub(r'\s+', ' ', doc[0].get_text().replace('\xad', '-').replace('\xa0', ' '))
-    assert '5 BARN DOOR STEP' in t
-    assert '3/8" step down at the barn door, beveled 1:2' in t
+    assert '4 BARN DOOR STEP' in t
+    assert '3/8" step, 1:2 bevel (ADA 303.3)' in t
     assert '1/2" recommended' not in t
 
 
@@ -3735,7 +3735,7 @@ def test_dec24_monolithic_slab_only():
         assert not re.search(r'strip footing|perimeter footing|\bstem\b|24" footing', t, re.I), t[:80]
         assert 'ALTERNATE FOR EOR' not in t and 'ALTERNATE: ' not in t
         assert not re.search(r'6" min\S* above', t), t[:80]
-    assert '8" above' in pages[0] and '8" above' in pages[2]
+    assert '8" above' in pages[0] and '8" above' in pages[3]
 
 
 def test_dec24_a301_wall_section():
@@ -3935,7 +3935,7 @@ def test_struct_rafters():
 
 
 def test_r20_roof_and_its_energy_route():
-    """CMU2-7: the R-20 rafter roof, its ceiling on the old ceiling plane; S-201 says how it meets the
+    """CMU2-7: the R-20 rafter roof, its ceiling on the old ceiling plane; G-003 says how it meets the
     energy code (R402.1 Exception 3, all four conditions, the credits) and gives the R-39 roof if that
     fails; the sheets that must deliver a condition say so; the old panels are gone from the set."""
     import fitz
@@ -3949,14 +3949,17 @@ def test_r20_roof_and_its_energy_route():
     assert f['batt'] + f['base_r'] >= 38 and f['base_r'] >= 5                # FBC-R Table R806.5, zone 2A
     # under the R-20, from inside: 5-1/2" at R-3.7 and closed-cell at R-6.5, and it fits
     assert 3.7 * d.ROOF_FOAM + 6.5 * f['inside'] >= 38 and d.ROOF_FOAM + f['inside'] <= d.ROOF_LAYERS[1][1]
-    t = _set_text('S-201')
-    for w in ('ENERGY CODE: THE R-20 ROOF', 'PRESCRIPTIVE route', 'R402.1, Exception 3', '553.9065', 'ALL FOUR',
+    t = _set_text('G-003')
+    for w in ('THE ROUTE: PRESCRIPTIVE, WITH THE R-20 ROOF', 'R-5.7: 1-1/2" EPS', 'R402.1, Exception 3', '553.9065', 'ALL FOUR',
               '1. Blower door BELOW 3 ACH50', '2. Balanced ventilation: the ERV', '3. Gypsum ceiling under every rafter',
-              'all ducts indoors', '10 credits (R407)', '16.5 SEER2 and 8.2 HSPF2', 'before the gypsum',
-              'BEFORE THE PERMIT the energy rater confirms', 'IF THAT FAILS: THE R-39 ROOF', 'R-30 batts',
+              'all ducts indoors', 'CREDITS (R407) 10 are needed', '16.5 SEER2 and 8.2 HSPF2', 'before the gypsum',
+              'BEFORE THE PERMIT The energy rater confirms', 'price it as an alternate', 'IF THAT FAILS: THE R-39 ROOF', 'R-30 batts',
               'DECIDE BEFORE THE METAL ROOF GOES ON', '3-3/4" of closed-cell foam'):
         assert w in t, w
-    assert 'R402.1 Exception 3' in _set_text('G-001') and 'S-201' in _set_text('G-001')
+    s201 = _set_text('S-201')                       # the structural set carries only the roof's layers and a pointer
+    assert 'ACH50' not in s201 and 'credits' not in s201 and 'G-003. DECIDE BEFORE THE METAL GOES ON' in s201
+    for no in ('G-001', 'A-103', 'A-301', 'A-601', 'M-101', 'M-102', 'S-001', 'S-502'):
+        assert 'G-003' in _set_text(no), no
     assert 'at least 16.5 SEER2 and 8.2 HSPF2' in _set_text('M-102') and 'BALANCED' in _set_text('M-101')
     assert 'U-0.65, average SHGC 0.25' in _set_text('A-601') and 'OPTION: R-39' in _set_text('S-502')
     assert '5-1/2" foam under it (R-20)' in _set_text('A-301')
@@ -4341,13 +4344,14 @@ def test_dec25_half_bath_gap_and_boost_timers():
 
 
 def test_struct_sheets_say_first_pass():
-    """Every S sheet with steel says it is a first pass for the EOR; S-001 lists what is
-    open; S-101 shows the shower recess and the termite treatment; C-101 leaves the
+    """S-001 says that no engineer has designed it and lists what is open; the other S sheets say so
+    in the footer and point there; S-101 shows the shower recess and the termite treatment; C-101 leaves the
     drainfield to a certified evaluation; no footer names the architect's set or
     another working paper."""
     import gen_sheets as gs
     for no in ('S-102', 'S-301', 'S-302', 'S-501', 'S-502'):
-        assert 'FIRST PASS FOR THE EOR' in _set_text(no), no
+        t = _set_text(no)
+        assert 'First pass for the EOR: S-001.' in t and 'FIRST PASS' not in t, no
     s001 = _set_text('S-001')
     assert 'NOT ENGINEERED YET' in s001 and 'S-001, S-101, S-102, S-201, S-301' in s001
     assert 'not signed, sealed or approved by anyone' in _set_text('G-001')
@@ -4946,3 +4950,60 @@ def test_no_torn_notes():
     """No note that starts in the title strip goes on elsewhere on these sheets (the sheet review)."""
     for no in ('M-101', 'M-102', 'A-401', 'E-103', 'E-102'):
         assert '(cont.)' not in _set_text(no), no
+
+
+def test_building_drain_over_the_bottom_bars():
+    """R10 of the sheet review: the 3" main falls 1/8" per ft, the least 704.1 allows, and leaves through the slab
+    edge between its top and bottom bars; no deeper edge; the kitchen drain passes over the footing's bottom bars."""
+    import gen_sheets as gs
+    import gen_struct as st
+    m = Model(design)
+    assert gs.DWV_MAIN_SLOPE == 0.125 and gs.DWV_SLOPE == 0.25
+    ko = {h['what']: h for h in st.foundation_kos(m)}
+    k = ko['3" building drain']
+    assert k['z'] - k['dia'] / 2 - st.EDGE_BAR_Z >= 1.5 and st.EDGE_TOP_Z - (k['z'] + k['dia'] / 2) >= 1.5
+    q = ko['kitchen drain, 2"']
+    low = gs.SLAB_T + design.BEARING_FTG_D + st.KO6_DEEP
+    assert q['z'] - 1.75 - (-low + 3.3) >= 1.5
+    p102, s501, s001 = _set_text('P-102'), _set_text('S-501'), _set_text('S-001')
+    assert '41 ft at 1/8"/ft' in p102 and '3" carries 36 at 1/8"/ft' in p102 and '~15" at the S wall' in p102
+    assert 'DRAIN DEPTH' not in s501 and 'deeper part' not in s001 and 'or outside the slab' not in s001
+
+
+def test_true_north_is_the_surveys():
+    """The north arrow on C-101 is the survey's own; G-001 gives the angle to plan north, once."""
+    import fitz
+    import gen_sheets as gs
+    import gen_site
+    import numpy as np
+    pg, z = fitz.open(gen_site.SURVEY)[0], 4
+    clip = fitz.Rect(175, 595, 345, 695)
+    px = pg.get_pixmap(clip=clip, matrix=fitz.Matrix(z, z), colorspace=fitz.csGRAY)
+    a = np.frombuffer(px.samples, dtype=np.uint8).reshape(px.h, px.stride)[:, :px.w]
+    ys, xs = np.where(a < 128)
+    for (x, y), i in zip(gen_site.SURVEY_NORTH, (xs.argmax(), xs.argmin())):
+        assert math.dist((x, y), (clip.x0 + xs[i] / z, clip.y0 + ys[i] / z)) < 1.0
+    t = gen_site.true_north(Model(design))
+    assert 11 < t < 12
+    assert f'about {round(t)} degrees clockwise' in _set_text('G-001') and '64.7%' in _set_text('G-001')
+    for no, _t in gs.SHEETS[1:]:
+        assert '64.7%' not in _set_text(no) and 'true north' not in _set_text(no).lower(), no
+
+
+def test_every_trade_has_the_hole_rules():
+    """R11 to R15 of the sheet review: the rules that cost most when missed are on each trade's own sheet; the shower
+    sheet gives one answer, C-101 no drainfield sizes, and only S-001 the wind and the soil."""
+    for no in ('P-101', 'P-102', 'M-101', 'M-102', 'E-101'):
+        t = _set_text(no)
+        assert 'Never drill the tie beam, a lintel or a grouted cell' in t and 'to the air barrier (G-003)' in t, no
+    for no in ('M-102', 'E-101'):
+        assert 'fasten to the block, never to the EIFS' in _set_text(no), no
+    for no in ('P-101', 'E-101', 'E-102'):
+        assert 'plywood goes on after the rough inspections (G-002)' in _set_text(no), no
+    assert 'A-501' in _set_text('P-102') and 'P-103' in _set_text('P-102')
+    a501, c101 = _set_text('A-501'), _set_text('C-101')
+    assert 'No glass panel' in a501 and 'Options' not in a501 and 'HOW FAR' not in a501 and '(cont.)' not in a501
+    assert 'DRAINFIELD SF' not in c101 and 'ATU' not in c101
+    for no in ('G-001', 'C-101'):
+        assert 'Vult' not in _set_text(no) and '1,500 psf' not in _set_text(no), no
+    assert '1,500 psf' in _set_text('S-001')

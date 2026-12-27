@@ -987,8 +987,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     gs.callout(v, gs.eor_mark(v, m, 1.0), (120, -42), 'KO2, EOR TO APPROVE: sink\ndrain at the slab edge (S-102)', gs.C_EOR)
     inv = gs.dwv_facts(m)['inv_out']              # the 3" building drain, S wall
     gs.callout(v, (gs.DWV_MAIN_X, design.EDGE_W / 2), (34, 66),
-               f'KO1, EOR TO APPROVE:\n3" drain ~{inv:.0f}" below FF,\nthrough the {design.EDGE_D:g}" edge:\n'
-               'deepen it here (S-501)', gs.C_EOR)
+               f'KO1, EOR TO APPROVE:\n3" drain ~{inv:.0f}" below FF,\nthrough the {design.EDGE_D:g}" edge\n(S-501)', gs.C_EOR)
     gw = gs.shower_facts(m)['grate'][0]
     gs.callout(v, rec['label'], (292, 140), 'SHOWER RECESS (A-501): top of slab\n'
                f'{fmt_in(gs.TOP_T)}" below the bath floor at the slanted\nline, up to {gs.fin(gs.TOP_T + gw)} at the '
@@ -1250,8 +1249,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     """Append S-201, roof framing: the 2x10 rafters on the three bearing
     lines (N block wall + tie beam, the interior 2x6 bearing line, the S
     block walls + tie beam), their lengths, the longest clear spans, the two
-    concrete beams, the roof's layers, how it is to meet the energy code and the
-    R-39 roof if it does not.  Structural first pass for the EOR."""
+    concrete beams and the roof's layers (energy code: G-003).  Structural first pass for the EOR."""
     import datetime
     import design as d
     import gen_cmu2
@@ -1325,12 +1323,12 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
            fill='#c05a00', weight='bold', anchor='start', halo=True)
     v.deco_from = len(v.out)
     nmax, smax = spans
-    f, en = d.ROOF_R39, d.ENERGY
     roof = [
         f'Bottom to top: {d.ROOF_LAYERS[0][0].split()[0]} {fmt_in(d.ROOF_LAYERS[0][1])}; 2x10 rafters '
         f'{d.RAFTER_OC:g}" apart; 19/32" plywood, nailed as the diaphragm; underlayment; standing-seam metal (A-103).',
         f'Insulation R-{d.ROOF_R}: {gs.fin(d.ROOF_FOAM)} open-cell spray foam on the underside of the plywood, '
-        'every bay, to the blocks over the walls. No roof vents. Soffits: closed, painted (A-103).']
+        'every bay, to the blocks over the walls. No roof vents. Soffits: closed, painted (A-103).',
+        f'Energy code, and the R-39 roof if R-{d.ROOF_R} is refused: G-003. DECIDE BEFORE THE METAL GOES ON.']
     stock = {}                                    # boards to buy, by length: 2 ft steps, 1" to trim
     for q in rafters:
         for L in (q['n_len'], q['s_len']):
@@ -1341,7 +1339,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     assert longest <= st.LUMBER_MAX, longest
     today = datetime.date.today().isoformat()
     sh = new_sheet(doc, dict(
-        sheet_title='ROOF FRAMING', sheet_sub='Rafters, bearing lines, energy code',
+        sheet_title='ROOF FRAMING', sheet_sub='Rafters, bearing lines, roof layers',
         sheet_no='S-201', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu2/titleblock.py',
         source=source('First pass for the EOR.'),
@@ -1367,32 +1365,6 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     ls = sorted(stock)                            # under the plan, W
     table_block(pen, dr.x0 + 186 * U, dr.y1 - 62 * U, 'RAFTER BOARDS, 2x10, BEFORE THE END CUTS',
                 ('LENGTH', *(f"{b_}'" for b_ in ls)), [('COUNT', *(str(stock[b_]) for b_ in ls))])
-    w = 196 * U                                    # the energy route, E of the roof
-    r = fitz.Rect(dr.x1 - w, dr.y0 + 6 * U, dr.x1 - 6 * U, dr.y0 + 300 * U)
-    cr = en['credits']
-    rest = notes_block(pen, r, [(f'ENERGY CODE: THE R-{d.ROOF_R} ROOF', [
-        'Climate zone 2, PRESCRIPTIVE route (FBC-EC 9th Ed., 2026). R-38 is the usual minimum. R402.1, '
-        f'Exception 3 (Florida Statute 553.9065) takes R-{d.ROOF_R} foam if ALL FOUR hold:',
-        f'1. Blower door BELOW {en["ach50"]:g} ACH50 (usual: 7).',
-        '2. Balanced ventilation: the ERV (M-101).',
-        '3. Gypsum ceiling under every rafter.',
-        '4. Heating, cooling and ventilation units and all ducts indoors: they are (M-101, M-102).',
-        f'Also {en["need"]} credits (R407). The heat pumps give {sum(cr.values())}: {cr["heat_pump"]} if they are at least '
-        f'{en["seer2"]:g} SEER2 and {en["hspf2"]:g} HSPF2, {cr["ductless"]} for having no ducts (M-102). Enough '
-        'with the plain water heater. Windows: A-601.',
-        'Air test twice: before the gypsum, and at the end (the one that counts).',
-        'BEFORE THE PERMIT the energy rater confirms this route, and the credits (from the State\'s draft form).'])])
-    assert not rest, rest
-    r = fitz.Rect(dr.x1 - 222 * U, dr.y1 - 136 * U, dr.x1 - 6 * U, dr.y1 - 4 * U)
-    rest = notes_block(pen, r, [('IF THAT FAILS: THE R-39 ROOF', [
-        f'Same rafters. R-{f["batt"]} batts between them, tight to the plywood, in place of the foam, and a {f["base"]:g}" '
-        f'insulated nail base (R-{f["base_r"]:.0f}) over it, under the metal. R-39 meets R-38 with no exception '
-        f'(FBC-R R806.5 allows it unvented). The roof top rises {f["rise"]:g}". S-502 detail 3.',
-        'Use it if the building department or the rater refuses the exception, or doubts the blower door result. '
-        'DECIDE BEFORE THE METAL ROOF GOES ON.',
-        f'If only the last air test fails: seal and test again. Last resort, from inside: {gs.fin(f["inside"])} of '
-        f'closed-cell foam under the R-{d.ROOF_R}, about R-44.'])])
-    assert not rest, rest
     return doc
 
 
@@ -1465,7 +1437,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
         notes=[
             ('ROOF', [f'{d.ROOF_SLOPE * 12:g}:12 monoslope, down to plan south; '
                       f'{A:.1f} SF plan, {A * f:.1f} SF on the slope.',
-                      f'Rafter roof, {fmt_in(d.ROOF_T)} thick; layers, spans, energy code, R-39 option: S-201. Standing-seam metal '
+                      f'Rafter roof, {fmt_in(d.ROOF_T)} thick; layers, spans: S-201. Energy code, R-39 option: G-003. Standing-seam metal '
                       f'(~{d.ROOF_SEAM:g}" seams, drawn @ {gen_roof.SEAM_OC:g}" o.c.).',
                       f'Overhang {d.ROOF_OVERHANG:g}" past the EIFS face; S edge '
                       'runs over to the BD eave line (roofs the notch); sharp eave '
@@ -1710,7 +1682,8 @@ def write_set(m, path):
     part = lambda f, k: lambda m, doc, sheet_of: f(m, doc, sheet_of, k)
     doc = fitz.open()
     for no, w in (
-            ('G-001', gs.write_cover), ('G-002', gen_general.write_owner), ('C-101', gen_site.write_site_plan),
+            ('G-001', gs.write_cover), ('G-002', gen_general.write_owner),
+            ('G-003', gen_general.write_energy), ('C-101', gen_site.write_site_plan),
             ('S-001', st.write_struct_notes), ('S-101', write_foundation_sheet),
             ('S-102', st.write_slab_steel), ('S-201', write_roof_framing_sheet),
             ('S-301', part(st.write_wall_steel, 1)), ('S-302', part(st.write_wall_steel, 2)),

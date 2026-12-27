@@ -223,8 +223,8 @@ def write_wall_section(m: Model, doc, sheet_of):
             f'{d.EDGE_D - d.FF_GRADE:g}" below grade, on firm clean sand (S-101).']),
         ('FOR THE EOR', [
             'Bars, dowels, grout spacing, uplift anchors and laps are shown to place '
-            'them, not to size them: S-001 to S-502. Wind and soil basis: G-001, S-001.']),
-        ('SEE ALSO', ['Foundation S-101; rafters, energy code and bearing S-201; shower recess A-501; '
+            'them, not to size them: S-001 to S-502. Wind and soil basis: S-001.']),
+        ('SEE ALSO', ['Foundation S-101; rafters and bearing S-201; energy code G-003; shower recess A-501; '
                       'openings and lintels A-601. Inside walls under the roof: S-502 detail 7.'])])
     assert not sh['overflow'], sh['overflow']
     limewash_links(sh['page'])

@@ -208,9 +208,9 @@ A first-pass DWV plan for the plumber and plan reviewer. Sizes and DFU are
 from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
 
 - **One 3" building drain**, about 41 ft from the master bath toilet
-  to the S wall, at 1/4"/ft (10.3" fall; invert about 10" below FF at the
-  upstream end, about 20" at the S wall). 1/8"/ft is allowed for 3" (704.1)
-  if the septic tank inlet needs the sewer shallower.
+  to the S wall, at 1/8"/ft since 2026-12-27 (5.2" fall; invert about 10" below FF at the
+  upstream end, about 15" at the S wall). It was 1/4"/ft (20" at the S wall). 704.1 allows
+  1/8"/ft for 3" and no less; 3" then carries 36 DFU (710.1), and we have 14. The branches keep 1/4"/ft.
   - Route: from the MB toilet NW beside BD (MB lav), N under the shower
     from the MB lav junction at x 20'-0" (E of the shower trap and the MB lav
     supply leg; 2026-12-20 (27)), W under the half bath and laundry
@@ -312,7 +312,8 @@ on the bedroom side. Do these (A-501):
 - (c) slope the polished bath floor 1/8"/ft back to the shower, with a 1/4"
   beveled threshold at the barn door.
 
-(b) and (c) together is the reliable combination.
+(b) and (c) together is the reliable combination. **Drawn: (a) and (c), no glass panel.** Since 2026-12-27 A-501 shows only
+that, not the options.
 
 ## A-501: should the 3" strip N of the trench slope into the drain?
 *From: Answers to the 2026-12-19 follow-up questions*
@@ -326,7 +327,7 @@ drain choice.
 ## Master bath: minimum step down at a level lip under the barn door
 *From: Answers to the 2026-12-19 questions (round 3)*
 **Settled (owner, 2026-12-20): 3/8", with a 1:2 bevel (3/4" run).** It is
-drawn as A-501 detail 5. The bath floor is 3/8" below the bedroom at the
+drawn as A-501 detail 4. The bath floor is 3/8" below the bedroom at the
 bath face of the door opening; the floor inside the opening stays at the
 bedroom level, under the barn door. The bath floor is level along the door
 line and falls 1/8"/ft to the shower edge, and A-501's shower depths are
@@ -485,7 +486,12 @@ the building cross it, square to it and sleeved (FBC-P 307.5).
 
 ## 2026-12-25: kitchen drain outside the slab?
 *From: owner's question, 2026-12-25*
-**Feasible. Not drawn: decide it together with the height of the septic inlet.**
+**Decided 2026-12-27 (sheet review, R10): set 2 below.** The main falls 1/8" per ft and the kitchen line stays under
+the slab. Gains: the slab edge keeps its 22" (KO1 passes 2" over the bottom bars), the septic inlet comes up
+5", and the bearing footing is 4" deeper at KO6 instead of 6". Price: a flat main scours less at small flows, so it has to be
+laid true, on firm bedding (P-102 says so). Going back means `DWV_MAIN_SLOPE` = 0.25 and the deeper edge again.
+The comparison below was written for the main at 1/4" per ft.
+
 - **Today (P-102):** the 2" line runs 9'-4" under the slab, from the sink base S to the 3"
   main. It crosses the footing of the bearing wall P-KIT-S, which has to go 6" deeper
   there (KO6, S-102, S-501).

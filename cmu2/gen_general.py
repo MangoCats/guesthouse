@@ -1,4 +1,4 @@
-"""G-002, work and purchases by the owner; A-602, finish schedule (sheet review, 2026-12-27)."""
+"""G-002, work and purchases by the owner; G-003, energy code; A-602, finish schedule (sheet review, 2026-12-27)."""
 import re
 
 import fitz
@@ -74,6 +74,76 @@ def write_owner(m: Model, doc, sheet_of):
             'sizes on the sheets against it before framing, piping and wiring.',
             'Every appliance position, box and pipe on the sheets fits the models drawn.'])], size=9)
     assert not rest, rest
+    return sh
+
+
+def energy_rows():
+    """G-003: (part, the code's limit, this building, sheet): the prescriptive limits, climate zone 2."""
+    e = d.ENERGY
+    return [
+        ('Roof', f'R-38, or R-{d.ROOF_R} by the exception', f'R-{d.ROOF_R}: {gs.fin(d.ROOF_FOAM)} open-cell foam under the plywood', 'S-201'),
+        ('Block walls', 'R-4, foam outside', f'R-{d.INSUL_T * 3.8:.1f}: {gs.fin(d.INSUL_T)} EPS under the EIFS', 'A-301'),
+        ('Windows, glass in doors', f'U-{e["win_u"]:g} (impact rated), SHGC {e["win_shgc"]:g} on average', 'The same, as the most allowed', 'A-601'),
+        ('Heating', 'No electric resistance heat', 'Three heat pumps, no heat strips', 'M-102'),
+        ('Ducts', '-', 'None for heating and cooling; the ERV\'s are all indoors', 'M-101'),
+        ('Water heater', 'UEF 0.93 at 50 gallons', 'Plain electric, the owner\'s: read it off the label', 'M-103'),
+        ('Hot water loop', 'Pump on demand only, R403.5.1.1', 'Pump started on demand; R-6 on hot and return', 'P-101'),
+        ('Lights', '45 lm/W at least, R404.1', 'All LED', 'E-102')]
+
+
+def write_energy(m: Model, doc, sheet_of):
+    """G-003: how the house meets the energy code: the route of the R-20 roof, its credits, the air tests,
+    and the R-39 roof if that route fails.  S-201 has the roof's layers only."""
+    e, f, cr = d.ENERGY, d.ROOF_R39, d.ENERGY['credits']
+    sh = new_sheet(doc, gs.fields('G-003', sheet_of, 'ENERGY CODE', 'The route, the air tests, the other roof',
+                                  scale='None', file=FILE), notes=[
+        ('BEFORE THE PERMIT', [
+            'The energy rater confirms this route and the credits, which are from the State\'s draft form, and issues the '
+            'forms the City asks for.']),
+        ('ALSO NEW IN 2026', [
+            'For the contractor: a measured airflow test of the ventilation, a programmable thermostat for each heat pump, '
+            'an off switch for the hot water loop.']),
+        ('NOT ON THIS SHEET', ['Roof layers S-201. Air barrier A-301. The structural side of the R-39 roof: S-502 detail 3.'])])
+    assert not sh['overflow'], sh['overflow']
+    pen, dr = sh['pen'], sh['draw']
+    g = 14 * U
+    colw = (dr.width - 3 * g) / 2
+    out, foot = {}, 0.0
+    for i, secs in enumerate((
+            [(f'1. THE ROUTE: PRESCRIPTIVE, WITH THE R-{d.ROOF_R} ROOF', [
+                'Climate zone 2, FBC-EC 9th Ed. (2026). R-38 is the usual minimum. R402.1, '
+                f'Exception 3 (Florida Statute 553.9065) takes R-{d.ROOF_R} foam if ALL FOUR hold:',
+                f'1. Blower door BELOW {e["ach50"]:g} ACH50 (usual: 7).',
+                '2. Balanced ventilation: the ERV, tested and balanced (M-101).',
+                '3. Gypsum ceiling under every rafter (S-201).',
+                '4. Heating, cooling and ventilation units and all ducts indoors: they are (M-101, M-102).']),
+             ('2. CREDITS (R407)', [
+                f'{e["need"]} are needed. The heat pumps give {sum(cr.values())}: {cr["heat_pump"]} if they are at least '
+                f'{e["seer2"]:g} SEER2 and {e["hspf2"]:g} HSPF2, {cr["ductless"]} for having no ducts (M-102). Enough '
+                'with the plain water heater.'])],
+            [('3. AIR TIGHTNESS', [
+                'The barrier: the liquid coat on the block under the EIFS (A-301), the foam under the whole roof and down to '
+                'the blocks over the walls (S-502), the window and door sealant (A-601).',
+                'EVERY TRADE: seal each hole in an outside wall to that coat, round the sleeve and inside it, before the EIFS '
+                'covers it. One open sleeve can fail the test.',
+                'AIR TEST TWICE: 1. before the gypsum and before the metal roof, windows and foam in; 2. at the end, the one that '
+                f'counts. Both below {e["ach50"]:g} ACH50.']),
+             ('4. IF THAT FAILS: THE R-39 ROOF', [
+                f'Same rafters. R-{f["batt"]} batts between them, tight to the plywood, in place of the foam, and a {f["base"]:g}" '
+                f'insulated nail base (R-{f["base_r"]:.0f}) over it, under the metal. R-39 meets R-38 with no exception '
+                f'(FBC-R R806.5 allows it unvented). The roof top rises {f["rise"]:g}". S-502 detail 3.',
+                'Use it if the building department or the rater refuses the exception, or doubts the blower door result. '
+                'DECIDE BEFORE THE METAL ROOF GOES ON.',
+                'BIDDERS: price it as an alternate, added to the bid, with the foam taken out.',
+                f'If only the last air test fails: seal and test again. Last resort, from inside: {gs.fin(f["inside"])} of '
+                f'closed-cell foam under the R-{d.ROOF_R}, about R-44.'])])):
+        x = dr.x0 + g + i * (colw + g)
+        rest = notes_block(pen, fitz.Rect(x, dr.y0 + g, x + colw, dr.y1 - g), list(secs), size=9, out=out)
+        assert not rest, rest
+        foot = max(foot, out['y'])
+    w, h = table_block(pen, dr.x0 + g, foot + 24 * U, 'THE OTHER LIMITS', ('PART', 'LIMIT', 'THIS BUILDING', 'SHEET'),
+                       energy_rows())
+    assert w <= dr.width - 2 * g and foot + 24 * U + h < dr.y1 - g, (w, foot, h)
     return sh
 
 

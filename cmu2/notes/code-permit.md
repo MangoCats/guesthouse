@@ -144,9 +144,9 @@ M-102, E-101 / E-102, then the reference sheets.
 
 ## Sheet renumbering (applied)
 *From: Answers to the 2026-12-20 questions*
-The set is now 33 numbered sheets plus eight reference sheets (it was 20 + 2
-when this renumbering was applied; P-102, P-103, E-103, M-103, A-301, X-3 to X-8 and
-six S sheets came later):
+The set is now 36 numbered sheets plus eight reference sheets (it was 20 + 2
+when this renumbering was applied; P-102, P-103, E-103, M-103, A-301, X-3 to X-8 six S sheets and
+the sheets of the 2026-12-27 review came later):
 
 | Was | Now |
 |---|---|
@@ -158,8 +158,8 @@ six S sheets came later):
 | A-104 / A-105 | **X-1** furnished plan / **X-2** stake tape distances ("Reference", outside n OF N) |
 | (new) | **C-101** site plan |
 
-Order: G-001, C-101, S-001, S-101, S-102, S-201, S-301, S-302, S-501, S-502,
-A-101, A-102, A-103, A-104, A-201, A-202, A-301, A-302, A-401, A-501, A-601, P-101, P-102,
+Order: G-001, G-002, G-003, C-101, S-001, S-101, S-102, S-201, S-301, S-302, S-501, S-502,
+A-101, A-102, A-103, A-104, A-105, A-201, A-202, A-301, A-302, A-401, A-402, A-403, A-501, A-601, A-602, P-101, P-102,
 P-103, M-101, M-102, M-103, E-101, E-102, E-103, and in their own PDF X-1 to X-8. X-5 to X-8 are the projects put off until after
 occupancy; the permit sheets show only what is built now, or kept ready, and do not name them. The S
 sheets are first passes for the EOR to complete and seal.
@@ -268,7 +268,7 @@ Compared with the contents pages of the new books:
 ## 2026-12-25: energy code with the R-20 roof (CMU2-7)
 *From: owner, 2026-12-25*
 The FBC Energy Conservation code, 9th Ed. (2026), governs permit applications from December 31, 2026. The site is in
-climate zone 2, where the usual ceiling minimum is R-38 (U-0.030). S-201 carries the short form of this section.
+climate zone 2, where the usual ceiling minimum is R-38 (U-0.030). G-003 carries the short form of this section (until 2026-12-27, S-201).
 
 **Intended: the prescriptive route (R401.2 item 1), with R402.1 Exception 3.** The exception comes from Florida
 Statute 553.9065. It accepts R-20 air-tight foam in an unvented rafter roof if **all four** hold:

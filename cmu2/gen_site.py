@@ -8,7 +8,8 @@ Placement (owner, Dec 20 2026), following the RA-26-01 site plan:
     SITE_W_FT from the 275.08' (west) property line.
 
 Survey calibration (page points of the survey PDF, y down) is shared with
-site/gen_site_plan.py.  On the survey, true north is toward the page left;
+site/gen_site_plan.py.  On the survey, true north is toward the page's upper left (its
+own arrow, SURVEY_NORTH; until 2026-12-27 the 275.08' line was taken for it, 28 degrees off);
 the 216.73' line is the SOUTH boundary and the 275.08' line the WEST.
 """
 import math
@@ -31,6 +32,7 @@ LINE_BOT = (817.9, 557.8)       # 216.73' meets 275.08'
 BOT_LEFT = (160.0, 561.9)       # 275.08' meets 163.69'
 TL_251 = (108.0, 174.5)         # 251.53' meets 163.69'
 RESIDENCE_LR = (661.35, 380.80)  # existing residence, corner nearest the ADU
+SURVEY_NORTH = ((336.25, 685.25), (183.5, 604.0))   # tail and tip of the survey's own north arrow
 SURVEY_PT_FT = 2.4              # survey page points per foot (1" = 30')
 K = SURVEY_PT_FT / 12           # survey points per plan inch
 
@@ -258,11 +260,6 @@ SLAB_C, SLAB_FILL = (0.45, 0.45, 0.43), (0.90, 0.90, 0.88)
 SEPTIC_FLOW_GPD = 200          # 62-6.008 Table I: 2 BR / 751-1,200 SF
 SEPTIC_SETBACK = 5.0           # property lines, foundations (62-6.005)
 UNOBSTRUCTED = 1.5             # 62-6.005(4)(a): open ground = 1.5 x drainfield
-# drainfield loading (62-6.008 Table III, trench bottom, gpd/SF) and reductions
-SEPTIC_LOADING = (('slightly ltd (sand)', 0.80),
-                  ('moderately ltd', 0.65))
-SEPTIC_REDUCTIONS = (('conv.', 0.0), ('ATU 25%', 0.25),
-                     ('PBTS 30%', 0.30), ('PBTS 40%', 0.40))
 
 
 SEPTIC_NOTES = [
@@ -534,7 +531,7 @@ def write_site_plan(m, doc, sheet_of):
     pen.text((b[0] + 5 * U, (a[1] + b[1]) / 2 + 10 * U), 'ADU', 8, 'tbb', color=BLUE)
     pen.text((b[0] + 5 * U, (a[1] + b[1]) / 2 + 20 * U), '(enlarged', 8, 'tb', color=RED)
     pen.text((b[0] + 5 * U, (a[1] + b[1]) / 2 + 30 * U), 'below)', 8, 'tb', color=RED)
-    _survey_north(page, pen, (v1.rect.x0 + 60 * U, v1.rect.y1 - 40 * U))
+    _survey_north(page, pen, (v1.rect.x0 + 54 * U, v1.rect.y1 - 45 * U))
     tb.scale_bar(pen, v1.rect.x0 + 140 * U, v1.rect.y1 + 14 * U, SURVEY_PT_FT * f1 / 12, 100)
 
     # ---- view 2: the ADU, 1" = 10' ---------------------------------------
@@ -605,7 +602,7 @@ def write_site_plan(m, doc, sheet_of):
     pen.text((t[0] + 14 * U, t[1] + 10 * U), 'RW', 8, 'tbb', color=TEAL)
     _zone_dims(pen, v2, m, P, sf)
     # N arrow (true north, survey) for view 2, clear of the septic corner
-    _survey_north(page, pen, (v2.rect.x1 - 34 * U, (v2.rect.y0 + v2.rect.y1) / 2 + 40 * U))
+    _survey_north(page, pen, (v2.rect.x1 - 34 * U, (v2.rect.y0 + v2.rect.y1) / 2 - 30 * U))
     tb.scale_bar(pen, v2.rect.x0 + 10 * U, v2.rect.y1 - 10 * U, SURVEY_PT_FT * f2 / 12, 20)
 
     # ---- data table beside view 2 --------------------------------------
@@ -622,30 +619,14 @@ def write_site_plan(m, doc, sheet_of):
                 ('Floor', f'FF {d.FF_GRADE:g}" above finished grade'),
                 ('Entry, notch slabs', ' + '.join(f'{q["sf"]:.0f}' for q in gen_cmu2.door_slabs(m))
                  + ' SF (alcove + notch)'),
-                ('Wind', 'Vult and exposure per EOR (see G-001)'),
                 ('Sewage', f'OSTDS (septic), {SEPTIC_FLOW_GPD} gpd design flow'),
                 ('OSTDS zone', f'{sf["area"]:.0f} SF + {sf["exp_area"]:.0f} SF expansion; design by others')]
         tw = dr.x1 - g - tx
         _w, th = tb.table_block(pen, tx, avail.y0 + 13 * U, 'SITE DATA', ['ITEM', 'VALUE'],
                                 rows, width=tw)
-        # drainfield area required, and with its 1.5x open ground, vs the zone
-        req = []
-        for soil, ld in SEPTIC_LOADING:
-            row = [soil]
-            for name, rd in SEPTIC_REDUCTIONS:
-                if rd == 0.25 and ld < 0.8:
-                    row.append('n/a')            # ATU credit: slightly limited only
-                    continue
-                a_ = septic_required(ld, rd)
-                row.append(f'{a_:.0f} / {UNOBSTRUCTED * a_:.0f}')
-            req.append(row)
-        ty = avail.y0 + 13 * U + th + 17 * U
-        _w, th2 = tb.table_block(
-            pen, tx, ty, f'DRAINFIELD SF / x1.5 OPEN GROUND ({sf["area"]:.0f} + {sf["exp_area"]:.0f} SF)',
-            ['SOIL (TABLE III)'] + [n for n, _r in SEPTIC_REDUCTIONS], req, width=tw)
-        left = tb.notes_block(pen, fitz.Rect(tx, ty + th2 + 14 * U, dr.x1 - g, dr.y1 - g),
+        left = tb.notes_block(pen, fitz.Rect(tx, avail.y0 + 13 * U + th + 14 * U, dr.x1 - g, dr.y1 - g),
                               SEPTIC_NOTES, cols=2)
-        assert not left, (left, ty + th2, dr.y1)
+        assert not left, (left, th, dr.y1)
     # ---- legend beside view 1 -------------------------------------------
     lx, ly = v1.rect.x1 + 30 * U, v1.rect.y0 + 12 * U
     pen.text((lx, ly), 'LEGEND', 9, 'tbb')
@@ -656,7 +637,7 @@ def write_site_plan(m, doc, sheet_of):
             ((0.3, 0.3, 0.3), 0.5, None, 'CMU wall (block face to inside face)'),
             (GREEN, 1.2, '[4 2] 0', 'W: water service entry (underground, from the residence)'),
             (INDIGO, 1.2, '[4 2] 0', 'D: data conduit to the residence, 12" E of W (E-103)'),
-            (RED, 1.2, '[4 2] 0', 'E: electric feeder entry (underground), via the outdoor disconnect (E-101)'),
+            (RED, 1.2, '[4 2] 0', 'E: electric feeder, underground, via the disconnect (E-101)'),
             (BLUE, 0.6, None, 'ODU-1..3 mini-split outdoor units on pads (M-102)'),
             (BLUE, 1.0, '[5 2] 0', 'OSTDS install zone (hatched): septic tank + drainfield by others'),
             (BLUE, 0.7, '[2 2] 0', 'OSTDS expansion area: not for the first installation'),
@@ -694,11 +675,16 @@ def _centroid(pts):
     return cx / (3 * a), cy / (3 * a)
 
 
+def true_north(m):
+    """Degrees from plan north to true north, clockwise."""
+    P = Placement(m)
+    a, b = (P.inv(q) for q in SURVEY_NORTH)
+    return math.degrees(math.atan2(b[0] - a[0], b[1] - a[1]))
+
+
 def _survey_north(page, pen, p):
-    """True-north arrow: on the survey, north points page-left (and a little
-    down): the direction from the 216.73' line toward the 163.69' line, i.e.
-    along the 275.08' line from LINE_BOT to BOT_LEFT."""
-    ux, uy = _unit(LINE_BOT, BOT_LEFT)
+    """True-north arrow, as the survey's own (SURVEY_NORTH)."""
+    ux, uy = _unit(*SURVEY_NORTH)
     L = 34 * U
     tip = (p[0] + ux * L / 2, p[1] + uy * L / 2)
     tail = (p[0] - ux * L / 2, p[1] - uy * L / 2)

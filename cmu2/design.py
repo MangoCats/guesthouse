@@ -143,14 +143,14 @@ NOTCH_BEAM = dict(depth=12.0)
 # gypsum ceiling, has its face on the tie-beam top plane, so every inside height stays:
 # the plates under the rafters stand RAFTER_SEAT proud of that plane.  R-20: 5-1/2" of
 # open-cell foam (R-3.7 per in) sprayed on the underside of the deck, no roof vents.
-# The energy code takes R-20 only on the conditions on S-201; if they fail, ROOF_R39.
+# The energy code takes R-20 only on the conditions on G-003; if they fail, ROOF_R39.
 ROOF_LAYERS = [('gypsum ceiling', 0.625), ('2x10 rafters', 9.25), ('plywood deck', 19 / 32)]
 ROOF_T = sum(t for _, t in ROOF_LAYERS)            # 10.47": ceiling face to deck top
 ROOF_BUILD = '5/8" gypsum + 2x10 rafters + 19/32" plywood'
 RAFTER_SEAT = ROOF_LAYERS[0][1]
 RAFTER_W, RAFTER_OC = 1.5, 16.0
 ROOF_FOAM, ROOF_R = 5.5, 20
-# the energy route the R-20 roof depends on (FBC-EC 9th Ed. R402.1 Exception 3, R407; S-201, M-102)
+# the energy route the R-20 roof depends on (FBC-EC 9th Ed. R402.1 Exception 3, R407; G-003, M-102)
 ENERGY = dict(ach50=3.0, seer2=16.5, hspf2=8.2, credits=dict(heat_pump=9, ductless=4), need=10,
               win_u=0.65, win_shgc=0.25)
 # the fallback: same rafters, R-30 batts between them, an insulated nail base over the deck.

@@ -44,7 +44,7 @@ LAP_MAS = {4: 24, 5: 30}      # masonry, 48 bar diameters
 LAP_CONC = {4: 29, 5: 36}     # concrete, ACI 318 class B, f'c 3,000, bottom bars
 SLAB_L_OC, SLAB_L_IN = 24.0, 36.0     # #4 slab-to-edge bars: spacing, reach into the slab
 HOLDDOWN_OC = 48.0            # bearing wall: a tie-down at every third rafter
-DROP_DEEP, DROP_FLAT = 6.0, 24.0      # slab edge deepened under the 3" drain
+KO6_DEEP = 4.0                        # bearing footing deepened under the kitchen drain
 JOG_N = 8.5                   # the inside edge bars where a pipe rises in the edge
 BOLT_OC, BOLT_END = 32.0, 6.0         # 5/8" sill anchors, bearing wall
 ANCHOR_CLEAR = 8.0            # sill anchors and tie-downs to the centre of any keep-out
@@ -358,13 +358,7 @@ def wall_elev(det, m: Model, run, x0):
     g = -d.FF_GRADE
     # ground and slab edge
     det.rect(X(a) - 6, -d.EDGE_D - 4, X(b) + 6, g, fill=C_SOIL, stroke='none')
-    drains = [h for h in foundation_kos(m) if h.get('edge') == run and h.get('drop')]
-    pts = [(X(a), 0), (X(b), 0), (X(b), -d.EDGE_D)]
-    for h in sorted(drains, key=lambda h: -h['s']):
-        f, z = DROP_FLAT / 2, -d.EDGE_D - DROP_DEEP
-        pts += [(X(h['s'] + f + DROP_DEEP), -d.EDGE_D), (X(h['s'] + f), z), (X(h['s'] - f), z),
-                (X(h['s'] - f - DROP_DEEP), -d.EDGE_D)]
-    det.poly(pts + [(X(a), -d.EDGE_D)], fill='#e3e3e3', sw=1.0)
+    det.poly([(X(a), 0), (X(b), 0), (X(b), -d.EDGE_D), (X(a), -d.EDGE_D)], fill='#e3e3e3', sw=1.0)
     det.line([(X(a) - 6, g), (X(b) + 6, g)], sw=1.2)
     # block: outline, bed joints
     n = int(math.ceil(L / MOD - 1e-6))
@@ -449,13 +443,7 @@ def wall_elev(det, m: Model, run, x0):
     for _n, p in tie_bars(m, run):
         det.line([(X(s), z) for s, z in p], stroke=C_BAR, sw=2.0)
     for z in (EDGE_BAR_Z, EDGE_TOP_Z):                        # slab edge bars
-        if not drains or z == EDGE_TOP_Z:
-            det.line([(X(a) + 2, z), (X(b) - 2, z)], stroke=C_BAR, sw=1.6)
-        else:
-            f, s = DROP_FLAT / 2, drains[0]['s']
-            det.line([(X(a) + 2, z), (X(s - f - DROP_DEEP), z), (X(s - f), z - DROP_DEEP),
-                      (X(s + f), z - DROP_DEEP), (X(s + f + DROP_DEEP), z), (X(b) - 2, z)],
-                     stroke=C_BAR, sw=1.6)
+        det.line([(X(a) + 2, z), (X(b) - 2, z)], stroke=C_BAR, sw=1.6)
     # keep-outs, numbered; boxes
     f_no, w_no = ko_numbers(m)
     for h, no in list(zip(wall_holes(m), w_no)):
@@ -486,7 +474,7 @@ def wall_elev(det, m: Model, run, x0):
                  [(h, no) for h, no in zip(foundation_kos(m), f_no) if h.get('edge') == run]:
         r = h['dia'] / 2 + 2.0
         w = 0.62 * H * len(no)
-        if h['z'] < 0 and not h.get('drop'):
+        if h['z'] < 0:
             tx, tz = X(h['s']) + r + 1.0, h['z'] - H * 0.35
             others = [X(f['s']) for f in foundation_kos(m) if f.get('edge') == run and f is not h]
             if any(0 < x - X(h['s']) < r + w + 4 for x in others):
@@ -499,7 +487,7 @@ def wall_elev(det, m: Model, run, x0):
         det.rect(tx - 0.6, tz - 0.8, tx + w + 0.6, tz + H * 0.86, fill='#fff', stroke='none')
         det.text((tx, tz), no, 8, fill=C_KO, weight='bold')
     # distances from the run's start to each bar, read up the page under the wall
-    zl = -d.EDGE_D - 6.0 - (DROP_DEEP if drains else 0.0)
+    zl = -d.EDGE_D - 6.0
     last, low = None, 0
     for s in sorted({q['s'] for q in bars}):
         x = X(s)
@@ -507,7 +495,7 @@ def wall_elev(det, m: Model, run, x0):
             x = last + H * 0.98
         last = x
         txt = fmt_fi(s) if s >= 0 else '-' + fmt_fi(-s)
-        det.line([(X(s), -d.EDGE_D - 0.6 - (DROP_DEEP if drains else 0)), (X(s), zl + 1.6), (x, zl + 0.4)],
+        det.line([(X(s), -d.EDGE_D - 0.6), (X(s), zl + 1.6), (x, zl + 0.4)],
                  stroke='#999', sw=0.6)
         det.text((x + H * 0.36, zl), txt, 8, anchor='end', rot=90)
         low = max(low, len(txt))
@@ -541,12 +529,12 @@ def foundation_kos(m: Model):
         for w in (m.geo[run]['u'], m.geo[run]['n']))
     yk = gs.gf.part_by_id('P-KIT-S').pts[0][1]
     k_run = (r['br']['kitchen'][-1][1] - yk) / 12 * -gs.DWV_SLOPE       # kitchen joint to the wall
-    main_at = lambda p: gs.DWV_INV0 + gs.pline_len(r['main'][:4] + [(gs.DWV_MAIN_X, gs.DWV_MAIN_Y)]) / 12 * gs.DWV_SLOPE
+    main_at = lambda p: gs.DWV_INV0 + gs.pline_len(r['main'][:4] + [(gs.DWV_MAIN_X, gs.DWV_MAIN_Y)]) / 12 * gs.DWV_MAIN_SLOPE
     zk = -(main_at(None) - abs(k_run) - 1.0)
     return [
         dict(at=(gs.DWV_MAIN_X, d.EDGE_W / 2), edge='S', s=sn('S', (gs.DWV_MAIN_X, 0))[0], z=-(inv - 1.55),
-             dia=5.6, drop=True, what='3" building drain', ref='P-102',
-             rule=f'edge {DROP_DEEP:g}" deeper for {fmt_fi(DROP_FLAT)}, the bars step down with it (S-501)'),
+             dia=5.6, what='3" building drain', ref='P-102',
+             rule='square through the edge, between its top and bottom bars (S-501)'),
         dict(at=m.pt('BD', *sn('BD', r['lav_mb'])), edge='BD', s=d.MB_PED_S, z=-12.0, dia=3.4,
              what='master bath sink: drain, water', ref='P-102',
              rule=f'rises in the edge: the inside bars move out to {gs.fin(JOG_N)}', jog=True),
@@ -559,7 +547,7 @@ def foundation_kos(m: Model):
              z=-25.0, dia=3.0, what='electric feeder', ref='E-101',
              rule=f'under the edge; then {gs.fin(gs.SVC_OFF - d.BEARING_FTG_W / 2)} off the bearing footing'),
         dict(at=(gs.DWV_MAIN_X, yk), z=zk, dia=3.5, what='kitchen drain, 2"', ref='P-102',
-             rule='through the bearing footing: footing 6" deeper there, or run it outside'),
+             rule=f'through the bearing footing: footing {KO6_DEEP:g}" deeper there, its bars under the pipe (S-501)'),
         dict(at=es['pts'][-1], z=-8.0, dia=3.0, what='feeder, up into the panel', ref='E-101',
              rule='square under the footing, up between its two bars; no anchor bolt in this bay'),
         dict(at=ds['stub'], z=-8.0, dia=2.4, what='data conduit, up into P-HB-E', ref='E-103',
@@ -880,8 +868,6 @@ def write_slab_steel(m: Model, doc, sheet_of):
     v.deco_from = len(v.out)
     sh = new_sheet(doc, sheet_fields('S-102', sheet_of, 'FOUNDATION STEEL', 'Slab, edge, footing, keep-out zones'),
                    notes=[
-        ('FIRST PASS FOR THE EOR', ['A starting guess, not a design. The engineer of record '
-                                    'confirms, changes or replaces every bar and anchor here.']),
         ('LEGEND', ['Red lines: bars. Red dots: dowels, one for each full-height wall bar. Circles: anchor '
                     'bolts. Black triangles: tie-downs. Orange hatch: keep-out, no steel. Thin colored '
                     'lines: pipes and conduits. Blue dashes: shower recess.']),
@@ -1025,28 +1011,24 @@ def det_drain(m):
     x0, dp = gs.DWV_MAIN_X, d.EDGE_D
     zc = -(f['inv_out'] - 1.55)
     det = gs.Det(16)
-    fl, sl = DROP_FLAT / 2, DROP_DEEP
-    xe = 62.0
-    det.rect(-7, -dp - sl - 4, xe, -d.FF_GRADE, fill=C_SOIL, stroke='none')
+    xe = 58.0
+    det.rect(-7, -dp - 4, xe, -d.FF_GRADE, fill=C_SOIL, stroke='none')
     _courses(det, 0, xe, 0, 2, grout=(4.0, 51.6))
-    det.poly([(0, 0), (xe, 0), (xe, -dp), (x0 + fl + sl, -dp), (x0 + fl, -dp - sl), (x0 - fl, -dp - sl),
-              (x0 - fl - sl, -dp), (0, -dp)], fill=C_SLAB, sw=1.2)
+    det.rect(0, -dp, xe, 0, fill=C_SLAB, sw=1.2)
     det.line([(-7, -d.FF_GRADE), (0, -d.FF_GRADE)], sw=1.6)
-    _bar(det, [(2, EDGE_TOP_Z), (xe, EDGE_TOP_Z)])
-    z = EDGE_BAR_Z
-    _bar(det, [(2, z), (x0 - fl - sl - 1, z), (x0 - fl - 1, z - sl), (x0 + fl + 1, z - sl), (x0 + fl + sl + 1, z),
-               (xe, z)])
+    for z in (EDGE_TOP_Z, EDGE_BAR_Z):
+        _bar(det, [(2, z), (xe, z)])
     for s in (4.0, 51.6):
-        _bar(det, [(s, 16), (s, z + 1)])
+        _bar(det, [(s, 16), (s, EDGE_BAR_Z + 1)])
     _circle(det, (x0, zc), 2.8, fill='#fff', stroke=C_KO, sw=1.4)
     _circle(det, (x0, zc), 1.75, fill='#e8dcd6', stroke=gs.C_DWV, sw=1.2)
-    det.dim((x0 - fl, -dp - sl), (x0 + fl, -dp - sl), (0, -4), fmt_fi(DROP_FLAT))
+    gap = zc - 2.8 - EDGE_BAR_Z
+    assert gap >= 1.5, ('the building drain is too close to the bottom bars', gap)
     det.dim((0, 16), (x0, 16), (0, 3.5), fmt_fi(x0))
     det.line([(x0, 16), (x0, zc + 2.8)], stroke='#0b5d3b', sw=0.5, extra='stroke-dasharray="7 3 1 3"')
-    det.dim((x0 + fl + sl + 6, -dp - sl), (x0 + fl + sl + 6, -dp), (0.01, 0), '')
-    det.text((x0 + fl + sl + 8, -dp - sl + 1.4), f'{sl:g}" deeper', 8, weight='bold', fill='#0b5d3b')
-    det.leader((x0 + 2.6, zc + 1.2), (x0 + 9, -11), 'KO1: 5" sleeve', col=C_KO)
-    det.leader((x0 + fl - 3, z - sl), (x0 + fl + sl + 5, -dp - sl - 5.5), 'bars step down, 2" under the sleeve')
+    det.dim((x0 + 6, zc), (x0 + 6, 0), (6, 0), fmt_in(round(-zc * 2) / 2))
+    det.leader((x0 - 2.6, zc + 1.2), (x0 - 7, -9), 'KO1: 5" sleeve', anchor='end', col=C_KO)
+    det.leader((x0 + 6, EDGE_BAR_Z), (x0 + 9, -dp - 2.6), f'bars straight, {gs.fin(math.floor(gap * 4) / 4)} under it')
     det.text((0, -dp - 3.2), 'K19', 8, weight='bold', fill='#c00')
     return det
 
@@ -1192,7 +1174,7 @@ def det_footing(m):
     det = gs.Det(12)
     ko = next(h for h in foundation_kos(m) if 'kitchen' in h['what'])
     st, w, dp = gs.SLAB_T, d.BEARING_FTG_W / 2, gs.SLAB_T + d.BEARING_FTG_D
-    low = dp + 6.0
+    low = dp + KO6_DEEP
     det.rect(-24, -low - 3, 24, 0, fill=C_SOIL, stroke='none')
     det.poly([(-24, 0), (24, 0), (24, -st), (w, -st), (w, -low), (-w, -low), (-w, -st), (-24, -st)],
              fill=C_SLAB, sw=1.2)
@@ -1532,19 +1514,12 @@ def det_wall_gap(m):
 
 def write_details(m: Model, doc, sheet_of, part=1):
     """S-501 (part 1: foundation and masonry) and S-502 (part 2: roof, beams, bearing wall)."""
-    first = ('FIRST PASS FOR THE EOR', ['Starting guesses, not a design. The engineer of record confirms, '
-                                        'changes or replaces every bar, anchor and lap here.'])
     if part == 1:
         sh = new_sheet(doc, sheet_fields('S-501', sheet_of, 'STEEL DETAILS 1', 'Foundation and masonry',
                                          scale='AS NOTED'), notes=[
-            first,
             ('WHERE THEY APPLY', [
                 '1: all round. 2: L1 to L6 and L8. 3: wall B. 4: S wall. 5: P-KIT-S. 6: wall N. 7: slab edge and '
                 'tie beam alike. 8: walls BD (sink) and S2 (water). 9: every block wall.']),
-            ('DRAIN DEPTH', [
-                'KO1 and KO6 are drawn for drains at 1/4" per ft (P-102). Code allows 1/8" per ft for the 3" '
-                'main (FBC-P Table 704.1). KO1 would then be about 5" higher, over the bottom bars: no deeper '
-                'edge. KO6 would rise to the level of the footing bars, which then pass under it.']),
             ('SEE', ['Plan S-102. Walls S-301, S-302. Roof and beams S-502.'])])
         cells = _det_cells(sh['draw'], [(452, [416, 368, 368]), (354, [440, 372, 340]), (346, [424, 344, 384])])
         jobs = [
@@ -1555,7 +1530,7 @@ def write_details(m: Model, doc, sheet_of, part=1):
             (det_round(m), 'ROUND WINDOW RW1', 'Panel poured with the tie beam, which carries it.'),
             (det_drain(m), '3" DRAIN THROUGH THE EDGE', 'From outside, S wall. Sleeve tied in place, gap '
              'sealed at both ends.'),
-            (det_footing(m), 'BEARING WALL AT THE DRAIN', 'Footing 6" deeper for 2\'-0" here; dashed: its normal '
+            (det_footing(m), 'BEARING WALL AT THE DRAIN', f'Footing {KO6_DEEP:g}" deeper for 2\'-0" here; dashed: its normal '
              'bottom.'),
             (det_pier(m), 'PIER W1 / D1, PLAN', '(3) #5. #3 ties @ 8", none from 45" to 51" up, where the '
              'boxes are (2-1/2" deep).'),
@@ -1568,7 +1543,6 @@ def write_details(m: Model, doc, sheet_of, part=1):
         nb, eb = gen_cmu2.notch_beam(m), gen_cmu2.entry_beam(m)
         sh = new_sheet(doc, sheet_fields('S-502', sheet_of, 'STEEL DETAILS 2', 'Roof, beams, bearing wall',
                                          scale='AS NOTED'), notes=[
-            first,
             ('RAFTERS ON CONCRETE', [
                 'A 1-1/2" treated plate, let into the top of the beam, stands 5/8" above it: the thickness of the '
                 'gypsum, so the ceiling is level with the top of the beam all round. The beam is then 11-1/8" deep '
@@ -1600,7 +1574,7 @@ def write_details(m: Model, doc, sheet_of, part=1):
             (det_rafter_wall(m), 'RAFTER ON THE TIE BEAM', 'High wall shown; the others alike, the '
              'plate always in the slope of the roof. The foam stops at the block over the wall.'),
             (det_lap(m), 'RAFTERS LAP ON THE BEARING WALL', 'Looking plan W. Ceiling: 5/8" gypsum, both sides.'),
-            (det_layers(m), 'THE ROOF, LAYER BY LAYER', 'Which one, and why: S-201. No pipe, duct or vent goes '
+            (det_layers(m), 'THE ROOF, LAYER BY LAYER', 'Which one, and why: G-003. No pipe, duct or vent goes '
              'through the roof (P-102, M-101).'),
             (det_door(m), 'BEARING WALL AT A DOOR', 'Half bath door, a tie-down beside each jamb. At the '
              'other two doors one falls over the opening: tie-downs at both jambs.'),
@@ -1738,18 +1712,18 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '4. Before the tie beam pour: corner bars, beam bars, RW1 form, smoke alarm box in wall NB, plate '
             'bolts, sleeves KO11 and KO23.',
             '5. Before the rafters: plates in one plane. Before the metal roof: ties, blocks, plywood nailing; and '
-            'R-20 or R-39 decided (S-201).',
-            '6. Before the gypsum: foam on all of the plywood, 5-1/2" deep; air leak test (S-201).',
+            'R-20 or R-39 decided (G-003).',
+            '6. Before the gypsum: foam on all of the plywood, 5-1/2" deep; air leak test (G-003).',
             'The building department\'s inspections come on top.'])])
     assert not rest, rest
     rest = notes_block(pen, r2, [
         ('QUESTIONS FOR THE EOR', [
-            '1. Wind speed and exposure? From 130 mph, B to 140 mph, C every wind load grows by about 70%.',
+            '1. Wind speed (Vult, FBC Fig. R301.2.1) and exposure? From 130 mph, B to 140 mph, C '
+            'every wind load grows by about 70%.',
             f'2. The block stands on the outer half of the slab edge. Is {d.EDGE_W:g}" with the #4 L-bars enough, or '
             '24"?',
-            '3. KO1: with the drain at 1/8" per ft instead of 1/4", the slab edge needs no deeper part. Any '
-            'objection?',
-            '4. KO6: kitchen drain through the bearing footing, or outside the slab?',
+            '3. KO1: the 3" drain goes through the slab edge between its bars (S-501 detail 4). Enough concrete?',
+            '4. KO6: the kitchen drain goes through the bearing footing, deeper there (S-501 detail 5). Agreed?',
             f'5. Uplift at the bearing wall is {UPLIFT_BW[0]} to {UPLIFT_BW[1]} lb per ft; the wall and its footing '
             'hold down about 217. Deeper footing, or count on the slab too?',
             '6. Rafters, 2x10 at 16" on a treated plate: right for the wind uplift? Which tie at each end? Lookouts as '
@@ -1775,7 +1749,8 @@ def write_struct_notes(m: Model, doc, sheet_of):
 
 
 def sheet_fields(no, of, title, sub, scale=PLAN_SCALE):
-    return dict(gs.fields(no, of, title, sub, scale=scale, file=FILE), drawn=CREDIT)
+    return dict(gs.fields(no, of, title, sub, scale=scale, file=FILE), drawn=CREDIT,
+                source=tb.source('First pass for the EOR: S-001.'))
 
 
 def _legend(m):
@@ -1802,8 +1777,6 @@ def write_wall_steel(m: Model, doc, sheet_of, part=1):
         'the joint at 16".']
     sh = new_sheet(doc, sheet_fields(no, sheet_of, 'WALL STEEL ' + ('W, N' if part == 1 else 'E, S'),
                                   'Bars and keep-out zones, from inside'), notes=[
-        ('FIRST PASS FOR THE EOR', ['A starting guess, not a design. The EOR confirms, '
-                                    'changes or replaces every bar, lap and spacing.']),
         _legend(m),
         ('STARTING VALUES', guess),
         ('KEEP-OUT ZONES', [

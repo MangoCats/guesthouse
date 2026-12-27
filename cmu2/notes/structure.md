@@ -251,8 +251,8 @@ materials, the bar table with an empty column for the EOR, and the open question
   (S-301, S-302). One list, numbered by the script. Each entry says what the steel
   does there, or how far the hole should move.
 - **Where it is tight:**
-  - KO1, the 3" drain under the S wall: at 1/4" per ft the edge goes 6" deeper for
-    2'-0". At 1/8" per ft the pipe passes over the bottom bars instead.
+  - KO1, the 3" drain under the S wall: at 1/8" per ft (since 2026-12-27) the pipe passes over the bottom
+    bars, 2" clear. At 1/4" per ft the edge had to go 6" deeper for 2'-0".
   - KO6, the kitchen drain through the bearing footing (notes/plumbing.md: running
     it outside the slab instead).
   - Eight of the fourteen wall holes land on a block web. Moves of 3/4" to 4" fix them.

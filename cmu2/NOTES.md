@@ -118,7 +118,7 @@ plywood and a 5/8" gypsum ceiling, instead of insulated roof panels.
   is a blower door test below 3 ACH50. Plus 10 credits, from the heat pumps.
 - **If that fails:** R-39 on the same rafters, R-30 batts and a 2" insulated nail base. Decide before the
   metal goes on.
-- S-201 states both. Reasons: notes/code-permit.md (energy), notes/structure.md (rafters);
+- G-003 states both; S-201 has the roof's layers. Reasons: notes/code-permit.md (energy), notes/structure.md (rafters);
   list: [COST-DOWN.md](COST-DOWN.md).
 
 ### Roof metal: bare Galvalume (CMU2-16)
@@ -317,7 +317,7 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   the 2026 code; W2-LV fixed-lite approval at the DP.
 - Rafter roof (S-201, S-502): the EOR sizes the ties at both ends of every rafter, the plywood
   nailing, the lookouts and the rafters under wind load.
-- **Energy route for the R-20 roof** (S-201, CMU2-7): a rater confirms R402.1 Exception 3 and the 10
+- **Energy route for the R-20 roof** (G-003, CMU2-7): a rater confirms R402.1 Exception 3 and the 10
   credits before the permit; blower door below 3 ACH50. Fallback: R-39, before the metal goes on.
 - Notch beam (S-201, X-3): CIP, 7-5/8" x 12" at its S face; EOR to size bars,
   uplift anchors and the ties into the tie beams. Its BD end bears about 5" from
@@ -325,9 +325,9 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
 - Bearing-wall thickened slab and headers (S-101); monolithic slab edge per the
   EOR and geotech (presumptive 1,500 psf; wet-season water table by borings).
   Nine pipes and conduits touch the edge or the bearing footing (S-102, KO1 to KO9). The
-  3" building drain crosses the bottom of the edge at the S wall: deepen it there, or
-  run it at 1/8" per ft (EOR, plumber). The kitchen drain crosses the bearing footing:
-  detail 5 on S-501, or outside the slab (notes/plumbing.md).
+  3" building drain goes through the edge at the S wall between its top and bottom bars: it falls
+  1/8" per ft since 2026-12-27, so the edge is not deepened. The kitchen drain crosses the bearing
+  footing, 4" deeper there: detail 5 on S-501 (notes/plumbing.md).
 - P-LV-BR framed opening for the 5" SA at the E wall (header, EOR); line
   sets inboard of the duct at that corner (M-101).
 - Recessed lintels: precast or cast in place. Curved-wall forming. (Both

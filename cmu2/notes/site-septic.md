@@ -455,6 +455,8 @@ from the chosen product's DOH approval.
   | slightly limited (sand, 0.80 gpd/SF) | 250 | 187.5 | 175 | 150 |
   | moderately limited (0.65 gpd/SF) | 308 | n/a | 215 | 185 |
 
+  Open ground needed is 1.5 times each (62-6.005(4)(a)). C-101 carried this table until 2026-12-27; the approved design will replace it.
+
 - **Bent trenches:** 62-6.014 requires a level trench bottom, a level header
   and a distribution box with level outlets; I found nothing that forbids a
   trench with a bend. The septic designer and DOH-Duval decide. The
