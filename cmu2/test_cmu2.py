@@ -45,10 +45,30 @@ def test_all_writes_the_standalone_drawings(tmp_path, monkeypatch):
     assert all(f.startswith('cmu2_') for f in made), made
 
 
+def _built(folder=os.path.join(HERE, 'out')):
+    """The set with the reference sheets X after it, as one document: page i is sheet i of
+    gen_sheets.SHEETS + SUPPLEMENTS."""
+    import fitz
+    import titleblock as tb
+    doc = fitz.open(os.path.join(folder, tb.SET_NAME))
+    with fitz.open(os.path.join(folder, tb.REFERENCE_NAME)) as ref:
+        doc.insert_pdf(ref)
+    return doc
+
+
+def _drawn(folder):
+    """Both drawn now into folder, as _built gives them."""
+    import titleblock as tb
+    m = Model(design)
+    tb.write_set(m, os.path.join(folder, tb.SET_NAME))
+    tb.write_reference(m, os.path.join(folder, tb.REFERENCE_NAME))
+    return _built(folder)
+
+
 def test_every_sheet_says_cmu2():
     """The set shares its sheet numbers with cmu/'s: the project line and the FILE box tell them apart."""
     import fitz
-    for pg in fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf')):
+    for pg in _built():
         t = ' '.join(pg.get_text().replace('\xad', '-').replace('\xa0', ' ').split())
         assert 'CMU2 ADU PDQ: COST-DOWN' in t and 'cmu2/' in t and 'cmu/' not in t, pg.number
 
@@ -1167,7 +1187,7 @@ def test_laundry_makeup_air_and_machine_links():
     assert 'MAKEUP AIR' in a402 and 'T-3' in a402 and 'leave a door open' not in a402.lower()
     assert 'T-3 20" x 6"' in m101
     assert 'D4: 3/4"' in a104
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    doc = _built()
     ids = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for no in ('A-402', 'P-101', 'P-102', 'M-101', 'M-102', 'E-101', 'E-102', 'E-103',
                'X-1', 'X-4'):
@@ -1383,7 +1403,7 @@ def test_ansi_c_set(tmp_path):
     (gen_sheets.SHEETS: G-001 cover, A-101 rooms plan, A-102 course 2 +
     footing, A-103 roof plan, A-201 elevations (all four, 3/16"), A-202..A-205
     one view each (1/4"), A-501, A-401, A-402, A-601, M-101, M-102, E-101), then
-    supplements X-1 and X-2; every page 22 x 17, text >= 8 pt printed on
+    the reference sheets X-1 and X-2 (a PDF of their own); every page 22 x 17, text >= 8 pt printed on
     11x17, text inside the drawing area or the title strip, sheet n OF N.
     A-201 and A-204 carry the east elevation cut at mid NT (OE, south to the
     roof edge); A-201 and A-205 the southwest elevation square to BD, cut at
@@ -1393,7 +1413,7 @@ def test_ansi_c_set(tmp_path):
     import gen_sheets as gs
     import titleblock as tb
     m = Model(design)
-    doc = fitz.open(tb.write_set(m, str(tmp_path / tb.SET_NAME)))
+    doc = _drawn(str(tmp_path))
     norm = lambda s: s.replace('\xa0', ' ').replace('\xad', '-')
     nos = tuple(no for no, _ in gs.SHEETS)
     N = len(nos)
@@ -1811,9 +1831,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     import fitz
     import gen_sheets as gs
     import titleblock as tb
-    p = tmp_path / 'set.pdf'
-    tb.write_set(Model(design), str(p))
-    doc = fitz.open(str(p))
+    doc = _drawn(str(tmp_path))
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
         if nos[i] in ('S-101', 'A-104', 'A-202', 'A-203', 'A-301', 'A-501', 'A-401', 'A-402', 'A-601', 'P-102', 'P-103', 'M-101', 'M-102',
@@ -1835,10 +1853,8 @@ def test_ansi_c_scales_on_a_triangular_scale(tmp_path):
     import titleblock as tb
     arch = {'3': 4, '1-1/2': 8, '1': 12, '3/4': 16, '1/2': 24, '3/8': 32, '1/4': 48, '3/16': 64, '1/8': 96, '3/32': 128}
     assert tb.ARCH_SCALES == {1: 'FULL SIZE', **{r: f'{s}" = 1\'-0"' for s, r in arch.items()}}
-    p = tmp_path / 'set.pdf'
-    tb.write_set(Model(design), str(p))
     seen = set()
-    for pg in fitz.open(str(p)):
+    for pg in _drawn(str(tmp_path)):
         txt = ' '.join(pg.get_text().replace('\xa0', ' ').replace('\xad', '-').split())
         strip = re.search(r'SCALE \(22 X 17\) (.*?) VERSION', txt)[1]
         found = re.findall(r'[\d/-]+" ?= ?\d+\'(?:-0")?(?= VERSION| on ANSI C|,|\.|;| |$)', txt) + \
@@ -2187,9 +2203,9 @@ def test_dec20_8_s101_layout_table():
     assert corners['C_WHW'] == corners['C_WHE'] == '90.00\u00b0'
     assert corners['C_A4'] == '90.00\u00b0' and corners['C_A5'] == '120.00\u00b0'
     assert not any(r[1].startswith(('C:', 'T:')) for r in rows)       # no curves
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    doc = _built()
     n = len(gs.SHEETS)
-    for pg in list(doc)[1:n]:
+    for pg in list(doc)[:n]:                         # the cover's index too: the X sheets are another PDF
         t = pg.get_text().replace('\xad', '-')
         assert not re.search(r'\bX-[0-9]', t), pg.number
     s101 = [no for no, _ in gs.SHEETS].index('S-101')
@@ -2746,7 +2762,7 @@ def test_x4_half_bath_circle():
         assert math.dist(c, (design.W_IN + s, yn)) > r
     assert math.dist(c, (design.MB_X - design.T6 / 2, design.MB_Y + design.T6 / 2)) > r
     assert c[1] - r > design.NT_IN + design.INT_SKIM
-    pg = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))[len(gs.SHEETS) + 3]
+    pg = _built()[len(gs.SHEETS) + 3]
     txt = ' '.join(pg.get_text().replace('\xa0', ' ').replace('\xad', '-').split())
     assert '3\'-0" circle' in txt and '5\'-0" turning circle' in txt
     assert '2-7/8" clear of each' in txt and '1-3/8" inside the D5 doorway' in txt
@@ -2860,7 +2876,7 @@ def test_mb_sink_links_in_set():
     import fitz
     import gen_furnish as gf
     import gen_sheets as gs
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    doc = _built()
     url = design.MB_SINK['url']
     x1 = len(gs.SHEETS)                                   # X-1 follows the numbered set
     got = {}
@@ -2911,7 +2927,7 @@ def test_hb_sink_model_and_links():
         assert gs.PHE_SINK_BLK_Z[0] + 1.5 < bz < gs.PHE_SINK_BLK_Z[1] - 1.5
     bay = gs.PHE_STUDS[3][1], gs.PHE_STUDS[4][0]
     assert all(b <= bay[0] or a >= bay[1] for a, b in gs.PHE_SINK_BLK)
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    doc = _built()
     nos = [no for no, _ in gs.SHEETS]
     cnt = {i: sum(q.get('uri') == K['url'] for q in pg.get_links()) for i, pg in enumerate(doc)}
     for no in ('P-101', 'P-102', 'M-101', 'E-101', 'E-102', 'E-103'):
@@ -2941,7 +2957,7 @@ def test_toilets_model_and_links():
         assert max(z for _x, z in p) == T['h'] and min(z for _x, z in p) == 0
         assert max(x for x, _z in p) - min(x for x, _z in p) == pytest.approx(wide or 29.5)
     assert gs.REAR_BAR_Z - 0.75 - T['h'] >= 1.5 and gs.REAR_BAR_Z + 0.75 <= 36
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    doc = _built()
     n_wc, n_sink = {}, {}
     for i, pg in enumerate(doc):
         ln = pg.get_links()
@@ -2983,7 +2999,7 @@ def test_door_plan():
     assert ops['D5']['refs'][1] - ops['D5']['s'][1] == pytest.approx(
         design.TOILET_GAP + design.TOILET['d'])
     assert ops['D9']['refs'][1] - ops['D9']['s'][1] == pytest.approx(45.225, abs=0.01)
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    doc = _built()
     nos = [no for no, _ in gs.SHEETS]
     pg, a401 = doc[nos.index('A-104')], doc[nos.index('A-401')]
     assert 'ends 3\'-9 1/4" from S2' in ' '.join(a401.get_text().replace('\xa0', ' ')
@@ -3069,7 +3085,7 @@ def test_kitchen_w_wall():
     assert yn - rt[2] == pytest.approx(rt[2] - ys) and rt[1] == pytest.approx(114.589, abs=0.001)
     assert [sum(c[k] for c in ch) / 4 for k in (1, 2)] == pytest.approx(rt[1:])
     assert not [f for f in design.FIXTURES if f['kind'] == 'cab']          # it replaced the cabinet
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    doc = _built()
     n = {}
     for pg in doc:
         for q in pg.get_links():
@@ -3190,7 +3206,7 @@ def test_hpwh_ducts():
     # strip a on the cove's front edge, short of the intake
     a, b = next(q[2:4] for q in gs.strip_runs(m) if q[0] == 'KITCHEN W')
     assert gs.STRIP_OFF['KITCHEN W'] == design.WH_COVE_W - 1.5 and b < r['yi'] - r['ri']
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    doc = _built()
     nos = [n for n, _ in gs.SHEETS]
     uris = lambda i: [q.get('uri') for q in doc[i].get_links()]
     p = nos.index('M-103')
@@ -3567,7 +3583,7 @@ def test_entry_beam():
     (o,) = bm.build().named('Entry beam')
     zs = [p[2] for p in o['verts']]
     assert min(zs) == q['z'] and max(zs) == pytest.approx(m.tie_top((56, q['y1'])))
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    doc = _built()
     nos = [no for no, _ in gs.SHEETS]
     txt = lambda no: doc[nos.index(no)].get_text().replace('\xa0', ' ').replace('\xad', '-')
     assert 'CONCRETE BEAM' in txt('S-201')
@@ -3588,7 +3604,7 @@ def test_notch_beam():
     assert q['pts'][1][0] > q['x1'] > q['pts'][2][0]        # skewed BD end
     (o,) = bm.build().named('Notch beam')
     assert min(p[2] for p in o['verts']) == pytest.approx(q['z'])
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    doc = _built()
     txt = ''.join(p.get_text() for p in doc)
     assert 'ALUMINUM BEAM' not in txt.upper() and 'NOTCH BEAM' in txt
 
@@ -3641,9 +3657,7 @@ def test_dec24_monolithic_slab_only():
     import titleblock as tb
     import tempfile
     with tempfile.TemporaryDirectory() as td:
-        p = os.path.join(td, 'set.pdf')
-        tb.write_set(Model(design), p)
-        doc = fitz.open(p)
+        doc = _drawn(td)
         pages = [' '.join(pg.get_text().replace('\xa0', ' ').replace('\xad', '-').split())
                  for pg in doc]
         doc.close()
@@ -3734,7 +3748,7 @@ def _set_text(no):
     """One sheet of the built set (out/): its text on one line, plain spaces and hyphens."""
     import fitz
     import gen_sheets as gs
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    doc = _built()
     nos = [n for n, _ in gs.SHEETS] + [q[0] for q in gs.SUPPLEMENTS]
     txt = doc[nos.index(no)].get_text()
     doc.close()
@@ -3883,7 +3897,7 @@ def test_r20_roof_and_its_energy_route():
     m = Model(d)
     for q in gs.erv_ducts(m):
         assert all(p[2] < m.tie_top(p[:2]) for p in q['pts']), q['id']
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    doc = _built()
     txt = ' '.join(p.get_text().replace('\xad', '-') for p in doc)
     for w in ('Innova', 'MgO', ' SIP', 'roof panel', 'LVL'):
         assert w not in txt, w
@@ -4032,7 +4046,7 @@ def test_cmu2_12_limewash_on_bare_block():
     for w in ('no skim coat (A-101)', 'liquid AIR and water barrier', 'ONLY air seal'):
         assert w in a301, w
     import fitz
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    doc = _built()
     txt = ' '.join(' '.join(p.get_text() for p in doc).split())
     assert not re.search(r'skim coat on|skim on concrete|interior skim', txt)
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
@@ -4365,7 +4379,7 @@ def test_set_labels_do_not_overlap():
     """No two different words print over each other on any page of the built set (ink
     boxes: baseline up 0.70 of the size).  Labels on a slant are not checked."""
     import fitz
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    doc = _built()
     bad = []
     for i, page in enumerate(doc):
         words = set()
@@ -4425,7 +4439,7 @@ def test_living_cove():
     assert gs.DATA_J5_S - gs.COVE_REC_S > 6
     tie = [s for *_x, k, pid, s in st.sill_anchors(m) if k == 'tie' and pid == c['part'] and f['ro'] < s < b + 2]
     assert len(tie) == 1 and tie[0] + 1.0 < a - 1.5
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    doc = _built()
     nos = [no for no, _ in gs.SHEETS]
     txt = {n: ' '.join(doc[nos.index(n)].get_text().replace('\xa0', ' ').replace('\xad', '-').split())
            for n in ('A-401', 'A-104', 'E-101', 'E-103')}
@@ -4448,7 +4462,7 @@ def test_half_bath_grab_bars():
     assert e(c['bay'][1]) < n0 - 1.5 and n0 + 1.5 < rec - gs.COVE_REC_W / 2 and j5 < n0
     assert z1 - z0 == 9.25 and z0 >= c['z'][0] and z1 <= c['z'][0] + c['panel']
     assert z0 < 34.5 - 1.5 and 34.5 + 1.5 < z1 and gs.cove_facts()['depth_hid'] - bk == 4
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    doc = _built()
     pg = doc[[no for no, _ in gs.SHEETS].index('A-401')]
     txt = ' '.join(pg.get_text().replace('\xa0', ' ').replace('\xad', '-').split())
     assert '7 HB: N WALL' in txt and 'N wall alike' not in txt and '18" side bar' in txt
@@ -4481,7 +4495,7 @@ def test_floor_area_wording():
     import fitz
     import gen_sheets as gs
     a = f"{Model(design).outline_area(-(design.INSUL_T + design.EIFS_T)) / 144:.1f} SF"
-    doc = fitz.open(os.path.join(HERE, 'out', 'cmu2_set_ansic.pdf'))
+    doc = _built()
     txt = [' '.join(p.get_text().replace('\xa0', ' ').replace('\xad', '-').split()).lower() for p in doc]
     assert not [i + 1 for i, t in enumerate(txt) if 'footprint' in t]
     nos = [no for no, _ in gs.SHEETS]
@@ -4628,12 +4642,18 @@ def test_cover_code_summary():
 
 
 def test_set_cut_into_the_citys_pdfs():
-    """The architectural, structural and site PDFs hold every numbered sheet once, as in the set, and no X sheet."""
+    """The architectural, structural and site PDFs hold every numbered sheet once, as in the set; the X
+    sheets are in the reference PDF and nowhere else (owner, 2026-12-26)."""
     import fitz
     import gen_sheets as gs
     import titleblock as tb
     out = os.path.join(HERE, 'out')
     whole = fitz.open(os.path.join(out, tb.SET_NAME))
+    assert len(whole) == len(gs.SHEETS)
+    ref = fitz.open(os.path.join(out, 'cmu2_reference_ansic.pdf'))
+    assert len(ref) == len(gs.SUPPLEMENTS) == 8
+    for pg, (no, _t) in zip(ref, gs.SUPPLEMENTS):
+        assert no in pg.get_text().replace('\xad', '-') and 'Reference' in pg.get_text(), no
     pages = {no: whole[i].get_text() for i, (no, _t) in enumerate(gs.SHEETS)}
     seen = []
     for name, letters in gs.PARTS:

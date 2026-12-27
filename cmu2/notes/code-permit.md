@@ -160,15 +160,16 @@ six S sheets came later):
 
 Order: G-001, C-101, S-001, S-101, S-102, S-201, S-301, S-302, S-501, S-502,
 A-101, A-102, A-103, A-104, A-201..A-205, A-301, A-401, A-501, A-601, P-101, P-102,
-P-103, M-101, M-102, M-103, E-101, E-102, E-103, then X-1 to X-8. X-5 to X-8 are the projects put off until after
+P-103, M-101, M-102, M-103, E-101, E-102, E-103, and in their own PDF X-1 to X-8. X-5 to X-8 are the projects put off until after
 occupancy; the permit sheets show only what is built now, or kept ready, and do not name them. The S
 sheets are first passes for the EOR to complete and seal.
 
 ## Permit set without the X sheets (2026-12-20)
 
 The X sheets (X-1 furnished plan, X-2 stake tape distances, X-3 notch screen
-wall, X-4 A-101 with the 5'-0" shower and 3'-0" half bath clearance circles) stay at the end of the set PDF for now; a truncated PDF without them
-will be made for submission / bid. No permit sheet refers to them.
+wall, X-4 A-101 with the 5'-0" shower and 3'-0" half bath clearance circles) stayed at the end of the set PDF at first. Since
+2026-12-26 (owner) all eight are in a PDF of their own, `out/cmu2_reference_ansic.pdf`, and the set is the 33 permit
+sheets only. No permit sheet refers to them, the G-001 index included.
 
 - **Why the layout moved to S-101:** no permit sheet gave the wall angles,
   so the non-square walls (E, S2, BD) were not fixed by the A-101 / S-101

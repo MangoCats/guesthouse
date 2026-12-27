@@ -459,7 +459,7 @@ SHEETS = [                                            # (no, title) in set order
 # titleblock.write_parts cuts the set into these, by the sheet number's letter.  Every
 # numbered sheet is in exactly one.  Only the structural one has to be sealed.
 PARTS = [('architectural', 'GAPME'), ('structural', 'S'), ('site', 'C')]
-SUPPLEMENTS = [('X-1', 'Reference: furnished plan'),            # unnumbered
+SUPPLEMENTS = [('X-1', 'Reference: furnished plan'),            # unnumbered, in their own PDF (titleblock.write_reference)
                ('X-2', 'Reference: corner stake tape distances'),
                ('X-3', 'Reference: notch, future screen wall (S elevation)'),
                ('X-4', 'Reference: clearance circles, 5\'-0" and 3\'-0"'),
@@ -594,7 +594,6 @@ def write_cover(m: Model, doc, sheet_of):
     # sheet index under the text columns, left; key plan right
     yi = ybot + 3 * U
     rows = [(n, t, str(i + 1)) for i, (n, t) in enumerate(SHEETS)]
-    rows += [(n, t, 'ref.') for n, t in SUPPLEMENTS]     # unnumbered, for reference
     wi, hi = table_block(pen, x0, yi, 'SHEET INDEX', ('SHEET', 'TITLE', 'NO.'), rows, size=8,
                          spacing=1.17)
     assert yi + hi < sh['draw'].y1 - 4 * U, ('sheet index runs off the sheet', yi + hi, sh['draw'].y1 - 4 * U)
@@ -625,12 +624,12 @@ def write_cover(m: Model, doc, sheet_of):
     pen.text((xr, pr.y0 + 12 * U), 'KEY PLAN', 9, 'tbb', align='right')
     pen.text((xr, pr.y0 + 24 * U), 'plan north up', 8, align='right')
     scale_bar(pen, xr - 120 * kp, pr.y0 + 48 * U, kp, 10)
-    # code summary under it, its foot level with the sheet index
+    # code summary under it, its foot level with the sheet index or lower
     rows = code_summary(m)
     size, sp = 8, 1.28
     h = (size + 2 + 4) * U + (len(rows) + 1) * size * sp * U
-    ys = yi + hi - h
-    assert ys > pr.y1 - 8 * U, ('code summary runs into the key plan', ys, pr.y1)
+    ys = max(yi + hi - h, pr.y1 + 14 * U)
+    assert ys + h < dr.y1 - 4 * U, ('code summary runs off the sheet', ys + h, dr.y1)
     w, _h = table_block(pen, pr.x0, ys, 'BUILDING CODE SUMMARY', ('ITEM', 'THIS BUILDING'), rows, size=size,
                         width=xr - pr.x0, spacing=sp)
     assert w <= xr - pr.x0 + 0.5, ('code summary too wide', w, xr - pr.x0)

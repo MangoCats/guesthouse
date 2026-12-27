@@ -1598,6 +1598,7 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
 
 SET_NAME = 'cmu2_set_ansic.pdf'
 PART_NAME = 'cmu2_{}_ansic.pdf'       # gen_sheets.PARTS
+REFERENCE_NAME = PART_NAME.format('reference')      # the X sheets, gen_sheets.SUPPLEMENTS
 
 
 def link_words(page, patterns, url):
@@ -1624,10 +1625,7 @@ def write_set(m, path):
     """All ANSI C drawing sheets as pages of one PDF, in sheet order
     (gen_sheets.SHEETS): cover, site plan, structural (S), architectural (A: plans,
     elevations, section, baths, shower, schedule), plumbing (P), mechanical (M) and
-    electrical (E); then the reference sheets X-1 (furnished plan), X-2 (stake tape
-    distances), X-3 (notch screen wall), X-4 (A-101 with the clearance
-    circles), and the projects put off: X-5 (roof water pipe), X-6 (heat pump water heater),
-    X-7 (LED strips), X-8 (panel seal, window motors, closet doors), outside the n OF N numbering."""
+    electrical (E).  The reference sheets X are a PDF of their own (write_reference)."""
     import gen_elev
     import gen_hpwh
     import gen_laundry
@@ -1661,28 +1659,44 @@ def write_set(m, path):
         sh = w(m, doc, of(no))
         if isinstance(sh, dict):                      # strip notes that did not fit were placed
             assert not sh['overflow'], (no, sh['overflow'])
-    write_furnished_sheet(m, doc, 'Reference')     # not counted in n OF N
-    write_tape_sheet(m, doc, 'Reference')
+    return _save_sheets(doc, path, gs.SHEETS)
+
+
+def write_reference(m, path):
+    """The reference sheets (gen_sheets.SUPPLEMENTS) as pages of one PDF, outside the set and its
+    n OF N numbering: X-1 (furnished plan), X-2 (stake tape distances), X-3 (notch screen wall),
+    X-4 (A-101 with the clearance circles), and the projects put off: X-5 (roof water pipe),
+    X-6 (heat pump water heater), X-7 (LED strips), X-8 (panel seal, window motors, closet doors)."""
+    import gen_hpwh
+    import gen_later
     import gen_notch
+    import gen_sheets as gs
+    import gen_site
+    doc = fitz.open()
+    write_furnished_sheet(m, doc, 'Reference')
+    write_tape_sheet(m, doc, 'Reference')
     ns = gen_notch.write_notch_screen(m, doc, 'Reference')
     assert not ns['overflow'], ns['overflow']
     write_clearance_sheet(m, doc, 'Reference')
-    ld = gen_site.write_later_drain(m, doc, 'Reference')
-    assert not ld['overflow'], ld['overflow']
-    import gen_later
-    for w in (lambda *a: gen_hpwh.write_hpwh(*a, later=True), lambda *a: gs.write_lighting(*a, later=True),
-              gen_later.write_later_small):
+    for w in (gen_site.write_later_drain, lambda *a: gen_hpwh.write_hpwh(*a, later=True),
+              lambda *a: gs.write_lighting(*a, later=True), gen_later.write_later_small):
         sh = w(m, doc, 'Reference')
         assert not sh['overflow'], sh['overflow']
-    assert len(doc) == n + len(gs.SUPPLEMENTS)
-    for pg, (no, _) in zip(doc, gs.SHEETS + gs.SUPPLEMENTS):
+    doc.set_metadata({'title': 'CMU2 ADU, reference sheets'})
+    return _save_sheets(doc, path, gs.SUPPLEMENTS)
+
+
+def _save_sheets(doc, path, sheets):
+    """Save doc, a page per (number, title) of sheets, in that order."""
+    assert len(doc) == len(sheets), (len(doc), len(sheets))
+    for pg, (no, _title) in zip(doc, sheets):
         assert no in pg.get_text().replace('\xad', '-'), (no, pg.number)
     return save(doc, path)
 
 
 def write_parts(path):
     """The set at path cut into the PDFs the City takes separately (gen_sheets.PARTS), next
-    to it: the same pages, not drawn again.  The reference sheets X stay out."""
+    to it: the same pages, not drawn again."""
     import gen_sheets as gs
     nos = [no for no, _title in gs.SHEETS]
     assert sorted(k for _n, ks in gs.PARTS for k in ks) == sorted({no[0] for no in nos})
@@ -1704,8 +1718,9 @@ def write_blank(m):
 
 
 def write(m):
-    """gen_cmu2.py hook: the ANSI C sheet set."""
+    """gen_cmu2.py hook: the ANSI C sheet set, its parts, and the reference sheets."""
     out = os.path.join(HERE, 'out')
     p = write_set(m, os.path.join(out, SET_NAME))
-    assert min_font_pt(p) >= MIN_PT - 1e-3, (p, min_font_pt(p))
+    for q in (p, write_reference(m, os.path.join(out, REFERENCE_NAME))):
+        assert min_font_pt(q) >= MIN_PT - 1e-3, (q, min_font_pt(q))
     write_parts(p)

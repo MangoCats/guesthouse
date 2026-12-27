@@ -7,6 +7,8 @@ Outputs (cmu2/out/):
     cmu2_set_ansic.pdf  the ANSI C drawing set (titleblock.write_set)
     cmu2_architectural_ansic.pdf, cmu2_structural_ansic.pdf, cmu2_site_ansic.pdf
                        the same sheets, cut for the City (titleblock.write_parts)
+    cmu2_reference_ansic.pdf  the reference sheets X-1 to X-8, not in the set
+                       (titleblock.write_reference)
     cmu2_report.md      run / opening schedules, cut-block and CIP-fill
                        summary, stake-out coordinates
     cmu2_points.csv     stake-out key points (exterior block face)
