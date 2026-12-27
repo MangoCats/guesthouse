@@ -275,14 +275,15 @@ def draw(m: Model, body_only=False):
             sh.text(P_[0] + 12, P_[1] + 26, 'roof over the notch', size=7,
                     fill=C_DIM)
 
-    # corners: tags + heights
+    # corners: tags + heights (A-103's origin: K19, as on S-101)
+    ref_id, ref_tag = ('C_SW', 'K19') if body_only else (d.STAKE_REF, d.STAKE_REF)
     cs = corners(m)
     for rid, p, desc in cs:
         P_ = pl.P(p)
         sh.add(f'<circle cx="{P_[0]:.2f}" cy="{P_[1]:.2f}" r="2.2" fill="#000"/>')
         c = (sum(xs) / len(xs), sum(ys) / len(ys))
         u = unit(c, p)
-        flip = body_only and math.dist(p, m.geo[d.STAKE_REF]['p']) < 36
+        flip = body_only and math.dist(p, m.geo['C_SE']['p']) < 36
         if flip:
             u = (-u[0], -u[1])     # tag outside the roof, clear of C_SE
         T = (P_[0] - u[0] * 8, P_[1] + u[1] * 8)
@@ -292,17 +293,19 @@ def draw(m: Model, body_only=False):
             T, anchor, dy = (P_[0], P_[1]), 'middle', -44  # in the V, off its dims
         if flip:                   # between the two dimension extension lines
             T, anchor, dy = (P_[0] + 14, P_[1]), 'start', 2
+        if body_only and rid == 'R1':
+            T = (T[0] - 4, T[1])
         sh.text(T[0], T[1] + dy, rid, size=8.5, anchor=anchor, weight='bold')
         sh.text(T[0], T[1] + dy + row, f'U/S {fmt_fi(m.tie_top(p))}', size=6.5,
                 anchor=anchor, fill='#444')
 
     if body_only:      # A-103: the corner table's dx, dy origin
-        P_ = pl.P(m.geo[d.STAKE_REF]['p'])
-        sh.line([(P_[0] - 5, P_[1]), (P_[0] + 5, P_[1])], stroke='#000', sw=0.6)
-        sh.line([(P_[0], P_[1] - 5), (P_[0], P_[1] + 5)], stroke='#000', sw=0.6)
-        sh.add(f'<circle cx="{P_[0]:.2f}" cy="{P_[1]:.2f}" r="2.6" fill="none" '
+        P_, a_ = pl.P(m.geo[ref_id]['p']), 1.5         # clear of R1's tag
+        sh.line([(P_[0] - a_, P_[1]), (P_[0] + 5, P_[1])], stroke='#000', sw=0.6)
+        sh.line([(P_[0], P_[1] - 5), (P_[0], P_[1] + a_)], stroke='#000', sw=0.6)
+        sh.add(f'<circle cx="{P_[0]:.2f}" cy="{P_[1]:.2f}" r="1.5" fill="none" '
                'stroke="#000" stroke-width="0.6"/>')
-        sh.text(P_[0] - 6, P_[1] + 12, d.STAKE_REF, size=8, anchor='end',
+        sh.text(P_[0] + 7, P_[1] - 6, ref_tag, size=8, anchor='start',
                 weight='bold')
 
     # high / low marks

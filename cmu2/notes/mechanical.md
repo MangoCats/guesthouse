@@ -80,27 +80,27 @@ crushed. The duct collars are 1-1/4" under the rails.
 |---|---|---|
 | Outdoor air, 6" | E hood, straight into the unit | 3'-1" to the wall |
 | Exhaust out, 6" | 2'-0" toward E, up, 9'-1" back over the unit along S2, falling 4" past the rails, down, out | 16 ft |
-| Supply, 5" | from a tee SW of the unit, back over it, then the E-wall coves to S-2 and S-3 | 33 ft |
-| Supply, 4" | from the tee to the office, S-1 | 27 ft |
+| Supply, 5" | from a tee SW of the unit, back over it, then the E-wall coves to SR-2 and SR-3 | 33 ft |
+| Supply, 4" | from the tee to the office, SR-1 | 27 ft |
 | Bath exhaust, 6" | bedroom side of the bath wall, to the 4" branches | 19 ft |
 
 - **Through P-CLO:** both SW ducts pass just under its top plates, the bath exhaust beside D7,
   the office supply over D7's header.
 - **Bedroom soffit:** bottom 7'-3" at the closet, rising with the ceiling to 8'-8".
-- **Bath branches:** each bath grille has its own 4" branch and damper. E-2 drops to 7'-7" and
-  goes through the shower wall under the water pipes. E-1 goes through P-HB-E over them and
+- **Bath branches:** each bath grille has its own 4" branch and damper. EG-2 drops to 7'-7" and
+  goes through the shower wall under the water pipes. EG-1 goes through P-HB-E over them and
   ends in the underside of the half bath soffit.
 
 **Air** (cfm; the old split was 13 / 13 / 14)
 
-| | Office S-1 | Bedroom S-2 | Living S-3 | Each bath |
+| | Office SR-1 | Bedroom SR-2 | Living SR-3 | Each bath |
 |---|---|---|---|---|
 | All day, 40 | 10 | 20 | 10 | 20 |
 | Boost, 100 | 25 | 50 | 25 | 50 |
 
 - The bedroom is slept in with the door shut, so it gets half. Bath rates are FBC-R M1507.4. The whole
   house needs 24 by M1507.3, or 32 with the office counted as a bedroom.
-- Dampers: D-1 office, D-2 bedroom, D-3 living, D-4 half bath, D-5 master bath.
+- Dampers: VD-1 office, VD-2 bedroom, VD-3 living, VD-4 half bath, VD-5 master bath.
 - Boost: a low-voltage switch or timer in each bath, two at most (maker), 14 to 24 AWG wire.
   See the next section.
 
@@ -143,6 +143,9 @@ crushed. The duct collars are 1-1/4" under the rails.
 [installation sheet](https://s3.amazonaws.com/s3.supplyhouse.com/product_files/Panasonic-FV-SWLV1060-Install.pdf).
 
 ## Range hood vent placement (2026-12-19, 2; final configuration TBD)
+
+**Settled 2026-12-27 (M-101, E-101):** 6" duct and flapped wall cap, for the owner's hood of 400 cfm at most (more needs
+makeup air, FBC-R M1503.6). Its outlet, circuit 25, hides in the hood's duct cover.
 *From: Answers to the 2026-12-19 questions*
 **Decided (2026-12-24, owner):** straight out behind the range, 1" N of
 its centre (82). A 6" sleeve in
@@ -248,15 +251,15 @@ The closet-wall bedroom register is gone. A **5" supply branch** leaves a tee
 at the ERV (since 2026-12-25 it turns back over the unit first). It passes through
 P-CLO at the E corner and runs north along the bedroom E wall in a soffit over the W2-BR
 head (bottom 7'-6" min.). Along the way:
-- **S-2** feeds the bedroom at its **north end**, about 20" south of
+- **SR-2** feeds the bedroom at its **north end**, about 20" south of
   P-LV-BR.
 - The duct then turns along P-LV-BR and passes through it about 16" from
-  the E wall. **S-3** feeds the living area there, below the line-set cove
+  the E wall. **SR-3** feeds the living area there, below the line-set cove
   box. **Superseded (M-101 as drawn):** past P-LV-BR the branch runs N in
-  the living E-wall cove section (strip b on its front edge), and S-3 is in
+  the living E-wall cove section (strip b on its front edge), and SR-3 is in
   the cove face at the living room's **NE corner** (`ERV_S3_S`).
 
-Balancing dampers D-1 to D-5 and the 10 / 20 / 10 cfm split (it was 13 / 13 / 14): see "ERV ducts
+Balancing dampers VD-1 to VD-5 and the 10 / 20 / 10 cfm split (it was 13 / 13 / 14): see "ERV ducts
 redrawn for the real unit".
 
 ## M-102: why the office head moved, and back over the door
@@ -279,7 +282,7 @@ redrawn for the real unit".
 *From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
 A larger cove, 10" deep x 9" tall, with its top 1' below the ceiling, runs
 along the bedroom E wall between the living and closet walls. It carries
-the 5" insulated ERV supply (S-2 in its front face) and a continuation of
+the 5" insulated ERV supply (SR-2 in its front face) and a continuation of
 strip **e**, switched with e. See the E-102 cove details.
 
 ## Typical head widths (wall-mounted, single zone)

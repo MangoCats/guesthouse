@@ -471,11 +471,10 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   the south wall (S2), between the E corner and the ERV exhaust; not in the water heater
   alcove. Reserve the wall and a conduit to the panel before the slab pour; COJ to confirm
   the setback, EOR the anchorage (notes/electrical.md).
-- Boxes in the block walls: how wire reaches them, and the ones that land on a web or in
+- Boxes in the block walls: the electrician confirms the wire paths (WIRE column on S-301, S-302), and the ones in
   front of a bar (tables on S-301 and S-302). Decide before the slab pour.
 - The outdoor units' disconnects are drawn behind the units, out of reach: move them into
   the gaps between units. Their wall holes move with them (KO16, KO17, KO19).
-- Outdoor emergency disconnect and surge protector (E-101, SERVICE).
 
 **Sheets still to come**
 - The G-002 product approval list and energy forms.

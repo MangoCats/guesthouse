@@ -1334,7 +1334,7 @@ def test_ne_bump_square_and_sharp_corners():
     x = {w: m.pt('B', w[2])[0] for w, *_ in gs.MEP_RECEPT if w[:2] == ('run', 'B')}
     assert list(x.values()) == [pytest.approx(268)]
     old = lambda s: (300.7846 + g['u'][0] * s, 356 + g['u'][1] * s)
-    for s, was in ((gs.LS_RISER_S, 134), (gs.ERV_S3_S, 12), (gs.ERV_S3_END_S, 6)):
+    for s, was in ((gs.LS_RISER_S, 133.5), (gs.ERV_S3_S, 12), (gs.ERV_S3_END_S, 6)):
         assert m.pt('E', s) == pytest.approx(old(was), abs=1e-3)
     assert m.outline_area(-(design.INSUL_T + design.EIFS_T)) / 144 < 950      # RA-26-01
 
@@ -1805,7 +1805,7 @@ def test_undash_expands_dashes():
 
 
 def test_a103_corners_table(tmp_path):
-    """A-103 CORNERS: a ruled table (corner, dx, dy, top of roof), no
+    """A-103 CORNERS: a ruled table (corner, E and N from K19 as on S-101, top of roof), no
     underside-of-roof column."""
     import fitz
     import titleblock as tb
@@ -1815,8 +1815,8 @@ def test_a103_corners_table(tmp_path):
     txt = doc[0].get_text().replace('\xa0', ' ')
     assert 'U/S roof / T.O. roof' not in txt
     i = words.index('CORNERS')
-    j = words.index('dx', i)
-    assert words[j:j + 3] == ['dx', 'dy', 'ROOF']          # table header row
+    j = words.index('E', i)
+    assert words[j:j + 3] == ['E', 'N', 'ROOF']          # table header row
     for r in ('R1', 'R6'):
         assert r in words[i:]
 
@@ -1826,7 +1826,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     drawing area (the title strip's SCALE block gives it; detail sheets
     S-101 / A-104 / A-202 / A-203 / A-301 / A-501 / A-401 / A-402 / A-601 / P-102 ... E-103 / X-3 / X-5 ... X-8, with several scales, caption
     each);
-    A-103 marks C_SE, the corner table's origin."""
+    A-103 marks K19, the corner table's origin."""
     import re
     import fitz
     import gen_sheets as gs
@@ -1841,7 +1841,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
             if b[2] <= tb.DRAW.x1 + 1:
                 assert not re.search(r'(1:\d+|\d") on ANSI', b[4].replace('\xa0', ' ')), (i, b[4])
     words = [w for w in doc[nos.index('A-103')].get_text('words') if w[2] <= tb.DRAW.x1]
-    assert any(w[4] == design.STAKE_REF for w in words)
+    assert any(w[4] == 'K19' for w in words) and not any(w[4] == design.STAKE_REF for w in words)
 
 
 def test_ansi_c_scales_on_a_triangular_scale(tmp_path):
@@ -2686,10 +2686,11 @@ def test_dec20_39_panel_legs_balanced():
     leg = lambda n: 'A' if ((n + 1) // 2) % 2 == 1 else 'B'
     singles = [int(c) for row in gs.CIRCUITS if '-' not in row[0]
                for c in row[0].split(',')]
-    assert 27 in singles and 25 not in singles
+    assert 27 in singles and {25, 32} <= set(singles)            # the hood and the hot water pump
     a = sum(leg(n) == 'A' for n in singles)
     assert a == len(singles) - a, singles
-    assert not [c for _w, c, _k in gs.MEP_RECEPT if c == '25']
+    used = [int(c) for row in gs.CIRCUITS for c in row[0].replace('-', ',').split(',')]
+    assert max(used) < 40                                         # a 40-space panel
 
 
 def test_dec20_39_phall_e_stud_bays():
@@ -3449,7 +3450,7 @@ def test_cmu2_17_closet_openings_without_doors():
     assert 'closet: two framed openings, no doors now' in gf.doors_list(m)
     a104 = _set_text('A-104')
     for s in ('CLOSET, D7 AND D8', 'Open: no doors or jambs', '62-1/2" x 82-1/2" high', 'screwed, not glued',
-              'D3-D6 opening heights'):
+              'D3-D6: RO 82.5" high'):
         assert s in a104, s
     assert 'take off the casings and the strips, set a prehung' in _set_text('X-8')
     assert 'raw edges of the two closet openings' in _set_text('A-101') and 'reached through opening D8' in _set_text('M-101')
@@ -3995,7 +3996,7 @@ def test_cmu2_9_surface_boxes():
     d, m = design, Model(design)
     sm = st.surface_boxes(m)
     assert [(q['tag'], q['run']) for q in sm] == [('K-A', 'W'), ('10', 'W'), ('1-3', 'W'), ('K-B', 'W'),
-                                                 ('16', 'E'), ('28', 'S'), ('30', 'S')]
+                                                 ('25', 'W'), ('16', 'E'), ('28', 'S'), ('30', 'S'), ('32', 'WR')]
     assert not {(q['run'], q['s']) for q in st.boxes(m)} & set(gs.SURFACE_RECEPT)
     fx = {f['kind']: f for f in d.FIXTURES if f['kind'] in ('dw', 'range') or f.get('label') == 'TABLE'
           and f['at'][1] == 'W'}
@@ -4062,7 +4063,7 @@ def test_cmu2_11_wiremold():
     ckt = {w[1:3]: t for w, t, _k in gs.MEP_RECEPT}
     box = {ckt[q]: b for q, (_z, b, _how) in gs.SURFACE_RECEPT.items()}
     assert box == {'K-A': '5744WH', 'K-B': '5744WH', '10': '5748WH', '16': '5748WH', '28': '5748-2WH',
-                   '30': '5748-2WH', '1-3': 'steel'}
+                   '30': '5748-2WH', '1-3': 'steel', '25': '5748WH', '32': '5748WH'}
     # 2-gang boxes exactly where E-101 shows 2-gang receptacles
     for q, (_z, b, _how) in gs.SURFACE_RECEPT.items():
         assert (gs.RECEPT_KIND.get(q) == '2g') == ('-2' in b), q
@@ -4247,13 +4248,13 @@ def test_dec25_erv_doubled_back():
     assert gs.erv_hoods(m)[2] >= 120
     # airflow: in = out, continuous and boost; the baths' minimums (M1507.4)
     for i, tot in ((0, 40), (1, 100)):
-        S = [gs.ERV_CFM[k][i] for k in ('S-1', 'S-2', 'S-3')]
-        E = [gs.ERV_CFM[k][i] for k in ('E-1', 'E-2')]
+        S = [gs.ERV_CFM[k][i] for k in ('SR-1', 'SR-2', 'SR-3')]
+        E = [gs.ERV_CFM[k][i] for k in ('EG-1', 'EG-2')]
         assert sum(S) == sum(E) == tot and min(E) >= (20, 50)[i]
-    assert [gs.ERV_CFM[k][0] for k in ('S-2', 'S-1', 'S-3')] == [20, 10, 10]
-    assert D['E-1']['dia'] == D['E-2']['dia'] == 4 and D['E-1']['pts'][0] == D['E-2']['pts'][0] == D['RA']['pts'][-1]
+    assert [gs.ERV_CFM[k][0] for k in ('SR-2', 'SR-1', 'SR-3')] == [20, 10, 10]
+    assert D['EG-1']['dia'] == D['EG-2']['dia'] == 4 and D['EG-1']['pts'][0] == D['EG-2']['pts'][0] == D['RA']['pts'][-1]
     # clear of one another (those that join apart)
-    joined = [{'SA', 'SA5'}, {'SA', 'SA4'}, {'SA5', 'SA4'}, {'RA', 'E-1'}, {'RA', 'E-2'}, {'E-1', 'E-2'}]
+    joined = [{'SA', 'SA5'}, {'SA', 'SA4'}, {'SA5', 'SA4'}, {'RA', 'EG-1'}, {'RA', 'EG-2'}, {'EG-1', 'EG-2'}]
     G = lambda a, b, r=0.0: _gap3(a['pts'], a['od'] / 2, b, r)
     for a, b in itertools.combinations(D, 2):
         if {a, b} not in joined:
@@ -4303,14 +4304,14 @@ def test_dec25_erv_doubled_back():
         r = q['dia'] / 2
         assert d7[1] + 3.0 <= s - r if q is D['RA'] else (d7[0] < s - r and s + r <= d7[1])
         assert z - r > 84
-    for y, z in ((D['E-1']['pts'][0][1], gs.ERV_BATH_Z), (D['SA4']['pts'][7][1], gs.ERV_BATH_Z)):
+    for y, z in ((D['EG-1']['pts'][0][1], gs.ERV_BATH_Z), (D['SA4']['pts'][7][1], gs.ERV_BATH_Z)):
         assert z + 2 <= m.tie_top((design.HB_E_X, y)) - plates - 0.5
         s = y - gs.gf.part_by_id('P-HB-E').pts[0][1]
         assert gs.HBE_STUDS[0][1] <= s - 2 and s + 2 <= gs.HBE_STUDS[1][0]
     assert gs.PHE_SA_Z + 2 <= m.tie_top((design.HALL_X, 99.75)) - plates - 0.5
     t = _set_text('M-101')
-    for w in ('S-1 office 10, S-2 bedroom 20, S-3 living 10', 'no backdraft flap', 'LOWER CLOSET DUCTS', 'UPPER CLOSET DUCTS',
-              '28-5/8" x 20-1/2" x 10"', 'D-4 half bath, D-5 master bath', 'they go in before the rails'):
+    for w in ('SR-1 office 10, SR-2 bedroom 20, SR-3 living 10', 'no backdraft flap', 'LOWER CLOSET DUCTS', 'UPPER CLOSET DUCTS',
+              '28-5/8" x 20-1/2" x 10"', 'VD-4 half bath, VD-5 master bath', 'they go in before the rails'):
         assert w in t, w
 
 
@@ -4348,7 +4349,8 @@ def test_struct_sheets_say_first_pass():
     for no in ('S-102', 'S-301', 'S-302', 'S-501', 'S-502'):
         assert 'FIRST PASS FOR THE EOR' in _set_text(no), no
     s001 = _set_text('S-001')
-    assert 'NOT ENGINEERED YET' in s001 and 'nobody has signed, sealed or approved them' in s001
+    assert 'NOT ENGINEERED YET' in s001 and 'S-001, S-101, S-102, S-201, S-301' in s001
+    assert 'not signed, sealed or approved by anyone' in _set_text('G-001')
     s101 = _set_text('S-101')
     assert 'SHOWER RECESS (A-501)' in s101 and 'BATH FLOOR: 3/8" below FF' in s101
     assert 'TERMITE TREATMENT (FBC-R R318)' in s101 and 'before the vapor retarder' in s101
@@ -4823,3 +4825,41 @@ def test_set_cut_into_the_citys_pdfs():
     s = first('structural')                       # its own index and code analysis
     assert 'STRUCTURAL SHEETS' in s and 'BUILDING CODE ANALYSIS' in s and 'C&C pressures, roof' in s
     assert all(no in s for no in pages if no[0] == 'S')
+
+
+def test_sheet_review_section_5():
+    """The small errors of the sheet review (owner, 2026-12-27): names that appear on no sheet, pointers to
+    the old set, and wording nobody can price are gone; what was missing is placed."""
+    import re
+    import gen_sheets as gs
+    import gen_struct as st
+    m = Model(design)
+    t = {no: _set_text(no) for no, _ in gs.SHEETS}
+    for no, s in t.items():
+        for w in ('C_SE', 'C_WHW', 'C_NB', '(strip a', '(strip b', 'strip e;', 'nstrip b;', 'TBD.', 'size TBD', 'click a', 'if glazed',
+                  'no sheet shows', 'if it can', 'Still to place', 'on a web', 'red = cuts', '(clears)', 'A300', 'IFP S',
+                  'from the units chosen', '11x17 sheet', 'from A-102'):
+            assert w not in s, (no, w)
+        assert no == 'G-001' or 'IFP' not in s, no
+        assert 'First issue' in s and not re.search(r'(?<![A-Z-])[SED]-[1-5](?![0-9])', s), no
+    # one name for each thing: inside walls on the door plan, all that the sheets name
+    named = set(re.findall(r'P-[A-Z]{2,4}(?:-[A-Z]{1,2})?(?![A-Z0-9-])', ' '.join(t.values())))
+    assert {n for n, _s in gs.WALL_NAMES} >= {n for n in named if n in {p.id for p in design.PARTITIONS}} - {'P-KIT-W'}
+    assert all(n in t['A-104'] for n, _s in gs.WALL_NAMES) and 'A-104' in t['G-001']
+    assert 'K1, K2, K4, K17' in t['A-102'] and 'From K19' in t['A-103']
+    # hood, pump, emergency disconnect, surge protector
+    ckt = {r[0]: r[1] for r in gs.CIRCUITS}
+    assert 'hood' in ckt['25'] and 'pump' in ckt['32'] and 'Surge' in ckt['29-31']
+    assert 'EMERGENCY DISCONNECT' in t['E-101'] and '40 spaces' in t['E-101']
+    a, b = m.op_s['RANGE-VENT']
+    assert gs.REC_HOOD_S + gs.SM_BOX['5748WH'][0] / 2 < a - 0.4 and (a + b) / 2 - gs.REC_HOOD_S < 5.5      # beside the 6" duct
+    # its 30" of working space: clear of the outdoor units; the box itself clear of the window
+    assert gs.EMERG_S + 15 < min(q[2] for q in gs.odus(m)) - 12
+    assert gs.EMERG_S + gs.EMERG_W / 2 < m.op_s['W2-LV'][0]
+    # the feeder outdoors runs past the units' pads
+    assert gs.EMERG_OFF > gs.ODU_STANDOFF + gs.ODU_D + 2
+    # every hole in the walls stands in a cell or in the tie beam, and every box has a wire path
+    assert all('web' not in st.hole_status(m, h)[1] for h in st.wall_holes(m))
+    assert all(st.wire_from(q) in ('slab', 'cove', 'soffit', 'P-WH') for q in st.boxes(m))
+    assert 'WIRE' in t['S-301'] and 'WIRE' in t['S-302'] and 'DP' in t['A-601']
+    assert 'on pads' in t['C-101'] and 'on a pad' in t['M-102']

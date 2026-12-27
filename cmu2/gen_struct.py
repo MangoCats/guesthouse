@@ -91,7 +91,7 @@ def wall_holes(m: Model):
     z, dia (the sleeve), what, ref (sheet)."""
     out = []
     names = {'ERV-IN': ('ERV fresh air', 'M-101'), 'ERV-OUT': ('ERV exhaust', 'M-101'),
-             'DRYER-VENT': ('dryer vent', 'M-101'), 'RANGE-VENT': ('range hood vent', 'M-101'),
+             'DRYER-VENT': ('dryer vent', 'A-402'), 'RANGE-VENT': ('range hood vent', 'M-101'),
              'SHWR-PIPE': ('shower pipe', 'P-103'), 'PLBG-VENT': ('plumbing vent', 'P-102')}
     for o in m.openings:
         if o.kind == 'penetration':
@@ -1636,11 +1636,9 @@ def write_struct_notes(m: Model, doc, sheet_of):
     sh = new_sheet(doc, sheet_fields('S-001', sheet_of, 'STRUCTURAL NOTES',
                                      'Assumptions, bar schedule, open questions', scale='NONE'), notes=[
         ('NOT ENGINEERED YET', [
-            'No engineer has designed this structure. S-001, S-102, S-301, S-302, S-501 and S-502 are '
+            'No engineer has designed this structure. S-001, S-101, S-102, S-201, S-301, S-302, S-501 and S-502 are '
             'starting guesses, drawn so that the engineer of record (EOR) and the trades can see what has '
-            'to fit where. The EOR confirms, changes or replaces everything on them.',
-            'Take no bar, size or load from the IFP drawings of 11.29.2026. They are mostly copied from '
-            'other projects, and nobody has signed, sealed or approved them.']),
+            'to fit where. The EOR confirms, changes or replaces everything on them.']),
         ('HOW THE BARS WERE PLACED', [
             f'A bar at every corner, wall end and jamb, then at most {BAR_OC:g}" apart, never in a cell that a '
             'hole needs. Sizes are ordinary ones for one-story block. Only a few were checked, roughly.']),
@@ -1666,7 +1664,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
              ('Roof weight', '10 psf, with the ceiling'), ('Block wall', '57 psf'),
              ('Soil bearing', '1,500 psf, presumptive, no test yet'), ('Flood zone, BFE', 'not looked up yet'),
              ('Uplift, bearing wall', f'{UPLIFT_BW[0]} to {UPLIFT_BW[1]} lb per ft'),
-             ('C&C pressures, roof', 'open; psf by zone and area'), ('C&C pressures, walls', 'open; psf for each opening, A-601')]
+             ('C&C pressures, roof', 'open; psf by zone and area'), ('C&C pressures, walls', 'open; psf by opening: DP column, A-601')]
     mats = [('Concrete', "f'c 3,000 psi; 3/8\" stone in piers and beams"), ('Block', "ASTM C90, 8x8x16, f'm 2,000 psi"),
             ('Mortar', 'ASTM C270, Type S'), ('Grout', 'ASTM C476, coarse, 8" to 11" slump'),
             ('Bars', 'ASTM A615, Grade 60'), ('Ladder wire', '9 gauge, galvanized, ASTM A951'),
@@ -1831,6 +1829,15 @@ def write_wall_steel(m: Model, doc, sheet_of, part=1):
     return sh
 
 
+# where the wire to each box in block comes from (S-301, S-302, WIRE): anything not named here comes
+# up from the slab
+WIRE_FROM = {('5-7', 'WR'): 'P-WH', ('K-C', 'N'): 'P-WH', ('26', 'E'): 'cove', ('24', 'S2'): 'soffit'}
+
+
+def wire_from(q):
+    return WIRE_FROM.get((q['tag'], q['run']), 'slab')
+
+
 def _wall_tables(sh, m, runs, y, rects):
     """Keep-outs and boxes in the sheet's walls: under the walls, the box table
     beside the second row where that is short enough."""
@@ -1849,8 +1856,8 @@ def _wall_tables(sh, m, runs, y, rects):
                         ('KO', 'WHAT', 'WALL', 'AT', 'HEIGHT', 'HOLE', 'TO A BAR', 'PLACE', 'SEE'), ko)
     assert y + h1 <= dr.y1 - 2 * U, ('keep-out table runs off the sheet', y + h1, dr.y1)
     bx = sorted((q for q in boxes(m) if q['run'] in runs), key=lambda q: (runs.index(q['run']), q['s']))
-    bx = [(q['tag'], q['run'], at(q['s']), gs.fin(q['z']), box_status(m, q)) for q in bx]
-    head, cols = 'BOXES IN THESE WALLS (E-101 to E-103)', ('CIRCUIT', 'WALL', 'AT', 'HEIGHT', 'LANDS')
+    bx = [(q['tag'], q['run'], at(q['s']), gs.fin(q['z']), box_status(m, q), wire_from(q)) for q in bx]
+    head, cols = 'BOXES IN THESE WALLS (E-101 to E-103)', ('CIRCUIT', 'WALL', 'AT', 'HEIGHT', 'LANDS', 'WIRE')
     bw = max(sum(max(pen.width(str(r[i]), 'tbb' if r is cols else 'tb', 8 * U) for r in [cols] + bx) + 8 * U
                  for i in range(len(cols))), pen.width(head, 'tbb', 9 * U))
     bh = gs.table_h(len(bx))
@@ -1870,21 +1877,21 @@ def _wall_tables(sh, m, runs, y, rects):
 # open points printed on S-301 (first wall W) and S-302 (first wall E)
 TO_SETTLE = {
     'W': [
-        'Wires to the boxes: no sheet shows the path yet. Up a cell from a stub in the slab, or down '
-        'a cell from a cove. A wire cell stays open, so pick the paths before the slab pour. '
-        'The surface boxes on W, E and S (E-101, SM) need none.',
+        'Wires to the boxes: the WIRE column. "slab": 3/4" PVC conduit (the pier: one 1", one 3/4") from the nearest '
+        'frame wall, under the slab, up the box\'s own cell, set before the pour. "cove", "soffit", "P-WH": cable or conduit '
+        'down from there. The cell stays open. The surface boxes (E-101, SM) need none.',
         'RW1: 24" round form in a poured panel 3\'-4" x 2\'-0", cast with the tie beam that carries it '
         '(S-501). The bars at 2\'-4" and 5\'-0" run through it.',
         'Boxes marked "bar in this cell" (outside, by the entry door): surface boxes, or one cell over.',
         'Plumbing vent ({plumbing_vent}): a 3" sleeve cast in the tie beam, midway between its top and '
         'bottom bars, no stirrup or anchor in it (P-102).'],
     'E': [
-        'Line sets ({three_line_sets}): the sleeve is not sized; 6" is shown.',
+        'Wires to the boxes: the WIRE column, as explained on S-301.',
+        'Line sets ({three_line_sets}): one 6" sleeve for all three and their cables.',
         'ODU power ({ODU_power}): if the disconnects move into the gaps between units, '
         'these holes move too.',
         'ERV exhaust ({ERV_exhaust}): its sleeve ends 1" under the tie beam; not one course higher.',
         'Shower pipe ({shower_pipe}): leave out the half block at the notch corner; the tie beam steps '
         'down to 7\'-4" there and the 4" sleeve is cast in it, under the bottom bars (P-103).',
-        'Box 24 is on a web: 4" along the wall puts it on a cell.',
         'KO1 to KO5 are in or under the slab edge: S-102.'],
 }

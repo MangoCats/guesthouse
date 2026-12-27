@@ -1163,6 +1163,8 @@ def equipment(sc):
     for name, serves, s0, s1 in gs.odus(m):
         sc.add(name, Q, 'white', box(b, s0, s1, n0, n1, z + A['odu_pad'], z + A['odu_top']), serves=serves)
         sc.add(f'{name} pad', Q, 'concrete', box(b, s0 - 2, s1 + 2, n0 - 2, n1 + 2, z, z + A['odu_pad']))
+    sc.add('Emergency disconnect', Q, 'steel', box(b, gs.EMERG_S - gs.EMERG_W / 2, gs.EMERG_S + gs.EMERG_W / 2,
+                                                   -ENV - gs.EMERG_D, -ENV, z + 44, z + 64))
 
 
 def hose_bibb(sc, name, run, s, z):

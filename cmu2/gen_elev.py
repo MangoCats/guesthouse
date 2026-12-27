@@ -682,7 +682,7 @@ def notes(m: Model):
     bad = [li for li in m.lintels if li['tie_clear'] < 0]
     need = beam - min(li['tie_clear'] for li in bad) if bad else None
     L = [
-        f'ROOF: {d.ROOF_SLOPE * 12:g}:12 monoslope rising to plan north (A300); '
+        f'ROOF: {d.ROOF_SLOPE * 12:g}:12 monoslope rising to plan north (A-103); '
         f'{d.ROOF_BUILD} = {fmt_in(d.ROOF_T)}, standing-seam metal over '
         f'(~{d.ROOF_SEAM:g}" seams).',
         f'Overhang {d.ROOF_OVERHANG:g}" past the EIFS; N edge straight across N, '
@@ -698,13 +698,10 @@ def notes(m: Model):
         'at module joints; beam (tan) fills to the roof plane.',
         'High windows HW1-3 + RW1: head at the block top, tie beam is the lintel; '
         'square HW jambs on the 8" block module (no cuts).',
-        f'L8 (D2 office door) / L1: lintel top {fmt_fi(l8["bottom"] + d.LINTEL_H)}, '
-        f'clearance under the {d.TIE_MIN:g}" min. beam {l8["tie_clear"]:+.2f}" '
-        + ('(clears).' if l8['tie_clear'] >= 0 else ': DOES NOT CLEAR.'),
-        (f'{", ".join(li["id"] for li in bad)} still cuts the min. beam '
+        *([f'{", ".join(li["id"] for li in bad)} still cuts the min. beam '
          f'({min(li["tie_clear"] for li in bad):+.2f}"): NOT CLEAR. Needs an S-wall beam '
-         f'>= {fmt_fi(need)}, or the tie beam dropped to serve as its lintel.')
-        if bad else 'All precast lintels clear the tie beam.',
+         f'>= {fmt_fi(need)}, or the tie beam dropped to serve as its lintel.'
+        ] if bad else []),
     ] + [
         f'{bl["id"]} ({" + ".join(bl["over"])}): no precast lintel; the tie beam '
         f'drops to the {fmt_fi(bl["bottom"])} head, {bl["depth"][0]:.2f}-'
@@ -756,7 +753,7 @@ def draw(m: Model) -> str:
     y += 22
     sh.line([(x, y - 4), (x + 18, y - 4)], stroke=C_LINTEL, sw=0.8,
             extra='stroke-dasharray="3 2"')
-    sh.text(x + 23, y, 'precast lintel (red = cuts into the min. tie beam)', size=8)
+    sh.text(x + 23, y, 'precast lintel', size=8)
     sh.line([(x + 300, y - 4), (x + 318, y - 4)], stroke=C_HIGH, sw=1.2)
     sh.text(x + 323, y, 'high window (head at tie beam)', size=8)
     return sh.svg()
@@ -1357,8 +1354,7 @@ def elev_legend():
                         '- light grey: CMU (joints light grey lines)',
                         '- grey: roof edge', '- blue-grey: standing-seam metal',
                         '- white, at the roof edge and under the eave: gutter, downspout (A-203)',
-                        '- dashed blue: precast lintel (red = cuts into the min. '
-                        'tie beam)',
+                        '- dashed blue: precast lintel',
                         '- heavy dark blue: high window (head at the tie beam); '
                         'circle RW1: round window',
                         '- small circles: wall penetrations (ERV, dryer, range, plumbing)',

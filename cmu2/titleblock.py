@@ -710,7 +710,7 @@ def limewash_links(page):
 
 
 def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
-                      title='CMU2 PLAN: ROOM DIMENSIONS',
+                      title='FLOOR PLAN: ROOM DIMENSIONS',
                       sub='Block layout, course 1', dim_opacity=1.0, circles=None,
                       extra_notes=(), fixtures=None, label_at=None,
                       op_label_at=None, dims_avoid=()):
@@ -736,8 +736,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
         scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu2/titleblock.py',
         source=source(),
-        revisions=[('A', datetime.date.today().isoformat(), 'Standard 11x17 sheet'),
-                   ('B', datetime.date.today().isoformat(), 'ANSI C sheet')]),
+        revisions=[('A', datetime.date.today().isoformat(), 'First issue')]),
         notes=[
             ('LEGEND', legend + ['Green: clear room dimensions, '
                                  'finish face to finish face: bare block, plywood on '
@@ -837,6 +836,8 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
     import design
     import gen_cmu2
     v = _course2_body(m, footing=False)
+    flips = [r for r in layout_points(m) if any(c.id == r[1] and getattr(c, 'flip', False) for c in design.CHAIN)]
+    _layout_marks(v, flips)
     legend = [f'{nm}: {desc}' for nm, desc in _base_legend(m) + [
         ('dashed blue box', 'precast lintel (overhead)'),
         ('faint', 'partitions (reference)')]]
@@ -846,12 +847,12 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
         sheet_no='A-102', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu2/titleblock.py',
         source=source(),
-        revisions=[('A', today, 'ANSI C sheet')]),
+        revisions=[('A', today, 'First issue')]),
         notes=[
             ('LEGEND', legend),
             ('COURSE 2', [
                 'Even courses: a run STARTING at a corner passes through '
-                f'(reversed at {", ".join(c.id for c in design.CHAIN if getattr(c, "flip", False))}). '
+                f'(reversed at {", ".join(r[0] for r in flips)}, S-101). '
                 'Wall labels give each run\'s block count.',
                 'Head joints 3/8" on the 8" module throughout; S and NT keep their '
                 'nominal block counts, every joint exactly 3/8". '
@@ -972,7 +973,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
         sheet_no='S-101', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu2/titleblock.py',
         source=source('First pass for the EOR.'),
-        revisions=[('A', today, 'ANSI C sheet (from A-102)')]),
+        revisions=[('A', today, 'First issue')]),
         notes=[
             ('LEGEND', legend),
             ('MONOLITHIC SLAB', [
@@ -1302,7 +1303,7 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
         sheet_no='S-201', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu2/titleblock.py',
         source=source('First pass for the EOR.'),
-        revisions=[('A', today, 'R-20 rafter roof')]),
+        revisions=[('A', today, 'First issue')]),
         notes=[
             ('ROOF', roof),
             ('RAFTERS', [
@@ -1404,7 +1405,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
     from cmu2_model import fmt_fi, fmt_in
     from gen_cmu2 import roof_outline
     ring = roof_outline(m)
-    ref = m.geo[d.STAKE_REF]['p']
+    ref = m.geo['C_SW']['p']                      # K19, as S-101
     rows, eaves = [], []
     for rid, p, desc in gen_roof.corners(m):
         z = m.tie_top(p)
@@ -1419,7 +1420,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
         sheet_no='A-103', sheet_of=sheet_of, date=today, scale=PLAN_SCALE,
         drawn=DRAWN_BY, file='cmu2/gen_roof.py',
         source=source(),
-        revisions=[('A', today, 'ANSI C sheet')]),
+        revisions=[('A', today, 'First issue')]),
         notes=[
             ('ROOF', [f'{d.ROOF_SLOPE * 12:g}:12 monoslope, down to plan south; '
                       f'{A:.1f} SF plan, {A * f:.1f} SF on the slope.',
@@ -1428,8 +1429,8 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
                       f'Overhang {d.ROOF_OVERHANG:g}" past the EIFS face; S edge '
                       'runs over to the BD eave line (roofs the notch); sharp eave '
                       'corners.']),
-            ('CORNERS', [f'dx, dy from {d.STAKE_REF}; ROOF: top of seam, from FF.',
-                         ('table', ('', 'dx', 'dy', 'ROOF'), rows),
+            ('CORNERS', ['From K19 (S-101). ROOF: top of seam, from FF.',
+                         ('table', ('', 'E', 'N', 'ROOF'), rows),
                          'Eaves meeting at each corner: ' + ', '.join(eaves) + '.']),
             ('LEGEND', ['Heavy black: roof edge; blue: gutter, arrows downhill, black dot: '
                         'outlet; dashed blue: downspout (A-203); dashed grey: EIFS face.']),
@@ -1480,7 +1481,7 @@ def write_furnished_sheet(m, doc, sheet_of='Supplement 1'):
         drawn=DRAWN_BY, file='cmu2/gen_furnish.py',
         source='Source: FIXTURES and DOOR_SWINGS in cmu2/design.py. '
                'Generated from it.',
-        revisions=[('A', today, 'ANSI C sheet')]),
+        revisions=[('A', today, 'First issue')]),
         notes=[('KEY', list(gen_furnish.KEY_LINES) + [
                    'blue / red: view into the bedroom through the bath door, from 1" '
                    'inside the S / N edge of the bath window']),
@@ -1551,7 +1552,7 @@ def write_tape_sheet(m, doc, sheet_of='Supplement 2'):
         scale=scale_name(TAPE_RATIO),
         drawn=DRAWN_BY, file='cmu2/gen_stakes.py',
         source='Stakes: CORNER_STAKES in cmu2/design.py. Generated from it.',
-        revisions=[('A', today, 'ANSI C sheet')]),
+        revisions=[('A', today, 'First issue')]),
         notes=[('STAKES', [f'{sid}: {desc[sid]}' for sid in ids]),
                ('NOTES', ['Bold = adjacent corners (perimeter).',
                           'Each corner is the exact intersection of two extended '

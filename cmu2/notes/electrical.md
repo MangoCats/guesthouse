@@ -96,8 +96,8 @@ Done on E-101. The receptacles are:
   the switches by D4 moved, see below).
 
 Circuits K-A, K-B and K-C (2 / 4 / 6) carry two receptacles each, and
-neighbours are on different circuits. The panel is 30 spaces (28 used
-after the office / bedroom split, 27 and 29 spare), 125 A assumed.
+neighbours are on different circuits. The panel was 30 spaces (28 used
+after the office / bedroom split), 125 A assumed; 40 spaces since 2026-12-27 (last section).
 
 ## Electrical round (2026-12-20, 9)
 
@@ -160,12 +160,12 @@ bedroom B on circuit 27".
   channel at least 6" from the storage space; the storage space stops at
   the highest rod or shelf (or 6 ft), well below the ceiling. X-7 has a
   CLOSET LEDGE detail and an LED STRIPS row.
-- **S-3 living supply (M-101):** the 5" branch no longer turns W along the
+- **SR-3 living supply (M-101):** the 5" branch no longer turns W along the
   bedroom face of P-LV-BR. It runs straight on N along the E wall, through
   P-LV-BR at the E wall, in a living E-wall cove (same 10" x 9" section as
-  the bedroom's, strip b on its front edge), to S-3 in the cove face at the
-  living room's NE corner (above W2-LV). D-3 is 8"
-  N of the S-2 tap. The cove bottom stays above 9'-6" AFF, clear of
+  the bedroom's, strip b on its front edge), to SR-3 in the cove face at the
+  living room's NE corner (above W2-LV). VD-3 is 8"
+  N of the SR-2 tap. The cove bottom stays above 9'-6" AFF, clear of
   W2-LV's 6'-8" head.
   - The pass through P-LV-BR is a framed opening in the bearing wall:
     header per the EOR.
@@ -261,9 +261,9 @@ NFPA 72 (adopted through FBC-R R314.3) 29.11.3.4(4): a smoke alarm is not to
 be within an approximately 36" horizontal path of a supply register of a
 forced-air heating or cooling system, nor in its direct airflow. Both the
 office mini-split head (centred over the office door, mid P-OFF-N) and the
-ERV supply S-1 (office NE corner, on the half bath / laundry wall) count.
-On P-OFF-N there is no point 36" from the head that is also 36" from S-1:
-the E end is within inches of S-1, and the W end is within 36" of the head
+ERV supply SR-1 (office NE corner, on the half bath / laundry wall) count.
+On P-OFF-N there is no point 36" from the head that is also 36" from SR-1:
+the E end is within inches of SR-1, and the W end is within 36" of the head
 (with the 46" head drawn; with a ~31" head only the last ~9" at the W block
 corner would clear). The W block wall at s 88 is 36"+ from both and still
 within 36" of the ceiling's high side, so the alarm stays there; the E-101
@@ -311,7 +311,7 @@ the route and conduit below still hold.
   - A second Cat 6 from **J2** in DE to **J3**, the office jack on the
     office face of the office / laundry wall (P-OFF-N), 1'-0" from the W
     wall, 16" AFF (since (32); it was on P-HALL-E under the ERV supply
-    S-1). It runs up P-HB-E, across the half bath cove, down P-HALL-E and
+    SR-1). It runs up P-HB-E, across the half bath cove, down P-HALL-E and
     W in P-OFF-N over the office door header, about 22 ft plus the drops.
   - The switch / WiFi router sits on a shelf on or beside DE and patches J1
     and J2.
@@ -426,7 +426,7 @@ WiFi).
 
 ## 2026-12-20 (32): J3 to the office / laundry wall
 **Applied** (owner).
-- **J3** moved from the office face of P-HALL-E (under S-1) to the office
+- **J3** moved from the office face of P-HALL-E (under SR-1) to the office
   face of the office / laundry wall P-OFF-N, centred **1'-0" from the W
   wall's finish face, 16" AFF** (`DATA_J3_S`, `DATA_J3_Z`).
 - **Cable:** from J2 up P-HB-E, W in the half bath cove (strip m), down
@@ -548,7 +548,7 @@ intake duct covered it. NB is the short block wall E of the entry door.
 - **W1 / D1 pier:** K-A (x 131.5) and the switch bank (x 140) no longer overlap. Boxes
   2-1/2" deep at most: the pier's bars pass behind them (S-301).
 - **Outdoor units:** GFCI on their breakers (210.8(F)). The outdoor emergency disconnect
-  (225.41) and a surge protector (225.42) are named on E-101 as still to place.
+  (225.41) and a surge protector (225.42): placed 2026-12-27, last section.
 - **Still open:** how wire reaches the boxes in the block walls, which boxes land on a
   web or in front of a bar (tables on S-301 and S-302), and the disconnects drawn behind
   the outdoor units, where nobody can reach them.
@@ -702,3 +702,19 @@ Sources, read as summaries, not the code itself: [EC&M on lighting outlets](http
 [2023 NEC changes, Larimer County](https://www.larimer.gov/sites/default/files/uploads/2023/2023_nec_significant_code_changes.pdf),
 [EC&M on switches and dimmers](https://ecmweb.com/national-electrical-code/code-basics/article/21265031/nec-requirements-for-switches),
 [Legrand 5738WH](https://www.legrand.us/wire-and-cable-management/raceway-and-cord-covers/steel/500-700-solid-base-fixture-box-fitting/p/5738wh).
+
+## 2026-12-27: emergency disconnect, surge protector, hood and pump outlets
+*From: sheet review, section 5 (owner: fix the small errors now)*
+**Applied** (`EMERG_S`, `REC_HOOD_S`, `REC_PUMP_S`, `CIRCUITS`; `WIRE_FROM` in `gen_struct.py`).
+- **Emergency disconnect (225.41):** on E, 1'-0" from its N corner, beside W2-LV. It is the corner nearest the
+  residence, so the feeder passes it anyway, and its 30" x 36" working space is clear of the outdoor units. The units
+  do not have to move 3 ft NW, as the older sections say. From it the feeder runs underground 23" off the EIFS, past
+  the units' pads, to the old entry point.
+- **Panel: 40 spaces** (was 30). The two free spaces were not side by side, so a surge protector's 2-pole breaker did
+  not fit. 25 hood, 29-31 surge protector, 32 hot water pump; 33 to 40 are free.
+- **Hood, 25:** a cord-connected hood wants a circuit of its own (422.16). Surface box at W s 277.6, 84" AFF, in the hood's duct
+  cover beside the 6" duct. Set it to suit the hood bought.
+- **Pump, 32:** surface box on WR, 48" AFF, 10" N of the heater's disconnect.
+- **Wires to the boxes in block:** a WIRE column on S-301 and S-302. From the slab, up the box's own cell: pier, 26 at the
+  entry, 16 and the alarm on NB, 16 on B, 14 on BD, both on OE. From above: the rest.
+- **Still open:** the outdoor units' own disconnects are behind the units, in a 6" gap (R8 in the receptacle review).

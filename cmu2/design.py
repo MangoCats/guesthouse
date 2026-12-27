@@ -513,10 +513,10 @@ OPENINGS = [
             z=DRYER_VENT['z'], note='4-1/2" core for the 4" rigid dryer duct, straight out from the port', change='new'),
     # range hood vent (owner, Dec 24): straight out behind the range (KIT_RANGE_S,
     # s 281 9/16) and 1" N of its centre (82), course 15 (112-120" AFF), all in block: 3'-0" (FBC-R M1506) from
-    # the operable W3-K (s 224-264, head 80").  Hood and size TBD.
+    # the operable W3-K (s 224-264, head 80").  A 6" duct; the hood 400 cfm at most (M1503.6).
     Opening('RANGE-VENT', 'W', 'start', 282.5625 - 3, 6, kind='penetration',
             course=15, note='6" sleeve behind the range, 1" N of its centre, in block; 3\'-0" '
-                            'clear of W3-K; size and hood TBD',
+                            'clear of W3-K; hood by the owner',
             change='new; behind the range (Dec 24)'),
     # the one plumbing vent outlet (owner, Dec 25: no vent through the roof, and out on the W side):
     # the 2" pipe leaves the laundry on the face of P-KIT-S, in a sleeve cast in the tie beam midway

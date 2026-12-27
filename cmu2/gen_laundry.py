@@ -390,7 +390,7 @@ def write_laundry(m: Model, doc, sheet_of):
             f'Dryer {d.DRYER["model"]} (electric): {inch(d.DRYER["w"])} W x {inch(d.DRYER["h"])} H x '
             f'{inch(d.DRYER["d"])} D, 240 V, 30 A.',
             f'Each on a {d.PEDESTAL["model"]} pedestal, {inch(d.PEDESTAL["h"])} high, the machine\'s own '
-            f'feet fully in: tops {fmt_fi(f["dryer"]["h"])} AFF. In the PDF, click a machine for its page.',
+            f'feet fully in: tops {fmt_fi(f["dryer"]["h"])} AFF.',
             'Dryer door: hinge it on its S side (left, from the front).']),
         ('DRYER DUCT', [
             '4" rigid smooth metal, straight from the port to the hood, about '
