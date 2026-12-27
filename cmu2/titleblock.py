@@ -1433,7 +1433,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
                          ('table', ('', 'E', 'N', 'ROOF'), rows),
                          'Eaves meeting at each corner: ' + ', '.join(eaves) + '.']),
             ('LEGEND', ['Heavy black: roof edge; blue: gutter, arrows downhill, black dot: '
-                        'outlet; dashed blue: downspout (A-203); dashed grey: EIFS face.']),
+                        'outlet; dashed blue: downspout (A-302); dashed grey: EIFS face.']),
             ('SOLAR PANELS LATER', list(SOLAR_LATER))])
     page, pen = sh['page'], sh['pen']
     dr = sh['draw']
@@ -1675,13 +1675,13 @@ def write_set(m, path):
             ('S-501', part(st.write_details, 1)), ('S-502', part(st.write_details, 2)),
             ('A-101', write_rooms_sheet), ('A-102', write_course2_sheet), ('A-103', write_roof_sheet),
             ('A-104', gs.write_doors), ('A-201', gen_elev.write_ansic),
-            ('A-301', gen_section.write_wall_section), ('A-401', gs.write_grab_bars),
+            ('A-301', gen_section.write_wall_section), ('A-302', gen_elev.write_ext_details), ('A-401', gs.write_grab_bars),
             ('A-402', gen_laundry.write_laundry),
             ('A-501', gs.write_shower), ('A-601', gs.write_schedule),
             ('P-101', gs.write_plumbing), ('P-102', gs.write_dwv), ('P-103', gs.write_shower_piping),
             ('M-101', gs.write_erv), ('M-102', gs.write_minisplit), ('M-103', gen_hpwh.write_hpwh),
             ('E-101', gs.write_electrical), ('E-102', gs.write_lighting), ('E-103', gs.write_alarms_data)):
-        if no == 'A-201':                             # five sheets, A-201 to A-205
+        if no == 'A-201':                             # two sheets, A-201 and A-202
             w(m, doc, lambda i: of(nos[nos.index('A-201') + i]))
             continue
         assert len(doc) == nos.index(no), (no, len(doc))

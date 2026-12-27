@@ -138,7 +138,7 @@ A-5 details, A-6 schedules. Notes:
 
 **A suggested order:** G-001 cover, G-002 notes / criteria / approvals,
 C-101 site plan, S-001 to S-501, A-101 floor plan, A-102 masonry courses,
-A-103 roof plan, A-201 to A-205 elevations, A-301 wall section, A-401
+A-103 roof plan, A-201 and A-202 elevations, A-301 wall section, A-302 exterior details, A-401
 enlarged baths, A-501 details, A-601 schedules, P-101 / P-201, M-101 /
 M-102, E-101 / E-102, then the reference sheets.
 
@@ -153,13 +153,13 @@ six S sheets came later):
 | A-102 footing | **S-101** foundation plan (monolithic slab, bearing-wall footing) |
 | A-103 roof panel spec | **S-201** roof framing (rafters since CMU2-7, bearing lines, spans, notch beam) |
 | A-102 | A-102 masonry plan, course 2, without the footing |
-| A-200 / A-201..A-204 | **A-201** key elevations / A-202..A-205 |
+| A-200 / A-201..A-204 | **A-201** N, S / **A-202** E, W, notch |
 | A-502 | **A-401** enlarged baths (grab-bar blocking) |
 | A-104 / A-105 | **X-1** furnished plan / **X-2** stake tape distances ("Reference", outside n OF N) |
 | (new) | **C-101** site plan |
 
 Order: G-001, C-101, S-001, S-101, S-102, S-201, S-301, S-302, S-501, S-502,
-A-101, A-102, A-103, A-104, A-201..A-205, A-301, A-401, A-501, A-601, P-101, P-102,
+A-101, A-102, A-103, A-104, A-201, A-202, A-301, A-302, A-401, A-501, A-601, P-101, P-102,
 P-103, M-101, M-102, M-103, E-101, E-102, E-103, and in their own PDF X-1 to X-8. X-5 to X-8 are the projects put off until after
 occupancy; the permit sheets show only what is built now, or kept ready, and do not name them. The S
 sheets are first passes for the EOR to complete and seal.

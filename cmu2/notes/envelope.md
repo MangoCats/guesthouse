@@ -12,7 +12,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - W2-LV as one fixed impact lite (6'-0" x 4'-8" RO): feasible?
 - W1: impact double slider, centred in the wall (CMU2-13)
 - HW1–HW3 as awnings: hand cranks now, motors later (CMU2-10)
-- Elevation window types (A-201 to A-205, then A-200 to A-204)
+- Elevation window types (A-201, A-202)
 - X-3: south elevation of the notch, future screen wall (reference)
 - 2026-12-26: bare Galvalume roof (CMU2-16)
 - 2026-12-26: eaves, metal fascia and painted soffit
@@ -166,7 +166,7 @@ meeting rail weakens them.
   frame. Jamb and head anchors land in the grout at the middle of the block. A deeper outside reveal also keeps more rain off.
 - **Insect screen:** none (owner). No rule that requires one was confirmed for this house; the City's property maintenance
   code is the place to check. If the inspector asks: one full screen that lifts out by hand and leaves nothing behind.
-- Section, bar plan and rules: A-202. The counter: [interiors](interiors.md).
+- Section, bar plan and rules: A-302. The counter: [interiors](interiors.md).
 
 ## HW1–HW3 as awnings: hand cranks now, motors later (CMU2-10)
 *From: Answers to the 2026-12-19 follow-up questions*
@@ -189,7 +189,7 @@ Done on A-601 (HW4, on the W wall, was dropped 2026-12-24). Things this changes:
 - **Ventilation:** high operable windows on the N wall plus the low E / W
   windows give useful stack ventilation in mild weather.
 
-## Elevation window types (A-201 to A-205, then A-200 to A-204)
+## Elevation window types (A-201, A-202)
 *From: Answers to the 2026-12-19 questions (round 3)*
 Fixed. The elevations now draw each window as A-601 does: twin casement
 W2-BR with both sashes hinged outboard, fixed single-lite W2-LV, W1 as
@@ -309,7 +309,7 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
 ## Gutter on the low roof edges (CMU2-18)
 *From: owner, 2026-12-26: "Add the gutter to the plans, along the S, BD, and S2 roof edges, all draining toward the BD-S2 corner with
 'aggressive' slope (would that be 3/8:12?)"*
-**Applied** (`design.GUTTER`, `gen_cmu2.gutter`; details, heights and spec on A-203).
+**Applied** (`design.GUTTER`, `gen_cmu2.gutter`; details, heights and spec on A-302).
 - **Slope:** usual is [1/4" in 10 ft, 1/2" where it rains hard](https://angi.com/articles/how-much-slope-does-gutter-need.htm).
   - 1/8:12 (1/8" per ft) is 1-1/4" in 10 ft: 5 times the usual, and it still fits on the fascia. **Drawn.**
   - 3/8:12 is 3-3/4" in 10 ft. Over the 21'-1" S edge that is 7-7/8": the low end would hang 2-15/16" below the fascia, and
@@ -320,7 +320,7 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
   downspout 192
   ([IPC 2024, Tables 1106.6 and 1106.3](https://up.codes/viewer/utah/ipc-2024/chapter/11/storm-drainage)). 5" an hour is the rate used
   in Miami-Dade; Jacksonville's was not found.
-- **Downspout (owner, 2026-12-26: round PVC, with the transition specified):** 4" Schedule 40, the size of the later buried pipe. A-203 detail 3:
+- **Downspout (owner, 2026-12-26: round PVC, with the transition specified):** 4" Schedule 40, the size of the later buried pipe. A-302 detail 5:
   - The gutter's 3 x 4 aluminum outlet, the [usual one for a 6" K-style](https://www.homedepot.com/p/Amerimax-Home-Products-6-in-White-Aluminum-K-Style-Gutter-End-with-3-in-x-4-in-Drop-Outlet-47080/202677631),
     goes 2" into a 3 x 4 to 4" round adapter under the fascia. No glue there: aluminum and PVC move differently with heat. The straps
     hold the pipe up, so the gutter carries none of it.
@@ -349,7 +349,7 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
     the end up: the gutter is far higher, so it still flows, but the pipe stays full between rains. The screen then keeps mosquitoes out,
     and the cleanout at the downspout is where to pump it out.
 - **The run along S2 (owner, 2026-12-27, CMU2-21):** "run the downspout pipe along the S2 wall under the eave and bring it down at the
-  east corner, show detail of the ERV exhaust clearance." `GUTTER['run']`, `ERV_HOOD`; A-203 details 2 to 4.
+  east corner, show detail of the ERV exhaust clearance." `GUTTER['run']`, `ERV_HOOD`; A-302 details 4 to 6.
   - **Not over the hood.** The gutter's outlet is at the low corner. Under the adapter and an elbow the pipe starts at 6'-10" AFF and, at
     1/8" per ft, is at 6'-9 3/16" at ERV-OUT: its bottom is at 6'-6 15/16". The hood's middle is at 6'-4", so an 8" flange reaches 6'-8". Flat on the wall
     the two would collide by about 1".

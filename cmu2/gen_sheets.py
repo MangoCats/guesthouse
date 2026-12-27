@@ -443,12 +443,10 @@ SHEETS = [                                            # (no, title) in set order
     ('A-102', 'Masonry plan: block layout, course 2'),
     ('A-103', 'Roof plan'),
     ('A-104', 'Door plan: opening widths and positions, barn door track'),
-    ('A-201', 'Elevations: all four (key sheet)'),
-    ('A-202', 'North elevation; kitchen window W1 and its counter'),
-    ('A-203', 'South elevation; gutter and downspout'),
-    ('A-204', 'East elevation'),
-    ('A-205', 'West elevation'),
+    ('A-201', 'Elevations: north and south'),
+    ('A-202', 'Elevations: east and west, and at the notch'),
     ('A-301', 'Wall section: slab, block wall, tie beam, roof edge'),
+    ('A-302', 'Exterior details: window W1 and its counter, gutter'),
     ('A-401', 'Grab-bar blocking: bath walls, shower tile; living wall cove'),
     ('A-402', 'Laundry: washer, dryer, dryer duct, clearances'),
     ('A-501', 'Curbless shower: polished concrete floor, liner, trench drain'),
@@ -653,7 +651,7 @@ WINDOWS = {   # mark: (location, type / operation, notes)
     'W3-K': ('Kitchen, W (sink)', 'Awning', 'operable; over the sink'),
     'W1': ('Kitchen, N (counter)', 'Double slider, pass-thru',
            'both sashes slide, so either side opens; white vinyl; NO INSECT SCREEN; stands on the '
-           f'granite counter (top {fmt_in(d.W1_CTR["top"])} AFF), CENTERED in the wall, not at its face: A-202; a '
+           f'granite counter (top {fmt_in(d.W1_CTR["top"])} AFF), CENTERED in the wall, not at its face: A-302; a '
            'sash within 24" of D1: SAFETY GLAZING in both (R308.4.2)'),
     'W2-BR': ('Bedroom, E wall', 'Twin casement, EGRESS',
               'each sash >= 5.7 SF net clear, >= 20" W, >= 24" H; sill 24" AFF'),
@@ -758,7 +756,7 @@ def write_schedule(m: Model, doc, sheet_of):
                                scale='As noted'),
                    notes=[
         ('PRODUCT BASIS', [
-            'Windows (W1: A-202): Pella Impervia (fiberglass) impact / Hurricane Shield Series, '
+            'Windows (W1: A-302): Pella Impervia (fiberglass) impact / Hurricane Shield Series, '
             'or equal impact-rated units with a current Florida Product Approval '
             '(non-HVHZ) for the size, design pressure and DIRECT-TO-MASONRY '
             f'installation. At most U-{d.ENERGY["win_u"]:g}, average SHGC {d.ENERGY["win_shgc"]:g} (S-201).',
@@ -3523,7 +3521,7 @@ def write_erv(m: Model, doc, sheet_of):
         ('TERMINATIONS', [
             f'EA hood {fmt_fi(sep)} from the OA hood (>= 10\'-0", M1506); >= 3\'-0" '
             'from operable openings and the property line. OA hood: bird screen, no backdraft flap; '
-            'EA hood: backdraft flap (maker); its largest size: A-203.',
+            'EA hood: backdraft flap (maker); its largest size: A-302.',
             'RANGE-VENT: 6" sleeve in block 1" N of the range centre, '
             f'{fmt_fi(m.pen_z(next(o for o in m.openings if o.id == "RANGE-VENT")))} AFF, flapped wall cap; hood 400 cfm at most. '
             f'DRYER-VENT: {fin(d.DRYER_VENT["d"])} core, {fmt_fi(d.DRYER_VENT["s"])} on W, '

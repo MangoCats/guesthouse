@@ -855,7 +855,7 @@ def openings(sc):
     schedule's operation) and the two outside doors, closed."""
     m, A = sc.m, ASSUMED
     fd, fw = A['window_frame_d'], A['window_frame_w']
-    c = design.W1_CTR                             # granite on flat stainless bars (A-202)
+    c = design.W1_CTR                             # granite on flat stainless bars (A-302)
     it = next(q for q in m.items if q.label.startswith('W1 counter'))
     s0, s1 = m.item_span(it)
     counters = [(it, (s0, s1), c['top'])]

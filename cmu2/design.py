@@ -182,7 +182,7 @@ GUTTER = dict(w=6.0, h=5.0, lip=0.5, fall=1 / 8, hanger=16.0, ds=4.0, od=4.5, ou
               # `off` the EIFS; from there `run` more to an open end in the bamboo grove, `end_s` from the S line, its opening
               # `up` above the ground.  Kept for it now: a strip `keep` wide, other lines `cross` deep or more in it
               pipe=4.0, pipe_off=20.0, pipe_run=300.0, pipe_end_s=240.0, pipe_up=6.0, keep=36.0, cross=18.0)
-# the largest ERV exhaust hood that fits behind the downspout's run (CMU2-21, A-203 detail 4); its make is open.
+# the largest ERV exhaust hood that fits behind the downspout's run (CMU2-21, A-302 detail 6); its make is open.
 # w x h flange, middle on the sleeve; d: out from the EIFS; it opens down
 ERV_HOOD = dict(w=8.0, h=8.0, d=5.5)
 SITE_S_FT = 11.5        # S2's EIFS face to the 216.73' S property line, parallel (RA-26-01; gen_site.py)
@@ -460,7 +460,7 @@ OPENINGS = [
                    '12\'-8" above office window'),
     Opening('W1', 'N', 'start', 64 - N_X0, fi(5, 4), sill=40, head=80, label='W1',
             note='24" deep granite counter on stainless bars, top @ 41-3/4" AFF, 2" inside interior face; '
-                 'window stands on it, centred in the wall (A-202)',
+                 'window stands on it, centred in the wall (A-302)',
             change='RO sill 40" AFF; add counter; 8" west (16" pier to D1); '
                    '6\'-0" -> 5\'-4": 8" more wall on the west side'),
     Opening('D1', 'N', 'start', 144 - N_X0, fi(4, 0), kind='door', sill=0, head=80,
@@ -552,7 +552,7 @@ WALL_ITEMS = [
                   'FV-11ES1, 28-5/8 x 20-1/2 x 10 (basis of design), named in the M-101 notes',
              change='new; real size, 25" SW (Dec 25)'),
     WallItem('CTR', 'N', 'start', 64 - N_X0, fi(5, 4), *W1_CTR['n'],
-             label='W1 counter (A-202)', lbl_at=(0, -3),   # outdoors: the 60 x 24 table is inside
+             label='W1 counter (A-302)', lbl_at=(0, -3),   # outdoors: the 60 x 24 table is inside
              change='new; follows W1'),
     WallItem('SHWR', 'NE', 'end', 25, 6, -6, -2, label='hose bibb',   # same centre; a hose bibb since Dec 27
              lbl_at=(-8, -22)),                  # out in the notch, S of the NE dim

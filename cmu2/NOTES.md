@@ -96,7 +96,7 @@ commit 0f55bb6. It gave the alcove 8" more depth.
   allows 6'-0" with I-joist or double 2x splines at 4'-0" and a back span of twice the
   overhang (10-1/4" panel: 91 psf). Uplift is the worst case: it puts the MgO face in
   tension. So the beam stays.
-- **Entry beam** (75, `ENTRY_BEAM`; S-201, A-201 / A-202, Blender): the CIP tie beam
+- **Entry beam** (75, `ENTRY_BEAM`; S-201, A-201, Blender): the CIP tie beam
   carried straight across, WR to NB, in line with WN and B: 7 5/8" x 13 3/16" at its N
   face (11 7/8" at the S), 12'-0" clear, underside 12'-0" AFF, level with the block tops
   of WN and B and 8" over the high windows. 1'-2" of roof past it. Pour it with the
@@ -131,8 +131,8 @@ painted to match the EIFS ("Marinia"); all by the contractor (A-103). Why: notes
 
 ### Gutter on the low roof edges (CMU2-18)
 **2026-12-26, owner:** a gutter along S, BD and S2, all draining to the BD / S2 corner, with an "aggressive" slope: 1/8" per ft on
-the level S edge (A-203); BD and S2 follow their sloping edges. One outlet there, 4" round PVC with an adapter
-under the fascia (owner; A-203 detail 3). **2026-12-27, owner (CMU2-21):** the pipe runs E along S2 under the eave, in front of the
+the level S edge (A-302); BD and S2 follow their sloping edges. One outlet there, 4" round PVC with an adapter
+under the fascia (owner; A-302 detail 5). **2026-12-27, owner (CMU2-21):** the pipe runs E along S2 under the eave, in front of the
 ERV exhaust hood (detail 4), and comes down at the S2 / E corner, for now with a foot turned E onto a splash
 block (CMU2-20). The buried pipe to the bamboo grove is put off: X-5, its strip kept clear on C-101. The numbers: notes/envelope.md.
 
@@ -228,7 +228,7 @@ not fastened down.
 A second Regency table (Dec 25), 600TSSB2460S, 60" x 24", stands under W1, centred on the
 window, its back on the N wall (`SST60`). It fits under the W1 counter only with its feet
 turned in: the counter's underside is 40-1/2" up (granite on
-stainless bars, CMU2-13, A-202); the
+stainless bars, CMU2-13, A-302); the
 backsplash top is 38", plus 1-5/16" to 2-3/4" for the feet.
 
 The drain pan drains outdoors through the W wall; the condensate line beside it is capped until
@@ -455,7 +455,7 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   and balance at commissioning. The ducts are drawn round this unit's ports; another unit
   means a new layout. Tight spots in the closet for the HVAC contractor (notes/mechanical.md).
 - Range vent: 6" sleeve in block behind the range, 1" N of its centre, 9'-8" AFF, 3' from
-  W3-K (A-201..A-205). Hood, fan and duct size to be chosen.
+  W3-K (A-201, A-202). Hood, fan and duct size to be chosen.
 
 **Electrical and data**
 - Electric: drawn with the feeder disconnect at the primary residence (the

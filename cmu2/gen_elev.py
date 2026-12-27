@@ -1103,7 +1103,7 @@ def w1_bars_det(m):
 
 
 def w1_spec():
-    """The window and the counter of W1 (CMU2-13), on A-202."""
+    """The window and the counter of W1 (CMU2-13), on A-302."""
     c, w = design.W1_CTR, design.W1_WIN
     ro = next(o for o in design.OPENINGS if o.id == 'W1').width
     return ('W1: WINDOW AND COUNTER (details 1, 2)', [
@@ -1123,14 +1123,12 @@ def w1_spec():
         'clear of the bars; window maker and EOR to accept them. Cover the granite until the end.'])
 
 
-ANSIC_RATIO = 48          # individual ANSI C sheets
-ANSIC_RATIO_ALL = 64      # composite, two by two
-ANSIC_NO = {'ALL': 'A-201', 'NORTH': 'A-202', 'SOUTH': 'A-203', 'EAST': 'A-204',
-            'WEST': 'A-205'}
+ANSIC_RATIO = 48          # the ANSI C sheets
+ANSIC_NO = {'NORTH': 'A-201', 'SOUTH': 'A-201', 'EAST': 'A-202', 'WEST': 'A-202'}
 
 
 def gutter_det(m):
-    """A-203 detail 1: the S edge and its gutter, looking east: high end solid, low end dashed."""
+    """A-302 detail 3: the S edge and its gutter, looking east: high end solid, low end dashed."""
     import gen_sheets as gs
     from gen_cmu2 import gutter_profile
     d, g, q = design, gutter(m), design.GUTTER
@@ -1190,7 +1188,7 @@ def _bracket(det, zp, x_in=3.0):
 
 
 def downspout_det(m):
-    """A-203 detail 2: the drop at the S2 / E corner, across the S2 wall, house at the right."""
+    """A-302 detail 4: the drop at the S2 / E corner, across the S2 wall, house at the right."""
     import gen_sheets as gs
     from gen_cmu2 import offset_pline
     d, q, ds = design, design.GUTTER, gutter(m)['ds']
@@ -1234,7 +1232,7 @@ def _circle(x, z, r, n=36):
 
 
 def outlet_det(m):
-    """A-203 detail 3: from the aluminum gutter to the PVC downspout, across the eave at R5, house at the right."""
+    """A-302 detail 5: from the aluminum gutter to the PVC downspout, across the eave at R5, house at the right."""
     import gen_sheets as gs
     from gen_cmu2 import gutter_profile, offset_pline
     q, ds = design.GUTTER, gutter(m)['ds']
@@ -1265,7 +1263,7 @@ def outlet_det(m):
 
 
 def erv_det(m):
-    """A-203 detail 4: the downspout's run passing the ERV exhaust hood, across S2 at ERV-OUT, house at the right."""
+    """A-302 detail 6: the downspout's run passing the ERV exhaust hood, across S2 at ERV-OUT, house at the right."""
     import gen_sheets as gs
     from gen_cmu2 import downspout_z, gutter_profile
     d, q, h, blue, red = design, design.GUTTER, design.ERV_HOOD, '#1f5f8f', '#b3261e'
@@ -1329,7 +1327,7 @@ def gutter_rows(m):
 
 
 def gutter_spec(m):
-    """The gutter's spec on A-203 (CMU2-18)."""
+    """The gutter's spec on A-302 (CMU2-18)."""
     import gen_sheets as gs
     from gen_roof import poly_area
     q, g = design.GUTTER, gutter(m)
@@ -1343,10 +1341,10 @@ def gutter_spec(m):
         f'its own sloping edge, {bd} per ft. S2: {s2} per ft. All meet at R5, the BD / S2 corner, the lowest.',
         'Drip edge laps into the gutter; a metal apron behind it where it hangs lower. Sealed miters at R6 '
         'and R5. Splash guards on both sides of R5: water from S2 arrives fast.',
-        f'Downspout: {q["ds"]:g}" round PVC, Schedule 40. Its adapter under the outlet at R5 (detail 3) is made for Schedule 40 '
+        f'Downspout: {q["ds"]:g}" round PVC, Schedule 40. Its adapter under the outlet at R5 (detail 5) is made for Schedule 40 '
         '(NDS 9P09 or equal), not for sewer and drain pipe. From there it runs E along S2 under the eave, falling '
-        f'{gs.fin(q["run"]["fall"])} per ft, its middle {gs.fin(q["run"]["off"])} off the EIFS: in front of the ERV exhaust hood, not over it (detail 4). '
-        'It comes down at the S2 / E corner (detail 2).',
+        f'{gs.fin(q["run"]["fall"])} per ft, its middle {gs.fin(q["run"]["off"])} off the EIFS: in front of the ERV exhaust hood, not over it (detail 6). '
+        'It comes down at the S2 / E corner (detail 4).',
         f'Foot: {q["foot"]["reach"]:g}" of pipe, turned {q["foot"]["turn"]:g} deg E. It comes off at the coupling, for a later pipe (C-101).',
         f'{len(q["run"]["brackets"])} stainless arms, {arms} from the E end of S2 (block), each on a grouted cell or the tie beam, '
         'carry the run; its clamps let it slide. Straps carry the drop. Seal the anchors through the EIFS; EOR to check them for wind. Paint against the sun: 2 coats acrylic latex, '
@@ -1359,7 +1357,7 @@ def elev_legend():
     return [('LEGEND', ['- tan: CIP tie beam, entry and notch beams', '- light tan: CIP wall / jamb pour',
                         '- light grey: CMU (joints light grey lines)',
                         '- grey: roof edge', '- blue-grey: standing-seam metal',
-                        '- white, at the roof edge and under the eave: gutter, downspout (A-203)',
+                        '- white, at the roof edge and under the eave: gutter, downspout (A-302)',
                         '- dashed blue: precast lintel',
                         '- heavy dark blue: high window (head at the tie beam); '
                         'circle RW1: round window',
@@ -1637,7 +1635,7 @@ def sw_notch_body(m: Model, oy: float = 0.0, label: bool = True):
     return v, body
 
 
-A200_FF = {}     # A-201 page y: view -> (its FF, its notch view's FF); 'bar'
+A200_FF = {}     # page y of the FF line of each view on A-201, A-202
 
 
 def _fields(name, no, of, scale, title, sub):
@@ -1650,142 +1648,112 @@ def _fields(name, no, of, scale, title, sub):
                 revisions=[('A', datetime.date.today().isoformat(), 'First issue')])
 
 
-def write_ansic(m: Model, doc, sheet_of=None):
-    """Append the five standard ANSI C elevation sheets (titleblock.py) to
-    doc: A-201 all four views stacked at 3/16" = 1'-0", then A-202..A-205 one view
-    each at 1/4" = 1'-0".  sheet_of(i) gives sheet i's 'n OF N' (i = 0 for A-201)."""
+def common_notes(m: Model):
+    """What holds for all the elevations, once, on A-201: heights and roof."""
+    secs, _runs, _ops = elev_sections(m, 'NORTH', View(m, 'NORTH', VIEWS['NORTH'], 0.0, 0.0, 1.0))
+    q = notch_beam(m)
+    secs[0][1].append(f'- Notch beam: {fmt_fi(q["clear"])} clear, underside {fmt_fi(q["z"])}')
+    return [s for s in secs if s[0].startswith(('HEIGHTS', 'ROOF'))] + [
+        ('HIGH WINDOWS', ['HW1-3 + RW1: head at the block top, tie beam is the lintel; square HW jambs on the 8" block '
+                          'module (no cuts).'])]
+
+
+def walls_seen(m: Model, name: str):
+    """('WALLS, NORTH VIEW', [the block runs seen, left to right, with their lengths])."""
+    secs, _runs, _ops = elev_sections(m, name, View(m, name, VIEWS[name], 0.0, 0.0, 1.0))
+    return f'WALLS, {name} VIEW', next(s[1] for s in secs if s[0].startswith('WALLS'))
+
+
+def _place_body(page, body, x, y, k, d):
+    """Place a view drawn with FF at 0, its top left at (x, y); returns (rect, page y of its FF)."""
     import fitz
-    from svgdash import undash
-    import titleblock as tb
-    sheet_of = sheet_of or (lambda i: f'{i + 1} OF 5')
-    from titleblock import body_svg, notes_block, place_svg, scale_bar
-    U = tb.U
-    order = ['NORTH', 'SOUTH', 'EAST', 'WEST']
-    view_note = ('VIEW', ['Viewed from the named plan side (sheet axes, not true '
-                          'north). Heights from finished floor, FF = 0\'-0".',
-                          'ANSI C sheet; prints on 11x17 at 64.7%: use the scale '
-                          'bar. Text under 8 pt printed on 11x17 is set to 8 pt.'])
-    # composite: the four views stacked, notes to the right
-    body = Sheet()
-    cursor = 0.0
-    ff = {}                                         # view name: FF y (body)
-    bar_y = None                                    # scale bar, south / east gap
-    for name in order:
-        _, b0 = view_body(m, name, 0.0, label=True)
-        _, t, _, bt = svg_bbox(b0.el)               # extents with FF at 0
-        oy = cursor - t
-        ff[name] = oy
-        body.el += view_body(m, name, oy, label=True)[1].el
-        cursor = oy + bt + 14                       # 14" between views
-        if name == 'SOUTH':                         # room for the scale bar
-            bar_y = cursor + 8
-            cursor += 14
-    gnotes = [('NOTES', notes(m))]
-    sh = tb.new_sheet(doc, _fields('ALL', ANSIC_NO['ALL'], sheet_of(0),
-                                   tb.scale_name(ANSIC_RATIO_ALL), 'EXTERIOR ELEVATIONS',
-                                   'CMU2 ADU: north, south, east, west'),
-                      notes=[view_note] + elev_legend())
-    page, pen, d = sh['page'], sh['pen'], sh['draw']
-    g = 14 * U
-    k = 72 / ANSIC_RATIO_ALL
-    svg = body_svg(body.el)
-    bx0, _, bx1, _ = svg_bbox(body.el)
-    w = bx1 - bx0 + 8                                # body_svg pads 4 a side
+    from titleblock import body_svg, place_svg
     got = {}
-    place_svg(page, svg, fitz.Rect(d.x0 + g, d.y0 + g, d.x0 + g + w * k, d.y1 - g),
-              align='top', k=k, out=got)
+    place_svg(page, body_svg(body.el), fitz.Rect(x, y, d.x1, d.y1), align='top', k=k, out=got, halign='left')
     r = got['rect']
-    by0 = svg_bbox(body.el)[1] - 4                  # body_svg pads 4
-    page_y = lambda y: r.y0 + (y - by0) * k         # body y -> page y
-    scale_bar(pen, d.x0 + g, page_y(bar_y), k, 10)
-    nrect = fitz.Rect(r.x1 + 16 * U, d.y0 + g, d.x1 - g, d.y1 - g)
-    ends = {}
-    rest = notes_block(pen, nrect, list(sh['overflow']) + gnotes, out=ends)
-    assert not rest, rest
-    # the east elevation at the notch, under the notes, same scale
-    # the elevations at the notch, their FF level with the east / west views'
-    for fn, name in ((notch_section_body, 'EAST'), (sw_notch_body, 'WEST')):
-        _, nb = fn(m)
-        top = page_y(ff[name]) - (0 - (svg_bbox(nb.el)[1] - 4)) * k
-        assert top > ends['y'], (name, top, ends['y'])
-        got = {}
-        place_svg(page, body_svg(nb.el), fitz.Rect(nrect.x0, top, nrect.x1, d.y1 - g),
-                  align='top', k=k, out=got)
-        A200_FF[name] = (page_y(ff[name]),
-                         got['rect'].y0 + (0 - (svg_bbox(nb.el)[1] - 4)) * k)
-    A200_FF['bar'] = page_y(bar_y)
-    for i, name in enumerate(order):
-        v, body = view_body(m, name)
-        secs, runs, ops = elev_sections(m, name, v)
-        note = view_note if name in ('SOUTH', 'EAST') else (view_note[0], view_note[1] + ['Colors and marks: A-201.'])
-        strip = [note] + [s for s in secs if not s[0].startswith(('WALLS', 'OPEN'))]
-        legend = [] if name in ('WEST', 'NORTH') else elev_legend()   # A-205: the notch view, A-202: W1's details; key: A-201
-        area = legend + [s for s in secs if s[0].startswith('WALLS')]
-        sh = tb.new_sheet(doc, _fields(
-            name, ANSIC_NO[name], sheet_of(i + 1), tb.scale_name(ANSIC_RATIO),
-            f'{name} ELEVATION', {'NORTH': 'Exterior; window W1 and its counter', 'SOUTH': 'Exterior; gutter and downspout'}.get(
-                name, 'CMU2 ADU, exterior')), notes=strip)
+    return r, r.y0 + (4 - svg_bbox(body.el)[1]) * k          # body_svg pads 4
+
+
+def write_ansic(m: Model, doc, sheet_of=None):
+    """Append the two elevation sheets at 1/4" = 1'-0": A-201 north over south, with the legend, the
+    heights and the roof for all of them; A-202 east over west, and the two views at the notch.
+    The openings carry only their marks: sizes are on A-601.  sheet_of(i) gives sheet i's 'n OF N'."""
+    import fitz
+    import titleblock as tb
+    from titleblock import notes_block, scale_bar
+    sheet_of = sheet_of or (lambda i: f'{i + 1} OF 2')
+    U, k = tb.U, 72 / ANSIC_RATIO
+    g = 12 * U
+    A200_FF.clear()
+    view = ('VIEW', ['Seen from the named plan side. Heights from finished floor, FF = 0\'-0".',
+                     'Openings carry their marks: sizes, sills, heads and lintels are on A-601.'])
+    for i, (names, title, sub, strip) in enumerate((
+            (('NORTH', 'SOUTH'), 'ELEVATIONS: NORTH, SOUTH', 'Exterior; legend and heights for all',
+             [view] + elev_legend()),
+            (('EAST', 'WEST'), 'ELEVATIONS: EAST, WEST', 'Exterior; the views at the notch',
+             [view, ('LEGEND, HEIGHTS, ROOF', ['A-201.'])] + [walls_seen(m, n) for n in ('EAST', 'WEST')]))):
+        sh = tb.new_sheet(doc, _fields(names[0], ANSIC_NO[names[0]], sheet_of(i), tb.scale_name(ANSIC_RATIO), title, sub),
+                          notes=strip)
+        assert not sh['overflow'], (title, sh['overflow'])
         page, pen, d = sh['page'], sh['pen'], sh['draw']
-        g = 14 * U
-        k = 72 / ANSIC_RATIO
-        got = {}
-        place_svg(page, body_svg(body.el), fitz.Rect(d.x0 + g, d.y0 + g, d.x1 - g, d.y1 - g),
-                  align='top', k=k, out=got, halign='left' if name == 'SOUTH' else 'center')
-        r = got['rect']
-        y = r.y1 + 18 * U
-        extra = {'EAST': notch_section_body,        # + the elevation at the notch
-                 'WEST': sw_notch_body}.get(name)
-        scale_bar(pen, d.x0 + g, y, k, 10)
-        y += 10 * U
-        nx = d.x0 + g
-        if extra:                           # notch view at the left, notes beside it
-            _, nb = extra(m)
-            bx0, _, bx1, _ = svg_bbox(nb.el)
-            w = (bx1 - bx0 + 8) * k          # body_svg pads 4 a side
-            got = {}
-            place_svg(page, body_svg(nb.el), fitz.Rect(nx, y + 8 * U, nx + w, d.y1 - g),
-                      align='top', k=k, out=got)
-            nx = got['rect'].x1 + 14 * U
-        rows = opening_rows(m, ops)
-        if rows:                            # openings seen: a table, then the notes
-            tw, th = tb.table_block(pen, nx, y, 'OPENINGS SEEN (left to right)',
-                                    OPENING_COLS, rows)
-            assert nx + tw <= d.x1 - g + 0.5, (name, nx + tw, d.x1 - g)
-            y += th + 14 * U
-        if name == 'NORTH':                 # W1: section and bar plan at the right, its spec under the legend
-            import gen_sheets as gs
-            x2 = nx + tw + 20 * U
-            pr = gs.place_det(sh, w1_section_det(m), fitz.Rect(x2, r.y1 + 8 * U, d.x1 - 6 * U, d.y1 - g),
-                              '1  W1 AND ITS COUNTER, LOOKING EAST', '', align='top', halign='left')
-            gs.place_det(sh, w1_bars_det(m), fitz.Rect(x2, pr.y1 + 34 * U, d.x1 - 6 * U, d.y1 - 4 * U),
-                         '2  BARS UNDER THE COUNTER, PLAN', '. Outside up; dashed: granite, '
-                         'window frame', align='top', halign='left')
-            rest = notes_block(pen, fitz.Rect(nx, y, nx + tw, d.y1 - 6 * U), list(sh['overflow']) + area + [w1_spec()])
-        elif name == 'SOUTH':               # the gutter: details, heights, spec at the right
-            import gen_sheets as gs
-            x2 = nx + tw + 26 * U
-            yt = got['rect'].y1 + 10 * U
-            gs.place_det(sh, erv_det(m), fitz.Rect(got['rect'].x1 + 6 * U, d.y0 + 8 * U, d.x1 - 6 * U, yt - 4 * U),
-                         '4  AT THE ERV HOOD', '', align='top', halign='right', title_x=got['rect'].x1 + 24 * U)
-            pr = gs.place_det(sh, gutter_det(m), fitz.Rect(x2, yt, d.x1 - 6 * U, d.y1 - g),
-                              '1  GUTTER AT THE S EDGE, LOOKING EAST', '', align='top', halign='left')
-            y2 = pr.y1 + 35 * U
-            pd = gs.place_det(sh, downspout_det(m), fitz.Rect(d.x1 - 158 * U, yt, d.x1 - 6 * U, d.y1 - 4 * U),
-                              '2  THE DROP, E CORNER', '', align='top', halign='left')
-            _w, th = tb.table_block(pen, x2, y2, 'GUTTER HEIGHTS, from FF (corners: A-103)',
-                                    ('', 'ROOF EDGE', 'LIP', 'BOTTOM'), gutter_rows(m))
-            rest = notes_block(pen, fitz.Rect(x2, max(y2 + th + 10 * U, pd.y1 + 31 * U), d.x1 - 8 * U, d.y1 - 3 * U), [gutter_spec(m)])
+        y = d.y0 + g
+        for name in names:
+            r, A200_FF[name] = _place_body(page, view_body(m, name, label=True)[1], d.x0 + g, y, k, d)
+            assert r.x1 <= d.x1 and r.y1 <= d.y1, (name, r, d)
+            y = r.y1 + 18 * U
+        if i == 0:
+            rest = notes_block(pen, fitz.Rect(r.x1 + 16 * U, d.y0 + g, d.x1 - 8 * U, d.y1 - g),
+                               common_notes(m) + [walls_seen(m, n) for n in names])
             assert not rest, rest
-            ends = {}
-            rest = notes_block(pen, fitz.Rect(nx, y, x2 - 14 * U, d.y1 - g), list(sh['overflow']) + area, out=ends)
-            gs.place_det(sh, outlet_det(m), fitz.Rect(nx, ends['y'] + 8 * U, x2 - 14 * U, d.y1 - 4 * U),
-                         '3  GUTTER TO DOWNSPOUT', '', align='top', halign='left',
-                         title_dy=2 * U)                        # beside the elbow
-        else:
-            rest = notes_block(pen, fitz.Rect(nx, y, d.x1 - g, d.y1 - g),
-                               list(sh['overflow']) + area, cols=2, gap=18)
-        assert not rest, (name, rest)
+        else:                                      # the two views at the notch, on one floor line
+            bodies = [('SW NOTCH', sw_notch_body(m, label=False)[1]), ('E NOTCH', notch_section_body(m)[1])]
+            up = [-svg_bbox(b.el)[1] for _n, b in bodies]
+            x = d.x0 + g
+            for (n, b), u_ in zip(bodies, up):
+                r, A200_FF[n] = _place_body(page, b, x, y + (max(up) - u_) * k, k, d)
+                assert r.x1 <= d.x1 and r.y1 <= d.y1, (n, r, d)
+                x = r.x1 + 150 * U
+                if n == 'SW NOTCH':                # its title beside it
+                    rest = notes_block(pen, fitz.Rect(r.x1 + 8 * U, r.y1 - 74 * U, x - 24 * U, r.y1), [
+                        (None, ['Looking NE, square to BD.', 'Cut at the NE / NT corner; S2 to its corner with E.'])])
+                    assert not rest, rest
+                    pen.text((r.x1 + 8 * U, r.y1 - 92 * U), 'SOUTHWEST', 10, 'tbb')
+                    pen.text((r.x1 + 8 * U, r.y1 - 79 * U), 'ELEVATION AT NOTCH', 10, 'tbb')
+        scale_bar(pen, d.x1 - 130 * U, d.y1 - 14 * U if i == 0 else A200_FF['WEST'], k, 10)
     return doc
+
+
+def write_ext_details(m: Model, doc, sheet_of='1 OF 1'):
+    """Append A-302, the exterior details: window W1 and its counter (1, 2), the gutter and its
+    downspout (3 to 6)."""
+    import fitz
+    import gen_sheets as gs
+    import titleblock as tb
+    from titleblock import notes_block
+    U = tb.U
+    sh = tb.new_sheet(doc, _fields('DETAILS', 'A-302', sheet_of, 'As noted', 'EXTERIOR DETAILS',
+                                   'Window W1 and its counter; gutter'),
+                      notes=[('WHERE', ['W1, its counter: kitchen N wall (A-201). Window size: A-601.',
+                                        'Gutter: S, BD and S2 roof edges; corners R1 to R6: A-103. Downspout: along S2, down at the '
+                                        'S2 / E corner (A-201, A-202). Its water: C-101.'])])
+    pen, d = sh['pen'], sh['draw']
+    x0, xm, x1, g = d.x0 + 8 * U, d.x0 + 330 * U, d.x1 - 6 * U, 8 * U
+    put = lambda det, r, t, note='', **kw: gs.place_det(sh, det, r, t, note, align='top', halign='left', **kw)
+    a = put(w1_section_det(m), fitz.Rect(x0, d.y0 + g, xm - 6 * U, d.y1), '1  W1 AND ITS COUNTER, LOOKING EAST')
+    b = put(w1_bars_det(m), fitz.Rect(x0, a.y1 + 38 * U, xm - 6 * U, d.y1), '2  BARS UNDER THE COUNTER, PLAN',
+            '. Outside up; dashed: granite, window frame')
+    rest = notes_block(pen, fitz.Rect(x0, b.y1 + 38 * U, xm - 14 * U, d.y1 - 4 * U), [w1_spec()])
+    assert not rest, rest
+    c = put(gutter_det(m), fitz.Rect(xm, d.y0 + g, x1, d.y1), '3  GUTTER AT THE S EDGE')
+    f = gs.place_det(sh, erv_det(m), fitz.Rect(xm + 190 * U, d.y0 + g, x1, d.y1), '6  AT THE ERV HOOD', '', align='top', halign='right')
+    e = put(outlet_det(m), fitz.Rect(xm, f.y1 + 34 * U, x1, d.y1), '5  GUTTER TO DOWNSPOUT')
+    h = gs.place_det(sh, downspout_det(m), fitz.Rect(xm + 190 * U, f.y1 + 38 * U, x1, d.y1), '4  THE DROP, E CORNER', '',
+                     align='top', halign='right')
+    y = e.y1 + 38 * U
+    _w, th = tb.table_block(pen, xm, y, 'GUTTER HEIGHTS, from FF (corners: A-103)', ('', 'ROOF EDGE', 'LIP', 'BOTTOM'), gutter_rows(m))
+    rest = notes_block(pen, fitz.Rect(xm, max(y + th, h.y1 + 26 * U) + 12 * U, x1, d.y1 - 3 * U), [gutter_spec(m)])
+    assert not rest, rest
+    return sh
 
 
 def write(m: Model | None = None):

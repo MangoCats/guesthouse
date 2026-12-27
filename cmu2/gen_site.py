@@ -41,7 +41,7 @@ BLUE = (0, 0, 0.6)              # proposed work
 RED = (0.75, 0, 0)
 GREEN = (0, 0.45, 0)
 INDIGO = (0.25, 0.32, 0.71)      # data (E-103)
-TEAL = (0, 0.42, 0.5)            # roof water (A-203)
+TEAL = (0, 0.42, 0.5)            # roof water (A-302)
 
 
 def _unit(a, b):
@@ -662,7 +662,7 @@ def write_site_plan(m, doc, sheet_of):
             (BLUE, 1.0, '[5 2] 0', 'OSTDS install zone (hatched): septic tank + drainfield by others'),
             (BLUE, 0.7, '[2 2] 0', 'OSTDS expansion area: not for the first installation'),
             (BLUE, 1.0, '[6 2] 0', 'building sewer from cleanout CO-1 (o) to the zone'),
-            (TEAL, 1.6, None, 'RW: downspout, under the S2 eave to the E corner (A-203)'),
+            (TEAL, 1.6, None, 'RW: downspout, under the S2 eave to the E corner (A-302)'),
             (TEAL, 0.7, '[3 2] 0', 'strip kept clear for a later drain pipe'),
             (RED, 0.8, '[4 3] 0', 'limit of the enlarged view'))):
         y = ly + (i + 1) * 13.5 * U
@@ -672,7 +672,7 @@ def write_site_plan(m, doc, sheet_of):
     q = d.GUTTER
     rest = tb.notes_block(pen, fitz.Rect(lx + 14 * U, y + 12 * U, dr.x1 - g, avail.y0 + 8 * U), [('ROOF WATER', [
         'The gutter on the S, BD and S2 roof edges takes the whole roof to one downspout. Its pipe runs E under the S2 eave and '
-        'comes down at the S2 / E corner; its foot turns the water E onto a splash block (A-203).',
+        'comes down at the S2 / E corner; its foot turns the water E onto a splash block (A-302).',
         'Finish grade there: a shallow grassed swale, falling E, away from the house. Nothing drains toward the drainfield '
         '(62-6.006(5)), onto the neighbor, or within 1\' of the wall (FBC-R R318.5).',
         f'KEEP CLEAR, for a drain pipe later: a strip {q["keep"] / 12:g}\' wide from the downspout {q["pipe_run"] / 12:g}\' on to the E. No '
@@ -852,7 +852,7 @@ def write_later_drain(m, doc, sheet_of='Reference'):
     sh = tb.new_sheet(doc, gs.fields('X-5', sheet_of, 'LATER: ROOF WATER PIPE', 'From the downspout to the bamboo grove',
                                      scale='As noted', file='cmu2/gen_site.py'), notes=[
         ('STATUS', ['Reference only. Put off: not in the contract or the permit set. It can go in any time after move-in, weeks or '
-                    'years later. Until then the downspout empties onto a splash block (A-203, C-101).']),
+                    'years later. Until then the downspout empties onto a splash block (A-302, C-101).']),
         ('BUILT NOW, READY FOR IT', [
             f'- The foot of the downspout is held by a rubber coupling {q["foot"]["joint"][0]:g}" to {q["foot"]["joint"][1]:g}" above grade, so it comes off.',
             f'- A strip {q["keep"] / 12:g}\' wide on the pipe\'s route has no concrete, equipment, tank or new tree in it (C-101).',

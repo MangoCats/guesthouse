@@ -1401,13 +1401,13 @@ def test_titleblock_ansi_c(tmp_path):
 def test_ansi_c_set(tmp_path):
     """The ANSI C drawing sheets are pages of one PDF, in sheet order
     (gen_sheets.SHEETS: G-001 cover, A-101 rooms plan, A-102 course 2 +
-    footing, A-103 roof plan, A-201 elevations (all four, 3/16"), A-202..A-205
-    one view each (1/4"), A-501, A-401, A-402, A-601, M-101, M-102, E-101), then
+    footing, A-103 roof plan, A-201 elevations N and S, A-202 E, W and at the
+    notch (1/4"), A-302 exterior details, A-501, A-401, A-402, A-601, M-101, M-102, E-101), then
     the reference sheets X-1 and X-2 (a PDF of their own); every page 22 x 17, text >= 8 pt printed on
     11x17, text inside the drawing area or the title strip, sheet n OF N.
-    A-201 and A-204 carry the east elevation cut at mid NT (OE, south to the
-    roof edge); A-201 and A-205 the southwest elevation square to BD, cut at
-    the NE / NT corner."""
+    A-202 carries the east elevation cut at mid NT (OE, south to the roof edge)
+    and the southwest elevation square to BD, cut at the NE / NT corner.  Each view
+    is drawn once; legend and heights on A-201, opening sizes on A-601 only."""
     import fitz
     import gen_elev
     import gen_sheets as gs
@@ -1419,9 +1419,8 @@ def test_ansi_c_set(tmp_path):
     N = len(nos)
     assert nos[:10] == ('G-001', 'C-101', 'S-001', 'S-101', 'S-102', 'S-201', 'S-301', 'S-302',
                         'S-501', 'S-502')
-    assert nos[10:19] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-201', 'A-202', 'A-203', 'A-204',
-                          'A-205')
-    assert nos[19:23] == ('A-301', 'A-401', 'A-402', 'A-501')
+    assert nos[10:21] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-201', 'A-202', 'A-301', 'A-302',
+                          'A-401', 'A-402', 'A-501')
     assert len(doc) == N + len(gs.SUPPLEMENTS)       # + the reference sheets
     assert tb.min_font_pt(doc) >= 8 - 1e-3
     P = {}
@@ -1438,22 +1437,18 @@ def test_ansi_c_set(tmp_path):
                         o = fitz.Point(s['origin'])
                         assert tb.DRAW.contains(o) or tb.STRIP.contains(o), (no, s['text'])
     T = lambda no: norm(P[no].get_text())
-    east = T('A-204')
     quarter = '1/4" = 1\'-0"'
-    assert quarter in east and 'OPENINGS SEEN' in east and 'W2-BR (E)' not in east
-    for no in ('A-202', 'A-203', 'A-204', 'A-205'):   # openings seen as a table
-        txt = T(no)
-        assert all(c in txt for c in gen_elev.OPENING_COLS)
-        assert 'RO, sill' not in txt
-    comp = T('A-201')
-    assert '3/16" = 1\'-0"' in comp
-    for txt in (east, comp):
-        assert 'EAST ELEVATION AT NOTCH' in txt and 'CUT' in txt and 'D2-OE' in txt
-    for name in ('EAST', 'WEST'):        # A-201: notch views' FF level with theirs
-        a, b = gen_elev.A200_FF[name]
-        assert abs(a - b) < 0.01, (name, a, b)
-    east_ff, _ = gen_elev.A200_FF['EAST']
-    assert gen_elev.A200_FF['bar'] < east_ff      # scale bar above the east view
+    a201, a202 = T('A-201'), T('A-202')
+    for no in nos:                       # opening sizes: A-601 only
+        assert 'OPENINGS SEEN' not in T(no), no
+    for name, here, other in (('NORTH', a201, a202), ('SOUTH', a201, a202), ('EAST', a202, a201), ('WEST', a202, a201)):
+        assert f'{name} ELEVATION' in here and f'{name} ELEVATION' not in other, name
+    assert 'EAST ELEVATION AT NOTCH' in a202 and 'CUT' in a202 and 'D2-OE' in a202
+    assert 'LEGEND' in a201 and 'dashed blue: precast lintel' in a201 and 'dashed blue: precast lintel' not in a202
+    assert 'Top of roof (seam)' in a201 and 'Top of roof (seam)' not in a202
+    ff = gen_elev.A200_FF                # the notch views' FF level with each other
+    assert set(ff) == {'NORTH', 'SOUTH', 'EAST', 'WEST', 'SW NOTCH', 'E NOTCH'}
+    assert abs(ff['SW NOTCH'] - ff['E NOTCH']) < 0.01
     sup = T('X-1')                     # furnished plan, outside the numbering
     assert 'FURNISHED' in sup and f'OF {N}' not in sup and 'KING' in sup and 'DOORS' in sup
     for gone in ('R24', 'c1:', 'D1 entry 3', 'L4', 'L7 beam', 'W 28', 'S2 16'):
@@ -1465,14 +1460,12 @@ def test_ansi_c_set(tmp_path):
     stc = gen_stakes.stakes(m, -(design.INSUL_T + design.EIFS_T))
     assert fmt_fi(math.dist(stc['ST1'], stc['ST2'])) in tape
     assert all(s[0] in tape for s in design.CORNER_STAKES)
-    west = T('A-205')
-    for txt in (west, comp):
-        assert 'SOUTHWEST ELEVATION AT NOTCH' in txt and 'BD eave' in txt and 'S2 16' in txt
-    assert 'W3-MB' in west and 'OPENINGS SEEN' in west and 'LEGEND' not in west
+    assert 'SOUTHWEST ELEVATION AT NOTCH' in ' '.join(a202.split()) and 'BD eave' in a202 and 'S2 16' in a202
+    assert 'W3-MB' in a202 and 'W2-BR' in a202
     plans = ('S-101', 'S-102', 'S-201', 'A-101', 'A-102', 'A-103', 'M-101', 'M-102', 'E-101', 'E-102')
-    for no in plans + ('A-202', 'A-203', 'A-204', 'A-205'):     # standard scales
+    for no in plans + ('A-201', 'A-202'):     # standard scales
         assert quarter in T(no), no
-    for no in plans + ('A-201', 'A-202', 'A-203', 'A-204', 'A-205', 'X-1', 'X-2'):
+    for no in plans + ('A-201', 'A-202', 'X-1', 'X-2'):
         ws = [norm(w[4]) for w in P[no].get_text('words')]    # 10' scale bar
         assert "10'" in ws and "5'" not in ws, no
     roof = T('A-103')
@@ -1824,7 +1817,7 @@ def test_a103_corners_table(tmp_path):
 def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     """ANSI C set: plan and elevation scale bars carry no ratio label in the
     drawing area (the title strip's SCALE block gives it; detail sheets
-    S-101 / A-104 / A-202 / A-203 / A-301 / A-501 / A-401 / A-402 / A-601 / P-102 ... E-103 / X-3 / X-5 ... X-8, with several scales, caption
+    S-101 / A-104 / A-301 / A-302 / A-501 / A-401 / A-402 / A-601 / P-102 ... E-103 / X-3 / X-5 ... X-8, with several scales, caption
     each);
     A-103 marks K19, the corner table's origin."""
     import re
@@ -1834,7 +1827,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     doc = _drawn(str(tmp_path))
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
-        if nos[i] in ('S-101', 'A-104', 'A-202', 'A-203', 'A-301', 'A-501', 'A-401', 'A-402', 'A-601', 'P-102', 'P-103', 'M-101', 'M-102',
+        if nos[i] in ('S-101', 'A-104', 'A-301', 'A-302', 'A-501', 'A-401', 'A-402', 'A-601', 'P-102', 'P-103', 'M-101', 'M-102',
                       'M-103', 'E-102', 'E-103', 'X-3', 'X-5', 'X-6', 'X-7', 'X-8'):
             continue
         for b in pg.get_text('blocks'):
@@ -2538,7 +2531,7 @@ def test_dec25_one_vent_outlet_past_the_roofs_w_edge():
     p102 = _set_text('P-102')
     assert 'AAV' not in p102 and 'VTR' not in p102 and 'air admittance valves' in p102
     assert 'VENT AT ROOF EDGE' in p102 and 'VENT OUTLET' in p102
-    assert 'No roof vents' in _set_text('S-201') and 'plumbing vent' in _set_text('A-205')
+    assert 'No roof vents' in _set_text('S-201') and 'plumbing vent' in _set_text('A-202')
     assert 'plumbing vent' in _set_text('S-301')
 
 
@@ -3654,7 +3647,7 @@ def test_entry_beam():
     nos = [no for no, _ in gs.SHEETS]
     txt = lambda no: doc[nos.index(no)].get_text().replace('\xa0', ' ').replace('\xad', '-')
     assert 'CONCRETE BEAM' in txt('S-201')
-    assert 'ENTRY BEAM' in txt('A-201') and 'ENTRY BEAM' in txt('A-202') and 'ENTRY BEAM' not in txt('A-203')
+    assert 'ENTRY BEAM' in txt('A-201') and 'ENTRY BEAM' not in txt('A-202')
 
 
 def test_notch_beam():
@@ -4144,15 +4137,15 @@ def test_cmu2_13_w1_double_slider_on_granite():
     assert row[5] == '5\'-3 1/2" x 3\'-1 3/4"'
     sc = bm.build()
     assert sc.named('W1 counter bars') and sc.named('W1 counter slab')
-    a202, a601 = _set_text('A-202'), _set_text('A-601')
+    a302, a601 = _set_text('A-302'), _set_text('A-601')
     for t in ('Wincore 8800 Double Slider (XX)', 'INSECT SCREEN: NONE', 'lifts out by hand, without tools', 'dark granite',
               '1/2" x 4" x 19"', 'frame CENTERED, 3 3/16" each side', 'BARS UNDER THE COUNTER', 'must not bear on it'):
-        assert t in a202, t
+        assert t in a302, t
     for t in ('NO INSECT SCREEN', 'CENTERED in the wall', 'W1: mid-wall', 'No wood bucks'):
         assert t in a601, t
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     line = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-13 '))
-    assert '| Swap |' in line and 'A-202' in line and 'granite' in line and ', CMU2-13)' in log
+    assert '| Swap |' in line and 'A-302' in line and 'granite' in line and ', CMU2-13)' in log
 
 
 def test_struct_fixes_dec25():
@@ -4661,18 +4654,18 @@ def test_cmu2_18_gutter():
     n = g['ds']['n']
     fascia = m.tie_top((o[0] - n[0] * q['out'], o[1] - n[1] * q['out']))        # its bottom, behind the outlet
     assert _mid[0][1] < g['ds']['zp'] < fascia and g['ds']['zp'] + 2 < z0
-    a203, a103, a301, c101 = (_set_text(k) for k in ('A-203', 'A-103', 'A-301', 'C-101'))
+    a302, a103, a301, c101 = (_set_text(k) for k in ('A-302', 'A-103', 'A-301', 'C-101'))
     for t in ('GUTTER AT THE S EDGE', 'THE DROP, E CORNER', 'AT THE ERV HOOD', 'GUTTER HEIGHTS', '1/8" per ft', 'No copper', 'Splash guards',
               'GUTTER TO DOWNSPOUT', '4" round PVC', 'NDS 9P09', 'no glue'):
-        assert t in a203, t
-    assert 'GUTTER, falls 1/8" per ft' in a103 and '14: Gutter on the S, BD and S2 edges, A-203' in a301
+        assert t in a302, t
+    assert 'GUTTER, falls 1/8" per ft' in a103 and '14: Gutter on the S, BD and S2 edges, A-302' in a301
     for t in ('ROOF WATER', 'Nothing drains toward the drainfield', 'splash block', 'KEEP CLEAR', '18" deep or more'):
         assert t in c101, t
-    assert 'pop-up' not in c101 and 'bamboo' not in c101 and 'X-5' not in c101 + a203
+    assert 'pop-up' not in c101 and 'bamboo' not in c101 and 'X-5' not in c101 + a302
     x5 = _set_text('X-5')
     for t in ('Reference only', 'Put off', 'BUILT NOW, READY FOR IT', 'in the bamboo grove', "20'", "25'", 'cleanout'):
         assert t in x5, t
-    assert 'rubber coupling' in a203 and 'splash block' in a203
+    assert 'rubber coupling' in a302 and 'splash block' in a302
     sc = blend_model.build(m)
     for n in ('Gutter', 'Gutter outlet', 'Downspout', 'Splash block'):
         assert sc.named(n), n
@@ -4684,7 +4677,7 @@ def test_cmu2_18_gutter():
 def test_cmu2_21_downspout_run():
     """CMU2-21 (owner, Dec 27): from the outlet at R5 the pipe runs E along S2 under the eave and comes down at the
     S2 / E corner.  It falls all the way, stays under the roof, and passes in front of the ERV exhaust hood with
-    1" of air for any hood no bigger than ERV_HOOD (A-203 detail 4)."""
+    1" of air for any hood no bigger than ERV_HOOD (A-302 detail 6)."""
     import blend_model
     import gen_cmu2
     import gen_struct as st
@@ -4718,9 +4711,9 @@ def test_cmu2_21_downspout_run():
         assert x in bars or m.cmu_top('S2', x) <= z - 5, x
         assert abs(x - sum(m.op_s['ERV-OUT']) / 2) > h['w'] / 2 + 2
     assert run['s'] in bars                                    # the drop's straps: the grouted corner cell
-    a203, a103, c101 = (_set_text(k) for k in ('A-203', 'A-103', 'C-101'))
+    a302, a103, c101 = (_set_text(k) for k in ('A-302', 'A-103', 'C-101'))
     for t in ('GUTTER TO DOWNSPOUT', 'in front of the ERV exhaust hood', '8-3/4"', '1" air', '8 x 8 x 5-1/2"', 'stainless arm'):
-        assert t in a203, t
+        assert t in a302, t
     assert 'dashed blue: downspout' in a103 and 'under the S2 eave' in c101
     assert blend_model.build(m).named('Downspout arms')
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))

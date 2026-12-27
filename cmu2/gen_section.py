@@ -182,7 +182,7 @@ def _keys(m):
         f'Thickened edge {d.EDGE_W:g}" x {d.EDGE_D:g}", dowels at the grouted cells; steel S-501 (EOR)',
         '10 mil vapor retarder on compacted clean sand',
         'Eave: metal fascia over the 2x10, painted soffit: A-103',
-        'Gutter on the S, BD and S2 edges, A-203']
+        'Gutter on the S, BD and S2 edges, A-302']
 
 
 def _eifs_spec():
