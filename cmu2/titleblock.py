@@ -646,7 +646,7 @@ OWNER_PLYWOOD = [
     'Starts after the rough framing, electrical, plumbing and mechanical inspections pass. Done before '
     'the doors, trim, sinks, toilets and device covers go on.',
     'The contractor sets boxes, pipes and door jambs for it, and still does the shower walls, water '
-    'heater panel, coves and soffits, trim, ceiling, limewash on the block, and all other paint, the eaves\' too (A-103).',
+    'heater panel, coves and soffits, trim, ceiling, limewash (not on wood), and all other paint, the eaves\' too (A-103).',
     'The plywood holds up the tops of the walls that do not carry the roof (S-502, detail 7): put it up '
     'before the final inspection. EOR: which walls need it, and the nailing.']
 
@@ -667,22 +667,41 @@ def door_slab_spec():
 def limewash_spec():
     """The finish on the inside of the block (CMU2-12), on A-101."""
     import design
-    q = design.LIMEWASH
+    q, hi = design.LIMEWASH, design.LIMEWASH_HIGH
     return [
-        f'{q["name"]}, color {q["color"].upper()} ({q["sku"]}), on the inside of all block, '
-        'poured piers and tie beams. NO skim coat, filler, primer or sealer under it. Not in the shower; '
-        'behind the water heater panel only the samples.',
+        f'{q["name"]}. WALLS: color {q["color"].upper()} ({q["sku"]}), on the inside of all block, '
+        'poured piers and tie beams, and in the shower above the tile. NO skim coat, filler, primer or sealer under it, '
+        'except in the shower. Behind the water heater panel only the samples.',
+        f'CEILING, and WALLS ABOVE THE COVES up to it: color {hi["color"].upper()} ({hi["range"]} whites). On gypsum: a '
+        'water-based sealing primer, then the maker\'s Lime-Prep primer. On block: straight on. Plywood above a cove: '
+        'the same primers and color, by the owner.',
+        'SHOWER, above the tile (A-401): on a thin cement skim coat, then 2 coats of the matte sealer; its ceiling, on '
+        'mold-resistant gypsum, sealed too. The maker advises against limewash in showers: owner\'s choice, above the tile only.',
         'The block stays in view: clean, unchipped units, concave joints, no smears or patches. No form oil on '
         'poured concrete.',
-        'By brush: 2 thin coats, a third if needed, 24 hours apart, wall misted first; its densifier in the last.',
+        'By brush: 2 thin coats, a third if needed, 24 hours apart, bare block misted first; its densifier in the last.',
         'Kitchen W wall and round the bath sink: 2 coats of its matte sealer on top. Wipeable, not splashproof.',
         '55 to 90 F, humidity under 80%. Each wall in one go. Before the plywood, raceway and trim. '
         'Cover the floor.']
 
 
 LIMEWASH_SAMPLES = [
-    'Owner\'s OK on each. Color: a few loose blocks, before the walls go up. Coats, brushwork, sealer: 3 x 4 ft '
+    'Owner\'s OK on each. Colors: a few loose blocks, before the walls go up; a primed piece of gypsum; a skimmed piece of '
+    'backer board, sealed. Coats, brushwork, sealer: 3 x 4 ft '
     'high in the water heater alcove, before the heater is set.']
+
+
+def limewash_links(page):
+    """The paint's name opens the maker's color collection; each color's name opens its own page."""
+    import design
+    q, hi, e = design.LIMEWASH, design.LIMEWASH_HIGH, design.EIFS_COLOR
+    n = {k: link_words(page, [pat], url, underline=True) for k, pat, url in (
+        ('name', r'James Alexander Limewash(?: Paint)?', q['collection']),
+        ('wall', re.escape(f'{q["color"].upper()} ({q["sku"]})'), q['url']),
+        ('high', re.escape(hi['color'].upper()), hi['url']),
+        ('eifs', re.escape(f'"{e["color"]}"'), e['url']))}
+    assert any(n.values()), n
+    return n
 
 
 def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
@@ -750,9 +769,10 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
         rest = notes_block(pen, fitz.Rect(d.x1 - 182 * U, d.y0 + 8 * U, d.x1 - g, d.y0 + 262 * U), [
             ('WORK BY THE OWNER', OWNER_PLYWOOD)])
         assert not rest, rest
-        rest = notes_block(pen, fitz.Rect(d.x0 + 190 * U, d.y1 - 76 * U, d.x1 - g, d.y1 - 3 * U), [
-            ('INSIDE OF THE BLOCK: LIMEWASH', limewash_spec())], cols=3)
+        rest = notes_block(pen, fitz.Rect(d.x0 + 190 * U, d.y1 - 134 * U, d.x1 - g, d.y1 - 3 * U), [
+            ('INSIDE FINISH: LIMEWASH', limewash_spec())], cols=3)
         assert not rest, rest
+        limewash_links(page)
         rest = notes_block(pen, fitz.Rect(d.x0 + g, d.y0 + 8 * U, d.x1 - 190 * U, d.y0 + 72 * U), [
             ('ENTRY AND NOTCH SLABS', door_slab_spec())], cols=3)
         assert not rest, rest
@@ -1432,6 +1452,7 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
                        [('ROOF METAL', roof_metal_spec())])                  # the band under the plan
     assert not rest, rest
     assert not sh['overflow'], sh['overflow']        # strip notes must all fit
+    limewash_links(page)
     return doc
 
 
@@ -1601,9 +1622,9 @@ PART_NAME = 'cmu2_{}_ansic.pdf'       # gen_sheets.PARTS
 REFERENCE_NAME = PART_NAME.format('reference')      # the X sheets, gen_sheets.SUPPLEMENTS
 
 
-def link_words(page, patterns, url):
+def link_words(page, patterns, url, underline=False):
     """PDF links over the words that match any of the patterns, one per line of
-    text; nothing is drawn.  Returns the number of matches."""
+    text; nothing is drawn but a blue underline if asked.  Returns the number of matches."""
     words, text, at = page.get_text('words', sort=False), '', []
     for w in words:
         at.append((len(text), w))
@@ -1618,6 +1639,8 @@ def link_words(page, patterns, url):
                     lines[w[5:7]] = lines.get(w[5:7], fitz.Rect(w[:4])) | fitz.Rect(w[:4])
             for r in lines.values():
                 page.insert_link({'kind': fitz.LINK_URI, 'from': r, 'uri': url})
+                if underline:
+                    page.draw_line(r.bl - (0, 1.5), r.br - (0, 1.5), color=(0.05, 0.25, 0.7), width=0.7)
     return n
 
 

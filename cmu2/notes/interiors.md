@@ -17,6 +17,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-25: inside plywood and wood finish by the owner (CMU2-8)
 - 2026-12-26: limewash on the bare block, no skim coat (CMU2-12)
 - 2026-12-26: bedroom closet openings without doors (CMU2-17)
+- 2026-12-27: shower tile, and white limewash up high (CMU2-23)
 
 ## Toilets (both bathrooms)
 *From: 2026-12-24 (57)*
@@ -349,3 +350,31 @@ doors, jambs or hardware (A-104; `later=True` in `DOOR_SWINGS`). The later doors
 **Without doors**
 - The ERV, 6'-9 1/2" up, is in view from the bedroom, and its fan is probably easier to hear. Its filters are easier to reach.
 - Nothing in the ventilation counts on the doors.
+
+## 2026-12-27: shower tile, and white limewash up high (CMU2-23)
+*From: owner, 2026-12-27*
+**Tile:** 12 x 24, rectified, flat, stacked, 1/8" joints. Seven courses from the lowest floor end at 6'-10" to 6'-11" AFF (tiles are
+11-13/16" to 12" high), 7" to 9" under the pipe. Three 24" courses would stop about 5'-11" above the bath floor, short of the
+6'-0" of R307.2. It runs along the block to the angled corner, 4'-8 3/4", past the shower's edge.
+
+**Block or board:** backer board on the frame walls and the 9-7/8" frame end only. Framing out the block would cost 2" of
+shower width (owner: keep it). So the block is leveled with about 1/4" of mortar, and the frame end's studs stand about 3/16" behind the
+block, so that the 0.42" board is flush. The plans still draw 1/2". Silicone, not grout, where block meets frame.
+
+**Above the tile:** a thin cement skim coat over board, block and poured beam, then Montagna Rossa, densifier, two coats of matte sealer.
+HardieBacker, not Durock: USG limits Durock to tile, thin brick and stucco.
+
+**Against the maker's advice.** Its data sheet: not for "wet locations such as showers". Its FAQ: keep it out of showers, sealed or not.
+The owner chose the color there; it is above the tile only. Expect water marks near the head and the pipe. **Fallback:** the
+same skim coat, sealed with a masonry primer, and acrylic bath paint matched to the Montagna Rossa card.
+
+**Ghiaccio** (Light & Airy whites; the color the owner's link opens): the whole ceiling, and the 1'-0" of wall between the top of each cove
+and the ceiling: kitchen W and S, living E and along the bedroom wall, bedroom E, half bath N. Walls without a cove are Montagna Rossa to the ceiling.
+On gypsum and plywood: a water-based sealing primer, then Lime-Prep. On block: straight on. The plywood above a cove is wood, so it is the
+owner's (CMU2-8): my reading, change it on A-101. About 830 SF of ceiling and 70 SF of wall: 3 gallons, 4 to be safe, at the maker's 300 SF a gallon.
+
+Sources: [Montagna Rossa](https://jamesalexanderpaint.com/products/limewash-wall-paint-montagna-rossa),
+[Ghiaccio](https://jamesalexanderpaint.com/products/white-designer-limewash-paint?variant=49860557668628),
+[FAQ](https://jamesalexanderpaint.com/pages/faq-limewash),
+[HardieBacker guide](https://res.cloudinary.com/amerhart/image/upload/Documents/Product/HardieBacker%20Installation%20Guide).
+

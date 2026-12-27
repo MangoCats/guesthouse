@@ -64,13 +64,23 @@ INSUL_T = 1.5           # its foam: standard EPS board, R-5.7 (R-4 asked outside
 EIFS_T = 0.5            # allowance for glue bed, leveling, base coat, both meshes and finish
 EIFS_HI = 72.0          # ultra-high-impact mesh from the bottom edge up to here, above grade
 # Its color, mixed into the finish coat, matched to a limewash the owner likes (owner, 2026-12-26)
-EIFS_COLOR = dict(name='James Alexander Limewash', color='Marinia', sku='LWG028')      # A-301
+EIFS_COLOR = dict(name='James Alexander Limewash', color='Marinia', sku='LWG028',      # A-301
+                  url='https://jamesalexanderpaint.com/products/limewash-wall-paint-marinia-blue-green')
 # Interior finishes: limewash straight on the bare block and CIP walls, no skim
 # coat (owner, 2026-12-26, CMU2-12; it was a 1/4" cement skim coat, painted);
 # nominal 1/2" plywood both faces of every stud partition.
 # Room dimensions are finish face to finish face.
 INT_SKIM = 0.0          # interior skim coat on concrete / CMU: none, the finish face is the block
-LIMEWASH = dict(name='James Alexander Limewash Paint', color='Montagna Rossa', sku='LWG031')      # A-101
+LIMEWASH = dict(name='James Alexander Limewash Paint', color='Montagna Rossa', sku='LWG031',      # A-101
+                collection='https://jamesalexanderpaint.com/collections/signature-limewash-color-collection',
+                url='https://jamesalexanderpaint.com/products/limewash-wall-paint-montagna-rossa')
+# The ceiling, and the walls from the top of a cove up to it (owner, 2026-12-27, CMU2-23)
+LIMEWASH_HIGH = dict(color='Ghiaccio', range='Light & Airy',
+                     url='https://jamesalexanderpaint.com/products/white-designer-limewash-paint?variant=49860557668628')
+# Shower wall tile (owner, 2026-12-27, CMU2-23): laid flat, stacked, whole courses from the lowest floor up to the
+# last one under the overhead pipe; gen_sheets.shower_tile.  A "12 inch" tile is 11.81 to 12.  board: the backer;
+# level: mortar that levels the block, so that the frame end's board finishes flush with it
+SHOWER_TILE = dict(w=24.0, h=(11.8125, 12.0), joint=0.125, board=0.42, level=0.25)
 PLY_T = 0.5             # plywood skin over the studs, each face
 
 # Precast lintels over every window and door in a block run (not the round

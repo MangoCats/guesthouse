@@ -11,7 +11,7 @@ import design as d
 import gen_cmu2
 import gen_sheets as gs
 from cmu2_model import MOD, Model, fmt_fi, fmt_in
-from titleblock import U, new_sheet, notes_block, scale_name
+from titleblock import U, limewash_links, new_sheet, notes_block, scale_name
 
 RATIO = 16                      # 3/4" = 1'-0"
 DROP = 48                       # page points: the drawing starts this far under the key's top
@@ -227,6 +227,7 @@ def write_wall_section(m: Model, doc, sheet_of):
         ('SEE ALSO', ['Foundation S-101; rafters, energy code and bearing S-201; shower recess A-501; '
                       'openings and lintels A-601. Inside walls under the roof: S-502 detail 7.'])])
     assert not sh['overflow'], sh['overflow']
+    limewash_links(sh['page'])
     det = gs.Det(RATIO)
     # drawing x: elevation strip, B wall (exterior on the left), S wall
     XB, gap = 92.0, 7.0

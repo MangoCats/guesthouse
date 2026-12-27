@@ -2742,8 +2742,9 @@ def test_x4_shower_clearance_sheet():
     assert 'A-101' in a101 and 'turning circle' not in a101
     assert 'X-4' in x4 and 'turning circle' in x4 and "28'-9 5/16" in x4
     assert 'clear of all walls' in x4
-    for s in ('TABLE', 'REF', 'DW', 'SHOWER', 'SOFA', 'TWIN XL DAYBED', 'KING'):
+    for s in ('TABLE', 'REF', 'DW', 'SOFA', 'TWIN XL DAYBED', 'KING'):
         assert s in x4 and s not in a101, s
+    assert 'SHOWER' in x4.split('\n') and 'SHOWER' not in a101.split('\n')        # the drawn label; A-101's notes say it too
 
 
 def test_x4_has_all_the_furniture_of_x1(monkeypatch):
@@ -4067,7 +4068,7 @@ def test_cmu2_12_limewash_on_bare_block():
     assert sc.named('Interior limewash B') and not [o for o in sc.objects if 'skim' in o['name'].lower()]
     a101, a301 = _set_text('A-101'), _set_text('A-301')
     for w in ('James Alexander Limewash Paint', 'MONTAGNA ROSSA (LWG031)', 'NO skim coat, filler, primer or sealer',
-              'Not in the shower', 'densifier in the last', 'not splashproof',
+              'except in the shower', 'densifier in the last', 'not splashproof',
               'LIMEWASH SAMPLES', "Owner's OK on each", 'a few loose blocks, before the walls go up',
               '3 x 4 ft high in the water heater alcove, before the heater is set'):
         assert w in a101, w
@@ -4685,6 +4686,43 @@ def test_cmu2_21_downspout_run():
     assert blend_model.build(m).named('Downspout arms')
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     assert '| CMU2-21 |' in led and ', CMU2-21)' in log
+
+
+def test_cmu2_23_shower_tile_and_high_walls():
+    """CMU2-23 (owner, Dec 27): 12 x 24 tile in whole courses to the last one under the overhead pipe, backer board on
+    the frame only, Montagna Rossa over it; Ghiaccio on the ceiling and above the coves; the names link to the maker."""
+    import blend_model as bm
+    import fitz
+    import gen_sheets as gs
+    d, m = design, Model(design)
+    t = gs.shower_tile(m)
+    under = d.SHOWER_PIPE['z'] - d.SHOWER_PIPE['od'] / 2
+    assert t['courses'] == 7 and 72 < t['top'][0] < t['top'][1] < under
+    assert under - t['top'][1] < d.SHOWER_TILE['h'][1]                     # one more course would reach the pipe
+    a101, a401, a501 = (_set_text(n) for n in ('A-101', 'A-401', 'A-501'))
+    for w in ('GHIACCIO (Light & Airy whites)', 'WALLS ABOVE THE COVES', 'in the shower above the tile', 'mold-resistant gypsum',
+              'maker advises against limewash in showers'):
+        assert w in a101, w
+    for w in ('12 x 24 rectified', 'stacked', '7 courses', '6\'-10" to 6\'-11" AFF', 'HardieBacker 500', 'BLOCK: no board',
+              'SOFT JOINT', 'studs about 3/16" behind the block', 'SHOWER W WALL'):
+        assert w in a401, w
+    assert 'up to the top of the tile' in a501 and 'membrane to 72"' not in a501
+    doc, nos = _built(), [n for n, _ in gs.SHEETS]
+    uris = lambda n: {q.get('uri') for q in doc[nos.index(n)].get_links()}
+    assert {d.LIMEWASH['collection'], d.LIMEWASH['url'], d.LIMEWASH_HIGH['url']} <= uris('A-101')
+    assert {d.LIMEWASH['collection'], d.EIFS_COLOR['url']} <= uris('A-301') and d.EIFS_COLOR['url'] in uris('A-103')
+    assert 'variant=49860557668628' in d.LIMEWASH_HIGH['url']
+    for q in doc[nos.index('A-101')].get_links():                          # each link lies on its own words
+        for u, w in ((d.LIMEWASH['url'], 'MONTAGNA'), (d.LIMEWASH_HIGH['url'], 'GHIACCIO')):
+            if q.get('uri') == u:
+                assert w in doc[nos.index('A-101')].get_text('text', clip=fitz.Rect(q['from']))
+    sc = bm.build(m)
+    high = sc.named('High wall limewash')
+    assert {o['name'][19:] for o in high} == {k for k, v in gs.COVE_FRONT.items() if v}
+    assert all(o['mat'] == 'limewash_high' for o in high + sc.named('Roof gypsum ceiling'))
+    assert len(sc.named('Shower tile')) == len(sc.named('Shower limewash')) == 3
+    led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
+    assert '| CMU2-23 |' in led and ', CMU2-23)' in log
 
 
 def test_cover_code_summary():

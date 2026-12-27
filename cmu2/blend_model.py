@@ -618,6 +618,45 @@ def envelope(sc):
                 sc.add(f'EIFS reveals {e.name}', E_, mat, me)
 
 
+def high_walls(sc):
+    """The ceiling's limewash on the walls above the coves (CMU2-23), drawn PAINT_T thick."""
+    m, bands = sc.m, partition_bands(sc.m)
+    for name, wall, s0, s1, z in gs.strip_runs(m):
+        if not gs.COVE_FRONT[name]:
+            continue                                  # no cove there now
+        if wall in m.geo:
+            g, n = m.geo[wall], m.t + PAINT_T
+            b, side = Band(g['p0'], g['u'], s0, s1), 1
+        else:
+            p = gf.part_by_id(wall)
+            q, n = bands[wall][0], p.t / 2
+            b, side = Band(q.o, q.u, max(s0, q.s0), min(s1, q.s1)), 1 if gs.STRIP_SIDE.get(name, 'R') == 'R' else -1
+        me, k = Mesh(), 12
+        at = lambda s: add(add(b.o, b.u, s), b.n, side * n)
+        for i in range(k):                            # its foot follows the cove's top, up the slope
+            a, c = (b.s0 + (b.s1 - b.s0) * j / k for j in (i, i + 1))
+            o = lambda s, e: add(at(s), b.n, side * e)
+            lo = lambda pt: m.tie_top(pt) - gs.STRIP_DROP
+            me.join(prism([o(a, 0), o(c, 0), o(c, PAINT_T), o(a, PAINT_T)], lo, m.tie_top))
+        sc.add(f'High wall limewash {name}', E_, 'limewash_high', me)
+
+
+def shower_walls(sc):
+    """The shower's tile and the limewash above it (CMU2-23): the W wall from the angled corner, the N wall, and
+    the bath / bedroom wall to the shower's edge."""
+    m, f, tl = sc.m, gs.shower_facts(sc.m), gs.shower_tile(sc.m)
+    x, yN = f['ring'][0][0], f['yF']
+    y0 = min(q[1] for q in gen_cmu2.offset_outline(m, m.t) if abs(q[0] - x) < 0.05)
+    c, e = f['ring'][3], f['ring'][4]
+    top, t = sum(tl['top']) / 2, 0.375
+    for i, (p, q) in enumerate((((x, y0), (x, yN)), ((x, yN), c), (c, e)), 1):
+        L = math.dist(p, q)
+        n = ((q[1] - p[1]) / L, -(q[0] - p[0]) / L)      # into the room: right of p -> q
+        slab = lambda w: [p, q, add(q, n, w), add(p, n, w)]
+        sc.add(f'Shower tile {i}', E_, 'white', prism(slab(t), tl['low'], top), courses=tl['courses'])
+        sc.add(f'Shower limewash {i}', E_, 'limewash', prism(slab(2 * PAINT_T), top, m.tie_top))
+
+
 def roof(sc):
     m = sc.m
     ring = gen_cmu2.roof_outline(m)
@@ -628,7 +667,7 @@ def roof(sc):
     room = gen_cmu2.offset_outline(m, m.t_in)
     z = g + h                                     # underside of the plywood
     # ceiling and foam in one piece: on site they stop at the bearing wall and the rafters
-    sc.plate('Roof gypsum ceiling', R, 'gypsum', room, pl(0), pl(g), thickness_in=g)
+    sc.plate('Roof gypsum ceiling', R, 'limewash_high', room, pl(0), pl(g), thickness_in=g)
     sc.plate('Roof foam', R, 'eps', room, pl(z - design.ROOF_FOAM), pl(z), thickness_in=design.ROOF_FOAM)
     sc.plate('Roof soffit', R, 'eifs', ring, pl(g - design.SOFFIT_T), pl(g), [gen_cmu2.offset_outline(m, -ENV)],
              thickness_in=design.SOFFIT_T)
@@ -1154,6 +1193,8 @@ def build(m=None, open_deg=90.0, recess=0.25):
     entry_beam(sc)
     notch_beam(sc)
     envelope(sc)
+    high_walls(sc)
+    shower_walls(sc)
     roof(sc)
     partitions(sc, open_deg)
     openings(sc)

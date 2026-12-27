@@ -441,7 +441,7 @@ SHEETS = [                                            # (no, title) in set order
     ('A-204', 'East elevation'),
     ('A-205', 'West elevation'),
     ('A-301', 'Wall section: slab, block wall, tie beam, roof edge'),
-    ('A-401', 'Grab-bar blocking: bath wall elevations; living wall cove'),
+    ('A-401', 'Grab-bar blocking: bath walls, shower tile; living wall cove'),
     ('A-402', 'Laundry: washer, dryer, dryer duct, clearances'),
     ('A-501', 'Curbless shower: polished concrete floor, liner, trench drain'),
     ('A-601', 'Window and door schedule, water heater access panel'),
@@ -1110,8 +1110,8 @@ def write_shower(m: Model, doc, sheet_of):
             'Recess = the shower area N of it; sawcut + sealant joint on the line.',
             f'Bath floor: polished slab, {fin(MB_STEP)} below the house FF (detail 5), sloped '
             '1/8"/ft to the shower edge. Heights here are from that edge, "bath FF".',
-            'Shower walls: cement / foam board, not plywood (R702.4.2); membrane to '
-            '72" (R307.2), lapped over the liner.']),
+            'Shower walls: tile, backer board and above the tile, A-401. Membrane up to the top of the tile, '
+            'lapped over the liner.']),
         ('LINER (FBC-P 421)', [
             '40 mil PVC on the pre-slope to the weep holes; up the walls 3" (2"+ '
             'above FF), up the edge step to FF - 1/4". 24 h flood test before the '
@@ -1295,7 +1295,7 @@ def write_shower(m: Model, doc, sheet_of):
             ((tx0 / 2, fin_z(tx0 / 2)), f'3" strip N of the trench falls {fin(STRIP_PITCH)} to the grate'),
             ((tx1 + (xe - tx1) * 0.35, rec[2][1] + (rec[3][1] - rec[2][1]) * 0.35 + 0.06),
              'PVC liner on the pre-sloped slab recess; up the wall and the edge step'),
-            ((0.12, 11), 'wall membrane to 72" over the liner; cement-board backer'),
+            ((0.12, 11), 'wall membrane, over the liner, up to the top of the tile (A-401); backer board'),
             ((xb0 + step / 2, rec[3][1] - SLAB_T + step / 2),
              f'slab recess starts on the edge line; slab bottom (subgrade) rises at '
              f'45 deg from {fin(BOTTOM_SET)} past it: 4" min. around the corner'),
@@ -1450,6 +1450,17 @@ def elev_wall(det, ox, L, H, title, items, base_note='', marks=True):
         elif k == 'text':
             _, x, z, lab = it
             det.text((ox + x, z), lab, 7.5, anchor='middle', fill='#1d2b3c')
+        elif k == 'tile':                                # stacked courses down from the top, whole tiles from x0
+            _, a, b, top, w, h = it
+            det.rect(ox + a, 0, ox + b, top, fill='#e6eff5', stroke='none')
+            for i in range(1, int(top / h) + 1):
+                det.line([(ox + a, top - i * h), (ox + b, top - i * h)], stroke='#a9bfcd', sw=0.5)
+            for i in range(1, math.ceil((b - a) / w)):
+                det.line([(ox + a + i * w, 0), (ox + a + i * w, top)], stroke='#a9bfcd', sw=0.5)
+        elif k in ('dash', 'line'):
+            _, x0, z0, x1, z1, col = it
+            det.line([(ox + x0, z0), (ox + x1, z1)], stroke=col, sw=1.0 if k == 'dash' else 1.8,
+                     extra='stroke-dasharray="6 3"' if k == 'dash' else '')
     det.line([(ox - 4, 0), (ox + L + 4, 0)], sw=1.4)
     det.text((ox, H + 6), title, 9, weight='bold')
     if base_note:
@@ -1883,6 +1894,18 @@ def cove_det(m: Model):
     return det
 
 
+def shower_tile(m: Model):
+    """Shower wall tile (design.SHOWER_TILE): whole courses from the lowest floor at the walls to the last one under
+    the overhead pipe.  courses, top (lowest, highest AFF, by the tile's true height), under: from there to the pipe."""
+    q, p = d.SHOWER_TILE, d.SHOWER_PIPE
+    low = -(MB_STEP + shower_facts(m)['grate'][0])                # the trench's W end, below the house FF
+    under = p['z'] - p['od'] / 2
+    tops = lambda n: [low + n * (h + q['joint']) for h in q['h']]
+    n = max(i for i in range(1, 12) if tops(i)[1] < under)
+    assert tops(n + 1)[0] > under and tops(n)[0] + MB_STEP > 72, tops(n)          # R307.2: 6 ft over the bath floor
+    return dict(courses=n, top=tops(n), under=[under - z for z in tops(n)[::-1]], low=low)
+
+
 def write_grab_bars(m: Model, doc, sheet_of):
     global MB_DOOR_FROM_S2, HB_SIDES
     d9 = next(o for o in door_openings(m) if o['mark'] == 'D9')
@@ -1890,7 +1913,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
     HB_SIDES = (d.HB_TOILET_S, d.KIT_Y - d.MB_Y - d.T6 - d.HB_TOILET_S)     # to the S, N finish faces
     assert min(HB_SIDES) >= 15 and MB_DOOR_FROM_S2 > 36 + 2, (HB_SIDES, MB_DOOR_FROM_S2)
     sh = new_sheet(doc, fields('A-401', sheet_of, 'GRAB-BAR BLOCKING',
-                               'Bath wall elevations; living wall cove',
+                               'Bath wall elevations; shower tile; living wall cove',
                                scale='As noted'), notes=[
         ('BLOCKING (WOOD WALLS)', [
             'Voluntary accessibility (G-001 note 2): blocking now so bars can be '
@@ -1908,8 +1931,6 @@ def write_grab_bars(m: Model, doc, sheet_of):
             'future bar flange with grout (a grouted band at course 4-5, 24"-40" AFF) '
             'or use adhesive anchors with screen tubes in hollow cells.']),
         ('RELATED', [
-            'Shower walls: cement board / foam tile board in place of the 1/2" plywood '
-            '(R702.4.2) over the blocking.',
             'Shower valve on the bath / bedroom wall, mid-shower (detail 1, P-101), 38"-48" AFF; '
             'hand shower 12" S (right) of it on a slide bar, 59" hose (ADA 608.6 basis).',
             f'MB toilet: the bath / closet wall is parallel to its axis, 18" from the '
@@ -1945,7 +1966,12 @@ def write_grab_bars(m: Model, doc, sheet_of):
     so = spout_point()[0] - (shower_valve()[0] - shower_valve()[1])   # catch box outlet
     sv = shower_valve()[1]                       # valve centre from the N wall face
     t_from_s2 = L2 - 18 - mb.t / 2 * 0          # toilet centreline 18" from leg 2 face
+    tl = shower_tile(m)
+    top = sum(tl['top']) / 2
+    tile = lambda a, b: ('tile', a, b, top, d.SHOWER_TILE['w'] + 0.125, 12.03)
+    edge = lambda a, b: ('line', a, top, b, top, '#2f6283')              # over the blocking
     items = [
+        tile(0, sh_end),
         ('block', 0, sh_end, 30, 40, 'shower 2x10 @ 34"'),
         ('block', 0, sh_end, 60, 84, ''), ('text', 20.6, 61.0, '2x10 slide bar'),
         ('open', d0 + d.BARN['jamb'], d1 - d.BARN['jamb'], 0, d.BARN['opening'][1], 'BARN DOOR\nOPENING\n(A-104)'),
@@ -1963,22 +1989,33 @@ def write_grab_bars(m: Model, doc, sheet_of):
         ('fix', d1 + 4.1, d1 + 7.9, 46.1, 49.9, ''),                    # $j $k, and the ERV timer beside it
         ('fix', d1 + BOOST_MB_T - d.MB_DOOR[1] - BOOST_BOX[0] / 2, d1 + BOOST_MB_T - d.MB_DOOR[1] + BOOST_BOX[0] / 2,
          46.1, 49.9, ''), ('text', d1 + 13.5, 52.0, '$j $k, BOOST'),
-        ('text', so + 18, 23, 'shutoff drain, 28" (P-103)'),
+        ('text', so + 18, 23, 'shutoff drain, 28" (P-103)'), edge(0, sh_end),
     ]
     elev_wall(det, 0, L2, H, '1  MB: BATH / CLOSET WALL, looking E',
               items, 'N (shower) at left; S2 at right')
     # 2: leg 1 bath face (shower back wall, looking N)
-    ox2 = L2 + 34
-    items = [('block', 0, L1, 30, 40, '2x10 @ 34"'), ('block', 0, L1, 60, 84, '2x10 slide bar'),
-             ('bar', 2, 38, 34.5, '36" bar')]
+    ox2 = L2 + 25
+    items = [tile(0, L1), ('block', 0, L1, 30, 40, '2x10 @ 34"'), ('block', 0, L1, 60, 84, '2x10 slide bar'),
+             ('bar', 2, 38, 34.5, '36" bar'), edge(0, L1), ('text', L1 / 2, 87.0, 'top of the tile')]
     elev_wall(det, ox2, L1, H, '2  MB: N WALL, looking N', items, 'NE at left')
     # 3: S2 rear of the master bath toilet (CMU)
-    ox3 = ox2 + L1 + 40
+    ox3 = ox2 + L1 + 25
     L3 = 48.0
     items = [('block', 0, L3, 24, 40, ''), ('text', L3 / 2, 36.8, 'GROUTED CELLS'),
              ('bar', 8, 32, REAR_BAR_Z, '24" rear bar (optional)'),
              ('wc', 20, 'front', 'toilet')]
     elev_wall(det, ox3, L3, H, '3  MB: S2 (CMU) AT TOILET', items, 'looking S')
+    # 8: the shower's W wall: the block (NE) from the angled corner, then the frame end of leg 0
+    ys = gen_cmu2.offset_outline(m, m.t)
+    y_c = min((q for q in ys if abs(q[0] - (d.NE_IN + d.INT_SKIM)) < 0.05), key=lambda q: q[1])[1]
+    L8, Lb = MB_FACE_Y - y_c, d.NT_IN + d.INT_SKIM - y_c
+    zb = m.cmu_top('NE', 10.0)
+    items = [tile(0, L8), ('dash', 0, zb, Lb, zb, '#777'), ('dash', Lb, 0, Lb, H, '#c0392b'),
+             edge(0, L8), ('text', Lb / 2, 50, 'BLOCK (NE)'), ('text', Lb / 2, 45.5, 'leveled with mortar'),
+             ('text', (Lb + L8) / 2, 50, 'frame'), ('text', 16, 94.5, 'poured beam'), ('text', 16, 84.4, 'block'),
+             ('fix', d.SHOWER_PIPE['y'] - y_c - 1.75, d.SHOWER_PIPE['y'] - y_c + 1.75, d.SHOWER_PIPE['z'] - 1.5,
+              d.SHOWER_PIPE['z'] + 1.5, ''), ('text', Lb / 2, 14, 'dashed red: soft joint')]
+    elev_wall(det, ox3 + L3 + 25, L8, H, '8  MB: SHOWER W WALL', items, 'angled corner at left; N wall at right', marks=False)
     # 4: half bath, P-HB-E (toilet rear) + side walls in one strip
     hb = gf.part_by_id('P-HB-E')
     Lh = math.dist(*hb.pts)
@@ -2008,14 +2045,30 @@ def write_grab_bars(m: Model, doc, sheet_of):
     elev_wall(det2, Lh + 24 + Ls + 8, Ls, H, '7  HB: N WALL', items, 'E at right', marks=False)
     det2.line([(Lh + 24 + Ls + 8 + X(sw), z_) for z_ in (67.0, 49.9)], stroke='#555', sw=0.6)
     rr = fitz.Rect(dr.x0 + 20 * U, dr.y0 + 30 * U, dr.x1 - 20 * U, dr.y0 + dr.height * 0.48)
-    place_det(sh, det, rr, 'MASTER BATH ELEVATIONS', '', align='top')
+    place_svg(page, det.svg(), rr, k=det.k, align='top')           # its title over it: the shower notes are below
+    pen.text((dr.x0 + 8 * U, dr.y0 + 14 * U), 'MASTER BATH ELEVATIONS', 10, 'tbb')
+    pen.text((dr.x0 + 8 * U, dr.y0 + 26 * U), scale_label(24, ''), 8)
     rr = fitz.Rect(dr.x0 - 6 * U, dr.y0 + dr.height * 0.55, dr.x1 - 20 * U, dr.y1 - 20 * U)
     hb_r = place_det(sh, det2, rr, 'HALF BATH ELEVATIONS', '', align='top',
                      halign='left', title_x=dr.x0 + 8 * U)
     place_det(sh, cove_det(m), fitz.Rect(hb_r.x1 - 6 * U, dr.y0 + dr.height * 0.50, dr.x1 - 8 * U, dr.y1 - 6 * U),
               '6  LIVING: COVE IN THE HALF BATH WALL', '', align='top',
               halign='left')
-    overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.34, dr.y0 + dr.height * 0.385,
+    q = d.SHOWER_TILE
+    rest = notes_block(pen, fitz.Rect(dr.x0 + 8 * U, dr.y0 + dr.height * 0.362, dr.x0 + dr.width * 0.462, dr.y0 + dr.height * 0.542), [
+        ('SHOWER WALLS (details 1, 2, 8)', [
+            f'TILE: 12 x 24 rectified ceramic or porcelain, laid flat, stacked, {fin(q["joint"])} joints. {tl["courses"]} courses, whole '
+            f'at the lowest floor, cut to the slope elsewhere: top about {fmt_fi(round(tl["top"][0]))} to '
+            f'{fmt_fi(round(tl["top"][1]))} AFF, {math.floor(tl["under"][0])}" to {math.ceil(tl["under"][1])}" under the overhead pipe. '
+            'Metal trim on the top edge, sealed.',
+            f'FRAME: cement backer board, HardieBacker 500 or equal, not plywood (R702.4.2), up to the ceiling. BLOCK: no board; '
+            f'about {fin(q["level"])} of mortar to level it. Set the {fin(L8 - Lb)} frame end so that its board is flush '
+            f'with the mortar: studs about {fin(round((q["board"] - q["level"]) * 16) / 16)} behind the block.',
+            'MEMBRANE on both, up to the top of the tile. SOFT JOINT: silicone in the grout color, no grout, where block meets '
+            'frame and in every inside corner, on up through the finish.',
+            'ABOVE THE TILE: thin cement skim coat over board, block and beam (board joints taped in mortar), then limewash (A-101).'])], cols=2)
+    assert not rest, rest
+    overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.485, dr.y0 + dr.height * 0.362,
                                     dr.x1 - 10 * U, dr.y0 + dr.height * 0.50), cols=2)
     return sh
 

@@ -26,7 +26,9 @@ MATERIALS = {
     'lintel': ((0.22, 0.36, 0.55), 1, 0.8, 0), 'slab': ((0.45, 0.44, 0.42), 1, 0.25, 0),
     'foam': ((0.85, 0.50, 0.60), 1, 0.9, 0),
     'eifs': ((0.533, 0.578, 0.527), 1, 0.95, 0),      # design.EIFS_COLOR, Marinia: about #C1C8C0, from the maker's photos
-    'limewash': ((0.202, 0.098, 0.095), 1, 1.0, 0), 'gypsum': ((0.84, 0.84, 0.82), 1, 0.8, 0),
+    'limewash': ((0.202, 0.098, 0.095), 1, 1.0, 0),
+    'limewash_high': ((0.80, 0.81, 0.80), 1, 1.0, 0),       # design.LIMEWASH_HIGH, Ghiaccio: assumed, not from a sample
+    'gypsum': ((0.84, 0.84, 0.82), 1, 0.8, 0),
     'eps': ((0.90, 0.86, 0.66), 1, 0.9, 0),
     'plywood': ((0.62, 0.43, 0.23), 1, 0.7, 0), 'stud': ((0.75, 0.58, 0.36), 1, 0.8, 0),
     'metal': ((0.62, 0.64, 0.65), 1, 0.4, 0.9),       # the roof: design.ROOF_METAL, bare Galvalume
