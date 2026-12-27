@@ -2409,16 +2409,20 @@ def test_dec20_18_septic_sw_corner():
     side = gs_._side(D['D3'], D['D5'])
     assert min(map(side, f['zone'])) > -1e-6 and max(map(side, f['exp'])) < 1e-6
     assert f['area'] > gs_._poly_area([D[k] for k in ('D1', 'D2', 'D4', 'D5', 'D3')]) > 350
-    # the expansion area: 5' off the notch slab, 10' off the downspout
+    # the expansion area ends where it is 3' wide, clear of the notch slab and 5' or more off the downspout
+    fr = gs_.septic_frame(P)
+    along = lambda q: sum((q[i] - fr['o'][i]) * fr['uS'][i] for i in (0, 1))
+    e = sorted(f['exp'], key=along)[-2:]
+    assert math.dist(*e) == pytest.approx(gs_.EXPANSION_MIN_W, abs=0.02) and along(e[0]) == pytest.approx(along(e[1]))
     slab = next(q for q in gen_cmu2.door_slabs(m) if q['name'] == 'NOTCH')
-    assert gs_._poly_dist(f['exp'], [(x / 12, y / 12) for x, y in slab['pts']]) >= gs_.SEPTIC_SETBACK - 1e-6
+    assert max(q[1] for q in f['exp']) < min(y for _x, y in slab['pts']) / 12
     rw = [c / 12 for c in gen_cmu2.gutter(m)['pipe'][0]]
-    assert min(math.dist(rw, q) for q in f['exp']) >= gs_.EXPANSION_OFF_RW
+    assert min(math.dist(rw, q) for q in f['exp']) >= 5
     need, tank = gs_.septic_required(0.80, 0.0), 32
     assert f['area'] >= need + tank and f['area'] + f['exp_area'] >= gs_.UNOBSTRUCTED * need + tank
     assert not hasattr(gs_, 'SEPTIC_LS') and not hasattr(gs_, 'SEPTIC_TANK')
     c101 = _set_text('C-101')
-    for t in ('OSTDS INSTALL ZONE', 'EXPANSION', 'D1', 'D2', 'D3', 'D4', 'D5', 'survey to confirm', 'but not D3-D5'):
+    for t in ('OSTDS INSTALL ZONE', 'EXPANSION', 'D1', 'D2', 'D3', 'D4', 'D5', 'latest survey', "as far E as it is 3' wide", 'but not D3-D5'):
         assert t in c101, t
 
 
@@ -4609,7 +4613,7 @@ def test_cmu2_18_gutter():
     zf = gen_site.zone_facts(m, P)
     zone = [P((c[0] * 12, c[1] * 12)) for c in zf['zone'] + zf['exp']]
     far = [min(math.dist(P(e), c) for c in zone) / pt for e in (g['pipe'][0], g['pipe'][-1])]
-    assert far[1] > far[0] > 10
+    assert far[1] > far[0] >= 5                 # storm pipe: 10' if possible, never under 5' (62-6.005(1)(e))
     to_s = [abs(gen_site._dist_line(P(e), gen_site.LINE_TOP, gen_site.LINE_BOT)) / pt for e in g['pipe']]
     assert to_s[1] == pytest.approx(to_s[2], abs=0.01) and to_s[3] == pytest.approx(20, abs=0.05)
     assert math.dist(*g['pipe'][2:]) == pytest.approx(25 * 12)

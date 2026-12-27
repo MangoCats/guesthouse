@@ -236,11 +236,11 @@ def _ft(v):
 #     limit: the zone runs on to 5' from the building's EIFS (62-6.005(2)),
 #     between the lines D2-D4 and D3-D5 extended.
 #   EXPANSION AREA: E of D3-D5, only for the +50% open ground, not for the first
-#     installation.  The owner set no E end; drawn here to 5' from the building
-#     and the notch slab and 10' W of the downspout.
-# The fences the stakes were taped from are taken as standing on the property
-# lines (survey to confirm).  The septic tank and drainfield are designed and
-# permitted by others after the soil evaluation; notes/site-septic.md.
+#     installation: 5' from the S line and the building, E to where it narrows to
+#     3' (owner, 2026-12-27).  The notch slab does not limit it (patios: 62-6.005(2)(a)).
+# The fences the stakes were taped from stand more or less on the property
+# lines (owner, by the latest survey).  The septic tank and drainfield are designed
+# and permitted by others after the soil evaluation; notes/site-septic.md.
 
 # the owner's tapes, ft: every pair of stakes, and the stakes to the fences
 SEPTIC_TAPES = {('D1', 'D2'): 22 + 3 / 12, ('D1', 'D3'): 19 + 8 / 12, ('D2', 'D3'): 26 + 1 / 12,
@@ -252,7 +252,7 @@ SEPTIC_FENCE = 5 + 4 / 12       # D1 and D3 to the S fence, D2 to the W fence
 # the parcel's SW corner, ft inside the S line
 SEPTIC_STAKES = {'D1': (6.608, 5.333), 'D2': (11.684, 26.983), 'D3': (26.268, 5.333),
                  'D4': (23.914, 23.747), 'D5': (29.149, 12.532)}
-EXPANSION_OFF_RW = 10.0         # its E end, W of the downspout (62-6.005: storm sewer 10')
+EXPANSION_MIN_W = 3.0           # the expansion area ends where it is narrower (owner, 2026-12-27)
 
 SLAB_C, SLAB_FILL = (0.45, 0.45, 0.43), (0.90, 0.90, 0.88)
 SEPTIC_FLOW_GPD = 200          # 62-6.008 Table I: 2 BR / 751-1,200 SF
@@ -270,16 +270,16 @@ SEPTIC_NOTES = [
         '1. NOT SETTLED until an independent certified evaluation of soil and '
         'water table. Tank and drainfield by others (DOH-Duval, 62-6), '
         'high-capacity chambers likely. 200 gpd (62-6.008). Confirm no JEA sewer.',
-        '2. D1 to D5: owner\'s stakes, taped 5\'-4" from the fences, which are taken '
-        'as on the property lines (survey to confirm).',
+        '2. D1 to D5: owner\'s stakes, taped 5\'-4" from the fences, which stand '
+        'more or less on the property lines (owner, latest survey).',
         '3. INSTALL ZONE: tank and first drainfield. May pass D4-D5, to 5\' from '
         'the building (62-6.005), but not D3-D5.',
-        '4. EXPANSION: only for the rest of the 1.5x unobstructed area '
-        '(62-6.005(4)). Nothing built or paved over either.',
+        '4. EXPANSION, as far E as it is 3\' wide: for the 1.5x area only '
+        '(62-6.005(4)). Build or pave on neither.',
         '5. Cedar, 25" DBH: 19\' outside. Survey well: 145\' away; '
         'check neighbours\' (75\').',
         '6. Sewer 4" from CO-1 (P-102) to the tank. Potable water lines 10\' from the '
-        'system unless Sch 40 / sleeved (62-6.005(2)(b)).']),
+        'system unless Sch 40 / sleeved (62-6.005(2)).']),
 ]
 
 
@@ -390,19 +390,36 @@ def ostds_zone(m, P):
 
 
 def expansion_area(m, P):
-    """The expansion area outline, plan feet: E of D3-D5, N of D1-D3 extended."""
-    st = (d.INSUL_T + d.EIFS_T) / 12
-    ra = SEPTIC_SETBACK / math.cos(math.radians(5))
-    D, far = septic_stakes(P), 80.0
-    slab = next(q for q in gen_cmu2.door_slabs(m) if q['name'] == 'NOTCH')
-    c = (min(p[0] for p in slab['pts']) / 12, slab['y1'] / 12)      # its SW corner
-    top = -st - ra
-    poly = [(-far, top)] + [q for q in _corner_arc(c, ra) if q[1] < top] + [(far, c[1] - ra), (far, -far), (-far, -far)]
-    u, rw = septic_frame(P)['uS'], [v / 12 for v in gen_cmu2.gutter(m)['pipe'][0]]
-    for keep in (_side(D['D1'], D['D3']), _side(D['D5'], D['D3']),
-                 lambda q: (rw[0] - q[0]) * u[0] + (rw[1] - q[1]) * u[1] - EXPANSION_OFF_RW):
-        poly = _clip_half(poly, keep)
-    return poly
+    """The expansion area outline, plan feet: E of D3-D5, 5' or more from the S line
+    and from the building, as far E as it is EXPANSION_MIN_W wide (square to the S line)."""
+    D, fr = septic_stakes(P), septic_frame(P)
+    o, u, n = fr['o'], fr['uS'], fr['nS']
+    bldg = [(a / 12, b / 12) for a, b in
+            gen_cmu2.offset_outline(m, -(d.INSUL_T + d.EIFS_T))]
+    r = SEPTIC_SETBACK
+    pt = lambda a, w: (o[0] + a * u[0] + (r + w) * n[0], o[1] + a * u[1] + (r + w) * n[1])
+
+    def width(a):
+        """Free width at `a` ft along the S line (0.01: the chords stay outside the setback)."""
+        w = 0.0
+        while w < 30:
+            q = pt(a, w)
+            gap = min(_seg_dist(q, bldg[k], bldg[(k + 1) % len(bldg)]) for k in range(len(bldg))) - r - 0.01
+            if gap < 1e-4:
+                break
+            w += gap
+        return w
+    a, step, top = SEPTIC_STAKES['D3'][0] - 0.5, 0.25, []
+    while width(a) >= EXPANSION_MIN_W:
+        top.append(pt(a, width(a)))
+        a += step
+        assert a < 100, 'the strip S of S2 is wide enough all along: give the area another E end'
+    lo, hi = a - step, a
+    for _ in range(20):
+        a = (lo + hi) / 2
+        lo, hi = (a, hi) if width(a) >= EXPANSION_MIN_W else (lo, a)
+    poly = top + [pt(lo, width(lo)), pt(lo, 0.0), pt(SEPTIC_STAKES['D3'][0] - 0.5, 0.0)]
+    return _clip_half(poly, _side(D['D5'], D['D3']))
 
 
 def zone_facts(m, P=None):

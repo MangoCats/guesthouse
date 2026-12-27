@@ -8,6 +8,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - C-101 site plan
 - Septic system (OSTDS), SW corner (C-101)
 - As drawn now (2026-12-27): the owner's five stakes, D1 to D5
+- 2026-12-27: building setback, an extra trench, and the roof water
 - 2026-12-24: design in flux; high-capacity chambers likely; the cedar taped
 - Wet-season water table: preliminary estimate (2026-12-20, public data)
 - Bore hole water readings (2026-12-21 to 2026-12-26, owner's photos)
@@ -54,8 +55,8 @@ They replace the 455 SF zone of 2026-12-20 (W of the W wall line, S of the SW co
 
 - **The tapes agree.** Ten tapes between five points leave three to spare: the best fit misses none by
   more than 1/4". The stakes' angle at D1 is 76.7 degrees; the survey's property corner is 77.0.
-- **Assumed: the fences stand on the property lines.** Not confirmed. If a fence is
-  more than 4" outside the line, the stakes next to it are inside the 5' setback. The survey settles it.
+- **The fences stand "more or less" on the property lines,** by the most recent survey (owner, 2026-12-27). The
+  stakes have 4" to spare over the 5' setback.
 
 | Stake | Along the S line from the SW corner | From the S line | From the W line | From the nearest EIFS |
 |---|---|---|---|---|
@@ -70,17 +71,18 @@ They replace the 455 SF zone of 2026-12-20 (W of the W wall line, S of the SW co
 - **Install zone, 396 SF** (the five stakes alone hold 357): the tank and the first drainfield. The owner
   allows it past D4-D5 up to the 5' setback from the building (62-6.005(2)); drawn between the lines
   D2-D4 and D3-D5 extended.
-- **Expansion area, 145 SF, E of D3-D5:** the owner allows it for the +50% area only, not for the first
-  installation. The owner gave no E end. **Chosen here:** 5' from the building and the notch slab, along
-  D1-D3 extended, ending 10' W of the downspout.
+- **Expansion area, 211 SF, E of D3-D5:** the owner allows it for the +50% area only, not for the first
+  installation. It lies 5' from the S line and the building, and ends on the E where it narrows to less than
+  3' (owner, 2026-12-27; `EXPANSION_MIN_W`): 47.8' along the S line, 4' short of the BD / S2 corner. The notch slab does not limit it:
+  sidewalks, decks and patios are outside the 5' rule (62-6.005(2)(a)), only nothing may go under them.
 - **What fits, by area,** with about 32 SF for a 900 gal tank: sand, conventional, 250 SF in the install
-  zone and 375 SF with the open ground, of 541 in all. Moderately limited soil, conventional, 308 / 462
+  zone and 375 SF with the open ground, of 607 in all. Moderately limited soil, conventional, 308 / 462
   SF, now fits by area too; it did not in the 455 SF zone. Shape and trench layout are not checked.
 - **A raised field is tighter than before.** The low drip mound below needs about 400 to 450 SF overall;
   the install zone has 396. Ask the designer whether the mound's shoulders and slopes may cross D3-D5
   or come nearer the building.
-- **Notch slab:** it falls S, toward the expansion area, 5' away. Rain on it, and the outdoor shower's water, must be
-  led E to the swale: nothing may drain toward the drainfield (62-6.006(5)). Not drawn yet.
+- **Notch slab water: trivial (owner, 2026-12-27).** The outdoor shower is being downgraded to a cold rinse station for
+  rare use. The roof water is the concern: next section.
 - **Dead oak:** trunk centre about 6' from D3 (its place is good to about 2'). Take it down before digging.
 - The building sewer runs from CO-1 (P-102) straight S to the zone, about 2'-8". Tank, distribution box and
   drainfield are designed and permitted by others (DOH-Duval).
@@ -99,6 +101,38 @@ They replace the 455 SF zone of 2026-12-20 (W of the W wall line, S of the SW co
   until the tree and the building corners are surveyed. **Updated
   2026-12-24:** the cedar is now taped (next section); it stands outside the
   zone.
+
+## 2026-12-27: building setback, an extra trench, and the roof water
+*From: owner, 2026-12-27, with our calculations*
+The building's corner stakes are approximate and will be set again, "likely with a 12' or 12'-6" setback from the fence,
+maybe even 13' if that means that an additional septic trench could be run through that space". Nothing is decided;
+C-101 still draws 11'-6" (`SITE_S_FT`). The septic areas follow the building when it moves.
+
+| S2 to the S line | Strip left, 5' off both | Gutter edge to the S line | To the residence |
+|---|---|---|---|
+| 11'-6" (drawn) | 1'-6" | 10'-0" | 18.8' |
+| 12'-0" | 2'-0" | 10'-6" | 18.5' |
+| 12'-6" | 2'-6" | 11'-0" | 18.3' |
+| **13'-0"** | **3'-0"** | 11'-6" | 18.0' |
+
+- **13'-0" is the first that takes a full trench:** 36" is the widest allowed (62-6.014(5)(a)), and a
+  [Quick4 Plus High Capacity](https://www.adspipe.com/infiltrator/products/chambers/quick4-plus-series/quick4-plus-high-capacity)
+  chamber is 34" wide. There is nothing to spare: 13'-3" would leave 3" for the wall and the digging.
+- **Worth:** one straight trench along the S line, 5' to 8' in from it, could run about 62' from the W end of the
+  install zone to the S2 / E corner: 186 SF at 3' wide. The part E of D3-D5 is about 43', 129 SF. (100' is the longest drain line.)
+- **Only if the field may lie in the ground.** The bore hole says probably not. A raised trench needs 4' shoulders and has no
+  room in this strip. Drip lines need only 2' from line and foundation, so they fit at any of these setbacks.
+- **It cannot share the strip with the roof water.** 62-6.005(1)(e): 10' from a storm sewer pipe "to the maximum extent
+  possible", never under 5'. 62-6.005(1)(f): 15' from the design high water of a swale. At 13' the
+  trench ends 5' from the wall, so a buried pipe between them is always under 5' away, and the swale
+  E of the downspout is ruled out. W and D cross there too: the water line sleeved or Schedule 40, and never within 24".
+- **Even without the trench,** the swale starts at the downspout, 5' from the end of the expansion area. Of its
+  211 SF, 115 SF is 15' or more from the downspout (169 SF is 10' or more). With the install zone that is still 511 SF, enough for sand with a tank.
+- **Suggested, not decided:** carry the downspout pipe along the S2 wall, under the eave, to the S2 / E corner, and let it down
+  there. No buried pipe and no swale in the strip; the water starts 17' farther E, 21' from the expansion area. It
+  replaces the splash block at the BD / S2 corner; the later pipe to the bamboo grove (X-5) then starts at the E corner and needs only its last 25'. To
+  check: the ERV exhaust hood just below its line, the look, and that a trench under S2 stops 15' short of a swale there.
+- The rule's text was read in a [copy amended in 2022](https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-62-6-005); the designer should use the current one.
 
 ## 2026-12-24: design in flux; high-capacity chambers likely; the cedar taped
 *From: owner, 2026-12-24*
