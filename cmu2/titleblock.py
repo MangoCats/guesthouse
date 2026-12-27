@@ -642,7 +642,7 @@ def write_clearance_sheet(m, doc, sheet_of='Reference'):
 # the owner's part of the inside work (CMU2-8), on A-101
 OWNER_PLYWOOD = [
     'Supplies and puts up the 1/2" plywood on the inside stud walls and over the raw edges of the two closet openings '
-    '(A-104). Supplies and applies the finish on all inside wood: plywood, coves, doors, trim.',
+    '(A-104). Supplies and applies the finish on all inside wood: plywood, coves, doors, trim. All plywood gets the same matte clear finish.',
     'Starts after the rough framing, electrical, plumbing and mechanical inspections pass. Done before '
     'the doors, trim, sinks, toilets and device covers go on.',
     'The contractor sets boxes, pipes and door jambs for it, and still does the shower walls, water '
@@ -672,9 +672,9 @@ def limewash_spec():
         f'{q["name"]}. WALLS: color {q["color"].upper()} ({q["sku"]}), on the inside of all block, '
         'poured piers and tie beams, and in the shower above the tile. NO skim coat, filler, primer or sealer under it, '
         'except in the shower. Behind the water heater panel only the samples.',
-        f'CEILING, and WALLS ABOVE THE COVES up to it: color {hi["color"].upper()} ({hi["range"]} whites). On gypsum: a '
-        'water-based sealing primer, then the maker\'s Lime-Prep primer. On block: straight on. Plywood above a cove: '
-        'the same primers and color, by the owner.',
+        f'CEILING, and the BLOCK ABOVE THE COVES up to it: color {hi["color"].upper()} ({hi["range"]} whites). On gypsum: a '
+        'water-based sealing primer, then the maker\'s Lime-Prep primer. On block: straight on. Plywood above a cove '
+        'stays clear, like the rest.',
         'SHOWER, above the tile (A-401): on a thin cement skim coat, then 2 coats of the matte sealer; its ceiling, on '
         'mold-resistant gypsum, sealed too. The maker advises against limewash in showers: owner\'s choice, above the tile only.',
         'The block stays in view: clean, unchipped units, concave joints, no smears or patches. No form oil on '

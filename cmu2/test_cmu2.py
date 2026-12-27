@@ -4690,7 +4690,7 @@ def test_cmu2_21_downspout_run():
 
 def test_cmu2_23_shower_tile_and_high_walls():
     """CMU2-23 (owner, Dec 27): 12 x 24 tile in whole courses to the last one under the overhead pipe, backer board on
-    the frame only, Montagna Rossa over it; Ghiaccio on the ceiling and above the coves; the names link to the maker."""
+    the frame only, Montagna Rossa over it; Ghiaccio on the ceiling and on the block above the coves, plywood matte clear; the names link to the maker."""
     import blend_model as bm
     import fitz
     import gen_sheets as gs
@@ -4700,7 +4700,7 @@ def test_cmu2_23_shower_tile_and_high_walls():
     assert t['courses'] == 7 and 72 < t['top'][0] < t['top'][1] < under
     assert under - t['top'][1] < d.SHOWER_TILE['h'][1]                     # one more course would reach the pipe
     a101, a401, a501 = (_set_text(n) for n in ('A-101', 'A-401', 'A-501'))
-    for w in ('GHIACCIO (Light & Airy whites)', 'WALLS ABOVE THE COVES', 'in the shower above the tile', 'mold-resistant gypsum',
+    for w in ('GHIACCIO (Light & Airy whites)', 'BLOCK ABOVE THE COVES', 'Plywood above a cove stays clear', 'All plywood gets the same matte clear finish', 'in the shower above the tile', 'mold-resistant gypsum',
               'maker advises against limewash in showers'):
         assert w in a101, w
     for w in ('12 x 24 rectified', 'stacked', '7 courses', '6\'-10" to 6\'-11" AFF', 'HardieBacker 500', 'BLOCK: no board',
@@ -4718,7 +4718,7 @@ def test_cmu2_23_shower_tile_and_high_walls():
                 assert w in doc[nos.index('A-101')].get_text('text', clip=fitz.Rect(q['from']))
     sc = bm.build(m)
     high = sc.named('High wall limewash')
-    assert {o['name'][19:] for o in high} == {k for k, v in gs.COVE_FRONT.items() if v}
+    assert {o['name'][19:] for o in high} == {'KITCHEN W', 'LIVING E', 'BEDROOM E'}
     assert all(o['mat'] == 'limewash_high' for o in high + sc.named('Roof gypsum ceiling'))
     assert len(sc.named('Shower tile')) == len(sc.named('Shower limewash')) == 3
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))

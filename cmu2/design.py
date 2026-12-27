@@ -74,7 +74,8 @@ INT_SKIM = 0.0          # interior skim coat on concrete / CMU: none, the finish
 LIMEWASH = dict(name='James Alexander Limewash Paint', color='Montagna Rossa', sku='LWG031',      # A-101
                 collection='https://jamesalexanderpaint.com/collections/signature-limewash-color-collection',
                 url='https://jamesalexanderpaint.com/products/limewash-wall-paint-montagna-rossa')
-# The ceiling, and the walls from the top of a cove up to it (owner, 2026-12-27, CMU2-23)
+# The ceiling, and the block walls from the top of a cove up to it (owner, 2026-12-27, CMU2-23); plywood there stays
+# matte clear, like all plywood
 LIMEWASH_HIGH = dict(color='Ghiaccio', range='Light & Airy',
                      url='https://jamesalexanderpaint.com/products/white-designer-limewash-paint?variant=49860557668628')
 # Shower wall tile (owner, 2026-12-27, CMU2-23): laid flat, stacked, whole courses from the lowest floor up to the

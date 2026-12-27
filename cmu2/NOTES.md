@@ -149,7 +149,7 @@ seal: notes/interiors.md.
 
 ### Shower tile, and white limewash up high (CMU2-23)
 **2026-12-27, owner:** 12 x 24 tile, stacked, to the last course under the overhead pipe; backer board on the frame only, tile straight on
-the leveled block, to keep 2" of width; Montagna Rossa above it. Ceiling and walls above the coves: limewash in Ghiaccio. The maker
+the leveled block, to keep 2" of width; Montagna Rossa above it. Ceiling and block above the coves: limewash in Ghiaccio. All plywood: one matte clear finish, above the coves too. The maker
 advises against limewash in showers: notes/interiors.md.
 
 ### Surface boxes on the block (CMU2-9, CMU2-11)

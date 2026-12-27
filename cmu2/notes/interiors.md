@@ -368,10 +368,10 @@ HardieBacker, not Durock: USG limits Durock to tile, thin brick and stucco.
 The owner chose the color there; it is above the tile only. Expect water marks near the head and the pipe. **Fallback:** the
 same skim coat, sealed with a masonry primer, and acrylic bath paint matched to the Montagna Rossa card.
 
-**Ghiaccio** (Light & Airy whites; the color the owner's link opens): the whole ceiling, and the 1'-0" of wall between the top of each cove
-and the ceiling: kitchen W and S, living E and along the bedroom wall, bedroom E, half bath N. Walls without a cove are Montagna Rossa to the ceiling.
-On gypsum and plywood: a water-based sealing primer, then Lime-Prep. On block: straight on. The plywood above a cove is wood, so it is the
-owner's (CMU2-8): my reading, change it on A-101. About 830 SF of ceiling and 70 SF of wall: 3 gallons, 4 to be safe, at the maker's 300 SF a gallon.
+**Ghiaccio** (Light & Airy whites; the color the owner's link opens): the whole ceiling, and the block in the 1'-0" of wall between a cove's top
+and the ceiling: kitchen W, living E, bedroom E. Block without a cove over it is Montagna Rossa to the ceiling. On gypsum: a water-based
+sealing primer, then Lime-Prep. On block: straight on. **All plywood gets the same matte clear finish** (owner, 2026-12-27), above the coves too.
+About 830 SF of ceiling and 35 SF of block: 3 gallons, 4 to be safe, at the maker's 300 SF a gallon.
 
 Sources: [Montagna Rossa](https://jamesalexanderpaint.com/products/limewash-wall-paint-montagna-rossa),
 [Ghiaccio](https://jamesalexanderpaint.com/products/white-designer-limewash-paint?variant=49860557668628),

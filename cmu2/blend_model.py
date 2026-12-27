@@ -619,24 +619,17 @@ def envelope(sc):
 
 
 def high_walls(sc):
-    """The ceiling's limewash on the walls above the coves (CMU2-23), drawn PAINT_T thick."""
-    m, bands = sc.m, partition_bands(sc.m)
-    for name, wall, s0, s1, z in gs.strip_runs(m):
-        if not gs.COVE_FRONT[name]:
-            continue                                  # no cove there now
-        if wall in m.geo:
-            g, n = m.geo[wall], m.t + PAINT_T
-            b, side = Band(g['p0'], g['u'], s0, s1), 1
-        else:
-            p = gf.part_by_id(wall)
-            q, n = bands[wall][0], p.t / 2
-            b, side = Band(q.o, q.u, max(s0, q.s0), min(s1, q.s1)), 1 if gs.STRIP_SIDE.get(name, 'R') == 'R' else -1
-        me, k = Mesh(), 12
-        at = lambda s: add(add(b.o, b.u, s), b.n, side * n)
-        for i in range(k):                            # its foot follows the cove's top, up the slope
-            a, c = (b.s0 + (b.s1 - b.s0) * j / k for j in (i, i + 1))
-            o = lambda s, e: add(at(s), b.n, side * e)
-            lo = lambda pt: m.tie_top(pt) - gs.STRIP_DROP
+    """The ceiling's limewash on the block above the coves (CMU2-23), drawn PAINT_T thick.  The plywood there stays clear."""
+    m, k = sc.m, 12
+    for name, wall, s0, s1, _z in gs.strip_runs(m):
+        if not gs.COVE_FRONT[name] or wall not in m.geo:
+            continue                                  # no cove there now, or a frame wall
+        g, me = m.geo[wall], Mesh()
+        b, n = Band(g['p0'], g['u'], s0, s1), m.t + PAINT_T
+        o = lambda s, e: add(add(b.o, b.u, s), b.n, n + e)
+        lo = lambda pt: m.tie_top(pt) - gs.STRIP_DROP   # its foot follows the cove's top, up the slope
+        for i in range(k):
+            a, c = (s0 + (s1 - s0) * j / k for j in (i, i + 1))
             me.join(prism([o(a, 0), o(c, 0), o(c, PAINT_T), o(a, PAINT_T)], lo, m.tie_top))
         sc.add(f'High wall limewash {name}', E_, 'limewash_high', me)
 
