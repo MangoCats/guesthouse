@@ -258,9 +258,8 @@ the first morning, 1-1/2" more the next day, then only 1/2" to 3/4". It has not 
 - **Open hole:** rain and runoff also fall straight into it, through a mouth wider than the
   hole. In sand that should mostly have drained away by the next morning, so it is
   unlikely to explain a rise after that. Keep the hole covered between readings.
-- **Tape:** its end was just touching the water surface in the first four photos (owner,
-  2026-12-25 and 2026-12-26), so the reading at the ground is the depth to water. The 12-27
-  reading assumes the same; the owner has not confirmed it yet. On 12-26 the
+- **Tape:** its end was just touching the water surface in all five photos (owner,
+  2026-12-25 to 2026-12-27), so the reading at the ground is the depth to water. On 12-26 the
   tape bows near the bottom; a bow makes the reading too long, so the water may have been a little
   higher than 36-1/2" that day, not lower.
 - **What it suggests for a wet season:** at the same ratio the 4.24" of mid December would be
