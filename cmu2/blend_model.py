@@ -754,7 +754,7 @@ def partition_bands(m):
     return out
 
 
-def leaf(sc, name, hinge, u, nrm, w, h, t, angle, z0=0.5, lite=None, **props):
+def leaf(sc, name, hinge, u, nrm, w, h, t, angle, z0=0.5, lite=None, mat='door', **props):
     """Door leaf as its own object, origin on the hinge: closed along u with
     its face on the hinge line and its body away from nrm, the side it
     swings to; then turned angle degrees that way.  lite: (x0, x1, z0, z1)
@@ -763,7 +763,7 @@ def leaf(sc, name, hinge, u, nrm, w, h, t, angle, z0=0.5, lite=None, **props):
     if lite:
         band = Band((0.0, 0.0), u, 0.0, w)                    # its n runs to the right of u
         n0, n1 = sorted((0.0, side * t))
-        sc.add(name, O, 'door', extrude(band, n0, n1, lambda s: [(z0, z0 + h)], holes=[lite]),
+        sc.add(name, O, mat, extrude(band, n0, n1, lambda s: [(z0, z0 + h)], holes=[lite]),
                origin=(*hinge, 0.0), rot=side * angle, **props)
         c = (n0 + n1) / 2
         sc.add(f'{name} glass', O, 'glass', box(band, lite[0], lite[1], c - 0.5, c + 0.5, *lite[2:]),
@@ -771,7 +771,7 @@ def leaf(sc, name, hinge, u, nrm, w, h, t, angle, z0=0.5, lite=None, **props):
         return
     q = [(0, 0), (w, 0), (w, -side * t), (0, -side * t)]
     pts = [(u[0] * x - u[1] * y, u[1] * x + u[0] * y) for x, y in q]
-    sc.add(name, O, 'door', prism(pts, z0, z0 + h), origin=(*hinge, 0.0), rot=side * angle, **props)
+    sc.add(name, O, mat, prism(pts, z0, z0 + h), origin=(*hinge, 0.0), rot=side * angle, **props)
 
 
 def partitions(sc, open_deg):
@@ -913,7 +913,7 @@ def openings(sc):
         g_ = gs.door_lite(o, r0, r1)
         leaf(sc, f'Door {o.id}', m.pt(o.run, hinge_s, n0 if out else n1),
              (g['u'][0] * tw, g['u'][1] * tw), (g['n'][0] * sg, g['n'][1] * sg),
-             w, 80.0, 1.75, 0.0, lite=g_ and (*sorted((v - hinge_s) * tw for v in g_[:2]), *g_[2:]),
+             w, 80.0, 1.75, 0.0, mat='door_paint', lite=g_ and (*sorted((v - hinge_s) * tw for v in g_[:2]), *g_[2:]),
              swing=f'{o.hand} {o.swing}swing')
 
 

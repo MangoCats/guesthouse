@@ -300,16 +300,16 @@ def test_bath_wall_rework():
 
 
 def test_d1_cast_jambs():
-    """D1: 4'-0" (3 x 16") masonry opening, jamb pours 2" west and 1.5" east
-    (hinge side) -> 44.5" RO for a 42" door, hinged at the east pour's face;
+    """D1: 4'-0" (3 x 16") masonry opening, jamb pours 2" each side
+    -> 44" RO for a 42" door, hinged at the east pour's face;
     N stays cut-free."""
     m = Model(design)
     d1 = next(o for o in m.openings if o.id == 'D1')
     j0, j1 = m.op_s['D1']
     r0, r1 = m.ro_s['D1']
-    assert (j1 - j0, r1 - r0) == (48, 44.5) and d1.ro == 44.5
-    assert (r0 - j0, j1 - r1) == (2, 1.5)
-    assert d1.hinge_end() == 'end'              # hinges on the 1.5" pour side
+    assert (j1 - j0, r1 - r0) == (48, 44) and d1.ro == 44
+    assert (r0 - j0, j1 - r1) == (2, 2)
+    assert d1.hinge_end() == 'end'              # hinges on the E pour
     import gen_cmu2
     hinge, _ = gen_cmu2.door_swing(m, d1, 0, 90)
     assert hinge == pytest.approx(m.pt('N', r1, m.t))   # at the pour's face
@@ -4863,6 +4863,18 @@ def test_sheet_review_section_5():
     assert all(st.wire_from(q) in ('slab', 'cove', 'soffit', 'P-WH') for q in st.boxes(m))
     assert 'WIRE' in t['S-301'] and 'WIRE' in t['S-302'] and 'DP' in t['A-601']
     assert 'on pads' in t['C-101'] and 'on a pad' in t['M-102']
+
+
+def test_entry_door_approval_and_door_paint():
+    """D1's rough opening takes the widest frame of FL15209.3 with its shims and no more; both outside doors get the
+    Blu Notte color in a washable enamel, not limewash (owner, 2026-12-27)."""
+    m = Model(design)
+    e, p = design.ENTRY_DOOR, design.DOOR_PAINT
+    r0, r1 = m.ro_s['D1']
+    assert r1 - r0 == pytest.approx(e['frame'] + 2 * e['shim'])
+    t = _set_text('A-601')
+    for w in (e['approval'], '+60 / -65 psf', 'NOT LIMEWASH', 'BLU NOTTE', 'Emerald Urethane', 'washable', p['primer']):
+        assert w in t, w
 
 
 def test_office_door_three_quarter_lite():

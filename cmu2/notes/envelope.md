@@ -370,6 +370,7 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
 - **Open:** levels for the swale and the later pipe (survey), hangers and arms for wind (EOR), the rain rate, leaf guards, the ERV hood by name.
 
 ## Outside doors: glass, a 42" impact entry door, limewash on a door
+*The entry door and the paint are settled in the next section.*
 *2026-12-27, owner's questions*
 
 - **D2-OE:** 3/4 lite, fixed impact glass (`DOOR_LITE`, about 18" x 48"; the maker's size counts). Glass in a door is always
@@ -388,3 +389,27 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
 - **Same look instead (Claude's suggestion, not tested):** bonding primer, two coats of exterior acrylic door paint matched to the
   Blu Notte card, a thin brushed coat a shade lighter for the strokes, then a matte exterior clear coat with UV protection.
   Paint a sample board first. D1 faces N, so sun is easy on a dark color there.
+
+## Entry door: Plastpro FL15209.3; paint for the outside doors
+*2026-12-27, owner: solid 42" door is fine, check FL15209.3; match Blu Notte in a durable, washable paint that is not limewash*
+
+- **The approval fits.** [Drawing R7](https://www.floridabuilding.org/upload/PR_Instl_Docs/FL15209_R7_II_(f)%20Inst%2015209.3.pdf), sealed 2026-07-28, 9th Ed.
+  (2026), impact, missile level D, not HVHZ. One solid door without side windows: frame to 43-1/2" x 98", slab to 41-3/4", screwed direct to
+  masonry (sheet 7, inswing similar). Not checked: the state's own status page for R7.
+- **Not as in the owner's data:** +60 / -65 psf inswing and +60 / -60 outswing (not +70 / -75), and Wind Zone 4 is EXCLUDED (not
+  included). R6 (2023) says the same. Wind Zone 4 is the strongest-wind class; the EOR confirms that this site is not in it.
+- **Locks on its list:** Kwikset 400 with 660, Kwikset Signature with 780, Yale 100 C with 820 (Yale: 50 psf at most). No Schlage.
+- **Rough opening:** 43-1/2" + 2 x 1/4" shims = 44". It was 44-1/2", 1/2" too wide, so the E jamb pour grew from 1-1/2" to 2".
+- **Price: none listed for 42" in impact.** Slabs without frame, unfinished:
+  - [impact, flush](https://tampabaymillworks.com/products/fiberglass-exterior-flush-smooth-impact): $549.01 at 36", the widest listed;
+    [Doornmore](https://www.doornmore.com/80-modern-flush-panel-fiberglass-flush-glazed-single-door-hvhz.html) $512, to 36" too, frame kit $335 more;
+  - [not impact, flush](https://tampabaymillworks.com/products/fiberglass-exterior-smooth-series-flush-fiberglass): $738.46 at 42", $320.39 at 36".
+  - Claude's guess from these: about $970 for a 42" impact slab, about $2,000 with frame, lock and freight, before labor. The estimates keep
+    their larger allowance until a dealer quotes.
+- **Order by the approval:** the dealer must confirm in writing that slab, frame and lock are the FL15209.3 assembly. An ordinary 42" slab is not.
+- **Paint:** [Sherwin-Williams Emerald Urethane Trim Enamel](https://www.sherwin-williams.com/homeowners/products/emerald-urethane-trim-enamel),
+  satin: for doors, indoors and out, for surfaces cleaned often, custom tints, resists sticking to gaskets. $130.49 a gallon list; about half a gallon is needed.
+  Primer: [Insl-X Stix](https://media.benjaminmoore.com/WebServices/prod/assets/production/datasheets/TDS_SXA-110/SXA110_TDS_EN.pdf), which names fiberglass, indoors and out.
+  The enamel's pages do not name fiberglass: ask the store to OK the pair.
+- **Why not Benjamin Moore:** its door paint (Grand Entrance) was discontinued; Aura Exterior is the second choice.
+- **Color:** match the dry card, not a screen or the wet paint. A solid color; the limewash's cloudy strokes do not come with it.

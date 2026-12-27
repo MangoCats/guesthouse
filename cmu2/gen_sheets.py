@@ -8,6 +8,7 @@ not design.py, because they are proposals for the trades to refine, not
 geometry the rest of the model depends on."""
 import datetime
 import math
+import re
 
 import fitz
 
@@ -15,7 +16,7 @@ import design as d
 import gen_cmu2
 import gen_furnish as gf
 from cmu2_model import Model, add, fmt_fi, fmt_in
-from titleblock import (BLACK, DRAWN_BY, MIN_PT, PLAN_K, PLAN_RATIO, PLAN_SCALE, U, add_links, body_svg, limewash_links,
+from titleblock import (BLACK, DRAWN_BY, MIN_PT, PLAN_K, PLAN_RATIO, PLAN_SCALE, U, add_links, body_svg, limewash_links, link_words,
                         new_sheet, notes_block, place_svg, scale_bar, scale_label, scale_name, source, svg_links,
                         table_block)
 
@@ -735,6 +736,22 @@ def schedule_rows(m: Model):
     return rows
 
 
+def outside_door_spec():
+    """D1's approval and the paint of both outside doors, on A-601."""
+    e, p = d.ENTRY_DOOR, d.DOOR_PAINT
+    return [
+        ('ENTRY DOOR D1', [
+            f'Basis: {e["name"]}, solid, impact, Florida approval {e["approval"]} ({e["rev"]}, 9th Ed. 2026, not HVHZ), or equal.',
+            f'Inswing: +{e["dp"][0]} / -{e["dp"][1]} psf. Frame at most {fmt_in(e["frame"])} wide, shims at most '
+            f'{fmt_in(e["shim"])}, screwed straight into the poured jambs.',
+            'Lock and deadbolt from the approval\'s list only (Kwikset for full pressure).']),
+        ('PAINT: D1 AND D2-OE', [
+            f'Both faces, all edges and the frames. {p["finish"].upper()}, washable, matched to the dry color card of James '
+            f'Alexander {p["color"].upper()}. NOT LIMEWASH.',
+            f'Clean, scuff, 1 coat bonding primer ({p["primer"]} or equal), 2 coats {p["name"]} or equal.',
+            'Owner\'s OK on a painted sample first. Door maker to OK the dark color. No paint on glass, gaskets, hinges, locks.'])]
+
+
 def write_schedule(m: Model, doc, sheet_of):
     sh = new_sheet(doc, fields('A-601', sheet_of, 'WINDOW + DOOR SCHEDULE',
                                'Impact units; water heater panel',
@@ -849,6 +866,13 @@ def write_schedule(m: Model, doc, sheet_of):
              'UNIT ELEVATIONS, seen from outside', 10, 'tbb')
     pen.text((r.x0, out['rect'].y1 + 28 * U), scale_label(48) + '. Frame RO; dashed: hinge side of '
              'the operating sash / leaf', 8)
+    rest = notes_block(pen, fitz.Rect(r.x0, out['rect'].y1 + 44 * U, r.x0 + 0.6 * dr.width, dr.y1 - 6 * U),
+                       outside_door_spec(), cols=2)
+    assert not rest, rest
+    for pat, url in ((re.escape(d.ENTRY_DOOR['approval']), d.ENTRY_DOOR['url']),
+                     (re.escape(d.DOOR_PAINT['name']), d.DOOR_PAINT['url']),
+                     (d.DOOR_PAINT['color'].upper(), d.DOOR_PAINT['color_url'])):
+        assert link_words(page, [pat], url, underline=True), pat
     x1 = out['rect'].x1
     rr = fitz.Rect(x1 + 16 * U, ry + 126 * U, dr.x1 - 8 * U, dr.y1 - 6 * U)
     place_det(sh, wh_panel_det(m), rr, 'WATER HEATER ACCESS PANEL (P-WH)',

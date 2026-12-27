@@ -438,6 +438,14 @@ W1_WIN = dict(name='Wincore 8800 Double Slider (XX), impact', approval='FL16092.
 W1_WIN['n'] = (WALL_T - INSUL_T - EIFS_T - W1_WIN['frame_d']) / 2          # outside of the frame
 W1_WIN['h'] = 80.0 - W1_CTR['top'] - 0.5                                  # stands on the counter
 
+# Entry door D1 (owner, 2026-12-27: solid, 42", this approval).  frame: the widest the approval allows; dp: psf in,
+# out, inswing; shim: its most, each side, so the rough opening is at most frame + 2 shim.  notes/envelope.md
+ENTRY_DOOR = dict(name='Plastpro Smooth Series', approval='FL15209.3', rev='R7', frame=43.5, dp=(60, 65), shim=0.25,
+                  url='https://www.floridabuilding.org/upload/PR_Instl_Docs/FL15209_R7_II_(f)%20Inst%2015209.3.pdf')
+# Paint of the two outside doors (owner, 2026-12-27): the color of a limewash, in a hard washable enamel, NOT limewash
+DOOR_PAINT = dict(name='Sherwin-Williams Emerald Urethane Trim Enamel', finish='satin', primer='Insl-X Stix', color='Blu Notte',
+                  url='https://www.sherwin-williams.com/homeowners/products/emerald-urethane-trim-enamel',
+                  color_url='https://jamesalexanderpaint.com/collections/blue-limewash-colors/products/limewash-paint-blu-notte-blue')
 # Glass in a block-wall door (owner, 2026-12-27: the office door is 3/4 lite, fixed): w, h, and z, its foot
 # above the door's bottom.  Typical 3/4 lite on a 30" slab; the maker's size counts
 DOOR_LITE = {'D2-OE': dict(w=18.0, h=48.0, z=25.0)}
@@ -457,13 +465,13 @@ OPENINGS = [
                    '6\'-0" -> 5\'-4": 8" more wall on the west side'),
     Opening('D1', 'N', 'start', 144 - N_X0, fi(4, 0), kind='door', sill=0, head=80,
             label='D1 entry', hand='LH', swing='in', leaf=fi(3, 6),
-            cast=(2.0, 1.5), pier=(fi(1, 4), 0.0),
-            note='4\'-0" (3 x 16") block opening; jamb pours 2" west, 1.5" east '
-                 '(hinge side, hinges on the pour face) -> 44.5" RO for a 42" '
+            cast=(2.0, 2.0), pier=(fi(1, 4), 0.0),
+            note='4\'-0" (3 x 16") block opening; jamb pours 2" each side '
+                 '(hinges on the east pour\'s face) -> 44" RO for a 42" '
                  'door; the 16" block pier to W1 and the 2" west pour are one '
                  '18" poured pier (W1 RO to D1 RO); insulation and EIFS run '
                  'across the pours',
-            change='3\'-6" RO -> 4\'-0" masonry / 3\'-8 1/2" RO, cast jambs; '
+            change='3\'-6" RO -> 4\'-0" masonry / 3\'-8" RO, cast jambs; '
                    '18" poured pier W1 / D1 (same ROs)'),
     Opening('RW1', 'B', 'start', blk(4), 24, kind='round', label='24" round fixed',
             high=24,
