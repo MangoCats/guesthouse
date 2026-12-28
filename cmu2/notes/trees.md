@@ -6,6 +6,7 @@ Tree sizes, species and measured locations.
 
 - Species and Size
 - Tapes from the corner stakes, 2026-12-28 (C-102)
+- Roots lost to the construction: large cedar and red maple
 - Field measurement tape distances
 
 ## Tree Species and Size
@@ -45,6 +46,39 @@ Drawn on C-102 (`gen_trees.py`, `TREES`), kept in the parcel's frame, so the tre
 | T3 small cedar | corner stake 4 | 31'-4" | A check only: the first two cross at nearly a right angle, so a third hardly improves them |
 | Chinese tallow | corner stakes 1 and 2 | | Only one tape so far, 16' to the N wall |
 | Crepe myrtle | any two corner stakes that see it from different sides | | No tape yet |
+
+## Roots lost to the construction: large cedar and red maple
+
+*Calculated 2026-12-28 from the C-102 positions. Areas of ground, used as a stand-in for roots; nobody has looked at the roots.*
+
+"Dug" = house slab and door slabs with 2' of working room round them, and for the cedar the whole septic install zone (worst case; the system is not designed).
+"With work strip" = the same with 5' round the building dug or packed down.
+
+| Circle, ft of radius per inch of trunk | T1 cedar: radius | dug | with work strip | T2 maple: radius | dug | with work strip |
+|---|---|---|---|---|---|---|
+| 1.0 (C-102) | 25.1' | 13% | 18% | 14.6' | 5% | 13% |
+| 1.25 (Mississippi State) | 31.4' | 20% | 25% | 18.3' | 10% | 17% |
+| 1.5 (Purdue, Colorado State) | 37.7' | 23% | 27% | 22.0' | 14% | 21% |
+
+- Roots lying behind a cut are lost too: for the cedar that makes 13%, 21% and 26% dug, and 18%, 26% and 30% with the work strip. No change for the maple.
+- The building alone, with 2' of room, takes 8%, 12% and 14% of the cedar's circle.
+- About a third of the cedar's circle lies over the W line. It is counted as undisturbed; that is not checked.
+- Not counted: trenches for water, data, power and the sewer (routes not set), and parking or stored material inside the circles.
+
+**Guidelines**
+
+- Purdue FNR-463-W: no more than 25% of the roots in the 1.5 circle damaged.
+- Colorado State GardenNotes 652: up to 25% of the area for tolerant kinds, red maple among them. It does not rate redcedar for cut roots; it lists eastern redcedar as sensitive to added soil.
+- Mississippi State P2339: 70% or more of the 1.25 circle kept = high chance of survival; 50 to 60% = even. Red maple is resistant; redcedar is not listed. A tree within 20' of the
+  building is a poor candidate: both are (18'-6" and 12'-3"). Its chart for one long trench gives about 32% lost for the cedar (dig 17.7' from the middle of the trunk) and 30% for
+  the maple (11.1'), more than the areas above. The dig here is not a long straight trench, so that is an upper figure.
+- Standing in wind: the root plate is 3 to 6 trunk diameters (Colorado State); cuts within 5 made red maples less stable (Arboriculture & Urban Forestry 51(1), 2025). The dig stays 8.5 from
+  the cedar and 9.1 from the maple.
+
+**Result:** the maple is inside the limits. The cedar is inside them for the digging alone, but at the edge when the septic system takes the whole zone and the ground round the house is packed down.
+
+**To keep the cedar inside them:** hold the septic system 25' or more from its trunk (318 SF of the zone is left), keep fill off its circle (a raised drainfield counts as lost ground), and
+keep the work strip on its side to 2'. That gives 8%, 17% and 21% (24% with the roots behind the cuts).
 
 ## Field measurements
 
