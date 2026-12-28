@@ -722,15 +722,23 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
     import datetime
     import design
     import gen_cmu2
+    import gen_build
+    import gen_furnish as gf
+    import gen_sheets as gs
     v = gen_cmu2.Svg(m, min_px=plan_px())
+    if not extra_notes:                               # A-101, not X-4
+        fixtures, label_at = (lambda v: gen_build.draw_fixtures(v, m)), gen_build.LABEL_AT
+        dims_avoid = [p for fx, p in zip([f for f in design.FIXTURES if f['kind'] != 'shower'], gf.footprints(m))
+                      if fx['kind'] in gs.BASE_FIX and fx['kind'] not in ('toilet', 'lav')]
     gen_cmu2.draw_plan_body(v, m, 1, clean=True, dim_opacity=dim_opacity,
                            circles=circles, fixtures=fixtures,
                            label_at=label_at, op_label_at=op_label_at,
                            dims_avoid=dims_avoid, joints=False, run_flags=False, lintels=False,
-                           lintel_tags=False, op_labels=bool(extra_notes))
+                           lintel_tags=False, op_labels=bool(extra_notes), item_text=bool(extra_notes),
+                           run_shift=None if extra_notes else {'E': 14, 'NE': 12})
     if not extra_notes:                               # A-101, not X-4
         gen_cmu2.draw_door_slabs(v, m, label=False)
-        _opening_marks(v, m)
+        _opening_marks(v, m, gen_build.mark_plan)
     legend = ['Grey: block. Tan: poured concrete (CIP: a corner\'s two legs). Pink: 1-1/2" foam. Dark grey: EIFS coats.']
     sh = new_sheet(doc, dict(
         sheet_title=title, sheet_sub=sub,
@@ -751,6 +759,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
             ('NOTES', list(extra_notes)) if extra_notes else ('WHERE TO LOOK', [
                 'Dark red: windows and outside doors, sizes and types on A-601 (HW, RW: high windows). Brown D3 to D9: inside doors, A-104.',
                 'Block layout, lintels: A-102. Corner points: S-101. Coves, soffits: A-105. Finishes, paint: A-602.',
+                f'EGRESS: escape window. SG: safety glass. D9: {design.BARN["opening"][0]:g}" clear, 29" needed (R320).',
                 'Light grey outside the doors: entry and notch slabs, S-101.',
                 'Inside plywood and other work by the owner: G-002.'])])
     assert not sh['overflow'], (sheet_no, sh['overflow'])
@@ -767,6 +776,8 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
                        color=BLACK, fill=BLACK, width=0.6)
     pen.text((x + 18 * U, y - 26 * U), 'PLAN N', 9, 'tbb')
     scale_bar(pen, x, y, gen_cmu2.S * k, 10)
+    if not extra_notes:
+        gen_build.fixture_key(pen, d.x1 - g, d.y0 + g, m)
     if sh['overflow']:              # strip full: the rest along the bottom
         rest = notes_block(pen, fitz.Rect(d.x0 + 200 * U, d.y1 - 40 * U, d.x1 - g,
                                           d.y1 - g), sh['overflow'], cols=2)
@@ -775,13 +786,13 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
 
 
 # (n inward from the block face, shift along the wall) of a mark on A-101; default: inside the wall line
-MARK_AT = {'W1': (14, 0), 'HW1': (-13, 13), 'HW2': (-13, 0), 'HW3': (-13, -9), 'RW1': (15, 0), 'W3-MB': (15, 13), 'D1': (12, 0), 'D2-OE': (14, 0)}
+MARK_AT = {'W1': (14, 0), 'W3-K': (-13, 0), 'HW1': (-13, 13), 'HW2': (-13, 0), 'HW3': (-13, -9), 'RW1': (15, 0), 'W3-MB': (15, 13), 'D1': (12, 0), 'D2-OE': (14, 0)}
 
 
 MARK_OFF = {}          # inside doors: off the wall's face (default: in the wall's middle)
 
 
-def _opening_marks(v, m):
+def _opening_marks(v, m, more=None):
     """A-101: the A-601 mark at each window and outside door, along its wall."""
     import gen_cmu2
     head, tail = v.out[:v.deco_from], v.out[v.deco_from:]
@@ -802,6 +813,8 @@ def _opening_marks(v, m):
         (xa, ya), (xb, yb) = q['at'](a, 0.0), q['at'](b, 0.0)
         v.text(q['at']((a + b) / 2, MARK_OFF.get(q['mark'], -design.T6 / 2)), q['mark'], size=11, fill=gs.C_WALLNAME, weight='bold', dy=4,
                halo=True, rot=gen_cmu2.upright(math.degrees(math.atan2(yb - ya, xb - xa))))
+    if more:
+        more(v, m)
     v.deco_from = len(v.out)
     v.out += tail
 
@@ -1682,6 +1695,7 @@ def write_set(m, path):
     (gen_sheets.SHEETS): cover, site plan, structural (S), architectural (A: plans,
     elevations, section, baths, shower, schedule), plumbing (P), mechanical (M) and
     electrical (E).  The reference sheets X are a PDF of their own (write_reference)."""
+    import gen_build
     import gen_coves
     import gen_elev
     import gen_general
@@ -1707,8 +1721,9 @@ def write_set(m, path):
             ('A-101', write_rooms_sheet), ('A-102', write_course2_sheet), ('A-103', write_roof_sheet),
             ('A-104', gs.write_doors), ('A-105', gen_coves.write_coves), ('A-201', gen_elev.write_ansic),
             ('A-301', gen_section.write_wall_section), ('A-302', gen_elev.write_ext_details), ('A-401', gs.write_grab_bars),
-            ('A-402', gen_laundry.write_laundry), ('A-403', gen_coves.write_stud_bays),
+            ('A-402', gen_laundry.write_laundry), ('A-403', gen_coves.write_stud_bays), ('A-404', gen_build.write_kitchen),
             ('A-501', gs.write_shower), ('A-601', gs.write_schedule), ('A-602', gen_general.write_finishes),
+            ('A-603', gen_build.write_fixtures),
             ('P-101', gs.write_plumbing), ('P-102', gs.write_dwv), ('P-103', gs.write_shower_piping),
             ('P-104', gen_under.write_under_slab),
             ('M-101', gs.write_erv), ('M-102', gs.write_minisplit), ('M-103', gen_hpwh.write_hpwh),

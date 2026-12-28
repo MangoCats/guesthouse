@@ -1419,8 +1419,8 @@ def test_ansi_c_set(tmp_path):
     N = len(nos)
     assert nos[:12] == ('G-001', 'G-002', 'G-003', 'C-101', 'S-001', 'S-101', 'S-102', 'S-201', 'S-301', 'S-302',
                         'S-501', 'S-502')
-    assert nos[12:25] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-105', 'A-201', 'A-202', 'A-301', 'A-302',
-                          'A-401', 'A-402', 'A-403', 'A-501')
+    assert nos[12:26] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-105', 'A-201', 'A-202', 'A-301', 'A-302',
+                          'A-401', 'A-402', 'A-403', 'A-404', 'A-501')
     assert len(doc) == N + len(gs.SUPPLEMENTS)       # + the reference sheets
     assert tb.min_font_pt(doc) >= 8 - 1e-3
     P = {}
@@ -1831,7 +1831,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     doc = _drawn(str(tmp_path))
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
-        if nos[i] in ('S-101', 'A-104', 'A-105', 'A-403', 'A-301', 'A-302', 'A-501', 'A-401', 'A-402', 'A-601', 'P-102', 'P-103', 'M-101', 'M-102',
+        if nos[i] in ('S-101', 'A-104', 'A-105', 'A-403', 'A-404', 'A-301', 'A-302', 'A-501', 'A-401', 'A-402', 'A-601', 'P-102', 'P-103', 'M-101', 'M-102',
                       'M-103', 'E-102', 'E-103', 'X-3', 'X-5', 'X-6', 'X-7', 'X-8'):
             continue
         for b in pg.get_text('blocks'):
@@ -1935,7 +1935,7 @@ def test_dec19b_doors_alarms_lights_plumbing(tmp_path):
             assert c - zf(s) == pytest.approx(gs.STRIP_BELOW.get(name, gs.STRIP_DROP))
     assert all(spec[0] == 'part' for spec, t in gs.WALL_LIGHTS if t != 'La')      # La: over the sink (CMU2-15)
     nos = [n for n, _t in gs.SHEETS]
-    assert nos.index('P-101') == nos.index('A-602') + 1
+    assert nos.index('P-101') == nos.index('A-603') + 1
     L = gs.plumb_lines(m)
     assert L['H'][-1] == L['pts']['lav_mb']             # the loop ends at the MB lav
 
@@ -2909,7 +2909,7 @@ def test_mb_sink_links_in_set():
     got = {}
     for i, pg in enumerate(doc):
         assert 'A700' not in pg.get_text()
-        for ln in pg.get_links():
+        for ln in pg.get_links() if i != [k for k, _ in gs.SHEETS].index('A-603') else ():     # there: over its name
             if ln.get('uri') == url:
                 got.setdefault(i, []).append(ln['from'])
     assert len(got) >= 9                                  # P, M, E plans, A-501, X-1, X-4
@@ -3119,7 +3119,7 @@ def test_kitchen_w_wall():
             n.setdefault(q.get('uri'), set()).add(pg.number)
     # wherever the dishwasher's neighbour is drawn, the half bath sink is too
     # (the plan of M-103 and X-6 is cropped N of the half bath)
-    m103 = {[k for k, _ in gs.SHEETS].index('M-103'), len(gs.SHEETS) + 5}
+    m103 = {*map([k for k, _ in gs.SHEETS].index, ('M-103', 'A-404')), len(gs.SHEETS) + 5}
     a403 = {[k for k, _ in gs.SHEETS].index('A-403')}                       # the stud bays: the sink alone
     for K in (F, design.RANGE, design.KSINK, design.SST, design.SST60, design.SHELF):
         assert len(n[K['url']]) >= 5 and n[K['url']] - m103 == n[design.HB_SINK['url']] - a403
@@ -5358,3 +5358,40 @@ def test_one_name_for_one_thing():
     assert 'OFFICE DOOR D2-OE' in t['A-601'] and 'FL15210.4' in t['A-601'] and t['A-601'].count('insect screen') == 5
     for no in t:
         assert 'Generated from' not in t[no] and '.py' not in t[no] and t[no].count('Claude Opus') == 1, no
+
+
+def test_fixture_numbers_one_list():
+    """Sheet review 2, D14: one numbering on A-101, A-404 and A-603; who buys what agrees with G-002."""
+    import gen_build as gb
+    import gen_general as gg
+    import gen_sheets as gs
+    m = Model(design)
+    rows = gb.fixture_rows(m)
+    assert [r['no'] for r in rows] == list(range(1, len(rows) + 1))
+    assert {no for no, _p, _q in gb.fixture_marks(m)} | {24} == {r['no'] for r in rows}
+    a101, a603, a404 = _set_text('A-101'), _set_text('A-603'), _set_text('A-404')
+    for r in rows:
+        assert r['item'] in a101 and r['item'] in a603, r['item']
+    assert {r['by'] for r in rows} == {'Owner', 'Contractor'}
+    owner = ' '.join(q[0] for q in gg.OWNER_SUPPLIES).lower()
+    for r in rows:
+        key = {'Counter': 'counter, 30', 'Work table, 24"': 'work tables', 'Work table, 60"': 'work tables', 'Dryer, pedestal': 'dryer',
+               'Washer, pedestal': 'washer', 'ERV (fresh air unit)': 'erv'}.get(r['item'], r['item'].split(',')[0].lower())
+        assert (key in owner) == (r['by'] == 'Owner'), r['item']
+    nos = [n for n, _t in gs.SHEETS]
+    for r in rows:
+        for q in r['sheets'].split(', '):
+            assert q in nos, (r['item'], q)
+    assert 'EGRESS' in a101 and a101.count('SG') >= 4 and "3'-0\" CLEAR" in a101
+    for w in ('W WALL', 'N WALL', 'S WALL (P-KIT-S)', 'BT1', "light La 7'-4\"", "K-A 4'-4\"", "25 7'-0\""):
+        assert w in a404, w
+
+
+def test_kitchen_w_wall_fits():
+    """A-404's table: each piece starts where the one before ends, or after it, and all of it fits the wall."""
+    import gen_build as gb
+    w = lambda s: float(s.split('-')[0].strip('"')) + (eval(s.split('-')[1].strip('"')) if '-' in s else 0)
+    q = [(w(r[2]), w(r[3])) for r in gb.w_wall_rows()]
+    assert all(1.0 <= b[0] - a[1] <= 2.0 for a, b in zip(q, q[1:])), q
+    assert q[-1][1] < design.N_IN - design.INT_SKIM - design.KIT_Y - design.T6 / 2
+    assert gb.HOOD_Z - design.RANGE['h'] >= 24 and gb.CTR_TOP - 1.5 - design.ICE['h'] >= 1.0

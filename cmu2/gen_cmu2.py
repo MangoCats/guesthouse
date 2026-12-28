@@ -673,7 +673,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
                    circles=None, fixtures=None, label_at=None,
                    op_label_at=None, dims_avoid=(), joints: bool = True,
                    run_flags: bool = True, lintels: bool = True,
-                   label_slide: float = 1.0):
+                   label_slide: float = 1.0, run_shift=None):
     """The plan drawing itself (plan region of v, below v.top): walls,
     blocks, openings, labels, north arrow, scale bar.  Returns the stake
     points.  clean: no footing outline, module rulers, stake points, window
@@ -700,7 +700,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     joints=False: the block walls plain grey, no units (A-102 shows them).
     run_flags=False: wall names carry the length only, no block counts.
     lintels=False: no dashed lintels or tie-beam heads.  label_slide: more
-    of RUN_LABEL_ALONG, for a smaller scale."""
+    of RUN_LABEL_ALONG, for a smaller scale.  run_shift: {run: more inches out} for its name."""
     t = m.t
     v.marks = not clean               # magenta / Δ change marking
     v.one_fill = one_fill             # also the jamb pours (draw_opening)
@@ -889,7 +889,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
     for ln in m.lines if run_labels else ():
         g = m.geo[ln.id]
         L = g['L']
-        sh = getattr(design, 'RUN_LABEL_SHIFT', {}).get(ln.id, 0.0)
+        sh = getattr(design, 'RUN_LABEL_SHIFT', {}).get(ln.id, 0.0) + (run_shift or {}).get(ln.id, 0.0)
         mid = m.pt(ln.id, L / 2, -20 - sh)
         rot = upright(g['h'])
         flag = run_flag(m, ln, course)
