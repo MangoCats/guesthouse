@@ -2012,15 +2012,13 @@ def test_dec20_site_routing_strips():
     import gen_sheets as gs
     m = Model(design)
     fx = gen_site.placement_facts(m)
-    e, w = fx['s2_to_south']                             # turned: the W end of S2 is farther from the S line
-    assert e == pytest.approx(design.SITE_S_FT) and fx['to_west'] == pytest.approx(design.SITE_W_FT)
-    s2 = (m.geo['S2']['L']) / 12
-    assert math.degrees(math.asin((w - e) / s2)) == pytest.approx(design.SITE_TURN, abs=1e-6)
+    assert all(v == pytest.approx(design.SITE_S_FT) for v in fx['s2_to_south'])      # parallel: ST3 and ST4 tape the same
+    assert fx['to_west'] == pytest.approx(design.SITE_W_FT) and design.SITE_S_FT == pytest.approx(12 + 10 / 12)
     import gen_stakes
     st, sept = gen_stakes.stakes(m, -(design.INSUL_T + design.EIFS_T)), gen_site.septic_stakes(fx['P'])
     assert len(gen_site.CORNER_TAPES) == 5
     for (a, b), t in gen_site.CORNER_TAPES.items():
-        assert math.dist([c / 12 for c in st[a]], sept[b]) == pytest.approx(t, abs=0.5 / 12), (a, b)
+        assert math.dist([c / 12 for c in st[a]], sept[b]) == pytest.approx(t, abs=2 / 12), (a, b)
     assert 15 < fx['to_residence'] < 25
     r = gs.ls_routes(m)
     lv = gf.part_by_id('P-LV-BR')
@@ -2417,7 +2415,7 @@ def test_dec20_18_septic_sw_corner():
     side, end = gs_._side(D['D3'], D['D5']), gs_._side(c, D['D6'])
     assert max(map(side, f['exp'])) / 7.75 < 0.01 and min(map(end, f['zone'])) > -1e-6
     assert min(gs_._seg_dist(c, a, b) for a, b in zip(f['zone'], f['zone'][1:] + f['zone'][:1])) == pytest.approx(r, abs=0.005)
-    assert 410 < f['area'] < 418 and 189 < f['exp_area'] < 197        # the building as taped on 2026-12-28
+    assert 410 < f['area'] < 418 and 196 < f['exp_area'] < 205        # the building as taped on 2026-12-28
     assert all(q in f['zone'] and q in f['exp'] for q in arc)                          # no gap between the two
     assert f['area'] > gs_._poly_area([D[k] for k in ('D1', 'D2', 'D4', 'D5', 'D3')]) > 350
     # the expansion area ends where it is 3' wide, clear of the notch slab and 5' or more off the downspout
@@ -5081,7 +5079,7 @@ def test_true_north_is_the_surveys():
     for (x, y), i in zip(gen_site.SURVEY_NORTH, (xs.argmax(), xs.argmin())):
         assert math.dist((x, y), (clip.x0 + xs[i] / z, clip.y0 + ys[i] / z)) < 1.0
     t = gen_site.true_north(Model(design))
-    assert 9.5 < t < 10.5
+    assert 11 < t < 12
     assert f'about {round(t)} degrees clockwise' in _set_text('G-001') and '64.7%' in _set_text('G-001')
     for no, _t in gs.SHEETS[1:]:
         assert '64.7%' not in _set_text(no) and 'true north' not in _set_text(no).lower(), no
@@ -5110,7 +5108,7 @@ def test_placement_by_the_stakes_and_not_final():
     """Owner, 2026-12-28: placed by the tapes from the corner stakes (13'-0" the day before); no protected tree removed; the drains may change until the
     drainfield's base level is set (C-101, P-102, P-104); every appliance and fixture is an example."""
     c101 = _set_text('C-101')
-    assert "12.1' / 12.5'" in c101 and "23.9'" in c101 and 'two corner stakes to ST1, ST2, ST4 and ST5' in c101 and 'No protected tree is removed' in c101
+    assert "12.8' / 12.8'" in c101 and "23.8'" in c101 and 'from the corner stakes to the S fence, ST1, ST2, ST4 and ST5' in c101 and 'No protected tree is removed' in c101
     assert 'until the drainfield\'s base level is set' in c101 and 'until the drainfield\'s base level is set' in _set_text('P-102')
     g001, g002 = _set_text('G-001'), _set_text('G-002')
     assert 'examples of choices that work' in g001 and "NEEDS THE OWNER'S APPROVAL" in g001 and 'Equivalents are welcome' in g002

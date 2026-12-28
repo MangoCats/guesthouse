@@ -358,7 +358,7 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   outside the install zone); its dripline is not measured yet (notes/trees.md,
   notes/site-septic.md).
 - Septic area, by the owner's stakes D1 to D6 (2026-12-28): install zone 414 SF, expansion area
-  193 SF E of D3-D5 and the arc D5-D6 round a palm, to where it narrows to 3'. Building placed by tapes from its corner stakes (2026-12-28): 12'-1" to 12'-6" from the S line, 23.9' from the W line. Open: tape S2 to the fence, an extra trench along S2 (does not fit now),
+  201 SF E of D3-D5 and the arc D5-D6 round a palm, to where it narrows to 3'. Building placed by tapes from its corner stakes (2026-12-28): 12'-10" from the S line, 23.8' from the W line. Open: tape ST9 to the W fence, an extra trench along S2 (2" too narrow now),
   and where the roof water goes then (notes/site-septic.md).
 - Bore hole, SW corner: water 42-43" below grade on 12-21 / 22, about 36" on 12-27 after
   1.27" of rain on 12-24, about 35" on 12-28 after 0.2" more. Not the wet-season high, but already too high for a

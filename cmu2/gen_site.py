@@ -1,13 +1,12 @@
 """C-101 site plan: the CMU2 ADU placed on the boundary survey
 (site/site_survey.pdf, 1" = 30').
 
-Placement: where the owner's corner stakes stand, by five tapes from them to
-the septic stakes (CORNER_TAPES, Dec 28 2026).  The tapes were fitted once,
-with the building's shape as designed, and gave three numbers in design.py:
-  * SITE_S_FT, the S2 wall's EIFS face to the 216.73' (south) property line
-    at its nearest, the E end;
-  * SITE_TURN, the angle between the two;
-  * SITE_W_FT, the nearest EIFS point to the 275.08' (west) property line.
+Placement: where the owner's corner stakes stand (Dec 28 2026):
+  * the S2 wall's EIFS face runs parallel to the 216.73' (south) property
+    line, SITE_S_FT from it: corner stakes 3 and 4 both tape 12'-10" to the fence;
+  * the building is slid along that line until its nearest EIFS point is
+    SITE_W_FT from the 275.08' (west) property line: the best fit of five
+    tapes to the septic stakes (CORNER_TAPES).
 
 Survey calibration (page points of the survey PDF, y down) is shared with
 site/gen_site_plan.py.  On the survey, true north is toward the page's upper left (its
@@ -38,10 +37,10 @@ SURVEY_NORTH = ((336.25, 685.25), (183.5, 604.0))   # tail and tip of the survey
 SURVEY_PT_FT = 2.4              # survey page points per foot (1" = 30')
 K = SURVEY_PT_FT / 12           # survey points per plan inch
 
-SITE_S_FT, SITE_TURN, SITE_W_FT = d.SITE_S_FT, d.SITE_TURN, d.SITE_W_FT
+SITE_S_FT, SITE_W_FT = d.SITE_S_FT, d.SITE_W_FT
 
-# the owner's tapes from the corner stakes (EIFS faces, gen_stakes) to the septic stakes, ft.  All five fit the
-# building's shape within 1/4".  The first and the last were sent as D1 and D2: the best fit then misses by 9' or more
+# the owner's tapes from the corner stakes (EIFS faces, gen_stakes) to the septic stakes, ft.  They fit the
+# placement within 2".  The first and the last were sent as D1 and D2, swapped in the field notes (owner)
 CORNER_TAPES = {('ST9', 'D2'): 19 + 1 / 12, ('ST9', 'D5'): 14 + 9 / 12, ('ST5', 'D5'): 19 + 5 / 12,
                 ('ST5', 'D4'): 22 + 10 / 12, ('ST5', 'D1'): 43.0}
 
@@ -86,7 +85,7 @@ class Placement:
         want = (ly, -lx)                        # page-left normal of the line
         want = (-want[0], -want[1]) if want[0] > 0 else want
         a_have = math.atan2(-n_in[1], n_in[0])  # after the y flip
-        self.th = math.atan2(want[1], want[0]) - a_have + math.radians(SITE_TURN)
+        self.th = math.atan2(want[1], want[0]) - a_have
         self.c, self.s = math.cos(self.th), math.sin(self.th)
         self.T = (0.0, 0.0)
         self.T = self._solve(self.ring())
@@ -111,10 +110,10 @@ class Placement:
         return gen_cmu2.offset_outline(self.m, -self.env if n is None else n)
 
     def _solve(self, ring):
-        """T so S2's EIFS face, at its nearest end, sits SITE_S_FT inside the 216.73' line and
+        """T so the S2 EIFS line sits SITE_S_FT inside the 216.73' line and
         the nearest EIFS point is SITE_W_FT inside the 275.08' line."""
         g = self.m.geo['S2']
-        s2 = [self.raw(self.m.pt('S2', s, -self.env), (0, 0)) for s in (0.0, g['L'])]
+        p_s2 = self.raw(self.m.pt('S2', g['L'] / 2, -self.env), (0, 0))
         pts = [self.raw(p, (0, 0)) for p in ring]
 
         def inside(p, a, b, ref):
@@ -123,12 +122,12 @@ class Placement:
         ctr = ((TL_251[0] + LINE_BOT[0]) / 2, (TL_251[1] + LINE_BOT[1]) / 2)
         # unknown T = (tx, ty): inside distances are affine in T
         def f(T):
-            e1 = min(inside((p[0] + T[0], p[1] + T[1]), LINE_TOP, LINE_BOT, ctr)
-                     for p in s2) - SITE_S_FT * SURVEY_PT_FT
+            q = (p_s2[0] + T[0], p_s2[1] + T[1])
+            e1 = inside(q, LINE_TOP, LINE_BOT, ctr) - SITE_S_FT * SURVEY_PT_FT
             e2 = min(inside((p[0] + T[0], p[1] + T[1]), BOT_LEFT, LINE_BOT, ctr)
                      for p in pts) - SITE_W_FT * SURVEY_PT_FT
             return e1, e2
-        T = [ctr[0] - s2[0][0], ctr[1] - s2[0][1]]
+        T = [ctr[0] - p_s2[0], ctr[1] - p_s2[1]]
         for _ in range(30):                      # Newton, numeric Jacobian
             e = f(T)
             if abs(e[0]) + abs(e[1]) < 1e-9:
@@ -248,7 +247,7 @@ def _ft(v):
 #     through D6, on to that setback.
 #   EXPANSION AREA: E of that edge, only for the +50% open ground, not for the first
 #     installation: 5' from the S line and the building, E to where it narrows to
-#     3' (owner, 2026-12-27).  The strip along S2 is narrower since the corner stakes are taped.  The notch slab does not limit it (patios: 62-6.005(2)(a)).
+#     3' (owner, 2026-12-27).  The strip along S2 is 2" narrower than that.  The notch slab does not limit it (patios: 62-6.005(2)(a)).
 # The fences the stakes were taped from stand more or less on the property
 # lines (owner, by the latest survey).  The septic tank and drainfield are designed
 # and permitted by others after the soil evaluation; notes/site-septic.md.
@@ -532,10 +531,10 @@ def write_site_plan(m, doc, sheet_of):
         ('BASE', ['Boundary survey of the parcel, '
                   'drawn at 1"=30\', shown at 1"=40\'. A current boundary survey showing the ADU follows for the permit.']),
         ('PLACEMENT', [f'S2 (bedroom to master bath) EIFS '
-                       f'face to the 216.73\' south line: {" to ".join(_ft(v) for v in fx["s2_to_south"])}, E to W, turned {SITE_TURN:g} degrees. '
+                       f'face parallel to the 216.73\' south line, {_fi(SITE_S_FT)} from it. '
                        f'Nearest EIFS to the 275.08\' west line: '
                        f'{_ft(SITE_W_FT)}. RA-26-01 was approved with 11.5\' / 25.5\'.',
-                       'NOT FINAL: placed by the owner\'s tapes from two corner stakes to ST1, ST2, ST4 and ST5. The survey may '
+                       'NOT FINAL: placed by the owner\'s tapes from the corner stakes to the S fence, ST1, ST2, ST4 and ST5. The survey may '
                        'change it.',
                        'Dimensions are to the EIFS face, 2" outside the block.',
                        'STAKING: a Florida-licensed surveyor stakes the exterior '
@@ -615,10 +614,9 @@ def write_site_plan(m, doc, sheet_of):
     sf = zone_facts(m, P)
     _zone_draw(pen, v2, P, sf)
     # setback dimensions
-    s2a, s2b = (P(m.pt('S2', s, -P.env)) for s in (0.0, m.geo['S2']['L']))
-    for p, at in ((s2a, 0.5), (s2b, 0.74)):                    # the second: past the W marker
+    for p in (P(m.pt('S2', 0.0, -P.env)), P(m.pt('S2', 0.45 * m.geo['S2']['L'], -P.env))):
         q = _foot(p, LINE_TOP, LINE_BOT)
-        _dim(pen, v2(p), v2(q), _ft(math.dist(p, q) / SURVEY_PT_FT), off=4, at=at)
+        _dim(pen, v2(p), v2(q), _fi(SITE_S_FT), off=4, at=0.6)
     nw = fx['near_w']
     _dim(pen, v2(nw), v2(_foot(nw, BOT_LEFT, LINE_BOT)), _ft(fx['to_west']), off=-4,
          bg=True)
