@@ -294,7 +294,9 @@ def draw_view(sh: Sheet, v: View, title: bool = True):
             if name_.startswith('NOTCH'):        # under the beam, clear of L7's label
                 x, y = v.P(lerp(a, b, 0.7), z)
                 dy = 11 * v.k
-            if name_.startswith('NOTCH') and abs(v.d[0]) > 1e-6:
+            if name_.startswith('NOTCH') and abs(v.d[0]) <= 1e-6:
+                name_ = 'NOTCH BEAM'
+            elif name_.startswith('NOTCH'):
                 name_ = ''                   # oblique view: no room, the tan says it
             sh.text(x, y + dy, name_, size=6, anchor='middle', fill='#5a4310')
         else:
@@ -526,8 +528,11 @@ def draw_facet(sh: Sheet, v: View, f):
         # label right of the circle, dropped below it (clear of the tie beam)
         # unless the penetration is low on the wall
         under = o.id == 'BATH-FAN'                  # under its circle: clear of W3-MB beside it
-        sh.text(c[0] if under else c[0] + rx + 1.5, c[1] + (2 if zc < 30 else ry + 6), design.PEN_NAMES.get(o.id, o.id), size=5.5,
-                anchor='middle' if under else 'start', fill='#000')
+        words = design.PEN_NAMES.get(o.id, o.id)
+        two = (o.id, v.name) in (('ERV-IN', 'NORTH'), ('ERV-OUT', 'SOUTHWEST'))    # two lines: W2-BR, the downspout right beside it
+        for i, w_ in enumerate(words.split(' ', 1) if two else [words]):
+            sh.text(c[0] if under else c[0] + rx + 1.5, c[1] + (2 if zc < 30 else ry + 6) + 8.5 * i, w_, size=5.5,
+                    anchor='middle' if under else 'start', fill='#000')
     # openings
     for o in m.openings:
         if o.run != lid or o.kind == 'penetration':
@@ -1362,12 +1367,90 @@ def elev_legend():
                         '- dashed blue: precast lintel',
                         '- heavy dark blue: high window (head at the tie beam); '
                         'circle RW1: round window',
-                        '- small circles: wall penetrations (ERV, dryer, range, plumbing)',
+                        '- small circles: wall penetrations (ERV, later bath fan, dryer, range, plumbing)',
+                        '- blue marks: table below. Heavy brown line: the ground',
                         '- windows as A-601, seen from outside: dashed V = operating '
                         'sash, apex on the hinge side (awning: hinged at the head); '
                         'arrows = sliding sash; no marks = fixed',
                         '- dashed brown: top of heavy mesh (A-301); '
                         'green: dimensions (from FF)'])]
+
+
+# ==========================================================================
+# ground line and what hangs on the outside walls (A-201, A-202)
+# ==========================================================================
+EIFS_STOP = 6.0                      # the EIFS stops this far above the ground (A-301)
+C_GROUND, C_EQ = '#5b4a2f', '#0b3d91'
+DISC_Z = (40.0, 56.0)                # emergency disconnect, AFF: its handle 5'-0" above the ground
+
+
+def equipment(m: Model):
+    """What hangs on or stands at the outside walls: dicts of key (the letter or A-101's number), run, s, z (AFF), w, h,
+    what, sheet.  The heights printed are above the ground."""
+    import gen_sheets as gs
+    import gen_struct as st
+    d, g = design, design.FF_GRADE
+    odu = d.MINISPLIT['odu']
+    out = [dict(key=23, run='E', s=(a + b) / 2, z=d.MINISPLIT['pad'] + odu[2] / 2 - g, w=odu[0], h=odu[2], out=gs.ODU_STANDOFF, dep=gs.ODU_D,
+                what=f'Outdoor units, on {gs.fin(d.MINISPLIT["pad"])} pads', sheet='M-102') for _k, _r, a, b in gs.odus(m)]
+    out += [dict(key=21, run='W', s=gs.hb1_s(), z=gs.HB_Z, w=3, h=5, what='Hose bibbs BIB-1 (W), BIB-2 (S2)', sheet='P-101'),
+            dict(key=21, run='S2', s=gs.hb2_s(m), z=gs.HB_Z, w=3, h=5, what='Hose bibbs BIB-1 (W), BIB-2 (S2)', sheet='P-101'),
+            dict(key=20, run='NE', s=m.geo['NE']['L'] - gs.XSHOWER_S, z=gs.rinse_z(m), w=3, h=5, what='Hose bibb/rinse station', sheet='P-103'),
+            dict(key='A', run='E', s=gs.EMERG_S, z=sum(DISC_Z) / 2, w=gs.EMERG_W, h=DISC_Z[1] - DISC_Z[0],
+                 what='Emergency disconnect', sheet='E-101'),
+            dict(key='B', run='E', s=gs.REC_SVC_S, z=gs.REC_SVC_Z, w=3, h=5, what='Outlets 26, covered; one more at the entry', sheet='E-101'),
+            dict(key='B', run='OE', s=gs.DOOR_LIGHTS[1][1], z=18.0, w=3, h=5, what='Outlets 26, covered; one more at the entry', sheet='E-101'),
+            dict(key='D', run='E', s=gs.LS_RISER_S, z=(4 + gs.LS_SLEEVE_Z) / 2, w=5, h=gs.LS_SLEEVE_Z - 4, what='Line set cover', sheet='M-102')]
+    out += [dict(key='C', run=r, s=s, z=gs.DOOR_LIGHT_Z, w=5, h=8, what='Door lights Xd (entry), Xg (office)', sheet='E-102')
+            for r, s, _t in gs.DOOR_LIGHTS]
+    out += [dict(key='E', run=h['run'], s=h['s'], z=h['z'], w=2, h=2, what='Water heater drains, pan and spare', sheet='P-102')
+            for h in st.wall_holes(m) if h['what'].startswith('heater')]
+    return out
+
+
+# where a mark stands off its item, in. on the view (right, up); default: on the item
+MARK_OFF = {('EAST', 21): (9, 0), ('SOUTH', 21): (-9, 0), ('WEST', 21): (-10, 0), ('SOUTHWEST', 20): (0, 13), ('SOUTHWEST', 21): (-9, 0), ('EAST', 'A'): (0, 19),
+            ('EAST', 'B'): (10, 8), ('EAST', 'C'): (0, 0), ('NORTH', 'C'): (0, 14), ('EAST', 'E'): (0, 0), ('WEST', 'E'): (4, 10),
+            ('EAST', 'D'): (0, 34), ('OE', 'B'): (0, 12), ('OE', 'C'): (0, 14)}
+
+
+def draw_equipment(sh: Sheet, v, runs):
+    """The items on these runs (each faces the viewer), and one mark for each key."""
+    done = set()
+    for q in sorted(equipment(v.m), key=lambda q: q['key'] != 'D'):
+        if q['run'] not in runs:
+            continue
+        m, n = v.m, ENV + q.get('out', 0)
+        a, b = (m.pt(q['run'], q['s'] + e * q['w'] / 2, -n - q.get('dep', 0)) for e in (-1, 1))
+        z0, z1 = q['z'] - q['h'] / 2, q['z'] + q['h'] / 2
+        dark = q['key'] == 'A'
+        sh.poly([v.P(a, z0), v.P(b, z0), v.P(b, z1), v.P(a, z1)], fill='#d8d8d8' if dark else '#fff', stroke='#222', sw=0.7)
+        if q['key'] == 23:                               # its pad
+            sh.poly([v.P(a, z0 - design.MINISPLIT['pad']), v.P(b, z0 - design.MINISPLIT['pad']), v.P(b, z0), v.P(a, z0)], fill='#ccc', stroke='#222', sw=0.5)
+        if q['key'] in done and q['key'] != 23:
+            continue
+        done.add(q['key'])
+        x, y = v.P(lerp(a, b, 0.5), q['z'])
+        dx, dy = MARK_OFF.get((v.name if 'OE' not in runs else 'OE', q['key']), (0, 0))
+        x1, y1 = x + dx * v.k, y - dy * v.k
+        if dx or dy:
+            sh.line([(x, y), (x1, y1)], stroke=C_EQ, sw=0.4)
+        sh.add(f'<circle cx="{x1:.2f}" cy="{y1:.2f}" r="{4.9 * v.k:.2f}" fill="#fff" stroke="{C_EQ}" stroke-width="0.6"/>')
+        sh.text(x1, y1 + 2.2, str(q['key']), size=6, anchor='middle', fill=C_EQ, weight='bold')
+
+
+def draw_ground(sh: Sheet, v, h0, h1, slab=None, label=True):
+    """The strip of bare slab edge under the EIFS from h0 to h1 (view coordinates), a poured slab at a door
+    (its two ends in plan, the surface AFF) and the ground line."""
+    g, X = design.FF_GRADE, lambda h: v.ox + (h - v.x0) * v.k
+    Y = lambda z: v.oy - z * v.k
+    sh.poly([(X(h0), Y(-g)), (X(h1), Y(-g)), (X(h1), Y(0)), (X(h0), Y(0))], fill='#dcd8cf', stroke='#555', sw=0.4)
+    sh.line([(X(h0), Y(EIFS_STOP - g)), (X(h1), Y(EIFS_STOP - g))], stroke='#555', sw=0.4)
+    for a, b, z in slab or ():
+        q = sorted((v.h(a), v.h(b)))
+        sh.poly([(X(q[0]), Y(-g)), (X(q[1]), Y(-g)), (X(q[1]), Y(z)), (X(q[0]), Y(z))], fill='#f1f1ef', stroke='#333', sw=0.6)
+    xa, xb = min(v.ox, X(h0)) - 6, max(v.ox + v.width, X(h1)) + 6
+    sh.line([(xa, Y(-g)), (xb, Y(-g))], stroke=C_GROUND, sw=1.6)
 
 
 def view_body(m: Model, name: str, oy: float = 0.0, label: bool = False):
@@ -1377,11 +1460,33 @@ def view_body(m: Model, name: str, oy: float = 0.0, label: bool = False):
     body = Sheet()
     draw_view(body, v, title=False)
     (r0, r1), (w0, w1) = view_extents(m, v)
-    hdim(body, v, w0, w1, oy + 20, f'{fmt_fi(w1 - w0)} EIFS face to face', ext_from=oy)
-    hdim(body, v, r0, r1, oy + 38, f'{fmt_fi(r1 - r0)} roof, eave to eave')
+    lo = design.FF_GRADE + 3 if label else 0.0            # room for the ground line
     if label:
-        body.text(0, oy + 35.5, f'{name} ELEVATION', size=14, weight='bold')
-        body.text(v.width, oy + 35.5, f'from plan {name.lower()}', size=11, anchor='end', fill='#444')
+        import gen_cmu2
+        slabs = {'NORTH': 0, 'SOUTH': 1}
+        sl = gen_cmu2.door_slabs(m)[slabs[name]] if name in slabs else None
+        rim = sl and [p for p in sl['pts'] if abs(p[1] - sl['y1']) < 1e-6]
+        ds = [e for e in body.el if 'FF 0' in e]
+        body.el = [e for e in body.el if 'FF 0' not in e]
+        draw_ground(body, v, w0, w1, slab=sl and [(rim[0], rim[1], sl['z'](sl['y1']))])
+        assert len(ds) == 1
+        body.text(v.ox - 6, oy + design.FF_GRADE + 9, f'FF 0\'-0", {fmt_fi(design.FF_GRADE)} above the ground', size=8, fill='#333')
+        if name == 'NORTH':                               # the whole height, from the ground
+            zt, x, y0 = roof_extremes(m)[0][1], v.ox + v.width + 36, oy + design.FF_GRADE * v.k
+            for yy in (y0, oy - zt * v.k):
+                body.line([(x - 3, yy - 3), (x + 3, yy + 3)], stroke=C_DIM, sw=0.9)
+                body.line([(x - 20, yy), (x + 4, yy)], stroke=C_DIM, sw=0.4, extra='stroke-dasharray="3 2"')
+            body.line([(x, y0), (x, oy - zt * v.k)], stroke=C_DIM, sw=0.6)
+            body.text(x + 10, (y0 + oy - zt * v.k) / 2, f'{fmt_fi(zt + design.FF_GRADE)} from the ground', size=7, anchor='middle', fill=C_DIM,
+                      weight='bold', rot=-90)
+        if name in ('SOUTH', 'EAST'):
+            draw_downspout(body, v)                       # over the slab edge
+        draw_equipment(body, v, {'NORTH': ('N',), 'SOUTH': ('S2',), 'EAST': ('E', 'S2'), 'WEST': ('W',)}[name])
+    hdim(body, v, w0, w1, oy + 20 + lo, f'{fmt_fi(w1 - w0)} EIFS face to face', ext_from=oy)
+    hdim(body, v, r0, r1, oy + 38 + lo, f'{fmt_fi(r1 - r0)} roof, eave to eave')
+    if label:
+        body.text(0, oy + 35.5 + lo, f'{name} ELEVATION', size=14, weight='bold')
+        body.text(v.width, oy + 35.5 + lo, f'from plan {name.lower()}', size=11, anchor='end', fill='#444')
     return v, body
 
 
@@ -1445,6 +1550,14 @@ def notch_section_body(m: Model, oy: float = 0.0, label: bool = True):
     zg = q['za'] + (q['zb'] - q['za']) * (xc - q['a'][0]) / (q['b'][0] - q['a'][0])
     w, h = d.GUTTER['w'], d.GUTTER['h']
     body.poly([P(y_s - w, zg - h), P(y_s, zg - h), P(y_s, zg), P(y_s - w, zg)], fill=C_GUTTER, stroke='#000', sw=0.7)
+    # the ground, the slab in the notch
+    import gen_cmu2
+    lo, g = d.FF_GRADE + 3, d.FF_GRADE
+    sl = gen_cmu2.door_slabs(m)[1]
+    draw_ground(body, v, m.pt('OE', m.face_s('OE', -ENV)[1], -ENV)[1], y_int)
+    za, zb_ = sl['z'](sl['y0']), sl['z'](sl['y1'])
+    body.poly([P(sl['y1'], -g), P(sl['y0'], -g), P(sl['y0'], za), P(sl['y1'], zb_)], fill='#f1f1ef', stroke='#333', sw=0.6)
+    draw_equipment(body, v, ('OE',))
     # floor line, cut marks
     body.line([P(y_s - 6, 0), P(y_int + 6, 0)], stroke='#333', sw=0.8,
               extra='stroke-dasharray="6 3"')
@@ -1455,11 +1568,11 @@ def notch_section_body(m: Model, oy: float = 0.0, label: bool = True):
     body.text(*P(y_ins, zr + 12), 'CUT', size=7, anchor='middle', weight='bold')
     # dimensions: heights at the cut, overhang, wall
     y_oe = m.pt('OE', m.face_s('OE', -ENV)[1], -ENV)[1]   # OE south EIFS face
-    hdim(body, v, y_oe, y_ext, oy + 20, f'{fmt_fi(y_ext - y_oe)} OE, EIFS face',
+    hdim(body, v, y_oe, y_ext, oy + 20 + lo, f'{fmt_fi(y_ext - y_oe)} OE, EIFS face',
          ext_from=oy)
-    hdim(body, v, y_s, y_oe, oy + 34, '', ext_from=oy)
+    hdim(body, v, y_s, y_oe, oy + 34 + lo, '', ext_from=oy)
     xa, _ = P(y_oe, 0)
-    body.text(xa + 4, oy + 36.5, f'{fmt_fi(y_oe - y_s)} overhang', size=7,
+    body.text(xa + 4, oy + 36.5 + lo, f'{fmt_fi(y_oe - y_s)} overhang', size=7,
               fill=C_DIM, weight='bold')
     for yy, z, lbl in ((y_s, tz(y_s), f'{fmt_fi(tz(y_s))} U/S roof, S edge'),
                        (y_int, zr, f'{fmt_fi(zr)} T.O. roof at NT')):
@@ -1467,10 +1580,10 @@ def notch_section_body(m: Model, oy: float = 0.0, label: bool = True):
     if label:
         title = 'EAST ELEVATION AT NOTCH'
         x0 = P(y_s, 0)[0]
-        body.add(f'<rect x="{x0:.2f}" y="{oy + 42:.2f}" width="{_title_w(title):.2f}" '
+        body.add(f'<rect x="{x0:.2f}" y="{oy + 42 + lo:.2f}" width="{_title_w(title):.2f}" '
                  'height="16" fill="none" stroke="none"/>')   # room for the title
-        body.text(x0, oy + 56, title, size=14, weight='bold')
-        body.text(P(y_s, 0)[0], oy + 69, 'cut at mid NT, looking west at OE',
+        body.text(x0, oy + 56 + lo, title, size=14, weight='bold')
+        body.text(P(y_s, 0)[0], oy + 69 + lo, 'cut at mid NT, looking west at OE',
                   size=10, fill='#444')
     return v, body
 
@@ -1592,6 +1705,14 @@ def sw_notch_body(m: Model, oy: float = 0.0, label: bool = True):
     body = Sheet()
     body.el = clip_x([e for e in tmp.el if 'FF 0' not in e], v.ox, v.ox + v.width)
 
+    lo = d.FF_GRADE + 3                              # room for the ground line
+    import gen_cmu2
+    sl = gen_cmu2.door_slabs(m)[1]
+    rim = max((p for p in sl['pts'] if abs(p[1] - sl['y1']) < 1e-6), key=v.h)
+    draw_ground(body, v, h0, v.h(m.pt('S2', m.face_s('S2', -ENV)[0], -ENV)), slab=[(corner, rim, sl['z'](sl['y1']))])
+    draw_downspout(body, v)
+    draw_equipment(body, v, ('NE', 'S2'))
+
     def on_line(h):                 # plan points where the roof edge meets h
         hits = []
         for a, b in zip(ring, ring[1:] + ring[:1]):
@@ -1604,7 +1725,7 @@ def sw_notch_body(m: Model, oy: float = 0.0, label: bool = True):
     zc = m.tie_top(pc) + top
     # cut line (the plane is edge-on) with marks and label
     x, _ = v.P(corner, 0)
-    body.line([(x, oy + 6), (x, v.P(pc, zc)[1] - 6)], stroke='#000', sw=1.4,
+    body.line([(x, oy + 14), (x, v.P(pc, zc)[1] - 6)], stroke='#000', sw=1.4,
               extra='stroke-dasharray="10 3 2 3"')
     body.text(x, v.P(pc, zc)[1] - 10, 'CUT', size=7, anchor='middle', weight='bold')
     # dimensions: BD block (between its CIP corners), BD eave, heights
@@ -1612,14 +1733,14 @@ def sw_notch_body(m: Model, oy: float = 0.0, label: bool = True):
     sa, sb = m.face_s('BD', -ENV)
     pa, pb = m.pt('BD', sa, -ENV), m.pt('BD', sb, -ENV)
     ha, hb = sorted((v.h(pa), v.h(pb)))
-    hdim(body, v, ha, hb, oy + 22, f'{fmt_fi(math.dist(pa, pb))} BD, block',
+    hdim(body, v, ha, hb, oy + 22 + lo, f'{fmt_fi(math.dist(pa, pb))} BD, block',
          ext_from=oy)
     sa, sb = m.face_s('S2', -ENV)                   # S2 seen obliquely
     qa, qb = m.pt('S2', sa, -ENV), m.pt('S2', sb, -ENV)
     i = ring.index(south)
     r6 = min([ring[i - 1], ring[(i + 1) % len(ring)]], key=v.h)   # BD eave's other end
-    hdim(body, v, v.h(r6), v.h(south), oy + 40, f'{fmt_fi(math.dist(r6, south))} BD eave')
-    hdim(body, v, *sorted((v.h(qa), v.h(qb))), oy + 58,
+    hdim(body, v, v.h(r6), v.h(south), oy + 40 + lo, f'{fmt_fi(math.dist(r6, south))} BD eave')
+    hdim(body, v, *sorted((v.h(qa), v.h(qb))), oy + 58 + lo,
          f'S2 {fmt_fi(math.dist(qa, qb))} (oblique)', ext_from=oy)
     for p, z, lbl in ((pc, zc, f'{fmt_fi(zc)} T.O. roof at the cut'),
                       (south, m.tie_top(south), f'{fmt_fi(m.tie_top(south))} U/S roof')):
@@ -1659,6 +1780,29 @@ def common_notes(m: Model):
                           'module (no cuts).'])]
 
 
+def finish_notes():
+    """A-201: what the outside is finished with; the views show the block behind it."""
+    e, p, g = design.EIFS_COLOR, design.DOOR_PAINT, design.GUTTER
+    return [('OUTSIDE FINISHES', [
+        f'THE VIEWS SHOW THE BLOCK AND CONCRETE BEHIND THE FINISH. Every wall and beam face gets EIFS (synthetic finish on '
+        f'1-1/2" foam), fine texture, color to match {e["name"]} "{e["color"]}" ({e["sku"]}): A-301.',
+        f'Bottom {EIFS_STOP:g}" above the ground: bare slab edge, cement finish, kept visible for termite inspection.',
+        'Roof, its edges: standing seam metal (A-103). Soffits: fiber cement, painted as the walls (A-602).',
+        f'Doors D1, D2-OE, frames: {p["color"]} (A-602). Gutter: aluminum; downspout: PVC, painted as the walls (A-302).'])]
+
+
+def equipment_rows(m: Model):
+    """[(mark, what, height of the middle above the ground, sheet)]."""
+    rows, tops = {}, {}
+    for q in equipment(m):
+        rows.setdefault(str(q['key']), (q['what'], q['sheet']))
+        tops.setdefault(str(q['key']), []).append(q['z'] + design.FF_GRADE + (q['h'] / 2 if q['key'] in (23, 'D') else 4.0 if q['key'] == 'A' else 0))
+    word = {'23': 'top ', 'D': 'top ', 'A': 'handle '}
+    order = sorted(rows, key=lambda k: (not k.isdigit(), k))
+    fi = lambda z: fmt_fi(round(z))
+    return [(k, rows[k][0], word.get(k, '') + ' to '.join(dict.fromkeys(fi(z) for z in (min(tops[k]), max(tops[k])))), rows[k][1]) for k in order]
+
+
 def _place_body(page, body, x, y, k, d):
     """Place a view drawn with FF at 0, its top left at (x, y); returns (rect, page y of its FF)."""
     import fitz
@@ -1680,25 +1824,29 @@ def write_ansic(m: Model, doc, sheet_of=None):
     U, k = tb.U, 72 / ANSIC_RATIO
     g = 12 * U
     A200_FF.clear()
-    view = ('VIEW', ['Seen from the named plan side. Heights from finished floor, FF = 0\'-0".',
+    view = ('VIEW', ['Seen from the named plan side. Heights from finished floor, FF = 0\'-0", unless they say from the ground.',
                      'Openings carry their marks: sizes, sills, heads and lintels are on A-601.'])
     for i, (names, title, sub, strip) in enumerate((
             (('NORTH', 'SOUTH'), 'ELEVATIONS: NORTH, SOUTH', 'Exterior; legend and heights for all',
              [view] + elev_legend()),
             (('EAST', 'WEST'), 'ELEVATIONS: EAST, WEST', 'Exterior; the views at the notch',
-             [view, ('LEGEND, HEIGHTS, ROOF', ['A-201.'])]))):
+             [view, ('LEGEND, HEIGHTS, ROOF, MARKS', ['A-201.'])]))):
         sh = tb.new_sheet(doc, _fields(names[0], ANSIC_NO[names[0]], sheet_of(i), tb.scale_name(ANSIC_RATIO), title, sub),
                           notes=strip)
         assert not sh['overflow'], (title, sh['overflow'])
         page, pen, d = sh['page'], sh['pen'], sh['draw']
-        y = d.y0 + g
+        y, xr = d.y0 + g, 0
         for name in names:
             r, A200_FF[name] = _place_body(page, view_body(m, name, label=True)[1], d.x0 + g, y, k, d)
             assert r.x1 <= d.x1 and r.y1 <= d.y1, (name, r, d)
-            y = r.y1 + 18 * U
+            y, xr = r.y1 + 4 * U, max(xr, r.x1)
         if i == 0:
-            rest = notes_block(pen, fitz.Rect(r.x1 + 16 * U, d.y0 + g, d.x1 - 8 * U, d.y1 - g),
+            rest = notes_block(pen, fitz.Rect(xr + 12 * U, d.y0 + g, d.x1 - 8 * U, d.y1 - g),
                                common_notes(m))
+            assert not rest, rest
+            w, _h = tb.table_block(pen, d.x0 + 2 * g, y + 10 * U, 'ON THE OUTSIDE WALLS (numbers: A-101, A-603)',
+                                   ('MARK', 'WHAT', 'ABOVE THE GROUND', 'SHEET'), equipment_rows(m))
+            rest = notes_block(pen, fitz.Rect(d.x0 + 4 * g + w, y + 10 * U, d.x1 - 2 * g, d.y1 - 40 * U), finish_notes(), size=9)
             assert not rest, rest
         else:                                      # the two views at the notch, on one floor line
             bodies = [('SW NOTCH', sw_notch_body(m, label=False)[1]), ('E NOTCH', notch_section_body(m)[1])]

@@ -3880,7 +3880,7 @@ def _set_text(no):
     nos = [n for n, _ in gs.SHEETS] + [q[0] for q in gs.SUPPLEMENTS]
     txt = doc[nos.index(no)].get_text()
     doc.close()
-    return ' '.join(txt.replace('\xa0', ' ').replace('\xad', '-').split())
+    return ' '.join(txt.replace('\xa0', ' ').replace('\xad', '-').replace('\u037e', ';').split())
 
 
 def test_struct_wall_bars():
@@ -5395,3 +5395,28 @@ def test_kitchen_w_wall_fits():
     assert all(1.0 <= b[0] - a[1] <= 2.0 for a, b in zip(q, q[1:])), q
     assert q[-1][1] < design.N_IN - design.INT_SKIM - design.KIT_Y - design.T6 / 2
     assert gb.HOOD_Z - design.RANGE['h'] >= 24 and gb.CTR_TOP - 1.5 - design.ICE['h'] >= 1.0
+
+
+def test_elevations_ground_and_equipment():
+    """Sheet review 2, D14: the views show the ground, what stands at the walls, and heights from the ground."""
+    import gen_elev as ge
+    import gen_sheets as gs
+    m = Model(design)
+    rows = {r[0]: r for r in ge.equipment_rows(m)}
+    assert set(rows) == {'20', '21', '23', 'A', 'B', 'C', 'D', 'E'}
+    assert rows['23'][2] == "top 2'-7\"" and rows['A'][2] == "handle 5'-0\"" and rows['C'][2] == "6'-8\""
+    g = design.FF_GRADE
+    for q in ge.equipment(m):
+        a, b = q['s'] - q['w'] / 2, q['s'] + q['w'] / 2
+        assert 0 <= a and b <= m.geo[q['run']]['L'], q
+        assert q['z'] - q['h'] / 2 > -g, q                         # nothing under the ground
+        if q['key'] in ('A', 'B', 'D', 21):                       # clear of the windows and doors
+            for o in m.run_ops(q['run']) if hasattr(m, 'run_ops') else [o for o in m.d.OPENINGS if o.run == q['run']]:
+                s0, s1 = m.op_s[o.id]
+                assert b <= s0 or a >= s1 or q['z'] - q['h'] / 2 > design.LINTEL_AFF, (q, o.id)
+    a201, a202 = _set_text('A-201'), _set_text('A-202')
+    for w in ("14'-11 1/2\" from the ground", 'ON THE OUTSIDE WALLS', 'OUTSIDE FINISHES', 'termite inspection'):
+        assert w in a201, w
+    for r in rows.values():
+        assert r[1] in a201 and r[3] in [n for n, _t in gs.SHEETS], r
+    assert a201.count('above the ground') >= 3 and a202.count('above the ground') >= 2
