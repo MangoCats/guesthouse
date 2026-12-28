@@ -676,7 +676,7 @@ def limewash_spec():
         'poured piers and tie beams, but not in the master bath. NO skim coat, filler, primer or sealer under it. '
         'Behind the water heater panel only the samples.',
         f'CEILING, and the BLOCK ABOVE THE COVES up to it: color {hi["color"].upper()} ({hi["range"]} whites). On gypsum: a '
-        'water-based sealing primer, then the maker\'s Lime-Prep primer. On block: straight on. Plywood above a cove '
+        'water-based sealing primer, then the maker\'s Lime-Prep primer, both WHITE. On block: straight on. Plywood above a cove '
         'stays clear, like the rest.',
         f'MASTER BATH: NO LIMEWASH. 2 coats of acrylic bath paint, {bp["finish"]}, {bp["name"]} ({bp["no"]}) or equal, matched to '
         f'the maker\'s color cards: {q["color"].upper()} on the bare block and poured concrete; {hi["color"].upper()} on the '

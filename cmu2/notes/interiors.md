@@ -389,3 +389,17 @@ Sources: [Montagna Rossa](https://jamesalexanderpaint.com/products/limewash-wall
 
 Grouted cells now, no anchors later. S2 behind the master bath toilet: the cells at 14'-4" and 15'-0"; the bar's other end is on the solid corner. NE in the
 shower: the cells at 1'-0" and 3'-0", for a 24" bar. Grout from the slab to 3'-4", no steel. A-401 shows them grey, S-302 marks them GB.
+
+## 2026-12-28: ceiling level, floor polish, no baseboard (sheet review 2, G17)
+*From: owner, 2026-12-28*
+**Ceiling: level 4, not level 5.** The LED strips will shine along the ceiling from coves 1'-0" below it, and such light shows ridges at the joints. The
+gypsum industry recommends level 5, a skim coat all over, for it. Owner's choice: level 4 and a check with a work light at cove height, after the sealing primer and before
+Lime-Prep, in the kitchen, living room and bedroom. My rough figure for level 5 in those rooms: $400 to $1,150 more. Faint lines may still show with the strips on.
+**White primers.** The sealing primer stops the joints from drinking the limewash differently (ghosting); Lime-Prep bonds but does not seal. Neither levels a ridge.
+**Floor:** satin, about 400 grit, salt and pepper (fine sand specks). The owner OKs a 3 x 3 ft sample in the closet first.
+**Baseboard:** none, in any room.
+
+Sources: [levels of finish, GA-214](https://www.gypsum.org/wp-content/uploads/2011/11/GA-214-10-webversion.pdf),
+[Lime-Prep](https://jamesalexanderpaint.com/products/lime-prep-primer),
+[ghosting](https://jamesalexanderspecialtypaintshelp.zendesk.com/hc/en-us/articles/37063566647571-How-To-Prep-Interior-Walls-With-Patches),
+[stone in view](https://www.concretenetwork.com/concrete/polishing/levels.html).

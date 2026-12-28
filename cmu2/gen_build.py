@@ -734,7 +734,7 @@ FLOOR_SPEC = [
     ('POLISH', [
         'After 28 days. Grind and densify when the roof is on, before the FR2 and FR3 walls (A-106). Last polish and stain guard after the paint, '
         'before doors, trim and fixtures.',
-        'Light grind, little stone in view, SATIN (about 400 grit): the owner picks from a sample 3 x 3 ft in the closet. '
+        'Light grind to SALT AND PEPPER: only fine sand specks in view. SATIN, about 400 grit. Owner\'s OK on a sample 3 x 3 ft in the closet first. '
         'By hand along the block. Wet slip resistance 0.42 or more (DCOF).']),
     ('PROTECT', [
         'From the pour to the last day: breathable floor board, joints taped to each other, never to the floor.',

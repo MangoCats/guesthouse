@@ -5495,6 +5495,17 @@ def test_floor_joints():
     assert 'slab A-602, panels up to 12 x 13 ft' in _set_text('S-001') and 'polish: A-602' in _set_text('S-101')
 
 
+def test_a602_ceiling_floor_baseboard():
+    """Owner, 2026-12-28 (sheet review 2, G17): level 4 and a side light check where coves light the ceiling, white primers, salt and pepper, no baseboard."""
+    import gen_general as gg
+    t = _set_text('A-602')
+    for w in ('CEILING: GYPSUM, LEVEL 4', 'SIDE LIGHT CHECK in the kitchen, living room and bedroom', 'work light at cove height', 'both WHITE',
+              'SALT AND PEPPER', 'SATIN, about 400 grit', 'BASEBOARD NONE, in any room'):
+        assert w in t, w
+    assert t.index('White sealing primer on') < t.index('Hold a bright work light') < t.index('Only then the white Lime-Prep')
+    assert [r[0] for r in gg.finish_rows() if r[4] != '-'] == ['Kitchen', 'Living', 'Bedroom']      # the rooms with coves
+
+
 def test_flashing_sheet():
     """Sheet review 2, D14 (G5): A-303 has the seven details; the step at the doors and the roof metal fit the other sheets."""
     import gen_flash as gf_

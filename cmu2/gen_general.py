@@ -290,6 +290,16 @@ def door_paint_spec():
         'Owner\'s OK on a painted sample first. Door maker to OK the dark color. No paint on glass, gaskets, hinges, locks.'])
 
 
+# the painted ceilings (owner, 2026-12-28: level 4 and a check in side light, not the skim coat of level 5)
+CEILING_SPEC = [
+    'Every painted ceiling: level 4 (GA-214). Joints taped, three coats, sanded smooth. No texture.',
+    'SIDE LIGHT CHECK in the kitchen, living room and bedroom, where light from the coves will run along the ceiling:',
+    '1. White sealing primer on, dry.',
+    '2. Hold a bright work light at cove height, shining along the ceiling. Mark every ridge, dip and screw that shows.',
+    '3. Fill, sand, seal those spots again. Look once more.',
+    '4. Only then the white Lime-Prep and the limewash.']
+
+
 def write_finishes(m: Model, doc, sheet_of):
     """A-602: the finishes room by room, every paint and its samples."""
     e = d.EIFS_COLOR
@@ -301,7 +311,9 @@ def write_finishes(m: Model, doc, sheet_of):
             'Inside plywood and the clear finish on all wood: by the owner, G-002.',
             'Order of work: paint, then plywood, then doors, trim, sinks, toilets and covers.']),
         ('FLOOR', ['The slab, polished and sealed, in every room: joints, curing and polish at the bottom of this sheet. '
-                   'Entry and notch slabs: broom finish (S-101).'])])
+                   'Entry and notch slabs: broom finish (S-101).']),
+        ('BASEBOARD', ['NONE, in any room.']),
+        ('CEILING: GYPSUM, LEVEL 4', CEILING_SPEC)])
     assert not sh['overflow'], sh['overflow']
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     g = 14 * U
