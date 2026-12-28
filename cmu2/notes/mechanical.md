@@ -450,6 +450,25 @@ on the 0.85 and the credits; tank sizes from
 **Claude's pick, revised 2026-12-27: 2 (three 6k) if the 130% limit applies,** because 18,000 is 129% of the middle load. The FX06 can go well above
 its rating, so the living room need not be short. 1 if Manual J comes out at 16,150 or more; 3 if the limit is 115%. Manual J by zone first.
 
+**Owner's preference (2026-12-27): 6k office, 9k bedroom, 12k living/kitchen,** the bedroom for the shower's moisture, the living room for its
+high ceilings, kitchen and laundry. That is 27,000: 193% of the middle load, 136% of the high one. At 130% it needs a load of 20,770. By zone
+it is 214%, 237% and 162%. Not drawn yet.
+
+**What the rough load counts:** two people, 2,000 for all lights and appliances together, air leakage by the real volume (8,400 cubic feet) and wall
+area, so the high ceilings are in. **Not counted on their own:** showers, cooking, laundry, the dryer and hood pulling in outdoor air.
+
+| Source (rough) | Heat and moisture |
+|---|---|
+| One shower | 1/2 lb of water, 1 lb with wet towels and floor: 500 to 1,000 Btu in all, less what the bath exhaust takes |
+| Vented dryer, 150 to 200 cfm | 8,000 to 11,000 Btu/h of outdoor air while it runs |
+| Range hood at its 400 cfm limit | about 21,000 Btu/h of outdoor air while it runs |
+
+- The code leaves kitchen and bath exhaust fans out of the sizing (R403.7.1, 2023). The dryer is not named: ask the rater.
+- Manual J does have allowances for people and for kitchen and laundry appliances. Give the rater the real list.
+- **Nominal size is not peak output here:** the FX06 reaches 14,000 and the FX09 15,000. A 9k in the bedroom adds 1,000 at the top and raises the
+  lowest output from 1,700 to 2,500, which is worse for damp mild days.
+- **A way to a larger living room unit:** R403.7.1.3 (2023) accepts a variable-capacity system for occasional extra loads such as big parties.
+
 **Sources** (read 2026-12-27): [state summary of the 2026 changes](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/Analysis_Code_Changes/Analysis_of_changes_9th_Edition-2026_FBC-Energy-Residential.pdf);
 [2026 referenced standards](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/Integrated_2025/Reference_Standards/Reference_Standards_Energy_Residential.docx);
 [ACCA on variable-capacity sizing](https://hvac-blog.acca.org/correctly-sizing-variable-capacity-heat-pump-equipment/) (2022 draft);
