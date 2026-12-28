@@ -372,7 +372,7 @@ def write_hpwh(m: Model, doc, sheet_of, later=False):
         ('COVE', [
             f'C1, {d.WH_COVE_W:g} x {d.WH_COVE_H:g} outside. How it is built, its section: A-105.',
             f'Keep the space beside the water lines clear from end to end: {gs.fin(r["w"] + 2 * r["ins"])} x {gs.fin(r["h"] + 2 * r["ins"])}. No wire, '
-            'pipe, block or brace in it.']),
+            'pipe, block or brace in it. The kitchen\'s cables lie flat over the hot line, outside this space (A-105).']),
         ('WATER LINES', [
             f'On the W wall, strapped every 32"; they cross low in P-WH. Hot, recirc: 1" foam, {gs.fin(d.WATER_OD["H"])}, '
             f'{gs.fin(d.WATER_OD["R"])} outside; cold 1/2" foam. Test before the cove is closed. No joints but the kitchen tees.']),

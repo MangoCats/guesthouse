@@ -11,13 +11,15 @@ import gen_cmu2
 import gen_furnish as gf
 import gen_sheets as gs
 from cmu2_model import Model, fmt_fi
-from titleblock import U, new_sheet, table_block
+from titleblock import U, new_sheet, notes_block, table_block
 
 FILE = 'cmu2/gen_coves.py'
 PLY, LEDGE_T = gs.COVE_PLY, 0.75
 SOFFIT_D = (14.0, 8.0)              # soffits: along P-MB-N; the office supply's way round the half bath
 SOFFIT_UNDER = 3.75                 # bedroom soffit: its underside below the duct's centre (6" duct, 1/4", plywood)
 HB_SOFFIT_Z = gs.ERV_BATH_Z - 5.0 - PLY            # half bath: under EG-1's grille
+CABLE = (0.45, 0.2)                 # 12/2 cable, laid flat: width, height
+CABLES = dict(C1=6, C2=9, C3=9, C4=1)              # drawn in the sections: as many as each holds at its fullest (E-101)
 DROP = dict(w=7.0, d=8.0, z=gs.ERV_E2[1] - 3.0)    # box round EG-2's way down, in the bedroom's notch
 VENT_LEDGE_D = 9.0                  # the ledge's return along P-HB-E, under V1
 WOOD, EDGE = '#f6e7c8', '#7a5200'
@@ -75,10 +77,10 @@ def rows(m: Model):
     erv, kit = hd(gs.ERV_COVE_D, gs.ERV_COVE_H), hd(d.KIT_COVE_D, d.KIT_COVE_H)
     b0, b1 = bedroom_soffit_z()
     return [
-        ('C1', 'Kitchen, W wall', 'water lines; space kept clear (M-103)', hd(d.WH_COVE_W, d.WH_COVE_H), top('KITCHEN W'), L('C1')),
-        ('C2', 'Kitchen, P-KIT-S', 'water lines (P-101); LS-3 (M-102)', kit, top('KITCHEN S'), L('C2')),
-        ('C3', 'Living, P-LV-BR', 'three line sets (M-102)', kit, top('LIVING LV'), L('C3')),
-        ('C4', 'Living, E wall', '5" supply duct (M-101)', erv, top('LIVING E'), L('C4')),
+        ('C1', 'Kitchen, W wall', 'water, cables; clear space (M-103)', hd(d.WH_COVE_W, d.WH_COVE_H), top('KITCHEN W'), L('C1')),
+        ('C2', 'Kitchen, P-KIT-S', 'water (P-101), cables; LS-3 (M-102)', kit, top('KITCHEN S'), L('C2')),
+        ('C3', 'Living, P-LV-BR', 'three line sets (M-102), cables', kit, top('LIVING LV'), L('C3')),
+        ('C4', 'Living, E wall', '5" supply duct (M-101); cable', erv, top('LIVING E'), L('C4')),
         ('C5', 'Bedroom, E wall', '5" supply duct (M-101)', erv, top('BEDROOM E'), L('C5')),
         ('L1', 'Half bath, P-KIT-S', 'vent V1 (P-102); J2-J3 cable (E-103)', hd(gs.LEDGE, LEDGE_T), top('HALF BATH'), L('L1')),
         ('L2', 'Half bath, P-HB-E', 'vent V1, from F2 to L1', hd(VENT_LEDGE_D, LEDGE_T), 'top as L1', L('L2')),
@@ -143,6 +145,15 @@ def sections(m: Model):
     def pipe(det, k, x, z):
         _ring(det, x, z, od[k] / 2, **foam)
         _ring(det, x, z, d.WATER[k][0] / 2, fill=gh.PIPE_C[k], stroke='none')
+
+    def cables(det, tag, x, z, per=6):
+        """12/2 cables flat in one or two layers, from x off the wall; z: the lowest layer's underside."""
+        w_, h_ = CABLE
+        for i in range(CABLES[tag]):
+            a_ = x + (i % per) * (w_ + 0.08)
+            b_ = z + (i // per) * (h_ + 0.06)
+            det.rect(a_, b_, a_ + w_, b_ + h_, fill=gs.C_EL, stroke='none')
+        return x + w_, z + h_ / 2
     out = []
     # C1
     r, w = gh.routes(m), gh.water(m)
@@ -159,7 +170,9 @@ def sections(m: Model):
     q = lambda k: (w[k][0] - x0, w[k][1](y) - zt)
     _labels(det, d.WH_COVE_W + 8.0, [
         (q('H'), 8.0, ['hot 3/4", R-6']), (q('R'), 4.6, ['hot water return 1/2", R-6']), (q('C'), 1.2, ['cold 3/4", 1/2" foam']),
-        ((d.WH_COVE_W - 0.2, -7.5), -7.0, ['front and bottom:', 'screws, no glue'])])
+        ((d.WH_COVE_W - 0.2, -7.5), -7.0, ['front and bottom:', 'screws, no glue']),
+        (cables(det, 'C1', 0.1, -PLY - CABLE[1] - 0.1), 11.4, ['cables, flat, over the hot line'])])
+    _ring(det, 0.55, 0.47, 0.46, fill='#ddd', stroke=gs.C_EL, sw=1.0)
     out.append(('C1', 'C1  KITCHEN, W WALL', det))
     # C2, C3
     D, h = d.KIT_COVE_D, d.KIT_COVE_H
@@ -169,19 +182,22 @@ def sections(m: Model):
         pipe(det, k, *p)
     _ring(det, 8.9, PLY - h + 1.4, 1.25, **ls)
     _labels(det, D + 8.0, [(at['H'], 8.0, ['hot, return: R-6']), (at['C'], 4.6, ['cold']),
+                           (cables(det, 'C2', 0.15, PLY - h + 0.1), 1.2, ['cables']),
                            ((8.9, PLY - h + 1.4), -3.0, ['LS-3, E of the', 'half bath wall', 'P-HALL-E'])])
     out.append(('C2', 'C2  KITCHEN, P-KIT-S', det))
     det = _sec(T, False, D, h, d.ROOF_SLOPE * math.cos(math.radians(30)), drop)
     for x in (2.2, 5.0, 7.8):
         _ring(det, x, PLY - h + 1.4, 1.25, **ls)
-    _labels(det, D + 8.0, [((5.0, PLY - h + 1.4), -3.0, ['three line sets,', 'each in its', 'insulation'])])
+    _labels(det, D + 8.0, [(cables(det, 'C3', 0.15, -PLY - 2 * CABLE[1] - 0.2), 1.2, ['cables']),
+                           ((5.0, PLY - h + 1.4), -3.0, ['three line sets,', 'each in its', 'insulation'])])
     out.append(('C3', 'C3  LIVING, P-LV-BR', det))
     # C4 = C5
     D, h, R = gs.ERV_COVE_D, gs.ERV_COVE_H, gs.ERV_WRAP['SA5'] / 2
     det = _sec(d.WALL_T, True, D, h, -d.ROOF_SLOPE / 2, drop)
     _ring(det, gs.ERV_E_OFF, -PLY - R, R, fill='#e8eef8', stroke='#999', sw=0.7)
     _ring(det, gs.ERV_E_OFF, -PLY - R, 2.5, fill='#dbe8fb', stroke=gs.C_SA, sw=0.9)
-    _labels(det, D + 8.0, [((gs.ERV_E_OFF, -PLY - R), -4.0, ['5" duct,', '1" wrap'])])
+    _labels(det, D + 8.0, [(cables(det, 'C4', 0.1, -PLY - CABLE[1] - 0.1), 1.0, ['cable, C4 only']),
+                           ((gs.ERV_E_OFF, -PLY - R), -4.0, ['5" duct,', '1" wrap'])])
     out.append(('C4', 'C4, C5  E WALL', det))
     # L1
     vr = gs.VENT_OD['V1'] / 2
@@ -223,6 +239,14 @@ def sections(m: Model):
     return out
 
 
+def cable_room(m: Model):
+    """C1: height left over the hot line for the cables, less two layers of them (in.)."""
+    import gen_hpwh as gh
+    y = d.KIT_REF_S
+    top = gh.routes(m)['cove_bot'](y) + d.WH_COVE_H - PLY
+    return top - (gh.water(m)['H'][1](y) + d.WATER_OD['H'] / 2) - 2 * CABLE[1]
+
+
 def checks(m: Model):
     """Each >= 0: a duct or pipe stays inside its box (in.)."""
     b0, b1 = bedroom_soffit_z()
@@ -236,7 +260,7 @@ def checks(m: Model):
         f2_s=(y0 + SOFFIT_D[1] - PLY) - sa[-1][1] - 2.0, f2_low=gs.PHE_SA_Z - 2.0 - HB_SOFFIT_Z - PLY,
         f3=min(DROP['w'] / 2 - PLY - 2.0, DROP['d'] - PLY - gs.ERV_RA_OFF - 2.0, gs.ERV_E2[1] - 2.0 - DROP['z'] - PLY),
         l2=VENT_LEDGE_D - (d.HB_E_X - d.T6 / 2 - v1[4][0]) - gs.VENT_OD['V1'] / 2,
-        c2=d.KIT_COVE_D - PLY - sum(d.WATER_OD.values()), c4=gs.ERV_COVE_H - 2 * PLY - gs.ERV_WRAP['SA5'])
+        c2=d.KIT_COVE_D - PLY - sum(d.WATER_OD.values()), c1_cable=cable_room(m), c4=gs.ERV_COVE_H - 2 * PLY - gs.ERV_WRAP['SA5'])
 
 
 def write_coves(m: Model, doc, sheet_of):
@@ -286,7 +310,7 @@ def write_coves(m: Model, doc, sheet_of):
     y3 = dr.y1 - th - g                                       # the table
     y2 = y3 - 230                                             # the row of sections
     gs.place_plan(sh, v, rect=fitz.Rect(dr.x0 + g, dr.y0 + g, dr.x0 + 780, y2 - 6 * U), valign='top',
-                  arrow_at=(dr.x1 - 205, dr.y1 - 60 * U))
+                  arrow_at=(dr.x1 - 205, dr.y1 - 22 * U))
     xr = dr.x0 + 800
     # the rects are wider than the drawings: a label's box allows more room than its text takes
     for i, (_tag, title, det) in enumerate(secs[:3]):
@@ -297,6 +321,12 @@ def write_coves(m: Model, doc, sheet_of):
         gs.place_det(sh, det, fitz.Rect(x, y2, x + 330, y3 - 4 * U), title, align='top', halign='left')
     w, h = table_block(pen, dr.x0 + g, y3, 'SIZES', ('TAG', 'WHERE', 'HOLDS', 'SIZE', 'HEIGHT AFF', 'LENGTH'), tab)
     assert dr.x0 + g + w < dr.x1 - 225, (w,)
+    rest = notes_block(pen, fitz.Rect(dr.x1 - 296, y3 - 40 * U, dr.x1 - 6 * U, dr.y1 - 64 * U), [
+        ('CABLES IN C1 TO C4', [
+            'To the kitchen, the water heater and the living room\'s E wall (E-101); to the pump buttons (E-103). In the corner drawn, '
+            'strapped to the wall, flat, one or two layers, no bundles.',
+            'On top of C1, against the wall: the range\'s conduit, the high windows\' cable (E-102).'])])
+    assert not rest, rest
     return sh
 
 

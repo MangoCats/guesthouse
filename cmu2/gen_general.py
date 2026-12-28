@@ -24,9 +24,9 @@ OWNER_SUPPLIES = [
     ('Washer, dryer, two pedestals; models may vary', 'A-402', 'Move-in; dryer model before its vent hole is cored'),
     ('Work tables 24 x 24 and 60 x 24, wire shelving 60 x 18 x 96', '-', 'Move-in'),
     ('Router, network gear, TV', 'E-103', 'Move-in'),
-    ('Machine under the 30" kitchen counter, and its air gap', 'P-101, E-101', 'Later, or never'),
+    ('Ice maker, 24", under the kitchen counter; models may vary', 'P-101, P-102, E-101', 'Later, or never'),
     ('Grab bars (blocking now)', 'A-401', 'Later'),
-    ('LED strips and ledges', 'E-102', 'After move-in'),
+    ('LED strips, their channels, supplies and controllers', 'E-102', 'After move-in'),
     ('Furniture, blinds', '-', 'Move-in')]
 
 
@@ -56,7 +56,8 @@ def write_owner(m: Model, doc, sheet_of):
                 'The contract holds only what makes each possible later.',
                 'Motors for the high windows HW1 to HW3: hand cranks now; empty boxes and one cable (E-102).',
                 'Closet doors: open now, framed for standard 5\'-0" pairs (A-104).',
-                'Grab bars: blocking and grouted cells now (A-401).',
+                'Grab bars: blocking and grouted cells now (A-401, S-302).',
+                'Fan in the master bath: a capped, insulated sleeve in the wall, two empty boxes, a conduit and a cable now (M-101, E-102).',
                 'Heat pump water heater: the plain one now; two framed openings for its ducts (M-103).',
                 'Solar panels: loads only (S-001), roof rules (A-103).',
                 'Pipe from the downspout to the bamboo grove: a splash block now (C-101).'])])):
@@ -69,8 +70,9 @@ def write_owner(m: Model, doc, sheet_of):
     assert x + w < dr.x1 - 150 * U and y + h < dr.y1 - g, (x + w, dr.x1, y + h)
     rest = notes_block(pen, fitz.Rect(x + w + g, y - 10 * U, dr.x1 - g, dr.y1 - g), [
         ('FOR THESE ITEMS', [
-            'The contractor unloads, stores, installs, connects and tests them, except the plywood and its finish, the LED strips and '
-            'the furniture.',
+            'The contractor unloads, stores, installs, connects and tests them, except the plywood and its finish, the LED strips, '
+            'the furniture and everything marked "Later" or "Move-in" that only plugs in.',
+            'Ice maker: the contractor leaves its cold stop, outlet and the air gap for its drain ready.',
             'Rough-in items: their data sheets come before the rough-in. The owner buys the exact model, so check the '
             'sizes on the sheets against it before framing, piping and wiring.',
             'Every appliance position, box and pipe on the sheets fits the models drawn.'])], size=9)

@@ -385,3 +385,7 @@ Sources: [Montagna Rossa](https://jamesalexanderpaint.com/products/limewash-wall
 [masonry primer data sheet](https://www.buildsite.com/pdf/sherwinwilliams/Loxon-Concrete-and-Masonry-Primer-Sealer-Product-Data-2042656.pdf),
 [HardieBacker guide](https://res.cloudinary.com/amerhart/image/upload/Documents/Product/HardieBacker%20Installation%20Guide).
 
+## Later grab bars on the block walls (2026-12-28, sheet review 2, D10)
+
+Grouted cells now, no anchors later. S2 behind the master bath toilet: the cells at 14'-4" and 15'-0"; the bar's other end is on the solid corner. NE in the
+shower: the cells at 1'-0" and 3'-0", for a 24" bar. Grout from the slab to 3'-4", no steel. A-401 shows them grey, S-302 marks them GB.

@@ -4924,7 +4924,7 @@ def test_sheet_review_section_5():
     assert gs.EMERG_OFF > gs.ODU_STANDOFF + gs.ODU_D + 2
     # every hole in the walls stands in a cell or in the tie beam, and every box has a wire path
     assert all('web' not in st.hole_status(m, h)[1] for h in st.wall_holes(m))
-    assert all(st.wire_from(q) in ('slab', 'cove', 'soffit', 'P-WH') for q in st.boxes(m))
+    assert all(st.wire_from(q) in ('slab', 'cove', 'soffit', 'P-WH', 'switches') for q in st.boxes(m))
     assert 'WIRE' in t['S-301'] and 'WIRE' in t['S-302'] and 'DP' in t['A-601']
     assert 'on pads' in t['C-101'] and 'on a pad' in t['M-102']
 
@@ -5090,7 +5090,7 @@ def test_p104_under_the_slab():
     dr, ot = un.drain_points(m), un.other_points(m)
     p = {q[0]: q[3] for q in dr} | {q[0]: q[2] for q in ot}
     z = {q[0]: q[4] for q in dr}
-    for no, wall in (('9', 'P-MB-N'), ('W3', 'P-MB-N'), ('W2', 'P-MB-N'), ('14', 'P-HALL-E'), ('D3', 'P-HB-E'), ('E3', 'P-LV-BR')):
+    for no, wall in (('9', 'P-MB-N'), ('WP3', 'P-MB-N'), ('WP2', 'P-MB-N'), ('14', 'P-HALL-E'), ('DP3', 'P-HB-E'), ('FP3', 'P-LV-BR')):
         w = gf.part_by_id(wall)
         assert min(gen_cmu2_seg(p[no], a, b) for a, b in zip(w.pts, w.pts[1:])) < 2.75 - 0.4, (no, wall)
     main = [z[k] for k in ('1', '2', '5', '6', '7', '13', '15', '17', '18', '19')]
@@ -5103,7 +5103,7 @@ def test_p104_under_the_slab():
     assert ko['3" building drain']['z'] == pytest.approx(-(z['18'] - un.R3), abs=0.1)
     assert 3 <= un.crossing(m) < 4
     t = _set_text('P-104').replace('\u037e', ';')             # the font's semicolon reads back as its Greek twin
-    assert 'NOT FINAL' in t and 'LAY NO DRAIN AND POUR NO SLAB BEFORE THE OWNER CONFIRMS' in t and "about 3\" between it" in t
+    assert 'NOT FINAL' in t and 'LAY NO DRAIN AND POUR NO SLAB BEFORE THE OWNER CONFIRMS' in t and "over it there are only 3\" below the slab" in t
     assert all(q[1] in t for q in dr) and all(q[1] in t for q in ot)
 
 
@@ -5227,3 +5227,117 @@ def test_cmu2_25_boxes_fed_from_the_coves():
     assert 'cove 10\'-2"' in s302 and 'cove 9\'-10"' in s302 and 'cold line 3/4" off the block' in a105
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     assert '| CMU2-25 |' in led and ', CMU2-25)' in log
+
+
+def test_under_slab_conduits_reach_their_boxes():
+    """Sheet review 2, F17, F18 (2026-12-28): each box in a block wall that is wired from the slab has one conduit on P-104,
+    rising in its own cell, clear of the edge's bars; the water lines pass under the toilet drain."""
+    import design as d
+    import gen_cmu2
+    import gen_sheets as gs
+    import gen_struct as st
+    import gen_under as gu
+    m = Model(d)
+    small = gu.conduits(m)
+    want = [q for q in st.boxes(m) if st.wire_from(q) == 'slab']
+    assert len(small) == len(want) == 10
+    ring = gen_cmu2.offset_outline(m, 0.0)
+    for q in small:
+        run = q['run']
+        g = m.geo[run]
+        r = (q['end'][0] - g['p0'][0], q['end'][1] - g['p0'][1])
+        s, n = (r[0] * g[k][0] + r[1] * g[k][1] for k in ('u', 'n'))
+        assert n == pytest.approx(gu.RISE_N) and gen_cmu2.inside_ring(q['end'], ring), q
+        assert min(abs(s - b['s']) for b in want if b['run'] == run) <= 4.0, q
+    assert gu.sleeve_z(m) == 14.0
+    text = _set_text('P-104')
+    for s in ('SMALL POWER CONDUITS', 'STARTS IN', 'RISES AT E', 'pass UNDER the toilet', 'WP3', 'CD1'):
+        assert s in text, s
+    assert 'P-104' in _set_text('S-001') and 'small conduits' in _set_text('S-001')
+
+
+def test_later_grab_bars_have_grouted_cells():
+    """D10 (owner, 2026-12-28): grouted cells now, behind the bar ends on block; no bar and no hole in those cells."""
+    import design as d
+    import gen_cmu2
+    import gen_sheets as gs
+    import gen_struct as st
+    m = Model(d)
+    cells = st.grab_cells(m)
+    assert {r for r, _s, _z in cells} == {'S2', 'NE'} and all(z == 40 for *_q, z in cells)
+    for run, s, z in cells:
+        assert all(abs(b['s'] - s) > 4 for b in st.wall_bars(m, run))
+        for h in st.wall_holes(m):
+            assert h['run'] != run or abs(h['s'] - s) >= 4 + h['dia'] / 2 or h['z'] - h['dia'] / 2 >= z, (run, s, h)
+    ends = (d.MB_TOILET_S - 12, d.MB_TOILET_S + 12)
+    assert any(abs(s - ends[0]) <= 4.4 for r, s, _z in cells if r == 'S2')
+    assert 'GB' in _set_text('S-302') and 'adhesive anchors' not in _set_text('A-401') and 'GB on S-302' in _set_text('A-401')
+
+
+def test_outside_boxes_clear_of_bars():
+    """D11 (owner, 2026-12-28): 26 and Xg are in open cells; Xd is in the poured pier, wired from the switches behind it."""
+    import design as d
+    import gen_cmu2
+    import gen_sheets as gs
+    import gen_struct as st
+    m = Model(d)
+    q = {(b['tag'], b['run']): b for b in st.boxes(m)}
+    for k in (('26', 'NB'), ('26', 'OE'), ('Xg', 'OE')):
+        assert all(abs(b['s'] - q[k]['s']) > 4 for b in st.wall_bars(m, k[1])), k
+    assert st.wire_from(q[('Xd', 'N')]) == 'switches'
+    assert 'bar in this cell' not in _set_text('S-301') + _set_text('S-302')
+
+
+def test_pump_buttons_and_controllers():
+    """D12, F23 (owner, 2026-12-28): two push buttons start the hot water pump, their wires drawn; three controllers."""
+    import design as d
+    import gen_cmu2
+    import gen_sheets as gs
+    m = Model(d)
+    w = gs.pump_wires(m)
+    for k in ('BT1', 'BT2'):
+        p, _n, route = w[k]
+        assert route[0] == w['pump'] and route[-1] == p and gs.pline_len(route) < 80 * 12
+    t = _set_text('E-103')
+    for s in ('BT1', 'BT2', 'Low-voltage cable', 'off switch', 'stops by itself'):
+        assert s in t, s
+    assert 'BT1, BT2' in _set_text('P-101')
+    t = _set_text('M-102')
+    assert all(s in t for s in ('T1 living', 'T2 bedroom', 'T3', 'programmable controller', "4'-0\" AFF"))
+    assert len(gs.TSTATS) == 3
+
+
+def test_cables_in_the_coves():
+    """F21 (2026-12-28): A-105 says where the cables lie; they fit over the hot line in C1, outside the clear space."""
+    import design as d
+    import gen_cmu2
+    import gen_sheets as gs
+    import gen_coves as gc
+    m = Model(d)
+    assert gc.checks(m)['c1_cable'] >= 0
+    r = __import__('gen_hpwh').routes(m)
+    assert 0.1 + gc.CABLES['C1'] * (gc.CABLE[0] + 0.08) <= r['xc'] - r['w'] / 2 - r['ins'] - r['w_face'] + 0.2
+    t = _set_text('A-105')
+    assert 'CABLES IN C1 TO C4' in t and t.count('cables') >= 6
+    assert 'outside this space (A-105)' in _set_text('M-103')
+
+
+def test_bath_elevations_show_the_sinks():
+    """D13 (owner, 2026-12-28): A-401 is the bath elevations, with both sink walls; bars that come later are dashed."""
+    import design as d
+    import gen_cmu2
+    import gen_sheets as gs
+    assert dict(gs.SHEETS)['A-401'].startswith('Bath elevations')
+    t = _set_text('A-401')
+    for s in ('BATH ELEVATIONS', 'HB: SINK WALL', 'MB: SINK WALL', 'W3-MB', 'later fan', 'DASHED BARS: LATER', 'SM-WS325', 'Miuara'):
+        assert s in t, s
+
+
+def test_owner_sheet_agrees_with_the_trades():
+    """F24: G-002 names the ice maker, puts off the bath fan, and leaves the ledges and the air gap to the contractor."""
+    import design as d
+    import gen_cmu2
+    import gen_sheets as gs
+    t = _set_text('G-002')
+    assert 'Ice maker, 24"' in t and 'Fan in the master bath' in t and 'air gap for its drain ready' in t
+    assert 'strips and ledges' not in t and 'Machine under' not in t

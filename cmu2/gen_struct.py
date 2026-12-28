@@ -80,8 +80,8 @@ def boxes(m: Model):
     out.append(dict(run='NB', s=s, z=m.tie_top(m.pt('NB', s, m.t)) - 8.0, w=4.0, h=4.0, side='in',
                     tag='alarm'))
     out.append(dict(run='E', s=gs.REC_SVC_S, z=gs.REC_SVC_Z, w=3.0, h=4.0, side='out', tag='26'))
-    for run, s_, tag in (('N', 144 - d.N_X0 - 10, 'Xd'), ('OE', 88 - 40 - 32 - 8, 'Xg')):
-        out.append(dict(run=run, s=float(s_), z=72, w=4.0, h=4.0, side='out', tag=tag))
+    for run, s_, tag in gs.DOOR_LIGHTS:
+        out.append(dict(run=run, s=s_, z=gs.DOOR_LIGHT_Z, w=4.0, h=4.0, side='out', tag=tag))
     return out
 
 
@@ -244,6 +244,16 @@ def wall_bars(m: Model, run):
     return sorted(out, key=lambda q: (q['s'], q['z0']))
 
 
+def grab_cells(m: Model):
+    """[(run, s, z)]: open cells filled with grout from the slab up to z, no bar, behind the ends of the later grab
+    bars on block (A-401; owner, 2026-12-28): S2 behind the toilet, whose W end is solid anyway; NE, the
+    shower's W wall."""
+    return [('S2', 172.0, GRAB_Z), ('S2', 180.0, GRAB_Z), ('NE', 12.0, GRAB_Z), ('NE', 36.0, GRAB_Z)]
+
+
+GRAB_Z = 5 * MOD                                      # five courses: the bars' screws are 33" to 36" up
+
+
 def _spread(a, b, free, k):
     """k cells from free that keep every gap in a..b at BAR_OC or less, as even as
     they come; None if there is none."""
@@ -333,7 +343,7 @@ def box_status(m: Model, q):
     hit = [b for b in wall_bars(m, q['run']) if b['z0'] < q['z'] < b['z1']
            and abs(b['s'] - q['s']) < q['w'] / 2 + CELL_HALF]
     if hit:
-        return 'bar behind' if q['side'] == 'in' else 'bar in this cell'
+        return 'bar behind' if q['side'] == 'in' or q['tag'] == 'Xd' else 'bar in this cell'      # Xd: in the poured pier
     _c, off = cell_at(q['s'])
     lim = CELL_HALF + 0.6 - q['w'] / 2                  # face shell and mortar can be trimmed this much
     return 'open cell' if abs(off) <= max(lim, 1.3) else 'on a web'
@@ -412,6 +422,11 @@ def wall_elev(det, m: Model, run, x0):
         det.rect(X(q['s']) - CELL_HALF, max(q['z0'], 0), X(q['s']) + CELL_HALF, z1, fill=C_GROUT,
                  stroke='none')
     marks = []
+    for r_, s, z in grab_cells(m):
+        if r_ == run:
+            det.rect(X(s) - CELL_HALF, 0, X(s) + CELL_HALF, z, fill=C_GROUT, stroke='#777', sw=0.6)
+            det.rect(X(s) - 5.5, 14.0, X(s) + 5.5, 23.0, fill='#fff', stroke='none')
+            marks.append((X(s) + (4.0 if s == 172.0 else -4.0 if s == 180.0 else 0.0), 15.5, 'GB' if s != 180.0 else '', '#555'))
     for o in m.openings:
         if o.run != run or o.kind == 'penetration':
             continue
@@ -828,6 +843,9 @@ def write_slab_steel(m: Model, doc, sheet_of):
     v.pline(ds['pts'][1:], stroke=gs.C_DATA, sw=1.1, extra=thin)
     v.pline(es['pts'], stroke=gs.C_EL, sw=1.1, extra=thin)
     v.pline([pts['svc_j'], pts['shutoff']], stroke=gs.C_CW, sw=1.3, extra=thin)
+    import gen_under
+    for q in gen_under.conduits(m):
+        v.pline(q['pts'], stroke=gs.C_EL, sw=0.8, extra=thin)
     # ---- steel
     kos = foundation_kos(m)
     jogs = [(h['edge'], h['s']) for h in kos if h.get('jog')]
@@ -906,7 +924,8 @@ def write_slab_steel(m: Model, doc, sheet_of):
             'first-pass wind estimates.']),
         ('KEEP-OUT ZONES', [
             'Bars keep 1-1/2" clear of every sleeve. Sleeves are two pipe sizes up, tied before the pour. '
-            'Nothing else crosses the edge or the footing without the EOR.',
+            'Nothing else crosses the edge or the footing without the EOR, except the small conduits of P-104: thin purple lines, '
+            '3/4" and one 1", between the bars.',
             'Feeder: backfill its trench in 8" lifts, compacted, before the bearing footing is dug.'])])
     assert not sh['overflow'], sh['overflow']
     pen, dr = sh['pen'], sh['draw']
@@ -1649,13 +1668,12 @@ def write_struct_notes(m: Model, doc, sheet_of):
             'slab edge, bearing footing, rafters.',
             'Anything else: ask the EOR first.']),
         ('STARTING VALUES FROM', [
-            'FBC-R R606; CMHA TEK 05-11, 12-04D (block); ACI 318 (laps, cover); Southern Pine Council span tables (rafters). '
-            'The owner has the links.'])])
+            'FBC-R R606; CMHA TEK 05-11, 12-04D (block); ACI 318 (laps, cover); Southern Pine Council span tables (rafters).'])])
     pen, dr = sh['pen'], sh['draw']
     g, gap = 6 * U, 10 * U
     x0, W, y = dr.x0 + g, dr.width - 2 * g, dr.y0 + g
     half = (W - gap) / 2
-    blank, SP = ' ' * 24, 1.26                       # table rows, tight
+    blank, SP = ' ' * 24, 1.21                       # table rows, tight
     loads = [('Code', 'FBC-Residential 9th Ed. (2026), ASCE 7-22'), ('Risk category', 'II'),
              ('Wind speed, Vult', 'open; 130 to 140 mph looked at'), ('Exposure', 'open; B and C looked at'),
              ('Enclosure', 'enclosed, impact-rated openings'), ('Roof live load', '20 psf'),
@@ -1729,7 +1747,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
     rest = notes_block(pen, r, [
         ('STOP AND CHECK', [
             f'1. Before the slab pour: bars on chairs; every dowel against S-301 and S-302; sleeves {f_no[0]} to '
-            f'{f_no[-1]}; bolts and tie-downs of the bearing wall; wire stubs; shower recess; soil treatment '
+            f'{f_no[-1]}; bolts and tie-downs of the bearing wall; wire conduits (P-104); shower recess; soil treatment '
             'and its certificate; vapor retarder whole.',
             '2. At each course of block: sleeves, boxes, open wire cells, ladder wire.',
             '3. Before the grout: cells clean, bars lapped and held, cleanouts where a pour is over 5\'-4" high.',
@@ -1746,7 +1764,8 @@ def write_struct_notes(m: Model, doc, sheet_of):
             'every wind load grows by about 70%.',
             f'2. The block stands on the outer half of the slab edge. Is {d.EDGE_W:g}" with the #4 L-bars enough, or '
             '24"?',
-            '3. KO1: the 3" drain goes through the slab edge between its bars (S-501 detail 4). Enough concrete?',
+            '3. KO1: the 3" drain goes through the slab edge between its bars (S-501 detail 4), and ten small '
+            'conduits rise in it into block cells, four from under the bearing footing (P-104). Enough concrete?',
             '4. KO6: the kitchen drain goes through the bearing footing, deeper there (S-501 detail 5). Agreed?',
             f'5. Uplift at the bearing wall is {UPLIFT_BW[0]} to {UPLIFT_BW[1]} lb per ft; the wall and its footing '
             'hold down about 217. Deeper footing, or count on the slab too?',
@@ -1765,8 +1784,8 @@ def write_struct_notes(m: Model, doc, sheet_of):
             'face, is over the master bath window, on 10-1/2" of concrete. Enough?',
             '15. Two sleeves cast in the tie beam: KO11, 3", between its bars in wall W (S-301); KO24, 4", in an '
             '8" step under its bars in wall NE (S-302), for a pipe that may carry 300 lb. More bars or ties?',
-            '16. Solar panels may come later, clamped to the roof seams: weight and wind uplift at points. Allow for them now '
-            'in the metal\'s clips and screws, plywood, rafters and ties? For what load?'])], cols=2)
+            '16. Solar panels may come later, clamped to the roof seams: allow for their weight and uplift at points now? '
+            'For what load?'])], cols=2)
     assert not rest, rest
     assert not sh['overflow'], sh['overflow']
     return sh
@@ -1828,7 +1847,7 @@ def write_wall_steel(m: Model, doc, sheet_of, part=1):
 
 # where the wire to each box in block comes from (S-301, S-302, WIRE): anything not named here comes
 # up from the slab
-WIRE_FROM = {('5-7', 'WR'): 'P-WH', ('K-C', 'N'): 'P-WH', ('24', 'S2'): 'soffit',
+WIRE_FROM = {('Xd', 'N'): 'switches', ('5-7', 'WR'): 'P-WH', ('K-C', 'N'): 'P-WH', ('24', 'S2'): 'soffit',
              **{q: 'cove' for q in (('K-A', 'W'), ('K-B', 'W'), ('16', 'E'), ('26', 'E'))}}
 
 
@@ -1877,19 +1896,21 @@ def _wall_tables(sh, m, runs, y, rects):
 # open points printed on S-301 (first wall W) and S-302 (first wall E)
 TO_SETTLE = {
     'W': [
-        'Wires to the boxes: the WIRE column. "slab": 3/4" PVC conduit (the pier: one 1", one 3/4") from the nearest '
-        'frame wall, under the slab, up the box\'s own cell, set before the pour. "soffit", "P-WH": cable or conduit '
+        'Wires to the boxes: the WIRE column. "slab": PVC conduit from a frame wall, under the slab, up the box\'s own cell, set '
+        'before the pour: routes and sizes on P-104. "soffit", "P-WH": cable or conduit '
         'down from there. The cell stays open. The surface boxes (E-101, SM) need none.',
         '"cove" (dashed line): one piece of 3/4" flexible plastic conduit (ENT) down the box\'s cell, from a 1-1/8" hole '
         'at the height in the table, in the inside face of the top course: below the grout stop of the tie beam, hidden by the '
         'cove. Set conduit and box as the block is laid. No grout in that cell.',
         'RW1: 24" round form in a poured panel 3\'-4" x 2\'-0", cast with the tie beam that carries it '
         '(S-501). The bars at 2\'-4" and 5\'-0" run through it.',
-        'Boxes marked "bar in this cell" (outside, by the entry door): surface boxes, or one cell over.',
+        'Xd, the light outside: a box 2-1/2" deep in the pier\'s form, between two ties, with a short conduit in the pour '
+        'to the switch box behind it.',
         'Plumbing vent ({plumbing_vent}): a 3" sleeve cast in the tie beam, midway between its top and '
         'bottom bars, no stirrup or anchor in it (P-102).'],
     'E': [
-        'Wires to the boxes: the WIRE column, as explained on S-301.',
+        'Wires to the boxes: the WIRE column, as explained on S-301; "slab" conduits: P-104. The two on OE share one cell.',
+        'Cells marked GB: filled with grout from the slab to 3\'-4", no bar, for later grab bars (A-401).',
         'Line sets ({three_line_sets}): one 6" sleeve for all three and their cables.',
         'ODU power ({ODU_power}): if the disconnects move into the gaps between units, '
         'these holes move too.',

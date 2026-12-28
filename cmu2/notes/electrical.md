@@ -762,3 +762,16 @@ the sink 8" toward the shower; is the fan switch better by the sink or at $j $k?
   same price. Light, ERV boost and fan are then together by the door. Both places are about 43" from the shower, out of reach of a person in it.
 - **Not in the same plate:** the closet wall leaves no room for a third gang. A 1-gang box under $j $k, 42-3/4" AFF, as in the half bath.
 - **At the fan:** a blank box at BD 6'-4", 6'-4" AFF, one cell from the sleeve, 3/4" conduit with a pull string from the box under $j $k.
+
+## Wires to the boxes in block, buttons, outside boxes (2026-12-28, sheet review 2)
+
+- **Under the slab (P-104):** ten conduits, one for each box in block that no cove or soffit can feed: K-A and the entry switches from P-WH; 16, 26 and the
+  alarm on NB and 16 on B from the panel's wall; 26 and Xg on OE from P-OFF-N; 14 and 34 on BD from $j $k. Center 5-1/2" below the floor, over the drains.
+  Each comes up 5-1/8" in from the outside face, between the bars of the slab edge, in its box's own cell.
+- **Outside boxes:** 26 at the entry went round the corner to wall NB, 1'-8"; 26 and Xg at the office door to the latch side, OE 5'-0", both in one
+  open cell. Xd stays in the poured pier, where there are no cells: a 2-1/2" box between the ties, fed from the switches behind it.
+- **Cables in the coves (A-105):** flat, one or two layers. C1 over the hot line, C2 at the bottom, C3 and C4 at the top. The space kept clear in C1 stays clear.
+  The range's conduit and the high windows' cable lie on top of C1.
+- **Hot water pump:** two buttons, BT1 S of the kitchen window (surface box, 4'-4") and BT2 under the master bath's BOOST timer. Not at the pedestal sink
+  itself: that wall is block and would need one more conduit under the slab. Wireless buttons with a receiver at the pump exist (Noritz, Rinnai, AquaMotion
+  sell such kits) and would need no wire; the sheet lets the owner choose that.

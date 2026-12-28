@@ -17,8 +17,16 @@ NOT_FINAL = ('The drains are drawn for the design as it is now. Their route and 
 TAG = {'1': (14, -10), '2': (-8, -13), '3': (-15, -6), '4': (-13, 6), '5': (-13, 0), '6': (12, 8), '7': (10, 10),
        '8': (-15, -5), '9': (14, -4), '10': (-8, -14), '11': (15, 11), '12': (-3, 17), '13': (-14, 13), '14': (-13, 10),
        '15': (0, -13), '16': (13, 8), '17': (-13, -9), '18': (13, 5), '19': (13, 0),
-       'W1': (13, -9), 'W2': (13, 9), 'W3': (15, 9), 'W4': (14, -14), 'S1': (-8, 14),
-       'D1': (14, 4), 'D2': (15, 5), 'D3': (15, 5), 'E1': (12, 11), 'E2': (-10, 13), 'E3': (14, -9)}
+       'WP1': (13, -9), 'WP2': (13, 9), 'WP3': (15, 9), 'WP4': (14, -14), 'CD1': (14, 5),
+       'DP1': (14, 4), 'DP2': (15, 5), 'DP3': (15, 9), 'FP1': (12, 11), 'FP2': (12, -11), 'FP3': (14, -9)}
+SLAB_CONDUIT_Z = 5.5                # small conduits: centre below FF, just under the 4" slab
+RISE_N = 5.1                        # and where they rise in a block cell: off the outside block face, past the edge's outer bar
+SLEEVE_R, CROSS_CLEAR = 1.75, 1.0   # the hot, return and cold lines' 3" sleeves; their clear space under the toilet's drain
+
+
+SMALL_TAG = {('K-A', 'N'): (-3, 12, 'middle'), ('switches', 'N'): (4, 12, 'start'), ('16', 'NB'): (-8, 0, 'end'), ('26', 'NB'): (-8, 0, 'end'),
+             ('alarm', 'NB'): (-8, 0, 'end'), ('16', 'B'): (0, 14, 'middle'), ('26', 'OE'): (9, -5, 'start'), ('Xg', 'OE'): (9, 4, 'start'),
+             ('14', 'BD'): (-8, -9, 'end'), ('34', 'BD'): (-8, -7, 'end')}
 
 
 def drain_points(m: Model):
@@ -62,17 +70,59 @@ def other_points(m: Model):
     z = {h['what']: gs.fin(round(-h['z'] * 2) / 2) for h in st.foundation_kos(m)}
     hot = L['slab'][0]
     return [
-        ('W1', 'Water service 1", bend', p['svc_j'], z['1" water service']),
-        ('W2', 'Water service, riser', p['shutoff'], 'rises'),
-        ('W3', 'Hot, return, cold: down', hot[0], 'under the slab'),
-        ('W4', 'Hot, return, cold: up', hot[-1], 'rises'),
-        ('S1', 'Condensate 1/2", to 8', ls['ag'], 'under the slab'),
-        ('D1', 'Data 1-1/2", slab edge', gs.add(data[1], (0, 0)), z['data conduit, 1-1/2"']),
-        ('D2', 'Data, bend', data[2], 'rising to D3'),
-        ('D3', 'Data, riser', data[3], z['data conduit, up into P-HB-E']),
-        ('E1', 'Feeder, slab edge', el[1], z['electric feeder']),
-        ('E2', 'Feeder, bend', el[2], 'rising to E3'),
-        ('E3', 'Feeder, riser', el[3], z['feeder, up into the panel'])]
+        ('WP1', 'Water service 1", bend', p['svc_j'], z['1" water service']),
+        ('WP2', 'Water service, riser', p['shutoff'], 'rises'),
+        ('WP3', 'Hot, return, cold: down', hot[0], gs.fin(sleeve_z(m))),
+        ('WP4', 'Hot, return, cold: up', hot[-1], 'rises'),
+        ('CD1', 'Condensate 1/2", falls to 8', ls['ag'], gs.fin(8.0)),
+        ('DP1', 'Data 1-1/2", slab edge', gs.add(data[1], (0, 0)), z['data conduit, 1-1/2"']),
+        ('DP2', 'Data, bend', data[2], 'rising to DP3'),
+        ('DP3', 'Data, riser', data[3], z['data conduit, up into P-HB-E']),
+        ('FP1', 'Feeder, slab edge', el[1], z['electric feeder']),
+        ('FP2', 'Feeder, bend', el[2], 'rising to FP3'),
+        ('FP3', 'Feeder, riser', el[3], z['feeder, up into the panel'])]
+
+
+def conduits(m: Model):
+    """The small power conduits under the slab, one for each box in a block wall that is wired from below (gen_struct.WIRE_FROM):
+    dicts with tag, size, wall (where it starts), start (E, N), pts (its route), end (E, N: in its box's own cell),
+    footing (it passes under the bearing footing)."""
+    import gen_struct as st
+    lv, mb = gs.gf.part_by_id('P-LV-BR'), gs.gf.part_by_id('P-MB-N')
+    todo = {(q['tag'], q['run']): q for q in st.boxes(m) if st.wire_from(q) == 'slab'}
+    up = lambda run, s: m.pt(run, s, RISE_N)
+    out = []
+
+    def put(tag, run, wall, a, via, s=None, size='3/4"'):
+        q = todo.pop((tag, run))
+        end = up(run, q['s'] if s is None else s)
+        out.append(dict(tag=tag, run=run, size=size, wall=wall, start=a, end=end, pts=[a, *via(end), end],
+                        footing=wall == 'P-LV-BR'))
+    wh = gs.gf.part_by_id('P-WH').pts[0][1]
+    for tag, x, y, size in (('K-A', 32.0, 307.0, '3/4"'), ('switches', 30.0, 305.0, '1"')):
+        put(tag, 'N', 'P-WH', (x, wh), lambda e, x=x, y=y: [(x, y), (e[0], y)], size=size)
+    nl = gs.gf.side_normal(gs.gf.part_at(lv, 0.0)[1], 'L')
+    for tag, run, s, cell, x in (('16', 'NB', 46.8, None, 219.0), ('26', 'NB', 48.2, None, 221.0), ('alarm', 'NB', 49.6, 28.0, 223.0),
+                                 ('16', 'B', 51.0, None, None)):
+        a = gs.gf.part_at(lv, s)[0]
+        if x is None:
+            put(tag, run, 'P-LV-BR', a, lambda e, a=a: [add(a, nl, (e[0] - a[0]) / nl[0])])
+        else:
+            put(tag, run, 'P-LV-BR', a, lambda e, a=a, x=x: [add(a, nl, 14.0), (x, 325.0), (x, e[1])], s=cell)
+    yo = gs.gf.part_by_id('P-OFF-N').pts[0][1]
+    for tag, x, s in (('26', 112.0, 61.1), ('Xg', 114.0, 58.9)):          # both in one cell of OE
+        put(tag, 'OE', 'P-OFF-N', (x, yo), lambda e, x=x: [(x, e[1])], s=s)
+    for tag, t in (('14', d.MB_DOOR[1] + 6.7), ('34', d.MB_DOOR[1] + 5.3)):      # $j $k's stud bay
+        q = todo['14' if tag == '14' else '34', 'BD']
+        put(tag, 'BD', 'P-MB-N', add(d.MB_CORNER, d._L2U, t), lambda e, s=q['s']: [m.pt('BD', s, 40.0)])
+    assert not todo, todo
+    return out
+
+
+def sleeve_z(m: Model):
+    """Center of the hot, return and cold lines' sleeves below FF: under the toilet's 3" drain, CROSS_CLEAR below it."""
+    drain = crossing(m) + gs.SLAB_T + 3.5                       # outside bottom of the drain where they cross
+    return math.ceil(2 * (drain + CROSS_CLEAR + SLEEVE_R)) / 2
 
 
 def crossing(m: Model):
@@ -107,7 +157,15 @@ def write_under_slab(m: Model, doc, sheet_of):
     v.pline(gs.data_service(m)['pts'], stroke=gs.C_DATA, sw=1.6, extra='stroke-dasharray="7 2 1.5 2"')
     v.pline(gs.elec_service(m)['pts'], stroke=gs.C_EL, sw=1.6, extra='stroke-dasharray="7 3"')
     drains, others = drain_points(m), other_points(m)
-    cols = {'W': gs.C_CW, 'S': gs.C_SA, 'D': gs.C_DATA, 'E': gs.C_EL}
+    small = conduits(m)
+    for q in small:
+        v.pline(q['pts'], stroke=gs.C_EL, sw=0.9, extra='stroke-linejoin="round"')
+        for p_, f_ in ((q['start'], gs.C_EL), (q['end'], '#fff')):
+            v.add(f'<circle cx="{v.X(p_[0]):.2f}" cy="{v.Y(p_[1]):.2f}" r="{0.9 * gs.S:.2f}" fill="{f_}" stroke="{gs.C_EL}" stroke-width="0.9"/>')
+    for i, q in enumerate(small):
+        o = SMALL_TAG[q['tag'], q['run']]
+        v.text(add(q['end'], o[:2]), q['tag'], size=gs.PX8, fill=gs.C_EL, weight='bold', halo=True, anchor=o[2], dy=gs.PX8 * 0.35)
+    cols = {'W': gs.C_CW, 'C': gs.C_SA, 'D': gs.C_DATA, 'F': gs.C_EL}
     for no, at in [(q[0], q[3]) for q in drains] + [(q[0], q[2]) for q in others]:
         c, q = cols.get(no[0], gs.C_DWV), add(at, TAG[no])
         v.pline([at, q], stroke=c, sw=0.7)
@@ -128,8 +186,8 @@ def write_under_slab(m: Model, doc, sheet_of):
         ('SETTING OUT', [
             'E and N: from K19, the SW corner of the block (S-101), to the center of the pipe. Minus N: south of K19.',
             'Drains: the level is the INSIDE BOTTOM of the pipe, below the finished floor. Others: the center.',
-            'RISERS come up inside the walls and cabinets: 3 in the sink\'s pedestal, 9 and W3 in P-MB-N, 14 in P-HALL-E, 16 in the sink '
-            'cabinet, W2 in P-MB-N, D3 in P-HB-E, E3 in P-LV-BR.',
+            'RISERS come up inside the walls and cabinets: 3 and WP4 in the sink\'s pedestal, 9, WP2 and WP3 in P-MB-N, 14 in P-HALL-E, 16 in the sink '
+            'cabinet, CD1 and DP3 in P-HB-E, FP3 in P-LV-BR.',
             f'Main {gs.fin(gs.DWV_MAIN_SLOPE)} per ft, branches {gs.fin(gs.DWV_SLOPE)} per ft.',
             'The slab is the finished floor. A pipe that misses its wall means cutting polished concrete: string the inside walls '
             '(A-104) over the pipes and measure every riser again before the pour. Brace the risers and cap them.'])])
@@ -138,18 +196,30 @@ def write_under_slab(m: Model, doc, sheet_of):
     g = 8 * U
     at = lambda q: (fmt_fi(round(q[0] * 2) / 2), fmt_fi(round(q[1] * 2) / 2))
     rows = [(no, w, s, *at(q), gs.fin(round(z * 4) / 4)) for no, w, s, q, z in drains]
+    crow = [(q['tag'], q['run'], q['size'], q['wall'], *at(q['start']), *at(q['end'])) for q in small]
     w1, h1 = table_block(pen, dr.x0 + g, dr.y0 + g, 'DRAINS, FROM THE FAR END', ('NO.', 'WHAT', 'SIZE', 'E', 'N', 'BELOW FF'), rows,
                          spacing=1.3)
-    w2, h2 = table_block(pen, dr.x0 + 2 * g + w1, dr.y0 + g, 'WATER, CONDENSATE, DATA, POWER', ('NO.', 'WHAT', 'E', 'N', 'BELOW FF'),
+    x2, y2 = dr.x0 + 2 * g + w1, dr.y0 + g
+    w2, h2 = table_block(pen, x2, y2, 'SMALL POWER CONDUITS, TO BOXES IN BLOCK WALLS',
+                         ('BOX', 'WALL', 'SIZE', 'STARTS IN', 'E', 'N', 'RISES AT E', 'N'), crow, spacing=1.3)
+    y3 = y2 + h2 + g
+    w3, h3 = table_block(pen, x2, y3, 'WATER, CONDENSATE, DATA, POWER', ('NO.', 'WHAT', 'E', 'N', 'BELOW FF'),
                          [(no, w, *at(q), z) for no, w, q, z in others], spacing=1.3)
-    assert 2 * g + w1 + w2 <= dr.width - g, (w1, w2, dr.width)
-    rest = notes_block(pen, fitz.Rect(dr.x0 + 2 * g + w1, dr.y0 + g + h2 + 12 * U, dr.x1 - g, dr.y0 + 2 * g + h1), [
+    assert w1 + max(w2, w3) + 3 * g <= dr.width, (w1, w2, w3, dr.width)
+    # the notes stand in the corner that the plan's E wall leaves free
+    rest = notes_block(pen, fitz.Rect(dr.x1 - 238 * U, y3 + h3 + 2 * g, dr.x1 - g, dr.y1 - g), [
         ('WATER LINES', [
-            'W3 (hot, in the middle) to W4: in sleeves with their foam (P-101), no joints. They cross the toilet\'s 3" drain, with only '
-            f'about {gs.fin(math.floor(crossing(m)))} between it and the slab: agree with the plumber how, over it or sleeved under it.']),
+            f'WP3 (hot, in the middle) to WP4: each in a 3" sleeve with its foam (P-101), no joints. They pass UNDER the toilet\'s 3" drain, '
+            f'{gs.fin(CROSS_CLEAR)} clear: over it there are only {gs.fin(math.floor(crossing(m)))} below the slab. Lay them first.']),
+        ('SMALL CONDUITS', [
+            f'PVC, one for each box, center {gs.fin(SLAB_CONDUIT_Z)} below FF: just under the slab, over the drains.',
+            f'Each rises in its box\'s own block cell, {gs.fin(RISE_N)} in from the outside face, between the bars of the slab edge (S-102; '
+            'EOR). Check it against S-301 and S-302: in the wrong cell it misses its box.',
+            'Those from P-LV-BR dip under its footing and come up between its bars. Pull string in each.']),
         ('ELSEWHERE', [
             'Vents, cleanouts, the test before the pour: P-102. Sleeves and steel: S-102. Trap pit: A-501. '
-            'Water: P-101. Condensate: M-102. Power: E-101. Data: E-103.'])], cols=2)
+            'Water: P-101. Condensate: M-102. Power: E-101. Data: E-103.'])])
     assert not rest, rest
-    gs.place_plan(sh, v, rect=fitz.Rect(dr.x0 + g, dr.y0 + 2 * g + max(h1, h2), dr.x1 - g, dr.y1 - g))
+    gs.place_plan(sh, v, rect=fitz.Rect(dr.x0 + g + 28, dr.y0 + 2 * g + h1, dr.x0 + 733, dr.y1 - g), valign='bottom',
+                  arrow_at=(dr.x1 - 205, dr.y1 - 60 * U))
     return sh

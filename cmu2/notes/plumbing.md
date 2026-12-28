@@ -804,3 +804,9 @@ hose bib at 4' above slab", named "hose bibb/rinse station". "Other hose bibbs t
   kitchen sink. A gravity drain would need a floor sink and a line on P-104 before the pour.
 - **A dishwasher later** takes hot from the sink's stop beside it. The 1.4 supply units and the drain allowance stay, so either one fits.
 - **Supply units:** three hose bibbs, 2.5 + 1.0 + 1.0 (FBC-P Table E103.3(2)); total still 15.9.
+
+## Water lines under the toilet drain (2026-12-28, sheet review 2, F18)
+
+The master bath's hot, return and cold lines cross the toilet's 3" drain. Between the slab and the drain there are only about 3", too little for a 3" sleeve.
+They pass **under** it: sleeve centers 14" below the floor, 1" clear of the drain. They go in before the drain. The condensate line to the shower trap (CD1)
+starts 8" down and falls to the trap. Tags on P-104 are WP (water), CD (condensate), DP (data) and FP (feeder), so that they no longer look like windows and doors.
