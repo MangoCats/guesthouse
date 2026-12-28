@@ -469,6 +469,43 @@ area, so the high ceilings are in. **Not counted on their own:** showers, cookin
   lowest output from 1,700 to 2,500, which is worse for damp mild days.
 - **A way to a larger living room unit:** R403.7.1.3 (2023) accepts a variable-capacity system for occasional extra loads such as big parties.
 
+**2026-12-28 (owner): count a large under-counter ice maker. Two people sleep here; up to 6 often share a late afternoon meal, sometimes more.**
+Rough, added to the middle case:
+
+| Step | Adds | House | Kitchen/living zone |
+|---|---|---|---|
+| Before | | 14,000 | 7,400 |
+| Ice maker, 24" class, while it makes ice | 3,400 | 17,400 | 10,800 |
+| Four guests, at 430 each | 1,700 | 19,100 | 12,500 |
+| Cooking heat the hood misses (a guess) | 1,500 | 20,600 | 14,000 |
+| Four more guests | 1,700 | 22,300 | 15,700 |
+
+| | Total | Of 17,400 | Of 19,100 | Of 20,600 |
+|---|---|---|---|---|
+| 6k / 6k / 9k | 21,000 | 121% | 110% | 102% |
+| **6k / 6k / 12k** | 24,000 | 138% | 126% | 116% |
+| 6k / 9k / 12k | 27,000 | 155% | 141% | 131% |
+
+- **Claude's pick now: 6k office, 6k bedroom, 12k kitchen/living.** The 12k is 111% of its zone with the ice maker alone. Fallback 6k / 6k / 9k. The FX12
+  reaches 16,100 (a retailer's figure).
+- **Guests may not count.** Secondary sources say Manual J takes bedrooms plus one, two people here, and does not support adding more. Then
+  R403.7.1.3 (occasional extra loads, variable-capacity system) is the argument for the 12k.
+- **Ice maker heat:** makers list 1,900 Btu/h (15", 51 lb a day) to 3,000 and 3,400 (24"). It stops when the bin is full. All air cooled: the heat
+  stays in the kitchen. It also needs a drain; a pump to the sink through an air gap keeps the slab drains as drawn.
+
+**The baths have no fans, only the ERV** (EG-1, EG-2: 20 cfm each always, 50 on the boost timer).
+- **Owner's point is right:** an ERV dries incoming air only as far as the outgoing air is drier. Shower air at 80 F and 90% holds about as much water
+  (139 grains per lb) as damp summer air (135); the house at 75 F and 50% has 64. With half the exhaust from a steamy bath, about half the drying is lost.
+- **Size, rough (half the moisture recovered):** 970 Btu/h of moisture normally, 2,400 on boost with dry baths, 3,700 on boost with one steamy bath. A 20-minute boost
+  costs about 900 Btu more than no boost. A separate 50 cfm fan pulls in as much raw air: about 1,100 Btu in 20 minutes. So a fan is no gain in load.
+  What it does gain: no shower moisture goes back to the office, bedroom and living room.
+- **Claude's pick:** ERV as drawn, short boosts, and the small dehumidifier (option O) now rather than later. Optional: a sleeve through the block and
+  a switched box for a master bath fan, cheap before the walls go up. The fan would run on its timer only, so the ERV stays balanced.
+
+**Sources** (2026-12-28): [Hoshizaki AM-50BAJ](https://www.hoshizakiamerica.com/product/am-50baj/); 24" ice makers from search excerpts (Scotsman UF424, Hoshizaki F-330BAJ-C);
+[Building Science Info-611](https://buildingscience.com/documents/information-sheets/info-611-balanced-ventilation-systems) (an ERV can replace bath fans; it does not dehumidify);
+[Energy Vanguard on occupants](https://www.energyvanguard.com/blog/understanding-manual-j-occupant-loads/) (excerpt).
+
 **Sources** (read 2026-12-27): [state summary of the 2026 changes](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/Analysis_Code_Changes/Analysis_of_changes_9th_Edition-2026_FBC-Energy-Residential.pdf);
 [2026 referenced standards](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/Integrated_2025/Reference_Standards/Reference_Standards_Energy_Residential.docx);
 [ACCA on variable-capacity sizing](https://hvac-blog.acca.org/correctly-sizing-variable-capacity-heat-pump-equipment/) (2022 draft);
