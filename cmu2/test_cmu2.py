@@ -4052,15 +4052,14 @@ def test_cmu2_8_owner_plywood():
 
 
 def test_cmu2_9_surface_boxes():
-    """CMU2-9: seven surface boxes on the block, tagged on E-101 and left out of the wall steel; the
+    """CMU2-9: surface boxes on the block (fewer since CMU2-25), tagged on E-101 and left out of the wall steel; the
     refrigerator's outlet on the frame wall beside its case; the range's just N of the range, behind
     the table and between its top and shelf; the dishwasher's behind it, in the 4" under the counter."""
     import gen_sheets as gs
     import gen_struct as st
     d, m = design, Model(design)
     sm = st.surface_boxes(m)
-    assert [(q['tag'], q['run']) for q in sm] == [('K-A', 'W'), ('10', 'W'), ('1-3', 'W'), ('K-B', 'W'),
-                                                 ('25', 'W'), ('16', 'E'), ('28', 'S'), ('30', 'S'), ('32', 'WR')]
+    assert [(q['tag'], q['run']) for q in sm] == [('10', 'W'), ('1-3', 'W'), ('25', 'W'), ('28', 'S'), ('30', 'S'), ('32', 'WR')]
     assert not {(q['run'], q['s']) for q in st.boxes(m)} & set(gs.SURFACE_RECEPT)
     fx = {f['kind']: f for f in d.FIXTURES if f['kind'] in ('dw', 'range') or f.get('label') == 'TABLE'
           and f['at'][1] == 'W'}
@@ -4092,7 +4091,7 @@ def test_cmu2_9_surface_boxes():
             e = rect(b)
             assert run != b['run'] or a[0] >= e[1] or a[1] <= e[0] or a[2] >= e[3] or a[3] <= e[2], (b['tag'], a)
     e101, s301 = _set_text('E-101'), _set_text('S-301')
-    for s in ('K-A SM', 'K-B SM', '1-3 SM', '10 SM', '16 SM', '28/n 2G SM', '30 2G SM', 'raceway into the SIDE of the box, not its top',
+    for s in ('1-3 SM', '10 SM', '28/n 2G SM', '30 2G SM', 'raceway into the SIDE of the box, not its top',
               '(surface mounted)'):
         assert s in e101, s
     assert 'masonry boxes' not in e101 and 'E-101, SM' in s301
@@ -4121,13 +4120,12 @@ def test_cmu2_10_hand_cranked_high_windows():
 
 def test_cmu2_11_wiremold():
     """CMU2-11: Wiremold 700 raceway and boxes for every surface box but the range's, whose wire is too
-    big for it; extra deep boxes for the two GFCIs; the raceways fit their gaps and the wires fit them."""
+    big for it; the raceways fit their gaps and the wires fit them."""
     import gen_sheets as gs
     d = design
     ckt = {w[1:3]: t for w, t, _k in gs.MEP_RECEPT}
     box = {ckt[q]: b for q, (_z, b, _how) in gs.SURFACE_RECEPT.items()}
-    assert box == {'K-A': '5744WH', 'K-B': '5744WH', '10': '5748WH', '16': '5748WH', '28': '5748-2WH',
-                   '30': '5748-2WH', '1-3': 'steel', '25': '5748WH', '32': '5748WH'}
+    assert box == {'10': '5748WH', '28': '5748-2WH', '30': '5748-2WH', '1-3': 'steel', '25': '5748WH', '32': '5748WH'}
     # 2-gang boxes exactly where E-101 shows 2-gang receptacles
     for q, (_z, b, _how) in gs.SURFACE_RECEPT.items():
         assert (gs.RECEPT_KIND.get(q) == '2g') == ('-2' in b), q
@@ -4145,7 +4143,7 @@ def test_cmu2_11_wiremold():
     for s in ('0.17" thick at most', 'Wiremold 700, 5748WH boxes', 'no power'):
         assert s in e102, s
     e101 = _set_text('E-101')
-    for s in ('Wiremold 700', '700WH', '5744WH', '5748WH', '5748-2WH', 'NOT Wiremold', 'painted to match',
+    for s in ('Wiremold 700', '700WH', '5748WH', '5748-2WH', 'NOT Wiremold', 'painted to match',
               'Exposed work only', '7 wires at most'):
         assert s in e101, s
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
@@ -5179,3 +5177,53 @@ def test_blend_photo_views():
             assert max(xs) - min(xs) >= fx['w'] - 2.5, fx['kind']
     f = look.facts(sc)
     assert len(f['lights']) == sum(o.kind in ('window', 'round') for o in m.openings) + len(design.DOOR_LITE)
+
+
+def test_cmu2_25_boxes_fed_from_the_coves():
+    """CMU2-25: K-A, K-B, the living room's 16 and the outside 26 are set in the block and fed from the coves: each cell
+    is open from the hole down to the box, the hole hides behind the cove and under the tie beam, and 26 is over
+    ODU-2, clear of its disconnect and of the line sets."""
+    import gen_hpwh as gh
+    import gen_sheets as gs
+    import gen_struct as st
+    d, m = design, Model(design)
+    dr = {(q['tag'], q['run']): (q, z, z0, z1) for q, z, z0, z1 in st.cove_drops(m)}
+    assert set(dr) == {('K-A', 'W'), ('K-B', 'W'), ('16', 'E'), ('26', 'E')}
+    for q, z, z0, z1 in dr.values():
+        run, c = q['run'], st.cell_at(q['s'])[0]
+        lo, hi, a, b = q['z'] - q['h'] / 2, z + 0.6, c - st.CELL_HALF, c + st.CELL_HALF
+        assert st.box_status(m, q) == 'open cell', q
+        assert z0 < z - 0.56 and z + 0.56 < z1 and z1 == m.cmu_top(run, q['s']) and 1 < z % 8 < 7      # not on a bed joint
+        for w in st.wall_bars(m, run):
+            assert abs(w['s'] - c) > 4 or w['z1'] < lo or w['z0'] > hi, (q['tag'], w)
+        for h in st.wall_holes(m):
+            r = h['dia'] / 2
+            assert h['run'] != run or h['s'] + r < a or h['s'] - r > b or h['z'] + r < lo or h['z'] - r > hi, (q['tag'], h)
+        for o in m.openings:
+            if o.run == run and o.kind != 'penetration':
+                s0, s1 = m.op_s[o.id]
+                assert s1 < a or s0 > b or (o.sill or 0) > hi or o.head < lo, (q['tag'], o.id)
+                if o.sill and not o.high:                      # the grouted sill course, 16" past the jambs
+                    assert s1 + 16 < a or s0 - 16 > b or o.sill <= lo or o.sill - 8 > hi, (q['tag'], o.id)
+        for li in m.lintels:
+            assert li['run'] != run or li['s1'] < a or li['s0'] > b, (q['tag'], li['id'])
+    # counter: 24" at most to either end, 20" at most over the 36" top (210.52(C))
+    ka, kb = dr['K-A', 'W'][0], dr['K-B', 'W'][0]
+    assert max(ka['s'] - d.KIT_CTR_S, d.KIT_CTR_S + d.KIT_CTR_W - ka['s']) <= 24 and ka['z'] + ka['h'] / 2 <= 56
+    assert kb['z'] - kb['h'] / 2 > d.SST['h'] + d.SST['splash'][0]
+    # 26: over ODU-2, beside its disconnect; clear of the line sets' riser
+    q = dr['26', 'E'][0]
+    _o, _r, s0, s1 = gs.odus(m)[1]
+    assert s0 < q['s'] < s1 and q['z'] - q['h'] / 2 > gs.ODU_TOP - d.FF_GRADE + 6 and q['z'] + d.FF_GRADE < 78
+    assert abs(q['s'] - (s0 + s1) / 2) > 6 and gs.LS_RISER_S - q['s'] > 12
+    # the cable at K-A and K-B: 3/4" behind the cold line, which still leaves the duct's space free
+    r = gh.routes(m)
+    assert 0.75 + d.WATER_OD['C'] < r['xc'] - r['w'] / 2 - r['ins'] - r['w_face']
+    e101, s301, s302, a105 = (_set_text(n) for n in ('E-101', 'S-301', 'S-302', 'A-105'))
+    for s in ('K-A +52"', 'K-B +44"', '16 +28"', '26 +36", outside', '(flush, fed from the cove)'):
+        assert s in e101, s
+    assert 'K-A SM' not in e101 and 'K-B SM' not in e101 and '16 SM' not in e101
+    assert 'cove 9\'-0"' in s301 and 'cove 10\'-6"' in s301 and '(ENT)' in s301 and 'No grout in that cell' in s301
+    assert 'cove 10\'-2"' in s302 and 'cove 9\'-10"' in s302 and 'cold line 3/4" off the block' in a105
+    led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
+    assert '| CMU2-25 |' in led and ', CMU2-25)' in log

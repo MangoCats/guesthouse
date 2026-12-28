@@ -159,6 +159,8 @@ counter and corner table, dishwasher, range, living room E wall and both on the 
 is on the frame wall beside it. The other boxes on block walls stay set in the wall: notes/electrical.md.
 **2026-12-26, owner (CMU2-11):** they are Legrand Wiremold 700 raceway and boxes, white. Only the range keeps a
 steel box and conduit, painted to match: its wire is too big for the raceway.
+**2026-12-28, owner (CMU2-25):** the W counter's, the corner table's and the living room's are flush boxes again, each fed by conduit in its
+own block cell from a hole behind the cove. The outside outlet on E is fed the same way and moved over ODU-2: notes/electrical.md.
 
 ### High windows: hand cranks now, motors later (CMU2-10)
 **2026-12-26, owner:** HW1 to HW3 are cranked by hand with a long pole. Motors are wanted in the future and are not in the

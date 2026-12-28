@@ -34,6 +34,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-25: receptacles and switches moved off clashes
 - 2026-12-25: surface boxes on the block (CMU2-9)
 - 2026-12-26: Wiremold raceway for the surface boxes (CMU2-11)
+- 2026-12-28: flush boxes fed from the coves (CMU2-25)
 - History (superseded): Office smoke alarm closer to the door?
 
 ## Electric service at the bedroom / living wall and the E wall (E-101)
@@ -544,7 +545,7 @@ intake duct covered it. NB is the short block wall E of the entry door.
 ## 2026-12-25: receptacles and switches moved off clashes
 *From: plan review, 2026-12-25*
 - **Living, circuit 16:** the one that stood in the D1 doorway is on NB, s 12; the one on
-  B moved to plan x 268. From the door: 3'-1", then 6'-8", then 11'-4" to the next on E.
+  B moved to plan x 268. From the door: 3'-1", then 6'-8", then 11'-4" to the next on E (10'-11" since CMU2-25).
   That closes the 14'-4" gap between B and E (limit 12'-0", NEC 210.52(A)).
 - **W1 / D1 pier:** K-A (x 131.5) and the switch bank (x 140) no longer overlap. Boxes
   2-1/2" deep at most: the pier's bars pass behind them (S-301).
@@ -555,6 +556,7 @@ intake duct covered it. NB is the short block wall E of the entry door.
   the outdoor units, where nobody can reach them.
 
 ## 2026-12-25: surface boxes on the block (CMU2-9)
+**K-A, K-B and 16 are flush boxes since 2026-12-28 (CMU2-25, below); their rows here and in the next section are history.**
 *From: owner, 2026-12-25. Since CMU2-11 (next section) "conduit" here is Wiremold raceway, except at the range.*
 **Applied** (`SURFACE_RECEPT`; "SM" and a table on E-101). Boxes and conduit are on the face of the block: no cell
 to keep open, no cut block, no slab stub.
@@ -607,6 +609,33 @@ painted over with latex paint. Heights and places are those of CMU2-9.
 - **Open, electrician:** where each drop changes to cable, and the fittings; whether the 5748WH can be entered from
   its side behind the dishwasher (if not, a 5744WH, which leaves 1-1/4" for the plug: too little for most).
 - **Source:** Legrand data sheet ED532R18 (September 2016) for sizes and wire counts. Check against the current one.
+
+## 2026-12-28: flush boxes fed from the coves (CMU2-25)
+*From: owner, 2026-12-28: change K-A, K-B and 16 to flush boxes fed from the coves, and move the outside outlet*
+**Applied** (`gen_struct.cove_drops`; positions in `gen_sheets.py`). One piece of 3/4" flexible plastic conduit (ENT) runs in the box's own
+cell, from the box up to a 1-1/8" hole in the inside face of the top block course. Dashed on S-301 and S-302, hole heights in their WIRE column.
+
+| Circuit | Box | Was | Hole AFF | Hidden block behind the cove |
+|---|---|---|---|---|
+| K-A | W 17'-0", 52" AFF | 16'-9 1/4", 44" | 9'-0" | 4-3/4" |
+| K-B | W 25'-6 7/8", 44" | same place | 10'-6" | 3-1/2" |
+| 16 | E 9'-0", 28" | 9'-5", 18" | 10'-2" | 8-3/8" |
+| 26, outside | E 10'-5", 36" | 11'-8", 24" | 9'-10" | 2-7/8" |
+
+- **Why the hole is so tight:** over the block is the poured tie beam, never drilled. The hole has to be under it and still behind the cove.
+- **Why K-A and 16 are higher:** the grouted course under each window sill runs 16" past the window, through their cells. K-A sits over
+  W3-K's; its top is 54" AFF, and 210.52(C) allows 56" over a 36" counter. 16 sits over W2-LV's.
+- **26 had to move:** the 6" sleeve of the three line sets crosses its old cell between the cove and the box, and their riser comes down over
+  it outside. Between ODU-1 and ODU-2 there is no other free cell. It is now over ODU-2: the box is about 11" over the unit's top and
+  reached across it (19" from its front). Its cover has to clear that unit's disconnect, 7" N of it.
+- **Conduit, not loose cable:** Romex is allowed in block cells that stay dry, but an inspector may call an outside wall damp, and
+  cable has to be fastened every 4-1/2 ft. Conduit settles both, and wire can be changed later.
+- **At the cove:** cable from the frame wall runs in the cove and on down the conduit unbroken, so it needs no box there. At K-A and K-B the cold
+  line stands 3/4" off the block to let it pass (A-105); the space for the later duct stays free.
+- **Mason:** boxes and conduit go in as the block is laid, no grout in those four cells, the tie beam's grout stop over them. Seal the holes (G-003).
+- **Open, electrician:** the City's word on ENT in block cells; box depth for the GFCI receptacles.
+- **Sources,** read as summaries, not the NEC itself: [IRC 2024 chapter 38, table E3801.4](https://up.codes/viewer/general-services-administration/irc-2024/chapter/38/wiring-methods),
+  [Daily Reporter on NM cable](https://dailyreporter.com/2022/05/06/code-corner-type-nm-cable-romex/).
 
 ## History (superseded)
 

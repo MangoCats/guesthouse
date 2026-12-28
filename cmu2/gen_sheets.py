@@ -4036,7 +4036,12 @@ PIER_RECEPT_X, PIER_SWITCH_X = 131.5, 140.0
 HW_LV_Z = 109.5           # raceway centre AFF, under the 9'-4" sills
 
 # kitchen: W counter, dishwasher, range (wall W s; surface boxes, SURFACE_RECEPT below)
-KIT_KA_S, REC_DW_S, REC_RANGE_S = d.KIT_DW_S - 6.5, 216.0, 300.0
+REC_DW_S, REC_RANGE_S = 216.0, 300.0
+# flush boxes fed from the coves (CMU2-25, owner): conduit up the box's own cell to a hole behind the cove
+# (gen_struct.cove_drops).  The grouted sill courses run 16" past the windows, so K-A sits over W3-K's and
+# 16 over W2-LV's.  26, outside: over ODU-2, clear of its disconnect and of the line sets' riser and sleeve
+KIT_KA_S, REC_LV_S, REC_SVC_S = 204.0, 108.0, 125.0
+REC_KA_Z, REC_KB_Z, REC_LV_Z, REC_SVC_Z = 52.0, 44.0, 28.0, 36.0
 # range hood: its outlet hides in the hood's duct cover, S of the 6" duct (RANGE-VENT, s 282.56)
 REC_HOOD_S, REC_HOOD_Z = 277.6, 84.0
 REC_PUMP_S = 26.0         # hot water pump: WR, 10" N of the heater's disconnect
@@ -4082,7 +4087,8 @@ SWITCHED_RECEPT = {('P-OFF-N', OFF_REC30_S): 'f', ('S', 106): 'n',
 # split one, the top half of each duplex is switched
 RECEPT_KIND = {('P-HB-E', HB_REC_S): '2g', **{(w[1], w[2]): '2g' for w, _c in OFFICE_RECEPT}}
 # surface boxes on the block (CMU2-9, owner): nothing is set in the wall for them.  (wall, s) ->
-# (centre AFF, box, where its raceway comes from).  The other boxes in block stay flush.
+# (centre AFF, box, where its raceway comes from).  The other boxes in block are flush, since CMU2-25
+# also K-A, K-B and the living room's 16.
 # 10 stays behind the dishwasher, in the 4" under the 28" deep counter: its raceway drops in the
 # 1" gap between counter and sink and enters the box from the N side, never from the top.
 # 1-3 is just N of the range, under the work table's top and over its shelf: reached by moving the
@@ -4090,7 +4096,6 @@ RECEPT_KIND = {('P-HB-E', HB_REC_S): '2g', **{(w[1], w[2]): '2g' for w, _c in OF
 # CMU2-11 (owner): Legrand Wiremold 700 steel raceway, white, and its boxes.  Not 1-3: the 700 takes
 # #10 wire at most and a 50 A circuit needs #8 or #6, so it keeps a steel box and 3/4" EMT, painted.
 SM_BOX = {                # box -> width, height, depth (Legrand ED532R18)
-    '5744WH': (2.875, 4.625, 2.75),        # 1-gang, extra deep: GFCI receptacles
     '5748WH': (2.875, 4.625, 1.75),        # 1-gang
     '5748-2WH': (4.75, 4.75, 1.75),        # 2-gang
     'steel': (4.6875, 4.6875, 2.125),      # 4-11/16" square
@@ -4099,12 +4104,9 @@ SM_RACEWAY = (0.75, 21 / 32)               # 700: width, depth
 SM_FILL_12 = 7                             # 700: #12 THHN, at most (40% fill)
 HW_LV_OD = 0.17                            # window cable 18/4: four rise together from box HW
 SURFACE_RECEPT = {
-    ('W', KIT_KA_S): (44.0, '5744WH', 'cove'),
     ('W', REC_DW_S): (18.0, '5748WH', 'N side'),
     ('W', REC_RANGE_S): (20.0, 'steel', 'S side'),
-    ('W', d.KIT_SST_S): (44.0, '5744WH', 'cove'),
     ('W', REC_HOOD_S): (REC_HOOD_Z, '5748WH', 'cove'),
-    ('E', d.E_S0 + 105): (18.0, '5748WH', 'cove'),
     ('S', 106): (18.0, '5748-2WH', 'laundry'),
     ('S', 30): (18.0, '5748-2WH', 'box 28'),
     ('WR', REC_PUMP_S): (48.0, '5748WH', 'over P-WH'),
@@ -4117,7 +4119,8 @@ COVE_LOW_S, COVE_LOW_Z = d.COVE['bay'][0] + COVE_BOX[0] / 2, 16.0
 COVE_REC_S, COVE_DEV_Z = d.COVE['bay'][0] + d.COVE['lining'] + COVE_REC_W / 2, 35.0
 COVE_WIRE_Z = 24.0      # 27's cable through the corner-side stud
 ERV_REC = ('S2', 68)    # 24, in a cell, on the wall under the hung ERV, in reach of its cord (M-101)
-RECEPT_Z = {('P-KIT-S', COVE_LOW_S): COVE_LOW_Z, ('P-KIT-S', COVE_REC_S): COVE_DEV_Z, ERV_REC: 68.0}
+RECEPT_Z = {('P-KIT-S', COVE_LOW_S): COVE_LOW_Z, ('P-KIT-S', COVE_REC_S): COVE_DEV_Z, ERV_REC: 68.0,
+            ('W', KIT_KA_S): REC_KA_Z, ('W', d.KIT_SST_S): REC_KB_Z, ('E', REC_LV_S): REC_LV_Z}
 # dryer receptacle on the laundry face of P-OFF-N, beside the dryer's S side,
 # in the W stud bay (J3 on the office face is 4-1/4" E of it)
 DRYER_REC_S = 8.0    # beside J5 (Dec 20 (31))
@@ -4160,10 +4163,10 @@ MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     *[(w, 'K-' + 'ABC'[('2', '4', '6').index(c)], '') for w, c in KITCHEN_COUNTER],
     (('part', 'P-KIT-S', COVE_LOW_S, 'L'), '27', ''),   # living face, under the cove (Dec 25)
     (('part', 'P-KIT-S', COVE_REC_S, 'L'), '27', '2g'),   # in the cove's hidden space
-    # living, E of D1 (210.52(A)): 3'-1" from the door, then 6'-8", then 11'-4" to E; both
+    # living, E of D1 (210.52(A)): 3'-1" from the door, then 6'-8", then 10'-11" to E; all
     # on a cell centre, clear of the bars at the corners and beside RW1 (S-301)
     (('run', 'NB', 12), '16', ''), (('run', 'B', 268 - d.B_X0), '16', ''),
-    (('run', 'E', d.E_S0 + 105), '16', ''), (('part', 'P-LV-BR', 120, 'L'), '16', ''),
+    (('run', 'E', REC_LV_S), '16', ''), (('part', 'P-LV-BR', 120, 'L'), '16', ''),
     *[(w, c, RECEPT_KIND.get((w[1], w[2]), '')) for w, c in BEDROOM_RECEPT],
     (('run', *ERV_REC), '24', ''),
     (('run', 'BD', d.MB_REC_S), '14', ''),
@@ -4371,7 +4374,7 @@ def write_electrical(m: Model, doc, sheet_of):
             tag = f'{tag} +{z:g}"'
         sm = spec[1:3] in SURFACE_RECEPT
         receptacle(v, p, n, tag, kind=kind,
-                   toff=out_w - 5 * sm if spec[:2] == ('run', 'W') else 19 if sm and spec[1] == 'E' else 13.5,
+                   toff=out_w - (5 if sm else 9 if z else 0) if spec[:2] == ('run', 'W') else 19 if spec[1] == 'E' else 13.5,
                    half=SWITCHED_RECEPT.get((spec[1], spec[2]), ''), sm=sm)
     env = d.INSUL_T + d.EIFS_T
     es = elec_service(m)                               # under the tags
@@ -4384,9 +4387,8 @@ def write_electrical(m: Model, doc, sheet_of):
             'EMERGENCY DISCONNECT,\noutdoors, 30" x 36" clear', C_EL, 'start')
     for p, n, tag in odu_disc(m):
         receptacle(v, p, n, tag, kind='240', toff=ODU_STANDOFF + ODU_D + 12)
-    o1, o2, _o3 = odus(m)
-    svc = m.pt('E', (o2[3] + o1[2]) / 2, -env)        # ODU service GFCI between units
-    receptacle(v, svc, tuple(-c for c in m.geo['E']['n']), '26', toff=ODU_STANDOFF + ODU_D + 12)
+    svc = m.pt('E', REC_SVC_S, -env)                  # ODU service GFCI, over ODU-2
+    receptacle(v, svc, tuple(-c for c in m.geo['E']['n']), '')
     for oid, _r, s0, s1 in odus(m):                    # the ODUs, faint
         v.poly(gen_cmu2.band(m, 'E', s0, s1, -env - ODU_STANDOFF, -env - ODU_STANDOFF - ODU_D),
                fill='none', stroke='#999', sw=0.8, extra='stroke-dasharray="4 3"')
@@ -4408,8 +4410,9 @@ def write_electrical(m: Model, doc, sheet_of):
     callout(v, es['pts'][0], (424, 184), 'U/G ELECTRIC FEEDER:\nunder the edge and slab,\n'
             f'{fin(SVC_OFF - d.BEARING_FTG_W / 2)} off the P-LV-BR footing,\nsquare under it to the panel', C_EL, 'start')
     p3, n3, _t = odu_disc(m)[-1]                     # the N-most, clear of the feeder label
-    callout(v, add(p3, n3, 7.5), (400, 340), 'ODU disconnects (240 V)\n+ service GFCI (26)',
+    callout(v, add(p3, n3, 7.5), (400, 340), 'ODU disconnects (240 V)',
             C_EL, 'start')
+    callout(v, add(svc, tuple(-c for c in m.geo['E']['n']), 7.5), (417, 277), f'26 +{REC_SVC_Z:g}", outside,\nover ODU-2 (GFCI)', C_EL, 'start')
     rows = circuits()
     sh = new_sheet(doc, fields('E-101', sheet_of, 'ELECTRICAL: POWER',
                                'Panel, receptacles, GFCI / AFCI'), notes=[
@@ -4423,7 +4426,7 @@ def write_electrical(m: Model, doc, sheet_of):
         ('KITCHEN COUNTERS', [
             'Six counter-level GFCI receptacles on three 20 A circuits (K-A 2, K-B 4, '
             'K-C 6; two each, neighbours on different circuits): W counter and corner table '
-            '(surface mounted), both ends of the W1 counter (window between), two behind '
+            '(flush, fed from the cove), both ends of the W1 counter (window between), two behind '
             'the shelving on the laundry wall. NEC 210.11(C)(1), 210.52(C).']),
         ('OFFICE + BEDROOM', [
             'Office: circuits 28 + 30, one of each on the laundry wall and on the S '
@@ -4487,7 +4490,8 @@ def write_electrical(m: Model, doc, sheet_of):
     y1 = yt + table_h(len(tables[1][1])) + 6 * U
     rest = notes_block(pen, fitz.Rect(x240, y1, x240 + tables_w, dr.y1 - g), [('HOW THE SURFACE BOXES GO ON', [
         'Legrand Wiremold 700 steel raceway (700WH), its boxes and fittings, white. All on the face of the '
-        'block, nothing in its cells or the slab. Other boxes on block walls are set in the wall.',
+        'block, nothing in its cells or the slab. Other boxes on block walls are set in the wall, wired as S-301 and '
+        'S-302 say.',
         'Exposed work only (NEC 386): change to cable at the cove or frame wall, in a box that can be '
         'reached. #12: 7 wires at most. Pull a ground wire.'])], cols=1)
     assert not rest, rest

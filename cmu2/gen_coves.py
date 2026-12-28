@@ -272,7 +272,8 @@ def write_coves(m: Model, doc, sheet_of):
         ('C1', [
             'Bottom and front SCREWED ON, no glue; the top on its own brackets. '
             f'The last {fmt_fi(d.WH_DUCT["last"])} of front at the refrigerator comes off by itself (tees). '
-            'No wire, pipe, block or brace in the clear space.']),
+            'No wire, pipe, block or brace in the clear space. At the conduit holes of K-A and K-B (S-301) hold the cold '
+            'line 3/4" off the block, for the cable.']),
         ('ELSEWHERE', [
             'Switched outlets over the coves: E-102. Openings at the N end of C1: M-103. Cove in the living room wall: A-403. '
             'Block above a cove: A-602. Clear finish on the plywood: by the owner, G-002.'])])

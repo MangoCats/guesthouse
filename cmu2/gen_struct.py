@@ -66,13 +66,12 @@ def boxes(m: Model):
     """Electrical boxes set in the block and poured walls: dicts with run, s, z, w,
     h, side 'in' | 'out', tag.  Heights are typical ones where E-101 / E-102
     give none.  Not the surface ones."""
-    zs = {'K-C': 48,
-          '16': 18, '24': gs.RECEPT_Z[gs.ERV_REC], '14': 44, '26': 18, '5-7': 48}
+    zs = {'K-A': 48, 'K-C': 48, '16': 18, '14': 44, '26': 18, '5-7': 48}      # K-A: over the W1 counter
     out = []
     for spec, tag, kind in gs.MEP_RECEPT:
         if spec[0] not in ('run', 'ext') or spec[1:3] in gs.SURFACE_RECEPT:
             continue
-        z = 48 if (spec[1], tag) == ('N', 'K-A') else zs[tag]      # over the W1 counter
+        z = gs.RECEPT_Z.get(spec[1:3]) or zs[tag]
         out.append(dict(run=spec[1], s=float(spec[2]), z=z, w=4.0 if kind == '2g' else 3.0,
                         h=4.0, side='out' if spec[0] == 'ext' else 'in', tag=tag))
     out.append(dict(run='N', s=gs.PIER_SWITCH_X - d.N_X0, z=48, w=6.5, h=4.0, side='in', tag='switches'))
@@ -80,10 +79,29 @@ def boxes(m: Model):
     s = gs.LIVING_ALARM_S
     out.append(dict(run='NB', s=s, z=m.tie_top(m.pt('NB', s, m.t)) - 8.0, w=4.0, h=4.0, side='in',
                     tag='alarm'))
-    o1, o2, _o3 = gs.odus(m)
-    out.append(dict(run='E', s=(o2[3] + o1[2]) / 2, z=24, w=3.0, h=4.0, side='out', tag='26'))
+    out.append(dict(run='E', s=gs.REC_SVC_S, z=gs.REC_SVC_Z, w=3.0, h=4.0, side='out', tag='26'))
     for run, s_, tag in (('N', 144 - d.N_X0 - 10, 'Xd'), ('OE', 88 - 40 - 32 - 8, 'Xg')):
         out.append(dict(run=run, s=float(s_), z=72, w=4.0, h=4.0, side='out', tag=tag))
+    return out
+
+
+def cove_drops(m: Model):
+    """Boxes in block fed from a cove (CMU2-25): [(box, z, z0, z1)].  A conduit runs in the box's own cell
+    from the box up to a hole in the inside face of the top course, centre z: under the tie beam (z1) and
+    over the cove's bottom board (z0), so the cove hides it, and not on a bed joint."""
+    fr = {r[0]: r for r in gs.strip_runs(m, gs.COVE_FRONT, gs.COVE_JOINS)}
+    out = []
+    for q in boxes(m):
+        if wire_from(q) != 'cove':
+            continue
+        name, h = {'W': ('KITCHEN W', d.WH_COVE_H), 'E': ('LIVING E', gs.ERV_COVE_H)}[q['run']]
+        _n, _r, s0, s1, top = fr[name][:5]
+        assert s0 < q['s'] < s1, ('no cove over the box', q)
+        z0, z1 = top(q['s']) - h + gs.COVE_PLY, m.cmu_top(q['run'], q['s'])
+        z = float(math.ceil(z0 + 0.5625))                # the lowest whole inch for a 1-1/8" hole
+        z = max(z, MOD * (z // MOD) + 2.0)
+        assert z + 1.0 <= z1, ('no hollow block behind the cove', q, z, z1)
+        out.append((q, z, z0, z1))
     return out
 
 
@@ -466,6 +484,11 @@ def wall_elev(det, m: Model, run, x0):
             det.rect(x - q['w'] / 2, z - q['h'] / 2, x + q['w'] / 2, z + q['h'] / 2, fill='#fff',
                      stroke=C_BOX, sw=1.4 if q['side'] == 'in' else 1.0,
                      extra='' if q['side'] == 'in' else 'stroke-dasharray="4 3"')
+    for q, z, _z0, _z1 in cove_drops(m):                      # conduit from the hole behind a cove
+        if q['run'] == run:
+            x = X(q['s'])
+            det.line([(x, q['z'] + q['h'] / 2), (x, z)], stroke=C_BOX, sw=1.2, extra='stroke-dasharray="5 3"')
+            _circle(det, (x, z), 1.0, fill='#fff', stroke=C_BOX, sw=1.2)
     for x, z, t, col in marks:
         det.text((x, z), t, 8, anchor='middle', fill=col, weight='bold')
     # KO tags, after everything that could cover them
@@ -1759,7 +1782,7 @@ def _legend(m):
         'Seen from INSIDE the building, unrolled; distances run left to right from the '
         'start corner of each wall (clockwise in plan), along the outside block face.',
         'Red: bars. Grey: grouted cell or course. Tan: poured concrete. Blue: precast '
-        'lintel. Orange hatch: keep-out, no steel. Purple: electrical box (dashed: outside).',
+        'lintel. Orange hatch: keep-out, no steel. Purple: electrical box (dashed: outside); dashed line: its conduit from a cove.',
         'Numbers under a wall: start corner to the center of each bar\'s cell.'])
 
 
@@ -1805,7 +1828,8 @@ def write_wall_steel(m: Model, doc, sheet_of, part=1):
 
 # where the wire to each box in block comes from (S-301, S-302, WIRE): anything not named here comes
 # up from the slab
-WIRE_FROM = {('5-7', 'WR'): 'P-WH', ('K-C', 'N'): 'P-WH', ('26', 'E'): 'cove', ('24', 'S2'): 'soffit'}
+WIRE_FROM = {('5-7', 'WR'): 'P-WH', ('K-C', 'N'): 'P-WH', ('24', 'S2'): 'soffit',
+             **{q: 'cove' for q in (('K-A', 'W'), ('K-B', 'W'), ('16', 'E'), ('26', 'E'))}}
 
 
 def wire_from(q):
@@ -1830,7 +1854,9 @@ def _wall_tables(sh, m, runs, y, rects):
                         ('KO', 'WHAT', 'WALL', 'AT', 'HEIGHT', 'HOLE', 'TO A BAR', 'PLACE', 'SEE'), ko)
     assert y + h1 <= dr.y1 - 2 * U, ('keep-out table runs off the sheet', y + h1, dr.y1)
     bx = sorted((q for q in boxes(m) if q['run'] in runs), key=lambda q: (runs.index(q['run']), q['s']))
-    bx = [(q['tag'], q['run'], at(q['s']), gs.fin(q['z']), box_status(m, q), wire_from(q)) for q in bx]
+    hole = {(q['run'], q['s']): f' {fmt_fi(z)}' for q, z, _z0, _z1 in cove_drops(m)}
+    bx = [(q['tag'], q['run'], at(q['s']), gs.fin(q['z']), box_status(m, q),
+           wire_from(q) + hole.get((q['run'], q['s']), '')) for q in bx]
     head, cols = 'BOXES IN THESE WALLS (E-101 to E-103)', ('CIRCUIT', 'WALL', 'AT', 'HEIGHT', 'LANDS', 'WIRE')
     bw = max(sum(max(pen.width(str(r[i]), 'tbb' if r is cols else 'tb', 8 * U) for r in [cols] + bx) + 8 * U
                  for i in range(len(cols))), pen.width(head, 'tbb', 9 * U))
@@ -1852,8 +1878,11 @@ def _wall_tables(sh, m, runs, y, rects):
 TO_SETTLE = {
     'W': [
         'Wires to the boxes: the WIRE column. "slab": 3/4" PVC conduit (the pier: one 1", one 3/4") from the nearest '
-        'frame wall, under the slab, up the box\'s own cell, set before the pour. "cove", "soffit", "P-WH": cable or conduit '
+        'frame wall, under the slab, up the box\'s own cell, set before the pour. "soffit", "P-WH": cable or conduit '
         'down from there. The cell stays open. The surface boxes (E-101, SM) need none.',
+        '"cove" (dashed line): one piece of 3/4" flexible plastic conduit (ENT) down the box\'s cell, from a 1-1/8" hole '
+        'at the height in the table, in the inside face of the top course: below the grout stop of the tie beam, hidden by the '
+        'cove. Set conduit and box as the block is laid. No grout in that cell.',
         'RW1: 24" round form in a poured panel 3\'-4" x 2\'-0", cast with the tie beam that carries it '
         '(S-501). The bars at 2\'-4" and 5\'-0" run through it.',
         'Boxes marked "bar in this cell" (outside, by the entry door): surface boxes, or one cell over.',
