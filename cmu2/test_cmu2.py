@@ -1417,9 +1417,9 @@ def test_ansi_c_set(tmp_path):
     norm = lambda s: s.replace('\xa0', ' ').replace('\xad', '-')
     nos = tuple(no for no, _ in gs.SHEETS)
     N = len(nos)
-    assert nos[:12] == ('G-001', 'G-002', 'G-003', 'C-101', 'S-001', 'S-101', 'S-102', 'S-201', 'S-301', 'S-302',
+    assert nos[:13] == ('G-001', 'G-002', 'G-003', 'G-004', 'C-101', 'S-001', 'S-101', 'S-102', 'S-201', 'S-301', 'S-302',
                         'S-501', 'S-502')
-    assert nos[12:28] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-105', 'A-106', 'A-201', 'A-202', 'A-301', 'A-302',
+    assert nos[13:29] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-105', 'A-106', 'A-201', 'A-202', 'A-301', 'A-302',
                           'A-303', 'A-401', 'A-402', 'A-403', 'A-404', 'A-501')
     assert len(doc) == N + len(gs.SUPPLEMENTS)       # + the reference sheets
     assert tb.min_font_pt(doc) >= 8 - 1e-3
@@ -2033,7 +2033,7 @@ def test_dec20_site_routing_strips():
     assert gs.STRIP_SWITCH['KITCHEN S'] == 'a' and gs.STRIP_SWITCH['LIVING LV'] == 'b'
     assert all(t != 'Lc' for _s, t in gs.WALL_LIGHTS)
     nos = [n for n, _ in gs.SHEETS]
-    assert 'A-200' not in nos and 'A-502' not in nos and nos[3] == 'C-101'
+    assert 'A-200' not in nos and 'A-502' not in nos and nos[4] == 'C-101'
     assert [n for n, _ in gs.SUPPLEMENTS] == [f'X-{i}' for i in range(1, 9)]
 
 
@@ -3796,7 +3796,7 @@ def test_dec24_monolithic_slab_only():
         assert not re.search(r'strip footing|perimeter footing|\bstem\b|24" footing', t, re.I), t[:80]
         assert 'ALTERNATE FOR EOR' not in t and 'ALTERNATE: ' not in t
         assert not re.search(r'6" min\S* above', t), t[:80]
-    assert '8" above' in pages[0] and '8" above' in pages[3]
+    assert '8" above' in pages[0] and '8" above' in pages[4]
 
 
 def test_dec24_a301_wall_section():
@@ -5483,3 +5483,53 @@ def test_flashing_sheet():
     assert 'A-303' in a601 and 'A-303' in a103
     assert (gf_.FO, gf_.EI, gf_.T) == (design.INSUL_T, design.EIFS_T, design.WALL_T) and gf_.SHIM == 0.25
     assert gf_.det_threshold(m).out and 1.15 - design.DOOR_SLAB_TOP <= 7.75 - 0.5
+
+
+def test_heights_and_plywood_openings():
+    """Sheet review 2, D14 (G34, G35): E-102's heights are those the other sheets draw; every outlet that is not at the
+    standard height is in the table; G-002 lists the holes the owner's plywood needs."""
+    import re
+    import gen_build as gb
+    import gen_general as gg
+    import gen_sheets as gs
+    import gen_struct as st
+    lights, outlets = gs.electrical_heights()
+    assert set(gs.LIGHT_Z) == {t for _w, t in gs.WALL_LIGHTS} | {t for _r, _s, t in gs.DOOR_LIGHTS}
+    assert gb.KIT_WALL_Z == gs.KIT_REC_Z and gb.REF_Z == gs.REF_REC_Z and gs.DRYER_REC_Z == gs.PHE_REC12_Z
+    said = {z for _n, zs in outlets for z in zs.split('; ')}
+    m = Model(design)
+    for b in st.boxes(m):
+        if re.fullmatch(r'K-.|\d[\d-]*', b['tag']) and b['tag'] != '34':
+            assert gs.fmt_fi(b['z']) in said, b
+    for z in [*gs.RECEPT_Z.values(), *(v[0] for v in gs.SURFACE_RECEPT.values())]:
+        assert gs.fmt_fi(z) in said, z
+    t = _set_text('E-102')
+    for n, z in lights + outlets:
+        assert n in t and z in t, (n, z)
+    # Wk beside EG-2 on the shower's N wall: 4" and more of wall between them, and under the water pipes
+    wk = next(w for w, t_ in gs.WALL_LIGHTS if t_ == 'Wk')
+    assert abs(gs.ERV_E2[0] - 222.0) - 4.0 - 5.0 >= 4.0 and gs.LIGHT_Z['Wk'] + 5 < min(gs.HBE_PIPE_Z) + 2, wk
+    g2 = _set_text('G-002')
+    rows = gg.plywood_openings()
+    for r in rows:
+        assert r[0] in g2 and r[4] in {n for n, _t in gs.SHEETS}, r
+    assert {'P-101', 'P-103', 'E-103', 'M-101', 'M-102', 'E-101', 'A-403'} <= {r[4] for r in rows}
+
+
+def test_checks_and_abbreviations():
+    """Sheet review 2, D14 (G30, G33): G-004.  Every sheet it names exists; every short form it explains is used on
+    another sheet; no air test on the plastic drains."""
+    import re
+    import gen_general as gg
+    import gen_sheets as gs
+    nos = [n for n, _t in gs.SHEETS]
+    t = _set_text('G-004')
+    for r in (*gg.CHECKS, *gg.SAMPLES, *gg.PAPERS):
+        assert r[-1] == '-' or all(q in nos for q in r[-1].split(', ')), r
+    others = {n: _set_text(n) for n in nos if n not in ('G-004', 'G-001')}
+    for k, means in gg.ABBREV.items():
+        assert means in t, k
+        for q in k.split(', '):
+            assert any(re.search(r'(?<![A-Za-z])' + re.escape(q) + r'(?![A-Za-z])', o) for o in others.values()), q
+    assert 'STOP AND CHECK on S-001' in t and 'STOP AND CHECK' in others['S-001']
+    assert 'Second air test' in t and '24 hours' in t and '5 psi' not in others['P-102']

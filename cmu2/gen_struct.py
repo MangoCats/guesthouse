@@ -66,7 +66,7 @@ def boxes(m: Model):
     """Electrical boxes set in the block and poured walls: dicts with run, s, z, w,
     h, side 'in' | 'out', tag.  Heights are typical ones where E-101 / E-102
     give none.  Not the surface ones."""
-    zs = {'K-A': 48, 'K-C': 48, '16': 18, '14': 44, '26': 18, '5-7': 48}      # K-A: over the W1 counter
+    zs = {'K-A': 48, 'K-C': 48, '16': 18, '14': gs.REC_MB_Z, '26': 18, '5-7': 48}      # K-A: over the W1 counter
     out = []
     for spec, tag, kind in gs.MEP_RECEPT:
         if spec[0] not in ('run', 'ext') or spec[1:3] in gs.SURFACE_RECEPT:

@@ -1,4 +1,4 @@
-"""G-002, work and purchases by the owner; G-003, energy code; A-602, finish schedule (sheet review, 2026-12-27)."""
+"""G-002, work and purchases by the owner; G-003, energy code; G-004, checks, samples, papers, abbreviations; A-602, finish schedule (sheet review, 2026-12-27)."""
 import re
 
 import fitz
@@ -28,6 +28,30 @@ OWNER_SUPPLIES = [
     ('Grab bars (blocking now)', 'A-401', 'Later'),
     ('LED strips, their channels, supplies and controllers', 'E-102', 'After move-in'),
     ('Furniture, blinds', '-', 'Move-in')]
+
+
+def plywood_openings():
+    """G-002: (what, where, center above the floor, size, sheet): every hole the owner's plywood needs, but the boxes'."""
+    z, t3 = gs.fmt_fi, d.T3
+    a = gs.XS_ACCESS
+    s0, s1, z0, z1, _dp = gs.PHE_BOX
+    off, hall, kit, hbe = 'Office / laundry wall', 'Laundry / half bath wall', 'Laundry / kitchen wall', 'Half bath / bedroom wall'
+    return [
+        ('Main water shutoff: panel, screwed', 'Closet face, by wall S2', z(SHUTOFF_PANEL[1]), f'{SHUTOFF_PANEL[0]:g} x {SHUTOFF_PANEL[0]:g}', 'P-101'),
+        ('Rinse station shutoff: access door', 'Bedroom face, behind the shower', z((a[2] + a[3]) / 2), f'{a[1] - a[0]:g} x {a[3] - a[2]:g}', 'P-103'),
+        ('Condensate air gap box', f'{hbe}, half bath face, low', 'A-403', '4 x 6', 'A-403'),
+        ('Data pull box PB', f'{hbe}, bedroom face', z(gs.HBE_PB_Z), f'{gs.DATA_PB_W:g} x {gs.DATA_PB_W:g}', 'E-103'),
+        ('Washer box', f'{hall}, laundry face', z((z0 + z1) / 2), f'{s1 - s0:g} x {z1 - z0:g}', 'A-403'),
+        ('Office supply register SR-1', f'{hall}, office end', z(gs.PHE_SA_Z), '4 round', 'M-101'),
+        ('Grilles T-1, T-2: 6" duct', f'{off}; {kit}; both faces', z(d.XFER['z']), f'{d.XFER["dia"]:g} round', 'M-101'),
+        ('Grille T-3', f'{kit}, over D4, both faces', z(t3['z']), f'{t3["w"]:g} x {t3["h"]:g}', 'M-101'),
+        ('Electrical panel', 'Living / bedroom wall, living face', 'E-101', 'Its trim', 'E-101'),
+        ('Wall niche', 'Laundry / kitchen wall, living face, E of D5', 'A-403', 'A-403', 'A-403'),
+        ('Heat pump heads: pipes, cable', 'Behind each head', 'M-102', 'By the maker', 'M-102'),
+        ('Water stops, drain arms', 'Half bath sink, both toilets', 'P-101, P-102', 'Under the cover plates', 'P-101')]
+
+
+SHUTOFF_PANEL = (12.0, 24.0)         # main shutoff's panel, square; its center AFF (sheet review 2, 2026-12-28)
 
 
 def write_owner(m: Model, doc, sheet_of):
@@ -75,7 +99,18 @@ def write_owner(m: Model, doc, sheet_of):
             'Ice maker: the contractor leaves its cold stop, outlet and the air gap for its drain ready.',
             'Rough-in items: their data sheets come before the rough-in. The owner buys the exact model, so check the '
             'sizes on the sheets against it before framing, piping and wiring.',
-            'Every appliance position, box and pipe on the sheets fits the models drawn.'])], size=9)
+            'Every appliance position, box and pipe on the sheets fits the models drawn.'])], size=9, out=out)
+    assert not rest, rest
+    y2 = max(y + h, out['y']) + 22 * U
+    w2, h2 = table_block(pen, x, y2, 'OPENINGS TO LEAVE IN THE PLYWOOD', ('FOR', 'WHERE', 'CENTER AFF', 'SIZE, IN.', 'SHEET'),
+                         plywood_openings())
+    assert y2 + h2 < dr.y1 - g and x + w2 < dr.x1 - 120 * U, (y2 + h2, dr.y1, x + w2, dr.x1)
+    rest = notes_block(pen, fitz.Rect(x + w2 + g, y2 - 10 * U, dr.x1 - g, dr.y1 - g), [
+        ('AND EVERY BOX', [
+            'Outlets, switches, lights: heights on E-102. Data, alarms: E-103.',
+            'The contractor marks each box, pipe and duct on the floor and photographs the open walls with a tape in the picture; the '
+            'owner cuts from the photos.',
+            'Never cover a box, valve or panel.'])], size=9)
     assert not rest, rest
     return sh
 
@@ -147,6 +182,84 @@ def write_energy(m: Model, doc, sheet_of):
     w, h = table_block(pen, dr.x0 + g, foot + 24 * U, 'THE OTHER LIMITS', ('PART', 'LIMIT', 'THIS BUILDING', 'SHEET'),
                        energy_rows())
     assert w <= dr.width - 2 * g and foot + 24 * U + h < dr.y1 - g, (w, foot, h)
+    return sh
+
+
+# G-004 (sheet review 2, 2026-12-28): what S-001's STOP AND CHECK does not list, in the order of the work
+CHECKS = [
+    ('Before the slab pour', 'Drains hold 10 ft of water; no air test on plastic pipe. The owner has confirmed the drain plan.', 'P-102, P-104'),
+    ('Before the slab pour', 'Survey of the form boards: setbacks.', 'C-101'),
+    ('The day after the pour', 'Slab flat and level; the wet cure has begun.', 'A-602'),
+    ('Before the other windows', 'Water test of the first window and of D1.', 'A-303'),
+    ('Before the EIFS', 'Every hole in an outside wall sealed, the liquid coat whole.', 'G-003, A-301'),
+    ('Before the metal roof', 'First air test, below the limit.', 'G-003'),
+    ('Before coves and walls close', 'Water lines hold their pressure test. Photos of every open wall, with a tape in the picture.', 'P-101, A-105'),
+    ('Before wool and plywood', 'Framing, fireblocking, blocking for bars and sinks. Rough inspections passed.', 'A-106, A-401'),
+    ('Before the shower topping', 'Liner holds water for 24 hours.', 'A-501'),
+    ('At the end', 'Second air test, the one that counts. Airflow of the ERV measured and balanced.', 'G-003, M-101'),
+    ('Before the final payment', 'Every fixture, appliance, alarm and breaker run with the owner present.', 'A-603, E-103')]
+SAMPLES = [
+    ('EIFS finish and color', '2 x 2 ft', 'Before the EIFS', 'A-301'),
+    ('Limewash and bath paint', 'On loose blocks and gypsum; 3 x 4 ft in the heater alcove', 'Before any paint', 'A-602'),
+    ('Outside door paint', 'Painted piece', 'Before the doors', 'A-602'),
+    ('Floor polish', '3 x 3 ft in the closet', 'Before the polish', 'A-602')]
+PAPERS = [
+    ('Windows, outside doors: Florida approvals with their glass, design pressures, U, SHGC', 'Ordering', 'A-601'),
+    ('Rough openings from the window and door makers', 'The first block', 'A-601'),
+    ('EIFS: Florida approval over block; its maker accepts the flashing', 'Ordering', 'A-301, A-303'),
+    ('Roof metal and underlayment: Florida approvals; warranty for this address', 'Ordering', 'A-103, A-303'),
+    ('Heat pumps: rated SEER2 and HSPF2 of each pair', 'Ordering', 'M-102, G-003'),
+    ('Data sheet of every fixture and appliance', 'The rough-in', 'A-603'),
+    ('Concrete and grout mixes, steel', 'The slab pour', 'S-001'),
+    ('Soil compaction tests; termite treatment certificate', 'The slab pour', 'S-101'),
+    ('Reports: both air tests, ERV airflow', 'The final inspection', 'G-003'),
+    ('Manuals, warranties, the photos, changes marked on a set of these sheets', 'The final payment', '-')]
+ABBREV = {
+    'AFF': 'above finished floor', 'AFCI': 'arc fault breaker', 'AHJ': 'the building department', 'CIP': 'cast in place',
+    'CMU': 'concrete block', 'CO': 'cleanout (P); carbon monoxide (E)', 'DF': 'breaker with AFCI and GFCI', 'DP': 'design pressure', 'DWV': 'drain, waste, vent',
+    'EG, SR, T': 'exhaust, supply, transfer grille', 'EIFS': 'synthetic stucco on foam', 'EMT': 'thin steel conduit',
+    'EOR': 'engineer of record', 'EPS': 'white foam board', 'ERV': 'fresh air unit', 'FBC': 'Florida Building Code', 'FF': 'finished floor',
+    'GFCI': 'ground fault protection', 'HB': 'half bath; HB-1, HB-2: hose bibbs', 'HW': 'high window', 'KO': 'keep-out zone in the steel',
+    'LH, RH': 'left, right hand', 'LS': 'line set', 'LV': 'low voltage; in wall names, living', 'MB': 'master bath', 'MO': 'masonry opening', 'NEC': 'electrical code',
+    'OA, SA, RA, EA': 'outdoor, supply, return, exhaust air', 'ODU': 'outdoor unit', 'PB': 'data pull box', 'PEX': 'plastic water pipe',
+    'PRV': 'pressure reducing valve', 'PT': 'pressure treated', 'REF': 'refrigerator', 'RO': 'rough opening', 'SF': 'square feet',
+    'SG': 'safety glass', 'SM': 'surface mounted', 'TB': 'tie beam', 'TBL': 'work table', 'TR': 'tamper resistant', 'U/G': 'underground',
+    'U/S': 'underside', 'VD': 'balancing damper', 'WH': 'water heater'}
+
+
+def write_checks(m: Model, doc, sheet_of):
+    """G-004: checks after S-001's, samples, papers to send, abbreviations."""
+    from gen_build import wrap_table
+    sh = new_sheet(doc, gs.fields('G-004', sheet_of, 'CHECKS, SAMPLES, PAPERS', 'And the abbreviations',
+                                  scale='None', file=FILE), notes=[
+        ('HOW TO USE IT', [
+            'Tell the owner two working days before each check. Cover nothing before it has passed.',
+            'The steel, block, concrete and roof frame have their own list: STOP AND CHECK on S-001.',
+            'The building department\'s inspections, and any the engineer asks for, come on top.',
+            'Samples and papers go to the owner. Order or build nothing they cover before the owner\'s OK in writing.']),
+        ('WALL NAMES', [
+            'Block walls: W, N, E, S2 and so on, on A-102. Stud walls: P- and a name, on A-104. Windows W and HW, doors D: A-601.',
+            'North on these sheets is PLAN N (G-001).'])])
+    assert not sh['overflow'], sh['overflow']
+    pen, dr = sh['pen'], sh['draw']
+    g = 12 * U
+    colw = (dr.width - 3 * g) / 2
+    x1, x2, y = dr.x0 + g, dr.x0 + 2 * g + colw, dr.y0 + g + 2 * U
+    fr = lambda *f: [colw * k for k in f]
+    _w, h1 = wrap_table(pen, x1, y, 'CHECKS', ('WHEN', 'WHAT', 'SHEETS'), CHECKS, fr(0.27, 0.53, 0.20))
+    _w, h2 = wrap_table(pen, x2, y, 'SAMPLES FOR THE OWNER\'S OK', ('OF', 'SAMPLE', 'WHEN', 'SHEET'), SAMPLES, fr(0.27, 0.36, 0.23, 0.14))
+    y3 = y + h2 + 24 * U
+    _w, h3 = wrap_table(pen, x2, y3, 'PAPERS TO SEND', ('WHAT', 'BEFORE', 'SHEETS'), PAPERS, fr(0.56, 0.24, 0.20))
+    ya = max(y + h1, y3 + h3) + 24 * U
+    items, n = list(ABBREV.items()), 3
+    k = -(-len(items) // n)
+    cw = (dr.width - 2 * g - (n - 1) * g) / n
+    pen.text((x1, ya), 'ABBREVIATIONS', 9, 'tbb')
+    ya += 5 * U
+    for i in range(n):
+        _w, h = table_block(pen, dr.x0 + g + i * (cw + g), ya, '', ('SHORT', 'MEANS'), items[i * k:(i + 1) * k], width=cw,
+                            spacing=1.4)
+        assert ya + h < dr.y1 - 6 * U and _w < cw + 0.5, (ya + h, dr.y1, _w, cw)
     return sh
 
 

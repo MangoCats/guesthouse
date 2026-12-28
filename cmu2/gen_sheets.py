@@ -447,6 +447,7 @@ SHEETS = [                                            # (no, title) in set order
     ('G-001', 'Cover sheet: project data, code basis, sheet index'),
     ('G-002', 'Work by the owner: plywood, purchases, what is put off'),
     ('G-003', 'Energy code: the R-20 route, air tests, the R-39 roof'),
+    ('G-004', 'Checks, samples, papers to send, abbreviations'),
     ('C-101', 'Site plan: parcel, setbacks, building placement'),
     ('S-001', 'Structural notes: assumptions, bar schedule, EOR questions'),
     ('S-101', 'Foundation plan: slab, entry and notch slabs, termite treatment'),
@@ -614,7 +615,7 @@ def write_cover(m: Model, doc, sheet_of):
     yi = ybot + 3 * U
     rows = [(n, t, str(i + 1)) for i, (n, t) in enumerate(SHEETS)]
     wi, hi = table_block(pen, x0, yi, 'SHEET INDEX', ('SHEET', 'TITLE', 'NO.'), rows, size=8,
-                         spacing=1.06)
+                         spacing=1.07)
     assert yi + hi < sh['draw'].y1 - 4 * U, ('sheet index runs off the sheet', yi + hi, sh['draw'].y1 - 4 * U)
     v = gen_cmu2.Svg(m)
     gen_cmu2.draw_plan_body(v, m, 1, clean=True, rooms=False, op_labels=False,
@@ -2838,7 +2839,7 @@ def write_dwv(m: Model, doc, sheet_of):
             'accept 912, 915, the outlet.']),
         ('CLEANOUTS + TEST', [
             'CO-1 at the sewer junction; CO-2, CO-3 in the floor, flush brass, none in the '
-            'shower (708: < 40 ft apart). PVC Sch 40 DWV; 10 ft head / 5 psi test before the pour (312).'])])
+            'shower (708: < 40 ft apart). PVC Sch 40 DWV; test with 10 ft of water (no air: plastic) before the pour (312).'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     rows = [(a, b, c, str(dd), e) for a, b, c, dd, e in DWV_FIXTURES]
     rows.append(('TOTAL', '', '', str(f['dfu']), '3" building drain, 4" sewer'))
@@ -4120,7 +4121,7 @@ REC_DW_S, REC_RANGE_S = 216.0, 300.0
 # (gen_struct.cove_drops).  The grouted sill courses run 16" past the windows, so K-A sits over W3-K's and
 # 16 over W2-LV's.  26, outside: over ODU-2, clear of its disconnect and of the line sets' riser and sleeve
 KIT_KA_S, REC_LV_S, REC_SVC_S = 204.0, 108.0, 125.0
-REC_KA_Z, REC_KB_Z, REC_LV_Z, REC_SVC_Z = 52.0, 44.0, 28.0, 36.0
+REC_KA_Z, REC_KB_Z, REC_LV_Z, REC_SVC_Z, REC_MB_Z = 52.0, 44.0, 28.0, 36.0, 44.0
 # range hood: its outlet hides in the hood's duct cover, S of the 6" duct (RANGE-VENT, s 282.56)
 REC_HOOD_S, REC_HOOD_Z = 277.6, 84.0
 REC_PUMP_S = 26.0         # hot water pump: WR, 10" N of the heater's disconnect
@@ -5135,6 +5136,37 @@ WALL_LIGHTS = [
 ]
 
 
+# centers of the lights, AFF.  Lj and Wk had none until sheet review 2 (2026-12-28): Lj at Vi's height, Wk in line
+# with EG-2 beside it, under the pipes and ducts that cross the wall
+LIGHT_Z = {'La': SINK_LIGHT_Z, 'Lh': d.LH_D4_Z, 'Vi': PHE_VI_Z, 'Lj': PHE_VI_Z, 'Wk': ERV_E2[1], 'Xd': DOOR_LIGHT_Z,
+           'Xg': DOOR_LIGHT_Z}
+SWITCH_Z, RECEPT_STD_Z, KIT_REC_Z, REF_REC_Z = 48.0, 18.0, 48.0, 48.0
+DRYER_REC_Z = PHE_REC12_Z      # the washer's height: over the pedestals, in reach past the dryer (2026-12-28)
+
+
+def electrical_heights():
+    """E-102: ([(light or switch, center AFF)], [(outlet, center AFF)])."""
+    z, sm = fmt_fi, {k: v[0] for k, v in SURFACE_RECEPT.items()}
+    lights = [
+        ('La, kitchen sink; Lh, over D3 and D4', f'{z(LIGHT_Z["La"])}; {z(LIGHT_Z["Lh"])}'),
+        ('Vi half bath, Lj master bath', z(LIGHT_Z['Vi'])), ('Wk, shower', z(LIGHT_Z['Wk'])),
+        ('Xd, Xg, outside doors', z(LIGHT_Z['Xd'])), ('All switches; BOOST, master bath', z(SWITCH_Z)),
+        ('BOOST, half bath; FAN under $j $k', z(BOOST_HB_Z))]
+    assert LIGHT_Z['Vi'] == LIGHT_Z['Lj'] and BOOST_HB_Z == FAN_SW_Z and BOOST_MB_Z == HBE_SW_Z == SWITCH_Z
+    outlets = [
+        ('All not named here, inside and out', z(RECEPT_STD_Z)),
+        ('Living 16, wall E', z(REC_LV_Z)),
+        ('27: niche, low, high; half bath wall', f'{z(COVE_LOW_Z)}; {z(COVE_DEV_Z)}; {z(HBE_DEV_Z)}'),
+        ('K-A over the sink counter; K-B, wall W', f'{z(REC_KA_Z)}; {z(REC_KB_Z)}'),
+        ('Other K outlets, refrigerator 8', z(KIT_REC_Z)),
+        ('Range 1-3; hood 25', f'{z(sm["W", REC_RANGE_S])}; {z(sm["W", REC_HOOD_S])}'),
+        ('Washer 12, dryer 9-11', z(PHE_REC12_Z)),
+        ('14: half bath; master bath', f'{z(PHE_REC14_Z)}; {z(REC_MB_Z)}'),
+        ('ERV 24; heater 5-7, pump 32', f'{z(RECEPT_Z[ERV_REC])}; {z(sm["WR", REC_PUMP_S])}'),
+        ('26 over ODU-2', z(REC_SVC_Z))]
+    return lights, outlets
+
+
 def strip_outlet_z(m: Model, spec):
     """Centre AFF of a strip outlet (STRIP_OUTLETS)."""
     zc = m.tie_top(gf.part_at(gf.part_by_id(spec[1]), spec[2])[0])
@@ -5350,6 +5382,13 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
     w, h = table_block(pen, dr.x1 - g - tw, dr.y1 - band, 'LED STRIPS' if later else 'SWITCHED OUTLETS OVER THE COVES', cols, rows, size=8)
     assert h <= band - g
     if not later:                              # sections of the coves: A-105
+        xh, yh = dr.x0 + g, dr.y1 - band + 4 * U
+        lights, outlets = electrical_heights()
+        w1, h1 = table_block(pen, xh, yh, 'HEIGHTS: LIGHTS, SWITCHES', ('ITEM', 'CENTER AFF'), lights, size=8, spacing=1.35)
+        w2, h2 = table_block(pen, xh + w1 + 10 * U, yh, 'HEIGHTS: OUTLETS (E-101)', ('OUTLET', 'CENTER AFF'), outlets, size=8,
+                             spacing=1.35)
+        assert yh + h2 < dr.y1 - 4 * U and xh + w1 + 10 * U + w2 < dr.x1 - g - tw - 6 * U, (yh + h2, dr.y1, w1, w2, tw)
+        assert yh + h1 < dr.y1 - 54 * U, ('over the north arrow', yh + h1, dr.y1)
         overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.76, dr.y0 + g, dr.x1 - g,
                                         dr.y0 + dr.height * 0.43))
         return sh

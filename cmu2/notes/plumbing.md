@@ -52,7 +52,7 @@ The cold supply now enters underground at the closet / master bath wall
 - It runs under the S2 footing in a sleeve and rises in that wall's last
   stud bay, which faces the closet.
 - The main shutoff (and a PRV if street pressure is over 80 psi) sits behind
-  a screwed plywood access panel on the closet side.
+  a screwed plywood access panel on the closet side: 12" x 12", center 2'-0" AFF (2026-12-28).
 - The master bath toilet and the S2 hose bibb tee off right at the riser.
   The cold main then runs under the master bath to join the trunk corridor
   and ends at the water heater's cold inlet. Its stop and expansion tank
@@ -235,7 +235,7 @@ from FBC-P 709.1 / 710.1 (private fixtures); final layout is the plumber's.
   (504.6: it serves only that valve and ends in sight, in the same room); mini-split condensate as on M-102
   (office head to the washer box port; living and bedroom heads to the
   air-gap box, then the shower trap primer).
-- **Checks before the pour**: 10 ft head or 5 psi air test (312), sleeves
+- **Checks before the pour**: 10 ft of water (312; no air test on plastic pipe), sleeves
   through the S wall slab edge (S-101: deepen it at the 3" drain, EOR), termite treatment at penetrations, and
   pipe kept out of the footings' bearing planes (307.5). The shower trap is
   off the NE / NT corner footing since 2026-12-20 (27) (2" hub 3" clear of

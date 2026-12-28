@@ -775,3 +775,10 @@ the sink 8" toward the shower; is the fan switch better by the sink or at $j $k?
 - **Hot water pump:** two buttons, BT1 S of the kitchen window (surface box, 4'-4") and BT2 under the master bath's BOOST timer. Not at the pedestal sink
   itself: that wall is block and would need one more conduit under the slab. Wireless buttons with a receiver at the pump exist (Noritz, Rinnai, AquaMotion
   sell such kits) and would need no wire; the sheet lets the owner choose that.
+
+## Heights of lights, switches and outlets (2026-12-28, sheet review 2)
+
+- One table on E-102 (`electrical_heights`); the numbers come from the same constants the other sheets draw from.
+- **Set for the first time (Claude's picks):** `Lj` 6'-8", the height of `Vi`; `Wk` 7'-7", in line with the exhaust grille EG-2 beside it and under the
+  pipes; dryer outlet 9-11 at 3'-6", the washer's height, in reach over the dryer through the 6" beside it.
+- Standard outlet height 1'-6", inside and out. Switches 4'-0".
