@@ -23,18 +23,17 @@ Small cedar, E of the E wall: about 5" dbh (owner, 2026-12-28)
 ## Tapes from the corner stakes, 2026-12-28 (C-102)
 
 *From: owner, 2026-12-28; positions worked out by us.* Initial measurements, to the OUTSIDE of the trunk. Structure corner stakes, as on X-2.
-Drawn on C-102 (`gen_trees.py`, `TREES`, `SMALL`), kept in the parcel's frame, so the trees do not move if the building does.
+Drawn on C-102 (`gen_trees.py`, `TREES`), kept in the parcel's frame, so the trees do not move if the building does.
 
 | Tree | Tapes | To S line | To W line | To ADU (EIFS) | To the septic areas |
 |---|---|---|---|---|---|
 | T1 cedar, 25" | stake 1: 29'-1"; stake 9: 20'-1" | 42'-10" | 6'-5" | 18'-6" | 16'-10" |
 | T2 red maple, 15" | stake 2: 12'-3 1/2"; stake 3: 30'-2 1/2" | 40'-3" | 68'-8" | 12'-3" | 43'-11" |
-| T3 small cedar, if at T3a | stake 2: 14'-8"; stake 3: 25'-2" | 34'-4" | 70'-8" | 12'-11" | 41'-5" |
-| T3 small cedar, if at T3b | stake 3: 14'-8"; stake 2: 25'-2" | 19'-8" | 74'-0" | 12'-11" | 34'-0" |
+| T3 small cedar, 5" | stake 3: 14'-8"; stake 2: 25'-2" | 19'-8" | 74'-0" | 12'-11" | 34'-0" |
 
 - **T1 agrees with the older tapes** (below): 6'-5" from the W line against 6'-6"; along the W line it comes out about 1' nearer the S line than the 45'.
-- **T3 is not settled.** Both tapes came as "from structure stake 3". One of them is taken as from stake 2, which gives two places. T3b stands about 1'-7" from the edge
-  of the strip kept for the later drain pipe; T3a stands 6' from the maple.
+- **T3:** the 25'-2" was first sent as from stake 3; the owner corrected it to stake 2. It stands about 1'-7" N of the strip kept for the later drain pipe, so its roots
+  probably reach into the strip (rule of thumb: 5').
 - **Roots,** by the rule of thumb of 1' of radius per inch of trunk: T1's circle (25') reaches 5'-7" past the office's W wall line and into the septic install zone;
   T2's (14'-7") 1'-9" past corner 2. An arborist should look at both before the footings are dug. The rule, the fence and the hand digging on C-102 are ours, not the owner's.
 - **Best next tapes** (with 1-1/2" of error in each tape):
@@ -43,7 +42,7 @@ Drawn on C-102 (`gen_trees.py`, `TREES`, `SMALL`), kept in the parcel's frame, s
 |---|---|---|---|
 | T1 cedar | septic stake D2 | 16'-10 1/2" | Crosses the first two best: error from about 1.8" to 1.3". Short, too |
 | T2 maple | corner stake 1 | 36'-1 1/2" | The best of all the stakes: 1.9" to 1.5" |
-| T3 small cedar | corner stake 1 | 39'-5" if T3a, 48'-4" if T3b | Settles the place. Any other reading: two stakes were mixed up in another way |
+| T3 small cedar | corner stake 4 | 31'-4" | A check only: the first two cross at nearly a right angle, so a third hardly improves them |
 | Chinese tallow | corner stakes 1 and 2 | | Only one tape so far, 16' to the N wall |
 | Crepe myrtle | any two corner stakes that see it from different sides | | No tape yet |
 

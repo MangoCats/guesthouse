@@ -5116,21 +5116,21 @@ def test_placement_by_the_stakes_and_not_final():
 
 def test_c102_trees_by_the_owners_tapes():
     """C-102 (owner, 2026-12-28): each tree meets its tapes, measured to the outside of the trunk; the big cedar also the
-    older tape to the W line; the small cedar has two possible places, on the E side, until one more tape settles it."""
+    older tape to the W line; the small cedar is E of the E wall."""
     import gen_site
     import gen_stakes
     import gen_trees as gt
     m = Model(design)
     f, st = gt.tree_facts(m), gen_stakes.stakes(m, -(design.INSUL_T + design.EIFS_T))
-    assert set(f) == {'T1', 'T2', 'T3a', 'T3b'}
+    assert set(f) == {'T1', 'T2', 'T3'}
     for k, t in f.items():
         assert len(t['tapes']) == 2
         for sid, L in t['tapes'].items():
             assert math.dist([c / 12 for c in st[sid]], t['q']) - t['r'] == pytest.approx(L, abs=0.02), (k, sid)
-    assert f['T1']['to_w'] == pytest.approx(6.5, abs=0.15) and sorted(f['T3a']['tapes'].values()) == sorted(f['T3b']['tapes'].values())
+    assert f['T1']['to_w'] == pytest.approx(6.5, abs=0.15)
     e = m.geo['E']
     out = lambda q: -((q[0] * 12 - e['p0'][0]) * e['n'][0] + (q[1] * 12 - e['p0'][1]) * e['n'][1])
-    assert all(out(f[k]['q']) > 0 for k in ('T3a', 'T3b'))
+    assert out(f['T3']['q']) > 0
     # no trunk in the septic areas or on the strip kept for the later pipe
     import gen_cmu2
     pipe = [[c / 12 for c in p] for p in gen_cmu2.gutter(m)['pipe']]
@@ -5138,7 +5138,7 @@ def test_c102_trees_by_the_owners_tapes():
         assert t['to_septic'] > 10, k
         assert min(gen_site._seg_dist(t['q'], a, b) for a, b in zip(pipe, pipe[1:])) - t['r'] > design.GUTTER['keep'] / 24, k
     c102 = _set_text('C-102')
-    for t in ('TREE PLAN', 'T3a', 'T3b', 'PLACE NOT SETTLED', "29'-1\"", "20'-1\"", "12'-3 1/2\"", "30'-2 1/2\"", "14'-8\"", "25'-2\"", 'Red maple', 'rule of thumb'):
+    for t in ('TREE PLAN', 'T3 AND THE LATER DRAIN PIPE', "29'-1\"", "20'-1\"", "12'-3 1/2\"", "30'-2 1/2\"", "14'-8\"", "25'-2\"", 'Red maple', 'rule of thumb'):
         assert t in c102, t
     assert 'C-102' in _set_text('C-101')
 
