@@ -2157,7 +2157,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
              ('text', X8(PHE_SINK_S) + q['w'] / 2, 23.5, f'sink, rim {fmt_fi(q["rim"])}'),
              ('fix', X8(PHE_REC14_S) - 1.15, X8(PHE_REC14_S) + 1.15, PHE_REC14_Z - 1.9, PHE_REC14_Z + 1.9, ''),
              ('text', X8(PHE_REC14_S) + 1.0, PHE_REC14_Z + 5.0, f'14, {fmt_fi(PHE_REC14_Z)}'),
-             ('fix', X8(vi) - 9, X8(vi) + 9, PHE_VI_Z - 2.5, PHE_VI_Z + 2.5, ''), ('text', X8(vi), PHE_VI_Z + 5.0, f'light Vi, {fmt_fi(PHE_VI_Z)}'),
+             ('fix', *(X8(vi) + e * d.LIGHT_BAR['w'] / 2 for e in (-1, 1)), *(PHE_VI_Z + e * d.LIGHT_BAR['h'] / 2 for e in (-1, 1)), ''), ('text', X8(vi), PHE_VI_Z + 5.0, f'light Vi, {fmt_fi(PHE_VI_Z)}'),
              ('text', X8(vi), 60.0, 'no mirror')]
     elev_wall(det2, ox8, L8b, H, '8  HB: SINK WALL', items, 'looking W: S at left', marks=False)
     # 9: master bath sink wall BD, looking SW: S2 at left, the shower at right
@@ -4317,9 +4317,9 @@ RECEPT_Z = {('P-KIT-S', COVE_LOW_S): COVE_LOW_Z, ('P-KIT-S', COVE_REC_S): COVE_D
             ('W', KIT_KA_S): REC_KA_Z, ('W', d.KIT_SST_S): REC_KB_Z, ('E', REC_LV_S): REC_LV_Z}
 # dryer receptacle on the laundry face of P-OFF-N, beside the dryer's S side,
 # in the W stud bay (J3 on the office face is 4-1/4" E of it)
-# lights beside the outside doors (run, s, tag), 6'-0" AFF: Xd in the poured pier, clear of its bars; Xg on D2-OE's
+# lights beside the outside doors (run, s, tag), 6'-0" AFF: Xd in the poured pier, in its middle, between its bars; Xg on D2-OE's
 # latch side, in the first open cell past the jamb's bar (sheet review D11, 2026-12-28)
-DOOR_LIGHTS, DOOR_LIGHT_Z = (('N', 78.0, 'Xd'), ('OE', 60.0, 'Xg')), 72.0
+DOOR_LIGHTS, DOOR_LIGHT_Z = (('N', 80.0, 'Xd'), ('OE', 60.0, 'Xg')), 72.0
 DRYER_REC_S = 8.0    # beside J5 (Dec 20 (31))
 # P-HALL-E stud bays (review group 5): the 4'-2 3/8" laundry / half bath wall,
 # 2x6, non-bearing, s from its S end (the notch N wall) and z AFF; drawn on
@@ -5250,6 +5250,9 @@ WALL_LIGHTS = [
 ]
 
 
+ROUND_LIGHTS = ('Wk', 'Xd', 'Xg')       # design.LIGHT_ROUND; Vi, Lj, Lh: LIGHT_BAR; La: open
+
+
 # centers of the lights, AFF.  Lj and Wk had none until sheet review 2 (2026-12-28): Lj at Vi's height, Wk in line
 # with EG-2 beside it, under the pipes and ducts that cross the wall
 LIGHT_Z = {'La': SINK_LIGHT_Z, 'Lh': d.LH_D4_Z, 'Vi': PHE_VI_Z, 'Lj': PHE_VI_Z, 'Wk': ERV_E2[1], 'Xd': DOOR_LIGHT_Z,
@@ -5355,14 +5358,16 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
             [((m.pt(r_, s_, -env - 1), tuple(-c for c in m.geo[r_]['n'])), t_) for r_, s_, t_ in DOOR_LIGHTS]
     for (p, n), tag in walls:
         u = (n[1], -n[0])
-        if tag[0] in 'LW':                       # wall light: half-round on the wall
-            arc = [add(add(p, u, 4.5 * math.cos(math.pi * i / 10)), n,
+        if tag == 'La' or tag in ROUND_LIGHTS:   # half-round on the wall; the wet-rated ones blue
+            w_ = 4.5 if tag == 'La' else d.LIGHT_ROUND['w'] / 2
+            arc = [add(add(p, u, w_ * math.cos(math.pi * i / 10)), n,
                        4.5 * math.sin(math.pi * i / 10)) for i in range(11)]
-            v.poly(arc, fill='#fff6d8' if tag[0] == 'L' else '#d8ecff',
+            v.poly(arc, fill='#fff6d8' if tag == 'La' else '#d8ecff',
                    stroke='#7a5200', sw=1.4)
-        else:                                    # vanity / exterior: rectangle
-            v.poly([add(p, u, -4), add(p, u, 4), add(add(p, u, 4), n, 3),
-                    add(add(p, u, -4), n, 3)], fill='#fff6d8', stroke='#7a5200', sw=1.4)
+        else:                                    # the bar, its real length
+            w_ = d.LIGHT_BAR['w'] / 2
+            v.poly([add(p, u, -w_), add(p, u, w_), add(add(p, u, w_), n, 3),
+                    add(add(p, u, -w_), n, 3)], fill='#fff6d8', stroke='#7a5200', sw=1.4)
         v.text(add(p, n, 10), tag, size=PX8, fill='#7a5200', weight='bold', dy=4, halo=True)
     for spec, k in STRIP_OUTLETS:                # switched outlets for the later strips (CMU2-15)
         p, n = where(m, spec)
@@ -5444,21 +5449,20 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
             'cove\'s top, with the strip on it, stays when its front comes off for the exhaust duct.'])]
     sh = new_sheet(doc, fields('X-7', sheet_of, 'LATER: LED STRIPS', 'On the coves, by the owner') if later else
                    fields('E-102', sheet_of, 'ELECTRICAL: LIGHTING', 'Fixtures, switching'), notes=ref if later else [
-        ('LEGEND', ['Dashed brown: cove or ledge, 1\'-0" below the ceiling. Circle with two bars: switched outlet over it. Half-round: L wall '
-                    'light (sconce), W wet-rated; rectangle: V vanity / X exterior. The '
-                    'letter after it is its switch: $a .. $q ($3 = 3-way). $f $n $p $q '
+        ('LEGEND', ['Dashed brown: cove or ledge, 1\'-0" below the ceiling. Circle with two bars: switched outlet over it. Rectangle: bar light. '
+                    'Half-round: round light, blue: wet-rated. A light\'s second letter is its switch: $a .. $q ($3 = 3-way). $f $n $p $q '
                     'switch split receptacles (E-101). HW, LV: see HIGH WINDOWS. BOOST: ERV timer (M-101), '
                     f'Panasonic FV-SWLV1060, own 1-gang box, 18/4 cable: beside $j $k; under $i $m, {fmt_fi(BOOST_HB_Z)} AFF.']),
         ('FIXTURES', [
-            'All LED, 45 lm/W min. (FBC-EC R404.1). No ceiling lights; the only box in the ceiling is FAN. Every fixture is on an '
+            f'All LED, 45 lm/W min. (FBC-EC R404.1), set to {d.LIGHT_K} K. No ceiling lights; the only box in the ceiling is FAN. Every fixture is on an '
             'interior FRAME wall, except La and the exterior door lights Xd / Xg '
             '(on the CMU, mounting block through the foam / EIFS).',
             f'La: kitchen sink light, LED, hardwired, on $a, with its OWN on / off switch: pull cord to {fmt_fi(SINK_LIGHT_CORD_Z)} AFF. Centred over '
             f'W3-K, {fmt_fi(SINK_LIGHT_Z)} AFF, on the block, in a Wiremold {SINK_LIGHT_BOX[0]} box, 700 raceway from the W cove (E-101). Under 10 lb, base '
-            'over 5" wide. The kitchen light NEC 210.70(A)(1) requires.',
+            'over 5" wide.',
             'Master bath: Lj on the bath wall; Wk, high on the shower\'s N wall, is the shower\'s '
-            'only light ($k): sealed, listed for WET locations (NEC 410.10(D)). The lav is on the CMU pier, so any mirror light there is plug-in '
-            '/ owner option. Closet: no light, a switched outlet ($l). Half bath: vanity light Vi ($i). Laundry: '
+            'only light ($k): listed for WET locations (NEC 410.10(D)). The lav is on the CMU pier, so any mirror light there is plug-in '
+            '/ owner option. Closet: no light, a switched outlet ($l). Half bath: Vi over the sink ($i). Laundry: '
             'Lh over each door, both on $h. 3-way: a at the entry and in the laundry (by D4); b at the entry and '
             'in the bedroom. Office: no fixture; $f / $n switch half of '
             'receptacles 30 / 28 (NEC 210.70(A)(1) Ex. 1). Bedroom: $p / $q switch '
@@ -5466,7 +5470,7 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
         ('COVES AND SWITCHED OUTLETS', [
             'Coves C, ledges LG: sizes and sections on A-105. Tops flat and clear.',
             'Switches $a $b $e $l $m feed one outlet each (table), over the coves: plain on / off, NO dimmers '
-            '(NEC 404.14(E)). They are for LED strips on the coves, by the owner after the certificate of occupancy: strips '
+            '(NEC 404.14(E)). They are for LED strips on the coves and, $m, the half bath ledge LG1: by the owner after the certificate of occupancy: strips '
             'NOT IN CONTRACT.']),
         ('REQUIRED', [
             'Switched lights in the kitchen, baths, laundry and at each exterior door: La, Vi, Lj, Wk, Lh, Xd, Xg. In the other '
@@ -5477,6 +5481,14 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
     place_plan(sh, v, extra_bottom=band - 6 * U)
     g = 8 * U
     if not later:
+        from gen_build import inch
+        b_, o_ = d.LIGHT_BAR, d.LIGHT_ROUND
+        lw, lh = table_block(pen, dr.x0 + g, dr.y0 + g + 2 * U, 'LIGHT FIXTURES', ('MARK', 'WHERE', 'EXAMPLE, OR EQUAL', 'SIZE', 'LUMENS'), [
+            ('Vi, Lj, Lh (2)', 'Both baths, laundry', f'{b_["name"]}, matte black', f'{inch(b_["w"])} long', f'{b_["lm"]:,}'),
+            ('Wk, Xd, Xg', 'Shower, outside doors', f'{o_["name"]}, black, wet-listed', f'{fin(o_["w"])} round, {fin(o_["d"])} deep', f'{o_["lm"]:,}'),
+            ('La', 'Kitchen sink', 'Open: the owner picks it later', 'See FIXTURES', '-')], size=8)
+        assert dr.y0 + g + lh < dr.y0 + 100 * U and dr.x0 + g + lw < dr.x0 + dr.width * 0.75, (lw, lh)
+        choice_links(page, 'LIGHT_BAR', 'LIGHT_ROUND')
         rest = notes_block(pen, fitz.Rect(dr.x0 + g, dr.y1 - band - 76 * U, dr.x0 + 340 * U, dr.y1 - band - 2 * U), [
             ('HIGH WINDOWS: MOTORS LATER, NOT IN CONTRACT', [
                 'HW1-HW3: hand cranks (A-601). Motorized opening is WANTED IN FUTURE. Do NOT install motors, keypad, rain sensor or '

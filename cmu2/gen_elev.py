@@ -1400,7 +1400,7 @@ def equipment(m: Model):
             dict(key='B', run='E', s=gs.REC_SVC_S, z=gs.REC_SVC_Z, w=3, h=5, what='Outlets 26, covered; one more at the entry', sheet='E-101'),
             dict(key='B', run='OE', s=gs.DOOR_LIGHTS[1][1], z=18.0, w=3, h=5, what='Outlets 26, covered; one more at the entry', sheet='E-101'),
             dict(key='D', run='E', s=gs.LS_RISER_S, z=(4 + gs.LS_SLEEVE_Z) / 2, w=5, h=gs.LS_SLEEVE_Z - 4, what='Line set cover', sheet='M-102')]
-    out += [dict(key='C', run=r, s=s, z=gs.DOOR_LIGHT_Z, w=5, h=8, what='Door lights Xd (entry), Xg (office)', sheet='E-102')
+    out += [dict(key='C', run=r, s=s, z=gs.DOOR_LIGHT_Z, w=d.LIGHT_ROUND['w'], h=d.LIGHT_ROUND['h'], what='Door lights Xd (entry), Xg (office)', sheet='E-102')
             for r, s, _t in gs.DOOR_LIGHTS]
     out += [dict(key='E', run=h['run'], s=h['s'], z=h['z'], w=2, h=2, what='Water heater drains, pan and spare', sheet='P-102')
             for h in st.wall_holes(m) if h['what'].startswith('heater')]

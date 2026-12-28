@@ -35,6 +35,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-25: surface boxes on the block (CMU2-9)
 - 2026-12-26: Wiremold raceway for the surface boxes (CMU2-11)
 - 2026-12-28: flush boxes fed from the coves (CMU2-25)
+- 2026-12-28: which lights (E-102)
 - History (superseded): Office smoke alarm closer to the door?
 
 ## Electric service at the bedroom / living wall and the E wall (E-101)
@@ -784,3 +785,18 @@ the sink 8" toward the shower; is the fan switch better by the sink or at $j $k?
 - **Set for the first time (Claude's picks):** `Lj` 6'-8", the height of `Vi`; `Wk` 7'-7", in line with the exhaust grille EG-2 beside it and under the
   pipes; dryer outlet 9-11 at 3'-6", the washer's height, in reach over the dryer through the 6" beside it.
 - Standard outlet height 1'-6", inside and out. Switches 4'-0".
+
+## 2026-12-28: which lights (E-102, sheet review 2, G18)
+*From: owner, 2026-12-28, on my suggestions. All "or equal", all set to 3000 K.*
+
+| Marks | Light | Known |
+|---|---|---|
+| Vi, Lj, Lh (2) | [Lithonia FMVCCLS 24IN MVOLT 30K35K40K 90CRI MB M6](https://homedepot.com/p/Lithonia-Lighting-22-38-in-Black-Integrated-LED-Vanity-Light-Bar-with-Selectable-Color-Temperature-FMVCCLS-24IN-MVOLT-30K35K40K-90CRI-MB-M6/309791401) | 22-3/8" long, 18.12 W (maker's sheet, in search results). 1,690 lm in one shop, 1,850 in another: either is over the 45 lm/W of FBC-EC R404.1. Damp-listed by the shop's page; its [sister model's sheet](https://images.thdstatic.com/catalog/pdfImages/7d/7d999489-6c81-4fe5-9123-73a6ccf81e7b.pdf) says the same and gives 4-7/16" high |
+| Wk, Xd, Xg | [Sunlite 81384-SU](https://lightbulbsurplus.com/content/81384-SU-Spec%20Sheet.pdf) | Maker's sheet: 11" round, 3-5/8" deep, 20 W, 1,000 lm (50 lm/W), ETL listed for wet locations |
+| La | Open, the owner picks it later | Its box, raceway and height stay as drawn. I found no black light with a pull cord, a confirmed listing and a base over 5" wide |
+
+**Room for them.** Wk: 9-1/2" from grille EG-2. Xd: the pier between W1 and D1 is 16" wide, so the light moved 2" to its middle, 2-1/2" clear on each side; its box is now
+midway between the pier's two bars. Xg: 6" clear of D2-OE, and flat, because that door swings out. Lh: over the door, under grille T-3.
+**Half bath.** Vi hangs over the sink ($i) and is the same light as Lj. The LED strip on ledge LG1 has its switch ($m) and its outlet over the ledge now; the strip is the owner's, after
+move-in, like the others. So its ceiling gets the side light check too (A-602, G-004).
+**Master bath.** Lj is on the bath wall beside the toilet, not over the sink: the sink stands at block wall BD, where a light needs a box and a conduit set with the block. Asked the owner.

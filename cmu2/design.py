@@ -1044,6 +1044,15 @@ SHOWER_HEAD = dict(name='SR SUN RISE 16" square', about='304 stainless, brushed 
 KIT_FAUCET = dict(name='Advance Tabco K-1X', about='chrome, 8" centers, 12" spout',
                   url='https://www.katom.com/009-K1X.html', spec='https://advancetabco.com/specs/K-1.pdf')
 WASHER_BOX = dict(name='FIR-WMOB', url='https://supplyonline.com/fir-wmob-1-4-turn-f1807-pex.html')
+# Lights, the owner's choice of 2026-12-28, "or equal": one bar for both baths and the laundry, one round light for the
+# shower and both outside doors.  Bar: length and watts by its maker's sheet, height by a sister model's; damp-listed.
+# Round: all by its maker's sheet, listed for wet locations.  Color: a switch in each light, set to LIGHT_K.  La is open
+LIGHT_BAR = dict(name='Lithonia FMVCCLS 24IN', full='FMVCCLS 24IN MVOLT 30K35K40K 90CRI MB M6', w=22.375, h=4.5, watts=18.12, lm=1690,
+                 url='https://homedepot.com/p/Lithonia-Lighting-22-38-in-Black-Integrated-LED-Vanity-Light-Bar-with-Selectable-'
+                     'Color-Temperature-FMVCCLS-24IN-MVOLT-30K35K40K-90CRI-MB-M6/309791401')
+LIGHT_ROUND = dict(name='Sunlite 81384-SU', w=11.0, h=11.0, d=3.625, watts=20.0, lm=1000,
+                   url='https://lightbulbsurplus.com/content/81384-SU-Spec%20Sheet.pdf')
+LIGHT_K = 3000
 HB_SINK_N = 4.0           # its N end to the kitchen wall's half bath face (Dec 24, owner)
 # its drain, along P-HALL-E (2-1/8" N of the washer box / lav stud bay's centre)
 HB_DRAIN_S = KIT_Y - T6 / 2 - NT_IN - HB_SINK_N - HB_SINK['w'] + HB_SINK['drain'][0]

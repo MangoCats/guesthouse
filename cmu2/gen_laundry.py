@@ -236,8 +236,9 @@ def elev_det(m: Model, f):
              sw=0.9)
     det.leader((cx + 10, gs.D4_GAP / 2), (cx + 8, -9.0), f'{inch(gs.D4_GAP)} gap under D4', col=gs.C_TR)
     det.text((cx, 62.0), 'D4 beyond', 8, anchor='middle', fill='#777')
-    det.rect(cx - 4, d.LH_D4_Z - 2.5, cx + 4, d.LH_D4_Z + 2.5, fill='#fff3c4', stroke='#7a5200', sw=1.0)
-    det.text((cx - 6, d.LH_D4_Z - 1.5), 'Lh', 8, anchor='end', fill='#7a5200')
+    lw, lh = d.LIGHT_BAR['w'] / 2, d.LIGHT_BAR['h'] / 2
+    det.rect(cx - lw, d.LH_D4_Z - lh, cx + lw, d.LH_D4_Z + lh, fill='#fff3c4', stroke='#7a5200', sw=1.0)
+    det.text((cx - lw - 2, d.LH_D4_Z - 1.5), 'Lh', 8, anchor='end', fill='#7a5200')
     t3 = f['t3']
     det.rect(t3['x0'], t3['z0'], t3['x1'], t3['z1'], fill='#efe3fb', stroke=gs.C_TR, sw=1.4)
     for k in range(1, int(d.T3['h'])):

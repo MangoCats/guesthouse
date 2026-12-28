@@ -196,6 +196,7 @@ CHECKS = [
     ('Before the metal roof', 'First air test, below the limit.', 'G-003'),
     ('Before coves and walls close', 'Water lines hold their pressure test. Photos of every open wall, with a tape in the picture.', 'P-101, A-105'),
     ('Before wool and plywood', 'Framing, fireblocking, blocking for bars and sinks. Rough inspections passed.', 'A-106, A-401'),
+    ('Before the ceiling paint', 'Side light check of the ceilings: ridges and screws filled.', 'A-602'),
     ('Before the shower topping', 'Liner holds water for 24 hours.', 'A-501'),
     ('At the end', 'Second air test, the one that counts. Airflow of the ERV measured and balanced.', 'G-003, M-101'),
     ('Before the final payment', 'Every fixture, appliance, alarm and breaker run with the owner present.', 'A-603, E-103')]
@@ -295,7 +296,7 @@ def door_paint_spec():
 # the painted ceilings (owner, 2026-12-28: level 4 and a check in side light, not the skim coat of level 5)
 CEILING_SPEC = [
     'Every painted ceiling: level 4 (GA-214). Joints taped, three coats, sanded smooth. No texture.',
-    'SIDE LIGHT CHECK in the kitchen, living room and bedroom, where light from the coves will run along the ceiling:',
+    'SIDE LIGHT CHECK in the kitchen, living room, bedroom and half bath, where light from the coves will run along the ceiling:',
     '1. White sealing primer on, dry.',
     '2. Hold a bright work light at cove height, shining along the ceiling. Mark every ridge, dip and screw that shows.',
     '3. Fill, sand, seal those spots again. Look once more.',

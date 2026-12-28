@@ -5499,7 +5499,7 @@ def test_a602_ceiling_floor_baseboard():
     """Owner, 2026-12-28 (sheet review 2, G17): level 4 and a side light check where coves light the ceiling, white primers, salt and pepper, no baseboard."""
     import gen_general as gg
     t = _set_text('A-602')
-    for w in ('CEILING: GYPSUM, LEVEL 4', 'SIDE LIGHT CHECK in the kitchen, living room and bedroom', 'work light at cove height', 'both WHITE',
+    for w in ('CEILING: GYPSUM, LEVEL 4', 'SIDE LIGHT CHECK in the kitchen, living room, bedroom and half bath', 'work light at cove height', 'both WHITE',
               'SALT AND PEPPER', 'SATIN, about 400 grit', 'BASEBOARD NONE, in any room'):
         assert w in t, w
     assert t.index('White sealing primer on') < t.index('Hold a bright work light') < t.index('Only then the white Lime-Prep')
@@ -5542,7 +5542,7 @@ def test_heights_and_plywood_openings():
         assert n in t and z in t, (n, z)
     # Wk beside EG-2 on the shower's N wall: 4" and more of wall between them, and under the water pipes
     wk = next(w for w, t_ in gs.WALL_LIGHTS if t_ == 'Wk')
-    assert abs(gs.ERV_E2[0] - 222.0) - 4.0 - 5.0 >= 4.0 and gs.LIGHT_Z['Wk'] + 5 < min(gs.HBE_PIPE_Z) + 2, wk
+    assert abs(gs.ERV_E2[0] - 222.0) - 4.0 - design.LIGHT_ROUND['w'] / 2 >= 4.0 and gs.LIGHT_Z['Wk'] + 5 < min(gs.HBE_PIPE_Z) + 2, wk
     g2 = _set_text('G-002')
     rows = gg.plywood_openings()
     for r in rows:
@@ -5617,3 +5617,30 @@ def test_owner_choices_with_links():
     t = _set_text('C-101')
     assert 'HOUSE NUMBER' in t and 'City to confirm' in t
     assert 'HB-1' not in _set_text('G-004')
+
+
+def test_light_fixtures():
+    """The owner's lights (2026-12-28): one bar in both baths and the laundry, one round wet-listed light in the shower and at
+    both outside doors, linked on E-102; La open.  Each has room where it hangs."""
+    import gen_general as gg
+    import gen_sheets as gs
+    d, m = design, Model(design)
+    b, o = d.LIGHT_BAR, d.LIGHT_ROUND
+    assert b['lm'] / b['watts'] >= 45 and o['lm'] / o['watts'] >= 45                    # FBC-EC R404.1
+    pg, t = _built()[[n for n, _ in gs.SHEETS].index('E-102')], _set_text('E-102')
+    uris = {q.get('uri') for q in pg.get_links()}
+    assert {b['url'], o['url']} <= uris
+    for w in (b['name'], o['name'], 'wet-listed', 'set to 3000 K', 'Open: the owner picks it later', 'Vi over the sink ($i)', '$m, the half bath ledge LG1: by the owner'):
+        assert w in t, w
+    # the entry light in the middle of its pier, clear of window and door, its box between the bars; Xg clear of D2-OE
+    (r1, xd, _a), (r2, xg, _b) = gs.DOOR_LIGHTS
+    assert xd == (m.mo_s['W1'][1] + m.mo_s['D1'][0]) / 2 and xd - o['w'] / 2 - m.mo_s['W1'][1] >= 2
+    assert xg - o['w'] / 2 - m.mo_s['D2-OE'][1] >= 4
+    # the laundry bars over the doors' casings, under grille T-3; Vi clear of the kitchen wall
+    z0, z1 = (d.LH_D4_Z + e * b['h'] / 2 for e in (-1, 1))
+    assert z0 > d.CLOSET_RO_H + 1 and z1 < d.T3['z'] - d.T3['h'] / 2 and b['w'] < 36
+    vi = next(w[2] for w, k in gs.WALL_LIGHTS if k == 'Vi')
+    assert vi + b['w'] / 2 + 3 < gs.PHE_L and vi - b['w'] / 2 > 0
+    # the half bath gets a strip, so its ceiling gets the side light check; its outlet is on $m, built now
+    assert 'bedroom and half bath' in _set_text('A-602') and 'Side light check' in _set_text('G-004')
+    assert [k for _w, k in gs.STRIP_OUTLETS].count('m') == 1 and any('half bath' in ln for ln in gg.CEILING_SPEC)
