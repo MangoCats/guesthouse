@@ -65,14 +65,17 @@ _FONTS = {   # name: (Windows font file, built-in fallback)
     'mark': ('comicbd.ttf', 'hebo'),
 }
 
-DRAWN_BY = 'Claude Opus 5.5'     # DRAWN credit on every sheet
+DRAWN_BY = 'Claude Opus 5.6'     # DRAWN credit on every sheet
+
+
+SET_FILE = 'cmu2_set_ansic.pdf'     # the FILE box of every permit sheet
 
 
 def source(end='First pass, not for construction.'):
     """The line at the foot of the notes (FILE names the script).  Only the rough floor
-    plan came from the architect's drawings (unsigned, unsealed: G-001 note 1), so no
+    plan came from the architect's drawings (unsigned, unsealed), so no
     sheet cites them as its source."""
-    return f'Generated from cmu2/design.py. {end}'
+    return end
 # Every scale in the set can be read off a printed triangular scale: ratio -> its name.
 ARCH_SCALES = {128: '3/32" = 1\'-0"', 96: '1/8" = 1\'-0"', 64: '3/16" = 1\'-0"', 48: '1/4" = 1\'-0"',
                32: '3/8" = 1\'-0"', 24: '1/2" = 1\'-0"', 16: '3/4" = 1\'-0"', 12: '1" = 1\'-0"',
@@ -314,7 +317,7 @@ def _strip(pen, f, notes):
 
     cells = [('drawn', f['drawn']), ('checked', f['checked']),
              ('date', f['date']), ('scale', f['scale']),
-             ('version', f['version']), ('file', f['file'])]
+             ('version', f['version']), ('file', f['file'] if f['sheet_no'].startswith('X') else SET_FILE)]
     ch = 27
     r = box_up(ch * 3)                                     # fields
     xm = x0 + sw / 2
@@ -656,7 +659,7 @@ def door_slab_spec():
     import design as d
     w, dp = d.DOOR_SLAB_EDGE
     return [
-        f'{d.DOOR_SLAB_T:g}" concrete, 3,000 psi, {-d.DOOR_SLAB_TOP:g}" below FF at the back wall, falling 1/4" per ft (2% minimum, FBC-R R401.3, 2023): the '
+        f'{d.DOOR_SLAB_T:g}" concrete, 3,000 psi, {-d.DOOR_SLAB_TOP:g}" below FF at the back wall, falling 1/4" per ft (2% minimum, FBC-R R401.3): the '
         'entry\'s to plan N, the notch\'s to plan S. Broom finish.',
         f'Dashed: open outer edges thickened to {dp:g}", {w:g}" wide at the bottom; run it {w:g}" on past the wall corners. '
         '(2) #5 bars, bent round corners, 3" from the soil; welded wire in the slab. EOR to confirm.',
@@ -728,7 +731,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
     if not extra_notes:                               # A-101, not X-4
         gen_cmu2.draw_door_slabs(v, m, label=False)
         _opening_marks(v, m)
-    legend = ['Grey: block. Tan: poured concrete. Pink: 1-1/2" foam. Dark grey: EIFS coats.']
+    legend = ['Grey: block. Tan: poured concrete (CIP: a corner\'s two legs). Pink: 1-1/2" foam. Dark grey: EIFS coats.']
     sh = new_sheet(doc, dict(
         sheet_title=title, sheet_sub=sub,
         sheet_no=sheet_no, sheet_of=sheet_of, date=datetime.date.today().isoformat(),
@@ -746,7 +749,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
                                 f'Other measures: {m.outline_area(0) / 144:.1f} SF to the exterior '
                                 f'block face, {m.outline_area(m.t) / 144:.1f} SF inside the block.'])]),
             ('NOTES', list(extra_notes)) if extra_notes else ('WHERE TO LOOK', [
-                'Dark red: windows and outside doors, sizes and types on A-601 (HW, RW: high windows). Inside doors: A-104.',
+                'Dark red: windows and outside doors, sizes and types on A-601 (HW, RW: high windows). Brown D3 to D9: inside doors, A-104.',
                 'Block layout, lintels: A-102. Corner points: S-101. Coves, soffits: A-105. Finishes, paint: A-602.',
                 'Light grey outside the doors: entry and notch slabs, S-101.',
                 'Inside plywood and other work by the owner: G-002.'])])
@@ -772,7 +775,10 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
 
 
 # (n inward from the block face, shift along the wall) of a mark on A-101; default: inside the wall line
-MARK_AT = {'W1': (14, 0), 'HW1': (-13, 9), 'HW2': (-13, 0), 'HW3': (-13, -9), 'RW1': (15, 0), 'W3-MB': (15, 13), 'D1': (12, 0), 'D2-OE': (14, 0)}
+MARK_AT = {'W1': (14, 0), 'HW1': (-13, 13), 'HW2': (-13, 0), 'HW3': (-13, -9), 'RW1': (15, 0), 'W3-MB': (15, 13), 'D1': (12, 0), 'D2-OE': (14, 0)}
+
+
+MARK_OFF = {}          # inside doors: off the wall's face (default: in the wall's middle)
 
 
 def _opening_marks(v, m):
@@ -787,6 +793,15 @@ def _opening_marks(v, m):
         n, ds = MARK_AT.get(o.id, (15, 0))
         v.text(m.pt(o.run, (s0 + s1) / 2 + ds, n), o.id, size=11, fill='#8b1a1a', weight='bold', dy=4, halo=True,
                rot=gen_cmu2.upright(m.geo[o.run]['h']))
+    import design
+    import gen_sheets as gs
+    for q in gs.door_openings(m):                     # the inside doors, in the wall
+        if q['kind'] == 'MO':
+            continue
+        a, b = q['s']
+        (xa, ya), (xb, yb) = q['at'](a, 0.0), q['at'](b, 0.0)
+        v.text(q['at']((a + b) / 2, MARK_OFF.get(q['mark'], -design.T6 / 2)), q['mark'], size=11, fill=gs.C_WALLNAME, weight='bold', dy=4,
+               halo=True, rot=gen_cmu2.upright(math.degrees(math.atan2(yb - ya, xb - xa))))
     v.deco_from = len(v.out)
     v.out += tail
 
@@ -1000,7 +1015,7 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     gen_cmu2.draw_door_slabs(v, m)
     x0, y0, x1, y1 = gen_cmu2.footing_extents(m)
     legend = [
-        'Grey: block (A-102). Tan: poured concrete. Pink: foam. Dark grey: EIFS. Light grey: door slabs.',
+        'Grey: block (A-102). Tan: poured concrete (CIP: a corner\'s two legs). Pink: foam. Dark grey: EIFS. Light grey: door slabs.',
         f'Dashed: thickened edge, {fmt_in(design.EDGE_W)} in from the outside block face; band under the '
         'bearing walls.',
         'Faint: partitions. Blue: shower recess.']
@@ -1445,8 +1460,8 @@ def write_roof_sheet(m, doc, sheet_of='1 OF 1'):
             ('CORNERS', ['From K19 (S-101). ROOF: top of seam, from FF.',
                          ('table', ('', 'E', 'N', 'ROOF'), rows),
                          'Eaves meeting at each corner: ' + ', '.join(eaves) + '.']),
-            ('LEGEND', ['Heavy black: roof edge; blue: gutter, arrows downhill, black dot: '
-                        'outlet; dashed blue: downspout (A-302); dashed grey: EIFS face.']),
+            ('LEGEND', ['Heavy black: roof edge; blue: gutter, black dot: '
+                        'outlet; dashed: downspout, circle: its drop (A-302); dashed grey: EIFS face.']),
             ('SOLAR PANELS LATER', list(SOLAR_LATER))])
     page, pen = sh['page'], sh['pen']
     dr = sh['draw']

@@ -22,7 +22,7 @@ from cmu2_model import MOD, Model, add, fmt_fi, fmt_in
 from titleblock import PLAN_K, PLAN_RATIO, PLAN_SCALE, U, new_sheet, notes_block, table_block
 
 FILE = 'cmu2/gen_struct.py'
-CREDIT = 'Claude Opus 5.6'
+CREDIT = tb.DRAWN_BY
 C_BAR, C_KO, C_BOX = '#c0392b', gs.C_EOR, gs.C_EL
 C_CONC, C_BLOCK, C_GROUT, C_SOIL = '#e8cf8f', '#f3f3f3', '#cfcfcf', '#efe6d2'
 C_WOOD, C_FOAM = '#f3e3c3', '#fdf3c8'
@@ -120,8 +120,8 @@ def wall_holes(m: Model):
                             beam=m.pen_z(o) > m.cmu_top(o.run, (a + b) / 2)))
     out.append(dict(run='E', s=gs.LS_RISER_S, z=gs.LS_SLEEVE_Z, dia=6.0,
                     what='three line sets', ref='M-102'))
-    out.append(dict(run='W', s=gs.hb1_s(), z=gs.HB_Z, dia=1.5, what='hose bibb HB-1', ref='P-101'))
-    out.append(dict(run='S2', s=gs.hb2_s(m), z=gs.HB_Z, dia=1.5, what='hose bibb HB-2', ref='P-101'))
+    out.append(dict(run='W', s=gs.hb1_s(), z=gs.HB_Z, dia=1.5, what='hose bibb BIB-1', ref='P-101'))
+    out.append(dict(run='S2', s=gs.hb2_s(m), z=gs.HB_Z, dia=1.5, what='hose bibb BIB-2', ref='P-101'))
     for s, w in ((gs.WH_PAN_S, 'heater pan drain'), (gs.WH_COND_S, 'heater condensate')):
         out.append(dict(run='W', s=s, z=2.5, dia=1.5, what=w, ref='P-102'))
     for (p, _n, tag) in gs.odu_disc(m):
@@ -884,6 +884,8 @@ def write_slab_steel(m: Model, doc, sheet_of):
             w = (-u[1], u[0])
             v.poly([add(add(p, u, -2.6), w, -2.6), add(add(p, u, 2.6), w, -2.6), add(p, w, 3.2)],
                    fill='#000', stroke='none')
+    gap = lambda pid: sum(sorted(gs.gf.part_by_id(pid).doors)[0]) / 2          # in a door opening: clear of the bolts
+    gs.wall_names(v, {'P-KIT-S': gap('P-KIT-S'), 'P-LV-BR': gap('P-LV-BR'), 'P-HB-E': 12}, halo=True)
     nos = ko_numbers(m)[0]
     for h, no, tag in zip(kos, nos, KO_TAG):
         ko_mark(v, h, no, tag)
@@ -1120,7 +1122,7 @@ def det_corners(m):
     for n in (a, b):
         _bar(det, [(ox - 22, oy - n), q(n), P(38, n)], sw=1.4, extra='stroke-dasharray="7 4"')
         _bar(det, [(q(n + 1.1)[0] - 28, oy - n - 1.1), q(n + 1.1), P(28 + (n + 1.1) * 0.577, n + 1.1)], sw=2.4)
-    det.text((ox - 2, oy + 2.5), 'A5 (A6, A7 alike)', 8, anchor='middle', weight='bold')
+    det.text((ox - 2, oy + 2.5), 'K7 (K11, K14 alike)', 8, anchor='middle', weight='bold')
     det.text((w + 1.5, 40), 'square corner', 8, anchor='start', weight='bold')
     return det
 
@@ -1703,7 +1705,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
         ('Walls', f'(1) #5 per grouted cell: corners, ends, jambs, then {BAR_OC:g}" apart at most', 'S-301, S-302'),
         ('Dowels', f'#5, hooked in the slab edge, {LAP_MAS[5]}" up into the cell', 'S-102, S-501/1'),
         ('Pier W1 / D1', '(3) #5, #3 ties @ 8"', 'S-501/6'),
-        ('Poured corners A5, A6, A7', '(1) #5 each', 'S-301, S-302'),
+        ('Poured corners K7, K11, K14', '(1) #5 each', 'S-301, S-302'),
         ('Window sills', '(1) #5 in the grouted course, 16" past the jambs', 'S-301, S-302'),
         ('Lintels', '(1) #5 grouted in, 8" bearing each end', 'S-501/2'),
         ('Tie beam', '(4) #5, #3 ties @ 24"; corner bars as the slab edge', 'S-501/7, S-502/1'),

@@ -898,7 +898,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
             continue
         if L < 100:     # short run: compact label, details in the table
             along = design.RUN_LABEL_ALONG.get(ln.id, 0.0) * label_slide if v.min_px else 0.0
-            v.text(m.pt(ln.id, L / 2 + along, -13 - sh), f'{ln.id} {fmt_fi(L)}', size=9,
+            v.text(m.pt(ln.id, L / 2 + along, -13 - sh), f'{ln.id} {fmt_fi(L)}', size=9, halo=True,
                    rot=rot, fill=col, weight='bold', dy=3)
             continue
         v.text(mid, f'{ln.id}  {fmt_fi(L)}' + (f'  ({L / MOD:.2f} x 8")' if run_flags else ''), size=11,
@@ -916,7 +916,7 @@ def draw_plan_body(v: Svg, m: Model, course: int, clean: bool = False,
             gr = m.geo[run.id]
             ll = ' / '.join(fmt_fi(m.geo[ln.id]['L']).replace("0'-", '') for ln in legs)
             v.text(m.pt(run.id, gr['L'] - design.CIP_LABEL_BACK.get(e.id, 26), -22),
-                   f'CIP corner (legs {ll})', size=9,
+                   f'CIP {ll}', size=9, halo=True,
                    rot=upright(gr['h']), fill='#7a5200', weight='bold', dy=3)
     for e in m.chain if arc_labels else ():
         if isinstance(e, Arc):

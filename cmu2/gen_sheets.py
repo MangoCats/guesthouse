@@ -518,7 +518,7 @@ def code_summary(m: Model):
         ('Construction type', 'V-B, no sprinklers (FBC-B 602)'),
         ('Floor live load', '40 psf, bedroom 30 psf (FBC-R R301.5)'),
         ('Enclosed area', f'{total:.1f} SF, to the outside of the walls'),
-        ('Unenclosed area', f'{roof - total:.1f} SF under the roof: eaves, D1, D2'),
+        ('Unenclosed area', f'{roof - total:.1f} SF under the roof: eaves, outside doors'),
         ('Conditioned space', f'{inside:.1f} SF, all of the inside; {round(volume, -1):,.0f} cu ft'),
         ('Roof ventilation', 'none: unvented, foam on the deck (R806.5)'),
         ('Fixed lighting', '100% high-efficacy, 45 lm/W min. (E-102)')]
@@ -543,25 +543,20 @@ def write_cover(m: Model, doc, sheet_of):
                                scale=scale_name(KEY_RATIO)),
                    notes=[
         ('GENERAL NOTES', [
-            '1. CMU2 is the cost-down version of the CMU design. Both sets use the '
-            'same sheet numbers: do not mix their sheets. This set governs over the '
-            'IFP 11.29.2026 drawings behind it, which are '
-            'mostly copied from other projects, and not signed, sealed or approved by '
-            'anyone. Do not bid, permit or build from them.',
-            '2. PRIVATE SINGLE-FAMILY ADU: accessibility is voluntary. '
+            '1. PRIVATE SINGLE-FAMILY ADU: accessibility is voluntary. '
             'Not a public accommodation or covered multifamily dwelling: ADA '
             'Title III, 36 CFR 1191 and FBC-Accessibility do not apply; grab-bar '
             'blocking, the curbless shower and wide doors are owner options.',
-            '3. Fire department access: the same as to the primary residence (C-101).',
-            '4. The engineer of record (EOR) confirms all structure (S-001).',
-            '5. Dimensions: plan inches from the SW block corner; room dimensions '
+            '2. Fire department access: the same as to the primary residence (C-101).',
+            '3. The engineer of record (EOR) confirms all structure (S-001).',
+            '4. Dimensions: feet and inches; positions from K19, the SW corner of the block (S-101). Room dimensions '
             'finish face to finish face (bare block, 1/2" plywood on studs). Inside walls are '
             'called P-...: their names are on A-104.',
-            '6. Interior floors: polished, sealed concrete slab throughout (no '
+            '5. Interior floors: polished, sealed concrete slab throughout (no '
             'tile), including the curbless shower (A-501).',
-            '7. First pass: nothing here is signed or sealed. Items marked EOR, AHJ, '
+            '6. First pass: nothing here is signed or sealed. Items marked EOR, AHJ, '
             'TBD or "confirm" are open.',
-            '8. BY THE OWNER: inside plywood, wood finish, some appliances: G-002. Finishes: A-602.'])])
+            '7. BY THE OWNER: inside plywood, wood finish, some appliances: G-002. Finishes: A-602.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     x0, y0 = dr.x0 + 30 * U, dr.y0 + 27 * U
     pen.text((x0, y0), 'ACCESSORY DWELLING UNIT: CMU2', 26, 'tbb')
@@ -583,22 +578,18 @@ def write_cover(m: Model, doc, sheet_of):
         'variance #6962 is replaced by RA-26-01.',
         f'Floor area: {a_eifs:.1f} SF, to the outside of the walls (EIFS). '
         f'To the exterior block face: {a_block:.1f} SF. One story.',
-        f'Roof: 2:12 monoslope; high point {hi_txt}.',
+        f'Roof: 2:12 monoslope; high point {hi_txt}, above the finished floor.',
         'Utilities: all-electric (no fuel-burning appliances, no attached garage).']),
         ('CODE BASIS', [
-        'Permit applications submitted on or after 2026-12-31:',
         'Florida Building Code, 9th Edition (2026): Residential, Energy '
         'Conservation, Plumbing, Mechanical. ASCE 7-22 wind loads.',
         'National Electrical Code 2023 (NFPA 70), as adopted with the FBC 9th Ed.',
         'Florida Fire Prevention Code, 9th Edition (2026).',
-        'If the application is filed BEFORE 2026-12-31 the 8th Edition (2023) '
-        'FBC applies. Some jurisdictions announce 2027-01-01 for the 9th Edition: '
-        'confirm the edition and date with COJ Building Inspection at submittal.',
         'Fire sprinklers: not required (one- and two-family dwellings, Florida).',
-        'Accessibility: FBC-Accessibility / ADA not applicable (General Note 2).',
+        'Accessibility: FBC-Accessibility / ADA not applicable (General Note 1).',
         'For the City, in three PDFs: architectural (G, A, P, M, E), structural (S), site (C).']),
         ('DESIGN CRITERIA', [
-        f'Finished floor (FF): {d.FF_GRADE:g}" above finished grade. Slabs at D1 / D2: S-101.',
+        f'Finished floor (FF): {d.FF_GRADE:g}" above finished grade. Slabs at the outside doors D1 and D2-OE: S-101.',
         'Wind speed, exposure, loads and soil bearing: S-001 only, set by the EOR.',
         'Glazing and outside doors: impact rated, whatever the wind-borne debris region (A-601).',
         'Energy: zone 2A, prescriptive route: G-003.']),
@@ -664,19 +655,20 @@ def write_cover(m: Model, doc, sheet_of):
 # A-601 window / door schedule
 # ==========================================================================
 WINDOWS = {   # mark: (location, type / operation, notes)
-    'W3-OW': ('Office, W wall', 'Casement', 'operable; screen'),
-    'W3-K': ('Kitchen, W (sink)', 'Awning', 'operable; over the sink'),
+    'W3-OW': ('Office, W wall', 'Casement', 'opens; insect screen inside'),
+    'W3-K': ('Kitchen, W (sink)', 'Awning', 'opens; over the sink; insect screen inside'),
     'W1': ('Kitchen, N (counter)', 'Double slider, pass-thru',
            'both sashes slide, so either side opens; white vinyl; NO INSECT SCREEN; stands on the '
            f'granite counter (top {fmt_in(d.W1_CTR["top"])} AFF), CENTERED in the wall, not at its face: A-302; a '
            'sash within 24" of D1: SAFETY GLAZING in both (R308.4.2)'),
     'W2-BR': ('Bedroom, E wall', 'Twin casement, EGRESS',
-              'each sash >= 5.7 SF net clear, >= 20" W, >= 24" H; sill 24" AFF'),
+              'each sash >= 5.7 SF net clear, >= 20" W, >= 24" H; sill 24" AFF; '
+              'insect screens inside, out by hand without tools'),
     'W2-LV': ('Living, E wall', 'Fixed, single lite',
               'one impact lite for the whole RO (~28 SF), no mullions; '
               'heavy (~250 lb): glass lifter / 3-person set'),
     'W3-MB': ('Master bath, BD wall', 'Casement, obscure laminated',
-              'SAFETY GLAZING: within 60" of the shower (R308.4.5)'),
+              'SAFETY GLAZING: within 60" of the shower (R308.4.5); insect screen inside'),
     'HW1': ('Kitchen, N wall, high', 'Awning, hand crank', 'tie beam is the lintel'),
     'HW2': ('Living, N wall, high', 'Awning, hand crank', 'tie beam is the lintel'),
     'HW3': ('Living, N wall, high', 'Awning, hand crank', 'tie beam is the lintel'),
@@ -752,8 +744,8 @@ def schedule_rows(m: Model):
 
 
 def outside_door_spec():
-    """D1's approval, on A-601."""
-    e = d.ENTRY_DOOR
+    """D1's and D2-OE's approvals, on A-601."""
+    e, o = d.ENTRY_DOOR, d.D2_DOOR
     return [
         ('ENTRY DOOR D1', [
             f'Basis: {e["name"]}, solid, impact, Florida approval {e["approval"]} ({e["rev"]}, 9th Ed. 2026, not HVHZ), or equal.',
@@ -761,6 +753,9 @@ def outside_door_spec():
             f'{fmt_in(e["shim"])}, screwed straight into the poured jambs.',
             'Lock and deadbolt from the approval\'s list only (Kwikset for full pressure).',
             'Paint of D1 and D2-OE: A-602.']),
+        ('OFFICE DOOR D2-OE', [
+            f'Basis: {o["name"]}, Florida approval {o["approval"]}, or equal. Supplier to confirm that the approval in force '
+            f'covers a 30" outswing slab with this glass, set straight into grouted block.']),
     ]
 
 
@@ -855,7 +850,7 @@ def write_schedule(m: Model, doc, sheet_of):
         det.text((x + W / 2, y0 - 29), f'x {fmt_fi(H)}', 8, anchor='middle')
         x += max(W, 34) + 22
     rem = [f'{k}: {WINDOWS[k][2]}' for k, *_r in rows if not k.startswith('HW')]
-    rem.insert(6, 'HW1-HW3: hand crank, pole eye, 10 ft pole; TB is the lintel. Use an operator that '
+    rem.insert(6, 'HW1-HW3: hand crank, pole eye, 10 ft pole, insect screen inside; TB is the lintel. Use an operator that '
                   'can take a motor; no motors in the contract (E-102)')
     # a jamb whose only block is set flush with an inside corner face has no
     # head joint to take the 3/16" in alternate courses: that MO is narrower
@@ -878,8 +873,7 @@ def write_schedule(m: Model, doc, sheet_of):
              'UNIT ELEVATIONS, seen from outside', 10, 'tbb')
     pen.text((r.x0, out['rect'].y1 + 28 * U), scale_label(48) + '. Frame RO; dashed: hinge side of '
              'the operating sash / leaf', 8)
-    rest = notes_block(pen, fitz.Rect(r.x0, out['rect'].y1 + 44 * U, r.x0 + 0.6 * dr.width, dr.y1 - 6 * U),
-                       outside_door_spec(), cols=2)
+    rest = notes_block(pen, fitz.Rect(dr.x0 + 0.66 * dr.width, out['rect'].y0, dr.x1 - g, dr.y1 - 6 * U), outside_door_spec())
     assert not rest, rest
     assert link_words(page, [re.escape(d.ENTRY_DOOR['approval'])], d.ENTRY_DOOR['url'], underline=True)
     return sh
@@ -1597,11 +1591,12 @@ WALL_NAMES = (('P-KIT-S', 22), ('P-LV-BR', 100), ('P-HALL-E', 26), ('P-HB-E', 17
               ('P-OFF-N', 99), ('P-CLO', 63), ('P-WH', 20.4))
 
 
-def wall_names(v):
-    """Each inside wall's name, inside the wall."""
+def wall_names(v, at={}, halo=False):
+    """Each inside wall's name, inside the wall.  at: {wall: another s}."""
     for pid, s in WALL_NAMES:
+        s = at.get(pid, s)
         c, u = gf.part_at(gf.part_by_id(pid), s)
-        v.text(c, pid, size=PX8, fill=C_WALLNAME, weight='bold',
+        v.text(c, pid, size=PX8, fill=C_WALLNAME, weight='bold', halo=halo,
                rot=gen_cmu2.upright(math.degrees(math.atan2(u[1], u[0]))), dy=4)
 
 
@@ -1909,7 +1904,7 @@ def cove_det(m: Model):
     det.dim((X((a + b) / 2), 0), (L, 0), (0, -5.0), fin(L / 2))
     for i, z in enumerate((f['z_cove'][1], f['z_cove'][0], z0)):
         det.dim((0, 0), (0, z), (-2.6 - 3.4 * i, 0), fin(z))
-    det.text((X((a + b) / 2), 52), 'COVE', 9, anchor='middle', weight='bold')
+    det.text((X((a + b) / 2), 52), 'NICHE', 9, anchor='middle', weight='bold')
     det.text((X((a + b) / 2), 49.2), '13-1/2" x 23-1/4"', 8, anchor='middle')
     assert (f['s'][1] - f['s'][0], f['z_cove'][1] - f['z_cove'][0]) == (13.5, 23.25)
     det.text((X((a + b) / 2), 46.6), f'{fin(f["depth"])} deep', 8, anchor='middle')
@@ -1994,7 +1989,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
                                'Blocking for later grab bars; shower tile',
                                scale='As noted'), notes=[
         ('BLOCKING (WOOD WALLS)', [
-            'Voluntary accessibility (G-001 note 2): blocking now, so that bars can be '
+            'Voluntary accessibility (G-001 note 1): blocking now, so that bars can be '
             'added later without opening walls. DASHED BARS: LATER, by the owner.',
             'Solid 2x10 (or 2x12) blocking, flat between studs, flush with the stud '
             'face, centred at 34" AFF (a 2x10 spans about 29-3/8" to 38-5/8") along '
@@ -2022,8 +2017,8 @@ def write_grab_bars(m: Model, doc, sheet_of):
             f'Toilet: centred, {fin(HB_SIDES[0])} to each side wall (15" min., FBC-P 405.3.1). '
             f'Side bars: 24" on the S wall (5), 18" on the N wall (6), '
             f'{fin(sum(HB_SIDES) - 6)} clear between them.',
-            'N wall: the living room cove (A-403) takes the stud bay behind the bar, so its '
-            'blocking is a 2x10 at the back of the cove\'s lined space. Bar screws 2" long at most.']),
+            'N wall: the wall niche of the living room (A-403) takes the stud bay behind the bar, so its '
+            'blocking is a 2x10 at the back of the niche\'s lined space. Bar screws 2" long at most.']),
         ('SINKS (8, 9)', [
             f'Half bath: {d.HB_SINK["name"]}, on 2x8 blocking (A-403). Master bath: {d.MB_SINK["name"]}, bolted to the block. Mirrors: owner.'])]
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
@@ -2123,7 +2118,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
     (c0, c1), sw = (e_(s) for s in d.COVE['bay']), e_(d.HB_SWITCH_S)
     items = [('open', 0, X(d.HB_DOOR_OFF), 0, 82.5, 'D5'),
              ('block', X(d.HB_DOOR_OFF), X(c1), 30, 40, ''),     # door studs, then blocking
-             ('fix', X(c0), X(c1), *d.COVE['z'], ''), ('text', X((c0 + c1) / 2), 57.5, 'cove'),
+             ('fix', X(c0), X(c1), *d.COVE['z'], ''), ('text', X((c0 + c1) / 2), 57.5, 'niche'),
              ('text', X((c0 + c1) / 2), 53.5, 'behind'), ('text', X((c0 + c1) / 2), 49.5, '(A-403)'),
              ('fix', X(sw) - 1.9, X(sw) + 1.9, 46.1, 49.9, ''),
              ('fix', X(sw) - BOOST_BOX[0] / 2, X(sw) + BOOST_BOX[0] / 2, BOOST_HB_Z - BOOST_BOX[1] / 2,
@@ -2444,7 +2439,7 @@ PLUMB_FIXTURES = [   # (fixture, hot, cold, branch, WSFU private) FBC-P Table E1
     ('Hose bibb/rinse station', '', 'yes', '1/2"', 1.0),
     ('Master bath lavatory (loop end)', 'yes', 'yes', '3/8"', 0.7),
     ('Master bath toilet (tank)', '', 'yes', '3/8"', 2.2),
-    ('Hose bibbs HB-1, HB-2', '', 'yes', '1/2"', 3.5),
+    ('Hose bibbs BIB-1, BIB-2', '', 'yes', '1/2"', 3.5),
 ]
 
 
@@ -2515,10 +2510,10 @@ def write_plumbing(m: Model, doc, sheet_of):
             (pts['xshower'], (182, 57), 'HOSE BIBB/RINSE STATION, 4\'-0" above\nthe slab, cold only: via the overhead\npipe, then 45 deg down (P-103)', '#333', 'end'),
             (pts['lav_mb'], (196, -8), 'MB pedestal sink H/C:\nEND OF THE RECIRC LOOP', C_RC, 'end'),
             (pts['wc_mb'], (282, -54), 'MB toilet C', '#333', 'end'),
-            (pts['hb2'], (328, -60), f'HB-2 hose bibb,\n{fmt_fi(d.HB_ABOVE + d.HB_UP)} above grade', '#333', 'start'),
+            (pts['hb2'], (328, -60), f'BIB-2 hose bibb,\n{fmt_fi(d.HB_ABOVE + d.HB_UP)} above grade', '#333', 'start'),
             (data_service(m)['pts'][0], (345, -46), 'D: data conduit, 12" E (E-103)',
              C_DATA, 'start'),
-            (pts['hb1'], (-40, 300), f'HB-1 hose bibb,\n{fmt_fi(d.HB_ABOVE + d.HB_UP)} above grade\n(fed in the WH room)', '#333', 'end')):
+            (pts['hb1'], (-40, 300), f'BIB-1 hose bibb,\n{fmt_fi(d.HB_ABOVE + d.HB_UP)} above grade\n(fed in the WH room)', '#333', 'end')):
         callout(v, p_, q_, txt, col, anc)
     sh = new_sheet(doc, fields('P-101', sheet_of, 'PLUMBING: WATER SUPPLY',
                                'Cold, hot + hot-water recirculation loop'), notes=[
@@ -3035,7 +3030,7 @@ def write_shower_piping(m: Model, doc, sheet_of):
             f'3/4" drain, no trap, sloped out to a flat outlet {fin(XS_SPOUT["proud"])} proud of the tile, '
             f'{XS_SPOUT["z"]:g}" AFF: under the grab bar and its blocking, in line with the trench grate '
             '(detail 5). Collar in the wall membrane, sealant at the tile.',
-            'FBC-P 802.1.3, 802.3.1 (2023 text; verify 9th Ed.). Plumber / AHJ to accept the '
+            'FBC-P 802.1.3, 802.3.1 (9th Ed.). Plumber / AHJ to accept the '
             'shower as receptor.']),
         ('OVERHEAD PIPE', [
             f'{pp["od"]:g}" 304 stainless tube, centre {fmt_fi(pp["z"])} AFF. EOR: tube and ends survive a person '
@@ -3495,7 +3490,7 @@ def write_erv(m: Model, doc, sheet_of):
         v.pline([add(dp, nn, -3.6), add(dp, nn, 3.6)], stroke='#000', sw=1.6)
         v.add(f'<circle cx="{v.X(dp[0]):.2f}" cy="{v.Y(dp[1]):.2f}" r="{0.9 * S:.2f}" '
               f'fill="#000"/>')
-        q = add(dp, nn, side.get(tag, 8.0)) if tag != 'D5' else (dp[0] + 10.0, dp[1] - 0.4)
+        q = {'D5': (dp[0] + 10.0, dp[1] - 0.4), 'D3': add(add(dp, nn, 8.0), du, -9.0)}.get(tag) or add(dp, nn, side.get(tag, 8.0))
         v.text(q, f'V{tag[0]}-{tag[1:]}', size=PX8, fill='#000', weight='bold', dy=4, halo=True)
     duct(v, r['tr'], 6, C_TR, dash=True)
     # terminals
@@ -3534,11 +3529,11 @@ def write_erv(m: Model, doc, sheet_of):
     (p2, n2), (p3, n3), (p1, _n1), (pe2, _n) = r['s2'], r['s3'], r['s1'], r['e2']
     for pt_, q, txt, col, anc in (
             (P2(30.0, 12.9), (474, 121), 'OA 6" insulated\n(outdoor air in)', C_OA, 'start'),
-            (hoods['ERV-IN'], (482, 98), 'OA HOOD', C_OA, 'start'),
+            (hoods['ERV-IN'], (482, 98), 'ERV FRESH AIR hood', C_OA, 'start'),
             (P2(96.0, ERV_EA_N), (384, -26), 'EA 6" insulated: out of the unit\'s E end,\nback over it, '
              'down and out through S2', C_EA, 'start'),
-            (hoods['ERV-OUT'], (330, -26), 'EA HOOD', C_EA, 'end'),
-            (fan_p, (176, 6), 'BATH-FAN: 6" sleeve for\na LATER fan, insulated\nand capped', '#333', 'end'),
+            (hoods['ERV-OUT'], (330, -26), 'ERV EXHAUST hood', C_EA, 'end'),
+            (fan_p, (176, 6), 'LATER BATH FAN: 6"\nsleeve, insulated\nand capped', '#333', 'end'),
             (leg2('SA4', 0.72), (322, 153), 'SA 4" to the office', C_SA, 'start'),
             (leg2('RA', 0.48), (322, 119), 'RA 6" bath exhaust', C_RA, 'start'),
             (along(r['ebr'], 0.45)[0], (470, 153), 'SA 5" in the E-wall coves\n(bedroom, living: A-105)', C_SA, 'start'),
@@ -3581,14 +3576,13 @@ def write_erv(m: Model, doc, sheet_of):
             'EA and the 5" SA lie on the ERV\'s rails, on wide saddles: they go in before the rails. OA, EA '
             'fall to their hoods.']),
         ('TERMINATIONS', [
-            f'EA hood {fmt_fi(sep)} from the OA hood (>= 10\'-0", M1506); >= 3\'-0" '
-            'from operable openings and the property line. OA hood: bird screen, no flap; '
-            'EA hood: backdraft flap. Largest size: A-302.'])])
+            f'ERV exhaust hood {fmt_fi(sep)} from the fresh air hood (>= 10\'-0", M1506); >= 3\'-0" '
+            'from operable openings and the property line. Fresh air: bird screen, no flap; exhaust: flap.'])])
     more = [
         ('OTHER VENTS', [
-            'RANGE-VENT: 6" sleeve in block 1" N of the range centre, '
-            f'{fmt_fi(m.pen_z(next(o for o in m.openings if o.id == "RANGE-VENT")))} AFF, flapped wall cap; hood 400 cfm at most. '
-            f'DRYER-VENT: {fin(d.DRYER_VENT["d"])} core, {fmt_fi(d.DRYER_VENT["s"])} on W, '
+            'RANGE HOOD VENT: 6" sleeve in block 1" N of the range centre, '
+            f'{fmt_fi(m.pen_z(next(o for o in m.openings if o.id == "RANGE-VENT")))} AFF, flapped wall cap; hood 400 cfm at most. Hood sizes: A-302. '
+            f'DRYER VENT: {fin(d.DRYER_VENT["d"])} core, {fmt_fi(d.DRYER_VENT["s"])} on W, '
             f'{fmt_fi(d.DRYER_VENT["z"])} AFF: A-402.']),
         ('ROUTING', [
             'Nothing goes through the roof. RA and the office SA pass P-CLO just under its top plates (RA beside '
@@ -3608,7 +3602,7 @@ def write_erv(m: Model, doc, sheet_of):
     band = 190 * U
     corner_note(sh, 'HOLES IN BLOCK WALLS', HOLE_RULES, y=dr.y0 + dr.height * 0.40)
     fr = lambda a, b, c, e: fitz.Rect(dr.x0 + dr.width * a, dr.y0 + dr.height * b, dr.x0 + dr.width * c, dr.y0 + dr.height * e)
-    rest = notes_block(pen, fr(0.44, 0.565, 0.755, 0.74), [('BATH-FAN: SLEEVE ONLY', [
+    rest = notes_block(pen, fr(0.44, 0.565, 0.755, 0.74), [('LATER BATH FAN: SLEEVE ONLY', [
         'The fan is NOT IN CONTRACT. 6" PVC sleeve through block, foam and EIFS in wall BD, '
         f'{fmt_fi(m.pen_z(next(o for o in m.openings if o.id == "BATH-FAN")))} AFF, falling 1/4" to the outside, sealed to the air barrier.',
         'Fill it with mineral wool. Cap both ends: blank plates on gaskets, screwed on, painted. Mark the inside one "later fan".',
@@ -4012,10 +4006,10 @@ def write_minisplit(m: Model, doc, sheet_of):
             (m.pt('E', (o3[2] + o3[3]) / 2, -env - ODU_STANDOFF - ODU_D), (420, 330),
              'ODU-3 office, 6k\n(under fixed W2-LV)', C_LS, 'start'),
             (riser, (486, 160), f'riser + sleeve\n@ {fmt_fi(LS_SLEEVE_Z)} AFF', C_LS, 'start'),
-            (along(r['lv'], 0.45)[0], (250, 262), 'line sets in the\nliving cove box (A-105)', C_LS, 'start'),
+            (along(r['lv'], 0.45)[0], (250, 262), 'line sets in\ncove C3 (A-105)', C_LS, 'start'),
             (h['BEDROOM'][0], (282, 120), f'BR head, LS-1 ~{lens["BEDROOM"]:.0f} ft', C_LS, 'start'),
             (h['LIVING'][0], (262, 214), f'LIV head, LS-2 ~{lens["LIVING"]:.0f} ft', C_LS, 'start'),
-            (along(r['of'], 0.62)[0], (150, 214), f'LS-3 ~{lens["OFFICE"]:.0f} ft: kitchen cove\n(P-KIT-S), down P-HALL-E', C_LS, 'middle'),
+            (along(r['of'], 0.62)[0], (150, 214), f'LS-3 ~{lens["OFFICE"]:.0f} ft: cove C2\n(P-KIT-S), down P-HALL-E', C_LS, 'middle'),
             (h['OFFICE'][0], (60, 80), 'OFFICE head', C_LS, 'middle'),
             (r['wb'], (60, 196), 'washer box\ncondensate port', '#1f6fd1', 'start'),
             (r['ag'], (196, 60), 'air-gap box in P-HB-E (A-403),\nto the shower trap primer', '#1f6fd1', 'end')):
@@ -4025,7 +4019,7 @@ def write_minisplit(m: Model, doc, sheet_of):
         ('SYSTEMS', [
             'Three single-zone heat pumps, one outdoor unit (ODU) each: ODU-1 bedroom, '
             'ODU-2 living, ODU-3 office. Heads: living + bedroom back to back over the '
-            'bedroom door (P-LV-BR), office over the office door (P-OFF-N).',
+            'bedroom door D6 (P-LV-BR), office over D3 (P-OFF-N).',
             f'SIZES: 6k bedroom, 12k kitchen / living, 6k office, {1000 * sum(d.MINISPLIT["size"].values()):,} BTU/h in all, '
             'inverter. Manual J by zone (loads: below) and Manual S confirm them BEFORE ORDERING.',
             f'ENERGY CODE (G-003): each system at least {d.ENERGY["seer2"]:g} SEER2 and {d.ENERGY["hspf2"]:g} HSPF2, no '
@@ -4038,9 +4032,9 @@ def write_minisplit(m: Model, doc, sheet_of):
         ('LINE SETS', [
             'Line-hide behind the units ~12" above grade to the riser just N of the '
             f'P-LV-BR junction; sleeve through E at {fmt_fi(LS_SLEEVE_Z)} AFF, up in the '
-            'corner into the living cove box along P-LV-BR (A-105). LS-1 '
+            'corner into cove C3 along P-LV-BR (A-105). LS-1 '
             'passes through P-LV-BR at the back-to-back heads; LS-2 drops to the '
-            'living head. LS-3 continues W in the kitchen cove on P-KIT-S to '
+            'living head. LS-3 continues W in cove C2 on P-KIT-S to '
             'P-HALL-E, along it high in its 2x6 stud bays (A-403) '
             'and through P-OFF-N over the door header to the office head. Nothing '
             'crosses a ceiling. LS-3: check the maker\'s longest run (example: 65 ft).']),
@@ -4098,7 +4092,7 @@ CIRCUITS = [
     ('12', 'Washer', '120 V', '20 A', 'DF GFCI/AFCI'),
     ('14', 'Bathrooms (both)', '120 V', '20 A', 'GFCI'),
     ('16', 'Living, kitchen general', '120 V', '20 A', 'AFCI'),
-    ('18, 27', 'Bedroom (A, B); 27 + cove', '120 V', '20 A each', 'AFCI'),
+    ('18, 27', 'Bedroom (A, B); 27 + niche', '120 V', '20 A each', 'AFCI'),
     ('28, 30', 'Office (A, B)', '120 V', '20 A each', 'AFCI'),
     ('20', 'Lighting + smoke alarms', '120 V', '15 A', 'AFCI'),
     ('22', 'Strip outlets, sink light', '120 V', '15 A', 'DF GFCI/AFCI'),
@@ -4838,9 +4832,9 @@ def phe_elev(m: Model):
            ((it['jo'], zo + 20), 'P-OFF-N meets the W face: two backer studs; LS-3, the '
             'J2-J3 cable and the office condensate turn W between them'),
            ((44.0, PHE_LS_Z), f'LS-3 (M-102) + J2-J3 Cat 6 (E-103): S high from the coves, '
-            f'W over the office door header; holes <= {fin(PHE_BORE_MAX)} (R602.6), on the '
+            f'W over the header of D3; holes <= {fin(PHE_BORE_MAX)} (R602.6), on the '
             'laundry side of V3'),
-           ((44.0, PHE_H_Z), 'H + C (P-101) from the kitchen cove, S above the line set, '
+           ((44.0, PHE_H_Z), 'H + C (P-101) from cove C2, S above the line set, '
             f'down to the box valves; HB lav H / C behind the box ({fin(PHE_STUD_D - bd)} '
             f'left) to stops {fmt_fi(PHE_LAV_STOP_Z)} AFF'),
            (((b0 + b1) / 2, bz1), f'Washer box {fin(b1 - b0)} x {fin(bz1 - bz0)} x '
@@ -4900,12 +4894,12 @@ def write_alarms_data(m: Model, doc, sheet_of):
             f'U/G DATA {DATA_CONDUIT} PVC\nfrom the residence, 12" E\nof the water; pull tape in',
             C_DATA, 'end')
     callout(v, along(ds['office'], 0.45)[0], (150, 223),
-            'J2-J3 cable: up P-HB-E, W in the\nhalf bath cove, down\n'
+            'J2-J3 cable: up P-HB-E, W on the\nhalf bath ledge, down\n'
             'P-HALL-E, W in the office wall\nover the door header', C_DATA, 'middle')
     callout(v, add(ds['j3'][0], ds['j3'][1], 4), (60, 32),
             'J3 office data, 16" AFF,\n1\'-0" from the W wall', C_DATA, 'middle')
     callout(v, add(ds['j5'][0], ds['j5'][1], 4), (232, 206),
-            'J5: living cove, behind its\npanel, 35" AFF (A-403)', C_DATA, 'start')
+            'J5: wall niche, behind its\npanel, 35" AFF (A-403)', C_DATA, 'start')
     pw = pump_wires(m)
     for k in ('BT1', 'BT2'):
         p, n, route = pw[k]
@@ -4948,8 +4942,8 @@ def write_alarms_data(m: Model, doc, sheet_of):
             'the slab and its edge to the pull box PB; its own conduit, sweeps, pull '
             'tape left in.',
             'Now: Cat 6. J1 to the residence; J2 to J3 (office, 16": up P-HB-E, W in the '
-            'half bath cove, down P-HALL-E, W in the office wall over the door); J4 to J5 '
-            '(living cove, 35"). Router / switch on the triangular shelf, on 27.',
+            'half bath ledge LG1, down P-HALL-E, W in the office wall over the door); J4 to J5 '
+            '(wall niche, 35"). Router / switch on the triangular shelf, on 27.',
             'Later: an ADU solar export-limit link to the residence (no back-feed to '
             'the JEA grid) + room for two more such cables.']),
     ]
@@ -5236,12 +5230,14 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
         fb = add(*where(m, ('run', 'BD', d.FAN_BOX[0])), 1.5)            # blank box beside the later bath fan's sleeve
         v.poly([add(fb, (sx, sy), 2.0) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], fill='#f3dfe9', stroke=C_EL, sw=1.0)
         callout(v, fb, (188, -4), 'FAN: blank box for\na LATER bath fan', C_EL, 'end')
+        p, n = where(m, ('part', 'P-MB-N', _mb_leg2_s(BOOST_MB_T), 'R'))
+        callout(v, add(p, n, 5), (330, -4), 'BOOST timer; under it\nFAN: box for a LATER fan switch', '#111', 'start')
     # switches: (where, label)
     sw = [(('run', 'N', PIER_SWITCH_X - d.N_X0), '$3a $3b\n$d' + ('' if later else ' HW')),
           (('part', 'P-HB-E', HBE_SW_S, 'R'), '$e $p $q\n$3b'), (('part', 'P-OFF-N', SW_D3_S, 'R'), '$f $n $g'),
           (('part', 'P-KIT-S', SW_D4_S, 'R'), '$h\n$3a'),
           (('part', 'P-KIT-S', d.HB_SWITCH_S, 'R'), '$i $m\nBOOST'),
-          (('part', 'P-MB-N', _mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k\nBOOST, FAN'),   # S side, clear of the shower
+          (('part', 'P-MB-N', _mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k'),   # S side, clear of the shower
           (('part', 'P-MB-N', _mb_leg2_s(BOOST_MB_T), 'R'), ''),               # its timer, beside it
           (('part', 'P-CLO', 76, 'R'), '$l')]
     for spec, lab in sw:
@@ -5272,7 +5268,7 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
         if not later:
             txt = {'KITCHEN W': 'C1: cove,\nwater lines', 'KITCHEN S': 'C2: cove along P-KIT-S',
                    'LIVING E': 'C4: ERV cove', 'LIVING LV': 'C3: cove, line sets',
-                   'BEDROOM E': 'C5: ERV cove', 'HALF BATH': 'L1: ledge, vent V1,\nJ2-J3 data'}.get(name)
+                   'BEDROOM E': 'C5: ERV cove', 'HALF BATH': 'LG1: ledge, vent V1,\nJ2-J3 data'}.get(name)
             if not txt:
                 continue
             mid = strip_pts(m, wall, 190.0 if name == 'KITCHEN S' else (s0 + s1) / 2, COVE_FRONT[name], STRIP_SIDE.get(name, 'R'))
@@ -5318,7 +5314,7 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
             'receptacles 30 / 28 (NEC 210.70(A)(1) Ex. 1). Bedroom: $p / $q switch '
             'half of 18 / 27.']),
         ('COVES AND SWITCHED OUTLETS', [
-            'Coves C and ledge L: sizes and sections on A-105. Tops flat and clear.',
+            'Coves C, ledges LG: sizes and sections on A-105. Tops flat and clear.',
             'Switches $a $b $e $l $m feed one outlet each (table), over the coves: plain on / off, NO dimmers '
             '(NEC 404.14(E)). They are for LED strips on the coves, by the owner after the certificate of occupancy: strips '
             'NOT IN CONTRACT.']),

@@ -197,10 +197,13 @@ ROOF_STRAIGHT = [('W', 'B'), ('BD', 'S')]
 ROOF_SHARP = True       # eave corners over any curved wall: straight edges
                         # run on to a sharp corner (no rounded eaves)
 # plan run labels moved further out (in) where the roof edge runs close
+# what the plans and elevations call a sleeve
+PEN_NAMES = {'ERV-IN': 'ERV fresh air', 'ERV-OUT': 'ERV exhaust', 'BATH-FAN': 'later bath fan', 'RANGE-VENT': 'range hood vent',
+             'DRYER-VENT': 'dryer vent', 'PLBG-VENT': '', 'SHWR-PIPE': 'shower pipe'}      # PLBG-VENT: the pipe has its own label
 RUN_LABEL_SHIFT = {'S': 6, 'BD': 17, 'WN': 10, 'S2': 12}      # S2: off the CIP corner's label too
-RUN_LABEL_ALONG = {'NE': -9, 'NT': 3, 'WR': -7}   # on the ANSI C plans: slid along the wall, clear of their neighbours
+RUN_LABEL_ALONG = {'BD': -28, 'NE': -9, 'NT': 3, 'WR': -7}   # on the ANSI C plans: slid along the wall, clear of their neighbours
 # sharp CIP corner labels: centre this far back from the block run's end (default 26)
-CIP_LABEL_BACK = {'C_A7': 48}       # clear of the notch room name
+CIP_LABEL_BACK = {'C_A7': 25}       # clear of the notch room name
 
 # Chain walk starts here, walking CLOCKWISE (building interior on the right).
 START = dict(x=0.0, y=0.0, heading=90.0)   # SW block corner, heading plan-north
@@ -443,6 +446,8 @@ W1_WIN['h'] = 80.0 - W1_CTR['top'] - 0.5                                  # stan
 # out, inswing; shim: its most, each side, so the rough opening is at most frame + 2 shim.  notes/envelope.md
 ENTRY_DOOR = dict(name='Plastpro Smooth Series', approval='FL15209.3', rev='R7', frame=43.5, dp=(60, 65), shim=0.25,
                   url='https://www.floridabuilding.org/upload/PR_Instl_Docs/FL15209_R7_II_(f)%20Inst%2015209.3.pdf')
+# Office door D2-OE: glazed, impact; read as 65 psf in notes/envelope.md, its drawing (size, swing) not read
+D2_DOOR = dict(name='Plastpro fiberglass door, 3/4 lite of impact safety glass', approval='FL15210.4')
 # Paint of the two outside doors (owner, 2026-12-27): the color of a limewash, in a hard washable enamel, NOT limewash
 DOOR_PAINT = dict(name='Sherwin-Williams Emerald Urethane Trim Enamel', finish='satin', primer='Insl-X Stix', color='Blu Notte',
                   url='https://www.sherwin-williams.com/homeowners/products/emerald-urethane-trim-enamel',
@@ -508,7 +513,7 @@ OPENINGS = [
     # port, course 11 (84" AFF).  Exhaust: S2 s 124, in the top course; 10'-4 1/2" from the
     # fresh air sleeve, corner to corner (FBC-R M1506: 10'-0")
     Opening('ERV-IN', 'E', 'end', 12 - 3, 6, kind='penetration', course=11,
-            label='ERV inlet', note='6" sleeve, east end of the bedroom closet, on a cell, in '
+            label='ERV fresh air', note='6" sleeve, east end of the bedroom closet, on a cell, in '
                                     'line with the ERV port',
             change='new; 11" S and one course down (Dec 25)'),
     Opening('ERV-OUT', 'S2', 'center', 24, 6, kind='penetration',
@@ -909,7 +914,7 @@ KIT_RANGE_S = KIT_SINK_S + KSINK['w'] / 2 + KIT_GAP + RANGE['w'] / 2
 # 4-1/16" from the front and back; undershelf height scaled.  Not fixed: it is lifted out
 # for WH access.  Centred between the range and P-WH's kitchen face
 SST = dict(kind='worktable', w=24.0, d=24.0, h=34.0, splash=(4.0, 1.0), leg=1.625, legs=(3.25, 4.0625),
-           shelf=10.0, label='TABLE', name='Regency 600TSSB2424S, 24" x 24" work table',
+           shelf=10.0, label='TBL', name='Regency 600TSSB2424S, 24" x 24" work table',
            url='https://www.webstaurantstore.com/regency-spec-line-24-x-24-14-gauge-stainless-steel-'
                'commercial-work-table-with-4-backsplash-and-undershelf/600TSSB2424S.html')
 KIT_SST_S = (KIT_RANGE_S + RANGE['w'] / 2 + next(p for p in PARTITIONS if p.id == 'P-WH').pts[0][1] - T6 / 2) / 2
@@ -917,7 +922,7 @@ KIT_SST_S = (KIT_RANGE_S + RANGE['w'] / 2 + next(p for p in PARTITIONS if p.id =
 # on the N wall, centred under W1 (x 66 to 126; 34-1/8" E of the corner table).  Backsplash top 38" + feet (1-5/16" to 2-3/4") under the W1 counter
 # (its underside 40-1/2" up).
 # Leg positions as the 24 x 24's sheet
-SST60 = dict(SST, w=60.0, name='Regency 600TSSB2460S, 60" x 24" work table',
+SST60 = dict(SST, w=60.0, label='TABLE', name='Regency 600TSSB2460S, 60" x 24" work table',
              url='https://www.webstaurantstore.com/regency-spec-line-24-x-60-14-gauge-stainless-steel-'
                  'commercial-work-table-with-4-backsplash-and-undershelf/600TSSB2460S.html')
 # Kitchen S wall (Dec 25, owner): chrome wire shelving, 5 shelves, 18 x 60 x 96 high (owner's

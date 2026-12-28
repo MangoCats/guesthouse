@@ -84,7 +84,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - **Half bath side bars (A-401, future):** 28" clear between them, 14" each side of the
   centerline. S wall: 24", 12" to 36" from the E wall (detail 5). N wall: **18"**, 8" to 26"
   from the E wall (`HB_BAR_N`, detail 7): a 24" bar at 12" to 36" would run into D5, whose
-  opening starts at 30-1/2". The living cove takes the stud bay behind the N bar, so its
+  opening starts at 30-1/2". The wall niche in the living room takes the stud bay behind the N bar, so its
   blocking is a flat 2x10 at the back of the cove's lined space (`COVE['back']`), and the
   door's studs. Bar screws 2" long at most, so they stay out of the lined space.
 - **Rear grab bars (A-401, future):** drawn with the top at 36", which leaves

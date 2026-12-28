@@ -38,6 +38,7 @@ plan used): the whole parcel at 1" = 40' and the ADU at 1" = 10'.
 ## Septic system (OSTDS), SW corner (C-101)
 
 ## As drawn now (2026-12-27): the owner's five stakes, D1 to D5
+*On C-101 they are ST1 to ST5 since 2026-12-28, because D1 to D9 are doors.*
 *From: owner's field notes and message, 2026-12-27*
 The owner staked the ground available for the tank and drainfield and taped it. C-101 draws the
 stakes and two areas (`gen_site.SEPTIC_TAPES`, `SEPTIC_STAKES`, `ostds_zone`, `expansion_area`).

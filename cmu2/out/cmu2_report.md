@@ -58,7 +58,7 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 | HW1 | N | HW1 high | 24 3/16" | 24 3/16" | 0'-8" - 2'-8 3/16" | 112.0 | 136.0 | new: high window |  |
 | HW2 | N | HW2 high | 24 3/8" | 24 3/8" | 4'-7 13/16" - 6'-8 3/16" | 112.0 | 136.0 | new: high window |  |
 | HW3 | N | HW3 high | 24 3/16" | 24 3/16" | 8'-7 13/16" - 10'-8" | 112.0 | 136.0 | new: high window |  |
-| ERV-IN | E | ERV inlet | 6" | 6" | 26'-9" - 27'-3" |  |  | new; 11" S and one course down (Dec 25) | 6" sleeve, east end of the bedroom closet, on a cell, in line with the ERV port |
+| ERV-IN | E | ERV fresh air | 6" | 6" | 26'-9" - 27'-3" |  |  | new; 11" S and one course down (Dec 25) | 6" sleeve, east end of the bedroom closet, on a cell, in line with the ERV port |
 | ERV-OUT | S2 | ERV exhaust | 6" | 6" | 10'-1" - 10'-7" |  |  | new; moved SW for the 10' intake separation | 6" sleeve on a cell, 2'-0" SW of the S2 midpoint: >= 10'-0" from ERV-IN |
 | BATH-FAN | BD | later bath fan | 6" | 6" | 6'-9" - 7'-3" |  |  | new (Dec 28) | 6" sleeve on a cell, insulated and capped, for a later master bath fan (M-101) |
 | SHWR-PIPE | NE |  | 4" | 4" | 3'-5 1/4" - 3'-9 1/4" |  |  | new | 4" sleeve in the tie beam for the 3" overhead shower pipe (P-103) |

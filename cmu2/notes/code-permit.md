@@ -16,6 +16,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-25: energy code with the R-20 roof (CMU2-7)
 - 2026-12-26: no architect, straight to the engineer
 - 2026-12-27: airport noise zone, why the City asks
+- Only the 9th Edition on the sheets (2026-12-28)
 
 ## Wind speed for 11910 Hood Landing Rd (32258)
 *From: Answers to the 2026-12-19 questions*
@@ -390,3 +391,13 @@ Jacksonville's zoning code, Part 10, for a house near a military field:
 - **To settle:** the lot's zoning line on the City's map, or one question to the Planning Department. It can go in the same email as the 950 SF question.
 
 **Source** (a third-party copy, read 2026-12-27): [Sec. 656, Part 10](https://www.zoneomics.com/code/jacksonville-FL/chapter_10), 656.1004, 656.1005.2, 656.1010.
+
+## Only the 9th Edition on the sheets (2026-12-28)
+- G-001 names the 9th Edition alone; the "2023" labels on S-101, P-103 and X-3 are gone.
+- **Our section numbers still fit.** The 2024 IRC moved most of chapter 3 (glazing R308 became R324), but Florida did not follow:
+  the 9th Edition's own [table of contents](https://shop.iccsafe.org/media/wysiwyg/material/5610L26-TOC.pdf) still has R308 glazing, R310 escape openings,
+  R314 smoke alarms, R315, R318 termites and R319 site address.
+- **What changed in sections we use** ([analysis of changes](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/Analysis_Code_Changes/Analysis_of_changes_9th_Edition-2026-FBC-Residential.pdf)):
+  R314.3.1, smoke alarms 10 ft from the range (E-103 says so); M1502.6.1, makeup air for the dryer (A-402);
+  R606.3.5.1, grout poured at 8" to 11" slump, in lifts of 12'-8" at most after the block has cured 4 hours, and
+  P2603.2.1.1, shield plates. R401.3 is not in the list, so its 2% stays.

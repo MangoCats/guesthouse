@@ -70,7 +70,7 @@ def test_every_sheet_says_cmu2():
     import fitz
     for pg in _built():
         t = ' '.join(pg.get_text().replace('\xad', '-').replace('\xa0', ' ').split())
-        assert 'CMU2 ADU PDQ: COST-DOWN' in t and 'cmu2/' in t and 'cmu/' not in t, pg.number
+        assert 'CMU2 ADU PDQ: COST-DOWN' in t and ('cmu2/' in t or 'cmu2_set_ansic.pdf' in t) and 'cmu/' not in t, pg.number
 
 
 def mk(chain, openings=(), start=None):
@@ -873,7 +873,7 @@ def test_plan_roof_edge_closed_and_labels_clear():
     assert '14 4 2 4' not in ''.join(re.findall(r'<polygon[^>]*>', svg))
     segs = [ab for s in gen_cmu2.roof_segments(m) for ab in zip(s['pts'], s['pts'][1:])]
     for lid, off in (('S', 20 + design.RUN_LABEL_SHIFT['S']),
-                     ('BD', 13 + design.RUN_LABEL_SHIFT['BD'])):
+                     ('BD', 13 + design.RUN_LABEL_SHIFT.get('BD', 0))):
         g = m.geo[lid]
         p = m.pt(lid, g['L'] / 2, 0)
         edge = gen_cmu2.ray_hit(p, (-g['n'][0], -g['n'][1]), segs)
@@ -1679,11 +1679,11 @@ def test_furnished_plain_walls():
     import html
     import re
     texts = ' | '.join(html.unescape(x) for x in re.findall(r'>([^<>]+)</text>', svg))
-    for gone in ('CIP corner', 'L4', 'D1 entry 3', '(19.00 x 8")'):
+    for gone in ('CIP ', 'L4', 'D1 entry 3', '(19.00 x 8")'):
         assert gone not in texts, gone
     v2 = gen_cmu2.Svg(m)
     gen_furnish.draw_furnished_body(v2, m)
-    assert 'CIP corner' in ''.join(v2.out)
+    assert '>CIP ' in ''.join(v2.out)
 
 
 def test_plan_poly_outline_closed():
@@ -1751,7 +1751,7 @@ def test_wall_penetrations_on_elevations():
     ge.draw_view(sh, ge.View(m, 'WEST', ge.VIEWS['WEST'], 0, 0, 1))
     svg = ''.join(sh.el)
     assert svg.count('<ellipse') >= 2          # dryer + range vents on W
-    assert 'DRYER-VENT' in svg and 'RANGE-VENT' in svg
+    assert 'dryer vent' in svg and 'range hood vent' in svg
 
 
 def test_a104_wide_d1_swing():
@@ -1956,7 +1956,7 @@ def test_dec19c_services_switch():
     assert es['pts'][-1] == gf.part_at(lv, gs.PANEL_S)[0]
     assert math.dist(m.pt('E', es['s_j'], m.t_in), lv.pts[1]) < 0.1
     src = open(os.path.join(os.path.dirname(__file__), 'gen_sheets.py'), encoding='utf-8').read()
-    assert "_mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k\\nBOOST, FAN'" in src
+    assert "_mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k'" in src
 
 
 def test_real_cmu_7_5_8():
@@ -2417,7 +2417,7 @@ def test_dec20_18_septic_sw_corner():
     assert f['area'] >= need + tank and f['area'] + f['exp_area'] >= gs_.UNOBSTRUCTED * need + tank
     assert not hasattr(gs_, 'SEPTIC_LS') and not hasattr(gs_, 'SEPTIC_TANK')
     c101 = _set_text('C-101')
-    for t in ('OSTDS INSTALL ZONE', 'EXPANSION', 'D1', 'D2', 'D3', 'D4', 'D5', 'latest survey', "as far E as it is 3' wide", 'but not D3-D5'):
+    for t in ('OSTDS INSTALL ZONE', 'EXPANSION', 'ST1', 'ST2', 'ST3', 'ST4', 'ST5', 'latest survey', "as far E as it is 3' wide", 'but not ST3-ST5'):
         assert t in c101, t
 
 
@@ -2739,7 +2739,7 @@ def test_x4_shower_clearance_sheet():
     assert 'X-4' in x4 and 'turning circle' in x4 and "28'-9 5/16" in x4
     assert 'clear of all walls' in x4
     word = lambda s, t: re.search(rf'\b{s}\b', t)              # ICE is not OFFICE
-    for s in ('TABLE', 'REF', 'ICE', 'SOFA', 'TWIN XL DAYBED', 'KING'):
+    for s in ('TBL', 'REF', 'ICE', 'SOFA', 'TWIN XL DAYBED', 'KING'):
         assert word(s, x4) and not word(s, a101), s
     assert 'SHOWER' in x4.split('\n') and 'SHOWER' not in a101.split('\n')        # the drawn label; A-101's notes say it too
 
@@ -3621,7 +3621,7 @@ def test_dec28_ice_maker_minisplits_bath_fan_sleeve():
     assert min(abs(m.op_s['BATH-FAN'][0] - w[1]), abs(w[0] - m.op_s['BATH-FAN'][1])) >= 36
     assert m.op_s['BATH-FAN'][1] - m.op_s['BATH-FAN'][0] == 6 and len(st.wall_holes(m)) == 15
     m101 = _set_text('M-101')
-    for s in ('BATH-FAN: SLEEVE ONLY', 'NOT IN CONTRACT', 'mineral wool', 'Cap both ends', 'Circuit 34', 'listed for a wall'):
+    for s in ('LATER BATH FAN: SLEEVE ONLY', 'NOT IN CONTRACT', 'mineral wool', 'Cap both ends', 'Circuit 34', 'listed for a wall'):
         assert s in m101, s
     assert 'later bath fan' in _set_text('S-302')
 
@@ -3647,7 +3647,7 @@ def test_dec28_bath_outlet_sink_and_fan_wiring():
     assert max(int(c) for r in gs.CIRCUITS for c in r[0].replace('-', ',').split(',')) == 34
     e101, e102 = _set_text('E-101'), _set_text('E-102')
     assert 'Later bath fan: cable only' in e101
-    for s in ('BATH FAN: LATER, NOT IN CONTRACT', 'panel space 34', 'pull string', 'no breaker', 'BOOST, FAN'):
+    for s in ('BATH FAN: LATER, NOT IN CONTRACT', 'panel space 34', 'pull string', 'no breaker', 'BOOST timer; under it FAN'):
         assert s in e102, s
     assert 'set it before that grout' in _set_text('S-302')
 
@@ -3859,7 +3859,7 @@ def test_cmu2_19_door_slabs():
     for n in ('Door slab entry alcove', 'Door slab notch', 'Door slab edge entry alcove', 'Door slab edge notch'):
         assert n in names, n
     a101, a301, c101, s101, g001 = (_set_text(k) for k in ('A-101', 'A-301', 'C-101', 'S-101', 'G-001'))
-    for x in ('ENTRY AND NOTCH SLABS', '1/4" per ft (2% minimum, FBC-R R401.3, 2023)', 'open outer edges thickened to 12"', '12" on past the wall corners', '(2) #5 bars', 'not tied to the house slab', 'SLAB 5" TO 7 3/8" BELOW FF'):
+    for x in ('ENTRY AND NOTCH SLABS', '1/4" per ft (2% minimum, FBC-R R401.3)', 'open outer edges thickened to 12"', '12" on past the wall corners', '(2) #5 bars', 'not tied to the house slab', 'SLAB 5" TO 7 3/8" BELOW FF'):
         assert x in s101, x
     assert 'SLAB AT THE NOTCH' in s101 and 'SLAB AT THE NOTCH' not in a301 and 'treat the soil under them' in s101
     for x in (a101, a301, c101, g001):                  # the slope and its code section: once, S-101
@@ -4061,7 +4061,7 @@ def test_cmu2_9_surface_boxes():
     sm = st.surface_boxes(m)
     assert [(q['tag'], q['run']) for q in sm] == [('10', 'W'), ('1-3', 'W'), ('25', 'W'), ('28', 'S'), ('30', 'S'), ('32', 'WR')]
     assert not {(q['run'], q['s']) for q in st.boxes(m)} & set(gs.SURFACE_RECEPT)
-    fx = {f['kind']: f for f in d.FIXTURES if f['kind'] in ('dw', 'range') or f.get('label') == 'TABLE'
+    fx = {f['kind']: f for f in d.FIXTURES if f['kind'] in ('dw', 'range') or f.get('label') == 'TBL'
           and f['at'][1] == 'W'}
     span = lambda f: (f['at'][2] - f['w'] / 2, f['at'][2] + f['w'] / 2)
     q = {b['tag']: b for b in sm}
@@ -4413,7 +4413,7 @@ def test_struct_sheets_say_first_pass():
         assert 'First pass for the EOR: S-001.' in t and 'FIRST PASS' not in t, no
     s001 = _set_text('S-001')
     assert 'NOT ENGINEERED YET' in s001 and 'S-001, S-101, S-102, S-201, S-301' in s001
-    assert 'not signed, sealed or approved by anyone' in _set_text('G-001')
+    assert 'nothing here is signed or sealed' in _set_text('G-001')
     s101 = _set_text('S-101')
     assert 'SHOWER RECESS (A-501)' in s101 and 'BATH FLOOR: 3/8" below FF' in s101
     assert 'TERMITE TREATMENT (FBC-R R318)' in s101 and 'before the vapor retarder' in s101
@@ -4574,8 +4574,8 @@ def test_living_cove():
     nos = [no for no, _ in gs.SHEETS]
     txt = {n: ' '.join(doc[nos.index(n)].get_text().replace('\xa0', ' ').replace('\xad', '-').split())
            for n in ('A-403', 'A-104', 'E-101', 'E-103')}
-    assert 'COVE IN THE HALF BATH WALL' in txt['A-403'] and 'removable panel, 10" high' in txt['A-403']
-    assert 'A-403' in txt['A-104'] and '27 +16", +35" 2G' in txt['E-101'] and 'J5: living cove' in txt['E-103']
+    assert 'WALL NICHE IN THE HALF BATH WALL' in txt['A-403'] and 'removable panel, 10" high' in txt['A-403']
+    assert 'A-403' in txt['A-104'] and '27 +16", +35" 2G' in txt['E-101'] and 'J5: wall niche' in txt['E-103']
 
 
 def test_half_bath_grab_bars():
@@ -4784,7 +4784,7 @@ def test_cmu2_21_downspout_run():
     a302, a103, c101 = (_set_text(k) for k in ('A-302', 'A-103', 'C-101'))
     for t in ('GUTTER TO DOWNSPOUT', 'in front of the ERV exhaust hood', '8-3/4"', '1" air', '8 x 8 x 5-1/2"', 'stainless arm'):
         assert t in a302, t
-    assert 'dashed blue: downspout' in a103 and 'under the S2 eave' in c101
+    assert 'dashed: downspout, circle: its drop' in a103 and 'under the S2 eave' in c101
     assert blend_model.build(m).named('Downspout arms')
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     assert '| CMU2-21 |' in led and ', CMU2-21)' in log
@@ -4973,7 +4973,7 @@ def test_a105_coves_ledges_soffits():
     m = Model(design)
     assert min(gc.checks(m).values()) >= 0, gc.checks(m)
     rows = gc.rows(m)
-    assert [r[0] for r in rows] == ['C1', 'C2', 'C3', 'C4', 'C5', 'L1', 'L2', 'F1', 'F2', 'F3'] == list(gc.shapes(m))
+    assert [r[0] for r in rows] == ['C1', 'C2', 'C3', 'C4', 'C5', 'LG1', 'LG2', 'F1', 'F2', 'F3'] == [k.replace('L', 'LG') for k in gc.shapes(m)]
     size = {r[0]: r[3] for r in rows}
     assert size['C1'] == '18" x 11"' and size['C2'] == size['C3'] == '11" x 7 1/2"' and size['C4'] == size['C5'] == '10" x 9"'
     # in plan, each duct and vent runs inside its box
@@ -4998,7 +4998,7 @@ def test_a403_stud_bays():
     """A-403: both stud walls that carry every trade and the living room cove, and no other sheet draws them."""
     import gen_sheets as gs
     t = _set_text('A-403')
-    for w in ('P-HALL-E STUD BAYS', 'P-HB-E STUD BAYS', 'COVE IN THE HALF BATH WALL', 'BLOCKING IN THESE WALLS'):
+    for w in ('P-HALL-E STUD BAYS', 'P-HB-E STUD BAYS', 'WALL NICHE IN THE HALF BATH WALL', 'BLOCKING IN THESE WALLS'):
         assert w in t, w
         assert not [no for no, _ in gs.SHEETS if no not in ('A-403', 'G-001') and w in _set_text(no)], w
     for no in ('A-104', 'A-401', 'E-101', 'E-103', 'M-101', 'M-102', 'P-102'):
@@ -5341,3 +5341,20 @@ def test_owner_sheet_agrees_with_the_trades():
     t = _set_text('G-002')
     assert 'Ice maker, 24"' in t and 'Fan in the master bath' in t and 'air gap for its drain ready' in t
     assert 'strips and ledges' not in t and 'Machine under' not in t
+
+
+def test_one_name_for_one_thing():
+    """Second sheet review, Dec 28 (F25-F38): marks that a plan shows, one name each, the 9th Edition only."""
+    t = {no: _set_text(no) for no in ('G-001', 'S-001', 'S-101', 'S-102', 'S-501', 'A-101', 'A-103', 'A-201', 'A-202', 'A-403',
+                                      'A-601', 'C-101', 'M-101', 'M-102', 'P-101', 'P-103', 'E-103')}
+    assert 'Poured corners K7, K11, K14' in t['S-001'] and 'K7 (K11, K14 alike)' in t['S-501']
+    assert all(w in t['S-102'] for w in ('P-KIT-S', 'P-LV-BR', 'P-HB-E', 'P-OFF-N'))
+    for no in ('A-201', 'A-202'):
+        assert 'BDN' not in t[no] and 'S2C' not in t[no] and 'L7 beam' not in t[no], no
+    assert all(w in t['A-101'] for w in ('D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'ERV fresh air', 'ERV exhaust'))
+    assert 'ERV FRESH AIR hood' in t['M-101'] and 'ERV EXHAUST hood' in t['M-101'] and 'office door' not in t['M-102']
+    assert 'BIB-1' in t['P-101'] and 'HB-1' not in t['P-101'] and 'DS: downspout' in t['C-101']
+    assert 'from K19' in t['G-001'] and '8th Edition' not in t['G-001'] and '2023 text' not in t['P-103'] and ', 2023)' not in t['S-101']
+    assert 'OFFICE DOOR D2-OE' in t['A-601'] and 'FL15210.4' in t['A-601'] and t['A-601'].count('insect screen') == 5
+    for no in t:
+        assert 'Generated from' not in t[no] and '.py' not in t[no] and t[no].count('Claude Opus') == 1, no

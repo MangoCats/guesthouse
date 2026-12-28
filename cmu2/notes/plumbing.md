@@ -9,7 +9,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - Water service location
 - Supply and recirculation piping inside the frame walls?
 - P-101: lines in the LED cove boxes where possible
-- P-101: HB-1 and the kitchen drop
+- P-101: BIB-1 and the kitchen drop
 - Kitchen sink: Advance Tabco FS-1-1818-24R
 - Drain, waste and vent (P-102, 2026-12-20 (21))
 - Mini-split condensate into the interior drain stacks?
@@ -178,10 +178,10 @@ Notes for the cove:
   about 2" deeper.
 - The living cove (P-LV-BR) carries no water because no fixture is on it.
 
-## P-101: HB-1 and the kitchen drop
+## P-101: BIB-1 and the kitchen drop
 *From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
 **Applied.**
-- **HB-1** is at W s 27'-8", the middle of the first full 8" module whose
+- **BIB-1** is at W s 27'-8", the middle of the first full 8" module whose
   inside face is entirely north of the WH wall's WH-room face. It is fed
   inside the WH room.
 - **Kitchen:** one H and one C drop in a 7" x 3-1/2" chase just N of the
@@ -795,8 +795,8 @@ hose bib at 4' above slab", named "hose bibb/rinse station". "Other hose bibbs t
 - **Gone:** the outdoor hot, the mixer, the riser, the fixed head and the drain cock. The bibb is the lowest point, so opening it empties the line.
 - **Kept (Claude's choice):** the indoor stop-and-drain shutoff, 44" AFF behind an 8 x 8 door, its catch box and 3/4" drain. The
   line outdoors is exposed, so it has to be emptied before a freeze.
-- **HB-1 and HB-2:** 4'-1" above grade (41" AFF). At 4'-0" the sleeves sit on the block joint 40" AFF, which has ladder wire.
-  HB-2 moved 8-3/4" E: at the old spot, with the new height, its pipe would show on the bath wall over the toilet. Now it runs
+- **BIB-1 and BIB-2:** 4'-1" above grade (41" AFF). At 4'-0" the sleeves sit on the block joint 40" AFF, which has ladder wire.
+  BIB-2 moved 8-3/4" E: at the old spot, with the new height, its pipe would show on the bath wall over the toilet. Now it runs
   straight out of the bath / closet wall's last stud bay, in one block cell.
 - **Under the 30" counter:** no dishwasher; since 2026-12-28 a 24" ice maker, the owner's. Example: Hoshizaki KM-116BAK, 23-3/4" wide, 24" deep, air in and out
   at the front, 3.4 A. It is 39" high on its 6" legs and 33" without; the counter's underside is about 34-1/2". **Ask the maker** if the legs may be left off.

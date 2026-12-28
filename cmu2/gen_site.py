@@ -268,10 +268,10 @@ SEPTIC_NOTES = [
         '1. NOT SETTLED until an independent certified evaluation of soil and '
         'water table. Tank and drainfield by others (DOH-Duval, 62-6), '
         'high-capacity chambers likely. 200 gpd (62-6.008). Confirm no JEA sewer.',
-        '2. D1 to D5: owner\'s stakes, taped 5\'-4" from the fences, which stand '
+        '2. ST1 to ST5: the owner\'s stakes D1 to D5, taped 5\'-4" from the fences, which stand '
         'more or less on the property lines (owner, latest survey).',
-        '3. INSTALL ZONE: tank and first drainfield. May pass D4-D5, to 5\' from '
-        'the building (62-6.005), but not D3-D5.',
+        '3. INSTALL ZONE: tank and first drainfield. May pass ST4-ST5, to 5\' from '
+        'the building (62-6.005), but not ST3-ST5.',
         '4. EXPANSION, as far E as it is 3\' wide: for the 1.5x area only '
         '(62-6.005(4)). Build or pave on neither.',
         '5. Cedar, 25" DBH: 19\' outside. Survey well: 145\' away; '
@@ -483,14 +483,14 @@ def write_site_plan(m, doc, sheet_of):
         'C-101', sheet_of, 'SITE PLAN',
         'Parcel, setbacks, building placement',
         scale='1"=40\', 1"=10\'', file='cmu2/gen_site.py'), notes=[
-        ('BASE', ['Boundary survey of the parcel (site/site_survey.pdf), '
+        ('BASE', ['Boundary survey of the parcel, '
                   'originally at 1"=30\', shown here at 1"=40\'. Lines, easements and existing improvements are as surveyed. A current '
                   'boundary survey showing the ADU follows for the permit.']),
         ('PLACEMENT', [f'S2 (the flat bedroom / closet / master bath wall) EIFS '
                        f'face parallel to the 216.73\' south line, {_ft(SITE_S_FT)} '
                        f'from it. Nearest EIFS to the 275.08\' west line '
                        f'{_ft(SITE_W_FT)}. RA-26-01 was approved with 11.5\' / 25.5\'.',
-                       'NOT FINAL: the corner stakes are being moved here. Their distances to the fences, D1 to D5 and the trees '
+                       'NOT FINAL: the corner stakes are being moved here. Their distances to the fences, ST1 to ST5 and the trees '
                        'follow, and may change this sheet.',
                        'Dimensions are to the EIFS face, 2" outside the block.',
                        'STAKING: a Florida-licensed surveyor stakes the exterior '
@@ -597,7 +597,7 @@ def write_site_plan(m, doc, sheet_of):
     pen.text((v2(q)[0] - 38 * U, v2(q)[1] - 28 * U), 'KEEP CLEAR', 8, 'tbb', color=TEAL, align='right')
     pen.text((v2(q)[0] - 38 * U, v2(q)[1] - 18 * U), 'for a later pipe', 8, color=TEAL, align='right')
     t = v2(P(gut['pipe'][0]))
-    pen.text((t[0] + 14 * U, t[1] + 10 * U), 'RW', 8, 'tbb', color=TEAL)
+    pen.text((t[0] + 14 * U, t[1] + 10 * U), 'DS', 8, 'tbb', color=TEAL)
     _zone_dims(pen, v2, m, P, sf)
     # N arrow (true north, survey) for view 2, clear of the septic corner
     _survey_north(page, pen, (v2.rect.x1 - 34 * U, (v2.rect.y0 + v2.rect.y1) / 2 - 30 * U))
@@ -641,12 +641,14 @@ def write_site_plan(m, doc, sheet_of):
             (BLUE, 1.0, '[5 2] 0', 'OSTDS install zone (hatched): septic tank + drainfield by others'),
             (BLUE, 0.7, '[2 2] 0', 'OSTDS expansion area: not for the first installation'),
             (BLUE, 1.0, '[6 2] 0', 'building sewer from cleanout CO-1 (o) to the zone'),
-            (TEAL, 1.6, None, 'RW: downspout, under the S2 eave to the E corner (A-302)'),
+            (TEAL, 1.6, None, 'DS: downspout, under the S2 eave to the E corner (A-302)'),
             (TEAL, 0.7, '[3 2] 0', 'strip kept clear for a later drain pipe'),
             (RED, 0.8, '[4 3] 0', 'limit of the enlarged view'))):
         y = ly + (i + 1) * 13.5 * U
-        page.draw_line((lx, y - 3 * U), (lx + 30 * U, y - 3 * U), color=col,
-                       width=w, dashes=dash)
+        if i:
+            page.draw_line((lx, y - 3 * U), (lx + 30 * U, y - 3 * U), color=col, width=w, dashes=dash)
+        else:                                  # the slabs: filled, as on the plan
+            page.draw_rect(fitz.Rect(lx, y - 7 * U, lx + 30 * U, y + U), color=SLAB_C, fill=SLAB_FILL, width=0.5)
         pen.text((lx + 38 * U, y), lab, 8)
     q = d.GUTTER
     rest = tb.notes_block(pen, fitz.Rect(lx + 14 * U, y + 12 * U, dr.x1 - g, avail.y0 + 8 * U), [('ROOF WATER', [
@@ -980,6 +982,7 @@ def _zone_dims(pen, v, m, P, sf):
     for k, dx, dy, al in (('D1', -5, -4, 'right'), ('D2', -5, 3, 'right'), ('D3', -5, 10, 'right'),
                           ('D4', -5, 3, 'right'), ('D5', 5, -4, 'left')):
         c = v(pg(D[k]))
+        k = k.replace('D', 'ST')                      # D is a door in this set
         w, x = pen.width(k, 'tbb', 8 * U), c[0] + dx * U
         x0 = x - w if al == 'right' else x
         pen.page.draw_rect(fitz.Rect(x0 - U, c[1] + (dy - 7.5) * U, x0 + w + U, c[1] + (dy + 1.5) * U), color=None, fill=(1, 1, 1))

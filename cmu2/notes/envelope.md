@@ -375,6 +375,7 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
 
 - **D2-OE:** 3/4 lite, fixed impact glass (`DOOR_LITE`, about 18" x 48"; the maker's size counts). Glass in a door is always
   safety glazing (R308.4.1). The Florida approval must cover the door with its glass, outswing.
+  A-601 names Plastpro FL15210.4 or equal since 2026-12-28. Its drawing (sizes, swing, block) was not read: the supplier confirms.
 - **The door the owner found for the entry** ([Steves & Sons Regency, 42" x 80", eight clear lites](https://www.homedepot.com/pep/Steves-Sons-Regency-42-in-x-80-in-8L-Modern-Clear-Glass-RHIS-Unfinished-Fiberglass-Prehung-Front-Door-w-4-in-Jamb-SIP0000028851/336164295)):
   $1,480.10 unfinished, right or left hand. The part of the page read does not call it impact-rated. D1 is LEFT hand inswing.
 - **No 42" impact price found.** The impact approvals read stop at 36" doors (37-1/2" frame):

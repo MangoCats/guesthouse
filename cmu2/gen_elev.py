@@ -506,7 +506,7 @@ def draw_facet(sh: Sheet, v: View, f):
                  P(a, m.tie_top(m.pt(lid, a, -ENV)))],
                 fill=C_TIE, stroke='#555', sw=0.5)
         x, y = P((a + b) / 2, bl['bottom'])
-        sh.text(x, y - 3, f'{bl["id"]} beam {bl["depth"][0]:.2f}"+',
+        sh.text(x, y - 3, bl['id'],
                 size=6, anchor='middle',
                 fill=C_WARN if bl['short'] > 1 / 64 else '#5a4310')
     # wall penetrations: plain circles, centred in their block course
@@ -526,7 +526,7 @@ def draw_facet(sh: Sheet, v: View, f):
         # label right of the circle, dropped below it (clear of the tie beam)
         # unless the penetration is low on the wall
         under = o.id == 'BATH-FAN'                  # under its circle: clear of W3-MB beside it
-        sh.text(c[0] if under else c[0] + rx + 1.5, c[1] + (2 if zc < 30 else ry + 6), o.id, size=5.5,
+        sh.text(c[0] if under else c[0] + rx + 1.5, c[1] + (2 if zc < 30 else ry + 6), design.PEN_NAMES.get(o.id, o.id), size=5.5,
                 anchor='middle' if under else 'start', fill='#000')
     # openings
     for o in m.openings:
@@ -1110,7 +1110,7 @@ def w1_spec():
     return ('W1: WINDOW AND COUNTER (details 1, 2)', [
         f'Window: {w["name"]}, white vinyl, or equal; both sashes slide. U-{w["u"]:g} and SHGC {w["shgc"]:g} at most, both '
         f'sashes safety glazing (R308.4.2). Unit {fmt_fi(ro - 0.5)} x {fmt_fi(w["h"])}: measure over the finished counter '
-        f'first. Approval current for the 2026 code (2023 code: {w["approval"]}); pressures by the EOR. It has no nailing '
+        f'first. Approval current for the 2026 code ({w["approval"]} was for the one before); pressures by the EOR. It has no nailing '
         'fin: jambs and head anchored into the grouted block at mid-wall.',
         'INSECT SCREEN: NONE. If the inspector requires one: one full screen that lifts out by hand, without tools, and '
         'leaves no track or clips behind.',
@@ -1659,12 +1659,6 @@ def common_notes(m: Model):
                           'module (no cuts).'])]
 
 
-def walls_seen(m: Model, name: str):
-    """('WALLS, NORTH VIEW', [the block runs seen, left to right, with their lengths])."""
-    secs, _runs, _ops = elev_sections(m, name, View(m, name, VIEWS[name], 0.0, 0.0, 1.0))
-    return f'WALLS, {name} VIEW', next(s[1] for s in secs if s[0].startswith('WALLS'))
-
-
 def _place_body(page, body, x, y, k, d):
     """Place a view drawn with FF at 0, its top left at (x, y); returns (rect, page y of its FF)."""
     import fitz
@@ -1692,7 +1686,7 @@ def write_ansic(m: Model, doc, sheet_of=None):
             (('NORTH', 'SOUTH'), 'ELEVATIONS: NORTH, SOUTH', 'Exterior; legend and heights for all',
              [view] + elev_legend()),
             (('EAST', 'WEST'), 'ELEVATIONS: EAST, WEST', 'Exterior; the views at the notch',
-             [view, ('LEGEND, HEIGHTS, ROOF', ['A-201.'])] + [walls_seen(m, n) for n in ('EAST', 'WEST')]))):
+             [view, ('LEGEND, HEIGHTS, ROOF', ['A-201.'])]))):
         sh = tb.new_sheet(doc, _fields(names[0], ANSIC_NO[names[0]], sheet_of(i), tb.scale_name(ANSIC_RATIO), title, sub),
                           notes=strip)
         assert not sh['overflow'], (title, sh['overflow'])
@@ -1704,7 +1698,7 @@ def write_ansic(m: Model, doc, sheet_of=None):
             y = r.y1 + 18 * U
         if i == 0:
             rest = notes_block(pen, fitz.Rect(r.x1 + 16 * U, d.y0 + g, d.x1 - 8 * U, d.y1 - g),
-                               common_notes(m) + [walls_seen(m, n) for n in names])
+                               common_notes(m))
             assert not rest, rest
         else:                                      # the two views at the notch, on one floor line
             bodies = [('SW NOTCH', sw_notch_body(m, label=False)[1]), ('E NOTCH', notch_section_body(m)[1])]

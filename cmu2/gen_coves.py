@@ -1,5 +1,5 @@
 """A-105: every cove box, ledge and soffit on one sheet for the carpenter (plan, sections, sizes),
-and A-403: the two stud walls that carry every trade, and the cove in the living room wall.
+and A-403: the two stud walls that carry every trade, and the niche in the living room wall.
 
 rows(m) is the only list of the coves' sizes; the other sheets point to A-105."""
 import math
@@ -82,8 +82,8 @@ def rows(m: Model):
         ('C3', 'Living, P-LV-BR', 'three line sets (M-102), cables', kit, top('LIVING LV'), L('C3')),
         ('C4', 'Living, E wall', '5" supply duct (M-101); cable', erv, top('LIVING E'), L('C4')),
         ('C5', 'Bedroom, E wall', '5" supply duct (M-101)', erv, top('BEDROOM E'), L('C5')),
-        ('L1', 'Half bath, P-KIT-S', 'vent V1 (P-102); J2-J3 cable (E-103)', hd(gs.LEDGE, LEDGE_T), top('HALF BATH'), L('L1')),
-        ('L2', 'Half bath, P-HB-E', 'vent V1, from F2 to L1', hd(VENT_LEDGE_D, LEDGE_T), 'top as L1', L('L2')),
+        ('LG1', 'Half bath, P-KIT-S', 'vent V1 (P-102); J2-J3 cable (E-103)', hd(gs.LEDGE, LEDGE_T), top('HALF BATH'), L('L1')),
+        ('LG2', 'Half bath, P-HB-E', 'vent V1, from F2 to LG1', hd(VENT_LEDGE_D, LEDGE_T), 'top as LG1', L('L2')),
         ('F1', 'Bedroom, P-MB-N', '6" exhaust, 4" supply ducts (M-101)', f'{inch(SOFFIT_D[0])} deep',
          f'underside {fmt_fi(round(b0))} to {fmt_fi(round(b1))}', 'as drawn'),
         ('F2', 'Half bath, S side', '4" ducts, grille EG-1 in its underside', f'{inch(SOFFIT_D[0])}, then {inch(SOFFIT_D[1])} deep',
@@ -210,7 +210,7 @@ def sections(m: Model):
     _ring(det, 4.6, 0.25, 0.25, fill=gs.C_DATA, stroke='none')
     _labels(det, gs.LEDGE + 8.0, [((off, z), 7.6, ['vent V1, 2"']), ((4.6, 0.25), 3.2, ['data cable']),
                                   ((5.0, -LEDGE_T / 2), -3.0, [f'{gs.fin(LEDGE_T)} plywood', 'on brackets'])])
-    out.append(('L1', 'L1  HALF BATH LEDGE', det))
+    out.append(('LG1', 'LG1  HALF BATH LEDGE', det))
     # F1, F2: 0 = the underside
     D = SOFFIT_D[0]
     p = gs.add(d.MB_CORNER, d._L2U, 60.0)                          # half way along
@@ -278,14 +278,14 @@ def write_coves(m: Model, doc, sheet_of):
     mid = lambda q, a=0, b=2: ((q[a][0] + q[b][0]) / 2, (q[a][1] + q[b][1]) / 2)
     for tag, p, q, an in (('C1', (20.0, 262.0), (64, 262), 'start'), ('C2', (150.0, 158.0), (150, 186), 'middle'),
                           ('C3', mid(sh_['C3']), (262, 236), 'end'), ('C4', mid(sh_['C4']), (318, 262), 'end'),
-                          ('C5', mid(sh_['C5']), (372, 170), 'end'), ('L1', (160.0, 142.0), (160, 128), 'middle'),
-                          ('L2', mid(sh_['L2']), (196, 131), 'end'), ('F1', mid(sh_['F1'], 0, 3), (322, 112), 'start'),
+                          ('C5', mid(sh_['C5']), (372, 170), 'end'), ('LG1', (160.0, 142.0), (160, 128), 'middle'),
+                          ('LG2', mid(sh_['L2']), (196, 131), 'end'), ('F1', mid(sh_['F1'], 0, 3), (322, 112), 'start'),
                           ('F2', (150.0, 99.6), (150, 84), 'middle'), ('F3', mid(sh_['F3']), (262, 142), 'start')):
         gs.callout(v, p, q, tag, '#5b3a00' if tag[0] != 'F' else '#35521a', an, size=gs.PX8 + 3)
     sh = new_sheet(doc, gs.fields('A-105', sheet_of, 'COVES, LEDGES, SOFFITS', 'Plan, sections and sizes',
                                   scale='As noted', file=FILE), notes=[
         ('READING IT', [
-            'C: cove box. L: ledge. F: soffit, green. Built by the contractor. Sizes: depth off the wall x height, outside. '
+            'C: cove box. LG: ledge. F: soffit, green. Built by the contractor. Sizes: depth off the wall x height, outside. '
             'Brown names: inside walls.']),
         ('HOW', [
             f'Boxes and soffits of 1/2" plywood, ledges {gs.fin(LEDGE_T)}. Fasten to the WALLS ONLY, nothing to the ceiling or the '
@@ -299,7 +299,7 @@ def write_coves(m: Model, doc, sheet_of):
             'No wire, pipe, block or brace in the clear space. At the conduit holes of K-A and K-B (S-301) hold the cold '
             'line 3/4" off the block, for the cable.']),
         ('ELSEWHERE', [
-            'Switched outlets over the coves: E-102. Openings at the N end of C1: M-103. Cove in the living room wall: A-403. '
+            'Switched outlets over the coves: E-102. Openings at the N end of C1: M-103. Wall niche in the living room: A-403. '
             'Block above a cove: A-602. Clear finish on the plywood: by the owner, G-002.'])])
     assert not sh['overflow'], sh['overflow']
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
@@ -331,11 +331,11 @@ def write_coves(m: Model, doc, sheet_of):
 
 
 def write_stud_bays(m: Model, doc, sheet_of):
-    """A-403: P-HALL-E and P-HB-E with everything in them, and the cove in the living room wall."""
-    sh = new_sheet(doc, gs.fields('A-403', sheet_of, 'WALLS WITH EVERY TRADE', 'Stud bays; living room wall cove',
+    """A-403: P-HALL-E and P-HB-E with everything in them, and the niche in the living room wall."""
+    sh = new_sheet(doc, gs.fields('A-403', sheet_of, 'WALLS WITH EVERY TRADE', 'Stud bays; the wall niche',
                                   scale='As noted', file=FILE), notes=[
         ('WHAT THIS IS FOR', [
-            'Two inside walls carry water, drains, vents, ducts, line sets, wires and data at once, and one bearing wall holds a cove. '
+            'Two inside walls carry water, drains, vents, ducts, line sets, wires and data at once, and one bearing wall holds the wall niche. '
             'Agree the order of work here before drilling.',
             'P-HALL-E: between the laundry and the half bath. P-HB-E: between the half bath and the bedroom. '
             'Where they are: A-104, A-105.']),
@@ -345,9 +345,9 @@ def write_stud_bays(m: Model, doc, sheet_of):
             'Boxes and stubs allow for the owner\'s 1/2" plywood (G-002). It goes on after the rough inspections and the photos.']),
         ('BLOCKING IN THESE WALLS', [
             f'Half bath sink: 2x8, both sides of the plumbing bay (P-HALL-E, 10). Rim {fmt_fi(d.HB_SINK["rim"])} AFF.',
-            'Grab bars, half bath: 2x10 centred 34" AFF on P-HB-E and P-KIT-S (A-401). In the cove\'s bay it is '
+            'Grab bars, half bath: 2x10 centred 34" AFF on P-HB-E and P-KIT-S (A-401). In the niche\'s bay it is '
             'at the back of the lined space.']),
-        ('COVE', ['P-KIT-S, living room face, between the half bath door and the bedroom corner. Bearing wall: no stud is cut. '
+        ('WALL NICHE', ['P-KIT-S, living room face, between the half bath door and the bedroom corner. Bearing wall: no stud is cut. '
                   'Plywood lining by the contractor, the wall\'s plywood by the owner.'])])
     assert not sh['overflow'], sh['overflow']
     dr, g = sh['draw'], 6 * U
@@ -360,5 +360,5 @@ def write_stud_bays(m: Model, doc, sheet_of):
                      align='top', halign='left', title_x=dr.x0 + 580)
     y = max(a.y1, b.y1) + 56 * U
     gs.place_det(sh, gs.cove_det(m), fitz.Rect(dr.x0 + g, y, dr.x1 - g, dr.y1 - g),
-                 'LIVING: COVE IN THE HALF BATH WALL (P-KIT-S)', '', align='top')
+                 'LIVING: WALL NICHE IN THE HALF BATH WALL (P-KIT-S)', '', align='top')
     return sh

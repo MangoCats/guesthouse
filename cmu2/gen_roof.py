@@ -158,9 +158,10 @@ def draw_gutter(sh: Sheet, pl: Plan, m: Model):
     p, r = [q[0] for q in g['ds']['path'][1:5]], design.GUTTER['od'] / 2
     sh.poly([pl.P(q) for q in offset_pline(p, r) + offset_pline(p, -r)[::-1]], stroke=C_GUT, sw=0.8,
             extra='stroke-dasharray="4 2.5"')
-    for c in (p[0], p[-1]):
+    for c, fill in ((p[0], '#000'), (p[-1], '#fff')):              # outlet; drop
         x, y = pl.P(c)
-        sh.add(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{design.GUTTER["ds"] / 2 * K:.2f}" fill="#000"/>')
+        sh.add(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{design.GUTTER["ds"] / 2 * K:.2f}" fill="{fill}" '
+               'stroke="#000" stroke-width="1"/>')
 
 
 def draw(m: Model, body_only=False):
