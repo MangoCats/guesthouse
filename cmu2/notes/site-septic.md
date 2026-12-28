@@ -196,21 +196,19 @@ C-101 draws it (`SITE_S_FT`), with the W distance still 25.5'. The septic areas 
   product approval and the designer, after the soil and seasonal high water
   evaluation.
 - **Cedar (owner tape, notes/trees.md):** 79" circumference (25.1" DBH),
-  trunk surface 6'-6" from the 275.08' W line and 45' from the 216.73' S line
-  (measured along the W line, 7'-6" in). That puts the trunk centre about
-  19.9' W and 8.9' N of the office SW block corner, about 19' outside the
-  install zone (stakes of 2026-12-27; 9-1/2' from the old one) and 19.8' from the EIFS.
+  by tapes from corner stakes 1 and 9 (2026-12-28, C-102): trunk surface 6'-5" from the 275.08' W line and
+  42'-10" from the 216.73' S line, 16'-10" outside the install zone and 18'-6" from the EIFS. (Older tapes: 6'-6", and 45' along the W line.)
   Its protection zone matters much less now:
 
   | Protection radius | Zone left | Note |
   |---|---|---|
   | 10 ft | 414 SF | all of it |
   | 15 ft | 414 SF | all of it |
-  | 20 ft | 408 SF | |
-  | 25 ft (1 ft per inch of DBH, a rule of thumb) | 337 SF | plus the 201 SF expansion area |
+  | 20 ft | 398 SF | |
+  | 25 ft (1 ft per inch of DBH, a rule of thumb) | 318 SF | plus the 201 SF expansion area |
 
   The dripline (the usual measure) is not taped yet. A survey of the tree
-  and the staked corners confirms the tape.
+  and the staked corners confirms the tape. The other trees: notes/trees.md.
 
 ## Wet-season water table: preliminary estimate (2026-12-20, public data)
 *From: Septic system (OSTDS), SW corner (C-101)*

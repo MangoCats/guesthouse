@@ -354,8 +354,8 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   credit with more absorption area than they occupy. Still needed: soil /
   seasonal high water evaluation, neighbours' wells within 75', confirm no
   JEA sewer, and the cedar's protection zone. The cedar is taped (25.1" DBH,
-  trunk about 6'-6" from the W line and 45' from the S line: about 19'
-  outside the install zone); its dripline is not measured yet (notes/trees.md,
+  trunk 6'-5" from the W line and 42'-10" from the S line: about 17'
+  outside the install zone); its dripline is not measured yet. All trees: C-102 (notes/trees.md,
   notes/site-septic.md).
 - Septic area, by the owner's stakes D1 to D6 (2026-12-28): install zone 414 SF, expansion area
   201 SF E of D3-D5 and the arc D5-D6 round a palm, to where it narrows to 3'. Building placed by tapes from its corner stakes (2026-12-28): 12'-10" from the S line, 23.8' from the W line. Open: tape ST9 to the W fence, an extra trench along S2 (2" too narrow now),

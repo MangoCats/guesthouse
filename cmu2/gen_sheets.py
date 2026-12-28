@@ -449,6 +449,7 @@ SHEETS = [                                            # (no, title) in set order
     ('G-003', 'Energy code: the R-20 route, air tests, the R-39 roof'),
     ('G-004', 'Checks, samples, papers to send, abbreviations'),
     ('C-101', 'Site plan: parcel, setbacks, building placement'),
+    ('C-102', 'Tree plan: trees, root circles, distances'),
     ('S-001', 'Structural notes: assumptions, bar schedule, EOR questions'),
     ('S-101', 'Foundation plan: slab, entry and notch slabs, termite treatment'),
     ('S-102', 'Foundation steel and keep-out zones'),

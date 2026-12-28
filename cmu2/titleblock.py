@@ -1711,6 +1711,7 @@ def write_set(m, path):
     import gen_sheets as gs
     import gen_site
     import gen_struct as st
+    import gen_trees
     import gen_under
     nos = [no for no, _title in gs.SHEETS]
     n = len(nos)
@@ -1720,6 +1721,7 @@ def write_set(m, path):
     for no, w in (
             ('G-001', gs.write_cover), ('G-002', gen_general.write_owner),
             ('G-003', gen_general.write_energy), ('G-004', gen_general.write_checks), ('C-101', gen_site.write_site_plan),
+            ('C-102', gen_trees.write_trees),
             ('S-001', st.write_struct_notes), ('S-101', write_foundation_sheet),
             ('S-102', st.write_slab_steel), ('S-201', write_roof_framing_sheet),
             ('S-301', part(st.write_wall_steel, 1)), ('S-302', part(st.write_wall_steel, 2)),

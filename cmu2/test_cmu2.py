@@ -1417,9 +1417,9 @@ def test_ansi_c_set(tmp_path):
     norm = lambda s: s.replace('\xa0', ' ').replace('\xad', '-')
     nos = tuple(no for no, _ in gs.SHEETS)
     N = len(nos)
-    assert nos[:13] == ('G-001', 'G-002', 'G-003', 'G-004', 'C-101', 'S-001', 'S-101', 'S-102', 'S-201', 'S-301', 'S-302',
+    assert nos[:14] == ('G-001', 'G-002', 'G-003', 'G-004', 'C-101', 'C-102', 'S-001', 'S-101', 'S-102', 'S-201', 'S-301', 'S-302',
                         'S-501', 'S-502')
-    assert nos[13:29] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-105', 'A-106', 'A-201', 'A-202', 'A-301', 'A-302',
+    assert nos[14:30] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-105', 'A-106', 'A-201', 'A-202', 'A-301', 'A-302',
                           'A-303', 'A-401', 'A-402', 'A-403', 'A-404', 'A-501')
     assert len(doc) == N + len(gs.SUPPLEMENTS)       # + the reference sheets
     assert tb.min_font_pt(doc) >= 8 - 1e-3
@@ -5112,6 +5112,35 @@ def test_placement_by_the_stakes_and_not_final():
     assert 'until the drainfield\'s base level is set' in c101 and 'until the drainfield\'s base level is set' in _set_text('P-102')
     g001, g002 = _set_text('G-001'), _set_text('G-002')
     assert 'examples of choices that work' in g001 and "NEEDS THE OWNER'S APPROVAL" in g001 and 'Equivalents are welcome' in g002
+
+
+def test_c102_trees_by_the_owners_tapes():
+    """C-102 (owner, 2026-12-28): each tree meets its tapes, measured to the outside of the trunk; the big cedar also the
+    older tape to the W line; the small cedar has two possible places, on the E side, until one more tape settles it."""
+    import gen_site
+    import gen_stakes
+    import gen_trees as gt
+    m = Model(design)
+    f, st = gt.tree_facts(m), gen_stakes.stakes(m, -(design.INSUL_T + design.EIFS_T))
+    assert set(f) == {'T1', 'T2', 'T3a', 'T3b'}
+    for k, t in f.items():
+        assert len(t['tapes']) == 2
+        for sid, L in t['tapes'].items():
+            assert math.dist([c / 12 for c in st[sid]], t['q']) - t['r'] == pytest.approx(L, abs=0.02), (k, sid)
+    assert f['T1']['to_w'] == pytest.approx(6.5, abs=0.15) and sorted(f['T3a']['tapes'].values()) == sorted(f['T3b']['tapes'].values())
+    e = m.geo['E']
+    out = lambda q: -((q[0] * 12 - e['p0'][0]) * e['n'][0] + (q[1] * 12 - e['p0'][1]) * e['n'][1])
+    assert all(out(f[k]['q']) > 0 for k in ('T3a', 'T3b'))
+    # no trunk in the septic areas or on the strip kept for the later pipe
+    import gen_cmu2
+    pipe = [[c / 12 for c in p] for p in gen_cmu2.gutter(m)['pipe']]
+    for k, t in f.items():
+        assert t['to_septic'] > 10, k
+        assert min(gen_site._seg_dist(t['q'], a, b) for a, b in zip(pipe, pipe[1:])) - t['r'] > design.GUTTER['keep'] / 24, k
+    c102 = _set_text('C-102')
+    for t in ('TREE PLAN', 'T3a', 'T3b', 'PLACE NOT SETTLED', "29'-1\"", "20'-1\"", "12'-3 1/2\"", "30'-2 1/2\"", "14'-8\"", "25'-2\"", 'Red maple', 'rule of thumb'):
+        assert t in c102, t
+    assert 'C-102' in _set_text('C-101')
 
 
 def test_p104_under_the_slab():

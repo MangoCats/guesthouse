@@ -283,7 +283,7 @@ SEPTIC_NOTES = [
         'the building (62-6.005), but not ST3-ST5 or the arc ST5-ST6 round the palm.',
         '4. EXPANSION, as far E as it is 3\' wide: for the 1.5x area only '
         '(62-6.005(4)). Build or pave on neither.',
-        '5. Cedar, 25" DBH: 19\' outside. Survey well: 145\' away; '
+        '5. Cedar, 25" DBH: 17\' outside (C-102). Survey well: 145\' away; '
         'check neighbours\' (75\').',
         '6. Sewer 4" from CO-1 (P-102) to the tank; the house drain may be revised until the drainfield\'s base level is set. Potable water lines 10\' from the '
         'system unless Sch 40 / sleeved (62-6.005(2)).']),
@@ -661,7 +661,7 @@ def write_site_plan(m, doc, sheet_of):
                 ('Floor', f'FF {d.FF_GRADE:g}" above finished grade'),
                 ('Entry, notch slabs', ' + '.join(f'{q["sf"]:.0f}' for q in gen_cmu2.door_slabs(m))
                  + ' SF (alcove + notch)'),
-                ('Trees', 'No protected tree is removed; the cedar stays'),
+                ('Trees', 'No protected tree is removed; the cedar stays (C-102)'),
                 ('Sewage', f'OSTDS (septic), {SEPTIC_FLOW_GPD} gpd design flow'),
                 ('OSTDS zone', f'{sf["area"]:.0f} SF + {sf["exp_area"]:.0f} SF expansion; design by others')]
         tw = dr.x1 - g - tx
