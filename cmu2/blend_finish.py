@@ -10,6 +10,8 @@ A "patch" is a convex outline on a wall's inside face, [(s, z)].
 """
 import math
 
+T = 0.03                    # paint thickness as drawn; above the imports: blend_model reads it while it loads
+
 import blend_model as bm
 import design
 import gen_coves
@@ -18,7 +20,6 @@ import gen_hpwh
 import gen_sheets as gs
 from cmu2_model import JOINT, MOD, Arc, add
 
-T = 0.03                    # paint thickness as drawn
 RECESS = 0.25               # the tooled joints' depth, as blend_model.masonry's
 EASE = 0.08                 # block edges slope this much over the joint's depth
 SHEET = dict(w=48.0, h=96.0, gap=0.125)        # plywood sheets, upright, from each wall's start
