@@ -527,12 +527,11 @@ def draw_facet(sh: Sheet, v: View, f):
                f'ry="{ry:.2f}" fill="#fff" stroke="#000" stroke-width="0.8"/>')
         # label right of the circle, dropped below it (clear of the tie beam)
         # unless the penetration is low on the wall
-        under = o.id == 'BATH-FAN'                  # under its circle: clear of W3-MB beside it
         words = design.PEN_NAMES.get(o.id, o.id)
         two = (o.id, v.name) in (('ERV-IN', 'NORTH'), ('ERV-OUT', 'SOUTHWEST'))    # two lines: W2-BR, the downspout right beside it
         for i, w_ in enumerate(words.split(' ', 1) if two else [words]):
-            sh.text(c[0] if under else c[0] + rx + 1.5, c[1] + (2 if zc < 30 else ry + 6) + 8.5 * i, w_, size=5.5,
-                    anchor='middle' if under else 'start', fill='#000')
+            sh.text(c[0] + rx + 1.5, c[1] + (2 if zc < 30 else ry + 6) + 8.5 * i, w_, size=5.5,
+                    anchor='start', fill='#000')
     # openings
     for o in m.openings:
         if o.run != lid or o.kind == 'penetration':
@@ -1367,7 +1366,7 @@ def elev_legend():
                         '- dashed blue: precast lintel',
                         '- heavy dark blue: high window (head at the tie beam); '
                         'circle RW1: round window',
-                        '- small circles: wall penetrations (ERV, later bath fan, dryer, range, plumbing)',
+                        '- small circles: wall penetrations (ERV, dryer, range, plumbing)',
                         '- blue marks: table below. Heavy brown line: the ground',
                         '- windows as A-601, seen from outside: dashed V = operating '
                         'sash, apex on the hinge side (awning: hinged at the head); '

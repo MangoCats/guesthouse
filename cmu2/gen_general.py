@@ -81,7 +81,7 @@ def write_owner(m: Model, doc, sheet_of):
                 'Motors for the high windows HW1 to HW3: hand cranks now; empty boxes and one cable (E-102).',
                 'Closet doors: open now, framed for standard 5\'-0" pairs (A-104).',
                 'Grab bars: blocking and grouted cells now (A-401, S-302).',
-                'Fan in the master bath: a capped, insulated sleeve in the wall, two empty boxes, a conduit and a cable now (M-101, E-102).',
+                'Fan in the master bath: a duct over wall BD, capped at both ends, two empty boxes and a cable now (M-101, E-102).',
                 'Heat pump water heater: the plain one now; two framed openings for its ducts (M-103).',
                 'Solar panels: loads only (S-001), roof rules (A-103).',
                 'Pipe from the downspout to the bamboo grove: a splash block now (C-101).'])])):

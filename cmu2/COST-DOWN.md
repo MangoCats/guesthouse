@@ -42,6 +42,7 @@ under the same number.
 | CMU2-23 | Shower tile 12 x 24, stacked, seven courses, to about 6'-10" (was "tile to 72""); above it, bath paint in Ghiaccio on a thin cement skim coat. Master bath: bath paint, not limewash, matched to Montagna Rossa on the block and Ghiaccio on the ceiling. Elsewhere white limewash, James Alexander "Ghiaccio", on the ceiling and on the block above the coves, instead of ceiling paint | Upgrade | A-602, A-401, A-501 | | Does not apply |
 | CMU2-24 | Open space under the 30" counter instead of a dishwasher: a capped cold stop and an outlet, for a later ice maker or dishwasher, or nothing. Since 2026-12-28 the owner's 24" ice maker goes there | Left out | P-101, P-102, E-101 | | A dishwasher later: hot from the sink's stop beside it, and an air gap |
 | CMU2-25 | Flush boxes in the block, fed from the coves by conduit in the wall, instead of surface boxes and raceway: W counter (K-A), corner table (K-B) and living room E wall (16). The outside outlet by the outdoor units is fed the same way | Upgrade | E-101, S-301, S-302, A-105 | | Does not apply |
+| CMU2-26 | Later master bath fan: a capped duct over the tie beam to an outlet in the notch soffit, and its box in the ceiling, instead of a sleeve through wall BD and a conduit under the slab | Swap | M-101, E-102, S-201, S-001, S-302, P-104, A-401, A-103, G-002 | Duct with its outlet, capped; two blank boxes and the cable | Cut the ceiling round the blank box, set the fan, connect duct and cable, take the blank plate off the outlet, add a GFCI breaker |
 
 **Before the plumber's rough-in:** the data sheet of the heater you have (gallons, watts, diameter, height,
 where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 59", 4,500 W.
@@ -70,6 +71,9 @@ sealer (CMU2-12, A-602).
 
 **Before the block is laid:** the electrician confirms the four conduits from the coves (CMU2-25, S-301, S-302); the mason sets them and their boxes, and
 keeps those cells free of grout.
+
+**Before the roof foam and the gypsum:** the duct for the later bath fan is in, sealed to the cut block, capped inside, with a blank plate outside; the cable to its
+ceiling box too (CMU2-26, M-101, E-102). The City's word on the soffit outlet and the engineer's on the cut block (S-001 question 18) come before that.
 
 **Before the slab is poured:** the electrician confirms the surface raceway runs and where each one changes to cable at a
 cove (CMU2-11), and the inspector the outlet behind the dishwasher ([notes/electrical.md](notes/electrical.md), CMU2-9).

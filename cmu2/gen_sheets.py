@@ -2147,16 +2147,14 @@ def write_grab_bars(m: Model, doc, sheet_of):
     # 9: master bath sink wall BD, looking SW: S2 at left, the shower at right
     b0, b1 = BD_ENDS(m)
     ox9, X9 = ox8 + L8b + 22, lambda s: s - b0
-    w3, fan, q = m.op_s['W3-MB'], m.op_s['BATH-FAN'], d.MB_SINK
+    w3, q = m.op_s['W3-MB'], d.MB_SINK
     o3 = next(o for o in m.openings if o.id == 'W3-MB')
     sl, pc = X9(d.MB_LAV_S) - q['w'] / 2, X9(d.MB_PED_S)
-    zf = m.pen_z(next(o for o in m.openings if o.id == 'BATH-FAN'))
     items = [('open', X9(w3[0]), X9(w3[1]), o3.sill, o3.head, 'W3-MB'),
              ('solid', pc - 4.85, pc + 4.85, 0, 28.0, ''), ('solid', sl, sl + q['w'], q['h'] - 5.5, q['h'], ''),
              ('text', pc - 13.5, 14.0, 'pedestal'), ('text', pc + 5, 21.5 + 14.5, f'sink, rim {fin(q["h"])}'),
              ('fix', X9(d.MB_REC_S) - 1.15, X9(d.MB_REC_S) + 1.15, 42.1, 45.9, ''), ('text', X9(d.MB_REC_S) + 0.5, 48.0, '14, 3\'-8"'),
-             ('fix', X9(d.FAN_BOX[0]) - 1.15, X9(d.FAN_BOX[0]) + 1.15, d.FAN_BOX[1] - 1.9, d.FAN_BOX[1] + 1.9, ''),
-             ('fix', X9(fan[0]), X9(fan[1]), zf - 3, zf + 3, ''), ('text', X9(d.FAN_BOX[0]) + 2, 82.0, 'later fan: box, sleeve'),
+             ('text', X9(76.0), 82.0, 'later fan: in the ceiling'),
              ('text', X9(d.MB_PED_S), 62.0, 'mirror: owner'), ('text', (X9(w3[1]) + b1 - b0) / 2, 93.0, 'block: bath paint (A-602)')]
     elev_wall(det2, ox9, b1 - b0, H, '9  MB: SINK WALL (BLOCK BD)', items, 'looking SW: S2 at left; shower at right', marks=False)
     det2.line([(Lh + 24 + Ls + 8 + X(sw), z_) for z_ in (67.0, 49.9)], stroke='#555', sw=0.6)
@@ -3462,6 +3460,83 @@ def erv_hoods(m: Model):
     return pi, po, math.dist(pi, po)
 
 
+def fan_facts(m: Model):
+    """The later master bath fan (d.LATER_FAN, CMU2-26): its rafter bay, duct, block cut and outlet.  bay: x between the
+    rafters; no: their numbers; wall: y of BD on the duct's line (EIFS face, outside and inside block face); block: y of the
+    2x10 block over BD's outside face; cut: (length along that block, height); block_l: the block's length; duct_l; ceil(y): ceiling
+    plane; win: from the outlet's grille to the W3-MB opening, straight; gaps: grille to BD's finish and to the notch beam's."""
+    import gen_struct as st
+    q, g = d.LATER_FAN, m.geo['BD']
+    (ux, uy), (nx, ny) = g['u'], g['n']
+    x, env = q['x'], d.INSUL_T + d.EIFS_T
+    xs = [(r['xs'], r['no']) for r in st.rafters(m)]
+    lo = max(p for p in xs if p[0] < x)
+    hi = min(p for p in xs if p[0] > x)
+    bay = (lo[0] + d.RAFTER_W / 2, hi[0] - d.RAFTER_W / 2)
+
+    def at(n, x_=x):                                          # y of the line n inside BD's outside block face, at x_
+        s = (x_ - g['p0'][0] - nx * n) / ux
+        return g['p0'][1] + uy * s + ny * n
+    out = (x, q['out'])
+    r = q['round'] / 2
+    jamb = m.op_s['W3-MB'][1]
+    o = next(o for o in m.openings if o.id == 'W3-MB')
+    ceil = lambda y: m.tie_top((x, y))
+    p = m.pt('BD', jamb, -env)
+    win = math.hypot(math.dist(p, out) - r, ceil(out[1]) - d.SOFFIT_T - o.head)
+    off = -env - ((out[0] - g['p0'][0]) * nx + (out[1] - g['p0'][1]) * ny)      # outlet's middle to BD's finish
+    end = q['at'][1] - q['housing'] / 2                        # the duct's inside end: at the housing
+    return dict(bay=bay, no=(lo[1], hi[1]), wall=(at(-env), at(0.0), at(m.t)), at=at, block=(at(0.0), at(d.RAFTER_W)),
+                cut=(q['cut'][0] / abs(ux) + d.RAFTER_W * abs(uy / ux), q['cut'][1]), block_l=(bay[1] - bay[0]) / abs(ux),
+                out=out, end=end, duct_l=end - out[1], ceil=ceil, win=win,
+                gaps=(off - r, out[1] - r - (gen_cmu2.notch_beam(m)['y1'] + d.EIFS_T)), box=q['at'])
+
+
+def fan_det(m: Model):
+    """Det 1:16: the later bath fan's duct over wall BD's tie beam, cut along the duct, looking W: S at the left."""
+    q, f = d.LATER_FAN, fan_facts(m)
+    det = Det(16)
+    det.tick = 0.9
+    g, h, t = d.RAFTER_SEAT, d.ROOF_LAYERS[1][1], d.ROOF_LAYERS[2][1]
+    z0 = f['ceil'](f['wall'][1])
+    z = lambda y: f['ceil'](y) - z0
+    band = lambda a, b, lo, hi, **k: det.poly([(a, z(a) + lo), (b, z(b) + lo), (b, z(b) + hi), (a, z(a) + hi)], **k)
+    (ye, yo, yi), (b0, b1) = f['wall'], f['block']
+    nb, y0, y1, low = gen_cmu2.notch_beam(m)['y1'], 3.0, 57.0, -9.0
+    band(y0, y1, g, g + h, fill='#f3e3c3', sw=0.8)                             # the rafter past it
+    band(b1, y1, g + h - d.ROOF_FOAM, g + h, fill='#fdf3c8', sw=0.6)
+    band(y0, y1, g + h, g + h + t, fill='#b98f5a', sw=0.7)
+    band(y0, y1, g + h + t, g + h + t + 1.0, fill='#5b7083', sw=0.5)
+    for a, b in ((y0, nb), (yo, yi)):                                          # notch beam; BD's tie beam; their plates
+        det.poly([(a, low), (b, low), (b, z(b) + g - 1.5), (a, z(a) + g - 1.5)], fill='#e9cf8f', sw=1.0)
+        band(a, b, g - 1.5, g, fill='#b9d3a2', sw=0.8)
+    det.poly([(ye, low), (yo, low), (yo, z(yo)), (ye, z(ye))], fill='#f6cdd6', stroke='#555', sw=0.5)
+    band(nb, ye, g - d.SOFFIT_T, g, fill='#777', sw=0.4)
+    band(yi, y1, 0, g, fill='#e3e3e3', sw=0.6)
+    band(b0, b1, g + q['cut'][1], g + h, fill='#d9b779', sw=1.1)               # what the cut leaves of the block
+    (w, l, bh), (_dw, dh), oy = q['body'], q['duct'], q['out']
+    lift = (q['cut'][1] - dh) / 2
+    band(oy + l / 2, f['end'], g + lift, g + lift + dh, fill='#fff', stroke=C_EA, sw=1.6)
+    band(oy - l / 2, oy + l / 2, g, g + bh, fill='#fff', stroke=C_EA, sw=1.6)
+    band(oy - q['round'] / 2, oy + q['round'] / 2, g - d.SOFFIT_T - 0.6, g - d.SOFFIT_T, fill='#333', sw=0.5)       # blank plate
+    band(f['end'], f['end'] + 0.5, g + lift, g + lift + dh, fill='#333', sw=0.5)                                    # cap
+    fy, hs = q['at'][1], q['housing'] / 2
+    dash = 'stroke-dasharray="4 2.5"'
+    band(fy - hs, fy + hs, 0.0, q['depth'], stroke=C_EL, sw=1.2, extra=dash)
+    band(fy - q['grille'] / 2, fy + q['grille'] / 2, -0.8, 0.0, stroke=C_EL, sw=1.2, extra=dash)
+    band(fy - 1.6, fy + 1.6, 0.0, 2.4, fill='#f3dfe9', stroke=C_EL, sw=1.2)
+    x = y1 + 4.0
+    for p, y, s in (((34.0, z(34.0) + g + h - 2.0), 21.0, 'foam as everywhere, over the duct'),
+                    ((b0 + 0.9, z(b0) + g + 6.0), 17.3, f'2x10 block, cut {fin(math.ceil(f["cut"][0] * 4) / 4)} x {fin(f["cut"][1])} (EOR)'),
+                    ((35.5, z(35.5) + g + 2.0), 13.6, '4" oval duct, cap inside'),
+                    ((fy + hs - 0.8, z(fy) + 1.4), 9.9, 'dashed: the fan, LATER'),
+                    ((fy, z(fy) + 0.8), 6.2, 'blank box in the ceiling'),
+                    ((yi - 2.0, -4.0), -1.2, 'wall BD: tie beam, no hole'),
+                    ((oy, z(oy) + g - 0.7), -6.6, 'soffit outlet, blank plate')):
+        det.leader(p, (x, y), s)
+    return det
+
+
 ERV_COL = {'OA': C_OA, 'EA': C_EA, 'SA': C_SA, 'RA': C_RA}
 
 
@@ -3522,11 +3597,12 @@ def write_erv(m: Model, doc, sheet_of):
     t3x = gf.part_by_id('P-KIT-S').pts[0][0] + sum(d.LAUNDRY_DOOR) / 2     # T-3, over D4
     for y, nn in ((146.0, (0, -1)), (152.5, (0, 1))):
         register(v, (t3x, y), nn, C_TR, '', w=d.T3['w'], dep=3)
-    sf = sum(m.op_s['BATH-FAN']) / 2                     # the later bath fan's sleeve, plugged
-    fan_p, env_f = m.pt('BD', sf, -(d.INSUL_T + d.EIFS_T)), d.INSUL_T + d.EIFS_T
-    v.poly(gen_cmu2.band(m, 'BD', sf - 3, sf + 3, -env_f - 0.5, m.t_in + 0.5), fill='#fff', stroke='#333', sw=1.2)
-    for a_, b_ in ((-3, 3), (3, -3)):
-        v.pline([m.pt('BD', sf + a_, -env_f - 0.5), m.pt('BD', sf + b_, m.t_in + 0.5)], stroke='#333', sw=0.8)
+    ff, fq = fan_facts(m), d.LATER_FAN                    # the later bath fan (CMU2-26): duct now, fan dashed
+    duct(v, [(fq['x'], ff['end']), ff['out']], fq['duct'][0], '#333')
+    fan_sq = [add(fq['at'], (a, b), fq['grille'] / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    v.poly(fan_sq, fill='none', stroke='#333', sw=1.0, extra='stroke-dasharray="4 3"')
+    v.add(f'<circle cx="{v.X(fq["x"]):.2f}" cy="{v.Y(fq["out"]):.2f}" r="{fq["round"] / 2 * S:.2f}" fill="#fff" stroke="#333" '
+          'stroke-width="1.2"/>')
     # callouts into open floor / outside the walls (plan inches)
     P2 = lambda s, n: m.pt('S2', s, n)
     cfm = lambda k: f'{ERV_CFM[k][0]} cfm'
@@ -3538,7 +3614,7 @@ def write_erv(m: Model, doc, sheet_of):
             (P2(96.0, ERV_EA_N), (384, -26), 'EA 6" insulated: out of the unit\'s E end,\nback over it, '
              'down and out through S2', C_EA, 'start'),
             (hoods['ERV-OUT'], (330, -26), 'ERV EXHAUST hood', C_EA, 'end'),
-            (fan_p, (176, 6), 'LATER BATH FAN: 6"\nsleeve, insulated\nand capped', '#333', 'end'),
+            (ff['out'], (219, 3), 'LATER BATH FAN:\nduct over tie beam', '#333', 'end'),
             (leg2('SA4', 0.72), (322, 153), 'SA 4" to the office', C_SA, 'start'),
             (leg2('RA', 0.48), (322, 119), 'RA 6" bath exhaust', C_RA, 'start'),
             (along(r['ebr'], 0.45)[0], (470, 153), 'SA 5" in the E-wall coves\n(bedroom, living: A-105)', C_SA, 'start'),
@@ -3607,13 +3683,17 @@ def write_erv(m: Model, doc, sheet_of):
     band = 190 * U
     corner_note(sh, 'HOLES IN BLOCK WALLS', HOLE_RULES, y=dr.y0 + dr.height * 0.40)
     fr = lambda a, b, c, e: fitz.Rect(dr.x0 + dr.width * a, dr.y0 + dr.height * b, dr.x0 + dr.width * c, dr.y0 + dr.height * e)
-    rest = notes_block(pen, fr(0.44, 0.565, 0.755, 0.74), [('LATER BATH FAN: SLEEVE ONLY', [
-        'The fan is NOT IN CONTRACT. 6" PVC sleeve through block, foam and EIFS in wall BD, '
-        f'{fmt_fi(m.pen_z(next(o for o in m.openings if o.id == "BATH-FAN")))} AFF, falling 1/4" to the outside, sealed to the air barrier.',
-        'Fill it with mineral wool. Cap both ends: blank plates on gaskets, screwed on, painted. Mark the inside one "later fan".',
-        'Later: pull the wool, add the fan and a hood with a flap. Circuit 34, its box under $j $k and a box '
-        'beside the sleeve are ready (E-102). Before the block goes up, pick a fan listed for a wall, this height and a 6" duct.'])])
+    k0, k1 = ff['no']
+    rest = notes_block(pen, fr(0.44, 0.54, 0.755, 0.75), [('LATER BATH FAN: DUCT ONLY', [
+        f'The fan is NOT IN CONTRACT. Now, before the foam and the gypsum: {fin(fq["duct"][0])} x {fin(fq["duct"][1])} (4" oval) metal duct between rafters '
+        f'{k0} and {k1}, over BD\'s tie beam, falling out with the roof; outlet with a flap in the notch soffit, 3\'-0" or more from W3-MB. '
+        'Seal the joints, and the duct to the block. Cap it inside; blank plate on a gasket outside.',
+        f'Later: cut a {fin(fq["housing"] + 0.25)} square hole round the blank box (E-102), add a fan at most {fin(fq["depth"])} deep, 50 to 100 cfm, listed for '
+        f'insulated ceilings; GFCI. Examples: {fq["name"]}; outlet {fq["outlet"]} (maker to OK the 2:12 roof).',
+        'CITY TO CONFIRM: a ducted outlet in a closed soffit (FBC-R M1501.1).'])])
     assert not rest, rest
+    place_det(sh, fan_det(m), fitz.Rect(dr.x0 + 8 * U, dr.y0 + dr.height * 0.505, dr.x0 + dr.width * 0.43, dr.y1 - 246 * U),
+              'LATER BATH FAN: DUCT OVER BD', '. Looking W', align='bottom', halign='left')
     place_plan(sh, v, extra_bottom=band, valign='top',
                arrow_at=(dr.x0 + dr.width * 0.775, dr.y0 + dr.height * 0.68))
     place_det(sh, erv_hang_det(m), fitz.Rect(dr.x1 - 232 * U, dr.y0 + 6 * U, dr.x1 - 4 * U,
@@ -3627,7 +3707,7 @@ def write_erv(m: Model, doc, sheet_of):
         place_det(sh, erv_level_det(m, up), fitz.Rect(x0 + i * w, dr.y1 - 182 * U, x0 + (i + 1) * w - 4 * U, dr.y1 - 4 * U),
                   f'{"UPPER" if up else "LOWER"} CLOSET DUCTS, S2 BELOW', f'. {fmt_fi(z)} AFF',
                   align='bottom', halign='left')
-    rest = notes_block(pen, fitz.Rect(dr.x0 + 8 * U, dr.y1 - 268 * U, x0 - 12 * U, dr.y1 - 4 * U), sh['overflow'] + more)
+    rest = notes_block(pen, fitz.Rect(dr.x0 + 8 * U, dr.y1 - 240 * U, x0 - 12 * U, dr.y1 - 4 * U), sh['overflow'] + more)
     assert not rest, rest
     sh['overflow'] = []
     return sh
@@ -5263,9 +5343,9 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
         for x in hw:
             v.poly([(x - 3, y - 2), (x + 3, y - 2), (x + 3, y + 2), (x - 3, y + 2)], fill='#dfe3f6', stroke=C_DATA, sw=1.0)
         callout(v, (hw[1] - 12, y), (70, 262), 'LV: cable + 3 boxes for LATER\nwindow motors, HW1-HW3', C_DATA, 'start')
-        fb = add(*where(m, ('run', 'BD', d.FAN_BOX[0])), 1.5)            # blank box beside the later bath fan's sleeve
+        fb = d.LATER_FAN['at']                                          # blank box in the ceiling, where the later bath fan goes
         v.poly([add(fb, (sx, sy), 2.0) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], fill='#f3dfe9', stroke=C_EL, sw=1.0)
-        callout(v, fb, (188, -4), 'FAN: blank box for\na LATER bath fan', C_EL, 'end')
+        callout(v, fb, (188, -4), 'FAN: blank box in the\nceiling, for a LATER fan', C_EL, 'end')
         p, n = where(m, ('part', 'P-MB-N', _mb_leg2_s(BOOST_MB_T), 'R'))
         callout(v, add(p, n, 5), (330, -4), 'BOOST timer; under it\nFAN: box for a LATER fan switch', '#111', 'start')
     # switches: (where, label)
@@ -5336,7 +5416,7 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
                     'switch split receptacles (E-101). HW, LV: see HIGH WINDOWS. BOOST: ERV timer (M-101), '
                     f'Panasonic FV-SWLV1060, own 1-gang box, 18/4 cable: beside $j $k; under $i $m, {fmt_fi(BOOST_HB_Z)} AFF.']),
         ('FIXTURES', [
-            'All LED, 45 lm/W min. (FBC-EC R404.1). No ceiling lights: no holes in the ceiling. Every fixture is on an '
+            'All LED, 45 lm/W min. (FBC-EC R404.1). No ceiling lights; the only box in the ceiling is FAN. Every fixture is on an '
             'interior FRAME wall, except La and the exterior door lights Xd / Xg '
             '(on the CMU, mounting block through the foam / EIFS).',
             f'La: kitchen sink light, LED, hardwired, on $a, with its OWN on / off switch: pull cord to {fmt_fi(SINK_LIGHT_CORD_Z)} AFF. Centred over '
@@ -5372,9 +5452,9 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
         assert not rest, rest
         rest = notes_block(pen, fitz.Rect(dr.x0 + 356 * U, dr.y1 - band - 76 * U, dr.x0 + 566 * U, dr.y1 - band - 2 * U), [
             ('BATH FAN: LATER, NOT IN CONTRACT', [
-                f'Install only (FAN): a 1-gang box under $j $k, {fmt_fi(FAN_SW_Z)} AFF; a box beside the sleeve (M-101), '
-                f'{fmt_fi(d.FAN_BOX[1])} AFF; #12 cable from panel space 34 to the first; 3/4" conduit with a pull string under the slab '
-                'to the second. Blank covers marked "later bath fan"; cable end capped, no breaker.'])])
+                f'Install only (FAN): a 1-gang box under $j $k, {fmt_fi(FAN_SW_Z)} AFF; an airtight box in the ceiling at the fan (M-101). '
+                f'12/2 cable from panel space 34 to the first, 12/3 on to the second: inside P-MB-N, over the barn door, up between rafters '
+                f'{fan_facts(m)["no"][0]} and {fan_facts(m)["no"][1]}; drill no rafter. Blank covers "later bath fan"; no breaker.'])])
         assert not rest, rest
     cols = ('STRIP', 'LENGTH', 'HEIGHT AFF', 'ITS OUTLET, BUILT NOW') if later else ('SWITCH', 'ROOM', 'WHERE', 'CENTER AFF')
     tw = sum(max(pen.width(str(r[i]), 'tbb' if r is cols else 'tb', 8 * U)

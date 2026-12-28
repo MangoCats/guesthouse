@@ -75,7 +75,6 @@ def boxes(m: Model):
         out.append(dict(run=spec[1], s=float(spec[2]), z=z, w=4.0 if kind == '2g' else 3.0,
                         h=4.0, side='out' if spec[0] == 'ext' else 'in', tag=tag))
     out.append(dict(run='N', s=gs.PIER_SWITCH_X - d.N_X0, z=48, w=6.5, h=4.0, side='in', tag='switches'))
-    out.append(dict(run='BD', s=d.FAN_BOX[0], z=d.FAN_BOX[1], w=3.0, h=4.0, side='in', tag='34'))      # later bath fan
     s = gs.LIVING_ALARM_S
     out.append(dict(run='NB', s=s, z=m.tie_top(m.pt('NB', s, m.t)) - 8.0, w=4.0, h=4.0, side='in',
                     tag='alarm'))
@@ -111,7 +110,7 @@ def wall_holes(m: Model):
     out = []
     names = {'ERV-IN': ('ERV fresh air', 'M-101'), 'ERV-OUT': ('ERV exhaust', 'M-101'),
              'DRYER-VENT': ('dryer vent', 'A-402'), 'RANGE-VENT': ('range hood vent', 'M-101'),
-             'BATH-FAN': ('later bath fan', 'M-101'), 'SHWR-PIPE': ('shower pipe', 'P-103'), 'PLBG-VENT': ('plumbing vent', 'P-102')}
+             'SHWR-PIPE': ('shower pipe', 'P-103'), 'PLBG-VENT': ('plumbing vent', 'P-102')}
     for o in m.openings:
         if o.kind == 'penetration':
             a, b = m.op_s[o.id]
@@ -1675,7 +1674,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
     g, gap = 6 * U, 10 * U
     x0, W, y = dr.x0 + g, dr.width - 2 * g, dr.y0 + g
     half = (W - gap) / 2
-    blank, SP = ' ' * 24, 1.21                       # table rows, tight
+    blank, SP = ' ' * 24, 1.17                       # table rows, tight
     loads = [('Code', 'FBC-Residential 9th Ed. (2026), ASCE 7-22'), ('Risk category', 'II'),
              ('Wind speed, Vult', 'open; 130 to 140 mph looked at'), ('Exposure', 'open; B and C looked at'),
              ('Enclosure', 'enclosed, impact-rated openings'), ('Roof live load', '20 psf'),
@@ -1754,25 +1753,26 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '2. At each course of block: sleeves, boxes, open wire cells, ladder wire.',
             '3. Before the grout: cells clean, bars lapped and held, cleanouts where a pour is over 5\'-4" high.',
             '4. Before the tie beam pour: corner bars, beam bars, RW1 form, smoke alarm box in wall NB, plate '
-            'bolts, sleeves KO11 and KO24.',
+            'bolts, sleeves KO11 and KO23.',
             '5. Before the rafters: plates in one plane. Before the metal roof: ties, blocks, plywood nailing; and '
             'R-20 or R-39 decided (G-003).',
             '6. Before the gypsum: foam on all of the plywood, 5-1/2" deep; air leak test (G-003).',
             'The building department\'s inspections come on top.'])])
     assert not rest, rest
+    ff = gs.fan_facts(m)
     rest = notes_block(pen, r2, [
         ('QUESTIONS FOR THE EOR', [
             '1. Wind speed (Vult, FBC Fig. R301.2.1) and exposure? From 130 mph, B to 140 mph, C '
             'every wind load grows by about 70%.',
             f'2. The block stands on the outer half of the slab edge. Is {d.EDGE_W:g}" with the #4 L-bars enough, or '
             '24"?',
-            '3. KO1: the 3" drain goes through the slab edge between its bars (S-501 detail 4), and ten small '
-            'conduits rise in it into block cells, four from under the bearing footing (P-104). Enough concrete?',
+            '3. KO1: the 3" drain crosses the slab edge between its bars (S-501 detail 4); nine small conduits '
+            'rise in it, four from under the bearing footing (P-104). Enough concrete?',
             '4. KO6: the kitchen drain goes through the bearing footing, deeper there (S-501 detail 5). Agreed?',
             f'5. Uplift at the bearing wall is {UPLIFT_BW[0]} to {UPLIFT_BW[1]} lb per ft; the wall and its footing '
             'hold down about 217. Deeper footing, or count on the slab too?',
-            '6. Rafters, 2x10 at 16" on a treated plate: right for the wind uplift? Which tie at each end? Lookouts as '
-            'drawn at the W edge and the E corner (S-201)?',
+            '6. Rafters, 2x10 at 16" on a treated plate: right for the wind uplift? Which tie at each end? '
+            'Lookouts as drawn (S-201)?',
             '7. Roof diaphragm: which plywood nailing, and which blocks over the walls?',
             '8. Wall N is nearly all window and door. Do WN and B carry the wind along that side?',
             '9. Pier W1 / D1: 18" of wall takes the wind on 6 ft of it. Are (3) #5 enough?',
@@ -1781,14 +1781,16 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '12. The block sits level with the floor: a flat way in for rain. Drop its seat 3/4" to 1-1/2"? '
             'Moves every course.',
             '13. The vapor retarder under the slab edge keeps its steel off the earth: no electrical ground. '
-            'Stop it at the inside face, or ground rods? (with the electrician)',
-            '14. Notch beam on wall BD (S-502/5): they meet at an angle, so a tenth of the seat, at the inside '
+            'Stop it at the inside face, or ground rods?',
+            '14. Notch beam on wall BD (S-502/5): a tenth of its seat, at the inside '
             'face, is over the master bath window, on 10-1/2" of concrete. Enough?',
-            '15. Two sleeves cast in the tie beam: KO11, 3", between its bars in wall W (S-301); KO24, 4", in an '
-            '8" step under its bars in wall NE (S-302), for a pipe that may carry 300 lb. More bars or ties?',
-            '16. Solar panels may come later, clamped to the roof seams: allow for their weight and uplift at points now? '
-            'For what load?',
-            '17. Bearing wall studs up to 11\'-2"; Table R602.3(5) ends at 10\'-0". 2x6 at 16" right?'])], cols=2)
+            '15. Two sleeves in the tie beam: KO11, 3", in wall W (S-301); KO23, 4", in an '
+            '8" step under the bars in wall NE (S-302), for a pipe that may carry 300 lb. More bars or ties?',
+            '16. Solar panels may be clamped to the roof seams later. Allow for their weight and uplift now? For what load?',
+            '17. Bearing wall studs up to 11\'-2"; Table R602.3(5) ends at 10\'-0". 2x6 at 16" right?',
+            f'18. One roof block over wall BD is cut for a duct: {gs.fin(math.ceil(ff["cut"][0] * 4) / 4)} of its '
+            f'{gs.fin(round(ff["block_l"] * 2) / 2)} length, {gs.fin(ff["cut"][1])} of its {gs.fin(d.ROOF_LAYERS[1][1])} height '
+            '(M-101, S-201). Enough left?'])], cols=2)
     assert not rest, rest
     assert not sh['overflow'], sh['overflow']
     return sh
@@ -1920,7 +1922,6 @@ TO_SETTLE = {
         'ERV exhaust ({ERV_exhaust}): its sleeve ends 1" under the tie beam; not one course higher.',
         'Shower pipe ({shower_pipe}): leave out the half block at the notch corner; the tie beam steps '
         'down to 7\'-4" there and the 4" sleeve is cast in it, under the bottom bars (P-103).',
-        'Circuit 14 on BD: its conduit passes the grouted course under W3-MB; set it before that grout. '
-        'Circuit 34 there: a blank box for a later bath fan (E-102).',
+        'Circuit 14 on BD: its conduit passes the grouted course under W3-MB; set it before that grout.',
         'KO1 to KO5 are in or under the slab edge: S-102.'],
 }

@@ -198,7 +198,7 @@ ROOF_SHARP = True       # eave corners over any curved wall: straight edges
                         # run on to a sharp corner (no rounded eaves)
 # plan run labels moved further out (in) where the roof edge runs close
 # what the plans and elevations call a sleeve
-PEN_NAMES = {'ERV-IN': 'ERV fresh air', 'ERV-OUT': 'ERV exhaust', 'BATH-FAN': 'later bath fan', 'RANGE-VENT': 'range hood vent',
+PEN_NAMES = {'ERV-IN': 'ERV fresh air', 'ERV-OUT': 'ERV exhaust', 'RANGE-VENT': 'range hood vent',
              'DRYER-VENT': 'dryer vent', 'PLBG-VENT': '', 'SHWR-PIPE': 'shower pipe'}      # PLBG-VENT: the pipe has its own label
 RUN_LABEL_SHIFT = {'S': 6, 'BD': 17, 'WN': 10, 'S2': 12}      # S2: off the CIP corner's label too
 RUN_LABEL_ALONG = {'BD': -28, 'NE': -9, 'NT': 3, 'WR': -7}   # on the ANSI C plans: slid along the wall, clear of their neighbours
@@ -520,11 +520,6 @@ OPENINGS = [
             label='ERV exhaust', note='6" sleeve on a cell, 2\'-0" SW of the S2 midpoint: '
                                       '>= 10\'-0" from ERV-IN',
             change='new; moved SW for the 10\' intake separation'),
-    # a sleeve for a LATER master bath fan (owner, 2026-12-28), plugged with insulation and capped: on a cell in the top
-    # course of BD, between the sink and the shower, 3'-5" from the W3-MB opening (FBC-R M1506: 3'-0")
-    Opening('BATH-FAN', 'BD', 'start', 84 - 3, 6, kind='penetration',
-            label='later bath fan', note='6" sleeve on a cell, insulated and capped, for a later master bath fan (M-101)',
-            change='new (Dec 28)'),
     # appliance vents: the dryer's straight out from its port (DRYER_VENT), the range's behind the
     # range
     # overhead shower pipe (SHOWER_PIPE): its sleeve through NE, 4-3/4" S of the notch corner
@@ -746,7 +741,16 @@ MB_PED_S = 40 + 3 / 16 + 24   # master bath sink: its PEDESTAL's centre along BD
                               # W3-MB rough opening (40 nominal + 3/16"); owner, Dec 28 (16" before)
 MB_REC_S = 52.0               # its receptacle: the open cell between the window's jamb bar and the sink, 3 ft and
                               # more from the shower (NEC 406.9(C)); owner, Dec 28
-FAN_BOX = (76.0, 76.0)        # blank box beside the BATH-FAN sleeve for a later fan: s along BD, z AFF
+# LATER master bath fan (owner, 2026-12-28, CMU2-26; a capped sleeve in wall BD before): in the ceiling, between rafters 13
+# and 14.  Now: its duct over BD's tie beam, capped at both ends, and a blank box in the ceiling where the fan will be.
+# at: the fan's middle, plan; housing (square), depth, grille; x: the duct's line, plan; duct: 4" oval, wide x high; cut: the
+# hole for it in the 2x10 block over BD, square to the duct; out: y of the soffit outlet's middle, over the notch;
+# body: the outlet's w (E-W), l (N-S), h; round: its grille.  gen_sheets.fan_facts checks the fit
+LATER_FAN = dict(at=(216.5, 44.0), housing=10.25, depth=3.375, grille=13.0, x=215.3, duct=(5.0, 3.0), cut=(5.5, 3.5),
+                 out=12.6, body=(8.0, 9.4, 5.875), round=7.65, cfm=(50, 100),
+                 name='Panasonic WhisperValue DC, FV-0510VS1', outlet='Panasonic EZSV14',
+                 url='https://www.hvacquick.com/catalog_files/Panasonic_WhisperValue_DC_Catalog.pdf',
+                 outlet_url='https://iaq.na.panasonic.com/ventilation/accessories/ezsoffit')
 MB_LAV_S = MB_PED_S - 7.95 + 22 / 2     # the sink's overall centre (MB_SINK: ped, w)
 MB_TURNING_CIRCLE = [
     dict(label='5\'-0" turning circle', d=60.0, room='MASTER BATH',

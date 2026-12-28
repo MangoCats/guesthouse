@@ -1723,8 +1723,8 @@ def test_wall_penetrations_on_elevations():
     import gen_elev as ge
     m = Model(design)
     ops = {o.id: o for o in m.openings if o.kind == 'penetration'}
-    assert set(ops) == {'ERV-IN', 'ERV-OUT', 'DRYER-VENT', 'RANGE-VENT', 'SHWR-PIPE', 'PLBG-VENT', 'BATH-FAN'}
-    for k in ('ERV-IN', 'ERV-OUT', 'BATH-FAN'):
+    assert set(ops) == {'ERV-IN', 'ERV-OUT', 'DRYER-VENT', 'RANGE-VENT', 'SHWR-PIPE', 'PLBG-VENT'}
+    for k in ('ERV-IN', 'ERV-OUT'):
         s0, s1 = m.op_s[k]
         assert ((s0 + s1) / 2) % 8 == pytest.approx(4)
     assert m.pen_z(ops['ERV-OUT']) == m.cmu_top('S2', sum(m.op_s['ERV-OUT']) / 2) - 4 == 76
@@ -3400,7 +3400,7 @@ def test_cmu2_16_bare_galvalume_roof():
               'Nearest brackish water: Julington Creek, 1.4 miles S', 'SOLAR PANELS LATER',
               'Clamps on the seams only, no holes in the roof', "its maker's OK in writing", 'No bare copper wire on or over the metal', 'S-001 question 16'):
         assert s in a103, s
-    assert '16. Solar panels may come later, clamped to the roof seams' in _set_text('S-001')
+    assert '16. Solar panels may be clamped to the roof seams later' in _set_text('S-001')
     assert 'bare Galvalume' in _set_text('A-301') and 'standing-seam metal (A-103)' in _set_text('S-201')
     led, log, env, code = (open(os.path.join(HERE, *f.split('/')), encoding='utf-8').read() for f in (
         'COST-DOWN.md', 'CHANGELOG.md', 'notes/envelope.md', 'notes/code-permit.md'))
@@ -3589,10 +3589,8 @@ def test_cmu2_24_open_space_and_laundry_models():
     assert '| CMU2-24 |' in led and ', CMU2-24)' in log
 
 
-def test_dec28_ice_maker_minisplits_bath_fan_sleeve():
-    """Owner, Dec 28: 6k office, 6k bedroom, 12k kitchen / living; a 24" ice maker under the counter; a sleeve for a later
-    master bath fan, insulated and capped."""
-    import gen_struct as st
+def test_dec28_ice_maker_minisplits():
+    """Owner, Dec 28: 6k office, 6k bedroom, 12k kitchen / living; a 24" ice maker under the counter."""
     d, m = design, Model(design)
     q = d.ICE
     # ice maker: under the counter without its legs, plug behind it, its pump to an air gap at the kitchen sink
@@ -3614,21 +3612,46 @@ def test_dec28_ice_maker_minisplits_bath_fan_sleeve():
             assert (f['w'], f['d']) == ms['head'][:2]
     sill = next(o for o in m.openings if o.id == 'W2-LV').sill
     assert ms['pad'] + ms['odu'][2] < sill + 8                # grade is 8" under the floor at least
-    # the sleeve: top course of BD under the tie beam, 3 ft or more from the operable bath window, no bar in its cell
-    o = next(o for o in m.openings if o.id == 'BATH-FAN')
-    c, w = sum(m.op_s['BATH-FAN']) / 2, m.op_s['W3-MB']
-    assert o.run == 'BD' and m.pen_z(o) == m.cmu_top('BD', c) - 4 == 76
-    assert min(abs(m.op_s['BATH-FAN'][0] - w[1]), abs(w[0] - m.op_s['BATH-FAN'][1])) >= 36
-    assert m.op_s['BATH-FAN'][1] - m.op_s['BATH-FAN'][0] == 6 and len(st.wall_holes(m)) == 15
+
+
+def test_later_bath_fan_duct_over_the_tie_beam():
+    """CMU2-26 (owner, 2026-12-28): no fan now; a capped duct over wall BD's tie beam in one rafter bay instead of a sleeve
+    through the block, falling out with the roof to a soffit outlet 3 ft and more from the bath window; the fan's blank box
+    is in the ceiling; one roof block is cut (engineer), and the City confirms the soffit outlet."""
+    import gen_sheets as gs
+    import gen_struct as st
+    d, m = design, Model(design)
+    f, q = gs.fan_facts(m), d.LATER_FAN
+    b0, b1 = f['bay']
+    # everything between the same two rafters: duct, fan housing, outlet body
+    assert b1 - b0 == pytest.approx(16 - 1.5)
+    for x, w in ((q['x'], q['duct'][0]), (q['at'][0], q['housing']), (q['x'], q['body'][0])):
+        assert b0 < x - w / 2 and x + w / 2 < b1, (x, w)
+    # under the foam: 2x10 less 5-1/2"
+    assert q['duct'][1] < 9.25 - 5.5 and q['depth'] < 9.25 - 5.5 and q['body'][2] < 9.25
+    assert q['cut'][1] >= q['duct'][1] and q['cut'][0] >= q['duct'][0]
+    assert f['cut'][0] < f['block_l'] / 2 and f['cut'][1] < 9.25 / 2             # what question 18 asks about
+    assert f['win'] >= 36 and min(f['gaps']) > 0                                   # M1506.3; the grille between wall and beam
+    assert f['out'][1] < f['wall'][0] < f['wall'][2] < f['end']                    # from the notch, over the wall, into the room
+    # no hole in the block any more
+    assert not any(o.id == 'BATH-FAN' for o in m.openings) and len(st.wall_holes(m)) == 14
     m101 = _set_text('M-101')
-    for s in ('LATER BATH FAN: SLEEVE ONLY', 'NOT IN CONTRACT', 'mineral wool', 'Cap both ends', 'Circuit 34', 'listed for a wall'):
+    for s in ('LATER BATH FAN: DUCT ONLY', 'NOT IN CONTRACT', 'LATER BATH FAN: DUCT OVER BD', 'Cap it inside', 'rafters 13 and 14',
+              'CITY TO CONFIRM: a ducted outlet in a closed soffit (FBC-R M1501.1)', q['name'], q['outlet']):
         assert s in m101, s
-    assert 'later bath fan' in _set_text('S-302')
+    assert f['no'] == (13, 14)
+    s001, s201 = _set_text('S-001'), _set_text('S-201')
+    assert '18. One roof block over wall BD is cut for a duct' in s001 and 'KO23' in s001 and 'KO24' not in s001
+    assert 'BLOCK CUT FOR A DUCT' in s201 and 'question 18' in s201
+    assert 'One capped outlet, notch: M-101' in _set_text('A-103') and 'a duct over wall BD' in _set_text('G-002')
+    assert 'bath fan' not in _set_text('S-302')
+    led, log = (open(os.path.join(HERE, f_), encoding='utf-8').read() for f_ in ('COST-DOWN.md', 'CHANGELOG.md'))
+    assert '| CMU2-26 |' in led and ', CMU2-26)' in log
 
 
 def test_dec28_bath_outlet_sink_and_fan_wiring():
     """Owner, Dec 28: the master bath outlet in the open cell on the window side of the sink, 3 ft and more from the
-    shower (NEC 406.9(C)); the sink 8" toward the shower; circuit 34's cable, two blank boxes and a conduit for a later fan."""
+    shower (NEC 406.9(C)); the sink 8" toward the shower; circuit 34's cable and two blank boxes for a later fan."""
     import gen_cmu2
     import gen_furnish as gf
     import gen_sheets as gs
@@ -3640,14 +3663,14 @@ def test_dec28_bath_outlet_sink_and_fan_wiring():
     assert far(d.MB_REC_S + 1.5) > 36
     assert m.op_s['W3-MB'][1] < d.MB_REC_S - 1.5 and d.MB_REC_S + 1.5 < d.MB_LAV_S - d.MB_SINK['w'] / 2       # beside the sink
     bd = {q['tag']: q for q in st.boxes(m) if q['run'] == 'BD'}
-    assert set(bd) == {'14', '34'} and all(st.box_status(m, q) == 'open cell' for q in bd.values())
-    # the fan's box: in the cell beside the sleeve's, same course; its timer's box under $j $k, over the blocking
-    assert m.op_s['BATH-FAN'][0] - (d.FAN_BOX[0] + 1.5) >= 3 and d.FAN_BOX[1] == 76
+    assert set(bd) == {'14'} and all(st.box_status(m, q) == 'open cell' for q in bd.values())
+    # the fan's box: in the ceiling, inside the later fan's hole; its timer's box under $j $k, over the blocking
+    assert not any(q['tag'] == '34' for q in st.boxes(m))
     assert gs.FAN_SW_Z - 1.875 >= 40 and gs.FAN_SW_Z + 2.25 <= 48 - 2.25
     assert max(int(c) for r in gs.CIRCUITS for c in r[0].replace('-', ',').split(',')) == 34
     e101, e102 = _set_text('E-101'), _set_text('E-102')
     assert 'Later bath fan: cable only' in e101
-    for s in ('BATH FAN: LATER, NOT IN CONTRACT', 'panel space 34', 'pull string', 'no breaker', 'BOOST timer; under it FAN'):
+    for s in ('BATH FAN: LATER, NOT IN CONTRACT', 'panel space 34', 'airtight box in the ceiling', 'drill no rafter', 'no breaker', 'BOOST timer; under it FAN'):
         assert s in e102, s
     assert 'set it before that grout' in _set_text('S-302')
 
@@ -4245,8 +4268,8 @@ def test_struct_fixes_dec25():
     assert 'NON-BEARING WALL HEAD' in s502 and 'WALLS THAT DO NOT CARRY THE ROOF' in s502
     assert 'HANGING THE ERV' in m101 and 'nothing is fastened to the rafters' in m101
     s001 = _set_text('S-001')
-    assert '14. Notch beam on wall BD' in s001 and '15. Two sleeves cast in the tie beam' in s001
-    assert 'KO11 plumbing vent' in _set_text('S-301') and 'KO24 shower pipe' in _set_text('S-302')     # as S-001 calls them
+    assert '14. Notch beam on wall BD' in s001 and '15. Two sleeves in the tie beam' in s001
+    assert 'KO11 plumbing vent' in _set_text('S-301') and 'KO23 shower pipe' in _set_text('S-302')     # as S-001 calls them
 
 
 def _seg3(p1, q1, p2, q2):
@@ -5240,7 +5263,7 @@ def test_under_slab_conduits_reach_their_boxes():
     m = Model(d)
     small = gu.conduits(m)
     want = [q for q in st.boxes(m) if st.wire_from(q) == 'slab']
-    assert len(small) == len(want) == 10
+    assert len(small) == len(want) == 9
     ring = gen_cmu2.offset_outline(m, 0.0)
     for q in small:
         run = q['run']
@@ -5499,7 +5522,7 @@ def test_heights_and_plywood_openings():
     said = {z for _n, zs in outlets for z in zs.split('; ')}
     m = Model(design)
     for b in st.boxes(m):
-        if re.fullmatch(r'K-.|\d[\d-]*', b['tag']) and b['tag'] != '34':
+        if re.fullmatch(r'K-.|\d[\d-]*', b['tag']):
             assert gs.fmt_fi(b['z']) in said, b
     for z in [*gs.RECEPT_Z.values(), *(v[0] for v in gs.SURFACE_RECEPT.values())]:
         assert gs.fmt_fi(z) in said, z

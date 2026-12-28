@@ -22,6 +22,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-25: water heater exhaust out of the cove's front, water lines on the wall
 - 2026-12-25: plain electric water heater now, heat pump one later (CMU2-2 to CMU2-5)
 - 2026-12-27: cooling capacity, smaller units
+- 2026-12-28: vents over the tie beam instead of through the block; the later bath fan (CMU2-26)
 
 ## ERV exhaust location (done)
 *From: Answers to the 2026-12-19 questions; moved 4" by the owner's redraw, 2026-12-25*
@@ -502,12 +503,7 @@ Rough, added to the middle case, with the ice maker picked the same day (2,500 B
   costs about 900 Btu more than no boost. A separate 50 cfm fan pulls in as much raw air: about 1,100 Btu in 20 minutes. So a fan is no gain in load.
   What it does gain: no shower moisture goes back to the office, bedroom and living room.
 - **Claude's pick:** ERV as drawn, short boosts, and the small dehumidifier (option O) now rather than later.
-- **Sleeve for a later master bath fan (owner, 2026-12-28; M-101, KO23 on S-302).** 6" PVC in wall BD between the sink and the shower, 6'-4" AFF, centered on
-  an open cell in the top course, 41" from the bath casement. Filled with mineral wool, a gasketed blank plate on each end, sealed to the air
-  barrier. Later: pull the wool, set a through-the-wall fan and a flapped hood. Run it on a timer only: it unbalances the ERV.
-  Its wiring: [electrical.md](electrical.md), last section.
-- **The fan has to suit the sleeve.** Panasonic's through-the-wall FV-08WQ1 (discontinued) needs an 8-1/2" hole and 7 to 10 ft above the floor, so it does
-  not fit. No US-listed 6" wall fan with its height limit was confirmed. Pick one before the block goes up. Higher than 6'-4" the sleeve is in the tie beam (EOR).
+- **A later master bath fan** goes in the ceiling, its duct over the tie beam (CMU2-26): last section.
 
 **Sources** (2026-12-28): [Hoshizaki AM-50BAJ](https://www.hoshizakiamerica.com/product/am-50baj/); [KM-116BAK sheet](https://secure.hoshizakiamerica.com/docs/color-specs/KM-81-116BAK.pdf); other 24" ones from search excerpts (Scotsman UF424, Hoshizaki F-330BAJ-C);
 [Building Science Info-611](https://buildingscience.com/documents/information-sheets/info-611-balanced-ventilation-systems) (an ERV can replace bath fans; it does not dehumidify);
@@ -520,3 +516,36 @@ Rough, added to the middle case, with the ice maker picked the same day (2,500 B
 [FX06 data sheet](https://metuspublicassets.s3.us-east-2.amazonaws.com/submittals/ME_SUBMITTAL_MSZ-FX06NL_MUZ-FX06NLHZ_iRlWX.pdf);
 [FX09 data sheet](https://metuspublicassets.s3.us-east-2.amazonaws.com/submittals/ME_SUBMITTAL_MSZ-FX09NL_MUZ-FX09NLHZ.pdf);
 [a three-zone submittal](https://manualmachine.com/mitsubishi/mxz3c24nahz2/27312910-submittal) (search excerpt only).
+
+## 2026-12-28: vents over the tie beam instead of through the block; the later bath fan (CMU2-26)
+*From: owner, 2026-12-28: "evaluate ... moving concrete penetration vents ... to route over the concrete tie beam and through the roof space"; then "replace the wall BD sleeve
+with a capped duct over the beam, move the fan's box to the ceiling"*
+
+**What the roof gives:** 2x10 rafters 16" apart, 14-1/2" clear between them; 5-1/2" of foam under the plywood leaves 3-3/4" of height over the ceiling. The way out is through the
+2x10 block over the wall and down through the closed soffit.
+
+| Vent | Over the beam? | Why |
+|---|---|---|
+| Later master bath fan | **Yes, drawn** | A 4" oval duct, 3" high, fits under the foam; the fan can sit in the ceiling, where shower air collects; no hole in the block, no conduit under the slab |
+| ERV in and out | No | 6" plus insulation is about 8": no room under the foam. The two hoods must stay 10'-0" apart, and the exhaust would come out in a soffit |
+| Range hood | No | 6" duct, grease, straight and short through the wall now |
+| Dryer | No | 4" round, lint, length limit; its hole is low and short now |
+| Plumbing vent | Only if the engineer refuses its sleeve (KO11) | The sleeve is short, drawn, and asked about already (question 15) |
+
+**The later fan as drawn** (`d.LATER_FAN`, `gen_sheets.fan_facts`; the numbers are checked by a test)
+- **Bay:** rafters 13 and 14, clear x 211.2 to 225.7. Duct on x 215.3, 26-1/4" long, falling out with the roof at 2:12, so water in it runs outside.
+- **Block over BD:** cut 8-1/4" along its 18-1/2", 3-1/2" of its 9-1/4" height (the duct crosses it at an angle). EOR: S-001 question 18.
+- **Outlet:** in the notch soffit, middle at plan (215.3, 12.6), grille 2-1/4" from BD's finish and 5/8" from the notch beam's. 3'-0 3/8" in a straight line, height included, from
+  the grille to the W3-MB opening; the code wants 3'-0" (FBC-R M1506.3). Nothing to spare: moving it E or S breaks the rule. The example's body is 8" wide: 1/8" from rafter 13.
+- **City:** FBC-R 2023 M1501.1: "Air shall not be exhausted into an attic, soffit, ridge vent or crawl space." Here the air goes through the soffit in a sealed duct to
+  the outside, and the soffit is closed, with no vents to draw it back. I read that as allowed; the City has to say so. The 2026 text was not read.
+- **Fan, example:** Panasonic WhisperValue DC FV-0510VS1, 3-3/8" deep, 10-1/2" square hole, 50 / 80 / 100 cfm, 4" oval outlet, for insulated ceilings, and over a tub or shower with a GFCI.
+- **Outlet, example:** Panasonic EZSV14, 4", its own flap, up to 110 cfm. The maker shows it for a 4:12 roof with a 12" soffit. Ours is 2:12, but with a 9-1/4" deep space against the
+  2x6 the maker shows, so it should fit: the maker has to OK it.
+- **Run it on a timer only:** it unbalances the ERV. The ceiling foam stays whole over the duct; the fan takes none of it.
+- **If the R-39 roof is built** (G-003), batts fill the bays under the deck: the duct and the fan then push some of them aside in this one bay. Ask the energy rater.
+
+**Before (2026-12-28, for a few hours):** a 6" sleeve in BD at 6'-4" AFF, filled and capped. No US-listed wall fan for 6" and that height was found; higher up was the tie beam.
+
+**Sources** (read 2026-12-28): [WhisperValue DC catalog](https://www.hvacquick.com/catalog_files/Panasonic_WhisperValue_DC_Catalog.pdf);
+[EZ Soffit Vent](https://iaq.na.panasonic.com/ventilation/accessories/ezsoffit); FBC-R 2023 chapter 15 on up.codes.

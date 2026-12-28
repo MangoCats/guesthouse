@@ -1303,6 +1303,10 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
                 v.pline([(x, piece[0]), (x, piece[1])], stroke=C_JOINT, sw=w_)
     for p_, q_ in st.lookouts(m):
         v.pline([p_, q_], stroke=C_JOINT, sw=1.0)
+    ff = gs.fan_facts(m)                          # the later bath fan's duct cuts one block over BD (CMU2-26)
+    v.poly([(x, ff['at'](n, x)) for x, n in ((ff['bay'][0], 0.0), (ff['bay'][1], 0.0), (ff['bay'][1], d.RAFTER_W), (ff['bay'][0], d.RAFTER_W))],
+           fill='#c00', stroke='#c00', sw=1.0)
+    gs.callout(v, (d.LATER_FAN['x'], sum(ff['block']) / 2), (196, 66), 'BLOCK CUT FOR A DUCT:\nM-101; S-001, question 18', '#c00', 'end')
     v.pline(line, stroke='#c05a00', sw=6.0, extra='stroke-opacity="0.85"')
     e0 = m.geo['E']['p0'][0]
     on_e = [q['no'] for q in rafters if q['x'] > e0]          # N ends on wall E
@@ -1425,7 +1429,7 @@ def soffit_spec():
     import gen_sheets as gs
     return [
         f'Overhangs, entry and notch: {gs.fin(design.SOFFIT_T)} fiber cement, factory primed, Florida approved for the '
-        'EOR\'s pressures. Stainless or hot-dip galvanized fasteners.',
+        'EOR\'s pressures. Stainless or hot-dip galvanized fasteners. One capped outlet, notch: M-101.',
         'PAINT: to match the EIFS, A-602.']
 
 

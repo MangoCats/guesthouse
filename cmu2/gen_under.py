@@ -26,7 +26,7 @@ SLEEVE_R, CROSS_CLEAR = 1.75, 1.0   # the hot, return and cold lines' 3" sleeves
 
 SMALL_TAG = {('K-A', 'N'): (-3, 12, 'middle'), ('switches', 'N'): (4, 12, 'start'), ('16', 'NB'): (-8, 0, 'end'), ('26', 'NB'): (-8, 0, 'end'),
              ('alarm', 'NB'): (-8, 0, 'end'), ('16', 'B'): (0, 14, 'middle'), ('26', 'OE'): (9, -5, 'start'), ('Xg', 'OE'): (9, 4, 'start'),
-             ('14', 'BD'): (-8, -9, 'end'), ('34', 'BD'): (-8, -7, 'end')}
+             ('14', 'BD'): (-8, -9, 'end')}
 
 
 def drain_points(m: Model):
@@ -112,9 +112,8 @@ def conduits(m: Model):
     yo = gs.gf.part_by_id('P-OFF-N').pts[0][1]
     for tag, x, s in (('26', 112.0, 61.1), ('Xg', 114.0, 58.9)):          # both in one cell of OE
         put(tag, 'OE', 'P-OFF-N', (x, yo), lambda e, x=x: [(x, e[1])], s=s)
-    for tag, t in (('14', d.MB_DOOR[1] + 6.7), ('34', d.MB_DOOR[1] + 5.3)):      # $j $k's stud bay
-        q = todo['14' if tag == '14' else '34', 'BD']
-        put(tag, 'BD', 'P-MB-N', add(d.MB_CORNER, d._L2U, t), lambda e, s=q['s']: [m.pt('BD', s, 40.0)])
+    q = todo['14', 'BD']                                     # from $j $k's stud bay
+    put('14', 'BD', 'P-MB-N', add(d.MB_CORNER, d._L2U, d.MB_DOOR[1] + 6.7), lambda e, s=q['s']: [m.pt('BD', s, 40.0)])
     assert not todo, todo
     return out
 
