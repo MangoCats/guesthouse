@@ -693,3 +693,67 @@ def write_framing(m: Model, doc, sheet_of):
 # each wall's name and type on A-106, beside the wall: x, y, clockwise heading
 NAME_AT = {'P-KIT-S': (125, 160, 0), 'P-LV-BR': (311, 212, 30), 'P-OFF-N': (42, 97, 0), 'P-HALL-E': (121.5, 115, 90), 'P-HB-E': (239, 128, 90),
            'P-MB-N': (259, 66, -60), 'P-CLO': (333, 54, 30), 'P-WH': (30, 311, 0)}
+
+
+# ==========================================================================
+# the floor: joints, flatness, curing, polish (on A-602)
+# ==========================================================================
+C_JOINT = '#c2185b'
+SAW_DEPTH = 1.0                      # a quarter of the 4" slab
+
+
+def floor_joints(m: Model):
+    """[(tag, [plan points], hidden)]: sawn joints in the house slab, to the inside block faces.  Hidden: under
+    a stud wall.  They start at the slab's inside corners, where it cracks first."""
+    x, y = lambda r, s=0.0: m.pt(r, s, m.t)[0], lambda r, s=0.0: m.pt(r, s, m.t)[1]
+    K = gf.part_by_id('P-KIT-S').pts[0][1]
+    MB, CL = gf.part_by_id('P-MB-N').pts, gf.part_by_id('P-CLO').pts
+    x2, ys = MB[0][0] + stud_half(gf.part_by_id('P-MB-N')) - 0.75, y('NT')
+    yj = (K + stud_half(gf.part_by_id('P-KIT-S')) + d.N_IN) / 2
+    a, b = m.pt('E', 0.0, m.t), m.pt('E', m.geo['E']['L'], m.t)
+    xe = a[0] + (b[0] - a[0]) * (yj - a[1]) / (b[1] - a[1])
+    return [('SJ1', [(d.HALL_X, ys), (d.HALL_X, K)], True), ('SJ1', [(d.HALL_X, K), (d.HALL_X, d.N_IN)], False),
+            ('SJ2', [(x2, ys), (x2, MB[1][1])], True), ('SJ2', [(x2, MB[1][1]), (x2, K)], False), ('SJ2', [(x2, K), (x2, d.N_IN)], False),
+            ('SJ3', [(d.W_IN, yj), (xe, yj)], False),
+            ('SJ4', [(d.W_IN, d.N_IN + d.T6 / 2), (d.WH_E_IN, d.N_IN + d.T6 / 2)], True),
+            ('SJ5', [(x2, MB[1][1]), MB[2], MB[3]], True), ('SJ6', [CL[0], CL[1]], True)]
+
+
+FLOOR_SPEC = [
+    ('JOINTS', [
+        f'Pink: sawn {SAW_DEPTH:g}" deep, 1/8" wide, with an early-entry saw the day of the pour, before it cracks. Dashed: under a stud wall, out of '
+        'sight. Straight, from block to block.',
+        'SJ1, SJ2, SJ4 start at the slab\'s inside corners. The sill screws stay 1" off a joint. '
+        'Shower joint: A-501. The engineer confirms the plan (S-001).',
+        'Fill as late as possible, before the last polish: semi-rigid polyurea, color to match, shaved flush.']),
+    ('POUR AND CURE', [
+        'This slab is the finished floor. One mix, one supplier, one day; water/cement 0.50 at most; no calcium chloride, no water added on the site.',
+        'Hard steel trowel, no burn marks. Flat to 3/16" under a 10 ft straightedge, level to 1/4" across the house, checked the next day. '
+        'Finisher: show a floor that was polished.',
+        'Wet cure 7 days under white, non-staining covers. No curing compound, no bare plastic: both leave marks.']),
+    ('POLISH', [
+        'After 28 days. Grind and densify when the roof is on, before the FR2 and FR3 walls (A-106). Last polish and stain guard after the paint, '
+        'before doors, trim and fixtures.',
+        'Light grind, little stone in view, SATIN (about 400 grit): the owner picks from a sample 3 x 3 ft in the closet. '
+        'By hand along the block. Wet slip resistance 0.42 or more (DCOF).']),
+    ('PROTECT', [
+        'From the pour to the last day: breathable floor board, joints taped to each other, never to the floor.',
+        'No steel, wet wood, pipe oil, pencil or paint marks, or lifts without drip pans on it. The contractor repairs stains and chips.'])]
+
+
+def draw_floor(sh, m: Model, rect):
+    """The joint plan at 1/8" = 1'-0" and the floor's notes, in rect of A-602."""
+    page, pen = sh['page'], sh['pen']
+    v = gs.plan_base(m, kinds=(), labels=False, ratio=96)
+    for tag, pts, hid in floor_joints(m):
+        v.pline(pts, stroke=C_JOINT, sw=2.6, extra='stroke-dasharray="9 5"' if hid else '')
+    for tag, p in (('SJ1', (131, 200)), ('SJ2', (206, 280)), ('SJ3', (62, 236)), ('SJ4', (28, 323)), ('SJ5', (277, 62)), ('SJ6', (372, 62))):
+        v.text(p, tag, size=22, fill=C_JOINT, weight='bold', dy=7, halo=True)
+    k = 72 / 96 / gs.S
+    src, ink, k = gs.plan_ink(v, k)
+    pen.text((rect.x0, rect.y0), 'FLOOR: THE SLAB, JOINTS AND POLISH', 10, 'tbb')
+    r = gs.place_ink(page, src, ink, k, fitz.Rect(rect.x0, rect.y0 + 8 * U, rect.x0 + ink.width * k, rect.y1 - 16 * U), valign='top')
+    assert r.y1 < rect.y1 - 10 * U, (r, rect)
+    pen.text((r.x0, rect.y1 - 2 * U), '1/8" = 1\'-0" on ANSI C. Plan north up. Inside walls: A-106.', 8)
+    rest = notes_block(pen, fitz.Rect(r.x1 + 14 * U, rect.y0 + 4 * U, rect.x1, rect.y1), FLOOR_SPEC, size=8.5, cols=2, gap=14 * U)
+    assert not rest, rest

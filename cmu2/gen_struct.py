@@ -1777,7 +1777,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '8. Wall N is nearly all window and door. Do WN and B carry the wind along that side?',
             '9. Pier W1 / D1: 18" of wall takes the wind on 6 ft of it. Are (3) #5 enough?',
             f'10. Bars {BAR_OC:g}" apart in walls up to 13\'-1": enough for wind?',
-            '11. Control joints, none drawn: W is 30\'-8", E 28\'-0".',
+            '11. Control joints: walls none (W is 30\'-8", E 28\'-0"); slab A-602, panels up to 12 x 13 ft. Agreed?',
             '12. The block sits level with the floor: a flat way in for rain. Drop its seat 3/4" to 1-1/2"? '
             'Moves every course.',
             '13. The vapor retarder under the slab edge keeps its steel off the earth: no electrical ground. '
@@ -1788,7 +1788,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '8" step under its bars in wall NE (S-302), for a pipe that may carry 300 lb. More bars or ties?',
             '16. Solar panels may come later, clamped to the roof seams: allow for their weight and uplift at points now? '
             'For what load?',
-            '17. The studs of the bearing wall are up to 11\'-2" long; Table R602.3(5) ends at 10\'-0". 2x6 at 16" right (A-106)?'])], cols=2)
+            '17. Bearing wall studs up to 11\'-2"; Table R602.3(5) ends at 10\'-0". 2x6 at 16" right?'])], cols=2)
     assert not rest, rest
     assert not sh['overflow'], sh['overflow']
     return sh

@@ -472,7 +472,7 @@ SHEETS = [                                            # (no, title) in set order
     ('A-404', 'Kitchen elevations: fixtures, outlets, heights'),
     ('A-501', 'Curbless shower: polished concrete floor, liner, trench drain'),
     ('A-601', 'Window and door schedule'),
-    ('A-602', 'Finish schedule: rooms, paints, samples'),
+    ('A-602', 'Finish schedule: rooms, paints; floor joints and polish'),
     ('A-603', 'Fixture and appliance schedule'),
     ('P-101', 'Plumbing: water supply, cold / hot, hot-water recirculation'),
     ('P-102', 'Plumbing: drain, waste + vent, cleanouts, building sewer'),

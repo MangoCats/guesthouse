@@ -1053,8 +1053,8 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
                 f'Thickened slab {design.BEARING_FTG_W:g}" wide, {design.BEARING_FTG_D:g}" '
                 f'below the slab ({fmt_in(design.BEARING_FTG_D + gs.SLAB_T)} in all). 2x6 @ 16", double top plate, '
                 'PT sill, (2) 2x10 headers at the three doors.']),
-            ('SLEEVES', [
-                'All pipes and conduits at the edge and the bearing footing: S-102, KO1 to KO9. '
+            ('SLAB FINISH, SLEEVES', [
+                'Joints, flatness, curing, polish: A-602. All pipes and conduits at the edge and the bearing footing: S-102, KO1 to KO9. '
                 'Sleeve two pipe sizes up there, both ends sealed. Risers through the slab: thin sleeve '
                 '(0.010" at most), clamped (R318.2).']),
             ('EOR TO CONFIRM', [

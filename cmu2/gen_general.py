@@ -180,15 +180,15 @@ def door_paint_spec():
 def write_finishes(m: Model, doc, sheet_of):
     """A-602: the finishes room by room, every paint and its samples."""
     e = d.EIFS_COLOR
-    sh = new_sheet(doc, gs.fields('A-602', sheet_of, 'FINISH SCHEDULE', 'Room by room; paints and samples',
-                                  scale='None', file=FILE), notes=[
+    sh = new_sheet(doc, gs.fields('A-602', sheet_of, 'FINISH SCHEDULE', 'Room by room; paints; the polished floor',
+                                  scale='As noted', file=FILE), notes=[
         ('ELSEWHERE', [
             'Shower tile, its mortar and board: A-401. Shower floor: A-501.',
             'EIFS and its color: A-301. Roof metal, soffit boards: A-103.',
             'Inside plywood and the clear finish on all wood: by the owner, G-002.',
             'Order of work: paint, then plywood, then doors, trim, sinks, toilets and covers.']),
-        ('FLOOR', ['The slab, polished and sealed, in every room. Entry and notch slabs: broom finish (S-101). Cover '
-                   'the floor until the job is done.'])])
+        ('FLOOR', ['The slab, polished and sealed, in every room: joints, curing and polish at the bottom of this sheet. '
+                   'Entry and notch slabs: broom finish (S-101).'])])
     assert not sh['overflow'], sh['overflow']
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     g = 14 * U
@@ -210,6 +210,8 @@ def write_finishes(m: Model, doc, sheet_of):
             assert not rest, rest
             foot = max(foot, out['y'])
         y = foot + 14 * U
+    import gen_build
+    gen_build.draw_floor(sh, m, fitz.Rect(dr.x0 + g, y + 4 * U, dr.x1 - g, dr.y1 - g))
     limewash_links(page)
     for pat, url in ((re.escape(d.DOOR_PAINT['name']), d.DOOR_PAINT['url']),
                      (d.DOOR_PAINT['color'].upper(), d.DOOR_PAINT['color_url'])):

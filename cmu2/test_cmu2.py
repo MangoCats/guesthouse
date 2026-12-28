@@ -1831,7 +1831,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     doc = _drawn(str(tmp_path))
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
-        if nos[i] in ('S-101', 'A-104', 'A-105', 'A-403', 'A-404', 'A-301', 'A-302', 'A-501', 'A-401', 'A-402', 'A-601', 'P-102', 'P-103', 'M-101', 'M-102',
+        if nos[i] in ('S-101', 'A-104', 'A-105', 'A-602', 'A-303', 'A-403', 'A-404', 'A-301', 'A-302', 'A-501', 'A-401', 'A-402', 'A-601', 'P-102', 'P-103', 'M-101', 'M-102',
                       'M-103', 'E-102', 'E-103', 'X-3', 'X-5', 'X-6', 'X-7', 'X-8'):
             continue
         for b in pg.get_text('blocks'):
@@ -5446,4 +5446,27 @@ def test_framing_plan():
     t, s1 = _set_text('A-106'), _set_text('S-001')
     for w in (*stand, 'FR1', 'FR4', 'FIREBLOCKING (R302.11)', 'Mineral wool, unfaced, 5-1/2"', 'question 17', '(2) 2x10'):
         assert w in t, w
-    assert "17. The studs of the bearing wall are up to 11'-2\" long" in s1 and "11'-2\"" in t
+    assert "17. Bearing wall studs up to 11'-2\"" in s1 and "11'-2\"" in t
+
+
+def test_floor_joints():
+    """Sheet review 2, D14 (G24): the slab's joints start at its inside corners, lie on the floor, and cut it into
+    panels no longer than the engineer is asked about (S-001, 11)."""
+    import math
+    import gen_build as gb
+    m = Model(design)
+    js = gb.floor_joints(m)
+    assert [t for t, _p, _h in js] == ['SJ1'] * 2 + ['SJ2'] * 3 + ['SJ3', 'SJ4', 'SJ5', 'SJ6']
+    ends = [q for _t, p, _h in js for q in p]
+    inner = lambda r, at: m.pt(r, m.geo[r]['L'] if at else 0.0, m.t)
+    for x, y in ((m.pt('OE', 0, m.t)[0], m.pt('NT', 0, m.t)[1]), (m.pt('NE', 0, m.t)[0], m.pt('NT', 0, m.t)[1]),
+                 (m.pt('NB', 0, m.t)[0], design.N_IN), (m.pt('WR', 0, m.t)[0], design.N_IN)):
+        assert min(math.dist((x, y), q) for q in ends) < 5.0, (x, y)
+    x1, x2, y3 = js[0][1][0][0], js[2][1][0][0], js[5][1][0][1]
+    w = [x1 - design.W_IN, x2 - x1, js[5][1][1][0] - x2]
+    h = [design.N_IN - y3, y3 - gb.gf.part_by_id('P-KIT-S').pts[0][1]]
+    assert max(w) <= 13.2 * 12 and max(h) <= 12 * 12
+    t = _set_text('A-602')
+    for q in ('SJ1', 'SJ6', 'POUR AND CURE', 'Wet cure 7 days', '3/16" under a 10 ft straightedge', 'semi-rigid polyurea'):
+        assert q in t, q
+    assert 'slab A-602, panels up to 12 x 13 ft' in _set_text('S-001') and 'polish: A-602' in _set_text('S-101')
