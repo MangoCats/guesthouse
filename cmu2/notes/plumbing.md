@@ -787,7 +787,7 @@ roof", only the last 2 ft change.
 edition takes effect 2026-12-31; I could read only
 [its 912.2.1](https://codes.iccsafe.org/s/FLPC2026V1.0/chapter-9-vents/FLPC2026V1.0-Ch09-Sec912.2.1).
 
-## Hose bibb/rinse station, hose bibbs, open space under the counter (CMU2-22, CMU2-24)
+## Hose bibb/rinse station, hose bibbs, ice maker under the counter (CMU2-22, CMU2-24)
 *From: owner, 2026-12-27, three steps the same day: the outdoor shower became a cold rinse station, then "standard vacuum breaker equipped
 hose bib at 4' above slab", named "hose bibb/rinse station". "Other hose bibbs to be installed at 4' above grade."*
 - **Rinse station:** same place on NE, 1'-8" from its S end. One 1/2" cold line through the overhead pipe and its 4" sleeve, 45 degrees
@@ -798,7 +798,9 @@ hose bib at 4' above slab", named "hose bibb/rinse station". "Other hose bibbs t
 - **HB-1 and HB-2:** 4'-1" above grade (41" AFF). At 4'-0" the sleeves sit on the block joint 40" AFF, which has ladder wire.
   HB-2 moved 8-3/4" E: at the old spot, with the new height, its pipe would show on the bath wall over the toilet. Now it runs
   straight out of the bath / closet wall's last stud bay, in one block cell.
-- **Open space under the 30" counter:** no dishwasher. A capped cold stop off the kitchen drop, and circuit 10's outlet. An ice maker that
-  makes clear ice also needs a drain: choose one with its own pump, to the sink through an air gap. A dishwasher later takes hot from the
-  sink's stop beside it. The 1.4 supply units and the drain allowance stay, so either one fits.
+- **Under the 30" counter:** no dishwasher; since 2026-12-28 a 24" ice maker, the owner's. Example: Hoshizaki KM-116BAK, 23-3/4" wide, 24" deep, air in and out
+  at the front, 3.4 A. It is 39" high on its 6" legs and 33" without; the counter's underside is about 34-1/2". **Ask the maker** if the legs may be left off.
+- **Its water and drain:** cold stop off the kitchen drop, and a filter. The drain pump (HS-5061) is an option, so order it: it lifts to an air gap at the
+  kitchen sink. A gravity drain would need a floor sink and a line on P-104 before the pour.
+- **A dishwasher later** takes hot from the sink's stop beside it. The 1.4 supply units and the drain allowance stay, so either one fits.
 - **Supply units:** three hose bibbs, 2.5 + 1.0 + 1.0 (FBC-P Table E103.3(2)); total still 15.9.

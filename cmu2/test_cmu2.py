@@ -1723,8 +1723,8 @@ def test_wall_penetrations_on_elevations():
     import gen_elev as ge
     m = Model(design)
     ops = {o.id: o for o in m.openings if o.kind == 'penetration'}
-    assert set(ops) == {'ERV-IN', 'ERV-OUT', 'DRYER-VENT', 'RANGE-VENT', 'SHWR-PIPE', 'PLBG-VENT'}
-    for k in ('ERV-IN', 'ERV-OUT'):
+    assert set(ops) == {'ERV-IN', 'ERV-OUT', 'DRYER-VENT', 'RANGE-VENT', 'SHWR-PIPE', 'PLBG-VENT', 'BATH-FAN'}
+    for k in ('ERV-IN', 'ERV-OUT', 'BATH-FAN'):
         s0, s1 = m.op_s[k]
         assert ((s0 + s1) / 2) % 8 == pytest.approx(4)
     assert m.pen_z(ops['ERV-OUT']) == m.cmu_top('S2', sum(m.op_s['ERV-OUT']) / 2) - 4 == 76
@@ -1911,11 +1911,10 @@ def test_dec19b_doors_alarms_lights_plumbing(tmp_path):
     # office: head over the office / laundry door (Dec 20 (2)); alarm
     # high on the W wall, >= 36" from the head's W edge, within 36" of the
     # high side (P-OFF-N)
-    assert design.OFFICE_DOOR[0] - 0.75 <= design.OFFICE_HEAD_S - 17
-    assert design.OFFICE_HEAD_S + 17 <= design.OFFICE_DOOR[1] + 0.75        # within D3's RO
+    assert abs(design.OFFICE_HEAD_S - sum(design.OFFICE_DOOR) / 2) < 5      # over D3; E of its centre for the alarm
     hp, hn = gs.at_part('P-OFF-N', design.OFFICE_HEAD_S - design.OFFICE_HEAD_W / 2, 'R')
     ap, _an = gs.where(m, ('part', 'P-OFF-N', gs.OFFICE_ALARM_S, 'R'))
-    assert design.OFFICE_HEAD_W == 34.0
+    assert design.OFFICE_HEAD_W == design.MINISPLIT['head'][0] == 39.28
     assert math.dist(hp, ap) - gs.ALARM_DIA / 2 == pytest.approx(36)
     assert gs.OFFICE_ALARM_S - gs.ALARM_DIA / 2 >= design.INT_SKIM   # clear of the W wall finish
     br = next(sp[2] for sp, _t in gs.MEP_ALARMS if sp[0] == 'part' and sp[1] == 'P-LV-BR')
@@ -2174,8 +2173,7 @@ def test_dec20_6_plumbing_kitchen_doors_cove():
     hb = next(s_ for s_ in design.DOOR_SWINGS if s_['part'] == 'P-KIT-S' and s_['door'] == 1)
     assert hb['hinge'] == 0 and hb['side'] == 'L'
     # office head centred over the office door
-    assert design.OFFICE_DOOR[0] - 0.75 <= design.OFFICE_HEAD_S - 17
-    assert design.OFFICE_HEAD_S + 17 <= design.OFFICE_DOOR[1] + 0.75        # within D3's RO
+    assert abs(design.OFFICE_HEAD_S - sum(design.OFFICE_DOOR) / 2) < 5      # over D3; E of its centre for the alarm
     # bedroom E-wall cove: larger than the others, strip e
     assert gs.ERV_COVE_D == 10 and gs.ERV_COVE_H == 9        # 5" duct and its foam
     assert gs.STRIP_SWITCH['BEDROOM E'] == 'e'
@@ -2740,8 +2738,9 @@ def test_x4_shower_clearance_sheet():
     assert 'A-101' in a101 and 'turning circle' not in a101
     assert 'X-4' in x4 and 'turning circle' in x4 and "28'-9 5/16" in x4
     assert 'clear of all walls' in x4
-    for s in ('TABLE', 'REF', 'OPEN', 'SOFA', 'TWIN XL DAYBED', 'KING'):
-        assert s in x4 and s not in a101, s
+    word = lambda s, t: re.search(rf'\b{s}\b', t)              # ICE is not OFFICE
+    for s in ('TABLE', 'REF', 'ICE', 'SOFA', 'TWIN XL DAYBED', 'KING'):
+        assert word(s, x4) and not word(s, a101), s
     assert 'SHOWER' in x4.split('\n') and 'SHOWER' not in a101.split('\n')        # the drawn label; A-101's notes say it too
 
 
@@ -3568,27 +3567,63 @@ def test_cmu2_22_hose_bibb_rinse_station():
 
 
 def test_cmu2_24_open_space_and_laundry_models():
-    """CMU2-24 (owner, Dec 27): open space under the 30" counter in place of the dishwasher, with a capped cold stop
-    and circuit 10's outlet; the washer and dryer are the owner's and their models may vary."""
+    """CMU2-24 (owner, Dec 27): no dishwasher under the 30" counter; since Dec 28 the owner's 24" ice maker, with a
+    cold stop and circuit 10's outlet; the washer and dryer are the owner's and their models may vary."""
     import blend_model as bm
     import gen_sheets as gs
     m = Model(design)
     fx = next(f for f in design.FIXTURES if f['kind'] == 'dw')
-    assert fx['label'] == 'OPEN' and fx['w'] == 24
+    assert fx['label'] == 'ICE' and fx['w'] == 24
     L = gs.plumb_lines(m)
     ends = [k for k, pl in L['flex'] if pl[-1][0] == L['pts']['dw'][0] and abs(pl[-1][1] - L['pts']['dw'][1]) < 3]
     assert ends == ['C']                                     # cold only there
-    row = next(r for r in gs.PLUMB_FIXTURES if r[0].startswith('Open space'))
-    assert row[1:3] == ('', 'yes') and row[4] == 1.4          # room kept for a dishwasher
-    assert ('10', 'Open space under counter', '120 V', '20 A', 'DF GFCI/AFCI') in gs.CIRCUITS
+    row = next(r for r in gs.PLUMB_FIXTURES if r[0].startswith('Ice maker'))
+    assert row[1:3] == ('', 'yes') and row[4] == 1.4          # room kept for a dishwasher later
+    assert ('10', 'Ice maker, under counter', '120 V', '20 A', 'DF GFCI/AFCI') in gs.CIRCUITS
     for no in ('P-101', 'P-102', 'E-101', 'X-1'):
-        assert not re.search(r'\bDW\b', _set_text(no)) and 'OPEN' in _set_text(no), no
-    assert 'later ice maker or dishwasher' in _set_text('P-101')
+        assert not re.search(r'\bDW\b', _set_text(no)) and re.search(r'\bICE\b', _set_text(no)), no
     a402 = _set_text('A-402')
     assert 'MACHINES (BY THE OWNER)' in a402 and 'Models may vary' in a402
-    assert bm.fixture_solids(fx) == []                        # nothing stands there
+    assert len(bm.fixture_solids(fx)) == 2                    # the ice maker and its grille
     led, log = (open(os.path.join(HERE, f_), encoding='utf-8').read() for f_ in ('COST-DOWN.md', 'CHANGELOG.md'))
     assert '| CMU2-24 |' in led and ', CMU2-24)' in log
+
+
+def test_dec28_ice_maker_minisplits_bath_fan_sleeve():
+    """Owner, Dec 28: 6k office, 6k bedroom, 12k kitchen / living; a 24" ice maker under the counter; a sleeve for a later
+    master bath fan, insulated and capped."""
+    import gen_struct as st
+    d, m = design, Model(design)
+    q = d.ICE
+    # ice maker: under the counter without its legs, plug behind it, its pump to an air gap at the kitchen sink
+    assert q['w'] <= 24 and q['h'] < 34.5 < q['h'] + q['legs'] and q['d'] + 4 <= d.KIT_CTR_D
+    p101, p102 = _set_text('P-101'), _set_text('P-102')
+    assert 'ICE MAKER, 24"' in p101 and 'BY THE OWNER' in p101 and q['name'] in p101
+    assert 'air gap at the kitchen sink' in p102 and 'by its drain pump' in p102
+    # mini-splits: sizes, examples, tops under the W2-LV sill; the circuits say the same
+    ms = d.MINISPLIT
+    assert ms['size'] == {'BEDROOM': 6, 'LIVING': 12, 'OFFICE': 6}
+    m102, e101 = _set_text('M-102'), _set_text('E-101')
+    for s in ('6k bedroom, 12k kitchen', '24,000 BTU/h', 'MSZ-FX06NL', 'MUZ-FX12NLHZ', 'BEFORE ORDERING', 'LOADS FOR MANUAL J', '2,500'):
+        assert s in m102, s
+    assert '9k' not in m102 and '9k' not in e101
+    for s in ('ODU-1 (bedroom, 6k)', 'ODU-2 (living, 12k)', 'ODU-3 (office, 6k)'):
+        assert s in e101, s
+    for f in d.FIXTURES:
+        if f['kind'] == 'ms':
+            assert (f['w'], f['d']) == ms['head'][:2]
+    sill = next(o for o in m.openings if o.id == 'W2-LV').sill
+    assert ms['pad'] + ms['odu'][2] < sill + 8                # grade is 8" under the floor at least
+    # the sleeve: top course of BD under the tie beam, 3 ft or more from the operable bath window, no bar in its cell
+    o = next(o for o in m.openings if o.id == 'BATH-FAN')
+    c, w = sum(m.op_s['BATH-FAN']) / 2, m.op_s['W3-MB']
+    assert o.run == 'BD' and m.pen_z(o) == m.cmu_top('BD', c) - 4 == 76
+    assert min(abs(m.op_s['BATH-FAN'][0] - w[1]), abs(w[0] - m.op_s['BATH-FAN'][1])) >= 36
+    assert m.op_s['BATH-FAN'][1] - m.op_s['BATH-FAN'][0] == 6 and len(st.wall_holes(m)) == 15
+    m101 = _set_text('M-101')
+    for s in ('BATH-FAN: SLEEVE ONLY', 'NOT IN CONTRACT', 'mineral wool', 'Cap both ends', 'lighting circuit 20'):
+        assert s in m101, s
+    assert 'later bath fan' in _set_text('S-302')
 
 
 def test_catch_box_drain():
@@ -4187,7 +4222,7 @@ def test_struct_fixes_dec25():
     assert 'HANGING THE ERV' in m101 and 'nothing is fastened to the rafters' in m101
     s001 = _set_text('S-001')
     assert '14. Notch beam on wall BD' in s001 and '15. Two sleeves cast in the tie beam' in s001
-    assert 'KO11 plumbing vent' in _set_text('S-301') and 'KO23 shower pipe' in _set_text('S-302')     # as S-001 calls them
+    assert 'KO11 plumbing vent' in _set_text('S-301') and 'KO24 shower pipe' in _set_text('S-302')     # as S-001 calls them
 
 
 def _seg3(p1, q1, p2, q2):

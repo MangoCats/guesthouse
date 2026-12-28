@@ -2304,7 +2304,7 @@ def plumb_lines(m: Model):
     br = []
     # kitchen: ONE H + C drop from the W cove beside the refrigerator (cold is the
     # wall-side line, x - o); flex connectors run along the wall, low, to the
-    # sink (H + C), the open space under the counter (C, capped) and the ice maker (C)
+    # sink (H + C), the ice maker under the counter (C) and the refrigerator (C)
     q = pts['kdrop']
     stops = {}
     for k_ in 'HC':
@@ -2368,7 +2368,7 @@ def eor_mark(v, m, d0):
 
 PLUMB_FIXTURES = [   # (fixture, hot, cold, branch, WSFU private) FBC-P Table E103.3(2)
     ('Kitchen sink', 'yes', 'yes', '1/2"', 1.4),
-    ('Open space: capped cold stop', '', 'yes', '3/8"', 1.4),
+    ('Ice maker: cold stop', '', 'yes', '3/8"', 1.4),
     ('Refrigerator ice maker', '', 'yes', '1/4"', 0.0),
     ('Clothes washer (box)', 'yes', 'yes', '1/2"', 1.4),
     ('Half bath lavatory', 'yes', 'yes', '3/8"', 0.7),
@@ -2438,7 +2438,7 @@ def write_plumbing(m: Model, doc, sheet_of):
             (pump, (64, 282), 'recirc pump + check valve on the\nreturn; expansion tank; '
              'T&P ends over the pan', C_RC, 'start'),
             (pts['kdrop'], (64, 239), 'kitchen H + C: ONE drop, in the\nchase N of REF (M-103); flex (dashed)\n'
-             'to the sink H/C, REF ice maker (C) and\na capped cold stop in the open space', '#333', 'start'),
+             'to the sink H/C, the refrigerator (C)\nand the ice maker (C)', '#333', 'start'),
             (pts['laundry'], (153.5, 181), 'washer box + HB lav H/C:\none stud bay, back to back',
              '#333', 'start'),
             (pts['wc_hb'], (262, 172), 'HB toilet C', '#333', 'start'),
@@ -2480,7 +2480,7 @@ def write_plumbing(m: Model, doc, sheet_of):
         ('WH + FIXTURES', [
             'WH, the owner\'s (E-101): stop, unions, expansion tank. '
             'Pressure-balance shower valve; washer arrestors.',
-            'Open space under the counter: for a later ice maker or dishwasher (hot from the sink\'s stop).',
+            f'ICE MAKER, 24", under the counter, BY THE OWNER (example: {d.ICE["name"]}): cold stop, filter. Its drain: P-102.',
             'Hose bibbs: vacuum breakers (ASSE 1011). 4\'-1", not 4\'-0": ladder wire there.'])])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     rows = [(f, h, c, b, f'{w:g}' if w else '-') for f, h, c, b, w in PLUMB_FIXTURES]
@@ -2545,6 +2545,7 @@ DWV_FIXTURES = [   # (fixture, trap, fixture drain, DFU private, vent) FBC-P 709
     ('Master bath toilet', 'integral', '3"', 3, 'the 3" main (wet vent, 912)'),
     ('WH pan; spare condensate line', '-', '3/4" each', 0, 'to daylight, W wall; 2nd capped'),
     ('Mini-split condensate (3)', '-', 'indirect', 0, 'M-102'),
+    ('Ice maker, by its drain pump', '-', 'indirect', 0, 'air gap at the kitchen sink'),
 ]
 
 
@@ -2725,7 +2726,7 @@ def write_dwv(m: Model, doc, sheet_of):
              C_VNT, 'start'),
             ((62.0, vf['p'][1]), (66, 219), 'V1: half bath ledge,\nthen this laundry wall', C_VNT, 'start'),
             (vf['p'], (-22, 186), 'VENT OUTLET: V1\nup past the roof\nedge (dashed;\ndetail)', C_VNT, 'end'),
-            (r['sink'], (64, 250), 'kitchen sink: 2" drain, no\nvent of its own; a later machine\nunder the counter via air gap', C_DWV, 'start'),
+            (r['sink'], (64, 250), 'kitchen sink: 2" drain, no\nvent of its own; the ice maker\'s\npump drains to it via an air gap', C_DWV, 'start'),
             (r['lav_mb'], (196, 2), 'MB sink: 2" drain,\nno vent of its own', C_DWV, 'end'),
             (eor, (196, -18), 'EOR TO APPROVE: sink drain across\nthe slab edge, square, sleeved', C_EOR, 'end'),
             (r['co']['CO-1'], (40, -40), 'CO-1 2-way cleanout to grade;\n'
@@ -3452,6 +3453,11 @@ def write_erv(m: Model, doc, sheet_of):
     t3x = gf.part_by_id('P-KIT-S').pts[0][0] + sum(d.LAUNDRY_DOOR) / 2     # T-3, over D4
     for y, nn in ((146.0, (0, -1)), (152.5, (0, 1))):
         register(v, (t3x, y), nn, C_TR, '', w=d.T3['w'], dep=3)
+    sf = sum(m.op_s['BATH-FAN']) / 2                     # the later bath fan's sleeve, plugged
+    fan_p, env_f = m.pt('BD', sf, -(d.INSUL_T + d.EIFS_T)), d.INSUL_T + d.EIFS_T
+    v.poly(gen_cmu2.band(m, 'BD', sf - 3, sf + 3, -env_f - 0.5, m.t_in + 0.5), fill='#fff', stroke='#333', sw=1.2)
+    for a_, b_ in ((-3, 3), (3, -3)):
+        v.pline([m.pt('BD', sf + a_, -env_f - 0.5), m.pt('BD', sf + b_, m.t_in + 0.5)], stroke='#333', sw=0.8)
     # callouts into open floor / outside the walls (plan inches)
     P2 = lambda s, n: m.pt('S2', s, n)
     cfm = lambda k: f'{ERV_CFM[k][0]} cfm'
@@ -3463,6 +3469,7 @@ def write_erv(m: Model, doc, sheet_of):
             (P2(96.0, ERV_EA_N), (384, -26), 'EA 6" insulated: out of the unit\'s E end,\nback over it, '
              'down and out through S2', C_EA, 'start'),
             (hoods['ERV-OUT'], (330, -26), 'EA HOOD', C_EA, 'end'),
+            (fan_p, (176, 6), 'BATH-FAN: 6" sleeve for\na LATER fan, insulated\nand capped', '#333', 'end'),
             (leg2('SA4', 0.72), (322, 153), 'SA 4" to the office', C_SA, 'start'),
             (leg2('RA', 0.48), (322, 119), 'RA 6" bath exhaust', C_RA, 'start'),
             (along(r['ebr'], 0.45)[0], (470, 153), 'SA 5" in the E-wall coves\n(bedroom, living: A-105)', C_SA, 'start'),
@@ -3530,7 +3537,15 @@ def write_erv(m: Model, doc, sheet_of):
                          'standard ports; nothing is fastened to the rafters.'])]
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     band = 190 * U
-    corner_note(sh, 'HOLES IN BLOCK WALLS', HOLE_RULES, y=dr.y0 + dr.height * 0.44)
+    corner_note(sh, 'HOLES IN BLOCK WALLS', HOLE_RULES, y=dr.y0 + dr.height * 0.40)
+    fr = lambda a, b, c, e: fitz.Rect(dr.x0 + dr.width * a, dr.y0 + dr.height * b, dr.x0 + dr.width * c, dr.y0 + dr.height * e)
+    rest = notes_block(pen, fr(0.44, 0.565, 0.755, 0.74), [('BATH-FAN: SLEEVE ONLY', [
+        'The fan is NOT IN CONTRACT. 6" PVC sleeve through block, foam and EIFS in wall BD, '
+        f'{fmt_fi(m.pen_z(next(o for o in m.openings if o.id == "BATH-FAN")))} AFF, falling 1/4" to the outside, sealed to the air barrier.',
+        'Fill it with mineral wool. Cap both ends: blank plates on gaskets, screwed on, painted. Mark the inside one "later fan".',
+        'Later: pull the wool, add the fan and a hood with a flap. Power: lighting circuit 20, from $j $k (E-102), in surface raceway; '
+        'not 14 (both baths\' receptacles).'])])
+    assert not rest, rest
     place_plan(sh, v, extra_bottom=band, valign='top',
                arrow_at=(dr.x0 + dr.width * 0.775, dr.y0 + dr.height * 0.68))
     place_det(sh, erv_hang_det(m), fitz.Rect(dr.x1 - 232 * U, dr.y0 + 6 * U, dr.x1 - 4 * U,
@@ -3775,6 +3790,7 @@ def erv_hang_det(m: Model):
 # ==========================================================================
 # three single-zone systems; outdoor units on the E wall, NW from W2-BR
 ODU_W, ODU_D, ODU_STANDOFF, ODU_GAP = 32.0, 13.0, 6.0, 12.0
+ODU_TOP = d.MINISPLIT['pad'] + d.MINISPLIT['odu'][2]      # above grade
 ODU_FROM_WINDOW = 6.0                  # ODU-1 casing to the W2-BR NW jamb (RO)
 ODU_SERVES = ('BEDROOM', 'LIVING', 'OFFICE')
 LS_RISER_S = d.E_S0 + 133.5            # E s: riser + sleeve into the living cove, within 1-1/2" of a cell's centre
@@ -3911,11 +3927,11 @@ def write_minisplit(m: Model, doc, sheet_of):
     o1, o2, o3 = odus(m)
     for p_, q, txt, col, anc in (
             (m.pt('E', (o1[2] + o1[3]) / 2, -env - ODU_STANDOFF - ODU_D), (486, 196),
-             f'ODU-1 bedroom\n{fin(ODU_FROM_WINDOW)} from W2-BR', C_LS, 'start'),
+             f'ODU-1 bedroom, 6k\n{fin(ODU_FROM_WINDOW)} from W2-BR', C_LS, 'start'),
             (m.pt('E', (o2[2] + o2[3]) / 2, -env - ODU_STANDOFF - ODU_D), (452, 262),
-             'ODU-2 living', C_LS, 'start'),
+             'ODU-2 kitchen /\nliving, 12k', C_LS, 'start'),
             (m.pt('E', (o3[2] + o3[3]) / 2, -env - ODU_STANDOFF - ODU_D), (420, 330),
-             'ODU-3 office\n(under fixed W2-LV)', C_LS, 'start'),
+             'ODU-3 office, 6k\n(under fixed W2-LV)', C_LS, 'start'),
             (riser, (486, 160), f'riser + sleeve\n@ {fmt_fi(LS_SLEEVE_Z)} AFF', C_LS, 'start'),
             (along(r['lv'], 0.45)[0], (262, 244), 'line sets in the\nliving cove box (A-105)', C_LS, 'start'),
             (h['BEDROOM'][0], (282, 120), f'BR head, LS-1 ~{lens["BEDROOM"]:.0f} ft', C_LS, 'start'),
@@ -3930,16 +3946,16 @@ def write_minisplit(m: Model, doc, sheet_of):
         ('SYSTEMS', [
             'Three single-zone heat pumps, one outdoor unit (ODU) each: ODU-1 bedroom, '
             'ODU-2 living, ODU-3 office. Heads: living + bedroom back to back over the '
-            'bedroom door (P-LV-BR), office over the office door (P-OFF-N). Size by '
-            'Manual J / S (est. 9k / 12k / 9k BTU).',
+            'bedroom door (P-LV-BR), office over the office door (P-OFF-N).',
+            f'SIZES (owner): 6k bedroom, 12k kitchen / living, 6k office, {1000 * sum(d.MINISPLIT["size"].values()):,} BTU/h in all, '
+            'inverter. Manual J by zone (loads: below) and Manual S confirm them BEFORE ORDERING.',
             f'ENERGY CODE (G-003): each system at least {d.ENERGY["seer2"]:g} SEER2 and {d.ENERGY["hspf2"]:g} HSPF2, no '
             'electric heat strips. This earns the credits the roof route needs.',
-            'Heads are over doors on purpose: a clear, unfurnished spot for '
-            'filter cleaning and service, with nothing set under them.',
+            'Heads are over doors on purpose: a clear floor for filter cleaning and service.',
             f'ODUs on the E wall going NW from W2-BR: ODU-1 {fin(ODU_FROM_WINDOW)} from '
             f'the W2-BR NW jamb, {fin(ODU_GAP)} between units; ODU-3 under W2-LV '
-            '(fixed). Each on a pad, 6" off the EIFS, 24" clear in front. Tops ~25" '
-            'above grade: below the open casement sashes and the W2-LV sill.']),
+            f'(fixed). Each on a pad, {d.MINISPLIT["pad"]:g}" high, 6" off the EIFS, 24" clear in front. Tops {ODU_TOP:.0f}" '
+            'above grade at most: under the casement sashes and the W2-LV sill.']),
         ('LINE SETS', [
             'Line-hide behind the units ~12" above grade to the riser just N of the '
             f'P-LV-BR junction; sleeve through E at {fmt_fi(LS_SLEEVE_Z)} AFF, up in the '
@@ -3948,9 +3964,7 @@ def write_minisplit(m: Model, doc, sheet_of):
             'living head. LS-3 continues W in the kitchen cove on P-KIT-S to '
             'P-HALL-E, along it high in its 2x6 stud bays (A-403) '
             'and through P-OFF-N over the door header to the office head. Nothing '
-            'crosses a ceiling.',
-            f'Lengths ~{lens["BEDROOM"]:.0f} / {lens["LIVING"]:.0f} / {lens["OFFICE"]:.0f} '
-            'ft: check LS-3 against the maker\'s maximum (often 50-65 ft for 9k units).']),
+            'crosses a ceiling. LS-3: check the maker\'s longest run (example: 65 ft).']),
         ('CONDENSATE (indirect)', [
             'Office head: in P-OFF-N to the washer box condensate port (air gap).',
             'Living + bedroom heads: in P-LV-BR to its W end, down P-HB-E to an air-'
@@ -3964,6 +3978,15 @@ def write_minisplit(m: Model, doc, sheet_of):
     dr, band = sh['draw'], 150 * U     # bottom band: notes that do not fit the strip
     place_plan(sh, v, extra_bottom=band)
     assert sh['plan_rect'].y0 >= dr.y0, ('M-102 plan above the drawing area', sh['plan_rect'])
+    for y_, (h_, ls_) in ((0.01, ('EXAMPLE UNITS', [
+            f'{d.MINISPLIT["name"]}: 6k {" + ".join(d.MINISPLIT["models"][6])}; 12k {" + ".join(d.MINISPLIT["models"][12])}; or equal (G-001). Drawn at their size: heads '
+            f'{fin(d.MINISPLIT["head"][0])} x {fin(d.MINISPLIT["head"][1])} x {fin(d.MINISPLIT["head"][2])} high, outdoor units {fin(d.MINISPLIT["odu"][0])} x '
+            f'{fin(d.MINISPLIT["odu"][1])} x {fin(d.MINISPLIT["odu"][2])} high. Larger ones may not fit. Give the moisture (latent) capacity of each.'])),
+                          (0.60, ('LOADS FOR MANUAL J', [
+            'Two people sleep here; up to 6 often share a late afternoon meal, sometimes more. '
+            f'24" ice maker, {d.ICE["heat"]:,} BTU/h into the kitchen (example). Induction range, hood 400 cfm at most, vented dryer, washer, '
+            'refrigerator. ERV 40 cfm, 100 on boost. Ceilings follow the roof.']))):
+        corner_note(sh, h_, ls_, y=dr.y0 + dr.height * y_, w=165)
     overflow_box(sh['pen'], sh, fitz.Rect(dr.x0 + 300 * U, dr.y1 - 184 * U,
                                           dr.x1 - 8 * U, dr.y1 - 8 * U))
     return sh
@@ -3982,14 +4005,14 @@ CIRCUITS = [
     ('1-3', 'Range (hardwired)', '240 V', '50 A 2P', 'GFCI'),
     ('5-7', 'Water heater (hardwired)', '240 V', '30 A 2P', 'disc., WH room'),
     ('9-11', 'Dryer', '240 V', '30 A 2P', 'GFCI'),
-    ('13-15', 'ODU-1 (bedroom)', '240 V', 'per maker', 'GFCI, disc.'),
-    ('17-19', 'ODU-2 (living)', '240 V', 'per maker', 'GFCI, disc.'),
-    ('21-23', 'ODU-3 (office)', '240 V', 'per maker', 'GFCI, disc.'),
+    ('13-15', 'ODU-1 (bedroom, 6k)', '240 V', 'per maker', 'GFCI, disc.'),
+    ('17-19', 'ODU-2 (living, 12k)', '240 V', 'per maker', 'GFCI, disc.'),
+    ('21-23', 'ODU-3 (office, 6k)', '240 V', 'per maker', 'GFCI, disc.'),
     ('2', 'Kitchen counter K-A', '120 V', '20 A', 'DF GFCI/AFCI'),
     ('4', 'Kitchen counter K-B', '120 V', '20 A', 'DF GFCI/AFCI'),
     ('6', 'Kitchen counter K-C', '120 V', '20 A', 'DF GFCI/AFCI'),
     ('8', 'Refrigerator', '120 V', '20 A', 'DF GFCI/AFCI'),
-    ('10', 'Open space under counter', '120 V', '20 A', 'DF GFCI/AFCI'),
+    ('10', 'Ice maker, under counter', '120 V', '20 A', 'DF GFCI/AFCI'),
     ('12', 'Washer', '120 V', '20 A', 'DF GFCI/AFCI'),
     ('14', 'Bathrooms (both)', '120 V', '20 A', 'GFCI'),
     ('16', 'Living, kitchen general', '120 V', '20 A', 'AFCI'),
@@ -4155,7 +4178,7 @@ MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
 # 29.11.3.4(4): >= 36" from a supply outlet (heads, ERV supplies), edge to edge.
 ALARM_HEAD_CLEAR = 36.0
 ALARM_DIA = 5.5                     # typical hardwired alarm
-# office (Dec 20 (10) owner): P-OFF-N office face, W end: the 34" head centred
+# office (Dec 20 (10) owner): P-OFF-N office face, W end: the head centred
 # over the door leaves 36" to the alarm's E edge
 OFFICE_ALARM_S = (d.OFFICE_HEAD_S - d.OFFICE_HEAD_W / 2 - ALARM_HEAD_CLEAR - ALARM_DIA / 2)
 LIVING_ALARM_S = 25.0              # 4-1/2" clear of the corner with B, as far from the intake as it goes
@@ -4778,7 +4801,7 @@ def write_alarms_data(m: Model, doc, sheet_of):
             'J5: living cove, behind its\npanel, 35" AFF (A-403)', C_DATA, 'start')
     lab = {'P-LV-BR': ('BEDROOM S: high on the\nliving wall, >= 36" from\nthe head',
                        (326, 238), 'end'),
-           'P-OFF-N': ('OFFICE S: high on the\nlaundry wall, 36" from\nthe 34" head',
+           'P-OFF-N': ('OFFICE S: high on the\nlaundry wall, 36" from\nthe head',
                        (20, 69), 'start'),
            'NB': ('LIVING S/CO: high on the\nshort NB block wall', (250, 300), 'middle')}
     for spec, tag in MEP_ALARMS:
@@ -4798,7 +4821,7 @@ def write_alarms_data(m: Model, doc, sheet_of):
             'NB block wall, its box in the tie beam: set it before the pour (S-301).',
             'Each >= 36" from a supply outlet, edge to edge (NFPA 72 29.11.3.4(4)): '
             'mini-split heads and ERV supplies. The office spot assumes a head no '
-            'wider than 34" placed as on M-102: re-check with the chosen unit.',
+            f'wider than {fin(d.OFFICE_HEAD_W)} placed as on M-102: re-check with the chosen unit.',
             'Hardwired on circuit 20, battery backup, interconnected, photoelectric '
             '(FBC-R R314); >= 10 ft from the range (R314.3.1). CO is not required in an '
             'all-electric dwelling without an attached garage (R315): S/CO voluntary.'])])

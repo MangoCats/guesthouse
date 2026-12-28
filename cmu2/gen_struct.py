@@ -92,7 +92,7 @@ def wall_holes(m: Model):
     out = []
     names = {'ERV-IN': ('ERV fresh air', 'M-101'), 'ERV-OUT': ('ERV exhaust', 'M-101'),
              'DRYER-VENT': ('dryer vent', 'A-402'), 'RANGE-VENT': ('range hood vent', 'M-101'),
-             'SHWR-PIPE': ('shower pipe', 'P-103'), 'PLBG-VENT': ('plumbing vent', 'P-102')}
+             'BATH-FAN': ('later bath fan', 'M-101'), 'SHWR-PIPE': ('shower pipe', 'P-103'), 'PLBG-VENT': ('plumbing vent', 'P-102')}
     for o in m.openings:
         if o.kind == 'penetration':
             a, b = m.op_s[o.id]
@@ -1710,7 +1710,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '2. At each course of block: sleeves, boxes, open wire cells, ladder wire.',
             '3. Before the grout: cells clean, bars lapped and held, cleanouts where a pour is over 5\'-4" high.',
             '4. Before the tie beam pour: corner bars, beam bars, RW1 form, smoke alarm box in wall NB, plate '
-            'bolts, sleeves KO11 and KO23.',
+            'bolts, sleeves KO11 and KO24.',
             '5. Before the rafters: plates in one plane. Before the metal roof: ties, blocks, plywood nailing; and '
             'R-20 or R-39 decided (G-003).',
             '6. Before the gypsum: foam on all of the plywood, 5-1/2" deep; air leak test (G-003).',
@@ -1739,7 +1739,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
             'Stop it at the inside face, or ground rods? (with the electrician)',
             '14. Notch beam on wall BD (S-502/5): they meet at an angle, so a tenth of the seat, at the inside '
             'face, is over the master bath window, on 10-1/2" of concrete. Enough?',
-            '15. Two sleeves cast in the tie beam: KO11, 3", between its bars in wall W (S-301); KO23, 4", in an '
+            '15. Two sleeves cast in the tie beam: KO11, 3", between its bars in wall W (S-301); KO24, 4", in an '
             '8" step under its bars in wall NE (S-302), for a pipe that may carry 300 lb. More bars or ties?',
             '16. Solar panels may come later, clamped to the roof seams: weight and wind uplift at points. Allow for them now '
             'in the metal\'s clips and screws, plywood, rafters and ties? For what load?'])], cols=2)

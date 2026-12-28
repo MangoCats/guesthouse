@@ -515,6 +515,11 @@ OPENINGS = [
             label='ERV exhaust', note='6" sleeve on a cell, 2\'-0" SW of the S2 midpoint: '
                                       '>= 10\'-0" from ERV-IN',
             change='new; moved SW for the 10\' intake separation'),
+    # a sleeve for a LATER master bath fan (owner, 2026-12-28), plugged with insulation and capped: on a cell in the top
+    # course of BD, between the sink and the shower, 3'-5" from the W3-MB opening (FBC-R M1506: 3'-0")
+    Opening('BATH-FAN', 'BD', 'start', 84 - 3, 6, kind='penetration',
+            label='later bath fan', note='6" sleeve on a cell, insulated and capped, for a later master bath fan (M-101)',
+            change='new (Dec 28)'),
     # appliance vents: the dryer's straight out from its port (DRYER_VENT), the range's behind the
     # range
     # overhead shower pipe (SHOWER_PIPE): its sleeve through NE, 4-3/4" S of the notch corner
@@ -592,13 +597,17 @@ LAUNDRY_DOOR = (_LAUN_C + 2 - 18.5, _LAUN_C + 2 + 18.5)          # D4
 OFFICE_DOOR = (_LAUN_C - 2 - 18.5, _LAUN_C - 2 + 18.5)           # D3
 # office mini-split head centre on P-OFF-N (Dec 20 (2), owner): back over the
 # office / laundry door's centre.  Heads sit centred over doors: clear access
-# for filters and service, nothing furnished under them.  Drawn 34" wide; the
+# for filters and service, nothing furnished under them.  The
 # office smoke alarm is high on P-OFF-N's office face at its W end, 36" clear
 # of the head's W edge (Dec 20 (10) owner).
-# Dec 24 (3): stays put (2-3/16" E of D3's centre, still over its opening):
-# farther W the alarm would run into the W wall.
-OFFICE_HEAD_S = 60.0 + DT
-OFFICE_HEAD_W = 34.0
+# Dec 24 (3): 2-3/16" E of D3's centre, still over its opening: farther W the alarm would run into
+# the W wall.  Dec 28: 2-3/4" more E for the wider head.
+OFFICE_HEAD_S = 62.75 + DT
+# Mini-splits (owner, 2026-12-28): 6k office, 6k bedroom, 12k kitchen / living, BTU/h.  models: examples; heads and
+# outdoor units are drawn at their size (makers' sheets): head w, d, h; odu w, d, h
+MINISPLIT = dict(size={'BEDROOM': 6, 'LIVING': 12, 'OFFICE': 6}, name='Mitsubishi', head=(39.28, 9.75, 12.0), odu=(31.5, 11.25, 28.125),
+                 models={6: ('MSZ-FX06NL', 'MUZ-FX06NLHZ'), 12: ('MSZ-FX12NL', 'MUZ-FX12NLHZ')}, pad=3.0)
+OFFICE_HEAD_W = MINISPLIT['head'][0]
 # master bath N wall (half bath / master bath): 107.75 -> 108.75 (Dec 19,
 # 1" north).  The bath / bedroom leg keeps its line (60 deg off plan E,
 # parallel to E) and its barn door keeps its place on the ground.
@@ -883,8 +892,11 @@ RANGE = dict(kind='range', w=23.625, d=23.625, handle=2.0, h=35.875,
              url='https://www.ikea.com/us/en/p/oerminge-range-with-induction-cooktop-stainless-steel-'
                  '00591093/')
 KIT_CTR_S = KIT_REF_S + FRIDGE['w'] / 2 + FRIDGE['side']               # counter's S end, 190.5
-# Under the 30" counter: open (owner, 2026-12-27, CMU2-24), with a capped cold stop and circuit 10's outlet; an ice maker may
-# go there, or a dishwasher, or nothing.  Its fixture, 'dw', keeps a 24" machine's place
+# Under the 30" counter: a 24" ice maker, the owner's (2026-12-28; an open space until then, CMU2-24), on a cold stop and
+# circuit 10's outlet.  Example, maker's sheet: 39" high on its 6" legs, 33" without them; air in and out at the front;
+# drain pump optional; heat: BTU/h into the room while it makes ice.  Its fixture is 'dw'
+ICE = dict(name='Hoshizaki KM-116BAK', w=23.75, d=24.0, h=33.0, legs=6.0, pump='HS-5061', heat=2500,
+           url='https://www.hoshizakiamerica.com/product/km-116bak/')
 KIT_CTR_W, KIT_CTR_D, KIT_GAP = 30.0, 28.0, 1.0         # counter; gaps N of it (owner)
 KIT_DW_S = KIT_CTR_S + KIT_CTR_W / 2
 KIT_SINK_S = KIT_CTR_S + KIT_CTR_W + KIT_GAP + KSINK['w'] / 2
@@ -1028,7 +1040,7 @@ FIXTURES = [
     dict(FRIDGE, at=('run', 'W', KIT_REF_S)),
     # under the counter, its front in line with the counter's: the 4" behind it takes the surface
     # box of circuit 10, water and drain hose (CMU2-9)
-    dict(kind='dw', at=('run', 'W', KIT_DW_S), w=24, d=KIT_CTR_D, gap=KIT_CTR_D - 24, label='OPEN'),
+    dict(kind='dw', at=('run', 'W', KIT_DW_S), w=24, d=KIT_CTR_D, gap=KIT_CTR_D - 24, label='ICE'),
     dict(KSINK, at=('run', 'W', KIT_SINK_S)),                               # bowl under W3-K
     dict(RANGE, at=('run', 'W', KIT_RANGE_S)),
     # 44" round table between the DW counter and the sofa;
@@ -1072,11 +1084,10 @@ FIXTURES = [
     # wall mini-split heads (high on the wall).  Bedroom and living heads
     # back to back, centred over the bedroom door (door 4.30-41.30 along
     # P-LV-BR: centre 22.80)
-    dict(kind='ms', at=('part', 'P-LV-BR', 22.8, 'L'), w=46, d=9),
-    dict(kind='ms', at=('part', 'P-LV-BR', 22.8, 'R'), w=46, d=9),
-    # office head over the office / laundry door (OFFICE_HEAD_S),
-    # drawn 34" wide (Dec 20 (10) owner; typical 9k heads are 31"-33")
-    dict(kind='ms', at=('part', 'P-OFF-N', OFFICE_HEAD_S, 'R'), w=OFFICE_HEAD_W, d=9),
+    dict(kind='ms', at=('part', 'P-LV-BR', 22.8, 'L'), w=MINISPLIT['head'][0], d=MINISPLIT['head'][1]),
+    dict(kind='ms', at=('part', 'P-LV-BR', 22.8, 'R'), w=MINISPLIT['head'][0], d=MINISPLIT['head'][1]),
+    # office head over the office / laundry door (OFFICE_HEAD_S)
+    dict(kind='ms', at=('part', 'P-OFF-N', OFFICE_HEAD_S, 'R'), w=OFFICE_HEAD_W, d=MINISPLIT['head'][1]),
     # bedroom: king sleigh bed (frame overall KING_BED_W x KING_BED_L, 76 x 80
     # mattress), head on the living wall, its west side 2" east of the
     # bedroom door's east jamb (41.3" along P-LV-BR; E wall face at 153.8")

@@ -525,8 +525,9 @@ def draw_facet(sh: Sheet, v: View, f):
                f'ry="{ry:.2f}" fill="#fff" stroke="#000" stroke-width="0.8"/>')
         # label right of the circle, dropped below it (clear of the tie beam)
         # unless the penetration is low on the wall
-        sh.text(c[0] + rx + 1.5, c[1] + (2 if zc < 30 else ry + 6), o.id, size=5.5,
-                anchor='start', fill='#000')
+        under = o.id == 'BATH-FAN'                  # under its circle: clear of W3-MB beside it
+        sh.text(c[0] if under else c[0] + rx + 1.5, c[1] + (2 if zc < 30 else ry + 6), o.id, size=5.5,
+                anchor='middle' if under else 'start', fill='#000')
     # openings
     for o in m.openings:
         if o.run != lid or o.kind == 'penetration':

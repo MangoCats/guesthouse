@@ -725,7 +725,7 @@ def doors_list(m: Model):
             for s in merged]
 
 
-KEY_LINES = ('REF refrigerator (dashed: its door swing)', 'OPEN: space under the 30" x 28" counter',
+KEY_LINES = ('REF refrigerator (dashed: its door swing)', 'ICE: 24" ice maker under the 30" x 28" counter',
              'W / D washer / dryer on pedestals, large units drawn', 'WH water heater',
              'hatched bar: wall mini-split head (high on the wall)',
              'grey hatch: electrical panel working clearance, 30" W x 36" D',

@@ -274,6 +274,7 @@ within 36" of the ceiling's high side, so the alarm stays there; the E-101
 leaves room at P-OFF-N's W end: the office alarm is now on the office face
 of the laundry wall, centred 4-5/8" from the W block face (its W edge about
 1-5/8" off the skim coat), its E edge exactly 36" from the head's W edge.
+**2026-12-28:** the head is 39-9/32" wide now (M-102), so it moved 2-3/4" E. The alarm and its 36" stay.
 (Receptacle 28 briefly moved to s 18 to stay clear of the alarm; it is back
 at s 10, since alarms and receptacles are now on different sheets; since
 (33) it is 22" off the W block face.) If the
@@ -561,7 +562,7 @@ to keep open, no cut block, no slab stub.
 | Circuit | Where | Height | Conduit |
 |---|---|---|---|
 | K-A | W wall counter, 16'-9 1/4" | 44" | down from the W cove |
-| 10 open space (was dishwasher) | W 18'-0", behind the dishwasher | 18" | down the 1" gap between counter and sink, then S into the box's N side |
+| 10 ice maker (was dishwasher) | W 18'-0", behind the machine | 18" | down the 1" gap between counter and sink, then S into the box's N side |
 | 1-3 range | W 25'-0", 5-1/4" from the range to the box's center, behind the corner table | 20" | down the 1-1/2" gap between range and table, then N into the box's S side |
 | K-B | W wall, corner table, 25'-6 3/4" | 44" | down from the W cove |
 | 16 | living room E wall, 9'-5" | 18" | down from the living room cove |

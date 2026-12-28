@@ -36,8 +36,8 @@ ASSUMED = dict(
     int_door_h=80.0,               # interior leaves 6'-8"
     int_door_ro_h=82.5,
     window_frame_d=3.25, window_frame_w=2.0,
-    head_z=92.0, head_h=12.0,      # mini-split wall heads
-    odu_top=25.0, odu_pad=3.0,     # above grade (notes/mechanical.md)
+    head_z=92.0, head_h=design.MINISPLIT['head'][2],      # mini-split wall heads
+    odu_top=design.MINISPLIT['pad'] + design.MINISPLIT['odu'][2], odu_pad=design.MINISPLIT['pad'],     # above grade (notes/mechanical.md)
     seam_w=0.75,
     edge_metal=0.1,                # flashing over the roof's edge
 )
@@ -956,7 +956,9 @@ def fixture_solids(fx):
             out.append(b('steel', x - 2, -gap, x + 2, 0, z - 2, z + 2))
         return out
     if k == 'dw':
-        return []                     # the open space under the counter
+        q, y0 = design.ICE, fx['gap']     # the ice maker, without its legs; its door and grille face the room
+        return [b('steel', -q['w'] / 2, y0, q['w'] / 2, y0 + q['d'] - 0.4, 0, q['h']),
+                b('dark', -q['w'] / 2 + 1.5, y0 + q['d'] - 0.4, q['w'] / 2 - 1.5, y0 + q['d'], 2, 9)]
     if k in ('cab', 'range'):
         h = {'range': fx.get('h')}.get(k, 36)
         out = [b('wood' if k == 'cab' else 'steel' if k == 'range' else 'white',

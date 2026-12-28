@@ -168,8 +168,8 @@ Done on M-102:
 - **Units:** ODU-1 (bedroom) starts 6" NW of the W2-BR NW jamb, then ODU-2
   (living) and ODU-3 (office), each 32" long with 12" between them. ODU-3
   sits under W2-LV, which is fixed.
-- **Height:** unit tops are about 25" above grade, below the open casement
-  sashes (about 30") and the W2-LV sill.
+- **Height:** unit tops are 31-1/8" above grade since 2026-12-28 (example unit 28-1/8" on a 3" pad), 7/8" under the W2-LV sill. They
+  were 25" before. ODU-3 is the one under W2-LV.
 - **Line sets:** in exterior line-hide behind the units to a riser by the
   P-LV-BR junction, then through a sleeve at 8'-4" AFF into the bedroom cove
   box (the LED ledge, E-102).
@@ -178,7 +178,7 @@ Done on M-102:
     **living-side** cove box (strip b), not the bedroom cove; LS-1 / LS-2
     are about 23 / 23 ft.
   - **LS-3 to the office is about 48 ft** (to the office head centred over
-    the office door, M-102). That is near the limit of many 9k units (50–65 ft).
+    the office door, M-102). The example 6k allows 65 ft; many small units allow 50 to 65.
     Check the chosen model. An ODU on the S or OE wall would cut it to
     about 15 ft if that becomes an issue.
 - **Power:** three 240 V circuits, a disconnect at each unit, and one
@@ -296,7 +296,7 @@ strip **e**, switched with e. All coves, ledges and soffits with their sizes: A-
 | 18k | Mitsubishi MSZ-GS18NA | 36-5/16" |
 | 18k | Fujitsu ASU18RLF / RLXFW | 39-1/4" |
 
-The living and bedroom heads are still drawn 46".
+Since 2026-12-28 all three heads are drawn 39-9/32" x 9-3/4" x 12", the size of the example units (last section). They were 46" and 34".
 
 ## 2026-12-25: water heater ducts and the panel's sound seal
 *From: owner, 2026-12-25*
@@ -396,7 +396,7 @@ on the 0.85 and the credits; tank sizes from
 [owner-supplied heaters and warranty](https://www.hvacbase.org/water-heater-cost-to-install). The 30 A is from memory.
 
 ## 2026-12-27: cooling capacity, smaller units
-*From: owner, 2026-12-27: possible approaches; are there units smaller than 9k? Nothing on the sheets changed yet (M-102 still says 9k / 12k / 9k).*
+*From: owner, 2026-12-27: possible approaches; are there units smaller than 9k?* **Drawn 2026-12-28: 6k office, 6k bedroom, 12k kitchen/living** (below).
 
 **The rule, corrected 2026-12-27 (does an inverter unit get more room?).** Permits applied for from 2026-12-31 fall under the 2026 code.
 - **2023 code** (read on up.codes): R403.7.1.1, for *cooling-only* equipment, 100% to 115% of the total load "or the closest available
@@ -436,7 +436,7 @@ on the 0.85 and the credits; tank sizes from
 
 - **Moisture is the catch.** At their rated point these two remove no water. Ask for the latent capacity at the design conditions, and
   keep the dehumidifier (option O) in mind.
-- **This model does not fit as drawn:** M-102 shows heads 34" wide and outdoor units up to about 25" above grade. An example, not a pick.
+- **Drawn since 2026-12-28** as the example on M-102, at its real size. The FX12 (12,000 rated) has the same indoor head.
 
 **Ways to do it**
 
@@ -452,7 +452,7 @@ its rating, so the living room need not be short. 1 if Manual J comes out at 16,
 
 **Owner's preference (2026-12-27): 6k office, 9k bedroom, 12k living/kitchen,** the bedroom for the shower's moisture, the living room for its
 high ceilings, kitchen and laundry. That is 27,000: 193% of the middle load, 136% of the high one. At 130% it needs a load of 20,770. By zone
-it is 214%, 237% and 162%. Not drawn yet.
+it is 214%, 237% and 162%. Changed on 2026-12-28 to 6k / 6k / 12k.
 
 **What the rough load counts:** two people, 2,000 for all lights and appliances together, air leakage by the real volume (8,400 cubic feet) and wall
 area, so the high ceilings are in. **Not counted on their own:** showers, cooking, laundry, the dryer and hood pulling in outdoor air.
@@ -470,28 +470,30 @@ area, so the high ceilings are in. **Not counted on their own:** showers, cookin
 - **A way to a larger living room unit:** R403.7.1.3 (2023) accepts a variable-capacity system for occasional extra loads such as big parties.
 
 **2026-12-28 (owner): count a large under-counter ice maker. Two people sleep here; up to 6 often share a late afternoon meal, sometimes more.**
-Rough, added to the middle case:
+Rough, added to the middle case, with the ice maker picked the same day (2,500 Btu/h, not the 3,400 used first):
 
 | Step | Adds | House | Kitchen/living zone |
 |---|---|---|---|
 | Before | | 14,000 | 7,400 |
-| Ice maker, 24" class, while it makes ice | 3,400 | 17,400 | 10,800 |
-| Four guests, at 430 each | 1,700 | 19,100 | 12,500 |
-| Cooking heat the hood misses (a guess) | 1,500 | 20,600 | 14,000 |
-| Four more guests | 1,700 | 22,300 | 15,700 |
+| Ice maker, 24", while it makes ice | 2,500 | 16,500 | 9,900 |
+| Four guests, at 430 each | 1,700 | 18,200 | 11,600 |
+| Cooking heat the hood misses (a guess) | 1,500 | 19,700 | 13,100 |
+| Four more guests | 1,700 | 21,400 | 14,800 |
 
-| | Total | Of 17,400 | Of 19,100 | Of 20,600 |
+| | Total | Of 16,500 | Of 18,200 | Of 19,700 |
 |---|---|---|---|---|
-| 6k / 6k / 9k | 21,000 | 121% | 110% | 102% |
-| **6k / 6k / 12k** | 24,000 | 138% | 126% | 116% |
-| 6k / 9k / 12k | 27,000 | 155% | 141% | 131% |
+| 6k / 6k / 9k | 21,000 | 127% | 115% | 107% |
+| **6k / 6k / 12k** | 24,000 | 145% | 132% | 122% |
+| 6k / 9k / 12k | 27,000 | 164% | 148% | 137% |
 
-- **Claude's pick now: 6k office, 6k bedroom, 12k kitchen/living.** The 12k is 111% of its zone with the ice maker alone. Fallback 6k / 6k / 9k. The FX12
+- **Decided and drawn (owner, 2026-12-28): 6k office, 6k bedroom, 12k kitchen/living.** The 12k is 121% of its zone with the ice maker alone. The FX12
   reaches 16,100 (a retailer's figure).
+- **It is close to the limit.** At 130% the 24,000 needs a Manual J of 18,460 or more, at 115% 20,870: only with guests and some cooking heat counted.
+  Fallback 6k / 6k / 9k (16,150 at 130%). Only the living head and ODU-2 would change.
 - **Guests may not count.** Secondary sources say Manual J takes bedrooms plus one, two people here, and does not support adding more. Then
   R403.7.1.3 (occasional extra loads, variable-capacity system) is the argument for the 12k.
-- **Ice maker heat:** makers list 1,900 Btu/h (15", 51 lb a day) to 3,000 and 3,400 (24"). It stops when the bin is full. All air cooled: the heat
-  stays in the kitchen. It also needs a drain; a pump to the sink through an air gap keeps the slab drains as drawn.
+- **Ice maker, picked as the example:** Hoshizaki KM-116BAK, 24", up to 130 lb a day, 2,500 Btu/h (makers list 1,900 to 3,400). It stops when the bin is full. All air cooled: the heat
+  stays in the kitchen. Its drain: [plumbing.md](plumbing.md), last section.
 
 **The baths have no fans, only the ERV** (EG-1, EG-2: 20 cfm each always, 50 on the boost timer).
 - **Owner's point is right:** an ERV dries incoming air only as far as the outgoing air is drier. Shower air at 80 F and 90% holds about as much water
@@ -499,10 +501,13 @@ Rough, added to the middle case:
 - **Size, rough (half the moisture recovered):** 970 Btu/h of moisture normally, 2,400 on boost with dry baths, 3,700 on boost with one steamy bath. A 20-minute boost
   costs about 900 Btu more than no boost. A separate 50 cfm fan pulls in as much raw air: about 1,100 Btu in 20 minutes. So a fan is no gain in load.
   What it does gain: no shower moisture goes back to the office, bedroom and living room.
-- **Claude's pick:** ERV as drawn, short boosts, and the small dehumidifier (option O) now rather than later. Optional: a sleeve through the block and
-  a switched box for a master bath fan, cheap before the walls go up. The fan would run on its timer only, so the ERV stays balanced.
+- **Claude's pick:** ERV as drawn, short boosts, and the small dehumidifier (option O) now rather than later.
+- **Sleeve for a later master bath fan (owner, 2026-12-28; M-101, KO23 on S-302).** 6" PVC in wall BD between the sink and the shower, 6'-4" AFF, centered on
+  an open cell in the top course, 41" from the bath casement. Filled with mineral wool, a gasketed blank plate on each end, sealed to the air
+  barrier. Later: pull the wool, set a through-the-wall fan and a flapped hood. No wire now: power would come from lighting circuit 20 at the
+  $j $k switches by surface raceway, not from 14, which serves both baths' receptacles. Run it on a timer only: it unbalances the ERV.
 
-**Sources** (2026-12-28): [Hoshizaki AM-50BAJ](https://www.hoshizakiamerica.com/product/am-50baj/); 24" ice makers from search excerpts (Scotsman UF424, Hoshizaki F-330BAJ-C);
+**Sources** (2026-12-28): [Hoshizaki AM-50BAJ](https://www.hoshizakiamerica.com/product/am-50baj/); [KM-116BAK sheet](https://secure.hoshizakiamerica.com/docs/color-specs/KM-81-116BAK.pdf); other 24" ones from search excerpts (Scotsman UF424, Hoshizaki F-330BAJ-C);
 [Building Science Info-611](https://buildingscience.com/documents/information-sheets/info-611-balanced-ventilation-systems) (an ERV can replace bath fans; it does not dehumidify);
 [Energy Vanguard on occupants](https://www.energyvanguard.com/blog/understanding-manual-j-occupant-loads/) (excerpt).
 
