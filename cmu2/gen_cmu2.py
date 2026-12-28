@@ -409,8 +409,10 @@ def gutter(m: Model):
     tip, (bw, bl, _h) = add(w, e, f['reach']), f['block']
     block = [add(add(tip, e, k), (-e[1], e[0]), s * bw / 2) for k, s in ((-3, -1), (bl - 3, -1), (bl - 3, 1), (-3, 1))]
     bend = m.pt('S2', ru['s'], -env - q['pipe_off'])
-    away = q['pipe_end_s'] - (d.SITE_S_FT * 12 - q['pipe_off'])         # farther from the S line than the bend
-    end = add(add(bend, n, -away), u, -math.sqrt(q['pipe_run'] ** 2 - away ** 2))
+    c_, s_ = math.cos(math.radians(d.SITE_TURN)), math.sin(math.radians(d.SITE_TURN))
+    away = q['pipe_end_s'] - (d.SITE_S_FT * 12 + ru['s'] * s_ - q['pipe_off'] * c_)     # farther from the S line than the bend
+    along = math.sqrt(q['pipe_run'] ** 2 - away ** 2)
+    end = add(add(bend, n, -away * c_ - along * s_), u, away * s_ - along * c_)         # square to the line, and E along it
     pipe = [w, bend, end]
     return dict(pts=pts, outer=outer, lip=lip, drop=drop, legs=legs, ds=dict(u=u, n=n, path=path, zp=zp, foot=(tip, f['z'][1] - d.FF_GRADE), block=block), pipe=pipe,
                 length=sum(g['L'] for g in legs), pipe_len=sum(math.dist(a, b) for a, b in zip(pipe, pipe[1:])))
