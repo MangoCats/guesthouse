@@ -679,7 +679,7 @@ def limewash_spec():
         'water-based sealing primer, then the maker\'s Lime-Prep primer, both WHITE. On block: straight on. Plywood above a cove '
         'stays clear, like the rest.',
         f'MASTER BATH: NO LIMEWASH. 2 coats of acrylic bath paint, {bp["finish"]}, {bp["name"]} ({bp["no"]}) or equal, matched to '
-        f'the maker\'s color cards: {q["color"].upper()} on the bare block and poured concrete; {hi["color"].upper()} on the '
+        f'the maker\'s color cards: {q["color"].upper()} on the bare block, concrete, conduits; {hi["color"].upper()} on the '
         'ceiling (mold-resistant gypsum) and in the shower above the tile (A-401). Wall over the barn door and '
         'beside the toilet: plywood, to the ceiling.',
         f'Its PRIMER: on block, concrete and skim coat, {bp["primer"]} or equal, NO block '

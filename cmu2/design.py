@@ -742,8 +742,8 @@ ANGLE_DIMS = ()         # no arcs left (A5 was the last)
 # TEMP_CIRCLES = MB_TURNING_CIRCLE.
 MB_PED_S = 40 + 3 / 16 + 24   # master bath sink: its PEDESTAL's centre along BD, 24" N of the
                               # W3-MB rough opening (40 nominal + 3/16"); owner, Dec 28 (16" before)
-MB_REC_S = 52.0               # its receptacle: the open cell between the window's jamb bar and the sink, 3 ft and
-                              # more from the shower (NEC 406.9(C)); owner, Dec 28
+MB_REC_S = 49.0               # its receptacle, on the face of the block between the window and the sink, 3 ft and more
+                              # from the shower (NEC 406.9(C)); clear of rafter 15, for its conduit (CMU2-29)
 # LATER master bath fan (owner, 2026-12-28, CMU2-26; a capped sleeve in wall BD before): in the ceiling, between rafters 13
 # and 14.  Now: its duct over BD's tie beam, capped at both ends, and a blank box in the ceiling where the fan will be.
 # at: the fan's middle, plan; housing (square), depth, grille; x: the duct's line, plan; duct: 4" oval, wide x high; cut: the
@@ -755,9 +755,11 @@ LATER_FAN = dict(at=(216.5, 44.0), housing=10.25, depth=3.375, grille=13.0, x=21
                  url='https://www.hvacquick.com/catalog_files/Panasonic_WhisperValue_DC_Catalog.pdf',
                  outlet_url='https://iaq.na.panasonic.com/ventilation/accessories/ezsoffit')
 MB_LAV_S = MB_PED_S - 7.95 + 22 / 2     # the sink's overall centre (MB_SINK: ped, w)
-# the light over it, on the block (owner, 2026-12-28, CMU2-28; it was on the frame wall beside the toilet): its box in the open
-# cell 3/4" from the sink's centre, in the middle of the top course of block, under the tie beam; its conduit under the slab
-MB_LIGHT = dict(s=68.0, z=76.0)
+# the light over it, on the block (owner, 2026-12-28, CMU2-28), at the half bath's height.  Its wire and the receptacle's come
+# through the frame walls, along a rafter bay each, and down the block in painted EMT (owner, CMU2-29; under the slab before).
+# emt: outside diameter; off: its middle from the block; box: round, depth
+MB_LIGHT = dict(s=MB_LAV_S, z=80.0, box=(4.0, 1.5))
+MB_EMT = dict(size='1/2"', od=0.706, off=0.6)
 MB_TURNING_CIRCLE = [
     dict(label='5\'-0" turning circle', d=60.0, room='MASTER BATH',
          label_dy=(9.0, 4.0),                          # N of the shower's edge line

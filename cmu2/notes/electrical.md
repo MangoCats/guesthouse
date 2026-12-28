@@ -768,7 +768,7 @@ the sink 8" toward the shower; is the fan switch better by the sink or at $j $k?
 
 ## Wires to the boxes in block, buttons, outside boxes (2026-12-28, sheet review 2)
 
-- **Under the slab (P-104):** nine conduits (ten since CMU2-28: Lj on BD), one for each box in block that no cove or soffit can feed: K-A and the entry switches from P-WH; 16, 26 and the
+- **Under the slab (P-104):** nine conduits (eight since CMU2-29: 14 on BD comes from the ceiling), one for each box in block that no cove or soffit can feed: K-A and the entry switches from P-WH; 16, 26 and the
   alarm on NB and 16 on B from the panel's wall; 26 and Xg on OE from P-OFF-N; 14 on BD from $j $k (34 went to the ceiling, CMU2-26). Center 5-1/2" below the floor, over the drains.
   Each comes up 5-1/8" in from the outside face, between the bars of the slab edge, in its box's own cell.
 - **Outside boxes:** 26 at the entry went round the corner to wall NB, 1'-8"; 26 and Xg at the office door to the latch side, OE 5'-0", both in one
@@ -782,7 +782,7 @@ the sink 8" toward the shower; is the fan switch better by the sink or at $j $k?
 ## Heights of lights, switches and outlets (2026-12-28, sheet review 2)
 
 - One table on E-102 (`electrical_heights`); the numbers come from the same constants the other sheets draw from.
-- **Set for the first time (Claude's picks):** `Lj` 6'-8", the height of `Vi` (6'-4" since CMU2-28, over the sink); `Wk` 7'-7", in line with the exhaust grille EG-2 beside it and under the
+- **Set for the first time (Claude's picks):** `Lj` 6'-8", the height of `Vi` (over the sink since CMU2-28); `Wk` 7'-7", in line with the exhaust grille EG-2 beside it and under the
   pipes; dryer outlet 9-11 at 3'-6", the washer's height, in reach over the dryer through the 6" beside it.
 - Standard outlet height 1'-6", inside and out. Switches 4'-0".
 
@@ -801,7 +801,17 @@ midway between the pier's two bars. Xg: 6" clear of D2-OE, and flat, because tha
 move-in, like the others. So its ceiling gets the side light check too (A-602, G-004).
 **Master bath (CMU2-28, owner, 2026-12-28).** Lj hangs over the sink, on block wall BD, and there is none beside the toilet, where it was first.
 
-- **Height 6'-4", 4" lower than Vi.** The box has to sit in the block, and the block stops at 6'-8" there: over it is the poured tie beam. The box is in the middle of the top course.
-- **Along the wall:** the nearest open cell is 3/4" from the sink's middle. So the light hangs 3/4" off the middle, unless its plate lets it shift.
-- **Wire:** a tenth small conduit under the slab, from the bay of $j $k. It goes round the sink's pipes, 5" or more from each, and 9" from cleanout CO-3, over the drains.
-- **Order of work:** the conduit goes in before the pour, the box with the block, and the tie beam's concrete must not fill the box's cell (S-302).
+Its first wiring (a box in the block at 6'-4", a conduit under the slab) was replaced the same day: next section. Lj hangs at 6'-8" now, centered on the sink.
+
+## Master bath sink wall: wires over the ceiling, then on the block (CMU2-29, 2026-12-28)
+*From: owner, who proposed it and chose painted surface conduit.*
+
+- **Route:** inside the frame walls and up P-MB-N, then south over the ceiling, under the foam. The rafters run north-south, so each cable has a bay straight to
+  its place: Lj between rafters 14 and 15, the outlet (circuit 14) between 15 and 16. The later fan's cable goes the same way between 13 and 14. No rafter is drilled.
+- **The outlet moved 3" toward the window,** to BD 4'-1": at 4'-4" its conduit would have met rafter 15.
+- **Why not under the slab:** two fewer conduits through the slab edge beside the sink's pipes, nothing to hit in the block, and mistakes can be put right until
+  the ceiling closes. The light hangs at the half bath's height and in the middle of the sink.
+- **What it costs:** about 1'-6" of conduit shows over the light and 4'-3" over the outlet. Both boxes stand out from the wall.
+- **Not chosen:** sleeves cast upright in the tie beam, with the boxes in the block. Nothing would show, but the fit beside the rafters is about 1/2" and the engineer must agree.
+- **EMT, not Wiremold:** as far as I know Wiremold 700 is for dry places only, and this bath has an open shower and no fan yet. **To confirm by the electrician:** that,
+  the cable type, and that the cable may run on inside the conduit to its box without a joint at the ceiling.

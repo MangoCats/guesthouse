@@ -66,7 +66,7 @@ def boxes(m: Model):
     """Electrical boxes set in the block and poured walls: dicts with run, s, z, w,
     h, side 'in' | 'out', tag.  Heights are typical ones where E-101 / E-102
     give none.  Not the surface ones."""
-    zs = {'K-A': 48, 'K-C': 48, '16': 18, '14': gs.REC_MB_Z, '26': 18, '5-7': 48}      # K-A: over the W1 counter
+    zs = {'K-A': 48, 'K-C': 48, '16': 18, '26': 18, '5-7': 48}      # K-A: over the W1 counter
     out = []
     for spec, tag, kind in gs.MEP_RECEPT:
         if spec[0] not in ('run', 'ext') or spec[1:3] in gs.SURFACE_RECEPT:
@@ -81,7 +81,6 @@ def boxes(m: Model):
     out.append(dict(run='E', s=gs.REC_SVC_S, z=gs.REC_SVC_Z, w=3.0, h=4.0, side='out', tag='26'))
     for run, s_, tag in gs.DOOR_LIGHTS:
         out.append(dict(run=run, s=s_, z=gs.DOOR_LIGHT_Z, w=4.0, h=4.0, side='out', tag=tag))
-    out.append(dict(run='BD', s=d.MB_LIGHT['s'], z=d.MB_LIGHT['z'], w=4.0, h=4.0, side='in', tag='Lj'))
     return out
 
 
@@ -1767,7 +1766,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
             'every wind load grows by about 70%.',
             f'2. The block stands on the outer half of the slab edge. Is {d.EDGE_W:g}" with the #4 L-bars enough, or '
             '24"?',
-            '3. KO1: the 3" drain crosses the slab edge between its bars (S-501 detail 4); ten small conduits '
+            '3. KO1: the 3" drain crosses the slab edge between its bars (S-501 detail 4); eight small conduits '
             'rise in it, four from under the bearing footing (P-104). Enough concrete?',
             '4. KO6: the kitchen drain goes through the bearing footing, deeper there (S-501 detail 5). Agreed?',
             f'5. Uplift at the bearing wall is {UPLIFT_BW[0]} to {UPLIFT_BW[1]} lb per ft; the wall and its footing '
@@ -1923,8 +1922,5 @@ TO_SETTLE = {
         'ERV exhaust ({ERV_exhaust}): its sleeve ends 1" under the tie beam; not one course higher.',
         'Shower pipe ({shower_pipe}): leave out the half block at the notch corner; the tie beam steps '
         'down to 7\'-4" there and the 4" sleeve is cast in it, under the bottom bars (P-103).',
-        'Circuit 14 on BD: its conduit passes the grouted course under W3-MB; set it before that grout.',
-        'Lj, the light over the master bath sink: its box in the middle of the top course. Keep the tie beam\'s concrete out of its '
-        'cell.',
         'KO1 to KO5 are in or under the slab edge: S-102.'],
 }

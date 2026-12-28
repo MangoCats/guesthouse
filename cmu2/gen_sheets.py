@@ -2174,12 +2174,16 @@ def write_grab_bars(m: Model, doc, sheet_of):
     items = [('open', X9(w3[0]), X9(w3[1]), o3.sill, o3.head, 'W3-MB'),
              ('solid', pc - 4.85, pc + 4.85, 0, 28.0, ''), ('solid', sl, sl + q['w'], q['h'] - 5.5, q['h'], ''),
              ('text', pc - 13.5, 14.0, 'pedestal'), ('text', pc + 5, 21.5 + 14.5, f'sink, rim {fin(q["h"])}'),
-             ('fix', X9(d.MB_REC_S) - 1.15, X9(d.MB_REC_S) + 1.15, 42.1, 45.9, ''), ('text', X9(d.MB_REC_S) + 0.5, 48.0, '14, 3\'-8"'),
+             *[('solid', X9(s_) - d.MB_EMT['od'] / 2, X9(s_) + d.MB_EMT['od'] / 2, z_, H, '')            # the conduits, on the block
+               for s_, z_ in ((d.MB_REC_S, REC_MB_Z + 2.25), (d.MB_LIGHT['s'], d.MB_LIGHT['z'] + d.LIGHT_BAR['h'] / 2))],
+             ('text', X9((d.MB_REC_S + d.MB_LIGHT['s']) / 2), 93.0, 'EMT,'), ('text', X9((d.MB_REC_S + d.MB_LIGHT['s']) / 2), 89.0, 'painted'),
+             ('solid', X9(d.MB_REC_S) - 1.375, X9(d.MB_REC_S) + 1.375, REC_MB_Z - 2.25, REC_MB_Z + 2.25, ''),
+             ('text', X9(d.MB_REC_S) + 10.0, REC_MB_Z - 0.5, f'14, {fmt_fi(REC_MB_Z)}'),
              ('fix', *(X9(d.MB_LIGHT['s']) + e * d.LIGHT_BAR['w'] / 2 for e in (-1, 1)),
               *(d.MB_LIGHT['z'] + e * d.LIGHT_BAR['h'] / 2 for e in (-1, 1)), ''),
              ('text', X9(d.MB_LIGHT['s']), d.MB_LIGHT['z'] - 7.0, f'light Lj, {fmt_fi(d.MB_LIGHT["z"])}'),
-             ('text', X9(76.0), 86.0, 'later fan: in the ceiling'),
-             ('text', X9(d.MB_PED_S), 62.0, 'no mirror'), ('text', (X9(w3[1]) + b1 - b0) / 2, 93.0, 'block: bath paint (A-602)')]
+             ('text', X9(84.0), 93.0, 'later fan:'), ('text', X9(84.0), 89.0, 'in the ceiling'),
+             ('text', X9(d.MB_PED_S), 62.0, 'no mirror'), ('text', X9(sum(w3) / 2), 24.0, 'block: bath paint'), ('text', X9(sum(w3) / 2), 20.0, '(A-602)')]
     elev_wall(det2, ox9, b1 - b0, H, '9  MB: SINK WALL (BLOCK BD)', items, 'looking SW: S2 at left; shower at right', marks=False)
     det2.line([(Lh + 24 + Ls + 8 + X(sw), z_) for z_ in (67.0, 49.9)], stroke='#555', sw=0.6)
     rr = fitz.Rect(dr.x0 + 20 * U, dr.y0 + 30 * U, dr.x1 - 20 * U, dr.y0 + dr.height * 0.48)
@@ -4301,6 +4305,7 @@ SM_BOX = {                # box -> width, height, depth (Legrand ED532R18)
     '5748WH': (2.875, 4.625, 1.75),        # 1-gang
     '5748-2WH': (4.75, 4.75, 1.75),        # 2-gang
     'steel': (4.6875, 4.6875, 2.125),      # 4-11/16" square
+    'cast': (2.75, 4.5, 2.0),              # 1-gang cast box, threaded for EMT (type FS)
 }
 SM_RACEWAY = (0.75, 21 / 32)               # 700: width, depth
 SM_FILL_12 = 7                             # 700: #12 THHN, at most (40% fill)
@@ -4312,6 +4317,7 @@ SURFACE_RECEPT = {
     ('S', 106): (18.0, '5748-2WH', 'laundry'),
     ('S', 30): (18.0, '5748-2WH', 'box 28'),
     ('WR', REC_PUMP_S): (48.0, '5748WH', 'over P-WH'),
+    ('BD', d.MB_REC_S): (REC_MB_Z, 'cast', 'ceiling'),         # in EMT, bd_drops (CMU2-29)
 }
 # receptacles not at the standard height: (wall, s) -> centre AFF (E-101 tag "+54\"")
 # the living cove (design.COVE): in the hidden space a 2-gang 27 (two duplexes, owner) on the
@@ -4723,6 +4729,16 @@ def write_electrical(m: Model, doc, sheet_of):
             '10: raceway into the SIDE of the box, not its top; box and plug 4" deep at most.',
             '1-3: NOT Wiremold (wire over #10): 4-11/16" steel box, 3/4" EMT, painted to match. Move the table to '
             'reach it. 25: in the hood\'s duct cover, S of the duct.'])], cols=1)
+    assert not rest, rest
+    b, e = bd_drops(m), d.MB_EMT
+    rest = notes_block(pen, fitz.Rect(x240 + 1.05 * tables_w, yt - 128 * U, dr.x1 - g, yt - 4 * U), [
+        ('MASTER BATH SINK WALL: 14 AND LIGHT Lj', [
+            'Nothing in the slab or the block. Cables: inside the frame walls and up P-MB-N, then S over the ceiling, under the '
+            f'foam: the light\'s between rafters {b["Lj"]["bay"][0]} and {b["Lj"]["bay"][1]}, the outlet\'s between {b["14"]["bay"][0]} and {b["14"]["bay"][1]} '
+            '(S-201). Drill no rafter. In before the ceiling closes.',
+            f'Then down the face of the block (A-401 detail 9) in {e["size"]} EMT, painted as the wall. NOT Wiremold: this bath is damp. '
+            'Raintight fittings; screws 1-1/4" deep at most. No joint over the ceiling: each cable runs on to its box, bushing at the '
+            'top. Seal the hole in the ceiling. Electrician to confirm the cable type.'])], cols=1)
     assert not rest, rest
     overflow_box(pen, sh, fitz.Rect(dr.x0 + dr.width * 0.775, dr.y0 + g, dr.x1 - g,
                                     dr.y0 + dr.height * 0.56))
@@ -5254,7 +5270,7 @@ WALL_LIGHTS = [
     (('part', 'P-OFF-N', OFFICE_DOOR_C, 'L'), 'Lh'),         # over the office door
     (('part', 'P-HALL-E', d.HB_DRAIN_S, 'R'), 'Vi'),                    # half bath vanity
     (('part', 'P-MB-N', _mb_leg1_s(222.0), 'R'), 'Wk'),       # shower, wet-rated, high
-    (('run', 'BD', d.MB_LIGHT['s']), 'Lj'),                  # over the master bath sink, set in the block (CMU2-28)
+    (('run', 'BD', d.MB_LIGHT['s']), 'Lj'),                  # over the master bath sink (CMU2-28), on a surface box (CMU2-29)
 ]
 
 
@@ -5274,10 +5290,10 @@ def electrical_heights():
     z, sm = fmt_fi, {k: v[0] for k, v in SURFACE_RECEPT.items()}
     lights = [
         ('La, kitchen sink; Lh, over D3 and D4', f'{z(LIGHT_Z["La"])}; {z(LIGHT_Z["Lh"])}'),
-        ('Vi half bath; Lj master bath', f'{z(LIGHT_Z["Vi"])}; {z(LIGHT_Z["Lj"])}'), ('Wk, shower', z(LIGHT_Z['Wk'])),
+        ('Vi, Lj, over the bath sinks', z(LIGHT_Z['Vi'])), ('Wk, shower', z(LIGHT_Z['Wk'])),
         ('Xd, Xg, outside doors', z(LIGHT_Z['Xd'])), ('All switches; BOOST, master bath', z(SWITCH_Z)),
         ('BOOST, half bath; FAN under $j $k', z(BOOST_HB_Z))]
-    assert BOOST_HB_Z == FAN_SW_Z and BOOST_MB_Z == HBE_SW_Z == SWITCH_Z
+    assert LIGHT_Z['Vi'] == LIGHT_Z['Lj'] and BOOST_HB_Z == FAN_SW_Z and BOOST_MB_Z == HBE_SW_Z == SWITCH_Z
     outlets = [
         ('All not named here, inside and out', z(RECEPT_STD_Z)),
         ('Living 16, wall E', z(REC_LV_Z)),
@@ -5290,6 +5306,20 @@ def electrical_heights():
         ('ERV 24; heater 5-7, pump 32', f'{z(RECEPT_Z[ERV_REC])}; {z(sm["WR", REC_PUMP_S])}'),
         ('26 over ODU-2', z(REC_SVC_Z))]
     return lights, outlets
+
+
+def bd_drops(m: Model):
+    """The two conduits down the block over the master bath sink (CMU2-29): {tag: dict(s, at: its middle at the ceiling, bay: the
+    numbers of the rafters it comes down between, clear: from the conduit to the nearer one, top: ceiling, z: its bottom)}."""
+    import gen_struct as st
+    q, out = d.MB_EMT, {}
+    xs = sorted((r['xs'], r['no']) for r in st.rafters(m))
+    for tag, s, z in (('14', d.MB_REC_S, REC_MB_Z + SM_BOX['cast'][1] / 2), ('Lj', d.MB_LIGHT['s'], d.MB_LIGHT['z'])):
+        p = m.pt('BD', s, m.t + q['off'])
+        lo, hi = max(r for r in xs if r[0] < p[0]), min(r for r in xs if r[0] > p[0])
+        out[tag] = dict(s=s, at=p, bay=(lo[1], hi[1]), clear=min(p[0] - lo[0], hi[0] - p[0]) - (d.RAFTER_W + q['od']) / 2,
+                        top=m.tie_top(p), z=z)
+    return out
 
 
 def strip_outlet_z(m: Model, spec):
@@ -5471,7 +5501,7 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
             f'La: kitchen sink light, LED, hardwired, on $a, with its OWN on / off switch: pull cord to {fmt_fi(SINK_LIGHT_CORD_Z)} AFF. Centred over '
             f'W3-K, {fmt_fi(SINK_LIGHT_Z)} AFF, on the block, in a Wiremold {SINK_LIGHT_BOX[0]} box, 700 raceway from the W cove (E-101). Under 10 lb, base '
             'over 5" wide.',
-            'Master bath: Lj over the sink ($j), its box set in the block (S-302), wired from $j under the slab (P-104). Wk, high on the shower\'s N wall, is the shower\'s '
+            'Master bath: Lj over the sink ($j), on a round surface box its base covers, wired from $j over the ceiling and down in painted EMT (E-101). Wk, high on the shower\'s N wall, is the shower\'s '
             'only light ($k): listed for WET locations (NEC 410.10(D)). '
             'Closet: no light, a switched outlet ($l). Half bath: Vi over the sink ($i). Laundry: '
             'Lh over each door, both on $h. 3-way: a at the entry and in the laundry (by D4); b at the entry and '
