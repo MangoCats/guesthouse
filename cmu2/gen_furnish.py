@@ -249,8 +249,8 @@ def draw_fixture(v: Svg, m: Model, fx):
                 k_ = dy * math.tan(math.radians(30))        # the E end on the slanted wall
                 v.pline([(xa, pp['y'] + dy), (xb - k_, pp['y'] + dy)], stroke=C_FIX, sw=0.7,
                         extra='stroke-dasharray="4 2"')
-            hx, dia = pp['head']
-            closed(v, ellipse(hx, pp['y'], dia / 2, dia / 2), sw=0.7,
+            hx, a = pp['head'][0], pp['head'][1] / 2                      # a square head
+            closed(v, rect(hx - a, pp['y'] - a, hx + a, pp['y'] + a), sw=0.7,
                    extra='stroke-dasharray="3 1.5"')
         return
     o, f = frame(m, fx)

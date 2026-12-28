@@ -484,8 +484,7 @@ def write_site_plan(m, doc, sheet_of):
         'Parcel, setbacks, building placement',
         scale='1"=40\', 1"=10\'', file='cmu2/gen_site.py'), notes=[
         ('BASE', ['Boundary survey of the parcel, '
-                  'originally at 1"=30\', shown here at 1"=40\'. Lines, easements and existing improvements are as surveyed. A current '
-                  'boundary survey showing the ADU follows for the permit.']),
+                  'drawn at 1"=30\', shown at 1"=40\'. A current boundary survey showing the ADU follows for the permit.']),
         ('PLACEMENT', [f'S2 (the flat bedroom / closet / master bath wall) EIFS '
                        f'face parallel to the 216.73\' south line, {_ft(SITE_S_FT)} '
                        f'from it. Nearest EIFS to the 275.08\' west line '
@@ -501,7 +500,8 @@ def write_site_plan(m, doc, sheet_of):
                     f'Concrete slabs fill the entry alcove and the notch, {-d.DOOR_SLAB_TOP:g}" below '
                     'finished floor at the wall and falling to 1\' past the roof edge (S-101). Grade slopes away from the '
                     'building 6" in the first 10\' (FBC-R R401.3) or to swales.']),
-        ('FIRE ACCESS', ['As to the primary residence: the limerock drive from Hood Landing Road.']),
+        ('FIRE ACCESS, HOUSE NUMBER', ['By the limerock drive, as to the primary residence. Number: the signs now on the '
+                                       'entrance gate and in front of the primary residence; City to confirm.']),
     ])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     src = fitz.open(SURVEY)

@@ -35,6 +35,9 @@ plan used): the whole parcel at 1" = 40' and the ADU at 1" = 10'.
   plan's "new drainfield" location isn't carried over), and the impervious
   area.
 
+**House number (owner, 2026-12-28; sheet review 2, G32):** a yard sign stands in front of the primary residence and a reflective sign is on the entrance gate.
+Nothing is drawn on the ADU. The code wants an address number that can be seen from the road; C-101 asks the City to confirm that these signs do for the ADU too.
+
 ## Septic system (OSTDS), SW corner (C-101)
 
 ## As drawn now (2026-12-27): the owner's five stakes, D1 to D5

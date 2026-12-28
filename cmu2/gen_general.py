@@ -18,7 +18,8 @@ OWNER_SUPPLIES = [
     ('ERV (fresh air unit)', 'M-101', 'Rough-in'),
     ('Range hood, 6" duct, 400 cfm at most', 'E-101, M-101', 'Rough-in'),
     ('Inside plywood, its fasteners and matte clear finish', 'this sheet', 'After the rough inspections'),
-    ('Mirrors, paper holders, towel bars, hooks', '-', 'After the plywood finish'),
+    ('Paper holders, towel bars, hooks', '-', 'After the plywood finish'),
+    ('Mirrors, framed: the owner hangs them', 'A-401', 'After move-in'),
     ('Refrigerator', 'P-101, M-103', 'Move-in'),
     ('Range, 24" induction', 'E-101', 'Move-in'),
     ('Washer, dryer, two pedestals; models may vary', 'A-402', 'Move-in; dryer model before its vent hole is cored'),
@@ -172,7 +173,7 @@ def write_energy(m: Model, doc, sheet_of):
                 f'(FBC-R R806.5 allows it unvented). The roof top rises {f["rise"]:g}". S-502 detail 3.',
                 'Use it if the building department or the rater refuses the exception, or doubts the blower door result. '
                 'DECIDE BEFORE THE METAL ROOF GOES ON.',
-                'BIDDERS: price it as an alternate, added to the bid, with the foam taken out.',
+                'BIDDERS: price it as an alternate, added to the bid, with the foam taken out. It is the only alternate asked for.',
                 f'If only the last air test fails: seal and test again. Last resort, from inside: {gs.fin(f["inside"])} of '
                 f'closed-cell foam under the R-{d.ROOF_R}, about R-44.'])])):
         x = dr.x0 + g + i * (colw + g)
@@ -201,7 +202,7 @@ CHECKS = [
 SAMPLES = [
     ('EIFS finish and color', '2 x 2 ft', 'Before the EIFS', 'A-301'),
     ('Limewash and bath paint', 'On loose blocks and gypsum; 3 x 4 ft in the heater alcove', 'Before any paint', 'A-602'),
-    ('Outside door paint', 'Painted piece', 'Before the doors', 'A-602'),
+    ('Door paint, inside and outside doors', 'Painted piece', 'Before the doors', 'A-602'),
     ('Floor polish', '3 x 3 ft in the closet', 'Before the polish', 'A-602')]
 PAPERS = [
     ('Windows, outside doors: Florida approvals with their glass, design pressures, U, SHGC', 'Ordering', 'A-601'),
@@ -215,11 +216,11 @@ PAPERS = [
     ('Reports: both air tests, ERV airflow', 'The final inspection', 'G-003'),
     ('Manuals, warranties, the photos, changes marked on a set of these sheets', 'The final payment', '-')]
 ABBREV = {
-    'AFF': 'above finished floor', 'AFCI': 'arc fault breaker', 'AHJ': 'the building department', 'CIP': 'cast in place',
+    'AFF': 'above finished floor', 'AFCI': 'arc fault breaker', 'AHJ': 'the building department', 'BIB': 'hose bibb', 'CIP': 'cast in place',
     'CMU': 'concrete block', 'CO': 'cleanout (P); carbon monoxide (E)', 'DF': 'breaker with AFCI and GFCI', 'DP': 'design pressure', 'DWV': 'drain, waste, vent',
     'EG, SR, T': 'exhaust, supply, transfer grille', 'EIFS': 'synthetic stucco on foam', 'EMT': 'thin steel conduit',
     'EOR': 'engineer of record', 'EPS': 'white foam board', 'ERV': 'fresh air unit', 'FBC': 'Florida Building Code', 'FF': 'finished floor',
-    'GFCI': 'ground fault protection', 'HB': 'half bath; HB-1, HB-2: hose bibbs', 'HW': 'high window', 'KO': 'keep-out zone in the steel',
+    'GFCI': 'ground fault protection', 'HB': 'half bath', 'HW': 'high window', 'KO': 'keep-out zone in the steel',
     'LH, RH': 'left, right hand', 'LS': 'line set', 'LV': 'low voltage; in wall names, living', 'MB': 'master bath', 'MO': 'masonry opening', 'NEC': 'electrical code',
     'OA, SA, RA, EA': 'outdoor, supply, return, exhaust air', 'ODU': 'outdoor unit', 'PB': 'data pull box', 'PEX': 'plastic water pipe',
     'PRV': 'pressure reducing valve', 'PT': 'pressure treated', 'REF': 'refrigerator', 'RO': 'rough opening', 'SF': 'square feet',
@@ -281,13 +282,14 @@ def finish_rows():
 
 
 def door_paint_spec():
-    """The paint of both outside doors, on A-602."""
+    """The paint of all doors, on A-602: one color (inside doors: owner, 2026-12-28, CMU2-27)."""
     p = d.DOOR_PAINT
-    return ('OUTSIDE DOORS D1, D2-OE', [
-        f'Both faces, all edges and the frames. {p["finish"].upper()}, washable, matched to the dry color card of James '
+    return ('DOORS, INSIDE AND OUTSIDE', [
+        f'D1 to D6 with frames, slab of D9: all faces, all edges. {p["finish"].upper()}, washable, matched to the dry color card of James '
         f'Alexander {p["color"].upper()}. NOT LIMEWASH.',
-        f'Clean, scuff, 1 coat bonding primer ({p["primer"]} or equal), 2 coats {p["name"]} or equal.',
-        'Owner\'s OK on a painted sample first. Door maker to OK the dark color. No paint on glass, gaskets, hinges, locks.'])
+        f'Clean, scuff, 1 coat bonding primer ({p["primer"]} or equal), 2 coats {p["name"]} or equal. '
+        'Raw MDF edges: seal them first.',
+        'No paint on glass, gaskets, hinges, locks.'])
 
 
 # the painted ceilings (owner, 2026-12-28: level 4 and a check in side light, not the skim coat of level 5)
@@ -308,7 +310,7 @@ def write_finishes(m: Model, doc, sheet_of):
         ('ELSEWHERE', [
             'Shower tile, its mortar and board: A-401. Shower floor: A-501.',
             'EIFS and its color: A-301. Roof metal, soffit boards: A-103.',
-            'Inside plywood and the clear finish on all wood: by the owner, G-002.',
+            'Inside plywood and the clear finish on all wood but the doors: by the owner, G-002.',
             'Order of work: paint, then plywood, then doors, trim, sinks, toilets and covers.']),
         ('FLOOR', ['The slab, polished and sealed, in every room: joints, curing and polish at the bottom of this sheet. '
                    'Entry and notch slabs: broom finish (S-101).']),

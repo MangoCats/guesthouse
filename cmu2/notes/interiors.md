@@ -18,6 +18,9 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-26: limewash on the bare block, no skim coat (CMU2-12)
 - 2026-12-26: bedroom closet openings without doors (CMU2-17)
 - 2026-12-27: shower tile, and white limewash up high (CMU2-23)
+- Later grab bars on the block walls (2026-12-28)
+- 2026-12-28: ceiling level, floor polish, no baseboard
+- 2026-12-28: faucets, shower head, washer box, inside doors, mirrors (CMU2-27)
 
 ## Toilets (both bathrooms)
 *From: 2026-12-24 (57)*
@@ -403,3 +406,23 @@ Sources: [levels of finish, GA-214](https://www.gypsum.org/wp-content/uploads/20
 [Lime-Prep](https://jamesalexanderpaint.com/products/lime-prep-primer),
 [ghosting](https://jamesalexanderspecialtypaintshelp.zendesk.com/hc/en-us/articles/37063566647571-How-To-Prep-Interior-Walls-With-Patches),
 [stone in view](https://www.concretenetwork.com/concrete/polishing/levels.html).
+
+## 2026-12-28: faucets, shower head, washer box, inside doors, mirrors (CMU2-27)
+*From: owner, 2026-12-28 (sheet review 2, G18 to G20). Each product is "or similar"; the links are the owner's.*
+**What I could read.** Lowe's, KaTom and Supply Online refuse automated reading. "Maker" below is the maker's own sheet; "sellers" is what search results
+quote from sellers' pages. Check those against the data sheet before ordering.
+
+| Item | Known | Not known |
+|---|---|---|
+| [Homewerks waterfall faucet](https://www.lowes.com/pd/Homewerks-Worldwide-Matte-Black-Single-Hole-1-handle-WaterSense-Waterfall-Bathroom-Sink-Faucet-with-Drain-and-Deck-Plate/5014904359), both baths | Sellers: matte black, one hole, one handle, 1.2 gpm, drain and deck plate included. Both sinks have one 1-3/8" hole, so the plate is not needed | Height, reach. The Miuara sink has an overflow: the drain must be the kind with a slot |
+| [SR SUN RISE 16" square head](https://www.lowes.com/pd/SR-SUN-RISE-16-Inch-Extra-Large-Rain-Shower-Head-Brushed-Nickel-304-Stainless-Steel-High-Pressure-Rainfall-Showerhead-Ultra-Thin-Water-Saving/5024421392) | Sellers: 304 stainless, brushed nickel, 1/2" thread, 7.2 lb. On the pipe at 7'-8" it leaves 7'-4 1/8" under it, 19" to the block wall and 12" to the slanted wall | Its flow. The sheets ask for 2.5 gpm at most |
+| [Advance Tabco K-1X](https://www.katom.com/009-K1X.html) | [Maker, K-1](https://advancetabco.com/specs/K-1.pdf): 8" centers (the sink's), splash mount, 12" swing spout, 1.0 gpm, chrome, NSF 61 | What the X stands for |
+| [FIR-WMOB washer box](https://supplyonline.com/fir-wmob-1-4-turn-f1807-pex.html) | Its name: quarter-turn valves with F1807 (crimp) ends for PEX | Size, arrestors, and **a way in for the office condensate**, which A-403 needs. P-101 lists what the box must have |
+
+**Weight of the shower head.** 7 lb on the 1/2" water line would work the joint loose, so P-103 hangs it from a fitting fixed to the 3" tube.
+**Inside doors.** Solid core, MDF or similar, for the sound; Blu Notte in the same washable enamel as D1 and D2-OE. Doors and their frames are painted; casings, coves and the lining of
+D9's opening stay clear wood (my reading; the owner may change it). Weight of a solid MDF leaf at 48 lb a cubic foot: 110 lb for 36" x 80" x 1-3/8", 122 lb for the
+barn slab. A particle core is lighter. So: three hinges, a 3" screw through each into the stud; track and hangers for 200 lb.
+**What limits the sound:** the gaps, not the doors. D4 (3/4") and D5 (1") need theirs for the air, D9 does not seal, and grilles T-1 to T-3 join the office, laundry and
+kitchen. Seals would help only at D6.
+**Mirrors:** none in the contract. The owner hangs framed ones after move-in.

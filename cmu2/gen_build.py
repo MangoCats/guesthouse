@@ -46,7 +46,7 @@ def fixture_rows(m: Model):
          'A-404, M-101, E-101'),
         ('Ice maker', 'Kitchen', ice['name'], ice['url'], size3(ice), 'Floor, without its legs', O, 'Later, or never', 'P-101, P-102, E-101'),
         ('Counter', 'Kitchen', 'Material open', '', f'{inch(d.KIT_CTR_W)} x {inch(d.KIT_CTR_D)}', f'Top {fin(CTR_TOP)}', C, end, 'A-404'),
-        ('Kitchen sink, faucet', 'Kitchen', 'Advance Tabco FS-1-1818-24R; faucet open, 8" centers', d.KSINK['url'],
+        ('Kitchen sink, faucet', 'Kitchen', f'Advance Tabco FS-1-1818-24R; faucet {d.KIT_FAUCET["name"]}: {d.KIT_FAUCET["about"]}', d.KSINK['url'],
          size3(d.KSINK), f'Rim {fin(d.KSINK["rim"])}', C, end, 'A-404, P-101, P-102'),
         ('Work table, 24"', 'Kitchen', 'Regency 600TSSB2424S', d.SST['url'], size3(d.SST), 'Floor; not fixed', O, move, 'A-404'),
         ('Work table, 60"', 'Kitchen', 'Regency 600TSSB2460S', d.SST60['url'], size3(d.SST60), 'Floor; not fixed', O, move, 'A-404'),
@@ -57,15 +57,15 @@ def fixture_rows(m: Model):
          size3(d.DRYER, d.DRYER['h'] + d.PEDESTAL['h']), 'Floor', O, 'Move-in; model before the vent hole', 'A-402, E-101'),
         ('Washer, pedestal', 'Laundry', f'LG {d.WASHER["model"]}, {d.PEDESTAL["model"]}; may vary', d.WASHER['url'],
          size3(d.WASHER, d.WASHER['h'] + d.PEDESTAL['h']), 'Floor', O, move, 'A-402, P-101, P-102'),
-        ('Half bath sink, faucet', 'Half bath', 'Swiss Madison SM-WS325; faucet open, one hole', d.HB_SINK['url'],
+        ('Half bath sink, faucet', 'Half bath', f'Swiss Madison SM-WS325; {d.BATH_FAUCET["name"]}, {d.BATH_FAUCET["about"]}', d.HB_SINK['url'],
          size3(d.HB_SINK), f'Rim {fin(d.HB_SINK["rim"])}', C, end, 'A-403, P-101, P-102'),
         ('Toilets, with seats', 'Both baths', 'Glacier Bay N2428E-17', d.TOILET['url'], size3(d.TOILET),
          f'Rim {fin(d.TOILET["rim_z"])}; 12" rough-in', C, end, 'A-401, P-102'),
-        ('Master bath sink, faucet', 'Master bath', 'Miuara 22 x 15 pedestal; faucet open, one hole', d.MB_SINK['url'], size3(d.MB_SINK),
+        ('Master bath sink, faucet', 'Master bath', f'Miuara 22 x 15 pedestal; {d.BATH_FAUCET["name"]}, as in the half bath', d.MB_SINK['url'], size3(d.MB_SINK),
          f'Rim {fin(d.MB_SINK["h"])}', C, end, 'A-401, P-101, P-102'),
         ('Shower valve, hand shower', 'Master bath', 'Open: with slide bar', '', '-', 'A-401', C, rough, 'A-401, A-501, P-103'),
-        ('Overhead pipe, shower head', 'Master bath', '304 stainless pipe; head open', '',
-         f'{fin(pipe["od"])} dia.; head {fin(pipe["head"][1])}', f'{fmt_fi(pipe["z"])} AFF', C, rough, 'P-103'),
+        ('Overhead pipe, shower head', 'Master bath', f'304 stainless pipe; head {d.SHOWER_HEAD["name"]}, {d.SHOWER_HEAD["about"]}', '',
+         f'{fin(pipe["od"])} dia.; head {inch(pipe["head"][1])} x {inch(pipe["head"][1])}', f'{fmt_fi(pipe["z"])} AFF', C, rough, 'P-103'),
         ('Shower trench drain', 'Master bath', 'Open: tile-in or slot grate', '', '3" wide, wall to wall', 'Floor', C, 'Before the slab', 'A-501, P-104'),
         ('Hose bibb/rinse station', 'Notch', 'Open: vacuum breaker', '', '-', f'{fmt_fi(d.HB_ABOVE)} above the slab', C, end, 'P-103'),
         ('Hose bibbs, two', 'W wall, S2 wall', 'Open: vacuum breakers', '', '-', f'{up} above grade', C, end, 'P-101'),
@@ -227,6 +227,7 @@ def write_fixtures(m: Model, doc, sheet_of):
             'tables, shelving and what only plugs in.',
             'The owner\'s other purchases, and what is put off: G-002.']),
         ('NOT IN THIS TABLE', [
+            f'Washer outlet box: {d.WASHER_BOX["name"]} or equal, P-101. Mirrors: none, the owner hangs framed ones after move-in.',
             'Lights and switches E-102. Outlets E-101. Alarms and data E-103. Doors A-104, A-601. Ducts, grilles, hoods M-101. '
             'Pan, pump, expansion tank M-103, P-101.'])])
     assert not sh['overflow'], sh['overflow']
@@ -235,20 +236,20 @@ def write_fixtures(m: Model, doc, sheet_of):
     x, y = dr.x0 + g, dr.y0 + g + 2 * U
     cols = ('NO.', 'ITEM', 'WHERE', 'EXAMPLE, OR EQUAL', 'SIZE', 'HEIGHT', 'BY', 'ON SITE BY', 'SHEETS')
     keys = ('no', 'item', 'where', 'model', 'size', 'height', 'by', 'when', 'sheets')
-    share = (4, 17, 11, 21, 17, 15, 9, 12, 12)
+    share = (4, 15, 11, 27, 16, 13, 9, 11, 12)
     k = (dr.width - 2 * g) / sum(share)
     w, h = wrap_table(pen, x, y, 'FIXTURES AND APPLIANCES', cols, [[r[c] for c in keys] for r in rows], [q * k for q in share])
     for r in rows:                                         # the model's page behind its name
         if r['url']:
             link_words(page, [re.escape(r['model'].split(';')[0].split(',')[0])], r['url'], underline=True)
-    y += h + 26 * U
+    gs.choice_links(page, 'KIT_FAUCET', 'BATH_FAUCET', 'SHOWER_HEAD', 'WASHER_BOX')
+    y += h + 22 * U
     colw = (dr.width - 3 * g) / 2
     for i, sec in enumerate((
             ('BEFORE ORDERING', [
                 'Send the data sheet of every item, named or open, before the rough-in: size, power, pipe and duct connections.',
                 'Check it against the sheets named in the last column. A different size can move a box, a pipe or a sleeve, and '
-                'some of these are in grouted block.',
-                'Kitchen W wall: 1" between the refrigerator, the counter, the sink and the range (A-404).']),
+                'some of these are in grouted block. Kitchen W wall: A-404.']),
             ('AT INSTALLATION', [
                 'Follow the maker\'s instructions; leave them and the warranty papers with the owner.',
                 'Range: anti-tip bracket. Washer: arrestors and new hoses. Toilets, sinks: sealed to the wall or floor.',

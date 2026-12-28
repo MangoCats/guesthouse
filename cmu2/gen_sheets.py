@@ -1100,6 +1100,13 @@ def shower_outlet():
     return (tx0 + SHOWER_OUTLET_IN, (ty0 + ty1) / 2)
 
 
+def choice_links(page, *keys):
+    """The owner's page behind the name of each choice (d.KIT_FAUCET ...) on a sheet; each must be there."""
+    for k in keys:
+        q = getattr(d, k)
+        assert link_words(page, [re.escape(q['name'])], q['url'], underline=True), (k, q['name'])
+
+
 def shower_facts(m: Model):
     """Dec 20 layout: the edge runs from the barn door's N jamb to the block
     face, turned clockwise half way from square-to-leg-2 to plan E-W; the
@@ -1716,6 +1723,14 @@ def write_doors(m: Model, doc, sheet_of):
             'high from the finished floor, the standard size for prehung 5\'-0" x 6\'-8" pairs.',
             'Raw edges: owner\'s plywood strips (G-002). Casings, both sides: contractor.'])])
     assert not rest, rest
+    rest = notes_block(sh['pen'], fitz.Rect(dr.x0 + 8 * U, dr.y0 + 8 * U, dr.x0 + 250 * U, dr.y0 + 84 * U), [
+        ('INSIDE DOORS', [
+            f'D3 to D6, and the slab of D9: {fin(d.INT_DOOR["t"])} thick, SOLID CORE ({d.INT_DOOR["core"]}) to keep sound in, painted '
+            f'the color of the outside doors, {d.DOOR_PAINT["color"].upper()} (A-602).',
+            f'They are heavy. D3 to D6: up to {d.INT_DOOR["lb"]} lb each, three hinges, a 3" screw through each into the stud. '
+            f'D9: up to {d.INT_DOOR["barn_lb"]} lb, track and hangers rated {d.INT_DOOR["track_lb"]} lb or more.'])])
+    assert not rest, rest
+    assert link_words(sh['page'], [d.DOOR_PAINT['color'].upper()], d.DOOR_PAINT['color_url'], underline=True)
     return sh
 
 
@@ -2025,7 +2040,8 @@ def write_grab_bars(m: Model, doc, sheet_of):
             'N wall: the wall niche of the living room (A-403) takes the stud bay behind the bar, so its '
             'blocking is a 2x10 at the back of the niche\'s lined space. Bar screws 2" long at most.']),
         ('SINKS (8, 9)', [
-            f'Half bath: {d.HB_SINK["name"]}, on 2x8 blocking (A-403). Master bath: {d.MB_SINK["name"]}, bolted to the block. Mirrors: owner.'])]
+            f'Half bath: {d.HB_SINK["name"]}, on 2x8 blocking (A-403). Master bath: {d.MB_SINK["name"]}, bolted to the block. '
+            f'Faucets: {d.BATH_FAUCET["name"]} or equal, {d.BATH_FAUCET["about"]}, no deck plate. No mirrors: the owner hangs framed ones after move-in.'])]
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     mb = gf.part_by_id('P-MB-N')
     f = shower_facts(m)
@@ -2142,7 +2158,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
              ('fix', X8(PHE_REC14_S) - 1.15, X8(PHE_REC14_S) + 1.15, PHE_REC14_Z - 1.9, PHE_REC14_Z + 1.9, ''),
              ('text', X8(PHE_REC14_S) + 1.0, PHE_REC14_Z + 5.0, f'14, {fmt_fi(PHE_REC14_Z)}'),
              ('fix', X8(vi) - 9, X8(vi) + 9, PHE_VI_Z - 2.5, PHE_VI_Z + 2.5, ''), ('text', X8(vi), PHE_VI_Z + 5.0, f'light Vi, {fmt_fi(PHE_VI_Z)}'),
-             ('text', X8(vi), 60.0, 'mirror: owner')]
+             ('text', X8(vi), 60.0, 'no mirror')]
     elev_wall(det2, ox8, L8b, H, '8  HB: SINK WALL', items, 'looking W: S at left', marks=False)
     # 9: master bath sink wall BD, looking SW: S2 at left, the shower at right
     b0, b1 = BD_ENDS(m)
@@ -2155,7 +2171,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
              ('text', pc - 13.5, 14.0, 'pedestal'), ('text', pc + 5, 21.5 + 14.5, f'sink, rim {fin(q["h"])}'),
              ('fix', X9(d.MB_REC_S) - 1.15, X9(d.MB_REC_S) + 1.15, 42.1, 45.9, ''), ('text', X9(d.MB_REC_S) + 0.5, 48.0, '14, 3\'-8"'),
              ('text', X9(76.0), 82.0, 'later fan: in the ceiling'),
-             ('text', X9(d.MB_PED_S), 62.0, 'mirror: owner'), ('text', (X9(w3[1]) + b1 - b0) / 2, 93.0, 'block: bath paint (A-602)')]
+             ('text', X9(d.MB_PED_S), 62.0, 'no mirror'), ('text', (X9(w3[1]) + b1 - b0) / 2, 93.0, 'block: bath paint (A-602)')]
     elev_wall(det2, ox9, b1 - b0, H, '9  MB: SINK WALL (BLOCK BD)', items, 'looking SW: S2 at left; shower at right', marks=False)
     det2.line([(Lh + 24 + Ls + 8 + X(sw), z_) for z_ in (67.0, 49.9)], stroke='#555', sw=0.6)
     rr = fitz.Rect(dr.x0 + 20 * U, dr.y0 + 30 * U, dr.x1 - 20 * U, dr.y0 + dr.height * 0.48)
@@ -2183,6 +2199,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
     rest = notes_block(pen, fitz.Rect(dr.x0 + dr.width * 0.49, dr.y0 + dr.height * 0.362, dr.x1 - 10 * U, dr.y0 + dr.height * 0.59), related, cols=2)
     assert not rest and not sh['overflow'], (rest, sh['overflow'])
     limewash_links(page)
+    choice_links(page, 'BATH_FAUCET')
     return sh
 
 
@@ -2545,7 +2562,7 @@ def write_plumbing(m: Model, doc, sheet_of):
     ])
     fixt = ('WATER HEATER, FIXTURES', [
             'WH, the owner\'s (E-101): stop, unions, expansion tank. '
-            'Pressure-balance shower valve; washer arrestors.',
+            'Pressure-balance shower valve. Faucets, shower head: A-603.',
             f'ICE MAKER, 24", under the counter, BY THE OWNER (example: {d.ICE["name"]}): cold stop, filter. Its drain: P-102.',
             'Hose bibbs: vacuum breakers (ASSE 1011). 4\'-1", not 4\'-0": ladder wire there.'])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
@@ -2581,6 +2598,15 @@ def write_plumbing(m: Model, doc, sheet_of):
     corner_note(sh, *fixt, y=dr.y0 + dr.height * 0.155)
     overflow_box(pen, sh, fitz.Rect(dr.x0 + 205 * U, dr.y1 - 92 * U, dr.x1 - 2 * g - tw,
                                     dr.y1 - g), cols=2)
+    b = PHE_BOX
+    rest = notes_block(pen, fitz.Rect(dr.x0 + 8 * U, dr.y0 + 190 * U, dr.x0 + 172 * U, dr.y0 + 330 * U), [
+        ('WASHER OUTLET BOX', [
+            f'{d.WASHER_BOX["name"]} or equal. It needs:',
+            'Quarter-turn valves with hammer arrestors. Ends and rings to suit the PEX used.',
+            'A 2" drain, and a way in for the office condensate, with an air gap.',
+            f'At most {fin(b[1] - b[0])} wide, {fin(b[3] - b[2])} high, {fin(b[4])} deep: the half bath pipes are behind it (A-403).'])])
+    assert not rest, rest
+    choice_links(page, 'WASHER_BOX')
     return sh
 
 
@@ -3227,8 +3253,8 @@ def write_shower_piping(m: Model, doc, sheet_of):
     d4.dim((hx - fx, 0), (hx - fx, zh), (0.001, 0), fmt_fi(math.floor(zh * 8 + 1e-6) / 8))
     d4.dim((xa - fx, 0), (hx - fx, 0), (0, -8), fin(hx - xa))
     d4.dim((hx - fx, 0), (xb - fx, 0), (0, -8), fin(xb - hx))
-    xl = hx - fx + 3
-    for p, zz, ls in (((xl + 10, z - r_ + 0.6), 78, ['3" tube, lines', 'inside (6)']),
+    xl = hx - fx + dia / 2 + 0.7
+    for p, zz, ls in (((xl + 10, z - r_ + 0.6), 78, ['3" tube', 'with its', 'lines (6)']),
                       ((xw + 1.6, z - 8), 63, ['blocking at', 'the pipe', '(EOR)'])):
         end = p[0] > xb - fx                               # in the wall: from the words' right end
         d4.leader(p, (xb - fx - 2, zz) if end else (xl, zz), ls[0], anchor='end' if end else 'start')
@@ -3317,6 +3343,14 @@ def write_shower_piping(m: Model, doc, sheet_of):
     place_det(sh, d6, fitz.Rect(dr.x1 - 190, dr.y0 + 322, dr.x1 - 8, dr.y0 + 592),
               '6  INSIDE THE 3" TUBE', ', looking E', align='top', title_x=dr.x1 - 220)
     overflow_box(pen, sh, fitz.Rect(lx + 4 * U, dr.y1 - 119 * U, lx + 204 * U, dr.y1 - 4 * U))
+    q = d.SHOWER_HEAD
+    rest = notes_block(pen, fitz.Rect(dr.x1 - 158 * U, dr.y0 + 424 * U, dr.x1 - 8 * U, dr.y0 + 600 * U), [
+        ('SHOWER HEAD', [
+            f'{q["name"]} or equal: {q["about"]}, 1/2" thread, {q["gpm"]:g} gpm at most.',
+            f'Its weight, about {math.ceil(q["lb"])} lb, hangs from a fitting fixed to the 3" tube, not from the water line.',
+            'Set it level, its sides square to the block wall.'])])
+    assert not rest, rest
+    choice_links(page, 'SHOWER_HEAD')
     return sh
 
 # ==========================================================================
@@ -4922,7 +4956,7 @@ def phe_elev(m: Model):
            ((44.0, PHE_H_Z), 'H + C (P-101) from cove C2, S above the line set, '
             f'down to the box valves; HB lav H / C behind the box ({fin(PHE_STUD_D - bd)} '
             f'left) to stops {fmt_fi(PHE_LAV_STOP_Z)} AFF'),
-           (((b0 + b1) / 2, bz1), f'Washer box {fin(b1 - b0)} x {fin(bz1 - bz0)} x '
+           (((b0 + b1) / 2, bz1), f'Washer box (P-101) {fin(b1 - b0)} x {fin(bz1 - bz0)} x '
             f'{fin(bd)}, laundry face, top {fmt_fi(bz1)} AFF; 2" standpipe to the trap '
             f'{fmt_fi(PHE_TRAP_Z)} AFF (FBC-P 802.4.3)'),
            ((PHE_COND_S, 70.0), 'Office head condensate 3/4" (M-102): in P-OFF-N, N at '

@@ -452,6 +452,9 @@ D2_DOOR = dict(name='Plastpro fiberglass door, 3/4 lite of impact safety glass',
 DOOR_PAINT = dict(name='Sherwin-Williams Emerald Urethane Trim Enamel', finish='satin', primer='Insl-X Stix', color='Blu Notte',
                   url='https://www.sherwin-williams.com/homeowners/products/emerald-urethane-trim-enamel',
                   color_url='https://jamesalexanderpaint.com/collections/blue-limewash-colors/products/limewash-paint-blu-notte-blue')
+# Inside doors D3 to D6 and the barn door's slab D9 (owner, 2026-12-28, CMU2-27): solid core, for the sound, in DOOR_PAINT.
+# lb: a solid MDF leaf, 36" x 80" and 38" x 84" x 1-3/8" at 48 lb/ft3, rounded up; a particle core is lighter
+INT_DOOR = dict(core='MDF or similar', t=1.375, lb=110, barn_lb=125, track_lb=200)
 # Glass in a block-wall door (owner, 2026-12-27: the office door is 3/4 lite, fixed): w, h, and z, its foot
 # above the door's bottom.  Typical 3/4 lite on a 30" slab; the maker's size counts
 DOOR_LITE = {'D2-OE': dict(w=18.0, h=48.0, z=25.0)}
@@ -988,11 +991,11 @@ WATER_CHASE_S = KIT_REF_S + 16.5       # its S side: just N of the refrigerator
 # Inside (85, owner): 1/2" PEX lines; R-3 is 1/2" of foam (k 0.25), 1-5/8" outside.
 # The overhead supply (M) has it as far as the head; the cold is bare.  id: 0.12" wall assumed (the
 # thickest).  Sections {line: (x, z off the tube's centre, foam wall)}, looking E
-SHOWER_PIPE = dict(y=83.25, z=92.0, od=3.0, id=2.76, head=(234.7, 10.0), pex=0.625,
+SHOWER_PIPE = dict(y=83.25, z=92.0, od=3.0, id=2.76, head=(234.7, 16.0), pex=0.625,
                    inside=dict(E=dict(M=(0.0, -0.5, 0.5), C=(0.6, 0.8, 0.0)),
                                W=dict(C=(0.6, 0.8, 0.0))))
 # The tube is 304 stainless and bare outside: nobody is meant to hang from it, but someone may, and it
-# has to survive that.  No LED strip on it since CMU2-14 (owner, Dec 26): the shower's light is Wk.
+# has to survive that.  head: x of its center, side of the square (SHOWER_HEAD).  No LED strip on it since CMU2-14 (owner, Dec 26): the shower's light is Wk.
 # Master bath sink (Dec 24, owner): Miuara 22" x 15" vitreous china pedestal
 # sink, from the maker's dimensioned photo.  Printed there: 22 x 15 x 33-1/4
 # (basin 6-1/2 over a 26-3/4 pedestal), 1-3/8" faucet hole, 1-5/8" drain,
@@ -1028,6 +1031,19 @@ HB_SINK = dict(kind='lav', style='offset', w=29.9375, d=17.75, h=5.125, rim=34.0
                bolts=((2.8, 31.8), (27.2375, 31.8)),                  # x, AFF
                name='Swiss Madison Chateau SM-WS325, wall mount, white',
                url='https://www.fergusonhome.com/product/summary/1871600')
+# Chosen by the owner, 2026-12-28 (CMU2-27), each one "or similar"; url: the owner's page, spec: the maker's sheet.
+# Bath faucet, both baths: both sinks have one 1-3/8" hole, so its deck plate stays in the box.  Shower head: 1/2" thread,
+# 7.2 lb by the sellers' pages, flow not stated there.  Kitchen faucet, maker's sheet: 8" centers, splash mount, 12" swing
+# spout, 1.0 gpm, chrome.  Washer box: sizes not seen; the design's needs are on P-101
+BATH_FAUCET = dict(name='Homewerks waterfall faucet', about='one hole, matte black, 1.2 gpm',
+                   url='https://www.lowes.com/pd/Homewerks-Worldwide-Matte-Black-Single-Hole-1-handle-WaterSense-Waterfall-'
+                       'Bathroom-Sink-Faucet-with-Drain-and-Deck-Plate/5014904359')
+SHOWER_HEAD = dict(name='SR SUN RISE 16" square', about='304 stainless, brushed nickel', lb=7.2, gpm=2.5,
+                   url='https://www.lowes.com/pd/SR-SUN-RISE-16-Inch-Extra-Large-Rain-Shower-Head-Brushed-Nickel-304-Stainless-'
+                       'Steel-High-Pressure-Rainfall-Showerhead-Ultra-Thin-Water-Saving/5024421392')
+KIT_FAUCET = dict(name='Advance Tabco K-1X', about='chrome, 8" centers, 12" spout',
+                  url='https://www.katom.com/009-K1X.html', spec='https://advancetabco.com/specs/K-1.pdf')
+WASHER_BOX = dict(name='FIR-WMOB', url='https://supplyonline.com/fir-wmob-1-4-turn-f1807-pex.html')
 HB_SINK_N = 4.0           # its N end to the kitchen wall's half bath face (Dec 24, owner)
 # its drain, along P-HALL-E (2-1/8" N of the washer box / lav stud bay's centre)
 HB_DRAIN_S = KIT_Y - T6 / 2 - NT_IN - HB_SINK_N - HB_SINK['w'] + HB_SINK['drain'][0]

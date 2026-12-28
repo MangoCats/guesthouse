@@ -760,7 +760,7 @@ def partitions(sc, open_deg):
             if later:
                 jt = design.CLOSET_STRIP
             lap = 0.0 if later else 0.25
-            sc.add(f'{"Strips" if later else "Frame"} {tag}', O, 'plywood' if later else 'door', extrude(
+            sc.add(f'{"Strips" if later else "Frame"} {tag}', O, 'plywood' if later else 'door' if barn else 'door_paint', extrude(
                 Band(b.o, b.u, d0 - e, d1 + e), -h - lap, h + lap,
                 lambda s: [(0.0, ro_h)],
                 holes=[(d0 - e + jt, d1 + e - jt, 0.0, design.BARN['opening'][1] if barn else ro_h - jt)]))
@@ -772,7 +772,7 @@ def partitions(sc, open_deg):
                 bd, f = design.BARN, gf.barn_door()             # t -> s: the opening's N edge is d0
                 sg, so = 1 if ds['side'] == 'R' else -1, d0 - design.MB_DOOR[0]
                 part = lambda t, n, z: box(b, t[0] + so, t[1] + so, *sorted(sg * (h + q) for q in n), *z)
-                sc.add(f'Door {tag} (barn, parked)', O, 'door', part(f['open'], f['n_slab'], f['z_slab']))
+                sc.add(f'Door {tag} (barn, parked)', O, 'door_paint', part(f['open'], f['n_slab'], f['z_slab']))
                 sc.add(f'Barn door board {tag}', O, 'stud', part(f['board'], (0.0, bd['board'][0]), bd['board'][1:]))
                 zt, th = f['z_track'], bd['track']['h'] / 2
                 sc.add(f'Barn door track {tag}', O, 'steel', part(f['track'], f['n_track'], (zt - th, zt + th)))
@@ -788,7 +788,7 @@ def partitions(sc, open_deg):
                 leaf(sc, f'Door {tag}' + (f' leaf {k + 1}' if ds['hinge'] == 'pair' else ''),
                      hinge, (u[0] * toward, u[1] * toward), nrm, math.dist(hinge, tip), H, 1.375, open_deg,
                      {1: gs.D5_GAP, 0: gs.D4_GAP}[i] if p.id == 'P-KIT-S' else 0.5,   # half bath, laundry
-                     partition=p.id)
+                     partition=p.id, mat='door_paint')
         cove = []
         if p.id == design.COVE['part']:           # hidden space, then the open cove over its shelf
             f = gs.cove_facts()
@@ -1018,10 +1018,10 @@ def fixtures(sc):
             pp = fx['pipe']
             xa, xb = gf.pipe_ends(m)
             y, z, r = pp['y'], pp['z'], pp['od'] / 2
-            hx, dia = pp['head']
+            hx, a = pp['head'][0], pp['head'][1] / 2
             sc.add('Overhead shower pipe', X, 'steel', tube((xa, y, z), (xb, y, z), r), smooth=True)
-            sc.add('Overhead shower head', X, 'steel', tube((hx, y, z - r - 1.5), (hx, y, z - r), dia / 2, 40)
-                   .join(tube((hx, y, z - r), (hx, y, z - r + 0.4), 0.75)))
+            sc.add('Overhead shower head', X, 'steel', prism(gf.rect(hx - a, y - a, hx + a, y + a), z - r - 1.5, z - r - 1.1)
+                   .join(tube((hx, y, z - r - 1.1), (hx, y, z - r + 0.4), 0.75)))
             continue
         o, f = gf.frame(m, fx)
         L = gf.Local(o, f)

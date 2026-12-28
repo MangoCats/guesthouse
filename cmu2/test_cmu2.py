@@ -5567,3 +5567,53 @@ def test_checks_and_abbreviations():
             assert any(re.search(r'(?<![A-Za-z])' + re.escape(q) + r'(?![A-Za-z])', o) for o in others.values()), q
     assert 'STOP AND CHECK on S-001' in t and 'STOP AND CHECK' in others['S-001']
     assert 'Second air test' in t and '24 hours' in t and '5 psi' not in others['P-102']
+
+
+def test_owner_choices_with_links():
+    """CMU2-27 (owner, 2026-12-28): faucets, shower head, washer box, painted solid-core inside doors, no mirrors, the
+    house number's signs, one alternate: on the sheets, and each named product opens the owner's page."""
+    import blend_model as bm
+    import fitz
+    import gen_build as gb
+    import gen_sheets as gs
+    d, m, doc, nos = design, Model(design), _built(), [n for n, _ in gs.SHEETS]
+    page = lambda n: doc[nos.index(n)]
+    for k, sheets in (('KIT_FAUCET', 'A-603'), ('BATH_FAUCET', 'A-603 A-401'), ('SHOWER_HEAD', 'A-603 P-103'), ('WASHER_BOX', 'A-603 P-101')):
+        q = getattr(d, k)
+        for n in sheets.split():
+            hits = [r for r in page(n).get_links() if r.get('uri') == q['url']]
+            assert hits and q['name'] in _set_text(n), (k, n)
+            first = q['name'].split()[0]                                   # the link lies on the name's own words
+            assert any(first in page(n).get_text('text', clip=fitz.Rect(r['from'])).replace('\xad', '-') for r in hits), (k, n)
+    rows = {r['item']: r for r in gb.fixture_rows(m)}
+    assert not any('faucet open' in r['model'] or 'head open' in r['model'] for r in rows.values())
+    # one hole for one-hole faucets, 8" centers for the kitchen's; the head clears the slanted wall and the block
+    assert d.HB_SINK['faucet'][2] == d.MB_SINK['faucet'][2] == 1.375 and '8" centers' in d.KIT_FAUCET['about']
+    x, a = d.SHOWER_PIPE['head']
+    assert a == 16 and '16" square' in d.SHOWER_HEAD['name']
+    xa, xb = gs.gf.pipe_ends(m)
+    y1 = d.SHOWER_PIPE['y'] + a / 2                                        # its N edge, where the wall is nearer
+    assert xb - (y1 - d.SHOWER_PIPE['y']) * abs(d._L2U[0] / d._L2U[1]) - (x + a / 2) > 6 and x - a / 2 - xa > 6
+    assert d.SHOWER_HEAD['gpm'] <= 2.5
+    t = _set_text('P-103')
+    assert 'hangs from a fitting fixed to the 3" tube' in t and '2.5 gpm at most' in t
+    t = _set_text('P-101')
+    for w in ('hammer arrestors', 'office condensate', '10" wide, 9" high, 3-5/8" deep'):
+        assert w in t, w
+    # the doors: weights at 48 lb per cubic foot, one paint, the hardware for them
+    q = d.INT_DOOR
+    w, h, thick = d.BARN['slab']
+    assert q['t'] == thick and 36 * 80 * thick / 1728 * 48 <= q['lb'] + 0.5 and w * h * thick / 1728 * 48 <= q['barn_lb'] < q['track_lb']
+    assert 'SOLID CORE' in _set_text('A-104') and 'three hinges' in _set_text('A-104')
+    t = _set_text('A-602')
+    assert 'D1 to D6 with frames, slab of D9' in t and 'Raw MDF edges' in t
+    assert 'not the doors' in _set_text('G-002')
+    sc = bm.build(m)
+    leaves = [o for o in sc.objects if o['name'].startswith('Door P-') and 'handles' not in o['name']]
+    assert len(leaves) == 5 and {o['mat'] for o in leaves} == {'door_paint'}
+    # no mirrors, one alternate, the signs
+    assert 'No mirrors' in _set_text('A-401') and 'After move-in' in _set_text('G-002')
+    assert 'the only alternate asked for' in _set_text('G-003')
+    t = _set_text('C-101')
+    assert 'HOUSE NUMBER' in t and 'City to confirm' in t
+    assert 'HB-1' not in _set_text('G-004')

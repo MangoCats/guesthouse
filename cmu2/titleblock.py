@@ -645,7 +645,7 @@ def write_clearance_sheet(m, doc, sheet_of='Reference'):
 # the owner's part of the inside work (CMU2-8), on G-002
 OWNER_PLYWOOD = [
     'Supplies and puts up the 1/2" plywood on the inside stud walls and over the raw edges of the two closet openings '
-    '(A-104). Supplies and applies the finish on all inside wood: plywood, coves, doors, trim. All plywood gets the same matte clear finish.',
+    '(A-104). Supplies and applies the finish on all inside wood: plywood, coves, trim; not the doors, which the contractor paints (A-602). All plywood gets the same matte clear finish.',
     'Starts after the rough framing, electrical, plumbing and mechanical inspections pass. Done before '
     'the doors, trim, sinks, toilets and device covers go on.',
     'The contractor sets boxes, pipes and door jambs for it, and still does the shower walls, water '
@@ -695,7 +695,8 @@ def limewash_spec():
 LIMEWASH_SAMPLES = [
     'Owner\'s OK on each. Colors: a few loose blocks, before the walls go up; a primed piece of gypsum. '
     'Bath paint: both colors on primed block, beside the cards. Coats, brushwork, sealer: 3 x 4 ft '
-    'high in the water heater alcove, before the heater is set.']
+    'high in the water heater alcove, before the heater is set.',
+    'Doors: a painted piece. The makers of D1 and D2-OE OK the dark color.']
 
 
 def limewash_links(page):
