@@ -31,6 +31,6 @@ Oak (dead): on the S property line (216.73' line), about 24' along it from the 7
 - From the C-101 layout, trunk centre: about 26-1/2' to the nearest EIFS and slab edge, about 6' from septic stake D3 (notes/site-septic.md). Good to about 2', like the 24'. The bore hole is not mapped yet; its distance from the oak is very roughly 16'.
 - It cannot reach the building if it falls; it can reach the OSTDS zone. Take it down before digging near it. On the line, so ask the neighbor first; tree permit not checked.
 
-Palm
+Palm: septic stakes D5 and D6 are the ends of a quarter circle round it, 3'-1 3/4" radius (from D5-D6, 4'-5 1/2"). Centre about 11.5' from the S line and 28.7' from the W line. Inside the arc: septic expansion area only, not the primary system. *(owner, 2026-12-28; notes/site-septic.md)* Trunk not taped.
 
 Bush

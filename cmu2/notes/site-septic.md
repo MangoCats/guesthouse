@@ -7,7 +7,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 ## Contents
 - C-101 site plan
 - Septic system (OSTDS), SW corner (C-101)
-- As drawn now (2026-12-27): the owner's five stakes, D1 to D5
+- As drawn now (2026-12-28): the owner's six stakes, D1 to D6
 - 2026-12-27: building setback, an extra trench, and the roof water
 - 2026-12-24: design in flux; high-capacity chambers likely; the cedar taped
 - Wet-season water table: preliminary estimate (2026-12-20, public data)
@@ -40,11 +40,11 @@ Nothing is drawn on the ADU. The code wants an address number that can be seen f
 
 ## Septic system (OSTDS), SW corner (C-101)
 
-## As drawn now (2026-12-27): the owner's five stakes, D1 to D5
-*On C-101 they are ST1 to ST5 since 2026-12-28, because D1 to D9 are doors.*
-*From: owner's field notes and message, 2026-12-27*
+## As drawn now (2026-12-28): the owner's six stakes, D1 to D6
+*On C-101 they are ST1 to ST6 since 2026-12-28, because D1 to D9 are doors.*
+*From: owner's field notes and messages, 2026-12-27; stake D6 and the palm, 2026-12-28*
 The owner staked the ground available for the tank and drainfield and taped it. C-101 draws the
-stakes and two areas (`gen_site.SEPTIC_TAPES`, `SEPTIC_STAKES`, `ostds_zone`, `expansion_area`).
+stakes and two areas (`gen_site.SEPTIC_TAPES`, `SEPTIC_STAKES`, `palm_arc`, `ostds_zone`, `expansion_area`).
 They replace the 455 SF zone of 2026-12-20 (W of the W wall line, S of the SW corner line).
 
 | Tape | Length | Tape | Length |
@@ -55,10 +55,18 @@ They replace the 455 SF zone of 2026-12-20 (W of the W wall line, S of the SW co
 | D1-D4 | 25'-3" | D4-D5 | 12'-4 1/2" |
 | D1-D5 | 23'-8" | D1 to the S fence | 5'-4" |
 | D2-D4 | 12'-8" | D3 to the S fence | 5'-4" |
-| | | D2 to the W fence | 5'-4" |
+| D4-D6 | 13'-1" | D2 to the W fence | 5'-4" |
+| D5-D6 | 4'-5 1/2" | D2-D6 | 24'-10" |
 
-- **The tapes agree.** Ten tapes between five points leave three to spare: the best fit misses none by
+- **The tapes agree.** Ten tapes between the first five points leave three to spare: the best fit misses none by
   more than 1/4". The stakes' angle at D1 is 76.7 degrees; the survey's property corner is 77.0.
+- **D6's tapes agree too,** within 0.1". The 24'-10" was first written as D1-D6; it is D2-D6 (owner, 2026-12-28).
+  Not taped, for a check: D1-D6 should be 28'-1" and D3-D6 11'-5 1/2".
+- **The palm (owner, 2026-12-28):** D5 and D6 mark 90 degrees of a circle round a palm. The ground inside the arc may serve
+  the +50% expansion area, but stays out of the primary system. So the radius is 3'-1 3/4", and the palm's
+  centre is 11.5' from the S line, 28.7' from the W line and 13.8' from the nearest EIFS. The line D3-D5 runs
+  almost exactly (within 3 degrees) into the arc. Photo, looking about S, D6 at the left, D5 at the middle, D3 beyond:
+  [stakes-palm-2026-12-28-1239.jpg](photos/stakes-palm-2026-12-28-1239.jpg).
 - **The fences stand "more or less" on the property lines,** by the most recent survey (owner, 2026-12-27). The
   stakes have 4" to spare over the 5' setback.
 
@@ -69,13 +77,16 @@ They replace the 455 SF zone of 2026-12-20 (W of the W wall line, S of the SW co
 | D3 | 26.3' | 5.3' | 24.4' | 22.1' |
 | D4 | 23.9' | 23.7' | 18.0' | 9.2' |
 | D5 | 29.1' | 12.5' | 25.6' | 14.4' |
+| D6 | 33.2' | 14.5' | 29.1' | 10.7' |
 
 - **A check in the field,** which also tests the fence assumption: from the office SW corner stake (ST9) to
-  D4 9'-3" and to D5 15'-1"; from the office SE corner stake (ST8) to D4 18'-9" and to D5 16'-1" (S2 at 13'-0").
-- **Install zone, 400 SF** (the five stakes alone hold 357): the tank and the first drainfield. The owner
-  allows it past D4-D5 up to the 5' setback from the building (62-6.005(2)); drawn between the lines
-  D2-D4 and D3-D5 extended.
-- **Expansion area, 251 SF, E of D3-D5:** the owner allows it for the +50% area only, not for the first
+  D4 9'-3", to D5 15'-1" and to D6 12'-10"; from the office SE corner stake (ST8) to D4 18'-9", to D5 16'-1" and to D6 11'-8" (S2 at 13'-0").
+- **Install zone, 419 SF** (the stakes alone hold 381; 400 before D6): the tank and the first drainfield. The owner
+  allows it past D4-D5 up to the 5' setback from the building (62-6.005(2)); drawn between the line
+  D2-D4 extended and, on the E, D3-D5, the arc round the palm to D6, and from D6 straight away from the palm to that setback.
+  **That last piece, E of D6, is our choice, not the owner's: to confirm.** If the zone may run on E past D6, N of the palm,
+  up to 69 SF more of the expansion area could join it.
+- **Expansion area, 232 SF, E of that edge, with the 8 SF inside the arc** (251 before D6)**:** the owner allows it for the +50% area only, not for the first
   installation. It lies 5' from the S line and the building, and ends on the E where it narrows to less than
   3' (owner, 2026-12-27; `EXPANSION_MIN_W`): 47.8' along the S line, 4' short of the BD / S2 corner. The notch slab does not limit it:
   sidewalks, decks and patios are outside the 5' rule (62-6.005(2)(a)), only nothing may go under them.
@@ -83,7 +94,7 @@ They replace the 455 SF zone of 2026-12-20 (W of the W wall line, S of the SW co
   zone and 375 SF with the open ground, of 607 in all. Moderately limited soil, conventional, 308 / 462
   SF, now fits by area too; it did not in the 455 SF zone. Shape and trench layout are not checked.
 - **A raised field is tighter than before.** The low drip mound below needs about 400 to 450 SF overall;
-  the install zone has 400. Ask the designer whether the mound's shoulders and slopes may cross D3-D5
+  the install zone has 419. Ask the designer whether the mound's shoulders and slopes may cross D3-D5
   or come nearer the building.
 - **Notch slab water: trivial (owner, 2026-12-27).** The outdoor shower is being downgraded to a cold rinse station for
   rare use. The roof water is the concern: next section.
@@ -111,11 +122,11 @@ They replace the 455 SF zone of 2026-12-20 (W of the W wall line, S of the SW co
 The building's corner stakes are approximate and will be set again, "likely with a 12' or 12'-6" setback from the fence,
 maybe even 13' if that means that an additional septic trench could be run through that space". **Owner, later the same day: "Keep the house on 11'-6"
 setback for now."** **Changed the same day:** with the corner stakes being moved, the owner's distance from the fence is now **13'-0"**, so far.
-C-101 draws it (`SITE_S_FT`), with the W distance still 25.5'. The septic areas followed: 400 + 251 SF.
+C-101 draws it (`SITE_S_FT`), with the W distance still 25.5'. The septic areas followed: 400 + 251 SF (419 + 232 since stake D6).
 
-- **Next (owner):** when all stakes are set and checked, tape them to D1 to D5 and to the tree trunks. That settles the distances to the
+- **Next (owner):** when all stakes are set and checked, tape them to D1 to D6 and to the tree trunks. That settles the distances to the
   fences and trees and the area for the drainfield and tank.
-- **The 3'-0" strip along S2 is not in the 251 SF.** It is just as wide as the owner's 3' limit, with nothing to spare, and near the downspout's
+- **The 3'-0" strip along S2 is not in the 232 SF.** It is just as wide as the owner's 3' limit, with nothing to spare, and near the downspout's
   swale (15' rule). Decide after the taping.
 - **No protected tree is removed (owner, 2026-12-27).** On C-101.
 - **The house drain is drawn for the design as it is now** and may be revised until the level of the drainfield's base is set (owner;
@@ -168,10 +179,10 @@ C-101 draws it (`SITE_S_FT`), with the W distance still 25.5'. The septic areas 
 
   | Protection radius | Zone left | Note |
   |---|---|---|
-  | 10 ft | 396 SF | all of it |
-  | 15 ft | 396 SF | all of it |
-  | 20 ft | 389 SF | |
-  | 25 ft (1 ft per inch of DBH, a rule of thumb) | 318 SF | plus the 145 SF expansion area |
+  | 10 ft | 419 SF | all of it |
+  | 15 ft | 419 SF | all of it |
+  | 20 ft | 419 SF | all of it, just |
+  | 25 ft (1 ft per inch of DBH, a rule of thumb) | 368 SF | plus the 232 SF expansion area |
 
   The dripline (the usual measure) is not taped yet. A survey of the tree
   and the staked corners confirms the tape.
@@ -374,7 +385,7 @@ the cedar, the corners and the soil borings are surveyed; the septic designer
   point. Area as for an ATU: **188 SF** in sand (25% off 250, 62-6.012(2)(h)),
   counted to 1' beyond the outer lines; about 9 lines x 20 ft.
   **Setbacks 2' from property lines and foundations**, measured from the
-  emitter lines. The stakes of 2026-12-27 now limit it: 396 SF, a little more where it may
+  emitter lines. The owner's stakes now limit it: 419 SF, a little more where it may
   come nearer the building than 5'.
 - **Water table:** the 24" separation is measured from the emitter. Water
   table 30": emitters 6" below grade, in-ground, fill 18" past the lines.

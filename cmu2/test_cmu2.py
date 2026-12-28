@@ -2377,9 +2377,10 @@ def test_dec20_17_office_two_gang():
 
 
 def test_dec20_18_septic_sw_corner():
-    """C-101 shows an OSTDS zone (design by others) in the SW corner, by the owner's five
-    stakes (Dec 27): every tape kept within 1/2"; the install zone past D4-D5 to 5' from the
-    building but not past D3-D5; the expansion area E of D3-D5, apart from it; the two big
+    """C-101 shows an OSTDS zone (design by others) in the SW corner, by the owner's six
+    stakes (Dec 27, 28): every tape kept within 1/2"; the install zone past D4-D5 to 5' from the
+    building but not past D3-D5, nor inside the quarter circle D5-D6 round the palm; the expansion
+    area E of that edge, with the ground at the palm; the two apart, with no gap, and big
     enough for the sand drainfield plus its 1.5x open ground and a tank; no tank or trenches drawn."""
     import math
     import gen_cmu2
@@ -2389,7 +2390,7 @@ def test_dec20_18_septic_sw_corner():
     P = gs_.Placement(m)
     f = gs_.zone_facts(m, P)
     D = f['stakes']
-    assert len(gs_.SEPTIC_TAPES) == 10
+    assert len(gs_.SEPTIC_TAPES) == 13
     for (a, b), t in gs_.SEPTIC_TAPES.items():
         assert math.dist(D[a], D[b]) == pytest.approx(t, abs=0.5 / 12), (a, b)
     pg = lambda q: P((q[0] * 12, q[1] * 12))
@@ -2400,9 +2401,18 @@ def test_dec20_18_septic_sw_corner():
     for k in ('to_south', 'to_west', 'to_building'):
         assert f[k] >= gs_.SEPTIC_SETBACK - 1e-6, (k, f[k])
     assert f['to_building'] == pytest.approx(gs_.SEPTIC_SETBACK, abs=0.05)
-    # D3-D5 parts the two; the zone holds the stakes and more than their pentagon
-    side = gs_._side(D['D3'], D['D5'])
-    assert min(map(side, f['zone'])) > -1e-6 and max(map(side, f['exp'])) < 1e-6
+    # the palm: 90 degrees from D5 to D6, S of them; the line D3-D5 runs on into the arc
+    c, r, arc = gs_.palm_arc(D)
+    v5, v6 = ([D[k][i] - c[i] for i in (0, 1)] for k in ('D5', 'D6'))
+    assert math.hypot(*v5) == pytest.approx(math.hypot(*v6)) == pytest.approx(r) and abs(v5[0] * v6[0] + v5[1] * v6[1]) < 1e-6
+    assert all(math.dist(c, q) == pytest.approx(r) for q in arc) and r == pytest.approx((4 + 5.5 / 12) / 2 ** 0.5, abs=0.01)
+    assert abs(gs_._side(D['D3'], D['D5'])(c)) / 7.75 == pytest.approx(r, abs=0.02)
+    # that edge parts the two: E of D3-D5 the install zone has only the ground N of the arc, W of the palm-D6 line
+    side, end = gs_._side(D['D3'], D['D5']), gs_._side(c, D['D6'])
+    assert max(map(side, f['exp'])) / 7.75 < 0.01 and min(map(end, f['zone'])) > -1e-6
+    assert min(gs_._seg_dist(c, a, b) for a, b in zip(f['zone'], f['zone'][1:] + f['zone'][:1])) == pytest.approx(r, abs=0.005)
+    assert 415 < f['area'] < 423 and 228 < f['exp_area'] < 236
+    assert f['area'] + f['exp_area'] == pytest.approx(399.8 + 251.4, abs=0.3)          # as before D6: only the split moved
     assert f['area'] > gs_._poly_area([D[k] for k in ('D1', 'D2', 'D4', 'D5', 'D3')]) > 350
     # the expansion area ends where it is 3' wide, clear of the notch slab and 5' or more off the downspout
     fr = gs_.septic_frame(P)
@@ -2417,7 +2427,7 @@ def test_dec20_18_septic_sw_corner():
     assert f['area'] >= need + tank and f['area'] + f['exp_area'] >= gs_.UNOBSTRUCTED * need + tank
     assert not hasattr(gs_, 'SEPTIC_LS') and not hasattr(gs_, 'SEPTIC_TANK')
     c101 = _set_text('C-101')
-    for t in ('OSTDS INSTALL ZONE', 'EXPANSION', 'ST1', 'ST2', 'ST3', 'ST4', 'ST5', 'latest survey', "as far E as it is 3' wide", 'but not ST3-ST5'):
+    for t in ('OSTDS INSTALL ZONE', 'EXPANSION', 'ST1', 'ST2', 'ST3', 'ST4', 'ST5', 'ST6', 'PALM', 'latest survey', "as far E as it is 3' wide", 'but not ST3-ST5 or the arc ST5-ST6'):
         assert t in c101, t
 
 

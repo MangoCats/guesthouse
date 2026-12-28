@@ -231,13 +231,16 @@ def _ft(v):
 
 
 # ---------------------------------------------------------------- septic
-# OSTDS ZONE in the SW corner of the parcel, by the owner's five stakes D1 to
-# D5 (field notes, 2026-12-27), which replace the limits of Dec 20.  Plan feet:
+# OSTDS ZONE in the SW corner of the parcel, by the owner's stakes D1 to D5
+# (field notes, 2026-12-27) and D6 (2026-12-28), which replace the limits of Dec 20.  Plan feet:
 # x east, y north, the office block SW corner at (0, 0).
-#   INSTALL ZONE: inside D1-D2, D1-D3 and D2-D4, W of D3-D5.  D4-D5 is not a
-#     limit: the zone runs on to 5' from the building's EIFS (62-6.005(2)),
-#     between the lines D2-D4 and D3-D5 extended.
-#   EXPANSION AREA: E of D3-D5, only for the +50% open ground, not for the first
+#   PALM: D5 and D6 are the ends of a quarter circle round a palm.  The ground inside
+#     it is for the expansion area only.
+#   INSTALL ZONE: inside D1-D2, D1-D3 and D2-D4, W of D3-D5, then round the palm from
+#     D5 to D6.  D4-D5 is not a limit: the zone runs on to 5' from the building's EIFS
+#     (62-6.005(2)).  Its E end past D6 is ours, not the owner's: the line from the palm
+#     through D6, on to that setback.
+#   EXPANSION AREA: E of that edge, only for the +50% open ground, not for the first
 #     installation: 5' from the S line and the building, E to where it narrows to
 #     3' (owner, 2026-12-27).  With S2 13' off, the strip along S2 is just 3' wide too: left out, with nothing to
 #     spare, until the corner stakes are taped.  The notch slab does not limit it (patios: 62-6.005(2)(a)).
@@ -249,12 +252,14 @@ def _ft(v):
 SEPTIC_TAPES = {('D1', 'D2'): 22 + 3 / 12, ('D1', 'D3'): 19 + 8 / 12, ('D2', 'D3'): 26 + 1 / 12,
                 ('D1', 'D4'): 25 + 3 / 12, ('D1', 'D5'): 23 + 8 / 12, ('D2', 'D4'): 12 + 8 / 12,
                 ('D2', 'D5'): 22 + 8 / 12, ('D3', 'D4'): 18 + 7 / 12, ('D3', 'D5'): 7 + 9 / 12,
-                ('D4', 'D5'): 12 + 4.5 / 12}
+                ('D4', 'D5'): 12 + 4.5 / 12,
+                # D6 (2026-12-28).  The third was sent as "6 to 1"; the owner confirmed it is 6 to 2
+                ('D4', 'D6'): 13 + 1 / 12, ('D5', 'D6'): 4 + 5.5 / 12, ('D2', 'D6'): 24 + 10 / 12}
 SEPTIC_FENCE = 5 + 4 / 12       # D1 and D3 to the S fence, D2 to the W fence
-# least-squares fit of those 13 tapes (all within 1/4"): ft along the S line from
-# the parcel's SW corner, ft inside the S line
+# least-squares fit of the 13 tapes of 2026-12-27 (all within 1/4"), then of D6's three (within
+# 0.1"): ft along the S line from the parcel's SW corner, ft inside the S line
 SEPTIC_STAKES = {'D1': (6.608, 5.333), 'D2': (11.684, 26.983), 'D3': (26.268, 5.333),
-                 'D4': (23.914, 23.747), 'D5': (29.149, 12.532)}
+                 'D4': (23.914, 23.747), 'D5': (29.149, 12.532), 'D6': (33.153, 14.490)}
 EXPANSION_MIN_W = 3.0           # the expansion area ends where it is narrower (owner, 2026-12-27)
 
 SLAB_C, SLAB_FILL = (0.45, 0.45, 0.43), (0.90, 0.90, 0.88)
@@ -268,10 +273,10 @@ SEPTIC_NOTES = [
         '1. NOT SETTLED until an independent certified evaluation of soil and '
         'water table. Tank and drainfield by others (DOH-Duval, 62-6), '
         'high-capacity chambers likely. 200 gpd (62-6.008). Confirm no JEA sewer.',
-        '2. ST1 to ST5: the owner\'s stakes D1 to D5, taped 5\'-4" from the fences, which stand '
+        '2. ST1 to ST6: the owner\'s stakes D1 to D6, taped 5\'-4" from the fences, which stand '
         'more or less on the property lines (owner, latest survey).',
         '3. INSTALL ZONE: tank and first drainfield. May pass ST4-ST5, to 5\' from '
-        'the building (62-6.005), but not ST3-ST5.',
+        'the building (62-6.005), but not ST3-ST5 or the arc ST5-ST6 round the palm.',
         '4. EXPANSION, as far E as it is 3\' wide: for the 1.5x area only '
         '(62-6.005(4)). Build or pave on neither.',
         '5. Cedar, 25" DBH: 19\' outside. Survey well: 145\' away; '
@@ -363,11 +368,37 @@ def _side(a, b):
 
 
 def septic_stakes(P):
-    """The owner's stakes D1 to D5, plan feet."""
+    """The owner's stakes D1 to D6, plan feet."""
     fr = septic_frame(P)
     o, u, n = fr['o'], fr['uS'], fr['nS']
     return {k: (o[0] + a * u[0] + b * n[0], o[1] + a * u[1] + b * n[1])
             for k, (a, b) in SEPTIC_STAKES.items()}
+
+
+def palm_arc(D):
+    """The palm's centre, the radius, and the quarter circle from D5 to D6 round it
+    (3-deg chords), plan feet: 90 degrees with the palm S of D5-D6."""
+    (x5, y5), (x6, y6) = D['D5'], D['D6']
+    hx, hy = (x6 - x5) / 2, (y6 - y5) / 2
+    c = ((x5 + x6) / 2 + hy, (y5 + y6) / 2 - hx)
+    r, a5 = math.hypot(x5 - c[0], y5 - c[1]), math.atan2(y5 - c[1], x5 - c[0])
+    mid = [(c[0] + r * math.cos(a5 - math.radians(3 * k)), c[1] + r * math.sin(a5 - math.radians(3 * k)))
+           for k in range(1, 30)]
+    return c, r, [D['D5'], *mid, D['D6']]
+
+
+def _swap_vertex(poly, old, new):
+    """poly with its vertex nearest to `old` replaced by the points `new`."""
+    k = min(range(len(poly)), key=lambda i: math.dist(poly[i], old))
+    return poly[:k] + new + poly[k + 1:]
+
+
+def _cross_pt(a, b, c, e):
+    """Where the lines a-b and c-e cross."""
+    s = _side(a, b)
+    kc, ke = s(c), s(e)
+    t = kc / (kc - ke)
+    return c[0] + t * (e[0] - c[0]), c[1] + t * (e[1] - c[1])
 
 
 def _corner_arc(c, ra):
@@ -382,13 +413,16 @@ def ostds_zone(m, P):
     ra = SEPTIC_SETBACK / math.cos(math.radians(5))  # 10-deg chords stay outside the setback
     D, far = septic_stakes(P), 80.0
     poly = [(-far, -st)] + _corner_arc((-st, -st), ra) + [(far, -st - ra), (far, -far), (-far, -far)]
-    for a, b in (('D1', 'D3'), ('D2', 'D1'), ('D4', 'D2'), ('D3', 'D5')):
+    for a, b in (('D1', 'D3'), ('D2', 'D1'), ('D4', 'D2')):
         poly = _clip_half(poly, _side(D[a], D[b]))
-    return poly
+    # E edge: D3, D5, round the palm to D6, then away from the palm to the setback
+    c, _r, arc = palm_arc(D)
+    poly = _clip_half(poly, _side(c, D['D6']))
+    return _swap_vertex(poly, _cross_pt(c, D['D6'], D['D1'], D['D3']), arc[::-1] + [D['D3']])
 
 
 def expansion_area(m, P):
-    """The expansion area outline, plan feet: E of D3-D5, 5' or more from the S line
+    """The expansion area outline, plan feet: E of the install zone, 5' or more from the S line
     and from the building, as far E as it is EXPANSION_MIN_W wide (square to the S line)."""
     D, fr = septic_stakes(P), septic_frame(P)
     o, u, n = fr['o'], fr['uS'], fr['nS']
@@ -417,7 +451,10 @@ def expansion_area(m, P):
         a = (lo + hi) / 2
         lo, hi = (a, hi) if width(a) >= EXPANSION_MIN_W else (lo, a)
     poly = top + [pt(lo, width(lo)), pt(lo, 0.0), pt(SEPTIC_STAKES['D3'][0] - 0.5, 0.0)]
-    return _clip_half(poly, _side(D['D5'], D['D3']))
+    c, _r, arc = palm_arc(D)
+    ends = pt(0.0, 0.0), pt(50.0, 0.0)                         # the 5' line
+    poly = _clip_half(poly, _side(D['D6'], c))
+    return _swap_vertex(poly, _cross_pt(c, D['D6'], *ends), [_cross_pt(D['D3'], D['D5'], *ends)] + arc)
 
 
 def zone_facts(m, P=None):
@@ -450,15 +487,19 @@ def _zone_draw(pen, v, P, zf, label=True):
     k0, k1 = min(xs) - max(ys), max(xs) - min(ys)
     k = k0
     while k < k1:
-        hp = _clip_half(list(z), lambda q, k=k: q[0] - q[1] - k)
-        hp = _clip_half(hp, lambda q, k=k: -(q[0] - q[1] - k - 0.08))
-        if len(hp) >= 2:
-            pts = sorted(hp, key=lambda q: q[0] + q[1])
-            pen.page.draw_line(v(pg(pts[0])), v(pg(pts[-1])), color=BLUE, width=0.3)
+        off = [(q[0] - q[1] - k, q) for q in z]                # the zone is hollow at the palm: pairs of crossings
+        cut = sorted((a[0] + ka / (ka - kb) * (b[0] - a[0]), a[1] + ka / (ka - kb) * (b[1] - a[1]))
+                     for (ka, a), (kb, b) in zip(off, off[1:] + off[:1]) if (ka >= 0) != (kb >= 0))
+        for a, b in zip(cut[::2], cut[1::2]):
+            pen.page.draw_line(v(pg(a)), v(pg(b)), color=BLUE, width=0.3)
         k += 2.5
     # the stakes, and D4-D5, which the zone may pass
     D = zf['stakes']
     pen.page.draw_line(v(pg(D['D4'])), v(pg(D['D5'])), color=BLUE, width=0.6, dashes='[1 2] 0')
+    c, r = v(pg(palm_arc(D)[0])), 4 * U                        # the palm: its centre, size not taped
+    for i in range(8):
+        a = math.radians(45 * i + 10)
+        pen.page.draw_line(c, (c[0] + r * math.cos(a), c[1] + r * math.sin(a)), color=GREEN, width=0.8)
     for k, q in D.items():
         c, r = v(pg(q)), 2.2 * U
         pen.page.draw_line((c[0] - r, c[1] - r), (c[0] + r, c[1] + r), color=BLACK, width=1.0)
@@ -489,7 +530,7 @@ def write_site_plan(m, doc, sheet_of):
                        f'face parallel to the 216.73\' south line, {_ft(SITE_S_FT)} '
                        f'from it. Nearest EIFS to the 275.08\' west line '
                        f'{_ft(SITE_W_FT)}. RA-26-01 was approved with 11.5\' / 25.5\'.',
-                       'NOT FINAL: the corner stakes are being moved here. Their distances to the fences, ST1 to ST5 and the trees '
+                       'NOT FINAL: the corner stakes are being moved here. Their distances to the fences, ST1 to ST6 and the trees '
                        'follow, and may change this sheet.',
                        'Dimensions are to the EIFS face, 2" outside the block.',
                        'STAKING: a Florida-licensed surveyor stakes the exterior '
@@ -980,13 +1021,15 @@ def _zone_dims(pen, v, m, P, sf):
         q = pg(D[k])
         _dim(pen, v(q), v(_foot(q, a, b)), _fi(math.dist(q, _foot(q, a, b)) / SURVEY_PT_FT), size=8, off=3)
     for k, dx, dy, al in (('D1', -5, -4, 'right'), ('D2', -5, 3, 'right'), ('D3', -5, 10, 'right'),
-                          ('D4', -5, 3, 'right'), ('D5', 5, -4, 'left')):
+                          ('D4', -5, 3, 'right'), ('D5', 5, -2.5, 'left'), ('D6', -5, -6, 'right')):
         c = v(pg(D[k]))
         k = k.replace('D', 'ST')                      # D is a door in this set
         w, x = pen.width(k, 'tbb', 8 * U), c[0] + dx * U
         x0 = x - w if al == 'right' else x
         pen.page.draw_rect(fitz.Rect(x0 - U, c[1] + (dy - 7.5) * U, x0 + w + U, c[1] + (dy + 1.5) * U), color=None, fill=(1, 1, 1))
         pen.text((c[0] + dx * U, c[1] + dy * U), k, 8, 'tbb', color=BLACK, align=al)
+    c = v(pg(palm_arc(D)[0]))
+    pen.text((c[0] + 7 * U, c[1] + 3 * U), 'PALM', 8, color=GREEN)
     c = _centroid([pg(q) for q in z])
     tip = v(c)
     lab = (v.rect.x0 + 14 * U, tip[1] + 18 * U)               # clear of the overall dimension's extension line
