@@ -1787,7 +1787,8 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '15. Two sleeves cast in the tie beam: KO11, 3", between its bars in wall W (S-301); KO24, 4", in an '
             '8" step under its bars in wall NE (S-302), for a pipe that may carry 300 lb. More bars or ties?',
             '16. Solar panels may come later, clamped to the roof seams: allow for their weight and uplift at points now? '
-            'For what load?'])], cols=2)
+            'For what load?',
+            '17. The studs of the bearing wall are up to 11\'-2" long; Table R602.3(5) ends at 10\'-0". 2x6 at 16" right (A-106)?'])], cols=2)
     assert not rest, rest
     assert not sh['overflow'], sh['overflow']
     return sh

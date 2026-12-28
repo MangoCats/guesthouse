@@ -1419,7 +1419,7 @@ def test_ansi_c_set(tmp_path):
     N = len(nos)
     assert nos[:12] == ('G-001', 'G-002', 'G-003', 'C-101', 'S-001', 'S-101', 'S-102', 'S-201', 'S-301', 'S-302',
                         'S-501', 'S-502')
-    assert nos[12:26] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-105', 'A-201', 'A-202', 'A-301', 'A-302',
+    assert nos[12:27] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-105', 'A-106', 'A-201', 'A-202', 'A-301', 'A-302',
                           'A-401', 'A-402', 'A-403', 'A-404', 'A-501')
     assert len(doc) == N + len(gs.SUPPLEMENTS)       # + the reference sheets
     assert tb.min_font_pt(doc) >= 8 - 1e-3
@@ -5420,3 +5420,30 @@ def test_elevations_ground_and_equipment():
     for r in rows.values():
         assert r[1] in a201 and r[3] in [n for n, _t in gs.SHEETS], r
     assert a201.count('above the ground') >= 3 and a202.count('above the ground') >= 2
+
+
+def test_framing_plan():
+    """Sheet review 2, D14 (G22, G25): A-106 has every stud wall once; its dimensions lie between bare block and studs
+    and fit A-104's; flat headers and studs stay inside what the sheet says of the code's limits."""
+    import math
+    import gen_build as gb
+    import gen_struct as st
+    m = Model(design)
+    stand = {p.id: p for p in design.PARTITIONS if p.status != 'removed'}
+    assert set(gb.WALL_KIND) == set(gb.NAME_AT) == set(stand)
+    assert {p for p, t in gb.WALL_KIND.items() if t == 'FR1'} == set(design.BEARING_WALLS)
+    assert all((stand[p].t == design.T4) == (t == 'FR3') for p, t in gb.WALL_KIND.items())
+    assert all(2 * gb.stud_half(stand[p]) == 5.5 for p in gb.SOUND_WALLS)
+    q = [math.dist(a, b) for a, b in gb.framing_dims(m)]
+    ply = design.PLY_T
+    # laundry width, half bath width, office depth: the finished rooms plus the plywood
+    assert abs(q[0] - (design.HALL_X - design.T6 / 2 + ply - design.W_IN)) < 1e-6
+    assert abs(q[1] - (design.HB_E_X - design.HALL_X - design.T6 + 2 * ply)) < 1e-6
+    assert abs(q[4] + 2 * 5.5 + q[3] + q[5] - (design.N_IN - m.pt('S', 0, m.t)[1])) < 1e-6      # S to N adds up
+    assert max(gb.cripple_h(m, k) for k in ('D7', 'D8')) <= gb.FLAT_MAX
+    lo, hi = gb.ceilings(m, stand['P-LV-BR'])
+    assert 120 < lo < hi <= 144
+    t, s1 = _set_text('A-106'), _set_text('S-001')
+    for w in (*stand, 'FR1', 'FR4', 'FIREBLOCKING (R302.11)', 'Mineral wool, unfaced, 5-1/2"', 'question 17', '(2) 2x10'):
+        assert w in t, w
+    assert "17. The studs of the bearing wall are up to 11'-2\" long" in s1 and "11'-2\"" in t

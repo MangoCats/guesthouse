@@ -516,3 +516,180 @@ def write_kitchen(m: Model, doc, sheet_of):
             'S: the owner\'s plywood (G-002).'])], size=9)
     assert not rest, rest
     return sh
+
+
+# ==========================================================================
+# A-106 framing plan
+# ==========================================================================
+WALL_KIND = {'P-KIT-S': 'FR1', 'P-LV-BR': 'FR1', 'P-OFF-N': 'FR2', 'P-HALL-E': 'FR2', 'P-HB-E': 'FR2', 'P-MB-N': 'FR2',
+             'P-CLO': 'FR3', 'P-WH': 'FR4'}
+KIND_COL = {'FR1': '#c77a2c', 'FR2': '#e9c58f', 'FR3': '#9dbf7f', 'FR4': '#c9c9c9'}
+SOUND_WALLS = ('P-KIT-S', 'P-LV-BR', 'P-OFF-N', 'P-HALL-E', 'P-HB-E', 'P-MB-N')      # mineral wool, the full 5-1/2"
+C_WOOL = '#b03a7a'
+SCREW_OC = 24.0                      # sills and end studs that carry no roof: 1/4" concrete screws
+HEADERS = {'D4': '(2) 2x10', 'D5': '(2) 2x10', 'D6': '(2) 2x10', 'D9': '(2) 2x8', 'D3': '(2) 2x6', 'D7': '2x4, flat', 'D8': '2x4, flat'}
+FLAT_MAX = 24.0                      # FBC-R R602.7.4: cripples over a flat header, 8 ft openings at most
+
+
+def stud_half(p):
+    return p.t / 2 - d.PLY_T
+
+
+def ceilings(m, p):
+    """(lowest, highest) ceiling over a wall's line, AFF."""
+    zs = [m.tie_top(q) for q in p.pts]
+    return round(min(zs)), round(max(zs))
+
+
+def cripple_h(m, mark):
+    """The tallest cripple over a flat header of the closet front, header top to the wall's own top plates."""
+    o = next(o for o in gs.door_openings(m) if o['mark'] == mark)
+    p = gf.part_by_id('P-CLO')
+    return max(m.tie_top(gf.part_at(p, s)[0]) for s in o['s']) - d.HEAD_PLATE - d.WALL_GAP - 3.0 - d.CLOSET_RO_H - 1.5
+
+
+def framing_dims(m: Model):
+    """[(from, to, offset vector, text or None)]: block faces and stud faces, square to the walls."""
+    K, O, H, B, MB, LV, CL = (gf.part_by_id(k) for k in ('P-KIT-S', 'P-OFF-N', 'P-HALL-E', 'P-HB-E', 'P-MB-N', 'P-LV-BR', 'P-CLO'))
+    h = stud_half(K)
+    W, S_, N = d.W_IN, m.pt('S', 0, m.t)[1], m.pt('W', 0, m.t)
+    top = max(m.pt('W', 0, m.t)[1], m.pt('W', m.geo['W']['L'], m.t)[1])
+    ky, oy, hx, bx = K.pts[0][1], O.pts[0][1], H.pts[0][0], B.pts[0][0]
+    mx, my = MB.pts[0][0], MB.pts[1][1]
+    out = [((W, 118.0), (hx - h, 118.0)), ((hx + h, 134.0), (bx - h, 134.0)), ((hx + h, 101.0), (mx - h, 101.0)),
+           ((90.0, S_), (90.0, oy - h)), ((95.0, oy + h), (95.0, ky - h)), ((100.0, ky + h), (100.0, d.N_IN)),
+           ((190.0, my + h), (190.0, ky - h))]
+    # square to S2: closet front, living / bedroom wall; square to E: the bath / bedroom wall
+
+    def foot(run, pt):
+        """The point of the run's inside face nearest to pt."""
+        a, b = m.pt(run, 0.0, m.t), m.pt(run, 100.0, m.t)
+        u = ((b[0] - a[0]) / 100, (b[1] - a[1]) / 100)
+        t = (pt[0] - a[0]) * u[0] + (pt[1] - a[1]) * u[1]
+        return add(a, u, t)
+
+    def off(p, s, toward):
+        c, u = gf.part_at(p, s)
+        n = gf.side_normal(u, 'L')
+        g = 1 if (toward[0] - c[0]) * n[0] + (toward[1] - c[1]) * n[1] > 0 else -1
+        return add(c, n, g * stud_half(p))
+    s2 = m.pt('S2', m.geo['S2']['L'] / 2, 0)
+    a = off(CL, 78.0, s2)
+    out.append((foot('S2', a), a))
+    a = off(LV, 118.0, s2)
+    out.append((foot('S2', a), a))
+    e = m.pt('E', m.geo['E']['L'] / 2, 0)
+    a = off(MB, gs.pline_len(MB.pts[:3]) + 14.0, e)
+    out.append((a, foot('E', a)))
+    return out
+
+
+def write_framing(m: Model, doc, sheet_of):
+    """A-106: the stud walls: types, positions of the studs' faces, headers, mineral wool, fireblocking."""
+    v = gs.plan_base(m, kinds=(), label_at={
+        'LAUNDRY': (46, 138), 'HALF BATH': (166, 122), 'OFFICE': (48, 50), 'KITCHEN': (150, 262), 'LIVING': (262, 262),
+        'CLOSET': (410, 58, 30), 'MASTER BATH': (233, 36), 'BEDROOM': (343, 117, 30), '(ext. notch)': (172, -4)})
+    k = gs.S
+    for p in d.PARTITIONS:
+        if p.status == 'removed':
+            continue
+        col, w = KIND_COL[WALL_KIND[p.id]], 2 * stud_half(p)
+        for sub in gen_cmu2.partition_subs(p):
+            v.pline(sub, stroke=col, sw=w * k, extra='stroke-linejoin="miter" stroke-linecap="butt"')
+        for a, b in p.doors:                                    # the headers, dashed
+            for sg in (-1, 1):
+                q = [add(gf.part_at(p, s)[0], gf.side_normal(gf.part_at(p, s)[1], 'L'), sg * w / 2) for s in (a, b)]
+                v.pline(q, stroke='#7a4a10', sw=1.0, extra='stroke-dasharray="5 3"')
+        if p.id in SOUND_WALLS:
+            L = gs.pline_len(p.pts)
+            gaps = [(a - 3, b + 3) for a, b in p.doors]
+            if p.id == d.COVE['part']:
+                gaps.append(d.COVE['bay'])
+            zz, s = [], 1.5
+            while s < L - 1:
+                if any(a < s < b for a, b in gaps):
+                    if len(zz) > 1:
+                        v.pline(zz, stroke=C_WOOL, sw=0.8)
+                    zz = []
+                else:
+                    c, u = gf.part_at(p, s)
+                    zz.append(add(c, gf.side_normal(u, 'L'), (1 if len(zz) % 2 else -1) * (w / 2 - 0.9)))
+                s += 2.2
+            if len(zz) > 1:
+                v.pline(zz, stroke=C_WOOL, sw=0.8)
+    for a, b in framing_dims(m):
+        if b[0] < a[0] - 1e-6:
+            a, b = b, a
+        gen_cmu2.dim_line(v, a, b, (0, 0), fin(math.dist(a, b)), size=gs.PX8 + 1, col=gs.C_DOOR, ext=False)
+    for o in gs.door_openings(m):
+        if o['kind'] == 'RO':
+            v.text(o['at'](sum(o['s']) / 2, -3.25), o['mark'], size=gs.PX8 + 1, fill='#a01818', weight='bold', dy=4, halo=True)
+    for pid, q in NAME_AT.items():
+        v.text(q[:2], f'{pid}  {WALL_KIND[pid]}', size=gs.PX8 + 0.5, fill=gs.C_WALLNAME, weight='bold', halo=True,
+               rot=gen_cmu2.upright(q[2]), dy=4)
+    lo, hi = ceilings(m, gf.part_by_id('P-KIT-S'))[0], ceilings(m, gf.part_by_id('P-LV-BR'))[1]
+    sh = new_sheet(doc, gs.fields('A-106', sheet_of, 'FRAMING PLAN', 'Stud walls: types, positions, sound, fire', file=FILE), notes=[
+        ('READING IT', [
+            'Color: the studs only, without plywood. Green: bare block face to stud face, stud face to stud face, square to the walls. '
+            'FR1 to FR4: wall types, table below. Zigzag: mineral wool. Dashed: headers.',
+            'The owner\'s 1/2" plywood goes on later: rooms on A-101 are that much smaller at each stud wall. '
+            'Door positions: A-104, from the plywood.']),
+        ('SETTING OUT', [
+            'First P-KIT-S and P-LV-BR: they stand on their footing (S-101). Then the others from them, and check against the block.',
+            'Studs 16" apart from the block, one more at each door jamb, corner and wall end. Where pipes and boxes fix the stud bays: '
+            'P-HALL-E, P-HB-E and the wall niche A-403; P-MB-N beside D9 P-103.',
+            'Blocking for grab bars, sinks and the barn door before the wool: A-401, A-403, A-104.']),
+        ('SILLS, ENDS', [
+            'Pressure treated wood on sill sealer wherever it touches concrete or block; fasteners for treated wood.',
+            f'FR1: bolts and tie-downs, S-102. The others: 1/4" concrete screws, {SCREW_OC:g}" apart, 1-1/4" into the slab, clear of the '
+            'conduits (P-104). End studs on block: the same screws into the face shells or grouted cells.'])])
+    assert not sh['overflow'], sh['overflow']
+    page, pen, dr = sh['page'], sh['pen'], sh['draw']
+    g = 8 * U
+    part = lambda *ids: [gf.part_by_id(i) for i in ids]
+    rng = lambda ids: ' to '.join(dict.fromkeys(fmt_fi(z) for z in (min(ceilings(m, p)[0] for p in part(*ids)),
+                                                                   max(ceilings(m, p)[1] for p in part(*ids)))))
+    ids = {t: [i for i, x in WALL_KIND.items() if x == t] for t in KIND_COL}
+    rows = [('FR1', ', '.join(ids['FR1']), 'YES', '2x6 @ 16"', 'Double plate, rafters on it: S-502', 'PT 2x6, 5/8" bolts: S-102', 'Mineral wool'),
+            ('FR2', ', '.join(ids['FR2']), 'no', '2x6 @ 16"', 'Double plate, gap: S-502 detail 7', 'PT 2x6, screws', 'Mineral wool'),
+            ('FR3', ', '.join(ids['FR3']), 'no', '2x4 @ 16"', 'Double plate, gap: S-502 detail 7', 'PT 2x4, screws', '-'),
+            ('FR4', ', '.join(ids['FR4']), 'no', '2x6, flat header', 'M-103', 'None: M-103', '-')]
+    cei = {t: rng(ids[t]) for t in ids}
+    rows = [(*r[:4], cei[r[0]] if r[0] != 'FR4' else 'M-103', *r[4:]) for r in rows]
+    cols = ('TYPE', 'WALLS', 'CARRIES ROOF', 'STUDS', 'CEILING OVER IT', 'TOP', 'SILL', 'IN THE WALL')
+    share = (5, 21, 11, 13, 16, 19, 18, 12)
+    W = dr.width - 2 * g
+    y = dr.y1 - 130 * U
+    _w, h = wrap_table(pen, dr.x0 + g, y, 'WALL TYPES', cols, rows, [q * W / sum(share) for q in share])
+    assert y + h < dr.y1 - 3 * U, (y + h, dr.y1)
+    xr = dr.x1 - 318
+    gs.place_plan(sh, v, rect=fitz.Rect(dr.x0 + g, dr.y0 + g, xr - 4 * U, y - 34 * U), valign='center',
+                  arrow_at=(dr.x0 + 20 * U, y - 28 * U))
+    rest = notes_block(pen, fitz.Rect(xr, dr.y0 + g, dr.x1 - g, y - 6 * U), [
+        ('HEADERS', [
+            f'D4, D5, D6: {HEADERS["D4"]}. D9: {HEADERS["D9"]} (A-104). D3: {HEADERS["D3"]}, also the backing for the heat pump head over it.',
+            f'D7, D8, closet: one {HEADERS["D7"]}. It carries nothing; cripples over it are under {FLAT_MAX:g}" (R602.7.4).',
+            f'Rough openings: {inch(d.CLOSET_RO_H)} high from the finished floor, D9 {inch(d.BARN["ro_h"])}.']),
+        ('LONG STUDS', [
+            f'FR1 stands about {fmt_fi(lo)} to {fmt_fi(hi)} high. The code\'s table for studs that carry a roof ends at 10\'-0" '
+            '(Table R602.3(5)): the engineer confirms 2x6 @ 16" (S-001, question 17).']),
+        ('SOUND', [
+            'Mineral wool, unfaced, 5-1/2", in all of FR1 and FR2, floor to plates: between the bedroom, the living room, both baths, the laundry and the office. '
+            'Friction fit; cut round pipes and boxes, not pressed flat. By the contractor, after the rough inspections and the photos, '
+            'before the owner\'s plywood.',
+            'No boxes back to back in one bay. Seal boxes and holes with acoustic sealant. The gap at the ceiling: S-502 detail 7.',
+            'None behind the wall niche (its bay is lined).']),
+        ('FIREBLOCKING (R302.11)', [
+            'Close every way from a stud bay into a cove, soffit or ledge box, and from bay to ceiling and floor.',
+            'FR1, FR2: the plates and the full-depth mineral wool do it, also behind coves C2, C3, ledges LG1, LG2 and soffits F1 to F3 of A-105. '
+            '1/2" plywood alone does not count.',
+            'P-CLO: 2x4 blocks above and below the ducts that pass it (M-101).',
+            'Holes for pipes, ducts, cables and line sets, in plates and where they enter a box: mineral wool, then fire-rated sealant.',
+            'Inspected before the plywood goes on.'])], size=8.5)
+    assert not rest, rest
+    return sh
+
+
+# each wall's name and type on A-106, beside the wall: x, y, clockwise heading
+NAME_AT = {'P-KIT-S': (125, 160, 0), 'P-LV-BR': (311, 212, 30), 'P-OFF-N': (42, 97, 0), 'P-HALL-E': (121.5, 115, 90), 'P-HB-E': (239, 128, 90),
+           'P-MB-N': (259, 66, -60), 'P-CLO': (333, 54, 30), 'P-WH': (30, 311, 0)}

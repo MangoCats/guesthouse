@@ -1719,7 +1719,7 @@ def write_set(m, path):
             ('S-301', part(st.write_wall_steel, 1)), ('S-302', part(st.write_wall_steel, 2)),
             ('S-501', part(st.write_details, 1)), ('S-502', part(st.write_details, 2)),
             ('A-101', write_rooms_sheet), ('A-102', write_course2_sheet), ('A-103', write_roof_sheet),
-            ('A-104', gs.write_doors), ('A-105', gen_coves.write_coves), ('A-201', gen_elev.write_ansic),
+            ('A-104', gs.write_doors), ('A-105', gen_coves.write_coves), ('A-106', gen_build.write_framing), ('A-201', gen_elev.write_ansic),
             ('A-301', gen_section.write_wall_section), ('A-302', gen_elev.write_ext_details), ('A-401', gs.write_grab_bars),
             ('A-402', gen_laundry.write_laundry), ('A-403', gen_coves.write_stud_bays), ('A-404', gen_build.write_kitchen),
             ('A-501', gs.write_shower), ('A-601', gs.write_schedule), ('A-602', gen_general.write_finishes),

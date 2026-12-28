@@ -461,6 +461,7 @@ SHEETS = [                                            # (no, title) in set order
     ('A-103', 'Roof plan'),
     ('A-104', 'Door plan: opening widths and positions, barn door track'),
     ('A-105', 'Coves, ledges and soffits: plan, sections, sizes'),
+    ('A-106', 'Framing plan: stud walls, sound insulation, fireblocking'),
     ('A-201', 'Elevations: north and south'),
     ('A-202', 'Elevations: east and west, and at the notch'),
     ('A-301', 'Wall section: slab, block wall, tie beam, roof edge'),
@@ -612,7 +613,7 @@ def write_cover(m: Model, doc, sheet_of):
     yi = ybot + 3 * U
     rows = [(n, t, str(i + 1)) for i, (n, t) in enumerate(SHEETS)]
     wi, hi = table_block(pen, x0, yi, 'SHEET INDEX', ('SHEET', 'TITLE', 'NO.'), rows, size=8,
-                         spacing=1.17)
+                         spacing=1.09)
     assert yi + hi < sh['draw'].y1 - 4 * U, ('sheet index runs off the sheet', yi + hi, sh['draw'].y1 - 4 * U)
     v = gen_cmu2.Svg(m)
     gen_cmu2.draw_plan_body(v, m, 1, clean=True, rooms=False, op_labels=False,
