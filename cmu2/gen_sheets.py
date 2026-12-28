@@ -2036,7 +2036,8 @@ def write_grab_bars(m: Model, doc, sheet_of):
         ('fix', so - 0.6, so + 0.6, XS_SPOUT['z'] - 0.6, XS_SPOUT['z'] + 0.6, ''),
         ('fix', d1 + 4.1, d1 + 7.9, 46.1, 49.9, ''),                    # $j $k, and the ERV timer beside it
         ('fix', d1 + BOOST_MB_T - d.MB_DOOR[1] - BOOST_BOX[0] / 2, d1 + BOOST_MB_T - d.MB_DOOR[1] + BOOST_BOX[0] / 2,
-         46.1, 49.9, ''), ('text', d1 + 13.5, 52.0, '$j $k, BOOST'),
+         46.1, 49.9, ''), ('text', d1 + 22.8, 52.0, '$j $k, BOOST; FAN under'),
+        ('fix', d1 + 4.85, d1 + 7.15, FAN_SW_Z - 1.875, FAN_SW_Z + 1.875, ''),
         ('text', so + 18, 23, 'shutoff drain, 28" (P-103)'), edge(0, sh_end),
         ('text', d1 - 4, 87, 'plywood, to the ceiling'),
     ]
@@ -3543,8 +3544,8 @@ def write_erv(m: Model, doc, sheet_of):
         'The fan is NOT IN CONTRACT. 6" PVC sleeve through block, foam and EIFS in wall BD, '
         f'{fmt_fi(m.pen_z(next(o for o in m.openings if o.id == "BATH-FAN")))} AFF, falling 1/4" to the outside, sealed to the air barrier.',
         'Fill it with mineral wool. Cap both ends: blank plates on gaskets, screwed on, painted. Mark the inside one "later fan".',
-        'Later: pull the wool, add the fan and a hood with a flap. Power: lighting circuit 20, from $j $k (E-102), in surface raceway; '
-        'not 14 (both baths\' receptacles).'])])
+        'Later: pull the wool, add the fan and a hood with a flap. Circuit 34, its box under $j $k and a box '
+        'beside the sleeve are ready (E-102). Before the block goes up, pick a fan listed for a wall, this height and a 6" duct.'])])
     assert not rest, rest
     place_plan(sh, v, extra_bottom=band, valign='top',
                arrow_at=(dr.x0 + dr.width * 0.775, dr.y0 + dr.height * 0.68))
@@ -4025,6 +4026,7 @@ CIRCUITS = [
     ('26', 'Outdoor + ODU service rec.', '120 V', '20 A', 'GFCI'),
     ('29-31', 'Surge protector (225.42)', '240 V', 'per maker', '-'),
     ('32', 'Hot water pump, WH room', '120 V', '20 A', 'DF GFCI/AFCI'),
+    ('34', 'Later bath fan: cable only', '120 V', 'later', 'GFCI, later'),
 ]
 # the 18" poured pier between W1 and D1 (x 128 to 146) takes K-A and the entry switches side
 # by side, in boxes 2-1/2" deep at most: the pier's two bars (S-301) pass behind them
@@ -4164,7 +4166,7 @@ MEP_RECEPT = [   # (where, circuit tag, kind): first-pass receptacle layout
     (('run', 'E', d.E_S0 + 105), '16', ''), (('part', 'P-LV-BR', 120, 'L'), '16', ''),
     *[(w, c, RECEPT_KIND.get((w[1], w[2]), '')) for w, c in BEDROOM_RECEPT],
     (('run', *ERV_REC), '24', ''),
-    (('run', 'BD', d.MB_LAV_S + 17), '14', ''),
+    (('run', 'BD', d.MB_REC_S), '14', ''),
     (('ext', 'N', 200 - d.N_X0 - 6, 3), '26', ''),
     (('ext', 'OE', 8, 3), '26', ''),
     (('run', 'WR', d.WH_N - 332), '5-7', '240'),       # flush in the block: P-WH is the access panel
@@ -4983,6 +4985,7 @@ SW_D4_S = d.LAUNDRY_DOOR[1] + d.DOOR_RO_EXTRA / 2 + 4.375
 BOOST_BOX = (2.25, 3.75)
 BOOST_MB_T, BOOST_MB_Z = d.MB_DOOR[1] + 6 + 3.9, 48.0      # t along the bath / bedroom leg
 BOOST_HB_Z = 42.75
+FAN_SW_Z = 42.75       # blank 1-gang box under $j $k for a later bath fan's timer (owner, Dec 28): no room for a third gang beside
 SW_D3_S = d.OFFICE_DOOR[0] - d.DOOR_RO_EXTRA / 2 - 5.125
 # CMU2-15 (owner, Dec 26): the strips, channels, power supplies and controllers are the owner's, after the
 # certificate of occupancy.  Built now: the switches and one switched outlet each, STRIP_OUT_UP over the
@@ -5108,12 +5111,15 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
         for x in hw:
             v.poly([(x - 3, y - 2), (x + 3, y - 2), (x + 3, y + 2), (x - 3, y + 2)], fill='#dfe3f6', stroke=C_DATA, sw=1.0)
         callout(v, (hw[1] - 12, y), (70, 262), 'LV: cable + 3 boxes for LATER\nwindow motors, HW1-HW3', C_DATA, 'start')
+        fb = add(*where(m, ('run', 'BD', d.FAN_BOX[0])), 1.5)            # blank box beside the later bath fan's sleeve
+        v.poly([add(fb, (sx, sy), 2.0) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], fill='#f3dfe9', stroke=C_EL, sw=1.0)
+        callout(v, fb, (188, -4), 'FAN: blank box for\na LATER bath fan', C_EL, 'end')
     # switches: (where, label)
     sw = [(('run', 'N', PIER_SWITCH_X - d.N_X0), '$3a $3b\n$d' + ('' if later else ' HW')),
           (('part', 'P-HB-E', HBE_SW_S, 'R'), '$e $p $q\n$3b'), (('part', 'P-OFF-N', SW_D3_S, 'R'), '$f $n $g'),
           (('part', 'P-KIT-S', SW_D4_S, 'R'), '$h\n$3a'),
           (('part', 'P-KIT-S', d.HB_SWITCH_S, 'R'), '$i $m\nBOOST'),
-          (('part', 'P-MB-N', _mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k\nBOOST'),   # S side, clear of the shower
+          (('part', 'P-MB-N', _mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k\nBOOST, FAN'),   # S side, clear of the shower
           (('part', 'P-MB-N', _mb_leg2_s(BOOST_MB_T), 'R'), ''),               # its timer, beside it
           (('part', 'P-CLO', 76, 'R'), '$l')]
     for spec, lab in sw:
@@ -5123,7 +5129,7 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
         if spec[2] == SW_D4_S:                  # its label W of the washer
             at = (at[0] - 5.5, at[1])
         for k, line in enumerate(lab.split('\n') if lab else ()):
-            if later and line == 'BOOST':
+            if later and line.startswith('BOOST'):
                 continue
             v.text(at, line, size=PX8, fill='#111', weight='bold', dy=4 + k * PX8 * 1.1, halo=True)
     for name, wall, s0, s1, zf in runs:
@@ -5209,6 +5215,12 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
                 'power supply. Install only (LV): box HW, 1-gang, over $3a $3b $d; a box under each sill; '
                 '18/4 cable (0.17" thick at most) from HW to each and to the top of the kitchen cove for a later 24 V supply; Wiremold 700, '
                 f'5748WH boxes, {fmt_fi(HW_LV_Z)} AFF. Blank covers, HW marked "future window motors"; 12" spare, no power.'])])
+        assert not rest, rest
+        rest = notes_block(pen, fitz.Rect(dr.x0 + 356 * U, dr.y1 - band - 76 * U, dr.x0 + 566 * U, dr.y1 - band - 2 * U), [
+            ('BATH FAN: LATER, NOT IN CONTRACT', [
+                f'Install only (FAN): a 1-gang box under $j $k, {fmt_fi(FAN_SW_Z)} AFF; a box beside the sleeve (M-101), '
+                f'{fmt_fi(d.FAN_BOX[1])} AFF; #12 cable from panel space 34 to the first; 3/4" conduit with a pull string under the slab '
+                'to the second. Blank covers marked "later bath fan"; cable end capped, no breaker.'])])
         assert not rest, rest
     cols = ('STRIP', 'LENGTH', 'HEIGHT AFF', 'ITS OUTLET, BUILT NOW') if later else ('SWITCH', 'ROOM', 'WHERE', 'CENTER AFF')
     tw = sum(max(pen.width(str(r[i]), 'tbb' if r is cols else 'tb', 8 * U)

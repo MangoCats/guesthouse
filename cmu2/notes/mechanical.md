@@ -504,8 +504,10 @@ Rough, added to the middle case, with the ice maker picked the same day (2,500 B
 - **Claude's pick:** ERV as drawn, short boosts, and the small dehumidifier (option O) now rather than later.
 - **Sleeve for a later master bath fan (owner, 2026-12-28; M-101, KO23 on S-302).** 6" PVC in wall BD between the sink and the shower, 6'-4" AFF, centered on
   an open cell in the top course, 41" from the bath casement. Filled with mineral wool, a gasketed blank plate on each end, sealed to the air
-  barrier. Later: pull the wool, set a through-the-wall fan and a flapped hood. No wire now: power would come from lighting circuit 20 at the
-  $j $k switches by surface raceway, not from 14, which serves both baths' receptacles. Run it on a timer only: it unbalances the ERV.
+  barrier. Later: pull the wool, set a through-the-wall fan and a flapped hood. Run it on a timer only: it unbalances the ERV.
+  Its wiring: [electrical.md](electrical.md), last section.
+- **The fan has to suit the sleeve.** Panasonic's through-the-wall FV-08WQ1 (discontinued) needs an 8-1/2" hole and 7 to 10 ft above the floor, so it does
+  not fit. No US-listed 6" wall fan with its height limit was confirmed. Pick one before the block goes up. Higher than 6'-4" the sleeve is in the tie beam (EOR).
 
 **Sources** (2026-12-28): [Hoshizaki AM-50BAJ](https://www.hoshizakiamerica.com/product/am-50baj/); [KM-116BAK sheet](https://secure.hoshizakiamerica.com/docs/color-specs/KM-81-116BAK.pdf); other 24" ones from search excerpts (Scotsman UF424, Hoshizaki F-330BAJ-C);
 [Building Science Info-611](https://buildingscience.com/documents/information-sheets/info-611-balanced-ventilation-systems) (an ERV can replace bath fans; it does not dehumidify);

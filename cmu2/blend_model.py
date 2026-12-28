@@ -13,6 +13,7 @@ not record are the ASSUMED table below.
 """
 import math
 
+import blend_finish as bf
 import design
 import gen_cmu2
 import gen_furnish as gf
@@ -254,6 +255,7 @@ def clean_ring(pts, tol=1e-6):
 class Scene:
     def __init__(self, m):
         self.m, self.objects, self.cutters = m, [], {}
+        self.laid = []                         # (kind, run, s0, s1, z0, z1) of every block and joint, for the paint
 
     def add(self, name, coll, mat, mesh, cut=(), smooth=False, origin=None, rot=0.0, **props):
         if mesh.faces:
@@ -384,6 +386,7 @@ def masonry(sc, recess=0.25):
 
         def put(kind, s0, s1, n0, n1, z0, z1):
             b = box(band, s0, s1, n0, n1, z0, z1)
+            sc.laid.append((kind, lid, s0, s1, z0, z1))
             k = hits(sc, lid, s0, s1, z0, z1)
             if k:                                 # apart: only these get the boolean
                 cut.setdefault((k, kind), Mesh()).join(b)
@@ -553,31 +556,21 @@ def foundation(sc):
              (fall[0] - 0.1, *fall[1:]))
 
 
-PAINT_T = 0.03                                 # the limewash's thickness in the model
+PAINT_T = bf.T                                 # the paint's thickness in the model
 
 
 def envelope(sc):
-    """Foam, EIFS and the limewash inside (drawn PAINT_T thick), cut at the frame openings."""
+    """Foam and EIFS, cut at the frame openings; the paint inside is blend_finish.limewash."""
     m = sc.m
-    t = m.t
-    ends = []                                     # partition ends butting a wall
-    for p in design.PARTITIONS:
-        if p.status != 'removed':
-            for q, r in ((p.pts[0], p.pts[1]), (p.pts[-1], p.pts[-2])):
-                d = math.dist(q, r)
-                ends.append((q, ((q[0] - r[0]) / d, (q[1] - r[1]) / d), p.t / 2))
+    # foam and EIFS run down past FF, to 6" above grade (A-301)
+    base = gen_section.FOAM_STOP - design.FF_GRADE
     for name, mat, n0, n1 in (('Insulation', 'foam', -design.INSUL_T, 0.0),
-                              ('EIFS', 'eifs', -ENV, -design.INSUL_T),
-                              ('Interior limewash', 'limewash', t, t + PAINT_T)):
-        # foam and EIFS run down past FF, to 6" above grade (A-301)
-        base = 0.0 if name == 'Interior limewash' else gen_section.FOAM_STOP - design.FF_GRADE
+                              ('EIFS', 'eifs', -ENV, -design.INSUL_T)):
         for e in spans(m):
             if isinstance(e, Arc):
                 sc.add(f'{name} {e.id}', E_, mat, arc_solid(m, e.id, n0, n1, base, TOP), smooth=True)
                 continue
-            # the entry beam runs through WR's and NB's foam and EIFS to the block
-            if name == 'Interior limewash' and e.name in ('WN', 'WR'):
-                continue                           # bare CMU behind the WH panel
+            # the entry beam runs through WR's and NB's foam and EIFS to the block,
             # likewise the notch beam through OE's and BD's
             thru = []
             for q, walls in ((gen_cmu2.entry_beam(m), design.ENTRY_BEAM['ends']),
@@ -591,23 +584,9 @@ def envelope(sc):
                 sy = sorted((p[0] - e.band.o[0]) * e.band.u[0]
                             + (p[1] - e.band.o[1]) * e.band.u[1] for p in pts)
                 thru.append((*sy, q['z'], TOP))
-            holes = list(e.ops) + (thru if name != 'Interior limewash' else [])
             r = design.EIFS_T                # EIFS returns into the reveals, over the foam
             wide = [(a - r, b + r, z0 - r if z0 > 0 else z0, z1 + r) for a, b, z0, z1 in e.ops]
-            wide_i = wide + thru
-            if name == 'Insulation':
-                holes = wide_i
-            if name == 'Interior limewash':
-                b = e.band
-                if e.name == 'W':                  # the same, N of P-WH's kitchen face
-                    wh = gf.part_by_id('P-WH')
-                    holes.append((wh.pts[0][1] - wh.t / 2 - b.o[1], b.s1 + t, 0.0, TOP))
-                for q, u, h in ends:
-                    w = (q[0] - b.o[0], q[1] - b.o[1])
-                    s, n = w[0] * b.u[0] + w[1] * b.u[1], w[0] * b.n[0] + w[1] * b.n[1]
-                    if (abs(n - t) < 0.5 and u[0] * b.n[0] + u[1] * b.n[1] < -0.99
-                            and -t < s < b.s1 + t):
-                        holes.append((s - h, s + h, 0.0, TOP))
+            holes = (wide if name == 'Insulation' else list(e.ops)) + thru
             sc.add(f'{name} {e.name}', E_, mat, extrude(e.band, n0, n1, lambda s: [(base, TOP)],
                                                         holes=holes, plane=m.tie_top), cut=e.pens)
             if name == 'EIFS':
@@ -616,22 +595,6 @@ def envelope(sc):
                     me.join(extrude(Band(e.band.o, e.band.u, c, d), n1, 0.0, lambda s: [(y0, y1)],
                                     holes=[(a, b, z0, z1)]))
                 sc.add(f'EIFS reveals {e.name}', E_, mat, me)
-
-
-def high_walls(sc):
-    """The ceiling's limewash on the block above the coves (CMU2-23), drawn PAINT_T thick.  The plywood there stays clear."""
-    m, k = sc.m, 12
-    for name, wall, s0, s1, _z in gs.strip_runs(m):
-        if not gs.COVE_FRONT[name] or wall not in m.geo:
-            continue                                  # no cove there now, or a frame wall
-        g, me = m.geo[wall], Mesh()
-        b, n = Band(g['p0'], g['u'], s0, s1), m.t + PAINT_T
-        o = lambda s, e: add(add(b.o, b.u, s), b.n, n + e)
-        lo = lambda pt: m.tie_top(pt) - gs.STRIP_DROP   # its foot follows the cove's top, up the slope
-        for i in range(k):
-            a, c = (s0 + (s1 - s0) * j / k for j in (i, i + 1))
-            me.join(prism([o(a, 0), o(c, 0), o(c, PAINT_T), o(a, PAINT_T)], lo, m.tie_top))
-        sc.add(f'High wall limewash {name}', E_, 'limewash_high', me)
 
 
 def shower_walls(sc):
@@ -646,7 +609,7 @@ def shower_walls(sc):
         L = math.dist(p, q)
         n = ((q[1] - p[1]) / L, -(q[0] - p[0]) / L)      # into the room: right of p -> q
         slab = lambda w: [p, q, add(q, n, w), add(p, n, w)]
-        sc.add(f'Shower tile {i}', E_, 'white', prism(slab(t), tl['low'], top), courses=tl['courses'])
+        sc.add(f'Shower tile {i}', E_, 'tile', prism(slab(t), tl['low'], top), courses=tl['courses'])
         sc.add(f'Shower paint {i}', E_, 'limewash_high', prism(slab(2 * PAINT_T), top, m.tie_top))
 
 
@@ -760,6 +723,7 @@ def leaf(sc, name, hinge, u, nrm, w, h, t, angle, z0=0.5, lite=None, mat='door',
     swings to; then turned angle degrees that way.  lite: (x0, x1, z0, z1)
     of a glass panel, from the hinge and the floor."""
     side = 1 if u[0] * nrm[1] - u[1] * nrm[0] > 0 else -1
+    sc.add(f'{name} handles', O, 'steel', bf.handles(u, side, w, t), origin=(*hinge, 0.0), rot=side * angle, smooth=True, leaf='with its door')
     if lite:
         band = Band((0.0, 0.0), u, 0.0, w)                    # its n runs to the right of u
         n0, n1 = sorted((0.0, side * t))
@@ -796,7 +760,7 @@ def partitions(sc, open_deg):
             if later:
                 jt = design.CLOSET_STRIP
             lap = 0.0 if later else 0.25
-            sc.add(f'{"Strips" if later else "Frame"} {tag}', O, 'plywood' if later else 'frame', extrude(
+            sc.add(f'{"Strips" if later else "Frame"} {tag}', O, 'plywood' if later else 'door', extrude(
                 Band(b.o, b.u, d0 - e, d1 + e), -h - lap, h + lap,
                 lambda s: [(0.0, ro_h)],
                 holes=[(d0 - e + jt, d1 + e - jt, 0.0, design.BARN['opening'][1] if barn else ro_h - jt)]))
@@ -841,7 +805,7 @@ def partitions(sc, open_deg):
             if p.panel and nm == 'plywood L':     # unfinished behind the panel
                 continue
             hs = holes + ([(*p.panel, 0.0, p.panel_h)] if p.panel and nm != 'plywood R' else [])
-            hs = hs + (cove if nm != 'plywood R' else [])
+            hs = hs + (cove if nm != 'plywood R' else []) + (bf.sheet_gaps(p, bands[p.id]) if nm != 'studs' else [])
             for b in bands[p.id]:
                 me.join(extrude(b, n0, n1, lambda s: [(0.0, TOP)], plane=m.tie_top,
                                 holes=[(a, c, z0, z1) for a, c, z0, z1 in hs
@@ -1067,14 +1031,14 @@ def fixtures(sc):
             me.join(tube((*p, 70), (*q, 78), 0.5)).join(tube((*q, 70), (*q, 78), 4.2))
             sc.add(name, X, 'steel', me, smooth=True)
             continue
-        parts = fixture_solids(fx)
+        parts = bf.furniture(fx) or fixture_solids(fx)
         if parts is None:
             raise ValueError(f'no 3D form for fixture kind {k!r}: add it to fixture_solids')
         by = {}
-        for mat, poly, z0, z1 in parts:
-            by.setdefault(mat, Mesh()).join(prism(L.pts(poly), z0, z1))
+        for mat, *q in parts:                      # a mesh in the fixture's frame, or an outline and two heights
+            by.setdefault(mat, Mesh()).join(bf.placed(q[0], L) if len(q) == 1 else prism(L.pts(q[0]), *q[1:]))
         for mat, me in by.items():
-            sc.add(name if len(by) == 1 else f'{name} {mat}', Q if k in ('ms', 'wh') else X, mat, me,
+            sc.add(name if len(by) == 1 else f'{name} {mat}', Q if k in ('ms', 'wh') else X, mat, me, smooth=len(parts[0]) == 2,
                    product=fx.get('name') or fx.get('label') or k)
 
 
@@ -1142,7 +1106,7 @@ def hpwh_ducts(sc):
     me = prism(rect(xf - 0.5, c0, xf, c1), lo, ct)
     me.join(prism(rect(x0, c0, xf - 0.5, c1), lo, lambda p: lo(p) + 0.5))
     me.join(prism(rect(x0, c0, xf - 0.5, c1), lambda p: ct(p) - 0.5, ct))
-    sc.add('WH duct cove', Q, 'wood', me, note='kitchen W wall; the owner\'s later LED strip goes on its front edge (X-7)')
+    sc.add('WH duct cove', Q, 'cove', me, note='kitchen W wall; the owner\'s later LED strip goes on its front edge (X-7)')
 
 
 def equipment(sc):
@@ -1213,12 +1177,15 @@ def build(m=None, open_deg=90.0, recess=0.25):
     entry_beam(sc)
     notch_beam(sc)
     envelope(sc)
-    high_walls(sc)
+    bf.limewash(sc)
     shower_walls(sc)
     roof(sc)
     partitions(sc, open_deg)
+    bf.casings(sc)
+    bf.coves(sc)
     openings(sc)
     fixtures(sc)
+    bf.hood(sc)
     equipment(sc)
     site(sc)
     names = [o['name'] for o in sc.objects]

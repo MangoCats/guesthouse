@@ -76,6 +76,7 @@ def boxes(m: Model):
         out.append(dict(run=spec[1], s=float(spec[2]), z=z, w=4.0 if kind == '2g' else 3.0,
                         h=4.0, side='out' if spec[0] == 'ext' else 'in', tag=tag))
     out.append(dict(run='N', s=gs.PIER_SWITCH_X - d.N_X0, z=48, w=6.5, h=4.0, side='in', tag='switches'))
+    out.append(dict(run='BD', s=d.FAN_BOX[0], z=d.FAN_BOX[1], w=3.0, h=4.0, side='in', tag='34'))      # later bath fan
     s = gs.LIVING_ALARM_S
     out.append(dict(run='NB', s=s, z=m.tie_top(m.pt('NB', s, m.t)) - 8.0, w=4.0, h=4.0, side='in',
                     tag='alarm'))
@@ -1866,5 +1867,7 @@ TO_SETTLE = {
         'ERV exhaust ({ERV_exhaust}): its sleeve ends 1" under the tie beam; not one course higher.',
         'Shower pipe ({shower_pipe}): leave out the half block at the notch corner; the tie beam steps '
         'down to 7\'-4" there and the 4" sleeve is cast in it, under the bottom bars (P-103).',
+        'Circuit 14 on BD: its conduit passes the grouted course under W3-MB; set it before that grout. '
+        'Circuit 34 there: a blank box for a later bath fan (E-102).',
         'KO1 to KO5 are in or under the slab edge: S-102.'],
 }

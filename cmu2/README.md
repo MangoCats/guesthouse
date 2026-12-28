@@ -67,6 +67,7 @@ does not use, written only by `gen_cmu2.py --all`.
 | `gen_laundry.py` | A-402 laundry: plan, elevation, dryer duct section and W wall blocks, clearance table |
 | `gen_elev.py` | Elevation sheet generator (also run by `gen_cmu2.py --all`; the set uses its drawing code) |
 | `blend_model.py`, `gen_blend.py` | **3D model**: `blend_model.py` turns the design into solids (plain Python), `gen_blend.py` has headless Blender write `out/cmu2_adu.blend` (see [HOWTO-BLEND.md](HOWTO-BLEND.md)) |
+| `blend_finish.py`, `blend_look.py` | The 3D model close up: paint on every block and joint, coves, casings, furniture; textures, daylight, yard and cameras for photo-like renderings (`gen_blend.py --photo`) |
 | `gen_roof.py` | Roof plan generator (also run by `gen_cmu2.py --all`; the set uses its drawing code) |
 | `out/cmu2_elevations.svg` / `.pdf` | **Exterior elevations**, 11x17 at 3/16" = 1'-0": N / S / E / W projected views with the stepped block tops, the CIP tie beam, rafter roof and standing seam on the roof outline, top-of-roof / lowest-underside dimensions, running-bond joints, openings, high windows and precast lintels (red where they cut into the minimum tie beam), plus the office east wall (OE) seen from the notch at 1/4" = 1'-0" |
 | `out/cmu2_elev_north_letter.pdf` / `_south_` / `_east_` / `_west_` | One **letter-landscape elevation** per projected view (`draw_elev_letter`): the view, with its roof-height dims and overall EIFS-face and eave-to-eave dims, scaled uniformly to fill the space inside 1/2" margins right of an information column (about 1:63 to 1:70). The column holds the title, scale and scale bar, heights from FF, roof build-up, overall dims, walls and openings seen (RO, sill, head, lintel), and the legend; no titles on the drawing itself. |
@@ -75,7 +76,7 @@ does not use, written only by `gen_cmu2.py --all`.
 ```
 python cmu2/gen_cmu2.py                 # out/: the set, cmu2_report.md, cmu2_points.csv, A200 overlay
 python cmu2/gen_cmu2.py --all           # also the standalone drawings (not in the set)
-python cmu2/gen_blend.py                # out/cmu2_adu.blend (needs Blender); --render: PNG views
+python cmu2/gen_blend.py                # out/cmu2_adu.blend (needs Blender); --render: PNG views; --photo: photo-like
 python -m pytest cmu2/test_cmu2.py -q   # not collected by the root pytest config
 ```
 

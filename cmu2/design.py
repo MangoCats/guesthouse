@@ -737,8 +737,11 @@ ANGLE_DIMS = ()         # no arcs left (A5 was the last)
 
 # Drawn on X-4 only.  Off the rooms view since Dec 18: restore there by assigning
 # TEMP_CIRCLES = MB_TURNING_CIRCLE.
-MB_PED_S = 40 + 3 / 16 + 16   # master bath sink: its PEDESTAL's centre along BD, 16" N of the
-                              # W3-MB rough opening (40 nominal + 3/16"); owner, Dec 24
+MB_PED_S = 40 + 3 / 16 + 24   # master bath sink: its PEDESTAL's centre along BD, 24" N of the
+                              # W3-MB rough opening (40 nominal + 3/16"); owner, Dec 28 (16" before)
+MB_REC_S = 52.0               # its receptacle: the open cell between the window's jamb bar and the sink, 3 ft and
+                              # more from the shower (NEC 406.9(C)); owner, Dec 28
+FAN_BOX = (76.0, 76.0)        # blank box beside the BATH-FAN sleeve for a later fan: s along BD, z AFF
 MB_LAV_S = MB_PED_S - 7.95 + 22 / 2     # the sink's overall centre (MB_SINK: ped, w)
 MB_TURNING_CIRCLE = [
     dict(label='5\'-0" turning circle', d=60.0, room='MASTER BATH',

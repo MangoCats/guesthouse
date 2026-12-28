@@ -719,3 +719,17 @@ Sources, read as summaries, not the code itself: [EC&M on lighting outlets](http
 - **Wires to the boxes in block:** a WIRE column on S-301 and S-302. From the slab, up the box's own cell: pier, 26 at the
   entry, 16 and the alarm on NB, 16 on B, 14 on BD, both on OE. From above: the rest.
 - **Still open:** the outdoor units' own disconnects are behind the units, in a 6" gap (R8 in the receptacle review).
+
+## Master bath outlet, and wiring for a later bath fan
+*From: owner, 2026-12-28: a dedicated circuit for the fan instead of splitting the bath outlets; move the outlet to the first open cell next to KO2;
+the sink 8" toward the shower; is the fan switch better by the sink or at $j $k?*
+- **Outlet 14:** BD 4'-4", 44" AFF, on the window side of the sink, 43-1/2" from the shower (it was about 24"; NEC 406.9(C) wants 36"). Its cell is open at the box, but
+  the grouted course under W3-MB crosses it lower down, so the conduit has to be in before that grout (S-302).
+- **Sink:** pedestal at BD 5'-4 3/16", 8" nearer the shower: 21-1/2" from the shower's edge, 3-1/4" clear of the 5'-0" circle. KO2 and the pipes moved with it.
+- **Circuit 34, for the fan alone.** Bath circuit 14 serves both baths, so it may feed only their receptacles (NEC 210.11(C)(3)). A circuit of its own
+  leaves 14 as it is. For now a #12 cable from a free panel space, no breaker. Later a 20 A GFCI breaker.
+- **Switch at $j $k (Claude's pick).** Either place needs one conduit under the slab and up the block to the fan. By the sink it would also need the
+  supply under the slab and a 2-gang box in the block. At $j $k the supply stays in the frame walls. That costs about 4 ft more conduit under the slab: about the
+  same price. Light, ERV boost and fan are then together by the door. Both places are about 43" from the shower, out of reach of a person in it.
+- **Not in the same plate:** the closet wall leaves no room for a third gang. A 1-gang box under $j $k, 42-3/4" AFF, as in the half bath.
+- **At the fan:** a blank box at BD 6'-4", 6'-4" AFF, one cell from the sleeve, 3/4" conduit with a pull string from the box under $j $k.

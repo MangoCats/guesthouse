@@ -44,7 +44,7 @@ this file (see HOWTO §15).
 | `scad/gen_gltf.py` | `opts/*.glb` glTF models |
 | `blend/gen_blend.py` | `blend/<config>*.blend` Blender models (see `blend/README.md`; requires Blender) |
 | `cmu/gen_blend.py` | `cmu/out/cmu_adu.blend`, Blender model of the CMU design (source: `cmu/design.py`, not the DB; run on its own; requires Blender; see `cmu/HOWTO-BLEND.md`) |
-| `cmu2/gen_blend.py` | `cmu2/out/cmu2_adu.blend`, the same for CMU2, the cost-down version of the CMU design (source: `cmu2/design.py`; see `cmu2/HOWTO-BLEND.md`) |
+| `cmu2/gen_blend.py` | `cmu2/out/cmu2_adu.blend`, and with `--photo` photo-like renderings `cmu2_adu_photo_*.png`; the same for CMU2, the cost-down version of the CMU design (source: `cmu2/design.py`; see `cmu2/HOWTO-BLEND.md`) |
 
 After the scripts run, `gen_all.py` renders the site-plan PDFs and
 `3views.pdf` to 1920px PNGs (requires PyMuPDF).

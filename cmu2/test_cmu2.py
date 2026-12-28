@@ -1956,7 +1956,7 @@ def test_dec19c_services_switch():
     assert es['pts'][-1] == gf.part_at(lv, gs.PANEL_S)[0]
     assert math.dist(m.pt('E', es['s_j'], m.t_in), lv.pts[1]) < 0.1
     src = open(os.path.join(os.path.dirname(__file__), 'gen_sheets.py'), encoding='utf-8').read()
-    assert "_mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k\\nBOOST'" in src
+    assert "_mb_leg2_s(d.MB_DOOR[1] + 6), 'R'), '$j $k\\nBOOST, FAN'" in src
 
 
 def test_real_cmu_7_5_8():
@@ -2679,7 +2679,7 @@ def test_dec20_39_panel_legs_balanced():
     between the bus legs (rows alternate legs, two spaces a row)."""
     import gen_sheets as gs
     leg = lambda n: 'A' if ((n + 1) // 2) % 2 == 1 else 'B'
-    singles = [int(c) for row in gs.CIRCUITS if '-' not in row[0]
+    singles = [int(c) for row in gs.CIRCUITS if '-' not in row[0] and row[3] != 'later'       # 34: no breaker yet
                for c in row[0].split(',')]
     assert 27 in singles and {25, 32} <= set(singles)            # the hood and the hot water pump
     a = sum(leg(n) == 'A' for n in singles)
@@ -2890,8 +2890,8 @@ def test_mb_lav_clears_turning_circle():
     assert abs(s_) < 1e-6 and 1.19 + 0.5 < y_ < _p0
     gap = min(gen_cmu2.seg_dist(c, a, b) for a, b in zip(q, q[1:] + q[:1])) - r
     assert gap > 0.375
-    # the pedestal, not the sink overall, is centred 16" N of the window RO
-    assert design.MB_PED_S == pytest.approx(m.ro_s['W3-MB'][1] + 16)
+    # the pedestal, not the sink overall, is centred 24" N of the window RO (Dec 28)
+    assert design.MB_PED_S == pytest.approx(m.ro_s['W3-MB'][1] + 24)
     assert gs.mb_sink_s(fx['ped'][0]) == pytest.approx(design.MB_PED_S)
     assert design.MB_LAV_S - w > m.ro_s['W3-MB'][1] + 4
 
@@ -3621,9 +3621,35 @@ def test_dec28_ice_maker_minisplits_bath_fan_sleeve():
     assert min(abs(m.op_s['BATH-FAN'][0] - w[1]), abs(w[0] - m.op_s['BATH-FAN'][1])) >= 36
     assert m.op_s['BATH-FAN'][1] - m.op_s['BATH-FAN'][0] == 6 and len(st.wall_holes(m)) == 15
     m101 = _set_text('M-101')
-    for s in ('BATH-FAN: SLEEVE ONLY', 'NOT IN CONTRACT', 'mineral wool', 'Cap both ends', 'lighting circuit 20'):
+    for s in ('BATH-FAN: SLEEVE ONLY', 'NOT IN CONTRACT', 'mineral wool', 'Cap both ends', 'Circuit 34', 'listed for a wall'):
         assert s in m101, s
     assert 'later bath fan' in _set_text('S-302')
+
+
+def test_dec28_bath_outlet_sink_and_fan_wiring():
+    """Owner, Dec 28: the master bath outlet in the open cell on the window side of the sink, 3 ft and more from the
+    shower (NEC 406.9(C)); the sink 8" toward the shower; circuit 34's cable, two blank boxes and a conduit for a later fan."""
+    import gen_cmu2
+    import gen_furnish as gf
+    import gen_sheets as gs
+    import gen_struct as st
+    d, m = design, Model(design)
+    edge = gf.shower_edge(m, next(f for f in d.FIXTURES if f['kind'] == 'shower'))[0]
+    far = lambda s: gen_cmu2.seg_dist(gs.where(m, ('run', 'BD', s))[0], *edge)
+    assert (('run', 'BD', d.MB_REC_S), '14', '') in gs.MEP_RECEPT and d.MB_REC_S == 52
+    assert far(d.MB_REC_S + 1.5) > 36
+    assert m.op_s['W3-MB'][1] < d.MB_REC_S - 1.5 and d.MB_REC_S + 1.5 < d.MB_LAV_S - d.MB_SINK['w'] / 2       # beside the sink
+    bd = {q['tag']: q for q in st.boxes(m) if q['run'] == 'BD'}
+    assert set(bd) == {'14', '34'} and all(st.box_status(m, q) == 'open cell' for q in bd.values())
+    # the fan's box: in the cell beside the sleeve's, same course; its timer's box under $j $k, over the blocking
+    assert m.op_s['BATH-FAN'][0] - (d.FAN_BOX[0] + 1.5) >= 3 and d.FAN_BOX[1] == 76
+    assert gs.FAN_SW_Z - 1.875 >= 40 and gs.FAN_SW_Z + 2.25 <= 48 - 2.25
+    assert max(int(c) for r in gs.CIRCUITS for c in r[0].replace('-', ',').split(',')) == 34
+    e101, e102 = _set_text('E-101'), _set_text('E-102')
+    assert 'Later bath fan: cable only' in e101
+    for s in ('BATH FAN: LATER, NOT IN CONTRACT', 'panel space 34', 'pull string', 'no breaker', 'BOOST, FAN'):
+        assert s in e102, s
+    assert 'set it before that grout' in _set_text('S-302')
 
 
 def test_catch_box_drain():
@@ -5086,3 +5112,70 @@ def test_p104_under_the_slab():
 def gen_cmu2_seg(p, a, b):
     import gen_cmu2
     return gen_cmu2.seg_dist(p, a, b)
+
+
+def test_blend_inside_finishes_follow_the_design():
+    """The paint is on every block as laid, with its joints set back; white from the coves' tops up; the coves stand
+    where A-105 has them; every part has a material."""
+    import blend_finish as bf
+    import blend_model as bm
+    import gen_blend
+    import gen_coves
+    import gen_cmu2
+    import gen_sheets as gs
+    sc = bm.build()
+    m = sc.m
+    assert {o['mat'] for o in sc.objects} <= set(gen_blend.MATERIALS)
+    e = next(q for q in bm.spans(m) if getattr(q, 'name', '') == 'E')
+    got, top, _hard = bf.patches(sc, e)
+    area = lambda k: sum(bm.poly_area(p) for p in got[k])
+    whole = bm.extrude(e.band, m.t, m.t + 1.0, lambda s: [(0.0, bm.TOP)], holes=e.ops, plane=m.tie_top).volume()
+    assert sum(map(area, got)) == pytest.approx(whole, rel=0.01)         # no gaps, nothing twice
+    assert 0.03 < area('joint') / area('pad') < 0.09                     # 3/8" joints round 8 x 16 blocks
+    # the bath is painted, not limewashed (CMU2-23)
+    names = [o['name'] for o in sc.objects]
+    assert not [n for n in names if n.startswith(('Interior limewash BD', 'Interior limewash NE'))]
+    assert {'Interior bath paint BD', 'Interior bath paint NE', 'Interior bath paint S2', 'Interior limewash S2'} <= set(names)
+    for v in sc.named('High wall limewash LIVING E')[0]['verts']:
+        assert v[2] >= m.tie_top(v[:2]) - gs.STRIP_DROP - 0.2
+    ring = gen_coves.shapes(m)
+    for tag, h in (('C2', design.KIT_COVE_H), ('C3', design.KIT_COVE_H), ('C4', gs.ERV_COVE_H), ('C5', gs.ERV_COVE_H)):
+        vs = sc.named(f'Cove {tag}')[0]['verts']
+        for p in ring[tag]:
+            z = sorted(v[2] for v in vs if math.dist(v[:2], p) < 1e-3)
+            assert z == pytest.approx([m.tie_top(p) - gs.STRIP_DROP - h, m.tie_top(p) - gs.STRIP_DROP]), tag
+
+
+def test_blend_photo_views():
+    """The rooms' cameras stand inside the finished walls and out of the furniture; the others outside the EIFS; the
+    furniture keeps design.FIXTURES' overall sizes."""
+    import blend_finish as bf
+    import blend_look as look
+    import blend_model as bm
+    import gen_cmu2
+    sc = bm.build()
+    m = sc.m
+
+    def within(p, ring):
+        hit = False
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]):
+                hit = not hit
+        return hit
+    room, outside = gen_cmu2.offset_outline(m, m.t), gen_cmu2.offset_outline(m, -bm.ENV)
+    things = [(o['name'], [(min(v[i] for v in o['verts']), max(v[i] for v in o['verts'])) for i in range(3)])
+              for o in sc.objects if o['coll'] == bm.X and not o['name'].startswith('arclamp')]
+    for name, (eye, *_q) in look.VIEWS.items():
+        if name in ('Entry', 'Notch', 'East side'):
+            assert not within(eye, outside), name
+            continue
+        assert within(eye, room), name
+        assert not [n for n, b in things if all(b[i][0] - 2 < eye[i] < b[i][1] + 2 for i in range(3))], name
+    for fx in design.FIXTURES:
+        parts = 'w' in fx and bf.furniture(fx)
+        if parts:
+            xs, ys = zip(*(v[:2] for _mat, me in parts for v in me.verts))
+            assert max(xs) - min(xs) <= fx['w'] + 2.5 and max(ys) - min(ys) <= fx['d'] + 2.5, fx['kind']
+            assert max(xs) - min(xs) >= fx['w'] - 2.5, fx['kind']
+    f = look.facts(sc)
+    assert len(f['lights']) == sum(o.kind in ('window', 'round') for o in m.openings) + len(design.DOOR_LITE)
