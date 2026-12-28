@@ -398,10 +398,21 @@ on the 0.85 and the credits; tank sizes from
 ## 2026-12-27: cooling capacity, smaller units
 *From: owner, 2026-12-27: possible approaches; are there units smaller than 9k? Nothing on the sheets changed yet (M-102 still says 9k / 12k / 9k).*
 
-**The rule** (FBC-EC R403.7.1.1, read in the 2023 edition on up.codes; the 2026 text is not checked): total cooling capacity 100% to
-115% of the Manual J load, "or the closest available size provided by the manufacturer's product lines". Latent (moisture) capacity
-must cover the latent load. Capacity comes from the maker's full performance tables, not from the nominal size. No exception for
-variable-speed units. The text does not say if the limit is per system or for the whole house.
+**The rule, corrected 2026-12-27 (does an inverter unit get more room?).** Permits applied for from 2026-12-31 fall under the 2026 code.
+- **2023 code** (read on up.codes): R403.7.1.1, for *cooling-only* equipment, 100% to 115% of the total load "or the closest available
+  size". R403.7.1.2.1, for *heat pumps*, not more than 1.15 times the cooling load. Nothing for inverters, except R403.7.1.3
+  (occasional extra loads, such as big parties), which accepts a variable-capacity system.
+- **2026 code** (the state's summary of changes; the full text was not found): R403.7.1.1 now has three options. A: total capacity from 100% of the load to a
+  Manual S maximum that depends on single, two or multi-stage. B: sensible capacity 100% to 120% of the sensible load. C: a permanent
+  supplementary unit may cover the moisture load. A and B also need the latent load covered. Reference: Manual S 2023 (was 2014).
+- **Manual S for variable capacity: 90% to 130% of the load.** From secondary sources only (ACCA's blog on the 2022 draft, a vendor's article);
+  Florida's floor is 100%. It is a cap on size: no source gives credit for how far a unit turns down in cooling.
+- **Open, for the rater and the City:** (1) Ours are heat pumps. The state's summary lists no change to R403.7.1.2.1, so the 1.15 may still
+  stand for them. (2) Is the limit per zone or for the house? (3) Which capacity counts for an inverter unit, rated or maximum? The FX06 is
+  6,000 rated and 14,000 at most. (4) Does "closest available size" survive in 2026?
+- At 130%, 21,000 needs a load of 16,150 or more, and 18,000 needs 13,850. At 115%: 18,260 and 15,650.
+- **Turndown, by zone:** at their lowest, 1,700 (6k) and 2,500 (9k) are 61% of the office's peak load, 45% of the bedroom's and 34% of the
+  living room's (9k). Below that they cycle.
 
 **Rough load by zone** (Claude's estimate, the middle case; Manual J replaces it):
 
@@ -436,9 +447,13 @@ variable-speed units. The text does not say if the limit is per system or for th
 | 3 | Two systems: 6k bedroom, 9k living; a quiet transfer fan for the office | 15,000, 107% | Fits the rule at the middle load, and one system, line set (48 ft) and circuit less. The office depends on the fan, and with its door shut it is the weak point. |
 | 4 | One outdoor unit for three heads | 18,000 and up | One pad and circuit. It turns down badly: one three-zone submittal asks for 12,000 of connected heads at least. One failure stops all. |
 
-**Claude's pick: 1, with 3 as the fallback.** Manual J by zone first, then the units.
+**Claude's pick, revised 2026-12-27: 2 (three 6k) if the 130% limit applies,** because 18,000 is 129% of the middle load. The FX06 can go well above
+its rating, so the living room need not be short. 1 if Manual J comes out at 16,150 or more; 3 if the limit is 115%. Manual J by zone first.
 
-**Sources** (read 2026-12-27): [R403.7](https://up.codes/viewer/florida/fl-energy-conservation-code-2023/chapter/RE_4/re-residential-energy-efficiency);
+**Sources** (read 2026-12-27): [state summary of the 2026 changes](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/Analysis_Code_Changes/Analysis_of_changes_9th_Edition-2026_FBC-Energy-Residential.pdf);
+[2026 referenced standards](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/Integrated_2025/Reference_Standards/Reference_Standards_Energy_Residential.docx);
+[ACCA on variable-capacity sizing](https://hvac-blog.acca.org/correctly-sizing-variable-capacity-heat-pump-equipment/) (2022 draft);
+[a vendor on Manual S 2023](https://buildsolver.com/blog/manual-s-oversizing-limit-air-conditioner); [2023 R403.7](https://up.codes/viewer/florida/fl-energy-conservation-code-2023/chapter/RE_4/re-residential-energy-efficiency);
 [FX06 data sheet](https://metuspublicassets.s3.us-east-2.amazonaws.com/submittals/ME_SUBMITTAL_MSZ-FX06NL_MUZ-FX06NLHZ_iRlWX.pdf);
 [FX09 data sheet](https://metuspublicassets.s3.us-east-2.amazonaws.com/submittals/ME_SUBMITTAL_MSZ-FX09NL_MUZ-FX09NLHZ.pdf);
 [a three-zone submittal](https://manualmachine.com/mitsubishi/mxz3c24nahz2/27312910-submittal) (search excerpt only).
