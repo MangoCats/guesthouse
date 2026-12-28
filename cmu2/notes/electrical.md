@@ -483,7 +483,7 @@ Example unit: Tesla Powerwall 3, 43.5" x 24" x 7.6", 291 lb installed (272.5 lb 
 - Reserve about 3'-0" of wall and 3'-0" clear in front (NEC 110.26). Run an empty conduit
   to the panel, placed before the slab pour.
 - It faces nearly true south: give it a sunshade.
-- **To confirm:** equipment allowed in the 11.5' setback (COJ); clearance to the ERV
+- **To confirm:** equipment allowed in the 13' beside S2 (COJ); clearance to the ERV
   exhaust; anchorage through the foam and EIFS (EOR / maker). Tesla's block detail is
   four 3/8" anchors, 2-3/4" embedment (Titen HD), 2,000 psi block, not in mortar joints,
   12" or more from the wall edge.

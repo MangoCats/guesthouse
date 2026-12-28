@@ -185,7 +185,8 @@ GUTTER = dict(w=6.0, h=5.0, lip=0.5, fall=1 / 8, hanger=16.0, ds=4.0, od=4.5, ou
 # the largest ERV exhaust hood that fits behind the downspout's run (CMU2-21, A-302 detail 6); its make is open.
 # w x h flange, middle on the sleeve; d: out from the EIFS; it opens down
 ERV_HOOD = dict(w=8.0, h=8.0, d=5.5)
-SITE_S_FT = 11.5        # S2's EIFS face to the 216.73' S property line, parallel (RA-26-01; gen_site.py)
+SITE_S_FT = 13.0        # S2's EIFS face to the 216.73' S property line, parallel (owner, 2026-12-27, from the stakes being
+                        # moved; 11.5 until then, as in RA-26-01; gen_site.py)
 WALL_GAP, HEAD_PLATE = 0.75, 1.5   # inside walls that do not carry the roof: slip gap between the
                         # head plate on the roof framing and the wall's own top plates (S-502/7)
 ROOF_OVERHANG = 12.0    # past the EIFS face, everywhere except:

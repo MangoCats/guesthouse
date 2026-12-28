@@ -2004,7 +2004,7 @@ def test_real_cmu_7_5_8():
 
 
 def test_dec20_site_routing_strips():
-    """C-101: S2 EIFS face 11.5' from the 216.73' line, nearest EIFS 25.5'
+    """C-101: S2 EIFS face 13' (11.5' until 2026-12-27) from the 216.73' line, nearest EIFS 25.5'
     from the 275.08' line.  Line sets ride the living cove (P-LV-BR living
     face), LS-3 the kitchen cove then P-HALL-E.  Hot trunk in the frame walls
     until the MB lav leg.  Lc replaced by strip a on P-KIT-S; strip b on the
@@ -4656,7 +4656,7 @@ def test_cmu2_18_gutter():
     zf = gen_site.zone_facts(m, P)
     zone = [P((c[0] * 12, c[1] * 12)) for c in zf['zone'] + zf['exp']]
     far = [min(math.dist(P(e), c) for c in zone) / pt for e in (g['pipe'][0], g['pipe'][-1])]
-    assert far[1] > far[0] >= 20                # storm pipe: 10' if possible; a swale: 15' (62-6.005(1))
+    assert far[1] > far[0] >= 15                # storm pipe: 10' if possible; a swale: 15' (62-6.005(1))
     to_s = [abs(gen_site._dist_line(P(e), gen_site.LINE_TOP, gen_site.LINE_BOT)) / pt for e in g['pipe']]
     assert len(to_s) == 3 and to_s[2] == pytest.approx(20, abs=0.05)
     assert math.dist(*g['pipe'][1:]) == pytest.approx(25 * 12) and g['pipe_len'] / 12 < 27
@@ -5007,3 +5007,47 @@ def test_every_trade_has_the_hole_rules():
     for no in ('G-001', 'C-101'):
         assert 'Vult' not in _set_text(no) and '1,500 psf' not in _set_text(no), no
     assert '1,500 psf' in _set_text('S-001')
+
+
+def test_s2_13_feet_off_and_not_final():
+    """Owner, 2026-12-27: S2 13'-0" from the S line; no protected tree removed; the drains may change until the
+    drainfield's base level is set (C-101, P-102, P-104); every appliance and fixture is an example."""
+    assert design.SITE_S_FT == 13.0
+    c101 = _set_text('C-101')
+    assert "13.0' / 13.0'" in c101 and 'corner stakes are being moved' in c101 and 'No protected tree is removed' in c101
+    assert 'until the drainfield\'s base level is set' in c101 and 'until the drainfield\'s base level is set' in _set_text('P-102')
+    g001, g002 = _set_text('G-001'), _set_text('G-002')
+    assert 'examples of choices that work' in g001 and "NEEDS THE OWNER'S APPROVAL" in g001 and 'Equivalents are welcome' in g002
+
+
+def test_p104_under_the_slab():
+    """P-104: every under-slab riser with its place and level.  The risers stand inside their walls, the drain falls all
+    the way, the levels agree with S-102's, and the water lines' crossing is stated."""
+    import gen_furnish as gf
+    import gen_sheets as gs
+    import gen_struct as st
+    import gen_under as un
+    m = Model(design)
+    dr, ot = un.drain_points(m), un.other_points(m)
+    p = {q[0]: q[3] for q in dr} | {q[0]: q[2] for q in ot}
+    z = {q[0]: q[4] for q in dr}
+    for no, wall in (('9', 'P-MB-N'), ('W3', 'P-MB-N'), ('W2', 'P-MB-N'), ('14', 'P-HALL-E'), ('D3', 'P-HB-E'), ('E3', 'P-LV-BR')):
+        w = gf.part_by_id(wall)
+        assert min(gen_cmu2_seg(p[no], a, b) for a, b in zip(w.pts, w.pts[1:])) < 2.75 - 0.4, (no, wall)
+    main = [z[k] for k in ('1', '2', '5', '6', '7', '13', '15', '17', '18', '19')]
+    assert main == sorted(main) and main[0] == gs.DWV_INV0
+    for a, b in (('3', '4'), ('8', '9'), ('9', '10'), ('11', '12'), ('12', '13'), ('16', '17')):
+        assert z[a] < z[b], (a, b)
+    f = gs.dwv_facts(m)
+    assert z['18'] == pytest.approx(f['inv_out'], abs=0.05)
+    ko = {h['what']: h for h in st.foundation_kos(m)}
+    assert ko['3" building drain']['z'] == pytest.approx(-(z['18'] - un.R3), abs=0.1)
+    assert 3 <= un.crossing(m) < 4
+    t = _set_text('P-104').replace('\u037e', ';')             # the font's semicolon reads back as its Greek twin
+    assert 'NOT FINAL' in t and 'LAY NO DRAIN AND POUR NO SLAB BEFORE THE OWNER CONFIRMS' in t and "about 3\" between it" in t
+    assert all(q[1] in t for q in dr) and all(q[1] in t for q in ot)
+
+
+def gen_cmu2_seg(p, a, b):
+    import gen_cmu2
+    return gen_cmu2.seg_dist(p, a, b)

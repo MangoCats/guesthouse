@@ -239,7 +239,8 @@ def _ft(v):
 #     between the lines D2-D4 and D3-D5 extended.
 #   EXPANSION AREA: E of D3-D5, only for the +50% open ground, not for the first
 #     installation: 5' from the S line and the building, E to where it narrows to
-#     3' (owner, 2026-12-27).  The notch slab does not limit it (patios: 62-6.005(2)(a)).
+#     3' (owner, 2026-12-27).  With S2 13' off, the strip along S2 is just 3' wide too: left out, with nothing to
+#     spare, until the corner stakes are taped.  The notch slab does not limit it (patios: 62-6.005(2)(a)).
 # The fences the stakes were taped from stand more or less on the property
 # lines (owner, by the latest survey).  The septic tank and drainfield are designed
 # and permitted by others after the soil evaluation; notes/site-septic.md.
@@ -275,7 +276,7 @@ SEPTIC_NOTES = [
         '(62-6.005(4)). Build or pave on neither.',
         '5. Cedar, 25" DBH: 19\' outside. Survey well: 145\' away; '
         'check neighbours\' (75\').',
-        '6. Sewer 4" from CO-1 (P-102) to the tank. Potable water lines 10\' from the '
+        '6. Sewer 4" from CO-1 (P-102) to the tank; the house drain may be revised until the drainfield\'s base level is set. Potable water lines 10\' from the '
         'system unless Sch 40 / sleeved (62-6.005(2)).']),
 ]
 
@@ -483,27 +484,24 @@ def write_site_plan(m, doc, sheet_of):
         'Parcel, setbacks, building placement',
         scale='1"=40\', 1"=10\'', file='cmu2/gen_site.py'), notes=[
         ('BASE', ['Boundary survey of the parcel (site/site_survey.pdf), '
-                  'originally at 1"=30\', shown here at 1"=40\'. Property-line bearings, '
-                  'easements and existing improvements are as surveyed; a current '
-                  'boundary survey showing the proposed ADU is to be provided as the '
-                  'permit requires.']),
+                  'originally at 1"=30\', shown here at 1"=40\'. Lines, easements and existing improvements are as surveyed. A current '
+                  'boundary survey showing the ADU follows for the permit.']),
         ('PLACEMENT', [f'S2 (the flat bedroom / closet / master bath wall) EIFS '
                        f'face parallel to the 216.73\' south line, {_ft(SITE_S_FT)} '
                        f'from it. Nearest EIFS to the 275.08\' west line '
-                       f'{_ft(SITE_W_FT)}. As approved in RA-26-01 (11.5\' / 25.5\').',
-                       'Dimensions on this sheet are to the EIFS face (2" outside '
-                       'the block).',
+                       f'{_ft(SITE_W_FT)}. RA-26-01 was approved with 11.5\' / 25.5\'.',
+                       'NOT FINAL: the corner stakes are being moved here. Their distances to the fences, D1 to D5 and the trees '
+                       'follow, and may change this sheet.',
+                       'Dimensions are to the EIFS face, 2" outside the block.',
                        'STAKING: a Florida-licensed surveyor stakes the exterior '
                        'block-face corners from the S-101 building layout table after '
-                       'permit; check by taping the diagonals. A form-board survey '
+                       'permit. A form-board survey '
                        'confirms the setbacks before the slab pour.']),
         ('GRADES', [f'Finished floor {d.FF_GRADE:g}" above finished grade at the walls. '
                     f'Concrete slabs fill the entry alcove and the notch, {-d.DOOR_SLAB_TOP:g}" below '
                     'finished floor at the wall and falling to 1\' past the roof edge (S-101). Grade slopes away from the '
                     'building 6" in the first 10\' (FBC-R R401.3) or to swales.']),
-        ('FIRE ACCESS', ['Fire department access to the ADU is the same as to the '
-                         'primary residence: the existing limerock drive from '
-                         'Hood Landing Road.']),
+        ('FIRE ACCESS', ['As to the primary residence: the limerock drive from Hood Landing Road.']),
     ])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     src = fitz.open(SURVEY)
@@ -619,6 +617,7 @@ def write_site_plan(m, doc, sheet_of):
                 ('Floor', f'FF {d.FF_GRADE:g}" above finished grade'),
                 ('Entry, notch slabs', ' + '.join(f'{q["sf"]:.0f}' for q in gen_cmu2.door_slabs(m))
                  + ' SF (alcove + notch)'),
+                ('Trees', 'No protected tree is removed; the cedar stays'),
                 ('Sewage', f'OSTDS (septic), {SEPTIC_FLOW_GPD} gpd design flow'),
                 ('OSTDS zone', f'{sf["area"]:.0f} SF + {sf["exp_area"]:.0f} SF expansion; design by others')]
         tw = dr.x1 - g - tx

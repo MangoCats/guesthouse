@@ -1676,6 +1676,7 @@ def write_set(m, path):
     import gen_sheets as gs
     import gen_site
     import gen_struct as st
+    import gen_under
     nos = [no for no, _title in gs.SHEETS]
     n = len(nos)
     of = lambda no: f'{nos.index(no) + 1} OF {n}'
@@ -1694,6 +1695,7 @@ def write_set(m, path):
             ('A-402', gen_laundry.write_laundry), ('A-403', gen_coves.write_stud_bays),
             ('A-501', gs.write_shower), ('A-601', gs.write_schedule), ('A-602', gen_general.write_finishes),
             ('P-101', gs.write_plumbing), ('P-102', gs.write_dwv), ('P-103', gs.write_shower_piping),
+            ('P-104', gen_under.write_under_slab),
             ('M-101', gs.write_erv), ('M-102', gs.write_minisplit), ('M-103', gen_hpwh.write_hpwh),
             ('E-101', gs.write_electrical), ('E-102', gs.write_lighting), ('E-103', gs.write_alarms_data)):
         if no == 'A-201':                             # two sheets, A-201 and A-202

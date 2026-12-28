@@ -355,8 +355,8 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   trunk about 6'-6" from the W line and 45' from the S line: about 19'
   outside the install zone); its dripline is not measured yet (notes/trees.md,
   notes/site-septic.md).
-- Septic area, by the owner's stakes D1 to D5 (2026-12-27): install zone 396 SF, expansion area
-  211 SF E of D3-D5, to where it narrows to 3'. Open: the building's setback (12' to 13', owner), an extra trench along S2,
+- Septic area, by the owner's stakes D1 to D5 (2026-12-27): install zone 400 SF, expansion area
+  251 SF E of D3-D5, to where it narrows to 3'. Open: the building's setback (13'-0" so far, owner), an extra trench along S2,
   and where the roof water goes then (notes/site-septic.md).
 - Bore hole, SW corner: water 42-43" below grade on 12-21 / 22, about 36" on 12-27, the rise
   nearly stopped three days after 1.27" of rain. Not the wet-season high, but already too high for a

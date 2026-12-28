@@ -335,7 +335,7 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
   weeks to years after move-in, and until then the water is got rid of "as simply as appropriately possible".
   - At the S2 / E corner since CMU2-21. An elbow and 24" of pipe, turned 45 degrees E (`GUTTER['foot']`), end 1'-8" from the wall over a 12 x 30 splash block. R318.5
     wants 1' or more from the wall.
-  - The S line is 11'-6" off and the drainfield zone is W, so the water must go E: a shallow grassed swale between S2 and the S line,
+  - The S line is 13'-0" off (11'-6" until 2026-12-27) and the drainfield zone is W, so the water must go E: a shallow grassed swale between S2 and the S line,
     part of the finish grading (C-101). Its levels wait for the survey.
   - Not simpler: straight out points at the neighbor. A plain pipe end without a block digs a hole.
   - Kept for the pipe: a rubber coupling 13" to 17" above grade, a clear strip 3' wide on its route, lines crossing it 18" deep or more.
@@ -365,8 +365,8 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
     support spacing for PVC. Each carries about 30 lb with the pipe full. EOR checks the anchors for wind.
   - A level pipe holds leaves better than a plumb one: leaf guards on the gutter matter more now.
 - **Setback (owner, 2026-12-26):** the gutter stands 6" past the 1'-0" eave. S2's outside face is 11'-6" from the S line, so the
-  gutter's edge is 10'-0" from it, which meets the 10' setback with nothing to spare. A later revision will probably move the
-  house to 12'-0" or more, which leaves 6" or more.
+  gutter's edge is 10'-0" from it, which meets the 10' setback with nothing to spare. **Since 2026-12-27** S2 is 13'-0" off, so the
+  gutter's edge is 11'-6" from the line: 1'-6" to spare.
 - **Open:** levels for the swale and the later pipe (survey), hangers and arms for wind (EOR), the rain rate, leaf guards, the ERV hood by name.
 
 ## Outside doors: glass, a 42" impact entry door, limewash on a door

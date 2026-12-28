@@ -21,6 +21,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-25: water heater ducts and the panel's sound seal
 - 2026-12-25: water heater exhaust out of the cove's front, water lines on the wall
 - 2026-12-25: plain electric water heater now, heat pump one later (CMU2-2 to CMU2-5)
+- 2026-12-27: cooling capacity, smaller units
 
 ## ERV exhaust location (done)
 *From: Answers to the 2026-12-19 questions; moved 4" by the owner's redraw, 2026-12-25*
@@ -225,9 +226,8 @@ insulation, and a leak can't be reached.
   about **21–22" tall, 31–33" wide and 11–12" deep**. The Mitsubishi
   MUZ-GS12NA is about 21-5/8" x 31-1/2" x 11-1/4", about 79 lb. Fujitsu and
   Daikin 9k / 12k units are similar.
-- **6k units:** single-zone 6k outdoor units are uncommon. Mitsubishi's 6k
-  wall head is multi-zone only, and its smallest single-zone ODU is the 9k
-  in the same ~21-5/8" cabinet. Plan on the 9k cabinet even for the office.
+- **6k units (corrected 2026-12-27):** single-zone 6k systems are sold, Mitsubishi's MSZ-FX06NL with MUZ-FX06NLHZ among
+  them. See the last section, "cooling capacity".
 - On a 3–4" pad, or a 12" stand, the top is about 25–34" above grade. M-102
   assumes ~25" (below the casement sashes and the W2-LV sill). Check the
   chosen model's submittal.
@@ -394,3 +394,51 @@ on the 0.85 and the credits; tank sizes from
 [Rheem](https://www.rheem.com/product/rheem-performance-with-demand-response-xe50t06cg45u0/) and
 [Reliance](https://www.doitbest.com/product/401984/reliance-50-gal-tall-6-year-4500-watt-elements-electric-water-heater-401984/);
 [owner-supplied heaters and warranty](https://www.hvacbase.org/water-heater-cost-to-install). The 30 A is from memory.
+
+## 2026-12-27: cooling capacity, smaller units
+*From: owner, 2026-12-27: possible approaches; are there units smaller than 9k? Nothing on the sheets changed yet (M-102 still says 9k / 12k / 9k).*
+
+**The rule** (FBC-EC R403.7.1.1, read in the 2023 edition on up.codes; the 2026 text is not checked): total cooling capacity 100% to
+115% of the Manual J load, "or the closest available size provided by the manufacturer's product lines". Latent (moisture) capacity
+must cover the latent load. Capacity comes from the maker's full performance tables, not from the nominal size. No exception for
+variable-speed units. The text does not say if the limit is per system or for the whole house.
+
+**Rough load by zone** (Claude's estimate, the middle case; Manual J replaces it):
+
+| Zone | Btu/h | Drawn |
+|---|---|---|
+| Office | 2,800 | 9k |
+| Bedroom, closet, master bath | 3,800 | 9k |
+| Kitchen, living, half bath, laundry | 7,400 | 12k |
+| House | 14,000 (range about 10,000 to 20,000) | 30,000 |
+
+**Yes, 6k units exist, and nothing smaller was found.** Two Mitsubishi data sheets, both single zone:
+
+| | MSZ-FX06NL + MUZ-FX06NLHZ | MSZ-FX09NL + MUZ-FX09NLHZ |
+|---|---|---|
+| Cooling at 95 F, rated (least to most) | 6,000 (1,700 to 14,000) | 9,000 (2,500 to 15,000) |
+| SEER2 / HSPF2 | 35 / 13 | 33.1 / 13.3 |
+| Breaker; longest line set | 15 A; 65 ft | 15 A; 65 ft |
+| Moisture removed at the rated point | none (sensible heat factor 1) | none |
+| Indoor head | 39-9/32" wide | same |
+| Outdoor unit, W x D x H | 31-1/2" x 11-1/4" x 28-1/8" | same |
+
+- **Moisture is the catch.** At their rated point these two remove no water. Ask for the latent capacity at the design conditions, and
+  keep the dehumidifier (option O) in mind.
+- **This model does not fit as drawn:** M-102 shows heads 34" wide and outdoor units up to about 25" above grade. An example, not a pick.
+
+**Ways to do it**
+
+| | What | Size against 14,000 | For and against |
+|---|---|---|---|
+| 1 | Three systems: 6k office, 6k bedroom, 9k living | 21,000, 150% | Same walls, holes and circuits. Rests on "closest available size", zone by zone: the rater and the City have to agree. |
+| 2 | Three 6k | 18,000, 129% | As 1, nearer the limit. The living room may be short on the hottest days. |
+| 3 | Two systems: 6k bedroom, 9k living; a quiet transfer fan for the office | 15,000, 107% | Fits the rule at the middle load, and one system, line set (48 ft) and circuit less. The office depends on the fan, and with its door shut it is the weak point. |
+| 4 | One outdoor unit for three heads | 18,000 and up | One pad and circuit. It turns down badly: one three-zone submittal asks for 12,000 of connected heads at least. One failure stops all. |
+
+**Claude's pick: 1, with 3 as the fallback.** Manual J by zone first, then the units.
+
+**Sources** (read 2026-12-27): [R403.7](https://up.codes/viewer/florida/fl-energy-conservation-code-2023/chapter/RE_4/re-residential-energy-efficiency);
+[FX06 data sheet](https://metuspublicassets.s3.us-east-2.amazonaws.com/submittals/ME_SUBMITTAL_MSZ-FX06NL_MUZ-FX06NLHZ_iRlWX.pdf);
+[FX09 data sheet](https://metuspublicassets.s3.us-east-2.amazonaws.com/submittals/ME_SUBMITTAL_MSZ-FX09NL_MUZ-FX09NLHZ.pdf);
+[a three-zone submittal](https://manualmachine.com/mitsubishi/mxz3c24nahz2/27312910-submittal) (search excerpt only).

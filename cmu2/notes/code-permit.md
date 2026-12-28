@@ -15,6 +15,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-25: section numbers brought to the 9th Edition
 - 2026-12-25: energy code with the R-20 roof (CMU2-7)
 - 2026-12-26: no architect, straight to the engineer
+- 2026-12-27: airport noise zone, why the City asks
 
 ## Wind speed for 11910 Hood Landing Rd (32258)
 *From: Answers to the 2026-12-19 questions*
@@ -372,3 +373,20 @@ FBC 2023 on up.codes: [B chapter 2](https://up.codes/viewer/florida/fl-building-
 [B chapter 10](https://up.codes/viewer/florida/fl-building-code-2023/chapter/10/means-of-egress),
 [R chapter 3](https://up.codes/viewer/florida/fl-residential-code-2023/chapter/3/building-planning),
 [EC R404](https://up.codes/viewer/florida/fl-energy-conservation-code-2023/chapter/RE_4/re-residential-energy-efficiency).
+
+## 2026-12-27: airport noise zone, why the City asks
+*From: owner, 2026-12-27: what does it matter? The City's checklist asks for it.*
+It is a zoning overlay drawn on a map, from the Navy's and the airport authority's noise figures. It does not measure what is heard on the lot.
+Jacksonville's zoning code, Part 10, for a house near a military field:
+
+| Zone | Noise, day-night average | What it asks |
+|---|---|---|
+| Airport Notice Zone | 60 to 64.99 dB; also some land by height and accident zones | A signed, recorded acknowledgement before the permit |
+| Noise Zone B | 65 to 74.99 dB | That, and a house that keeps out 30 dB |
+| Noise Zone A | 75 dB and up | That, 35 dB, limits on new houses |
+
+- **If the lot is in none of them, nothing follows.** If in the Notice Zone: one form. Only A or B would touch the walls, windows and doors.
+- **Probably none:** lots in a noise zone carry the suffix "P10" on their zoning; ours reads RR-Acre in our papers. The Navy's contour maps could not be read.
+- **To settle:** the lot's zoning line on the City's map, or one question to the Planning Department. It can go in the same email as the 950 SF question.
+
+**Source** (a third-party copy, read 2026-12-27): [Sec. 656, Part 10](https://www.zoneomics.com/code/jacksonville-FL/chapter_10), 656.1004, 656.1005.2, 656.1010.

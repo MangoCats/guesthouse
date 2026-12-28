@@ -474,6 +474,7 @@ SHEETS = [                                            # (no, title) in set order
     ('P-101', 'Plumbing: water supply, cold / hot, hot-water recirculation'),
     ('P-102', 'Plumbing: drain, waste + vent, cleanouts, building sewer'),
     ('P-103', 'Plumbing: shower piping elevations, hose bibb/rinse station'),
+    ('P-104', 'Plumbing: under the slab, positions and levels'),
     ('M-101', 'Mechanical: ERV ducting'),
     ('M-102', 'Mechanical: mini-splits, line sets'),
     ('M-103', 'Mechanical: water heater, its panel, kitchen W wall'),
@@ -545,17 +546,14 @@ def write_cover(m: Model, doc, sheet_of):
             '1. CMU2 is the cost-down version of the CMU design. Both sets use the '
             'same sheet numbers: do not mix their sheets. This set governs over the '
             'IFP 11.29.2026 drawings behind it, which are '
-            'mostly copied from other projects: nothing in them but the rough floor '
-            'plan reflects this design. They are not signed, sealed or approved by '
+            'mostly copied from other projects, and not signed, sealed or approved by '
             'anyone. Do not bid, permit or build from them.',
-            '2. PRIVATE SINGLE-FAMILY ADU: accessibility features are voluntary. '
+            '2. PRIVATE SINGLE-FAMILY ADU: accessibility is voluntary. '
             'Not a public accommodation or covered multifamily dwelling: ADA '
             'Title III, 36 CFR 1191 and FBC-Accessibility do not apply; grab-bar '
             'blocking, the curbless shower and wide doors are owner options.',
-            '3. Fire department access to the ADU: identical to the access for '
-            'the primary residence (same driveway and address approach).',
-            '4. Engineer of record (EOR) to confirm wind design, foundation, '
-            'lintels, tie beam, rafters and connections.',
+            '3. Fire department access: the same as to the primary residence (C-101).',
+            '4. The engineer of record (EOR) confirms all structure (S-001).',
             '5. Dimensions: plan inches from the SW block corner; room dimensions '
             'finish face to finish face (bare block, 1/2" plywood on studs). Inside walls are '
             'called P-...: their names are on A-104.',
@@ -606,7 +604,10 @@ def write_cover(m: Model, doc, sheet_of):
         'Energy: zone 2A, prescriptive route: G-003.']),
         ('SCALE AND NORTH, ALL SHEETS', [
         'The scales are true on 22 x 17 paper. On 11 x 17 the sheets print at 64.7%: use the scale bars.',
-        f'Plan north is sheet up. True north is about {round(true_north(m)):g} degrees clockwise of it, by the survey\'s arrow (C-101).'])]
+        f'Plan north is sheet up. True north is about {round(true_north(m)):g} degrees clockwise of it, by the survey\'s arrow (C-101).']),
+        ('APPLIANCES AND FIXTURES', [
+        'All of them in this set are examples of choices that work. The contractor may propose equivalents that meet the '
+        'same specifications. EVERY REPLACEMENT NEEDS THE OWNER\'S APPROVAL BEFORE IT IS ORDERED OR BUILT FOR.'])]
     ybot = top
     for i, secs in enumerate((data[:1], data[1:2], data[2:])):
         o = {}
@@ -2753,9 +2754,9 @@ def write_dwv(m: Model, doc, sheet_of):
                     'Green: vent, dashed overhead; small circle: where it rises. Ring: cleanout. '
                     'Dashed blue: indirect waste / condensate.']),
         ('BUILDING DRAIN', [
-            f'3", {f["run"] / 12:.0f} ft at {fin(DWV_MAIN_SLOPE)}/ft, no less (FBC-P 704.1; {f["fall"]:.1f}" fall): set it with a level, on firm bedding. Invert '
-            f'~{f["inv_up"]:.0f}" below FF at the MB toilet, ~{f["inv_out"]:.0f}" at the S wall. Through the S slab edge 2\'-0" E of the SW '
-            'corner (KO1, S-501) to CO-1 + the C-101 sewer. Branches 1/4"/ft.',
+            'NOT FINAL: may be revised until the drainfield\'s base level is set. Positions: P-104.',
+            f'3", {f["run"] / 12:.0f} ft at {fin(DWV_MAIN_SLOPE)}/ft, no less (704.1; {f["fall"]:.1f}" fall): use a level, firm bedding. Invert '
+            f'~{f["inv_up"]:.0f}" below FF at the MB toilet, ~{f["inv_out"]:.0f}" at the S wall (KO1, S-501). Branches 1/4"/ft.',
             f'{f["dfu"]} DFU (709.1); 3" carries 36 at 1/8"/ft (710.1). Clear of the slab edge\'s '
             'bearing planes (307.5) or sleeved; MB sink drain: EOR to approve.']),
         ('VENTS', [

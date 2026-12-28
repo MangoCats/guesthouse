@@ -37,6 +37,7 @@ def write_owner(m: Model, doc, sheet_of):
         ('HOW TO BID', [
             'Not on this sheet: in the contract, supplied and installed by the contractor.',
             'Price nothing listed here as the owner\'s, except setting and connecting what the owner supplies.',
+            'The models named in this set are examples. Equivalents are welcome; the owner approves each one first (G-001).',
             'Questions on who does what: ask before bidding.'])])
     assert not sh['overflow'], sh['overflow']
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
