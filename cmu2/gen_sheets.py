@@ -466,6 +466,7 @@ SHEETS = [                                            # (no, title) in set order
     ('A-202', 'Elevations: east and west, and at the notch'),
     ('A-301', 'Wall section: slab, block wall, tie beam, roof edge'),
     ('A-302', 'Exterior details: window W1 and its counter, gutter'),
+    ('A-303', 'Flashing: windows, doors, pipes, roof edges'),
     ('A-401', 'Bath elevations: blocking for later grab bars, shower tile'),
     ('A-402', 'Laundry: washer, dryer, dryer duct, clearances'),
     ('A-403', 'Walls with every trade: stud bays, living room wall cove'),
@@ -613,7 +614,7 @@ def write_cover(m: Model, doc, sheet_of):
     yi = ybot + 3 * U
     rows = [(n, t, str(i + 1)) for i, (n, t) in enumerate(SHEETS)]
     wi, hi = table_block(pen, x0, yi, 'SHEET INDEX', ('SHEET', 'TITLE', 'NO.'), rows, size=8,
-                         spacing=1.09)
+                         spacing=1.06)
     assert yi + hi < sh['draw'].y1 - 4 * U, ('sheet index runs off the sheet', yi + hi, sh['draw'].y1 - 4 * U)
     v = gen_cmu2.Svg(m)
     gen_cmu2.draw_plan_body(v, m, 1, clean=True, rooms=False, op_labels=False,
@@ -784,7 +785,7 @@ def write_schedule(m: Model, doc, sheet_of):
             'exterior block face (W1: mid-wall); anchors through the frame into grouted cells or '
             'the CIP pours, per the approval\'s anchor schedule (type, embedment, '
             'edge distance, spacing). Grout the jamb cells at the anchor zones.',
-            'Before setting: liquid-applied flashing on sill, jambs and head, sill sloped (pan or mortar wash).',
+            'Flashing, sill pan, seals, water test: A-303.',
             'The EIFS (A-301) forms a 2" deep reveal: foam edges wrapped in base coat and mesh, '
             'held 1/2" off the frame, backer rod + sealant bonded to the base coat, not the finish. '
             'Diagonal mesh at the corners; sills slope out with a drip. No anchor passes through the foam.',

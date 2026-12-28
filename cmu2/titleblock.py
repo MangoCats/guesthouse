@@ -1405,7 +1405,7 @@ def roof_metal_spec():
     q = design.ROOF_METAL
     return [
         f'{q["name"].upper()} steel ({q["spec"]}), {q["finish"]}: panels, drip edge, fascia and trim alike.',
-        'Panel, gauge and clips: by the panel\'s Florida approval, for this deck, 2:12 and the EOR\'s pressures.',
+        'Panel, gauge and clips: by the panel\'s Florida approval, for this deck, 2:12 and the EOR\'s pressures. Underlayment, edges: A-303.',
         'No copper or lead on it or draining onto it. A barrier between it and treated wood. Keep wet '
         'mortar and EIFS base coat off; rinse spills.',
         f'Before ordering: the maker\'s warranty in writing for this address. Nearest brackish water: {q["brackish"]}.']
@@ -1698,6 +1698,7 @@ def write_set(m, path):
     import gen_build
     import gen_coves
     import gen_elev
+    import gen_flash
     import gen_general
     import gen_hpwh
     import gen_laundry
@@ -1720,7 +1721,7 @@ def write_set(m, path):
             ('S-501', part(st.write_details, 1)), ('S-502', part(st.write_details, 2)),
             ('A-101', write_rooms_sheet), ('A-102', write_course2_sheet), ('A-103', write_roof_sheet),
             ('A-104', gs.write_doors), ('A-105', gen_coves.write_coves), ('A-106', gen_build.write_framing), ('A-201', gen_elev.write_ansic),
-            ('A-301', gen_section.write_wall_section), ('A-302', gen_elev.write_ext_details), ('A-401', gs.write_grab_bars),
+            ('A-301', gen_section.write_wall_section), ('A-302', gen_elev.write_ext_details), ('A-303', gen_flash.write_flashing), ('A-401', gs.write_grab_bars),
             ('A-402', gen_laundry.write_laundry), ('A-403', gen_coves.write_stud_bays), ('A-404', gen_build.write_kitchen),
             ('A-501', gs.write_shower), ('A-601', gs.write_schedule), ('A-602', gen_general.write_finishes),
             ('A-603', gen_build.write_fixtures),

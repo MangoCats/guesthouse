@@ -1419,8 +1419,8 @@ def test_ansi_c_set(tmp_path):
     N = len(nos)
     assert nos[:12] == ('G-001', 'G-002', 'G-003', 'C-101', 'S-001', 'S-101', 'S-102', 'S-201', 'S-301', 'S-302',
                         'S-501', 'S-502')
-    assert nos[12:27] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-105', 'A-106', 'A-201', 'A-202', 'A-301', 'A-302',
-                          'A-401', 'A-402', 'A-403', 'A-404', 'A-501')
+    assert nos[12:28] == ('A-101', 'A-102', 'A-103', 'A-104', 'A-105', 'A-106', 'A-201', 'A-202', 'A-301', 'A-302',
+                          'A-303', 'A-401', 'A-402', 'A-403', 'A-404', 'A-501')
     assert len(doc) == N + len(gs.SUPPLEMENTS)       # + the reference sheets
     assert tb.min_font_pt(doc) >= 8 - 1e-3
     P = {}
@@ -5470,3 +5470,16 @@ def test_floor_joints():
     for q in ('SJ1', 'SJ6', 'POUR AND CURE', 'Wet cure 7 days', '3/16" under a 10 ft straightedge', 'semi-rigid polyurea'):
         assert q in t, q
     assert 'slab A-602, panels up to 12 x 13 ft' in _set_text('S-001') and 'polish: A-602' in _set_text('S-101')
+
+
+def test_flashing_sheet():
+    """Sheet review 2, D14 (G5): A-303 has the seven details; the step at the doors and the roof metal fit the other sheets."""
+    import gen_flash as gf_
+    m = Model(design)
+    t, a601, a103 = _set_text('A-303'), _set_text('A-601'), _set_text('A-103')
+    for w in ('WINDOW HEAD', 'WINDOW JAMB, PLAN', 'WINDOW SILL', 'SILL OF DOOR D1', 'PIPE THROUGH THE WALL', 'LOW ROOF EDGE', 'HIGH ROOF EDGE',
+              'back dam', '6-1/4"', 'ASTM D1970', 'AAMA 501.2', 'lapped ON the', "down OVER"):
+        assert w in t, w
+    assert 'A-303' in a601 and 'A-303' in a103
+    assert (gf_.FO, gf_.EI, gf_.T) == (design.INSUL_T, design.EIFS_T, design.WALL_T) and gf_.SHIM == 0.25
+    assert gf_.det_threshold(m).out and 1.15 - design.DOOR_SLAB_TOP <= 7.75 - 0.5
