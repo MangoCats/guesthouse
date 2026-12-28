@@ -44,6 +44,7 @@ under the same number.
 | CMU2-25 | Flush boxes in the block, fed from the coves by conduit in the wall, instead of surface boxes and raceway: W counter (K-A), corner table (K-B) and living room E wall (16). The outside outlet by the outdoor units is fed the same way | Upgrade | E-101, S-301, S-302, A-105 | | Does not apply |
 | CMU2-26 | Later master bath fan: a capped duct over the tie beam to an outlet in the notch soffit, and its box in the ceiling, instead of a sleeve through wall BD and a conduit under the slab | Swap | M-101, E-102, S-201, S-001, S-302, P-104, A-401, A-103, G-002 | Duct with its outlet, capped; two blank boxes and the cable | Cut the ceiling round the blank box, set the fan, connect duct and cable, take the blank plate off the outlet, add a GFCI breaker |
 | CMU2-27 | Inside doors solid core (MDF or similar) for the sound, painted by the contractor in the outside doors' color, instead of plain doors with the owner's clear finish | Upgrade | A-104, A-602, G-002 | | Does not apply |
+| CMU2-28 | Master bath light Lj over the sink, on block wall BD, instead of beside the toilet: a box in the block and one more small conduit under the slab | Upgrade | E-102, S-302, P-104, A-401 | | Does not apply |
 
 **Before the plumber's rough-in:** the data sheet of the heater you have (gallons, watts, diameter, height,
 where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 59", 4,500 W.

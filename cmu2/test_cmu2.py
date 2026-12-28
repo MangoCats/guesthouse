@@ -1617,7 +1617,7 @@ def test_a102_course2_footing():
     tb.write_course2_sheet(m, doc, '2 OF 7')
     tb.write_foundation_sheet(m, doc, '3 OF 7')
     txt = doc[0].get_text().replace('\xa0', ' ').replace('\xad', '-')
-    assert 'A-102' in txt and 'FOOTING' not in txt and all(w in txt for w in ('COURSE 1', 'COURSE 2', 'C2 HALF', 'L4', 'L7 beam'))
+    assert 'A-102' in txt and 'FOOTING' not in txt and all(w in txt for w in ('COURSE 1', 'COURSE 2', 'CRS 2 HALF', 'L4', 'L7 beam'))
     for c in (1, 2):                                # the table is the drawn courses, counted
         full = sum(m.run_stats(ln.id, c)[0]['full'] for ln in m.lines if ln.mat != 'CIP')
         assert txt.split('\nALL\n')[1].split()[2 * (c - 1)] == str(full)
@@ -1933,7 +1933,7 @@ def test_dec19b_doors_alarms_lights_plumbing(tmp_path):
             c = (m.tie_top(m.pt(wall, s, m.t_in)) if wall in m.geo else
                  m.tie_top(gf.part_at(gf.part_by_id(wall), s)[0]))
             assert c - zf(s) == pytest.approx(gs.STRIP_BELOW.get(name, gs.STRIP_DROP))
-    assert all(spec[0] == 'part' for spec, t in gs.WALL_LIGHTS if t != 'La')      # La: over the sink (CMU2-15)
+    assert {t for spec, t in gs.WALL_LIGHTS if spec[0] != 'part'} == {'La', 'Lj'}      # over the sinks (CMU2-15, CMU2-28)
     nos = [n for n, _t in gs.SHEETS]
     assert nos.index('P-101') == nos.index('A-603') + 1
     L = gs.plumb_lines(m)
@@ -3663,7 +3663,7 @@ def test_dec28_bath_outlet_sink_and_fan_wiring():
     assert far(d.MB_REC_S + 1.5) > 36
     assert m.op_s['W3-MB'][1] < d.MB_REC_S - 1.5 and d.MB_REC_S + 1.5 < d.MB_LAV_S - d.MB_SINK['w'] / 2       # beside the sink
     bd = {q['tag']: q for q in st.boxes(m) if q['run'] == 'BD'}
-    assert set(bd) == {'14'} and all(st.box_status(m, q) == 'open cell' for q in bd.values())
+    assert set(bd) == {'14', 'Lj'} and all(st.box_status(m, q) == 'open cell' for q in bd.values())
     # the fan's box: in the ceiling, inside the later fan's hole; its timer's box under $j $k, over the blocking
     assert not any(q['tag'] == '34' for q in st.boxes(m))
     assert gs.FAN_SW_Z - 1.875 >= 40 and gs.FAN_SW_Z + 2.25 <= 48 - 2.25
@@ -5263,7 +5263,7 @@ def test_under_slab_conduits_reach_their_boxes():
     m = Model(d)
     small = gu.conduits(m)
     want = [q for q in st.boxes(m) if st.wire_from(q) == 'slab']
-    assert len(small) == len(want) == 9
+    assert len(small) == len(want) == 10
     ring = gen_cmu2.offset_outline(m, 0.0)
     for q in small:
         run = q['run']
@@ -5378,7 +5378,7 @@ def test_one_name_for_one_thing():
     assert 'ERV FRESH AIR hood' in t['M-101'] and 'ERV EXHAUST hood' in t['M-101'] and 'office door' not in t['M-102']
     assert 'BIB-1' in t['P-101'] and 'HB-1' not in t['P-101'] and 'DS: downspout' in t['C-101']
     assert 'from K19' in t['G-001'] and '8th Edition' not in t['G-001'] and '2023 text' not in t['P-103'] and ', 2023)' not in t['S-101']
-    assert 'OFFICE DOOR D2-OE' in t['A-601'] and 'FL15210.4' in t['A-601'] and t['A-601'].count('insect screen') == 5
+    assert 'OFFICE DOOR D2-OE' in t['A-601'] and 'FL15210.4' in t['A-601'] and t['A-601'].count('insect screen') == 1
     for no in t:
         assert 'Generated from' not in t[no] and '.py' not in t[no] and t[no].count('Claude Opus') == 1, no
 
@@ -5644,3 +5644,35 @@ def test_light_fixtures():
     # the half bath gets a strip, so its ceiling gets the side light check; its outlet is on $m, built now
     assert 'bedroom and half bath' in _set_text('A-602') and 'Side light check' in _set_text('G-004')
     assert [k for _w, k in gs.STRIP_OUTLETS].count('m') == 1 and any('half bath' in ln for ln in gg.CEILING_SPEC)
+
+
+def test_master_bath_light_over_the_sink():
+    """Owner, 2026-12-28 (CMU2-28): the master bath light over its sink, none beside the toilet; its box in an open cell of the
+    top course, its conduit clear of the sink's pipes and of the drains."""
+    import gen_cmu2
+    import gen_sheets as gs
+    import gen_struct as st
+    import gen_under as gu
+    d, m = design, Model(design)
+    L, w = d.MB_LIGHT, d.LIGHT_BAR['w']
+    assert [spec for spec, t in gs.WALL_LIGHTS if t == 'Lj'] == [('run', 'BD', L['s'])]
+    assert [t for spec, t in gs.WALL_LIGHTS if spec[1] == 'P-MB-N'] == ['Wk']              # only the shower's; none by the toilet
+    assert abs(L['s'] - d.MB_LAV_S) <= 1 and L['s'] - w / 2 > m.mo_s['W3-MB'][1] + 2        # over the sink, off the window
+    box = next(q for q in st.boxes(m) if q['tag'] == 'Lj')
+    assert st.box_status(m, box) == 'open cell' and box['z'] == L['z'] == gs.LIGHT_Z['Lj']
+    assert 72 < L['z'] - 2 and L['z'] + 2 < 80                                             # whole box in the top course
+    lj = next(q for q in gu.conduits(m) if (q['run'], q['tag']) == ('BD', 'Lj'))
+    path = lj['pts']
+    co3 = next(p for no, _w, _s, p, _z in gu.drain_points(m) if str(no) == '6')
+    for q in [co3] + [pl[-1] for pl in gs.plumb_lines(m)['slab']]:                          # CO-3 and the sink's water risers
+        assert min(gen_cmu2.seg_dist(q, a, b) for a, b in zip(path, path[1:])) > 2.5, q
+    t = _set_text('E-102')
+    assert 'Lj over the sink ($j)' in t and "6'-8\"; 6'-4\"" in t and "light Lj, 6'-4\"" in _set_text('A-401')
+    assert 'Lj' in _set_text('S-302') and 'Lj' in _set_text('P-104')
+
+
+def test_insect_screens_on_every_opening_window_but_w1():
+    """Owner, 2026-12-28: one rule on A-601, true for the windows drawn."""
+    t = _set_text('A-601')
+    assert ('INSECT SCREENS, inside, in the contract: on every window that opens (W3-OW, W3-K, W2-BR, W3-MB, HW1 to HW3), '
+            'except W1') in t

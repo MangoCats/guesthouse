@@ -14,7 +14,7 @@ R3, R2 = 1.55, 1.03                 # centre to inside bottom: 3" and 2" Schedul
 NOT_FINAL = ('The drains are drawn for the design as it is now. Their route and levels may be revised until the level of the '
              'drainfield\'s base is set (C-101).')
 # tag offsets on the plan, in.
-TAG = {'1': (14, -10), '2': (-8, -13), '3': (-15, -6), '4': (-13, 6), '5': (-13, 0), '6': (12, 8), '7': (10, 10),
+TAG = {'1': (14, -10), '2': (-8, -13), '3': (-15, -6), '4': (-13, 10), '5': (-13, 0), '6': (12, 8), '7': (10, 10),
        '8': (-15, -5), '9': (14, -4), '10': (-8, -14), '11': (15, 11), '12': (-3, 17), '13': (-14, 13), '14': (-13, 10),
        '15': (0, -13), '16': (13, 8), '17': (-13, -9), '18': (13, 5), '19': (13, 0),
        'WP1': (13, -9), 'WP2': (13, 9), 'WP3': (15, 9), 'WP4': (14, -14), 'CD1': (14, 5),
@@ -26,7 +26,7 @@ SLEEVE_R, CROSS_CLEAR = 1.75, 1.0   # the hot, return and cold lines' 3" sleeves
 
 SMALL_TAG = {('K-A', 'N'): (-3, 12, 'middle'), ('switches', 'N'): (4, 12, 'start'), ('16', 'NB'): (-8, 0, 'end'), ('26', 'NB'): (-8, 0, 'end'),
              ('alarm', 'NB'): (-8, 0, 'end'), ('16', 'B'): (0, 14, 'middle'), ('26', 'OE'): (9, -5, 'start'), ('Xg', 'OE'): (9, 4, 'start'),
-             ('14', 'BD'): (-8, -9, 'end')}
+             ('14', 'BD'): (-8, -9, 'end'), ('Lj', 'BD'): (-13, -12, 'end')}
 
 
 def drain_points(m: Model):
@@ -114,6 +114,8 @@ def conduits(m: Model):
         put(tag, 'OE', 'P-OFF-N', (x, yo), lambda e, x=x: [(x, e[1])], s=s)
     q = todo['14', 'BD']                                     # from $j $k's stud bay
     put('14', 'BD', 'P-MB-N', add(d.MB_CORNER, d._L2U, d.MB_DOOR[1] + 6.7), lambda e, s=q['s']: [m.pt('BD', s, 40.0)])
+    # Lj: beside it, round the sink's pipes (they rise at MB_PED_S), past CO-3
+    put('Lj', 'BD', 'P-MB-N', add(d.MB_CORNER, d._L2U, d.MB_DOOR[1] + 5.0), lambda e: [m.pt('BD', 56.0, 43.0), m.pt('BD', 73.0, 24.0)])
     assert not todo, todo
     return out
 
@@ -141,7 +143,7 @@ def write_under_slab(m: Model, doc, sheet_of):
     f = gs.dwv_facts(m)
     r, L = f['routes'], gs.plumb_lines(m)
     v = gs.plan_base(m, label_at={'BEDROOM': (372, 128, 30), 'OFFICE': (80, 44), 'KITCHEN': (110, 262), 'LAUNDRY': (82, 140),
-                                  'HALF BATH': (168, 113), 'MASTER BATH': (292, 30)})
+                                  'HALF BATH': (168, 113), 'MASTER BATH': (292, 30), '(ext. notch)': (176, 12)})
     line = 'stroke-linejoin="round"'
     v.pline(r['main'][:-1], stroke=gs.C_DWV, sw=3.0, extra=line)
     v.pline(r['main'][-2:], stroke=gs.C_DWV, sw=3.0, extra='stroke-dasharray="9 3"')

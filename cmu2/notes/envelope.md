@@ -414,3 +414,8 @@ The sheets named a closed fiber cement soffit and a 2x10 along the roof edge, bu
   The enamel's pages do not name fiberglass: ask the store to OK the pair.
 - **Why not Benjamin Moore:** its door paint (Grand Entrance) was discontinued; Aura Exterior is the second choice.
 - **Color:** match the dry card, not a screen or the wet paint. A solid color; the limewash's cloudy strokes do not come with it.
+
+## Insect screens (2026-12-28, CMU2-28)
+
+*From: owner.* On every window that opens, except W1: W3-OW, W3-K, W2-BR, W3-MB and HW1 to HW3. They were on A-601 before, window by window;
+now one rule stands first in its remarks. W2-BR is the bedroom's escape window, so its screens come out by hand without tools. W2-LV and RW1 do not open.

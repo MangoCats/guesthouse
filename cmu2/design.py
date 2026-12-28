@@ -755,6 +755,9 @@ LATER_FAN = dict(at=(216.5, 44.0), housing=10.25, depth=3.375, grille=13.0, x=21
                  url='https://www.hvacquick.com/catalog_files/Panasonic_WhisperValue_DC_Catalog.pdf',
                  outlet_url='https://iaq.na.panasonic.com/ventilation/accessories/ezsoffit')
 MB_LAV_S = MB_PED_S - 7.95 + 22 / 2     # the sink's overall centre (MB_SINK: ped, w)
+# the light over it, on the block (owner, 2026-12-28, CMU2-28; it was on the frame wall beside the toilet): its box in the open
+# cell 3/4" from the sink's centre, in the middle of the top course of block, under the tie beam; its conduit under the slab
+MB_LIGHT = dict(s=68.0, z=76.0)
 MB_TURNING_CIRCLE = [
     dict(label='5\'-0" turning circle', d=60.0, room='MASTER BATH',
          label_dy=(9.0, 4.0),                          # N of the shower's edge line
@@ -814,7 +817,7 @@ ROOMS = [
     Room('OFFICE', 64, 52, d_at=DIM_X_W), Room('LAUNDRY', 68, 128, d_at=DIM_X_W),
     Room('HALF BATH', 178, 128, d_at=137),
     Room('KITCHEN', 66, 236, dims='d', d_at=DIM_X_W), Room('LIVING', 256, 290, d_at=226.25, w_at=250.42), Room('BEDROOM', 309.1, 131.3, 30, d_at=DIM_30_E, w_at=DIM_30_N),
-    Room('CLOSET', 369.8, 38.7, 30, dims='d', d_at=DIM_30_E, rot=True), Room('MASTER BATH', 255, 31, dims=''), Room('WH', 24, 340, d_at=40),
+    Room('CLOSET', 369.8, 38.7, 30, dims='d', d_at=DIM_30_E, rot=True), Room('MASTER BATH', 255, 31, dims=''), Room('WH', 24, 340, d_at=41.6, w_at=328.3),
     Room('(ext. notch)', 167, 22),
 ]
 

@@ -1112,7 +1112,7 @@ def draw_bearing_footing(v: Svg, m: Model, label: bool = True):
         L = math.dist(c, d)
         u = ((d[0] - c[0]) / L, (d[1] - c[1]) / L)
         nrm = (-u[1], u[0])
-        v.text(add(add(c, u, L * 0.55), nrm, w / 2 + 9),
+        v.text(add(add(c, u, L * 0.48), nrm, w / 2 + 9),
                f'BEARING FOOTING: {w:g}" wide, {design.BEARING_FTG_D:g}" below the slab',
                size=12, fill=C_FTG, weight='bold',
                rot=upright(math.degrees(math.atan2(u[1], u[0]))))

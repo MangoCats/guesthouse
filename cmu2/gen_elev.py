@@ -1482,10 +1482,10 @@ def view_body(m: Model, name: str, oy: float = 0.0, label: bool = False):
             draw_downspout(body, v)                       # over the slab edge
         draw_equipment(body, v, {'NORTH': ('N',), 'SOUTH': ('S2',), 'EAST': ('E', 'S2'), 'WEST': ('W',)}[name])
     hdim(body, v, w0, w1, oy + 20 + lo, f'{fmt_fi(w1 - w0)} EIFS face to face', ext_from=oy)
-    hdim(body, v, r0, r1, oy + 38 + lo, f'{fmt_fi(r1 - r0)} roof, eave to eave')
+    hdim(body, v, r0, r1, oy + 41 + lo, f'{fmt_fi(r1 - r0)} roof, eave to eave')
     if label:
-        body.text(0, oy + 35.5 + lo, f'{name} ELEVATION', size=14, weight='bold')
-        body.text(v.width, oy + 35.5 + lo, f'from plan {name.lower()}', size=11, anchor='end', fill='#444')
+        body.text(0, oy + 35 + lo, f'{name} ELEVATION', size=14, weight='bold')
+        body.text(v.width, oy + 35 + lo, f'from plan {name.lower()}', size=11, anchor='end', fill='#444')
     return v, body
 
 

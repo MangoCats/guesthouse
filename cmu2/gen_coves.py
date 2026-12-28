@@ -267,7 +267,7 @@ def write_coves(m: Model, doc, sheet_of):
     """A-105: coves, ledges and soffits."""
     bad = {k: v for k, v in checks(m).items() if v < 0}
     assert not bad, bad
-    v = gs.plan_base(m, label_at={'BEDROOM': (372, 128, 30), 'KITCHEN': (128, 262), 'LIVING': (268, 285), 'HALF BATH': (160, 112)})
+    v = gs.plan_base(m, label_at={'BEDROOM': (372, 128, 30), 'KITCHEN': (128, 262), 'LIVING': (268, 285), 'HALF BATH': (160, 112), 'LAUNDRY': (58, 130, 90)})
     sh_ = shapes(m)
     for tag, q in sh_.items():
         if tag != 'F3':

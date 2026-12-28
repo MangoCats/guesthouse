@@ -736,7 +736,7 @@ def write_rooms_sheet(m, doc, sheet_of='1 OF 1', sheet_no='A-101',
                            label_at=label_at, op_label_at=op_label_at,
                            dims_avoid=dims_avoid, joints=False, run_flags=False, lintels=False,
                            lintel_tags=False, op_labels=bool(extra_notes), item_text=bool(extra_notes),
-                           run_shift=None if extra_notes else {'E': 14, 'NE': 12})
+                           run_shift=None if extra_notes else {'E': 14, 'NE': 20})
     if not extra_notes:                               # A-101, not X-4
         gen_cmu2.draw_door_slabs(v, m, label=False)
         _opening_marks(v, m, gen_build.mark_plan)
@@ -921,10 +921,10 @@ def write_course2_sheet(m, doc, sheet_of='1 OF 1'):
         rows.append((ln.id, fmt_fi(m.geo[ln.id]['L']), *(str(q) for q in n)))
     rows.append(('ALL', '', *(str(q) for q in tot)))
     x = x1 + 14 * U
-    w, h = table_block(pen, x, d.y0 + g + 2 * U, 'BLOCKS IN EACH RUN', ('RUN', 'LENGTH', 'C1 FULL', 'C1 HALF', 'C2 FULL', 'C2 HALF'), rows)
+    w, h = table_block(pen, x, d.y0 + g + 2 * U, 'BLOCKS IN EACH RUN', ('RUN', 'LENGTH', 'CRS 1 FULL', 'CRS 1 HALF', 'CRS 2 FULL', 'CRS 2 HALF'), rows)
     assert x + w < d.x1 - 2 * U, (x + w, d.x1)
     rest = notes_block(pen, fitz.Rect(x, d.y0 + g + h + 16 * U, d.x1 - g, d.y1 - g), [
-        ('READING IT', ['No block is cut in either course. Lengths: outside block face. C1, C2: course 1, course 2. Plans and '
+        ('READING IT', ['No block is cut in either course. Lengths: outside block face. CRS: course. Plans and '
                         'counts leave out every window and door: under a sill the course runs on (S-301, S-302).'])])
     assert not rest, rest
     return doc
@@ -1018,9 +1018,9 @@ def write_foundation_sheet(m, doc, sheet_of='1 OF 1'):
     gs.callout(v, (gs.DWV_MAIN_X, design.EDGE_W / 2), (34, 66),
                f'KO1, EOR TO APPROVE:\n3" drain ~{inv:.0f}" below FF,\nthrough the {design.EDGE_D:g}" edge\n(S-501)', gs.C_EOR)
     gw = gs.shower_facts(m)['grate'][0]
-    gs.callout(v, rec['label'], (292, 140), 'SHOWER RECESS (A-501): top of slab\n'
-               f'{fmt_in(gs.TOP_T)}" below the bath floor at the slanted\nline, up to {gs.fin(gs.TOP_T + gw)} at the '
-               f'trench;\n{gs.SLAB_T:g}" thick under it too. Trench and trap\npit: permanent forms'.replace('""', '"'),
+    gs.callout(v, rec['label'], (292, 151), 'SHOWER RECESS (A-501):\n'
+               f'top of slab {fmt_in(gs.TOP_T)}" below the\nbath floor at the slanted\nline, up to {gs.fin(gs.TOP_T + gw)} at the\n'
+               f'trench; {gs.SLAB_T:g}" thick under it\ntoo. Trench and trap pit:\npermanent forms'.replace('""', '"'),
                C_REC)
     gs.callout(v, rec['step'], (318, 84), f'BATH FLOOR: {fmt_in(gs.MB_STEP)} below FF\nfrom this door on, one pour',
                C_REC)

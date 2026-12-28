@@ -89,7 +89,7 @@ def plan_base(m: Model, kinds=BASE_FIX, labels=True, label_at=None, ratio=PLAN_R
     v.out = v.out[:v.deco_from]
     for fx in sorted(d.FIXTURES, key=gf.fixture_order):
         if fx['kind'] in kinds:
-            at = (label_at or {}).get(fx.get('label'))
+            at = {'SHOWER': (236, 68.5), **(label_at or {})}.get(fx.get('label'))      # clear of the shower pipe
             gf.draw_fixture(v, m, dict(fx, label_at=at) if at else fx)
     for ds in d.DOOR_SWINGS:
         gf.draw_door(v, ds)
@@ -660,20 +660,20 @@ def write_cover(m: Model, doc, sheet_of):
 # A-601 window / door schedule
 # ==========================================================================
 WINDOWS = {   # mark: (location, type / operation, notes)
-    'W3-OW': ('Office, W wall', 'Casement', 'opens; insect screen inside'),
-    'W3-K': ('Kitchen, W (sink)', 'Awning', 'opens; over the sink; insect screen inside'),
+    'W3-OW': ('Office, W wall', 'Casement', 'opens'),
+    'W3-K': ('Kitchen, W (sink)', 'Awning', 'opens; over the sink'),
     'W1': ('Kitchen, N (counter)', 'Double slider, pass-thru',
            'both sashes slide, so either side opens; white vinyl; NO INSECT SCREEN; stands on the '
            f'granite counter (top {fmt_in(d.W1_CTR["top"])} AFF), CENTERED in the wall, not at its face: A-302; a '
            'sash within 24" of D1: SAFETY GLAZING in both (R308.4.2)'),
     'W2-BR': ('Bedroom, E wall', 'Twin casement, EGRESS',
               'each sash >= 5.7 SF net clear, >= 20" W, >= 24" H; sill 24" AFF; '
-              'insect screens inside, out by hand without tools'),
+              'its insect screens come out by hand without tools'),
     'W2-LV': ('Living, E wall', 'Fixed, single lite',
               'one impact lite for the whole RO (~28 SF), no mullions; '
               'heavy (~250 lb): glass lifter / 3-person set'),
     'W3-MB': ('Master bath, BD wall', 'Casement, obscure laminated',
-              'SAFETY GLAZING: within 60" of the shower (R308.4.5); insect screen inside'),
+              'SAFETY GLAZING: within 60" of the shower (R308.4.5)'),
     'HW1': ('Kitchen, N wall, high', 'Awning, hand crank', 'tie beam is the lintel'),
     'HW2': ('Living, N wall, high', 'Awning, hand crank', 'tie beam is the lintel'),
     'HW3': ('Living, N wall, high', 'Awning, hand crank', 'tie beam is the lintel'),
@@ -855,23 +855,27 @@ def write_schedule(m: Model, doc, sheet_of):
         det.text((x + W / 2, y0 - 29), f'x {fmt_fi(H)}', 8, anchor='middle')
         x += max(W, 34) + 22
     rem = [f'{k}: {WINDOWS[k][2]}' for k, *_r in rows if not k.startswith('HW')]
-    rem.insert(6, 'HW1-HW3: hand crank, pole eye, 10 ft pole, insect screen inside; TB is the lintel. Use an operator that '
+    opens = [k for k in WINDOWS if k[0] in 'WH' and 'Fixed' not in WINDOWS[k][1] and k != 'W1']
+    assert opens == ['W3-OW', 'W3-K', 'W2-BR', 'W3-MB', 'HW1', 'HW2', 'HW3'], opens
+    rem.insert(0, f'INSECT SCREENS, inside, in the contract: on every window that opens ({", ".join(opens[:4])}, HW1 to HW3), '
+                  'except W1')
+    rem.insert(7, 'HW1-HW3: hand crank, pole eye, 10 ft pole; TB is the lintel. Use an operator that '
                   'can take a motor; no motors in the contract (E-102)')
     # a jamb whose only block is set flush with an inside corner face has no
     # head joint to take the 3/16" in alternate courses: that MO is narrower
     hw = {k: m.mo_s[k][1] - m.mo_s[k][0] for k, *_r in rows if k.startswith('HW')}
     narrow = [k for k in hw if hw[k] < max(hw.values()) - 1e-6]
     if narrow:
-        rem.insert(7, f'{", ".join(narrow)}: MO {fmt_in(max(hw.values()) - min(hw.values()))} '
+        rem.insert(8, f'{", ".join(narrow)}: MO {fmt_in(max(hw.values()) - min(hw.values()))} '
                       'narrower: the one block between the jamb and the inside corner is '
                       'set flush with the corner in alternate courses')
     rem.append('Interior doors: A-104. MO masonry opening; RO frame rough opening (inside any CIP jamb '
                'pour); UNIT = RO - 1/2"; TB tie beam; AFF above finished floor')
     ry = dr.y0 + g + h + 16 * U
-    rest = notes_block(pen, fitz.Rect(dr.x0 + g, ry, dr.x1 - g, ry + 130 * U),
+    rest = notes_block(pen, fitz.Rect(dr.x0 + g, ry, dr.x1 - g, ry + 146 * U),
                        [('REMARKS', rem)], cols=2)
     assert not rest, rest
-    r = fitz.Rect(dr.x0 + g, ry + 136 * U, dr.x1 - g, dr.y1 - 40 * U)
+    r = fitz.Rect(dr.x0 + g, ry + 152 * U, dr.x1 - g, dr.y1 - 40 * U)
     out = {}
     place_svg(page, det.svg(), r, k=det.k, align='top', out=out, halign='left')
     pen.text((r.x0, out['rect'].y1 + 16 * U),
@@ -1662,6 +1666,7 @@ def write_doors(m: Model, doc, sheet_of):
         far = o['at']((s0 + s1) / 2, 1.0)
         n = (far[0] - mid[0], far[1] - mid[1])
         t = d.INSUL_T + d.EIFS_T + m.t / 2 if o['kind'] == 'MO' else 3.25
+        t = 15.0 if o['mark'] == 'D9' else t                # beside its dimension
         v.text(add(mid, n, -t), o['mark'], size=PX8 + 1, fill='#a01818', weight='bold',
                dy=4, halo=True)
         other = {('D7', 0): 'D8', ('D8', 1): 'D7'}
@@ -2170,7 +2175,10 @@ def write_grab_bars(m: Model, doc, sheet_of):
              ('solid', pc - 4.85, pc + 4.85, 0, 28.0, ''), ('solid', sl, sl + q['w'], q['h'] - 5.5, q['h'], ''),
              ('text', pc - 13.5, 14.0, 'pedestal'), ('text', pc + 5, 21.5 + 14.5, f'sink, rim {fin(q["h"])}'),
              ('fix', X9(d.MB_REC_S) - 1.15, X9(d.MB_REC_S) + 1.15, 42.1, 45.9, ''), ('text', X9(d.MB_REC_S) + 0.5, 48.0, '14, 3\'-8"'),
-             ('text', X9(76.0), 82.0, 'later fan: in the ceiling'),
+             ('fix', *(X9(d.MB_LIGHT['s']) + e * d.LIGHT_BAR['w'] / 2 for e in (-1, 1)),
+              *(d.MB_LIGHT['z'] + e * d.LIGHT_BAR['h'] / 2 for e in (-1, 1)), ''),
+             ('text', X9(d.MB_LIGHT['s']), d.MB_LIGHT['z'] - 7.0, f'light Lj, {fmt_fi(d.MB_LIGHT["z"])}'),
+             ('text', X9(76.0), 86.0, 'later fan: in the ceiling'),
              ('text', X9(d.MB_PED_S), 62.0, 'no mirror'), ('text', (X9(w3[1]) + b1 - b0) / 2, 93.0, 'block: bath paint (A-602)')]
     elev_wall(det2, ox9, b1 - b0, H, '9  MB: SINK WALL (BLOCK BD)', items, 'looking SW: S2 at left; shower at right', marks=False)
     det2.line([(Lh + 24 + Ls + 8 + X(sw), z_) for z_ in (67.0, 49.9)], stroke='#555', sw=0.6)
@@ -2524,10 +2532,10 @@ def write_plumbing(m: Model, doc, sheet_of):
             (pts['laundry'], (153.5, 181), 'washer box + HB lav H/C:\none stud bay, back to back',
              '#333', 'start'),
             (pts['wc_hb'], (262, 172), 'HB toilet C', '#333', 'start'),
-            (pts['xstop'], (296, 156), 'rinse station shutoff behind an access\ndoor, bedroom face (P-103)', '#333', 'start'),
+            (pts['xstop'], (296, 156), 'rinse station shutoff behind an\naccess door, bedroom face (P-103)', '#333', 'start'),
             (pts['shower'], (290, 133), 'shower valve; mixed (purple) to\nthe hand shower 12" S and to the\noverhead pipe + head', '#333',
              'start'),
-            (pts['xshower'], (182, 57), 'HOSE BIBB/RINSE STATION, 4\'-0" above\nthe slab, cold only: via the overhead\npipe, then 45 deg down (P-103)', '#333', 'end'),
+            (pts['xshower'], (126, 54), 'HOSE BIBB/RINSE\nSTATION, 4\'-0" above\nthe slab, cold only: via\nthe overhead pipe, then\n45 deg down (P-103)', '#333', 'end'),
             (pts['lav_mb'], (196, -8), 'MB pedestal sink H/C:\nEND OF THE RECIRC LOOP', C_RC, 'end'),
             (pts['wc_mb'], (282, -54), 'MB toilet C', '#333', 'end'),
             (pts['hb2'], (328, -60), f'BIB-2 hose bibb,\n{fmt_fi(d.HB_ABOVE + d.HB_UP)} above grade', '#333', 'start'),
@@ -2780,7 +2788,7 @@ def dwv_facts(m: Model):
 def write_dwv(m: Model, doc, sheet_of):
     f = dwv_facts(m)
     r = f['routes']
-    v = plan_base(m, label_at={'BEDROOM': (372, 84, 30), 'OFFICE': (102, 74)})
+    v = plan_base(m, label_at={'BEDROOM': (372, 84, 30), 'OFFICE': (102, 14)})
     halo = 'stroke-linejoin="round" stroke-opacity="0.6"'
     v.pline(r['main'], stroke='#bbbbbb', sw=8.0, extra=halo)
     for k, pl in r['br'].items():
@@ -2814,21 +2822,21 @@ def write_dwv(m: Model, doc, sheet_of):
     eor = eor_mark(v, m, 1.0)
     on = lambda k, i, q=0.5: tuple(a + (b - a) * q for a, b in zip(*(p[:2] for p in vf['routes'][k][i:i + 2])))
     for p_, q_, txt, col, anc in (
-            (r['vents']['V1'], (266, 202), 'V1 2", the one dry vent: off the\nshower drain, up inside this wall', C_VNT, 'start'),
+            (r['vents']['V1'], (262, 236), 'V1 2", the one dry vent:\noff the shower drain, up\ninside this wall', C_VNT, 'start'),
             (r['vents']['V3'], (124, 196), 'V3 1-1/2" in P-HALL-E: washer\n+ HB lav, back to back (A-403)',
              C_VNT, 'start'),
             ((62.0, vf['p'][1]), (66, 219), 'V1: half bath ledge,\nthen this laundry wall', C_VNT, 'start'),
             (vf['p'], (-22, 186), 'VENT OUTLET: V1\nup past the roof\nedge (dashed;\ndetail)', C_VNT, 'end'),
             (r['sink'], (64, 250), 'kitchen sink: 2" drain, no\nvent of its own; the ice maker\'s\npump drains to it via an air gap', C_DWV, 'start'),
-            (r['lav_mb'], (196, 2), 'MB sink: 2" drain,\nno vent of its own', C_DWV, 'end'),
-            (eor, (196, -18), 'EOR TO APPROVE: sink drain across\nthe slab edge, square, sleeved', C_EOR, 'end'),
+            (r['lav_mb'], (196, 11), 'MB sink: 2"\ndrain, no vent\nof its own', C_DWV, 'end'),
+            (eor, (196, -20), 'EOR TO APPROVE: sink drain across\nthe slab edge, square, sleeved', C_EOR, 'end'),
             (r['co']['CO-1'], (40, -40), 'CO-1 2-way cleanout to grade;\n'
              'building sewer 4" to the\nseptic tank (C-101)', C_CO, 'start'),
-            (r['co']['CO-2'], (64, 96), 'CO-2 floor cleanout (laundry,\nwye on the main), flush cover', C_CO, 'start'),
-            (r['co']['CO-3'], (128, 19), 'CO-3 floor cleanout\n(MB, dry floor), flush cover', C_CO, 'end'),
-            ((DWV_MAIN_X, 60.0), (30, 61), '3" building drain under the\nslab, 1/8"/ft: W under the\nlaundry + half bath, S under\nthe office', C_DWV,
+            (r['co']['CO-2'], (42, 91), 'CO-2 floor cleanout\n(laundry, wye on the\nmain), flush cover', C_CO, 'start'),
+            (r['co']['CO-3'], (196, 78), 'CO-3 floor\ncleanout (MB,\ndry floor),\nflush cover', C_CO, 'end'),
+            ((DWV_MAIN_X, 60.0), (30, 57), '3" building drain\nunder the slab, 1/8"/ft:\nW under the laundry +\nhalf bath, S under\nthe office', C_DWV,
              'start'),
-            (r['trap'], (246, 68), 'shower trap 2"', C_DWV, 'start'),
+            (r['trap'], (299, 88), 'shower trap 2"', C_DWV, 'start'),
             (r['br']['wc_hb'][1], (262, 170), 'HB toilet 3",\non its own wye', C_DWV, 'start'),
             (r['wc_mb'], (300, -62), 'MB toilet 3"', C_DWV, 'start'),
             (r['cond'][1], (-22, 364), 'WH pan drain, 3/4", and\nspare condensate line, 3/4",\ncapped: 6"-24" above\n'
@@ -3647,16 +3655,16 @@ def write_erv(m: Model, doc, sheet_of):
             (hoods['ERV-IN'], (482, 98), 'ERV FRESH AIR hood', C_OA, 'start'),
             (P2(96.0, ERV_EA_N), (384, -26), 'EA 6" insulated: out of the unit\'s E end,\nback over it, '
              'down and out through S2', C_EA, 'start'),
-            (hoods['ERV-OUT'], (330, -26), 'ERV EXHAUST hood', C_EA, 'end'),
+            (hoods['ERV-OUT'], (350, -24), 'ERV EXHAUST\nhood', C_EA, 'end'),
             (ff['out'], (219, 3), 'LATER BATH FAN:\nduct over tie beam', '#333', 'end'),
             (leg2('SA4', 0.72), (322, 153), 'SA 4" to the office', C_SA, 'start'),
             (leg2('RA', 0.48), (322, 119), 'RA 6" bath exhaust', C_RA, 'start'),
             (along(r['ebr'], 0.45)[0], (470, 153), 'SA 5" in the E-wall coves\n(bedroom, living: A-105)', C_SA, 'start'),
             (add(p2, n2, 3), (372, 170), f'SR-2 BEDROOM (N end), {cfm("SR-2")}', C_SA, 'end'),
-            (add(p3, n3, 3), (262, 318), f'SR-3 LIVING (NE corner), {cfm("SR-3")}', C_SA, 'end'),
+            (add(p3, n3, 3), (262, 318), f'SR-3 LIVING\n(NE corner), {cfm("SR-3")}', C_SA, 'end'),
             (add(p1, (-1, 0), 3), (70, 92), f'SR-1 OFFICE,\n{cfm("SR-1")}', C_SA, 'end'),
             (r['e1'], (262, 222), f'EG-1 HALF BATH, {cfm("EG-1")}', C_RA, 'middle'),
-            (add(pe2, (0, -1), 3), (190, 60), f'EG-2 MASTER\nBATH, {cfm("EG-2")}', C_RA, 'end'),
+            (add(pe2, (0, -1), 3), (196.5, 60), f'EG-2 MASTER\nBATH, {cfm("EG-2")}', C_RA, 'end'),
             (along(r['tr'], 0.5)[0], (64, 213), f'PASSIVE 6" transfer, {fmt_fi(d.XFER["z"])} AFF\n(office to kitchen)',
              C_TR, 'start'),
             (add(t1, (0, -1), 3), (26, 68), 'T-1', C_TR, 'start'),     # W of SR-1
@@ -4127,11 +4135,11 @@ def write_minisplit(m: Model, doc, sheet_of):
             (riser, (486, 160), f'riser + sleeve\n@ {fmt_fi(LS_SLEEVE_Z)} AFF', C_LS, 'start'),
             (along(r['lv'], 0.45)[0], (250, 262), 'line sets in\ncove C3 (A-105)', C_LS, 'start'),
             (h['BEDROOM'][0], (282, 120), f'BR head, LS-1 ~{lens["BEDROOM"]:.0f} ft', C_LS, 'start'),
-            (h['LIVING'][0], (262, 214), f'LIV head, LS-2 ~{lens["LIVING"]:.0f} ft', C_LS, 'start'),
+            (h['LIVING'][0], (206, 236), f'LIV head, LS-2 ~{lens["LIVING"]:.0f} ft', C_LS, 'start'),
             (along(r['of'], 0.62)[0], (150, 214), f'LS-3 ~{lens["OFFICE"]:.0f} ft: cove C2\n(P-KIT-S), down P-HALL-E', C_LS, 'middle'),
             (h['OFFICE'][0], (60, 80), 'OFFICE head', C_LS, 'middle'),
             (r['wb'], (60, 196), 'washer box\ncondensate port', '#1f6fd1', 'start'),
-            (r['ag'], (196, 60), 'air-gap box in P-HB-E (A-403),\nto the shower trap primer', '#1f6fd1', 'end')):
+            (r['ag'], (196, 72), 'air-gap box\nin P-HB-E\n(A-403), to the\nshower trap\nprimer', '#1f6fd1', 'end')):
         callout(v, p_, q, txt, col, anc)
     sh = new_sheet(doc, fields('M-102', sheet_of, 'MECHANICAL: MINI-SPLITS',
                                'Three systems: heads, line sets, outdoor units'), notes=[
@@ -4588,7 +4596,7 @@ def write_electrical(m: Model, doc, sheet_of):
             tag = f'{tag} +{z:g}"'
         sm = spec[1:3] in SURFACE_RECEPT
         receptacle(v, p, n, tag, kind=kind,
-                   toff=out_w - (5 if sm else 9 if z else 0) if spec[:2] == ('run', 'W') else 19 if spec[1] == 'E' else 13.5,
+                   toff=out_w - (5 if sm else 9 if z else 0) if spec[:2] == ('run', 'W') else 19 if spec[1] == 'E' else 21 if spec[1] == 'P-HB-E' else 13.5,
                    half=SWITCHED_RECEPT.get((spec[1], spec[2]), ''), sm=sm)
     env = d.INSUL_T + d.EIFS_T
     es = elec_service(m)                               # under the tags
@@ -4996,20 +5004,20 @@ def phe_elev(m: Model):
 def write_alarms_data(m: Model, doc, sheet_of):
     """E-103: smoke / CO alarms and the data service (out of E-101)."""
     # BEDROOM in the open, clear of the J1 J2 J4 callout and the data conduit
-    v = plan_base(m, label_at={'BEDROOM': (358, 175, 30), 'OFFICE': (100, 79)})
+    v = plan_base(m, label_at={'BEDROOM': (362, 181, 30), 'OFFICE': (100, 79)})
     for spec, tag in MEP_ALARMS:
         p, n = where(m, spec)
         v.pline([p, add(p, n, 4)], stroke=C_ALM, sw=1.2)
         alarm(v, add(p, n, 4 + alarm_r(tag)), tag)
     ds = draw_data(v, m)
-    callout(v, add(ds['enc'], ds['nb'], 4), (330, 160),
+    callout(v, add(ds['enc'], ds['nb'], 4), (318, 157),
             'DATA PULL BOX PB:\n12" x 12" x 4", 16" AFF;\nthe conduit ends here',
             C_DATA, 'start')
     callout(v, add(ds['j12'][0], ds['j12'][1], 4), (300, 122),
             'J1 to the residence, J2 to J3\n(office), J4 to J5; router\nshelf below '
             '(dashed, 54" AFF)',
             C_DATA, 'start')
-    callout(v, along(ds['pts'], 0.05)[0], (268, -10),
+    callout(v, along(ds['pts'], 0.05)[0], (268, -38),
             f'U/G DATA {DATA_CONDUIT} PVC\nfrom the residence, 12" E\nof the water; pull tape in',
             C_DATA, 'end')
     callout(v, along(ds['office'], 0.45)[0], (150, 223),
@@ -5209,7 +5217,7 @@ def _mb_leg1_s(x):
 
 
 # Light fixtures: all on interior FRAME walls (none on the ceiling, none on
-# the CMU), except the kitchen sink light and the two code-required exterior door lights.  (where,
+# the CMU), except the lights over the kitchen and master bath sinks and the two code-required exterior door lights.  (where,
 # tag): the first letter is the type, the rest its switch.
 LAUNDRY_DOOR_C = (d.LAUNDRY_DOOR[0] + d.LAUNDRY_DOOR[1]) / 2
 OFFICE_DOOR_C = (d.OFFICE_DOOR[0] + d.OFFICE_DOOR[1]) / 2
@@ -5246,16 +5254,16 @@ WALL_LIGHTS = [
     (('part', 'P-OFF-N', OFFICE_DOOR_C, 'L'), 'Lh'),         # over the office door
     (('part', 'P-HALL-E', d.HB_DRAIN_S, 'R'), 'Vi'),                    # half bath vanity
     (('part', 'P-MB-N', _mb_leg1_s(222.0), 'R'), 'Wk'),       # shower, wet-rated, high
-    (('part', 'P-MB-N', _mb_leg2_s(112.0), 'R'), 'Lj'),       # master bath, S of the switch
+    (('run', 'BD', d.MB_LIGHT['s']), 'Lj'),                  # over the master bath sink, set in the block (CMU2-28)
 ]
 
 
 ROUND_LIGHTS = ('Wk', 'Xd', 'Xg')       # design.LIGHT_ROUND; Vi, Lj, Lh: LIGHT_BAR; La: open
 
 
-# centers of the lights, AFF.  Lj and Wk had none until sheet review 2 (2026-12-28): Lj at Vi's height, Wk in line
+# centers of the lights, AFF.  Lj and Wk had none until sheet review 2 (2026-12-28): Wk in line
 # with EG-2 beside it, under the pipes and ducts that cross the wall
-LIGHT_Z = {'La': SINK_LIGHT_Z, 'Lh': d.LH_D4_Z, 'Vi': PHE_VI_Z, 'Lj': PHE_VI_Z, 'Wk': ERV_E2[1], 'Xd': DOOR_LIGHT_Z,
+LIGHT_Z = {'La': SINK_LIGHT_Z, 'Lh': d.LH_D4_Z, 'Vi': PHE_VI_Z, 'Lj': d.MB_LIGHT['z'], 'Wk': ERV_E2[1], 'Xd': DOOR_LIGHT_Z,
            'Xg': DOOR_LIGHT_Z}
 SWITCH_Z, RECEPT_STD_Z, KIT_REC_Z, REF_REC_Z = 48.0, 18.0, 48.0, 48.0
 DRYER_REC_Z = PHE_REC12_Z      # the washer's height: over the pedestals, in reach past the dryer (2026-12-28)
@@ -5266,10 +5274,10 @@ def electrical_heights():
     z, sm = fmt_fi, {k: v[0] for k, v in SURFACE_RECEPT.items()}
     lights = [
         ('La, kitchen sink; Lh, over D3 and D4', f'{z(LIGHT_Z["La"])}; {z(LIGHT_Z["Lh"])}'),
-        ('Vi half bath, Lj master bath', z(LIGHT_Z['Vi'])), ('Wk, shower', z(LIGHT_Z['Wk'])),
+        ('Vi half bath; Lj master bath', f'{z(LIGHT_Z["Vi"])}; {z(LIGHT_Z["Lj"])}'), ('Wk, shower', z(LIGHT_Z['Wk'])),
         ('Xd, Xg, outside doors', z(LIGHT_Z['Xd'])), ('All switches; BOOST, master bath', z(SWITCH_Z)),
         ('BOOST, half bath; FAN under $j $k', z(BOOST_HB_Z))]
-    assert LIGHT_Z['Vi'] == LIGHT_Z['Lj'] and BOOST_HB_Z == FAN_SW_Z and BOOST_MB_Z == HBE_SW_Z == SWITCH_Z
+    assert BOOST_HB_Z == FAN_SW_Z and BOOST_MB_Z == HBE_SW_Z == SWITCH_Z
     outlets = [
         ('All not named here, inside and out', z(RECEPT_STD_Z)),
         ('Living 16, wall E', z(REC_LV_Z)),
@@ -5295,7 +5303,7 @@ def strip_outlet_z(m: Model, spec):
 def write_lighting(m: Model, doc, sheet_of, later=False):
     """E-102: fixtures, switches, coves and the switched outlets.  later: X-7, the owner's LED strips."""
     # LAUNDRY between the dryer and the door swing (clear of $h), SHOWER clear of Wk
-    v = plan_base(m, label_at={'LAUNDRY': (49.0, 128, 90), 'SHOWER': (246, 73),
+    v = plan_base(m, label_at={'LAUNDRY': (49.0, 128, 90), 'SHOWER': (236, 68.5),
                                'CLOSET': (*m.pt('S2', 145.5, 13.6), 30)})
     runs = strip_runs(m)
     rows = []
@@ -5368,7 +5376,8 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
             w_ = d.LIGHT_BAR['w'] / 2
             v.poly([add(p, u, -w_), add(p, u, w_), add(add(p, u, w_), n, 3),
                     add(add(p, u, -w_), n, 3)], fill='#fff6d8', stroke='#7a5200', sw=1.4)
-        v.text(add(p, n, 10), tag, size=PX8, fill='#7a5200', weight='bold', dy=4, halo=True)
+        at = m.pt('BD', 47.0, m.t_in + 7) if tag == 'Lj' else add(p, n, 10)          # Lj: beside the sink
+        v.text(at, tag, size=PX8, fill='#7a5200', weight='bold', dy=4, halo=True)
     for spec, k in STRIP_OUTLETS:                # switched outlets for the later strips (CMU2-15)
         p, n = where(m, spec)
         receptacle(v, p, n, '' if k == 'm' else f'${k}')      # m: its switch's label is there
@@ -5409,7 +5418,7 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
         mid = strip_pts(m, wall, (s0 + s1) / 2, STRIP_OFF.get(name, 4.0), STRIP_SIDE.get(name, 'R'))
         if name == 'KITCHEN S':
             mid = strip_pts(m, wall, 190.0, 4.0, 'L')
-        q = {'KITCHEN W': (64, 217), 'KITCHEN S': (150, 190), 'LIVING E': (300, 300),
+        q = {'KITCHEN W': (64, 217), 'KITCHEN S': (150, 190), 'LIVING E': (300, 300) if later else (296, 298),
              'LIVING LV': (228, 237), 'BEDROOM': (318, 186), 'BEDROOM E': (470, 150),
              'HALF BATH': (168, 66), 'CLOSET': (418, 22)}[name]
         txt = {'KITCHEN W': 'a: LATER, up-light on the front\nedge of the duct cove (M-103)',
@@ -5423,11 +5432,13 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
         if not later:
             txt = {'KITCHEN W': 'C1: cove,\nwater lines', 'KITCHEN S': 'C2: cove along P-KIT-S',
                    'LIVING E': 'C4: ERV cove', 'LIVING LV': 'C3: cove, line sets',
-                   'BEDROOM E': 'C5: ERV cove', 'HALF BATH': 'LG1: ledge, vent V1,\nJ2-J3 data'}.get(name)
+                   'BEDROOM E': 'C5: ERV cove', 'HALF BATH': 'LG1: ledge,\nvent V1,\nJ2-J3 data'}.get(name)
             if not txt:
                 continue
+            if name == 'HALF BATH':
+                q = (157, 66)              # clear of the block wall and of SHOWER
             mid = strip_pts(m, wall, 190.0 if name == 'KITCHEN S' else (s0 + s1) / 2, COVE_FRONT[name], STRIP_SIDE.get(name, 'R'))
-        callout(v, mid, q, txt, '#7a5200', 'start')
+        callout(v, mid, q, txt, '#7a5200', 'end' if name == 'LIVING E' and not later else 'start')
     ref = [
         ('STATUS', ['Reference only. Put off: not in the contract or the permit set. By the owner, any time after move-in. '
                     'Pale dashed band: LED strip. Circle with two bars: its outlet, already there. $: its switch.']),
@@ -5455,14 +5466,14 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
                     f'Panasonic FV-SWLV1060, own 1-gang box, 18/4 cable: beside $j $k; under $i $m, {fmt_fi(BOOST_HB_Z)} AFF.']),
         ('FIXTURES', [
             f'All LED, 45 lm/W min. (FBC-EC R404.1), set to {d.LIGHT_K} K. No ceiling lights; the only box in the ceiling is FAN. Every fixture is on an '
-            'interior FRAME wall, except La and the exterior door lights Xd / Xg '
-            '(on the CMU, mounting block through the foam / EIFS).',
+            'interior FRAME wall, except La, Lj and the exterior door lights Xd / Xg '
+            '(on the CMU; Xd, Xg: mounting block through the foam / EIFS).',
             f'La: kitchen sink light, LED, hardwired, on $a, with its OWN on / off switch: pull cord to {fmt_fi(SINK_LIGHT_CORD_Z)} AFF. Centred over '
             f'W3-K, {fmt_fi(SINK_LIGHT_Z)} AFF, on the block, in a Wiremold {SINK_LIGHT_BOX[0]} box, 700 raceway from the W cove (E-101). Under 10 lb, base '
             'over 5" wide.',
-            'Master bath: Lj on the bath wall; Wk, high on the shower\'s N wall, is the shower\'s '
-            'only light ($k): listed for WET locations (NEC 410.10(D)). The lav is on the CMU pier, so any mirror light there is plug-in '
-            '/ owner option. Closet: no light, a switched outlet ($l). Half bath: Vi over the sink ($i). Laundry: '
+            'Master bath: Lj over the sink ($j), its box set in the block (S-302), wired from $j under the slab (P-104). Wk, high on the shower\'s N wall, is the shower\'s '
+            'only light ($k): listed for WET locations (NEC 410.10(D)). '
+            'Closet: no light, a switched outlet ($l). Half bath: Vi over the sink ($i). Laundry: '
             'Lh over each door, both on $h. 3-way: a at the entry and in the laundry (by D4); b at the entry and '
             'in the bedroom. Office: no fixture; $f / $n switch half of '
             'receptacles 30 / 28 (NEC 210.70(A)(1) Ex. 1). Bedroom: $p / $q switch '

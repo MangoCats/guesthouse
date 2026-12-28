@@ -82,7 +82,7 @@ CTR_TOP = 36.0                       # the 30" counter over the ice maker
 
 
 HB_SINK_NO = (163.0, 139.0)          # half bath sink's number, plan in.
-LABEL_AT = {'WH': (15.5, 353.0, 0.0, 15), 'HALF BATH': (174, 103, 0.0, 18), 'MASTER BATH': (235, 37.5, 0.0, 14)}     # A-101 room names
+LABEL_AT = {'WH': (15.5, 353.0, 0.0, 15), 'HALF BATH': (174, 103, 0.0, 18), 'MASTER BATH': (235, 37.5, 0.0, 14), '(ext. notch)': (170, -1, 0.0, 14)}     # A-101 room names
 
 
 def fixture_marks(m: Model):
