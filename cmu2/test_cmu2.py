@@ -5556,7 +5556,22 @@ def test_framing_plan():
     assert set(gb.WALL_KIND) == set(gb.NAME_AT) == set(stand)
     assert {p for p, t in gb.WALL_KIND.items() if t == 'FR1'} == set(design.BEARING_WALLS)
     assert all((stand[p].t == design.T4) == (t == 'FR3') for p, t in gb.WALL_KIND.items())
-    assert all(2 * gb.stud_half(stand[p]) == 5.5 for p in gb.SOUND_WALLS)
+    # wool for sound at the office and the laundry / kitchen only (owner, CMU2-30); strips wherever else a box meets stud bays
+    wool, fire = gb.sound_wool(), gb.fire_wool()
+    assert set(wool) == {'P-OFF-N', 'P-HALL-E', 'P-KIT-S'} and wool['P-HALL-E'][1] < 12
+    assert all(2 * gb.stud_half(stand[p]) == 5.5 for p in (*wool, *(q[0] for q in fire)))
+    assert {b for q in fire for b in q[3].split(', ')} == {'C2', 'C3', 'F1', 'F2', 'F3'}
+    for p, a, b, _box in fire:
+        assert 0 <= a < b <= gb.gs.pline_len(stand[p].pts) and (p not in wool or a >= wool[p][1]), p
+    import gen_coves as gc
+    for tag in ('F1', 'F2', 'F3'):                             # no stud wall beside a soffit without wool
+        for i, c in enumerate(gc.shapes(m)[tag]):
+            for pid in ('P-HB-E', 'P-MB-N', 'P-HALL-E'):
+                L = gb.gs.pline_len(stand[pid].pts)
+                s = min((L * k / 400 for k in range(401)), key=lambda t: math.dist(gb.gf.part_at(stand[pid], t)[0], c))
+                if math.dist(gb.gf.part_at(stand[pid], s)[0], c) < 3.6:
+                    spans = [(a, b) for p, a, b, _x in fire if p == pid] + [wool[q] for q in wool if q == pid]
+                    assert any(a - 3.3 <= s <= b + 3.3 for a, b in spans), (tag, i, pid, s)
     q = [math.dist(a, b) for a, b in gb.framing_dims(m)]
     ply = design.PLY_T
     # laundry width, half bath width, office depth: the finished rooms plus the plywood
@@ -5567,8 +5582,10 @@ def test_framing_plan():
     lo, hi = gb.ceilings(m, stand['P-LV-BR'])
     assert 120 < lo < hi <= 144
     t, s1 = _set_text('A-106'), _set_text('S-001')
-    for w in (*stand, 'FR1', 'FR4', 'FIREBLOCKING (R302.11)', 'Mineral wool, unfaced, 5-1/2"', 'question 17', '(2) 2x10'):
+    for w in (*stand, 'FR1', 'FR4', 'FIREBLOCKING (R302.11)', 'Mineral wool, unfaced, 5-1/2"', 'question 17', '(2) 2x10', 'in three places only', '16" high or more', 'grille T-3 stays open'):
         assert w in t, w
+    led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
+    assert '| CMU2-30 |' in led and 'CMU2-30)' in log
     assert "17. Bearing wall studs up to 11'-2\"" in s1 and "11'-2\"" in t
 
 

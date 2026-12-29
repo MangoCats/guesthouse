@@ -21,6 +21,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - Later grab bars on the block walls (2026-12-28)
 - 2026-12-28: ceiling level, floor polish, no baseboard
 - 2026-12-28: faucets, shower head, washer box, inside doors, mirrors (CMU2-27)
+- 2026-12-28: where the sound insulation goes (CMU2-30)
 
 ## Toilets (both bathrooms)
 *From: 2026-12-24 (57)*
@@ -426,3 +427,15 @@ barn slab. A particle core is lighter. So: three hinges, a 3" screw through each
 **What limits the sound:** the gaps, not the doors. D4 (3/4") and D5 (1") need theirs for the air, D9 does not seal, and grilles T-1 to T-3 join the office, laundry and
 kitchen. Seals would help only at D6.
 **Mirrors:** none in the contract. The owner hangs framed ones after move-in.
+
+## 2026-12-28: where the sound insulation goes (CMU2-30)
+*From: owner, 2026-12-28*
+The owner wanted it only around the laundry and the office: the office matters more, laundry / kitchen where convenient. A-106 had it in every 2x6 wall (521 SF); that was Claude's choice.
+- **Now:** all of P-OFF-N, the 11" of P-HALL-E at the office, and P-KIT-S from the W wall to P-HALL-E: 162 SF.
+  The office's other walls are block. Kitchen noise passes both walls on its way to the office.
+- **None:** bedroom / living room, both baths, laundry / half bath. Adding it later means taking the plywood off one face.
+- **Fireblocking:** the wool did this too, behind the coves and soffits. Where it is gone, a 16" strip in each stud bay does it (about 36 LF), or solid 2x6 blocks.
+  The code takes mineral wool batts "securely retained in place"; its 16" least height is written for glass fiber
+  ([FBC-R 2023, R302.11.1](https://up.codes/viewer/florida/fl-residential-code-2023/chapter/3/building-planning)). Check it in the edition the permit is filed under; the inspector decides.
+  Ledges are open shelves, so they need none. Over D4 the bay behind T-3 stays open for the dryer's air: a flat 2x6 block closes it under C2.
+- **What still leaks:** D3's gaps, the 6" transfer duct from the office to the kitchen, T-3 and the 3/4" under D4.

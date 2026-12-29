@@ -46,6 +46,7 @@ under the same number.
 | CMU2-27 | Inside doors solid core (MDF or similar) for the sound, painted by the contractor in the outside doors' color, instead of plain doors with the owner's clear finish | Upgrade | A-104, A-602, G-002 | | Does not apply |
 | CMU2-28 | Master bath light Lj over the sink, on block wall BD, instead of beside the toilet (its wiring: CMU2-29) | Upgrade | E-102, A-401 | | Does not apply |
 | CMU2-29 | Wires of the master bath light and outlet at the sink: through the frame walls and two rafter bays, then down the block in painted conduit, instead of two conduits under the slab and boxes in the block | Swap | E-101, E-102, A-401, A-602, P-104, S-302, S-001 | | Does not apply |
+| CMU2-30 | Mineral wool for sound only between the office and the laundry and between the laundry and the kitchen, instead of in every 2x6 wall as A-106 first had it. Elsewhere 16" strips of wool behind the coves and soffits, as fireblocking | Left out | A-106 | | Take the plywood off one face of the wall, fill the stud bays, put it back |
 
 **Before the plumber's rough-in:** the data sheet of the heater you have (gallons, watts, diameter, height,
 where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 59", 4,500 W.

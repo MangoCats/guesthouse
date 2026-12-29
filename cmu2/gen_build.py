@@ -7,6 +7,7 @@ import fitz
 
 import design as d
 import gen_cmu2
+import gen_coves
 import gen_furnish as gf
 import gen_sheets as gs
 from cmu2_model import Model, add, fmt_fi
@@ -525,8 +526,8 @@ def write_kitchen(m: Model, doc, sheet_of):
 WALL_KIND = {'P-KIT-S': 'FR1', 'P-LV-BR': 'FR1', 'P-OFF-N': 'FR2', 'P-HALL-E': 'FR2', 'P-HB-E': 'FR2', 'P-MB-N': 'FR2',
              'P-CLO': 'FR3', 'P-WH': 'FR4'}
 KIND_COL = {'FR1': '#c77a2c', 'FR2': '#e9c58f', 'FR3': '#9dbf7f', 'FR4': '#c9c9c9'}
-SOUND_WALLS = ('P-KIT-S', 'P-LV-BR', 'P-OFF-N', 'P-HALL-E', 'P-HB-E', 'P-MB-N')      # mineral wool, the full 5-1/2"
-C_WOOL = '#b03a7a'
+C_WOOL, C_FIREWOOL = '#b03a7a', '#1d1d1d'
+FIRE_WOOL_H = 16.0                   # wool as fireblocking behind a box: at least this high (R302.11.1.2, there for glass fiber)
 SCREW_OC = 24.0                      # sills and end studs that carry no roof: 1/4" concrete screws
 HEADERS = {'D4': '(2) 2x10', 'D5': '(2) 2x10', 'D6': '(2) 2x10', 'D9': '(2) 2x8', 'D3': '(2) 2x6', 'D7': '2x4, flat', 'D8': '2x4, flat'}
 FLAT_MAX = 24.0                      # FBC-R R602.7.4: cripples over a flat header, 8 ft openings at most
@@ -534,6 +535,26 @@ FLAT_MAX = 24.0                      # FBC-R R602.7.4: cripples over a flat head
 
 def stud_half(p):
     return p.t / 2 - d.PLY_T
+
+
+def sound_wool():
+    """{wall: (s from, s to)}: mineral wool, 5-1/2", floor to plates (owner, 2026-12-28, CMU2-30): between the office and
+    the laundry, the office's stub at the half bath, and between the laundry and the kitchen."""
+    off, hall = gf.part_by_id('P-OFF-N'), gf.part_by_id('P-HALL-E')
+    return {'P-OFF-N': (0.0, gs.pline_len(off.pts)), 'P-HALL-E': (0.0, off.pts[0][1] - hall.pts[0][1]),
+            'P-KIT-S': (0.0, hall.pts[0][0] - gf.part_by_id('P-KIT-S').pts[0][0])}
+
+
+def fire_wool():
+    """[(wall, s from, s to, boxes)]: a strip of mineral wool in the stud bays behind the cove boxes and soffits of A-105
+    where the bays are not full of it.  Ledges are open, so nothing there."""
+    kit, lv, hb, mb, clo = (gf.part_by_id(k) for k in ('P-KIT-S', 'P-LV-BR', 'P-HB-E', 'P-MB-N', 'P-CLO'))
+    c, e, u = d.MB_CORNER, clo.pts[1], d._L2U
+    s_clo = gs.pline_len(mb.pts[:3]) + (e[0] - c[0]) * u[0] + (e[1] - c[1]) * u[1]          # F1 starts at the closet front
+    return [('P-KIT-S', sound_wool()['P-KIT-S'][1], gs.pline_len(kit.pts), 'C2'),
+            ('P-LV-BR', 0.0, gs.pline_len(lv.pts), 'C3'),
+            ('P-HB-E', 0.0, d.MB_Y + mb.t / 2 + gen_coves.SOFFIT_D[0] - hb.pts[0][1], 'F2'),
+            ('P-MB-N', 0.0, s_clo, 'F1, F2, F3')]
 
 
 def ceilings(m, p):
@@ -601,13 +622,11 @@ def write_framing(m: Model, doc, sheet_of):
             for sg in (-1, 1):
                 q = [add(gf.part_at(p, s)[0], gf.side_normal(gf.part_at(p, s)[1], 'L'), sg * w / 2) for s in (a, b)]
                 v.pline(q, stroke='#7a4a10', sw=1.0, extra='stroke-dasharray="5 3"')
-        if p.id in SOUND_WALLS:
-            L = gs.pline_len(p.pts)
+        if p.id in sound_wool():
+            s0, s1 = sound_wool()[p.id]
             gaps = [(a - 3, b + 3) for a, b in p.doors]
-            if p.id == d.COVE['part']:
-                gaps.append(d.COVE['bay'])
-            zz, s = [], 1.5
-            while s < L - 1:
+            zz, s = [], s0 + 1.5
+            while s < s1 - 1:
                 if any(a < s < b for a, b in gaps):
                     if len(zz) > 1:
                         v.pline(zz, stroke=C_WOOL, sw=0.8)
@@ -618,6 +637,12 @@ def write_framing(m: Model, doc, sheet_of):
                 s += 2.2
             if len(zz) > 1:
                 v.pline(zz, stroke=C_WOOL, sw=0.8)
+    for pid, a, b, _box in fire_wool():
+        p, s = gf.part_by_id(pid), a + 2.5
+        while s < b:
+            c = gf.part_at(p, s)[0]
+            v.poly([add(c, (math.cos(i * math.pi / 5), math.sin(i * math.pi / 5)), 0.8) for i in range(10)], fill=C_FIREWOOL, stroke='none')
+            s += 5.0
     for a, b in framing_dims(m):
         if b[0] < a[0] - 1e-6:
             a, b = b, a
@@ -632,7 +657,7 @@ def write_framing(m: Model, doc, sheet_of):
     sh = new_sheet(doc, gs.fields('A-106', sheet_of, 'FRAMING PLAN', 'Stud walls: types, positions, sound, fire', file=FILE), notes=[
         ('READING IT', [
             'Color: the studs only, without plywood. Green: bare block face to stud face, stud face to stud face, square to the walls. '
-            'FR1 to FR4: wall types, table below. Zigzag: mineral wool. Dashed: headers.',
+            'FR1 to FR4: wall types, table below. Zigzag: mineral wool, full height, for sound. Dots: wool strips, fireblocking. Dashed: headers.',
             'The owner\'s 1/2" plywood goes on later: rooms on A-101 are that much smaller at each stud wall. '
             'Door positions: A-104, from the plywood.']),
         ('SETTING OUT', [
@@ -651,8 +676,8 @@ def write_framing(m: Model, doc, sheet_of):
     rng = lambda ids: ' to '.join(dict.fromkeys(fmt_fi(z) for z in (min(ceilings(m, p)[0] for p in part(*ids)),
                                                                    max(ceilings(m, p)[1] for p in part(*ids)))))
     ids = {t: [i for i, x in WALL_KIND.items() if x == t] for t in KIND_COL}
-    rows = [('FR1', ', '.join(ids['FR1']), 'YES', '2x6 @ 16"', 'Double plate, rafters on it: S-502', 'PT 2x6, 5/8" bolts: S-102', 'Mineral wool'),
-            ('FR2', ', '.join(ids['FR2']), 'no', '2x6 @ 16"', 'Double plate, gap: S-502 detail 7', 'PT 2x6, screws', 'Mineral wool'),
+    rows = [('FR1', ', '.join(ids['FR1']), 'YES', '2x6 @ 16"', 'Double plate, rafters on it: S-502', 'PT 2x6, 5/8" bolts: S-102', 'Wool: plan'),
+            ('FR2', ', '.join(ids['FR2']), 'no', '2x6 @ 16"', 'Double plate, gap: S-502 detail 7', 'PT 2x6, screws', 'Wool: plan'),
             ('FR3', ', '.join(ids['FR3']), 'no', '2x4 @ 16"', 'Double plate, gap: S-502 detail 7', 'PT 2x4, screws', '-'),
             ('FR4', ', '.join(ids['FR4']), 'no', '2x6, flat header', 'M-103', 'None: M-103', '-')]
     cei = {t: rng(ids[t]) for t in ids}
@@ -675,15 +700,17 @@ def write_framing(m: Model, doc, sheet_of):
             f'FR1 stands about {fmt_fi(lo)} to {fmt_fi(hi)} high. The code\'s table for studs that carry a roof ends at 10\'-0" '
             '(Table R602.3(5)): the engineer confirms 2x6 @ 16" (S-001, question 17).']),
         ('SOUND', [
-            'Mineral wool, unfaced, 5-1/2", in all of FR1 and FR2, floor to plates: between the bedroom, the living room, both baths, the laundry and the office. '
-            'Friction fit; cut round pipes and boxes, not pressed flat. By the contractor, after the rough inspections and the photos, '
+            'Mineral wool, unfaced, 5-1/2", floor to plates, in three places only: all of P-OFF-N; the end of P-HALL-E at the office; '
+            'P-KIT-S from the W wall to P-HALL-E (laundry / kitchen). Friction fit; cut round pipes and boxes, not pressed flat. By the contractor, after the rough inspections and the photos, '
             'before the owner\'s plywood.',
-            'No boxes back to back in one bay. Seal boxes and holes with acoustic sealant. The gap at the ceiling: S-502 detail 7.',
-            'None behind the wall niche (its bay is lined).']),
+            'There: no boxes back to back in one bay; seal boxes and holes with acoustic sealant. The gap at the ceiling: S-502 detail 7.']),
         ('FIREBLOCKING (R302.11)', [
-            'Close every way from a stud bay into a cove, soffit or ledge box, and from bay to ceiling and floor.',
-            'FR1, FR2: the plates and the full-depth mineral wool do it, also behind coves C2, C3, ledges LG1, LG2 and soffits F1 to F3 of A-105. '
+            'Close every way from a stud bay into a cove or soffit, and from bay to ceiling and floor. The plates close the bays; '
             '1/2" plywood alone does not count.',
+            f'Dots: behind C2, C3 and F1 to F3 (A-105) a strip of the same wool in every bay, also over the doors: the full 5-1/2", {FIRE_WOOL_H:g}" high or more, '
+            'from 2" under the box to 2" over it, or to the plates. Held by a wood strip or wires, packed tight round pipes. '
+            'Or solid 2x6 blocks.',
+            'Over D4 the bay behind grille T-3 stays open (M-101): a flat 2x6 block right over the grille, wool from there to the plates.',
             'P-CLO: 2x4 blocks above and below the ducts that pass it (M-101).',
             'Holes for pipes, ducts, cables and line sets, in plates and where they enter a box: mineral wool, then fire-rated sealant.',
             'Inspected before the plywood goes on.'])], size=8.5)
