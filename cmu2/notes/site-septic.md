@@ -9,6 +9,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-28: the building placed by tapes from its corner stakes
 - Septic system (OSTDS), SW corner (C-101)
 - As drawn now (2026-12-28): the owner's six stakes, D1 to D6
+- 2026-12-28: tank at the office wall (X-10), and moving the house
 - 2026-12-27: building setback, an extra trench, and the roof water
 - 2026-12-24: design in flux; high-capacity chambers likely; the cedar taped
 - Wet-season water table: preliminary estimate (2026-12-20, public data)
@@ -184,6 +185,32 @@ Drawn on X-9 (`gen_septic.py`), a reference sheet for the septic designer and DO
 - **Sources:** [62-6 F.A.C.](https://pasco.floridahealth.gov/wp-content/uploads/sites/53/2025/06/62-6.pdf) (a 2022 text; .014 checked against [the one amended 6-21-22](https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-62-6-014));
   [DEP's list of approved drainfield products](https://floridadep.gov/sites/default/files/Alternative%20drainfield_mtls_2026.10.13.pdf), 2026-10-13;
   [Infiltrator's Florida manual](https://infiltrator.adspipe.com/Customer-Content/infiltrator/CMS/files/C33_FLORIDA_DesignManual_0928_2026_stamped.pdf), stamped 2026-09-28.
+
+## 2026-12-28: tank at the office wall (X-10), and moving the house
+*From: owner's questions, 2026-12-28, with our calculations. A study: **nothing is decided**, and the design's placement has not changed.*
+
+**Moving the house.** The owner's conditions: gutter 10'-6" or more from the property line; no more of the red maple's circle; less of the big cedar's; more usable
+septic ground; clear of the small cedar's 5' circle; corner 2 not N or E of the residence's SW corner. All turns and shifts were tried.
+No place meets all six and gains much: the maple is in the way. "Dug" = house and door slabs with 2' round them.
+
+| | As staked | Turned 17 degrees counterclockwise | 2'-0" E and 6" N, not turned |
+|---|---|---|---|
+| Cedar's 25' circle dug | 163 SF (8.2%) | 158 SF (8.0%) | 116 SF (5.9%) |
+| Maple's 15' circle dug | 35 SF (5.1%) | 34 SF (5.1%) | 67 SF (10.0%) |
+| Gutter to the S line | 11'-4" | 11'-9" | 11'-10" |
+| Equal trenches of 18'-2" that fit with the tank | 4 | 4 | 4; 5 with the roof water piped farther E |
+
+**X-10** (`gen_septic.write_wall_tank`, `ALT`) uses the last column: the tank's long side along the office's S wall, 5'-0" off it, its near corner 3'-0" E of the office's SW corner.
+
+- **It needs the house moved.** As staked the tank would stand about 10" inside the palm's circle; at 1'-0" E and 6" N it just touches it, at 2'-0" E it is 7" clear. Taping error is about 3".
+- **11' less pipe:** 13' from the house to the header, not 24'. The header comes up from 11-1/2" to 10" below grade.
+- **Low chambers under a small mound.** With the 11" chambers and flat ground the trench floor would come up only 1/2", because they need 6" of soil on top. The owner takes a small mound as
+  acceptable (2026-12-28), so X-10 has the 8" high Equalizer 24 LP with 2" of soil above the ground. The trench floor is then 12" down, and the chambers' tops are 4" below the ground.
+- **265 SF:** four equal trenches would give 249.6 of 250, so L4 has one pair more (22'-2"; the others 18'-2").
+- **Water at 36" or deeper in the wet season,** against 41-1/2" on X-9. The bore hole showed 35" on 12-28, in the dry season: still 1" short. X-9 with the same chambers and mound would need 37-1/2".
+- **To ask the designer:** do the shoulders and slopes of a mound system apply to 2" of soil over trenches in the ground? There is no room for 4' shoulders. No soil N of L3, toward the cedar.
+- **To check:** the inlet in the tank's long side (an end inlet puts the trenches 1/2" lower); the hole, deeper than the slab edge and 4' from it, by the EOR; the bush to keep, since the tank covers
+  stake D6 and L4 stands E of the stakes; the maple by an arborist.
 
 ## 2026-12-27: building setback, an extra trench, and the roof water
 *From: owner, 2026-12-27, with our calculations*

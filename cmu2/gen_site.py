@@ -425,9 +425,10 @@ def ostds_zone(m, P):
     return _swap_vertex(poly, _cross_pt(c, D['D6'], D['D1'], D['D3']), arc[::-1] + [D['D3']])
 
 
-def expansion_area(m, P):
+def expansion_area(m, P, e_end=None):
     """The expansion area outline, plan feet: E of the install zone, 5' or more from the S line
-    and from the building, as far E as it is EXPANSION_MIN_W wide (square to the S line)."""
+    and from the building, as far E as it is EXPANSION_MIN_W wide (square to the S line).
+    e_end: where it ends at the latest, ft along the S line (X-10, whose strip S of S2 is wide enough all along)."""
     D, fr = septic_stakes(P), septic_frame(P)
     o, u, n = fr['o'], fr['uS'], fr['nS']
     bldg = [(a / 12, b / 12) for a, b in
@@ -446,12 +447,14 @@ def expansion_area(m, P):
             w += gap
         return w
     a, step, top = SEPTIC_STAKES['D3'][0] - 0.5, 0.25, []
-    while width(a) >= EXPANSION_MIN_W:
+    while width(a) >= EXPANSION_MIN_W and (e_end is None or a < e_end):
         top.append(pt(a, width(a)))
         a += step
         assert a < 100, 'the strip S of S2 is wide enough all along: give the area another E end'
     lo, hi = a - step, a
-    for _ in range(20):
+    if width(a) >= EXPANSION_MIN_W:                             # stopped by e_end
+        lo = hi = e_end
+    for _ in range(0 if lo == hi else 20):
         a = (lo + hi) / 2
         lo, hi = (a, hi) if width(a) >= EXPANSION_MIN_W else (lo, a)
     poly = top + [pt(lo, width(lo)), pt(lo, 0.0), pt(SEPTIC_STAKES['D3'][0] - 0.5, 0.0)]
@@ -461,11 +464,11 @@ def expansion_area(m, P):
     return _swap_vertex(poly, _cross_pt(c, D['D6'], *ends), [_cross_pt(D['D3'], D['D5'], *ends)] + arc)
 
 
-def zone_facts(m, P=None):
+def zone_facts(m, P=None, e_end=None):
     """Setback check (feet) and area of the install zone (zone, area) and of the
     expansion area (exp, exp_area); the setbacks are the least of the two."""
     P = P or Placement(m)
-    z, x = ostds_zone(m, P), expansion_area(m, P)
+    z, x = ostds_zone(m, P), expansion_area(m, P, e_end)
     bldg = [(a / 12, b / 12) for a, b in
             gen_cmu2.offset_outline(m, -(d.INSUL_T + d.EIFS_T))]
     pg = lambda q: P((q[0] * 12, q[1] * 12))

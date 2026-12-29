@@ -164,7 +164,7 @@ the sheets of the 2026-12-27 review came later):
 
 Order: G-001, G-002, G-003, G-004, C-101, S-001, S-101, S-102, S-201, S-301, S-302, S-501, S-502,
 A-101, A-102, A-103, A-104, A-105, A-106, A-201, A-202, A-301, A-302, A-303, A-401, A-402, A-403, A-404, A-501, A-601, A-602, A-603, P-101, P-102,
-P-103, M-101, M-102, M-103, E-101, E-102, E-103, and in their own PDF X-1 to X-9 (X-9: the septic layout proposed to its designer). X-5 to X-8 are the projects put off until after
+P-103, M-101, M-102, M-103, E-101, E-102, E-103, and in their own PDF X-1 to X-10 (X-9: the septic layout proposed to its designer; X-10: its alternate). X-5 to X-8 are the projects put off until after
 occupancy; the permit sheets show only what is built now, or kept ready, and do not name them. The S
 sheets are first passes for the EOR to complete and seal.
 

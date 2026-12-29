@@ -361,6 +361,7 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   201 SF E of D3-D5 and the arc D5-D6 round a palm, to where it narrows to 3'. Building placed by tapes from its corner stakes (2026-12-28): 12'-10" from the S line, 23.8' from the W line. Open: tape ST9 to the W fence, an extra trench along S2 (2" too narrow now),
   and where the roof water goes then (notes/site-septic.md).
 - Proposed gravity layout, X-9 (2026-12-28): four equal chamber trenches, 274 SF of 250 needed, 25'-6" from the big cedar's middle.
+- Alternate, X-10 (2026-12-28), not decided: tank at the office's S wall, low chambers under a 2" mound, 265 SF; needs the house 2'-0" E and 6" N, and water at 36" or deeper.
   Needs the wet-season water at 41-1/2" or deeper, and the owner's yes to building in the expansion area (notes/site-septic.md).
 - Keep, E of the boundary stakes: the palm and a mature bird habitat bush (owner, 2026-12-28). The bush is not taped; it may move L4 or the tank of X-9.
 - Bore hole, SW corner: water 42-43" below grade on 12-21 / 22, about 36" on 12-27 after
