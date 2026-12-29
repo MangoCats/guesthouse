@@ -325,7 +325,8 @@ def write_coves(m: Model, doc, sheet_of):
         ('CABLES IN C1 TO C4', [
             'To the kitchen, the water heater and the living room\'s E wall (E-101); to the pump buttons (E-103). In the corner drawn, '
             'strapped to the wall, flat, one or two layers, no bundles.',
-            'On top of C1, against the wall: the range\'s conduit, the high windows\' cable (E-102).'])])
+            'On top of C1, against the wall: the range\'s conduit, the high windows\' cable (E-102). On top of C2 and C3, against the wall: '
+            'data cables to the eaves (E-103).'])])
     assert not rest, rest
     return sh
 

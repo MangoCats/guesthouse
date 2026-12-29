@@ -47,6 +47,7 @@ under the same number.
 | CMU2-28 | Master bath light Lj over the sink, on block wall BD, instead of beside the toilet (its wiring: CMU2-29) | Upgrade | E-102, A-401 | | Does not apply |
 | CMU2-29 | Wires of the master bath light and outlet at the sink: through the frame walls and two rafter bays, then down the block in painted conduit, instead of two conduits under the slab and boxes in the block | Swap | E-101, E-102, A-401, A-602, P-104, S-302, S-001 | | Does not apply |
 | CMU2-30 | Mineral wool for sound only between the office and the laundry and between the laundry and the kitchen, instead of in every 2x6 wall as A-106 first had it. Elsewhere 16" strips of wool behind the coves and soffits, as fireblocking | Left out | A-106 | | Take the plywood off one face of the wall, fill the stud bays, put it back |
+| CMU2-31 | Data cables to the eaves: one over W1 and D1, one each at the NW, NE and SW roof corners, and a second one to the living room niche. The plate at the router shelf grows from 3 jacks to 8 | Added | E-103, A-403, A-105, S-001, S-201, G-003 | Four conduits over the ceiling, each with a cable and a pull string, to soffit boxes with blank covers | Hang a camera on a soffit box, plug its cable into a PoE switch on the shelf, with a surge protector |
 
 **Before the plumber's rough-in:** the data sheet of the heater you have (gallons, watts, diameter, height,
 where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 59", 4,500 W.
@@ -78,6 +79,9 @@ keeps those cells free of grout.
 
 **Before the roof foam and the gypsum:** the duct for the later bath fan is in, sealed to the cut block, capped inside, with a blank plate outside; the cable to its
 ceiling box too (CMU2-26, M-101, E-102). The City's word on the soffit outlet and the engineer's on the cut block (S-001 question 18) come before that.
+
+The four data conduits to the eaves too, sealed to their roof blocks and plugged at both ends before the first air test, and the engineer's answer on their
+holes before anyone drills (CMU2-31, E-103, G-003, S-001 question 19).
 
 **Before the slab is poured:** the electrician confirms the surface raceway runs and where each one changes to cable at a
 cove (CMU2-11), and the inspector the outlet behind the dishwasher ([notes/electrical.md](notes/electrical.md), CMU2-9).

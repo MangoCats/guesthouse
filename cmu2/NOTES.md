@@ -470,6 +470,8 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   slab edge.
 - Office smoke alarm assumes an office head <= 34" wide: re-check with the
   chosen unit (E-103).
+- Data conduits to the eaves (E-103, CMU2-31): EOR on the holes (S-001, question 19); electrician on ENT in the soffit and
+  the ground for the surge protectors. All before the roof foam.
 - Data conduit (E-103): JEA interconnection path for the future non-export
   solar link; surge protection or fiber between the buildings.
 - Solar battery, if one is added (branch HPWH, not drawn): best option so far is outside on

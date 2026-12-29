@@ -1904,10 +1904,11 @@ def cove_det(m: Model):
     # boxes and cables
     bw, bh = COVE_BOX
     for s, z, col, t_, w in ((COVE_LOW_S, COVE_LOW_Z, C_EL, '27', bw), (COVE_REC_S, COVE_DEV_Z, C_EL, '27', COVE_REC_W),
-                             (DATA_J5_S, DATA_J5_Z, C_DATA, 'J5', bw)):
+                             (DATA_J5_S, DATA_J5_Z, C_DATA, 'J5', bw)):          # J7 under it
         R(s - w / 2, s + w / 2, z - bh / 2, z + bh / 2, fill='#fff', stroke=col, sw=1.2)
-        det.text((X(s), z + (0.3 if w > bw else -0.5)), t_, 8, anchor='middle', fill=col, weight='bold')
+        det.text((X(s), z + (-0.5 if z == COVE_LOW_Z else 0.3)), t_, 8, anchor='middle', fill=col, weight='bold')
     det.text((X(COVE_REC_S), COVE_DEV_Z - 1.6), '2G', 8, anchor='middle', fill=C_EL)
+    det.text((X(DATA_J5_S), DATA_J5_Z - 1.6), 'J7', 8, anchor='middle', fill=C_DATA, weight='bold')
     far = f['corner'] - 7.6                          # down the narrow bay beside the corner
     dd = 'stroke-dasharray="2 2"'
     det.line([(X(e0), DATA_J4_Z), (X(far + 1.2), DATA_J4_Z), (X(far + 1.2), COVE_DEV_Z),
@@ -1966,7 +1967,7 @@ def cove_det(m: Model):
             ((ox + t - P - bk - 0.75, f['z_cove'][0]), 46.5, ['cord slot, 1-1/2" x 6", in the 3/4" shelf,', 'just in front of the 2x10']),
             ((ox + P / 2, 37.8), 39.5, [f'removable panel, {fin(d.COVE["panel"])} high, flush: magnets',
                                       'or screws; two 1" holes for fingers', 'and air']),
-            ((ox + t - P - 1.2, COVE_DEV_Z), 32.0, ['27: 2-gang, two duplexes, in a cutout of', 'the 2x10. J5 (data) in a surface box on',
+            ((ox + t - P - 1.2, COVE_DEV_Z), 32.0, ['27: 2-gang, two duplexes, in a cutout of', 'the 2x10. J5 J7 (data) in a surface box on',
                                           'its face. Cords and power supplies stay', 'in this lined space, out of the wall']),
             ((ox + t - P - bk / 2, bz0 + 0.8), 21.0, ['flat 2x10 stud to stud, tight to the', 'plywood: half bath grab bar (A-401)']),
             ((ox + P / 2, COVE_LOW_Z), 14.6, ['27 again, 16" AFF, for the room'])):
@@ -4448,11 +4449,14 @@ DATA_EAST = 12.0        # conduit enters 12" E of the water riser (closet side o
 DATA_ENC_S = 25.5       # P-HB-E s of the pull box PB centre (N stud bay, Dec 20 (15))
 DATA_PB_W, DATA_PB_D = 12.0, 4.0    # PB 12" x 12" x 4" screw cover (8 x 1-1/2" trade size)
 DATA_STUB_S = 30.0      # P-HB-E s where the conduit rises into the PB bottom
-DATA_JACK_S = 15.0      # P-HB-E s of the 3-port plate J1 (residence) + J2 (office)
-                        # + J4 (to J5): box on the S side of the middle stud (Dec 20 (15))
-DATA_J5_S = d.COVE['bay'][1] - d.COVE['lining'] - COVE_BOX[0] / 2   # J5: the cove's hidden space, corner side
+# P-HB-E s of the plate by the router shelf, box on the S side of the middle stud (Dec 20 (15)): J1 (residence), J2
+# (office), J4 + J6 (niche), J8, J10, J12, J14 (eaves, gen_data).  2-gang since CMU2-31: a 1-gang plate holds six
+DATA_PLATE = ('J1', 'J2', 'J4', 'J6', 'J8', 'J10', 'J12', 'J14')
+DATA_JACK_W = 4.0
+DATA_JACK_S = 16.0 - DATA_JACK_W / 2
+DATA_J5_S = d.COVE['bay'][1] - d.COVE['lining'] - COVE_BOX[0] / 2   # J5 J7, 2-port: the cove's hidden space, corner side
 DATA_J5_Z = COVE_DEV_Z
-DATA_J4_Z = 60.5        # J4-J5 cable: N out of the J box through P-HB-E's studs
+DATA_J4_Z = 60.5        # J4-J5, J6-J7 cables: N out of the J box through P-HB-E's studs
 # J3 (Dec 20 (32) owner): office face of the office / laundry wall P-OFF-N,
 # 1'-0" from the W wall finish, 16" AFF (P-OFF-N s from the W block face)
 DATA_J3_S = d.INT_SKIM + 12.0
@@ -4569,9 +4573,9 @@ def draw_data(v, m, labels=True):
     v.poly(q, fill='#dfe3f6', stroke=C_DATA, sw=1.0)
     v.add(f'<circle cx="{v.X(c[0]):.2f}" cy="{v.Y(c[1]):.2f}" r="{1.6 * S:.2f}" '
           f'fill="{C_DATA}" stroke="#000" stroke-width="0.6"/>')
-    data_jack(v, *ds['j12'], 'J1 J2 J4' if labels else '', toff=12.0)
+    data_jack(v, *ds['j12'], '')
     data_jack(v, *ds['j3'], 'J3' if labels else '', toff=6.0, tu=-8.0)   # E of the alarm
-    data_jack(v, *ds['j5'], 'J5' if labels else '', toff=9.0)
+    data_jack(v, *ds['j5'], 'J5 J7' if labels else '', toff=12.0)
     return ds
 
 
@@ -4668,7 +4672,7 @@ def write_electrical(m: Model, doc, sheet_of):
             '5\'-0" AFF; it also powers the router on the shelf: E-103). $p switches half of '
             '18 (closet), $q half of 27 (living wall). None on CMU walls. 27 also '
             'feeds two on the living face of the half bath wall: 16" AFF, and 35" in the '
-            'cove, behind its panel, beside J5 (2-gang, A-403).']),
+            'cove, behind its panel, beside J5 J7 (2-gang, A-403).']),
         ('PROTECTION (NEC 2023)', [
             'GFCI: baths, kitchen incl. 240 V, laundry, outdoors, circuit 10, outdoor HVAC '
             '(210.8). AFCI: 120 V 15 / 20 A outlets in habitable rooms, kitchen, '
@@ -4780,7 +4784,7 @@ def hbe_items(m: Model):
     boxes = [('PB data pull box', 'B', de0, de1, pb0, pb1, DATA_PB_D),
              ('receptacle 27', 'B', HB_REC_S - HB_REC_W / 2, HB_REC_S + HB_REC_W / 2,
               zd - 1.875, zd + 1.875, HB_REC_D),
-             ('J1 J2 J4 plate', 'B', DATA_JACK_S - 1.0, DATA_JACK_S + 1.0, zd - 1.5, zd + 1.5,
+             ('J plate, 8 jacks', 'B', DATA_JACK_S - DATA_JACK_W / 2, DATA_JACK_S + DATA_JACK_W / 2, zd - 1.5, zd + 1.5,
               1.5),
              ('$e $p $q $3b 4-gang', 'B', HBE_SW_S - HBE_SW_W / 2, HBE_SW_S + HBE_SW_W / 2, HBE_SW_Z - 1.75,
               HBE_SW_Z + 1.75, 3.5),
@@ -4793,11 +4797,11 @@ def hbe_items(m: Model):
             ('toilet cold', 'C', [(s_wc, HBE_PIPE_Z[2]), (s_wc, 8.0)], 0.625),
             ('condensate', 'K', [(34.0, HBE_COND_Z), (s_cd, zc), (s_cd, 10.0)], 1.05),
             ('data conduit', 'D', [(DATA_STUB_S, 0.0), (DATA_STUB_S, pb0)], 1.9),
-            ('J1 cable', 'd', [(de0, pb1 - 2.0), (DATA_JACK_S - 0.5, pb1 - 2.0),
-                               (DATA_JACK_S - 0.5, zd - 1.5)], 0.3),
-            ('J2-J3 cable', 'd', [(DATA_JACK_S + 0.5, zd + 1.5), (DATA_JACK_S + 0.5, 106.0),
-                                  (34.0, 106.0)], 0.3),
-            ('J4-J5 cable', 'd', [(DATA_JACK_S + 1.0, DATA_J4_Z), (34.0, DATA_J4_Z)], 0.3)]
+            ('J1 cable', 'd', [(de0, pb1 - 2.0), (DATA_JACK_S, pb1 - 2.0),
+                               (DATA_JACK_S, zd - 1.5)], 0.3),
+            ('J2-J3 cable', 'd', [(DATA_JACK_S + 1.5, zd + 1.5), (DATA_JACK_S + 1.5, 106.0),
+                                  (34.0, 106.0)], 0.3),                  # with the four to the eaves: a 1" bundle
+            ('J4-J5 cable', 'd', [(DATA_JACK_S + DATA_JACK_W / 2, DATA_J4_Z), (34.0, DATA_J4_Z)], 0.3)]
     # M-101: the half bath exhaust and the office supply cross the wall over the H pipe
     dk = {q['id']: q for q in erv_ducts(m)}
     ducts = [(k, dk[k]['sys'], (dk[k]['pts'][i][1] - y0, dk[k]['pts'][i][2]), dk[k]['od'])
@@ -4840,15 +4844,15 @@ def hbe_elev(m: Model):
     zd, zp = HBE_DEV_Z, HBE_PB_Z
     key = [(it['ducts'][1][2], f'ERV ducts 4" (M-101), centres {fmt_fi(ERV_BATH_Z)} AFF, between the H pipe and the top '
             'plates: EG-1 half bath exhaust (S, red), the office supply (blue)'),
-           ((DATA_JACK_S + 0.5, 85.0), 'J2-J3 cable from J2 up bay 1, then N to the half bath '
-            'cove (E-103)'),
+           ((DATA_JACK_S + 1.5, 85.0), 'Data (E-103): J2, J8, J10, J12, J14 cables up bay 1, N through one 1-1/8" hole a stud; J2-J3 '
+            'to the half bath ledge, the four on to the top of C2'),
            ((10.0, HBE_PIPE_Z[1]), 'Water supply (PEX, P-101) bored high: H hot, R hot water recirc '
             'return, C cold. H, R: R-6 insulation, 3" and 2-3/4" holes; C 1"; '
             '< 60%, 1-1/4" from faces'),
            ((it['s_cd'], 75.0), 'Condensate 3/4" PVC (M-102) falls 1/4"/ft to the S end, '
             'drops in bay 1 behind receptacle 27 (3-1/2" + 1.05") to the air gap'),
-           ((DATA_JACK_S, zd), 'J1 J2 J4 plate, 5\'-0" AFF, box on the S side of the middle '
-            'stud; J4\'s cable N through the studs at 5\'-0", into P-KIT-S, W and down to J5'),
+           ((DATA_JACK_S, zd), 'Data plate, 2-gang, 8 jacks of 12, 5\'-0" AFF, on the S side of the middle '
+            'stud; J4, J6 cables N through the studs at 5\'-0", into P-KIT-S, W and down to J5 J7'),
            ((HB_REC_S - 1.0, zd), 'Receptacle 27: 2-gang (two duplexes), 5\'-0" AFF, '
             'box on the N side of the S stud; powers the router and its gear'),
            ((9.0, HBE_SHELF_Z), f'Router / switch shelf, triangular, top {fmt_fi(HBE_SHELF_Z)} '
@@ -5022,18 +5026,19 @@ def phe_elev(m: Model):
 def write_alarms_data(m: Model, doc, sheet_of):
     """E-103: smoke / CO alarms and the data service (out of E-101)."""
     # BEDROOM in the open, clear of the J1 J2 J4 callout and the data conduit
-    v = plan_base(m, label_at={'BEDROOM': (362, 181, 30), 'OFFICE': (100, 79)})
+    v = plan_base(m, label_at={'BEDROOM': (362, 181, 30), 'OFFICE': (100, 79), 'LIVING': (262, 272)})
     for spec, tag in MEP_ALARMS:
         p, n = where(m, spec)
         v.pline([p, add(p, n, 4)], stroke=C_ALM, sw=1.2)
         alarm(v, add(p, n, 4 + alarm_r(tag)), tag)
+    import gen_data as gd
+    eave = gd.draw_eave_runs(v, m)
     ds = draw_data(v, m)
     callout(v, add(ds['enc'], ds['nb'], 4), (318, 157),
             'DATA PULL BOX PB:\n12" x 12" x 4", 16" AFF;\nthe conduit ends here',
             C_DATA, 'start')
     callout(v, add(ds['j12'][0], ds['j12'][1], 4), (300, 122),
-            'J1 to the residence, J2 to J3\n(office), J4 to J5; router\nshelf below '
-            '(dashed, 54" AFF)',
+            f'DATA PLATE, 8 jacks:\n{" ".join(DATA_PLATE[:4])}\n{" ".join(DATA_PLATE[4:])}; router\nshelf below (54" AFF)',
             C_DATA, 'start')
     callout(v, along(ds['pts'], 0.05)[0], (268, -38),
             f'U/G DATA {DATA_CONDUIT} PVC\nfrom the residence, 12" E\nof the water; pull tape in',
@@ -5041,10 +5046,12 @@ def write_alarms_data(m: Model, doc, sheet_of):
     callout(v, along(ds['office'], 0.45)[0], (150, 223),
             'J2-J3 cable: up P-HB-E, W on the\nhalf bath ledge, down\n'
             'P-HALL-E, W in the office wall\nover the door header', C_DATA, 'middle')
-    callout(v, add(ds['j3'][0], ds['j3'][1], 4), (60, 32),
+    callout(v, add(ds['j3'][0], ds['j3'][1], 4), (80, 32),
             'J3 office data, 16" AFF,\n1\'-0" from the W wall', C_DATA, 'middle')
-    callout(v, add(ds['j5'][0], ds['j5'][1], 4), (232, 206),
-            'J5: wall niche, behind its\npanel, 35" AFF (A-403)', C_DATA, 'start')
+    callout(v, add(ds['j5'][0], ds['j5'][1], 4), (214, 208),
+            'J5, J7: wall niche,\nbehind its panel,\n35" AFF (A-403)', C_DATA, 'start')
+    for r_, (q, anc) in zip(eave, (((84, 396), 'start'), ((-22, 394), 'end'), ((305, 400), 'start'), ((-6, -27), 'start'))):
+        callout(v, r_['box'], q, f'{r_["b"]}: {r_["where"].replace("Overhang, o", "soffit o").replace("W1 and D1", "W1, D1")}', C_DATA, anc)
     pw = pump_wires(m)
     for k in ('BT1', 'BT2'):
         p, n, route = pw[k]
@@ -5053,12 +5060,12 @@ def write_alarms_data(m: Model, doc, sheet_of):
         v.add(f'<circle cx="{v.X(c[0]):.2f}" cy="{v.Y(c[1]):.2f}" r="{2.4 * S:.2f}" fill="{C_BTN}" stroke="#000" stroke-width="0.6"/>')
     for p, q, txt, anc in ((add(pw['BT1'][0], pw['BT1'][1], 3), (64, 252), f'BT1: pump button, {fmt_fi(BT1_Z)} AFF,\nsurface box, raceway from C1', 'start'),
                            (add(pw['BT2'][0], pw['BT2'][1], 3), (372, 6), f'BT2: pump button,\n{fmt_fi(BT2_Z)} AFF, under BOOST', 'start'),
-                           (pw['pump'], (64, 352), 'hot water pump and\nits control (32, E-101)', 'start')):
+                           (pw['pump'], (71, 353), 'hot water pump and\nits control (32, E-101)', 'start')):
         callout(v, p, q, txt, C_BTN, anc)
     lab = {'P-LV-BR': ('BEDROOM S: high on the\nliving wall, >= 36" from\nthe head',
-                       (326, 238), 'end'),
+                       (292, 251), 'end'),
            'P-OFF-N': ('OFFICE S: high on the\nlaundry wall, 36" from\nthe head',
-                       (20, 69), 'start'),
+                       (33, 69), 'start'),
            'NB': ('LIVING S/CO: high on the\nshort NB block wall', (250, 300), 'middle')}
     for spec, tag in MEP_ALARMS:
         p, n = where(m, spec)
@@ -5067,9 +5074,9 @@ def write_alarms_data(m: Model, doc, sheet_of):
     sh = new_sheet(doc, fields('E-103', sheet_of, 'ELECTRICAL: ALARMS + DATA',
                                'Smoke / CO alarms, data service, pump buttons'), notes=[
         ('LEGEND', ['S: smoke alarm, S/CO: combination smoke / CO, wall-mounted high. '
-                    'Diamond: data jack (J1-J5); PB: data pull box (recessed, P-HB-E '
-                    'bedroom face). Dash-dot: underground data conduit; dotted: J2-J3 '
-                    'and J4-J5 cables. Green: the hot water pump\'s buttons.']),
+                    'Diamond: data jacks; PB: data pull box (recessed, P-HB-E '
+                    'bedroom face). Dash-dot: underground data conduit; dotted: data cables; solid blue: their conduits over the '
+                    'ceiling; squares: soffit boxes; purple: the rafters beside them (S-201). Green: the hot water pump\'s buttons.']),
         ('ALARMS', [
             'Wall-mounted, top 4"-12" below the ceiling, within 36" of the high side of '
             'the 2:12 ceiling (NFPA 72 17.7.3.2.4, 29.11.3.4). Bedroom and office on '
@@ -5086,11 +5093,15 @@ def write_alarms_data(m: Model, doc, sheet_of):
             f'{DATA_CONDUIT} PVC from the residence, 12" E of the water entry, under '
             'the slab and its edge to the pull box PB; its own conduit, sweeps, pull '
             'tape left in.',
-            'Now: Cat 6. J1 to the residence; J2 to J3 (office, 16": up P-HB-E, W in the '
-            'half bath ledge LG1, down P-HALL-E, W in the office wall over the door); J4 to J5 '
-            '(wall niche, 35"). Router / switch on the triangular shelf, on 27.',
+            'Cable: Cat 6. Router / switch on the triangular shelf, on 27.',
             'Later: an ADU solar export-limit link to the residence (no back-feed to '
             'the JEA grid) + room for two more such cables.']),
+        ('J8 TO J15: TO THE EAVES', [
+            'Contractor, now: conduit, cable, soffit boxes, both ends on jacks, tested. Owner, later: cameras, a PoE switch on the '
+            'shelf, a surge protector on each of the four, grounded.',
+            'Cat 6, solid copper, rated for indoors and outdoors. On top of the coves, not in them with the power cables.',
+            'Conduits in before the ceiling foam: there is no way in later. Seal them: G-003.',
+            f'Holes {fin(gd.HOLE)}: the engineer first (S-001, question 19). None in a tie beam.']),
     ]
     btn = ('HOT WATER PUMP: PUSH BUTTONS', [
             'BT1, BT2: a push on either starts the pump (P-101); it stops by itself when the hot water has come round. Never on a clock or all the '
@@ -5100,11 +5111,17 @@ def write_alarms_data(m: Model, doc, sheet_of):
             'Wireless buttons with their receiver at the pump: ask the owner; then no cable.'])
     dr = sh['draw']
     assert not sh['overflow'], sh['overflow']
-    band = 96 * U
-    place_plan(sh, v, extra_bottom=band)
-    corner_note(sh, *btn, w=185, h=200)
-    rest = notes_block(sh['pen'], fitz.Rect(dr.x0 + 170 * U, dr.y1 - band, dr.x1 - 8 * U, dr.y1 - 4 * U), data, cols=2)
+    band = 122 * U
+    top, out = 178 * U, {}
+    pr = place_det(sh, gd.eave_det(m), fitz.Rect(dr.x0 + 8 * U, dr.y0 + 8 * U, dr.x1 - 195 * U, dr.y0 + top),
+                   'J8 TO J15: FROM A COVE TO THE SOFFIT', '. Along the rafter bay, N at the left; most of its length left out.', align='top', halign='left')
+    assert pr.y1 < dr.y0 + top, pr
+    place_plan(sh, v, rect=fitz.Rect(dr.x0 + 6 * U, dr.y0 + top, dr.x1 - 76 * U, dr.y1 - band),
+               arrow_at=(dr.x1 - 205, dr.y1 - 22 * U))
+    rest = notes_block(sh['pen'], fitz.Rect(dr.x1 - 185 * U, dr.y0 + 8 * U, dr.x1 - 6 * U, dr.y0 + 440 * U), [btn, *data], out=out)
     assert not rest, rest
+    w, h = table_block(sh['pen'], dr.x0 + 8 * U, dr.y1 - band + 4 * U, 'DATA CABLES', ('JACKS', 'TO', 'WAY', 'DRILLS', 'SOFFIT OVER GRADE', 'CABLE'), gd.table(m))
+    assert h < band - 8 * U and w < dr.width - 16 * U, (w, h, band)
     return sh
 
 

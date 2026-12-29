@@ -1392,7 +1392,8 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
                 'Notch beam and entry beam: concrete, rafters bear on them. Bars: S-502 (EOR).']),
             ('CONNECTIONS', [
                 'S-502: a tie at both ends of every rafter. S-102: tie-downs under every third one. '
-                'Sizes by the EOR for the ASCE 7-22 pressures.']),
+                'Sizes by the EOR for the ASCE 7-22 pressures.',
+                'Data conduit holes, 4 blocks and rafter 1: E-103.']),
             ('LEGEND', ['Heavy black: roof edge. Orange: bearing line. Purple: rafters, heavier over '
                         'a tie-down; their numbers. Blue dashed: beams.'])])
     assert not sh['overflow'], sh['overflow']

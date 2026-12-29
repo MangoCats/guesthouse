@@ -2334,7 +2334,7 @@ def test_dec20_15_data_option1():
     it = gs.hbe_items(m)
     bx = {b[0]: b for b in it['boxes']}
     studs = gs.HBE_STUDS
-    assert bx['J1 J2 J4 plate'][3] == pytest.approx(studs[1][0])      # S face, middle stud
+    assert bx['J plate, 8 jacks'][3] == pytest.approx(studs[1][0])      # S face, middle stud
     assert bx['receptacle 27'][2] == pytest.approx(studs[0][1])    # N face, S stud
     pb = bx['PB data pull box']
     assert (pb[4] + pb[5]) / 2 == pytest.approx(16.0)
@@ -2367,7 +2367,7 @@ def test_dec20_16_rec27_two_gang():
     bx = {b[0]: b for b in gs.hbe_items(m)['boxes']}
     r = bx['receptacle 27']
     assert r[3] - r[2] == pytest.approx(4.0) and r[2] == pytest.approx(1.5)
-    assert r[3] < bx['J1 J2 J4 plate'][2]
+    assert r[3] < bx['J plate, 8 jacks'][2]
     assert ('P-HB-E', gs.HB_REC_S) in gs.RECEPT_KIND
     assert any(k == '2g' for _w, _c, k in gs.MEP_RECEPT)
     assert not any(k == '4g' for _w, _c, k in gs.MEP_RECEPT)
@@ -2640,7 +2640,7 @@ def test_dec20_31_triangular_shelf_j4_j5():
     rec = {(w[1], w[2]): c for w, c, _k in gs.MEP_RECEPT}
     assert rec[('P-KIT-S', gs.COVE_REC_S)] == rec[('P-KIT-S', gs.COVE_LOW_S)] == '27'
     it = gs.hbe_items(m)
-    assert 'J1 J2 J4 plate' in {b[0] for b in it['boxes']}
+    assert 'J plate, 8 jacks' in {b[0] for b in it['boxes']}
     assert any(r[0] == 'J4-J5 cable' for r in it['runs'])
     assert ds['tv'][0] == ds['j12'][0] and ds['tv'][-1] == ds['j5'][0]
 
@@ -4636,7 +4636,7 @@ def test_living_cove():
     txt = {n: ' '.join(doc[nos.index(n)].get_text().replace('\xa0', ' ').replace('\xad', '-').split())
            for n in ('A-403', 'A-104', 'E-101', 'E-103')}
     assert 'WALL NICHE IN THE HALF BATH WALL' in txt['A-403'] and 'removable panel, 10" high' in txt['A-403']
-    assert 'A-403' in txt['A-104'] and '27 +16", +35" 2G' in txt['E-101'] and 'J5: wall niche' in txt['E-103']
+    assert 'A-403' in txt['A-104'] and '27 +16", +35" 2G' in txt['E-101'] and 'J5, J7: wall niche' in txt['E-103']
 
 
 def test_half_bath_grab_bars():
@@ -5798,3 +5798,47 @@ def test_insect_screens_on_every_opening_window_but_w1():
     t = _set_text('A-601')
     assert ('INSECT SCREENS, inside, in the contract: on every window that opens (W3-OW, W3-K, W2-BR, W3-MB, HW1 to HW3), '
             'except W1') in t
+
+
+def test_data_cables_to_the_eaves():
+    """CMU2-31: J6-J7 to the niche; J8-J9 over W1 in bay 3-4, J10 to J15 at the NW, NE and SW corners.  Each stays in one rafter
+    bay from a bearing wall to its block; the soffit boxes clear rafters, lookouts, edge boards, walls and the entry beam."""
+    import gen_cmu2
+    import gen_data as gd
+    import gen_furnish as gf
+    import gen_sheets as gs
+    import gen_struct as st
+    m = Model(design)
+    runs = {r['b']: r for r in gd.eave_runs(m)}
+    assert {k: r['bay'] for k, r in runs.items()} == {'J9': (3, 4), 'J11': (1, 2), 'J13': (18, 19), 'J15': (1, 2)}
+    assert {k: r['drilled'] for k, r in runs.items()} == {'J9': [], 'J11': [1], 'J13': [], 'J15': [1]}
+    for k, r in runs.items():
+        assert not r['lookouts'] and r['gap'] >= 1.0, (k, r['gap'])
+        half = gd.CONDUIT_OD / 2
+        assert r['room'][0] + half < r['x'] < r['room'][1] - half and r['ft'] < 100, k
+        p = gf.part_by_id(r['part'])
+        assert p.id in design.BEARING_WALLS
+        ties = [s for *_x, kind, pid, s in st.sill_anchors(m) if kind == 'tie' and pid == p.id]
+        assert min(abs(r['s'] - t) for t in ties) > 3.0, k                    # clear of the tie-downs' straps
+    lv = runs['J13']
+    assert abs(lv['s'] - gs.PANEL_S) > 7.25 + 1.5                             # not in the panel's stud bay
+    # J9: under the overhang between wall N and the entry beam, over the W end of W1
+    x, y = runs['J9']['box']
+    eb = gen_cmu2.entry_beam(m)
+    assert m.pt('N', 0)[1] < y < eb['y0'] and eb['x0'] < x < m.pt('N', m.op_s['W1'][0])[0] + 1
+    # the hole: 2" of wood under it, the foam over it, a third of the depth at most
+    h = design.ROOF_LAYERS[1][1]
+    assert gd.HOLE_UP - gd.HOLE / 2 >= 2.0 and gd.HOLE_UP + gd.HOLE / 2 <= h - design.ROOF_FOAM and gd.HOLE <= h / 3
+    assert sorted(gs.DATA_PLATE, key=lambda j: int(j[1:])) == ['J1', 'J2'] + [f'J{n}' for n in range(4, 15, 2)]
+    bx = {b[0]: b for b in gs.hbe_items(m)['boxes']}
+    assert bx['J plate, 8 jacks'][3] - bx['J plate, 8 jacks'][2] == 4.0 and bx['J plate, 8 jacks'][2] - bx['receptacle 27'][3] > 4
+    doc = _built()
+    nos = [no for no, _ in gs.SHEETS]
+    txt = {n: ' '.join(doc[nos.index(n)].get_text().replace('\xa0', ' ').replace('\xad', '-').split())
+           for n in ('E-103', 'S-001', 'G-003', 'S-201', 'A-105')}
+    for r in runs.values():
+        assert f'{r["a"]}-{r["b"]}' in txt['E-103'] and f'{r["b"]}: ' in txt['E-103']
+    assert 'J4-J5, J6-J7' in txt['E-103'] and 'question 19' in txt['E-103'] and 'G-003' in txt['E-103']
+    assert '19. Data conduits to the eaves (E-103), 1-1/8" holes: four roof blocks' in txt['S-001']
+    assert 'DATA CONDUITS TO THE EAVES (E-103)' in txt['G-003'] and 'rafter 1: E-103' in txt['S-201']
+    assert 'On top of C2 and C3' in txt['A-105']

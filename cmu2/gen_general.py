@@ -165,6 +165,9 @@ def write_energy(m: Model, doc, sheet_of):
                 'the blocks over the walls (S-502), the window and door sealant (A-601).',
                 'EVERY TRADE: seal each hole in an outside wall to that coat, round the sleeve and inside it, before the EIFS '
                 'covers it. One open sleeve can fail the test.',
+                'DATA CONDUITS TO THE EAVES (E-103): four go through the 2x10 blocks over the outside walls. Seal each to its block all round, on both '
+                'sides, before the foam. Plug the inside of each with duct seal round the cable, at the cove end and in the soffit box, before '
+                'the first air test. After any new cable, plug it again.',
                 'AIR TEST TWICE: 1. before the gypsum and before the metal roof, windows and foam in; 2. at the end, the one that '
                 f'counts. Both below {e["ach50"]:g} ACH50.']),
              ('4. IF THAT FAILS: THE R-39 ROOF', [

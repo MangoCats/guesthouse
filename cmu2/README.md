@@ -65,6 +65,7 @@ does not use, written only by `gen_cmu2.py --all`.
 | `gen_struct.py` | First-pass structural sheets: S-001 notes, S-102 slab steel, S-301 / S-302 wall steel and keep-out zones, S-501 / S-502 details. Guesses for the EOR to confirm. The bars follow the openings, sleeves and electrical boxes |
 | `gen_section.py` | A-301 wall section (slab, block wall, tie beam, roof edge) |
 | `gen_laundry.py` | A-402 laundry: plan, elevation, dryer duct section and W wall blocks, clearance table |
+| `gen_data.py` | Data cables to the eaves, J8 to J15 (CMU2-31): their rafter bays, holes, clearances and lengths; the detail and the cable table on E-103 |
 | `gen_elev.py` | Elevation sheet generator (also run by `gen_cmu2.py --all`; the set uses its drawing code) |
 | `blend_model.py`, `gen_blend.py` | **3D model**: `blend_model.py` turns the design into solids (plain Python), `gen_blend.py` has headless Blender write `out/cmu2_adu.blend` (see [HOWTO-BLEND.md](HOWTO-BLEND.md)) |
 | `blend_finish.py`, `blend_look.py` | The 3D model close up: paint on every block and joint, coves, casings, furniture; textures, daylight, yard and cameras for photo-like renderings (`gen_blend.py --photo`) |

@@ -36,6 +36,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-26: Wiremold raceway for the surface boxes (CMU2-11)
 - 2026-12-28: flush boxes fed from the coves (CMU2-25)
 - 2026-12-28: which lights (E-102)
+- Data cables to the niche and the eaves (CMU2-31)
 - History (superseded): Office smoke alarm closer to the door?
 
 ## Electric service at the bedroom / living wall and the E wall (E-101)
@@ -417,7 +418,7 @@ WiFi).
     opening.
   - Over the $e $p $q gang (48") the shelf is about 6-3/4" deep, 3-1/2"
     above the plate: the switches stay reachable.
-- **J4** joins J1 and J2 on the 5'-0" plate (3-port). Its Cat 6 runs N out of
+- **J4** joins J1 and J2 on the 5'-0" plate (3-port; 8 jacks since CMU2-31, last section). Its Cat 6 runs N out of
   the box through P-HB-E's middle and N studs at 5'-0", into the bearing wall
   P-KIT-S at the corner, and W to **J5** on P-KIT-S's living face, between
   the half bath and bedroom doors, 6" W of the receptacle there, **4'-6" AFF**
@@ -815,3 +816,27 @@ Its first wiring (a box in the block at 6'-4", a conduit under the slab) was rep
 - **Not chosen:** sleeves cast upright in the tie beam, with the boxes in the block. Nothing would show, but the fit beside the rafters is about 1/2" and the engineer must agree.
 - **EMT, not Wiremold:** as far as I know Wiremold 700 is for dry places only, and this bath has an open shower and no fan yet. **To confirm by the electrician:** that,
   the cable type, and that the cable may run on inside the conduit to its box without a joint at the ceiling.
+
+## Data cables to the niche and the eaves (CMU2-31, 2026-12-28)
+*From: owner. J9 is for the door and the counter; the NW and NE corners are for the distant yard.*
+
+- **Plate:** 2-gang at the same spot, 8 jacks (J1 J2 J4 J6 J8 J10 J12 J14) with room for 12. A 1-gang plate holds six. J5 and J7 share one 2-port plate in the niche.
+- **Way:** up P-HB-E with the J2-J3 cable, along the top of coves C2 and C3 against the wall, up inside the bearing wall and through its top plates, along one rafter
+  bay under the foam, through the 2x10 block over the outside wall, to a box in the soffit. On top of the coves, not in them: apart from the power cables, and in reach later.
+
+| Jacks | Soffit box | Bay | Rafter drilled | Cable, about |
+|---|---|---|---|---|
+| J8-J9 | Under the overhang, over the W end of W1 | 3-4 | none | 42 ft |
+| J10-J11 | NW corner | 1-2 | 1, its tail | 50 ft |
+| J12-J13 | NE corner | 18-19 | none | 35 ft |
+| J14-J15 | SW corner | 1-2 | 1, its tail | 45 ft |
+
+- **Bay 3-4 is not too tight.** Under the overhang the W part of the bay is over the alcove's wall: 9-7/16" of soffit is left, and a 4" box has 2.4" free on each side.
+  A camera base up to about 8" across fits. The entry beam hangs about 9" below that soffit and cuts the view of the far yard, not of the door and counter.
+- **Holes, 1-1/8" for a 3/4" conduit:** centered 2-3/4" above the rafter's underside, so 2" of wood stays under the hole and the foam starts over it. Four roof blocks,
+  four in the bearing walls' top plates, two in the tails of rafter 1. The engineer first: S-001, question 19.
+- **Seal (G-003):** each conduit to its block on both sides before the foam, and its inside at both ends. It is an open tube from the eave to the room otherwise.
+- **Conduit, not bare cable:** the ceiling closes for good, and a cable outdoors does fail. The pull string stays in.
+- **By the owner, later:** cameras, an 8-port PoE switch on the shelf (four cameras of 5 to 15 W: well under 1 A on circuit 27), a surge protector on each of the four.
+- **Not drawn:** the S and E corners. The owner's list leaves them out; after the ceiling closes they would need surface conduit.
+- **To confirm by the electrician:** flexible conduit (ENT) in the closed soffit, the cable's rating for indoors and outdoors, how the surge protectors are grounded.

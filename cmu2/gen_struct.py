@@ -1647,6 +1647,17 @@ def _bar_table(m, runs):
 UPLIFT_BW = (203, 409)        # net uplift at the bearing wall, lb per ft: 130 mph B, 140 mph C
 
 
+def data_holes_question(m: Model):
+    """S-001, question 19: every hole the four data conduits to the eaves need (gen_data, CMU2-31)."""
+    import gen_data as gd
+    runs = gd.eave_runs(m)
+    tails = [r for r in runs if r['drilled']]
+    assert all(r['drilled'] == [1] for r in tails)
+    assert (len(runs), len(tails)) == (4, 2)
+    return (f'19. Data conduits to the eaves (E-103), {gs.fin(gd.HOLE)} holes: four roof blocks over the outside walls, one each; four in the bearing '
+            'walls\' top plates; two in the tails of rafter 1. Agreed?')
+
+
 def write_struct_notes(m: Model, doc, sheet_of):
     """S-001: what the S sheets assume, every bar and anchor in one table, the points
     where work has to stop for a check, and the questions only the EOR can answer."""
@@ -1674,7 +1685,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
     g, gap = 6 * U, 10 * U
     x0, W, y = dr.x0 + g, dr.width - 2 * g, dr.y0 + g
     half = (W - gap) / 2
-    blank, SP = ' ' * 24, 1.17                       # table rows, tight
+    blank, SP = ' ' * 24, 1.13                       # table rows, tight
     loads = [('Code', 'FBC-Residential 9th Ed. (2026), ASCE 7-22'), ('Risk category', 'II'),
              ('Wind speed, Vult', 'open; 130 to 140 mph looked at'), ('Exposure', 'open; B and C looked at'),
              ('Enclosure', 'enclosed, impact-rated openings'), ('Roof live load', '20 psf'),
@@ -1790,7 +1801,8 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '17. Bearing wall studs up to 11\'-2"; Table R602.3(5) ends at 10\'-0". 2x6 at 16" right?',
             f'18. One roof block over wall BD is cut for a duct: {gs.fin(math.ceil(ff["cut"][0] * 4) / 4)} of its '
             f'{gs.fin(round(ff["block_l"] * 2) / 2)} length, {gs.fin(ff["cut"][1])} of its {gs.fin(d.ROOF_LAYERS[1][1])} height '
-            '(M-101, S-201). Enough left?'])], cols=2)
+            '(M-101, S-201). Enough left?',
+            data_holes_question(m)])], cols=2)
     assert not rest, rest
     assert not sh['overflow'], sh['overflow']
     return sh
