@@ -15,6 +15,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-25: first-pass steel and keep-out zones (S-001, S-102, S-301 to S-502)
 - 2026-12-25: tops of the inside walls, beam bars, beam seat, trap pit
 - 2026-12-25: R-20 rafter roof (CMU2-7)
+- 2026-12-29: no beam over the entry (CMU2-33)
 - Sources for the S sheets
 - History: the insulated roof panels (replaced by CMU2-7)
 
@@ -326,6 +327,22 @@ materials, the bar table with an empty column for the EOR, and the open question
 Energy code: [code-permit.md](code-permit.md), "energy code with the R-20 roof". Span table:
 [Southern Pine, maximum spans](https://www.southernpine.com/wp-content/uploads/2023/09/202_SP_MAXspans_0917L.pdf);
 nail base, one example: [PAC-CLAD](https://www.pac-clad.com/products/insulation/roof/pac-shield-nail-base/).
+
+## 2026-12-29: no beam over the entry (CMU2-33)
+
+**Owner's decision, engineer to agree** (S-001, question 6). `gen_struct.entry_tails`.
+
+- **Why it was there:** the foam roof panels. Their maker published nothing on cantilevers, another maker stopped at 4'-0", and
+  the overhang is 4'-6". The rafters took over on 2026-12-25 (CMU2-7) and the beam stayed by habit.
+- **Now:** rafters 4 to 12 are one piece from the bearing wall over wall N to the roof edge. Tail 4'-6" past the block, clear span
+  behind it 14'-6". Wall N, its tie beam and lintels carry what the beam shared with them.
+- **Rough check, not a design:** bending in the tail 234 to 494 psi under wind uplift (130 mph, exposure B to 140 mph, C) and 227 psi
+  with people and the roof's weight. A No. 2 Southern Pine 2x10 is good for about 1,470 psi in wind. So the wood is not the
+  question. The ties are: the tail lifts hardest at wall N, and lifts the edge more than a 1'-0" eave does.
+- **What else the beam did:** it joined walls WN and B at the top. The tie beam still goes round by WR, N and NB. Question 8 on S-001
+  asks how the wind along that side is carried.
+- **Looks:** the soffit runs clear from wall N to the edge, with nothing hanging in front of the high windows.
+- **If the engineer wants it back:** `git show 1404f6c:cmu2/design.py`, `ENTRY_BEAM`.
 
 ## Sources for the S sheets
 Read 2026-12-25. They back the starting values; the EOR's own references govern.

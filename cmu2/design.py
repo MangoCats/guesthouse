@@ -132,10 +132,8 @@ TIE_MIN = 12.0          # CIP tie beam, minimum depth everywhere
 # NE's last half block, at the notch corner: the overhead shower pipe's sleeve is cast in the
 # beam there (SHWR-PIPE; Dec 25, owner; EOR to approve).  The beam's bars stay where they were
 BEAM_DROPS = {'NE': ((40.0, 48.0, 88.0),)}
-# Entry beam (Dec 24 (75), owner; branch HPWH): the CIP tie beam carried on across the
-# entry recess between WR and NB, in line with WN and B, under the roof overhang.
-# Its underside is level with the block tops of WN and B, where their tie beam starts.
-ENTRY_BEAM = dict(ends=('WR', 'NB'), line='B', soffit=144.0)
+# No beam over the entry recess (CMU2-33, owner, 2026-12-29): the rafters bear on wall N and run on to the roof's
+# N edge, gen_struct.entry_tails.  EOR to agree (S-001, question 6)
 # Notch beam (Dec 24, owner; replaces the 10" aluminum beam): CIP, as wide as the
 # block (8" nominal), flush with the office S block face, from the office SE block
 # corner to the BD block face.  `depth` is at its S (low roof) face; its underside

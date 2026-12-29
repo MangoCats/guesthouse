@@ -49,6 +49,7 @@ under the same number.
 | CMU2-30 | Mineral wool for sound only between the office and the laundry and between the laundry and the kitchen, instead of in every 2x6 wall as A-106 first had it. Elsewhere 16" strips of wool behind the coves and soffits, as fireblocking | Left out | A-106 | | Take the plywood off one face of the wall, fill the stud bays, put it back |
 | CMU2-31 | Data cables to the eaves: one over W1 and D1, one each at the NW, NE and SW roof corners, and a second one to the living room niche. The plate at the router shelf grows from 3 jacks to 8 | Added | E-103, A-403, A-105, S-001, S-201, G-003 | Four conduits over the ceiling, each with a cable and a pull string, to soffit boxes with blank covers | Hang a camera on a soffit box, plug its cable into a PoE switch on the shelf, with a surge protector |
 | CMU2-32 | Wire of the living room alarm: through the coves and one rafter bay to a surface box on wall NB, instead of a conduit under the slab and the bearing footing and a box cast in the tie beam | Swap | E-103, P-104, S-102, S-301, S-001, A-105 | | Does not apply |
+| CMU2-33 | The concrete beam over the entry recess, with its foam and EIFS. The nine rafters there run 4'-6" past the block wall by themselves | Left out | S-201, S-001, S-502, A-201, E-103 | | Does not apply |
 
 **Before the plumber's rough-in:** the data sheet of the heater you have (gallons, watts, diameter, height,
 where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 59", 4,500 W.
@@ -62,6 +63,9 @@ the limewash color on a few loose blocks of the same kind (CMU2-12, A-602).
 
 **Before the shower's frame walls are closed:** the tile chosen, with its true height (11-13/16" to 12"), so that seven courses come out under the
 overhead pipe; the frame end beside the block set for a flush board (CMU2-23, A-401). Ghiaccio OK'd by you on a primed piece of gypsum.
+
+**Before the tie beam is poured:** the engineer's answer on the rafters that run past wall N at the entry with no beam under them, and on their
+ties to that wall (CMU2-33, S-001 question 6). If the engineer wants the beam back, it is poured with the tie beam.
 
 **Before the roof metal is ordered:** the maker's warranty in writing for this address (most limits are half a mile or less from salt or
 brackish water, one is 2 miles; Julington Creek, the nearest, is about 1.4 miles away), and whether it stays in force with solar panels

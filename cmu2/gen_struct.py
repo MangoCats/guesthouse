@@ -1462,7 +1462,7 @@ def det_door(m):
 
 
 def det_beam(m):
-    """5: the notch beam, elevation from the S (the entry beam alike)."""
+    """5: the notch beam, elevation from the S."""
     det = gs.Det(24)
     q = gen_cmu2.notch_beam(m)
     x0, x1, z, zt = q['x0'], q['x1'], q['z'], m.tie_top((0, 0))
@@ -1500,7 +1500,7 @@ def det_beam(m):
 
 
 def det_beam_cut(m):
-    """6: both free beams in section, inside at the right."""
+    """6: the notch beam in section, inside at the right."""
     det = gs.Det(8)
     det.tick = 0.7
     t, s = d.WALL_T, d.ROOF_SLOPE
@@ -1579,7 +1579,7 @@ def write_details(m: Model, doc, sheet_of, part=1):
             (det_block(m), 'SLEEVES, BOXES IN BLOCK, PLAN', 'A sleeve opens its own cell; the next bar stands '
              'in the second cell or farther. A box over a bar is 2-1/2" deep at most.')]
     else:
-        nb, eb = gen_cmu2.notch_beam(m), gen_cmu2.entry_beam(m)
+        nb = gen_cmu2.notch_beam(m)
         sh = new_sheet(doc, sheet_fields('S-502', sheet_of, 'STEEL DETAILS 2', 'Roof, beams, bearing wall',
                                          scale='AS NOTED'), notes=[
             ('RAFTERS ON CONCRETE', [
@@ -1600,9 +1600,9 @@ def write_details(m: Model, doc, sheet_of, part=1):
             ('SEE', ['Rafters S-201. Sill anchors and tie-downs S-102. Walls S-301, S-302.'])])
         cells = _det_cells(sh['draw'], [(470, [350, 444, 358]), (530, [396, 566, 190])])
         rows = [(name, fmt_fi(q['clear']), fmt_fi(q['z']), gs.fin(q['depth'][1]), gs.fin(q['depth'][0]))
-                for name, q in (('Notch', nb), ('Entry', eb))]
+                for name, q in (('Notch', nb),)]
         c = cells[4]
-        _w, h = table_block(sh['pen'], c.x0, c.y0, 'THE TWO FREE BEAMS (depths with the plate)',
+        _w, h = table_block(sh['pen'], c.x0, c.y0, 'THE NOTCH BEAM (depths with the plate)',
                             ('BEAM', 'CLEAR SPAN', 'UNDERSIDE', 'DEPTH S', 'DEPTH N'), rows)
         assert _w <= c.width, ('beam table too wide', _w, c.width)
         cells[4] = fitz.Rect(c.x0, c.y0 + h + 84 * U, c.x1, c.y1)
@@ -1617,9 +1617,9 @@ def write_details(m: Model, doc, sheet_of, part=1):
              'through the roof (P-102, M-101).'),
             (det_door(m), 'BEARING WALL AT A DOOR', 'Half bath door, a tie-down beside each jamb. At the '
              'other two doors one falls over the opening: tie-downs at both jambs.'),
-            (det_beam(m), 'NOTCH BEAM; ENTRY BEAM ALIKE', 'From the S. Its bars carry on into the tie beams at '
+            (det_beam(m), 'NOTCH BEAM', 'From the S. Its bars carry on into the tie beams at '
              'both ends. Seat on wall BD: question 14 on S-001.'),
-            (det_beam_cut(m), 'BEAM SECTION', 'Same bars in both.'),
+            (det_beam_cut(m), 'BEAM SECTION', ''),
             (det_wall_gap(m), 'NON-BEARING WALL HEAD', 'Inside walls. The roof can move; sound stays out.')]
     sh['details'] = [_detail(sh, det, c, i + 1, t, n) for i, (c, (det, t, n)) in enumerate(zip(cells, jobs))]
     assert not sh['overflow'], sh['overflow']
@@ -1653,6 +1653,15 @@ def data_holes_question(m: Model):
             'top plates, and one 5/8" (alarm cable); two in the tails of rafter 1. Agreed?')
 
 
+def entry_tails(m: Model):
+    """The rafters that run on over the entry recess with no beam under them (CMU2-33): numbers (first, last), and the tail from
+    the outside face of wall N's block to the roof edge, level."""
+    y = m.geo['N']['p0'][1]
+    x0, x1 = (m.geo[k]['p0'][0] for k in ('WR', 'NB'))
+    q = [r for r in rafters(m) if x0 < r['x'] < x1]
+    return dict(no=(q[0]['no'], q[-1]['no']), tail=max(roof_edge_y(m, r['x'])[1] for r in q) - y)
+
+
 def write_struct_notes(m: Model, doc, sheet_of):
     """S-001: what the S sheets assume, every bar and anchor in one table, the points
     where work has to stop for a check, and the questions only the EOR can answer."""
@@ -1671,7 +1680,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '(S-301, S-302). The numbers run through the whole S set.']),
         ('HOLES ADDED LATER', [
             'Free to drill: an open cell (white on S-301 and S-302), up to 3" across.',
-            'Never: tie beam, free beams, lintels, sill courses, grouted cells, poured pier and corners, '
+            'Never: tie beam, notch beam, lintels, sill courses, grouted cells, poured pier and corners, '
             'slab edge, bearing footing, rafters.',
             'Anything else: ask the EOR first.']),
         ('STARTING VALUES FROM', [
@@ -1714,7 +1723,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
         ('Window sills', '(1) #5 in the grouted course, 16" past the jambs', 'S-301, S-302'),
         ('Lintels', '(1) #5 grouted in, 8" bearing each end', 'S-501/2'),
         ('Tie beam', '(4) #5, #3 ties @ 24"; corner bars as the slab edge', 'S-501/7, S-502/1'),
-        ('Notch beam, entry beam', '(2) #5 top, (2) #5 bottom, 3\'-0" into the walls; #3 ties @ 5"', 'S-502/5, 6'),
+        ('Notch beam', '(2) #5 top, (2) #5 bottom, 3\'-0" into the walls; #3 ties @ 5"', 'S-502/5, 6'),
         ('Plate on the tie beam', '5/8" bolts @ 24", 7" in', 'S-502/1'),
         ('Bearing wall sill', f'5/8" bolts @ {BOLT_OC:g}" at most, 7" in', 'S-102, S-501/5'),
         ('Bearing wall tie-downs', 'one at every third rafter, both jambs where that is over a door; '
@@ -1765,7 +1774,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '6. Before the gypsum: foam on all of the plywood, 5-1/2" deep; air leak test (G-003).',
             'The building department\'s inspections come on top.'])])
     assert not rest, rest
-    ff = gs.fan_facts(m)
+    ff, tl = gs.fan_facts(m), entry_tails(m)
     rest = notes_block(pen, r2, [
         ('QUESTIONS FOR THE EOR', [
             '1. Wind speed (Vult, FBC Fig. R301.2.1) and exposure? From 130 mph, B to 140 mph, C '
@@ -1777,15 +1786,14 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '4. KO6: the kitchen drain goes through the bearing footing, deeper there (S-501 detail 5). Agreed?',
             f'5. Uplift at the bearing wall is {UPLIFT_BW[0]} to {UPLIFT_BW[1]} lb per ft; the wall and its footing '
             'hold down about 217. Deeper footing, or count on the slab too?',
-            '6. Rafters, 2x10 at 16" on a treated plate: right for the wind uplift? Which tie at each end? '
-            'Lookouts as drawn (S-201)?',
+            '6. Rafters, 2x10 at 16" on a treated plate: right for uplift? Which tie at each end? '
+            f'Lookouts (S-201)? {tl["no"][0]} to {tl["no"][1]} run {fmt_fi(tl["tail"])} past wall N, no beam: enough?',
             '7. Roof diaphragm: which plywood nailing, and which blocks over the walls?',
             '8. Wall N is nearly all window and door. Do WN and B carry the wind along that side?',
             '9. Pier W1 / D1: 18" of wall takes the wind on 6 ft of it. Are (3) #5 enough?',
             f'10. Bars {BAR_OC:g}" apart in walls up to 13\'-1": enough for wind?',
             '11. Control joints: walls none (W is 30\'-8", E 28\'-0"); slab A-602, panels up to 12 x 13 ft. Agreed?',
-            '12. The block sits level with the floor: a flat way in for rain. Drop its seat 3/4" to 1-1/2"? '
-            'Moves every course.',
+            '12. The block sits level with the floor: a flat way in for rain. Drop its seat 3/4" to 1-1/2"?',
             '13. The vapor retarder under the slab edge keeps its steel off the earth: no electrical ground. '
             'Stop it at the inside face, or ground rods?',
             '14. Notch beam on wall BD (S-502/5): a tenth of its seat, at the inside '

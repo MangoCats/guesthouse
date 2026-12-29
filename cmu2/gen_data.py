@@ -45,8 +45,6 @@ def eave_runs(m: Model):
     plate = gs.at_part('P-HB-E', gs.DATA_JACK_S, 'R')[0]
     hb = gf.part_by_id('P-HB-E').pts[0][0]
     ring, face = gen_cmu2.roof_outline(m), gen_cmu2.offset_outline(m, -(d.INSUL_T + d.EIFS_T))
-    eb = gen_cmu2.entry_beam(m)
-    beam = ((eb['x0'], eb['y0'] - d.EIFS_T), (eb['x1'], eb['y0'] - d.EIFS_T))        # its inside face
     out = []
     for i, (a, b, where, part, x, wall, box, sg) in enumerate(RUNS):
         off, p = COVE_OFF + COVE_STEP * i, gf.part_by_id(part)
@@ -67,7 +65,7 @@ def eave_runs(m: Model):
         cut = [q for q in looks if any(_cross(*g, *q) for g in legs)]
         wood = [_seg_dist(box, *q) - d.RAFTER_W / 2 for q in [q for _n, q in pcs] + list(looks)]
         edge = min(_seg_dist(box, *q) for q in zip(ring, ring[1:] + ring[:1])) - d.RAFTER_W
-        fin = min(_seg_dist(box, *q) for q in [beam, *zip(face, face[1:] + face[:1])])
+        fin = min(_seg_dist(box, *q) for q in zip(face, face[1:] + face[:1]))
         zc = m.tie_top(riser) - gs.STRIP_DROP
         rise = zc - gs.HBE_DEV_Z + gs.STRIP_DROP
         run = sum(math.dist(u, v) for u, v in zip(cable, cable[1:])) + sum(math.dist(u, v) for u, v in legs) * math.hypot(1, d.ROOF_SLOPE)

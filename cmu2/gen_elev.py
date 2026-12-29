@@ -30,7 +30,7 @@ sys.path.insert(0, HERE)
 
 import design                                    # noqa: E402
 from cmu2_model import MOD, Arc, Line, Model, fmt_fi   # noqa: E402
-from gen_cmu2 import (LETTER_H, LETTER_MARGIN, LETTER_W, arc_pts, entry_beam, gutter, notch_beam,   # noqa: E402
+from gen_cmu2 import (LETTER_H, LETTER_MARGIN, LETTER_W, arc_pts, gutter, notch_beam,   # noqa: E402
                      offset_outline, offset_pline, roof_outline, svg_bbox, wrap)
 
 OUT = os.path.join(HERE, 'out')
@@ -259,10 +259,6 @@ def draw_view(sh: Sheet, v: View, title: bool = True):
     items = [(v.depth(lerp(f['pa'], f['pb'], 0.5)), 'wall', f)
              for f in facets(m)
              if f['nrm'][0] * v.d[0] + f['nrm'][1] * v.d[1] > 1e-6]
-    if v.d[1] > 1e-6:                            # the entry beam, seen from the N only
-        q = entry_beam(m)
-        a, b = (q['x0'] + ENV, q['y1'] + ENV), (q['x1'] - ENV, q['y1'] + ENV)
-        items.append((v.depth(lerp(a, b, 0.5)), 'beam', (a, b, q['z'], 'ENTRY BEAM (CIP)')))
     if v.d[1] < -1e-6:                           # the notch beam, seen from the S only
         q = notch_beam(m)
         a, b = (q['end'](-ENV, -ENV), -ENV), (q['x0'] + ENV, -ENV)
@@ -818,9 +814,6 @@ def elev_sections(m: Model, name: str, v: View):
         f'CIP tie beam = {fmt_fi(d.S_WALL_CMU + beam)}',
         f'Tie beam {d.TIE_MIN:g}" min. elsewhere; block steps at 8" '
         'module joints, beam fills to the roof plane')])]
-    if name == 'NORTH':
-        q = entry_beam(m)
-        secs[0][1].append(f'- Entry beam: {fmt_fi(q["clear"])} clear, underside {fmt_fi(q["z"])}')
     if name == 'SOUTH':
         q = notch_beam(m)
         secs[0][1].append(f'- Notch beam: {fmt_fi(q["clear"])} clear, underside {fmt_fi(q["z"])}')
@@ -1359,7 +1352,7 @@ def gutter_spec(m):
 
 def elev_legend():
     """Legend lines, colours named (they print as greys in B&W)."""
-    return [('LEGEND', ['- tan: CIP tie beam, entry and notch beams', '- light tan: CIP wall / jamb pour',
+    return [('LEGEND', ['- tan: CIP tie beam, notch beam', '- light tan: CIP wall / jamb pour',
                         '- light grey: CMU (joints light grey lines)',
                         '- grey: roof edge', '- blue-grey: standing-seam metal',
                         '- white, at the roof edge and under the eave: gutter, downspout (A-302)',

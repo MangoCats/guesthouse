@@ -1280,8 +1280,8 @@ def notch_beam(m):
 def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
     """Append S-201, roof framing: the 2x10 rafters on the three bearing
     lines (N block wall + tie beam, the interior 2x6 bearing line, the S
-    block walls + tie beam), their lengths, the longest clear spans, the two
-    concrete beams and the roof's layers (energy code: G-003).  Structural first pass for the EOR."""
+    block walls + tie beam), their lengths, the longest clear spans, the
+    notch beam, the tails over the entry and the roof's layers (energy code: G-003).  Structural first pass for the EOR."""
     import datetime
     import design as d
     import gen_cmu2
@@ -1329,15 +1329,11 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
            fill=C, weight='bold', halo=True)
     v.text(((b0[0] + b1[0]) / 2, nb['y0'] - 22),
            f'{fmt_fi(nb["clear"])} clear, underside {fmt_fi(nb["z"])} AFF', size=9, fill=C, halo=True)
-    eb = gen_cmu2.entry_beam(m)
-    v.poly([(eb['x0'], eb['y0']), (eb['x1'], eb['y0']), (eb['x1'], eb['y1']), (eb['x0'], eb['y1'])],
-           fill='#dbe7f3', stroke=C, sw=1.6, extra='stroke-dasharray="10 4"')
-    xm = (eb['x0'] + eb['x1']) / 2
-    depth = f'{fmt_in(eb["depth"][0], 2)}'
-    for y_, t_, sz, wt in ((eb['y0'] - 8, f'CONCRETE BEAM {fmt_in(m.t)} x {depth} (EOR)', 11, 'bold'),
-                           (eb['y0'] - 17, f'{fmt_fi(eb["clear"])} clear, underside '
-                                           f'{fmt_fi(eb["z"])} AFF', 9, 'normal')):
-        v.text((xm, y_), t_, size=sz, fill=C, weight=wt, halo=True)
+    tl = st.entry_tails(m)                        # no beam over the entry (CMU2-33)
+    xm, yn = (m.geo['WR']['p0'][0] + m.geo['NB']['p0'][0]) / 2, m.geo['N']['p0'][1]
+    for y_, t_, sz, wt in ((yn + 27, f'NO BEAM: RAFTERS {tl["no"][0]} TO {tl["no"][1]} RUN PAST WALL N', 11, 'bold'),
+                           (yn + 18, f'{fmt_fi(tl["tail"])} past the block; S-001, question 6', 9, 'normal')):
+        v.text((xm, y_), t_, size=sz, fill=C_JOINT, weight=wt, halo=True)
     spans = roof_spans(m)
     for side, x, y0_, y1_, L in spans:            # drawn N to S: the text then sits E of the line
         near = any(x - 2 < j < x + 14 for j in ties)
@@ -1389,13 +1385,13 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
             ('BEARING + BEAM', [
                 f'N, E and S block walls + tie beam (E: rafters {on_e[0]} to {on_e[-1]}); the 2x6 bearing '
                 'line (S-101).',
-                'Notch beam and entry beam: concrete, rafters bear on them. Bars: S-502 (EOR).']),
+                'Rafters bear on the notch beam (bars: S-502, EOR). No beam over the entry.']),
             ('CONNECTIONS', [
                 'S-502: a tie at both ends of every rafter. S-102: tie-downs under every third one. '
                 'Sizes by the EOR for the ASCE 7-22 pressures.',
                 'Data conduit holes, 4 blocks and rafter 1: E-103.']),
             ('LEGEND', ['Heavy black: roof edge. Orange: bearing line. Purple: rafters, heavier over '
-                        'a tie-down; their numbers. Blue dashed: beams.'])])
+                        'a tie-down; their numbers. Blue dashed: notch beam.'])])
     assert not sh['overflow'], sh['overflow']
     _place_plan_centred(sh, v, PLAN_K / gen_cmu2.S)
     dr, pen = sh['draw'], sh['pen']

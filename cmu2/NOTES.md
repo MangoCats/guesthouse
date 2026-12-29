@@ -81,7 +81,7 @@ left on this branch.**
 - **Closed 2026-12-25:** the living receptacles on B and E were 14'-4" apart, NEC 210.52(A)
   allows 12'-0". They are 11'-4" apart now (notes/electrical.md).
 
-### Entry beam; WN and B 8" north tried and reverted (branch HPWH only)
+### Entry recess: no beam since CMU2-33; WN and B 8" north tried and reverted
 2026-12-24 (74) moved WN and B 8" N to y 376; **(78) moved them back to y 368**, so the
 numbers in the two sections above hold again (931.3 SF to stucco). To bring the move back:
 commit 0f55bb6. It gave the alcove 8" more depth.
@@ -89,19 +89,9 @@ commit 0f55bb6. It gave the alcove 8" more depth.
   clear of the range. A 24" GE GeoSpring 50 could have up to 8-5/8"
   behind it (7-5/8" as drawn, 80); GE asks for 7". An 8" duct elbow does not fit behind it: the exhaust has to
   turn up or over the top. Check against GE's duct kit before choosing.
-- **The roof over the entry recess** without a beam cantilevers 4'-6" past the N wall's
-  block, 12'-0" wide between WR and NB. (Reasoned for the roof panels, before CMU2-7; the
-  rafters bear on the beam too.) Innova publishes no cantilever data. Another
-  maker's bulletin (Premier SIPS R-2, OSB faces) stops at 4'-0" on plain block splines, and
-  allows 6'-0" with I-joist or double 2x splines at 4'-0" and a back span of twice the
-  overhang (10-1/4" panel: 91 psf). Uplift is the worst case: it puts the MgO face in
-  tension. So the beam stays.
-- **Entry beam** (75, `ENTRY_BEAM`; S-201, A-201, Blender): the CIP tie beam
-  carried straight across, WR to NB, in line with WN and B: 7 5/8" x 13 3/16" at its N
-  face (11 7/8" at the S), 12'-0" clear, underside 12'-0" AFF, level with the block tops
-  of WN and B and 8" over the high windows. 1'-2" of roof past it. Pour it with the
-  tie beam. **EOR:** size, bars (top bars lapped into WN and B), uplift anchors.
-  Finish as modelled: foam + EIFS on the N face; EIFS coats only, no foam, on the soffit and back.
+- **Entry beam** (2026-12-24, 75): a concrete beam WR to NB, 12'-0" clear, was there because the foam roof panels
+  could not be shown to cantilever 4'-6". **CMU2-33 (2026-12-29) took it out:** 2x10 rafters can. The numbers and
+  what the engineer has to answer: [notes/structure.md](notes/structure.md), last section before the sources.
 - RW1 is on the block module nearest the middle of B (76): 2'-8" from the square corner to
   its W edge, centre 2 15/16" W of the middle of the outside face, 4 9/16" W inside.
 

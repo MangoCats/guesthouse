@@ -3728,29 +3728,28 @@ def test_blend_solids_closed_and_wall_volume_balances():
     assert parts == pytest.approx(wall, rel=0.002)
 
 
-def test_entry_beam():
-    """CIP beam across the entry recess, in line with WN and B: 12'-0" clear block
-    to block, >= TIE_MIN deep at its N face (as the tie beam in WN and B), soffit at the block tops of WN and B and above the
-    high windows; on S-201, the N elevation and in the model, same numbers."""
-    import fitz
+def test_no_entry_beam():
+    """CMU2-33: no beam over the entry recess.  Rafters 4 to 12 bear on wall N and run 4'-6" on to the roof edge, on less than a
+    third of their span behind it; no beam on any sheet or in the model; the engineer is asked (S-001, question 6)."""
     import blend_model as bm
     import gen_cmu2
     import gen_sheets as gs
+    import gen_struct as st
     m = Model(design)
-    q = gen_cmu2.entry_beam(m)
-    assert (q['x0'], q['x1'], q['y1'], q['clear']) == (
-        pytest.approx(56), pytest.approx(200), pytest.approx(368), pytest.approx(144))
-    assert q['depth'][0] >= design.TIE_MIN and q['depth'] == pytest.approx((13.171, 11.9), abs=1e-3)
-    assert {m.cmu_top(k, s) for k in ('WN', 'B') for s in range(4, 56, 8)} == {q['z']}
-    assert q['z'] - max(o.head for o in m.openings if o.run == 'N' and o.high) == 8
-    (o,) = bm.build().named('Entry beam')
-    zs = [p[2] for p in o['verts']]
-    assert min(zs) == q['z'] and max(zs) == pytest.approx(m.tie_top((56, q['y1'])))
+    assert not hasattr(design, 'ENTRY_BEAM') and not hasattr(gen_cmu2, 'entry_beam')
+    q = st.entry_tails(m)
+    assert q == {'no': (4, 12), 'tail': pytest.approx(54.0)}
+    y = m.geo['N']['p0'][1]
+    for r in st.rafters(m)[q['no'][0] - 1:q['no'][1]]:                # one piece from the bearing wall to the edge board
+        assert r['n'][1] == pytest.approx(y + 54.0 - design.RAFTER_W) and y - m.t - r['n'][0] > 3 * 54.0
+    names = [o['name'] for o in bm.build().objects]
+    assert 'Notch beam' in names and not [n for n in names if 'ntry beam' in n]
     doc = _built()
     nos = [no for no, _ in gs.SHEETS]
-    txt = lambda no: doc[nos.index(no)].get_text().replace('\xa0', ' ').replace('\xad', '-')
-    assert 'CONCRETE BEAM' in txt('S-201')
-    assert 'ENTRY BEAM' in txt('A-201') and 'ENTRY BEAM' not in txt('A-202')
+    txt = lambda no: ' '.join(doc[nos.index(no)].get_text().replace('\xa0', ' ').replace('\xad', '-').split())
+    assert not [no for no in nos if 'entry beam' in txt(no).lower()]
+    assert 'NO BEAM: RAFTERS 4 TO 12 RUN PAST WALL N' in txt('S-201') and 'No beam over the entry' in txt('S-201')
+    assert '4 to 12 run 4\'-6" past wall N, no beam: enough?' in txt('S-001')
 
 
 def test_notch_beam():
@@ -5853,7 +5852,7 @@ def test_insect_screens_on_every_opening_window_but_w1():
 
 def test_data_cables_to_the_eaves():
     """CMU2-31: J6-J7 to the niche; J8-J9 over W1 in bay 3-4, J10 to J15 at the NW, NE and SW corners.  Each stays in one rafter
-    bay from a bearing wall to its block; the soffit boxes clear rafters, lookouts, edge boards, walls and the entry beam."""
+    bay from a bearing wall to its block; the soffit boxes clear rafters, lookouts, edge boards and walls."""
     import gen_cmu2
     import gen_data as gd
     import gen_furnish as gf
@@ -5873,10 +5872,9 @@ def test_data_cables_to_the_eaves():
         assert min(abs(r['s'] - t) for t in ties) > 3.0, k                    # clear of the tie-downs' straps
     lv = runs['J13']
     assert abs(lv['s'] - gs.PANEL_S) > 7.25 + 1.5                             # not in the panel's stud bay
-    # J9: under the overhang between wall N and the entry beam, over the W end of W1
+    # J9: under the overhang over the entry, past wall N, over the W end of W1
     x, y = runs['J9']['box']
-    eb = gen_cmu2.entry_beam(m)
-    assert m.pt('N', 0)[1] < y < eb['y0'] and eb['x0'] < x < m.pt('N', m.op_s['W1'][0])[0] + 1
+    assert m.pt('N', 0)[1] < y < m.geo['B']['p0'][1] and m.geo['WR']['p0'][0] < x < m.pt('N', m.op_s['W1'][0])[0] + 1
     # the hole: 2" of wood under it, the foam over it, a third of the depth at most
     h = design.ROOF_LAYERS[1][1]
     assert gd.HOLE_UP - gd.HOLE / 2 >= 2.0 and gd.HOLE_UP + gd.HOLE / 2 <= h - design.ROOF_FOAM and gd.HOLE <= h / 3

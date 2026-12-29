@@ -833,7 +833,7 @@ Its first wiring (a box in the block at 6'-4", a conduit under the slab) was rep
 | J14-J15 | SW corner | 1-2 | 1, its tail | 45 ft |
 
 - **Bay 3-4 is not too tight.** Under the overhang the W part of the bay is over the alcove's wall: 9-7/16" of soffit is left, and a 4" box has 2.4" free on each side.
-  A camera base up to about 8" across fits. The entry beam hangs about 9" below that soffit and cuts the view of the far yard, not of the door and counter.
+  A camera base up to about 8" across fits. Nothing hangs below that soffit since the entry beam went (CMU2-33), so the camera sees the yard as well as the door and counter.
 - **Holes, 1-1/8" for a 3/4" conduit:** centered 2-3/4" above the rafter's underside, so 2" of wood stays under the hole and the foam starts over it. Four roof blocks,
   four in the bearing walls' top plates, two in the tails of rafter 1. The engineer first: S-001, question 19.
 - **Seal (G-003):** each conduit to its block on both sides before the foam, and its inside at both ends. It is an open tube from the eave to the room otherwise.
