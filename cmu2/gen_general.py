@@ -34,12 +34,12 @@ OWNER_SUPPLIES = [
 def plywood_openings():
     """G-002: (what, where, center above the floor, size, sheet): every hole the owner's plywood needs, but the boxes'."""
     z, t3 = gs.fmt_fi, d.T3
-    a = gs.XS_ACCESS
+    a = d.BIBB_LINE['panel']
     s0, s1, z0, z1, _dp = gs.PHE_BOX
     off, hall, kit, hbe = 'Office / laundry wall', 'Laundry / half bath wall', 'Laundry / kitchen wall', 'Half bath / bedroom wall'
     return [
         ('Main water shutoff: panel, screwed', 'Closet face, by wall S2', z(SHUTOFF_PANEL[1]), f'{SHUTOFF_PANEL[0]:g} x {SHUTOFF_PANEL[0]:g}', 'P-101'),
-        ('Rinse station shutoff: access door', 'Bedroom face, behind the shower', z((a[2] + a[3]) / 2), f'{a[1] - a[0]:g} x {a[3] - a[2]:g}', 'P-103'),
+        ('Rinse station shutoff: access door', 'Half bath, S wall beside the toilet', z((a[2] + a[3]) / 2), f'{a[1] - a[0]:g} x {a[3] - a[2]:g}', 'P-103'),
         ('Condensate air gap box', f'{hbe}, half bath face, low', 'A-403', '4 x 6', 'A-403'),
         ('Data pull box PB', f'{hbe}, bedroom face', z(gs.HBE_PB_Z), f'{gs.DATA_PB_W:g} x {gs.DATA_PB_W:g}', 'E-103'),
         ('Washer box', f'{hall}, laundry face', z((z0 + z1) / 2), f'{s1 - s0:g} x {z1 - z0:g}', 'A-403'),

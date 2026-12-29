@@ -35,7 +35,7 @@ def size3(fx, h=None):
 def fixture_rows(m: Model):
     """The numbered fixtures and appliances: dicts of no, item (short, A-101), where, model, url, size, height,
     by ('Owner' | 'Contractor'), when (on the site by), sheets.  G-002 lists the owner's other purchases."""
-    ms, ice, pipe = d.MINISPLIT, d.ICE, d.SHOWER_PIPE
+    ms, ice, drop = d.MINISPLIT, d.ICE, d.SHOWER_DROP
     odu, hd = ms['odu'], ms['head']
     up = fmt_fi(d.HB_ABOVE + d.HB_UP)
     move, rough, end = 'Move-in', 'Rough-in', 'Finish'
@@ -65,8 +65,8 @@ def fixture_rows(m: Model):
         ('Master bath sink, faucet', 'Master bath', f'Miuara 22 x 15 pedestal; {d.BATH_FAUCET["name"]}, as in the half bath', d.MB_SINK['url'], size3(d.MB_SINK),
          f'Rim {fin(d.MB_SINK["h"])}', C, end, 'A-401, P-101, P-102'),
         ('Shower valve, hand shower', 'Master bath', 'Open: with slide bar', '', '-', 'A-401', C, rough, 'A-401, A-501, P-103'),
-        ('Overhead pipe, shower head', 'Master bath', f'304 stainless pipe; head {d.SHOWER_HEAD["name"]}, {d.SHOWER_HEAD["about"]}', '',
-         f'{fin(pipe["od"])} dia.; head {inch(pipe["head"][1])} x {inch(pipe["head"][1])}', f'{fmt_fi(pipe["z"])} AFF', C, rough, 'P-103'),
+        ('Shower head, ceiling arm', 'Master bath', f'{d.SHOWER_HEAD["name"]}, {d.SHOWER_HEAD["about"]}; stock {inch(drop["arm"])} arm', '',
+         f'{inch(drop["side"])} x {inch(drop["side"])}', 'Ceiling', C, rough, 'P-103'),
         ('Shower trench drain', 'Master bath', 'Open: tile-in or slot grate', '', '3" wide, wall to wall', 'Floor', C, 'Before the slab', 'A-501, P-104'),
         ('Hose bibb/rinse station', 'Notch', 'Open: vacuum breaker', '', '-', f'{fmt_fi(d.HB_ABOVE)} above the slab', C, end, 'P-103'),
         ('Hose bibbs, two', 'W wall, S2 wall', 'Open: vacuum breakers', '', '-', f'{up} above grade', C, end, 'P-101'),
@@ -93,7 +93,7 @@ def fixture_marks(m: Model):
     pen = lambda oid: m.pt(ops[oid].run, sum(m.op_s[oid]) / 2, 0)
     env = d.INSUL_T + d.EIFS_T
     out_ = lambda run, s, n: (m.pt(run, s, -env - n), m.pt(run, s, -env - 1))
-    pipe, tr = d.SHOWER_PIPE, gf.trench_box(next(f for f in d.FIXTURES if f['kind'] == 'shower')['trench'])
+    (hx, hy), tr = d.SHOWER_DROP['at'], gf.trench_box(next(f for f in d.FIXTURES if f['kind'] == 'shower')['trench'])
     vent = pen('RANGE-VENT')
     wc = (m.op_s['W1'][0] + m.op_s['W1'][1]) / 2
     marks = [(1, P('ref'), None), (2, P('range'), None), (3, (vent[0] - 26, vent[1]), (vent[0] - 2, vent[1])),
@@ -102,12 +102,11 @@ def fixture_marks(m: Model):
              (10, m.pt('N', wc + 7, -6), None), (11, P('wh'), None),
              (12, P('dryer'), None), (13, P('washer'), None), (14, (HB_SINK_NO[0], HB_SINK_NO[1]), P('lav', y=14)),
              (15, P('toilet', across=0, y=17), None), (15, P('toilet', 1, y=26), None), (16, P('lav', 1), None),
-             (18, (tr[0] + 8, pipe['y']), None), (19, (tr[0] + 8, pipe['y'] + 12), None),
+             (18, (hx, hy), None), (19, (tr[0] + 8, hy + 12), None),
              (20, *out_('NE', m.geo['NE']['L'] - gs.XSHOWER_S, 14)), (21, *out_('W', gs.hb1_s(), 14)),
              (21, *out_('S2', gs.hb2_s(m), 8)), (22, P('ms', 0, across=-13), None), (22, P('ms', 1, across=-13), None), (22, P('ms', 2), None)]
-    t = gs.shower_valve()[0]
-    face = (d.MB_CORNER[0] + d._L2U[0] * t + gs.MB_NB[0] * d.T6 / 2, d.MB_CORNER[1] + d._L2U[1] * t + gs.MB_NB[1] * d.T6 / 2)
-    marks.append((17, add(face, gs.MB_NB, -26), face))
+    x = d.SHOWER_VALVE['x']
+    marks.append((17, (x + 2, gs.MB_FACE_Y - 14), (x, gs.MB_FACE_Y)))
     for _k, _room, s0, s1 in gs.odus(m):
         marks.append((23, m.pt('E', (s0 + s1) / 2, -env - gs.ODU_STANDOFF - gs.ODU_D / 2), None))
     return marks
@@ -663,7 +662,7 @@ def write_framing(m: Model, doc, sheet_of):
         ('SETTING OUT', [
             'First P-KIT-S and P-LV-BR: they stand on their footing (S-101). Then the others from them, and check against the block.',
             'Studs 16" apart from the block, one more at each door jamb, corner and wall end. Where pipes and boxes fix the stud bays: '
-            'P-HALL-E, P-HB-E and the wall niche A-403; P-MB-N beside D9 P-103.',
+            'P-HALL-E, P-HB-E and the wall niche A-403; P-MB-N N of the shower P-103.',
             'Blocking for grab bars, sinks and the barn door before the wool: A-401, A-403, A-104.']),
         ('SILLS, ENDS', [
             'Pressure treated wood on sill sealer wherever it touches concrete or block; fasteners for treated wood.',

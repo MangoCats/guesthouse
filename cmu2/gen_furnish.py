@@ -221,15 +221,6 @@ def closed(v: Svg, pts, fill='#fff', stroke=C_FIX, sw=SW_FIX, extra=''):
 
 
 # --------------------------------------------------------------------------
-def pipe_ends(m: Model):
-    """x of the overhead shower pipe's ends: the NE finish face and the bath
-    face of the bath / bedroom wall, on the pipe's centreline."""
-    y = design.SHOWER_PIPE['y']
-    p, _i, u = _leg(next(f for f in design.FIXTURES if f['kind'] == 'shower'))
-    q = add(p.pts[_i], (u[1], -u[0]), p.t / 2)
-    return m.pt('NE', 0, m.t_in)[0], q[0] + (y - q[1]) * u[0] / u[1]
-
-
 def draw_fixture(v: Svg, m: Model, fx):
     k = fx['kind']
     if k == 'shower':
@@ -242,16 +233,9 @@ def draw_fixture(v: Svg, m: Model, fx):
             v.pline([(x, y0 + 0.6), (x, y1 - 0.6)], stroke=C_FIX, sw=0.3)
         v.text(fx.get('label_at', ((x0 + x1) / 2, y0 - 10)), fx.get('label', ''),
                size=FIX_TEXT, fill='#444')
-        if fx.get('pipe'):                            # overhead: dashed
-            pp = fx['pipe']
-            xa, xb = pipe_ends(m)
-            for dy in (-pp['od'] / 2, pp['od'] / 2):
-                k_ = dy * math.tan(math.radians(30))        # the E end on the slanted wall
-                v.pline([(xa, pp['y'] + dy), (xb - k_, pp['y'] + dy)], stroke=C_FIX, sw=0.7,
-                        extra='stroke-dasharray="4 2"')
-            hx, a = pp['head'][0], pp['head'][1] / 2                      # a square head
-            closed(v, rect(hx - a, pp['y'] - a, hx + a, pp['y'] + a), sw=0.7,
-                   extra='stroke-dasharray="3 1.5"')
+        if fx.get('head'):                            # overhead: dashed, a square
+            hx, hy, a = fx['head']
+            closed(v, rect(hx - a / 2, hy - a / 2, hx + a / 2, hy + a / 2), sw=0.7, extra='stroke-dasharray="3 1.5"')
         return
     o, f = frame(m, fx)
     L = Local(o, f)
@@ -729,7 +713,7 @@ KEY_LINES = ('REF refrigerator (dashed: its door swing)', 'ICE: 24" ice maker un
              'W / D washer / dryer on pedestals, large units drawn', 'WH water heater',
              'hatched bar: wall mini-split head (high on the wall)',
              'grey hatch: electrical panel working clearance, 30" W x 36" D',
-             'dashed: overhead (lintels, roof edge, shower pipe + head)',
+             'dashed: overhead (lintels, roof edge, shower head)',
              'dashed arc: door swing')
 SINK_LINK = 'open the product page'
 TOILET_LINK = 'open the toilet page'

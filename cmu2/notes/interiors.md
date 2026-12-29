@@ -358,7 +358,7 @@ doors, jambs or hardware (A-104; `later=True` in `DOOR_SWINGS`). The later doors
 ## 2026-12-27: shower tile, and white limewash up high (CMU2-23)
 *From: owner, 2026-12-27*
 **Tile:** 12 x 24, rectified, flat, stacked, 1/8" joints. Seven courses from the lowest floor end at 6'-10" to 6'-11" AFF (tiles are
-11-13/16" to 12" high), 7" to 9" under the pipe. Three 24" courses would stop about 5'-11" above the bath floor, short of the
+11-13/16" to 12" high), 6" to 8" under the shower head. Three 24" courses would stop about 5'-11" above the bath floor, short of the
 6'-0" of R307.2. It runs along the block to the angled corner, 4'-8 3/4", past the shower's edge.
 
 **Block or board:** backer board on the frame walls and the 9-7/8" frame end only. Framing out the block would cost 2" of
@@ -416,11 +416,11 @@ quote from sellers' pages. Check those against the data sheet before ordering.
 | Item | Known | Not known |
 |---|---|---|
 | [Homewerks waterfall faucet](https://www.lowes.com/pd/Homewerks-Worldwide-Matte-Black-Single-Hole-1-handle-WaterSense-Waterfall-Bathroom-Sink-Faucet-with-Drain-and-Deck-Plate/5014904359), both baths | Sellers: matte black, one hole, one handle, 1.2 gpm, drain and deck plate included. Both sinks have one 1-3/8" hole, so the plate is not needed | Height, reach. The Miuara sink has an overflow: the drain must be the kind with a slot |
-| [SR SUN RISE 16" square head](https://www.lowes.com/pd/SR-SUN-RISE-16-Inch-Extra-Large-Rain-Shower-Head-Brushed-Nickel-304-Stainless-Steel-High-Pressure-Rainfall-Showerhead-Ultra-Thin-Water-Saving/5024421392) | Sellers: 304 stainless, brushed nickel, 1/2" thread, 7.2 lb. On the pipe at 7'-8" it leaves 7'-4 1/8" under it, 19" to the block wall and 12" to the slanted wall | Its flow. The sheets ask for 2.5 gpm at most |
+| [SR SUN RISE 16" square head](https://www.lowes.com/pd/SR-SUN-RISE-16-Inch-Extra-Large-Rain-Shower-Head-Brushed-Nickel-304-Stainless-Steel-High-Pressure-Rainfall-Showerhead-Ultra-Thin-Water-Saving/5024421392) | Sellers: 304 stainless, brushed nickel, 1/2" thread, 7.2 lb. On its arm it leaves about 7'-5 1/2" under it (CMU2-35), 19" to the block wall and 12" to the slanted wall | Its flow. The sheets ask for 2.5 gpm at most |
 | [Advance Tabco K-1X](https://www.katom.com/009-K1X.html) | [Maker, K-1](https://advancetabco.com/specs/K-1.pdf): 8" centers (the sink's), splash mount, 12" swing spout, 1.0 gpm, chrome, NSF 61 | What the X stands for |
 | [FIR-WMOB washer box](https://supplyonline.com/fir-wmob-1-4-turn-f1807-pex.html) | Its name: quarter-turn valves with F1807 (crimp) ends for PEX | Size, arrestors, and **a way in for the office condensate**, which A-403 needs. P-101 lists what the box must have |
 
-**Weight of the shower head.** 7 lb on the 1/2" water line would work the joint loose, so P-103 hangs it from a fitting fixed to the 3" tube.
+**Weight of the shower head.** 7 lb on the 1/2" water line would work the joint loose, so P-103 hangs it on an arm whose elbow is screwed to a 2x6 between two rafters (CMU2-35).
 **Inside doors.** Solid core, MDF or similar, for the sound; Blu Notte in the same washable enamel as D1 and D2-OE. Doors and their frames are painted; casings, coves and the lining of
 D9's opening stay clear wood (my reading; the owner may change it). Weight of a solid MDF leaf at 48 lb a cubic foot: 110 lb for 36" x 80" x 1-3/8", 122 lb for the
 barn slab. A particle core is lighter. So: three hinges, a 3" screw through each into the stud; track and hangers for 200 lb.

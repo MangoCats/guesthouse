@@ -688,7 +688,7 @@ and its driver. The wall light Wk, high on the shower's N wall and on switch $k,
 
 - **Wk:** a sealed fixture listed for WET locations. NEC 410.10(D): within 3' of the shower and 8' over it, fixtures are listed
   for damp locations, or wet where water can hit them. Read in summaries, not in the code itself: electrician to confirm.
-- **The pipe** does not change: 3" 304 stainless tube that has to survive somebody hanging from it (NOTES.md, P-103).
+- **The pipe** went on 2026-12-29 (CMU2-35): the head hangs on an arm from the ceiling (P-103).
 - The strip's design, with its reasons and sources, is still in the CMU design's notes.
 
 ## 2026-12-26: LED strips by the owner, after move-in (CMU2-15)

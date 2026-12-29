@@ -255,8 +255,8 @@ materials, the bar table with an empty column for the EOR, and the open question
 - **Slab edge and tie beam:** four #5 each. #4 L-bars at 24" tie the edge into the
   TOP of the slab: the wall stands on the outer half of the edge and tries to roll
   it outward.
-- **Keep-out zones:** KO1 to KO9 in the foundation (S-102), KO10 to KO23 in the walls
-  (S-301, S-302). (Until CMU2-26, 2026-12-28, KO23 was the bath fan's sleeve and the shower pipe KO24.) One list, numbered by the script. Each entry says what the steel
+- **Keep-out zones:** KO1 to KO9 in the foundation (S-102), KO10 to KO22 in the walls
+  (S-301, S-302). (The bath fan's sleeve went with CMU2-26, the shower pipe's, KO23, with CMU2-35.) One list, numbered by the script. Each entry says what the steel
   does there, or how far the hole should move.
 - **Where it is tight:**
   - KO1, the 3" drain under the S wall: at 1/8" per ft (since 2026-12-27) the pipe passes over the bottom

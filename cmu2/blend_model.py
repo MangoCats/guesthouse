@@ -990,13 +990,15 @@ def fixtures(sc):
         n[k] = n.get(k, 0) + 1
         name = f'{k} {n[k]}'
         if k == 'shower':
-            pp = fx['pipe']
-            xa, xb = gf.pipe_ends(m)
-            y, z, r = pp['y'], pp['z'], pp['od'] / 2
-            hx, a = pp['head'][0], pp['head'][1] / 2
-            sc.add('Overhead shower pipe', X, 'steel', tube((xa, y, z), (xb, y, z), r), smooth=True)
-            sc.add('Overhead shower head', X, 'steel', prism(gf.rect(hx - a, y - a, hx + a, y + a), z - r - 1.5, z - r - 1.1)
-                   .join(tube((hx, y, z - r - 1.1), (hx, y, z - r + 0.4), 0.75)))
+            import gen_shower
+            q, w, v = design.SHOWER_DROP, gen_shower.layout(m), design.SHOWER_VALVE
+            (hx, y), a, z = q['at'], q['side'] / 2, w['under']
+            sc.add('Shower head', X, 'steel', prism(gf.rect(hx - a, y - a, hx + a, y + a), z, z + 0.4)
+                   .join(tube((hx, y, z + 0.4), (hx, y, w['ceil'] + 0.3), 0.42)))
+            yw, h = design.MB_Y - design.T6 / 2, design.SHOWER_HAND
+            sc.add('Shower valve', X, 'steel', tube((v['x'], yw, v['z']), (v['x'], yw - 0.4, v['z']), v['trim'] / 2)
+                   .join(tube((v['x'], yw - 0.4, v['z']), (v['x'], yw - 2.6, v['z']), 0.8)), smooth=True)
+            sc.add('Hand shower bar', X, 'steel', tube((h['x'], yw - 2.2, h['bar'][0]), (h['x'], yw - 2.2, h['bar'][1]), 0.4), smooth=True)
             continue
         o, f = gf.frame(m, fx)
         L = gf.Local(o, f)
@@ -1102,9 +1104,9 @@ def equipment(sc):
                 rails = rails.join(w_)
             sc.add('ERV rails', Q, 'wood', rails, note='ledgers on S2 and P-CLO, two rails; M-101')
         elif it.id == 'SHWR':
-            f, L = gs.shower_piping(m), m.geo['NE']['L']      # its supply, down the wall from the overhead pipe
-            q = [(*m.pt('NE', L - s, -ENV - 1.0), z_) for s, z_ in f['ext']]
-            sc.add('Rinse station supply', Q, 'steel', tube(q[0], q[1], 0.45).join(tube(q[1], q[2], 0.45)), smooth=True)
+            import gen_shower
+            L, q = m.geo['NE']['L'], gen_shower.layout(m)['B'][-2:]      # its supply, straight down from over the ceiling
+            sc.add('Rinse station supply', Q, 'steel', tube(*q, 0.45), smooth=True)
             hose_bibb(sc, 'Hose bibb, rinse station', 'NE', L - gs.XSHOWER_S, gs.rinse_z(m))
     for no, run, s in (('HB-1', 'W', gs.hb1_s()), ('HB-2', 'S2', gs.hb2_s(m))):
         hose_bibb(sc, f'Hose bibb {no}', run, s, gs.HB_Z)

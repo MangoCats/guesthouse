@@ -1723,7 +1723,7 @@ def test_wall_penetrations_on_elevations():
     import gen_elev as ge
     m = Model(design)
     ops = {o.id: o for o in m.openings if o.kind == 'penetration'}
-    assert set(ops) == {'ERV-IN', 'ERV-OUT', 'DRYER-VENT', 'RANGE-VENT', 'SHWR-PIPE', 'PLBG-VENT'}
+    assert set(ops) == {'ERV-IN', 'ERV-OUT', 'DRYER-VENT', 'RANGE-VENT', 'PLBG-VENT'}
     for k in ('ERV-IN', 'ERV-OUT'):
         s0, s1 = m.op_s[k]
         assert ((s0 + s1) / 2) % 8 == pytest.approx(4)
@@ -1821,7 +1821,7 @@ def test_a103_corners_table(tmp_path):
 def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     """ANSI C set: plan and elevation scale bars carry no ratio label in the
     drawing area (the title strip's SCALE block gives it; detail sheets
-    S-101 / A-104 / A-301 / A-302 / A-501 / A-401 / A-402 / A-601 / P-102 ... E-103 / X-3 / X-5 ... X-11, with several scales, caption
+    S-101 / A-104 / A-301 / A-302 / A-501 / A-401 / A-402 / A-601 / P-102 ... E-103 / X-3 / X-5 ... X-10, with several scales, caption
     each);
     A-103 marks K19, the corner table's origin."""
     import re
@@ -1832,7 +1832,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
         if nos[i] in ('S-101', 'A-104', 'A-105', 'A-602', 'A-303', 'A-403', 'A-404', 'A-301', 'A-302', 'A-501', 'A-401', 'A-402', 'A-601', 'P-102', 'P-103', 'M-101', 'M-102',
-                      'M-103', 'E-102', 'E-103', 'X-3', 'X-5', 'X-6', 'X-7', 'X-8', 'X-9', 'X-10', 'X-11'):
+                      'M-103', 'E-102', 'E-103', 'X-3', 'X-5', 'X-6', 'X-7', 'X-8', 'X-9', 'X-10'):
             continue
         for b in pg.get_text('blocks'):
             if b[2] <= tb.DRAW.x1 + 1:
@@ -1865,7 +1865,7 @@ def test_ansi_c_scales_on_a_triangular_scale(tmp_path):
                 re.fullmatch(r'1:[2-6]', s), (pg.number + 1, s)
             seen.add(s)
         assert strip.upper() in ('AS NOTED', 'NONE') or any(s in strip for s in found), (pg.number + 1, strip)
-    assert {'1/4" = 1\'-0"', '3/16" = 1\'-0"', '1/8" = 1\'-0"', '3" = 1\'-0"', '1:3', '1" = 5\''} <= seen
+    assert {'1/4" = 1\'-0"', '3/16" = 1\'-0"', '1/8" = 1\'-0"', '3" = 1\'-0"', '1" = 5\''} <= seen
 
 
 def test_dec19_mep_and_shower_geometry():
@@ -2038,7 +2038,7 @@ def test_dec20_site_routing_strips():
     assert all(t != 'Lc' for _s, t in gs.WALL_LIGHTS)
     nos = [n for n, _ in gs.SHEETS]
     assert 'A-200' not in nos and 'A-502' not in nos and nos[4] == 'C-101'
-    assert [n for n, _ in gs.SUPPLEMENTS] == [f'X-{i}' for i in range(1, 12)]
+    assert [n for n, _ in gs.SUPPLEMENTS] == [f'X-{i}' for i in range(1, 11)]
 
 
 def test_dec20b_cove_piping_erv_walls():
@@ -2638,18 +2638,16 @@ def test_dec20_31_triangular_shelf_j4_j5():
 
 
 def test_dec20_33_valve_dryer_rec28():
-    """P-101 shower valve on the bath / bedroom wall, mid-shower; dryer receptacle on the
+    """P-101 shower valve on the N wall, over the trench (CMU2-35); dryer receptacle on the
     laundry face of P-OFF-N; office 28 on P-OFF-N as far off the W wall as 28
     on the S wall."""
     import gen_sheets as gs
     m = Model(design)
-    mbn = gs.gf.part_by_id('P-MB-N')
-    # Dec 24: the valve is on the bath face of leg 2, mid-shower
     q = gs.plumb_points(m)[0]['shower']
-    a, _b = gs.gen_cmu2.leg_face(mbn, 2, 1)                    # N wall face, bath side
-    mid = tuple((a[i] + design.SHOWER_END[i]) / 2 for i in (0, 1))
-    assert math.dist(q, mid) == pytest.approx(0.5, abs=1e-6)          # 1/2" in the wall
-    br = [pl for k, pl in gs.plumb_lines(m)['br'] if math.dist(pl[-1], q) < 2.0]
+    a, b = gs.gen_cmu2.leg_face(gs.gf.part_by_id('P-MB-N'), 1, 1)       # N wall face, bath side
+    x0, _y0, x1, _y1 = gs.gf.trench_box(next(f for f in design.FIXTURES if f['kind'] == 'shower')['trench'])
+    assert q[1] - a[1] == pytest.approx(0.5) and max(a[0], x0) < q[0] < min(b[0], x1)          # 1/2" in the wall
+    br = [pl for k, pl in gs.plumb_lines(m)['br'] if math.dist(pl[-1], q) < 5.0]
     assert len(br) == 2                                                # H and C stubs
     dr = [w for w, c, k in gs.MEP_RECEPT if c == '9-11']
     assert dr == [('part', 'P-OFF-N', gs.DRYER_REC_S, 'L')]
@@ -3254,92 +3252,58 @@ def test_hpwh_ducts():
     assert max(v[0] for v in sc.named('WH intake duct 3')[0]['verts']) == pytest.approx(200)
 
 
-def test_shower_tube_contents():
-    """Inside the 3" tube each side of the head: no line touches another or the
-    tube; R-3 on the overhead supply to the head; the rinse station's cold is bare, and
-    no hot goes past the head (CMU2-22).  The cold's foam clears the stud bay at its shutoff."""
+def test_shower_on_the_north_wall():
+    """CMU2-35 (owner, 2026-12-29), P-103: the head on an arm from the ceiling between rafters 14 and 15, valve and hand shower
+    on the N wall, the hose bibb fed over the notch's E wall, its shutoff behind a panel in the half bath's S wall, 12" or more
+    over the later grab bar.  Every clearance of the crowded N wall and of both rafter bays is over 1/4"; the tube, its sleeve
+    and the step in the tie beam are gone."""
     import gen_sheets as gs
-    pp = design.SHOWER_PIPE
-    R, p = pp['id'] / 2, pp['pex'] / 2
-    for side, lines in pp['inside'].items():
-        q = [(x, z, p + f) for x, z, f in lines.values()]
-        assert all(math.hypot(x, z) + r <= R - 0.03 for x, z, r in q), side
-        assert all(math.dist(a[:2], b[:2]) >= a[2] + b[2] + 0.03 for i, a in enumerate(q) for b in q[:i]), side
-    f = {s: {k for k, v in ls.items() if v[2]} for s, ls in pp['inside'].items()}
-    assert f == {'E': {'M'}, 'W': set()} and set(pp['inside']['W']) == {'C'} and set(pp['inside']['E']) == {'M', 'C'}
-    r = p + 0.5
-    assert r * math.log(r / p) / 0.25 >= 3
-    (a, b), rc = gs.XS_LOOP, p + gs.XS_FOAM
-    assert gs.XS_DEPTH - rc > 0 and gs.XS_DEPTH + rc < 5.5
-    assert b - a >= 2 * rc and a - rc > gs.MB2_STUDS[1][1] and b + rc < gs.MB2_STUDS[2][0]
-    assert 2 * rc + 0.125 <= 0.6 * 5.5                        # its hole in the next stud
-
-
-def test_overhead_shower_pipe():
-    """The overhead pipe runs plan E-W (square to NE), 7'-8" AFF (Dec 25, owner), its sleeve
-    cast in the tie beam where that steps down over NE's last half block; its head is midway
-    between its ends and leaves 7'-4" under it; the rinse station's cold runs inside it, none
-    under the slab; the hand shower is 12" S of the valve, on
-    the shower side of the barn door."""
+    import gen_shower as g
     import gen_struct as st
-    import gen_sheets as gs
-    gf = gs.gf
-    m = Model(design)
-    pp = design.SHOWER_PIPE
-    xa, xb = gf.pipe_ends(m)
-    assert xb - xa == pytest.approx(53.9, abs=0.1)
-    o = next(o for o in m.openings if o.id == 'SHWR-PIPE')
-    s = sum(m.op_s['SHWR-PIPE']) / 2
-    assert m.pt('NE', s, 0)[1] == pytest.approx(pp['y']) and m.pen_z(o) == pp['z']
-    # wholly in the beam: the step is one course deep, 8" long, 2" of concrete under the sleeve;
-    # the beam's own bars and depth are not changed, and pass 2" or more over it
-    (s0, s1, zb), = design.BEAM_DROPS['NE']
-    assert o.z == pp['z'] == 92 and m.cmu_top('NE', s) == zb == 88 and m.cmu_top('NE', s, drops=False) == 96
-    assert s0 <= s - 2 and s + 2 <= s1 and zb + 2 <= pp['z'] - 2
-    assert m.cmu_top('NT', 1) == 96                                    # the corner block stays
-    (a, za), (b, zc) = next(q[1] for q in st.tie_bars(m, 'NE') if q[0] == 'bottom')
-    assert za + (zc - za) * (s - a) / (b - a) - 5 / 16 - (pp['z'] + 2) >= 2
-    assert st.beam_core(m, 'NE') == pytest.approx(m.tie_top(m.pt('NE', 40)) - 96)
-    h = next(q for q in st.wall_holes(m) if q['what'] == 'shower pipe')
-    assert st.hole_status(m, h)[1] == 'in the tie beam' and st.hole_status(m, h)[0] >= 6
-    # the frame wall: the tube under the cold trunk (1/2" foam); its blocking over the slide bar's
-    # (60"-84"); the cold crosses the studs low, under the barn door's lags, then rises in its bay
-    assert gs.HBE_PIPE_Z[2] - design.WATER_OD['C'] / 2 - (pp['z'] + pp['od'] / 2) >= 0.5
-    assert gs.PIPE_BLOCK[0] >= 84 and gs.XS_RUN_Z + 1.5 <= design.BARN['board'][1] < gf.barn_door()['z_track'] - 2
-    assert gs.drain_cups(m) < 1        # P-103's "under 1 cup"
-    assert m.geo['NE']['L'] - s - 2 - design.INSUL_T - design.EIFS_T >= 0.75    # off NT's EIFS
-    assert abs((xa + xb) / 2 - pp['head'][0]) < 0.5
-    assert pp['z'] - pp['od'] / 2 - 2.3 >= 88
+    d, m = design, Model(design)
+    c, f = g.check(m), g.layout(m)
+    assert min(c.values()) > 0.25, {k: round(v, 2) for k, v in c.items() if v <= 0.25}
+    assert f['head'] == (234.7, 83.25) and f['raf'][14][1] < f['head'][0] < f['raf'][15][0] and 88 < f['under'] < 92
+    # the bibb: straight down to where it was; one high point, so that the line drains both ways; under 1 cup
+    x, y, z = f['B'][-1]
+    assert (y, z) == pytest.approx((gs.plumb_points(m)[0]['xshower'][1], gs.rinse_z(m))) and f['B'][-2][:2] == (x, y)
+    ups = [p[2] for p in f['B'][5:]]
+    assert ups[1] == max(ups) and ups[1:] == sorted(ups[1:], reverse=True) and f['cups'] < 1
+    # the panel: 8 x 8, in the half bath face, W of the toilet's tank, over the bar; the valve is in its middle
+    x0, x1, z0, z1 = d.BIBB_LINE['panel']
+    assert (x1 - x0, z1 - z0) == (8, 8) and z0 - 35.25 >= 12 and (z0 + z1) / 2 == d.BIBB_LINE['z']
+    assert (x0 + x1) / 2 == pytest.approx((d.BIBB_LINE['up'] + d.BIBB_LINE['down']) / 2)
+    assert x1 < d.HB_E_X - d.T6 / 2 - d.TOILET_GAP - d.TOILET['tank_d']
+    # gone: the sleeve and the beam's step
+    assert not any(o.id == 'SHWR-PIPE' for o in d.OPENINGS) and not hasattr(d, 'BEAM_DROPS') and not hasattr(d, 'SHOWER_PIPE')
+    assert m.cmu_top('NE', m.geo['NE']['L'] - 1) == 96 and not any(h['what'] == 'shower pipe' for h in st.wall_holes(m))
     L = gs.plumb_lines(m)
-    ext = [pl for k, pl in L['br'] if abs(pl[-1][0] - L['pts']['xshower'][0]) < 2]
-    assert len(ext) == 1 and not [k for k, pl in L['br'] if k == 'H' and pl[-1] == L['pts']['xshower']]      # cold only
-    for pl in ext:
-        assert abs(pl[0][1] - pp['y']) + 0.31 < pp['od'] / 2 and pl[0][1] == pl[1][1]
-        assert pl[-1][1] == pytest.approx(L['pts']['xshower'][1])
-    assert math.dist(L['pts']['shower'], L['pts']['hand']) == pytest.approx(12)
-    assert L['pts']['hand'][1] < L['pts']['shower'][1]
-    ht = gs.shower_valve()[0] + gs.HAND_S
-    assert ht < design.MB_DOOR[0] - 6 and all(ht < a - 1 or ht > b + 1 for a, b in gs.MB2_STUDS)
+    ext = [k for k, pl in L['br'] if pl[-1] == L['pts']['xshower']]
+    assert ext == ['C']                                                  # cold only
+    assert len(L['mix']) == 2 and L['mix'][0][-1] == f['head']
+    p103, a401, s001, a104 = (_set_text(n) for n in ('P-103', 'A-401', 'S-001', 'A-104'))
+    for w in ('8 x 8 PANEL', "middle 4'-4\" AFF", 'rafter bay 12-13', 'rafter bay 14-15', '1-5/16" lane', 'It carries the head, not a person',
+              'HALF BATH S WALL', 'under 1 cup'):
+        assert w in p103, w
+    assert not any(w in p103 for w in ('tube', 'catch box', 'PROPOSED')) and 'Shower valve on the N wall' in a401
+    assert '15. A 3" sleeve, KO11' in s001 and 'The closure over wall NE gets a 1-1/2" hole (P-103)' in s001
+    assert 'overhead pipe' not in a401 and 'shutoff' not in a104
+    assert 'Half bath, S wall beside the toilet' in _set_text('G-002')
 
 
 def test_shower_light_is_wk_only():
-    """CMU2-14 (owner, Dec 26): no LED strip on the overhead pipe; the sealed, wet-listed wall light Wk
-    is the shower's only light.  Nobody is meant to hang from the pipe, but it still has to survive it."""
+    """CMU2-14 (owner, Dec 26): no LED strip in the shower; the sealed, wet-listed wall light Wk is its only light."""
     import gen_sheets as gs
-    m, pp = Model(design), design.SHOWER_PIPE
+    m = Model(design)
     assert not hasattr(design, 'SHOWER_LED') and not hasattr(gs, 'shower_strip')
     (wall, part, s, side), = [w for w, t in gs.WALL_LIGHTS if t == 'Wk']
     x, y = gs.where(m, (wall, part, s, side), 1)[0]
     x0, y0, x1, y1 = gs.gf.trench_box(next(f for f in design.FIXTURES if f['kind'] == 'shower')['trench'])
     assert part == 'P-MB-N' and x0 < x < x1                    # over the trench, on the shower's N wall
-    # 300 lb still on the tube, three times that if they swing; 304: 30 ksi yield
-    xa, xb = gs.gf.pipe_ends(m)
-    I = math.pi / 64 * (pp['od'] ** 4 - pp['id'] ** 4)
-    assert 3 * 300 * (xb - xa) / 4 / (I / (pp['od'] / 2)) < 30000 * 0.66
     e102, p103 = _set_text('E-102'), _set_text('P-103')
     assert "Wk, high on the shower's N wall, is the shower's only light ($k)" in e102 and 'listed for WET locations' in e102
     assert not any(s in e102 for s in ('k: ', 'SHOWER STRIP', 'shower pipe'))
-    assert 'LED' not in p103 and '304 stainless tube' in p103 and 'person hanging (misuse)' in p103
+    assert 'LED' not in p103
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     row = next(ln for ln in led.splitlines() if ln.startswith('| CMU2-14 '))
     assert '| Left out |' in row and 'E-102' in row and 'P-103' in row and ', CMU2-14)' in log
@@ -3493,15 +3457,14 @@ def test_living_kitchen_daylight():
 def test_barn_door_track():
     """Owner, Dec 25: a stock slab on a drawn track; open, it clears the whole finished opening
     (36" x 80"); 1/2" to 1" over the floor.  Every lag of the stock track is in a stud or the
-    header, over the hot's bored hole: none in a stud bay, where the water lines run.  The slab
-    leaves the shutoffs' access door bare; the track stops short of the closet front."""
+    header, over the hot's bored hole: none in a stud bay, where the water lines run.  The track stops short of the closet front."""
     import gen_sheets as gs
     gf, b = gs.gf, design.BARN
     f = gf.barn_door()
     r0, r1 = design.MB_DOOR
     assert b['slab'] == (38, 84, 1.375) and b['opening'] == (36, 80) and 0.5 <= b['gap'] <= 1.0
     assert f['fin'][1] - f['fin'][0] == pytest.approx(36) and r0 < f['fin'][0] and f['fin'][1] < r1
-    assert f['open'][1] <= r0 + 1e-9 and f['open'][0] > gs.XS_ACCESS[1]          # open: all clear, both ways
+    assert f['open'][1] <= r0 + 1e-9          # open: all clear
     assert f['closed'][0] == pytest.approx(f['fin'][0] - 1) and f['closed'][1] == pytest.approx(f['fin'][1] + 1)
     assert f['z_slab'][0] == b['gap'] and f['z_slab'][1] > b['opening'][1] + 2
     # the track spans the slab in both places; its lags, 16" apart
@@ -3512,7 +3475,6 @@ def test_barn_door_track():
     assert z == pytest.approx(86.125) and b['ro_h'] + 1.5 < z < b['ro_h'] + b['header'] - 1.5
     for t in f['lags']:
         assert header[0] + 0.5 < t < header[1] - 0.5 or any(p + 0.5 < t < q - 0.5 for p, q in gs.MB2_STUDS), t
-    assert z - 5 / 32 - (gs.XS_RUN_Z + 1.5) > 2
     # depths: the slab clears the board and the 3/4" casing; the lag's bite
     assert f['n_slab'][0] - b['board'][0] >= 0.5 and b['board'][1] < z - 1.75 and z + 1.75 < b['board'][2]
     # the floor guide holds the slab in both places and is not in the finished opening
@@ -3521,34 +3483,23 @@ def test_barn_door_track():
     clo = gf.part_by_id('P-CLO')
     v = (clo.pts[0][0] - design.MB_CORNER[0], clo.pts[0][1] - design.MB_CORNER[1])
     assert f['track'][1] + 6 < v[0] * design._L2U[0] + v[1] * design._L2U[1] - clo.t / 2
-    a104, p103, a501 = _set_text('A-104'), _set_text('P-103'), _set_text('A-501')
+    a104, a501 = _set_text('A-104'), _set_text('A-501')
     assert all(s in a104 for s in ('38" slab', "track 6'-7\"", '38" x 84"', '16" on centre', "7'-2 1/8\"",
                                    '3/4" gap', 'D9, HEAD AND FOOT'))
-    assert 'barn door track' in p103 and 'Barn door, 3/4" over bedroom FF' in a501
+    assert 'Barn door, 3/4" over bedroom FF' in a501
 
 
 def test_cmu2_22_hose_bibb_rinse_station():
     """CMU2-22 (owner, Dec 27): the outdoor shower became a cold rinse station, then a standard hose bibb with a
-    vacuum breaker 4'-0" above the notch slab: one cold line, one shutoff.  P-103: the shutoff (44" AFF) sits behind an access door
-    wholly on the bedroom face the parked barn door leaves bare, between the
-    corner studs and the leaf; outside, the line runs 45 deg down from the
-    overhead pipe, then plumb to the bibb, its lowest point, where it empties."""
+    vacuum breaker 4'-0" above the notch slab: one cold line, one shutoff.  P-103 (its line since
+    CMU2-35: test_shower_on_the_north_wall): the bibb is the lowest point, where it empties."""
     import blend_model as bm
     import gen_cmu2
     import gen_sheets as gs
     m = Model(design)
-    t0, t1, z0, z1 = gs.XS_ACCESS
-    leaf = gs.barn_leaf()[0]
-    assert gs.XS_Z == 44.0 and z0 + 2 < gs.XS_Z < z1 - 2 and (t1 - t0, z1 - z0) == (8, 8)
-    assert t1 < leaf and leaf + 1.876 == pytest.approx(13.03, abs=0.05)
-    assert all(b <= t0 or a >= t1 for a, b in gs.MB2_STUDS)
-    f = gs.shower_piping(m)
-    (a, za), (b, zb), foot = f['ext']
-    assert b - a == pytest.approx(za - zb) and b > a and zb > foot[1] == gs.rinse_z(m) and foot[0] == b
-    slab = gen_cmu2.door_slabs(m)[1]['z'](m.pt('NE', m.geo['NE']['L'] - b, 0)[1])
-    assert foot[1] - slab == 48 and -6 < slab < -5 and 'riser' not in f
-    assert m.pt('NE', m.geo['NE']['L'] - foot[0], 0)[1] == pytest.approx(gs.plumb_points(m)[0]['xshower'][1])
-    assert foot[0] == 28                                # not moved: 23-1/4" S of the pipe
+    s, z = gs.XSHOWER_S, gs.rinse_z(m)
+    slab = gen_cmu2.door_slabs(m)[1]['z'](m.pt('NE', m.geo['NE']['L'] - s, 0)[1])
+    assert z - slab == 48 and -6 < slab < -5 and s == 28                # not moved
     # cold only on every sheet; FBC-P Table E103.3(2): a hose bibb 2.5, each more 1.0
     row = next(r for r in gs.PLUMB_FIXTURES if 'rinse' in r[0])
     assert row[1:3] == ('', 'yes') and row[4] == 1.0 and sum(r[4] for r in gs.PLUMB_FIXTURES) == pytest.approx(15.9)
@@ -3640,14 +3591,14 @@ def test_later_bath_fan_duct_over_the_tie_beam():
     assert f['win'] >= 36 and min(f['gaps']) > 0                                   # M1506.3; the grille between wall and beam
     assert f['out'][1] < f['wall'][0] < f['wall'][2] < f['end']                    # from the notch, over the wall, into the room
     # no hole in the block any more
-    assert not any(o.id == 'BATH-FAN' for o in m.openings) and len(st.wall_holes(m)) == 14
+    assert not any(o.id == 'BATH-FAN' for o in m.openings) and len(st.wall_holes(m)) == 13
     m101 = _set_text('M-101')
     for s in ('LATER BATH FAN: DUCT ONLY', 'NOT IN CONTRACT', 'LATER BATH FAN: DUCT OVER BD', 'Cap it inside', 'rafters 13 and 14',
               'CITY TO CONFIRM: a ducted outlet in a closed soffit (FBC-R M1501.1)', q['name'], q['outlet']):
         assert s in m101, s
     assert f['no'] == (13, 14)
     s001, s201 = _set_text('S-001'), _set_text('S-201')
-    assert '18. Two roof blocks are cut for ducts' in s001 and 'over BD 8-1/4" of 1\'-6 1/2"' in s001 and 'KO23' in s001 and 'KO24' not in s001
+    assert '18. Two roof blocks are cut for ducts' in s001 and 'over BD 8-1/4" of 1\'-6 1/2"' in s001 and 'KO22' in s001 and 'KO23' not in s001
     assert 'BLOCK CUT FOR A DUCT' in s201 and 'question 18' in s201
     assert 'One capped outlet, notch: M-101' in _set_text('A-103') and 'a duct over wall BD' in _set_text('G-002')
     assert 'bath fan' not in _set_text('S-302')
@@ -3678,29 +3629,6 @@ def test_dec28_bath_outlet_sink_and_fan_wiring():
     for s in ('BATH FAN: LATER, NOT IN CONTRACT', 'panel space 34', 'airtight box in the ceiling', 'drill no rafter', 'no breaker', 'BOOST timer; under it FAN'):
         assert s in e102, s
     assert 'set it before that grout' not in _set_text('S-302')
-
-
-def test_catch_box_drain():
-    """P-103 detail 5: the shutoff's catch box fits the access bay with an air
-    gap under its drain tube; its flat outlet is in line with the trench,
-    under the bar blocking (30" AFF) and the vertical bar, with fall from the
-    box, far more than twice its bore above FF (where the curbless shower
-    overflows); under 1 cup."""
-    import gen_sheets as gs
-    m = Model(design)
-    t0, t1, z0, rim = gs.XS_BOX
-    assert gs.XS_ACCESS[0] <= t0 and t1 <= gs.XS_ACCESS[1]
-    assert gs.XS_PORT_Z - rim >= 1.5 and gs.XS_PORT_Z < gs.XS_Z
-    t, p = gs.spout_point()
-    assert t0 < t < t1
-    x0, y0, x1, y1 = gs.gf.trench_box(next(f for f in design.FIXTURES
-                                           if f['kind'] == 'shower')['trench'])
-    r = gs.XS_SPOUT['od'] / 2
-    assert y0 + r < p[1] < y1 - r and 0 <= p[0] - x1 < 1.0     # on the wall at the grate's E end
-    z = gs.XS_SPOUT['z']
-    assert z + r < 30 and z - r >= 2 * 0.75 and z0 - z > 6
-    assert 0 < gs.XS_SPOUT['proud'] <= 0.5
-    assert 0.6 < gs.drain_cups(m) < 1.0
 
 
 # ---------------------------------------------------------------- 3D model
@@ -4297,8 +4225,8 @@ def test_struct_fixes_dec25():
     assert 'NON-BEARING WALL HEAD' in s502 and 'WALLS THAT DO NOT CARRY THE ROOF' in s502
     assert 'HANGING THE ERV' in m101 and 'nothing is fastened to the rafters' in m101
     s001 = _set_text('S-001')
-    assert '14. Notch beam on wall BD' in s001 and '15. Two sleeves in the tie beam' in s001
-    assert 'KO11 plumbing vent' in _set_text('S-301') and 'KO23 shower pipe' in _set_text('S-302')     # as S-001 calls them
+    assert '14. Notch beam on wall BD' in s001 and '15. A 3" sleeve, KO11, in the tie beam' in s001
+    assert 'KO11 plumbing vent' in _set_text('S-301') and 'KO23' not in _set_text('S-302')     # as S-001 calls them
 
 
 def _seg3(p1, q1, p2, q2):
@@ -4690,7 +4618,11 @@ def test_half_bath_grab_bars():
     e = lambda s: (design.HB_E_X - design.T6 / 2) - (design.W_IN + s)      # from the E wall's finish
     n0, n1 = design.HB_BAR_N
     assert 2 * design.HB_TOILET_S - 6 == 28 and n1 - n0 == 18
-    assert n1 + 1.5 <= design.HB_DOOR_OFF - 2 and design.HB_BAR_S == (12, 36)
+    assert n1 + 1.5 <= design.HB_DOOR_OFF - 2 and design.HB_BAR_S == (3, 21)
+    # the S wall ends beside the notch: the bar's flanges are on it, clear of the rear bar's end and of the corner
+    import gen_cmu2
+    end = design.HB_E_X - design.T6 / 2 - gen_cmu2.leg_face(gs.gf.part_by_id('P-MB-N'), 1, -1)[0][0]
+    assert end == pytest.approx(23.375) and design.HB_BAR_S[1] + 1.5 < end - 0.5 and design.HB_BAR_S[0] - 1.5 >= 1.5
     j5 = e(gs.DATA_J5_S)                                    # a surface box on the 2x10
     rec = e(gs.COVE_REC_S)                                  # in a cutout of it
     assert e(c['bay'][1]) < n0 - 1.5 and n0 + 1.5 < rec - gs.COVE_REC_W / 2 and j5 < n0
@@ -4894,7 +4826,7 @@ def test_cmu2_21_downspout_run():
 
 
 def test_cmu2_23_shower_tile_and_high_walls():
-    """CMU2-23 (owner, Dec 27): 12 x 24 tile in whole courses to the last one under the overhead pipe, backer board on
+    """CMU2-23 (owner, Dec 27): 12 x 24 tile in whole courses to the last one under the head, backer board on
     the frame only; bath paint, not limewash, in the master bath: Ghiaccio over the tile and on the ceiling, Montagna
     Rossa on the block; the barn door wall is plywood; limewash: Ghiaccio on the ceiling and on the block above the coves, plywood matte clear; the names link to the maker."""
     import blend_model as bm
@@ -4902,9 +4834,10 @@ def test_cmu2_23_shower_tile_and_high_walls():
     import gen_sheets as gs
     d, m = design, Model(design)
     t = gs.shower_tile(m)
-    under = d.SHOWER_PIPE['z'] - d.SHOWER_PIPE['od'] / 2
+    import gen_shower
+    under = gen_shower.layout(m)['under']
     assert t['courses'] == 7 and 72 < t['top'][0] < t['top'][1] < under
-    assert under - t['top'][1] < d.SHOWER_TILE['h'][1]                     # one more course would reach the pipe
+    assert under - t['top'][1] < d.SHOWER_TILE['h'][1]                     # one more course would pass the head
     a602, a401, a501 = (_set_text(n) for n in ('A-602', 'A-401', 'A-501'))
     for w in ('GHIACCIO (Light & Airy whites)', 'BLOCK ABOVE THE COVES', 'Plywood above a cove stays clear', 'MASTER BATH: NO LIMEWASH', 'Aura Bath & Spa (532)',
               'MONTAGNA ROSSA on the bare block', 'GHIACCIO on the ceiling (mold-resistant gypsum) and in the shower above the tile',
@@ -4976,7 +4909,7 @@ def test_set_cut_into_the_citys_pdfs():
     whole = fitz.open(os.path.join(out, tb.SET_NAME))
     assert len(whole) == len(gs.SHEETS)
     ref = fitz.open(os.path.join(out, 'cmu2_reference_ansic.pdf'))
-    assert len(ref) == len(gs.SUPPLEMENTS) == 11
+    assert len(ref) == len(gs.SUPPLEMENTS) == 10
     for pg, (no, _t) in zip(ref, gs.SUPPLEMENTS):
         assert no in pg.get_text().replace('\xad', '-') and 'Reference' in pg.get_text(), no
     pages = {no: whole[i].get_text() for i, (no, _t) in enumerate(gs.SHEETS)}
@@ -5788,14 +5721,15 @@ def test_owner_choices_with_links():
     assert not any('faucet open' in r['model'] or 'head open' in r['model'] for r in rows.values())
     # one hole for one-hole faucets, 8" centers for the kitchen's; the head clears the slanted wall and the block
     assert d.HB_SINK['faucet'][2] == d.MB_SINK['faucet'][2] == 1.375 and '8" centers' in d.KIT_FAUCET['about']
-    x, a = d.SHOWER_PIPE['head']
+    (x, y), a = d.SHOWER_DROP['at'], d.SHOWER_DROP['side']
     assert a == 16 and '16" square' in d.SHOWER_HEAD['name']
-    xa, xb = gs.gf.pipe_ends(m)
-    y1 = d.SHOWER_PIPE['y'] + a / 2                                        # its N edge, where the wall is nearer
-    assert xb - (y1 - d.SHOWER_PIPE['y']) * abs(d._L2U[0] / d._L2U[1]) - (x + a / 2) > 6 and x - a / 2 - xa > 6
+    import gen_cmu2
+    p, _q = gen_cmu2.leg_face(gs.gf.part_by_id('P-MB-N'), 2, 1)
+    wall = p[0] + (y + a / 2 - p[1]) * d._L2U[0] / d._L2U[1]               # the slanted wall at its N edge, where it is nearer
+    assert wall - (x + a / 2) > 6 and x - a / 2 - d.NE_IN > 6
     assert d.SHOWER_HEAD['gpm'] <= 2.5
     t = _set_text('P-103')
-    assert 'hangs from a fitting fixed to the 3" tube' in t and '2.5 gpm at most' in t
+    assert 'Elbow with ears, screwed up into the 2x6' in t and '2.5 gpm at most' in t
     t = _set_text('P-101')
     for w in ('hammer arrestors', 'office condensate', '10" wide, 9" high, 3-5/8" deep'):
         assert w in t, w
@@ -5923,24 +5857,3 @@ def test_data_cables_to_the_eaves():
     assert '19. Data conduits to the eaves (E-103), 1-1/8" holes: four roof blocks' in txt['S-001']
     assert 'DATA CONDUITS TO THE EAVES (E-103)' in txt['G-003'] and 'rafter 1: E-103' in txt['S-201']
     assert 'On top of C2 and C3' in txt['A-105']
-
-
-def test_x11_shower_option_fits():
-    """X-11 (owner, 2026-12-29), not decided: every clearance of the crowded N wall and of both rafter bays is over 0, the
-    head and the hose bibb stay where the set has them, and the set itself still has the 3" tube."""
-    import gen_sheets as gs
-    import gen_shower as g
-    m = Model(design)
-    c, f = g.check(m), g.layout(m)
-    assert min(c.values()) > 0.25, {k: round(v, 2) for k, v in c.items() if v <= 0.25}
-    assert f['head'] == (design.SHOWER_PIPE['head'][0], design.SHOWER_PIPE['y'])
-    assert f['raf'][14][1] < f['head'][0] < f['raf'][15][0]
-    x, y, z = f['B'][-1]
-    assert (y, z) == pytest.approx((gs.plumb_points(m)[0]['xshower'][1], gs.rinse_z(m))) and f['B'][-2][:2] == (x, y)     # straight down
-    ups = [p[2] for p in f['B'][5:]]
-    assert ups[1] == max(ups) and ups[1:] == sorted(ups[1:], reverse=True)                       # one high point: it drains both ways
-    assert 86 < f['under'] < 92 and f['cups'] < 1
-    assert any(o.id == 'SHWR-PIPE' for o in design.OPENINGS) and any(q.get('pipe') for q in design.FIXTURES if q['kind'] == 'shower')
-    t = _set_text('X-11')
-    for w in ('PROPOSED, NOT DECIDED', 'Not in the permit set', 'rafter bay 12-13', 'HOSE BIBB', '1-5/16" lane'):
-        assert w in t, w

@@ -1714,6 +1714,7 @@ def write_set(m, path):
     import gen_laundry
     import gen_section
     import gen_sheets as gs
+    import gen_shower
     import gen_site
     import gen_struct as st
     import gen_trees
@@ -1737,7 +1738,7 @@ def write_set(m, path):
             ('A-402', gen_laundry.write_laundry), ('A-403', gen_coves.write_stud_bays), ('A-404', gen_build.write_kitchen),
             ('A-501', gs.write_shower), ('A-601', gs.write_schedule), ('A-602', gen_general.write_finishes),
             ('A-603', gen_build.write_fixtures),
-            ('P-101', gs.write_plumbing), ('P-102', gs.write_dwv), ('P-103', gs.write_shower_piping),
+            ('P-101', gs.write_plumbing), ('P-102', gs.write_dwv), ('P-103', gen_shower.write_shower_piping),
             ('P-104', gen_under.write_under_slab),
             ('M-101', gs.write_erv), ('M-102', gs.write_minisplit), ('M-103', gen_hpwh.write_hpwh),
             ('E-101', gs.write_electrical), ('E-102', gs.write_lighting), ('E-103', gs.write_alarms_data)):
@@ -1756,13 +1757,12 @@ def write_reference(m, path):
     n OF N numbering: X-1 (furnished plan), X-2 (stake tape distances), X-3 (notch screen wall),
     X-4 (A-101 with the clearance circles), and the projects put off: X-5 (roof water pipe),
     X-6 (heat pump water heater), X-7 (LED strips), X-8 (panel seal, window motors, closet doors).  X-9: the septic layout proposed to its designer;
-    X-10: its alternate with the tank at the office wall, the house moved.  X-11: a shower option, not decided."""
+    X-10: its alternate with the tank at the office wall, the house moved."""
     import gen_hpwh
     import gen_later
     import gen_notch
     import gen_septic
     import gen_sheets as gs
-    import gen_shower
     import gen_site
     doc = fitz.open()
     write_furnished_sheet(m, doc, 'Reference')
@@ -1772,7 +1772,7 @@ def write_reference(m, path):
     write_clearance_sheet(m, doc, 'Reference')
     for w in (gen_site.write_later_drain, lambda *a: gen_hpwh.write_hpwh(*a, later=True),
               lambda *a: gs.write_lighting(*a, later=True), gen_later.write_later_small, gen_septic.write_septic,
-              gen_septic.write_wall_tank, gen_shower.write_shower_option):
+              gen_septic.write_wall_tank):
         sh = w(m, doc, 'Reference')
         assert not sh['overflow'], sh['overflow']
     doc.set_metadata({'title': 'CMU2 ADU, reference sheets'})

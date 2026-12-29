@@ -89,9 +89,9 @@ BATH_PAINT = dict(name='Benjamin Moore Aura Bath & Spa', no='532', finish='matte
                   url='https://media.benjaminmoore.com/WebServices/prod/assets/stage/datasheets/TDS_0532/20200902%20532%20TDS%20US%20OKF.pdf',
                   primer='Sherwin-Williams Loxon Concrete & Masonry Primer/Sealer')
 # Shower wall tile (owner, 2026-12-27, CMU2-23): laid flat, stacked, whole courses from the lowest floor up to the
-# last one under the overhead pipe; gen_sheets.shower_tile.  A "12 inch" tile is 11.81 to 12.  board: the backer;
+# count given here; gen_sheets.shower_tile.  A "12 inch" tile is 11.81 to 12.  board: the backer;
 # level: mortar that levels the block, so that the frame end's board finishes flush with it
-SHOWER_TILE = dict(w=24.0, h=(11.8125, 12.0), joint=0.125, board=0.42, level=0.25)
+SHOWER_TILE = dict(courses=7, w=24.0, h=(11.8125, 12.0), joint=0.125, board=0.42, level=0.25)
 PLY_T = 0.5             # plywood skin over the studs, each face
 
 # Precast lintels over every window and door in a block run (not the round
@@ -128,10 +128,6 @@ S_WALL_TIE = fi(1, 2 + 11 / 16) + 0.15 + 1.0   # 15.8375": clears L1 / L8 and
                                          # (L7); +1" (Dec 19) raises the whole
                                          # tie-beam top / roof plane 1"
 TIE_MIN = 12.0          # CIP tie beam, minimum depth everywhere
-# where the beam steps down a course more than it has to: {run: ((s0, s1, block top), ...)}.
-# NE's last half block, at the notch corner: the overhead shower pipe's sleeve is cast in the
-# beam there (SHWR-PIPE; Dec 25, owner; EOR to approve).  The beam's bars stay where they were
-BEAM_DROPS = {'NE': ((40.0, 48.0, 88.0),)}
 # No beam over the entry recess (CMU2-33, owner, 2026-12-29): the rafters bear on wall N and run on to the roof's
 # N edge, gen_struct.entry_tails.  EOR to agree (S-001, question 6)
 # Notch beam (Dec 24, owner; replaces the 10" aluminum beam): CIP, as wide as the
@@ -201,7 +197,7 @@ ROOF_SHARP = True       # eave corners over any curved wall: straight edges
 # plan run labels moved further out (in) where the roof edge runs close
 # what the plans and elevations call a sleeve
 PEN_NAMES = {'ERV-IN': 'ERV fresh air', 'ERV-OUT': 'ERV exhaust', 'RANGE-VENT': 'range hood vent',
-             'DRYER-VENT': 'dryer vent', 'PLBG-VENT': '', 'SHWR-PIPE': 'shower pipe'}      # PLBG-VENT: the pipe has its own label
+             'DRYER-VENT': 'dryer vent', 'PLBG-VENT': ''}      # PLBG-VENT: the pipe has its own label
 RUN_LABEL_SHIFT = {'S': 6, 'BD': 17, 'WN': 10, 'S2': 12}      # S2: off the CIP corner's label too
 RUN_LABEL_ALONG = {'BD': -28, 'NE': -9, 'NT': 3, 'WR': -7}   # on the ANSI C plans: slid along the wall, clear of their neighbours
 # sharp CIP corner labels: centre this far back from the block run's end (default 26)
@@ -528,11 +524,6 @@ OPENINGS = [
             change='new; moved SW for the 10\' intake separation'),
     # appliance vents: the dryer's straight out from its port (DRYER_VENT), the range's behind the
     # range
-    # overhead shower pipe (SHOWER_PIPE): its sleeve through NE, 4-3/4" S of the notch corner
-    # (y 83.25), cast in the tie beam, which steps down to 7'-4" for it (BEAM_DROPS; EOR).
-    # Raised a course, from course 11, on Dec 25 (owner)
-    Opening('SHWR-PIPE', 'NE', 'end', 4.75 - 2, 4, kind='penetration',
-            z=92.0, note='4" sleeve in the tie beam for the 3" overhead shower pipe (P-103)', change='new'),
     Opening('DRYER-VENT', 'W', 'start', DRYER_VENT['s'] - DRYER_VENT['d'] / 2, DRYER_VENT['d'], kind='penetration',
             z=DRYER_VENT['z'], note='4-1/2" core for the 4" rigid dryer duct, straight out from the port', change='new'),
     # range hood vent (owner, Dec 24): straight out behind the range (KIT_RANGE_S,
@@ -881,9 +872,9 @@ SHOWER_END = (MB_CORNER[0] + _L2U[0] * MB_DOOR[0] + _L2U[1] * T6 / 2,
 # half bath toilet (Dec 25, owner): centred between the side walls, 17" to each finish face
 # (1" S of where it was).  s along P-HB-E from its S end.
 HB_TOILET_S = (KIT_Y - MB_Y - T6) / 2
-# its future side bars, flange centres from the E wall's finish: 24" on the S wall; 18" on the
-# N wall, where the D5 casing (3" at most) starts at HB_DOOR_OFF - 2"
-HB_BAR_S, HB_BAR_N = (12.0, 36.0), (8.0, 26.0)
+# its future side bars, 18", flange centres from the E wall's finish: the S wall ends 23-3/8" from it, at the
+# corner beside the notch; on the N wall the D5 casing (3" at most) starts at HB_DOOR_OFF - 2"
+HB_BAR_S, HB_BAR_N = (3.0, 21.0), (8.0, 26.0)
 TOILET_GAP = 1.0        # both toilets: back of tank to the finish face (12" rough-in)
 # Refrigerator (Dec 24, owner): LG LRDCS2603S, from LG's builder sheet (10/23):
 # 32-3/4" wide; case 29" deep, 33" with the door, 34-7/8" with the handle;
@@ -996,19 +987,18 @@ WATER = dict(H=(0.875, 1.0), R=(0.625, 1.0), C=(0.875, 0.5))
 WATER_OD = {k: a + 2 * b for k, (a, b) in WATER.items()}
 WATER_CHASE = (7.0, 3.5)               # the kitchen H + C drop: along W, off the wall
 WATER_CHASE_S = KIT_REF_S + 16.5       # its S side: just N of the refrigerator
-# Overhead shower pipe (Dec 24, owner): a 3" 304 stainless tube, plan E-W (square to the
-# NE block wall) from the bath / bedroom wall to NE, centred z AFF, mid-course
-# 12 (raised 8" with its head, Dec 25, owner).  It carries the mixed line to a straight-down showerhead (centre x,
-# diameter), midway between the pipe's ends, and the cold to the outdoor
-# rinse station (cold only since CMU2-22, owner, 2026-12-27).  Moved N the same day: y 76, 84, then 83.25 (see SHWR-PIPE).
-# Inside (85, owner): 1/2" PEX lines; R-3 is 1/2" of foam (k 0.25), 1-5/8" outside.
-# The overhead supply (M) has it as far as the head; the cold is bare.  id: 0.12" wall assumed (the
-# thickest).  Sections {line: (x, z off the tube's centre, foam wall)}, looking E
-SHOWER_PIPE = dict(y=83.25, z=92.0, od=3.0, id=2.76, head=(234.7, 16.0), pex=0.625,
-                   inside=dict(E=dict(M=(0.0, -0.5, 0.5), C=(0.6, 0.8, 0.0)),
-                               W=dict(C=(0.6, 0.8, 0.0))))
-# The tube is 304 stainless and bare outside: nobody is meant to hang from it, but someone may, and it
-# has to survive that.  head: x of its center, side of the square (SHOWER_HEAD).  No LED strip on it since CMU2-14 (owner, Dec 26): the shower's light is Wk.
+# Master bath shower (CMU2-35, owner, 2026-12-29; until then the head hung from a 3" stainless tube across the shower, the valve was
+# on the bath / bedroom wall).  Plan inches, z AFF; gen_shower.layout runs the lines, gen_shower.check their clearances.
+# head on a stock arm from a block between rafters 14 and 15: at, side of its square, arm; neck (assumed) and plate under the arm.
+# Nobody is meant to hang from it: the arm would bend (accepted by the owner)
+PEX_OD = 0.625                         # 1/2" PEX or copper, outside
+SHOWER_DROP = dict(at=(234.7, 83.25), side=16.0, arm=18.0, neck=2.0, plate=0.8)
+# valve and hand shower on the N wall, over the trench; trim and body assumed.  At the E end: beside the spray, not behind it
+SHOWER_VALVE = dict(x=242.0, z=44.0, trim=7.0, body=5.0)
+SHOWER_HAND = dict(x=235.5, z=46.0, bar=(48.0, 66.0))
+# the hose bibb/rinse station's cold line: x of its drop outside, foam; its shutoff in the half bath's S wall, beside the
+# toilet: down leg, up leg (from there on S over the notch's E wall), y and z of the valve; panel: x0, x1, z0, z1 (8 x 8)
+BIBB_LINE = dict(x=196.6, foam=0.375, down=210.4, up=205.4, y=109.2, z=52.0, panel=(203.9, 211.9, 48.0, 56.0))
 # Master bath sink (Dec 24, owner): Miuara 22" x 15" vitreous china pedestal
 # sink, from the maker's dimensioned photo.  Printed there: 22 x 15 x 33-1/4
 # (basin 6-1/2 over a 26-3/4 pedestal), 1-3/8" faucet hole, 1-5/8" drain,
@@ -1171,7 +1161,7 @@ FIXTURES = [
     dict(kind='shower', edge_from=SHOWER_END, edge_square_to=('P-MB-N', 2), edge_rot=0.5,
          trench=dict(north=MB_Y - T6 / 2, off=3.0, w=3.0, west=NE_IN + INT_SKIM,
                      east=('P-MB-N', 2, 'R')),
-         label='SHOWER', label_at=(234, 91), pipe=SHOWER_PIPE),
+         label='SHOWER', label_at=(234, 94), head=(*SHOWER_DROP['at'], SHOWER_DROP['side'])),
     dict(MB_SINK, at=('run', 'BD', MB_LAV_S)),   # clear of MB_TURNING_CIRCLE
     dict(TOILET, at=('run', 'S2', MB_TOILET_S, TOILET_GAP)),
     # office
@@ -1212,7 +1202,7 @@ CLOSET_RO_H, CLOSET_STRIP = INT_DOOR['ro_h'], PLY_T
 # bath / bedroom leg from MB_CORNER, depths off the wall's plywood face.  Open, the slab clears
 # the whole finished opening; closed, it laps it `lap` each side.  The track's holes, 16" apart
 # as kits come, land on the studs at t 17.35 and 33.35 (gen_sheets.MB2_STUDS) and on the header:
-# no lag goes into a stud bay, where the shower's water lines run (P-103)
+# no lag goes into a stud bay, where water lines may run
 BARN = dict(
     slab=(38.0, 84.0, 1.375),             # w, h, thickness
     gap=0.75,                             # under it, over the bedroom floor (owner: 1/2" to 1")

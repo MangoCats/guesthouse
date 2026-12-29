@@ -24,6 +24,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - Under-slab pipes off the footing (2026-12-20 (27))
 - 2026-12-25: kitchen drain outside the slab?
 - 2026-12-25: hot water with or without a return line
+- Shower: ceiling head, N wall valve, bibb over the wall (CMU2-35)
 - History (superseded): P-101: supply lines in the frame walls; A-501: slope the shower floor along the bath / bedroom wall instead of plan north?; A-501: one plane falling along the bath / bedroom wall (2026-12-20); Compared with the previous layout (angled edge, fall due north)
 
 ## P-101: water supply and hot-water recirculation
@@ -85,7 +86,7 @@ hot (85, P-103 detail 6). The outdoor shower's hot branch (86): R-6 in the frame
 wall, R-3 outdoors in a UV jacket; its cold 1/2" foam in the wall, 3/8" outdoors. At the
 shutoffs the cold risers sit 2" behind the hot ones; the foam stops at the access door's
 head, and is trimmed where lines cross in the wall. A 4" tube was looked at and not taken.
-**Since 2026-12-27 (CMU2-22) there is no outdoor hot:** see "Hose bibb/rinse station" below.
+**Since 2026-12-27 (CMU2-22) there is no outdoor hot, and since 2026-12-29 (CMU2-35) no tube:** see the last two sections.
 
 **What fitted at R-3:** insulated 3/4" PEX (R-3 required on the hot and the return)
 is about 1-7/8" OD. That is one pipe per hole even in a bearing stud, so
@@ -153,7 +154,7 @@ Redrawn. The trunk now runs:
    then 45 deg down the wall face to its controls. Nothing for it goes under
    the slab now. Its shutoff is in the same leg, behind an access door
    in the bedroom face just N of the parked barn door; elevations on P-103. Cold only since
-   2026-12-27 (CMU2-22).
+   2026-12-27 (CMU2-22). **Since CMU2-35 it goes over the notch wall instead:** last section.
 
 The cold comes the same way from the service riser: up the bath / closet
 leg, over the barn door, then P-HB-E. The drops go to:
@@ -307,7 +308,8 @@ on the bedroom side. Do these (A-501):
 - (a) spray away from the door: since 2026-12-24 an overhead head in the
   middle of the shower, straight down, about 28" from the shower edge, and a
   hand shower on a slide bar 12" S of the valve, about 12" from the barn door
-  opening: park it aimed N or down (before, on the N frame wall, aimed S);
+  opening: park it aimed N or down (before, on the N frame wall, aimed S). Since CMU2-35 it is on the N wall again, over the trench, about
+  4'-7" from the opening: park it aimed down;
 - (b) add a 34"–36" fixed glass panel on the shower edge;
 - (c) slope the polished bath floor 1/8"/ft back to the shower, with a 1/4"
   beveled threshold at the barn door.
@@ -654,7 +656,7 @@ is at the wall's far (north) end.
 | Lav | clear of the shower | front corner about 1" over the edge (wall-hung: OK); splash from the lav lands on shower floor, harmless |
 
 ## Shutoff catch box: where its drain ends
-*From: owner question, 2026-12-24 (P-103 detail 5)*
+*From: owner question, 2026-12-24. Out since CMU2-35 (2026-12-29): no catch box, no drain. Kept for its code reading.*
 **High, flat end (owner's choice, 2026-12-24):** 28" AFF, 1/4" proud of the
 tile, just under the grab bar. The first pick was a turned-down spout 6" above
 the floor. The owner prefers a rare splash when the lines are drained over an
@@ -790,6 +792,7 @@ edition takes effect 2026-12-31; I could read only
 ## Hose bibb/rinse station, hose bibbs, ice maker under the counter (CMU2-22, CMU2-24)
 *From: owner, 2026-12-27, three steps the same day: the outdoor shower became a cold rinse station, then "standard vacuum breaker equipped
 hose bib at 4' above slab", named "hose bibb/rinse station". "Other hose bibbs to be installed at 4' above grade."*
+- **Its line and shutoff changed with CMU2-35, next section.** What follows is as first drawn.
 - **Rinse station:** same place on NE, 1'-8" from its S end. One 1/2" cold line through the overhead pipe and its 4" sleeve, 45 degrees
   down the EIFS, then plumb to a hose bibb 4'-0" above the notch slab, 3'-6 3/8" AFF. Vacuum breaker: ASSE 1011, one that lets the line drain.
 - **Gone:** the outdoor hot, the mixer, the riser, the fixed head and the drain cock. The bibb is the lowest point, so opening it empties the line.
@@ -812,17 +815,23 @@ The master bath's hot, return and cold lines cross the toilet's 3" drain. Betwee
 They pass **under** it: sleeve centers 14" below the floor, 1" clear of the drain. They go in before the drain. The condensate line to the shower trap (CD1)
 starts 8" down and falls to the trap. Tags on P-104 are WP (water), CD (condensate), DP (data) and FP (feeder), so that they no longer look like windows and doors.
 
-## Proposed, not decided: ceiling head, N wall valve, bibb over the wall (X-11)
-*From: owner, 2026-12-29*
-The set still has the 3" tube (P-103). X-11 (`gen_shower.py`) shows the option; `gen_shower.check` holds every clearance, and a test keeps them over 1/4".
+## Shower: ceiling head, N wall valve, bibb over the wall (CMU2-35)
+*From: owner, 2026-12-29: proposed as reference sheet X-11, then "put the X-11 design into the permit set in place of the 3" tube", with the shutoff
+"behind an openable panel in the wall S of the toilet in the half bath (facing North) a comfortable distance above the (future) grab bar"*
+Drawn on P-103 (`gen_shower.py`); X-11 is gone. `gen_shower.check` holds every clearance, and a test keeps them over 1/4".
 
 - **Head:** same place, midway between rafters 14 and 15. An 18" stock arm on an elbow screwed to a 2x6 between them; underside about 7'-5 1/2" (the head's
   neck, 2", is assumed). The ceiling falls 2:12, so the trim needs a block cut to that slope.
+- **Hanging from it:** the tube was to survive that. The arm will bend. The owner accepts it: the tube was the more likely one to be misused.
 - **Valve:** N wall, 6-11/16" from its E end, so that an arm reaches it beside the spray and not through it. Hand shower 6-1/2" W of it.
 - **The crowded part:** hot, mixed and cold pass H, R and C on the shower side, in a 1-5/16" lane beside the hot line's foam, and pass the 4" duct to EG-2 on its W side,
   0.79" off. Then they swing E behind the slide bar blocking. It fits if the valve's stud space is 14-1/2" clear.
-- **Bibb:** same place. Its cold runs W in the N wall past vent V1, into the stub beside the notch, up into rafter bay 12-13, S over the notch E wall
+- **Bibb:** same place. Its cold runs W in the N wall past vent V1, down to the shutoff, up into rafter bay 12-13, S over the notch E wall
   under the roof foam, out through the closure board and straight down. Between rafter 12 and the wall finish there is 2.84"; the foamed pipe is 1.38".
-- **Shutoff:** in the stub's half bath face, 8 x 8 panel, 3'-8" AFF. Not in the N wall's half bath face: the toilet stands before it. No catch box: about a cup, by hand.
-- **Lost:** the tube was to survive a person hanging from it. A stock arm will bend.
-- **Assumed:** stud places, the valve's body (5") and trim (7"), the head's neck.
+- **Shutoff:** 8 x 8 hinged panel, 4'-0" to 4'-8" AFF, 12-3/4" over the bar, beside the toilet's bowl, not its tank. X-11 had it in the face looking W. For it the N wall
+  runs through to the corner beside the notch, and the inside corner in the shower gets a 2x4 laid flat, so that 4" are left behind the panel.
+  The cold is notched 1" into the stud beside V1, under a steel plate. No catch box: about 3/4 cup, by hand.
+- **Not in the way:** the later fan's duct is in bay 13-14 (CMU2-26), the living room alarm's wire in bay 12-13 but N of the bearing wall (CMU2-32); the cable
+  to light Lj passes over the 2x6.
+- **Gone with the tube:** sleeve KO23, the step in the tie beam of wall NE, the shutoff in the bedroom wall, its catch box and drain.
+- **Assumed:** stud places, the valve's body (5") and trim (7"), the shutoff's lever (1-1/2"), the head's neck.

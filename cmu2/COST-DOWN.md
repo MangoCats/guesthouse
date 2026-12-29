@@ -30,7 +30,7 @@ under the same number.
 | CMU2-11 | Legrand Wiremold 700 raceway and boxes, white, for the surface boxes of CMU2-9, instead of utility boxes and conduit. The range keeps a steel box and conduit, painted to match: its wire is too big for the raceway. The high windows' cable (CMU2-10) runs in the same kind of raceway | Upgrade | E-101, E-102 | | Does not apply |
 | CMU2-12 | Limewash, James Alexander "Montagna Rossa", brushed straight on the bare inside block, instead of a 1/4" cement skim coat and paint. The block is laid to be seen; the barrier under the EIFS becomes the wall's air seal | Swap | A-602, A-301, G-001, A-104 | | A skim coat can still go on later, over a bonding agent |
 | CMU2-13 | Kitchen window W1: a two-panel impact slider, white vinyl (Wincore 8800 Double Slider or equal), centered in the wall, no insect screen, instead of a custom four-panel one. Its counter: granite on three hidden flat stainless bars instead of 2" mahogany | Swap | A-302, A-601, S-501 | | Does not apply |
-| CMU2-14 | No LED strip on the overhead shower pipe, so no stainless channel welded to it and no driver. The wall light Wk, sealed and listed for wet locations, is the shower's only light. The pipe itself does not change | Left out | E-102, P-103 | | Not planned. The pipe comes as a plain tube |
+| CMU2-14 | No LED strip on the overhead shower pipe, so no stainless channel welded to it and no driver. The wall light Wk, sealed and listed for wet locations, is the shower's only light. (The pipe itself went with CMU2-35) | Left out | E-102, P-103 | | Not planned. The pipe comes as a plain tube |
 | CMU2-15 | The owner supplies and puts in all the LED strips after the certificate of occupancy: strips, channels, power supplies, controllers, and the two ledges that hold nothing but a strip (bedroom, closet) | Owner builds | G-002, E-102, E-101, A-105, X-7 | Switches $a $b $e $l $m, plain on / off; a switched outlet for each, over its cove, on circuit 22; the coves and the half bath ledge; a light over the kitchen sink (La), on $a with its own on / off switch, because the electrical code wants a light in the kitchen before move-in | Put up the two ledges, stick the channels on, plug a 24 V power supply and controller into each outlet (X-7). Ask the City first whether it wants a permit |
 | CMU2-16 | Bare Galvalume for the standing seam roof: steel with an aluminum-zinc coating and a clear acrylic coat, no paint; drip edge, fascia and trim the same | Swap | A-103, A-301, S-201 | | Does not apply |
 | CMU2-17 | No doors on the two bedroom closet openings (D7, D8) | Put off | A-104, A-101, M-101, X-8 | Two openings framed for standard prehung 5'-0" x 6'-8" pairs, 62-1/2" x 82-1/2", with headers and casings; your plywood strips cover the raw edges | Take off the casings and strips, set a prehung pair in each opening, put the casings back (X-8) |
@@ -51,6 +51,7 @@ under the same number.
 | CMU2-32 | Wire of the living room alarm: through the coves and one rafter bay to a surface box on wall NB, instead of a conduit under the slab and the bearing footing and a box cast in the tie beam | Swap | E-103, P-104, S-102, S-301, S-001, A-105 | | Does not apply |
 | CMU2-33 | The concrete beam over the entry recess, with its foam and EIFS. The nine rafters there run 4'-6" past the block wall by themselves | Left out | S-201, S-001, S-502, A-201, E-103 | | Does not apply |
 | CMU2-34 | Fresh air to the bedroom and the living room through a flat duct between two rafters and two ceiling registers, instead of a wrapped 5" duct in plywood coves on the E wall. Cove C5 is gone, C4 is 3'-9" long | Swap | M-101, A-105, S-201, S-001, E-102, A-602 | | LED strips on the E wall need a 7" ledge first, on brackets into the block (X-7) |
+| CMU2-35 | Shower head on a stock arm from the ceiling, valve and hand shower on the N wall, instead of a 3" stainless tube across the shower with the valve on the bedroom wall. The hose bibb's line goes over the notch wall between two rafters, its shutoff is behind a panel in the half bath | Swap | P-103, P-101, A-401, A-104, A-501, A-603, S-302, S-001, G-002 | | Does not apply |
 
 **Before the plumber's rough-in:** the data sheet of the heater you have (gallons, watts, diameter, height,
 where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 59", 4,500 W.
@@ -63,7 +64,9 @@ Its color matched to James Alexander Limewash "Marinia", and a 2 x 2 ft sample O
 the limewash color on a few loose blocks of the same kind (CMU2-12, A-602).
 
 **Before the shower's frame walls are closed:** the tile chosen, with its true height (11-13/16" to 12"), so that seven courses come out under the
-overhead pipe; the frame end beside the block set for a flush board (CMU2-23, A-401). Ghiaccio OK'd by you on a primed piece of gypsum.
+shower head; the frame end beside the block set for a flush board (CMU2-23, A-401). Ghiaccio OK'd by you on a primed piece of gypsum.
+
+And before the N wall is closed on either side: the three shower lines, the bibb's line and its shutoff in and tested; the panel's hinged door in hand (CMU2-35, P-103).
 
 **Before the tie beam is poured:** the engineer's answer on the rafters that run past wall N at the entry with no beam under them, and on their
 ties to that wall (CMU2-33, S-001 question 6). If the engineer wants the beam back, it is poured with the tie beam.

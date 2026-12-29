@@ -308,19 +308,16 @@ class Model:
         beam = getattr(d, 'S_WALL_TIE', d.TIE_MIN)
         return d.S_WALL_CMU + beam + d.ROOF_SLOPE * (p[1] - y_s)
 
-    def cmu_top(self, lid, s, drops=True) -> float:
+    def cmu_top(self, lid, s) -> float:
         """Top of the block at s along run lid: the highest whole course
         that leaves >= TIE_MIN of tie beam over the whole 8" module cell
         containing s (cells counted from the run start), so the block steps
-        at module joints; lower where design.BEAM_DROPS says so (unless not drops)."""
+        at module joints."""
         L = self.geo[lid]['L']
         i = min(int(math.floor(s / MOD + 1e-9)), max(int(math.ceil(L / MOD)) - 1, 0))
         a, b = max(i * MOD, 0.0), min((i + 1) * MOD, L)
         lim = min(self.tie_top(self.pt(lid, a)), self.tie_top(self.pt(lid, b)))
         z = math.floor((lim - self.d.TIE_MIN) / MOD + 1e-9) * MOD
-        for s0, s1, z1 in (getattr(self.d, 'BEAM_DROPS', {}).get(lid, ()) if drops else ()):
-            if s0 <= i * MOD < s1:
-                z = min(z, z1)
         return z
 
     @staticmethod

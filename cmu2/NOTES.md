@@ -138,7 +138,7 @@ face is the block, so rooms are 1/4" bigger at each block wall. The barrier unde
 seal: notes/interiors.md.
 
 ### Shower tile, and white limewash up high (CMU2-23)
-**2026-12-27, owner:** 12 x 24 tile, stacked, to the last course under the overhead pipe; backer board on the frame only, tile straight on
+**2026-12-27, owner:** 12 x 24 tile, stacked, to the last course under the shower head; backer board on the frame only, tile straight on
 the leveled block, to keep 2" of width. Ceiling and block above the coves: limewash in Ghiaccio. All plywood: one matte clear finish, above the coves too.
 **Master bath, later the same day:** no limewash. Bath paint matched to Montagna Rossa on the bare block and to Ghiaccio on the ceiling and above the tile.
 The wall over the barn door and beside the toilet is plywood, to the ceiling: notes/interiors.md.
@@ -367,39 +367,16 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   pedestal's 4-1/2" channel.
 - The sink's supply lines cross the 3" building drain under the slab: plumber
   to set the depths.
-- Overhead shower pipe (P-101, P-103, A-401): 3" 304 stainless tube at
-  7'-8" AFF (raised 8" with its head, owner, 2026-12-25), 4'-5-5/8" long, head midway; the head's
-  underside is at 7'-4" (6'-8" before).
-  It is not meant for hanging, but someone may, and it has to survive that (owner, 2026-12-25).
-  EOR: design it and both ends for about 300 lb, more if they swing: solid blocking in the
-  frame wall; at NE a 4" sleeve cast in the tie beam, 4-3/4" (centre) from the notch's inside
-  corner and 3/4" clear of the notch N wall's EIFS. NE's last half block in course 12 is left
-  out and the beam steps down to 7'-4" there (`BEAM_DROPS`); the beam's bars do not move and pass
-  4-3/4" over the sleeve, 2" of concrete is under it (S-302, question 15 on S-001).
-  First pass, EOR to replace it: 300 lb still at midspan bends the tube to 5.4 ksi, against 30 ksi yield; swinging is
-  two to three times that. The ends decide, not the tube. 304 because coated steel would rust at the first scratch.
-  No LED strip on it since CMU2-14 (owner, 2026-12-26): the wall light Wk is the shower's only light (E-102).
-  Framer: the cold trunk crosses that stud bay at 7'-11", 1/2" over the tube, so the pipe's 2x10
-  stays on the bath side of it. The barn door's track (A-104, `BARN`) is on the bedroom side,
-  its centre 7'-2 1/8" AFF: the cold crosses the studs below its lags (6'-2") and
-  rises only in the pipe's own bay. Its lags go into studs and the header only, never into a bay. Plumber: two lines in it (mixed, plus the cold for the outdoor
-  rinse station; 1/2" foam, R-3, on the mixed line, the cold bare; P-103 detail 6), no joints inside, sloped out, indoor stops and a
-  drain-down; backflow protection on the hand shower.
-- Hose bibb/rinse station's shutoff (P-103, owner 2026-12-24; cold only since 2026-12-27, CMU2-22): 44" AFF
-  behind an 8" x 8" access door in the bedroom face, in the 13" the open
-  barn door leaves bare. Plumber: a stop-and-drain valve, tagged; lay the bay
-  out with the grab-bar blocking behind it (the hand shower is now S of the
-  shower valve, owner, 2026-12-24). Framer: keep
-  that stud bay clear, and the next one S, which the overhead pipe now shares
-  with the shower valve (stud layout assumed).
-- Catch box under that shutoff (P-103, owner 2026-12-24): 3/4" drain, sloped
-  out, to a flat outlet 1/4" proud of the shower tile, 28" AFF: just under the
-  grab bar (its lower end is at 36") and the 30"-40" blocking, in line with
-  the trench grate. Plumber / AHJ: accept the shower as the receptor (FBC-P
-  ch. 8 neither names nor bars it) and check the sections against the 9th Ed.
-  Framer: 1-1/4" hole if the full-height corner blocking runs past it.
-  Waterproofer: collar in the wall membrane, sealant at the tile. Reasons:
-  notes/plumbing.md.
+- Master bath shower (CMU2-35, owner, 2026-12-29; P-101, P-103, A-401): the head hangs on a stock 18" arm from a 2x6 between rafters
+  14 and 15, its underside about 7'-5 1/2" AFF; the valve and the hand shower are on the N wall, over the trench. It replaces the 3"
+  stainless tube across the shower, with its sleeve in wall NE's tie beam. Nobody may hang from the arm: it would bend (accepted by the owner).
+  Framer: the N wall's studs as on P-103, 14-1/2" clear at the valve. Plumber: three bare 1/2" lines pass the hot, the return and the cold in a
+  1-5/16" lane; backflow protection on the hand shower. No LED strip (CMU2-14): the wall light Wk is the shower's only light (E-102).
+- Hose bibb/rinse station's line and shutoff (P-103, CMU2-35): the cold goes W in the bath's N wall to a stop-and-drain valve, 4'-4" AFF behind an
+  8" x 8" hinged panel in the half bath's S wall, 12-3/4" over the later grab bar; then up, S between rafters 12 and 13 over the notch's
+  E wall, out through the closure board and straight down. No catch box: under a cup, by hand. The shutoff in the bedroom wall
+  is gone. EOR: a 1-1/2" hole in the closure board (S-001, question 7). Reasons: notes/plumbing.md, last section.
+- Barn door track (A-104, `BARN`): its lags go into studs and the header only, never into a stud bay.
 - Refrigerator (owner, 2026-12-24): LG LRDCS2603S, 32-3/4" wide, 1" to the
   counter, 6-1/2" to the kitchen S wall, 2" behind (LG's minimum), 69-7/8" to the top hinge. It ships hinged on
   the right: have the door reversed to the left (S) hinge. LG's
@@ -420,8 +397,8 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   centre is now 2-1/4" N of the window's, the nearest 8" block step)
   (owner, 2026-12-24). The range vent now goes straight out
   behind the range, in block (notes/mechanical.md).
-- Hose bibb/rinse station (owner, 2026-12-27, CMU2-22): a standard hose bibb with a vacuum breaker, 4'-0" above the notch slab, 23-1/4" S
-  of the pipe. HB-1 and HB-2: 4'-0" above grade. The space under the 30" counter stays open (CMU2-24). Reasons: notes/plumbing.md, last section.
+- Hose bibb/rinse station (owner, 2026-12-27, CMU2-22): a standard hose bibb with a vacuum breaker, 4'-0" above the notch slab, 2'-2" S
+  of the notch's N wall. HB-1 and HB-2: 4'-0" above grade. The space under the 30" counter stays open (CMU2-24). Reasons: notes/plumbing.md, last section.
 - The sink is modelled from the maker's dimensioned photo; check the parts
   scaled off it (rim curve, bowl, hole positions) against the sink itself
   before rough-in. Its two optional wall-mount holes are at about 30-1/2" AFF
