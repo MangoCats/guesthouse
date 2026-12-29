@@ -811,3 +811,18 @@ hose bib at 4' above slab", named "hose bibb/rinse station". "Other hose bibbs t
 The master bath's hot, return and cold lines cross the toilet's 3" drain. Between the slab and the drain there are only about 3", too little for a 3" sleeve.
 They pass **under** it: sleeve centers 14" below the floor, 1" clear of the drain. They go in before the drain. The condensate line to the shower trap (CD1)
 starts 8" down and falls to the trap. Tags on P-104 are WP (water), CD (condensate), DP (data) and FP (feeder), so that they no longer look like windows and doors.
+
+## Proposed, not decided: ceiling head, N wall valve, bibb over the wall (X-11)
+*From: owner, 2026-12-29*
+The set still has the 3" tube (P-103). X-11 (`gen_shower.py`) shows the option; `gen_shower.check` holds every clearance, and a test keeps them over 1/4".
+
+- **Head:** same place, midway between rafters 14 and 15. An 18" stock arm on an elbow screwed to a 2x6 between them; underside about 7'-5 1/2" (the head's
+  neck, 2", is assumed). The ceiling falls 2:12, so the trim needs a block cut to that slope.
+- **Valve:** N wall, 6-11/16" from its E end, so that an arm reaches it beside the spray and not through it. Hand shower 6-1/2" W of it.
+- **The crowded part:** hot, mixed and cold pass H, R and C on the shower side, in a 1-5/16" lane beside the hot line's foam, and pass the 4" duct to EG-2 on its W side,
+  0.79" off. Then they swing E behind the slide bar blocking. It fits if the valve's stud space is 14-1/2" clear.
+- **Bibb:** same place. Its cold runs W in the N wall past vent V1, into the stub beside the notch, up into rafter bay 12-13, S over the notch E wall
+  under the roof foam, out through the closure board and straight down. Between rafter 12 and the wall finish there is 2.84"; the foamed pipe is 1.38".
+- **Shutoff:** in the stub's half bath face, 8 x 8 panel, 3'-8" AFF. Not in the N wall's half bath face: the toilet stands before it. No catch box: about a cup, by hand.
+- **Lost:** the tube was to survive a person hanging from it. A stock arm will bend.
+- **Assumed:** stud places, the valve's body (5") and trim (7"), the head's neck.

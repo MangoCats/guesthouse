@@ -1821,7 +1821,7 @@ def test_a103_corners_table(tmp_path):
 def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     """ANSI C set: plan and elevation scale bars carry no ratio label in the
     drawing area (the title strip's SCALE block gives it; detail sheets
-    S-101 / A-104 / A-301 / A-302 / A-501 / A-401 / A-402 / A-601 / P-102 ... E-103 / X-3 / X-5 ... X-10, with several scales, caption
+    S-101 / A-104 / A-301 / A-302 / A-501 / A-401 / A-402 / A-601 / P-102 ... E-103 / X-3 / X-5 ... X-11, with several scales, caption
     each);
     A-103 marks K19, the corner table's origin."""
     import re
@@ -1832,7 +1832,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
         if nos[i] in ('S-101', 'A-104', 'A-105', 'A-602', 'A-303', 'A-403', 'A-404', 'A-301', 'A-302', 'A-501', 'A-401', 'A-402', 'A-601', 'P-102', 'P-103', 'M-101', 'M-102',
-                      'M-103', 'E-102', 'E-103', 'X-3', 'X-5', 'X-6', 'X-7', 'X-8', 'X-9', 'X-10'):
+                      'M-103', 'E-102', 'E-103', 'X-3', 'X-5', 'X-6', 'X-7', 'X-8', 'X-9', 'X-10', 'X-11'):
             continue
         for b in pg.get_text('blocks'):
             if b[2] <= tb.DRAW.x1 + 1:
@@ -2038,7 +2038,7 @@ def test_dec20_site_routing_strips():
     assert all(t != 'Lc' for _s, t in gs.WALL_LIGHTS)
     nos = [n for n, _ in gs.SHEETS]
     assert 'A-200' not in nos and 'A-502' not in nos and nos[4] == 'C-101'
-    assert [n for n, _ in gs.SUPPLEMENTS] == [f'X-{i}' for i in range(1, 11)]
+    assert [n for n, _ in gs.SUPPLEMENTS] == [f'X-{i}' for i in range(1, 12)]
 
 
 def test_dec20b_cove_piping_erv_walls():
@@ -4945,7 +4945,7 @@ def test_set_cut_into_the_citys_pdfs():
     whole = fitz.open(os.path.join(out, tb.SET_NAME))
     assert len(whole) == len(gs.SHEETS)
     ref = fitz.open(os.path.join(out, 'cmu2_reference_ansic.pdf'))
-    assert len(ref) == len(gs.SUPPLEMENTS) == 10
+    assert len(ref) == len(gs.SUPPLEMENTS) == 11
     for pg, (no, _t) in zip(ref, gs.SUPPLEMENTS):
         assert no in pg.get_text().replace('\xad', '-') and 'Reference' in pg.get_text(), no
     pages = {no: whole[i].get_text() for i, (no, _t) in enumerate(gs.SHEETS)}
@@ -5893,3 +5893,24 @@ def test_data_cables_to_the_eaves():
     assert '19. Data conduits to the eaves (E-103), 1-1/8" holes: four roof blocks' in txt['S-001']
     assert 'DATA CONDUITS TO THE EAVES (E-103)' in txt['G-003'] and 'rafter 1: E-103' in txt['S-201']
     assert 'On top of C2 and C3' in txt['A-105']
+
+
+def test_x11_shower_option_fits():
+    """X-11 (owner, 2026-12-29), not decided: every clearance of the crowded N wall and of both rafter bays is over 0, the
+    head and the hose bibb stay where the set has them, and the set itself still has the 3" tube."""
+    import gen_sheets as gs
+    import gen_shower as g
+    m = Model(design)
+    c, f = g.check(m), g.layout(m)
+    assert min(c.values()) > 0.25, {k: round(v, 2) for k, v in c.items() if v <= 0.25}
+    assert f['head'] == (design.SHOWER_PIPE['head'][0], design.SHOWER_PIPE['y'])
+    assert f['raf'][14][1] < f['head'][0] < f['raf'][15][0]
+    x, y, z = f['B'][-1]
+    assert (y, z) == pytest.approx((gs.plumb_points(m)[0]['xshower'][1], gs.rinse_z(m))) and f['B'][-2][:2] == (x, y)     # straight down
+    ups = [p[2] for p in f['B'][5:]]
+    assert ups[1] == max(ups) and ups[1:] == sorted(ups[1:], reverse=True)                       # one high point: it drains both ways
+    assert 86 < f['under'] < 92 and f['cups'] < 1
+    assert any(o.id == 'SHWR-PIPE' for o in design.OPENINGS) and any(q.get('pipe') for q in design.FIXTURES if q['kind'] == 'shower')
+    t = _set_text('X-11')
+    for w in ('PROPOSED, NOT DECIDED', 'Not in the permit set', 'rafter bay 12-13', 'HOSE BIBB', '1-5/16" lane'):
+        assert w in t, w
