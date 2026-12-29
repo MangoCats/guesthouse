@@ -23,6 +23,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-25: plain electric water heater now, heat pump one later (CMU2-2 to CMU2-5)
 - 2026-12-27: cooling capacity, smaller units
 - 2026-12-28: vents over the tie beam instead of through the block; the later bath fan (CMU2-26)
+- 2026-12-29: bedroom and living room supply over the ceiling (CMU2-34)
 
 ## ERV exhaust location (done)
 *From: Answers to the 2026-12-19 questions; moved 4" by the owner's redraw, 2026-12-25*
@@ -82,7 +83,7 @@ crushed. The duct collars are 1-1/4" under the rails.
 |---|---|---|
 | Outdoor air, 6" | E hood, straight into the unit | 3'-1" to the wall |
 | Exhaust out, 6" | 2'-0" toward E, up, 9'-1" back over the unit along S2, falling 4" past the rails, down, out | 16 ft |
-| Supply, 5" | from a tee SW of the unit, back over it, then the E-wall coves to SR-2 and SR-3 | 33 ft |
+| Supply, 5", then flat | from a tee SW of the unit to the closet ceiling, then between two rafters to SR-2 and SR-3 (CMU2-34, last section; 33 ft in the E-wall coves before) | 23 ft |
 | Supply, 4" | from the tee to the office, SR-1 | 27 ft |
 | Bath exhaust, 6" | bedroom side of the bath wall, to the 4" branches | 19 ft |
 
@@ -102,7 +103,7 @@ crushed. The duct collars are 1-1/4" under the rails.
 
 - The bedroom is slept in with the door shut, so it gets half. Bath rates are FBC-R M1507.4. The whole
   house needs 24 by M1507.3, or 32 with the office counted as a bedroom.
-- Dampers: VD-1 office, VD-2 bedroom, VD-3 living, VD-4 half bath, VD-5 master bath.
+- Dampers: VD-1 office, VD-2 bedroom, VD-3 living (in their registers since CMU2-34), VD-4 half bath, VD-5 master bath.
 - Boost: a low-voltage switch or timer in each bath, two at most (maker), 14 to 24 AWG wire.
   See the next section.
 
@@ -248,7 +249,7 @@ insulation, and a leak can't be reached.
 
 ## M-101: supply to the living area along the bedroom E wall
 *From: Answers to the 2026-12-20 questions (2)*
-The closet-wall bedroom register is gone. A **5" supply branch** leaves a tee
+**Replaced by CMU2-34 (2026-12-29), last section.** The closet-wall bedroom register is gone. A **5" supply branch** leaves a tee
 at the ERV (since 2026-12-25 it turns back over the unit first). It passes through
 P-CLO at the E corner and runs north along the bedroom E wall in a soffit over the W2-BR
 head (bottom 7'-6" min.). Along the way:
@@ -280,6 +281,7 @@ redrawn for the real unit".
   door wall rarely gets tall furniture.
 
 ## M-101 / E-102: bedroom E-wall cove
+**Gone since CMU2-34 (2026-12-29), last section.**
 *From: 2026-12-20 (6): data line, notch screen wall, wall moves, sharp A6 corner, shower edge, kitchen*
 A larger cove, 10" deep x 9" tall, with its top 1' below the ceiling, runs
 along the bedroom E wall between the living and closet walls. It carries
@@ -549,3 +551,22 @@ with a capped duct over the beam, move the fan's box to the ceiling"*
 
 **Sources** (read 2026-12-28): [WhisperValue DC catalog](https://www.hvacquick.com/catalog_files/Panasonic_WhisperValue_DC_Catalog.pdf);
 [EZ Soffit Vent](https://iaq.na.panasonic.com/ventilation/accessories/ezsoffit); FBC-R 2023 chapter 15 on up.codes.
+
+## 2026-12-29: bedroom and living room supply over the ceiling (CMU2-34)
+*From: owner, 2026-12-29, after a review of what was kept out of the roof while it was foam panels*
+
+**As drawn** (`d.ERV_BAY`, `gen_sheets.bay_facts`; the numbers are checked by a test)
+- **Closet:** 5" round up from the tee to 8'-1" AFF, W over the office's 4", to a boot in the ceiling at plan (331.2, 25.9). A 5" elbow is too tall there:
+  a boot with the round inlet in its side.
+- **Bay:** rafters 20 and 21, 13" clear through their lap. 10" x 3-1/4" flat duct (wall stack size), 1/2" under the foam, 1-1/2" from the rafters, 6 ft; then
+  4" oval, as the bath fan's, 13 ft: past the bedroom only 10 cfm goes on, 25 on boost.
+- **Walls crossed:** P-CLO's top stops under the ceiling, nothing to cut. Over P-LV-BR the 2x10 block is cut, 7-1/4" of its 15" and 3-1/2" of its 9-1/4". EOR: S-001, question 18.
+  The framed opening in that wall for the old 5" duct is not needed.
+- **Registers:** 8" x 4", in the ceiling, each with its damper (VD-2, VD-3): nothing to reach in the closed bay. SR-2 is just past the foot of the bed, SR-3 2'-3" N of cove C3.
+- **No wrap:** the bay is under the roof foam, and the air has been through the ERV. The HVAC contractor has to agree, and the energy rater that the duct counts as indoors.
+- **If the R-39 roof is built** (G-003), batts fill the bays: this duct pushes them aside, as the bath fan's does. Ask the energy rater.
+
+**What went:** 10 ft of duct and its wrap, cove C5 on the bedroom's E wall, two thirds of C4 in the living room, the opening in the bearing wall, the pass round the exhaust's riser over the ERV.
+- **C4 stays 3'-9" long, 7" x 9":** the conduits of outlets 16 (inside) and 26 (outside) enter the block 6" to 8" below its top. A ledge would not hide them.
+- **LED strips later:** strip e on the bedroom's E wall and strip b N of C4 need a ledge first, as on P-LV-BR in the bedroom (X-7). The switches and outlets are where they were.
+- **Paint:** white still starts 1'-0" below the ceiling on wall E (A-602), now at a plain line where there is no cove, so that later ledges cover it.

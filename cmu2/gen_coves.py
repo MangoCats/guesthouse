@@ -33,19 +33,16 @@ def bedroom_soffit_z():
 def shapes(m: Model):
     """{tag: ring} in plan inches, each against its wall's finish."""
     out = {}
-    front = {r[0]: r for r in gs.strip_runs(m, gs.COVE_FRONT, gs.COVE_JOINS)}
+    front = {r[0]: r for r in gs.cove_runs(m)}
     lv, kit = gf.part_by_id('P-LV-BR'), gf.part_by_id('P-KIT-S')
     g = d.KIT_COVE_D
     wall = {'C1': ('KITCHEN W', front['KITCHEN W'][2] - g, front['KITCHEN W'][3] + 12.0, 12.0),
             'C2': ('KITCHEN S', 0.0, math.dist(*kit.pts), 0.0),
-            'C3': ('LIVING LV', 0.0, front['LIVING LV'][3] + gs.ERV_COVE_D, 0.0),
-            'C4': ('LIVING E', front['LIVING E'][2] - 2.0, gs.living_e_face_s(m), 0.0),
-            'C5': ('BEDROOM E', *gs.bedroom_e_span(m), 0.0)}
+            'C3': ('LIVING LV', 0.0, front['LIVING LV'][3] + gs.C4_COVE['d'], 0.0),
+            'C4': ('LIVING E', front['LIVING E'][2], gs.living_e_face_s(m), 0.0)}
     for tag, (name, a, b, more) in wall.items():
         _n, w, s0, s1, _z = front[name]
         sd, off = gs.STRIP_SIDE.get(name, 'R'), gs.COVE_FRONT[name]
-        if tag in ('C4', 'C5'):
-            s0, s1 = a, (b if tag == 'C5' else s1)
         out[tag] = [gs.strip_pts(m, w, s, q, sd) for s, q in ((a, 0), (b, 0), (s1 + more, off), (s0, off))]
     mb, clo, hb, hall = (gf.part_by_id(k) for k in ('P-MB-N', 'P-CLO', 'P-HB-E', 'P-HALL-E'))
     y1, ys = d.MB_Y + mb.t / 2, d.KIT_Y - kit.t / 2                    # N face of leg 1; half bath face of P-KIT-S
@@ -68,20 +65,19 @@ def shapes(m: Model):
 
 def rows(m: Model):
     """[(tag, where, what it holds, size, height AFF, length)]."""
-    fr = {r[0]: r for r in gs.strip_runs(m, gs.COVE_FRONT, gs.COVE_JOINS)}
+    fr = {r[0]: r for r in gs.cove_runs(m)}
     sh = shapes(m)
     top = lambda name: 'top ' + ' to '.join(dict.fromkeys(fmt_fi(z) for z in sorted(fr[name][4](s) for s in fr[name][2:4])))
     L = lambda tag: fmt_fi(round(math.dist(*sh[tag][:2])))
     inch = lambda x: gs.fmt_in(x) if x != int(x) else f'{x:.0f}"'
     hd = lambda *q: ' x '.join(inch(x) for x in q)
-    erv, kit = hd(gs.ERV_COVE_D, gs.ERV_COVE_H), hd(d.KIT_COVE_D, d.KIT_COVE_H)
+    kit = hd(d.KIT_COVE_D, d.KIT_COVE_H)
     b0, b1 = bedroom_soffit_z()
     return [
         ('C1', 'Kitchen, W wall', 'water, cables; clear space (M-103)', hd(d.WH_COVE_W, d.WH_COVE_H), top('KITCHEN W'), L('C1')),
         ('C2', 'Kitchen, P-KIT-S', 'water (P-101), cables; LS-3 (M-102)', kit, top('KITCHEN S'), L('C2')),
         ('C3', 'Living, P-LV-BR', 'three line sets (M-102), cables', kit, top('LIVING LV'), L('C3')),
-        ('C4', 'Living, E wall', '5" supply duct (M-101); cable', erv, top('LIVING E'), L('C4')),
-        ('C5', 'Bedroom, E wall', '5" supply duct (M-101)', erv, top('BEDROOM E'), L('C5')),
+        ('C4', 'Living, E wall', 'cable to two outlets (S-302)', hd(gs.C4_COVE['d'], gs.C4_COVE['h']), top('LIVING E'), L('C4')),
         ('LG1', 'Half bath, P-KIT-S', 'vent V1 (P-102); J2-J3 cable (E-103)', hd(gs.LEDGE, LEDGE_T), top('HALF BATH'), L('L1')),
         ('LG2', 'Half bath, P-HB-E', 'vent V1, from F2 to LG1', hd(VENT_LEDGE_D, LEDGE_T), 'top as LG1', L('L2')),
         ('F1', 'Bedroom, P-MB-N', '6" exhaust, 4" supply ducts (M-101)', f'{inch(SOFFIT_D[0])} deep',
@@ -191,14 +187,12 @@ def sections(m: Model):
     _labels(det, D + 8.0, [(cables(det, 'C3', 0.15, -PLY - 2 * CABLE[1] - 0.2), 1.2, ['cables']),
                            ((5.0, PLY - h + 1.4), -3.0, ['three line sets,', 'each in its', 'insulation'])])
     out.append(('C3', 'C3  LIVING, P-LV-BR', det))
-    # C4 = C5
-    D, h, R = gs.ERV_COVE_D, gs.ERV_COVE_H, gs.ERV_WRAP['SA5'] / 2
+    # C4
+    D, h = gs.C4_COVE['d'], gs.C4_COVE['h']
     det = _sec(d.WALL_T, True, D, h, -d.ROOF_SLOPE / 2, drop)
-    _ring(det, gs.ERV_E_OFF, -PLY - R, R, fill='#e8eef8', stroke='#999', sw=0.7)
-    _ring(det, gs.ERV_E_OFF, -PLY - R, 2.5, fill='#dbe8fb', stroke=gs.C_SA, sw=0.9)
-    _labels(det, D + 8.0, [(cables(det, 'C4', 0.1, -PLY - CABLE[1] - 0.1), 1.0, ['cable, C4 only']),
-                           ((gs.ERV_E_OFF, -PLY - R), -4.0, ['5" duct,', '1" wrap'])])
-    out.append(('C4', 'C4, C5  E WALL', det))
+    _labels(det, D + 8.0, [(cables(det, 'C4', 0.1, -PLY - CABLE[1] - 0.1), 1.0, ['cable']),
+                           ((0.0, -7.0), -4.0, ['behind it: the conduit', 'holes in the block', '(S-302)'])])
+    out.append(('C4', 'C4  LIVING, E WALL', det))
     # L1
     vr = gs.VENT_OD['V1'] / 2
     zl = next(r_[4](r_[2]) for r_ in gs.strip_runs(m) if r_[0] == 'HALF BATH')
@@ -260,7 +254,7 @@ def checks(m: Model):
         f2_s=(y0 + SOFFIT_D[1] - PLY) - sa[-1][1] - 2.0, f2_low=gs.PHE_SA_Z - 2.0 - HB_SOFFIT_Z - PLY,
         f3=min(DROP['w'] / 2 - PLY - 2.0, DROP['d'] - PLY - gs.ERV_RA_OFF - 2.0, gs.ERV_E2[1] - 2.0 - DROP['z'] - PLY),
         l2=VENT_LEDGE_D - (d.HB_E_X - d.T6 / 2 - v1[4][0]) - gs.VENT_OD['V1'] / 2,
-        c2=d.KIT_COVE_D - PLY - sum(d.WATER_OD.values()), c1_cable=cable_room(m), c4=gs.ERV_COVE_H - 2 * PLY - gs.ERV_WRAP['SA5'])
+        c2=d.KIT_COVE_D - PLY - sum(d.WATER_OD.values()), c1_cable=cable_room(m))
 
 
 def write_coves(m: Model, doc, sheet_of):
@@ -278,7 +272,7 @@ def write_coves(m: Model, doc, sheet_of):
     mid = lambda q, a=0, b=2: ((q[a][0] + q[b][0]) / 2, (q[a][1] + q[b][1]) / 2)
     for tag, p, q, an in (('C1', (20.0, 262.0), (64, 262), 'start'), ('C2', (150.0, 158.0), (150, 186), 'middle'),
                           ('C3', mid(sh_['C3']), (262, 236), 'end'), ('C4', mid(sh_['C4']), (318, 262), 'end'),
-                          ('C5', mid(sh_['C5']), (372, 170), 'end'), ('LG1', (160.0, 142.0), (160, 128), 'middle'),
+                          ('LG1', (160.0, 142.0), (160, 128), 'middle'),
                           ('LG2', mid(sh_['L2']), (196, 131), 'end'), ('F1', mid(sh_['F1'], 0, 3), (322, 112), 'start'),
                           ('F2', (150.0, 99.6), (150, 84), 'middle'), ('F3', mid(sh_['F3']), (262, 142), 'start')):
         gs.callout(v, p, q, tag, '#5b3a00' if tag[0] != 'F' else '#35521a', an, size=gs.PX8 + 3)
@@ -290,7 +284,7 @@ def write_coves(m: Model, doc, sheet_of):
         ('HOW', [
             f'Boxes and soffits of 1/2" plywood, ledges {gs.fin(LEDGE_T)}. Fasten to the WALLS ONLY, nothing to the ceiling or the '
             'rafters: the roof moves (S-502 detail 7).',
-            'Coves and ledges: tops flat and clear, 1\'-0" below the ceiling, rising with it.',
+            'Coves and ledges: tops flat and clear, 1\'-0" below the ceiling, rising with it. Close the open end of C4.',
             f'Soffits: from the underside given up to {gs.fin(d.WALL_GAP)} under the ceiling; sealant in that gap. F1 rises with the ceiling.',
             'Close nothing before the rough inspections, the pressure test of the water lines (P-101) and the photos.']),
         ('C1', [

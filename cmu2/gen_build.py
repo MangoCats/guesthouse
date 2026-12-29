@@ -327,7 +327,7 @@ def kitchen_w(m: Model):
     y0, y1 = d.KIT_Y + d.T6 / 2, d.N_IN - d.INT_SKIM
     top = lambda y: m.tie_top((d.W_IN, y))
     _wall(det, y0, y1, top)
-    fr = {r[0]: r for r in gs.strip_runs(m, gs.COVE_FRONT, gs.COVE_JOINS)}['KITCHEN W'][4]
+    fr = {r[0]: r for r in gs.cove_runs(m)}['KITCHEN W'][4]
     det.poly([(y0, fr(y0) - d.WH_COVE_H), (y1, fr(y1) - d.WH_COVE_H), (y1, fr(y1)), (y0, fr(y0))], fill='#f6e7c8', stroke='#7a5200', sw=0.9)
     det.text((262, fr(262) - 7.0), 'cove C1 (A-105)', 8, anchor='middle', fill='#7a5200', rot=math.degrees(math.atan(1 / 6)))
     op = {o.id: o for o in m.openings}

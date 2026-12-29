@@ -1334,7 +1334,7 @@ def test_ne_bump_square_and_sharp_corners():
     x = {w: m.pt('B', w[2])[0] for w, *_ in gs.MEP_RECEPT if w[:2] == ('run', 'B')}
     assert list(x.values()) == [pytest.approx(268)]
     old = lambda s: (300.7846 + g['u'][0] * s, 356 + g['u'][1] * s)
-    for s, was in ((gs.LS_RISER_S, 133.5), (gs.ERV_S3_S, 12), (gs.ERV_S3_END_S, 6)):
+    for s, was in ((gs.LS_RISER_S, 133.5),):
         assert m.pt('E', s) == pytest.approx(old(was), abs=1e-3)
     assert m.outline_area(-(design.INSUL_T + design.EIFS_T)) / 144 < 950      # RA-26-01
 
@@ -2055,11 +2055,11 @@ def test_dec20b_cove_piping_erv_walls():
     assert L['H'][c1][1] == pytest.approx(kit.pts[0][1] + kit.t / 2 + gs.PIPE_COVE)
     assert L['H'][c0][1] > m.op_s['RANGE-VENT'][1]           # in the cove, over the sleeve
     r = gs.erv_routes(m)
-    assert 'br' not in r and set(r['dampers']) == {'D1', 'D2', 'D3', 'D4', 'D5'}
+    assert 'br' not in r and set(r['dampers']) == {'D1', 'D4', 'D5'}       # VD-2, VD-3: in their registers
     lv = gf.part_by_id('P-LV-BR')
     A, B = lv.pts
     side = lambda p: (B[0] - A[0]) * (p[1] - A[1]) - (B[1] - A[1]) * (p[0] - A[0])
-    assert side(r['s2'][0]) < 0 < side(r['s3'][0])           # bedroom / living sides
+    assert side(r['s2']) < 0 < side(r['s3'])                 # bedroom / living sides
     hall, hbe = gf.part_by_id('P-HALL-E'), gf.part_by_id('P-HB-E')
     assert hall.pts[0][0] - hall.t / 2 == pytest.approx(design.OE_X - design.WALL_T - design.INT_SKIM)
     assert (hbe.pts[0][0] - hbe.t / 2) - (hall.pts[0][0] + hall.t / 2) == pytest.approx(90)
@@ -2178,9 +2178,8 @@ def test_dec20_6_plumbing_kitchen_doors_cove():
     assert hb['hinge'] == 0 and hb['side'] == 'L'
     # office head centred over the office door
     assert abs(design.OFFICE_HEAD_S - sum(design.OFFICE_DOOR) / 2) < 5      # over D3; E of its centre for the alarm
-    # bedroom E-wall cove: larger than the others, strip e
-    assert gs.ERV_COVE_D == 10 and gs.ERV_COVE_H == 9        # 5" duct and its foam
-    assert gs.STRIP_SWITCH['BEDROOM E'] == 'e'
+    # bedroom E wall: strip e, on a ledge to come (CMU2-34; it was on the ERV's cove)
+    assert gs.STRIP_SWITCH['BEDROOM E'] == 'e' and gs.COVE_FRONT['BEDROOM E'] == 0
     b0, b1 = gs.bedroom_e_span(m)
     assert b1 - b0 > 100
 
@@ -2243,7 +2242,7 @@ def test_dec20_8_electrical_round():
 def test_dec20_11_outlets_closet_strip_s3():
     """Rec 27 6" N of P-HB-E's S end; 30 on P-OFF-N at the same offset from
     the office E wall finish as 30 on S; $g in the office gang; closet strip l
-    (down, ledge) replaces Ll; S-3 at the living NE corner via the E-wall cove."""
+    (down, ledge) replaces Ll.  (S-3 left the living NE corner: CMU2-34.)"""
     import gen_sheets as gs
     m = Model(design)
     assert gs.HB_REC_S == pytest.approx(1.5 + gs.HB_REC_W / 2)   # N side of the S stud
@@ -2259,13 +2258,6 @@ def test_dec20_11_outlets_closet_strip_s3():
     p_ = gf.part_at(gf.part_by_id('P-CLO'), 50)[0]
     assert cl[4](50) == pytest.approx(m.tie_top(p_) - design.WALL_GAP - 0.75)
     assert gs.STRIP_OFF['CLOSET'] == 4.0 and gs.CLO_LEDGE_W == 6.0
-    r = gs.erv_routes(m)
-    ge = m.geo['E']
-    sE = lambda q: (q[0] - ge['p0'][0]) * ge['u'][0] + (q[1] - ge['p0'][1]) * ge['u'][1]
-    assert sE(r['ebr'][-1]) == pytest.approx(gs.ERV_S3_END_S)
-    assert sE(r['s3'][0]) == pytest.approx(gs.ERV_S3_S)
-    assert gs.ERV_S3_S < m.op_s['W2-LV'][0]
-    assert gs.STRIP_OFF['LIVING E'] == gs.ERV_COVE_D - 1.5
 
 
 def test_dec20_12_hbe_stud_bays_fit():
@@ -3655,7 +3647,7 @@ def test_later_bath_fan_duct_over_the_tie_beam():
         assert s in m101, s
     assert f['no'] == (13, 14)
     s001, s201 = _set_text('S-001'), _set_text('S-201')
-    assert '18. One roof block over wall BD is cut for a duct' in s001 and 'KO23' in s001 and 'KO24' not in s001
+    assert '18. Two roof blocks are cut for ducts' in s001 and 'over BD 8-1/4" of 1\'-6 1/2"' in s001 and 'KO23' in s001 and 'KO24' not in s001
     assert 'BLOCK CUT FOR A DUCT' in s201 and 'question 18' in s201
     assert 'One capped outlet, notch: M-101' in _set_text('A-103') and 'a duct over wall BD' in _set_text('G-002')
     assert 'bath fan' not in _set_text('S-302')
@@ -4385,7 +4377,7 @@ def test_dec25_erv_doubled_back():
     P = lambda s, n, z: (*m.pt('S2', s, n), z)
     chains = [[P(s0 + a, h['hang'][i], h['unit'][0] + h['plate']), P(s0 + a, h['eye'][i], h['rail'][1])]
               for a in h['at'] for i in (0, 1)]
-    for k in ('EA', 'SA5'):
+    for k in ('EA',):
         assert gs.ERV_UP_Z - D[k]['od'] / 2 >= max(h['unit'][1] + 0.5, h['rail'][1] + 0.25), k
     for q in D.values():                                         # beside the port ducts
         for c in chains:
@@ -4433,8 +4425,48 @@ def test_dec25_erv_doubled_back():
     assert gs.PHE_SA_Z + 2 <= m.tie_top((design.HALL_X, 99.75)) - plates - 0.5
     t = _set_text('M-101')
     for w in ('SR-1 office 10, SR-2 bedroom 20, SR-3 living 10', 'bird screen, no flap', 'LOWER CLOSET DUCTS', 'UPPER CLOSET DUCTS',
-              '28-5/8" x 20-1/2" x 10"', 'VD-4 half bath, VD-5 master bath', 'they go in before the rails'):
+              '28-5/8" x 20-1/2" x 10"', 'VD-4 half bath, VD-5 master bath', 'it goes in before the rails'):
         assert w in t, w
+
+
+def test_supply_over_the_ceiling():
+    """CMU2-34: the bedroom and living room supply runs in one rafter bay, under the foam, not in coves on the E wall.  It clears
+    both rafters' pieces and the foam; the registers are in their rooms, clear of the bed and of cove C3; only a block is cut."""
+    import gen_furnish as gf
+    import gen_sheets as gs
+    import gen_struct as st
+    d, m = design, Model(design)
+    f, q = gs.bay_facts(m), d.ERV_BAY
+    a, b = (next(r for r in st.rafters(m) if r['no'] == n) for n in q['no'])
+    assert q['no'][1] == q['no'][0] + 1
+    for x, w in ((a['x'], 1), (a['xs'], 1), (b['x'], -1), (b['xs'], -1)):
+        assert w * (f['x'] - x) - d.RAFTER_W / 2 - q['duct'][0] / 2 >= 1.25
+    assert f['up'] == pytest.approx(0.5) and q['small'][1] <= q['cut'][1] <= d.ROOF_LAYERS[1][1] - d.ROOF_FOAM
+    assert f['block_l'] - f['cut'][0] > f['block_l'] / 2                           # more than half the block's length stays whole
+    # it comes up inside the closet, between S2 and P-CLO, over the end of the round duct
+    g, clo = m.geo['S2'], gf.part_by_id('P-CLO')
+    n = lambda p: sum((p[k] - g['p0'][k]) * g['n'][k] for k in (0, 1))
+    assert n(f['boot']) - 5 > m.t_in and n(f['boot']) + 7 < n(clo.pts[0]) - clo.t / 2
+    sa = next(k for k in gs.erv_ducts(m) if k['id'] == 'SA5')['pts']
+    assert sa[-1][:2] == pytest.approx(f['boot']) and m.tie_top(f['boot']) - sa[-1][2] - 2.5 > 0.45
+    # registers: SR-2 past the foot of the bed, SR-3 between C3 and wall E
+    lv = gf.part_by_id('P-LV-BR')
+    off = lambda y: abs(y - f['wall']) / math.hypot(1, f['skew'])
+    assert f['sr2'][1] < f['wall'] < f['sr3'][1] and off(f['sr2'][1]) - lv.t / 2 > d.KING_BED_L + 2
+    assert off(f['sr3'][1]) - lv.t / 2 > d.KIT_COVE_D + 12
+    e = m.geo['E']
+    assert sum((p - o) * k for p, o, k in zip((f['x'], f['end']), e['p0'], e['n'])) > m.t_in + 12
+    t = _set_text('M-101')
+    for w in ('SA over the ceiling, between rafters 20 and 21', 'SUPPLY OVER THE CEILING', 'IN BEFORE FOAM AND GYPSUM', '10" x 3-1/4"'):
+        assert w in t, w
+    assert 'coves' not in t and 'framed opening in the bearing wall' not in t
+    s201 = _built()[[no for no, _ in gs.SHEETS].index('S-201')]
+    assert len({(round(r.x0), round(r.y0)) for r in s201.search_for('BLOCK CUT FOR A DUCT')}) == 2
+    assert 'over P-LV-BR 7-1/4" of 1\'-3"' in _set_text('S-001') and 'Two roof blocks are cut for ducts' in _set_text('S-001')
+    # C4 is only as long as the outlets on wall E need; nothing on the bedroom's
+    c4 = {k[0]: k for k in gs.cove_runs(m)}['LIVING E']
+    assert c4[2] == gs.C4_COVE['s'] and min(k[0]['s'] for k in st.cove_drops(m) if k[0]['run'] == 'E') - c4[2] >= 3
+    assert 'C5' not in _set_text('A-105') and 'ERV COVE' not in _set_text('X-7')
 
 
 def test_dec25_half_bath_gap_and_boost_timers():
@@ -5044,9 +5076,9 @@ def test_a105_coves_ledges_soffits():
     m = Model(design)
     assert min(gc.checks(m).values()) >= 0, gc.checks(m)
     rows = gc.rows(m)
-    assert [r[0] for r in rows] == ['C1', 'C2', 'C3', 'C4', 'C5', 'LG1', 'LG2', 'F1', 'F2', 'F3'] == [k.replace('L', 'LG') for k in gc.shapes(m)]
+    assert [r[0] for r in rows] == ['C1', 'C2', 'C3', 'C4', 'LG1', 'LG2', 'F1', 'F2', 'F3'] == [k.replace('L', 'LG') for k in gc.shapes(m)]
     size = {r[0]: r[3] for r in rows}
-    assert size['C1'] == '18" x 11"' and size['C2'] == size['C3'] == '11" x 7 1/2"' and size['C4'] == size['C5'] == '10" x 9"'
+    assert size['C1'] == '18" x 11"' and size['C2'] == size['C3'] == '11" x 7 1/2"' and size['C4'] == '7" x 9"'
     # in plan, each duct and vent runs inside its box
     import gen_cmu2
     inside = lambda tag, p: gen_cmu2.inside_ring(p, gc.shapes(m)[tag])
@@ -5310,7 +5342,7 @@ def test_blend_inside_finishes_follow_the_design():
     for v in sc.named('High wall limewash LIVING E')[0]['verts']:
         assert v[2] >= m.tie_top(v[:2]) - gs.STRIP_DROP - 0.2
     ring = gen_coves.shapes(m)
-    for tag, h in (('C2', design.KIT_COVE_H), ('C3', design.KIT_COVE_H), ('C4', gs.ERV_COVE_H), ('C5', gs.ERV_COVE_H)):
+    for tag, h in (('C2', design.KIT_COVE_H), ('C3', design.KIT_COVE_H), ('C4', gs.C4_COVE['h'])):
         vs = sc.named(f'Cove {tag}')[0]['verts']
         for p in ring[tag]:
             z = sorted(v[2] for v in vs if math.dist(v[:2], p) < 1e-3)

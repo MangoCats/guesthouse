@@ -676,7 +676,8 @@ def limewash_spec():
         'poured piers and tie beams, but not in the master bath. NO skim coat, filler, primer or sealer under it. '
         'Behind the water heater panel only the samples.',
         f'CEILING, and the BLOCK ABOVE THE COVES up to it: color {hi["color"].upper()} ({hi["range"]} whites). On gypsum: a '
-        'water-based sealing primer, then the maker\'s Lime-Prep primer, both WHITE. On block: straight on. Plywood above a cove '
+        'water-based sealing primer, then the maker\'s Lime-Prep primer, both WHITE. On block: straight on; wall E: from 1\'-0" '
+        'below the ceiling, cove or not. Plywood above a cove '
         'stays clear, like the rest.',
         f'MASTER BATH: NO LIMEWASH. 2 coats of acrylic bath paint, {bp["finish"]}, {bp["name"]} ({bp["no"]}) or equal, matched to '
         f'the maker\'s color cards: {q["color"].upper()} on the bare block, concrete, conduits; {hi["color"].upper()} on the '
@@ -1312,6 +1313,10 @@ def write_roof_framing_sheet(m, doc, sheet_of='1 OF 1'):
            fill='#c00', stroke='#c00', sw=1.0)
     gs.callout(v, (d.LATER_FAN['x'], sum(ff['block']) / 2), (196, 66), 'BLOCK CUT FOR A DUCT:\nM-101; S-001, question 18', '#c00', 'end')
     v.pline(line, stroke='#c05a00', sw=6.0, extra='stroke-opacity="0.85"')
+    bf = gs.bay_facts(m)                          # the ERV's supply cuts one over the bearing wall (CMU2-34)
+    v.poly([(x, bf['wall'] + bf['skew'] * (x - bf['x']) + e_) for x, e_ in ((bf['bay'][0], -1.5), (bf['bay'][1], -1.5), (bf['bay'][1], 1.5), (bf['bay'][0], 1.5))],
+           fill='#c00', stroke='#c00', sw=1.0)
+    gs.callout(v, (bf['x'], bf['wall']), (316, 250), 'BLOCK CUT FOR A DUCT:\nM-101; S-001, question 18', '#c00', 'end')
     e0 = m.geo['E']['p0'][0]
     on_e = [q['no'] for q in rafters if q['x'] > e0]          # N ends on wall E
     for q in rafters:                             # rafter numbers, outside the high edge

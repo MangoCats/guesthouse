@@ -85,12 +85,12 @@ def cove_drops(m: Model):
     """Boxes in block fed from a cove (CMU2-25): [(box, z, z0, z1)].  A conduit runs in the box's own cell
     from the box up to a hole in the inside face of the top course, centre z: under the tie beam (z1) and
     over the cove's bottom board (z0), so the cove hides it, and not on a bed joint."""
-    fr = {r[0]: r for r in gs.strip_runs(m, gs.COVE_FRONT, gs.COVE_JOINS)}
+    fr = {r[0]: r for r in gs.cove_runs(m)}
     out = []
     for q in boxes(m):
         if wire_from(q) != 'cove':
             continue
-        name, h = {'W': ('KITCHEN W', d.WH_COVE_H), 'E': ('LIVING E', gs.ERV_COVE_H)}[q['run']]
+        name, h = {'W': ('KITCHEN W', d.WH_COVE_H), 'E': ('LIVING E', gs.C4_COVE['h'])}[q['run']]
         _n, _r, s0, s1, top = fr[name][:5]
         assert s0 < q['s'] < s1, ('no cove over the box', q)
         z0, z1 = top(q['s']) - h + gs.COVE_PLY, m.cmu_top(q['run'], q['s'])
@@ -1774,7 +1774,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '6. Before the gypsum: foam on all of the plywood, 5-1/2" deep; air leak test (G-003).',
             'The building department\'s inspections come on top.'])])
     assert not rest, rest
-    ff, tl = gs.fan_facts(m), entry_tails(m)
+    ff, tl, bf = gs.fan_facts(m), entry_tails(m), gs.bay_facts(m)
     rest = notes_block(pen, r2, [
         ('QUESTIONS FOR THE EOR', [
             '1. Wind speed (Vult, FBC Fig. R301.2.1) and exposure? From 130 mph, B to 140 mph, C '
@@ -1802,8 +1802,8 @@ def write_struct_notes(m: Model, doc, sheet_of):
             '8" step under the bars in wall NE (S-302), for a pipe that may carry 300 lb. More bars or ties?',
             '16. Solar panels may be clamped to the roof seams later. Allow for their weight and uplift now? For what load?',
             '17. Bearing wall studs up to 11\'-2"; Table R602.3(5) ends at 10\'-0". 2x6 at 16" right?',
-            f'18. One roof block over wall BD is cut for a duct: {gs.fin(math.ceil(ff["cut"][0] * 4) / 4)} of its '
-            f'{gs.fin(round(ff["block_l"] * 2) / 2)} length, {gs.fin(ff["cut"][1])} of its {gs.fin(d.ROOF_LAYERS[1][1])} height '
+            f'18. Two roof blocks are cut for ducts, {gs.fin(ff["cut"][1])} of their {gs.fin(d.ROOF_LAYERS[1][1])} height: over BD {gs.fin(math.ceil(ff["cut"][0] * 4) / 4)} of '
+            f'{gs.fin(round(ff["block_l"] * 2) / 2)}, over P-LV-BR {gs.fin(math.ceil(bf["cut"][0] * 4) / 4)} of {gs.fin(round(bf["block_l"] * 2) / 2)} '
             '(M-101, S-201). Enough left?',
             data_holes_question(m)])], cols=2)
     assert not rest, rest

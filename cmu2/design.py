@@ -757,6 +757,10 @@ LATER_FAN = dict(at=(216.5, 44.0), housing=10.25, depth=3.375, grille=13.0, x=21
                  name='Panasonic WhisperValue DC, FV-0510VS1', outlet='Panasonic EZSV14',
                  url='https://www.hvacquick.com/catalog_files/Panasonic_WhisperValue_DC_Catalog.pdf',
                  outlet_url='https://iaq.na.panasonic.com/ventilation/accessories/ezsoffit')
+# The bedroom and living room supply from the ERV, over the ceiling (CMU2-34, owner, 2026-12-29; in coves on the E wall before):
+# no: the rafters it runs between; duct: a flat one as far as the bedroom register, small: 4" oval from there on, as the fan's,
+# through a cut in the block over P-LV-BR (length, height); reg: the two registers, long side across the bay; sr2, sr3: their y
+ERV_BAY = dict(no=(20, 21), duct=(10.0, 3.25), small=LATER_FAN['duct'], cut=LATER_FAN['cut'], reg=(8.0, 4.0), sr2=92.0, sr3=250.0)
 MB_LAV_S = MB_PED_S - 7.95 + 22 / 2     # the sink's overall centre (MB_SINK: ped, w)
 # the light over it, on the block (owner, 2026-12-28, CMU2-28), at the half bath's height.  Its wire and the receptacle's come
 # through the frame walls, along a rafter bay each, and down the block in painted EMT (owner, CMU2-29; under the slab before).

@@ -50,6 +50,7 @@ under the same number.
 | CMU2-31 | Data cables to the eaves: one over W1 and D1, one each at the NW, NE and SW roof corners, and a second one to the living room niche. The plate at the router shelf grows from 3 jacks to 8 | Added | E-103, A-403, A-105, S-001, S-201, G-003 | Four conduits over the ceiling, each with a cable and a pull string, to soffit boxes with blank covers | Hang a camera on a soffit box, plug its cable into a PoE switch on the shelf, with a surge protector |
 | CMU2-32 | Wire of the living room alarm: through the coves and one rafter bay to a surface box on wall NB, instead of a conduit under the slab and the bearing footing and a box cast in the tie beam | Swap | E-103, P-104, S-102, S-301, S-001, A-105 | | Does not apply |
 | CMU2-33 | The concrete beam over the entry recess, with its foam and EIFS. The nine rafters there run 4'-6" past the block wall by themselves | Left out | S-201, S-001, S-502, A-201, E-103 | | Does not apply |
+| CMU2-34 | Fresh air to the bedroom and the living room through a flat duct between two rafters and two ceiling registers, instead of a wrapped 5" duct in plywood coves on the E wall. Cove C5 is gone, C4 is 3'-9" long | Swap | M-101, A-105, S-201, S-001, E-102, A-602 | | LED strips on the E wall need a 7" ledge first, on brackets into the block (X-7) |
 
 **Before the plumber's rough-in:** the data sheet of the heater you have (gallons, watts, diameter, height,
 where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 59", 4,500 W.
@@ -84,6 +85,9 @@ keeps those cells free of grout.
 
 **Before the roof foam and the gypsum:** the duct for the later bath fan is in, sealed to the cut block, capped inside, with a blank plate outside; the cable to its
 ceiling box too (CMU2-26, M-101, E-102). The City's word on the soffit outlet and the engineer's on the cut block (S-001 question 18) come before that.
+
+The fresh air duct between rafters 20 and 21 too, its joints sealed and both register boxes in place, and the engineer's answer on the cut block
+over the bearing wall (CMU2-34, M-101, S-001 question 18). The HVAC contractor OKs a bare duct there, the energy rater that it counts as indoors.
 
 The four data conduits to the eaves too, sealed to their roof blocks and plugged at both ends before the first air test, and the engineer's answer on their
 holes before anyone drills (CMU2-31, E-103, G-003, S-001 question 19).

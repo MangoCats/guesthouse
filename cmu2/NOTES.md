@@ -320,8 +320,8 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   3" building drain goes through the edge at the S wall between its top and bottom bars: it falls
   1/8" per ft since 2026-12-27, so the edge is not deepened. The kitchen drain crosses the bearing
   footing, 4" deeper there: detail 5 on S-501 (notes/plumbing.md).
-- P-LV-BR framed opening for the 5" SA at the E wall (header, EOR); line
-  sets inboard of the duct at that corner (M-101).
+- One roof block over P-LV-BR is cut for the 4" oval supply duct (EOR: S-001, question 18; M-101, CMU2-34). No framed opening
+  in the wall any more.
 - Recessed lintels: precast or cast in place. Curved-wall forming. (Both
   "to be decided" above.)
 - Sharp CIP corners at A5, A6 and A7: forming, corner bars, bond-beam lap (EOR).

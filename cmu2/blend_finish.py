@@ -26,7 +26,7 @@ SHEET = dict(w=48.0, h=96.0, gap=0.125)        # plywood sheets, upright, from e
 CASING = dict(w=2.5, t=0.625, reveal=0.1875)   # door casings; 3" at most fits beside D4 / D5's shelving
 HOOD = dict(d=19.0, z=66.0, h=3.0, duct=(11.0, 9.0))      # by the owner, not chosen: canopy depth, foot AFF, height; duct cover
 BATH_SPANS = ('BD', 'NE')   # wholly in the master bath: bath paint, no limewash (CMU2-23)
-COVE_WALLS = {'C1': 'KITCHEN W', 'C4': 'LIVING E', 'C5': 'BEDROOM E'}      # coves on block: white above
+HIGH_WALLS = ('KITCHEN W', 'LIVING E', 'BEDROOM E')      # white from 1'-0" below the ceiling up (A-602), cove or not
 
 
 # ------------------------------------------------------------------ patches
@@ -184,11 +184,12 @@ def limewash(sc):
                     p, q = (m.pt(o.run, c['s'], n) for n in (design.WIN_FRAME_D, t + T))
                     me.join(bm.tube((*p, c['z']), (*q, c['z']), c['r'], 64, c['r'] - T))
             sc.add(f'{name} returns {e.name}', bm.E_, mat, me, smooth=True)
-        for tag, room in COVE_WALLS.items():               # the ceiling's color from the cove's top up
-            q = shapes[tag]
-            if abs((q[0][0] - b.o[0]) * b.n[0] + (q[0][1] - b.o[1]) * b.n[1] - t) > 0.5 or not 0 < along(q[0]) < b.s1:
+        for room in HIGH_WALLS:                            # the ceiling's color from the cove's top up
+            if e.name != room[-1]:
                 continue
-            s0, s1 = sorted((along(q[0]), along(q[1])))
+            s0, s1 = {'KITCHEN W': lambda: sorted(along(p) for p in shapes['C1'][:2]),
+                      'LIVING E': lambda: (along(m.pt('E', 0.0, t)), along(m.pt('E', gs.living_e_face_s(m), t))),
+                      'BEDROOM E': lambda: [along(m.pt('E', s, t)) for s in gs.bedroom_e_span(m)]}[room]()
             me = bm.Mesh()
             for kind, polys in got.items():
                 for p in polys:
@@ -266,10 +267,10 @@ def handles(u, side, w, t):
 
 
 def coves(sc):
-    """Coves C2 to C5, ledges and soffits (A-105), as solid boxes; C1 is blend_model's 'WH duct cove'."""
+    """Coves C2 to C4, ledges and soffits (A-105), as solid boxes; C1 is blend_model's 'WH duct cove'."""
     m, q = sc.m, gen_coves.shapes(sc.m)
     top = lambda p: m.tie_top(p) - gs.STRIP_DROP
-    for tag, h in (('C2', design.KIT_COVE_H), ('C3', design.KIT_COVE_H), ('C4', gs.ERV_COVE_H), ('C5', gs.ERV_COVE_H)):
+    for tag, h in (('C2', design.KIT_COVE_H), ('C3', design.KIT_COVE_H), ('C4', gs.C4_COVE['h'])):
         a, b, c, d = q[tag]                             # a-b on the wall, d-c the front, in 8' lengths
         n = max(1, math.ceil(math.dist(d, c) / 96.0 - 0.02))
         on = lambda p, r, k: tuple(v + (w - v) * k for v, w in zip(p, r))

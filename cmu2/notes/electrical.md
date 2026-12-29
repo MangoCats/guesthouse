@@ -164,7 +164,7 @@ bedroom B on circuit 27".
   channel at least 6" from the storage space; the storage space stops at
   the highest rod or shelf (or 6 ft), well below the ceiling. X-7 has a
   CLOSET LEDGE detail and an LED STRIPS row.
-- **SR-3 living supply (M-101):** the 5" branch no longer turns W along the
+- **SR-3 living supply (M-101; superseded by CMU2-34, over the ceiling: notes/mechanical.md):** the 5" branch no longer turns W along the
   bedroom face of P-LV-BR. It runs straight on N along the E wall, through
   P-LV-BR at the E wall, in a living E-wall cove (same 10" x 9" section as
   the bedroom's, strip b on its front edge), to SR-3 in the cove face at the
@@ -775,7 +775,7 @@ the sink 8" toward the shower; is the fan switch better by the sink or at $j $k?
   Each comes up 5-1/8" in from the outside face, between the bars of the slab edge, in its box's own cell.
 - **Outside boxes:** 26 at the entry went round the corner to wall NB, 1'-8"; 26 and Xg at the office door to the latch side, OE 5'-0", both in one
   open cell. Xd stays in the poured pier, where there are no cells: a 2-1/2" box between the ties, fed from the switches behind it.
-- **Cables in the coves (A-105):** flat, one or two layers. C1 over the hot line, C2 at the bottom, C3 and C4 at the top. The space kept clear in C1 stays clear.
+- **Cables in the coves (A-105):** flat, one or two layers. C1 over the hot line, C2 at the bottom, C3 and C4 at the top (C4 only 3'-9" long since CMU2-34). The space kept clear in C1 stays clear.
   The range's conduit and the high windows' cable lie on top of C1.
 - **Hot water pump:** two buttons, BT1 S of the kitchen window (surface box, 4'-4") and BT2 under the master bath's BOOST timer. Not at the pedestal sink
   itself: that wall is block and would need one more conduit under the slab. Wireless buttons with a receiver at the pump exist (Noritz, Rinnai, AquaMotion
