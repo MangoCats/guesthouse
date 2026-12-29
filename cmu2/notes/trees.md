@@ -98,4 +98,4 @@ Oak (dead): on the S property line (216.73' line), about 24' along it from the 7
 
 Palm: septic stakes D5 and D6 are the ends of a quarter circle round it, 3'-1 3/4" radius (from D5-D6, 4'-5 1/2"). Centre about 11.5' from the S line and 28.7' from the W line. Inside the arc: septic expansion area only, not the primary system. *(owner, 2026-12-28; notes/site-septic.md)* Trunk not taped.
 
-Bush
+Bush: mature, bird habitat, **to keep**. E of the septic boundary stakes, so in the expansion area, where X-9 draws trench L4 and the tank. Kind, place and size not known yet; not on C-101, C-102 or X-9. *(owner, 2026-12-28; notes/site-septic.md)*

@@ -91,6 +91,10 @@ They replace the 455 SF zone of 2026-12-20 (W of the W wall line, S of the SW co
   centre is 11.5' from the S line, 28.7' from the W line and 12.8' from the nearest EIFS. The line D3-D5 runs
   almost exactly (within 3 degrees) into the arc. Photo, looking about S, D6 at the left, D5 at the middle, D3 beyond:
   [stakes-palm-2026-12-28-1239.jpg](photos/stakes-palm-2026-12-28-1239.jpg).
+- **A bush to keep (owner, 2026-12-28):** the palm is not the only thing to keep out of E of the boundary stakes. A mature bush there is
+  bird habitat and stays. **Its place and size are not taped,** so no sheet shows it, and the expansion area below (201 SF) is too
+  large by whatever the bush takes. It also decides whether L4 and the tank on X-9 can stand where they are drawn.
+  To tape: from D5 and D6 to its middle, and its width.
 - **The fences stand "more or less" on the property lines,** by the most recent survey (owner, 2026-12-27). The
   stakes have 4" to spare over the 5' setback.
 
@@ -149,6 +153,7 @@ Drawn on X-9 (`gen_septic.py`), a reference sheet for the septic designer and DO
   trench floor under them is 192 SF, so the credit is 143%.
 - **Tank:** 900 gal, two compartments, 8'-0" x 5'-6" at most, N of L4 and E of the palm. 62-6.008 Table II asks for 900 gal up to 300 gpd.
 - **The owner has to agree to one thing:** L4 and the tank stand in the expansion area, kept until now for the +50% only. The palm's circle stays free.
+  **Open since later on 2026-12-28:** the owner keeps a mature bush in that ground, not taped yet. If L4 or the tank stands in it, the layout changes.
   No set of equal trenches I tried holds 250 SF **and** the tank inside the install zone. The +50% ground is then what is left of both areas: 570 SF with the trenches, 375 needed.
 - **Big cedar:** the nearest trench is 25'-6" from the middle of its trunk, the tank 33'-7".
 
