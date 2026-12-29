@@ -499,7 +499,8 @@ SUPPLEMENTS = [('X-1', 'Reference: furnished plan'),            # unnumbered, in
                ('X-5', 'Reference: roof water pipe to the bamboo grove, later'),
                ('X-6', 'Reference: heat pump water heater and its ducts, later'),
                ('X-7', 'Reference: LED strips, later'),
-               ('X-8', 'Reference: panel seal, window motors, closet doors, later')]
+               ('X-8', 'Reference: panel seal, window motors, closet doors, later'),
+               ('X-9', 'Reference: proposed septic layout, by gravity')]
 
 
 def code_summary(m: Model):

@@ -140,6 +140,43 @@ They replace the 455 SF zone of 2026-12-20 (W of the W wall line, S of the SW co
   2026-12-24:** the cedar is now taped (next section); it stands outside the
   zone.
 
+## 2026-12-28: a proposed gravity layout (X-9)
+*From: owner's request, 2026-12-28: 200 gpd, high-capacity chambers, a concrete tank, equal trenches, least harm to the big cedar*
+
+Drawn on X-9 (`gen_septic.py`), a reference sheet for the septic designer and DOH-Duval. It is not in the City's set: nobody has evaluated the soil or the water.
+
+- **Four trenches, 18'-2" each, 36" wide,** two rows of 4 Infiltrator Quick4 Equalizer 24 HD chambers in each: 32 x 8.57 = **274 SF**, 250 needed (200 gpd / 0.80, fine sand). The
+  trench floor under them is 192 SF, so the credit is 143%.
+- **Tank:** 900 gal, two compartments, 8'-0" x 5'-6" at most, N of L4 and E of the palm. 62-6.008 Table II asks for 900 gal up to 300 gpd.
+- **The owner has to agree to one thing:** L4 and the tank stand in the expansion area, kept until now for the +50% only. The palm's circle stays free.
+  No set of equal trenches I tried holds 250 SF **and** the tank inside the install zone. The +50% ground is then what is left of both areas: 570 SF with the trenches, 375 needed.
+- **Big cedar:** the nearest trench is 25'-6" from the middle of its trunk, the tank 33'-7".
+
+| Root circle | X-9 digs up | The whole zone dug (as counted in [trees](trees.md)) |
+|---|---|---|
+| 25.1' | under 1% | 5% |
+| 31.4' | 3% | 8% |
+| 37.7' | 5% | 9% |
+
+- **Gravity is not settled, and the readings so far are against it.** The drain leaves the house 7-1/2" below grade. With 1/8" per ft and 2" through the tank, the header is at 12-1/2" and the
+  trench floor at 18-1/2". The rule wants 24" more to the wet-season water: 42-1/2" or deeper. The bore hole showed 35" on 12-28, in the dry season.
+
+| Wet-season water, as evaluated | Gravity |
+|---|---|
+| 42-1/2" or deeper | works as drawn |
+| 38-1/2" or deeper | with the 8" high version of the chamber (Equalizer 24 LP), 249.6 SF: 0.4 SF under, so ask, or add a chamber or two |
+| 35" (seen 12-28) | 7-1/2" too high |
+| 21" (typical, Albany soil) | 1'-9-1/2" too high |
+| 12" (typical, Sapelo soil) | 2'-6-1/2" too high |
+
+  "Too high" is how much higher the floor of the house, with its drain and the yard over the field, would have to be. Otherwise: a pump, or the drip field below. A raised field needs
+  4' shoulders and slopes, which this layout has no room for.
+- **Other chambers tried:** Equalizer 36 (22" wide, 3 SF per ft) needs 84' of trench, and its rows run into the palm or nearer the cedar. BioDiffuser 15" and 22" have the same credit per foot.
+- **Assumed:** end caps 1'-1" long, scaled from the maker's drawing; the ground at the field is level with the finished grade at the house; both to be checked.
+- **Sources:** [62-6 F.A.C.](https://pasco.floridahealth.gov/wp-content/uploads/sites/53/2025/06/62-6.pdf) (a 2022 text; .014 checked against [the one amended 6-21-22](https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-62-6-014));
+  [DEP's list of approved drainfield products](https://floridadep.gov/sites/default/files/Alternative%20drainfield_mtls_2026.10.13.pdf), 2026-10-13;
+  [Infiltrator's Florida manual](https://infiltrator.adspipe.com/Customer-Content/infiltrator/CMS/files/C33_FLORIDA_DesignManual_0928_2026_stamped.pdf), stamped 2026-09-28.
+
 ## 2026-12-27: building setback, an extra trench, and the roof water
 *From: owner, 2026-12-27, with our calculations*
 The building's corner stakes are approximate and will be set again, "likely with a 12' or 12'-6" setback from the fence,
@@ -191,7 +228,8 @@ C-101 draws it (`SITE_S_FT`), with the W distance still 25.5'. The septic areas 
 - **Likely: high-capacity chambers.** Chamber products are credited by their
   DOH approval with more absorption area than they physically occupy, which
   is what this small corner needs. Candidates: ADS / Infiltrator Quick4 Plus
-  High Capacity, Infiltrator Low Profile chambers, Prinsco chambers. The
+  High Capacity, Infiltrator Low Profile chambers, Prinsco chambers (2026-12-28: Florida's
+  list has no "Quick4 Plus High Capacity"; X-9 uses the Quick4 Equalizer 24 HD). The
   credit, row count and spacing, any pump, and the fill come from the
   product approval and the designer, after the soil and seasonal high water
   evaluation.
@@ -256,7 +294,7 @@ table:
   trenches; whether that fits the SW corner's setbacks (and what it does to
   the cedar's roots) is for the septic designer.
 - **A pump is likely.** With FF 8" above grade (monolithic slab, S-101) the 3"
-  building drain leaves about 12" below grade, through the slab edge (flagged
+  building drain leaves about 12" below grade (7-1/2" since the 1/8" per ft main, 2026-12-27), through the slab edge (flagged
   there for the EOR), and the tank outlet is lower by the pipe's fall, under a
   raised drainfield: a pump tank with an alarm. With a pump, a longer pipe
   from the tank to the drainfield costs little extra.

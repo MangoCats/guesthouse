@@ -1821,7 +1821,7 @@ def test_a103_corners_table(tmp_path):
 def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     """ANSI C set: plan and elevation scale bars carry no ratio label in the
     drawing area (the title strip's SCALE block gives it; detail sheets
-    S-101 / A-104 / A-301 / A-302 / A-501 / A-401 / A-402 / A-601 / P-102 ... E-103 / X-3 / X-5 ... X-8, with several scales, caption
+    S-101 / A-104 / A-301 / A-302 / A-501 / A-401 / A-402 / A-601 / P-102 ... E-103 / X-3 / X-5 ... X-9, with several scales, caption
     each);
     A-103 marks K19, the corner table's origin."""
     import re
@@ -1832,7 +1832,7 @@ def test_ansi_c_no_scale_ratio_in_drawing_area(tmp_path):
     nos = [no for no, _ in gs.SHEETS] + [no for no, _ in gs.SUPPLEMENTS]
     for i, pg in enumerate(doc):
         if nos[i] in ('S-101', 'A-104', 'A-105', 'A-602', 'A-303', 'A-403', 'A-404', 'A-301', 'A-302', 'A-501', 'A-401', 'A-402', 'A-601', 'P-102', 'P-103', 'M-101', 'M-102',
-                      'M-103', 'E-102', 'E-103', 'X-3', 'X-5', 'X-6', 'X-7', 'X-8'):
+                      'M-103', 'E-102', 'E-103', 'X-3', 'X-5', 'X-6', 'X-7', 'X-8', 'X-9'):
             continue
         for b in pg.get_text('blocks'):
             if b[2] <= tb.DRAW.x1 + 1:
@@ -2038,7 +2038,7 @@ def test_dec20_site_routing_strips():
     assert all(t != 'Lc' for _s, t in gs.WALL_LIGHTS)
     nos = [n for n, _ in gs.SHEETS]
     assert 'A-200' not in nos and 'A-502' not in nos and nos[4] == 'C-101'
-    assert [n for n, _ in gs.SUPPLEMENTS] == [f'X-{i}' for i in range(1, 9)]
+    assert [n for n, _ in gs.SUPPLEMENTS] == [f'X-{i}' for i in range(1, 10)]
 
 
 def test_dec20b_cove_piping_erv_walls():
@@ -4909,7 +4909,7 @@ def test_set_cut_into_the_citys_pdfs():
     whole = fitz.open(os.path.join(out, tb.SET_NAME))
     assert len(whole) == len(gs.SHEETS)
     ref = fitz.open(os.path.join(out, 'cmu2_reference_ansic.pdf'))
-    assert len(ref) == len(gs.SUPPLEMENTS) == 8
+    assert len(ref) == len(gs.SUPPLEMENTS) == 9
     for pg, (no, _t) in zip(ref, gs.SUPPLEMENTS):
         assert no in pg.get_text().replace('\xad', '-') and 'Reference' in pg.get_text(), no
     pages = {no: whole[i].get_text() for i, (no, _t) in enumerate(gs.SHEETS)}
@@ -5141,6 +5141,40 @@ def test_c102_trees_by_the_owners_tapes():
     for t in ('TREE PLAN', 'T3 AND THE LATER DRAIN PIPE', "29'-1\"", "20'-1\"", "12'-3 1/2\"", "30'-2 1/2\"", "14'-8\"", "25'-2\"", 'Red maple', 'rule of thumb'):
         assert t in c102, t
     assert 'C-102' in _set_text('C-101')
+
+
+def test_x9_septic_layout_meets_the_rules():
+    """X-9 (owner, 2026-12-28): 200 gpd by gravity, a concrete tank, chambers credited with more than their trench floor,
+    trenches of equal length, away from the big cedar.  The least distances are 62-6.005, .008 and .014 F.A.C."""
+    import gen_cmu2
+    import gen_septic as s
+    import gen_site
+    m = Model(design)
+    f = s.layout(m)
+    q, e = f['dist'], 0.01
+    assert gen_site.SEPTIC_FLOW_GPD == 200 and f['need'] == pytest.approx(250)
+    assert f['sf'] >= f['need'] and f['sf'] > f['floor_sf'] and f['open'] >= f['open_need'] == pytest.approx(375)
+    assert len({round(math.dist(R[0], R[1]), 6) for R in f['tr'].values()}) == 1 and len(f['tr']) == s.TRENCHES
+    assert s.TW <= 3.0 and f['L'] <= 100
+    assert min(q[k] for k in ('s', 'w', 'bldg', 'tank_bldg', 'tank_s')) >= 5.0 - e
+    assert q['trench'] >= 2.0 - e and q['tank_trench'] >= 1.5 - e and q['palm'] >= 0 and q['palm_pipe'] >= 0
+    assert q['cedar'] > 25.146 and q['cedar_tank'] > q['cedar'] and q['oak'] > 0
+    share = s._zone_share(f)
+    assert all(f['roots'][c] < 100 * z for c, z in zip(s.CIRCLES, share)) and max(f['roots'].values()) < 6
+    # no trench under the notch slab
+    from matplotlib.path import Path
+    fr = f['fr']
+    slab = next(Path([(a / 12, b / 12) for a, b in z['pts']]) for z in gen_cmu2.door_slabs(m) if z['name'] == 'NOTCH')
+    plan = lambda p: tuple(fr['o'][i] + p[0] * fr['uS'][i] + p[1] * fr['nS'][i] for i in (0, 1))
+    assert not any(slab.contains_point(plan(p)) for R in [*f['tr'].values(), f['tank']] for p in s._edge(R))
+    # by gravity: always down, 6" of soil over the chambers, the floor 30" down at most, the water 24" under it
+    v = f['lv']
+    assert v['co'] < v['tank_in'] < v['tank_out'] < v['header'] < v['floor'] <= 30
+    assert v['floor'] - s.CH['h'] >= 6 - e and v['water'] == pytest.approx(v['floor'] + 24)
+    assert v['water'] > s.SEEN[0]                           # so the sheet has to say it is not settled
+    x9 = _set_text('X-9')
+    for t in ('NOT SETTLED', 'THE OWNER DECIDES', 'Not in the permit set', '3\'-6 1/2"', '274 SF', '143%', '900 GAL TANK', '7-1/2" too high'):
+        assert t in x9, t
 
 
 def test_p104_under_the_slab():

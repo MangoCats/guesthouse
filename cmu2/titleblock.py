@@ -1750,10 +1750,11 @@ def write_reference(m, path):
     """The reference sheets (gen_sheets.SUPPLEMENTS) as pages of one PDF, outside the set and its
     n OF N numbering: X-1 (furnished plan), X-2 (stake tape distances), X-3 (notch screen wall),
     X-4 (A-101 with the clearance circles), and the projects put off: X-5 (roof water pipe),
-    X-6 (heat pump water heater), X-7 (LED strips), X-8 (panel seal, window motors, closet doors)."""
+    X-6 (heat pump water heater), X-7 (LED strips), X-8 (panel seal, window motors, closet doors).  X-9: the septic layout proposed to its designer."""
     import gen_hpwh
     import gen_later
     import gen_notch
+    import gen_septic
     import gen_sheets as gs
     import gen_site
     doc = fitz.open()
@@ -1763,7 +1764,7 @@ def write_reference(m, path):
     assert not ns['overflow'], ns['overflow']
     write_clearance_sheet(m, doc, 'Reference')
     for w in (gen_site.write_later_drain, lambda *a: gen_hpwh.write_hpwh(*a, later=True),
-              lambda *a: gs.write_lighting(*a, later=True), gen_later.write_later_small):
+              lambda *a: gs.write_lighting(*a, later=True), gen_later.write_later_small, gen_septic.write_septic):
         sh = w(m, doc, 'Reference')
         assert not sh['overflow'], sh['overflow']
     doc.set_metadata({'title': 'CMU2 ADU, reference sheets'})
