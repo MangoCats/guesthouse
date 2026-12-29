@@ -3563,9 +3563,9 @@ def test_cmu2_22_hose_bibb_rinse_station():
     p101, p103 = _set_text('P-101'), _set_text('P-103')
     assert 'HOSE BIBB/RINSE STATION' in p101 and 'HOSE BIBB/RINSE STATION' in p103 and 'COLD ONLY' in p103
     assert 'vacuum breaker (ASSE 1011)' in p103 and "4'-0\" above the slab" in p103 and 'vacuum breakers (ASSE 1011)' in p101
-    # HB-1 and HB-2: 4'-0" above grade, 1" up off the joint 40" AFF, whose ladder wire the sleeve would cut
+    # HB-1 and HB-2: 4'-0" above grade, their sleeves clear of the joint 40" AFF, whose ladder wire they would cut
     import gen_struct as st
-    assert gs.HB_Z + design.FF_GRADE == 49 and gs.HB_Z - 0.75 > 40
+    assert gs.HB_Z + design.FF_GRADE == 48 and abs(gs.HB_Z - 40) > 0.75
     for h in (q for q in st.wall_holes(m) if q['what'].startswith('hose bibb')):
         assert h['z'] == gs.HB_Z and st.hole_status(m, h)[1] == 'inside one cell', h
     # HB-2's pipe never leaves the bath / closet wall: its 1" hole keeps 5/8" of wood each side (R602.6)
@@ -3816,6 +3816,7 @@ def test_dec24_monolithic_slab_only():
     import re
     import fitz
     assert design.EDGE_D - design.FF_GRADE >= 12
+    assert design.FF_GRADE == 9                             # owner, 2026-12-28
     assert not hasattr(design, 'FOOTING_W')
     import titleblock as tb
     import tempfile
@@ -3832,7 +3833,7 @@ def test_dec24_monolithic_slab_only():
         assert not re.search(r'strip footing|perimeter footing|\bstem\b|24" footing', t, re.I), t[:80]
         assert 'ALTERNATE FOR EOR' not in t and 'ALTERNATE: ' not in t
         assert not re.search(r'6" min\S* above', t), t[:80]
-    assert '8" above' in pages[0] and '8" above' in pages[4]
+    assert '9" above' in pages[0] and '9" above' in pages[4]
 
 
 def test_dec24_a301_wall_section():
@@ -5173,7 +5174,7 @@ def test_x9_septic_layout_meets_the_rules():
     assert v['floor'] - s.CH['h'] >= 6 - e and v['water'] == pytest.approx(v['floor'] + 24)
     assert v['water'] > s.SEEN[0]                           # so the sheet has to say it is not settled
     x9 = _set_text('X-9')
-    for t in ('NOT SETTLED', 'THE OWNER DECIDES', 'Not in the permit set', '3\'-6 1/2"', '274 SF', '143%', '900 GAL TANK', '7-1/2" too high'):
+    for t in ('NOT SETTLED', 'THE OWNER DECIDES', 'Not in the permit set', '3\'-5 1/2"', '274 SF', '143%', '900 GAL TANK', '6-1/2" too high'):
         assert t in x9, t
 
 
@@ -5502,7 +5503,7 @@ def test_elevations_ground_and_equipment():
     m = Model(design)
     rows = {r[0]: r for r in ge.equipment_rows(m)}
     assert set(rows) == {'20', '21', '23', 'A', 'B', 'C', 'D', 'E'}
-    assert rows['23'][2] == "top 2'-7\"" and rows['A'][2] == "handle 5'-0\"" and rows['C'][2] == "6'-8\""
+    assert rows['23'][2] == "top 2'-7\"" and rows['A'][2] == "handle 5'-0\"" and rows['C'][2] == "6'-9\""
     g = design.FF_GRADE
     for q in ge.equipment(m):
         a, b = q['s'] - q['w'] / 2, q['s'] + q['w'] / 2
@@ -5513,7 +5514,7 @@ def test_elevations_ground_and_equipment():
                 s0, s1 = m.op_s[o.id]
                 assert b <= s0 or a >= s1 or q['z'] - q['h'] / 2 > design.LINTEL_AFF, (q, o.id)
     a201, a202 = _set_text('A-201'), _set_text('A-202')
-    for w in ("14'-11 1/2\" from the ground", 'ON THE OUTSIDE WALLS', 'OUTSIDE FINISHES', 'termite inspection'):
+    for w in ("15'-0 1/2\" from the ground", 'ON THE OUTSIDE WALLS', 'OUTSIDE FINISHES', 'termite inspection'):
         assert w in a201, w
     for r in rows.values():
         assert r[1] in a201 and r[3] in [n for n, _t in gs.SHEETS], r

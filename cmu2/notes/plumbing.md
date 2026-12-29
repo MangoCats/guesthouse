@@ -795,7 +795,8 @@ hose bib at 4' above slab", named "hose bibb/rinse station". "Other hose bibbs t
 - **Gone:** the outdoor hot, the mixer, the riser, the fixed head and the drain cock. The bibb is the lowest point, so opening it empties the line.
 - **Kept (Claude's choice):** the indoor stop-and-drain shutoff, 44" AFF behind an 8 x 8 door, its catch box and 3/4" drain. The
   line outdoors is exposed, so it has to be emptied before a freeze.
-- **BIB-1 and BIB-2:** 4'-1" above grade (41" AFF). At 4'-0" the sleeves sit on the block joint 40" AFF, which has ladder wire.
+- **BIB-1 and BIB-2:** 4'-0" above grade as asked, 39" AFF, since the floor went up to 9" (2026-12-28). With it at 8", 4'-0" put the sleeves on the
+  block joint 40" AFF, which has ladder wire, so they were at 4'-1".
   BIB-2 moved 8-3/4" E: at the old spot, with the new height, its pipe would show on the bath wall over the toilet. Now it runs
   straight out of the bath / closet wall's last stud bay, in one block cell.
 - **Under the 30" counter:** no dishwasher; since 2026-12-28 a 24" ice maker, the owner's. Example: Hoshizaki KM-116BAK, 23-3/4" wide, 24" deep, air in and out

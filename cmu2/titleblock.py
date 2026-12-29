@@ -1144,6 +1144,7 @@ def _slab_edge_detail(sh, ny):
              fill='#d8d8d8', sw=1.2)
     det.line([(xe, -st - 0.4), (x2 + 0.2, -st - 0.4), (w + 0.2, -dp - 0.4), (0, -dp - 0.4)],
              stroke='#3a6', sw=1.0, extra='stroke-dasharray="4 3"')
+    det.line([(w, -dp), (xe, -dp + xe - w)], stroke='#555', sw=0.8, extra='stroke-dasharray="3 2"')      # the slope allowed
     det.line([(-9, zg), (0, zg)], sw=1.6)
     det.rect(0, 0, t, 8, fill='#cfcfcf')
     det.line([(0, 8), (0, 9)], sw=0.8)
@@ -1167,10 +1168,11 @@ def _slab_edge_detail(sh, ny):
     det.dim((-9, -dp), (-9, zg), (-2.5, 0), fmt_in(dp - ff))
     det.dim((-9, zg), (-9, 0), (-2.5, 0), fmt_in(ff))
     keys = [((x2 + 9, -st / 2), (x2 + 9, 4), f'{fmt_in(st)} slab, one pour with the edge'),
-            ((w - 3.5, -dp + 3.4), (w - 2, -dp + 9), 'bars, dowels: S-501 (EOR)'),
+            ((w - 3.5, -dp + 3.4), (w - 2, -dp + 9), 'bars, dowels: S-501'),
             ((x2 + 7, -st - 0.4), (x2 + 9, -st - 5), '10 mil vapor retarder'),
             ((-1, foam), (-5, foam + 6), 'foam + EIFS stop 6" above grade'),
-            ((-1.3, zg - 7), (-5.5, zg - 5), 'dots: soil treated against termites')]
+            ((-1.3, zg - 7), (-5.5, zg - 5), 'termite treatment'),
+            ((x2 + 13, -dp + 13), (x2 + 13, -dp + 6), 'dashed: slope allowed where no pipe is near')]
     for i, (p, q, _t) in enumerate(keys):
         det.line([p, q], stroke='#333', sw=0.6)
         det.poly([(q[0] + 1.9 * math.cos(math.pi * j / 8), q[1] + 1.9 * math.sin(math.pi * j / 8))
@@ -1194,12 +1196,13 @@ def _slab_edge_detail(sh, ny):
             f'Edge {fmt_in(dp - ff)} below grade, on firm clean sand; check the trench '
             'for roots before the pour. Inside face vertical: form it if the sand '
             'will not stand.',
+            f'Or slope it, 45 deg at most, where no pipe or box-out lies within {dp - st + 3:g}" of it (P-104). Keep the {w:g}" at the bottom. EOR to confirm.',
             'Wet-season water: 21" down, maybe 12". Borings govern.'])])
     assert not rest, rest
 
 
 EDGE_BOX = (405, 240)                              # their sizes on S-101, page points
-PREP_BOX = (254, 230)
+PREP_BOX = (254, 285)
 
 
 def bearing_faces(m):

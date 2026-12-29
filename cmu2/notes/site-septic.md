@@ -163,19 +163,22 @@ Drawn on X-9 (`gen_septic.py`), a reference sheet for the septic designer and DO
 | 31.4' | 3% | 8% |
 | 37.7' | 5% | 9% |
 
-- **Gravity is not settled, and the readings so far are against it.** The drain leaves the house 7-1/2" below grade. With 1/8" per ft and 2" through the tank, the header is at 12-1/2" and the
-  trench floor at 18-1/2". The rule wants 24" more to the wet-season water: 42-1/2" or deeper. The bore hole showed 35" on 12-28, in the dry season.
+- **Gravity is not settled, and the readings so far are against it.** The drain leaves the house 6-1/2" below grade (floor 9" above it since later on 2026-12-28; every level here was 1" lower before). With 1/8" per ft and 2" through the tank, the header is at 11-1/2" and the
+  trench floor at 17-1/2". The rule wants 24" more to the wet-season water: 41-1/2" or deeper. The bore hole showed 35" on 12-28, in the dry season.
 
 | Wet-season water, as evaluated | Gravity |
 |---|---|
-| 42-1/2" or deeper | works as drawn |
-| 38-1/2" or deeper | with the 8" high version of the chamber (Equalizer 24 LP), 249.6 SF: 0.4 SF under, so ask, or add a chamber or two |
-| 35" (seen 12-28) | 7-1/2" too high |
-| 21" (typical, Albany soil) | 1'-9-1/2" too high |
-| 12" (typical, Sapelo soil) | 2'-6-1/2" too high |
+| 41-1/2" or deeper | works as drawn |
+| 38" or deeper | with the 8" high version of the chamber (Equalizer 24 LP), 249.6 SF: 0.4 SF under, so ask, or add a chamber or two |
+| 35" (seen 12-28) | 6-1/2" too high |
+| 21" (typical, Albany soil) | 1'-8-1/2" too high |
+| 12" (typical, Sapelo soil) | 2'-5-1/2" too high |
 
   "Too high" is how much higher the floor of the house, with its drain and the yard over the field, would have to be. Otherwise: a pump, or the drip field below. A raised field needs
   4' shoulders and slopes, which this layout has no room for.
+- **Little soil over the house sewer:** about 2" at CO-1 and 4" at the tank. No minimum depth found in 62-6, and FBC-P 305.4.1 (sewer depth) is reserved, but 306.3 has
+  trenches backfilled until 12" of tamped earth covers the pipe. **Ask the City** if that is a minimum here. If it is, the water has to be about 51" down, or soil goes on top.
+  In any case no vehicles over it, and pavers or a concrete strip.
 - **Other chambers tried:** Equalizer 36 (22" wide, 3 SF per ft) needs 84' of trench, and its rows run into the palm or nearer the cedar. BioDiffuser 15" and 22" have the same credit per foot.
 - **Assumed:** end caps 1'-1" long, scaled from the maker's drawing; the ground at the field is level with the finished grade at the house; both to be checked.
 - **Sources:** [62-6 F.A.C.](https://pasco.floridahealth.gov/wp-content/uploads/sites/53/2025/06/62-6.pdf) (a 2022 text; .014 checked against [the one amended 6-21-22](https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-62-6-014));
@@ -298,8 +301,8 @@ table:
   The fill's shoulder and side slopes widen the footprint well beyond the
   trenches; whether that fits the SW corner's setbacks (and what it does to
   the cedar's roots) is for the septic designer.
-- **A pump is likely.** With FF 8" above grade (monolithic slab, S-101) the 3"
-  building drain leaves about 12" below grade (7-1/2" since the 1/8" per ft main, 2026-12-27), through the slab edge (flagged
+- **A pump is likely.** With FF 8" above grade (monolithic slab, S-101; 9" since 2026-12-28) the 3"
+  building drain leaves about 12" below grade (6-1/2" since the 1/8" per ft main and the higher floor), through the slab edge (flagged
   there for the EOR), and the tank outlet is lower by the pipe's fall, under a
   raised drainfield: a pump tank with an alarm. With a pump, a longer pipe
   from the tank to the drainfield costs little extra.

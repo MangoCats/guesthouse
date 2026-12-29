@@ -169,7 +169,7 @@ Done on M-102:
 - **Units:** ODU-1 (bedroom) starts 6" NW of the W2-BR NW jamb, then ODU-2
   (living) and ODU-3 (office), each 32" long with 12" between them. ODU-3
   sits under W2-LV, which is fixed.
-- **Height:** unit tops are 31-1/8" above grade since 2026-12-28 (example unit 28-1/8" on a 3" pad), 7/8" under the W2-LV sill. They
+- **Height:** unit tops are 31-1/8" above grade since 2026-12-28 (example unit 28-1/8" on a 3" pad), 1-7/8" under the W2-LV sill (floor 9" up). They
   were 25" before. ODU-3 is the one under W2-LV.
 - **Line sets:** in exterior line-hide behind the units to a riser by the
   P-LV-BR junction, then through a sleeve at 8'-4" AFF into the bedroom cove

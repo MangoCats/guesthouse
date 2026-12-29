@@ -208,11 +208,14 @@ corner. Neither wall line moves.
 on every sheet and in the Blender model. The set details no other option; S-101
 says the EOR may propose another foundation if this one is not structurally
 sound. Rough numbers for discussion, not engineering.
-- **Edge:** 16" wide, 22" deep from the finished floor, floor 8" above grade on
-  every sheet, so 14" below grade. Outside face flush with the block.
+- **Edge:** 16" wide, 22" deep from the finished floor, floor 9" above grade on
+  every sheet (owner, 2026-12-28; 8" before), so 13" below grade; 12" is the least (FBC-R R403.1.4). The edge was not made deeper: the
+  whole building went up 1". Outside face flush with the block.
 - **Inside face vertical,** not sloped: the under-slab pipes run 3" clear of it
   (`FTG_CLEAR`). A sloped face would put concrete around them. The usual detail slopes about 45 deg (owner asked, 2026-12-28):
   loose sand holds that slope and the crack-prone inside corner is softer. S-101 has the vertical face formed where the sand will not stand.
+  **Since 2026-12-28 (owner) S-101 allows a slope,** 45 deg at most, where no pipe or box-out lies within 21" of the face (18" of slope
+  plus the 3"). The bottom stays 16" wide. Dashed in the detail; EOR to confirm.
 - **Building drain conflict:** the 3" drain is about 20" below FF at the S wall,
   so it crosses the bottom of the 22" edge at the bars. S-101 asks the EOR to
   approve a deeper edge there.
@@ -220,7 +223,7 @@ sound. Rough numbers for discussion, not engineering.
   wall makes sense from about 16" above grade.
   That is practice, not code: chapter 4 of FBC-R names no height (what could be read of it, 2026-12-28). The code's limit is the fill under
   the slab, 24" of clean sand unless approved (R506.2.1). For X-9 to drain by gravity at the 35" seen in the bore hole, the floor
-  would go up 7-1/2", to 15-1/2" above today's grade: right at the change-over, unless the yard goes up with it.
+  would go up another 6-1/2", to 15-1/2" above today's grade: right at the change-over, unless the yard goes up with it.
 - **Bearing:** about 1,140 lb/ft at the B wall needs about 12" of width at a
   presumptive 1,500 psf. The block sits at the outside of the edge, so the
   load is eccentric: EOR.

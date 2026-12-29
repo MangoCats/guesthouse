@@ -297,8 +297,8 @@ liner in a pre-sloped slab recess, polished to match. Plan for it:
 - **Shower recess and termite treatment** are on the foundation plan (S-101).
 
 ### Finished floor height
-The finished floor (FF) is **8" above the adjacent finished
-grade** (owner, 2026-12-24; before that "at least 6""). Poured
+The finished floor (FF) is **9" above the adjacent finished
+grade** (owner, 2026-12-28; 8" from 2026-12-24, before that "at least 6""). Poured
 4" slabs fill the entry alcove (D1) and the notch (D2): 5" below FF at the back wall,
 falling N and S at 1/4" per ft (2% minimum, R401.3) to 1' past the roof edge, their open outer edges thickened to 12"
 (owner, 2026-12-26, CMU2-19; `design.DOOR_SLAB_*`, notes/code-permit.md; pavers before). IFP S100 note 7 (16"–24") does not
@@ -346,7 +346,7 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
 **Site and septic**
 - Site plan (C-101) is on the old survey: a current survey locating the
   staked ADU corners, the FEMA flood zone / FIRM panel (a flood zone
-  could override the FF 8" above grade), drainfield and septic setbacks (FDOH)
+  could override the FF 9" above grade), drainfield and septic setbacks (FDOH)
   and impervious area are still needed.
 - Septic (C-101): design in flux, by others (DOH-Duval permit). Likely
   high-capacity chambers, e.g. ADS / Infiltrator Quick4 Plus High Capacity,
@@ -361,7 +361,7 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   201 SF E of D3-D5 and the arc D5-D6 round a palm, to where it narrows to 3'. Building placed by tapes from its corner stakes (2026-12-28): 12'-10" from the S line, 23.8' from the W line. Open: tape ST9 to the W fence, an extra trench along S2 (2" too narrow now),
   and where the roof water goes then (notes/site-septic.md).
 - Proposed gravity layout, X-9 (2026-12-28): four equal chamber trenches, 274 SF of 250 needed, 25'-6" from the big cedar's middle.
-  Needs the wet-season water at 42-1/2" or deeper, and the owner's yes to building in the expansion area (notes/site-septic.md).
+  Needs the wet-season water at 41-1/2" or deeper, and the owner's yes to building in the expansion area (notes/site-septic.md).
 - Keep, E of the boundary stakes: the palm and a mature bird habitat bush (owner, 2026-12-28). The bush is not taped; it may move L4 or the tank of X-9.
 - Bore hole, SW corner: water 42-43" below grade on 12-21 / 22, about 36" on 12-27 after
   1.27" of rain on 12-24, about 35" on 12-28 after 0.2" more. Not the wet-season high, but already too high for a
@@ -430,7 +430,7 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   (owner, 2026-12-24). The range vent now goes straight out
   behind the range, in block (notes/mechanical.md).
 - Hose bibb/rinse station (owner, 2026-12-27, CMU2-22): a standard hose bibb with a vacuum breaker, 4'-0" above the notch slab, 23-1/4" S
-  of the pipe. HB-1 and HB-2: 4'-1" above grade. The space under the 30" counter stays open (CMU2-24). Reasons: notes/plumbing.md, last section.
+  of the pipe. HB-1 and HB-2: 4'-0" above grade. The space under the 30" counter stays open (CMU2-24). Reasons: notes/plumbing.md, last section.
 - The sink is modelled from the maker's dimensioned photo; check the parts
   scaled off it (rim curve, bowl, hole positions) against the sink itself
   before rough-in. Its two optional wall-mount holes are at about 30-1/2" AFF

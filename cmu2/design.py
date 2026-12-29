@@ -45,10 +45,11 @@ NE_IN = 200.0 + WALL_T          # notch E wall inside face (x)
 DT = 8.0 - WALL_T               # how much further out a face is than at 8"
 # Monolithic slab (owner, 2026-12-24): slab and thickened edge in one pour, the
 # only foundation in the set; the EOR may propose another.  The edge's outside
-# face is the exterior block face; its inside face is vertical.
+# face is the exterior block face; its inside face is vertical, or slopes 45 deg at most where no pipe is near (S-101).
 EDGE_W = 16.0           # thickened edge, from the exterior block face inward
 EDGE_D = 22.0           # finished floor to the bottom of the edge
-FF_GRADE = 8.0          # finished floor above finished grade
+FF_GRADE = 9.0          # finished floor above finished grade (owner, 2026-12-28; 8" before).  The edge stays 22" deep: 13" into
+#                         the ground, 12" the least (FBC-R R403.1.4)
 # Poured concrete slabs fill the entry alcove (N) and the notch (S), wall to wall (owner, 2026-12-26, CMU2-19;
 # pavers before): DOOR_SLAB_TOP at the back wall, falling away from it to DOOR_SLAB_PAST beyond the roof edge;
 # the open outer edges thickened against washout.  Their own pour, never tied to the house slab.  gen_cmu2.door_slabs.
@@ -57,9 +58,9 @@ DOOR_SLAB_SLOPE = 0.25 / 12      # 2.1%: the 2% minimum of FBC-R R401.3 (2023), 
 DOOR_SLAB_PAST = 12.0
 DOOR_SLAB_T = 4.0
 DOOR_SLAB_EDGE = (12.0, 12.0)   # thickened edge: width at the bottom (also how far it runs on past the wall corners), depth from the slab's top
-# Hose bibbs (owner, 2026-12-27): 4'-0" above grade; the rinse station's 4'-0" above the notch slab.  HB_UP: at 4'-0" the
-# sleeves of HB-1 and HB-2 would lie on the joint 40" AFF and cut its ladder wire, so they are 1" higher
-HB_ABOVE, HB_UP = 48.0, 1.0
+# Hose bibbs (owner, 2026-12-27): 4'-0" above grade; the rinse station's 4'-0" above the notch slab.  HB_UP: 0 while the
+# sleeves of HB-1 and HB-2 clear the ladder wire in the joint 40" AFF: they lie 1" under it with FF 9" above grade (1" up with 8")
+HB_ABOVE, HB_UP = 48.0, 0.0
 DOOR_SLAB_JOINT = 0.5           # rubber strip against the house slab, sealed on top
 # Exterior finish: EIFS (synthetic stucco) glued to the block, in place of 1/2" cement
 # stucco on lath over the same foam (owner, 2026-12-25, CMU2-6).
