@@ -25,7 +25,7 @@ SLEEVE_R, CROSS_CLEAR = 1.75, 1.0   # the hot, return and cold lines' 3" sleeves
 
 
 SMALL_TAG = {('K-A', 'N'): (-3, 12, 'middle'), ('switches', 'N'): (4, 12, 'start'), ('16', 'NB'): (-8, 0, 'end'), ('26', 'NB'): (-8, 0, 'end'),
-             ('alarm', 'NB'): (-8, 0, 'end'), ('16', 'B'): (0, 14, 'middle'), ('26', 'OE'): (9, -5, 'start'), ('Xg', 'OE'): (9, 4, 'start')}
+             ('16', 'B'): (0, 14, 'middle'), ('26', 'OE'): (9, -5, 'start'), ('Xg', 'OE'): (9, 4, 'start')}
 
 
 def drain_points(m: Model):
@@ -101,7 +101,7 @@ def conduits(m: Model):
     for tag, x, y, size in (('K-A', 32.0, 307.0, '3/4"'), ('switches', 30.0, 305.0, '1"')):
         put(tag, 'N', 'P-WH', (x, wh), lambda e, x=x, y=y: [(x, y), (e[0], y)], size=size)
     nl = gs.gf.side_normal(gs.gf.part_at(lv, 0.0)[1], 'L')
-    for tag, run, s, cell, x in (('16', 'NB', 46.8, None, 219.0), ('26', 'NB', 48.2, None, 221.0), ('alarm', 'NB', 49.6, 28.0, 223.0),
+    for tag, run, s, cell, x in (('16', 'NB', 46.8, None, 219.0), ('26', 'NB', 48.2, None, 221.0),
                                  ('16', 'B', 51.0, None, None)):
         a = gs.gf.part_at(lv, s)[0]
         if x is None:

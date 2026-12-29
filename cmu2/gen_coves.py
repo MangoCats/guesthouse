@@ -19,7 +19,7 @@ SOFFIT_D = (14.0, 8.0)              # soffits: along P-MB-N; the office supply's
 SOFFIT_UNDER = 3.75                 # bedroom soffit: its underside below the duct's centre (6" duct, 1/4", plywood)
 HB_SOFFIT_Z = gs.ERV_BATH_Z - 5.0 - PLY            # half bath: under EG-1's grille
 CABLE = (0.45, 0.2)                 # 12/2 cable, laid flat: width, height
-CABLES = dict(C1=6, C2=9, C3=9, C4=1)              # drawn in the sections: as many as each holds at its fullest (E-101)
+CABLES = dict(C1=6, C2=10, C3=10, C4=1)              # drawn in the sections: as many as each holds at its fullest (E-101)
 DROP = dict(w=7.0, d=8.0, z=gs.ERV_E2[1] - 3.0)    # box round EG-2's way down, in the bedroom's notch
 VENT_LEDGE_D = 9.0                  # the ledge's return along P-HB-E, under V1
 WOOD, EDGE = '#f6e7c8', '#7a5200'

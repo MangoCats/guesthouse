@@ -4404,7 +4404,30 @@ LIVING_ALARM_S = 25.0              # 4-1/2" clear of the corner with B, as far f
 MEP_ALARMS = [(('part', 'P-LV-BR', 95, 'R'), 'S'),
               (('part', 'P-OFF-N', OFFICE_ALARM_S, 'R'), 'S'),   # office: frame wall, W end
               (('run', 'NB', LIVING_ALARM_S), 'S/CO')]
+ALARM_DROP = 8.0                   # the living one's middle, below the ceiling
 PANEL_S = 153.3 - d.DAYBED_W - 15          # P-LV-BR, living face
+
+
+def alarm_drop(m: Model):
+    """The living alarm's wire (CMU2-32): a cable from the bedroom's alarm through C3 and C2, up inside P-KIT-S, N along one
+    rafter bay, then raceway on the face of NB to a round surface box behind the alarm.  dict(s, z, top: ceiling, at: the raceway's
+    middle, bay: its rafters' numbers, clear: raceway to the nearer rafter, show: raceway in view over the alarm, riser_s:
+    along P-KIT-S, cable: plan points, ft: cable length)."""
+    import gen_struct as st
+    s = LIVING_ALARM_S
+    p = m.pt('NB', s, m.t + SM_RACEWAY[1] / 2)
+    xs = sorted((r['x'], r['no']) for r in st.rafters(m) if r['n'])
+    lo, hi = max(r for r in xs if r[0] < p[0]), min(r for r in xs if r[0] > p[0])
+    top, z = m.tie_top(p), m.tie_top(p) - ALARM_DROP
+    kit = gf.part_by_id('P-KIT-S')
+    riser_s = p[0] - kit.pts[0][0]
+    riser = gf.part_at(kit, riser_s)[0]
+    bed = next(sp for sp, _t in MEP_ALARMS if sp[1] == 'P-LV-BR')[2]
+    cable = [at_part('P-LV-BR', bed, 'R')[0], at_part('P-LV-BR', bed, 'L', 4.0)[0], at_part('P-LV-BR', 3.0, 'L', 4.0)[0],
+             at_part('P-KIT-S', riser_s, 'L', 4.0)[0], riser, p]
+    run = sum(math.dist(a, b) for a, b in zip(cable, cable[1:-1])) + math.dist(riser, p) * math.hypot(1, d.ROOF_SLOPE)
+    return dict(s=s, z=z, top=top, at=p, bay=(lo[1], hi[1]), clear=min(p[0] - lo[0], hi[0] - p[0]) - (d.RAFTER_W + SM_RACEWAY[0]) / 2,
+                show=ALARM_DROP - ALARM_DIA / 2, riser_s=riser_s, cable=cable, ft=math.ceil((run + 60.0) / 12))
 
 
 def living_alarm_to_intake(m: Model):
@@ -5031,6 +5054,8 @@ def write_alarms_data(m: Model, doc, sheet_of):
         p, n = where(m, spec)
         v.pline([p, add(p, n, 4)], stroke=C_ALM, sw=1.2)
         alarm(v, add(p, n, 4 + alarm_r(tag)), tag)
+    ad = alarm_drop(m)
+    v.pline(ad['cable'], stroke=C_ALM, sw=1.1, extra='stroke-dasharray="6 2.5" stroke-linejoin="round"')
     import gen_data as gd
     eave = gd.draw_eave_runs(v, m)
     ds = draw_data(v, m)
@@ -5066,7 +5091,7 @@ def write_alarms_data(m: Model, doc, sheet_of):
                        (292, 251), 'end'),
            'P-OFF-N': ('OFFICE S: high on the\nlaundry wall, 36" from\nthe head',
                        (33, 69), 'start'),
-           'NB': ('LIVING S/CO: high on the\nshort NB block wall', (250, 300), 'middle')}
+           'NB': ('LIVING S/CO: high on the\nshort NB block wall,\nsurface box', (250, 300), 'middle')}
     for spec, tag in MEP_ALARMS:
         p, n = where(m, spec)
         txt, q, anc = lab[spec[1]]
@@ -5081,7 +5106,11 @@ def write_alarms_data(m: Model, doc, sheet_of):
             'Wall-mounted, top 4"-12" below the ceiling, within 36" of the high side of '
             'the 2:12 ceiling (NFPA 72 17.7.3.2.4, 29.11.3.4). Bedroom and office on '
             'their frame walls (living wall; laundry wall, W end); living on the short '
-            'NB block wall, its box in the tie beam: set it before the pour (S-301).',
+            f'NB block wall, on a {SINK_LIGHT_BOX[0]} surface box that its base covers.',
+            f'LIVING S/CO, WIRE (dashed): 14/3 from the bedroom\'s alarm through coves C3 and C2, up inside P-KIT-S and its top plates '
+            f'(5/8" hole), N between rafters {ad["bay"][0]} and {ad["bay"][1]} (S-201) under the foam. Drill no rafter. Then '
+            f'{fin(round(ad["show"]))} of Wiremold 700 down the block; the cable runs on in it to the box, no joint over the ceiling (electrician to confirm). '
+            'In before the ceiling closes; seal the hole.',
             'Each >= 36" from a supply outlet, edge to edge (NFPA 72 29.11.3.4(4)): '
             'mini-split heads and ERV supplies. The office spot assumes a head no '
             f'wider than {fin(d.OFFICE_HEAD_W)} placed as on M-102: re-check with the chosen unit.',

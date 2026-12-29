@@ -4551,9 +4551,11 @@ def test_plain_water_heater_now_heat_pump_later():
 
 
 def test_living_alarm_on_nb():
-    """The living room's smoke alarm is on NB (Dec 25): high side of the ceiling, in the
-    tie beam; 36" from any mini-split head and ERV supply, clear of the open end of the
-    water heater's intake duct."""
+    """The living room's smoke alarm is on NB (Dec 25): high side of the ceiling; 36" from any mini-split head and ERV
+    supply, clear of the open end of the water heater's intake duct.  Its wire comes over the ceiling in one rafter bay to a
+    surface box, nothing in the slab, the block or the tie beam (CMU2-32)."""
+    import gen_furnish as gf
+    import gen_under as gu
     import gen_sheets as gs
     import gen_struct as st
     m = Model(design)
@@ -4563,8 +4565,17 @@ def test_living_alarm_on_nb():
     r = gs.ALARM_DIA / 2
     assert m.geo['B']['p0'][1] - y + r <= 36                                    # the ceiling's high side
     assert gs.living_alarm_to_intake(m) >= 30
-    q = next(b for b in st.boxes(m) if b['tag'] == 'alarm')
-    assert m.cmu_top('NB', q['s']) < q['z'] < m.tie_top(m.pt('NB', q['s'], 0))
+    assert not any(b['tag'] == 'alarm' for b in st.boxes(m) + gu.conduits(m))
+    q = gs.alarm_drop(m)
+    assert q['bay'] == (12, 13) and q['clear'] > 2 and 4 <= q['show'] <= 12           # NFPA 72: top 4" to 12" under the ceiling
+    assert gs.SINK_LIGHT_BOX[1] < gs.ALARM_DIA                                        # its base covers the box
+    kit = gf.part_by_id('P-KIT-S')
+    assert all(not a - 3 < q['riser_s'] < b + 3 for a, b in kit.doors)                 # up a stud bay, not over a door
+    ties = [t for *_x, kind, pid, t in st.sill_anchors(m) if kind == 'tie' and pid == 'P-KIT-S']
+    assert min(abs(q['riser_s'] - t) for t in ties) > 3
+    e103, s001 = _set_text('E-103'), _set_text('S-001')
+    assert 'N between rafters 12 and 13 (S-201)' in e103 and 'tie beam: set it before' not in e103
+    assert 'seven small conduits' in s001 and 'alarm cable' in s001 and 'smoke alarm box' not in s001
 
 
 def test_set_labels_do_not_overlap():
@@ -5363,7 +5374,7 @@ def test_under_slab_conduits_reach_their_boxes():
     m = Model(d)
     small = gu.conduits(m)
     want = [q for q in st.boxes(m) if st.wire_from(q) == 'slab']
-    assert len(small) == len(want) == 8
+    assert len(small) == len(want) == 7
     ring = gen_cmu2.offset_outline(m, 0.0)
     for q in small:
         run = q['run']
@@ -5790,7 +5801,7 @@ def test_master_bath_sink_wall_wires():
     assert "light Lj, 6'-8\"" in a401 and 'EMT,' in a401
     for n in ('P-104', 'S-302'):
         assert not re.search(r'\bLj\b', _set_text(n)), n
-    assert 'eight small conduits' in _set_text('S-001') and 'bare block, concrete, conduits' in _set_text('A-602')
+    assert 'seven small conduits' in _set_text('S-001') and 'bare block, concrete, conduits' in _set_text('A-602')
 
 
 def test_insect_screens_on_every_opening_window_but_w1():

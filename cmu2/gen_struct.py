@@ -75,9 +75,6 @@ def boxes(m: Model):
         out.append(dict(run=spec[1], s=float(spec[2]), z=z, w=4.0 if kind == '2g' else 3.0,
                         h=4.0, side='out' if spec[0] == 'ext' else 'in', tag=tag))
     out.append(dict(run='N', s=gs.PIER_SWITCH_X - d.N_X0, z=48, w=6.5, h=4.0, side='in', tag='switches'))
-    s = gs.LIVING_ALARM_S
-    out.append(dict(run='NB', s=s, z=m.tie_top(m.pt('NB', s, m.t)) - 8.0, w=4.0, h=4.0, side='in',
-                    tag='alarm'))
     out.append(dict(run='E', s=gs.REC_SVC_S, z=gs.REC_SVC_Z, w=3.0, h=4.0, side='out', tag='26'))
     for run, s_, tag in gs.DOOR_LIGHTS:
         out.append(dict(run=run, s=s_, z=gs.DOOR_LIGHT_Z, w=4.0, h=4.0, side='out', tag=tag))
@@ -337,8 +334,6 @@ def hole_status(m: Model, h):
 
 def box_status(m: Model, q):
     """Where a box lands: an open cell, a web line, or in front of a bar."""
-    if q['tag'] == 'alarm':
-        return 'in the tie beam'
     hit = [b for b in wall_bars(m, q['run']) if b['z0'] < q['z'] < b['z1']
            and abs(b['s'] - q['s']) < q['w'] / 2 + CELL_HALF]
     if hit:
@@ -1654,8 +1649,8 @@ def data_holes_question(m: Model):
     tails = [r for r in runs if r['drilled']]
     assert all(r['drilled'] == [1] for r in tails)
     assert (len(runs), len(tails)) == (4, 2)
-    return (f'19. Data conduits to the eaves (E-103), {gs.fin(gd.HOLE)} holes: four roof blocks over the outside walls, one each; four in the bearing '
-            'walls\' top plates; two in the tails of rafter 1. Agreed?')
+    return (f'19. Data conduits to the eaves (E-103), {gs.fin(gd.HOLE)} holes: four roof blocks over the outside walls; four in the bearing walls\' '
+            'top plates, and one 5/8" (alarm cable); two in the tails of rafter 1. Agreed?')
 
 
 def write_struct_notes(m: Model, doc, sheet_of):
@@ -1763,7 +1758,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
             'and its certificate; vapor retarder whole.',
             '2. At each course of block: sleeves, boxes, open wire cells, ladder wire.',
             '3. Before the grout: cells clean, bars lapped and held, cleanouts where a pour is over 5\'-4" high.',
-            '4. Before the tie beam pour: corner bars, beam bars, RW1 form, smoke alarm box in wall NB, plate '
+            '4. Before the tie beam pour: corner bars, beam bars, RW1 form, plate '
             'bolts, sleeves KO11 and KO23.',
             '5. Before the rafters: plates in one plane. Before the metal roof: ties, blocks, plywood nailing; and '
             'R-20 or R-39 decided (G-003).',
@@ -1777,8 +1772,8 @@ def write_struct_notes(m: Model, doc, sheet_of):
             'every wind load grows by about 70%.',
             f'2. The block stands on the outer half of the slab edge. Is {d.EDGE_W:g}" with the #4 L-bars enough, or '
             '24"?',
-            '3. KO1: the 3" drain crosses the slab edge between its bars (S-501 detail 4); eight small conduits '
-            'rise in it, four from under the bearing footing (P-104). Enough concrete?',
+            '3. KO1: the 3" drain crosses the slab edge between its bars (S-501 detail 4); seven small conduits '
+            'rise in it, three from under the footing (P-104). Enough concrete?',
             '4. KO6: the kitchen drain goes through the bearing footing, deeper there (S-501 detail 5). Agreed?',
             f'5. Uplift at the bearing wall is {UPLIFT_BW[0]} to {UPLIFT_BW[1]} lb per ft; the wall and its footing '
             'hold down about 217. Deeper footing, or count on the slab too?',

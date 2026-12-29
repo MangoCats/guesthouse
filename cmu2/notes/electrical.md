@@ -37,6 +37,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-28: flush boxes fed from the coves (CMU2-25)
 - 2026-12-28: which lights (E-102)
 - Data cables to the niche and the eaves (CMU2-31)
+- Living room alarm wired over the ceiling (CMU2-32)
 - History (superseded): Office smoke alarm closer to the door?
 
 ## Electric service at the bedroom / living wall and the E wall (E-101)
@@ -528,7 +529,7 @@ search extracts. Check both against the current text before permit.
 **Moved, no problem found** (`LIVING_ALARM_S`, E-103). On the N wall the water heater's
 intake duct covered it. NB is the short block wall E of the entry door.
 - **Where:** NB s 25, 7" from the high side of the ceiling (limit 36"), top 4" to 12"
-  below it. Its box lands in the tie beam: set it before that pour (S-301).
+  below it. Its box was to be cast in the tie beam; since CMU2-32 (last section) it is a surface box.
 - **The rules it meets:** 36" or more from a mini-split head or an ERV supply (NFPA 72
   29.11.3.4(4)); 10 ft or more from the range (R314.3.1; it is 13'-7" or more).
 - **The intake grille close by:** 31", edge to edge. The code's 36" is about SUPPLY air,
@@ -769,7 +770,7 @@ the sink 8" toward the shower; is the fan switch better by the sink or at $j $k?
 
 ## Wires to the boxes in block, buttons, outside boxes (2026-12-28, sheet review 2)
 
-- **Under the slab (P-104):** nine conduits (eight since CMU2-29: 14 on BD comes from the ceiling), one for each box in block that no cove or soffit can feed: K-A and the entry switches from P-WH; 16, 26 and the
+- **Under the slab (P-104):** nine conduits (seven now: 14 on BD, CMU2-29, and the alarm on NB, CMU2-32, come from the ceiling), one for each box in block that no cove or soffit can feed: K-A and the entry switches from P-WH; 16, 26 and the
   alarm on NB and 16 on B from the panel's wall; 26 and Xg on OE from P-OFF-N; 14 on BD from $j $k (34 went to the ceiling, CMU2-26). Center 5-1/2" below the floor, over the drains.
   Each comes up 5-1/8" in from the outside face, between the bars of the slab edge, in its box's own cell.
 - **Outside boxes:** 26 at the entry went round the corner to wall NB, 1'-8"; 26 and Xg at the office door to the latch side, OE 5'-0", both in one
@@ -840,3 +841,15 @@ Its first wiring (a box in the block at 6'-4", a conduit under the slab) was rep
 - **By the owner, later:** cameras, an 8-port PoE switch on the shelf (four cameras of 5 to 15 W: well under 1 A on circuit 27), a surge protector on each of the four.
 - **Not drawn:** the S and E corners. The owner's list leaves them out; after the ceiling closes they would need surface conduit.
 - **To confirm by the electrician:** flexible conduit (ENT) in the closed soffit, the cable's rating for indoors and outdoors, how the surge protectors are grounded.
+
+## Living room alarm wired over the ceiling (CMU2-32, 2026-12-28)
+*From: owner.*
+
+- **Route (`alarm_drop`, E-103):** 14/3 cable, about 34 ft, from the bedroom's alarm through coves C3 and C2, up a stud bay of P-KIT-S and its top plates, north between
+  rafters 12 and 13 under the foam. No rafter is drilled. It comes down at the face of wall NB, 2-13/16" clear of rafter 13.
+- **At the alarm:** the same place as before. A Wiremold 5738WH round box, 4-3/4" across, on the face of the block, which the alarm's 5-1/2" base covers. About 5-1/4" of
+  700 raceway shows over it.
+- **Gone:** one conduit under the slab and the bearing footing, its 12 ft up the block, and the box in the tie beam that had to be set before that pour.
+- **For the engineer:** one 5/8" hole in P-KIT-S's top plates (S-001, question 19).
+- **To confirm by the electrician:** that the cable may run on inside the raceway to the box, without a joint at the ceiling.
+- **The other seven conduits stay under the slab** unless the owner decides otherwise: each would need 7 to 12 ft of raceway in view. Decide before the slab is poured.
