@@ -460,7 +460,7 @@ def kitchen_s(m: Model):
     x, z = X(20.0 - d.W_IN), d.XFER['z']                          # T-2, the passive transfer's kitchen end (M-101)
     det.rect(x - 4, z - 4, x + 4, z + 4, fill='#fff', stroke='#0b7a4b', sw=1.0)
     det.text((x - 5.5, z - 1.6), 'T-2', 8, anchor='end', fill='#0b7a4b')
-    _heights(det, -14, [C['z'][0], C['z'][1], 82.5])
+    _heights(det, -14, [C['z'][0], C['z'][1], d.INT_DOOR['ro_h']])
     return det
 
 

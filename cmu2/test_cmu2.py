@@ -3809,6 +3809,30 @@ def test_blend_file_builds(tmp_path):
     assert f.stat().st_size > 100_000 and out['problems'] == [] and out['cut'] > 0
 
 
+def test_3d_model_and_drawings_share_one_source(monkeypatch):
+    """Owner, 2026-12-28: a size typed once, in design.py, reaches the PDFs and the 3D model."""
+    import blend_model as bm
+    import gen_elev
+    import gen_flash
+    import gen_laundry
+    import gen_sheets as gs
+    d = design
+    assert set(bm.ASSUMED) == {'window_frame_w', 'seam_w', 'edge_metal'}           # only what no sheet states
+    z = lambda sc, name: [f(p[2] for o in sc.named(name) for p in o['mesh'].verts) for f in (min, max)]
+    sc = bm.build(Model(d))
+    assert z(sc, 'Emergency disconnect') == pytest.approx(gen_elev.DISC_Z) and gen_elev.DISC_Z == tuple(q - d.FF_GRADE for q in d.EMERG_Z)
+    assert z(sc, 'ms 1') == pytest.approx([d.MINISPLIT['head_z'], d.MINISPLIT['head_z'] + d.MINISPLIT['head'][2]])
+    assert gen_flash.FRAME_D == d.W1_WIN['frame_d'] == d.WIN_FRAME_D
+    assert gen_laundry.DOOR_RO_H == d.CLOSET_RO_H == d.INT_DOOR['ro_h'] == d.INT_DOOR['h'] + 2.5
+    low = z(sc, 'ODU-1')
+    # change the design: the model follows
+    monkeypatch.setattr(d, 'FF_GRADE', d.FF_GRADE + 3)
+    monkeypatch.setitem(d.MINISPLIT, 'head_z', 90.0)
+    sc = bm.build(Model(d))
+    assert z(sc, 'ODU-1') == pytest.approx([q - 3 for q in low]) and z(sc, 'ms 1')[0] == pytest.approx(90)
+    assert z(sc, 'Emergency disconnect') == pytest.approx([q - d.FF_GRADE for q in d.EMERG_Z])
+
+
 def test_dec24_monolithic_slab_only():
     """The monolithic slab is the only foundation in the set: its edge is at
     least 12" into the ground, S-101 details it, no sheet shows a strip

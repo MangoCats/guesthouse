@@ -32,8 +32,8 @@ outside it is the boundary survey, `site/site_survey.pdf`.
 
 `gen_cmu2.py` writes only `cmu2_set_ansic.pdf`, the three PDFs cut from it,
 `cmu2_reference_ansic.pdf` (the X sheets), `cmu2_report.md`,
-`cmu2_points.csv` and `cmu2_overlay_a200_letter.pdf` (a separate sheet, not in
-the set). Every other `out/` file below is a standalone drawing the set
+`cmu2_points.csv`, `cmu2_overlay_a200_letter.pdf` (a separate sheet, not in
+the set) and the 3D model `cmu2_adu.blend`. Every other `out/` file below is a standalone drawing the set
 does not use, written only by `gen_cmu2.py --all`.
 
 | file | what |
@@ -74,9 +74,10 @@ does not use, written only by `gen_cmu2.py --all`.
 | `out/cmu2_roof.svg` / `.pdf` | **Roof plan**, 11x17 at 1/4" = 1'-0": roof edge over the walls below, edge / overall / overhang dimensions, sharp eave corners R1-R6 with coordinates and heights, roof area |
 
 ```
-python cmu2/gen_cmu2.py                 # out/: the set, cmu2_report.md, cmu2_points.csv, A200 overlay
+python cmu2/gen_cmu2.py                 # out/: the set, cmu2_report.md, cmu2_points.csv, A200 overlay, 3D model
+python cmu2/gen_cmu2.py --no-model      # the same without the 3D model
 python cmu2/gen_cmu2.py --all           # also the standalone drawings (not in the set)
-python cmu2/gen_blend.py                # out/cmu2_adu.blend (needs Blender); --render: PNG views; --photo: photo-like
+python cmu2/gen_blend.py                # the 3D model alone (needs Blender); --render: PNG views; --photo: photo-like
 python -m pytest cmu2/test_cmu2.py -q   # not collected by the root pytest config
 ```
 
@@ -213,8 +214,8 @@ heights are taken at the exterior block face.
 ## 3D model (Blender)
 
 `out/cmu2_adu.blend` is a 3D model of the whole design, generated from
-`design.py`. After a design change, rebuild it with
-`python cmu2/gen_blend.py` (needs Blender; `gen_cmu2.py` does not do it). Don't
+`design.py`. `python cmu2/gen_cmu2.py` rebuilds it with the PDFs (needs Blender);
+`python cmu2/gen_blend.py` makes the model alone, and its pictures. Don't
 edit the .blend: the next run replaces it.
 
 **[HOWTO-BLEND.md](HOWTO-BLEND.md)** explains regenerating it, how it works,

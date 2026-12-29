@@ -1417,7 +1417,7 @@ def det_door(m):
     x0, x1 = a - 20, b + 20
     X = lambda s: s - x0
     H = m.tie_top((100.0, p.pts[0][1])) + d.RAFTER_SEAT
-    head = 82.5
+    head = d.INT_DOOR['ro_h']
     det.rect(X(x0) - 3, -16, X(x1) + 3, -4, fill=C_SLAB, sw=0.9)
     det.rect(X(x0) - 3, -4, X(x1) + 3, 0, fill=C_SLAB, sw=0.9)
     for q in (-12.7,):

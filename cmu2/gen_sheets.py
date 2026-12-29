@@ -2144,7 +2144,7 @@ def write_grab_bars(m: Model, doc, sheet_of):
     e_ = lambda s: (d.HB_E_X - d.T6 / 2) - (d.W_IN + s)        # P-KIT-S s -> from the E wall's finish
     X = lambda e: Ls - e
     (c0, c1), sw = (e_(s) for s in d.COVE['bay']), e_(d.HB_SWITCH_S)
-    items = [('open', 0, X(d.HB_DOOR_OFF), 0, 82.5, 'D5'),
+    items = [('open', 0, X(d.HB_DOOR_OFF), 0, d.INT_DOOR['ro_h'], 'D5'),
              ('block', X(d.HB_DOOR_OFF), X(c1), 30, 40, ''),     # door studs, then blocking
              ('fix', X(c0), X(c1), *d.COVE['z'], ''), ('text', X((c0 + c1) / 2), 57.5, 'niche'),
              ('text', X((c0 + c1) / 2), 53.5, 'behind'), ('text', X((c0 + c1) / 2), 49.5, '(A-403)'),
@@ -3935,9 +3935,9 @@ def erv_hang_det(m: Model):
     band_(c0 + d.PLY_T, c1 - d.PLY_T, -hp - g - 3, -hp - g, fill=WOOD, stroke=EDGE, sw=0.8)
     det.poly([(c0 + d.PLY_T, 84), (c1 - d.PLY_T, 84), (c1 - d.PLY_T, z(c1) - hp - g - 3.1),
               (c0 + d.PLY_T, z(c0) - hp - g - 3)], fill=WOOD, stroke=EDGE, sw=0.8)
-    det.rect(c0 + d.PLY_T, 82.5, c1 - d.PLY_T, 84, fill=WOOD, stroke=EDGE, sw=0.8)
+    det.rect(c0 + d.PLY_T, d.CLOSET_RO_H, c1 - d.PLY_T, 84, fill=WOOD, stroke=EDGE, sw=0.8)
     for a, b in ((c0, c0 + d.PLY_T), (c1 - d.PLY_T, c1)):
-        det.poly([(a, 82.5), (b, 82.5), (b, z(b) - g), (a, z(a) - g)], fill='#b98f5a', stroke=EDGE, sw=0.6)
+        det.poly([(a, d.CLOSET_RO_H), (b, d.CLOSET_RO_H), (b, z(b) - g), (a, z(a) - g)], fill='#b98f5a', stroke=EDGE, sw=0.6)
     det.rect(f['face'], r0, f['face'] + lt, r1, fill='#b9d3a2', sw=1.1)
     det.rect(c0 - lt, r0, c0, r1, fill=WOOD, sw=1.1)
     det.rect(f['face'] + lt, r0, c0 - lt, r1, fill='#e6cf9f', sw=1.0)      # the SW rail, past the unit's end

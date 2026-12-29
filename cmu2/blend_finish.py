@@ -181,7 +181,7 @@ def limewash(sc):
                 o = next(o for o in m.openings if o.id == k)
                 if o.kind == 'round':                      # the round window's return
                     c = sc.cutters[k]
-                    p, q = (m.pt(o.run, c['s'], n) for n in (bm.ASSUMED['window_frame_d'], t + T))
+                    p, q = (m.pt(o.run, c['s'], n) for n in (design.WIN_FRAME_D, t + T))
                     me.join(bm.tube((*p, c['z']), (*q, c['z']), c['r'], 64, c['r'] - T))
             sc.add(f'{name} returns {e.name}', bm.E_, mat, me, smooth=True)
         for tag, room in COVE_WALLS.items():               # the ceiling's color from the cove's top up
@@ -211,7 +211,7 @@ def returns(m, e):
         if o.run not in e.off or o.kind in ('penetration', 'round'):
             continue
         s0, s1 = (s + e.off[o.run] for s in m.ro_s[o.id])
-        fd = bm.ASSUMED['window_frame_d']
+        fd = design.WIN_FRAME_D
         n = (design.W1_WIN['n'] if o.id == 'W1' else 0.0) + fd if o.kind == 'window' else 3.0 if o.swing == 'out' else None
         if n is not None:
             out.append((s0, s1, o.sill or 0.0, m.frame_head(o), n))
@@ -244,7 +244,7 @@ def casings(sc):
                 continue
             b = next(b for b in bands[p.id] if b.s0 - 1e-6 <= d0 and d1 <= b.s1 + 1e-6)
             e, jt = design.DOOR_RO_EXTRA / 2, design.CLOSET_STRIP if ds.get('later') else 1.0
-            top = (design.CLOSET_RO_H if ds.get('later') else bm.ASSUMED['int_door_ro_h']) - jt + q['reveal']
+            top = (design.CLOSET_RO_H if ds.get('later') else design.INT_DOOR['ro_h']) - jt + q['reveal']
             a, c = d0 - e + jt - q['reveal'], d1 + e - jt + q['reveal']
             me = bm.Mesh()
             for n0, n1 in ((p.t / 2, p.t / 2 + q['t']), (-p.t / 2 - q['t'], -p.t / 2)):

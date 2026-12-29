@@ -16,7 +16,7 @@ from titleblock import U, link_words, new_sheet, table_block
 BLOCK, FOAM, EIFS, SKIM, WOOD = '#d4d4d4', '#f6d9e2', '#bdb6a8', '#efe9da', '#f3e3c3'
 BODY, PED, DUCT = '#e9eef5', '#cfd8e6', '#c7ccd4'
 C_OPEN, C_EL, C_WTR = '#7a5200', '#c0392b', '#1f6fd1'
-DOOR_RO_H = 82.5                                # interior door rough opening, AFF
+DOOR_RO_H = d.INT_DOOR['ro_h']                                # interior door rough opening, AFF
 HEADER_D = 9.25                                 # (2) 2x10 over it, in the bearing walls (S-502)
 COVE_H = 7.5                                    # the P-KIT-S pipe cove box's height (P-101)
 GRILLE_FLANGE = 0.875                           # a grille's face past its opening, each side
@@ -232,7 +232,7 @@ def elev_det(m: Model, f):
     det.rect(j0 - 1.5, DOOR_RO_H, j1 + 1.5, DOOR_RO_H + HEADER_D, fill='none', stroke='#999', sw=0.7,
              extra=DOTS)
     det.text((j1 + 3.0, DOOR_RO_H + 3.0), 'header', 8, fill='#777')
-    det.rect(cx - f['leaf'] / 2, gs.D4_GAP, cx + f['leaf'] / 2, gs.D4_GAP + 80.0, fill='none', stroke='#555',
+    det.rect(cx - f['leaf'] / 2, gs.D4_GAP, cx + f['leaf'] / 2, gs.D4_GAP + d.INT_DOOR['h'], fill='none', stroke='#555',
              sw=0.9)
     det.leader((cx + 10, gs.D4_GAP / 2), (cx + 8, -9.0), f'{inch(gs.D4_GAP)} gap under D4', col=gs.C_TR)
     det.text((cx, 62.0), 'D4 beyond', 8, anchor='middle', fill='#777')

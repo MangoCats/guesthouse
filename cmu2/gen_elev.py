@@ -1380,7 +1380,7 @@ def elev_legend():
 # ==========================================================================
 EIFS_STOP = 6.0                      # the EIFS stops this far above the ground (A-301)
 C_GROUND, C_EQ = '#5b4a2f', '#0b3d91'
-DISC_Z = (48.0 - design.FF_GRADE, 64.0 - design.FF_GRADE)                # emergency disconnect, AFF: its handle 5'-0" above the ground
+DISC_Z = tuple(z - design.FF_GRADE for z in design.EMERG_Z)                # emergency disconnect, AFF: its handle 5'-0" above the ground
 
 
 def equipment(m: Model):

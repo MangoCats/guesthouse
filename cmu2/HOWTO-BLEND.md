@@ -20,8 +20,9 @@ From the repo root:
 3. If the .blend is already open in Blender, use **File > Revert** to load the
    new version.
 
-`gen_cmu2.py` (the drawing set) does **not** rebuild the model, so run both
-after a design change. The .blend is not tracked in git: a fresh clone has
+**`gen_cmu2.py` (the drawing set) rebuilds the model too,** at the same time as the PDFs, so after a design
+change that one command is enough. Without Blender it says so and makes the PDFs; `--no-model` leaves the model
+as it is. It does not make the pictures: run `--render` or `--photo` for those. The .blend is not tracked in git: a fresh clone has
 none until you run the command.
 
 **Don't edit `cmu2_adu.blend`.** Every run replaces it. To keep your own
@@ -114,14 +115,15 @@ design.py ──→ cmu2_model.Model ──→ blend_model.py ──→ gen_blen
 ## What follows the design, and what doesn't
 
 **Updates by itself:** wall lengths and corners, block layout, openings,
-lintels, tie beam, roof slope and layers, partitions, doors, foundation and grade, shower,
+lintels, tie beam, roof slope and layers, partitions, doors and their heights, foundation and grade, shower,
+window frame depth, indoor and outdoor heat pump units, emergency disconnect, hose bibbs, kitchen counter and sink heights,
 fixture positions and the building's place on the parcel.
 
 **Set in the model code**, because the design doesn't record it:
 
 | to change | edit |
 |---|---|
-| interior door height, window frame size, mini-split height, outdoor unit height | `ASSUMED` in `blend_model.py` |
+| width of the window frames' face, roof seam width, roof edge metal | `ASSUMED` in `blend_model.py` |
 | ERV and its rails | `ERV_HANG` in `design.py` (also draws the M-101 detail) |
 | shape and height of furniture and appliances | `fixture_solids` in `blend_model.py` |
 | furniture in the round: sofa, chairs, beds | `furniture` in `blend_finish.py` |
@@ -131,8 +133,9 @@ fixture positions and the building's place on the parcel.
 | cameras | `cams` in `manifest`, `gen_blend.py` |
 | view layers | `LAYERS` in `gen_blend.py` |
 
-If the design later fixes one of the assumed values, read it from there and
-delete the assumption.
+**One source:** a size that a drawing shows or states belongs in `design.py`, once, and both the drawings and the model read it
+there. If the design later fixes one of the assumed values, move it there and delete the assumption
+(`test_3d_model_and_drawings_share_one_source`).
 
 **Simplified or left out:** blocks are solid (no cells, grout or rebar);
 partitions are a solid core with plywood skins (no studs, plates or headers).

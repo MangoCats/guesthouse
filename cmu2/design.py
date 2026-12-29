@@ -66,6 +66,7 @@ DOOR_SLAB_JOINT = 0.5           # rubber strip against the house slab, sealed on
 # stucco on lath over the same foam (owner, 2026-12-25, CMU2-6).
 INSUL_T = 1.5           # its foam: standard EPS board, R-5.7 (R-4 asked outside a block wall)
 EIFS_T = 0.5            # allowance for glue bed, leveling, base coat, both meshes and finish
+EMERG_Z = (48.0, 64.0)  # emergency disconnect's box above grade: its handle, 4" over the middle, at 5'-0"
 EIFS_HI = 72.0          # ultra-high-impact mesh from the bottom edge up to here, above grade
 # Its color, mixed into the finish coat, matched to a limewash the owner likes (owner, 2026-12-26)
 EIFS_COLOR = dict(name='James Alexander Limewash', color='Marinia', sku='LWG028',      # A-301
@@ -439,7 +440,8 @@ LH_D4_Z = 87.0
 W1_CTR = dict(sill=40.0, bar_t=0.5, bar_w=4.0, bar_n=(-12.0, 7.0), bar_s=(8.0, 32.0, 56.0),
               bolts_n=(2.5, 5.5), stone=1.25, n=(-14.0, WALL_T + 2), joint=0.25, fall=0.125)
 W1_CTR['top'] = W1_CTR['sill'] + W1_CTR['bar_t'] + W1_CTR['stone']        # 41-3/4" AFF, at the window
-W1_WIN = dict(name='Wincore 8800 Double Slider (XX), impact', approval='FL16092.4', frame_d=3.25,
+WIN_FRAME_D = 3.25      # a window frame's depth: W1's product; the others are drawn alike
+W1_WIN = dict(name='Wincore 8800 Double Slider (XX), impact', approval='FL16092.4', frame_d=WIN_FRAME_D,
               max=(74.0, 63.0), u=0.29, shgc=0.25)
 # centred in the finished wall: EIFS face to the inside face of the block
 W1_WIN['n'] = (WALL_T - INSUL_T - EIFS_T - W1_WIN['frame_d']) / 2          # outside of the frame
@@ -457,7 +459,7 @@ DOOR_PAINT = dict(name='Sherwin-Williams Emerald Urethane Trim Enamel', finish='
                   color_url='https://jamesalexanderpaint.com/collections/blue-limewash-colors/products/limewash-paint-blu-notte-blue')
 # Inside doors D3 to D6 and the barn door's slab D9 (owner, 2026-12-28, CMU2-27): solid core, for the sound, in DOOR_PAINT.
 # lb: a solid MDF leaf, 36" x 80" and 38" x 84" x 1-3/8" at 48 lb/ft3, rounded up; a particle core is lighter
-INT_DOOR = dict(core='MDF or similar', t=1.375, lb=110, barn_lb=125, track_lb=200)
+INT_DOOR = dict(h=80.0, ro_h=82.5, core='MDF or similar', t=1.375, lb=110, barn_lb=125, track_lb=200)
 # Glass in a block-wall door (owner, 2026-12-27: the office door is 3/4 lite, fixed): w, h, and z, its foot
 # above the door's bottom.  Typical 3/4 lite on a 30" slab; the maker's size counts
 DOOR_LITE = {'D2-OE': dict(w=18.0, h=48.0, z=25.0)}
@@ -610,8 +612,8 @@ OFFICE_DOOR = (_LAUN_C - 2 - 18.5, _LAUN_C - 2 + 18.5)           # D3
 # the W wall.  Dec 28: 2-3/4" more E for the wider head.
 OFFICE_HEAD_S = 62.75 + DT
 # Mini-splits (owner, 2026-12-28): 6k office, 6k bedroom, 12k kitchen / living, BTU/h.  models: examples; heads and
-# outdoor units are drawn at their size (makers' sheets): head w, d, h; odu w, d, h
-MINISPLIT = dict(size={'BEDROOM': 6, 'LIVING': 12, 'OFFICE': 6}, name='Mitsubishi', head=(39.28, 9.75, 12.0), odu=(31.5, 11.25, 28.125),
+# outdoor units are drawn at their size (makers' sheets): head w, d, h; odu w, d, h.  head_z: a head's bottom AFF
+MINISPLIT = dict(size={'BEDROOM': 6, 'LIVING': 12, 'OFFICE': 6}, name='Mitsubishi', head=(39.28, 9.75, 12.0), head_z=92.0, odu=(31.5, 11.25, 28.125),
                  models={6: ('MSZ-FX06NL', 'MUZ-FX06NLHZ'), 12: ('MSZ-FX12NL', 'MUZ-FX12NLHZ')}, pad=3.0)
 OFFICE_HEAD_W = MINISPLIT['head'][0]
 # master bath N wall (half bath / master bath): 107.75 -> 108.75 (Dec 19,
@@ -900,6 +902,7 @@ KIT_REF_S = KIT_Y + T6 / 2 + FRIDGE['hinge_gap'] + FRIDGE['w'] / 2          # W 
 # Kitchen sink (Dec 24: linked): Advance Tabco FS-1-1818-24R, 45 x 24, 18 x 18 x
 # 14 bowl at the S / left end, 24" right drainboard, 8" faucet centres.  Maker's
 # FS series sheet: rim 37" AFF, 43" to the backsplash top, drain mid-bowl.
+KIT_CTR_Z = (34.5, 36.0)            # the 30" counter's underside and top, AFF
 KSINK = dict(kind='sink1', w=45.0, d=24.0, bowl=18.0, rim=37.0, h=43.0,
              name='Advance Tabco FS-1-1818-24R',
              url='https://www.webstaurantstore.com/advance-tabco-fs1181824r-45-fabricated-one-'
@@ -1201,7 +1204,7 @@ DOOR_SWINGS = [
 
 # The closet's two openings (owner, Dec 26, CMU2-17): framed for standard prehung 5'-0" x 6'-8" pairs,
 # no doors or jambs now.  Rough opening's head AFF, and the owner's plywood strips over its raw edges
-CLOSET_RO_H, CLOSET_STRIP = 82.5, PLY_T
+CLOSET_RO_H, CLOSET_STRIP = INT_DOOR['ro_h'], PLY_T
 
 # The barn door (MB_DOOR, on the bedroom face; Dec 25, owner): stock parts.  z AFF, t along the
 # bath / bedroom leg from MB_CORNER, depths off the wall's plywood face.  Open, the slab clears

@@ -16,7 +16,7 @@ CONC, GROUT, WHITE, METAL, WOOD, DECK = '#d6d6d6', '#c4c4c4', '#ffffff', '#5a708
 FLASH, SEAL, ROD, MEMB, DRIP = '#1f5fd0', '#d9660a', '#7a7a7a', '#111111', '#7d3cb5'
 T, FO, EI = d.WALL_T, d.INSUL_T, d.EIFS_T
 ENV = FO + EI
-FRAME_D, SHIM, GAP = 3.0, 0.25, 0.5                # a window frame's depth (typical), shim space, the EIFS off the frame
+FRAME_D, SHIM, GAP = d.WIN_FRAME_D, 0.25, 0.5                # a window frame's depth (typical), shim space, the EIFS off the frame
 LX = T + 1.4                                       # where the labels start
 
 

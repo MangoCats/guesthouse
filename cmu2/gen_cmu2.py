@@ -2,6 +2,7 @@
 
     python cmu2/gen_cmu2.py            (from the repo root or from cmu2/)
     python cmu2/gen_cmu2.py --all      also the standalone drawings
+    python cmu2/gen_cmu2.py --no-model leave the 3D model as it is
 
 Outputs (cmu2/out/):
     cmu2_set_ansic.pdf  the ANSI C drawing set (titleblock.write_set)
@@ -14,6 +15,8 @@ Outputs (cmu2/out/):
     cmu2_points.csv     stake-out key points (exterior block face)
     cmu2_overlay_a200_letter.pdf  rooms plan with IFP A200 over it in red
                        (skipped without the IFP PDF in cmu2/)
+    cmu2_adu.blend      the 3D model (gen_blend.py), made at the same time as the PDFs
+                       (skipped without Blender); its pictures: gen_blend.py --render, --photo
 
 --all adds the drawings the set does not use: plan, letter, elevation, roof,
 stake, tape and blank-format files (write_extras).
@@ -2330,11 +2333,35 @@ def write_extras(m: Model):
     titleblock.write_blank(m)
 
 
+def start_model():
+    """gen_blend.py in a process of its own, beside the PDFs; None without Blender."""
+    import subprocess
+    import gen_blend
+    if not gen_blend.find_blender():
+        print('3D model skipped: Blender not found (cmu2/HOWTO-BLEND.md)')
+        return None
+    return subprocess.Popen([sys.executable, os.path.join(HERE, 'gen_blend.py')], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, encoding='utf-8', errors='replace', env={**os.environ, 'PYTHONIOENCODING': 'utf-8'})
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser(description='Build the CMU2 drawing set, report and points.')
+    ap = argparse.ArgumentParser(description='Build the CMU2 drawing set, report, points and 3D model.')
     ap.add_argument('--all', action='store_true',
                     help='also write the standalone drawings that are not in the set')
+    ap.add_argument('--no-model', action='store_true', help='do not rebuild the 3D model')
     args = ap.parse_args(argv)
+    model = None if args.no_model else start_model()
+    try:
+        write_all(args)
+    finally:
+        said = model.communicate()[0] if model else ''
+    if model:
+        print('3D model:', said.strip())
+        if model.returncode:
+            raise SystemExit('The PDFs are done, but the 3D model failed: see above.')
+
+
+def write_all(args):
     m = Model(design)
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, 'cmu2_report.md'), 'w', encoding='utf-8') as f:

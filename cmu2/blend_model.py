@@ -33,12 +33,7 @@ TOP = math.inf                     # z level: the roof bearing plane
 # Not fixed by design.py or the drawing set.  Everything here is a drawing
 # assumption, explained in HOWTO-BLEND.md and stored on the Blender scene.
 ASSUMED = dict(
-    grade=-design.FF_GRADE,        # finished floor above grade (S-101)
-    int_door_h=80.0,               # interior leaves 6'-8"
-    int_door_ro_h=82.5,
-    window_frame_d=3.25, window_frame_w=2.0,
-    head_z=92.0, head_h=design.MINISPLIT['head'][2],      # mini-split wall heads
-    odu_top=design.MINISPLIT['pad'] + design.MINISPLIT['odu'][2], odu_pad=design.MINISPLIT['pad'],     # above grade (notes/mechanical.md)
+    window_frame_w=2.0,
     seam_w=0.75,
     edge_metal=0.1,                # flashing over the roof's edge
 )
@@ -524,7 +519,7 @@ def polyline_bands(pts):
 
 
 def foundation(sc):
-    m, A = sc.m, ASSUMED
+    m = sc.m
     # monolithic slab: the thickened edge under the wall (up to FF) and inside
     # it (up to the slab's underside), one pour with the slab
     edge, haunch = Mesh(), Mesh()
@@ -739,7 +734,7 @@ def leaf(sc, name, hinge, u, nrm, w, h, t, angle, z0=0.5, lite=None, mat='door',
 
 
 def partitions(sc, open_deg):
-    m, A = sc.m, ASSUMED
+    m = sc.m
     bands = partition_bands(m)
     swings = {(d['part'], d['door']): d for d in design.DOOR_SWINGS}
     for p in design.PARTITIONS:
@@ -752,10 +747,10 @@ def partitions(sc, open_deg):
             barn = ds.get('kind') == 'barn'
             e = 0.0 if barn else design.DOOR_RO_EXTRA / 2
             later = ds.get('later')                     # framed opening only, the owner's strips in it
-            ro_h = design.BARN['ro_h'] if barn else design.CLOSET_RO_H if later else A['int_door_ro_h']
+            ro_h = design.BARN['ro_h'] if barn else design.CLOSET_RO_H if later else design.INT_DOOR['ro_h']
             holes.append((d0 - e, d1 + e, 0.0, ro_h))
             b = next(b for b in bands[p.id] if b.s0 - 1e-6 <= d0 and d1 <= b.s1 + 1e-6)
-            H, tag = A['int_door_h'], f'{p.id} door {i + 1}'
+            H, tag = design.INT_DOOR['h'], f'{p.id} door {i + 1}'
             jt = 1.0 if not barn else design.BARN['jamb']
             if later:
                 jt = design.CLOSET_STRIP
@@ -786,7 +781,7 @@ def partitions(sc, open_deg):
             for k, (hinge, tip, _) in enumerate(gf.part_door_swing(ds, 0, 0)):
                 toward = 1 if (ds['hinge'] == 0 or (ds['hinge'] == 'pair' and k == 0)) else -1
                 leaf(sc, f'Door {tag}' + (f' leaf {k + 1}' if ds['hinge'] == 'pair' else ''),
-                     hinge, (u[0] * toward, u[1] * toward), nrm, math.dist(hinge, tip), H, 1.375, open_deg,
+                     hinge, (u[0] * toward, u[1] * toward), nrm, math.dist(hinge, tip), H, design.INT_DOOR['t'], open_deg,
                      {1: gs.D5_GAP, 0: gs.D4_GAP}[i] if p.id == 'P-KIT-S' else 0.5,   # half bath, laundry
                      partition=p.id, mat='door_paint')
         cove = []
@@ -817,8 +812,8 @@ def partitions(sc, open_deg):
 def openings(sc):
     """Windows (frame flush with the exterior block face, W1 centred in the wall; mullions as the
     schedule's operation) and the two outside doors, closed."""
-    m, A = sc.m, ASSUMED
-    fd, fw = A['window_frame_d'], A['window_frame_w']
+    m = sc.m
+    fd, fw = design.WIN_FRAME_D, ASSUMED['window_frame_w']
     c = design.W1_CTR                             # granite on flat stainless bars (A-302)
     it = next(q for q in m.items if q.label.startswith('W1 counter'))
     s0, s1 = m.item_span(it)
@@ -877,7 +872,7 @@ def openings(sc):
         g_ = gs.door_lite(o, r0, r1)
         leaf(sc, f'Door {o.id}', m.pt(o.run, hinge_s, n0 if out else n1),
              (g['u'][0] * tw, g['u'][1] * tw), (g['n'][0] * sg, g['n'][1] * sg),
-             w, 80.0, 1.75, 0.0, mat='door_paint', lite=g_ and (*sorted((v - hinge_s) * tw for v in g_[:2]), *g_[2:]),
+             w, o.head, 1.75, 0.0, mat='door_paint', lite=g_ and (*sorted((v - hinge_s) * tw for v in g_[:2]), *g_[2:]),
              swing=f'{o.hand} {o.swing}swing')
 
 
@@ -910,8 +905,9 @@ def fixture_solids(fx):
                 b('dark', xa, d, xb, d + fx['handle'], 32, 60),
                 b('dark', -hw + 2, d, hw - 2, d + fx['handle'], 24, 25.2)]
     if k == 'counter':                # a top on two end panels, open below
-        return [b('wood', -hw, 0, hw, d, 34.5, 36), b('wood', -hw, 0, -hw + 0.75, d - 2, 0, 34.5),
-                b('wood', hw - 0.75, 0, hw, d - 2, 0, 34.5)]
+        zu, zt = design.KIT_CTR_Z
+        return [b('wood', -hw, 0, hw, d, zu, zt), b('wood', -hw, 0, -hw + 0.75, d - 2, 0, zu),
+                b('wood', hw - 0.75, 0, hw, d - 2, 0, zu)]
     if k in ('washer', 'dryer'):      # LG, brushed black steel, on its storage pedestal
         ph = design.PEDESTAL['h']
         out = [b('dark', -hw, 0, hw, design.PEDESTAL['d'], 0, ph - 0.25), b('dark', -hw, 0, hw, d, ph, fx['h'])]
@@ -933,12 +929,13 @@ def fixture_solids(fx):
         return out
     if k == 'sink1':
         bl, x0 = fx['bowl'], -hw + 1.5
+        zr = fx['rim'] - 1.5
         x1, y0, y1 = x0 + bl, 3.0, 3.0 + bl
-        return [b('steel', -hw, 0, x0, d, 35.5, 37), b('steel', x1, 0, hw, d, 35.5, 37),
-                b('steel', x0, 0, x1, y0, 35.5, 37), b('steel', x0, y1, x1, d, 35.5, 37),
-                b('steel', -hw, 0, hw, 1.5, 37, 43), b('steel', x0 - 0.2, y0 - 0.2, x1 + 0.2, y1 + 0.2, 20.5, 20.7),
-                b('steel', x0 - 0.2, y0 - 0.2, x0, y1 + 0.2, 20.7, 35.5), b('steel', x1, y0 - 0.2, x1 + 0.2, y1 + 0.2, 20.7, 35.5),
-                b('steel', x0, y0 - 0.2, x1, y0, 20.7, 35.5), b('steel', x0, y1, x1, y1 + 0.2, 20.7, 35.5)] + legs('steel', 35.5)
+        return [b('steel', -hw, 0, x0, d, zr, fx['rim']), b('steel', x1, 0, hw, d, zr, fx['rim']),
+                b('steel', x0, 0, x1, y0, zr, fx['rim']), b('steel', x0, y1, x1, d, zr, fx['rim']),
+                b('steel', -hw, 0, hw, 1.5, fx['rim'], fx['h']), b('steel', x0 - 0.2, y0 - 0.2, x1 + 0.2, y1 + 0.2, 20.5, 20.7),
+                b('steel', x0 - 0.2, y0 - 0.2, x0, y1 + 0.2, 20.7, zr), b('steel', x1, y0 - 0.2, x1 + 0.2, y1 + 0.2, 20.7, zr),
+                b('steel', x0, y0 - 0.2, x1, y0, 20.7, zr), b('steel', x0, y1, x1, y1 + 0.2, 20.7, zr)] + legs('steel', zr)
     if k == 'lav' and fx['style'] == 'pedestal':
         px, pw, p0, p1 = fx['ped']
         bx, by, bw, bd = fx['bowl']
@@ -997,7 +994,7 @@ def fixture_solids(fx):
     if k == 'wh':
         return [c('white', 0, d / 2, hw, 0, fx['h'])]
     if k == 'ms':
-        return [b('white', -hw, 0, hw, d, ASSUMED['head_z'], ASSUMED['head_z'] + ASSUMED['head_h'])]
+        return [b('white', -hw, 0, hw, d, design.MINISPLIT['head_z'], design.MINISPLIT['head_z'] + design.MINISPLIT['head'][2])]
     return None
 
 
@@ -1111,7 +1108,7 @@ def hpwh_ducts(sc):
 
 def equipment(sc):
     hpwh_ducts(sc)
-    m, A = sc.m, ASSUMED
+    m = sc.m
     for it in m.items:
         s0, s1 = m.item_span(it)
         g = m.geo[it.run]
@@ -1137,12 +1134,12 @@ def equipment(sc):
     b = Band(g['p0'], g['u'], 0.0, 1.0)
     n1 = -ENV - gs.ODU_STANDOFF
     n0 = n1 - gs.ODU_D
-    z = A['grade']
+    z, pad = -design.FF_GRADE, design.MINISPLIT['pad']
     for name, serves, s0, s1 in gs.odus(m):
-        sc.add(name, Q, 'white', box(b, s0, s1, n0, n1, z + A['odu_pad'], z + A['odu_top']), serves=serves)
-        sc.add(f'{name} pad', Q, 'concrete', box(b, s0 - 2, s1 + 2, n0 - 2, n1 + 2, z, z + A['odu_pad']))
+        sc.add(name, Q, 'white', box(b, s0, s1, n0, n1, z + pad, z + gs.ODU_TOP), serves=serves)
+        sc.add(f'{name} pad', Q, 'concrete', box(b, s0 - 2, s1 + 2, n0 - 2, n1 + 2, z, z + pad))
     sc.add('Emergency disconnect', Q, 'steel', box(b, gs.EMERG_S - gs.EMERG_W / 2, gs.EMERG_S + gs.EMERG_W / 2,
-                                                   -ENV - gs.EMERG_D, -ENV, z + 44, z + 64))
+                                                   -ENV - gs.EMERG_D, -ENV, *(z + q for q in design.EMERG_Z)))
 
 
 def hose_bibb(sc, name, run, s, z):
@@ -1153,10 +1150,10 @@ def hose_bibb(sc, name, run, s, z):
 
 
 def site(sc):
-    m, A = sc.m, ASSUMED
+    m = sc.m
     P = gen_site.Placement(m)
     parcel = [P.inv(q) for q in (gen_site.LINE_TOP, gen_site.LINE_BOT, gen_site.BOT_LEFT, gen_site.TL_251)]
-    g = A['grade']
+    g = -design.FF_GRADE
     sc.plate('Ground (survey parcel)', S, 'grass', parcel, (g - 2, 0, 0), (g, 0, 0),
              [gen_cmu2.offset_outline(m, 0.0)])
     for q in gen_cmu2.door_slabs(m):              # the door slabs and their thickened edges
