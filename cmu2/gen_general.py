@@ -207,7 +207,7 @@ SAMPLES = [
     ('EIFS finish and color', '2 x 2 ft', 'Before the EIFS', 'A-301'),
     ('Limewash and bath paint', 'On loose blocks and gypsum; 3 x 4 ft in the heater alcove', 'Before any paint', 'A-602'),
     ('Door paint, inside and outside doors', 'Painted piece', 'Before the doors', 'A-602'),
-    ('Floor polish', '3 x 3 ft in the closet', 'Before the polish', 'A-602')]
+    ('Floor stain and polish', '3 x 3 ft in the closet', 'Before the polish', 'A-602')]
 PAPERS = [
     ('Windows, outside doors: Florida approvals with their glass, design pressures, U, SHGC', 'Ordering', 'A-601'),
     ('Rough openings from the window and door makers', 'The first block', 'A-601'),
@@ -271,7 +271,7 @@ def write_checks(m: Model, doc, sheet_of):
 def finish_rows():
     """A-602: (room, floor, block walls, stud walls, block above a cove, ceiling)."""
     q, hi = d.LIMEWASH['color'], d.LIMEWASH_HIGH['color']
-    slab, lw, ply, up, clg = 'Polished slab', f'Limewash, {q}', 'Plywood, clear', f'Limewash, {hi}', f'Limewash, {hi}'
+    slab, lw, ply, up, clg = 'Polished, stained', f'Limewash, {q}', 'Plywood, clear', f'Limewash, {hi}', f'Limewash, {hi}'
     return [
         ('Kitchen', slab, f'{lw}; W wall sealed', ply, up, clg),
         ('Living', slab, lw, ply, up, clg),
@@ -281,7 +281,7 @@ def finish_rows():
         ('Laundry', slab, lw, ply, '-', clg),
         ('Half bath', slab, lw, ply, '-', clg),
         ('Master bath', slab, f'Bath paint, {q}', ply, '-', f'Bath paint, {hi}'),
-        ('Shower', 'Polished topping (A-501)', 'Tile; above it bath paint, ' + hi, 'Tile; above it bath paint, ' + hi, '-', f'Bath paint, {hi}'),
+        ('Shower', 'Polished, stained (A-501)', 'Tile; above it bath paint, ' + hi, 'Tile; above it bath paint, ' + hi, '-', f'Bath paint, {hi}'),
         ('Water heater alcove', slab, 'Bare; paint samples', 'Panel: plywood, clear', '-', 'Gypsum, no paint')]
 
 
@@ -316,7 +316,7 @@ def write_finishes(m: Model, doc, sheet_of):
             'EIFS and its color: A-301. Roof metal, soffit boards: A-103.',
             'Inside plywood and the clear finish on all wood but the doors: by the owner, G-002.',
             'Order of work: paint, then plywood, then doors, trim, sinks, toilets and covers.']),
-        ('FLOOR', ['The slab, polished and sealed, in every room: joints, curing and polish at the bottom of this sheet. '
+        ('FLOOR', ['The slab, stained, polished and sealed, in every room: joints, curing, stain and polish at the bottom of this sheet. '
                    'Entry and notch slabs: broom finish (S-101).']),
         ('BASEBOARD', ['NONE, in any room.']),
         ('CEILING: GYPSUM, LEVEL 4', CEILING_SPEC)])

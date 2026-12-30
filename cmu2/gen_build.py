@@ -748,21 +748,20 @@ def floor_joints(m: Model):
 
 FLOOR_SPEC = [
     ('JOINTS', [
-        f'Pink: sawn {SAW_DEPTH:g}" deep, 1/8" wide, with an early-entry saw the day of the pour, before it cracks. Dashed: under a stud wall, out of '
-        'sight. Straight, from block to block.',
-        'SJ1, SJ2, SJ4 start at the slab\'s inside corners. The sill screws stay 1" off a joint. '
-        'Shower joint: A-501. The engineer confirms the plan (S-001).',
-        'Fill as late as possible, before the last polish: semi-rigid polyurea, color to match, shaved flush.']),
+        f'Pink: sawn {SAW_DEPTH:g}" deep, 1/8" wide, early-entry saw the day of the pour. Dashed: under a stud wall. '
+        'Straight, block to block. SJ1, SJ2, SJ4 start at inside corners; sill screws 1" off a joint. Shower joint: A-501. EOR confirms (S-001).',
+        'Fill late, before last polish: semi-rigid polyurea, color to match, shaved flush.']),
     ('POUR AND CURE', [
         'This slab is the finished floor. One mix, one supplier, one day; water/cement 0.50 at most; no calcium chloride, no water added on the site.',
         'Hard steel trowel, no burn marks. Flat to 3/16" under a 10 ft straightedge, level to 1/4" across the house, checked the next day. '
         'Finisher: show a floor that was polished.',
         'Wet cure 7 days under white, non-staining covers. No curing compound, no bare plastic: both leave marks.']),
     ('POLISH', [
-        'After 28 days. Grind and densify when the roof is on, before the FR2 and FR3 walls (A-106). Last polish and stain guard after the paint, '
-        'before doors, trim and fixtures.',
-        'Light grind to SALT AND PEPPER: only fine sand specks in view. SATIN, about 400 grit. Owner\'s OK on a sample 3 x 3 ft in the closet first. '
-        'By hand along the block. Wet slip resistance 0.42 or more (DCOF).']),
+        'After 28 days. Grind and densify once the roof is on, before FR2/FR3 walls (A-106). Stain, last polish and stain guard after paint.',
+        'Light grind to SALT AND PEPPER (fine sand specks), SATIN, about 400 grit, by hand along block. Wet DCOF 0.42 or more.',
+        'STAIN: diluted Warm Oatmeal / Driftwood Taupe water-based stain (e.g. SureCrete Eco-Stain Safari Tan or Direct Colors ColorWave Almond, '
+        '1:1 or 1:2 with water) or equal. Translucent warm limestone wash: fine sand stays visible. Blend shower topping (A-501) to match. '
+        'Owner\'s OK on a 3 x 3 ft sample in the closet first.']),
     ('PROTECT', [
         'From the pour to the last day: breathable floor board, joints taped to each other, never to the floor.',
         'No steel, wet wood, pipe oil, pencil or paint marks, or lifts without drip pans on it. The contractor repairs stains and chips.'])]

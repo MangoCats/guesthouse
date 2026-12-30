@@ -5632,7 +5632,8 @@ def test_a602_ceiling_floor_baseboard():
     import gen_general as gg
     t = _set_text('A-602')
     for w in ('CEILING: GYPSUM, LEVEL 4', 'SIDE LIGHT CHECK in the kitchen, living room, bedroom and half bath', 'work light at cove height', 'both WHITE',
-              'SALT AND PEPPER', 'SATIN, about 400 grit', 'BASEBOARD NONE, in any room'):
+              'SALT AND PEPPER', 'SATIN, about 400 grit', 'Warm Oatmeal / Driftwood Taupe', 'SureCrete Eco-Stain Safari Tan',
+              'Direct Colors ColorWave Almond', '3 x 3 ft sample in the closet', 'BASEBOARD NONE, in any room'):
         assert w in t, w
     assert t.index('White sealing primer on') < t.index('Hold a bright work light') < t.index('Only then the white Lime-Prep')
     assert [r[0] for r in gg.finish_rows() if r[4] != '-'] == ['Kitchen', 'Living', 'Bedroom']      # the rooms with coves
