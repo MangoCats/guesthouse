@@ -21,8 +21,8 @@ TOUR_DIR = os.path.join(OUT, 'tour')
 # (slug, title, caption, eye (in., AFF), look-at (in.), lens mm, shift_y, ev, kelvin, open_d1)
 STOPS = [
     ('01_front_door', '1. Outside the Front Door',
-     'Approaching the north entry (door D1) from outside.',
-     (168, 430, 62), (168, 280), 24, 0.06, 1.50, 7200, False),
+     'Full north elevation from back in the yard (24mm), capturing the entire roof line and entry approach.',
+     (235, 760, 62), (235, 360), 24, 0.08, 1.50, 7200, False),
     ('02_entry_living', '2. Stepping Inside',
      'Inside the front door looking across the living room toward the warm pine plywood and bedroom doorway.',
      (168, 314, 60), (206, 200), 18, 0.06, 2.15, 6500, True),
