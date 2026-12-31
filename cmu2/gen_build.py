@@ -392,13 +392,14 @@ def kitchen_n(m: Model):
     P = next(p for p in d.PARTITIONS if p.id == 'P-WH')
     a = P.pts[0][0] + P.panel[0]
     det.rect(x0, 0, d.WH_E_IN, ceil, fill='#f9f2e2', stroke='#8e5a2b', sw=0.6)
+    det.rect(x0, d.LEVEL_COVE[1], d.WH_E_IN, ceil, fill='#ffffff', stroke='#8e5a2b', sw=0.6)     # white over C1 and T (CMU2-39, A-602)
     det.rect(a, 0, a + P.panel[1], P.panel_h, stroke='#a05a00', sw=1.0, extra='stroke-dasharray="6 4"')
     det.text((a + P.panel[1] / 2, 72), 'water heater', 8, anchor='middle', fill='#a05a00')
     det.text((a + P.panel[1] / 2, 66), 'panel (M-103)', 8, anchor='middle', fill='#a05a00')
     z0, z1 = d.LEVEL_COVE
     det.rect(x0 + d.WH_COVE_W, z0, x1, z1, fill='#f6e7c8', stroke='#7a5200', sw=0.9)
     det.rect(x0, z0, x0 + d.WH_COVE_W, z1, fill='#f6e7c8', stroke='#7a5200', sw=0.9)
-    det.text((104, z0 + 4.6), 'trim T, white block above it (A-105)', 8, anchor='middle', fill='#7a5200')
+    det.text((104, z0 + 4.6), 'trim T, white above it (A-105)', 8, anchor='middle', fill='#7a5200')
     det.text((x0 + 9, z0 + 4.6), 'C1', 8, anchor='middle', fill='#7a5200')
     X = lambda s: m.pt('N', s)[0]
     for o in m.openings:

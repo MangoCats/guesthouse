@@ -1,4 +1,4 @@
-# Coves: code, ceiling, space (2026-12-31, CMU2-36 to CMU2-38)
+# Coves: code, ceiling, space (2026-12-31, CMU2-36 to CMU2-39)
 
 What the coves have to meet, whether the ceiling's gypsum should run on over them, and how much room each one needs.
 Sizes and sections: A-105. Part of the CMU2 ADU notes; index: [../NOTES.md](../NOTES.md).
@@ -63,6 +63,10 @@ ledges. F1 to F3 soffits. C2 and C3 are on the bearing wall.
 - **Data cables and the alarm's cable** run inside C2 and C3, high, 2" from the power cables.
 - **Recessed lights, if you want more light:** the rafter bays have about 3-3/4" between the foam and the gypsum. That takes flat "canless" lights only: airtight,
   rated for insulation contact, and OK'd by their maker near spray foam. Not in the bay of the supply duct (rafters 20 and 21).
+- **White on the plywood over C1 and trim T** (owner, 2026-12-31, CMU2-39): the water heater's wall P-WH, kitchen face, 9'-0" to the ceiling, 3'-5" wide, about 12 SF,
+  with the cover of the later duct's opening. Same Ghiaccio limewash as the ceiling. On bare wood, no clear finish under it: a white **stain-blocking** primer
+  (pine knots bleed through white), then Lime-Prep, which bridges but does not seal, then two coats. The maker says nothing about bare wood: **try it on an offcut.**
+  With the owner's plywood work (G-002).
 - **Not chosen:** boxes that follow the ceiling (shape B). Not possible: 8'-0" for all, because C2 and C3 would hit the head over door D6.
 
 ## Would 12" x 12" do everywhere?
@@ -105,7 +109,7 @@ area: the inspector decides. Cables that run through without a splice need no bo
   - brackets fixed to the block, not to the EIFS, and good for the design wind;
   - the City's word: no text was found that forbids a duct on the outside face, and none that names it.
 - **What it changes:** no metal cover under C1 in the kitchen, but a duct 8" to 9" deep on the W wall, under the 12" overhang. The number of turns is the same.
-- **Recommended: keep the duct inside, under C1, as drawn.** It stays dry and nothing shows outside. Both comply.
+- **Decided (owner, 2026-12-31, CMU2-39): the duct stays inside, under C1, as drawn.** It stays dry and nothing shows outside.
 
 ## Code, other than fireblocking
 Read in the 2023 Florida Residential Code. The sheets cite the 9th Edition (2026): **check the numbers there.** Items marked * are from memory
@@ -172,8 +176,6 @@ None is drawn. The first two are cheap now and hard to add later.
 5. A later battery or solar cable, in its own conduit.
 
 ## Open
-- **You:** the plywood over trim T beside C1 stays clear wood, between the white block and the white W wall. Paint it white too?
-- **You:** hood duct inside under C1, as drawn, or outside on the wall.
 - **You:** the ceiling is now 1'-3" to 3'-3" above C1, so an LED strip there lights it softer and wider. Strips only on C1 and C4 now: enough, or recessed lights too?
 - **Electrician:** cable groups. **HVAC contractor:** two more elbows in the hood duct; A2L rules for the line sets; air over the living room head. **City:** the 9th Edition's section numbers.
 
@@ -185,6 +187,7 @@ None is drawn. The first two are cheap now and hard to add later.
   [26](https://up.codes/viewer/florida/fl-residential-code-2023/chapter/26/general-plumbing-requirements).
 - 9th Edition, refrigerant rules: [the state's analysis of changes, Residential](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/Analysis_Code_Changes/Analysis_of_changes_9th_Edition-2026-FBC-Residential.pdf).
 - Plywood: [AWC DCA 1](https://www.roseburg.com/wp-content/uploads/2021/01/AWC-DCA1-FlameSpreadPerformance-1906.pdf), table 2. Product approval: [Rule 61G20-3.001](https://law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-61G20-3-001).
+- Lime-Prep: [limewash product data sheet](https://cdn.shopify.com/s/files/1/0557/4878/8294/files/James_Alexander_Limewash_PDS_a4af0286-51ea-4c1f-9a29-03bef4cec14e.pdf).
 - Boxes: [NFPA amendment 23-10 with the text of 314.29](https://docinfofiles.nfpa.org/files/AboutTheCodes/70/TIA_70_23_10.pdf). Mini-split: [MSZ-FX installation manual](https://gotductless.com/cdn/shop/files/MSZ-FX06NL_Installation_Manual.pdf), pages EN-5 and EN-7.
 - Lights in foam: [UL on spray foam and recessed lights](https://www.ul.com/sites/default/files/2024-10/AHL23CS1146123_Recessed_Foam_Luminaires_Infosheet_Final_Digital.pdf).
 - Cable derating, articles, not the NEC itself: [EC&M](https://www.ecmweb.com/national-electrical-code/qa/article/21170267/code-qa-conductor-ampacity-adjustment-requirements),

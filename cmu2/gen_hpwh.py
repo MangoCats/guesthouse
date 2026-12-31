@@ -251,6 +251,7 @@ def _north(m, r, later):
     det.rect(x0 - 7.6, 0, x0, top, fill='#e4e4e4', stroke='#555', sw=0.6)
     det.line([(x0 - 7.6, top), (x1, top)], sw=1.4)
     det.rect(x0, 0, d.WH_E_IN, top, fill='#f9f2e2', stroke='#8e5a2b', sw=0.6)
+    det.rect(x0, d.LEVEL_COVE[1], d.WH_E_IN, top, fill='#ffffff', stroke='#8e5a2b', sw=0.6)     # white over C1 and T (CMU2-39, A-602)
     a, b = gs.wh_panel_facts()['open']
     det.rect(a, 0, b, d.WH_PANEL_H, stroke='#a05a00', sw=1.0, extra='stroke-dasharray="6 4"')
     det.text(((a + b) / 2, 44), 'P-WH panel', 8, anchor='middle', fill='#a05a00')

@@ -274,7 +274,7 @@ def finish_rows():
     slab, lw, ply, clg = 'Polished, stained', f'Limewash, {q}', 'Plywood, clear', f'Limewash, {hi}'
     up = f'{hi}, {fmt_fi(d.LEVEL_COVE[1])} up'
     return [
-        ('Kitchen', slab, f'{lw}; W wall sealed', ply, up, clg),
+        ('Kitchen', slab, f'{lw}; W wall sealed', f'{ply}; {d.LIMEWASH_HIGH["wood"]} high: {hi}', up, clg),
         ('Living', slab, lw, ply, up, clg),
         ('Bedroom', slab, lw, ply, f'{hi}, top 1\'-0"', clg),
         ('Closet', slab, lw, ply, '-', clg),
@@ -315,7 +315,7 @@ def write_finishes(m: Model, doc, sheet_of):
         ('ELSEWHERE', [
             'Shower tile, its mortar and board: A-401. Shower floor: A-501.',
             'EIFS and its color: A-301. Roof metal, soffit boards: A-103.',
-            'Inside plywood and the clear finish on all wood but the doors: by the owner, G-002.',
+            'Inside plywood, clear finish on all wood but doors: by the owner, G-002. P-WH\'s white: stain-blocking primer, Lime-Prep, 2 coats.',
             'Order of work: paint, then plywood, then doors, trim, sinks, toilets and covers.']),
         ('FLOOR', ['The slab, stained, polished and sealed, in every room: joints, curing, stain and polish at the bottom of this sheet. '
                    'Entry and notch slabs: broom finish (S-101).']),

@@ -785,6 +785,13 @@ def partitions(sc, open_deg):
                                        if b.s0 < (a + c) / 2 < b.s1]))
             sc.add(f'{p.id} {nm}', P_, mat, me, note=p.note,
                    bearing=p.id in design.BEARING_WALLS)
+        if p.id == design.LIMEWASH_HIGH['wood']:       # white over C1 and trim T, on the kitchen face (CMU2-39)
+            me, foot = Mesh(), design.LEVEL_COVE[1]
+            for b in bands[p.id]:
+                me.join(extrude(b, h, h + bf.T, lambda s: [(foot, TOP)], plane=m.tie_top,
+                                holes=[(a, c, max(z0, foot), z1) for a, c, z0, z1 in bf.sheet_gaps(p, bands[p.id])
+                                       if z1 > foot and b.s0 < (a + c) / 2 < b.s1]))
+            sc.add(f'High wall limewash {p.id}', P_, 'limewash_high', me, sheet='A-602')
 
 
 def openings(sc):

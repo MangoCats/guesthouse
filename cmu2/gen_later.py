@@ -23,6 +23,7 @@ def window_det(m: Model):
     x0, xe, zl = d.W_IN, 200.0 + d.WALL_T, gs.HW_LV_Z
     det.rect(x0 - 7.6, z0, x0, top, fill='#e4e4e4', stroke='#555', sw=0.6)
     det.rect(x0, z0, d.WH_E_IN, top, fill='#f9f2e2', stroke='#8e5a2b', sw=0.6)
+    det.rect(x0, d.LEVEL_COVE[1], d.WH_E_IN, top, fill='#ffffff', stroke='#8e5a2b', sw=0.6)     # white over C1 and T (CMU2-39, A-602)
     det.line([(x0 - 7.6, top), (xe, top)], sw=1.4)
     det.line([(xe, z0), (xe, top)], sw=1.0)
     det.rect(x0 + d.WH_COVE_W, d.LEVEL_COVE[0], xe, d.LEVEL_COVE[1], fill='#fbf3e0', stroke='#7a5200', sw=0.6)     # trim T (A-105)

@@ -141,7 +141,7 @@ seal: notes/interiors.md.
 
 ### Shower tile, and white limewash up high (CMU2-23)
 **2026-12-27, owner:** 12 x 24 tile, stacked, to the last course under the shower head; backer board on the frame only, tile straight on
-the leveled block, to keep 2" of width. Ceiling and block above the coves: limewash in Ghiaccio. All plywood: one matte clear finish, above the coves too.
+the leveled block, to keep 2" of width. Ceiling and block above the coves: limewash in Ghiaccio. All plywood: one matte clear finish, but the water heater's wall P-WH over C1 and the trim: white (CMU2-39).
 **Master bath, later the same day:** no limewash. Bath paint matched to Montagna Rossa on the bare block and to Ghiaccio on the ceiling and above the tile.
 The wall over the barn door and beside the toilet is plywood, to the ceiling: notes/interiors.md.
 

@@ -4850,7 +4850,7 @@ def test_cmu2_23_shower_tile_and_high_walls():
     assert t['courses'] == 7 and 72 < t['top'][0] < t['top'][1] < under
     assert under - t['top'][1] < d.SHOWER_TILE['h'][1]                     # one more course would pass the head
     a602, a401, a501 = (_set_text(n) for n in ('A-602', 'A-401', 'A-501'))
-    for w in ('GHIACCIO (Light & Airy whites)', 'BLOCK ABOVE THE COVES', 'Plywood above a cove or T stays clear', 'MASTER BATH: NO LIMEWASH', 'Aura Bath & Spa (532)',
+    for w in ('GHIACCIO (Light & Airy whites)', 'BLOCK ABOVE THE COVES', 'PLYWOOD: clear, but P-WH over C1 and T is this white', 'MASTER BATH: NO LIMEWASH', 'Aura Bath & Spa (532)',
               'MONTAGNA ROSSA on the bare block', 'GHIACCIO on the ceiling (mold-resistant gypsum) and in the shower above the tile',
               'NO block filler', 'over the barn door and beside the toilet: plywood', 'both colors on primed block'):
         assert w in a602, w
@@ -4873,7 +4873,7 @@ def test_cmu2_23_shower_tile_and_high_walls():
                 assert re.search(w, doc[nos.index('A-602')].get_text('text', clip=fitz.Rect(q['from'])))
     sc = bm.build(m)
     high = sc.named('High wall limewash')
-    assert {o['name'][19:].split(' joint')[0].split(' pad')[0] for o in high} == {'KITCHEN W', 'LIVING E', 'BEDROOM E', 'N', 'NB', 'B'}
+    assert {o['name'][19:].split(' joint')[0].split(' pad')[0] for o in high} == {'KITCHEN W', 'LIVING E', 'BEDROOM E', 'N', 'NB', 'B', 'P-WH'}
     assert all(o['mat'] == 'limewash_high' for o in high + sc.named('Roof gypsum ceiling'))
     assert len(sc.named('Shower tile')) == len(sc.named('Shower paint')) == 3
     assert all(o['mat'] == 'limewash_high' for o in sc.named('Shower paint'))
@@ -5353,7 +5353,7 @@ def test_cmu2_37_trim_and_hood():
     assert gs.HW_LV_Z - bw >= hi and gs.HW_LV_Z + bw <= min(o.sill for o in n if o.high)
     assert set(d.TRIM_T['walls']) <= set(bf.HIGH_WALLS)
     t = {n_: _set_text(n_) for n_ in ('A-105', 'A-404', 'A-602')}
-    assert 'trim: a flat band on the wall' in t['A-105'] and 'trim T, white block above it' in t['A-404'] and "Bottom 5'-5\"" in t['A-404']
+    assert 'trim: a flat band on the wall' in t['A-105'] and 'trim T, white above it' in t['A-404'] and "Bottom 5'-5\"" in t['A-404']
     assert 'trim T' in t['A-602']
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     assert '| CMU2-37 |' in led and 'CMU2-37)' in log
@@ -5384,6 +5384,25 @@ def test_cmu2_38_coves_up_to_the_ceiling():
     assert 'boxes cut into the front boards of C2 and C3' in _set_text('E-102') and 'None on C2 and C3' in _set_text('X-7')
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     assert '| CMU2-38 |' in led and 'CMU2-38)' in log
+
+
+def test_cmu2_39_white_plywood_over_the_trim():
+    """CMU2-39 (owner, 2026-12-31): P-WH's plywood over C1 and trim T is white like the ceiling, on the kitchen face only; the
+    hood's duct stays inside, under C1."""
+    import blend_model as bm
+    d, m = design, Model(design)
+    wh = next(p for p in d.PARTITIONS if p.id == d.LIMEWASH_HIGH['wood'])
+    o, = bm.build(m).named('High wall limewash P-WH')
+    xs, ys, zs = zip(*o['verts'])
+    face = wh.pts[0][1] - wh.t / 2
+    assert o['mat'] == 'limewash_high' and min(zs) == pytest.approx(d.LEVEL_COVE[1]) and max(zs) > 140
+    assert (min(xs), max(xs)) == pytest.approx((d.W_IN, d.WH_E_IN), abs=0.1) and face - 0.1 < min(ys) < max(ys) <= face + 0.01
+    a602, g002 = _set_text('A-602'), _set_text('G-002')
+    for w in ('P-WH over C1 and T is this white', 'P-WH\'s white: stain-blocking primer, Lime-Prep, 2 coats', 'Plywood, clear; P-WH high: Ghiaccio'):
+        assert w in a602, w
+    assert 'but P-WH over C1 and trim T: white (A-602), also by the owner' in g002 and 'white above it' in _set_text('A-404')
+    led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
+    assert '| CMU2-39 |' in led and 'CMU2-39)' in log
 
 
 def test_blend_photo_views():

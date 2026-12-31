@@ -80,9 +80,11 @@ LIMEWASH = dict(name='James Alexander Limewash Paint', color='Montagna Rossa', s
                 collection='https://jamesalexanderpaint.com/collections/signature-limewash-color-collection',
                 url='https://jamesalexanderpaint.com/products/limewash-wall-paint-montagna-rossa')
 # The ceiling, and the block walls from the top of a cove up to it (owner, 2026-12-27, CMU2-23): in the kitchen and living room
-# down to the level coves' tops, LEVEL_COVE (CMU2-36), and on the N walls to trim T's (CMU2-37); plywood there stays matte clear, like all plywood
+# down to the level coves' tops, LEVEL_COVE (CMU2-36), and on the N walls to trim T's (CMU2-37); on P-WH's plywood too, kitchen face, over C1 and T
+# (owner, 2026-12-31, CMU2-39: LIMEWASH_HIGH['wood']); all other plywood stays matte clear
 LIMEWASH_HIGH = dict(color='Ghiaccio', range='Light & Airy',
-                     url='https://jamesalexanderpaint.com/products/white-designer-limewash-paint?variant=49860557668628')
+                     url='https://jamesalexanderpaint.com/products/white-designer-limewash-paint?variant=49860557668628',
+                     wood='P-WH')
 # Master bath (owner, 2026-12-27): no limewash; bath paint in the same two colors: LIMEWASH on the bare block, LIMEWASH_HIGH
 # on the ceiling and above the shower tile.  Primer: for masonry of pH 6 to 13; not a block filler, which hides the block
 BATH_PAINT = dict(name='Benjamin Moore Aura Bath & Spa', no='532', finish='matte',

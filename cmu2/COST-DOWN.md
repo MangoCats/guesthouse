@@ -55,6 +55,7 @@ under the same number.
 | CMU2-36 | Coves C1 (kitchen W wall) and C4 (living room E wall) level, 8'-0" to 9'-0" AFF. C4 runs the full wall, 12'-7" instead of 3'-9". Block above them white. The range hood's duct goes N under C1 to a sleeve at 7'-8" AFF | Upgrade | A-105, A-404, A-602, M-101, M-102, M-103, E-101, E-102, S-301, S-302, X-6, X-7, X-8 | C4's top is a ledge for the living room's E strip; C4 is nearly empty | Lay the strip on it (X-7) |
 | CMU2-37 | Trim T: a band of the coves' plywood, 1/2" x 12", on the N block walls of the kitchen and living room, in line with C1 and C4; the block above it white. The range hood's bottom at 5'-5" AFF (was 5'-6") | Upgrade | A-105, A-404, A-602, M-103, X-6, X-8 | | Does not apply |
 | CMU2-38 | Coves C2 and C3 on the bearing wall: 12" deep, bottom level at 9'-0" AFF, up to the ceiling. C4 12" deep (was 7"). Trim T on to C1. LED strips only on C1 and C4; outlets $a and $b in the front boards of C2 and C3 | Upgrade | A-105, A-403, A-404, A-602, E-102, E-103, M-102, M-103, X-6, X-7, X-8 | | Does not apply |
+| CMU2-39 | The water heater wall's plywood over C1 and trim T, about 12 SF: white like the ceiling, not clear; by the owner. Range hood duct confirmed inside, under C1 | Upgrade | A-105, A-404, A-602, G-002, M-103, X-6, X-8 | | Does not apply |
 
 **Before the plumber's rough-in:** the data sheet of the heater you have (gallons, watts, diameter, height,
 where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 59", 4,500 W.

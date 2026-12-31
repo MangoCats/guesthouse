@@ -322,7 +322,7 @@ def write_coves(m: Model, doc, sheet_of):
     sh = new_sheet(doc, gs.fields('A-105', sheet_of, 'COVES, LEDGES, SOFFITS', 'Plan, sections and sizes',
                                   scale='As noted', file=FILE), notes=[
         ('READING IT', [
-            'C: cove box. T: trim. LG: ledge. F: soffit, green. By the contractor. Sizes: depth off the wall x height, outside. White block: A-602. Clear finish: G-002.']),
+            'C: cove box. T: trim. LG: ledge. F: soffit, green. By the contractor. Sizes: depth off the wall x height, outside. White above: A-602. Clear finish: G-002.']),
         ('HOW', [
             f'Boxes and soffits of 1/2" plywood, ledges {gs.fin(LEDGE_T)}. Fasten to the WALLS ONLY, nothing to the ceiling or the '
             'rafters: the roof moves (S-502 detail 7).',

@@ -379,7 +379,8 @@ and for the paint maker's OK, because no data sheet covers the two makers' produ
 
 **Ghiaccio limewash** (Light & Airy whites; the color the owner's link opens): the ceiling outside the master bath, and the block in the 1'-0" of wall between a cove's top
 and the ceiling: kitchen W, living E, bedroom E. Block without a cove over it is Montagna Rossa to the ceiling. On gypsum: a water-based
-sealing primer, then Lime-Prep. On block: straight on. **All plywood gets the same matte clear finish** (owner, 2026-12-27), above the coves too.
+sealing primer, then Lime-Prep. On block: straight on. **All plywood gets the same matte clear finish** (owner, 2026-12-27), but the water heater's
+wall P-WH over C1 and trim T, about 12 SF: Ghiaccio (owner, 2026-12-31, CMU2-39; [coves.md](coves.md)).
 About 780 SF of ceiling and 35 SF of block: 3 gallons, 4 to be safe, at the maker's 300 SF a gallon.
 
 Sources: [Montagna Rossa](https://jamesalexanderpaint.com/products/limewash-wall-paint-montagna-rossa),
