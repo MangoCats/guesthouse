@@ -94,6 +94,9 @@ def plan(ax, o, f):
         q = o['porch']
         ax.text((q[0][0] + q[1][0]) / 2, q[2][1] - 12, 'LOW PORCH ROOF, 4 ft 6 in.' if 'low' in o else 'ROOF RUNS 4 ft 6 in. PAST THE WALL', size=8, ha='center', color=SOFT)
     if 'ridge' in o:
+        c, _z, k = g.E_ROUND
+        ax.add_patch(Rectangle((c - k, g.D_L - g.WT), 2 * k, g.WT, fc='#dcecfa', ec=GLASS, lw=1.2, ls='--', zorder=5))
+        ax.text(c, g.D_L - 15, 'round window, high', size=7, color=GLASS, ha='center', zorder=9)
         ax.add_patch(Rectangle((o['post'][0] - 3, o['post'][1] - 3), 6, 6, fc='#444'))
         for y0, y1 in ((o['ridge'][0][1] - 14, o['ridge'][0][1]), (o['ridge'][1][1], o['ridge'][1][1] + 14)):
             ax.plot([o['ridge'][0][0]] * 2, [y0, y1], color=RED, lw=1.4)
@@ -276,7 +279,7 @@ def compare():
     assert g.now_reserve(0.0) < g.SET - 0.4 and g.now_reserve(0.5) >= g.SET - 0.005, (g.now_reserve(0.0), g.now_reserve(0.5))
     extra = [('W1 wall faces', '11° W of N', 'same', '41° W of N', '41° W of N', '41° W of N', '41° W of N'), ('Sun on W1, June afternoon', *(hours(g.sun(o)[0]) for o in (None, *g.OPTIONS))), ('Living view faces', 'NE, along the lot', 'same', 'same', 'same', 'same', 'same'),
              ('Between office and living', 'laundry', 'laundry', 'laundry, bath, hall', 'laundry, half bath', 'laundry', 'laundry'),
-             ('Roof', *['shed, 2:12'] * 5, 'gable, 4:12'), ('Ceiling', *['slopes, 8 to 13 ft'] * 5, 'flat, 8 ft'), ('High windows, N wall', 'three, one round', *['can stay'] * 4, 'none')]
+             ('Roof', *['shed, 2:12'] * 5, 'gable, 4:12'), ('Living ceiling', *['slopes, up to 13 ft'] * 5, 'vaulted, 8 to 10 ft 5 in.'), ('High windows, N wall', 'three, one round', *['can stay'] * 4, 'one round')]
     cols = [col(o) for o in g.OPTIONS]
     rows = [['', 'NOW', *(f"{o['key']}  {SHORT[o['key']]}" for o in g.OPTIONS)]] + [[h, w, *c] for h, w, *c in zip(head, now, *cols)]
     return F, rows + [list(e) for e in extra]
@@ -310,12 +313,12 @@ NOTES = dict(
        'Watch: W1 still faces 41 degrees W of N. The sofa sits 10 in.', 'closer to the window than now. The office loses its outside',
        'door. Trench 3 is one chamber pair shorter: 257 SF of', 'credit, 250 needed. Tank 7 ft x 4 ft 6 in.'],
     E=["D's floor plan, unchanged: same walls, rooms, place on the", 'lot, roots, septic layout and W1 shade.', '',
-       'Roof: ordinary factory trusses, 4 in 12, wall to wall E-W.', 'The ridge runs N-S, so gable ends face S and N, and the', 'gutters run along W and E.', '',
-       'Why not a ridge E-W: the N slope would come down to', 'about 6 ft 6 in. over the W1 counter and drain onto it.', '',
-       'Every outside wall is 8 ft with a level top. No inside wall', 'carries the roof, so the bearing footing goes.', '',
+       'Roof: factory trusses, 4 in 12, wall to wall E-W. The ridge', 'runs N-S: gable ends S and N, gutters W and E.', '',
+       'Kitchen and living room: vaulted trusses. The ceiling rises', 'from 8 ft at the W and E walls to 10 ft 5 in. at the ridge.', 'The other rooms have flat 8 ft ceilings.', '',
+       'One high round window, 24 in., in the front door wall, E of', 'the porch: 6 ft 8 in. to 8 ft 8 in. from the floor.', '',
+       'That wall is block up to the roof: a level beam would cross', 'the window, so its beam follows the slope. The S gable is', 'framed and needs bracing for wind.', '',
        'W slope runs on over the bump. W1 and the entry get their', 'own low porch roof: 4 ft 6 in., one post, 8 ft 3 in. at the edge.', '',
-       'Lost against D: the ceiling that rises to 13 ft, the three high', 'windows and the round one, and the light coves at 8 to 9 ft.', 'Vaulted trusses could give back about 10 ft in the', 'middle of the kitchen and living room.', '',
-       'Watch: the gable ends are framed, not block, and need', 'bracing for wind.'])
+       'No inside wall carries the roof. Lost against D: about 2 ft 7 in.', 'of ceiling height, the three square high windows, and the light', 'coves at 8 to 9 ft on the W and E walls.'])
 
 # How the rooms work, not how big they are: now from sheet X-1, C and D from their plans here
 USE = [['', 'NOW', 'C', 'D and E'],
@@ -363,7 +366,7 @@ def roofs():
         ax.axis('off')
     # sections
     ht = lambda ax, x, z, t, ha='left': (ax.plot([x - 6, x + 6], [z, z], color=DIM, lw=1), ax.text(x + (9 if ha == 'left' else -9), z, t, size=8.5, color=DIM, ha=ha, va='center'))
-    ax = fig.add_axes([0.03, 0.05, 0.46, 0.36])
+    ax = fig.add_axes([0.02, 0.05, 0.32, 0.36])
     z = lambda y: H + sl * y
     poly(ax, [(-14, z(-14)), (L + B + 14, z(L + B + 14)), (L + B + 14, z(L + B + 14) + up), (-14, z(-14) + up)], fc='#c9d2da', ec='#333')
     for y0, y1 in ((0, g.WT), (L + B - g.WT, L + B)):
@@ -380,25 +383,45 @@ def roofs():
     ax.set_title('D: section S to N, through the bump', size=11, weight='bold', loc='left')
     top_d = z(L + B + 14) + up
     ht(ax, L + B + 26, top_d, 'top ' + height(top_d))
-    ax2 = fig.add_axes([0.51, 0.05, 0.46, 0.36])
+    ax2 = fig.add_axes([0.35, 0.05, 0.31, 0.36])
     q, R, h = g.E_PITCH, g.E_RIDGE, H + g.E_HEEL
     tz = lambda x: h + q * min(x, W - x)
+    lo = lambda x: g.e_ceiling(x)
     poly(ax2, [(-14, tz(-14)), (R, tz(R)), (W + 14, tz(W + 14)), (W + 14, tz(W + 14) + 3), (R, tz(R) + 3), (-14, tz(-14) + 3)], fc='#c9d2da', ec='#333')
-    ax2.plot([0, W], [H + 1.5] * 2, color='#555', lw=1.6)
-    for f in (1 / 3, 2 / 3):
-        ax2.plot([W * f, R + (W * f - R) * .5], [H + 1.5, tz(R + (W * f - R) * .5)], color='#888', lw=1)
-        ax2.plot([W * f, R], [H + 1.5, tz(R)], color='#888', lw=1)
+    ax2.plot([g.WT, R, W - g.WT], [lo(g.WT), lo(R), lo(W - g.WT)], color='#555', lw=1.8)
+    for f in (.3, .7):
+        x = W * f
+        ax2.plot([x, x], [lo(x), tz(x)], color='#888', lw=1)
+        ax2.plot([x, R], [lo(x), tz(R)], color='#888', lw=1)
+    ax2.plot([R, R], [lo(R), tz(R)], color='#888', lw=1)
     for x0 in (0, W - g.WT):
         poly(ax2, [(x0, 0), (x0 + g.WT, 0), (x0 + g.WT, H), (x0, H)], fc=WALL, ec='#333')
-    ax2.plot([g.WT, R - 20, R + 20, W - g.WT], [H + 2, H + (R - 20) * q / 2, H + (R - 20) * q / 2, H + 2], color=GREEN, lw=1.2, ls='--')
+    ax2.add_patch(Circle(g.E_ROUND[:2], g.E_ROUND[2], fc='#dcecfa', ec=GLASS, lw=1.6))
+    ax2.text(g.E_ROUND[0] + 17, g.E_ROUND[1] - 3, 'round\nwindow', size=7.5, color=GLASS, va='center')
     ht(ax2, -26, H, height(H), 'right')
     ht(ax2, R + 14, tz(R) + 3, 'top ' + height(tz(R) + 3))
-    ax2.text(R, 55, 'kitchen + living: flat ceiling, 8 ft', size=9, ha='center', color=BLUE)
-    ax2.text(R, 78, 'dashed: ceiling with vaulted trusses, about ' + height(H + (R - 20) * q / 2), size=8, ha='center', color=GREEN)
-    ax2.set_title('E: section W to E, through the living room', size=11, weight='bold', loc='left')
-    for a, w in ((ax, L + B), (ax2, W)):
+    ax2.text(R - 40, 45, 'kitchen + living\nceiling rises to ' + height(lo(R)), size=9, ha='center', color=BLUE)
+    ax2.set_title('E: section W to E, looking N', size=11, weight='bold', loc='left')
+    # E from the N: E is on the left
+    ax3 = fig.add_axes([0.67, 0.05, 0.31, 0.36])
+    X = lambda x: W - x
+    poly(ax3, [(X(x), z) for x, z in ((0, 0), (W, 0), (W, tz(W)), (R, tz(R)), (0, tz(0)))], fc='#efe9dc', ec='#333')
+    poly(ax3, [(X(x), z) for x, z in ((-14, tz(-14)), (R, tz(R)), (W + 14, tz(W + 14)), (W + 14, tz(W + 14) + 7), (R, tz(R) + 7), (-14, tz(-14) + 7))], fc='#c9d2da', ec='#333')
+    ax3.add_patch(Circle((X(g.E_ROUND[0]), g.E_ROUND[1]), g.E_ROUND[2], fc='#dcecfa', ec=GLASS, lw=1.6))
+    poly(ax3, [(X(152), 0), (X(200), 0), (X(200), 80), (X(152), 80)], fc='#b9826a', ec='#333')
+    poly(ax3, [(X(72), 40), (X(136), 40), (X(136), 80), (X(72), 80)], fc='#dcecfa', ec=GLASS, lw=1.4)
+    poly(ax3, [(X(70), 38), (X(138), 38), (X(138), 41.75), (X(70), 41.75)], fc='#777', ec='#333')
+    p0 = g.E_PORCH[0]
+    poly(ax3, [(X(B), p0 - 9), (X(214), p0 - 9), (X(214), p0 + 9), (X(B), p0 + 9)], fc='#c9d2da', ec='#333')
+    poly(ax3, [(X(207), 0), (X(213), 0), (X(213), p0 - 9), (X(207), p0 - 9)], fc='#8a7a60', ec='#333')
+    poly(ax3, [(X(x), z) for x, z in ((0, 0), (B, 0), (B, tz(B)), (0, tz(0)))], fc='#e4dccb', ec='#333')
+    poly(ax3, [(X(x), z) for x, z in ((-14, tz(-14)), (B + 14, tz(B + 14)), (B + 14, tz(B + 14) + 7), (-14, tz(-14) + 7))], fc='#c9d2da', ec='#333')
+    for x, z, t in ((176, 24, 'D1'), (104, 60, 'W1'), (32, 45, 'bump')):
+        ax3.text(X(x), z, t, size=8.5, ha='center', color=BLUE)
+    ax3.set_title('E: from the N, the front door side', size=11, weight='bold', loc='left')
+    for a, w in ((ax, L + B), (ax2, W), (ax3, W)):
         a.plot([-40, w + 40], [0, 0], color='#333', lw=1.5)
-        a.set_xlim(-75, L + B + 80)
+        a.set_xlim(*((-62, 502) if a is ax else (-106, 458)))             # one scale for the three
         a.set_ylim(-24, 186)
         a.set_aspect('equal')
         a.axis('off')

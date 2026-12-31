@@ -29,7 +29,7 @@ The notes are split by topic. Read this index first, then the one topic file a q
 | [notes/electrical.md](notes/electrical.md) | Service and disconnect, receptacles and circuits, switches, lighting strips, smoke/CO alarms, data line and P-HB-E, solar battery location. |
 | [notes/interiors.md](notes/interiors.md) | Master bath toilet, king bed, W1 granite counter, half bath door, interior wall moves. |
 | [notes/trees.md](notes/trees.md) | Trees near the ADU: species, trunk size (dbh) and field tape distances to the property lines and the stakes. |
-| [notes/layout-options.md](notes/layout-options.md) | A study, not adopted: four simpler floor plans with the same rooms, set against the trees and a gravity septic system. |
+| [notes/layout-options.md](notes/layout-options.md) | A study, not adopted: five simpler options with the same rooms, set against the trees and a gravity septic system. |
 
 The change log (what was asked and what changed, by round) is in [CHANGELOG.md](CHANGELOG.md).
 

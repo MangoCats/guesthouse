@@ -192,10 +192,13 @@ C['dims'] = [((20, _t + 145), (20, C_L - WT)), ((WT + 24, 290), (82, 290)), ((21
              ((100, C['walls'][1][0][0][1] - _h), (100, _t + _h)), ((_u, 152), (_v - 30.5, 152)), ((_u, 107), (_v - 30.5, 107)), ((_u + 16, 66), (_v, 66)), ((14, 32), (14, C['walls'][1][0][0][1] - _h))]
 
 # ------------------------------------------------------------------ option E (owner, 2026-12-31): D's floor plan under a gable-end roof.  The ridge
-# runs N-S over the middle of the house, so that no slope drains onto W1 and the entry; the W slope runs on over the bump; a low porch roof
+# runs N-S over the middle of the house, so that no slope drains onto W1 and the entry; the W slope runs on over the bump; a low porch roof.
+# Vaulted (scissor) trusses over the kitchen and living room; wall N is block up to the roof, so that its beam follows the slope and clears the
+# high round window (owner, 2026-12-31)
 E_PITCH, E_RIDGE, E_BEAR, E_HEEL = 4 / 12, D_W / 2, d.S_WALL_CMU + d.S_WALL_TIE, 6.0
 E_PORCH = (108.0, 2 / 12)                                   # the porch roof: underside at wall N, AFF; its fall outward
-E = dict(D, key='E', name="D'S FLOOR PLAN, GABLE ROOF", sub='the same walls, rooms and place on the lot as D; roof trusses with the ridge N-S, flat ceilings',
+E_VAULT, E_ROUND = 2 / 12, (236.0, 92.0, 12.0)              # the vault's slope; the round window: plan x, middle AFF, radius
+E = dict(D, key='E', name="D'S FLOOR PLAN, GABLE ROOF", sub='the same walls, rooms and place on the lot as D; trusses with the ridge N-S, vaulted over the kitchen and living room',
          roof=[(-14, -14), (D_W + 14, -14), (D_W + 14, D_L + 14), (D_B + 14, D_L + 14), (D_B + 14, D_L + D_B + 14), (-14, D_L + D_B + 14)],
          cover=D['roof'], low=box(D_B, D_L, 214, D_L + 54), ridge=((E_RIDGE, -14), (E_RIDGE, D_L + 14)), post=(210, D_L + 50))
 
@@ -209,6 +212,14 @@ C['span'] = [(150, 273, 0, .45), (138, 252, 90, .82), (56, 64, 0, .5), (94, 88, 
 D['span'] = E['span'] = [(166, 232, 0, .4), (139.5, 240, 90, .87), (56, 60, 0, .4), (89, 78, 90, .55), (61, 151, 0, .5), (47, 165, 90, .5), (150, 134, 0, .3), (156, 162, 0, .55), (169, 150, 90, .27), (149, 52, 0, .3), (179, 66, 90, .2),
                          (278, 48, 0, .55), (222, 64, 90, .36), (300, 12, 0, .4), (222, 22, 90, .5), (40, 390, 0, .36), (52, 400, 90, .5)]
 OPTIONS = (A, B, C, D, E)
+
+
+def e_ceiling(x):
+    """E's ceiling over the kitchen and living room, AFF, at plan x."""
+    return E_BEAR + .9 + E_VAULT * min(x - WT, D_W - WT - x)
+
+
+assert min(math.hypot(x - E_ROUND[0], e_ceiling(x) - E_ROUND[1]) for x in range(190, 290)) - E_ROUND[2] > 10
 #            the tank, site frame ft: a, n, w, h.  7'-0" x 4'-6": the smallest 900 gal one on DEP's list (notes/site-septic.md)
 TANK_AT = dict(A=(35.6, 9.85, 7.0, 4.5), B=(29.1, 14.85, 8.0, 5.5), C=(29.1, 14.85, 4.5, 7.0), D=(25.0, 14.85, 7.0, 4.5), E=(25.0, 14.85, 7.0, 4.5))
 # today, site frame (EIFS) and its room areas, SF
