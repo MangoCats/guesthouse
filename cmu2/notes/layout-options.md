@@ -4,16 +4,19 @@
 existing trees, room for a gravity septic system and its 50% expansion area (water table taken as 42" down), and a similar or
 lower construction cost.*
 
-Drawings: `out/cmu2_layout_options.pdf` (one page on the lot, one page per option), written by `gen_options.py`, which also
+*Owner, 2026-12-31: comments on C (dead kitchen corner, passage beside the daybed, no food or linen shelves, long way to the office,
+tight fronts at the toilets, the living window as a screen); optimize a D that cuts no more roots than now; add dimensions.*
+
+Drawings: `out/cmu2_layout_options.pdf` (one page on the lot, one of sizes and use, one per option; C and D with dimensions), written by `gen_options.py`, which also
 checks every clearance below. `design.py` and the drawing set are not changed. The first step in detail, whichever is chosen, is the roof
-framing: none of the three has been framed or sized.
+framing: none of the options has been framed or sized.
 
 ## What was asked for
 
 | | |
 |---|---|
 | Must have | W1 pass-through and counter about where it is, facing N, with an overhang; office away from the busy living space; master bath with shower; separate half bath; closet as now; wide view E from the living room |
-| Nice to have | Laundry in its own room (all three keep it) |
+| Nice to have | Laundry in its own room (all keep it) |
 | Not needed | The notch |
 | Placement wishes of 2026-12-28, kept as tests | No more of the maple's circle, less of the big cedar's; clear of the small cedar; NE corner not N or E of the residence's SW corner |
 
@@ -23,31 +26,55 @@ framing: none of the three has been framed or sized.
   Bedroom, closet and the living room wall do not move. The house stands 6" N of its stakes.
 - **B, long bar.** 24'-0" x 37'-4", square to the S line. Laundry, half bath, hall and master bath stand between the living room and the quiet rooms.
 - **C, compact box.** 27'-4" x 32'-8", square to the S line. One straight bearing wall; both baths, laundry and water heater in one block.
+- **D, square house with a pantry bump.** 29'-4" x 30'-0", square to the S line, with a 5'-4" x 5'-4" bump at the NW corner. The bump holds the
+  water heater and a pantry nook, and shades W1. One straight bearing wall. Made from the comments on C.
 
-| | Now | A | B | C |
-|---|---|---|---|---|
-| Floor area to the EIFS, SF | 931 | 908 | 917 | 913 |
-| Under the roof, SF | 1144 | 1075 | 1090 | 1080 |
-| Outside wall, ft / corners | 145 / 13 | 118 / 5 | 123 / 4 | 120 / 4 |
-| Big cedar's circle dug | 8.2% | 4.8% | 2.0% | 5.8% |
-| Red maple's circle dug | 5.2% | 5.2% | 4.6% | 4.5% |
-| 4 trenches and tank | fits (X-9) | fits | fits | fits |
-| 2 reserve trenches (50%) | if moved 6" N | fits | fits | fits |
-| Kitchen + living, SF | 390 | 376 | 379 | 386 |
-| Office, SF | 81 | 80 | 80 | 83 |
-| Bedroom / closet, SF | 154 / 30 | 155 / 30 | 147 / 27 | 152 / 27 |
-| Master / half bath, SF | 51 / 28 | 57 / 29 | 47 / 27 | 50 / 28 |
-| Laundry, SF | 29 | 30 | 36 | 46, with the water heater |
-| W1 faces | 11° W of N | same | 41° W of N | 41° W of N |
-| Sun on W1, June afternoon | none | under 1 hour | about 4 hours | about 4 hours |
+| | Now | A | B | C | D |
+|---|---|---|---|---|---|
+| Floor area to the EIFS, SF | 931 | 908 | 917 | 913 | 930 |
+| Under the roof, SF | 1144 | 1075 | 1090 | 1080 | 1103 |
+| Outside wall, ft / corners | 145 / 13 | 118 / 5 | 123 / 4 | 120 / 4 | 129 / 6 |
+| Big cedar's circle dug | 8.2% | 4.8% | 2.0% | 5.8% | 7.4% |
+| Red maple's circle dug | 5.2% | 5.2% | 4.6% | 4.5% | 4.9% |
+| 4 trenches and tank | fits (X-9) | fits | fits | fits | fits, L3 shorter |
+| 2 reserve trenches (50%) | if moved 6" N | fits | fits | fits | fits |
+| Kitchen + living, SF | 390 | 376 | 379 | 386 | 390 |
+| Office, SF | 81 | 80 | 80 | 83 | 80 |
+| Bedroom / closet, SF | 154 / 30 | 155 / 30 | 147 / 27 | 152 / 27 | 153 / 31 |
+| Master / half bath, SF | 51 / 28 | 57 / 29 | 47 / 27 | 50 / 28 | 48 / 39 |
+| Laundry, SF | 29 | 30 | 36 | 46, with the water heater | 28 |
+| W1 faces | 11° W of N | same | 41° W of N | 41° W of N | 41° W of N |
+| Sun on W1, June afternoon | none | under 1 hour | about 4 hours | about 4 hours | about 1 hour |
 
 "Dug" is the house and porch slabs with 2' of working room; the trenches and the tank are not in it. They stay outside the big cedar's
 circle, except C's tank, which enters it by 5".
 
+## How the rooms work
+
+Equal area is not equal use. Now is measured on sheet X-1, C and D on their plans.
+
+| | Now | C | D |
+|---|---|---|---|
+| Counter left of the range | 24"; about 2'-10" to the W1 table | none: 3'-0" of dead corner | 24"; 3'-6" to the W1 table |
+| Food shelves in the kitchen, 18" deep | 5'-0" | none | 6'-1" (4'-0" on the S wall, 2'-1" in the nook) |
+| Kitchen to office, through the laundry | 4'-1" | 6'-7" | 4'-1" |
+| Daybed | SE corner | 3'-9" passage beside it | SE corner |
+| Window for the screen | 6'-0", centered on the sofa | two of 5'-4", neither centered | 6'-0", centered on the sofa |
+| Sofa front to that window | 9'-8" | 8'-11" | 8'-10" |
+| Linen shelves in the half bath | 5'-6" x 14" | none | 3'-5" x 18" |
+| In front of the half bath toilet / sink | 3'-5" / 3'-5" | 2'-6" / 3'-11" | 4'-5" / 3'-0" |
+| In front of the master toilet / sink | 3'-0" or more | 2'-6" / 3'-9" | 4'-6" / 5'-9" |
+| 5' circle in the shower | yes | with the floor beside it | with the floor beside it |
+
 ## Result
 
-**A is the recommendation.** It is the only one that keeps W1's N exposure, and it keeps the E view as it is.
+**D replaces C,** and B is out. Between A and D the question is W1: A is the only one that keeps its N exposure; D shades it instead.
 
+- **D's W1** faces 41° W of N as in C, but the bump stands right beside it and the roof runs 4'-6" past the wall: about 1 hour of sun on a June
+  afternoon, none by late August.
+- **D's roots:** 146 SF of the big cedar's circle (now 163) and 33 SF of the maple's (now 35).
+- **D's cost of fitting:** trench 3 is three pairs of chambers, not four, so that the tank fits beside it: 257 SF of credit, 250 needed.
+  Turning D 10° or more toward N leaves no place for house, tank and trenches within today's roots.
 - **B and C fail the W1 requirement.** Square to the S line, the W1 wall turns 30° toward the W. Even with a 4' wing wall and a 4' porch roof
   the counter gets about 4 hours of sun on a June afternoon, 2 to 3 in late August.
 - **Turning them back does not help.** At 15° the June sun is still about 2.8 hours and the tank goes about 5' into the big cedar's circle. At 30° W1 is right,
@@ -59,12 +86,13 @@ circle, except C's tank, which enters it by 5".
 
 - **Water table:** 42" is an assumption. The bore hole showed 35" on 2026-12-28, and nobody has evaluated the soil. X-9's gravity system needs
   41-1/2" as drawn (notes/site-septic.md).
-- **Tank:** A and C need the smallest listed 900 gallon tank, 7'-0" x 4'-6".
+- **D's roof at the bump and W1:** the rafters run on past wall N without a post, and need a header over the 4'-0" opening of the pantry nook.
+- **Tank:** A, C and D need the smallest listed 900 gallon tank, 7'-0" x 4'-6".
 - **Bush to keep:** not taped. It may stand in trench 4.
 - **Roof water:** its outlet has to be 15' clear of the reserve trenches when those are built.
-- **Office:** it loses its outside door in all three. The code asks for an escape opening only in sleeping rooms, basements and habitable attics (R310.1),
+- **Office:** it loses its outside door in all of them. The code asks for an escape opening only in sleeping rooms, basements and habitable attics (R310.1),
   so an office needs none. Today's W window, a 2'-8" x 4'-8" casement with its sill at 24", should pass as one anyway if it is ever used as a bedroom (5.7 SF clear, 20" wide, 24" high; the maker's figures decide).
 - **Hose bibb/rinse station:** it is in the notch now, so it needs a new place on an outside wall.
-- **Not drawn:** the high windows (they can stay), and the water heater closet's door in A and B.
+- **Not drawn:** the high windows (they can stay), and the water heater closet's door in A, B and D (D: a panel at the back of the pantry nook).
 - **Porch post and header:** drawn, but the present entry does without them (CMU2-33: rafters run on past wall N). The engineer may agree to the same here.
 - **Sun figures:** geometry only, at the middle of the counter. Trees are not counted.

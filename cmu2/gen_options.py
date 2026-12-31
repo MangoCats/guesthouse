@@ -28,7 +28,7 @@ UW = (0.22433, 0.97451)         # the W line's direction in the site frame
 RES = (86.795, 46.482)          # the residence's SW corner, site frame
 PALM, PALM_R = (32.13, 11.509), 3.152
 
-# ------------------------------------------------------------------ the septic system, one layout for all three options
+# ------------------------------------------------------------------ the septic system, one layout for all the options (D: L3 a pair of chambers shorter)
 TR_L, TR_W, ROW = 18.2, 3.0, 5.0            # X-9's trench: four pairs of Equalizer 24 HD, 68.6 SF; rows 5' apart
 HX = 28.2                                   # its header, between L1 to L3 and L4
 TRENCH = {f'L{i + 1}': (HX - 0.65 - TR_L, 5.333 + ROW * i) for i in range(3)}
@@ -139,16 +139,60 @@ C = dict(
     doors=[((x0 + 36.5, t1), 37, 0, 'L', 1), ((_w + 10, t1), 37, 0, 'L', 1), ((x0 + 36.5, t2), 37, 0, 'R', 0), ((C_W - WT - 42, t1), 37, 0, 'R', 1),
            ((_e, 51.5), 37, 90, 'S', 0)],
     gap=[((_e + 12, y0 + 28 + T4 / 2), 55, 0), ((_e + 76, y0 + 28 + T4 / 2), 55, 0)],
-    rooms={'KITCHEN + LIVING': (146, 252), 'OFFICE': (56, 88), 'LAUNDRY + WH': (78, 180), 'HALF BATH': (148, 184), 'MASTER BATH': (150, 75),
+    rooms={'KITCHEN + LIVING': (146, 252), 'OFFICE': (56, 88), 'LAUNDRY + WH': (78, 180), 'HALF BATH': (148, 184), 'MASTER BATH': (150, 87),
            'BEDROOM': (250, 60), 'CLOSET': (250, 20)},
     fix=[('REF', x0 + 1, t1 + 10, 35, 33), ('ICE', x0, t1 + 44, 28, 30), ('SINK', x0, t1 + 75, 24, 45), ('RANGE', x0, t1 + 121, 24, 24),
          ('TABLE', 42, y1 - 24, 60, 24), ('W', x0 + 1, t2 + 5, 35, 30), ('D', x0 + 1, t2 + 36, 35, 30), ('DESK', x0 + 2, y0 + 1, 84, 24),
          ('SHOWER', _w + T6 / 2, y0, 61, 43), ('BED', _e + T6 / 2, 88, 94, 85), ('DAYBED', 190, t1 + T6 / 2, 85, 42)],
     rot=[('SOFA', 196, 302, 83, 35, -90)], wc=[(_e - T6 / 2, 107, 180), (_e - T6 / 2, 152, 180)],
     lav=[(_w + T6 / 2, 62, 16, 24), (_w + T6 / 2, 176, 14, 20)], tbl=[(104, 292)], wh=(x0 + 88, t2 + 20))
-OPTIONS = (A, B, C)
+
+# ------------------------------------------------------------------ option D (owner's comments on C, 2026-12-31): C's square house,
+# 29'-4" x 30'-0", with a 5'-4" square bump at its NW corner: water heater and pantry inside, shade for W1 outside
+D_W, D_L, D_B = d.fi(29, 4), d.fi(30), d.fi(5, 4)
+x0, x1, y0, y1 = WT, D_W - WT, WT, D_L - WT
+_h = T6 / 2
+t1 = 186.0                                                  # the one bearing wall
+_lo = t1 - _h - 36 - _h                                     # laundry, 36" clear / office
+_bw = x1 - 155 - _h                                         # bedroom's W wall: 155" along the bed's wall, as now
+_hw = _bw - _h - 54 - _h                                    # half bath's W wall
+_oe = 97.85                                                 # office E wall
+_hm = t1 - _h - 84 - _h                                     # half bath / master bath: one wet wall, both toilets on it
+_cl = y0 + 29 + T4 / 2
+_ph = 383.0                                                 # panel between pantry shelves and water heater
+_wy = 240.0                                                 # living room window, S jamb
+D = dict(
+    key='D', name='SQUARE HOUSE WITH A PANTRY BUMP', sub='square to the S line; one straight bearing wall; W1 shaded by the bump beside it',
+    out=[(0, 0), (D_W, 0), (D_W, D_L), (D_B, D_L), (D_B, D_L + D_B), (0, D_L + D_B)], site=_square(D_W, 67.0, 13.333), true_n=41.0, view=90.0,
+    walls=[([(x0, t1), (x1, t1)], T6), ([(x0, _lo), (_hw, _lo)], T6), ([(_hw, _lo), (_hw, t1)], T6), ([(_oe, y0), (_oe, _lo)], T6),
+           ([(_oe, _hm), (_bw, _hm)], T6), ([(_bw, y0), (_bw, t1)], T6), ([(_bw, _cl), (x1, _cl)], T4), ([(x0, _ph), (D_B - WT, _ph)], T4)],
+    porch=box(D_B, D_L, 214, D_L + 54), fin=D_B,
+    roof=[(-14, -14), (D_W + 14, -14), (D_W + 14, D_L + 14), (214, D_L + 14), (214, D_L + 54), (D_B + 14, D_L + 54), (D_B + 14, D_L + D_B + 14), (-14, D_L + D_B + 14)],
+    win=[((72, D_L), (136, D_L), 'W1'), ((0, 48), (0, 80), ''), ((0, 264), (0, 304), ''), ((D_W, _wy), (D_W, _wy + 72), 'VIEW'),
+         ((D_W, 64), (D_W, 136), ''), ((136, 0), (160, 0), '')],
+    ext=[((152, D_L), (200, D_L), (200, y1), (200, y1 - 42))],
+    doors=[((47.5, t1), 37, 0, 'L', 1), ((143.5, t1), 37, 0, 'L', 1), ((47.5, _lo), 37, 0, 'R', 1), ((191.5, t1), 37, 0, 'R', 0), ((_bw, 41.5), 37, 90, 'S', 0)],
+    gap=[((_bw + 14, _cl), 61, 0), ((_bw + 88, _cl), 61, 0)],
+    rooms={'KITCHEN + LIVING': (166, 294), 'OFFICE': (56, 78), 'LAUNDRY': (61, 165), 'HALF BATH': (156, 147), 'MASTER BATH': (149, 63),
+           'BEDROOM': (278, 64), 'CLOSET': (300, 22), 'WH': (47, 407)},
+    fix=[('REF', x0 + 1, 195.7, 35, 32.8), ('ICE', x0, 229.5, 28, 30), ('SINK', x0, 260, 24, 45), ('RANGE', x0, 306, 24, 24), ('TABLE', x0, 331, 24, 24),
+         ('PANTRY', x0, 355.5, 18, 25), ('TABLE', 74, y1 - 24, 60, 24), ('SHELVES', 89, t1 + _h, 48, 18),
+         ('D', x0 + 5, 150.5, 31.5, 29), ('W', _hw - _h - 35.1, 150.5, 31.1, 29), ('DESK', x0 + 1.5, y0, 84, 30), ('LINEN', _oe + _h, _hm + _h, 18, _lo - _hm - T6),
+         ('SHOWER', _oe + _h, y0, 81.8, 40), ('DAYBED', x1 - 85, t1 + _h, 85, 42), ('BED', 232, t1 - _h - 94, 85, 94), ('CHAIR', 284, y1 - 39, 26, 39)],
+    rot=[('SOFA', 220.3, _wy + 36, 83, 34.6, -90)], wc=[(_hw + _h + 27, _hm + _h, 90), (_oe + _h + 18.5, _hm - _h, 270)],
+    lav=[(_hw + _h, 147.5, 17.75, 30), (145, _hm - _h - 15, 22, 15)], tbl=[(112, 266)], wh=(23, 401.5), circle=(148, 38),
+    short=dict(L3=14.0),                                    # trench L3 is three pairs long, so that the tank fits beside it
+    dims=[((x0 + 24, 340), (74, 340)), ((x0 + 18, 368), (D_B - WT, 368)), ((x0 + 24, 250), (90, 250)), ((134, 266), (203, 266)), ((237.6, _wy + 54), (x1, _wy + 54)),
+          ((221, t1 + _h), (221, _wy - 5.5)), ((90, t1 + _h + 18), (90, y1 - 24)), ((81, _lo - _h), (81, t1 + _h)), ((_hw + _h + 17.75, 177), (_bw - _h, 177)),
+          ((179, _hm + _h + 30.5), (179, t1 - _h)), ((112, _hm - _h - 30.5), (112, y0)), ((172, _hm - _h - 15), (172, y0)), ((14, y0 + 30), (14, _lo - _h)),
+          ((317, 120), (x1, 120)), ((238, _cl + T4 / 2), (238, t1 - _h - 94)), ((_bw + _h, 122), (232, 122)), ((305, t1 + _h + 42), (305, y1 - 39))])
+_t, _u, _v = C['walls'][0][0][0][1], C['walls'][2][0][0][0] + T6 / 2, C['walls'][3][0][0][0] - T6 / 2
+C['circle'] = (_u + 30.5, 38)
+C['dims'] = [((20, _t + 145), (20, C_L - WT)), ((WT + 24, 290), (82, 290)), ((213, 330), (C_W - WT, 330)), ((275, _t + 24), (C_W - WT, _t + 24)),
+             ((100, C['walls'][1][0][0][1] - _h), (100, _t + _h)), ((_u, 152), (_v - 30.5, 152)), ((_u, 107), (_v - 30.5, 107)), ((_u + 16, 66), (_v, 66)), ((14, 32), (14, C['walls'][1][0][0][1] - _h))]
+OPTIONS = (A, B, C, D)
 #            the tank, site frame ft: a, n, w, h.  7'-0" x 4'-6": the smallest 900 gal one on DEP's list (notes/site-septic.md)
-TANK_AT = dict(A=(35.6, 9.85, 7.0, 4.5), B=(29.1, 14.85, 8.0, 5.5), C=(29.1, 14.85, 4.5, 7.0))
+TANK_AT = dict(A=(35.6, 9.85, 7.0, 4.5), B=(29.1, 14.85, 8.0, 5.5), C=(29.1, 14.85, 4.5, 7.0), D=(25.0, 14.85, 7.0, 4.5))
 # today, site frame (EIFS) and its room areas, SF
 NOW = [(30.64, 27.11), (46.14, 53.96), (50.47, 51.46), (48.81, 48.57), (58.91, 42.74), (60.58, 45.63), (67.58, 41.58), (67.58, 12.83), (49.93, 12.83),
        (46.58, 21.39), (48.74, 25.13), (44.39, 27.65), (40.72, 21.3)]
@@ -261,7 +305,7 @@ def facts(o):
     """Areas, tree and septic figures of one option; asserts every clearance the study claims."""
     ring = [o['site'](p) for p in grow(o['out'], SKIN)]
     porch = [o['site'](p) for p in o['porch']]
-    tr = {k: rect(*q, TR_L, TR_W) for k, q in TRENCH.items()}
+    tr = {k: rect(*q, o.get('short', {}).get(k, TR_L), TR_W) for k, q in TRENCH.items()}
     tank = rect(*TANK_AT[o['key']])
     c1, r1 = gt.TREES[0]['at'], gt.TREES[0]['dbh']
     to_w = lambda q: q[0] * UW[1] - q[1] * UW[0]
@@ -274,10 +318,12 @@ def facts(o):
     need = dict(trench_house=SET, tank_house=SET, tank_trench=1.5, trench_palm=0, tank_palm=0, trench_cedar=0, tank_cedar=-1.0, w=SET, s=SET, small_cedar=0)
     for k, v in need.items():
         assert clear[k] >= v - 0.005, (o['key'], k, round(clear[k], 2), 'needs', v)
+    credit = sum(int((q[1][0] - q[0][0] + .1) // 4.0) * 2 * gp.CH['sf'] if k == 'L3' and 'short' in o else TRENCH_SF for k, q in tr.items() if k[0] == 'L')
+    assert credit >= si.septic_required(gp.LOADING, 0.0), (o['key'], credit)
     block = o['out']
     per = sum(math.dist(a, b) for a, b in zip(block, block[1:] + block[:1])) / 12
-    roof = area(grow(block, SKIN + d.ROOF_OVERHANG)) / 144 + area(o['porch']) / 144 * (1 - (SKIN + d.ROOF_OVERHANG) / 48)      # the porch past the eave
-    return dict(ring=ring, porch=porch, tr=tr, tank=tank, clear=clear, rooms=rooms(o), roots=roots(ring, [porch, [o['site'](p) for p in o['wing']]]), block=area(block) / 144,
+    roof = (area(o['roof']) if 'roof' in o else area(grow(block, SKIN + d.ROOF_OVERHANG)) + area(o['porch']) * (1 - (SKIN + d.ROOF_OVERHANG) / 48)) / 144      # the porch past the eave
+    return dict(credit=credit, ring=ring, porch=porch, tr=tr, tank=tank, clear=clear, rooms=rooms(o), roots=roots(ring, [porch] + [[o['site'](p) for p in o[k]] for k in ('wing',) if k in o]), block=area(block) / 144,
                 eifs=area(grow(block, SKIN)) / 144, inside=area(grow(block, -WT)) / 144, per=per, corners=len(block), roof=roof,
                 to_res=seg_poly(RES, ring), north=max(q[1] for q in ring[-3:-1]), south=min(q[1] for q in ring), west=min(to_w(q) for q in ring))
 
@@ -304,6 +350,8 @@ def sun(o=None):
     if o is None:
         return w1_sun(349, 4.33, 8.7, 3.33, 3.33)
     a, b, _ = o['win'][0]
+    if 'fin' in o:
+        return w1_sun(360 - o['true_n'], 4.5, 8.7, (o['out'][4][1] - a[1]) / 12, ((a[0] + b[0]) / 2 - o['fin']) / 12)
     return w1_sun(360 - o['true_n'], 4, 8.7, 4, ((a[0] + b[0]) / 2 - o['wing'][1][0]) / 12)
 
 

@@ -12,12 +12,37 @@ import gen_options as g
 import gen_trees as gt
 
 WALL, PART, GLASS, GREEN, BLUE, RED, SOFT = '#8b8b8b', '#c9c4b8', '#1f6fb5', '#2e7d32', '#20348c', '#b3261e', '#666'
+DIM = '#a04a00'
 plt.rcParams.update({'font.family': 'DejaVu Sans', 'pdf.fonttype': 42})
 FAINT = dict(fc='#fff', ec='#999', lw=0.8)
 
 
 def poly(ax, p, **k):
     ax.add_patch(Polygon(p, closed=True, **k))
+
+
+def inches(v):
+    """Feet and whole inches, rounded down: a clearance is never shown larger than it is."""
+    v = int(math.floor(v + 0.06))
+    return f"{v // 12}'-{v % 12}\""
+
+
+def size(o, name):
+    """A rectangular room's clear size, W-E x N-S, by looking out from its label to the walls; None for the skewed rooms of A."""
+    if o['key'] == 'A' and name in ('MASTER BATH', 'BEDROOM', 'CLOSET', 'KITCHEN + LIVING', 'HALF BATH') or name == 'WH':
+        return None
+    p, hit = o['rooms'][name], []
+    ring = g.grow(o['out'], -g.WT)
+    inside = lambda q: g.Path(ring).contains_point(q) and all(g.si._seg_dist(q, a, b) > t / 2 for pts, t in o['walls'] for a, b in zip(pts, pts[1:]))
+    for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        k = next(k / 4 for k in range(4000) if not inside((p[0] + dx * k / 4, p[1] + dy * k / 4)))
+        a, b = k - .25, k
+        while b - a > .005:
+            m = (a + b) / 2
+            a, b = (m, b) if inside((p[0] + dx * m, p[1] + dy * m)) else (a, m)
+        k = b
+        hit.append(k)
+    return f"{inches(hit[0] + hit[1])} x {inches(hit[2] + hit[3])}"
 
 
 def turn(c, w, h, deg):
@@ -50,12 +75,16 @@ def wc(ax, x, y, deg):
 def plan(ax, o, f):
     """The furnished plan of one option in its own axes, inches."""
     out = o['out']
-    poly(ax, g.grow(out, g.SKIN + 12), fc='none', ec='#999', ls=(0, (6, 4)), lw=0.8)
+    poly(ax, o.get('roof') or g.grow(out, g.SKIN + 12), fc='none', ec='#999', ls=(0, (6, 4)), lw=0.8)
     poly(ax, o['porch'], fc='#ececea', ec='#999', lw=0.8)
-    poly(ax, o['wing'], fc=WALL, ec='#444', lw=1)
-    ax.add_patch(Rectangle((o['post'][0] - 3, o['post'][1] - 3), 6, 6, fc='#444'))
-    ax.plot([o['wing'][3][0], o['post'][0] + 3], [o['wing'][3][1] - 4] * 2, color='#777', lw=0.8, ls=(0, (6, 3)))
-    ax.text((o['wing'][0][0] + o['post'][0]) / 2, o['post'][1] - 12, 'PORCH ROOF, 4 ft', size=8, ha='center', color=SOFT)
+    if 'wing' in o:
+        poly(ax, o['wing'], fc=WALL, ec='#444', lw=1)
+        ax.add_patch(Rectangle((o['post'][0] - 3, o['post'][1] - 3), 6, 6, fc='#444'))
+        ax.plot([o['wing'][3][0], o['post'][0] + 3], [o['wing'][3][1] - 4] * 2, color='#777', lw=0.8, ls=(0, (6, 3)))
+        ax.text((o['wing'][0][0] + o['post'][0]) / 2, o['post'][1] - 12, 'PORCH ROOF, 4 ft', size=8, ha='center', color=SOFT)
+    else:
+        q = o['porch']
+        ax.text((q[0][0] + q[1][0]) / 2, q[2][1] - 12, 'ROOF RUNS 4 ft 6 in. PAST THE WALL', size=8, ha='center', color=SOFT)
     poly(ax, g.grow(out, g.SKIN), fc='#e7d3d3', ec='#a77', lw=0.6)
     poly(ax, out, fc=WALL, ec='#444', lw=1)
     poly(ax, g.grow(out, -g.WT), fc='#fff', ec='#444', lw=0.8)
@@ -118,8 +147,16 @@ def plan(ax, o, f):
     for name, (x, y) in o['rooms'].items():
         small = f['rooms'][name] < 60
         vert = name in ('CLOSET', 'HALL') and o['key'] == 'B'
-        ax.text(x, y, name + (' ' if vert or name == 'WH' else '\n') + ('' if name == 'WH' else f"{f['rooms'][name]:.0f} SF"), size=7 if small else 9, weight='bold', ha='center', va='center', zorder=8,
+        sz = size(o, name)
+        ax.text(x, y, name + (' ' if vert or name == 'WH' else '\n') + ('' if name == 'WH' else f"{f['rooms'][name]:.0f} SF") + (('  ' if vert else '\n') + sz if sz else ''), size=7 if small else 9, weight='bold', ha='center', va='center', zorder=8,
                 color=BLUE, rotation=90 if vert else 0, bbox=dict(fc='#fff', ec='none', alpha=0.75, pad=0.6))
+    if 'circle' in o:
+        ax.add_patch(Circle(o['circle'], 30, fc='none', ec='#8a2be2', lw=1.1, ls=(0, (5, 3)), zorder=9))
+        ax.text(o['circle'][0], o['circle'][1] - 24, "5'-0\" circle", size=6.5, color='#8a2be2', ha='center', zorder=9, bbox=dict(fc='#fff', ec='none', alpha=0.8, pad=0.3))
+    for a, b in o.get('dims', ()):
+        ax.annotate('', a, b, arrowprops=dict(arrowstyle='<->', color=DIM, lw=0.8, shrinkA=0, shrinkB=0, mutation_scale=7), zorder=9)
+        ax.text((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, inches(math.dist(a, b)), size=7, color=DIM, ha='center', va='center', zorder=10,
+                rotation=90 if abs(a[0] - b[0]) < 1 else 0, bbox=dict(fc='#fff', ec='none', alpha=0.9, pad=0.4))
     xs, ys = [p[0] for p in out], [p[1] for p in out]
     ft = lambda v: g.si._fi(v / 12)
     X0, Y0 = min(xs), min(ys)
@@ -150,7 +187,7 @@ def site(ax, f, name, now=None):
     for k, r in f['tr'].items():
         res = k.startswith('R')
         poly(ax, r, fc='#fff' if res else '#ffe39b', ec='#7a5a10', lw=1, ls='--' if res else '-', zorder=4)
-        ax.text(r[0][0] + 9.1, r[0][1] + 1.4, ('50% reserve' if res else 'trench ' + k[1]), size=6.5, ha='center', va='center', zorder=5)
+        ax.text((r[0][0] + r[1][0]) / 2, r[0][1] + 1.4, ('50% reserve' if res else 'trench ' + k[1]), size=6.5, ha='center', va='center', zorder=5)
     poly(ax, f['tank'], fc='#bdbdbd', ec='#000', lw=1, zorder=4)
     c = [sum(p[i] for p in f['tank']) / 4 for i in (0, 1)]
     ax.text(*c, 'tank', size=6.5, ha='center', va='center', zorder=5, rotation=90 if f['tank'][2][1] - f['tank'][0][1] > 6 else 0)
@@ -200,24 +237,24 @@ def table(ax, rows, widths, size=9):
 
 
 def hours(h):
-    return 'none' if h < 0.05 else 'under 1 hour' if h < 1 else f'about {h:.0f} hours'
+    return 'none' if h < 0.05 else 'under 1 hour' if h < 1 else 'about 1 hour' if h < 1.5 else f'about {h:.0f} hours'
 
 
 def compare():
-    """Rows of the comparison, now and the three options, from the model."""
+    """Rows of the comparison, now and the options, from the model."""
     base, F = g.check_base(), {o['key']: g.facts(o) for o in g.OPTIONS}
     n = g.NOW_ROOMS
     col = lambda o: (lambda f, r: [
         f"{f['eifs']:.0f} SF", f"{f['roof']:.0f} SF", f"{f['per']:.0f} ft", f"{f['corners']}", f"{f['roots']['T1'][1]:.1f}%  ({f['roots']['T1'][0]:.0f} SF)",
-        f"{f['roots']['T2'][1]:.1f}%  ({f['roots']['T2'][0]:.0f} SF)", 'fits', 'fits', f"{r['KITCHEN + LIVING']:.0f} SF", f"{r['OFFICE']:.0f} SF",
+        f"{f['roots']['T2'][1]:.1f}%  ({f['roots']['T2'][0]:.0f} SF)", 'fits, L3 shorter' if 'short' in o else 'fits', 'fits', f"{r['KITCHEN + LIVING']:.0f} SF", f"{r['OFFICE']:.0f} SF",
         f"{r['BEDROOM']:.0f} / {r['CLOSET']:.0f} SF", f"{r['MASTER BATH']:.0f} / {r['HALF BATH']:.0f} SF"])(F[o['key']], F[o['key']]['rooms'])
     head = ['Floor area, to the EIFS', 'Under the roof', 'Outside wall', 'Corners', "Big cedar's circle dug", "Red maple's circle dug", '4 trenches and tank',
             '2 reserve trenches (50%)', 'Kitchen + living', 'Office', 'Bedroom / closet', 'Master / half bath']
     now = ['931 SF', '1144 SF', '145 ft', '13', f"{base['T1'][1]:.1f}%  ({base['T1'][0]:.0f} SF)", f"{base['T2'][1]:.1f}%  ({base['T2'][0]:.0f} SF)", 'fits (X-9)', 'if moved 6" N',
            f"{n['KITCHEN + LIVING']:.0f} SF", f"{n['OFFICE']:.0f} SF", f"{n['BEDROOM']:.0f} / {n['CLOSET']:.0f} SF", f"{n['MASTER BATH']:.0f} / {n['HALF BATH']:.0f} SF"]
     assert g.now_reserve(0.0) < g.SET - 0.4 and g.now_reserve(0.5) >= g.SET - 0.005, (g.now_reserve(0.0), g.now_reserve(0.5))
-    extra = [('W1 wall faces', '11° W of N', 'same', '41° W of N', '41° W of N'), ('Sun on W1, June afternoon', *(hours(g.sun(o)[0]) for o in (None, *g.OPTIONS))), ('Living view faces', 'NE, along the lot', 'same', 'same', 'same'),
-             ('Between office and living', 'laundry', 'laundry', 'laundry, bath, hall', 'laundry, half bath')]
+    extra = [('W1 wall faces', '11° W of N', 'same', '41° W of N', '41° W of N', '41° W of N'), ('Sun on W1, June afternoon', *(hours(g.sun(o)[0]) for o in (None, *g.OPTIONS))), ('Living view faces', 'NE, along the lot', 'same', 'same', 'same', 'same'),
+             ('Between office and living', 'laundry', 'laundry', 'laundry, bath, hall', 'laundry, half bath', 'laundry')]
     cols = [col(o) for o in g.OPTIONS]
     rows = [['', 'NOW', *(f"{o['key']}  {o['name']}" for o in g.OPTIONS)]] + [[h, w, *c] for h, w, *c in zip(head, now, *cols)]
     return F, rows + [list(e) for e in extra]
@@ -239,7 +276,30 @@ NOTES = dict(
        'Both baths, laundry and water heater in one block', 'beside the kitchen: the shortest pipes.', '',
        'Office: at the SW corner, behind the laundry. It shares', 'no wall with the living room or the bedroom.', 'No outside door (code does not ask for one).', '',
        'Bedroom: door from the living room, as now; bed looks E.', '', 'Watch: W1 LOSES ITS NORTH EXPOSURE, as in B: about', '4 hours of June afternoon sun.',
-       'The closet is 3 SF smaller. The tank must be the small', "900 gal one, and just enters the cedar's circle."])
+       'The closet is 3 SF smaller. The tank must be the small', "900 gal one, and just enters the cedar's circle."],
+    D=['Built from your comments on C:', '', 'Kitchen: 24 in. counter left of the range again, 3 ft 6 in.', 'clear in front, open to the N end. No dead corner.', '',
+       'Food: 18 in. deep shelves, 4 ft on the S wall and 2 ft 1 in.', 'in the pantry nook, all reached from the front.', '',
+       'Daybed back in the SE corner; no passage along the window.', 'One 6 ft window, centered on the sofa, takes the screen.', '',
+       'Kitchen to office: 4 ft 1 in. through the laundry, as now.', 'Water heater out of the way, behind the pantry nook.', '',
+       'Linen shelves back in the half bath, 18 in. deep, 3 ft 5 in.', 'long. 3 ft or more in front of every toilet and sink.', '',
+       'The bump shades W1: about 1 hour of June afternoon sun', '(C about 4, now none).', '',
+       'Watch: W1 still faces 41 degrees W of N. The sofa sits 10 in.', 'closer to the window than now. The office loses its outside',
+       'door. Trench 3 is one chamber pair shorter: 257 SF of', 'credit, 250 needed. Tank 7 ft x 4 ft 6 in.'])
+
+# How the rooms work, not how big they are: now from sheet X-1, C and D from their plans here
+USE = [['', 'NOW', 'C', 'D'],
+       ['Counter left of the range', '24 in.; about 2 ft 10 in. to the W1 table', 'none: 3 ft of dead corner', '24 in.; 3 ft 6 in. to the W1 table'],
+       ['Food shelves in the kitchen, 18 in. deep', '5 ft 0 in.', 'none', '6 ft 1 in.'],
+       ['Kitchen to office, through the laundry', '4 ft 1 in.', '6 ft 7 in.', '4 ft 1 in.'],
+       ['Water heater', 'own alcove', 'in the laundry', 'own closet, behind the nook'],
+       ['Daybed', 'in the SE corner', '3 ft 9 in. passage beside it', 'in the SE corner'],
+       ['Window for the screen', '6 ft, centered on the sofa', 'two of 5 ft 4 in., neither centered', '6 ft, centered on the sofa'],
+       ['Sofa front to that window', '9 ft 8 in.', '8 ft 11 in.', '8 ft 10 in.'],
+       ['Linen shelves in the half bath', '5 ft 6 in. x 14 in.', 'none', '3 ft 5 in. x 18 in.'],
+       ['In front of the half bath toilet / sink', '3 ft 5 in. / 3 ft 5 in.', '2 ft 6 in. / 3 ft 11 in.', '4 ft 5 in. / 3 ft 0 in.'],
+       ['In front of the master toilet / sink', '3 ft or more', '2 ft 6 in. / 3 ft 9 in.', '4 ft 6 in. / 5 ft 9 in.'],
+       ['5 ft circle in the shower', 'yes', 'with the floor beside it', 'with the floor beside it'],
+       ["Wall at the bed's head", '12 ft 11 in.', '13 ft 3 in., with the bath door in it', '12 ft 11 in.']]
 
 
 def main():
@@ -254,13 +314,17 @@ def main():
     for i, (nm, f, o) in enumerate([('NOW', now, None)] + [(o['key'], F[o['key']], o) for o in g.OPTIONS]):
         if o:
             f.update(porches=[f['porch']], marks=marks(o))
-        ax = fig.add_axes([0.02 + 0.292 * (i % 2), 0.53 - 0.4 * (i // 2), 0.282, 0.34])
+        ax = fig.add_axes([0.02 + 0.325 * (i % 3), 0.50 - 0.44 * (i // 3), 0.30, 0.38])
         site(ax, f, nm, None if o is None else g.NOW)
         ax.set_title('Now' if o is None else f"{o['key']}. {o['name'].capitalize()}", size=12, weight='bold', loc='left')
-    ax = fig.add_axes([0.605, 0.3, 0.38, 0.6])
-    table(ax, rows, [0.27, 0.165, 0.165, 0.2, 0.2], 7.5)
-    fig.text(0.607, 0.49, 'Sun on W1: geometry only, middle of the counter; trees are not counted.\nHigh round and strip windows are not drawn in A, B or C; they can stay.\n\nSeptic: 200 gpd in fine sand, four trenches of 18 ft 2 in. (274 SF of credit, 250 needed),\nwet-season water at 42 in. as you asked me to assume. Nobody has evaluated the soil yet.\n'
-             'The bush you want to keep is not taped, so it is not here: it may stand in trench 4.\nRoof water must leave 15 ft clear of the reserve trenches when they are built.', size=9, color=SOFT, va='top', linespacing=1.4)
+    fig.text(0.68, 0.42, 'Septic: 200 gpd in fine sand, four trenches of 18 ft 2 in.\n(274 SF of credit, 250 needed); in D trench 3 is 14 ft (257 SF).\nWet-season water at 42 in. as you asked me to assume.\nNobody has evaluated the soil yet.\n\n'
+             'The bush you want to keep is not taped, so it is not here:\nit may stand in trench 4.\n\nRoof water must leave 15 ft clear of the reserve trenches\nwhen they are built.', size=10, color=SOFT, va='top', linespacing=1.4)
+    figs.append(fig)
+    fig = plt.figure(figsize=(17, 11))
+    fig.text(0.03, 0.955, 'CMU2 LAYOUT OPTIONS: sizes, and how the rooms work', size=17, weight='bold')
+    table(fig.add_axes([0.03, 0.40, 0.94, 0.53]), rows, [0.17, 0.14, 0.15, 0.15, 0.15, 0.24], 9)
+    table(fig.add_axes([0.03, 0.05, 0.94, 0.36]), USE, [0.25, 0.25, 0.25, 0.25], 9.5)
+    fig.text(0.03, 0.02, 'Sun on W1: geometry only, middle of the counter; trees are not counted. High round and strip windows are not drawn in the options; they can stay.', size=9, color=SOFT)
     figs.append(fig)
     for o in g.OPTIONS:
         f = F[o['key']]
@@ -276,7 +340,7 @@ def main():
     with PdfPages(os.path.join(g.OUT, 'cmu2_layout_options.pdf')) as pdf:
         for i, fig in enumerate(figs):
             pdf.savefig(fig)
-            fig.savefig(os.path.join(g.OUT, f'cmu2_layout_options_{"0ABC"[i]}.png'), dpi=90)
+            fig.savefig(os.path.join(g.OUT, f'cmu2_layout_options_{"0 use A B C D".split()[i]}.png'), dpi=90)
             plt.close(fig)
     for r in rows:
         print(' | '.join(r))
