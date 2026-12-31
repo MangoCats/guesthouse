@@ -699,8 +699,8 @@ occupancy. The contractor leaves the switches ($a $b $e $l $m) and a switched ou
 
 | Switch | Outlet | Height | Feeds later |
 |---|---|---|---|
-| $a (3-way) | P-KIT-S, kitchen face, back of the $3a box | 9'-6" | kitchen W and P-KIT-S strips, both ways from about their middle |
-| $b (3-way) | P-LV-BR, living face, 1'-9" from the E wall | 10'-5" | living E and P-LV-BR, near the corner where they meet |
+| $a (3-way) | front board of cove C2, 6" from wall W, over C1 (CMU2-38) | 9'-4" | kitchen W strip, on C1 |
+| $b (3-way) | front board of cove C3, 6" from wall E, over C4 (CMU2-38) | 9'-4" | living E strip, on C4 |
 | $e | P-LV-BR, bedroom face, 2'-11" from the E wall | 10'-4" | P-LV-BR and bedroom E, near their corner |
 | $l | P-CLO, closet face, back of $l | 8'-5" | closet |
 | $m | P-KIT-S, half bath face, over $i $m | 9'-6" | half bath |
@@ -823,8 +823,8 @@ Its first wiring (a box in the block at 6'-4", a conduit under the slab) was rep
 *From: owner. J9 is for the door and the counter; the NW and NE corners are for the distant yard.*
 
 - **Plate:** 2-gang at the same spot, 8 jacks (J1 J2 J4 J6 J8 J10 J12 J14) with room for 12. A 1-gang plate holds six. J5 and J7 share one 2-port plate in the niche.
-- **Way:** up P-HB-E with the J2-J3 cable, along the top of coves C2 and C3 against the wall, up inside the bearing wall and through its top plates, along one rafter
-  bay under the foam, through the 2x10 block over the outside wall, to a box in the soffit. On top of the coves, not in them: apart from the power cables, and in reach later.
+- **Way:** up P-HB-E with the J2-J3 cable, inside coves C2 and C3, high (CMU2-38), up inside the bearing wall and through its top plates, along one rafter
+  bay under the foam, through the 2x10 block over the outside wall, to a box in the soffit. In the coves: 2" or more from the power cables; in reach by taking off the cove's front.
 
 | Jacks | Soffit box | Bay | Rafter drilled | Cable, about |
 |---|---|---|---|---|

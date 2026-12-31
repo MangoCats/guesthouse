@@ -20,6 +20,7 @@ SOFFIT_UNDER = 3.75                 # bedroom soffit: its underside below the du
 HB_SOFFIT_Z = gs.ERV_BATH_Z - 5.0 - PLY            # half bath: under EG-1's grille
 CABLE = (0.45, 0.2)                 # 12/2 cable, laid flat: width, height
 CABLES = dict(C1=6, C2=10, C3=10, C4=2)              # drawn in the sections: as many as each holds at its fullest (E-101)
+DATA = dict(C2=4, C3=1)             # data cables to the eaves in them (gen_data)
 DROP = dict(w=7.0, d=8.0, z=gs.ERV_E2[1] - 3.0)    # box round EG-2's way down, in the bedroom's notch
 VENT_LEDGE_D = 9.0                  # the ledge's return along P-HB-E, under V1
 WOOD, EDGE = '#f6e7c8', '#7a5200'
@@ -35,8 +36,7 @@ def shapes(m: Model):
     out = {}
     front = {r[0]: r for r in gs.cove_runs(m)}
     lv, kit = gf.part_by_id('P-LV-BR'), gf.part_by_id('P-KIT-S')
-    g = d.KIT_COVE_D
-    wall = {'C1': ('KITCHEN W', front['KITCHEN W'][2] - g, front['KITCHEN W'][3] + 12.0, 12.0),
+    wall = {'C1': ('KITCHEN W', front['KITCHEN W'][2], front['KITCHEN W'][3] + 12.0, 12.0),
             'C2': ('KITCHEN S', 0.0, math.dist(*kit.pts), 0.0),
             'C3': ('LIVING LV', 0.0, front['LIVING LV'][3], 0.0),
             'C4': ('LIVING E', gs.living_e_corner_s(m), gs.living_e_face_s(m), 0.0)}
@@ -63,20 +63,14 @@ def shapes(m: Model):
     return out
 
 
-def riser(m: Model):
-    """C4's S end, which goes on up to C3's bottom, as deep along the wall as C3: the three line sets rise in it, with the cables."""
-    s = gs.living_e_face_s(m)
-    return [gs.strip_pts(m, 'E', a, q) for a, q in ((s - d.KIT_COVE_D, 0), (s, 0), (s, gs.C4_COVE['d']), (s - d.KIT_COVE_D, gs.C4_COVE['d']))]
-
-
 def trim(m: Model):
-    """Trim T (d.TRIM_T): [(wall, ring)] in plan, from P-WH's E end round the N walls to C4's front; on wall N in two lengths,
-    the window cable's raceway between them."""
+    """Trim T (d.TRIM_T): [(wall, ring)] in plan, from C1's front over P-WH's plywood (CMU2-38), then round the N walls to C4's front;
+    a joint where plywood and block meet, and one on wall N, the window cable's raceway between the two lengths."""
     t, half = d.TRIM_T['t'], gs.SM_RACEWAY[0] / 2 + 1 / 16
     (_x, yn), (xb, _y), (_x2, yb) = (m.pt(w, 0.0, m.t_in) for w in ('N', 'NB', 'B'))
     xe, xj = shapes(m)['C4'][3][0], d.TRIM_T['joint']
     box = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-    return [('N', box(d.WH_E_IN, yn - t, xj - half, yn)), ('N', box(xj + half, yn - t, xb + t, yn)),
+    return [('P-WH', box(shapes(m)['C1'][2][0], yn - t, d.WH_E_IN, yn)), ('N', box(d.WH_E_IN, yn - t, xj - half, yn)), ('N', box(xj + half, yn - t, xb + t, yn)),
             ('NB', box(xb, yn, xb + t, yb)), ('B', box(xb + t, yb - t, xe, yb))]
 
 
@@ -93,14 +87,16 @@ def rows(m: Model):
     L = lambda tag: fmt_fi(round(math.dist(*sh[tag][:2])))
     inch = lambda x: gs.fmt_in(x) if x != int(x) else f'{x:.0f}"'
     hd = lambda *q: ' x '.join(inch(x) for x in q)
-    kit = hd(d.KIT_COVE_D, d.KIT_COVE_H)
+    up = lambda tag: [m.tie_top(p) - d.LEVEL_COVE[1] for p in sh[tag][:2]]            # C2, C3: heights at the wall, their two ends
+    big = lambda tag: f'{inch(d.KIT_COVE_D)} x ' + ' to '.join(dict.fromkeys(fmt_fi(round(h)) for h in up(tag)))
+    lid = f'{fmt_fi(d.LEVEL_COVE[1])} to the ceiling'
     b0, b1 = bedroom_soffit_z()
     return [
         ('C1', 'Kitchen, W wall', 'water, cables; clear space (M-103)', hd(d.WH_COVE_W, d.WH_COVE_H), level, L('C1')),
-        ('C2', 'Kitchen, P-KIT-S', 'water (P-101), cables; LS-3 (M-102)', kit, top('KITCHEN S'), L('C2')),
-        ('C3', 'Living, P-LV-BR', 'three line sets (M-102), cables', kit, top('LIVING LV'), L('C3')),
-        ('C4', 'Living, E wall', 'cables (S-302); S end: line sets up to C3', hd(gs.C4_COVE['d'], gs.C4_COVE['h']), level, L('C4')),
-        ('T', 'Walls N, NB, B', 'trim: a flat band on the block', hd(d.TRIM_T['t'], d.LEVEL_COVE[1] - d.LEVEL_COVE[0]), level, fmt_fi(round(trim_len(m)))),
+        ('C2', 'Kitchen, P-KIT-S', 'water (P-101), cables; LS-3 (M-102)', big('C2'), lid, L('C2')),
+        ('C3', 'Living, P-LV-BR', 'three line sets (M-102), cables', big('C3'), lid, L('C3')),
+        ('C4', 'Living, E wall', 'cables (S-302); line sets, up into C3', hd(gs.C4_COVE['d'], gs.C4_COVE['h']), level, L('C4')),
+        ('T', 'P-WH, N, NB, B', 'trim: a flat band on the wall', hd(d.TRIM_T['t'], d.LEVEL_COVE[1] - d.LEVEL_COVE[0]), level, fmt_fi(round(trim_len(m)))),
         ('LG1', 'Half bath, P-KIT-S', 'vent V1 (P-102); J2-J3 cable (E-103)', hd(gs.LEDGE, LEDGE_T), top('HALF BATH'), L('L1')),
         ('LG2', 'Half bath, P-HB-E', 'vent V1, from F2 to LG1', hd(VENT_LEDGE_D, LEDGE_T), 'top as LG1', L('L2')),
         ('F1', 'Bedroom, P-MB-N', '6" exhaust, 4" supply ducts (M-101)', f'{inch(SOFFIT_D[0])} deep',
@@ -200,26 +196,41 @@ def sections(m: Model):
     _ring(det, 0.55, 0.47, 0.46, fill='#ddd', stroke=gs.C_EL, sw=1.0)
     out.append(('C1', 'C1  KITCHEN, W WALL', det))
     # C2, C3
-    D, h = d.KIT_COVE_D, d.KIT_COVE_H
-    det = _sec(T, False, D, h, d.ROOF_SLOPE, drop)
-    at = dict(C=(1.2, -2.0), H=(3.8, -2.2), R=(6.7, -2.2))
+    D = d.KIT_COVE_D
+    c2, c3 = ([m.tie_top(p) - d.LEVEL_COVE[1] for p in shapes(m)[t][:2]] for t in ('C2', 'C3'))
+
+    def data(det, tag, ceil):
+        for i in range(DATA[tag]):
+            _ring(det, 0.5, ceil - 2.2 - 0.75 * i, 0.27, fill=gs.C_DATA, stroke='none')
+        return 0.5, ceil - 2.2
+
+    def tall(det, h, txt):
+        det.dim((D, 0), (D, h + det_slope * D), (2.4, 0), '')
+        det.text((D + 3.0, h / 2 + 5.4), txt, 8, fill='#0b5d3b', weight='bold')
+        det.text((D / 2, -5.4), f'bottom {fmt_fi(d.LEVEL_COVE[1])} AFF, level', 8, anchor='middle', fill='#0b5d3b', weight='bold')
+    det_slope = d.ROOF_SLOPE
+    det = _sec(T, False, D, 0, det_slope, c2[0], soffit=True)
+    at = dict(C=(1.6, 5.4), H=(4.6, 5.4), R=(7.8, 5.4))
+    tall(det, c2[0], gs.fin(round((c2[0] + det_slope * D) * 4) / 4))
     for k, p in at.items():
         pipe(det, k, *p)
-    _ring(det, 8.9, PLY - h + 1.4, 1.25, **ls)
-    _labels(det, D + 8.0, [(at['H'], 8.0, ['hot, return: R-6']), (at['C'], 4.6, ['cold']),
-                           (cables(det, 'C2', 0.15, PLY - h + 0.1), 1.2, ['cables']),
-                           ((8.9, PLY - h + 1.4), -3.0, ['LS-3, E of the', 'half bath wall', 'P-HALL-E'])])
+    _ring(det, 9.6, PLY + 1.4, 1.25, **ls)
+    _labels(det, D + 8.0, [(data(det, 'C2', c2[0]), 15.0, ['data']), (at['H'], 7.6, ['hot, return: R-6']), (at['C'], 4.2, ['cold']),
+                           (cables(det, 'C2', 0.15, PLY + 0.1), 0.8, ['cables']),
+                           ((9.6, PLY + 1.4), -2.8, ['LS-3, E of the', 'half bath wall'])])
     out.append(('C2', 'C2  KITCHEN, P-KIT-S', det))
-    det = _sec(T, False, D, h, d.ROOF_SLOPE * math.cos(math.radians(30)), drop)
-    for x in (2.2, 5.0, 7.8):
-        _ring(det, x, PLY - h + 1.4, 1.25, **ls)
-    _labels(det, D + 8.0, [(cables(det, 'C3', 0.15, -PLY - 2 * CABLE[1] - 0.2), 1.2, ['cables']),
-                           ((5.0, PLY - h + 1.4), -3.0, ['three line sets,', 'each in its', 'insulation'])])
+    det_slope = d.ROOF_SLOPE * math.cos(math.radians(30))
+    det = _sec(T, False, D, 0, det_slope, c3[0], soffit=True)
+    tall(det, c3[0], f'E end: {fmt_fi(round(c3[1] - c3[0]))} higher')
+    for x in (3.4, 6.2, 9.0):
+        _ring(det, x, PLY + 1.4, 1.25, **ls)
+    _labels(det, D + 8.0, [(data(det, 'C3', c3[0]), 15.0, ['data']), (cables(det, 'C3', 0.15, 6.0), 4.6, ['cables']),
+                           ((6.2, PLY + 1.4), 0.4, ['three line sets,', 'each in its', 'insulation'])])
     out.append(('C3', 'C3  LIVING, P-LV-BR', det))
     # C4
     D, h = gs.C4_COVE['d'], gs.C4_COVE['h']
     det = _sec(d.WALL_T, True, D, h, 0.0, None)
-    _labels(det, D + 8.0, [(cables(det, 'C4', 0.1, -PLY - CABLE[1] - 0.1), 1.0, ['cables']),
+    _labels(det, D + 4.5, [(cables(det, 'C4', 0.1, -PLY - CABLE[1] - 0.1), 1.0, ['cables']),
                            ((0.0, 98.0 - d.LEVEL_COVE[1]), -4.0, ['behind it: the conduit', 'holes in the block', '(S-302)'])])
     out.append(('C4', 'C4  LIVING, E WALL', det))
     # L1
@@ -283,7 +294,8 @@ def checks(m: Model):
         f2_s=(y0 + SOFFIT_D[1] - PLY) - sa[-1][1] - 2.0, f2_low=gs.PHE_SA_Z - 2.0 - HB_SOFFIT_Z - PLY,
         f3=min(DROP['w'] / 2 - PLY - 2.0, DROP['d'] - PLY - gs.ERV_RA_OFF - 2.0, gs.ERV_E2[1] - 2.0 - DROP['z'] - PLY),
         l2=VENT_LEDGE_D - (d.HB_E_X - d.T6 / 2 - v1[4][0]) - gs.VENT_OD['V1'] / 2,
-        c2=d.KIT_COVE_D - PLY - sum(d.WATER_OD.values()), c1_cable=cable_room(m))
+        c2=d.KIT_COVE_D - PLY - sum(d.WATER_OD.values()), c1_cable=cable_room(m),
+        c23=min(m.tie_top(p) for t in ('C2', 'C3') for p in shapes(m)[t]) - d.LEVEL_COVE[1] - 12.0)
 
 
 def write_coves(m: Model, doc, sheet_of):
@@ -314,10 +326,11 @@ def write_coves(m: Model, doc, sheet_of):
         ('HOW', [
             f'Boxes and soffits of 1/2" plywood, ledges {gs.fin(LEDGE_T)}. Fasten to the WALLS ONLY, nothing to the ceiling or the '
             'rafters: the roof moves (S-502 detail 7).',
-            f'C1 and C4 level, from {fmt_fi(d.LEVEL_COVE[0])} to {fmt_fi(d.LEVEL_COVE[1])} AFF. C2, C3 and the ledges 1\'-0" below the ceiling, C3 rising with it. All tops flat and clear.',
-            f'C4: the last {gs.fin(d.KIT_COVE_D)} at P-LV-BR go on up to the bottom of C3, for the line sets (M-102). The range hood\'s duct passes under C1 (M-101).',
-            f'Soffits: from the underside given up to {gs.fin(d.WALL_GAP)} under the ceiling; sealant in that gap. F1 rises with the ceiling.',
-            'Trim T: the coves\' plywood, on the block. Joint on N at the window cable\'s raceway (E-102); its boxes on their sides, over T.',
+            f'ONE LEVEL LINE round the room, {fmt_fi(d.LEVEL_COVE[1])} AFF: C1, C4 and trim T end there ({fmt_fi(d.LEVEL_COVE[0])} to {fmt_fi(d.LEVEL_COVE[1])}), C2 and C3 start there. '
+            'C2 stands on C1\'s S end, C3 on C4\'s: cut openings between them, for the pipes, line sets and cables (M-102, P-101).',
+            'C2, C3: the ceiling\'s gypsum first, taped, over them to the wall. '
+            f'Fronts of C2, C3 and the soffits end {gs.fin(d.WALL_GAP)} under the ceiling; sealant in that gap. F1 rises with the ceiling; ledges 1\'-0" below it.',
+            'Trim T: the coves\' plywood. Joints: at C1, at P-WH\'s E end, on N at the window cable\'s raceway (E-102), its boxes over T.',
             'Close nothing before the rough inspections, the pressure test of the water lines (P-101) and the photos.']),
         ('C1', [
             'Bottom and front SCREWED ON, no glue; the top on its own brackets. '
@@ -348,8 +361,8 @@ def write_coves(m: Model, doc, sheet_of):
         ('CABLES IN C1 TO C4', [
             'To the kitchen, the water heater and the living room\'s E wall (E-101); to the pump buttons (E-103). In the corner drawn, '
             'strapped to the wall, flat, one or two layers, no bundles: groups of 4 cables at most, 1" apart (NEC 310.15(C)(1)).',
-            'On top of C1, against the wall: the range\'s conduit, the high windows\' cable (E-102). On top of C2 and C3, against the wall: '
-            'data cables to the eaves (E-103).'])])
+            'On top of C1, against the wall: the range\'s conduit, the high windows\' cable (E-102). In C2 and C3, high, against the wall: '
+            'data cables to the eaves (E-103), 2" from the others.'])])
     assert not rest, rest
     return sh
 

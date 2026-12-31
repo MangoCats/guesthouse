@@ -1,4 +1,4 @@
-# Coves: code, ceiling, space (2026-12-31, CMU2-36, CMU2-37)
+# Coves: code, ceiling, space (2026-12-31, CMU2-36 to CMU2-38)
 
 What the coves have to meet, whether the ceiling's gypsum should run on over them, and how much room each one needs.
 Sizes and sections: A-105. Part of the CMU2 ADU notes; index: [../NOTES.md](../NOTES.md).
@@ -6,11 +6,11 @@ Sizes and sections: A-105. Part of the CMU2 ADU notes; index: [../NOTES.md](../N
 ## Contents
 - What was changed (CMU2-36)
 - Trim on the N walls, lower hood (CMU2-37)
-- C2 and C3 up to the ceiling: two shapes (study, not drawn)
+- C2 and C3 up to the ceiling (CMU2-38)
 - Would 12" x 12" do everywhere?
 - Plywood: showing it meets the flame and smoke limits
 - Junction boxes
-- Hood duct: length, straight out the back
+- Hood duct: length, straight out the back, outside on the wall
 - Code, other than fireblocking
 - Coves C2 and C3 raised to the ceiling: gypsum over them, or up to their face
 - Space each cove needs
@@ -46,33 +46,24 @@ ledges. F1 to F3 soffits. C2 and C3 are on the bearing wall.
 - **Decided:** the hood vent under C1 stays; "full length of the E wall" means the living room; gypsum runs on over the coves to the wall; C2 and C3 go up to the ceiling.
 - **LED strips on the coves** may be dropped: with rafters, recessed lights are possible (below).
 
-## C2 and C3 up to the ceiling: two shapes (study, not drawn)
-Both 12" deep. Pictures: `out/cmu2_cove_study.png` (top: as drawn now; middle: A; bottom: B).
+## C2 and C3 up to the ceiling (CMU2-38)
+*From: owner, 2026-12-31: shape A, level bottom at 9'-0"; C1 stays 18" deep; range and corner table stay; trim on to C1, one level line across the wall*
 
-| | A: level bottom | B: follows the ceiling |
-|---|---|---|
-| Bottom | 9'-0" everywhere: the tops of C1, C4 and trim T | C2 9'-0"; C3 climbs from 9'-1 1/2" to 10'-2" |
-| Height at the wall | C2 13"; C3 13" at its W end to 2'-2" at the E end | 12" to 13" all along |
-| Look | One level line round the whole room. Low band on block, high band on plywood, one on top of the other | The same box all along; C3 slopes, and a 12" post covers the step to C4 |
-| Pipes and line sets | Straight up inside the corners, where one box stands on the other | The same at C1. Line sets climb about 1'-2" more at C4 |
-| Room inside | More toward the E end, for later lines | Least |
-
-**Recommended: A.** Nothing slopes but the ceiling, there is no post, and it hides the most.
-
-**What today's drawing gets wrong, and both shapes fix:** the living room mini-split head's top is at 8'-8". C3's bottom above it is at 8'-5 1/2" to 8'-8 3/4", so they
-touch. The maker asks for 3-11/16" of air over the mounting plate, 4-13/16" if the pipes leave to the left. A and B leave 4" or more: **HVAC contractor to
-confirm which one applies**, or the head comes down 1".
-
-**Why not 8'-0" for all:** C2 and C3 would then hit that head, and the head cannot go lower without reaching door D6's casing.
-
-**To settle when they are drawn**
-- Switched outlets $a (9'-6") and $b (10'-5") would be inside the coves, which is not allowed. **$b is also the living room's required switched light** (NEC 210.70(A)): recessed lights
-  on that switch would take its place.
-- Data cables and the alarm's cable, now on top of C2 and C3, go inside, 2" from the power cables or in a conduit.
-- The gypsum strip over C2 and C3 comes first; then pipes, line sets and cables; then the boxes.
-- Roof movement: a sealed gap between box and ceiling (S-502 detail 7).
-- **Recessed lights:** the rafter bays have about 3-3/4" between the foam and the gypsum. That takes flat "canless" lights only: airtight, rated for insulation contact, and OK'd by their maker near spray foam.
-  Not in the bay of the supply duct (rafters 20 and 21).
+- **C2 and C3:** 12" deep, bottom level at 9'-0", closed by the ceiling. C2 is 1'-1" high at the wall; C3 goes from 1'-1" at its W end to 2'-2" at the E end.
+- **C4:** 12" deep now (was 7"), so it meets C3 in one line. **C1** stays 18" x 12".
+- **One level line round the room:** 9'-0" is the top of C1, C4 and trim T and the bottom of C2 and C3.
+- **Trim T** runs on over the water heater's plywood wall to C1: 24'-1" in all (was 22'-8").
+- **Pipes and line sets** go straight up inside the corners, where one box stands on the other.
+- **Order of work:** the gypsum strip along the bearing wall first; then pipes, line sets and cables; then the boxes. Sealed gap at the ceiling (S-502 detail 7).
+- **Living room mini-split head:** its top is at 8'-8", now 4" under C3 (before, C3 touched it). The maker asks for 3-11/16" over the mounting plate, 4-13/16" if
+  the pipes leave to the left. **HVAC contractor to confirm which applies**, or the head comes down 1".
+- **Switched outlets $a and $b** moved to the front boards of C2 and C3, 9'-4" AFF, right over C1 and C4, in reach. $b is also the living room's required
+  switched light (NEC 210.70(A)).
+- **LED strips** only on C1 and C4 now: C2 and C3 have no ledge left. That is about half the strip length.
+- **Data cables and the alarm's cable** run inside C2 and C3, high, 2" from the power cables.
+- **Recessed lights, if you want more light:** the rafter bays have about 3-3/4" between the foam and the gypsum. That takes flat "canless" lights only: airtight,
+  rated for insulation contact, and OK'd by their maker near spray foam. Not in the bay of the supply duct (rafters 20 and 21).
+- **Not chosen:** boxes that follow the ceiling (shape B). Not possible: 8'-0" for all, because C2 and C3 would hit the head over door D6.
 
 ## Would 12" x 12" do everywhere?
 Inside 11-1/2" x 11".
@@ -103,12 +94,18 @@ The mistake is to cover one with drywall.
 **Here:** where cable changes to surface raceway or EMT at C1 (range, ice maker, hood, sink light). Put those boxes with a blank plate showing in the cove's bottom or front, or in the frame wall. A cove front held by screws is a gray
 area: the inspector decides. Cables that run through without a splice need no box.
 
-## Hood duct: length, straight out the back
+## Hood duct: length, straight out the back, outside on the wall
 - **No least length** in the code (M1503): smooth metal, airtight, a damper, ending outdoors. Shorter is better for the fan.
-- **Straight out the back** is a common setup, with a hood that has a rear outlet. **Not where the range is now:** the outlet has to be 3'-0" from any opening, also from a
-  window that does not open (M1506.3 in the 2023 text). Behind the hood it would be about 1'-3" from W3-K.
-- **It would work if the range and the corner work table changed places:** the hood would then be right in front of the sleeve at W 25'-8", with no duct in the room. Against it: the range, wired in
-  place, would stand in front of the water heater's panel.
+- **Straight out the back and ending there: no.** The outlet has to be 3'-0" from any opening, also from a window that does not open (M1506.3 in the 2023
+  text). Behind the hood it would be about 1'-5" from W3-K. The range does not trade places with the corner table (owner).
+- **Out the back, then N in a duct on the outside of the wall: yes, it can comply.** Not drawn. The 3'-0" counts from where the air leaves the duct, not from the hole in the wall.
+  The hole would be at W 23'-8", the duct about 2 ft long, its outlet at W 25'-0" or further N. It needs:
+  - a hood with a rear outlet; smooth metal, airtight joints, a damper; no screen that catches grease; a way to clean it;
+  - stainless or painted galvanized steel, sealed against rain, falling toward the outlet;
+  - brackets fixed to the block, not to the EIFS, and good for the design wind;
+  - the City's word: no text was found that forbids a duct on the outside face, and none that names it.
+- **What it changes:** no metal cover under C1 in the kitchen, but a duct 8" to 9" deep on the W wall, under the 12" overhang. The number of turns is the same.
+- **Recommended: keep the duct inside, under C1, as drawn.** It stays dry and nothing shows outside. Both comply.
 
 ## Code, other than fireblocking
 Read in the 2023 Florida Residential Code. The sheets cite the 9th Edition (2026): **check the numbers there.** Items marked * are from memory
@@ -134,7 +131,7 @@ half of 30 A: 15 A, too little for a 20 A breaker. With 4 cables (8 wires) it is
 The electrician confirms it.
 
 ## Coves C2 and C3 raised to the ceiling: gypsum over them, or up to their face
-**Recommended: gypsum on to the bearing wall, over the cove.** Not drawn; today both coves are about 1'-0" below the ceiling.
+**Recommended: gypsum on to the bearing wall, over the cove.** Drawn since CMU2-38.
 
 | | Gypsum over the cove | Gypsum stops at the cove's face |
 |---|---|---|
@@ -147,11 +144,7 @@ The electrician confirms it.
 
 So the price of the better way is one early visit by the drywall crew. The roof moves: leave a small sealed gap between the cove and the ceiling.
 
-**Raising them also changes:**
-- **LED strips a and b** lose their ledges on C2 and C3, and the outlets of $a (9'-6") and $b (10'-5") would be inside the coves.
-- **Data cables** now on top of C2 and C3 go inside, away from the power cables, or in a conduit.
-- **The ceiling falls** about 1-7/8" across a cove's 11" depth: a level bottom gives a taller front than back.
-- **Pipes and line sets** have to rise about 1 ft more at the ends: at C1, and inside C4's S end, which grows taller. Never through the tie beam.
+**The ceiling falls** about 2" across a cove's 12" depth: with a level bottom the front is taller than the back.
 
 ## Space each cove needs
 Inside sizes. A line set is 2-1/2" with its foam; hot water 2-7/8", return 2-5/8", cold 1-7/8".
@@ -159,15 +152,15 @@ Inside sizes. A line set is 2-1/2" with its foam; hot water 2-7/8", return 2-5/8
 | | Inside | In it now | Needs | Verdict |
 |---|---|---|---|---|
 | C1 | 17-1/2" x 11" | Three water lines, one over the other; up to 6 cables; clear space for the later heater's duct (13-1/2" x 10") | All of it with the later duct. About 5" x 10" without | Size is set by a duct that may never come |
-| C2 | 10-1/2" x 6-1/2" | Water lines side by side, 7-3/8"; line set LS-3 E of P-HALL-E; up to 10 cables | All of it, 3-1/8" spare beside the pipes | Right |
-| C3 | 10-1/2" x 6-1/2" | Three line sets, 7-1/2"; up to 10 cables | About 9" deep would do | 11" keeps it in line with C2 |
-| C4 | 6-1/2" x 11" | Two cables; at the S end three line sets, 7-1/2" wide, rising | Almost nothing for most of its length | Good place for spare conduits |
+| C2 | 11-1/2" x 12" | Water lines side by side, 7-3/8"; line set LS-3 E of P-HALL-E; up to 10 cables; data cables | 10-1/2" x 6-1/2" without the data cables | Room to spare |
+| C3 | 11-1/2" x 12" to 2'-1" | Three line sets, 7-1/2"; up to 10 cables; data and alarm cables | About 9" deep would do | Most spare room, at its E end |
+| C4 | 11-1/2" x 11" | Two cables; at the S end three line sets, 7-1/2" wide, rising | Almost nothing for most of its length | Good place for spare conduits |
 | LG1, LG2 | Open ledges | 2" vent, data J2-J3 | 7" and 9" as drawn | Right |
 | F1 | 14" deep | 6" exhaust, 4" supply | 1/4" to 5/8" to spare | Tight |
 | F2 | 14" deep | 4" supply, grille EG-1, vent V1 crossing | 0 to 1-3/8" to spare | No room for anything more |
 | F3 | | 4" duct to EG-2 | 1/2" to spare | Tight |
 
-- **On top of C1:** the range's conduit, the high windows' cable. **On top of C2 and C3:** data cables, the living room alarm's cable.
+- **On top of C1:** the range's conduit, the high windows' cable. **On top of C2 and C3:** nothing, they reach the ceiling.
 - **Not in any cove:** the ERV's supply to the bedroom and living room (over the ceiling), condensate, and the other plumbing vents (in walls).
 
 ## Other things that could use a cove
@@ -179,10 +172,10 @@ None is drawn. The first two are cheap now and hard to add later.
 5. A later battery or solar cable, in its own conduit.
 
 ## Open
-- **You:** shape A or B for C2 and C3; C1 18" or 12" deep; range and work table to change places or not.
-- **You:** trim T stops at the water heater's plywood wall, 1'-11" short of C1. Run it on to C1?
-- **You:** the ceiling is now 1'-3" to 3'-3" above C1, so an LED strip there lights it softer and wider. In the living room strip b on C3 climbs away from the one on C4.
-- **Electrician:** cable groups. **HVAC contractor:** two more elbows in the hood duct; A2L rules for the line sets. **City:** the 9th Edition's section numbers.
+- **You:** the plywood over trim T beside C1 stays clear wood, between the white block and the white W wall. Paint it white too?
+- **You:** hood duct inside under C1, as drawn, or outside on the wall.
+- **You:** the ceiling is now 1'-3" to 3'-3" above C1, so an LED strip there lights it softer and wider. Strips only on C1 and C4 now: enough, or recessed lights too?
+- **Electrician:** cable groups. **HVAC contractor:** two more elbows in the hood duct; A2L rules for the line sets; air over the living room head. **City:** the 9th Edition's section numbers.
 
 ## Sources
 - Florida Residential Code 2023 on UpCodes: [chapter 3](https://up.codes/viewer/florida/fl-residential-code-2023/chapter/3/building-planning),

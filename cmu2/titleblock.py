@@ -678,7 +678,7 @@ def limewash_spec():
         'Behind the water heater panel only the samples.',
         f'CEILING, and the BLOCK ABOVE THE COVES up to it: color {hi["color"].upper()} ({hi["range"]} whites). On gypsum: a '
         'water-based sealing primer, then the maker\'s Lime-Prep primer, both WHITE. On block '
-        f'down to the tops of C1, C4 and trim T, {fmt_fi(design.LEVEL_COVE[1])} AFF; bedroom E wall: the top 1\'-0". Plywood above a cove '
+        f'down to the tops of C1, C4 and trim T, {fmt_fi(design.LEVEL_COVE[1])} AFF; bedroom E wall: the top 1\'-0". Plywood above a cove or T '
         'stays clear, like the rest.',
         f'MASTER BATH: NO LIMEWASH. 2 coats of acrylic bath paint, {bp["finish"]}, {bp["name"]} ({bp["no"]}) or equal, matched to '
         f'the maker\'s color cards: {q["color"].upper()} on the bare block, concrete, conduits; {hi["color"].upper()} on the '

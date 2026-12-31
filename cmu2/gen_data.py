@@ -1,5 +1,5 @@
 """Data cables to the eaves (owner, 2026-12-28, CMU2-31): J8-J9 over W1, J10-J11, J12-J13 and J14-J15 at the NW, NE and
-SW roof corners.  Each goes from the plate on P-HB-E over the top of the coves, up inside a bearing wall, along one rafter
+SW roof corners.  Each goes from the plate on P-HB-E through coves C2 and C3, high, up inside a bearing wall, along one rafter
 bay under the foam and through the 2x10 block over an outside wall to a box in the soffit.  Drawn on E-103."""
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ CONDUIT, CONDUIT_OD, HOLE = '3/4"', 1.05, 1.125     # flexible plastic conduit (
 BOX = 4.0                                           # soffit box, round or square
 HOLE_UP = 2.75                                      # hole's middle over the rafter's underside: 2" of wood under it, foam over it
 SLACK = 36.0                                        # cable left over at the two ends together
-COVE_OFF, COVE_STEP = 1.0, 1.4                      # cables on top of the cove: the first off the wall, then apart
+COVE_OFF, COVE_STEP = 1.0, 1.4                      # cables in the cove: the first off the wall, then apart
 # plate jack, far jack, place, bearing wall, plan x in the bay, outside wall crossed, soffit box (plan), which way
 RUNS = (('J8', 'J9', 'Overhang, over W1 and D1', 'P-KIT-S', 62.4, 'N', (62.4, 348.0), 1),
         ('J10', 'J11', 'NW corner', 'P-KIT-S', 29.5, 'WN', (-7.1, 372.0), 1),
@@ -77,7 +77,7 @@ def eave_runs(m: Model):
 
 def table(m: Model):
     """E-103's table: (jacks, to, way, rafter drilled in its tail, soffit over grade, cable)."""
-    cove = {'P-KIT-S': 'top of C2', 'P-LV-BR': 'top of C2, C3'}
+    cove = {'P-KIT-S': 'in C2', 'P-LV-BR': 'in C2, C3'}
     rows = [('J1', 'Residence', 'pull box PB, underground conduit', '-', '-', '-'),
             ('J2-J3', 'Office, 16" AFF', 'P-HB-E, ledge LG1, P-HALL-E, over the office door', '-', '-', '-'),
             ('J4-J5, J6-J7', 'Wall niche, 35" AFF', 'P-HB-E, P-KIT-S; one 2-port plate J5 J7', '-', '-', '-')]
@@ -115,10 +115,11 @@ def eave_det(m: Model):
     det.poly([(f0, zw - 2.5), (f1, zw - 2.5), (f1, z(f1) + g), (f0, z(f0) + g)], fill=st.C_WOOD, sw=0.9)
     for p, q in ((w0, f0), (f1, w1)):
         det.poly([(p, low), (q, low), (q, z(q)), (p, z(p))], fill='#e3c48b', stroke='#8e5a2b', sw=0.6)
-    zt, cd = z(w0) - gs.STRIP_DROP, d.KIT_COVE_D
-    det.rect(w0 - cd, low, w0, zt, fill='#fffdf6', stroke='none')
-    det.rect(w0 - cd, zt - gs.COVE_PLY, w0, zt, fill='#e3c48b', stroke='#8e5a2b', sw=0.7)
-    det.rect(w0 - cd, low, w0 - cd + gs.COVE_PLY, zt - gs.COVE_PLY, fill='#e3c48b', stroke='#8e5a2b', sw=0.7)
+    zt, cd = z(w0) - 8.0, d.KIT_COVE_D                         # the cable: high in the cove, under the plates
+    zb, c0 = z(w0) - (m.tie_top((60.0, d.KIT_Y + d.T6 / 2)) - d.LEVEL_COVE[1]), w0 - cd            # C2: its bottom; its front
+    det.poly([(c0, zb), (w0, zb), (w0, z(w0)), (c0, z(c0))], fill='#fffdf6', stroke='none')
+    det.rect(c0, zb, w0, zb + gs.COVE_PLY, fill='#e3c48b', stroke='#8e5a2b', sw=0.7)
+    det.poly([(c0, zb), (c0 + gs.COVE_PLY, zb), (c0 + gs.COVE_PLY, z(c0) - d.WALL_GAP), (c0, z(c0) - d.WALL_GAP)], fill='#e3c48b', stroke='#8e5a2b', sw=0.7)
     # conduit, cable, box
     r, xr, xb = CONDUIT_OD / 2, (f0 + f1) / 2, (eave + 1.5 - b) / 2
     zu = lambda x: z(x) + g + HOLE_UP
@@ -138,7 +139,7 @@ def eave_det(m: Model):
                      ((w0 - cd - 2.0, zu(w0 - cd - 2.0)), 2.8, f'{CONDUIT} flexible conduit: 1 cable + pull string'),
                      ((xr, zw - 2.0), -1.0, f'{gs.fin(HOLE)} hole, top plates of the bearing wall'),
                      ((2.0, zu(2.0) - 0.8), -4.8, f'{gs.fin(HOLE)} hole in the 2x10 block; orange: seal (G-003)'),
-                     ((w0 - 1.7, zt + 0.8), -8.6, 'cable on the cove, against the wall')):
+                     ((w0 - 1.7, zt + 0.8), -8.6, 'cable in the cove, high, against the wall')):
         det.leader(p, (xl, zq), s)
     det.line([(xb, z(xb) + g - 0.9), (xb, -5.2)], stroke='#333', sw=0.5)
     for i, s in enumerate(('soffit box,', 'blank cover', 'on a gasket')):
@@ -146,7 +147,7 @@ def eave_det(m: Model):
     det.leader((t - 2.0, -11.0), (t + 2.5, -13.0), 'tie beam:')
     det.text((t + 3.0, -16.6), 'NEVER drilled', 8, fill='#333')
     det.text((-b - 1.0, low + 7.0), 'OUTSIDE', 8, anchor='end', weight='bold')
-    det.text((w0 - cd / 2, low + 3.0), 'COVE', 8, anchor='middle', fill='#5b3a00')
+    det.text((w0 - cd / 2, zb + 1.8), 'C2, C3', 8, anchor='middle', fill='#5b3a00')
     return det
 
 

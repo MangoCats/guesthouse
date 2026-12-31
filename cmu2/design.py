@@ -985,10 +985,12 @@ WH_COVE_W, WH_COVE_H = 18.0, LEVEL_COVE[1] - LEVEL_COVE[0]      # C1, its cove o
 HOOD_DUCT = dict(s=282.5625, off=7.0, cover=(11.0, 8.0))
 HOOD_Z = 65.0           # the hood's bottom AFF: 5'-4" to 5'-6" (owner, 2026-12-31, CMU2-37), 29" over the cooktop; its maker's least height rules
 # Trim T: a thin band on the N block walls, LEVEL_COVE's heights, the coves' plywood and clear finish; the block is white above it
-# (owner, 2026-12-31, CMU2-37).  joint: its joint on wall N, plan x, where the window cable's raceway comes down (gen_sheets.PIER_SWITCH_X)
+# (owner, 2026-12-31, CMU2-37), and on P-WH's plywood as far as C1 (CMU2-38).  joint: its joint on wall N, plan x, where the window cable's raceway comes down (gen_sheets.PIER_SWITCH_X)
 TRIM_T = dict(t=0.5, walls=('N', 'NB', 'B'), joint=140.0)
 WH_OPEN = dict(intake=(12.0, 12.0), exhaust=(14.0, 13.0))   # framed now over P-WH's header, covered
-KIT_COVE_D, KIT_COVE_H = 11.0, 7.5     # the P-KIT-S and P-LV-BR coves (A-105); the grille stops short of the first
+# C2 and C3, the coves on the bearing wall (P-KIT-S, P-LV-BR; A-105): bottom level, at LEVEL_COVE's top, where C1, C4 and trim T end; up to the
+# ceiling (owner, 2026-12-31, CMU2-38; 11" x 7-1/2", 1'-0" below the ceiling before).  C4 is as deep
+KIT_COVE_D = 12.0
 # Water lines in that cove (Dec 24 (84), owner: inside, not on top; hot and recirc R-6
 # all the way).  Stacked H, R, C on the wall, behind the duct (Dec 25, owner; before, on its
 # room side).  (pipe OD, foam wall):

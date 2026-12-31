@@ -18,7 +18,6 @@ BODY, PED, DUCT = '#e9eef5', '#cfd8e6', '#c7ccd4'
 C_OPEN, C_EL, C_WTR = '#7a5200', '#c0392b', '#1f6fd1'
 DOOR_RO_H = d.INT_DOOR['ro_h']                                # interior door rough opening, AFF
 HEADER_D = 9.25                                 # (2) 2x10 over it, in the bearing walls (S-502)
-COVE_H = 7.5                                    # the P-KIT-S pipe cove box's height (P-101)
 GRILLE_FLANGE = 0.875                           # a grille's face past its opening, each side
 DASH = 'stroke-dasharray="5 3"'
 DOTS = 'stroke-dasharray="1.5 2.5"'
@@ -69,7 +68,7 @@ def facts(m: Model):
     # T-3, centred over D4, between the header and the cove box on the kitchen face
     cx, t = sum(f['d4']) / 2, d.T3
     f['t3'] = dict(x0=cx - t['w'] / 2, x1=cx + t['w'] / 2, z0=t['z'] - t['h'] / 2, z1=t['z'] + t['h'] / 2)
-    f['cove_z'] = m.tie_top((cx, kit.pts[0][1] + kit.t / 2)) - gs.STRIP_DROP - COVE_H
+    f['cove_z'] = d.LEVEL_COVE[1]                        # C2's bottom
     f['leaf'] = f['d3'][1] - f['d3'][0] - d.DOOR_RO_EXTRA - 1.0          # D4's too: 36"
     # the core's edge to the nearest door or window in the W wall (FBC-R M1502.3: 3 ft)
     ends = [m.op_s[q.id] for q in m.openings if q.run == 'W' and q.kind in ('window', 'door')]

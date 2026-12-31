@@ -54,7 +54,7 @@ def routes(m: Model):
     rw, rd = q['riser']
     yr = back + 0.5 + ins + rd / 2
     cove_y = (d.KIT_Y + d.T6 / 2, gf.part_by_id('P-WH').pts[0][1] - d.T6 / 2)
-    y0 = cove_y[0] + d.KIT_COVE_D + 2.0                   # grille: S end, clear of the P-KIT-S cove
+    y0 = cove_y[0] + 13.0                                 # grille: S end, 1" for its frame clear of C2's front, over it
     bot = lambda y: d.LEVEL_COVE[0]
     return dict(cx=cx, cy=cy, ceil=ceil, intake=intake, ri=r, zi=zi, yi=yi,
                 xw=xw, xc=xw + w / 2, zx=zx, w=w, h=h, wa=wa, ha=ha, ins=ins, back=back, yr=yr, rw=rw, rd=rd,
@@ -174,6 +174,9 @@ def _west(m, r, later):
     top = lambda y: d.LEVEL_COVE[1]
     det.poly([(c0, r['cove_bot'](c0)), (c1, r['cove_bot'](c1)), (c1, top(c1)), (c0, top(c0))],
              fill='#f6e7c8', stroke='#7a5200', sw=1.0)
+    det.poly([(c0, top(c0)), (c0 + d.KIT_COVE_D, top(c0)), (c0 + d.KIT_COVE_D, T(c0 + d.KIT_COVE_D)), (c0, T(c0))],
+             fill='#fbf3e0', stroke='#7a5200', sw=1.0)                                             # C2, cut
+    det.text((c0 + d.KIT_COVE_D / 2, top(c0) + 5.0), 'C2', 8, anchor='middle', fill='#7a5200')
     yb = r['yr'] + r['rd'] / 2 + r['ins']
     e, ea = r['h'] / 2, r['ha'] / 2
     g0, g1 = r['out_y']
@@ -253,7 +256,7 @@ def _north(m, r, later):
     det.text(((a + b) / 2, 44), 'P-WH panel', 8, anchor='middle', fill='#a05a00')
     xe = 200.0 + d.WALL_T
     det.line([(xe, 0), (xe, top)], sw=1.0)                 # NB: the wall turns N here
-    det.rect(d.WH_E_IN, d.LEVEL_COVE[0], xe, d.LEVEL_COVE[1], fill='#fbf3e0', stroke='#7a5200', sw=0.6)         # trim T (A-105)
+    det.rect(r['w_face'] + d.WH_COVE_W, d.LEVEL_COVE[0], xe, d.LEVEL_COVE[1], fill='#fbf3e0', stroke='#7a5200', sw=0.6)         # trim T (A-105)
     for o in m.openings:
         if o.run != 'N' or o.kind == 'penetration':
             continue

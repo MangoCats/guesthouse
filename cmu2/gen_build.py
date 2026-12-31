@@ -329,6 +329,8 @@ def kitchen_w(m: Model):
     z0c, z1c = d.LEVEL_COVE
     det.rect(y0, z0c, y1, z1c, fill='#f6e7c8', stroke='#7a5200', sw=0.9)
     det.text((262, z0c + 4.6), 'cove C1, level (A-105)', 8, anchor='middle', fill='#7a5200')
+    det.poly([(y0, z1c), (y0 + d.KIT_COVE_D, z1c), (y0 + d.KIT_COVE_D, top(y0 + d.KIT_COVE_D)), (y0, top(y0))], fill='#fbf3e0', stroke='#7a5200', sw=0.9)      # C2, cut
+    det.text((y0 + d.KIT_COVE_D / 2, z1c + 5.0), 'C2', 8, anchor='middle', fill='#7a5200')
     op = {o.id: o for o in m.openings}
     a, b = m.op_s['W3-K']
     _box(det, a, b, op['W3-K'].sill, op['W3-K'].head, 'W3-K', fill='#eaf3fd')
@@ -394,9 +396,9 @@ def kitchen_n(m: Model):
     det.text((a + P.panel[1] / 2, 72), 'water heater', 8, anchor='middle', fill='#a05a00')
     det.text((a + P.panel[1] / 2, 66), 'panel (M-103)', 8, anchor='middle', fill='#a05a00')
     z0, z1 = d.LEVEL_COVE
-    det.rect(d.WH_E_IN, z0, x1, z1, fill='#f6e7c8', stroke='#7a5200', sw=0.9)
+    det.rect(x0 + d.WH_COVE_W, z0, x1, z1, fill='#f6e7c8', stroke='#7a5200', sw=0.9)
     det.rect(x0, z0, x0 + d.WH_COVE_W, z1, fill='#f6e7c8', stroke='#7a5200', sw=0.9)
-    det.text((104, z0 + 4.6), 'trim T, white above it (A-105)', 8, anchor='middle', fill='#7a5200')
+    det.text((104, z0 + 4.6), 'trim T, white block above it (A-105)', 8, anchor='middle', fill='#7a5200')
     det.text((x0 + 9, z0 + 4.6), 'C1', 8, anchor='middle', fill='#7a5200')
     X = lambda s: m.pt('N', s)[0]
     for o in m.openings:
@@ -430,9 +432,11 @@ def kitchen_s(m: Model):
     y = d.KIT_Y + d.T6 / 2
     ceil = m.tie_top((60, y))
     _wall(det, 0, L, lambda x: ceil)
-    zt = ceil - gs.STRIP_DROP
-    det.rect(0, zt - d.KIT_COVE_H, L, zt, fill='#f6e7c8', stroke='#7a5200', sw=0.9)
-    det.text((L / 2 + 8, zt - 5.2), 'cove C2 (A-105)', 8, anchor='middle', fill='#7a5200')
+    z0, z1 = d.LEVEL_COVE
+    det.rect(0, z1, L, ceil, fill='#f6e7c8', stroke='#7a5200', sw=0.9)
+    det.text((L / 2 + 8, z1 + 4.6), 'cove C2, up to the ceiling (A-105)', 8, anchor='middle', fill='#7a5200')
+    det.rect(X(d.WH_COVE_W), z0, L, z1, fill='#fbf3e0', stroke='#7a5200', sw=0.9)                 # C1's end, cut
+    det.text((X(d.WH_COVE_W / 2), z0 + 4.6), 'C1', 8, anchor='middle', fill='#7a5200')
     for q in gs.door_openings(m):
         if q['mark'] in ('D4', 'D5'):
             a, b = q['s']

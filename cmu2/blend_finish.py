@@ -280,9 +280,8 @@ def handles(u, side, w, t):
 def coves(sc):
     """Coves C2 to C4, ledges and soffits (A-105), as solid boxes; C1 is blend_model's 'WH duct cove'."""
     m, q = sc.m, gen_coves.shapes(sc.m)
-    under = lambda p: m.tie_top(p) - gs.STRIP_DROP
-    level = lambda p: design.LEVEL_COVE[1]
-    for tag, h, top in (('C2', design.KIT_COVE_H, under), ('C3', design.KIT_COVE_H, under), ('C4', gs.C4_COVE['h'], level)):
+    z0, z1 = design.LEVEL_COVE
+    for tag, foot, top in (('C2', z1, m.tie_top), ('C3', z1, m.tie_top), ('C4', z0, z1)):
         a, b, c, d = q[tag]                             # a-b on the wall, d-c the front, in 8' lengths
         n = max(1, math.ceil(math.dist(d, c) / 96.0 - 0.02))
         on = lambda p, r, k: tuple(v + (w - v) * k for v, w in zip(p, r))
@@ -290,12 +289,11 @@ def coves(sc):
         for i in range(n):
             k0, k1 = min(i * 96.0 / math.dist(d, c), 1.0), min((i + 1) * 96.0 / math.dist(d, c), 1.0)
             k1 -= 0.06 / math.dist(d, c) if i < n - 1 else 0.0
-            me.join(bm.prism([on(a, b, k0), on(a, b, k1), on(d, c, k1), on(d, c, k0)], lambda p: top(p) - h, top))
+            me.join(bm.prism([on(a, b, k0), on(a, b, k1), on(d, c, k1), on(d, c, k0)], foot, top))
         sc.add(f'Cove {tag}', bm.P_, 'cove', me, sheet='A-105')
-    sc.add('Cove C4 up to C3', bm.P_, 'cove', bm.prism(gen_coves.riser(m), level, lambda p: under(p) - design.KIT_COVE_H), sheet='A-105')
     for i, (w, ring) in enumerate(gen_coves.trim(m)):
         sc.add(f'Trim T {i + 1}, wall {w}', bm.P_, 'cove', bm.prism(ring, *design.LEVEL_COVE), sheet='A-105')
-    zl = under(q['L1'][0])
+    zl = m.tie_top(q['L1'][0]) - gs.STRIP_DROP
     for tag in ('L1', 'L2'):
         sc.add(f'Ledge {tag}', bm.P_, 'cove', bm.prism(q[tag], zl - gen_coves.LEDGE_T, zl), sheet='A-105')
     b0, b1 = gen_coves.bedroom_soffit_z()

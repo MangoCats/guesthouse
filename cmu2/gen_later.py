@@ -25,7 +25,7 @@ def window_det(m: Model):
     det.rect(x0, z0, d.WH_E_IN, top, fill='#f9f2e2', stroke='#8e5a2b', sw=0.6)
     det.line([(x0 - 7.6, top), (xe, top)], sw=1.4)
     det.line([(xe, z0), (xe, top)], sw=1.0)
-    det.rect(d.WH_E_IN, d.LEVEL_COVE[0], xe, d.LEVEL_COVE[1], fill='#fbf3e0', stroke='#7a5200', sw=0.6)     # trim T (A-105)
+    det.rect(x0 + d.WH_COVE_W, d.LEVEL_COVE[0], xe, d.LEVEL_COVE[1], fill='#fbf3e0', stroke='#7a5200', sw=0.6)     # trim T (A-105)
     hw = []
     for o in m.openings:
         if o.run != 'N' or o.kind == 'penetration':
@@ -98,7 +98,7 @@ def write_later_small(m: Model, doc, sheet_of):
             'between them and to the top of the W cove (E-102). No power on it.',
             'To add them: a 24 V chain motor for each window, from the window maker\'s list; a listed 24 V supply; a '
             'wall control at box HW; a rain sensor.',
-            'The supply needs power that is always on. The outlet over the W end of the P-KIT-S cove is switched ($a): an '
+            'The supply needs power that is always on. The outlet over the S end of C1 is switched ($a): an '
             'electrician adds one that is not.',
             'A wireless rain sensor needs no hole through the wall. Keep the cranks and the pole for a power cut.']),
         ('3  CLOSET DOORS', [
