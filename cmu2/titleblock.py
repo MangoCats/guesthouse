@@ -645,7 +645,7 @@ def write_clearance_sheet(m, doc, sheet_of='Reference'):
 # the owner's part of the inside work (CMU2-8), on G-002
 OWNER_PLYWOOD = [
     'Supplies and puts up the 1/2" plywood on the inside stud walls and over the raw edges of the two closet openings '
-    '(A-104). Supplies and applies the finish on all inside wood: plywood, coves, trim; not the doors, which the contractor paints (A-602). All plywood gets the same matte clear finish, but P-WH over C1 and trim T: white (A-602), also by the owner.',
+    '(A-104). Supplies and applies the finish on all inside wood: plywood, coves, trim; not the doors, which the contractor paints (A-602). All plywood gets the same matte clear finish, but P-WH over C1 and trim T: white (A-602); the kitchen\'s water chase: as the wall (M-103). Both by the owner.',
     'Starts after the rough framing, electrical, plumbing and mechanical inspections pass. Done before '
     'the doors, trim, sinks, toilets and device covers go on.',
     'The contractor sets boxes, pipes and door jambs for it, and still does the shower walls, water '

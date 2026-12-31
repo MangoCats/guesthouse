@@ -5398,11 +5398,21 @@ def test_cmu2_39_white_plywood_over_the_trim():
     assert o['mat'] == 'limewash_high' and min(zs) == pytest.approx(d.LEVEL_COVE[1]) and max(zs) > 140
     assert (min(xs), max(xs)) == pytest.approx((d.W_IN, d.WH_E_IN), abs=0.1) and face - 0.1 < min(ys) < max(ys) <= face + 0.01
     a602, g002 = _set_text('A-602'), _set_text('G-002')
-    for w in ('P-WH over C1 and T is this white', 'P-WH\'s white: stain-blocking primer, Lime-Prep, 2 coats', 'Plywood, clear; P-WH high: Ghiaccio'):
+    for w in ('P-WH over C1 and T is this white', 'Under paint on P-WH and chase (M-103): stain-blocking primer, Lime-Prep', 'Plywood, clear; P-WH high: Ghiaccio'):
         assert w in a602, w
-    assert 'but P-WH over C1 and trim T: white (A-602), also by the owner' in g002 and 'white above it' in _set_text('A-404')
+    assert 'but P-WH over C1 and trim T: white (A-602)' in g002 and 'white above it' in _set_text('A-404')
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     assert '| CMU2-39 |' in led and 'CMU2-39)' in log
+
+
+def test_cmu2_40_water_chase_painted_as_the_wall():
+    """CMU2-40 (owner, 2026-12-31): the kitchen's water chase, from C1 down to the ice maker's counter, is painted like the block below the coves."""
+    import blend_model as bm
+    o, = bm.build(Model(design)).named('Kitchen water chase')
+    assert o['mat'] == 'limewash' and max(v[2] for v in o['verts']) <= design.LEVEL_COVE[0] + 0.1
+    assert 'C1 to the counter, painted like the wall: Montagna Rossa' in _set_text('M-103') and "water chase: as the wall (M-103)" in _set_text('G-002')
+    led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
+    assert '| CMU2-40 |' in led and 'CMU2-40)' in log
 
 
 def test_blend_photo_views():

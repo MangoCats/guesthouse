@@ -67,6 +67,8 @@ ledges. F1 to F3 soffits. C2 and C3 are on the bearing wall.
   with the cover of the later duct's opening. Same Ghiaccio limewash as the ceiling. On bare wood, no clear finish under it: a white **stain-blocking** primer
   (pine knots bleed through white), then Lime-Prep, which bridges but does not seal, then two coats. The maker says nothing about bare wood: **try it on an offcut.**
   With the owner's plywood work (G-002).
+- **Kitchen water chase** (owner, 2026-12-31, CMU2-40): the drop from C1 to the ice maker's counter, 7" x 3-1/2", 1/2" plywood, painted like the block beside it: Montagna Rossa
+  limewash and the W wall's matte sealer, over the same two primers. About 6 SF, with the owner's plywood work.
 - **Not chosen:** boxes that follow the ceiling (shape B). Not possible: 8'-0" for all, because C2 and C3 would hit the head over door D6.
 
 ## Would 12" x 12" do everywhere?

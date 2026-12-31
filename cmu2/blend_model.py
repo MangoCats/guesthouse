@@ -1082,7 +1082,7 @@ def hpwh_ducts(sc):
                note='R-6 foam' if k_ in 'HR' else '1/2 in. foam')
     w_, d_ = design.WATER_CHASE
     ch = design.WATER_CHASE_S
-    sc.add('Kitchen water chase', Q, 'white', prism(rect(x0, ch, x0 + d_, ch + w_), lambda p: 36.0, lambda p: zb(p[1])),
+    sc.add('Kitchen water chase', Q, 'limewash', prism(rect(x0, ch, x0 + d_, ch + w_), lambda p: 36.0, lambda p: zb(p[1])),
            note='H + C, M-103')
     # cove casing in the kitchen: bottom, top and front, 1/2" plywood (the grille comes later)
     ct = lambda p: design.LEVEL_COVE[1]

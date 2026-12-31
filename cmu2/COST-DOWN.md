@@ -56,6 +56,7 @@ under the same number.
 | CMU2-37 | Trim T: a band of the coves' plywood, 1/2" x 12", on the N block walls of the kitchen and living room, in line with C1 and C4; the block above it white. The range hood's bottom at 5'-5" AFF (was 5'-6") | Upgrade | A-105, A-404, A-602, M-103, X-6, X-8 | | Does not apply |
 | CMU2-38 | Coves C2 and C3 on the bearing wall: 12" deep, bottom level at 9'-0" AFF, up to the ceiling. C4 12" deep (was 7"). Trim T on to C1. LED strips only on C1 and C4; outlets $a and $b in the front boards of C2 and C3 | Upgrade | A-105, A-403, A-404, A-602, E-102, E-103, M-102, M-103, X-6, X-7, X-8 | | Does not apply |
 | CMU2-39 | The water heater wall's plywood over C1 and trim T, about 12 SF: white like the ceiling, not clear; by the owner. Range hood duct confirmed inside, under C1 | Upgrade | A-105, A-404, A-602, G-002, M-103, X-6, X-8 | | Does not apply |
+| CMU2-40 | The kitchen water chase, C1 to the ice maker's counter: 1/2" plywood, painted Montagna Rossa like the wall; by the owner | Upgrade | A-602, G-002, M-103 | | Does not apply |
 
 **Before the plumber's rough-in:** the data sheet of the heater you have (gallons, watts, diameter, height,
 where its pipes connect). The sheets assume a usual tall 50 gallon tank, 21" x 59", 4,500 W.

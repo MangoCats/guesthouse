@@ -315,7 +315,7 @@ def write_finishes(m: Model, doc, sheet_of):
         ('ELSEWHERE', [
             'Shower tile, its mortar and board: A-401. Shower floor: A-501.',
             'EIFS and its color: A-301. Roof metal, soffit boards: A-103.',
-            'Inside plywood, clear finish on all wood but doors: by the owner, G-002. P-WH\'s white: stain-blocking primer, Lime-Prep, 2 coats.',
+            'Inside plywood, clear finish on all wood but doors: by the owner, G-002. Under paint on P-WH and chase (M-103): stain-blocking primer, Lime-Prep.',
             'Order of work: paint, then plywood, then doors, trim, sinks, toilets and covers.']),
         ('FLOOR', ['The slab, stained, polished and sealed, in every room: joints, curing, stain and polish at the bottom of this sheet. '
                    'Entry and notch slabs: broom finish (S-101).']),

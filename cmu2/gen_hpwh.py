@@ -223,7 +223,7 @@ def _west(m, r, later):
         det.line([(a[1] - ri, a[2] + 28), (a[1] + ri, a[2] + 28)], stroke=C_IN, sw=0.7)
     ym = 219.0
     det.dim((ym, 0), (ym, r['cove_bot'](ym)), (-6, 0), fmt_fi(r['cove_bot'](ym)))
-    now = (((ch0 + 5, 40), (230, 36), ['kitchen H + C, straight', 'down in a chase'], 'start'),
+    now = (((ch0 + 5, 40), (230, 36), ['kitchen H + C, straight', 'down in a chase, red'], 'start'),
            ((vy - 3, vz), (vy - 10, vz - 15), ['range vent sleeve'], 'end'))
     for p, t, lines, an in now + ((
             (((g0 + g1) / 2, zx((g0 + g1) / 2) - e + 1), (153.5, 86), [f'later: grille {d.WH_DUCT["out"][0]:g} x {d.WH_DUCT["out"][1]:g},',
@@ -379,7 +379,8 @@ def write_hpwh(m: Model, doc, sheet_of, later=False):
             'pipe, block or brace in it. The kitchen\'s cables lie flat over the hot line, outside this space (A-105).']),
         ('WATER LINES', [
             f'On the W wall, strapped every 32"; they cross low in P-WH. Hot, recirc: 1" foam, {gs.fin(d.WATER_OD["H"])}, '
-            f'{gs.fin(d.WATER_OD["R"])} outside; cold 1/2" foam. Test before the cove is closed. No joints but the kitchen tees.']),
+            f'{gs.fin(d.WATER_OD["R"])} outside; cold 1/2" foam. Test before the cove is closed. No joints but the kitchen tees.',
+            f'Kitchen drop: a chase of 1/2" plywood, {d.WATER_CHASE[0]:g} x {gs.fin(d.WATER_CHASE[1])}, C1 to the counter, painted like the wall: {d.LIMEWASH["color"]} and its sealer (A-602).']),
         ('KEPT READY FOR A HEAT PUMP HEATER', [
             'Not in contract: that heater, its ducts, grilles and sound seal.',
             f'Two framed openings over the P-WH header, {oi[0]:g} x {oi[1]:g} (E) and {oe[0]:g} x {oe[1]:g} (W, in line with the cove), '

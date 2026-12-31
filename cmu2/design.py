@@ -999,7 +999,7 @@ KIT_COVE_D = 12.0
 # 3/4" and 1/2" PEX; 1" of flexible foam, k 0.27, is R-6.3 / R-7.0 on the outer surface
 WATER = dict(H=(0.875, 1.0), R=(0.625, 1.0), C=(0.875, 0.5))
 WATER_OD = {k: a + 2 * b for k, (a, b) in WATER.items()}
-WATER_CHASE = (7.0, 3.5)               # the kitchen H + C drop: along W, off the wall
+WATER_CHASE = (7.0, 3.5)               # the kitchen H + C drop: along W, off the wall; 1/2" plywood, painted as the wall, LIMEWASH (owner, 2026-12-31, CMU2-40)
 WATER_CHASE_S = KIT_REF_S + 16.5       # its S side: just N of the refrigerator
 # Master bath shower (CMU2-35, owner, 2026-12-29; until then the head hung from a 3" stainless tube across the shower, the valve was
 # on the bath / bedroom wall).  Plan inches, z AFF; gen_shower.layout runs the lines, gen_shower.check their clearances.
