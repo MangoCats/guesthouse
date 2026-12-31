@@ -25,7 +25,7 @@ The notes are split by topic. Read this index first, then the one topic file a q
 | [notes/envelope.md](notes/envelope.md) | The EIFS outside finish (CMU2-6), direct-mounted windows, bucks vs direct mounting, the N high wall, window types, the notch screen wall. |
 | [notes/plumbing.md](notes/plumbing.md) | Water service, supply and recirculation routing, kitchen sink, drain/waste/vent, kitchen drain outside the slab, condensate, curbless shower, step-down, sloped liner. |
 | [notes/mechanical.md](notes/mechanical.md) | ERV location, hanging and ducts, range hood, mini-split systems, line sets, ODU and head sizes, supply routing, coves, water heater (electric now, heat pump later), its ducts and sound seal. |
-| [notes/coves.md](notes/coves.md) | Coves, ledges, soffits: code besides fireblocking, gypsum over them or not, space each one needs, level coves C1 and C4 (CMU2-36). |
+| [notes/coves.md](notes/coves.md) | Coves, ledges, soffits: code besides fireblocking, gypsum over them or not, space each one needs, level coves C1 and C4 (CMU2-36), trim on the N walls (CMU2-37), study of C2 and C3 up to the ceiling. |
 | [notes/electrical.md](notes/electrical.md) | Service and disconnect, receptacles and circuits, switches, lighting strips, smoke/CO alarms, data line and P-HB-E, solar battery location. |
 | [notes/interiors.md](notes/interiors.md) | Master bath toilet, king bed, W1 granite counter, half bath door, interior wall moves. |
 | [notes/trees.md](notes/trees.md) | Trees near the ADU: species, trunk size (dbh) and field tape distances to the property lines and the stakes. |

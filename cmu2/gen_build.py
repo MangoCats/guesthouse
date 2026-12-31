@@ -262,7 +262,7 @@ def write_fixtures(m: Model, doc, sheet_of):
 # ==========================================================================
 # A-404 kitchen elevations
 # ==========================================================================
-HOOD_Z = 66.0                        # the range hood's bottom, 30" over the cooktop; its maker's instructions rule
+HOOD_Z = d.HOOD_Z
 C_OUT, C_TXT = '#8a2be2', '#333'
 GREY = dict(fill='#fff', stroke='#555', sw=0.9)
 
@@ -393,6 +393,11 @@ def kitchen_n(m: Model):
     det.rect(a, 0, a + P.panel[1], P.panel_h, stroke='#a05a00', sw=1.0, extra='stroke-dasharray="6 4"')
     det.text((a + P.panel[1] / 2, 72), 'water heater', 8, anchor='middle', fill='#a05a00')
     det.text((a + P.panel[1] / 2, 66), 'panel (M-103)', 8, anchor='middle', fill='#a05a00')
+    z0, z1 = d.LEVEL_COVE
+    det.rect(d.WH_E_IN, z0, x1, z1, fill='#f6e7c8', stroke='#7a5200', sw=0.9)
+    det.rect(x0, z0, x0 + d.WH_COVE_W, z1, fill='#f6e7c8', stroke='#7a5200', sw=0.9)
+    det.text((104, z0 + 4.6), 'trim T, white above it (A-105)', 8, anchor='middle', fill='#7a5200')
+    det.text((x0 + 9, z0 + 4.6), 'C1', 8, anchor='middle', fill='#7a5200')
     X = lambda s: m.pt('N', s)[0]
     for o in m.openings:
         if o.run != 'N' or o.kind == 'penetration':
@@ -508,7 +513,7 @@ def write_kitchen(m: Model, doc, sheet_of):
     _w, h = table_block(pen, x, y, 'ALONG THE W WALL, FROM THE S WALL\'S PLYWOOD', ('NO.', 'ITEM', 'FROM', 'TO'), w_wall_rows())
     rest = notes_block(pen, fitz.Rect(x, y + h + 16 * U, dr.x1 - g, dr.y1 - g), [
         ('RANGE HOOD (3)', [
-            f'Bottom {fmt_fi(HOOD_Z)}, about 30" over the cooktop, unless its maker says otherwise. Its duct goes up in a cover to '
+            f'Bottom {fmt_fi(HOOD_Z)}, {HOOD_Z - d.RANGE["h"]:.0f}" over the cooktop: pick one whose maker allows that. Its duct goes up in a cover to '
             'the sleeve in the block (M-101).']),
         ('COUNTER (5)', [
             f'Top {fmt_fi(CTR_TOP)}. On two end panels, screwed to the block; between them, clear: 28" wide and 34" high for the ice maker. '

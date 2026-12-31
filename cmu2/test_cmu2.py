@@ -4865,7 +4865,7 @@ def test_cmu2_23_shower_tile_and_high_walls():
                 assert re.search(w, doc[nos.index('A-602')].get_text('text', clip=fitz.Rect(q['from'])))
     sc = bm.build(m)
     high = sc.named('High wall limewash')
-    assert {o['name'][19:] for o in high} == {'KITCHEN W', 'LIVING E', 'BEDROOM E'}
+    assert {o['name'][19:].split(' joint')[0].split(' pad')[0] for o in high} == {'KITCHEN W', 'LIVING E', 'BEDROOM E', 'N', 'NB', 'B'}
     assert all(o['mat'] == 'limewash_high' for o in high + sc.named('Roof gypsum ceiling'))
     assert len(sc.named('Shower tile')) == len(sc.named('Shower paint')) == 3
     assert all(o['mat'] == 'limewash_high' for o in sc.named('Shower paint'))
@@ -5012,7 +5012,8 @@ def test_a105_coves_ledges_soffits():
     m = Model(design)
     assert min(gc.checks(m).values()) >= 0, gc.checks(m)
     rows = gc.rows(m)
-    assert [r[0] for r in rows] == ['C1', 'C2', 'C3', 'C4', 'LG1', 'LG2', 'F1', 'F2', 'F3'] == [k.replace('L', 'LG') for k in gc.shapes(m)]
+    assert [r[0] for r in rows] == ['C1', 'C2', 'C3', 'C4', 'T', 'LG1', 'LG2', 'F1', 'F2', 'F3']
+    assert [r[0] for r in rows if r[0] != 'T'] == [k.replace('L', 'LG') for k in gc.shapes(m)]      # the trim is no box
     size = {r[0]: r[3] for r in rows}
     assert size['C1'] == '18" x 12"' and size['C2'] == size['C3'] == '11" x 7 1/2"' and size['C4'] == '7" x 12"'
     # in plan, each duct and vent runs inside its box
@@ -5317,11 +5318,39 @@ def test_cmu2_36_level_coves():
     rv = next(o for o in m.openings if o.id == 'RANGE-VENT')
     assert m.pen_z(rv) + 3 <= lo and d.HOOD_DUCT['cover'][0] < d.WH_COVE_W and gh.checks(m)['cove_vent'] >= 0
     t = {n: _set_text(n) for n in ('A-105', 'A-602', 'M-101', 'M-102', 'M-103')}
-    for n, w in (('A-105', "C1 and C4 level, from 8'-0\" to 9'-0\" AFF"), ('A-602', "down to the tops of C1 and C4, 9'-0\" AFF"),
+    for n, w in (('A-105', "C1 and C4 level, from 8'-0\" to 9'-0\" AFF"), ('A-602', "down to the tops of C1, C4 and trim T, 9'-0\" AFF"),
                  ('M-101', 'N under cove C1'), ('M-102', 'S end of cove C4'), ('M-103', "level, top 9'-0\" AFF")):
         assert w in t[n], (n, w)
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     assert '| CMU2-36 |' in led and 'CMU2-36)' in log and os.path.exists(os.path.join(HERE, 'notes', 'coves.md'))
+
+
+def test_cmu2_37_trim_and_hood():
+    """CMU2-37 (owner, 2026-12-31): trim T on the N block walls, in line with C1 and C4, white above it; the hood's bottom
+    between 5'-4" and 5'-6" AFF."""
+    import blend_finish as bf
+    import gen_build as gb
+    import gen_coves as gc
+    import gen_sheets as gs
+    d, m = design, Model(design)
+    assert 64 <= d.HOOD_Z == gb.HOOD_Z == bf.HOOD['z'] <= 66 and d.HOOD_Z - d.RANGE['h'] >= 24
+    q, (lo, hi) = gc.trim(m), d.LEVEL_COVE
+    assert [w for w, _r in q] == ['N', 'N', 'NB', 'B'] and d.TRIM_T['joint'] == gs.PIER_SWITCH_X
+    # end to end: from the water heater's wall to C4's front, open only where the raceway passes
+    assert q[0][1][0][0] == d.WH_E_IN and q[3][1][1][0] == pytest.approx(gc.shapes(m)['C4'][3][0])
+    assert gs.SM_RACEWAY[0] < q[1][1][0][0] - q[0][1][1][0] < 1.0
+    assert all(max(math.dist(r[0], r[1]), math.dist(r[1], r[2])) <= 96 for _w, r in q)
+    # over the lintels and door heads, under the high windows' sills; the boxes between them on their sides
+    n = [o for o in m.openings if o.run in d.TRIM_T['walls'] and o.kind != 'penetration']
+    assert all(o.head + 8 <= lo or (o.sill if o.sill is not None else 0) >= hi for o in n)
+    bw = gs.SM_BOX['5748WH'][0] / 2
+    assert gs.HW_LV_Z - bw >= hi and gs.HW_LV_Z + bw <= min(o.sill for o in n if o.high)
+    assert set(d.TRIM_T['walls']) <= set(bf.HIGH_WALLS)
+    t = {n_: _set_text(n_) for n_ in ('A-105', 'A-404', 'A-602')}
+    assert 'trim: a flat band on the block' in t['A-105'] and 'trim T, white above it' in t['A-404'] and "Bottom 5'-5\"" in t['A-404']
+    assert 'trim T' in t['A-602']
+    led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
+    assert '| CMU2-37 |' in led and 'CMU2-37)' in log
 
 
 def test_blend_photo_views():

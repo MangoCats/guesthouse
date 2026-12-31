@@ -69,6 +69,21 @@ def riser(m: Model):
     return [gs.strip_pts(m, 'E', a, q) for a, q in ((s - d.KIT_COVE_D, 0), (s, 0), (s, gs.C4_COVE['d']), (s - d.KIT_COVE_D, gs.C4_COVE['d']))]
 
 
+def trim(m: Model):
+    """Trim T (d.TRIM_T): [(wall, ring)] in plan, from P-WH's E end round the N walls to C4's front; on wall N in two lengths,
+    the window cable's raceway between them."""
+    t, half = d.TRIM_T['t'], gs.SM_RACEWAY[0] / 2 + 1 / 16
+    (_x, yn), (xb, _y), (_x2, yb) = (m.pt(w, 0.0, m.t_in) for w in ('N', 'NB', 'B'))
+    xe, xj = shapes(m)['C4'][3][0], d.TRIM_T['joint']
+    box = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    return [('N', box(d.WH_E_IN, yn - t, xj - half, yn)), ('N', box(xj + half, yn - t, xb + t, yn)),
+            ('NB', box(xb, yn, xb + t, yb)), ('B', box(xb + t, yb - t, xe, yb))]
+
+
+def trim_len(m: Model):
+    return sum(max(abs(q[1][0] - q[0][0]), abs(q[2][1] - q[1][1])) for _w, q in trim(m))
+
+
 def rows(m: Model):
     """[(tag, where, what it holds, size, height AFF, length)]."""
     fr = {r[0]: r for r in gs.cove_runs(m)}
@@ -85,6 +100,7 @@ def rows(m: Model):
         ('C2', 'Kitchen, P-KIT-S', 'water (P-101), cables; LS-3 (M-102)', kit, top('KITCHEN S'), L('C2')),
         ('C3', 'Living, P-LV-BR', 'three line sets (M-102), cables', kit, top('LIVING LV'), L('C3')),
         ('C4', 'Living, E wall', 'cables (S-302); S end: line sets up to C3', hd(gs.C4_COVE['d'], gs.C4_COVE['h']), level, L('C4')),
+        ('T', 'Walls N, NB, B', 'trim: a flat band on the block', hd(d.TRIM_T['t'], d.LEVEL_COVE[1] - d.LEVEL_COVE[0]), level, fmt_fi(round(trim_len(m)))),
         ('LG1', 'Half bath, P-KIT-S', 'vent V1 (P-102); J2-J3 cable (E-103)', hd(gs.LEDGE, LEDGE_T), top('HALF BATH'), L('L1')),
         ('LG2', 'Half bath, P-HB-E', 'vent V1, from F2 to LG1', hd(VENT_LEDGE_D, LEDGE_T), 'top as LG1', L('L2')),
         ('F1', 'Bedroom, P-MB-N', '6" exhaust, 4" supply ducts (M-101)', f'{inch(SOFFIT_D[0])} deep',
@@ -281,10 +297,12 @@ def write_coves(m: Model, doc, sheet_of):
             v.poly(q, fill=WOOD if tag[0] != 'F' else '#dfe7d2', stroke='none', extra='fill-opacity="0.8"')
     for tag, q in sh_.items():
         v.poly(q, fill='none' if tag != 'F3' else '#c9d6b4', stroke=EDGE if tag[0] != 'F' else '#4f6b2a', sw=1.2)
+    for _w, q in trim(m):
+        v.poly([gs.add(p, (0, 0)) for p in q], fill='#c98a2b', stroke='#7a5200', sw=1.6)
     gs.wall_names(v)
     mid = lambda q, a=0, b=2: ((q[a][0] + q[b][0]) / 2, (q[a][1] + q[b][1]) / 2)
     for tag, p, q, an in (('C1', (20.0, 262.0), (64, 262), 'start'), ('C2', (150.0, 158.0), (150, 186), 'middle'),
-                          ('C3', mid(sh_['C3']), (262, 236), 'end'), ('C4', mid(sh_['C4']), (318, 262), 'end'),
+                          ('C3', mid(sh_['C3']), (262, 236), 'end'), ('C4', mid(sh_['C4']), (318, 262), 'end'), ('T', (112.0, 320.2), (112, 296), 'middle'),
                           ('LG1', (160.0, 142.0), (160, 128), 'middle'),
                           ('LG2', mid(sh_['L2']), (196, 131), 'end'), ('F1', mid(sh_['F1'], 0, 3), (322, 112), 'start'),
                           ('F2', (150.0, 99.6), (150, 84), 'middle'), ('F3', mid(sh_['F3']), (262, 142), 'start')):
@@ -292,23 +310,20 @@ def write_coves(m: Model, doc, sheet_of):
     sh = new_sheet(doc, gs.fields('A-105', sheet_of, 'COVES, LEDGES, SOFFITS', 'Plan, sections and sizes',
                                   scale='As noted', file=FILE), notes=[
         ('READING IT', [
-            'C: cove box. LG: ledge. F: soffit, green. Built by the contractor. Sizes: depth off the wall x height, outside. '
-            'Brown names: inside walls.']),
+            'C: cove box. T: trim. LG: ledge. F: soffit, green. By the contractor. Sizes: depth off the wall x height, outside. White block: A-602. Clear finish: G-002.']),
         ('HOW', [
             f'Boxes and soffits of 1/2" plywood, ledges {gs.fin(LEDGE_T)}. Fasten to the WALLS ONLY, nothing to the ceiling or the '
             'rafters: the roof moves (S-502 detail 7).',
             f'C1 and C4 level, from {fmt_fi(d.LEVEL_COVE[0])} to {fmt_fi(d.LEVEL_COVE[1])} AFF. C2, C3 and the ledges 1\'-0" below the ceiling, C3 rising with it. All tops flat and clear.',
             f'C4: the last {gs.fin(d.KIT_COVE_D)} at P-LV-BR go on up to the bottom of C3, for the line sets (M-102). The range hood\'s duct passes under C1 (M-101).',
             f'Soffits: from the underside given up to {gs.fin(d.WALL_GAP)} under the ceiling; sealant in that gap. F1 rises with the ceiling.',
+            'Trim T: the coves\' plywood, on the block. Joint on N at the window cable\'s raceway (E-102); its boxes on their sides, over T.',
             'Close nothing before the rough inspections, the pressure test of the water lines (P-101) and the photos.']),
         ('C1', [
             'Bottom and front SCREWED ON, no glue; the top on its own brackets. '
             f'The last {fmt_fi(d.WH_DUCT["last"])} of front at the refrigerator comes off by itself (tees). '
             'No wire, pipe, block or brace in the clear space. At the conduit holes of K-A and K-B (S-301) hold the cold '
-            'line 3/4" off the block, for the cable.']),
-        ('ELSEWHERE', [
-            'Switched outlets over the coves: E-102. Openings at the N end of C1: M-103. Wall niche in the living room: A-403. '
-            'Block above a cove: A-602. Clear finish on the plywood: by the owner, G-002.'])])
+            'line 3/4" off the block, for the cable.'])])
     assert not sh['overflow'], sh['overflow']
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     g = 8 * U

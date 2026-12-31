@@ -325,7 +325,7 @@ def write_finishes(m: Model, doc, sheet_of):
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     g = 14 * U
     w, h = table_block(pen, dr.x0 + g, dr.y0 + g + 2 * U, 'FINISHES', (
-        'ROOM', 'FLOOR', 'BLOCK WALLS', 'STUD WALLS', 'BLOCK OVER A COVE', 'CEILING'), finish_rows(), width=dr.width - 2 * g)
+        'ROOM', 'FLOOR', 'BLOCK WALLS', 'STUD WALLS', 'BLOCK HIGH UP', 'CEILING'), finish_rows(), width=dr.width - 2 * g)
     assert w <= dr.width - 2 * g + 0.5, (w, dr.width)
     y = dr.y0 + g + h + 18 * U
     colw = (dr.width - 2 * g - 2 * 12 * U) / 3

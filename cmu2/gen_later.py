@@ -25,6 +25,7 @@ def window_det(m: Model):
     det.rect(x0, z0, d.WH_E_IN, top, fill='#f9f2e2', stroke='#8e5a2b', sw=0.6)
     det.line([(x0 - 7.6, top), (xe, top)], sw=1.4)
     det.line([(xe, z0), (xe, top)], sw=1.0)
+    det.rect(d.WH_E_IN, d.LEVEL_COVE[0], xe, d.LEVEL_COVE[1], fill='#fbf3e0', stroke='#7a5200', sw=0.6)     # trim T (A-105)
     hw = []
     for o in m.openings:
         if o.run != 'N' or o.kind == 'penetration':
@@ -47,7 +48,8 @@ def window_det(m: Model):
     det.rect(px - 3.2, 45.7, px + 3.2, 50.3, fill='#fff', stroke='#555', sw=0.8)
     det.rect(px - 1.4, 52.7, px + 1.4, 57.3, fill='#dfe3f6', stroke=C_NOW, sw=1.2)
     for x, zb in hw:
-        det.rect(x - 3, zl - 2, x + 3, zl + 2, fill='#dfe3f6', stroke=C_NOW, sw=1.0)
+        bw, bh, _bd = gs.SM_BOX['5748WH']                    # on its side: over the trim, under the sill
+        det.rect(x - bh / 2, zl - bw / 2, x + bh / 2, zl + bw / 2, fill='#dfe3f6', stroke=C_NOW, sw=1.0)
         det.rect(x - MOTOR[0] / 2, zb + 0.4, x + MOTOR[0] / 2, zb + 0.4 + MOTOR[1], fill='#f6d5d5', stroke=C_NEW, sw=1.1)
     det.rect(cx - 12, zt, cx - 2, zt + 2.5, fill='#f6d5d5', stroke=C_NEW, sw=1.1)
     for p, t, lines, col in (

@@ -253,6 +253,7 @@ def _north(m, r, later):
     det.text(((a + b) / 2, 44), 'P-WH panel', 8, anchor='middle', fill='#a05a00')
     xe = 200.0 + d.WALL_T
     det.line([(xe, 0), (xe, top)], sw=1.0)                 # NB: the wall turns N here
+    det.rect(d.WH_E_IN, d.LEVEL_COVE[0], xe, d.LEVEL_COVE[1], fill='#fbf3e0', stroke='#7a5200', sw=0.6)         # trim T (A-105)
     for o in m.openings:
         if o.run != 'N' or o.kind == 'penetration':
             continue

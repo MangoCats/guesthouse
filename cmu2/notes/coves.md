@@ -1,10 +1,16 @@
-# Coves: code, ceiling, space (2026-12-31, CMU2-36)
+# Coves: code, ceiling, space (2026-12-31, CMU2-36, CMU2-37)
 
 What the coves have to meet, whether the ceiling's gypsum should run on over them, and how much room each one needs.
 Sizes and sections: A-105. Part of the CMU2 ADU notes; index: [../NOTES.md](../NOTES.md).
 
 ## Contents
 - What was changed (CMU2-36)
+- Trim on the N walls, lower hood (CMU2-37)
+- C2 and C3 up to the ceiling: two shapes (study, not drawn)
+- Would 12" x 12" do everywhere?
+- Plywood: showing it meets the flame and smoke limits
+- Junction boxes
+- Hood duct: length, straight out the back
 - Code, other than fireblocking
 - Coves C2 and C3 raised to the ceiling: gypsum over them, or up to their face
 - Space each cove needs
@@ -29,6 +35,80 @@ ledges. F1 to F3 soffits. C2 and C3 are on the bearing wall.
 - **Outlet K-B** moved 6" S, to W 25'-1", to leave the sleeve's block cell free.
 - **Conduit holes** of K-A, K-B, 16 and 26 are all at 8'-2" AFF: shorter conduits, further under the tie beam.
 - **Later heater's duct:** still fits, now level; about 161 ft equivalent of 216.
+
+## Trim on the N walls, lower hood (CMU2-37)
+*From: owner, 2026-12-31, answers on CMU2-36*
+- **Trim T:** the coves' plywood, 1/2" x 12", clear finish, 8'-0" to 9'-0" AFF, on block walls N, NB and B: 22'-8" in all. It starts at the water
+  heater's plywood wall and ends at C4. White block above it, the high windows' returns too.
+- **Joint on wall N** at the window cable's raceway, which passes between two lengths. The boxes under the high windows lie on their sides: 1/16" over
+  the trim, 1" under the sills.
+- **Hood:** bottom at 5'-5", 29" over the 36" cooktop. The code sets no height for a hood over an electric range; the maker's least height rules (often 24" to 30").
+- **Decided:** the hood vent under C1 stays; "full length of the E wall" means the living room; gypsum runs on over the coves to the wall; C2 and C3 go up to the ceiling.
+- **LED strips on the coves** may be dropped: with rafters, recessed lights are possible (below).
+
+## C2 and C3 up to the ceiling: two shapes (study, not drawn)
+Both 12" deep. Pictures: `out/cmu2_cove_study.png` (top: as drawn now; middle: A; bottom: B).
+
+| | A: level bottom | B: follows the ceiling |
+|---|---|---|
+| Bottom | 9'-0" everywhere: the tops of C1, C4 and trim T | C2 9'-0"; C3 climbs from 9'-1 1/2" to 10'-2" |
+| Height at the wall | C2 13"; C3 13" at its W end to 2'-2" at the E end | 12" to 13" all along |
+| Look | One level line round the whole room. Low band on block, high band on plywood, one on top of the other | The same box all along; C3 slopes, and a 12" post covers the step to C4 |
+| Pipes and line sets | Straight up inside the corners, where one box stands on the other | The same at C1. Line sets climb about 1'-2" more at C4 |
+| Room inside | More toward the E end, for later lines | Least |
+
+**Recommended: A.** Nothing slopes but the ceiling, there is no post, and it hides the most.
+
+**What today's drawing gets wrong, and both shapes fix:** the living room mini-split head's top is at 8'-8". C3's bottom above it is at 8'-5 1/2" to 8'-8 3/4", so they
+touch. The maker asks for 3-11/16" of air over the mounting plate, 4-13/16" if the pipes leave to the left. A and B leave 4" or more: **HVAC contractor to
+confirm which one applies**, or the head comes down 1".
+
+**Why not 8'-0" for all:** C2 and C3 would then hit that head, and the head cannot go lower without reaching door D6's casing.
+
+**To settle when they are drawn**
+- Switched outlets $a (9'-6") and $b (10'-5") would be inside the coves, which is not allowed. **$b is also the living room's required switched light** (NEC 210.70(A)): recessed lights
+  on that switch would take its place.
+- Data cables and the alarm's cable, now on top of C2 and C3, go inside, 2" from the power cables or in a conduit.
+- The gypsum strip over C2 and C3 comes first; then pipes, line sets and cables; then the boxes.
+- Roof movement: a sealed gap between box and ceiling (S-502 detail 7).
+- **Recessed lights:** the rafter bays have about 3-3/4" between the foam and the gypsum. That takes flat "canless" lights only: airtight, rated for insulation contact, and OK'd by their maker near spray foam.
+  Not in the bay of the supply duct (rafters 20 and 21).
+
+## Would 12" x 12" do everywhere?
+Inside 11-1/2" x 11".
+
+| | Fits? |
+|---|---|
+| C1, as built now | Yes: three water lines and the cables take about 5" of the depth |
+| **C1, later heater's exhaust duct** | **No.** Wrapped, it needs 13-1/2" x 10" beside the pipes, so C1 stays 18" deep, or the later heater blows out right at its own wall (a grille in P-WH) and loses the long run across the kitchen |
+| C2 | Yes: pipes and line set LS-3 side by side take 9-7/8" |
+| C3 | Yes: line sets 7-1/2" |
+| C4 | Yes, and better than today's 7": the three line sets rise in it |
+| Soffits F1, F2 | **No:** two ducts side by side need the 14" they have |
+| F3; ledges LG1, LG2 | Smaller already; no reason to grow |
+
+## Plywood: showing it meets the flame and smoke limits
+Limits (R302.9): flame spread 200, smoke 450, tested by ASTM E84 or UL 723.
+- **The panel:** the American Wood Council's DCA 1 lists tested southern pine plywood at 65 to 95 for flame and 115 to 175 for smoke. Give the inspector that table, or the panel maker's own test report, and keep a panel's grade stamp in view for the inspection.
+  Decorative pine panels are not in that table under their own name: ask the maker for the E84 sheet before buying.
+- **The clear finish:** R302.9.1 leaves out layers thinner than 1/28" stuck to the wall if they burn no faster than paper. A clear coat is far thinner. Still, get its data sheet; best is a waterborne finish with an E84 result on wood. Avoid nitrocellulose lacquer, which burns fast.
+- **Trim T** is taken as a wall finish. The code's exception for trim names picture molds, chair rails, baseboards and handrails, not a 12" band.
+- **Florida product approval:** not needed. Rule 61G20-3.001 covers the shell and the structural frame: panel walls, exterior doors, roofing, skylights, windows, shutters, structural components, impact protection.
+
+## Junction boxes
+Every box with a wire splice in it must stay reachable without taking the building apart (NEC 314.29). Boxes with an outlet or switch are fine: their cover plate is in the room. The ones meant are
+splice-only boxes with a blank cover. In an ordinary frame wall, splices are made in the outlet and switch boxes, nailed to the studs, and a splice-only box gets a blank plate in the finished wall, or sits in an attic or crawl space.
+The mistake is to cover one with drywall.
+
+**Here:** where cable changes to surface raceway or EMT at C1 (range, ice maker, hood, sink light). Put those boxes with a blank plate showing in the cove's bottom or front, or in the frame wall. A cove front held by screws is a gray
+area: the inspector decides. Cables that run through without a splice need no box.
+
+## Hood duct: length, straight out the back
+- **No least length** in the code (M1503): smooth metal, airtight, a damper, ending outdoors. Shorter is better for the fan.
+- **Straight out the back** is a common setup, with a hood that has a rear outlet. **Not where the range is now:** the outlet has to be 3'-0" from any opening, also from a
+  window that does not open (M1506.3 in the 2023 text). Behind the hood it would be about 1'-3" from W3-K.
+- **It would work if the range and the corner work table changed places:** the hood would then be right in front of the sleeve at W 25'-8", with no duct in the room. Against it: the range, wired in
+  place, would stand in front of the water heater's panel.
 
 ## Code, other than fireblocking
 Read in the 2023 Florida Residential Code. The sheets cite the 9th Edition (2026): **check the numbers there.** Items marked * are from memory
@@ -99,8 +179,8 @@ None is drawn. The first two are cheap now and hard to add later.
 5. A later battery or solar cable, in its own conduit.
 
 ## Open
-- **You:** the hood vent's new place and its cover under C1; K-B 6" further S; where the white stops at the N corners.
-- **You:** C1's top (9'-0") and C2's (9'-0 11/16") miss each other by 11/16" at their corner. Best settled with the decision on C2 and C3.
+- **You:** shape A or B for C2 and C3; C1 18" or 12" deep; range and work table to change places or not.
+- **You:** trim T stops at the water heater's plywood wall, 1'-11" short of C1. Run it on to C1?
 - **You:** the ceiling is now 1'-3" to 3'-3" above C1, so an LED strip there lights it softer and wider. In the living room strip b on C3 climbs away from the one on C4.
 - **Electrician:** cable groups. **HVAC contractor:** two more elbows in the hood duct; A2L rules for the line sets. **City:** the 9th Edition's section numbers.
 
@@ -111,5 +191,8 @@ None is drawn. The first two are cheap now and hard to add later.
   [16](https://up.codes/viewer/florida/fl-residential-code-2023/chapter/16/duct-systems),
   [26](https://up.codes/viewer/florida/fl-residential-code-2023/chapter/26/general-plumbing-requirements).
 - 9th Edition, refrigerant rules: [the state's analysis of changes, Residential](https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/Analysis_Code_Changes/Analysis_of_changes_9th_Edition-2026-FBC-Residential.pdf).
+- Plywood: [AWC DCA 1](https://www.roseburg.com/wp-content/uploads/2021/01/AWC-DCA1-FlameSpreadPerformance-1906.pdf), table 2. Product approval: [Rule 61G20-3.001](https://law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-61G20-3-001).
+- Boxes: [NFPA amendment 23-10 with the text of 314.29](https://docinfofiles.nfpa.org/files/AboutTheCodes/70/TIA_70_23_10.pdf). Mini-split: [MSZ-FX installation manual](https://gotductless.com/cdn/shop/files/MSZ-FX06NL_Installation_Manual.pdf), pages EN-5 and EN-7.
+- Lights in foam: [UL on spray foam and recessed lights](https://www.ul.com/sites/default/files/2024-10/AHL23CS1146123_Recessed_Foam_Luminaires_Infosheet_Final_Digital.pdf).
 - Cable derating, articles, not the NEC itself: [EC&M](https://www.ecmweb.com/national-electrical-code/qa/article/21170267/code-qa-conductor-ampacity-adjustment-requirements),
   [EC Magazine](https://www.ecmag.com/section/systems/all-bundled), [ExpertCE](https://expertce.com/learn-articles/romex-ampacity-derating-bundling-nec-334-80/).

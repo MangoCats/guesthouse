@@ -24,9 +24,10 @@ RECESS = 0.25               # the tooled joints' depth, as blend_model.masonry's
 EASE = 0.08                 # block edges slope this much over the joint's depth
 SHEET = dict(w=48.0, h=96.0, gap=0.125)        # plywood sheets, upright, from each wall's start
 CASING = dict(w=2.5, t=0.625, reveal=0.1875)   # door casings; 3" at most fits beside D4 / D5's shelving
-HOOD = dict(d=19.0, z=66.0, h=3.0, duct=10.0)      # by the owner, not chosen: canopy depth, foot AFF, height; duct cover's width
+HOOD = dict(d=19.0, z=design.HOOD_Z, h=3.0, duct=10.0)      # by the owner, not chosen: canopy depth, foot AFF, height; duct cover's width
 BATH_SPANS = ('BD', 'NE')   # wholly in the master bath: bath paint, no limewash (CMU2-23)
-HIGH_WALLS = ('KITCHEN W', 'LIVING E', 'BEDROOM E')      # white (A-602) over C1 and C4 (d.LEVEL_COVE); bedroom: the top 1'-0"
+# {name: wall}, white (A-602) over C1, C4 and trim T (d.LEVEL_COVE); bedroom: the top 1'-0"
+HIGH_WALLS = {'KITCHEN W': 'W', 'LIVING E': 'E', 'BEDROOM E': 'E', **{w: w for w in design.TRIM_T['walls']}}
 
 
 # ------------------------------------------------------------------ patches
@@ -172,33 +173,42 @@ def limewash(sc):
             sc.add(f'{name} {e.name}', bm.E_, mat, whole)
             for (k, kind), me in cut.items():
                 sc.add(f'{name} {e.name} {kind} at {k}', bm.E_, mat, me, cut=[k])
-            me = bm.Mesh()
+            me, high = bm.Mesh(), bm.Mesh()
+            up = design.LEVEL_COVE[1] if e.name in design.TRIM_T['walls'] else math.inf      # the high windows' returns: white
             for a, b_, z0, z1, n in returns(m, e):
                 if z_a < (a + b_) / 2 < z_b:
-                    me.join(bm.extrude(bm.Band(b.o, b.u, a, b_), n, t + T, lambda s: [(z0, z1)],
+                    (high if z0 >= up else me).join(bm.extrude(bm.Band(b.o, b.u, a, b_), n, t + T, lambda s: [(z0, z1)],
                                        holes=[(a + T, b_ - T, z0 + T if z0 > 0 else -1.0, z1 - T)]))
             for k in e.pens if z_a == -math.inf else ():
                 o = next(o for o in m.openings if o.id == k)
                 if o.kind == 'round':                      # the round window's return
                     c = sc.cutters[k]
                     p, q = (m.pt(o.run, c['s'], n) for n in (design.WIN_FRAME_D, t + T))
-                    me.join(bm.tube((*p, c['z']), (*q, c['z']), c['r'], 64, c['r'] - T))
-            sc.add(f'{name} returns {e.name}', bm.E_, mat, me, smooth=True)
-        for room in HIGH_WALLS:                            # the ceiling's color from the cove's top up
-            if e.name != room[-1]:
+                    (high if c['z'] - c['r'] >= up else me).join(bm.tube((*p, c['z']), (*q, c['z']), c['r'], 64, c['r'] - T))
+            if me.faces:
+                sc.add(f'{name} returns {e.name}', bm.E_, mat, me, smooth=True)
+            if high.faces:
+                sc.add(f'High returns {e.name}', bm.E_, 'limewash_high', high, smooth=True)
+        for room, wall in HIGH_WALLS.items():              # the ceiling's color from the cove's or the trim's top up
+            if e.name != wall:
                 continue
             s0, s1 = {'KITCHEN W': lambda: sorted(along(p) for p in shapes['C1'][:2]),
-                      'LIVING E': lambda: (along(m.pt('E', 0.0, t)), along(m.pt('E', gs.living_e_face_s(m), t))),
-                      'BEDROOM E': lambda: [along(m.pt('E', s, t)) for s in gs.bedroom_e_span(m)]}[room]()
+                      'LIVING E': lambda: (-1e4, along(m.pt('E', gs.living_e_face_s(m), t))),
+                      'BEDROOM E': lambda: [along(m.pt('E', s, t)) for s in gs.bedroom_e_span(m)]}.get(room, lambda: (-1e4, 1e4))()
             foot = (lambda s: top(s) - gs.STRIP_DROP) if room == 'BEDROOM E' else (lambda s: design.LEVEL_COVE[1])
-            me = bm.Mesh()
+            me, cut = bm.Mesh(), {}
             for kind, polys in got.items():
                 for p in polys:
                     for f in (lambda v: v[0] - s0, lambda v: s1 - v[0], lambda v: v[1] - foot(v[0])):
                         p = p and clip(p, f)
                     if p:
-                        me.join(skin(sc, e, kind, p, hard + [s0, s1], lift=T))
+                        ss, zs = [q[0] for q in p], [q[1] for q in p]
+                        hit = next((k for lid in e.lids if wall in design.TRIM_T['walls'] for k in [bm.hits(
+                            sc, lid, min(ss) - e.off[lid], max(ss) - e.off[lid], min(zs), max(zs))] if k), None)
+                        (cut.setdefault((hit, kind), bm.Mesh()) if hit else me).join(skin(sc, e, kind, p, hard + [s0, s1], lift=T))
             sc.add(f'High wall limewash {room}', bm.E_, 'limewash_high', me)
+            for (k, kind), me in cut.items():
+                sc.add(f'High wall limewash {room} {kind} at {k}', bm.E_, 'limewash_high', me, cut=[k])
 
 
 def inside(m, e):
@@ -283,6 +293,8 @@ def coves(sc):
             me.join(bm.prism([on(a, b, k0), on(a, b, k1), on(d, c, k1), on(d, c, k0)], lambda p: top(p) - h, top))
         sc.add(f'Cove {tag}', bm.P_, 'cove', me, sheet='A-105')
     sc.add('Cove C4 up to C3', bm.P_, 'cove', bm.prism(gen_coves.riser(m), level, lambda p: under(p) - design.KIT_COVE_H), sheet='A-105')
+    for i, (w, ring) in enumerate(gen_coves.trim(m)):
+        sc.add(f'Trim T {i + 1}, wall {w}', bm.P_, 'cove', bm.prism(ring, *design.LEVEL_COVE), sheet='A-105')
     zl = under(q['L1'][0])
     for tag in ('L1', 'L2'):
         sc.add(f'Ledge {tag}', bm.P_, 'cove', bm.prism(q[tag], zl - gen_coves.LEDGE_T, zl), sheet='A-105')

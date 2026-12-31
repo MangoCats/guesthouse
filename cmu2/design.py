@@ -80,7 +80,7 @@ LIMEWASH = dict(name='James Alexander Limewash Paint', color='Montagna Rossa', s
                 collection='https://jamesalexanderpaint.com/collections/signature-limewash-color-collection',
                 url='https://jamesalexanderpaint.com/products/limewash-wall-paint-montagna-rossa')
 # The ceiling, and the block walls from the top of a cove up to it (owner, 2026-12-27, CMU2-23): in the kitchen and living room
-# down to the level coves' tops, LEVEL_COVE (CMU2-36); plywood there stays matte clear, like all plywood
+# down to the level coves' tops, LEVEL_COVE (CMU2-36), and on the N walls to trim T's (CMU2-37); plywood there stays matte clear, like all plywood
 LIMEWASH_HIGH = dict(color='Ghiaccio', range='Light & Airy',
                      url='https://jamesalexanderpaint.com/products/white-designer-limewash-paint?variant=49860557668628')
 # Master bath (owner, 2026-12-27): no limewash; bath paint in the same two colors: LIMEWASH on the bare block, LIMEWASH_HIGH
@@ -983,6 +983,10 @@ WH_COVE_W, WH_COVE_H = 18.0, LEVEL_COVE[1] - LEVEL_COVE[0]      # C1, its cove o
 # the range hood's duct: s of its way up (1" N of the range's centre), its middle off the block; then N under C1 to RANGE-VENT.
 # cover: round it, depth off the block, height under the cove
 HOOD_DUCT = dict(s=282.5625, off=7.0, cover=(11.0, 8.0))
+HOOD_Z = 65.0           # the hood's bottom AFF: 5'-4" to 5'-6" (owner, 2026-12-31, CMU2-37), 29" over the cooktop; its maker's least height rules
+# Trim T: a thin band on the N block walls, LEVEL_COVE's heights, the coves' plywood and clear finish; the block is white above it
+# (owner, 2026-12-31, CMU2-37).  joint: its joint on wall N, plan x, where the window cable's raceway comes down (gen_sheets.PIER_SWITCH_X)
+TRIM_T = dict(t=0.5, walls=('N', 'NB', 'B'), joint=140.0)
 WH_OPEN = dict(intake=(12.0, 12.0), exhaust=(14.0, 13.0))   # framed now over P-WH's header, covered
 KIT_COVE_D, KIT_COVE_H = 11.0, 7.5     # the P-KIT-S and P-LV-BR coves (A-105); the grille stops short of the first
 # Water lines in that cove (Dec 24 (84), owner: inside, not on top; hot and recirc R-6
