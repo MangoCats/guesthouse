@@ -104,8 +104,8 @@ old site plan values. (`gen_site.CORNER_TAPES`; the result is in `design.py`: `S
 - The S and W fences do not meet at quite the survey's angle: 1.1 degrees off. So neither tells the turn to a property line; the surveyor can.
 - **How far the stakes are off the plan:** all tapes together, 1" to 4-1/2" (most at ST1). By the septic tapes alone up to 10", by the fences alone up to 11-1/2".
 - **Setbacks:** the stakes stand 2-1/2" to 4" farther from the S fence than the plan, and 3/4" nearer the W fence. The S one is over RA-26-01's 11.5' either way.
-- **The placement is unchanged:** 12'-10", parallel, 23.78' from the W line. These four replace the "about 12'-10"" tapes. C-101 lists them. Owner to choose: keep the plan and let
-  the surveyor set the corners from it (our pick), or draw the house as it is staked.
+- **The placement is unchanged:** 12'-10", parallel, 23.78' from the W line. These four replace the "about 12'-10"" tapes. C-101 lists them. **Decided (owner, 2026-12-31):
+  "Keep the house as drawn for now."** The surveyor sets the corners from the plan; until then the stakes are good to about 6", a foot at worst.
 
 ## Septic system (OSTDS), SW corner (C-101)
 

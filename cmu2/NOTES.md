@@ -350,7 +350,7 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   outside the install zone); its dripline is not measured yet. All trees: C-102 (notes/trees.md,
   notes/site-septic.md).
 - Septic area, by the owner's stakes D1 to D6 (2026-12-28): install zone 414 SF, expansion area
-  201 SF E of D3-D5 and the arc D5-D6 round a palm, to where it narrows to 3'. Building placed by tapes from its corner stakes (2026-12-28): 12'-10" from the S line, 23.8' from the W line. The tapes of 2026-12-31 show the stakes turned 0.4 to 1.5 degrees clockwise from that, a few inches at the corners; not drawn. Open: keep the plan, or draw it as staked (owner); an extra trench along S2 (2" too narrow now),
+  201 SF E of D3-D5 and the arc D5-D6 round a palm, to where it narrows to 3'. Building placed by tapes from its corner stakes (2026-12-28): 12'-10" from the S line, 23.8' from the W line. The tapes of 2026-12-31 show the stakes turned 0.4 to 1.5 degrees clockwise from that, a few inches at the corners; the house stays as drawn for now (owner, 2026-12-31). Open: an extra trench along S2 (2" too narrow now),
   and where the roof water goes then (notes/site-septic.md).
 - Proposed gravity layout, X-9 (2026-12-28): four equal chamber trenches, 274 SF of 250 needed, 25'-6" from the big cedar's middle.
 - Alternate, X-10 (2026-12-28), not decided: tank at the office's S wall, low chambers under a 2" mound, 265 SF; needs the house 2'-0" E and 6" N, and water at 36" or deeper.
