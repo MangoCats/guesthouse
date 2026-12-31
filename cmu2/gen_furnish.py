@@ -191,6 +191,53 @@ class Local:
         return [self(x, y) for x, y in seq]
 
 
+def curve(pts, closed=False, n=4):
+    """A smooth line through the points (Catmull-Rom), n steps from each to the next; points of any dimension."""
+    k, out = len(pts), []
+    at = (lambda i: pts[i % k]) if closed else (lambda i: pts[max(0, min(k - 1, i))])
+    for i in range(k if closed else k - 1):
+        a, b, c, d = (at(i + j) for j in (-1, 0, 1, 2))
+        for j in range(n):
+            t = j / n
+            out.append(tuple(0.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - s) * t ** 2 + (3 * q - p - 3 * r + s) * t ** 3)
+                             for p, q, r, s in zip(a, b, c, d)))
+    return out if closed else out + [tuple(pts[-1])]
+
+
+def chair_pad():
+    """Outline of the kitchen chair's cushion, in the chair's frame."""
+    h = design.KIT_CHAIR['pad']
+    return curve(h + [(-x, y) for x, y in h[-2:0:-1]], closed=True, n=3)
+
+
+def chair_crest(x):
+    """y of the front of the chair's crest rail, at its bottom, x from the middle: bowed back between its ends."""
+    long, thick, bow = design.KIT_CHAIR['crest']
+    return thick + 1.4 - bow * (1 - (2 * x / long) ** 2)
+
+
+def chair_plan():
+    """The kitchen chair from above, in its own frame: closed outlines, the lowest first."""
+    q = design.KIT_CHAIR
+    out, r = [chair_pad()], q['arm_w'] / 2
+    line = curve(q['arm'])
+    a, b = [], []
+    for i, p in enumerate(line):
+        u, v = line[max(i - 1, 0)], line[min(i + 1, len(line) - 1)]
+        k = math.dist(u, v)
+        nx, ny = (u[1] - v[1]) / k * r, (v[0] - u[0]) / k * r
+        a.append((p[0] + nx, p[1] + ny))
+        b.append((p[0] - nx, p[1] - ny))
+    c, s = line[0], math.atan2(b[0][1] - line[0][1], b[0][0] - line[0][0])
+    turn = 1 if math.sin(s + math.pi / 2) > 0 else -1                    # round the front end, forward
+    nose = [(c[0] + r * math.cos(s + turn * math.pi * i / 6), c[1] + r * math.sin(s + turn * math.pi * i / 6)) for i in range(1, 6)]
+    arm = b[::-1] + nose + a
+    out += [arm, [(-x, y) for x, y in arm]]
+    long, thick, _bow = q['crest']
+    xs = [long * (i / 10 - 0.5) for i in range(11)]
+    return out + [[(x, chair_crest(x) - 0.5) for x in xs] + [(x, chair_crest(x) - 0.5 - thick) for x in xs[::-1]]]
+
+
 def rect(x0, y0, x1, y1):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
@@ -442,8 +489,8 @@ def draw_fixture(v: Svg, m: Model, fx):
     elif k == 'table':
         circle(0, d / 2, w / 2, sw=0.8, fill='#fff')
     elif k == 'chair':
-        P(rrect(-hw, 2, hw, d, 2), sw=0.7)                  # seat
-        P(rrect(-hw, 0, hw, 3.5, 1.5), sw=0.7)              # back
+        for q in chair_plan():
+            P(q, sw=0.6)
     elif k == 'stool':
         circle(0, d / 2, w / 2 - 1, sw=0.8, fill='#fff')
     elif k == 'deskchair':
@@ -728,7 +775,7 @@ WASHER_LINK = 'washer page'
 DRYER_LINK = 'dryer page'
 FIXTURE_LINES = ('Kitchen: '
                  f'{fmt_fi((design.N_IN - design.INT_SKIM) - (design.KIT_Y + design.T6 / 2))} '
-                 'N-S, finish to finish; 44" round table and 4 chairs; sink on '
+                 'N-S, finish to finish; 36" round table and 4 chairs; sink on '
                  'the W3 window.',
                  'Master bath: curbless shower N end, pedestal sink on the BD '
                  'pier, toilet on S2, barn door.',

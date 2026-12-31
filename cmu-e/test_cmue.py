@@ -85,6 +85,34 @@ def test_bath_spaces():
         assert math.dist(near, c) >= r, i
 
 
+def test_round_table_and_its_chairs():
+    """The chairs stand clear of each other, of the other pieces and of the kitchen's circles on X-3; their arms go under the top."""
+    import pieces
+    x0, y0, x1, y1 = d.FIX['ROUND TABLE']['box']
+    c = (x0 + x1) / 2, (y0 + y1) / 2
+    assert x1 - x0 == y1 - y0 == 36 and d.CHAIR['arm_z'][1] < d.ROUND['h'] - d.ROUND['t'] - 1.6
+    rings = [[p for o in one for p in o] for one in pieces.chair_plans()]
+    assert len(rings) == 4
+    for k in (slice(1), slice(1, None)):                              # cushions; arms and rails, which may pass over a cushion
+        part = [[p for o in one[k] for p in o] for one in pieces.chair_plans()]
+        assert min(math.dist(p, q) for i, a in enumerate(part) for b in part[i + 1:] for p in a for q in b) > .3
+    assert min(math.dist(p, c) for r in rings for p in r) > 4
+    for f in d.FIXTURES:
+        a0, b0, a1, b1 = f['box']
+        if f['id'] != 'ROUND TABLE':
+            assert min(math.hypot(max(a0 - x, 0, x - a1), max(b0 - y, 0, y - b1)) for r in rings for x, y in r) > 24, f['id']
+    for o, k in (((104, 309), 18), ((52, 282), 18), ((66, 330), 18), ((62, 300), 30), ((170, 222), 30)):
+        assert min(math.dist(p, o) for r in rings for p in r) > k, o
+    for f in d.FIXTURES:                                              # the two 5'-0" circles clear every piece
+        a0, b0, a1, b1 = f['box']
+        for x, y in ((62, 300), (170, 222)):
+            assert math.hypot(max(a0 - x, 0, x - a1), max(b0 - y, 0, y - b1)) > 30, f['id']
+    for place, one in zip(pieces.places(), pieces.chairs()):
+        vs = [v for _, me in one for v in me.verts]
+        assert max(v[2] for v in vs) == pytest.approx(d.CHAIR['crest_z'][1]) and all(me.volume() > 0 for _, me in one)
+        assert max(math.dist(v[:2], place((0, d.CHAIR['mid']))) for v in vs) < 18
+
+
 def test_trees_lose_little():
     for r in m.tree_rows():
         assert r['pct'] < 10, r

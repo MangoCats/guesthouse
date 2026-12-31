@@ -256,14 +256,8 @@ def x1(sh):
     plan.doors(v)
     plan.porch(v)
     plan.roof_edge(v)
+    plan.chairs(v)
     plan.fixtures(v, furniture=True)
-    q = d.FIX['ROUND TABLE']['box']
-    c, r = ((q[0] + q[2]) / 2, (q[1] + q[3]) / 2), (q[2] - q[0]) / 2 + d.CHAIRS['out']
-    for deg in d.CHAIRS['angles']:                                    # the chairs, pushed in: what stands out from under the table
-        k = math.radians(deg)
-        at = lambda out, side: (c[0] + out * math.cos(k) - side * math.sin(k), c[1] + out * math.sin(k) + side * math.cos(k))
-        v.line(at(r - 5.5, -8.5), at(r, -8.5), at(r, 8.5), at(r - 5.5, 8.5), c='#777777', w=.7)
-        v.line(at(r - 1.3, -8.5), at(r - 1.3, 8.5), c='#777777', w=.5)
     s = d.FIX['SOFA']['box']
     v.line((d.X1 - 5, 234), (d.X1 - 5, 318), c=ORANGE, w=2, dash=DASH)
     for y in (240, 312):
@@ -286,7 +280,7 @@ def x1(sh):
     sh.north(1050, 40)
     sh.bar(100, 1000, 48)
     sh.notes(712, 60, 418, 1000, [
-        ('COOKING, EATING', ['Refrigerator, counter, sink, range and work table stand in one line on wall W, with an aisle 4\'-10" wide in front of them, clear to the N wall. The table under W1 takes what comes off the stove and passes it out to the porch counter, on the shady side of the house.', 'A 44" round table for four in the middle; six with the counter.']),
+        ('COOKING, EATING', ['Refrigerator, counter, sink, range and work table stand in one line on wall W, with an aisle 4\'-10" wide in front of them, clear to the N wall. The table under W1 takes what comes off the stove and passes it out to the porch counter, on the shady side of the house.', 'A 36" round table with four armchairs in the middle, drawn as people leave them, not pushed in.']),
         ('LIVING', ['The sofa looks E through the 6\' window. A screen rolls down over the same window: the projector stands on a shelf on wall P-MID or hangs behind the sofa. No walkway crosses between the seat and the screen but the way to the armchair.']),
         ('OFFICE', ['At the far SW corner, behind the laundry and two doors: the quiet end. Reached from the kitchen through 6\'-9" of laundry, 43" clear between the machines. A desk under wall S, its window at the W.']),
         ('BEDROOM, BATHS', ['The bedroom closes from the living room by one door. Its bath opens by a barn door, 36" clear, and has no door swing to step round. The half bath opens from the living side; its linen shelves are 41" wide and 18" deep.', 'In front of every toilet and sink: 36" and more.']),
@@ -338,9 +332,10 @@ def x3(sh):
     plan.studs(v)
     plan.doors(v)
     plan.porch(v)
+    plan.chairs(v, c='#8a8a8a')
     plan.fixtures(v, c='#8a8a8a', furniture=True)
     S = d.SHOWER['circle']
-    big = [(S, 'bath'), ((66, 224), 'kitchen'), ((150, 224), ''), ((210, 90 + 26), 'bedroom'), ((60, 98), 'office')]
+    big = [(S, 'bath'), ((62, 300), 'kitchen'), ((170, 222), ''), ((210, 90 + 26), 'bedroom'), ((60, 98), 'office')]
     small = [((155.9, 160), ''), ((119.6, 40), ''), ((66, 163), ''), ((104, 309), ''), ((52, 282), ''), ((66, 330), ''), ((262, 22), ''), ((176, 330), '')]
     for p, t in big:
         v.circle(p, 30, c=PURPLE, w=1.1, dash=DASH)

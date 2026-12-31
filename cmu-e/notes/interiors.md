@@ -13,7 +13,7 @@
 **Kitchen.** From the south: refrigerator, 30" of counter with room for an ice maker, 45" steel sink with drainboard, 24" induction range, 24" steel table, then 24" of pantry shelves. Hot pans go right onto steel, dishes left to the sink. The sink has the
 window over it. The table under W1 is one step across the aisle's north end: what comes off the range goes out through the window.
 
-**Eating.** A 44" round table for four, between the kitchen line and the sofa.
+**Eating.** A 36" round table with four captain's chairs, the owner's own, between the kitchen line and the sofa.
 
 **Living.** The sofa faces the view window from 9 ft. To its right a daybed for a guest, along the plywood wall. An armchair by the north wall. The way from the entry to every room passes behind the sofa, never between it and the screen.
 

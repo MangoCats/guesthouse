@@ -1340,9 +1340,11 @@ def test_ne_bump_square_and_sharp_corners():
 
 
 def test_kitchen_round_table_four_chairs():
-    """Kitchen island + 3 stools replaced by a 44" round table and 4 chairs
-    facing it, seats 4" under the top; drawn on the furnished sheet.  E-W it is
-    midway between the DW counter's E edge and the middle of the sofa's back."""
+    """The owner's 36" round table and 4 captain's chairs, placed as photographed; drawn on the furnished sheet.
+    E-W the table is midway between the DW counter's E edge and the middle of the sofa's back.  The chairs clear each
+    other, the post, the kitchen's pieces and the 3'-0" circles of X-4, and their arms go under the top."""
+    import blend_finish as bf
+    import gen_cmu2
     import gen_furnish as gf
     fx = design.FIXTURES
     assert not any(f['kind'] in ('island', 'stool') for f in fx)
@@ -1352,15 +1354,35 @@ def test_kitchen_round_table_four_chairs():
     east = max(gf.Local(*gf.frame(m, ctr))(x, ctr['d'])[0] for x in (-ctr['w'] / 2, ctr['w'] / 2))
     back = sofa['at'][1] - math.cos(math.radians(sofa['face'])) * sofa['d'] / 2
     tx = t['at'][1]
-    assert t['w'] == t['d'] == 44 and t['at'][2] == pytest.approx(233.4375)
+    assert t['w'] == t['d'] == 36 and t['at'][2] == pytest.approx(233.4375)
     assert tx - east == pytest.approx(back - tx) and tx == pytest.approx(114.589, abs=0.001)
     ch = [f for f in fx if f['kind'] == 'chair']
     assert len(ch) == 4
-    for c in ch:
-        dx, dy = c['at'][1] - tx, c['at'][2] - t['at'][2]
-        assert math.hypot(dx, dy) == pytest.approx(22 + c['d'] / 2 - 4)
-        f = (math.cos(math.radians(c['face'])), math.sin(math.radians(c['face'])))
-        assert f[0] * dx + f[1] * dy == pytest.approx(-math.hypot(dx, dy))  # faces the table
+    ty, q = t['at'][2], design.KIT_CHAIR
+    away = []
+    for c in ch:                                               # the cushion's middle from the table's, whatever the group's turn
+        a = math.radians(c['face'])
+        k = q['mid'] - c['d'] / 2
+        dx, dy = c['at'][1] + k * math.cos(a) - tx, c['at'][2] + k * math.sin(a) - ty
+        away.append(math.hypot(dx, dy))
+        assert math.cos(a) * dx + math.sin(a) * dy < -0.7 * away[-1]                   # turned to the table, more or less
+    assert away == pytest.approx([25.75, 15.6, 25.05, 20.1], abs=0.1)
+    put = lambda f, seq: gf.Local(*gf.frame(m, f)).pts(seq)
+    gap = lambda P, Q: min(math.dist(p, r) for p in P for r in Q)
+    rings = [[p for o in gf.chair_plan() for p in put(c, o)] for c in ch]
+    low, high = ([[p for o in gf.chair_plan()[k] for p in put(c, o)] for c in ch] for k in (slice(1), slice(1, None)))
+    for level in (low, high):                                  # cushions; arms and rails, which may pass over a cushion
+        assert min(gap(a, b) for i, a in enumerate(level) for b in level[i + 1:]) > 0.3
+    assert min(math.dist(p, (tx, ty)) for r in rings for p in r) > 4
+    assert q['arm_z'][1] < design.KIT_TABLE_H - design.KIT_TABLE_T - 1.6
+    solid = [f for f in fx if f['kind'] in ('counter', 'sink1', 'worktable', 'shelving', 'sofa', 'range')]
+    for f in solid:
+        box = put(f, [(x * f['w'] / 20, y * f['d'] / 4) for x in range(-10, 11) for y in range(5)])
+        assert min(gap(r, box) for r in rings) > 24, f['kind']
+    for _l, o, r in gen_cmu2.temp_circles(m, design.DOOR_CIRCLES + design.KIT_CIRCLES):
+        assert min(math.dist(p, o) for ring in rings for p in ring) > r + 2
+    top = max(v[2] for _mat, me in bf.furniture(t) for v in me.verts)
+    assert top == design.KIT_TABLE_H and all(me.volume() > 0 for f in (t, ch[0]) for _mat, me in bf.furniture(f))
     assert '<circle' in gf.draw_furnished_letter(m)
 
 
@@ -3112,14 +3134,11 @@ def test_kitchen_w_wall():
     assert (t3['w'], t3['d'], t3['h'], t3['n']) == (60, 18, 96, 5) and gaps == pytest.approx((3.21875, 3.21875))
     assert gf.frame(m, t3)[0][1] == pytest.approx(design.KIT_Y + design.T6 / 2)
     assert design.LEVEL_COVE[1] - t3['h'] > 4
-    # the round table: N-S midway between the W1 table's S face and the shelving's N face,
-    # its four chairs round it
+    # the round table: N-S midway between the W1 table's S face and the shelving's N face
     yn = gf.Local(*gf.frame(m, t2))(0, t2['d'])[1]
     ys = gf.Local(*gf.frame(m, t3))(0, t3['d'])[1]
     rt = next(f for f in design.FIXTURES if f['kind'] == 'table')['at']
-    ch = [f['at'] for f in design.FIXTURES if f['kind'] == 'chair']
     assert yn - rt[2] == pytest.approx(rt[2] - ys) and rt[1] == pytest.approx(114.589, abs=0.001)
-    assert [sum(c[k] for c in ch) / 4 for k in (1, 2)] == pytest.approx(rt[1:])
     assert not [f for f in design.FIXTURES if f['kind'] == 'cab']          # it replaced the cabinet
     doc = _built()
     n = {}

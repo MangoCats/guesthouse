@@ -582,8 +582,9 @@ def fixtures(sc):
             continue
         for i, (mat, me) in enumerate(pieces.piece(f)):
             sc.add(f"{f['id'].title()}, {mat}", X, mat, me, smooth=True, no=f['no'])
-    for i, (mat, me) in enumerate(pieces.chairs()):
-        sc.add(f'Chair {i + 1}', X, mat, me, smooth=True)
+    for i, parts in enumerate(pieces.chairs()):
+        for mat, me in parts:
+            sc.add(f'Chair {i + 1}, {mat}', X, mat, me, smooth=True)
     # shower: rain head on its arm, hand shower on a bar, valve, on P-SIDE
     x, q = d.X_SIDE + d.H6 + .4, d.SHOWER
     hx, hy, hz = q['head']

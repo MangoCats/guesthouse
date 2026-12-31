@@ -850,8 +850,27 @@ SOFA_W, SOFA_D = 83.125, 34.625    # IKEA Stockholm sofa, overall
 SOFA_SEAT = (62.25, 23.25)          # its seat width, seat depth
 CHAIR_W, CHAIR_D = 26.0, 39.0       # IKEA HAVBERG swivel easy chair, overall
 CHAIR_SEAT = (25.25, 21.25)         # its seat width, seat depth
-KIT_TABLE_D = 44.0                  # kitchen round table, diameter (centre: KIT_TABLE, below)
-KIT_CHAIR_R = KIT_TABLE_D / 2 + 20 / 2 - 4      # table centre -> chair centre
+# Kitchen round table and its 4 captain's chairs, the owner's own (Dec 31): the top is 36" across (owner); all
+# else is measured in three photos of 12-30 against that circle.  Plan sizes hold to about 1/2", heights over
+# the floor to about 1": check them with a tape.  Table centre: KIT_TABLE, below.
+KIT_TABLE_D = 36.0
+KIT_TABLE_H = 34.5
+KIT_TABLE_T = 1.25                  # the top's thickness
+KIT_TABLE_FOOT = 15.3               # the crossed feet reach this far from the centre
+# one chair: x to the side, y from its back.  pad, arm: half outlines, the other half mirrored
+KIT_CHAIR = dict(
+    w=26.0, d=23.8, mid=14.6,       # overall; y of the cushion's middle
+    pad=[(0, 23.6), (3.5, 23.3), (7.5, 23.4), (9.2, 23.0), (10.4, 21.6), (10.3, 19.5), (9.6, 16.8), (9.7, 14.0),
+         (9.5, 11.4), (8.6, 8.8), (6.5, 6.9), (4.3, 6.4), (0, 6.2)],
+    arm=[(11.0, 20.0), (10.5, 17.2), (11.1, 14.6), (11.8, 12.2), (11.8, 9.7), (11.3, 7.5), (9.9, 5.4), (7.4, 3.7)],
+    arm_w=2.4, crest=(16.2, 1.1, 0.6),                      # crest rail: long, thick, bow
+    seat_z=22.3, arm_z=(28.2, 29.1), crest_z=(34.1, 37.9))  # tops of the cushion and the arm (front, back); the rail
+# the chairs as they stood in the photos, not pushed in square (eased 0.6" at most, so that no arms touch): the cushion's middle from the table's, and the
+# heading; one foot of the table is at KIT_GROUP_FOOT.  The whole group is turned by KIT_GROUP_TURN to keep clear
+# of the walk between the shelves and the sink and of the 3'-0" circles of X-4
+KIT_GROUP = [(-19.6, 16.7, -34.7), (3.9, 15.1, -111.8), (-11.6, -22.2, 67.4), (13.3, -15.1, 133.2)]
+KIT_GROUP_FOOT = 10.0
+KIT_GROUP_TURN = 276.0
 FOOTSTOOL = 25.25                   # HAVBERG footstool, square
 # middle of the line between the open D1 / half bath leaf edges, then slid
 # SOFA_SLIDE SE along the sofa's length and SOFA_BACKOFF back, away from
@@ -949,6 +968,19 @@ KIT_SHELF_S = (LAUNDRY_DOOR[1] + HB_DOOR[0]) / 2         # P-KIT-S s (centre)
 # of the sofa's back (W side); N-S midway between the W1 table's S face and the shelving's N face
 KIT_TABLE = ((W_IN + INT_SKIM + KIT_CTR_D + SOFA_BACK[0]) / 2,
              (N_IN - INT_SKIM - SST60['d'] + KIT_Y + T6 / 2 + SHELF['d']) / 2)
+
+
+def kit_chairs():
+    """The kitchen chairs in plan: [(x, y of the middle of its w x d box, heading in degrees)]."""
+    t, off, out = math.radians(KIT_GROUP_TURN), KIT_CHAIR['d'] / 2 - KIT_CHAIR['mid'], []
+    for x, y, h in KIT_GROUP:
+        a = math.radians(h)
+        x, y = x + off * math.cos(a), y + off * math.sin(a)
+        out.append((KIT_TABLE[0] + x * math.cos(t) - y * math.sin(t), KIT_TABLE[1] + x * math.sin(t) + y * math.cos(t),
+                    (h + KIT_GROUP_TURN) % 360))
+    return out
+
+
 KIT_SST60_S = next(o.offset + o.width / 2 for o in OPENINGS if o.id == 'W1')      # N run s (centre)
 # Water heater for first occupancy (CMU2-2, CMU2-3): plain electric, supplied by the owner.
 # Its model is not known yet: a usual tall 50 gal, 4,500 W, 240 V tank is drawn
@@ -1097,13 +1129,9 @@ FIXTURES = [
     dict(kind='dw', at=('run', 'W', KIT_DW_S), w=24, d=KIT_CTR_D, gap=KIT_CTR_D - 24, label='ICE'),
     dict(KSINK, at=('run', 'W', KIT_SINK_S)),                               # bowl under W3-K
     dict(RANGE, at=('run', 'W', KIT_RANGE_S)),
-    # 44" round table between the DW counter and the sofa;
-    # 4 chairs (18" W x 20" D) NE / NW / SW / SE, seat front 4" under the top
-    dict(kind='table', at=('xy', *KIT_TABLE), face=0, w=KIT_TABLE_D, d=KIT_TABLE_D),
-    *[dict(kind='chair', face=h + 180, w=18, d=20,
-           at=('xy', KIT_TABLE[0] + KIT_CHAIR_R * math.cos(math.radians(h)),
-               KIT_TABLE[1] + KIT_CHAIR_R * math.sin(math.radians(h))))
-      for h in (45, 135, 225, 315)],
+    # 36" round table between the DW counter and the sofa, 4 captain's chairs as they really stand
+    dict(kind='table', at=('xy', *KIT_TABLE), face=KIT_GROUP_FOOT + KIT_GROUP_TURN, w=KIT_TABLE_D, d=KIT_TABLE_D),
+    *[dict(kind='chair', face=h, w=KIT_CHAIR['w'], d=KIT_CHAIR['d'], at=('xy', x, y)) for x, y, h in kit_chairs()],
     # living
     # sofa: IKEA Stockholm 3-seat, 83 1/8" W x 34 5/8" D, seat 62 1/4" W x
     # 23 1/4" D; faces square to the E wall (front heading 30, its long side

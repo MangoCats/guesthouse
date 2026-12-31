@@ -380,6 +380,89 @@ def leg(x, y, z0, z1, r0, r1, dx=0.0, dy=0.0, n=12):
     return me
 
 
+def through(rings):
+    """A closed solid through rings of as many points each, (x, y, z), its two ends flat."""
+    me = bm.Mesh()
+    me.face(rings[0][::-1])
+    me.face(rings[-1])
+    for a, b in zip(rings, rings[1:]):
+        for i in range(len(a)):
+            j = (i + 1) % len(a)
+            me.face([a[i], a[j], b[j], b[i]])
+    if me.volume() < 0:
+        me.faces = [f[::-1] for f in me.faces]
+    return me
+
+
+def chair_arm(side):
+    """One bent arm of the kitchen chair, side -1 or 1: an oval bar with a round front end."""
+    q = design.KIT_CHAIR
+    (z0, z1), n = q['arm_z'], len(q['arm']) - 1
+    line = gf.curve([(x, y, z0 + (z1 - z0) * i / n - 0.8) for i, (x, y) in enumerate(q['arm'])])
+    r, rings = q['arm_w'] / 2, []
+
+    def ring(p, u, k):
+        return [(side * (p[0] - u[1] * r * k * math.cos(a)), p[1] + u[0] * r * k * math.cos(a), p[2] + 0.8 * k * math.sin(a))
+                for a in (2 * math.pi * i / 14 for i in range(14))]
+    for i, p in enumerate(line):
+        a, b = line[max(i - 1, 0)], line[min(i + 1, len(line) - 1)]
+        L = math.dist(a[:2], b[:2])
+        u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+        if i == 0:
+            rings += [ring((p[0] - u[0] * r * s, p[1] - u[1] * r * s, p[2]), u, k) for s, k in ((0.97, 0.25), (0.8, 0.6), (0.5, 0.87))]
+        rings.append(ring(p, u, 1.0 - 0.3 * max(0.0, i / (len(line) - 1) - 0.7) / 0.3))
+    return through(rings)
+
+
+def chair_rail(x1, z0, z1, front, back):
+    """A bowed board across the chair's back, leaning with it; z1: its top at x; front, back: off the crest rail's face."""
+    lean = lambda z: 0.19 * (z - design.KIT_CHAIR['crest_z'][0])
+    rings = []
+    for i in range(17):
+        x = x1 * (i / 8 - 1)
+        y, t = gf.chair_crest(x), z1(x)
+        rings.append([(x, y - lean(z) + o, z) for z, o in ((z0, front), (t, front), (t, back), (z0, back))])
+    return through(rings)
+
+
+def kitchen_chair():
+    """The owner's captain's chair, simplified: turned legs, tan cushion, bent arms, splat and carved crest rail."""
+    q = design.KIT_CHAIR
+    z, (b0, b1), (long, thick, _bow) = q['seat_z'], q['crest_z'], q['crest']
+    o, pad = (0.0, q['mid']), gf.chair_pad()
+    ring = lambda k, h: [(o[0] + (x - o[0]) * k, o[1] + (y - o[1]) * k, h) for x, y in pad]
+    oak = [through([ring(0.99, z - 3.3), ring(1.0, z - 3.0), ring(1.0, z - 2.0)])]                          # the seat board
+    feet = {}
+    for s in (-1, 1):
+        for name, (x, y), (fx, fy) in (('front', (7.8, 20.0), (10.0, 21.0)), ('rear', (6.8, 9.0), (8.2, 4.6))):
+            oak += [leg(s * x, y, 2.4, z - 3.1, 0.8, 1.0, s * (fx - x) * 0.88, (fy - y) * 0.88), leg(s * fx, fy, 0, 2.5, 1.0, 1.05)]
+            feet[s, name] = (s * (fx - (fx - x) * 0.33), fy - (fy - y) * 0.33, 7.0)
+        oak += [bm.tube(feet[s, 'front'], feet[s, 'rear'], 0.6, 12), bm.tube((s * 9.3, 16.7, z - 2.6), (s * 10.6, 17.0, q['arm_z'][0] - 0.7), 0.85, 12),
+                chair_arm(s)]
+        a, b = (s * 5.3, 5.6), (s * 6.9, 2.2)                                                            # back post
+        oak.append(through([[(x + i, y + j, h) for i, j in ((-0.75, -0.55), (0.75, -0.55), (0.75, 0.55), (-0.75, 0.55))] for (x, y), h in ((a, z - 2.5), (b, b0 + 0.4))]))
+    mid = [tuple((p + r) / 2 for p, r in zip(feet[s, 'front'], feet[s, 'rear'])) for s in (-1, 1)]
+    oak.append(bm.tube(*mid, 0.6, 12))
+    splat = gf.curve([(1.7, 5.2, z - 2.4), (2.6, 4.4, 24.5), (2.1, 3.7, 27.0), (2.9, 2.8, 30.5), (2.6, 1.9, b0 + 0.4)])
+    oak.append(through([[(-w, y - 0.35, h), (w, y - 0.35, h), (w, y + 0.35, h), (-w, y + 0.35, h)] for w, y, h in splat]))
+    top = lambda x: b1 - 0.5 * min(1.0, max(0.0, abs(x) - 3.5) / 2.5)
+    oak.append(chair_rail(long / 2, b0, top, 0.0, -thick))
+    return [('oak', me) for me in oak] + [('dark', chair_rail(7.1, b0 + 0.6, lambda x: b1 - 1.0, 0.06, -0.3)),      # the carving, dark
+            ('leather', through([ring(k, z + h) for k, h in ((0.96, -2.1), (1.0, -1.6), (1.0, -0.7), (0.97, -0.2), (0.88, 0.05), (0.6, 0.2))]))]
+
+
+def kitchen_table(d):
+    """The owner's round table: a top on a square post and two crossed feet with brackets."""
+    c, h, f = d / 2, design.KIT_TABLE_H, design.KIT_TABLE_FOOT
+    u = h - design.KIT_TABLE_T
+    out = [bm.prism([(d / 2 * math.cos(2 * math.pi * i / 96), c + d / 2 * math.sin(2 * math.pi * i / 96)) for i in range(96)], u, h),
+           bx(-2.3, c - 2.3, 2.3, c + 2.3, 2.0, u - 1.0), bx(-f, c - 2, f, c + 2, 0, 3.2), bx(-2, c - f, 2, c + f, 0, 3.15),
+           bx(-13, c - 1.5, 13, c + 1.5, u - 1.6, u + 0.1), bx(-1.5, c - 13, 1.5, c + 13, u - 1.55, u + 0.1)]
+    for a, b in ((1, 0), (0, 1), (-1, 0), (0, -1)):                                                      # brackets
+        out.append(through([[(a * r - b * w, c + b * r + a * w, z) for r, z in ((2.0, 3.0), (7.8, 3.0), (7.8, 4.6), (4.6, 6.0), (2.0, 11.0))] for w in (-1.3, 1.3)]))
+    return [('oak', me) for me in out]
+
+
 def furniture(fx):
     """[(material, Mesh in the fixture's own frame)] of the pieces worth more than boxes, or None.  Overall sizes,
     seats and mattresses are design.FIXTURES'."""
@@ -410,10 +493,9 @@ def furniture(fx):
         put('dark', leg(0, d / 2, 0, 1.0, 9.5, 9.5, n=40), leg(0, d / 2, 1.0, 9.4, 1.4, 1.4, n=20))
         return out
     if k == 'chair':
-        put('wood', soft(-hw, 2, hw, d, 16.6, 18, 0.65, 0), *(leg(x, d - 2.2, 0, 16.8, 0.55, 0.8, dy=0.8) for x in (-hw + 2, hw - 2)),
-            *(leg(x, 2.6, 0, 32.5, 0.6, 0.6, dy=-1.6) for x in (-hw + 1.6, hw - 1.6)),
-            soft(-hw + 0.6, 1.8, hw - 0.6, 3.0, 25.5, 32, 0.55, 0), soft(-hw + 1.4, 2.0, hw - 1.4, 2.8, 20.5, 22.3, 0.35, 0))
-        return out
+        return kitchen_chair()
+    if k == 'table':
+        return kitchen_table(d)
     if k == 'bed':
         mw, ml = fx['mattress']
         e = (d - ml) / 2

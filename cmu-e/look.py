@@ -29,7 +29,8 @@ MATERIALS = {
     'aluminum': ((0.70, 0.72, 0.75), 1, 0.3, 0.9), 'steel': ((0.55, 0.56, 0.58), 1, 0.3, 0.9), 'copper': ((0.72, 0.33, 0.18), 1, 0.35, 0.9), 'brass': ((0.62, 0.45, 0.18), 1, 0.35, 0.9),
     'glass': ((0.70, 0.82, 0.88), 0.25, 0.05, 0), 'obscure': ((0.80, 0.84, 0.84), 0.8, 0.4, 0), 'dark_glass': ((0.02, 0.022, 0.025), 1, 0.06, 0), 'frame': ((0.78, 0.78, 0.76), 1, 0.4, 0),
     'door_paint': ((0.072, 0.120, 0.156), 1, 0.4, 0),     # Blu Notte
-    'granite': ((0.03, 0.03, 0.035), 1, 0.2, 0), 'wood': ((0.36, 0.21, 0.105), 1, 0.5, 0), 'fabric': ((0.47, 0.41, 0.34), 1, 0.95, 0), 'sheet': ((0.74, 0.71, 0.66), 1, 0.95, 0),
+    'granite': ((0.03, 0.03, 0.035), 1, 0.2, 0), 'wood': ((0.36, 0.21, 0.105), 1, 0.5, 0), 'oak': ((0.075, 0.027, 0.011), 1, 0.4, 0), 'leather': ((0.27, 0.155, 0.085), 1, 0.45, 0),
+    'fabric': ((0.47, 0.41, 0.34), 1, 0.95, 0), 'sheet': ((0.74, 0.71, 0.66), 1, 0.95, 0),
     'tile': ((0.80, 0.80, 0.78), 1, 0.2, 0), 'white': ((0.85, 0.85, 0.85), 1, 0.3, 0), 'grey': ((0.35, 0.36, 0.37), 1, 0.4, 0), 'dark': ((0.03, 0.03, 0.03), 1, 0.5, 0),
     'lamp': ((0.95, 0.93, 0.88), 1, 0.4, 0), 'grass': ((0.12, 0.22, 0.06), 1, 1.0, 0), 'broomed': ((0.50, 0.49, 0.46), 1, 0.95, 0),
 }
@@ -77,7 +78,7 @@ def facts(sc):
 
 
 # -------------------------------------------------------------- materials
-WOODS = ('plywood', 'plywood_rough', 'pine', 'wood', 'stud')
+WOODS = ('plywood', 'plywood_rough', 'pine', 'wood', 'oak', 'stud')
 
 
 class Tree:
@@ -251,7 +252,8 @@ def textures(mats, colors, data):
     for name, cloud, grit in (('limewash', 1.0, 1.0), ('limewash_high', 0.22, 0.45), ('bath_paint', 0.10, 1.0)):
         limewash(*k(name)[1:], cloud, grit)
     for name, q in (('plywood', dict()), ('pine', dict(rings=11, contrast=0.36, wide=1.5)), ('plywood_rough', dict(rings=10, rough=0.7)),
-                    ('wood', dict(rings=14, contrast=0.40, wide=1.8, rough=0.38)), ('stud', dict(rings=16, wide=2.5, rough=0.7))):
+                    ('wood', dict(rings=14, contrast=0.40, wide=1.8, rough=0.38)), ('stud', dict(rings=16, wide=2.5, rough=0.7)),
+                    ('oak', dict(rings=9, contrast=0.55, wide=2.4, rough=0.35))):
         wood(*k(name)[1:], **q)
     concrete(*k('slab')[1:])
     for name, scale, dist in (('eifs', 110, 0.0035), ('broomed', 60, 0.004), ('concrete', 50, 0.004), ('tie', 50, 0.003),
@@ -324,7 +326,7 @@ def map_uv(me, wooden, upright):
             uv.data[li].uv = (sum((q[i] - c[i]) * t[i] for i in range(3)), sum((q[i] - c[i]) * g[i] for i in range(3)))
 
 
-ROUND = {'wood': 0.10, 'pine': 0.05, 'door_paint': 0.06, 'white': 0.30, 'steel': 0.06, 'dark': 0.10, 'granite': 0.12, 'grey': 0.05}     # in.
+ROUND = {'wood': 0.10, 'oak': 0.12, 'pine': 0.05, 'door_paint': 0.06, 'white': 0.30, 'steel': 0.06, 'dark': 0.10, 'granite': 0.12, 'grey': 0.05}     # in.
 
 
 def soften(ob, mat):

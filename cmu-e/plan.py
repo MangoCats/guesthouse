@@ -3,6 +3,7 @@ import math
 
 import design as d
 import model as m
+import pieces
 from sheet import *                                                   # noqa: F401,F403  colors, View, fi, fin
 
 LIGHT = '#b5b5b5'
@@ -144,6 +145,13 @@ def fixture(v, f, c='#000000', w=0.6, fill='#ffffff'):
     elif k in ('armchair', 'deskchair'):
         box(*b, fill=fill)
         box(x0 + 4, y0 + 3, x1 - 4, y1 - 6, w=.4)
+
+
+def chairs(v, c='#777777', w=.5):
+    """The chairs of the round table, as they stand; draw them before the table."""
+    for one in pieces.chair_plans():
+        for q in one:
+            v.poly(q, c=c, w=w, fill='#ffffff')
 
 
 OWNER = {'DESK', 'DESK CHAIR', 'BED', 'DAYBED', 'SOFA', 'ARMCHAIR', 'ROUND TABLE'}

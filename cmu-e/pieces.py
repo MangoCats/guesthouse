@@ -4,7 +4,7 @@ A piece's own frame: x across it, y out from its back, z up."""
 import math
 
 import design as d
-from solids import Mesh, box, circle, loft, oval, pipe, prism, rrect, soft, tube
+from solids import Mesh, box, circle, curve, loft, oval, pipe, prism, rrect, skin, soft, tube
 
 
 def leg(x, y, z0, z1, r0, r1, dx=0.0, dy=0.0, n=14):
@@ -21,6 +21,103 @@ def shelves(w, z, h, n, dep):
         k = max(3, int(w / 1.6))
         out += [box(-w / 2 + .6 + (w - 1.2) * j / k - .08, .6, -w / 2 + .6 + (w - 1.2) * j / k + .08, dep - .6, q - .2, q) for j in range(1, k)]
     return out
+
+
+def round_table(r):
+    """A round top on a square post and two crossed feet with brackets, turned with the chairs."""
+    q = d.ROUND
+    u, f, a = q['h'] - q['t'], q['foot'], math.radians(q['foot_at'] + d.CHAIRS['turn'])
+    out = [prism(circle(0, 0, r, 96), u, q['h']), box(-2.3, -2.3, 2.3, 2.3, 2, u - 1), box(-f, -2, f, 2, 0, 3.2), box(-2, -f, 2, f, 0, 3.15),
+           box(-13, -1.5, 13, 1.5, u - 1.6, u + .1), box(-1.5, -13, 1.5, 13, u - 1.55, u + .1)]
+    for i, j in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+        out.append(skin([[(i * s - j * w, j * s + i * w, z) for s, z in ((2, 3), (7.8, 3), (7.8, 4.6), (4.6, 6), (2, 11))] for w in (-1.3, 1.3)]))
+    return [('oak', [me.moved(lambda p: (-(p[0] * math.cos(a) - p[1] * math.sin(a)), r + p[0] * math.sin(a) + p[1] * math.cos(a), p[2])) for me in out])]
+
+
+def pad():
+    """Outline of the chair's cushion."""
+    h = d.CHAIR['pad']
+    return curve(h + [(-x, y) for x, y in h[-2:0:-1]], closed=True, n=3)
+
+
+def crest(x):
+    """y of the front of the chair's crest rail at its bottom, x from the middle: bowed back between its ends."""
+    long, thick, bow = d.CHAIR['crest']
+    return thick + 1.4 - bow * (1 - (2 * x / long) ** 2)
+
+
+def arm(side):
+    """A bent arm, side -1 or 1: an oval bar with a round front end."""
+    q = d.CHAIR
+    (z0, z1), n, r, rings = q['arm_z'], len(q['arm']) - 1, q['arm_w'] / 2, []
+    line = curve([(x, y, z0 + (z1 - z0) * i / n - .8) for i, (x, y) in enumerate(q['arm'])])
+    ring = lambda p, u, k: [(side * (p[0] - u[1] * r * k * math.cos(t)), p[1] + u[0] * r * k * math.cos(t), p[2] + .8 * k * math.sin(t)) for t in (2 * math.pi * i / 14 for i in range(14))]
+    for i, p in enumerate(line):
+        a, b = line[max(i - 1, 0)], line[min(i + 1, len(line) - 1)]
+        L = math.dist(a[:2], b[:2])
+        u = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+        if i == 0:
+            rings += [ring((p[0] - u[0] * r * s, p[1] - u[1] * r * s, p[2]), u, k) for s, k in ((.97, .25), (.8, .6), (.5, .87))]
+        rings.append(ring(p, u, 1 - .3 * max(0, i / (len(line) - 1) - .7) / .3))
+    return skin(rings)
+
+
+def rail(x1, z0, z1, front, back):
+    """A bowed board across the chair's back, leaning with it; z1: its top at x; front, back: off the crest rail's face."""
+    lean = lambda z: .19 * (z - d.CHAIR['crest_z'][0])
+    at = lambda x: [(x, crest(x) - lean(z) + o, z) for z, o in ((z0, front), (z1(x), front), (z1(x), back), (z0, back))]
+    return skin([at(x1 * (i / 8 - 1)) for i in range(17)])
+
+
+def chair():
+    """[(material, [Mesh])] of a captain's chair, simplified: turned legs, tan cushion, bent arms, splat, carved crest rail."""
+    q = d.CHAIR
+    z, (b0, b1), (long, thick, _), c, o = q['seat_z'], q['crest_z'], q['crest'], q['mid'], pad()
+    ring = lambda k, h: [(x * k, c + (y - c) * k, h) for x, y in o]
+    oak, at = [skin([ring(.99, z - 3.3), ring(1, z - 3), ring(1, z - 2)])], {}
+    for s in (-1, 1):
+        for name, (x, y), (fx, fy) in (('front', (7.8, 20), (10, 21)), ('rear', (6.8, 9), (8.2, 4.6))):
+            oak += [leg(s * x, y, 2.4, z - 3.1, .8, 1, s * (fx - x) * .88, (fy - y) * .88), leg(s * fx, fy, 0, 2.5, 1, 1.05)]
+            at[s, name] = s * (fx - (fx - x) * .33), fy - (fy - y) * .33, 7.0
+        oak += [tube(at[s, 'front'], at[s, 'rear'], .6, 12), tube((s * 9.3, 16.7, z - 2.6), (s * 10.6, 17, q['arm_z'][0] - .7), .85, 12), arm(s),
+                skin([[(x + i, y + j, h) for i, j in ((-.75, -.55), (.75, -.55), (.75, .55), (-.75, .55))] for x, y, h in ((s * 5.3, 5.6, z - 2.5), (s * 6.9, 2.2, b0 + .4))])]
+    oak.append(tube(*(tuple((a + b) / 2 for a, b in zip(at[s, 'front'], at[s, 'rear'])) for s in (-1, 1)), .6, 12))
+    splat = curve([(1.7, 5.2, z - 2.4), (2.6, 4.4, 24.5), (2.1, 3.7, 27), (2.9, 2.8, 30.5), (2.6, 1.9, b0 + .4)])
+    oak.append(skin([[(-w, y - .35, h), (w, y - .35, h), (w, y + .35, h), (-w, y + .35, h)] for w, y, h in splat]))
+    oak.append(rail(long / 2, b0, lambda x: b1 - .5 * min(1, max(0, abs(x) - 3.5) / 2.5), 0, -thick))
+    return [('oak', oak), ('dark', [rail(7.1, b0 + .6, lambda x: b1 - 1, .06, -.3)]),           # the carving, dark
+            ('leather', [skin([ring(k, z + h) for k, h in ((.96, -2.1), (1, -1.6), (1, -.7), (.97, -.2), (.88, .05), (.6, .2))])])]
+
+
+def places():
+    """For each chair a function from its own frame (x across, y from its back) to the plan."""
+    x0, y0, x1, y1 = d.FIX['ROUND TABLE']['box']
+    t, out = math.radians(d.CHAIRS['turn']), []
+    for x, y, h in d.CHAIRS['at']:
+        a = math.radians(h) + t
+        u = math.cos(a), math.sin(a)
+        c = (x0 + x1) / 2 + x * math.cos(t) - y * math.sin(t), (y0 + y1) / 2 + x * math.sin(t) + y * math.cos(t)
+        out.append(lambda p, u=u, c=c: (c[0] + u[0] * (p[1] - d.CHAIR['mid']) + u[1] * p[0], c[1] + u[1] * (p[1] - d.CHAIR['mid']) - u[0] * p[0], *p[2:]))
+    return out
+
+
+def chair_plans():
+    """The chairs from above: for each its closed outlines, cushion, arms and crest rail."""
+    q = d.CHAIR
+    line, r, a, b = curve(q['arm']), q['arm_w'] / 2, [], []
+    for i, p in enumerate(line):
+        u, v = line[max(i - 1, 0)], line[min(i + 1, len(line) - 1)]
+        k = r / math.dist(u, v)
+        n = (u[1] - v[1]) * k, (v[0] - u[0]) * k
+        a.append((p[0] + n[0], p[1] + n[1]))
+        b.append((p[0] - n[0], p[1] - n[1]))
+    p, s = line[0], math.atan2(b[0][1] - line[0][1], b[0][0] - line[0][0])
+    turn = 1 if math.cos(s) > 0 else -1                               # round the front end, forward
+    one = b[::-1] + [(p[0] + r * math.cos(s + turn * math.pi * i / 6), p[1] + r * math.sin(s + turn * math.pi * i / 6)) for i in range(1, 6)] + a
+    long, thick, _ = q['crest']
+    xs = [long * (i / 10 - .5) for i in range(11)]
+    rail_ = [(x, crest(x) - .5) for x in xs] + [(x, crest(x) - .5 - thick) for x in xs[::-1]]
+    return [[[put(v) for v in o] for o in (pad(), one, [(-x, y) for x, y in one], rail_)] for put in places()]
 
 
 def shape(f):
@@ -120,11 +217,7 @@ def shape(f):
         c = dep / 2 + 3
         return [('fabric', [soft(-s, bk - 4, s, dep, 9.5, 16.5, 2.4, .8), soft(-s, bk - 6, s, bk - .5, 15, 38, 2.6, 1, tilt=16, pivot=(bk - 3, 15))]), ('dark', [tube((0, c, 0), (0, c, 1), 11.5, 40), tube((0, c, 1), (0, c, 9.8), 1.4)])]
     if k == 'round':
-        c = dep / 2
-        return [('wood', [prism(circle(0, c, h, 72), 28.8, 30)]), ('dark', [tube((0, c, 1), (0, c, 28.8), 2), tube((0, c, 0), (0, c, 1), 12, 48), tube((0, c, 27.6), (0, c, 28.8), 8, 36)])]
-    if k == 'chair':
-        return [('wood', [soft(-h, 2, h, dep, 16.6, 18, .65, 0), *(leg(x, dep - 2.2, 0, 16.8, .55, .8, dy=.8) for x in (-h + 2, h - 2)), *(leg(x, 2.6, 0, 32.5, .6, .6, dy=-1.6) for x in (-h + 1.6, h - 1.6)),
-                          soft(-h + .6, 1.8, h - .6, 3, 25.5, 32, .55, 0), soft(-h + 1.4, 2, h - 1.4, 2.8, 20.5, 22.3, .35, 0)])]
+        return round_table(h)
     raise KeyError(f"no 3D form for fixture kind '{k}'")
 
 
@@ -137,15 +230,5 @@ def piece(f):
 
 
 def chairs():
-    """The four chairs of the round table, pushed in."""
-    x0, y0, x1, y1 = d.FIX['ROUND TABLE']['box']
-    c, r = ((x0 + x1) / 2, (y0 + y1) / 2), (x1 - x0) / 2
-    out = []
-    for a in d.CHAIRS['angles']:
-        t = math.radians(a)
-        f = dict(id='CHAIR', kind='chair', box=(-9, 0, 9, 19), face='N')
-        u = (math.cos(t), math.sin(t))                                # from the table outward; the chair's back is out there
-        k = r + d.CHAIRS['out']
-        put = lambda p, u=u, k=k: (c[0] + u[0] * (k - p[1]) - u[1] * p[0], c[1] + u[1] * (k - p[1]) + u[0] * p[0], p[2])
-        out += [(mat, Mesh().join(*ms).moved(put)) for mat, ms in shape(f)]
-    return out
+    """[[(material, Mesh)]] of the four chairs of the round table, where they stand."""
+    return [[(mat, Mesh().join(*ms).moved(put)) for mat, ms in chair()] for put in places()]

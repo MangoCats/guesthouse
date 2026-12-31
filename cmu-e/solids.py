@@ -143,6 +143,31 @@ def loft(rings):
     return me
 
 
+def skin(rings):
+    """A closed solid through rings of as many points (x, y, z) each, its two ends flat."""
+    me = Mesh()
+    me.face(rings[0][::-1])
+    me.face(rings[-1])
+    for a, b in zip(rings, rings[1:]):
+        for i in range(len(a)):
+            j = (i + 1) % len(a)
+            me.face([a[i], a[j], b[j], b[i]])
+    if me.volume() < 0:
+        me.faces = [f[::-1] for f in me.faces]
+    return me
+
+
+def curve(pts, closed=False, n=4):
+    """A smooth line through the points (Catmull-Rom), n steps from each to the next."""
+    k, out = len(pts), []
+    at = (lambda i: pts[i % k]) if closed else (lambda i: pts[max(0, min(k - 1, i))])
+    for i in range(k if closed else k - 1):
+        a, b, c, d = (at(i + j) for j in (-1, 0, 1, 2))
+        for t in (j / n for j in range(n)):
+            out.append(tuple(.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - s) * t ** 2 + (3 * q - p - 3 * r + s) * t ** 3) for p, q, r, s in zip(a, b, c, d)))
+    return out if closed else out + [tuple(pts[-1])]
+
+
 def soft(x0, y0, x1, y1, z0, z1, r=2.0, puff=0.6, tilt=0.0, pivot=None):
     """A cushion: a box with round edges, its broad faces swollen by puff; tilt: degrees leaned back (toward y = 0) about pivot (y, z)."""
     c = [(a + b) / 2 for a, b in ((x0, x1), (y0, y1), (z0, z1))]

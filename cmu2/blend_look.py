@@ -62,7 +62,7 @@ def facts(sc):
 
 
 # -------------------------------------------------------------- materials
-WOODS = ('plywood', 'cove', 'wood', 'door', 'stud')
+WOODS = ('plywood', 'cove', 'wood', 'oak', 'door', 'stud')
 
 
 class Tree:
@@ -231,7 +231,8 @@ def textures(mats, colors, data):
     for name, cloud, grit in (('limewash', 1.0, 1.0), ('limewash_high', 0.22, 0.45), ('bath_paint', 0.12, 1.0)):
         limewash(*k(name)[1:], cloud, grit)
     for name, q in (('plywood', dict()), ('cove', dict(rings=11, contrast=0.36, wide=1.5)), ('door', dict(rings=10, contrast=0.32)),
-                    ('wood', dict(rings=14, contrast=0.40, wide=1.8, rough=0.38)), ('stud', dict(rings=16, wide=2.5, rough=0.7))):
+                    ('wood', dict(rings=14, contrast=0.40, wide=1.8, rough=0.38)), ('stud', dict(rings=16, wide=2.5, rough=0.7)),
+                    ('oak', dict(rings=9, contrast=0.55, wide=2.4, rough=0.35))):
         wood(*k(name)[1:], **q)
     concrete(*k('slab')[1:])
     for name, scale, dist in (('eifs', 110, 0.0035), ('broomed', 60, 0.004), ('concrete', 50, 0.004), ('tie', 50, 0.003),
@@ -301,7 +302,7 @@ def map_uv(me, wooden, upright):
             uv.data[li].uv = (sum((q[i] - c[i]) * t[i] for i in range(3)), sum((q[i] - c[i]) * g[i] for i in range(3)))
 
 
-ROUND = {'wood': 0.10, 'cove': 0.05, 'door': 0.06, 'white': 0.30, 'steel': 0.06, 'dark': 0.10, 'granite': 0.12, 'grey': 0.05}     # in.
+ROUND = {'wood': 0.10, 'oak': 0.12, 'cove': 0.05, 'door': 0.06, 'white': 0.30, 'steel': 0.06, 'dark': 0.10, 'granite': 0.12, 'grey': 0.05}     # in.
 
 
 def soften(ob, mat):

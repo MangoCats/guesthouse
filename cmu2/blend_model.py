@@ -969,11 +969,6 @@ def fixture_solids(fx):
                 for i in range(fx.get('seats', 1))]
     if k == 'ottoman':
         return [('fabric', gf.rrect(-hw, 0, hw, d, 2), 3, 16)]
-    if k == 'table':
-        return [c('wood', 0, d / 2, hw, 28.75, 30), c('wood', 0, d / 2, 2.5, 1, 28.75), c('wood', 0, d / 2, 12, 0, 1)]
-    if k == 'chair':
-        return [('wood', gf.rrect(-hw, 2, hw, d, 2), 17, 18), b('wood', -hw + 1, 0.5, hw - 1, 1.8, 0, 34)] + [
-                c('wood', x, d - 2, 0.8, 0, 17) for x in (-hw + 2, hw - 2)]
     if k == 'desk':
         return [b('wood', -hw, 0, hw, d, 28.75, 30)] + legs('steel', 28.75)
     if k == 'deskchair':
