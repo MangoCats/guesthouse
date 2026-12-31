@@ -70,6 +70,7 @@ does not use, written only by `gen_cmu2.py --all`.
 | `gen_data.py` | Data cables to the eaves, J8 to J15 (CMU2-31): their rafter bays, holes, clearances and lengths; the detail and the cable table on E-103 |
 | `gen_elev.py` | Elevation sheet generator (also run by `gen_cmu2.py --all`; the set uses its drawing code) |
 | `blend_model.py`, `gen_blend.py` | **3D model**: `blend_model.py` turns the design into solids (plain Python), `gen_blend.py` has headless Blender write `out/cmu2_adu.blend` (see [HOWTO-BLEND.md](HOWTO-BLEND.md)) |
+| `blend_tour_full.py` | The walkthrough film through the 3D model, `out/tour/` ([HOWTO-BLEND.md](HOWTO-BLEND.md)); `blend_tour.py`, `blend_tour_video.py`: its stills and an older short film |
 | `blend_finish.py`, `blend_look.py` | The 3D model close up: paint on every block and joint, coves, casings, furniture; textures, daylight, yard and cameras for photo-like renderings (`gen_blend.py --photo`) |
 | `gen_roof.py` | Roof plan generator (also run by `gen_cmu2.py --all`; the set uses its drawing code) |
 | `out/cmu2_elevations.svg` / `.pdf` | **Exterior elevations**, 11x17 at 3/16" = 1'-0": N / S / E / W projected views with the stepped block tops, the CIP tie beam, rafter roof and standing seam on the roof outline, top-of-roof / lowest-underside dimensions, running-bond joints, openings, high windows and precast lintels (red where they cut into the minimum tie beam), plus the office east wall (OE) seen from the notch at 1/4" = 1'-0" |

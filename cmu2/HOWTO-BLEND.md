@@ -53,6 +53,15 @@ daylight, the yard behind the windows. It uses Cycles on the processor.
 - **In Blender:** open the .blend and press F12 for the first view. For another, select its `Photo: ...` camera, press Ctrl+Numpad 0,
   and copy its *exposure* and *white balance* (Object Properties > Custom Properties) to Render Properties > Color Management.
 
+## Walkthrough film
+
+`python cmu2/blend_tour_full.py --fresh` renders the walk through the house, 1280 x 720 at 15 frames a second, to
+`cmu2/out/tour/cmu2_walkthrough_full_720p.mp4` (needs ffmpeg; not tracked in git). Run `gen_cmu2.py` first.
+
+- **Time:** about 4 hours; `--plan` tells the number of frames. It runs at low priority. After a break, run it again **without** `--fresh`: it goes on where it stopped.
+- **Model:** it copies the model when it starts, so you can rebuild the set in the meantime.
+- **Path:** `HERO` has the 15 stops, `build_timeline` the way between them. The camera uses the door openings only, and D1 opens for it; a test checks both.
+
 **True to the design:** every wall, opening, block and joint, cove, soffit, ceiling slope, door, fixture position and overall size.
 
 **Not from the design:**

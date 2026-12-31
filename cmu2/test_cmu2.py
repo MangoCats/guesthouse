@@ -5415,6 +5415,73 @@ def test_cmu2_40_water_chase_painted_as_the_wall():
     assert '| CMU2-40 |' in led and 'CMU2-40)' in log
 
 
+def test_no_mortar_joint_inside_the_tie_beam():
+    """Where the stepped tie beam cuts a course short, the last block has no joint past it: the paint would leave a slit there."""
+    import blend_model as bm
+    m = Model(design)
+    for kind, lid, s0, s1, z0, z1 in bm.build(m).laid:
+        if kind == 'mortar' and z1 - z0 > 1.0 and 0.0 < s0 and s1 < m.geo[lid]['L']:
+            assert z1 <= m.cmu_top(lid, (s0 + s1) / 2) + 1e-6, (lid, s0, z0)
+
+
+def test_walkthrough_goes_through_the_doors():
+    """The walkthrough film's camera (blend_tour_full.py; owner, 2026-12-31) crosses a wall only in a door opening, 8" or more from its
+    jambs, round the open leaves; D1 stands open while the camera is in its swing; no leap from one frame to the next."""
+    import blend_tour_full as t
+    import gen_furnish as gf
+    d, m = design, Model(design)
+    walls = []                                             # (name, a, b, [door from a, door to a])
+    for p in d.PARTITIONS:
+        s = 0.0
+        for a, b in zip(p.pts, p.pts[1:]):
+            n = math.dist(a, b)
+            walls.append((p.id, a, b, [(q0 - s, q1 - s) for q0, q1 in p.doors if q0 < s + n and q1 > s]))
+            s += n
+    for name, g in m.geo.items():                          # the block walls' middle lines
+        if 'p0' not in g:                                  # a rounded corner
+            continue
+        p0, p1 = g['p0'], tuple(v + u * g['L'] for v, u in zip(g['p0'], g['u']))
+        walls.append((name, *(tuple(v + n * m.t / 2 for v, n in zip(q, g['n'])) for q in (p0, p1)),
+                      [m.ro_s[o.id] for o in m.openings if o.run == name and o.kind == 'door']))
+    leaves = [(h, tip) for ds in d.DOOR_SWINGS if ds['part'] != 'P-MB-N' and ds['part'] != 'P-CLO' for h, tip, _ in gf.part_door_swing(ds, 0, 90)]
+    d1 = next(o for o in m.openings if o.id == 'D1')
+    hinge, w = m.pt('N', m.ro_s['D1'][1] - (m.ro_s['D1'][1] - m.ro_s['D1'][0] - d1.leaf) / 2, m.t), d1.leaf
+    poses = [p for k, p, _ in t.build_timeline() if k == 'render']
+    through = []
+    for q0, q1 in zip(poses, poses[1:]):
+        a, b = q0[0][:2], q1[0][:2]
+        assert math.dist(a, b) < 14.0 and abs(q0[6] - q1[6]) < 0.35, (a, b)
+        for name, c, e, doors in walls:
+            hit = _crossing(a, b, c, e)
+            if hit is not None:
+                assert any(s0 + 8 <= hit <= s1 - 8 for s0, s1 in doors), (name, hit, a, b)
+                through.append(name)
+        ang = math.radians(180 + t.D1_OPEN * q1[6])
+        near = [(hinge, (hinge[0] + w * math.cos(ang), hinge[1] + w * math.sin(ang)))]
+        for h, tip in leaves + near:
+            assert _to_segment(b, h, tip) > 4.5, (b, h, tip)
+        if 0.0 < q1[6] < 1.0:
+            assert math.dist(b, hinge) > w + 1.0, b          # out of its swing while it moves
+    assert through == ['N', 'P-LV-BR', 'P-MB-N', 'P-MB-N', 'P-LV-BR', 'P-KIT-S', 'P-OFF-N'], through
+
+
+def _crossing(a, b, c, e):
+    """How far along c-e the step a-b crosses it, or None."""
+    r, s = (b[0] - a[0], b[1] - a[1]), (e[0] - c[0], e[1] - c[1])
+    k = r[0] * s[1] - r[1] * s[0]
+    if abs(k) < 1e-9:
+        return None
+    u = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / k
+    v = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / k
+    return v * math.hypot(*s) if 0 <= u < 1 and 0 <= v <= 1 else None
+
+
+def _to_segment(p, a, b):
+    k = ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / math.dist(a, b) ** 2
+    k = min(1.0, max(0.0, k))
+    return math.dist(p, (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k))
+
+
 def test_blend_photo_views():
     """The rooms' cameras stand inside the finished walls and out of the furniture; the others outside the EIFS; the
     furniture keeps design.FIXTURES' overall sizes."""

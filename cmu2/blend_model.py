@@ -405,12 +405,15 @@ def masonry(sc, recess=0.25):
                 for (_, a1), (b0, _) in zip(bodies, bodies[1:]):
                     if 0.01 < b0 - a1 < 2 * J:
                         put('mortar', a1, b0, recess, m.t - recess, z0, z0 + MOD)
-                # a course stopping at a corner: the joint against the other wall
-                if bodies and pc.k0 == 'corner' and pc.s0 > -TOL_C and (
+                # a course stopping at a corner: the joint against the other wall (not where the tie beam or a lintel cuts it short)
+                ends = [b for u in pc.units for b in u.body]
+                whole = lambda s, mid: any(abs(s - q) < 1e-6 for q in (min(ends), max(ends))) and (
+                    not 0.0 < mid < L or m.cmu_top(lid, mid) >= z0 + MOD - 1e-6)
+                if bodies and whole(bodies[0][0], bodies[0][0] - J / 2) and pc.k0 == 'corner' and pc.s0 > -TOL_C and (
                         pc.s0 > TOL_C or m._corner_turn(ln, 'start') == 'L'):
                     b0 = bodies[0][0]
                     put('mortar', b0 - J, b0, recess, m.t - recess, z0, z0 + MOD)
-                if bodies and pc.k1 == 'corner' and pc.s1 < L + TOL_C and (
+                if bodies and whole(bodies[-1][1], bodies[-1][1] + J / 2) and pc.k1 == 'corner' and pc.s1 < L + TOL_C and (
                         pc.s1 < L - TOL_C or m._corner_turn(ln, 'end') == 'L'):
                     b1 = bodies[-1][1]
                     put('mortar', b1, b1 + J, recess, m.t - recess, z0, z0 + MOD)
