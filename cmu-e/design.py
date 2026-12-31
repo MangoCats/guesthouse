@@ -47,7 +47,7 @@ CEILING = BEAM_TOP + PLATE - GYP    # 8'-0 7/8"
 # ---------------------------------------------------------------- slab and ground
 SLAB_T = 4.0
 EDGE_W, EDGE_D = 16.0, 22.0         # thickened edge: width at the bottom from the block's outside face; finished floor to its bottom
-PORCH_SLAB = dict(top=-5.0, slope=0.25 / 12, t=4.0, edge=(12.0, 12.0), past=12.0, joint=0.5)  # top at wall N; falls N; its open edges thickened
+PORCH_SLAB = dict(top=-5.0, slope=0.25 / 12, t=4.0, edge=(12.0, 12.0), joint=0.5)  # top at wall N; falls N; as large as PORCH; its open edges thickened
 
 # ---------------------------------------------------------------- roof
 PITCH, VAULT = 4 / 12, 2 / 12       # the roof; the ceiling over the kitchen and living room
@@ -65,8 +65,8 @@ OUTLOOKER = 3.5                     # 2x4 on edge over the sloping beam, carries
 R_BLOCK = 96.0                      # wall R: 12 courses, then its beam up to the rafters
 DOWN = (4.0, 'round PVC')           # downspouts
 GUTTER = dict(w=6.0, h=5.0, fall=1 / 16, hanger=16.0)      # fall: in. per ft
-PORCH = dict(x0=NOOK, x1=214.0, y0=L, y1=L + 54.0, under=108.0, slope=2 / 12, rafter=(1.5, 5.5), oc=24.0,
-             post=(210.0, 410.0), post_w=5.5, beam=(3.0, 9.25))      # under: its soffit at wall N; it falls N, to 8'-3"
+PORCH = dict(x0=NOOK, x1=214.0, y0=L, y1=L + NOOK, under=108.0, slope=2 / 12, rafter=(1.5, 5.5), oc=24.0,
+             post=(210.0, L + NOOK - 12.0), post_w=5.5, beam=(3.0, 9.25))      # slab and roof end even with the nook's N wall and slab edge; under: its soffit at wall N; it falls N, to 8'-1"
 HATCH = dict(x=200.0, y=121.0, w=30.0, h=22.5)             # attic hatch, in the bedroom ceiling between two trusses
 
 
@@ -258,7 +258,7 @@ SHOWER = dict(edge=Y0 + 40.0, trench=(22.0, 25.0), outlet_x=142.0, fall=5 / 16, 
               tile_top=84.0, head=(X_SIDE + H6 + 24.0, Y0 + 20.0, 84.0), valve=(Y0 + 28.0, 44.0), hand=(Y0 + 12.0, 44.0), circle=(150.0, 40.5))
 
 # ---------------------------------------------------------------- the lot: feet along the S property line from its W end (a), and in from it (n)
-SITE_W_FT, SITE_S_FT = 37.5, 13.0 + 1 / 3       # the finished walls to the W line (at the SW corner, along the S line) and to the S line
+SITE_W_FT, SITE_S_FT = 38.0 + 7 / 12, 18.0       # the finished walls to the W line (at the SW corner, along the S line) and to the S line: 5' + trench 3' + 2' + trench 3' + 5'
 TRUE_N = 41.0                       # true north, degrees clockwise from plan north, by the survey's arrow
 W_LINE = (0.22433, 0.97451)         # the W property line's direction, from the parcel's SW corner
 RESIDENCE = (86.795, 46.482)        # the primary residence's nearest corner
@@ -270,9 +270,9 @@ TREES = [
 ]
 OAK = dict(id='T4', name='Oak, dead', dbh=36.0, at=(24.0, 0.0))
 PALM = dict(id='T5', name='Palm', at=(32.13, 11.509), r=3.152)
-SEPTIC = dict(gpd=200, tank=(24.86, 14.85, 7.57, 5.0), gal=900, w=3.0,
-              trench=dict(L1=(9.35, 5.333, 18.2), L2=(9.35, 10.333, 18.2), L3=(9.36, 15.333, 14.0), L4=(29.15, 5.333, 18.2)),
-              reserve=dict(R1=(49.1, 5.333, 18.2), R2=(69.05, 5.333, 18.2)), credit=257, need=250)
+SEPTIC = dict(gpd=200, tank=(25.94, 15.05, 7.57, 5.0), gal=900, w=3.0,
+              trench=dict(L1=(9.35, 5.333, 18.2), L2=(9.35, 10.333, 18.2), L3=(9.36, 15.333, 14.0), L4=(29.15, 5.0, 18.2)),
+              reserve=dict(R1=(49.1, 5.0, 18.2), R2=(69.05, 5.0, 18.2), R3=(35.5, 10.0, 18.2), R4=(55.45, 10.0, 18.2)), credit=257, need=250)
 
 
 def site(p):

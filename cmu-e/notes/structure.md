@@ -24,7 +24,7 @@ EOR does not like that, block up to the roof as at N.
 
 **Nook.** 2x8 rafters carry the main slope on over it, from wall W to the beam of wall R; their tails are ripped to 3-1/2" for the soffit. Flat ceiling on 2x6 joists.
 
-**Porch.** Its own small roof, 2 in 12, falling north: ledger on wall N, 2x6 rafters, a beam from wall R to one post. It touches nothing of the main roof.
+**Porch.** Its own small roof, 2 in 12, falling north: ledger on wall N, 2x6 rafters, a beam from wall R to one post, 12" in from the edge. Slab and roof run 5'-4" out and end even with the slab edge of the nook's N wall. It touches nothing of the main roof.
 
 **Slab.** Ground floor and finished floor in one: 4", with a 16" x 22" edge under the block walls. The wall stands on the outer half of the edge, so #4 L-bars in the upper half of the slab hold
 the edge back. One drain passes through the edge, between its bars; everything else goes under it.

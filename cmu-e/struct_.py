@@ -89,7 +89,7 @@ def edge_lines(v, c='#000000', w=.9):
     ('LEGEND', ['Grey: block (A-102). Tan: poured with the wall. Dashed: thickened edge, 16" in from the block\'s outside face. Faint: stud walls. Blue: shower recess.']),
     ('MONOLITHIC SLAB', ['4" slab and a continuous 16" wide x 22" deep thickened edge in one pour, under every block wall. Steel: S-102, S-501.', 'No footing inside: no inside wall carries the roof.',
                          f"Outside to outside: {fi(d.W)} E-W, {fi(d.L)} N-S, {fi(d.L + d.NOOK)} with the nook. FF 9\" above grade."]),
-    ('PLACE ON THE LOT', ["Wall S is parallel to the S property line, 13'-4\" from it to the finish (C-101)."]),
+    ('PLACE ON THE LOT', [f"Wall S is parallel to the S property line, {fi(12 * d.SITE_S_FT)} from it to the finish (C-101)."]),
     ('SLAB FINISH, SLEEVES', ['Joints, flatness, curing, polish: A-602. Pipes and conduits at the edge: S-102. Risers through the slab: thin sleeve, clamped (R318.2).']),
     ('EOR TO CONFIRM', ['Everything structural: S-001.'])])
 def s101(sh):
@@ -117,7 +117,7 @@ def s101(sh):
         v.text(p, k, 8.5, RED, True, d=q)
     v.line((0, 0), (d.W, d.L), c='#bbbbbb', w=.4, dash=DASHDOT)
     v.text((250, 256), f'square check: {fi(math.hypot(d.W, d.L))}', 8, '#666666', ang=45.6, d=(-8, 8))
-    v.text((139, d.L + 27), 'PORCH SLAB\n5" to 6-1/8" below FF', 8)
+    v.text((139, d.L + 27), 'PORCH SLAB\n5" to 6-3/8" below FF', 8)
     v.lead((150, 30), (222, 30), 'SHOWER RECESS (A-501): the slab goes\ndown 2" at the edge line, 3" at the\ntrench; 4" thick under it too', c=BLUE)
     v.lead((150, 70), (222, 78), 'BATH FLOOR: falls 1/8" per ft from\nthe door D6 to the shower', c=BLUE)
     v.lead((0, 70), (-20, 52), 'KO1', c=RED)
@@ -137,12 +137,12 @@ def s101(sh):
     e.done()
     sh.head(700, 250, 'THICKENED EDGE', '3/4" = 1\'-0"', no='1')
     sh.notes(700, 580, 430, 550, [
-        ('SITE PREPARATION', ['Strip rooty topsoil under the slab and 3\' beyond; dig out large roots. Test holes set the depth. Proof-roll; refill with clean sand in 8" lifts, 95% modified Proctor, tested.',
+        ('SITE PREPARATION', ['Strip rooty topsoil under the slab and 3\' beyond, but only 12" beyond at the porch: tree T6 (C-102). Dig out large roots. Test holes set the depth. Proof-roll; refill with clean sand in 8" lifts, 95% modified Proctor, tested.',
                               'Edge 13" below grade, on firm clean sand; check the trench for roots before the pour. Inside face vertical: form it if the sand will not stand.',
                               'Roots of the cedar: its circle and the way to cut them, C-102.']),
         ('TERMITE TREATMENT (FBC-R R318)', ['Soil treatment by a licensed firm under the whole slab and in the trenches: after compaction, before the vapor retarder. Soil moved or rained on later: treat it again. No stakes or chair legs through the retarder.',
                                             'Trench and trap pit of the shower: permanent plastic or metal forms. Porch slab: treat the soil just before its pour. After final grading: a barrier down the outside of the edge.', 'Certificate to the building department. Or a bait system: contract signed before the pour.']),
-        ('PORCH SLAB', ['4" concrete, 3,000 psi, 5" below FF at wall N, falling 1/4" per ft to the N. Broom finish. Open outer edges thickened to 12" x 12", (2) #5 in them; a 24" x 24" x 12" pad in the same pour under the post. Its own pour: 1/2" rubber strip between, sealed on top.',
+        ('PORCH SLAB', ['4" concrete, 3,000 psi, 5" below FF at wall N, falling 1/4" per ft to the N. Broom finish. Open outer edges thickened to 12" x 12", (2) #5 in them; a 24" x 24" x 12" pad in the same pour under the post, even with the slab\'s N and E edges. The N edge is in line with the slab edge of the nook\'s N wall. Its own pour: 1/2" rubber strip between, sealed on top.',
                         'One joint sawn 1" deep within 12 hours (thin line).']),
         ('CORNER POINTS', ['Stake the six corners to 1/8"; the diagonal K1 to K5 proves the square. Every wall is on the 8" module: a corner 1/4" off shows in every joint (A-102).'])])
     sh.notes(100, 890, 265, 200, [('POURING ORDER', ['Slab and edge in one go. The day after: wet cure on (A-602). Block may start after 3 days, trusses after the beam has 7.'])])
@@ -285,7 +285,7 @@ def s201(sh):
     sh.table(690, 560, 'WHAT TO ORDER', ['MARK', 'WHAT', 'COUNT', 'SIZE'], [
         ['T1G', 'gable truss, studs 16" apart, dropped top for the outlookers', '1', fi(d.W) + ' + tails'], ['T1', 'fink truss, 14" tails', str(len(d.TRUSSES) - len(m.VAULTED) - 1), 'same'],
         ['T2', 'vaulted truss, 14" tails', str(len(m.VAULTED)), 'same'], ['R1', 'nook rafter, 2x8', str(len(d.NOOK_RAFTERS) + 1), "8'-6\""], ['R2', 'nook ceiling joist, 2x6', '3', "5'-0\""],
-        ['R3', 'porch rafter, 2x6 PT', '8', "4'-8\""], ['O1', 'outlooker, 2x4, over wall N', '15', "4'-0\""], ['O2', 'outlooker, 2x4, over T1G', '15', "3'-2\""]], widths=[50, 214, 58, 118])
+        ['R3', 'porch rafter, 2x6 PT', '8', "5'-6\""], ['O1', 'outlooker, 2x4, over wall N', '15', "4'-0\""], ['O2', 'outlooker, 2x4, over T1G', '15', "3'-2\""]], widths=[50, 214, 58, 118])
     sh.notes(690, 830, 440, 300, [
         ('BRACING, PERMANENT', ['2x4 runs along the lower chords and at the web lines the truss drawings call for (red dashes), lapped over two trusses. Diagonals at both ends of the house, in the web planes.', 'The S gable\'s braces: S-502, detail 3.']),
         ('NOOK', ['The W slope runs on over the nook on 2x8 rafters from the plate on wall W to the beam of wall R, with 2x6 joists for its flat ceiling. The rafter against wall N hangs from a ledger on the sloping beam.']),
@@ -671,15 +671,16 @@ def s502(sh):
     v.line((-6, 104.5), (2.6, 104.5), w=2, c='#444444')
     P = d.PORCH
     z = lambda y: 108 - y / 6 - .2
-    v.poly([(1.5, z(0)), (54, z(54) + .2), (54, z(54) - 5.4), (1.5, z(0) - 5.6)], w=.7, fill=WOOD_F)
-    v.box(48.5, z(50) - 14.8, 51.5, z(50) - 5.5, w=.8, fill=WOOD_F)
-    v.box(47.2, 72, 52.7, z(50) - 14.8, w=.8, fill=WOOD_F)
-    v.line((47.2, z(50) - 11), (47.2, z(50) - 20), w=2.4, c='#777777')
+    D, b = P['y1'] - d.L, P['post'][1] - d.L
+    v.poly([(1.5, z(0)), (D, z(D) + .2), (D, z(D) - 5.4), (1.5, z(0) - 5.6)], w=.7, fill=WOOD_F)
+    v.box(b - 1.5, z(b) - 14.8, b + 1.5, z(b) - 5.5, w=.8, fill=WOOD_F)
+    v.box(b - 2.75, 72, b + 2.75, z(b) - 14.8, w=.8, fill=WOOD_F)
+    v.line((b - 2.75, z(b) - 11), (b - 2.75, z(b) - 20), w=2.4, c='#777777')
     v.line((2, z(0) - 5.9), (6, z(4) - 6.3), w=2.4, c='#777777')
     v.lead((-3, 104.5), (16, 116), 'ledger 2x8 PT, 1/2" anchors @ 16", staggered,\nfoam cut out, flashed (A-303, detail 8)', align='left')
     v.lead((4, z(4) - 6.2), (10, 88), 'hanger, each rafter', align='left')
-    v.lead((50, z(50) - 9), (60, 97), '(2) 2x10 PT; ties at\nrafters and post')
-    v.lead((50, 76), (60, 82), '6x6 PT post')
+    v.lead((b, z(b) - 9), (b + 14, 97), '(2) 2x10 PT; ties at\nrafters and post')
+    v.lead((b, 76), (b + 14, 82), '6x6 PT post')
     v.done()
     sh.head(30, 850, 'PORCH ROOF', '3/4" = 1\'-0", looking W; the beam\'s W end hangs on wall R', no='5')
     # 6 nook

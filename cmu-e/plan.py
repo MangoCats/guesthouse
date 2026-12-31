@@ -176,7 +176,7 @@ def names(v, c='#000000', skip=(), size=8.5, bold=True, areas=False):
 def porch(v, c='#000000', w=0.6, fill='#efefef', slab=True):
     P = d.PORCH
     if slab:
-        v.box(P['x0'], P['y0'] + d.SKIN, P['x1'], P['y1'] - d.PORCH_SLAB['past'] / 2, c=c, w=w, fill=fill)
+        v.box(P['x0'], P['y0'] + d.SKIN, P['x1'], P['y1'], c=c, w=w, fill=fill)
     x, y = P['post']
     v.box(x - 2.75, y - 2.75, x + 2.75, y + 2.75, c=c, w=w, fill='#ffffff')
 

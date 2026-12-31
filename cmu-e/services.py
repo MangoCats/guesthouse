@@ -9,7 +9,7 @@ import model as m
 
 o_ = d.ODU
 # ---------------------------------------------------------------- roof water, vent
-DOWNSPOUTS = [dict(id='DS1', at=(-d.SKIN - 2.5, d.L + d.NOOK - 5)), dict(id='DS2', at=(d.W + d.SKIN + 2.5, d.L - 8)), dict(id='DS3', at=(d.NOOK + d.SKIN + 2.5, d.L + d.NOOK - 5))]
+DOWNSPOUTS = [dict(id='DS1', at=(-d.SKIN - 2.5, d.L + d.NOOK - 5)), dict(id='DS2', at=(d.W + d.SKIN + 2.5, d.L - 8)), dict(id='DS3', at=(d.NOOK - 6, d.L + d.NOOK + d.SKIN + 2.5))]
 VENT = (106.0, -d.OH - 3.0)                                           # the plumbing vent rises past the S rake
 VENT_Z = (126.0, 154.0)                                               # out through the S gable; its open end
 

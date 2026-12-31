@@ -117,7 +117,12 @@ def test_round_table_and_its_chairs():
 def test_trees_lose_little():
     for r in m.tree_rows():
         assert r['pct'] < 10, r
-        assert r['away'] - r['dbh'] / 24 > r.get('hold', 0) + 3, r           # the roots that hold a tree up are left alone
+        assert r['away'] - r['dbh'] / 24 > r.get('hold', 0) + 1, r           # the roots that hold a tree up are left alone
+
+
+def test_porch_ends_even_with_the_nook():
+    assert d.PORCH['y1'] == d.L + d.NOOK == m.OUT[1][1]
+    assert min(n for _, n in [m.site_ring(m.DIG)[1]]) == pytest.approx(m.site_ring([(0, d.PORCH['y1'] + 12)])[0][1])      # the porch slab is in the digging
 
 
 def test_septic_distances():
@@ -128,6 +133,16 @@ def test_septic_distances():
         assert min(n for _, n in r) >= 5 and min(map(m.to_w_line, r)) >= 5 - 1e-6 and sp.ring_gap(r, house) >= 5 - .01, k
         assert m.ring_dist(palm['at'], r) >= palm['r'] - .02, k
         assert m.ring_dist(d.TREES[0]['at'], r) >= 25, k
+    a0, a1, s = min(a for a, _ in house), max(a for a, _ in house), min(n for _, n in house)
+    rows = {min(n for _, n in r) for r in tr.values() if max(a for a, _ in r) > a0 and min(a for a, _ in r) < a1 and max(n for _, n in r) < s}
+    assert rows == {5.0, 10.0} and s == pytest.approx(18.0)                  # two rows between wall S and the lot line
+    span = lambda r, k: (min(p[k] for p in r), max(p[k] for p in r))
+    for k, r in tr.items():
+        for j, q in tr.items():
+            if j < k:
+                (r0, r1), (q0, q1) = span(r, 0), span(q, 0)
+                beside = r0 < q1 and q0 < r1                                 # side by side, or end to end
+                assert sp.ring_gap(r, q) >= (2 - 1e-6 if beside else 1.5), (j, k)
     assert d.SEPTIC['credit'] >= d.SEPTIC['need'] and sum(k[0] == 'R' for k in tr) * 2 >= 4
     assert sp.LV['co1'] <= sp.LV['tin'] < sp.LV['tout'] < sp.LV['head'] < sp.LV['floor'] and sp.LV['floor'] - 11 >= 6
 

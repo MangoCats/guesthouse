@@ -1,7 +1,10 @@
 # Site and septic
 
-**Place.** Wall S is parallel to the south lot line, 13'-4" from it to the finish. The NW corner of the nook is 25.55' from the west line. The residence is 19.8' away. The place was
+**Place.** Wall S is parallel to the south lot line, 18'-0" from it to the finish. The NW corner of the nook is 25.56' from the west line. The residence is 18.5' away. The place was
 chosen for three things at once: the setbacks of RA-26-01, the root circles of the cedar and the maple, and room for the trenches south and west of the house.
+
+**Two rows of trenches fit south of the house, with nothing to spare:** 5'-0" from the lot line, a trench of 3'-0", 2'-0" between, a trench of 3'-0", 5'-0" to the finish of wall S. That is 18'-0". The block itself
+stands 2" farther in. The house stands far enough east to keep the 25.5' to the west line, which runs at a slant.
 
 **Levels.** Finished floor 9" above the finished grade. The ground falls 6" in the first 10', or to swales that lead the water east and north, away from the drainfield and the neighbor.
 
@@ -15,11 +18,12 @@ A proposal for the septic designer and DOH-Duval. One bedroom, 200 gallons a day
 | L1, L2, L3 | trenches 18.2', 18.2' and 14.0' long, 3 ft wide | W of the house, side by side |
 | L4 | 18.2' | S of the house |
 | R1, R2 | 18.2' each: kept free for the later 50% | S of the house, E of L4 |
+| R3, R4 | 18.2' each: kept free too, 274 SF with R1 and R2 | the second row, between the first and wall S, E of the palm |
 
 Drawn with Infiltrator Quick4 Equalizer 24 chambers, two rows in each trench: 257 SF credited, 250 needed. Every trench is 5' or more from the lot lines and the house, 25' or more from
 the cedar's trunk, and outside the palm's circle.
 
-**Levels below the finished grade:** pipe at the cleanout CO-1 6.6", into the tank 7", out of it 9", header 11", trench floor 17". The drain in the house is laid as high as it can be to make this work.
+**Levels below the finished grade:** pipe at the cleanout CO-1 6.6", into the tank 7.3", out of it 9.3", header 11", trench floor 17". The sewer turns 45 degrees at CO-1 and again at the tank, whose inlet is in its N side. Both runs fall 1/8" per ft. The drain in the house is laid as high as it can be to make this work.
 
 ## The one thing that decides it: ground water
 

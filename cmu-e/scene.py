@@ -84,8 +84,8 @@ def foundation(sc):
         toward = {'DS1': (-1, 0), 'DS2': (1, 0), 'DS3': (0, 1)}[q['id']]
         gx = {'DS1': m.EAVE_W - 3, 'DS2': m.EAVE_E + 3, 'DS3': x}[q['id']]
         if q['id'] == 'DS3':
-            a = (x, d.PORCH['y1'] + 3, m.porch_under(d.PORCH['y1']) + 2)
-            head = [a, (x, y, a[2] - 5)]
+            a = (d.NOOK + d.SKIN + 4, d.PORCH['y1'] + 3, m.porch_under(d.PORCH['y1']) + 2)       # the W end of the porch gutter
+            head = [a, (a[0], a[1], a[2] - 3), (x, y, a[2] - 3 - (a[0] - x))]
         else:
             head = [(gx, y, z), (gx, y, z - 3), (x, y, z - 13)]
         foot = (x + toward[0] * 5, y + toward[1] * 5, GL + 3)

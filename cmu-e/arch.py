@@ -205,7 +205,7 @@ def a103(sh):
     v.line((d.RIDGE_X + 2, m.ROOF_S), (d.RIDGE_X + 2, m.ROOF_N), w=.8)
     for a, b in (((m.EAVE_W - 3, m.ROOF_S), (m.EAVE_W - 3, m.ROOF_NOOK)), ((m.EAVE_E + 3, m.ROOF_S), (m.EAVE_E + 3, m.ROOF_N)), ((m.NOOK_E, d.PORCH['y1'] + 3), (d.PORCH['x1'], d.PORCH['y1'] + 3))):
         v.line(a, b, c=BLUE, w=4)
-    outs = [(m.EAVE_W - 3, d.L + d.NOOK - 5), (m.EAVE_E + 3, d.L - 8), (m.NOOK_E + 5, d.PORCH['y1'] + 3)]
+    outs = [(m.EAVE_W - 3, d.L + d.NOOK - 5), (m.EAVE_E + 3, d.L - 8), (d.NOOK + d.SKIN + 4, d.PORCH['y1'] + 3)]
     for q, ds in zip(outs, sv.DOWNSPOUTS):
         v.line(q, ds['at'], c=BLUE, w=.8, dash=FINE)
         v.dot(q, 3.2)
@@ -218,7 +218,7 @@ def a103(sh):
     v.text((166, 393), '2:12 DOWN', 8, BLUE, True)
     v.text((d.RIDGE_X, 262), 'RIDGE, with a ridge vent', 8, bold=True, ang=90, d=(-12, 0))
     v.text((d.RIDGE_X, 262), f'top of the seams {fi(d.roof_top(d.RIDGE_X))} above FF', 8, ang=90, d=(13, 0))
-    v.lead((40, m.ROOF_NOOK), (100, 452), 'W slope runs on over the nook')
+    v.lead((40, m.ROOF_NOOK), (100, 470), 'W slope runs on over the nook')
     v.dim((m.EAVE_W, m.ROOF_S), (d.RIDGE_X, m.ROOF_S), -34)
     v.dim((d.RIDGE_X, m.ROOF_S), (m.EAVE_E, m.ROOF_S), -34)
     v.dim((m.EAVE_W, m.ROOF_S), (m.EAVE_W, m.ROOF_NOOK), 30)
@@ -236,10 +236,10 @@ def a103(sh):
         v.text(q, s, 8, BLUE, ang=a)
     v.done()
     sh.table(760, 90, 'ROOF CORNERS, FROM K1 (S-101)', ['', 'E', 'N', 'TOP OF SEAM'], [[k, fi(p[0], 4), fi(p[1], 4), fi(d.roof_top(p[0]), 4)] for k, p in R_PTS], width=360)
-    L = [m.ROOF_NOOK - m.ROOF_S, m.ROOF_N - m.ROOF_S, d.PORCH['x1'] - m.NOOK_E]
+    L = [m.ROOF_NOOK - m.ROOF_S, m.ROOF_N - m.ROOF_S, d.PORCH['x1'] - d.NOOK - d.SKIN]
     y = sh.notes(760, 330, 372, 480, [
         ('GUTTERS AND DOWNSPOUTS', [f'Three straight runs: wall W {fi(L[0], 1)}, wall E {fi(L[1], 1)}, porch {fi(L[2], 1)}. 6" half-round or K-style, 0.032" aluminum or bare Galvalume, hangers 16" apart.',
-                                    f'Each falls 1/16" per ft to its N end. Outlets there: {len(sv.DOWNSPOUTS)} downspouts, 4" round PVC, painted to match the wall. Where the water goes: C-101.',
+                                    f'Those of the walls fall 1/16" per ft to the N, the porch\'s to the W. Outlets there: {len(sv.DOWNSPOUTS)} downspouts, 4" round PVC, painted to match the wall. Where the water goes: C-101.',
                                     'Do not nail through the finish: brackets on sleeves set in the block (A-302).']),
         ('ROOF VENTS', [f"The attic is open to the air: a continuous slot in the soffits of the W and E eaves and the ridge vent. {m.AREAS['inside']:.0f} SF of ceiling needs {m.AREAS['inside'] / 300:.1f} SF of free opening (1 in 300, FBC-R R806.2): half of it low, half high.",
                         f"Ridge: 9 sq in per ft x {(m.ROOF_N - m.ROOF_S) / 12 - 2:.0f} ft = {9 * ((m.ROOF_N - m.ROOF_S) / 12 - 2) / 144:.1f} SF. Eaves: 9 sq in per ft on both sides = {9 * (L[0] + L[1]) / 12 / 144:.1f} SF.",

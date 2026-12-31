@@ -303,9 +303,12 @@ def ring_dist(p, ring):
     return 0.0 if inside(p, ring) else min(seg_dist(p, a, b) for a, b in zip(ring, ring[1:] + ring[:1]))
 
 
+DIG = grow([OUT[0], OUT[1], (P['x1'], P['y1']), (P['x1'], P['y0']), OUT[4], OUT[5]], 12.0)      # the digging: slab edge, porch slab, 12" of working room
+
+
 def tree_rows():
-    """Per tree: critical root circle (1 ft per inch of trunk), the part of it that is dug (slab edge and 1 ft of working room; porch slab), distance trunk to dig."""
-    dig = [site_ring(grow(OUT, 12.0)), site_ring([(P['x0'], P['y0']), (P['x0'], P['y1'] - 12), (P['x1'] - 12, P['y1'] - 12), (P['x1'] - 12, P['y0'])])]
+    """Per tree: critical root circle (1 ft per inch of trunk), the part of it that is dug (slab edge, porch slab, 1 ft of working room round both), distance trunk to dig."""
+    dig = [site_ring(DIG)]
     rows, h = [], 0.25
     for t in d.TREES:
         r, (a, n) = t['dbh'], t['at']

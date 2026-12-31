@@ -147,6 +147,7 @@ def a201(sh):
     v.poly([(-x, _t(x)) for x in xs] + [(-x, _u(x)) for x in reversed(xs)], w=.9, fill=MET)
     for q, z in ((sv.DOWNSPOUTS[0]['at'], _u(-8)), (sv.DOWNSPOUTS[1]['at'], _u(-8))):
         ds(e, q, z)
+    ds(e, sv.DOWNSPOUTS[2]['at'], zt - 5)
     for h in (m.EAVE_W - 3, m.EAVE_E + 3):
         v.box(-h - 3, _t(-14) - 6, -h + 3, _t(-14) - 1, w=.7, fill='#ffffff')
     i = [q for q in sv.LIGHTS if q[0] == 'Xd'][0]
@@ -182,7 +183,7 @@ def a201(sh):
     levels(e, 392, [(_t(d.RIDGE_X), f'ridge {fi(_t(d.RIDGE_X), 4)}'), (_t(-14), f'eave, top {fi(_t(-14), 4)}'), (80, "head 6'-8\""), (40, "sill, WM 3'-4\""), (0, "FF 0'-0\""), (GL, 'grade -9"')])
     v.dim((0, GL - 14), (d.W, GL - 14), 0, 'S  ' + fi(d.W))
     v.done()
-    sh.head(60, 510, 'SOUTH', "13'-4\" from the S property line")
+    sh.head(60, 510, 'SOUTH', f"{fi(12 * d.SITE_S_FT)} from the S property line")
     sh.notes(60, 930, 500, 200, [('WIND ON THE GABLES', ['N: block and concrete up to the roof, no hinge at the ceiling. S: the gable truss stands on the level tie beam and is braced back into the roof (S-201, S-502 detail 3).']),
                                  ('BIRDS, INSECTS', ['Fresh air hood: screen, no flap. Exhaust hoods: flap, no screen. Soffit and ridge vents: 1/8" mesh.'])])
     sh.table(620, 930, 'WHAT COMES THROUGH, WALL S AND THE GABLE', ['', 'WHAT', 'SHEET'], [['EA', 'ERV exhaust hood, 6"', 'M-101'], ['-', 'Plumbing vent, 2"', 'P-102']], width=440)
@@ -214,7 +215,7 @@ def a202(sh):
             v.poly([(d.L, P['under'] + 5.5), (d.L, P['under']), (P['y1'], m.porch_under(P['y1'])), (P['y1'], m.porch_under(P['y1']) + 5.5)], w=.7, fill='#f4f4f4')
             v.poly([(d.L, P['under'] + 9), (d.L, P['under'] + 5.5), (P['y1'], m.porch_under(P['y1']) + 5.5), (P['y1'], m.porch_under(P['y1']) + 9)], w=.7, fill=MET)
             v.box(P['y1'], m.porch_under(P['y1']) + 1.5, P['y1'] + 6, m.porch_under(P['y1']) + 6.5, w=.7, fill='#ffffff')
-            v.poly([(d.L + 2, -5), (P['y1'], -6.1), (P['y1'], GL), (d.L + 2, GL)], w=.6, fill='#dddddd')
+            v.poly([(d.L + 2, -5), (P['y1'], -6.3), (P['y1'], GL), (d.L + 2, GL)], w=.6, fill='#dddddd')
         v.box(f(y0), GL + 6, f(y1 if side == 'E' else yn), _u(-14) + 2, w=.9, fill='#ffffff')
         top = m.ROOF_N if side == 'E' else m.ROOF_NOOK
         # the slope, foreshortened, with its seams
