@@ -63,6 +63,7 @@ does not use, written only by `gen_cmu2.py --all`.
 | `out/cmu2_stakes.svg` / `.pdf` | **Corner-stake sheet**, 11x17 at 3/16" = 1'-0": the 9 requested corners as exact intersections of the extended wall faces (`CORNER_STAKES` in `design.py`), at the EIFS face, with a full corner-to-corner tape-distance table and the movement vs. the PDF |
 | `out/cmu2_tape_distances.pdf` | The corner-to-corner tape-distance table on its own (8.5x11 landscape) |
 | `gen_struct.py` | First-pass structural sheets: S-001 notes, S-102 slab steel, S-301 / S-302 wall steel and keep-out zones, S-501 / S-502 details. Guesses for the EOR to confirm. The bars follow the openings, sleeves and electrical boxes |
+| `gen_options.py`, `options_draw.py` | Layout study ([notes/layout-options.md](notes/layout-options.md)), not part of the design: writes `out/cmu2_layout_options.pdf`. `gen_cmu2.py` does not run it |
 | `gen_section.py` | A-301 wall section (slab, block wall, tie beam, roof edge) |
 | `gen_laundry.py` | A-402 laundry: plan, elevation, dryer duct section and W wall blocks, clearance table |
 | `gen_shower.py` | P-103: the master bath shower's lines, the hose bibb/rinse station's line and its shutoff (CMU2-35); run alone, it prints every clearance |

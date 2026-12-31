@@ -1,0 +1,282 @@
+"""Drawings of the layout options (gen_options.py): out/cmu2_layout_options.pdf, 11x17, and a PNG of each page."""
+import math
+import os
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.patches import Arc, Circle, Polygon, Rectangle
+
+import gen_options as g
+import gen_trees as gt
+
+WALL, PART, GLASS, GREEN, BLUE, RED, SOFT = '#8b8b8b', '#c9c4b8', '#1f6fb5', '#2e7d32', '#20348c', '#b3261e', '#666'
+plt.rcParams.update({'font.family': 'DejaVu Sans', 'pdf.fonttype': 42})
+FAINT = dict(fc='#fff', ec='#999', lw=0.8)
+
+
+def poly(ax, p, **k):
+    ax.add_patch(Polygon(p, closed=True, **k))
+
+
+def turn(c, w, h, deg):
+    r = math.radians(deg)
+    u, v = (math.cos(r), math.sin(r)), (-math.sin(r), math.cos(r))
+    return [(c[0] + i * w / 2 * u[0] + j * h / 2 * v[0], c[1] + i * w / 2 * u[1] + j * h / 2 * v[1]) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+
+
+def band(a, b, t):
+    u = g.si._unit(a, b)
+    m = (-u[1] * t / 2, u[0] * t / 2)
+    return [(a[0] + m[0], a[1] + m[1]), (b[0] + m[0], b[1] + m[1]), (b[0] - m[0], b[1] - m[1]), (a[0] - m[0], a[1] - m[1])]
+
+
+def arrow(ax, p, deg, L, text, col, size=9, off=8):
+    r = math.radians(deg)
+    q = (p[0] + L * math.cos(r), p[1] + L * math.sin(r))
+    ax.annotate('', q, p, arrowprops=dict(arrowstyle='-|>', color=col, lw=1.8))
+    ax.text(q[0] + off * math.cos(r), q[1] + off * math.sin(r), text, color=col, size=size, weight='bold', ha='center', va='center')
+
+
+def wc(ax, x, y, deg):
+    r = math.radians(deg)
+    at = lambda s: (x + s * math.cos(r), y + s * math.sin(r))
+    poly(ax, turn(at(5), 8, 18, deg), zorder=6, **FAINT)
+    from matplotlib.patches import Ellipse
+    ax.add_patch(Ellipse(at(19.5), 21, 14, angle=deg, zorder=6, **FAINT))
+
+
+def plan(ax, o, f):
+    """The furnished plan of one option in its own axes, inches."""
+    out = o['out']
+    poly(ax, g.grow(out, g.SKIN + 12), fc='none', ec='#999', ls=(0, (6, 4)), lw=0.8)
+    poly(ax, o['porch'], fc='#ececea', ec='#999', lw=0.8)
+    poly(ax, o['wing'], fc=WALL, ec='#444', lw=1)
+    ax.add_patch(Rectangle((o['post'][0] - 3, o['post'][1] - 3), 6, 6, fc='#444'))
+    ax.plot([o['wing'][3][0], o['post'][0] + 3], [o['wing'][3][1] - 4] * 2, color='#777', lw=0.8, ls=(0, (6, 3)))
+    ax.text((o['wing'][0][0] + o['post'][0]) / 2, o['post'][1] - 12, 'PORCH ROOF, 4 ft', size=8, ha='center', color=SOFT)
+    poly(ax, g.grow(out, g.SKIN), fc='#e7d3d3', ec='#a77', lw=0.6)
+    poly(ax, out, fc=WALL, ec='#444', lw=1)
+    poly(ax, g.grow(out, -g.WT), fc='#fff', ec='#444', lw=0.8)
+    for pts, t in o['walls']:
+        for a, b in zip(pts, pts[1:]):
+            poly(ax, band(a, b, t), fc=PART, ec=PART, lw=0.4, zorder=3)
+    for a, b, lab in o['win']:
+        u = g.si._unit(a, b)
+        c = g.out_normal = (u[1], -u[0])
+        ctr = (sum(p[0] for p in out) / len(out), sum(p[1] for p in out) / len(out))
+        if (a[0] - ctr[0]) * c[0] + (a[1] - ctr[1]) * c[1] < 0:
+            c = (-c[0], -c[1])
+        q = lambda p, k: (p[0] - c[0] * k, p[1] - c[1] * k)
+        poly(ax, [q(a, -2), q(b, -2), q(b, g.WT), q(a, g.WT)], fc='#dcecfa', ec=GLASS, lw=1.0, zorder=4)
+        ax.plot(*zip(q(a, 3), q(b, 3)), color=GLASS, lw=2, zorder=4)
+        m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        if lab == 'W1':
+            poly(ax, [q(a, -14), q(b, -14), q(b, g.WT + 2), q(a, g.WT + 2)], fc='none', ec=RED, lw=1.6, zorder=5)
+            ax.text(m[0], m[1] + 20, 'W1 counter', size=9, weight='bold', color=RED, ha='center')
+        if lab == 'VIEW':
+            arrow(ax, q(m, -12), math.degrees(math.atan2(c[1], c[0])), 42, 'VIEW', GREEN, 9, 16)
+    for a, b, h, e in o['ext']:
+        poly(ax, [a, b, h, (a[0], h[1])], fc='#fff', ec='#444', lw=0.8, zorder=4)
+        ax.plot(*zip(h, e), color='#333', lw=1.4, zorder=5)
+        ax.add_patch(Arc(h, 84, 84, theta1=180, theta2=270, color=SOFT, lw=0.7, ls='--', zorder=5))
+        ax.text((a[0] + b[0]) / 2, a[1] + 7, 'ENTRY', size=8, ha='center')
+    for p, w, deg, side, end in o['doors']:
+        r = math.radians(deg)
+        u = (math.cos(r), math.sin(r))
+        b = (p[0] + w * u[0], p[1] + w * u[1])
+        poly(ax, band(p, b, g.T6 + 1), fc='#fff', ec='none', zorder=4)
+        n = (-u[1], u[0]) if side in 'LS' else (u[1], -u[0])
+        if side == 'S':
+            poly(ax, band(*[(q[0] + n[0] * 5, q[1] + n[1] * 5) for q in (p, b)], 1.6), fc='#fff', ec='#333', lw=0.7, ls='--', zorder=5)
+        if side in 'LR':
+            h = b if end else p
+            ax.plot([h[0], h[0] + 36 * n[0]], [h[1], h[1] + 36 * n[1]], color='#333', lw=1.2, zorder=5)
+            a0 = math.degrees(math.atan2(n[1], n[0]))
+            a1 = deg + (180 if end else 0)
+            dlt = (a1 - a0 + 180) % 360 - 180
+            ax.add_patch(Arc(h, 72, 72, theta1=min(a0, a0 + dlt), theta2=max(a0, a0 + dlt), color=SOFT, lw=0.6, ls='--', zorder=5))
+    for p, w, deg in o.get('gap', ()):
+        r = math.radians(deg)
+        poly(ax, band(p, (p[0] + w * math.cos(r), p[1] + w * math.sin(r)), g.T4 + 1), fc='#fff', ec='#bbb', lw=0.4, zorder=4)
+    for lab, x, y, w, h in o['fix']:
+        ax.add_patch(Rectangle((x, y), w, h, zorder=5, **FAINT))
+        ax.text(x + w / 2, y + h / 2, lab, size=6.5, ha='center', va='center', zorder=6, color=SOFT, rotation=90 if h > 1.4 * w and lab not in ('BED',) else 0)
+    for lab, x, y, w, h, deg in o['rot']:
+        poly(ax, turn((x, y), w, h, deg), zorder=5, **FAINT)
+        ax.text(x, y, lab, size=6.5, ha='center', va='center', zorder=6, color=SOFT, rotation=deg if deg > -90 else 90)
+    for x, y in o['tbl']:
+        ax.add_patch(Circle((x, y), 22, zorder=5, **FAINT))
+    for q in o['wc']:
+        wc(ax, *q)
+    for x, y, w, h in o['lav']:
+        ax.add_patch(Rectangle((x, y), w, h, zorder=6, **FAINT))
+    if 'wh' in o:
+        ax.add_patch(Circle(o['wh'], 10.5, zorder=6, **FAINT))
+        ax.text(*o['wh'], 'WH', size=6.5, ha='center', va='center', zorder=7, color=SOFT)
+    for name, (x, y) in o['rooms'].items():
+        small = f['rooms'][name] < 60
+        vert = name in ('CLOSET', 'HALL') and o['key'] == 'B'
+        ax.text(x, y, name + (' ' if vert or name == 'WH' else '\n') + ('' if name == 'WH' else f"{f['rooms'][name]:.0f} SF"), size=7 if small else 9, weight='bold', ha='center', va='center', zorder=8,
+                color=BLUE, rotation=90 if vert else 0, bbox=dict(fc='#fff', ec='none', alpha=0.75, pad=0.6))
+    xs, ys = [p[0] for p in out], [p[1] for p in out]
+    ft = lambda v: g.si._fi(v / 12)
+    X0, Y0 = min(xs), min(ys)
+    ax.annotate('', (X0, Y0 - 28), (out[1][0], Y0 - 28), arrowprops=dict(arrowstyle='<->', color=SOFT, lw=0.8))
+    ax.text((X0 + out[1][0]) / 2, Y0 - 38, ft(out[1][0] - X0), size=8.5, ha='center', color=SOFT)
+    ax.annotate('', (X0 - 28, Y0), (X0 - 28, max(ys)), arrowprops=dict(arrowstyle='<->', color=SOFT, lw=0.8))
+    ax.text(X0 - 38, max(ys) / 2, ft(max(ys) - Y0), size=8.5, va='center', rotation=90, color=SOFT)
+    arrow(ax, (max(xs) + 46, max(ys) - 6), 90 - o['true_n'], 34, 'true N', '#222', 8, 14)
+    ax.set_xlim(X0 - 50, max(max(xs), 330) + 90)
+    ax.set_ylim(Y0 - 45, max(ys) + 72)
+    ax.set_aspect('equal')
+    ax.axis('off')
+
+
+def site(ax, f, name, now=None):
+    """The option on the lot, ft; up = square to the S line, into the parcel."""
+    for t, c, al in zip(gt.TREES, (GREEN, RED, GREEN), (0.12, 0.12, 0.12)):
+        ax.add_patch(Circle(t['at'], t['dbh'], fc=c, ec='none', alpha=al))
+        ax.add_patch(Circle(t['at'], t['dbh'], fc='none', ec=c, ls='--', lw=1))
+        ax.add_patch(Circle(t['at'], max(t['dbh'] / 24, .5), fc='#6d4c30'))
+    for (x, y), s in (((8.5, 52), 'big cedar\n25 ft circle'), ((82.5, 45.2), 'red maple\n15 ft'), ((82.5, 25.7), 'small cedar')):
+        ax.text(x, y, s, size=7, color=RED if 'maple' in s else GREEN, ha='center')
+    poly(ax, [g.RES, (100, 43.2), (100, 60), (90, 60)], fc='#eee', ec='#222', lw=1)
+    ax.text(93.5, 50, 'residence', size=6.5, ha='center')
+    ax.plot([0, 100], [0, 0], color='#000', lw=2)
+    ax.plot([0, 60 * g.UW[0] / g.UW[1]], [0, 60], color='#000', lw=2)
+    ax.text(74, -2.6, 'S property line', size=7)
+    for k, r in f['tr'].items():
+        res = k.startswith('R')
+        poly(ax, r, fc='#fff' if res else '#ffe39b', ec='#7a5a10', lw=1, ls='--' if res else '-', zorder=4)
+        ax.text(r[0][0] + 9.1, r[0][1] + 1.4, ('50% reserve' if res else 'trench ' + k[1]), size=6.5, ha='center', va='center', zorder=5)
+    poly(ax, f['tank'], fc='#bdbdbd', ec='#000', lw=1, zorder=4)
+    c = [sum(p[i] for p in f['tank']) / 4 for i in (0, 1)]
+    ax.text(*c, 'tank', size=6.5, ha='center', va='center', zorder=5, rotation=90 if f['tank'][2][1] - f['tank'][0][1] > 6 else 0)
+    ax.add_patch(Circle(g.PALM, g.PALM_R, fc='#fff', ec=GREEN, lw=1, zorder=4))
+    ax.text(*g.PALM, 'palm', size=6, ha='center', va='center', color=GREEN, zorder=5)
+    if now is not None:
+        poly(ax, now, fc='none', ec='#555', ls=':', lw=1.2, zorder=6)
+    for p in f['porches']:
+        poly(ax, p, fc='#ddd', ec='#888', lw=0.6, zorder=3)
+    poly(ax, f['ring'], fc='#c6cee9', ec=BLUE, lw=1.6, zorder=3, alpha=0.9)
+    m = [sum(p[i] for p in f['ring']) / len(f['ring']) for i in (0, 1)]
+    ax.text(m[0], m[1], name, size=10, weight='bold', color=BLUE, ha='center', va='center', zorder=7)
+    for p, v in f['marks']:
+        arrow(ax, p, v[1], v[2], v[0], v[3], 7.5, 2.6)
+    ax.set_xlim(-3, 100)
+    ax.set_ylim(-5, 62)
+    ax.set_aspect('equal')
+    ax.axis('off')
+
+
+def marks(o):
+    """W1's outlook and the view, site frame."""
+    dirn = lambda a, b: math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+    a, b, _ = o['win'][0]
+    w = ((a[0] + b[0]) / 2, a[1] + 60)
+    w1 = o['site'](w)
+    out = [(w1, ('W1', dirn(w1, o['site']((w[0], w[1] + 12))), 5, RED))]
+    a, b, _ = next(q for q in o['win'] if q[2] == 'VIEW')
+    m = o['site'](((a[0] + b[0]) / 2, (a[1] + b[1]) / 2))
+    return out + [((m[0] + 1, m[1]), ('view', 0, 6, GREEN))]
+
+
+def table(ax, rows, widths, size=9):
+    ax.axis('off')
+    t = ax.table(cellText=rows[1:], colLabels=rows[0], colWidths=widths, loc='upper center', cellLoc='center')
+    t.auto_set_font_size(False)
+    t.set_fontsize(size)
+    t.scale(1, 1.42)
+    for (r, c), cell in t.get_celld().items():
+        cell.set_edgecolor('#bbb')
+        if r == 0:
+            cell.set_text_props(weight='bold')
+            cell.set_facecolor('#eef1fa')
+        if c == 0:
+            cell.set_text_props(ha='left', weight='bold')
+            cell.PAD = 0.03
+
+
+def hours(h):
+    return 'none' if h < 0.05 else 'under 1 hour' if h < 1 else f'about {h:.0f} hours'
+
+
+def compare():
+    """Rows of the comparison, now and the three options, from the model."""
+    base, F = g.check_base(), {o['key']: g.facts(o) for o in g.OPTIONS}
+    n = g.NOW_ROOMS
+    col = lambda o: (lambda f, r: [
+        f"{f['eifs']:.0f} SF", f"{f['roof']:.0f} SF", f"{f['per']:.0f} ft", f"{f['corners']}", f"{f['roots']['T1'][1]:.1f}%  ({f['roots']['T1'][0]:.0f} SF)",
+        f"{f['roots']['T2'][1]:.1f}%  ({f['roots']['T2'][0]:.0f} SF)", 'fits', 'fits', f"{r['KITCHEN + LIVING']:.0f} SF", f"{r['OFFICE']:.0f} SF",
+        f"{r['BEDROOM']:.0f} / {r['CLOSET']:.0f} SF", f"{r['MASTER BATH']:.0f} / {r['HALF BATH']:.0f} SF"])(F[o['key']], F[o['key']]['rooms'])
+    head = ['Floor area, to the EIFS', 'Under the roof', 'Outside wall', 'Corners', "Big cedar's circle dug", "Red maple's circle dug", '4 trenches and tank',
+            '2 reserve trenches (50%)', 'Kitchen + living', 'Office', 'Bedroom / closet', 'Master / half bath']
+    now = ['931 SF', '1144 SF', '145 ft', '13', f"{base['T1'][1]:.1f}%  ({base['T1'][0]:.0f} SF)", f"{base['T2'][1]:.1f}%  ({base['T2'][0]:.0f} SF)", 'fits (X-9)', 'if moved 6" N',
+           f"{n['KITCHEN + LIVING']:.0f} SF", f"{n['OFFICE']:.0f} SF", f"{n['BEDROOM']:.0f} / {n['CLOSET']:.0f} SF", f"{n['MASTER BATH']:.0f} / {n['HALF BATH']:.0f} SF"]
+    assert g.now_reserve(0.0) < g.SET - 0.4 and g.now_reserve(0.5) >= g.SET - 0.005, (g.now_reserve(0.0), g.now_reserve(0.5))
+    extra = [('W1 wall faces', '11° W of N', 'same', '41° W of N', '41° W of N'), ('Sun on W1, June afternoon', *(hours(g.sun(o)[0]) for o in (None, *g.OPTIONS))), ('Living view faces', 'NE, along the lot', 'same', 'same', 'same'),
+             ('Between office and living', 'laundry', 'laundry', 'laundry, bath, hall', 'laundry, half bath')]
+    cols = [col(o) for o in g.OPTIONS]
+    rows = [['', 'NOW', *(f"{o['key']}  {o['name']}" for o in g.OPTIONS)]] + [[h, w, *c] for h, w, *c in zip(head, now, *cols)]
+    return F, rows + [list(e) for e in extra]
+
+
+NOTES = dict(
+    A=['Same outline angles as now: W1 keeps its north light,', 'the living room and bedroom keep windows and view.',
+       'Bedroom, closet and the living room wall do not move.', '', 'Gone: the notch with its beam, slab and door; the water', 'heater and NE bumps; the diagonal outside wall S.', '',
+       'Office: reached only through the laundry, as now.', 'It loses its outside door; the W window is its escape.', '',
+       'West wall moves about 2 ft 9 in. E, off the cedar.', 'The house stands 6 in. N of its stakes.', '',
+       'Watch: two corners are still not square. The tank must', 'be the small 900 gal one (7 ft x 4 ft 6 in.). The rinse', 'station needs a new place on an outside wall.'],
+    B=['A band of rooms (laundry, half bath, hall, master bath)', 'stands between the living room and the quiet rooms.', '',
+       'Office: at the far SW corner, through the laundry.', 'The closet separates it from the bedroom.', 'No outside door; the W window is its escape.', '',
+       'Least roots of the three: the house stands outside', "the big cedar's circle, all but its working room.", '',
+       'Two straight bearing walls; no rafter over about 17 ft.', '', 'Watch: W1 LOSES ITS NORTH EXPOSURE. It turns 30 degrees',
+       'to the W and gets about 4 hours of June afternoon sun,', 'even with the wing wall and the porch roof.',
+       "The NE corner stands about 4 ft 6 in. N of the residence's", 'SW corner, which you ruled out on 12-28.', 'The hall takes 18 SF; the master bath is 4 SF smaller.'],
+    C=['The simplest to build: four square corners, one straight', 'bearing wall, rafters of about 16 ft and 15 ft.', '',
+       'Both baths, laundry and water heater in one block', 'beside the kitchen: the shortest pipes.', '',
+       'Office: at the SW corner, behind the laundry. It shares', 'no wall with the living room or the bedroom.', 'No outside door; the W window is its escape.', '',
+       'Bedroom: door from the living room, as now; bed looks E.', '', 'Watch: W1 LOSES ITS NORTH EXPOSURE, as in B: about', '4 hours of June afternoon sun.',
+       'The closet is 3 SF smaller. The tank must be the small', "900 gal one, and just enters the cedar's circle."])
+
+
+def main():
+    F, rows = compare()
+    os.makedirs(g.OUT, exist_ok=True)
+    figs = []
+    fig = plt.figure(figsize=(17, 11))
+    fig.text(0.03, 0.965, 'CMU2 LAYOUT OPTIONS: on the lot', size=17, weight='bold')
+    fig.text(0.03, 0.944, "Up = into the parcel, square to the S line. Dotted = the house as staked. Dug = house and porch with 2 ft round them. A study: not in the drawing set.", size=9.5, color=SOFT)
+    now = dict(tr={k: v for k, v in F['A']['tr'].items() if k[0] == 'L'}, tank=g.rect(35.45, 9.83, 8, 5.5), ring=g.NOW, porches=g.NOW_SLABS,
+               marks=[((56.5, 49.5), ('W1', 60, 4, RED)), ((68.6, 34), ('view', 0, 6, GREEN))])
+    for i, (nm, f, o) in enumerate([('NOW', now, None)] + [(o['key'], F[o['key']], o) for o in g.OPTIONS]):
+        if o:
+            f.update(porches=[f['porch']], marks=marks(o))
+        ax = fig.add_axes([0.02 + 0.292 * (i % 2), 0.53 - 0.4 * (i // 2), 0.282, 0.34])
+        site(ax, f, nm, None if o is None else g.NOW)
+        ax.set_title('Now' if o is None else f"{o['key']}. {o['name'].capitalize()}", size=12, weight='bold', loc='left')
+    ax = fig.add_axes([0.605, 0.3, 0.38, 0.6])
+    table(ax, rows, [0.27, 0.165, 0.165, 0.2, 0.2], 7.5)
+    fig.text(0.607, 0.49, 'Sun on W1: geometry only, middle of the counter; trees are not counted.\nHigh round and strip windows are not drawn in A, B or C; they can stay.\n\nSeptic: 200 gpd in fine sand, four trenches of 18 ft 2 in. (274 SF of credit, 250 needed),\nwet-season water at 42 in. as you asked me to assume. Nobody has evaluated the soil yet.\n'
+             'The bush you want to keep is not taped, so it is not here: it may stand in trench 4.\nRoof water must leave 15 ft clear of the reserve trenches when they are built.', size=9, color=SOFT, va='top', linespacing=1.4)
+    figs.append(fig)
+    for o in g.OPTIONS:
+        f = F[o['key']]
+        fig = plt.figure(figsize=(17, 11))
+        fig.text(0.03, 0.955, f"OPTION {o['key']}: {o['name']}", size=18, weight='bold')
+        fig.text(0.03, 0.932, o['sub'][0].upper() + o['sub'][1:], size=11, color=SOFT)
+        plan(fig.add_axes([0.02, 0.03, 0.66, 0.89]), o, f)
+        fig.text(0.70, 0.90, '\n'.join(NOTES[o['key']]), size=10.5, va='top', linespacing=1.35)
+        ax = fig.add_axes([0.69, 0.05, 0.29, 0.38])
+        k = [q['key'] for q in g.OPTIONS].index(o['key']) + 2
+        table(ax, [['', 'NOW', 'OPTION ' + o['key']]] + [[r[0], r[1], r[k]] for r in rows[1:]], [0.42, 0.27, 0.31], 8.5)
+        figs.append(fig)
+    with PdfPages(os.path.join(g.OUT, 'cmu2_layout_options.pdf')) as pdf:
+        for i, fig in enumerate(figs):
+            pdf.savefig(fig)
+            fig.savefig(os.path.join(g.OUT, f'cmu2_layout_options_{"0ABC"[i]}.png'), dpi=90)
+            plt.close(fig)
+    for r in rows:
+        print(' | '.join(r))
