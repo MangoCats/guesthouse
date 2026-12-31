@@ -117,6 +117,7 @@ def test_round_table_and_its_chairs():
 def test_trees_lose_little():
     for r in m.tree_rows():
         assert r['pct'] < 10, r
+        assert r['away'] - r['dbh'] / 24 > r.get('hold', 0) + 3, r           # the roots that hold a tree up are left alone
 
 
 def test_septic_distances():

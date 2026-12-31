@@ -266,6 +266,7 @@ TREES = [
     dict(id='T1', name='Cedar', dbh=25.1, at=(17.756, 43.859)),
     dict(id='T2', name='Red maple', dbh=14.6, at=(80.458, 40.831)),
     dict(id='T3', name='Cedar, small', dbh=5.0, at=(80.689, 19.859)),
+    dict(id='T6', name='Chinese tallow', dbh=14.3, at=(60.868, 62.813), hold=7.0),      # hold: no digging nearer to the bark, ft: the roots that hold it up
 ]
 OAK = dict(id='T4', name='Oak, dead', dbh=36.0, at=(24.0, 0.0))
 PALM = dict(id='T5', name='Palm', at=(32.13, 11.509), r=3.152)

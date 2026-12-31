@@ -5167,6 +5167,9 @@ def test_c102_trees_by_the_owners_tapes():
         for sid, L in t['tapes'].items():
             assert math.dist([c / 12 for c in st[sid]], t['q']) - t['r'] == pytest.approx(L, abs=0.02), (k, sid)
     assert f['T1']['to_w'] == pytest.approx(6.5, abs=0.15)
+    # T6 stays: no digging, with 2' of working room, where its roots hold it up; 6 trunk diameters or more from its middle
+    t6 = f['T6']
+    assert set(gt.HOLD) == {'T6'} and t6['hold'] + t6['r'] >= 6 * t6['dbh'] / 12 and t6['to_dig'] - 2 > t6['hold'] + 3
     e = m.geo['E']
     out = lambda q: -((q[0] * 12 - e['p0'][0]) * e['n'][0] + (q[1] * 12 - e['p0'][1]) * e['n'][1])
     assert out(f['T3']['q']) > 0
@@ -5177,7 +5180,7 @@ def test_c102_trees_by_the_owners_tapes():
         assert t['to_septic'] > 10, k
         assert min(gen_site._seg_dist(t['q'], a, b) for a, b in zip(pipe, pipe[1:])) - t['r'] > design.GUTTER['keep'] / 24, k
     c102 = _set_text('C-102')
-    for t in ('TREE PLAN', 'T3 AND THE LATER DRAIN PIPE', "29'-1\"", "20'-1\"", "12'-3 1/2\"", "30'-2 1/2\"", "14'-8\"", "25'-2\"", "16'-7\"", "21'-8\"", "17'-8\"", 'Red maple', 'Chinese tallow', 'rule of thumb'):
+    for t in ('TREE PLAN', 'T3 AND THE LATER DRAIN PIPE', "29'-1\"", "20'-1\"", "12'-3 1/2\"", "30'-2 1/2\"", "14'-8\"", "25'-2\"", "16'-7\"", "21'-8\"", "17'-8\"", 'Red maple', 'Chinese tallow', 'T1 and T6 stay', 'T6: NO DIGGING IN THE RED CIRCLE', 'rule of thumb'):
         assert t in c102, t
     assert 'C-102' in _set_text('C-101')
 

@@ -3,7 +3,7 @@
 The top part is plain Python; the rest runs inside Blender, called by gen_blend.py.  Every texture is computed in the material itself: no image
 files.  Texture sizes are in feet, the scene's unit.
 
-The yard's fences, bamboo and trees are SCENERY, in their own collection: roughly placed, not surveyed; the two cedars and the red maple stand where
+The yard's fences, bamboo and trees are SCENERY, in their own collection: roughly placed, not surveyed; the two cedars, the red maple and the tallow stand where
 the owner's tapes put them (C-102), at the sizes in notes/trees.md.
 """
 import math
@@ -73,7 +73,7 @@ def facts(sc):
     end = 275.08
     return dict(grade=-d.FF_GRADE, lights=sc.lights, lamps=lamps, fences=[(to_plan(0, 0), to_plan(216.73, 0), 1, 48.0), (to_plan(0, 0), to_plan(d.W_LINE[0] * end, d.W_LINE[1] * end), 3, 56.0)],
                 grove=to_plan(90.5, 20.0), along=(0.0, -1.0),        # the bamboo's edge: roughly, by eye
-                trees=[('cedar_lg', at['T1']), ('maple', at['T2']), ('cedar_sm', at['T3']), ('palm', to_plan(*d.PALM['at'])), ('tallow', to_plan(56.9, 68.9))],
+                trees=[('cedar_lg', at['T1']), ('maple', at['T2']), ('cedar_sm', at['T3']), ('palm', to_plan(*d.PALM['at'])), ('tallow', at['T6'])],
                 keep_off=[m.SKIN, [(q['x0'], q['y0']), (q['x1'], q['y0']), (q['x1'], q['y1']), (q['x0'], q['y1'])]], tile=(0.0, 12.0, 24.0))
 
 
@@ -424,6 +424,7 @@ def scenery(bpy, data):
             r = wide * math.sin(math.pi * (0.12 + 0.80 * k)) * math.sqrt(rnd.uniform(0.15, 1))
             c = Vector((r * math.cos(a), r * math.sin(a), h * (foot + (1 - foot) * k)))
             puffs.append((c, wide * rnd.uniform(0.15, 0.28)))
+            c.z = max(c.z, h * foot + puffs[-1][1] * lump * 0.8)         # nothing below the crown's foot
             j, q_ = len(me.v), puffs[-1][1] * lump            # a dark lump inside, so the crown is not see-through
             me.v += [c + Vector((q_ * math.sin(math.pi * v_ / 5) * math.cos(1.0472 * u_), q_ * math.sin(math.pi * v_ / 5) * math.sin(1.0472 * u_),
                                  q_ * 0.8 * math.cos(math.pi * v_ / 5))) for v_ in range(6) for u_ in range(6)]
@@ -431,11 +432,12 @@ def scenery(bpy, data):
                 for u_ in range(6):
                     me.f.append((j + 6 * v_ + u_, j + 6 * v_ + (u_ + 1) % 6, j + 6 * v_ + 6 + (u_ + 1) % 6, j + 6 * v_ + 6 + u_))
                     me.m.append(1)
-            s = top * min(1.0, max(0.25, k * 0.9))
+            s = top * min(1.0, max(foot / 0.8, k * 0.9))                # the lowest branch leaves the trunk at the crown's foot
             me.tube([s, s.lerp(c, 0.5) + Vector((0, 0, 0.4)), c], [h * 0.004, h * 0.0025, h * 0.001], 0, 5)
         for _ in range(n):
             c, r = rnd.choice(puffs)
             d = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 0.8))).normalized() * (r * rnd.random() ** 0.4)
+            d.z = max(d.z, 2 * h * foot - 2 * c.z - d.z)                 # a leaf below the crown's foot goes as far above it
             me.leaf(c + d, size * rnd.uniform(0.7, 1.3), size * 0.6, 1, 0.3)
         return me.mesh(name, [bark, mat(name + ' leaf', rgb)])
 
@@ -504,10 +506,10 @@ def scenery(bpy, data):
         'maple':    tree('Red maple (T2)', 32.0, 11.7, (0.11, 0.19, 0.045), 8.0 / 32.0, 90000, 0.36, lump=0.16),
         'cedar_sm': cedar_tree('Small cedar (T3)', 11.5, 10.1, (0.060, 0.115, 0.048), 2.0 / 11.5, 5.0 / 24.0, irregular=0.06, n=70000, size=0.20),
         'palm':     palm_tree('Palm (T5)', 5.0, 3.2, (0.09, 0.17, 0.045)),
-        'tallow':   tree('Chinese tallow', 28, 10, (0.15, 0.24, 0.05), 0.30, 22000, 0.34),
+        'tallow':   tree('Chinese tallow (T6)', 28, 10, (0.15, 0.24, 0.05), 7.0 / 28, 22000, 0.34),
     }
     for name, p in q['trees']:
-        place(own[name].name + ' (taped)' if name in ('cedar_lg', 'maple', 'cedar_sm', 'palm') else own[name].name + ' (roughly placed)', own[name], p)
+        place(own[name].name + ' (taped)' if name in ('cedar_lg', 'maple', 'cedar_sm', 'palm', 'tallow') else own[name].name + ' (roughly placed)', own[name], p)
     far = [tree(f'Far tree {i}', h, w, c, 0.12, 13000, 1.25) for i, (h, w, c) in enumerate((
         (48, 17, (0.075, 0.13, 0.04)), (58, 15, (0.06, 0.11, 0.045)), (40, 18, (0.10, 0.17, 0.045))))]
     for i in range(80):                                     # the horizon: neighbors' trees, invented

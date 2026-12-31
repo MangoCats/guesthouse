@@ -65,6 +65,7 @@ Outside face to outside face. Every wall is a whole number of 8" modules: no cut
 | Cedar | 1979 | 103 | 5.2 |
 | Red maple | 670 | 18 | 2.7 |
 | Cedar, small | 79 | 0 | 0.0 |
+| Chinese tallow | 642 | 0 | 0.0 |
 
 ## Fall of the drains
 

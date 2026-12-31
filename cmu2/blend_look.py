@@ -400,6 +400,7 @@ def scenery(bpy, data):
             r = wide * math.sin(math.pi * (0.12 + 0.80 * k)) * math.sqrt(rnd.uniform(0.15, 1))
             c = Vector((r * math.cos(a), r * math.sin(a), h * (foot + (1 - foot) * k)))
             puffs.append((c, wide * rnd.uniform(0.15, 0.28)))
+            c.z = max(c.z, h * foot + puffs[-1][1] * lump * 0.8)         # nothing below the crown's foot
             j, q_ = len(me.v), puffs[-1][1] * lump            # a dark lump inside, so the crown is not see-through
             me.v += [c + Vector((q_ * math.sin(math.pi * v_ / 5) * math.cos(1.0472 * u_), q_ * math.sin(math.pi * v_ / 5) * math.sin(1.0472 * u_),
                                  q_ * 0.8 * math.cos(math.pi * v_ / 5))) for v_ in range(6) for u_ in range(6)]
@@ -407,11 +408,12 @@ def scenery(bpy, data):
                 for u_ in range(6):
                     me.f.append((j + 6 * v_ + u_, j + 6 * v_ + (u_ + 1) % 6, j + 6 * v_ + 6 + (u_ + 1) % 6, j + 6 * v_ + 6 + u_))
                     me.m.append(1)
-            s = top * min(1.0, max(0.25, k * 0.9))
+            s = top * min(1.0, max(foot / 0.8, k * 0.9))                # the lowest branch leaves the trunk at the crown's foot
             me.tube([s, s.lerp(c, 0.5) + Vector((0, 0, 0.4)), c], [h * 0.004, h * 0.0025, h * 0.001], 0, 5)
         for _ in range(n):
             c, r = rnd.choice(puffs)
             d = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 0.8))).normalized() * (r * rnd.random() ** 0.4)
+            d.z = max(d.z, 2 * h * foot - 2 * c.z - d.z)                 # a leaf below the crown's foot goes as far above it
             me.leaf(c + d, size * rnd.uniform(0.7, 1.3), size * 0.6, 1, 0.3)
         return me.mesh(name, [bark, mat(name + ' leaf', rgb)])
 
@@ -457,7 +459,7 @@ def scenery(bpy, data):
         'cedar_lg': cedar_tree('Large cedar (T1)', 55.0, 18.2, (0.052, 0.100, 0.042), 6.0 / 55.0, 25.1 / 24.0, irregular=0.18, n=170000, size=0.42),
         'maple':    tree('Red maple (T2)', 32.0, 11.7, (0.11, 0.19, 0.045), 8.0 / 32.0, 90000, 0.36, lump=0.16),
         'cedar_sm': cedar_tree('Small cedar (T3)', 11.5, 10.1, (0.060, 0.115, 0.048), 2.0 / 11.5, 5.0 / 24.0, irregular=0.06, n=70000, size=0.20),
-        'tallow':   tree('Chinese tallow', 28, 10, (0.15, 0.24, 0.05), 0.30, 22000, 0.34),
+        'tallow':   tree('Chinese tallow (T6)', 28, 10, (0.15, 0.24, 0.05), 7.0 / 28, 22000, 0.34),
     }
     for name, p in q['trees']:
         place(own[name].name + ' (taped)' if name in ('cedar_lg', 'maple', 'cedar_sm', 'tallow') else own[name].name + ' (roughly placed)', own[name], p)

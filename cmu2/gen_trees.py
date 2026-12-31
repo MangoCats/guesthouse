@@ -32,6 +32,7 @@ TREES = [
 ]
 OAK = dict(id='T4', name='Oak, dead', dbh=36.0, at=(24.0, 0.0))     # on the S line, good to 2'; dbh estimated
 CEDAR_CHECK = ('D2', 17 + 8 / 12)       # a third tape to T1, from the septic stake (ST2 on C-101): a check, not used for its place
+HOLD = {'T6': 7.0}               # the roots that hold the tree up: no digging nearer than this to the bark, ft (notes/trees.md)
 ROOT_FT = 1.0                   # radius of the root circle, ft per inch of dbh: a rule of thumb
 
 
@@ -47,6 +48,7 @@ def tree_facts(m, P=None):
     P = P or si.Placement(m)
     zf = si.zone_facts(m, P)
     bldg = [(a / 12, b / 12) for a, b in P.ring()]
+    slabs = [[(a / 12, b / 12) for a, b in q['pts']] for q in gen_cmu2.door_slabs(m)]
     pg = lambda q: P((q[0] * 12, q[1] * 12))
     near = lambda q, z: min(si._seg_dist(q, z[k], z[(k + 1) % len(z)]) for k in range(len(z)))
     line = lambda q, *ln: abs(si._dist_line(pg(q), *ln)) / si.SURVEY_PT_FT
@@ -55,7 +57,8 @@ def tree_facts(m, P=None):
         q, r = plan_pt(P, t['at']), t['dbh'] / 24
         out[t['id']] = dict(q=q, r=r, name=t['name'], dbh=t['dbh'], tapes=t['tapes'], root=ROOT_FT * t['dbh'],
                       to_s=line(q, si.LINE_TOP, si.LINE_BOT) - r, to_w=line(q, si.BOT_LEFT, si.LINE_BOT) - r,
-                      to_bldg=near(q, bldg) - r, to_septic=min(near(q, zf['zone']), near(q, zf['exp'])) - r)
+                      to_bldg=near(q, bldg) - r, to_septic=min(near(q, zf['zone']), near(q, zf['exp'])) - r,
+                      hold=HOLD.get(t['id']), to_dig=min(near(q, z) for z in [bldg] + slabs) - r)
     return out
 
 
@@ -72,7 +75,7 @@ def write_trees(m, doc, sheet_of):
                     'Distances run to the outside of the trunk, at the building from the EIFS face.',
                     f'A third tape to T1, {tape_text(CEDAR_CHECK[1])} from the septic stake ST2 of C-101, is {chk * 12:.0f}" longer than drawn: '
                     'T1 stands that much farther from the septic area, or the building is turned a little (C-101).']),
-        ('TREES THAT STAY', ['No protected tree is removed. T1 stays; T2 and T3 are taken to stay. T6: not decided.',
+        ('TREES THAT STAY', ['No protected tree is removed. T1 and T6 stay; T2 and T3 are taken to stay.',
                              'Fence them off before any digging. No parking, stored material, washout or change of grade inside the fence.']),
         ('ROOTS', ['Dashed circles: 1\' of radius for each inch of trunk, a rule of thumb, not a survey of the roots. Both T1\'s and T2\'s reach '
                    'under the building, T6\'s under the entry slab. Cut roots there clean, by hand. An arborist to look at both before the footings are dug.',
@@ -116,6 +119,10 @@ def write_trees(m, doc, sheet_of):
     q = v(P(gut['pipe'][-1]))
     pen.text((q[0] + 13 * U, q[1] - 2 * U), 'later drain', 8, color=si.TEAL)
     pen.text((q[0] + 13 * U, q[1] + 7 * U), 'pipe (C-101)', 8, color=si.TEAL)
+    # the roots that hold a tree up
+    for k, t in f.items():
+        if t['hold']:
+            page.draw_circle(v(pg(t['q'])), (t['hold'] + t['r']) * si.SURVEY_PT_FT * fs, color=si.RED, width=1.3)
     # the tapes
     for k, t in f.items():
         for sid, L in t['tapes'].items():
@@ -165,7 +172,7 @@ def write_trees(m, doc, sheet_of):
     x, y = v.rect.x1 + 14 * U, v.rect.y0 + 8 * U
     pen.text((x, y), 'LEGEND', 9, 'tbb')
     for i, (kind, lab) in enumerate((('stake', 'corner stake of the building, EIFS faces'), ('trunk', 'trunk, to scale (T3 larger)'), ('dead', 'dead oak, good to 2\': down before digging'),
-                                     ('root', 'root circle'), ('tape', 'tape'), ('zone', 'septic install zone; expansion area dotted (C-101)'))):
+                                     ('root', 'root circle'), ('hold', 'T6: roots that hold it up, no digging'), ('tape', 'tape'), ('zone', 'septic install zone; expansion area dotted (C-101)'))):
         yy = y + (i + 1) * 14 * U
         c = (x + 14 * U, yy - 3 * U)
         if kind == 'stake':
@@ -175,14 +182,22 @@ def write_trees(m, doc, sheet_of):
             page.draw_circle(c, 4 * U, color=BROWN, fill=(0.72, 0.55, 0.35) if kind == 'trunk' else (1, 1, 1), width=1.1,
                              dashes='[2 2] 0' if kind == 'dead' else None)
         else:
-            col, dash, wd = dict(root=(LEAF, '[4 3] 0', 0.8), tape=(BROWN, None, 0.7), zone=(si.BLUE, '[5 2] 0', 1.0))[kind]
+            col, dash, wd = dict(root=(LEAF, '[4 3] 0', 0.8), hold=(si.RED, None, 1.3), tape=(BROWN, None, 0.7), zone=(si.BLUE, '[5 2] 0', 1.0))[kind]
             page.draw_line((x, c[1]), (x + 28 * U, c[1]), color=col, width=wd, dashes=dash)
         pen.text((x + 36 * U, yy), lab, 8)
+    t = f['T6']
+    left = tb.notes_block(pen, fitz.Rect(x, yy + 26 * U, dr.x1 - g, v.rect.y1), [
+        ('T6: NO DIGGING IN THE RED CIRCLE', [
+            f'{t["hold"]:.0f}\' from the bark, all round: the roots there hold the tree up. No trench, footing, post hole, change of grade, or machine.',
+            'An estimate from the trunk\'s size, about 6 trunk diameters. Nobody has looked at the roots.',
+            f'The entry slab is {si._fi(t["to_dig"])} from the bark. With 2\' to work in, the digging comes to {si._fi(t["to_dig"] - 2)}.',
+            'Between the red and the green circle: only on the house\'s side, by hand, roots cut clean.'])])
+    assert not left, left
     src.close()
     return sh
 
 
-LABEL = {'T6': (-32, 19, 'center'), 'T1': (0, 19, 'center'), 'T2': (-9, -12, 'right'), 'T3': (-8, -9, 'right')}
+LABEL = {'T6': (-8, -50, 'center'), 'T1': (0, 19, 'center'), 'T2': (-9, -12, 'right'), 'T3': (-8, -9, 'right')}
 AT = {('T2', 'ST3'): 0.36, ('T3', 'ST2'): 0.74}      # where along its tape a figure stands, from the stake: those two tapes cross
 
 

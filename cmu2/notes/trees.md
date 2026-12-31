@@ -7,6 +7,7 @@ Tree sizes, species and measured locations.
 - Species and Size
 - Tapes from the corner stakes, 2026-12-28 (C-102)
 - Tapes of 2026-12-31: Chinese tallow placed, a third tape to the large cedar
+- Chinese tallow: the roots that hold it up
 - Roots lost to the construction: large cedar and red maple
 - Field measurement tape distances
 
@@ -28,6 +29,7 @@ Small cedar, E of the E wall: about 5" dbh (owner, 2026-12-28)
 |---|---|---|---|
 | T1 large cedar | about 55' | roughly conical, somewhat irregular; reaches barely to the W wall's eaves; branches down to 6' over grade | 18'-2" |
 | T2 red maple | about 32' | bare trunk up to 8'; barely reaches the eaves | 11'-8" |
+| T6 Chinese tallow | 28', a guess | branches start at 7' over grade (owner, 2026-12-31) | 10', a guess |
 | T3 small cedar | about 11'-6" | conical, from about 2' over grade; to about 3' from the E wall's stucco | 10'-1" |
 
 ## Tapes from the corner stakes, 2026-12-28 (C-102)
@@ -68,13 +70,46 @@ Drawn on C-102 (`gen_trees.py`, `TREES`), kept in the parcel's frame, so the tre
 
 - The older single tape, 16' to the N edge, is 1'-7" more. The two new ones replace it.
 - By 1' per inch its root circle (14'-4") reaches under the entry slab, not under the house.
-- Whether it stays is not decided. It is an invasive species in Florida.
+- **It stays** (owner, 2026-12-31), and is on every drawing of trees or roots from now on. It is an invasive species in Florida.
+- **Branches start 7' above grade** (owner, 2026-12-31): for the next 3D model; already in `blend_look.py`.
 
 **T1 large cedar, a third tape:** trunk face to the septic stake that C-101 calls ST2: 17'-8". Drawn: 16'-10 1/2", so 9" less.
 
 - Sent as "D1 (aka ST2 on C-101)". In our list ST2 is **D2**; D1 (C-101's ST1) would be 39' away. So the stake called D1 in the field is our D2, as in the tapes of 2026-12-28.
 - T1 has not been moved on C-102. If the building stands turned 1.25 degrees (site-septic.md), the difference drops to about 3", within the error of the tapes.
 - Good news for the cedar: the nearest corner of the septic area is 17'-8" from its trunk, not 16'-10".
+
+## Chinese tallow: the roots that hold it up
+
+*Asked by the owner, 2026-12-31. An estimate from the trunk's size; nobody has looked at the roots.*
+
+**No digging within 7' of the bark, all round** (7'-7" from the middle of the trunk, 6.4 trunk diameters). Red circle on C-102; `gen_trees.HOLD`.
+
+| Distance from the middle of the trunk | | Meaning |
+|---|---|---|
+| 3 trunk diameters | 3'-7" | Cuts here, even on one side, put it at risk of falling. Bartlett's least for a cut on one side |
+| 5 to 6 | 6'-0" to 7'-2" | Bartlett's least for cuts on more than one side |
+| **6.4, our limit** | **7'-7"** | Rounded up to 7' from the bark, easy to tape |
+| 12 (1' per inch) | 14'-4" | The root circle: health, more than hold |
+
+- **Why not less:** in a pulling test on small red maples, a trench on one side at 1, 3 and 5 trunk diameters cost 45%, 35% and 22% of the holding strength. The authors: cuts within 5 diameters are more
+  likely to make a tree unstable. Tallow itself was not tested.
+- **Why to be careful with this one:** UF/IFAS puts Chinese tallow in its lowest class of wind resistance (so are laurel oak, water oak and southern red cedar; red maple is medium-low). In the three hurricanes
+  with figures, 97%, 83% and 73% of the tallows still stood. At about 28' high (a guess) and 14'-10" from the N wall it can reach the house.
+- **The work as drawn stays clear:** the entry slab is 12'-5" from the bark, with 2' to work in the digging comes to 10'-5". No other digging is drawn on that side.
+
+| Circle, ft of radius per inch of trunk | radius | dug | with a 5' work strip |
+|---|---|---|---|
+| 1.0 | 14.3' | 6% | 15% |
+| 1.25 | 17.9' | 11% | 19% |
+| 1.5 | 21.5' | 14% | 22% |
+
+- All under the 25% limit used below. A 5' work strip comes to 7'-6" from the bark, just outside the red circle: put the fence there.
+- Roots grow unevenly: an air spade along the slab's edge would show the large ones before the footing is dug. Any over 2" there: ask the arborist before cutting.
+
+Sources: [Bartlett, Root Pruning](https://www.bartlett.com/dynamic/pdf/technical-reports/Root%20Pruning.pdf);
+[Miesbauer, Koeser, Kane, Arboriculture & Urban Forestry 51(1), 2025](https://auf.isa-arbor.com/content/51/1/94);
+[Duryea and Kampf, UF/IFAS FOR119](https://ask.ifas.ufl.edu/publication/FR174).
 
 ## Roots lost to the construction: large cedar and red maple
 

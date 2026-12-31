@@ -197,12 +197,15 @@ def plan(ax, o, f):
 
 def site(ax, f, name, now=None):
     """The option on the lot, ft; up = square to the S line, into the parcel."""
-    for t, c, al in zip(gt.TREES, (GREEN, RED, GREEN), (0.12, 0.12, 0.12)):
+    for t, c, al in zip(gt.TREES, (GREEN, RED, GREEN, GREEN), (0.12,) * 4):
         ax.add_patch(Circle(t['at'], t['dbh'], fc=c, ec='none', alpha=al))
         ax.add_patch(Circle(t['at'], t['dbh'], fc='none', ec=c, ls='--', lw=1))
         ax.add_patch(Circle(t['at'], max(t['dbh'] / 24, .5), fc='#6d4c30'))
-    for (x, y), s in (((8.5, 52), 'big cedar\n25 ft circle'), ((82.5, 45.2), 'red maple\n15 ft'), ((82.5, 25.7), 'small cedar')):
+    for (x, y), s in (((8.5, 52), 'big cedar\n25 ft circle'), ((82.5, 45.2), 'red maple\n15 ft'), ((82.5, 25.7), 'small cedar'), ((35, 70), 'tallow\n14 ft; no digging\nin the red ring')):
         ax.text(x, y, s, size=7, color=RED if 'maple' in s else GREEN, ha='center')
+    for t in gt.TREES:
+        if t['id'] in gt.HOLD:
+            ax.add_patch(Circle(t['at'], gt.HOLD[t['id']] + t['dbh'] / 24, fc='none', ec=RED, lw=1.2))
     poly(ax, [g.RES, (100, 43.2), (100, 60), (90, 60)], fc='#eee', ec='#222', lw=1)
     ax.text(93.5, 50, 'residence', size=6.5, ha='center')
     ax.plot([0, 100], [0, 0], color='#000', lw=2)
@@ -227,7 +230,7 @@ def site(ax, f, name, now=None):
     for p, v in f['marks']:
         arrow(ax, p, v[1], v[2], v[0], v[3], 7.5, 2.6)
     ax.set_xlim(-3, 100)
-    ax.set_ylim(-5, 62)
+    ax.set_ylim(-5, 79)
     ax.set_aspect('equal')
     ax.axis('off')
 
@@ -270,11 +273,11 @@ def compare():
     n = g.NOW_ROOMS
     col = lambda o: (lambda f, r: [
         f"{f['eifs']:.0f} SF", f"{f['roof']:.0f} SF", f"{f['per']:.0f} ft", f"{f['corners']}", f"{f['roots']['T1'][1]:.1f}%  ({f['roots']['T1'][0]:.0f} SF)",
-        f"{f['roots']['T2'][1]:.1f}%  ({f['roots']['T2'][0]:.0f} SF)", 'fits, L3 shorter' if 'short' in o else 'fits', 'fits', f"{r['KITCHEN + LIVING']:.0f} SF", f"{r['OFFICE']:.0f} SF",
+        f"{f['roots']['T2'][1]:.1f}%  ({f['roots']['T2'][0]:.0f} SF)", f"{f['roots']['T6'][1]:.1f}%  ({f['roots']['T6'][0]:.0f} SF)", 'fits, L3 shorter' if 'short' in o else 'fits', 'fits', f"{r['KITCHEN + LIVING']:.0f} SF", f"{r['OFFICE']:.0f} SF",
         f"{r['BEDROOM']:.0f} / {r['CLOSET']:.0f} SF", f"{r['MASTER BATH']:.0f} / {r['HALF BATH']:.0f} SF"])(F[o['key']], F[o['key']]['rooms'])
-    head = ['Floor area, to the EIFS', 'Under the roof', 'Outside wall', 'Corners', "Big cedar's circle dug", "Red maple's circle dug", '4 trenches and tank',
+    head = ['Floor area, to the EIFS', 'Under the roof', 'Outside wall', 'Corners', "Big cedar's circle dug", "Red maple's circle dug", "Tallow's circle dug", '4 trenches and tank',
             '2 reserve trenches (50%)', 'Kitchen + living', 'Office', 'Bedroom / closet', 'Master / half bath']
-    now = ['931 SF', '1144 SF', '145 ft', '13', f"{base['T1'][1]:.1f}%  ({base['T1'][0]:.0f} SF)", f"{base['T2'][1]:.1f}%  ({base['T2'][0]:.0f} SF)", 'fits (X-9)', 'if moved 6" N',
+    now = ['931 SF', '1144 SF', '145 ft', '13', f"{base['T1'][1]:.1f}%  ({base['T1'][0]:.0f} SF)", f"{base['T2'][1]:.1f}%  ({base['T2'][0]:.0f} SF)", f"{base['T6'][1]:.1f}%  ({base['T6'][0]:.0f} SF)", 'fits (X-9)', 'if moved 6" N',
            f"{n['KITCHEN + LIVING']:.0f} SF", f"{n['OFFICE']:.0f} SF", f"{n['BEDROOM']:.0f} / {n['CLOSET']:.0f} SF", f"{n['MASTER BATH']:.0f} / {n['HALF BATH']:.0f} SF"]
     assert g.now_reserve(0.0) < g.SET - 0.4 and g.now_reserve(0.5) >= g.SET - 0.005, (g.now_reserve(0.0), g.now_reserve(0.5))
     extra = [('W1 wall faces', '11° W of N', 'same', '41° W of N', '41° W of N', '41° W of N', '41° W of N'), ('Sun on W1, June afternoon', *(hours(g.sun(o)[0]) for o in (None, *g.OPTIONS))), ('Living view faces', 'NE, along the lot', 'same', 'same', 'same', 'same', 'same'),

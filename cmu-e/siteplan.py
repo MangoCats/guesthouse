@@ -195,7 +195,8 @@ def sh_y(sh, y):
     ('STATUS', ['Trees from the owner\'s tapes, good to about 3". The survey locates them for the permit.']),
     ('TREES THAT STAY', ['No protected tree is removed. The house stands so that its digging stays out of the root circles as far as it can.', 'Fence the trees off at the circles, or as far out as the work allows, before any digging. No parking, stored material, washout or change of grade inside the fence.']),
     ('ROOTS', ['Dashed circles: 1\' of radius for each inch of trunk, a rule of thumb and not a survey of the roots. An arborist looks at T1 and T2 before the slab edge is dug.', 'Inside a circle: dig by hand or air tool, cut roots over 1" clean with a saw, cover them the same day.', 'Lines for water, power and data run outside the circles, or are bored or dug by hand.']),
-    ('NOT PLACED YET', ['Chinese tallow, 14" trunk, N of the house. Crepe myrtle, 16".'])])
+    ('T6: RED CIRCLE', ['No digging, footing, post hole, change of grade or machine within 7\' of the bark: the roots there hold the tree up. An estimate, about 6 trunk diameters.']),
+    ('NOT PLACED YET', ['Crepe myrtle, 16".'])])
 def c102(sh):
     v = sh.view(60, 640, 120, -36, -36, site=True)
     for t in d.TREES:
@@ -207,6 +208,8 @@ def c102(sh):
     for t in d.TREES:
         trunk(v, t)
         v.text(F([t['at']])[0], f"{t['id']} {t['name']}, {t['dbh']:.0f}\"", 8, GREEN, True, d=(0, 16) if t['id'] != 'T2' else (6, -14))
+        if 'hold' in t:
+            v.circle(F([t['at']])[0], 12 * t['hold'] + t['dbh'] / 2, c='#c00000', w=1.3)
     p = F([d.OAK['at']])[0]
     v.circle(p, 18, c=BROWN, w=1, dash=FINE, fill='#ffffff')
     v.text(p, 'T4 dead oak: comes down first', 8, BROWN, d=(0, -26))
@@ -233,8 +236,8 @@ def c102(sh):
         h = t['dbh'] / 24
         w = m.to_w_line(t['at']) - h
         rr.append([t['id'], t['name'], f"{t['dbh']:.0f}\"", fi(12 * (t['at'][1] - h), 1), fi(12 * w, 1), fi(12 * (m.ring_dist(t['at'], m.site_ring(m.SKIN)) - h), 1), fi(12 * (min(m.ring_dist(t['at'], x) for k, x in list(tr.items()) + [('T', tank)] if k[0] != 'R') - h), 1), f"{t['dbh']:.0f}'", f"{r['pct']:.1f}%"])
-    sh.table(60, 740, 'TREES: FROM THE OUTSIDE OF THE TRUNK', ['', 'TREE', 'TRUNK', 'S LINE', 'W LINE', 'HOUSE', 'SEPTIC', 'CIRCLE', 'OF IT DUG'], rr, widths=[36, 100, 60, 72, 72, 72, 72, 64, 82])
-    sh.notes(60, 880, 630, 240, [
+    sh.table(60, 740, 'TREES: FROM THE OUTSIDE OF THE TRUNK', ['', 'TREE', 'TRUNK', 'S LINE', 'W LINE', 'HOUSE', 'SEPTIC', 'CIRCLE', 'OF IT DUG'], rr, widths=[36, 128, 60, 72, 72, 72, 72, 64, 92])
+    sh.notes(60, 896, 630, 240, [
         ('WHAT THE NUMBERS SAY', [f"The digging for the house, with 12\" of room to work, takes {rows['T1']['pct']:.1f}% of the big cedar's circle and {rows['T2']['pct']:.1f}% of the red maple's; the porch slab included. Arborists usually worry above 20 to 25%. No septic trench comes nearer than {min(m.ring_dist(d.TREES[0]['at'], x) for x in tr.values()):.0f}' to the middle of the cedar's trunk."]),
         ('ORDER OF WORK', ['1. Dead oak T4 down, stump ground. 2. Arborist, fences. 3. Slab edge near T1 and T2 by hand, roots cut clean. 4. Fences stay until the final grading.'])])
     sh.notes(800, 330, 330, 300, [('THE PALM T5', ['Stays. Nothing is dug inside its circle, 3\' round the middle.']), ('LATER LINES', ['Keep the strip S of the house between the reserve trenches and wall S free of new trees: roots seek the drainfield.'])])

@@ -40,6 +40,7 @@ framing: none of the options has been framed or sized.
 | Outside wall, ft / corners | 145 / 13 | 118 / 5 | 123 / 4 | 120 / 4 | 129 / 6 | 129 / 6 |
 | Big cedar's circle dug | 8.2% | 4.8% | 2.0% | 5.8% | 7.4% | 7.4% |
 | Red maple's circle dug | 5.2% | 5.2% | 4.6% | 4.5% | 4.9% | 4.9% |
+| Chinese tallow's circle dug (it stays: owner, 2026-12-31) | 5.6% | 11.2% | 16.3% | 1.2% | 0.1% | 0.1% |
 | 4 trenches and tank | fits (X-9) | fits | fits | fits | fits, L3 shorter | fits, L3 shorter |
 | 2 reserve trenches (50%) | if moved 6" N | fits | fits | fits | fits | fits |
 | Kitchen + living, SF | 390 | 376 | 379 | 386 | 390 | 390 |
