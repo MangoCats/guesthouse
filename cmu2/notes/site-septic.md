@@ -27,7 +27,7 @@ plan used): the whole parcel at 1" = 40' and the ADU at 1" = 10'.
 - **Placed by the owner's tapes from the corner stakes (2026-12-28; next section).** S2's EIFS face is parallel to the
   216.73' (south) line, **12'-10" from it**. The nearest EIFS point is **23.8' from the 275.08' (west) line**. Before: 13'-0" and
   25.5' (2026-12-27); 11'-6" and 25.5' on the RA plan.
-- The nearest point is then **about 19.8' from the residence corner** (the
+- The nearest point, corner stake 2, is **21'-0" from the residence corner** by tape (2026-12-31; the
   RA plan showed 18.6' for the earlier outline).
 - Overall EIFS extents and the water (W) and electric (E) entry points
   are marked, along with the ODUs on the E wall.
@@ -59,9 +59,30 @@ old site plan values. (`gen_site.CORNER_TAPES`; the result is in `design.py`: `S
   As sent, even the best fit misses the worst tape by 9' or more.
 - **Not turned.** The five tapes alone fit within 1/4" with the building turned 1.25 degrees, S2 at 12'-1" to 12'-6". That was drawn for a few hours; the
   tapes to the fence ruled it out. So the stakes may stand an inch or two off the building's exact shape: check them against X-2.
-- **To confirm the W distance:** tape ST9 to the W fence: about 23'-9 1/2".
+- **To confirm the W distance:** tape ST9 to the W fence: about 23'-9 1/2" (see the next section).
 - **Changed with it:** install zone 414 SF, expansion area 201 SF, no full trench along S2 (below), the gutter's edge 11'-4" from the S line.
 - **The W distance is now 1'-8 1/2" less than the 25.5' of RA-26-01.** Ask the City with the S one (ATTENTION).
+
+## 2026-12-31: three more tapes; is the building turned a little?
+*From: owner, 2026-12-31, with our calculations.* The corner stakes have not moved since 2026-12-28. **The placement is unchanged: 12'-10", parallel.**
+
+| Tape | Taped | As drawn | Turned 1.25 degrees clockwise |
+|---|---|---|---|
+| ST1 square to the W fence, near side of the top rail | 33'-7" | 32'-10 1/2" | 33'-7 1/2" |
+| Septic stake D2 to the large cedar | 17'-8" | 16'-10 1/2" | 17'-4 1/2" |
+| ST2 to the residence corner (house, not patio) | 21'-0" | 20'-8" | 20'-5 1/2" |
+| *For comparison:* ST3 to the S fence (2026-12-28) | about 12'-10" | 12'-10" | 12'-1" |
+| *For comparison:* ST4 to the S fence (2026-12-28) | about 12'-10" | 12'-10" | 12'-6" |
+
+- **Two of the three say turned.** The five tapes of 2026-12-28 to the septic stakes, on their own, already gave 1.25 degrees. They foretell the new W fence tape
+  within 1/2", though it was not used. The cedar tape also fits better.
+- **Two things say parallel:** the S fence tapes, and by a small margin the residence tape. The two readings agree if the S fence bows out 4" to 9" toward the house's E end, or if the
+  12'-10" tapes were rough. Fences stand only "more or less" on the lines, so tapes to them cannot settle it; the surveyor can.
+- **If it is turned:** the SE corner is about 12'-1" from the S line, still over the 11.5' of RA-26-01; the W distance hardly changes (23.9').
+- **Residence:** C-101 said 19.8', scaled off the survey picture, whose scale is off by about 1/2%. The survey's printed distances for that corner, 46.7' and 74.9', give 20'-8".
+  C-101 now gives the tape, 21'-0".
+- **Next tapes, in this order:** (1) ST3 and ST4 to the S fence again, square to it, to the 1/4", same side of the rail; (2) ST9 to the W fence, the same way as ST1: about
+  23'-9 1/2" to 23'-10 1/2" means the turn is real, about 24'-6" means the whole house stands farther E or the fence bows; (3) ST3 to the residence corner: 39'-4" if parallel, 40'-1" if turned. This one needs no fence.
 
 ## Septic system (OSTDS), SW corner (C-101)
 

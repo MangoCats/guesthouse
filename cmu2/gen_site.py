@@ -32,7 +32,11 @@ LINE_TOP = (698.9, 55.2)        # 251.53' meets 216.73'
 LINE_BOT = (817.9, 557.8)       # 216.73' meets 275.08'
 BOT_LEFT = (160.0, 561.9)       # 275.08' meets 163.69'
 TL_251 = (108.0, 174.5)         # 251.53' meets 163.69'
-RESIDENCE_LR = (661.35, 380.80)  # existing residence, corner nearest the ADU
+RESIDENCE_LR = (661.35, 380.80)  # existing residence, corner nearest the ADU (the house, not its patio)
+RESIDENCE_TO = (46.7, 74.9)     # that corner to the S and W lines, ft, as printed on the survey: better than its page point
+RESIDENCE_TAPE = 21.0           # corner stake 2 (gen_stakes) to that corner, ft (owner, 2026-12-31)
+W_FENCE_TAPE = 33 + 7 / 12      # corner stake 1 square to the W fence, near side of its top rail, ft (owner, 2026-12-31).
+                                # Longer than drawn: notes/site-septic.md.  Not used for the placement
 SURVEY_NORTH = ((336.25, 685.25), (183.5, 604.0))   # tail and tip of the survey's own north arrow
 SURVEY_PT_FT = 2.4              # survey page points per foot (1" = 30')
 K = SURVEY_PT_FT / 12           # survey points per plan inch
@@ -150,10 +154,12 @@ def placement_facts(m):
     near_w = min(ring, key=lambda p: abs(_dist_line(p, BOT_LEFT, LINE_BOT)))
     near_r = min(ring, key=lambda p: math.dist(p, RESIDENCE_LR))
     ft = lambda v: v / SURVEY_PT_FT
+    res = _off_pt(septic_frame(P), *RESIDENCE_TO)
+    nr = [c / 12 for c in P.inv(near_r)]
     return dict(
         s2_to_south=[ft(abs(_dist_line(p, LINE_TOP, LINE_BOT))) for p in s2],
         to_west=ft(abs(_dist_line(near_w, BOT_LEFT, LINE_BOT))),
-        to_residence=ft(math.dist(near_r, RESIDENCE_LR)),
+        to_residence=math.dist(nr, res),        # by the survey's printed distances; the sheet gives the tape
         near_w=near_w, near_r=near_r, P=P, ring=ring)
 
 
@@ -526,6 +532,8 @@ def write_site_plan(m, doc, sheet_of):
     from cmu2_model import fmt_fi
     fx = placement_facts(m)
     P = fx['P']
+    import gen_stakes
+    nw_w = abs(_dist_line(P(gen_stakes.stakes(m, -P.env)['ST1']), BOT_LEFT, LINE_BOT)) / SURVEY_PT_FT
     areas = gen_cmu2.areas(m)
     sh = tb.new_sheet(doc, gs.fields(
         'C-101', sheet_of, 'SITE PLAN',
@@ -627,11 +635,11 @@ def write_site_plan(m, doc, sheet_of):
     nr = fx['near_r']
     rr = RESIDENCE_LR
     if clip2.contains(fitz.Point(rr)):
-        _dim(pen, v2(nr), v2(rr), _ft(fx['to_residence']))
+        _dim(pen, v2(nr), v2(rr), _fi(RESIDENCE_TAPE))
     else:
         ux, uy = _unit(nr, rr)
         e = (nr[0] + ux * 40, nr[1] + uy * 40)
-        _dim(pen, v2(nr), v2(e), f"{_ft(fx['to_residence'])} to residence corner")
+        _dim(pen, v2(nr), v2(e), f"{_fi(RESIDENCE_TAPE)} to residence corner")
     # overall building extents in the S2 frame (EIFS)
     _overall_dims(pen, v2, m, P, fx['ring'])
     # utilities, ODUs
@@ -660,7 +668,8 @@ def write_site_plan(m, doc, sheet_of):
                 ('To block face', f'{areas[1][1]:.1f} SF'),
                 ('S2 to S line', ' / '.join(_ft(v) for v in fx['s2_to_south'])),
                 ('To W line', _ft(fx['to_west'])),
-                ('To residence', _ft(fx['to_residence'])),
+                ('NW corner to W fence', f'{_fi(W_FENCE_TAPE)} taped, {(W_FENCE_TAPE - nw_w) * 12:.0f}" more than drawn: to be checked'),
+                ('To residence', f'{_fi(RESIDENCE_TAPE)}, taped to the corner of the house'),
                 ('Floor', f'FF {d.FF_GRADE:g}" above finished grade'),
                 ('Entry, notch slabs', ' + '.join(f'{q["sf"]:.0f}' for q in gen_cmu2.door_slabs(m))
                  + ' SF (alcove + notch)'),

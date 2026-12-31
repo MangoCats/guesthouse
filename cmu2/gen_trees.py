@@ -5,7 +5,8 @@ Each tree stands where the owner's tapes put it (notes/trees.md).  The tapes
 run from the structure's corner stakes (X-2) to the OUTSIDE of the trunk; the
 trunk's middle is its radius farther on.  They were worked out once, with the
 building where it stood on 2026-12-28, and the result is kept in the parcel's
-own frame, so a tree stays put if the building is moved in the design.
+own frame, so a tree stays put if the building is moved in the design.  T6 was
+taped on 2026-12-31, from the same stakes.
 """
 import math
 
@@ -21,13 +22,16 @@ from titleblock import BLACK, U
 BROWN, LEAF = (0.45, 0.28, 0.1), (0, 0.4, 0.1)
 
 # at: middle of the trunk, ft (along the S line from the parcel's SW corner, inside the S line).  dbh in inches.
-# tapes: corner stake -> outside of the trunk, ft (owner, 2026-12-28)
+# tapes: corner stake -> outside of the trunk, ft (owner, 2026-12-28; T6 2026-12-31).  New trees go at the end: gen_options
+# and gen_septic take T1 to T3 by their place in the list
 TREES = [
     dict(id='T1', name='Cedar', dbh=79 / math.pi, at=(17.756, 43.859), tapes={'ST1': 29 + 1 / 12, 'ST9': 20 + 1 / 12}),
     dict(id='T2', name='Red maple', dbh=46 / math.pi, at=(80.458, 40.831), tapes={'ST2': 12 + 3.5 / 12, 'ST3': 30 + 2.5 / 12}),
     dict(id='T3', name='Cedar, small', dbh=5.0, at=(80.689, 19.859), tapes={'ST2': 25 + 2 / 12, 'ST3': 14 + 8 / 12}),
+    dict(id='T6', name='Chinese tallow', dbh=45 / math.pi, at=(60.868, 62.813), tapes={'ST1': 16 + 7 / 12, 'ST2': 21 + 8 / 12}),
 ]
 OAK = dict(id='T4', name='Oak, dead', dbh=36.0, at=(24.0, 0.0))     # on the S line, good to 2'; dbh estimated
+CEDAR_CHECK = ('D2', 17 + 8 / 12)       # a third tape to T1, from the septic stake (ST2 on C-101): a check, not used for its place
 ROOT_FT = 1.0                   # radius of the root circle, ft per inch of dbh: a rule of thumb
 
 
@@ -60,24 +64,27 @@ def write_trees(m, doc, sheet_of):
     import gen_stakes
     P = si.Placement(m)
     f, zf, gut = tree_facts(m, P), si.zone_facts(m, P), gen_cmu2.gutter(m)
+    chk = CEDAR_CHECK[1] - (math.dist(f['T1']['q'], zf['stakes'][CEDAR_CHECK[0]]) - f['T1']['r'])
     st = gen_stakes.stakes(m, -P.env)
     sh = tb.new_sheet(doc, gs.fields(
         'C-102', sheet_of, 'TREE PLAN', 'Trees, building, property lines, septic areas', scale='1"=10\'', file='cmu2/gen_trees.py'), notes=[
         ('STATUS', ['FIRST TAPES, two for each tree, by the owner: good to about 3". The survey locates the trees for the permit.',
-                    'Distances run to the outside of the trunk, at the building from the EIFS face.']),
-        ('TREES THAT STAY', ['No protected tree is removed. T1 stays; T2 and T3 are taken to stay.',
+                    'Distances run to the outside of the trunk, at the building from the EIFS face.',
+                    f'A third tape to T1, {tape_text(CEDAR_CHECK[1])} from the septic stake ST2 of C-101, is {chk * 12:.0f}" longer than drawn: '
+                    'T1 stands that much farther from the septic area, or the building is turned a little (C-101).']),
+        ('TREES THAT STAY', ['No protected tree is removed. T1 stays; T2 and T3 are taken to stay. T6: not decided.',
                              'Fence them off before any digging. No parking, stored material, washout or change of grade inside the fence.']),
         ('ROOTS', ['Dashed circles: 1\' of radius for each inch of trunk, a rule of thumb, not a survey of the roots. Both T1\'s and T2\'s reach '
-                   'under the building. Cut roots there clean, by hand. An arborist to look at both before the footings are dug.',
+                   'under the building, T6\'s under the entry slab. Cut roots there clean, by hand. An arborist to look at both before the footings are dug.',
                    'Route the trenches for water, data and power outside the circles, or dig by hand inside them.']),
         ('T3 AND THE LATER DRAIN PIPE', ['T3 stands just N of the strip kept clear for the pipe. Dig by hand past it.']),
-        ('NOT PLACED YET', ['Chinese tallow, 14" trunk, about 16\' N of the N wall. Crepe myrtle, 16" trunk, forked at 42".']),
+        ('NOT PLACED YET', ['Crepe myrtle, 16" trunk, forked at 42".']),
     ])
     page, pen, dr = sh['page'], sh['pen'], sh['draw']
     pg = lambda q: P((q[0] * 12, q[1] * 12))
     src, g = fitz.open(si.SURVEY), 8 * U
     fs = 3.0                                                    # 1" = 30' -> 10'
-    clip = fitz.Rect(640, 336, 838, 572)
+    clip = fitz.Rect(600, 336, 838, 572)                        # W and E as before, N to take in T6's circle
     v = si.View(page, clip, fs, (dr.x0 + g, dr.y0 + g + 16 * U))
     assert v.rect.y1 < dr.y1 - 20 * U, (v.rect, dr)
     v.base(src, fade=0.75)
@@ -146,18 +153,18 @@ def write_trees(m, doc, sheet_of):
     si._survey_north(page, pen, (v.rect.x1 - 30 * U, v.rect.y1 - 60 * U))
     tb.scale_bar(pen, v.rect.x0 + 10 * U, v.rect.y1 + 14 * U, si.SURVEY_PT_FT * fs / 12, 20)
 
-    # ---- table and legend beside the view
-    x, y, w = v.rect.x1 + 14 * U, v.rect.y0 + 8 * U, dr.x1 - g - v.rect.x1 - 14 * U
+    # ---- the tables under the view, the legend beside it
+    x, y, w = v.rect.x0, v.rect.y1 + 44 * U, v.rect.width * 0.62
     n = lambda t, k: si._fi(t[k])
     rows = [(k, t['name'], f'{t["dbh"]:.0f}"', n(t, 'to_s'), n(t, 'to_w'), n(t, 'to_bldg'), n(t, 'to_septic')) for k, t in f.items()]
-    rows += [('T4', OAK['name'], 'est. 36"', 'on it', '', '', ''), ('T5', 'Palm', '', '', '', '', 'in it')]
+    rows[3:3] = [('T4', OAK['name'], 'est. 36"', 'on it', '', '', ''), ('T5', 'Palm', '', '', '', '', 'in it')]
     _w, h = tb.table_block(pen, x, y, 'TREES: OUTSIDE OF THE TRUNK TO', ['', 'TREE', 'DBH', 'S LINE', 'W LINE', 'ADU', 'SEPTIC'], rows, width=w)
-    y += h + 22 * U
+    x += _w + 24 * U
     _w, h = tb.table_block(pen, x, y, 'TAPES, FROM CORNER STAKES', ['TREE', 'STAKE', 'TAPE', 'STAKE', 'TAPE'],
-                           [(k, *(c for s, L in t['tapes'].items() for c in (s[2:], tape_text(L)))) for k, t in f.items()], width=w)
-    y += h + 22 * U
+                           [(k, *(c for s, L in t['tapes'].items() for c in (s[2:], tape_text(L)))) for k, t in f.items()], width=dr.x1 - g - x)
+    x, y = v.rect.x1 + 14 * U, v.rect.y0 + 8 * U
     pen.text((x, y), 'LEGEND', 9, 'tbb')
-    for i, (kind, lab) in enumerate((('stake', 'corner stake of the building, at the corner of two EIFS faces'), ('trunk', 'trunk, to scale (T3 larger)'), ('dead', 'dead oak, place good to 2\': comes down before digging'),
+    for i, (kind, lab) in enumerate((('stake', 'corner stake of the building, EIFS faces'), ('trunk', 'trunk, to scale (T3 larger)'), ('dead', 'dead oak, good to 2\': down before digging'),
                                      ('root', 'root circle'), ('tape', 'tape'), ('zone', 'septic install zone; expansion area dotted (C-101)'))):
         yy = y + (i + 1) * 14 * U
         c = (x + 14 * U, yy - 3 * U)
@@ -175,7 +182,7 @@ def write_trees(m, doc, sheet_of):
     return sh
 
 
-LABEL = {'T1': (0, 19, 'center'), 'T2': (-9, -12, 'right'), 'T3': (-8, -9, 'right')}
+LABEL = {'T6': (-32, 19, 'center'), 'T1': (0, 19, 'center'), 'T2': (-9, -12, 'right'), 'T3': (-8, -9, 'right')}
 AT = {('T2', 'ST3'): 0.36, ('T3', 'ST2'): 0.74}      # where along its tape a figure stands, from the stake: those two tapes cross
 
 

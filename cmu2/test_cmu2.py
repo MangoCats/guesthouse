@@ -2021,7 +2021,10 @@ def test_dec20_site_routing_strips():
     assert len(gen_site.CORNER_TAPES) == 5
     for (a, b), t in gen_site.CORNER_TAPES.items():
         assert math.dist([c / 12 for c in st[a]], sept[b]) == pytest.approx(t, abs=2 / 12), (a, b)
-    assert 15 < fx['to_residence'] < 25
+    # Dec 31: corner stake 2 to the house's corner, against the survey's printed distances; corner stake 1 to the W fence, which
+    # reads more than drawn (open: notes/site-septic.md)
+    assert fx['to_residence'] == pytest.approx(gen_site.RESIDENCE_TAPE, abs=0.5) and gen_site.RESIDENCE_TAPE == 21
+    assert "21'-0\"" in _set_text('C-101') and "33'-7\"" in _set_text('C-101')
     r = gs.ls_routes(m)
     lv = gf.part_by_id('P-LV-BR')
     hall = gf.part_by_id('P-HALL-E')
@@ -5134,7 +5137,7 @@ def test_c102_trees_by_the_owners_tapes():
     import gen_trees as gt
     m = Model(design)
     f, st = gt.tree_facts(m), gen_stakes.stakes(m, -(design.INSUL_T + design.EIFS_T))
-    assert set(f) == {'T1', 'T2', 'T3'}
+    assert list(f) == ['T1', 'T2', 'T3', 'T6']             # T1 to T3 first: gen_options and gen_septic count on it
     for k, t in f.items():
         assert len(t['tapes']) == 2
         for sid, L in t['tapes'].items():
@@ -5150,7 +5153,7 @@ def test_c102_trees_by_the_owners_tapes():
         assert t['to_septic'] > 10, k
         assert min(gen_site._seg_dist(t['q'], a, b) for a, b in zip(pipe, pipe[1:])) - t['r'] > design.GUTTER['keep'] / 24, k
     c102 = _set_text('C-102')
-    for t in ('TREE PLAN', 'T3 AND THE LATER DRAIN PIPE', "29'-1\"", "20'-1\"", "12'-3 1/2\"", "30'-2 1/2\"", "14'-8\"", "25'-2\"", 'Red maple', 'rule of thumb'):
+    for t in ('TREE PLAN', 'T3 AND THE LATER DRAIN PIPE', "29'-1\"", "20'-1\"", "12'-3 1/2\"", "30'-2 1/2\"", "14'-8\"", "25'-2\"", "16'-7\"", "21'-8\"", "17'-8\"", 'Red maple', 'Chinese tallow', 'rule of thumb'):
         assert t in c102, t
     assert 'C-102' in _set_text('C-101')
 

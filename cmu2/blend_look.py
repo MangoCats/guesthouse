@@ -4,8 +4,8 @@ The top part is plain Python (gen_blend.manifest calls facts); the rest runs ins
 gen_blend.in_blender.  Every texture is computed in the material itself: no image files.  Texture sizes are
 in feet, the scene's unit.
 
-The yard's fences, bamboo and trees are SCENERY, in their own collection: roughly placed, not surveyed; the two cedars and the
-red maple stand where the owner's tapes put them (C-102, gen_trees.TREES), at the sizes in notes/trees.md.
+The yard's fences, bamboo and trees are SCENERY, in their own collection: roughly placed, not surveyed; the two cedars, the
+red maple and the tallow stand where the owner's tapes put them (C-102, gen_trees.TREES), at the sizes in notes/trees.md.
 """
 import math
 
@@ -49,11 +49,11 @@ def facts(sc):
             lights.append(((*m.pt(o.run, (a + b) / 2, 5.5), (z0 + z1) / 2), m.geo[o.run]['n'], b - a - 5, z1 - z0 - 5))
     import gen_trees
     tf = gen_trees.tree_facts(m, P)
-    trees = [                                                 # T1 to T3 by the owner's tapes; the tallow roughly
+    trees = [                                                 # all by the owner's tapes
         ('cedar_lg', (tf['T1']['q'][0] * 12, tf['T1']['q'][1] * 12)),
         ('maple',    (tf['T2']['q'][0] * 12, tf['T2']['q'][1] * 12)),
         ('cedar_sm', (tf['T3']['q'][0] * 12, tf['T3']['q'][1] * 12)),
-        ('tallow',   (20.0, 590.0)),
+        ('tallow',   (tf['T6']['q'][0] * 12, tf['T6']['q'][1] * 12)),
     ]
     return dict(grade=-design.FF_GRADE, lights=lights, fences=[(br, tr, 1, 48.0), (br, bl, 3, 56.0)], grove=end, along=m.geo['E']['u'],
                 trees=trees,
@@ -459,7 +459,7 @@ def scenery(bpy, data):
         'tallow':   tree('Chinese tallow', 28, 10, (0.15, 0.24, 0.05), 0.30, 22000, 0.34),
     }
     for name, p in q['trees']:
-        place(own[name].name + ' (taped)' if name in ('cedar_lg', 'maple', 'cedar_sm') else own[name].name + ' (roughly placed)', own[name], p)
+        place(own[name].name + ' (taped)' if name in ('cedar_lg', 'maple', 'cedar_sm', 'tallow') else own[name].name + ' (roughly placed)', own[name], p)
     far = [tree(f'Far tree {i}', h, w, c, 0.12, 13000, 1.25) for i, (h, w, c) in enumerate((
         (48, 17, (0.075, 0.13, 0.04)), (58, 15, (0.06, 0.11, 0.045)), (40, 18, (0.10, 0.17, 0.045))))]
     for i in range(80):                                     # the horizon: neighbors' trees, invented

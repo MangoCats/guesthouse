@@ -6,6 +6,7 @@ Tree sizes, species and measured locations.
 
 - Species and Size
 - Tapes from the corner stakes, 2026-12-28 (C-102)
+- Tapes of 2026-12-31: Chinese tallow placed, a third tape to the large cedar
 - Roots lost to the construction: large cedar and red maple
 - Field measurement tape distances
 
@@ -49,11 +50,31 @@ Drawn on C-102 (`gen_trees.py`, `TREES`), kept in the parcel's frame, so the tre
 
 | Tree | From | Should read | Why |
 |---|---|---|---|
-| T1 cedar | septic stake D2 | 16'-10 1/2" | Crosses the first two best: error from about 1.8" to 1.3". Short, too |
+| T1 cedar | septic stake D2: done 2026-12-31, 17'-8" (below) | 16'-10 1/2" | Crosses the first two best: error from about 1.8" to 1.3". Short, too |
 | T2 maple | corner stake 1 | 36'-1 1/2" | The best of all the stakes: 1.9" to 1.5" |
 | T3 small cedar | corner stake 4 | 31'-4" | A check only: the first two cross at nearly a right angle, so a third hardly improves them |
-| Chinese tallow | corner stakes 1 and 2 | | Only one tape so far, 16' to the N wall |
+| Chinese tallow | done 2026-12-31 (below) | | |
 | Crepe myrtle | any two corner stakes that see it from different sides | | No tape yet |
+
+## Tapes of 2026-12-31
+
+*From: owner, 2026-12-31; the reading of them is ours.* The corner stakes have not moved since the 12'-10" tapes of 2026-12-28.
+
+**Chinese tallow = T6 on C-102** (sent as "Chinese Mallow"; taken to be the same tree). Trunk face to corner stake 1: 16'-7"; to corner stake 2: 21'-8".
+
+| To S line | To W line | To ADU (EIFS) | To the septic areas | To the line between stakes 1 and 2 |
+|---|---|---|---|---|
+| 62'-3" | 44'-8" | 14'-10" | 48'-10" | 14'-5" |
+
+- The older single tape, 16' to the N edge, is 1'-7" more. The two new ones replace it.
+- By 1' per inch its root circle (14'-4") reaches under the entry slab, not under the house.
+- Whether it stays is not decided. It is an invasive species in Florida.
+
+**T1 large cedar, a third tape:** trunk face to the septic stake that C-101 calls ST2: 17'-8". Drawn: 16'-10 1/2", so 9" less.
+
+- Sent as "D1 (aka ST2 on C-101)". In our list ST2 is **D2**; D1 (C-101's ST1) would be 39' away. So the stake called D1 in the field is our D2, as in the tapes of 2026-12-28.
+- T1 has not been moved on C-102. If the building stands turned 1.25 degrees (site-septic.md), the difference drops to about 3", within the error of the tapes.
+- Good news for the cedar: the nearest corner of the septic area is 17'-8" from its trunk, not 16'-10".
 
 ## Roots lost to the construction: large cedar and red maple
 
@@ -96,7 +117,7 @@ Cedar: 6'-6" trunk surface to W property boundary  45' trunk surface to S proper
 
 Red Maple: 12'-1" from trunk surface to ADU corner (ST2)
 
-Chinese Tallow: 16' from trunk surface to ADU N edge (ST1-ST2)
+Chinese Tallow: 16' from trunk surface to ADU N edge (ST1-ST2) *(replaced by the two tapes of 2026-12-31)*
 
 Oak (dead): on the S property line (216.73' line), about 24' along it from the 77 degree SW property corner. 36" dbh estimated, not taped. Remaining trunk about 15' high. *(owner, 2026-12-24)*
 
