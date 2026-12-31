@@ -1382,7 +1382,8 @@ def test_kitchen_round_table_four_chairs():
     for _l, o, r in gen_cmu2.temp_circles(m, design.DOOR_CIRCLES + design.KIT_CIRCLES):
         assert min(math.dist(p, o) for ring in rings for p in ring) > r + 2
     top = max(v[2] for _mat, me in bf.furniture(t) for v in me.verts)
-    assert top == design.KIT_TABLE_H and all(me.volume() > 0 for f in (t, ch[0]) for _mat, me in bf.furniture(f))
+    assert top == design.KIT_TABLE_H == 30 and q['seat_z'] == 19                            # both taped
+    assert all(me.volume() > 0 for f in (t, ch[0]) for _mat, me in bf.furniture(f))
     assert '<circle' in gf.draw_furnished_letter(m)
 
 

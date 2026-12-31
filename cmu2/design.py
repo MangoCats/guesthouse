@@ -851,10 +851,12 @@ SOFA_SEAT = (62.25, 23.25)          # its seat width, seat depth
 CHAIR_W, CHAIR_D = 26.0, 39.0       # IKEA HAVBERG swivel easy chair, overall
 CHAIR_SEAT = (25.25, 21.25)         # its seat width, seat depth
 # Kitchen round table and its 4 captain's chairs, the owner's own (Dec 31): the top is 36" across (owner); all
-# else is measured in three photos of 12-30 against that circle.  Plan sizes hold to about 1/2", heights over
-# the floor to about 1": check them with a tape.  Table centre: KIT_TABLE, below.
+# else is measured in three photos of 12-30 against that circle, but the heights of the top and the cushions are
+# taped (owner, Dec 31), and the chairs' other heights are the photos' x 19 / 22.3.  The photos' own heights were
+# 34.5 and 22.3: with the taped ones they mean a top of about 31", not 36".  Open: tape it again, and a chair's
+# width; plan sizes would shrink alike.  Table centre: KIT_TABLE, below.
 KIT_TABLE_D = 36.0
-KIT_TABLE_H = 34.5
+KIT_TABLE_H = 30.0                  # taped
 KIT_TABLE_T = 1.25                  # the top's thickness
 KIT_TABLE_FOOT = 15.3               # the crossed feet reach this far from the centre
 # one chair: x to the side, y from its back.  pad, arm: half outlines, the other half mirrored
@@ -864,7 +866,7 @@ KIT_CHAIR = dict(
          (9.5, 11.4), (8.6, 8.8), (6.5, 6.9), (4.3, 6.4), (0, 6.2)],
     arm=[(11.0, 20.0), (10.5, 17.2), (11.1, 14.6), (11.8, 12.2), (11.8, 9.7), (11.3, 7.5), (9.9, 5.4), (7.4, 3.7)],
     arm_w=2.4, crest=(16.2, 1.1, 0.6),                      # crest rail: long, thick, bow
-    seat_z=22.3, arm_z=(28.2, 29.1), crest_z=(34.1, 37.9))  # tops of the cushion and the arm (front, back); the rail
+    seat_z=19.0, arm_z=(24.0, 24.8), crest_z=(29.1, 32.3))  # tops of the cushion (taped) and the arm (front, back); the rail
 # the chairs as they stood in the photos, not pushed in square (eased 0.6" at most, so that no arms touch): the cushion's middle from the table's, and the
 # heading; one foot of the table is at KIT_GROUP_FOOT.  The whole group is turned by KIT_GROUP_TURN to keep clear
 # of the walk between the shelves and the sink and of the 3'-0" circles of X-4

@@ -242,13 +242,13 @@ FIXTURES = [
     dict(id='ROUND TABLE', kind='round', box=(94, 248, 130, 284), face='N', no=0),
 ]
 FIX = {f['id']: f for f in FIXTURES}
-# the owner's round table, 36" across, and four captain's chairs, measured in photos against the table's top: plan sizes to about 1/2", heights to about 1"
-ROUND = dict(h=34.5, t=1.25, foot=15.3, foot_at=10.0)           # height, thickness of the top, reach and direction of the crossed feet
+# the owner's round table, 36" across, and four captain's chairs, plan sizes measured in photos against the table's top; heights of the top and the cushions taped, the chairs' other heights in proportion
+ROUND = dict(h=30.0, t=1.25, foot=15.3, foot_at=10.0)           # height, thickness of the top, reach and direction of the crossed feet
 CHAIR = dict(                                                   # x to the side, y from its back; pad and arm: half outlines
     w=26.0, d=23.8, mid=14.6,                                   # overall; y of the cushion's middle
     pad=[(0, 23.6), (3.5, 23.3), (7.5, 23.4), (9.2, 23.0), (10.4, 21.6), (10.3, 19.5), (9.6, 16.8), (9.7, 14.0), (9.5, 11.4), (8.6, 8.8), (6.5, 6.9), (4.3, 6.4), (0, 6.2)],
     arm=[(11.0, 20.0), (10.5, 17.2), (11.1, 14.6), (11.8, 12.2), (11.8, 9.7), (11.3, 7.5), (9.9, 5.4), (7.4, 3.7)], arm_w=2.4,
-    crest=(16.2, 1.1, 0.6), seat_z=22.3, arm_z=(28.2, 29.1), crest_z=(34.1, 37.9))      # the rail: long, thick, bow; tops of cushion and arm; the rail's bottom and top
+    crest=(16.2, 1.1, 0.6), seat_z=19.0, arm_z=(24.0, 24.8), crest_z=(29.1, 32.3))      # the rail: long, thick, bow; tops of cushion and arm; the rail's bottom and top
 # as people leave them, not pushed in: the cushion's middle from the table's, and the way the chair faces, degrees from E; the whole group, feet of the
 # table too, is turned by `turn` so that the ways past it and the circles of X-3 stay open
 CHAIRS = dict(turn=76.0, at=[(-19.6, 16.7, -34.7), (3.9, 15.1, -111.8), (-11.6, -22.2, 67.4), (13.3, -15.1, 133.2)])

@@ -82,7 +82,8 @@ def chair():
         oak += [tube(at[s, 'front'], at[s, 'rear'], .6, 12), tube((s * 9.3, 16.7, z - 2.6), (s * 10.6, 17, q['arm_z'][0] - .7), .85, 12), arm(s),
                 skin([[(x + i, y + j, h) for i, j in ((-.75, -.55), (.75, -.55), (.75, .55), (-.75, .55))] for x, y, h in ((s * 5.3, 5.6, z - 2.5), (s * 6.9, 2.2, b0 + .4))])]
     oak.append(tube(*(tuple((a + b) / 2 for a, b in zip(at[s, 'front'], at[s, 'rear'])) for s in (-1, 1)), .6, 12))
-    splat = curve([(1.7, 5.2, z - 2.4), (2.6, 4.4, 24.5), (2.1, 3.7, 27), (2.9, 2.8, 30.5), (2.6, 1.9, b0 + .4)])
+    up = lambda k: z - 2.4 + k * (b0 + 2.8 - z)
+    splat = curve([(w, y, up(k)) for w, y, k in ((1.7, 5.2, 0), (2.6, 4.4, .32), (2.1, 3.7, .49), (2.9, 2.8, .73), (2.6, 1.9, 1))])
     oak.append(skin([[(-w, y - .35, h), (w, y - .35, h), (w, y + .35, h), (-w, y + .35, h)] for w, y, h in splat]))
     oak.append(rail(long / 2, b0, lambda x: b1 - .5 * min(1, max(0, abs(x) - 3.5) / 2.5), 0, -thick))
     return [('oak', oak), ('dark', [rail(7.1, b0 + .6, lambda x: b1 - 1, .06, -.3)]),           # the carving, dark

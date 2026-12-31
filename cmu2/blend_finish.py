@@ -443,7 +443,8 @@ def kitchen_chair():
         oak.append(through([[(x + i, y + j, h) for i, j in ((-0.75, -0.55), (0.75, -0.55), (0.75, 0.55), (-0.75, 0.55))] for (x, y), h in ((a, z - 2.5), (b, b0 + 0.4))]))
     mid = [tuple((p + r) / 2 for p, r in zip(feet[s, 'front'], feet[s, 'rear'])) for s in (-1, 1)]
     oak.append(bm.tube(*mid, 0.6, 12))
-    splat = gf.curve([(1.7, 5.2, z - 2.4), (2.6, 4.4, 24.5), (2.1, 3.7, 27.0), (2.9, 2.8, 30.5), (2.6, 1.9, b0 + 0.4)])
+    up = lambda k: z - 2.4 + k * (b0 + 2.8 - z)
+    splat = gf.curve([(w, y, up(k)) for w, y, k in ((1.7, 5.2, 0), (2.6, 4.4, 0.32), (2.1, 3.7, 0.49), (2.9, 2.8, 0.73), (2.6, 1.9, 1))])
     oak.append(through([[(-w, y - 0.35, h), (w, y - 0.35, h), (w, y + 0.35, h), (-w, y + 0.35, h)] for w, y, h in splat]))
     top = lambda x: b1 - 0.5 * min(1.0, max(0.0, abs(x) - 3.5) / 2.5)
     oak.append(chair_rail(long / 2, b0, top, 0.0, -thick))
