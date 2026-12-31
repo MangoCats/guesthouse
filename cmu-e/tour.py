@@ -310,7 +310,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description='The walk through the house.')
     ap.add_argument('--stills', nargs='*', metavar='STOP', help='pictures of all stops, or these: 01 to 15')
     ap.add_argument('--size', type=int, default=1536, help='width of the pictures')
-    ap.add_argument('--samples', type=int, help='light samples per pixel: 64 for pictures, 6 for the film')
+    ap.add_argument('--samples', type=int, help='light samples per pixel: 20 for pictures, 6 for the film')
     for k in ('page', 'plan', 'film', 'fresh', 'assemble'):
         ap.add_argument('--' + k, action='store_true')
     a = ap.parse_args(argv)
@@ -322,7 +322,7 @@ def main(argv=None):
     if a.stills is not None:
         test = a.size != 1536 or a.samples
         shots = [(os.path.join(TOUR, f'{"test_" if test else ""}{k}_{STOPS[k][0]}.png'), stop(k)) for k in a.stills or STOPS]
-        blender(BLEND, dict(kind='stills', samples=a.samples or 64, size=(a.size, a.size * 9 // 16), shots=shots))
+        blender(BLEND, dict(kind='stills', samples=a.samples or 20, size=(a.size, a.size * 9 // 16), shots=shots))
         print('wrote', len(shots), 'pictures in', TOUR)
     if a.page or a.stills == []:
         page()
