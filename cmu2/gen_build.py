@@ -94,9 +94,9 @@ def fixture_marks(m: Model):
     env = d.INSUL_T + d.EIFS_T
     out_ = lambda run, s, n: (m.pt(run, s, -env - n), m.pt(run, s, -env - 1))
     (hx, hy), tr = d.SHOWER_DROP['at'], gf.trench_box(next(f for f in d.FIXTURES if f['kind'] == 'shower')['trench'])
-    vent = pen('RANGE-VENT')
+    hood = m.pt('W', d.HOOD_DUCT['s'], 0)
     wc = (m.op_s['W1'][0] + m.op_s['W1'][1]) / 2
-    marks = [(1, P('ref'), None), (2, P('range'), None), (3, (vent[0] - 26, vent[1]), (vent[0] - 2, vent[1])),
+    marks = [(1, P('ref'), None), (2, P('range'), None), (3, (hood[0] - 26, hood[1]), (hood[0] - 2, hood[1])),
              (4, P('dw', across=5), None), (5, P('dw', across=-7), None), (6, P('sink1', across=-10), None),
              (7, P('worktable'), None), (8, P('worktable', 1, across=22), None), (9, P('shelving'), None),
              (10, m.pt('N', wc + 7, -6), None), (11, P('wh'), None),
@@ -326,9 +326,9 @@ def kitchen_w(m: Model):
     y0, y1 = d.KIT_Y + d.T6 / 2, d.N_IN - d.INT_SKIM
     top = lambda y: m.tie_top((d.W_IN, y))
     _wall(det, y0, y1, top)
-    fr = {r[0]: r for r in gs.cove_runs(m)}['KITCHEN W'][4]
-    det.poly([(y0, fr(y0) - d.WH_COVE_H), (y1, fr(y1) - d.WH_COVE_H), (y1, fr(y1)), (y0, fr(y0))], fill='#f6e7c8', stroke='#7a5200', sw=0.9)
-    det.text((262, fr(262) - 7.0), 'cove C1 (A-105)', 8, anchor='middle', fill='#7a5200', rot=math.degrees(math.atan(1 / 6)))
+    z0c, z1c = d.LEVEL_COVE
+    det.rect(y0, z0c, y1, z1c, fill='#f6e7c8', stroke='#7a5200', sw=0.9)
+    det.text((262, z0c + 4.6), 'cove C1, level (A-105)', 8, anchor='middle', fill='#7a5200')
     op = {o.id: o for o in m.openings}
     a, b = m.op_s['W3-K']
     _box(det, a, b, op['W3-K'].sill, op['W3-K'].head, 'W3-K', fill='#eaf3fd')
@@ -350,7 +350,9 @@ def kitchen_w(m: Model):
     _box(det, s - R['w'] / 2, s + R['w'] / 2, 0.5, R['h'], no=2, url=R['url'])
     v = op['RANGE-VENT']
     vy, vz = sum(m.op_s['RANGE-VENT']) / 2, m.pen_z(v)
-    det.rect(vy - 5, HOOD_Z + 6, vy + 5, fr(vy) - d.WH_COVE_H, extra='stroke-dasharray="4 3"', **GREY)       # duct cover
+    q, h = d.HOOD_DUCT['s'], d.HOOD_DUCT['cover'][1]                              # duct cover: up, then N under the cove
+    det.poly([(q - 5, HOOD_Z + 6), (q + 5, HOOD_Z + 6), (q + 5, z0c - h), (vy + 5, z0c - h), (vy + 5, z0c), (q - 5, z0c)],
+             extra='stroke-dasharray="4 3"', **GREY)
     det.poly([(vy + 3 * math.cos(math.pi * i / 12), vz + 3 * math.sin(math.pi * i / 12)) for i in range(24)], **GREY)
     _box(det, s - 12, s + 12, HOOD_Z, HOOD_Z + 6, no=None)
     _num(det, (s + 5, HOOD_Z + 13), 3)

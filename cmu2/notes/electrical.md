@@ -616,7 +616,8 @@ painted over with latex paint. Heights and places are those of CMU2-9.
 ## 2026-12-28: flush boxes fed from the coves (CMU2-25)
 *From: owner, 2026-12-28: change K-A, K-B and 16 to flush boxes fed from the coves, and move the outside outlet*
 **Applied** (`gen_struct.cove_drops`; positions in `gen_sheets.py`). One piece of 3/4" flexible plastic conduit (ENT) runs in the box's own
-cell, from the box up to a 1-1/8" hole in the inside face of the top block course. Dashed on S-301 and S-302, hole heights in their WIRE column.
+cell, from the box up to a 1-1/8" hole in the inside face of the block.
+**Since CMU2-36** ([coves.md](coves.md)) all four holes are at 8'-2" AFF and K-B is at W 25'-1"; the last two columns below are the old ones. Dashed on S-301 and S-302, hole heights in their WIRE column.
 
 | Circuit | Box | Was | Hole AFF | Hidden block behind the cove |
 |---|---|---|---|---|
@@ -775,7 +776,7 @@ the sink 8" toward the shower; is the fan switch better by the sink or at $j $k?
   Each comes up 5-1/8" in from the outside face, between the bars of the slab edge, in its box's own cell.
 - **Outside boxes:** 26 at the entry went round the corner to wall NB, 1'-8"; 26 and Xg at the office door to the latch side, OE 5'-0", both in one
   open cell. Xd stays in the poured pier, where there are no cells: a 2-1/2" box between the ties, fed from the switches behind it.
-- **Cables in the coves (A-105):** flat, one or two layers. C1 over the hot line, C2 at the bottom, C3 and C4 at the top (C4 only 3'-9" long since CMU2-34). The space kept clear in C1 stays clear.
+- **Cables in the coves (A-105):** flat, one or two layers. C1 over the hot line, C2 at the bottom, C3 and C4 at the top (C4 is 12'-7" since CMU2-36); groups of 4 at most, 1" apart. The space kept clear in C1 stays clear.
   The range's conduit and the high windows' cable lie on top of C1.
 - **Hot water pump:** two buttons, BT1 S of the kitchen window (surface box, 4'-4") and BT2 under the master bath's BOOST timer. Not at the pedestal sink
   itself: that wall is block and would need one more conduit under the slab. Wireless buttons with a receiver at the pump exist (Noritz, Rinnai, AquaMotion

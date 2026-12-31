@@ -5,7 +5,7 @@ import fitz
 
 import design as d
 import gen_sheets as gs
-from cmu2_model import Model
+from cmu2_model import Model, fmt_fi
 from titleblock import (LIMEWASH_SAMPLES, OWNER_PLYWOOD, U, limewash_links, limewash_spec, link_words, new_sheet,
                         notes_block, table_block)
 
@@ -271,11 +271,12 @@ def write_checks(m: Model, doc, sheet_of):
 def finish_rows():
     """A-602: (room, floor, block walls, stud walls, block above a cove, ceiling)."""
     q, hi = d.LIMEWASH['color'], d.LIMEWASH_HIGH['color']
-    slab, lw, ply, up, clg = 'Polished, stained', f'Limewash, {q}', 'Plywood, clear', f'Limewash, {hi}', f'Limewash, {hi}'
+    slab, lw, ply, clg = 'Polished, stained', f'Limewash, {q}', 'Plywood, clear', f'Limewash, {hi}'
+    up = f'{hi}, {fmt_fi(d.LEVEL_COVE[1])} up'
     return [
         ('Kitchen', slab, f'{lw}; W wall sealed', ply, up, clg),
         ('Living', slab, lw, ply, up, clg),
-        ('Bedroom', slab, lw, ply, up, clg),
+        ('Bedroom', slab, lw, ply, f'{hi}, top 1\'-0"', clg),
         ('Closet', slab, lw, ply, '-', clg),
         ('Office', slab, lw, ply, '-', clg),
         ('Laundry', slab, lw, ply, '-', clg),

@@ -25,6 +25,7 @@ The notes are split by topic. Read this index first, then the one topic file a q
 | [notes/envelope.md](notes/envelope.md) | The EIFS outside finish (CMU2-6), direct-mounted windows, bucks vs direct mounting, the N high wall, window types, the notch screen wall. |
 | [notes/plumbing.md](notes/plumbing.md) | Water service, supply and recirculation routing, kitchen sink, drain/waste/vent, kitchen drain outside the slab, condensate, curbless shower, step-down, sloped liner. |
 | [notes/mechanical.md](notes/mechanical.md) | ERV location, hanging and ducts, range hood, mini-split systems, line sets, ODU and head sizes, supply routing, coves, water heater (electric now, heat pump later), its ducts and sound seal. |
+| [notes/coves.md](notes/coves.md) | Coves, ledges, soffits: code besides fireblocking, gypsum over them or not, space each one needs, level coves C1 and C4 (CMU2-36). |
 | [notes/electrical.md](notes/electrical.md) | Service and disconnect, receptacles and circuits, switches, lighting strips, smoke/CO alarms, data line and P-HB-E, solar battery location. |
 | [notes/interiors.md](notes/interiors.md) | Master bath toilet, king bed, W1 granite counter, half bath door, interior wall moves. |
 | [notes/trees.md](notes/trees.md) | Trees near the ADU: species, trunk size (dbh) and field tape distances to the property lines and the stakes. |
@@ -75,8 +76,8 @@ left on this branch.**
 - The pour is 10 1/8" wide outside, 6 5/16" at mid-wall and 2 1/2" inside between
   the block ends, about as tight as A7: small aggregate, EOR to confirm bars and lap.
 - RW1 stayed put then; since moved 8" W (76, below).
-- The living E-wall cove and light strip stayed put; they stop about 11" short of the
-  new inside corner.
+- The living E-wall cove and light strip stayed put, about 11" short of the
+  new inside corner. Wall to wall since CMU2-36 (notes/coves.md).
 - Stake points are K1-K19: K5 is the square corner, K7 the sharp one; the old K11-K21
   are now K9-K19.
 - **Closed 2026-12-25:** the living receptacles on B and E were 14'-4" apart, NEC 210.52(A)
@@ -166,12 +167,12 @@ confirm stock or pick its replacement before anything is built around it.
   over the high windows and 1/2" under the ceiling, open end at NB (x 200).
 - **Exhaust:** a round 10" elbow does not fit behind the heater, so a shallow removable
   boot, an 18 x 5 riser, 9 x 10-1/2 past the intake riser, a taper in P-WH, then 11-1/2 x 8
-  (each at least the area of 10" round) in an 18 x 11 cove on the kitchen W wall. It falls
-  2:12 with the roof and clears the range vent sleeve by 3/8". Since 2026-12-25 (139) it ends in
-  a 30 x 8 grille in the cove's front, centre 9'-0 7/16" AFF, blowing E across the room; before, in a slot
+  (each at least the area of 10" round) in an 18 x 12 cove on the kitchen W wall, level
+  since CMU2-36, 1" over the range vent sleeve. Since 2026-12-25 (139) it ends in
+  a 30 x 8 grille in the cove's front, centre 8'-6 1/2" AFF, blowing E across the room; before, in a slot
   behind the refrigerator (why: notes/mechanical.md).
 - **Duct limit:** GE allows 216 ft of equivalent 10" rigid duct for both ducts together
-  (8": 68 ft). Estimate about 164 ft; the boot, the elbows and the turn out to the grille are
+  (8": 68 ft). Estimate about 161 ft; the boot, the elbows and the turn out to the grille are
   the biggest losses, the straight run to NB costs only its own length.
   GE gives no airflow or fitting losses. HVAC contractor to verify.
 - Strip a sits on the cove's front edge and stops 12" short of P-WH. The water lines are
@@ -396,8 +397,8 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   the sink lists +/- 1/2" on its length: measure it before setting the range.
 - HW4 (high window, W wall) dropped and W3-K moved 16" N, over the sink (81: the sink's
   centre is now 2-1/4" N of the window's, the nearest 8" block step)
-  (owner, 2026-12-24). The range vent now goes straight out
-  behind the range, in block (notes/mechanical.md).
+  (owner, 2026-12-24). The range vent went straight out
+  behind the range, in block; under cove C1 since CMU2-36 (notes/coves.md).
 - Hose bibb/rinse station (owner, 2026-12-27, CMU2-22): a standard hose bibb with a vacuum breaker, 4'-0" above the notch slab, 2'-2" S
   of the notch's N wall. HB-1 and HB-2: 4'-0" above grade. The space under the 30" counter stays open (CMU2-24). Reasons: notes/plumbing.md, last section.
 - The sink is modelled from the maker's dimensioned photo; check the parts
@@ -428,8 +429,8 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
 - ERV: basis of design Panasonic FV-11ES1 (M-101); confirm or substitute,
   and balance at commissioning. The ducts are drawn round this unit's ports; another unit
   means a new layout. Tight spots in the closet for the HVAC contractor (notes/mechanical.md).
-- Range vent: 6" sleeve in block behind the range, 1" N of its centre, 9'-8" AFF, 3' from
-  W3-K (A-201, A-202). Hood, fan and duct size to be chosen.
+- Range vent: 6" sleeve in block, W 25'-8", 7'-8" AFF, 1" under cove C1, 3' from
+  W3-K (A-201, A-202; CMU2-36). Hood, fan and duct size to be chosen.
 
 **Electrical and data**
 - Electric: drawn with the feeder disconnect at the primary residence (the

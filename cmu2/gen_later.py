@@ -38,7 +38,7 @@ def window_det(m: Model):
     hw.sort()
     # the W cove's end, its low voltage cable, the boxes
     c1 = r['cove_y'][1]
-    zt = r['ceil'](c1) - gs.STRIP_DROP
+    zt = d.LEVEL_COVE[1]
     det.rect(x0, zt - d.WH_COVE_H, x0 + d.WH_COVE_W, zt, fill='#f6e7c8', stroke='#7a5200', sw=1.0)
     cx, px = x0 + d.WH_COVE_W + 1.0, gs.PIER_SWITCH_X            # past the cove's front, not in it
     dash = 'stroke-dasharray="7 2 1.5 2"'
@@ -51,7 +51,7 @@ def window_det(m: Model):
         det.rect(x - MOTOR[0] / 2, zb + 0.4, x + MOTOR[0] / 2, zb + 0.4 + MOTOR[1], fill='#f6d5d5', stroke=C_NEW, sw=1.1)
     det.rect(cx - 12, zt, cx - 2, zt + 2.5, fill='#f6d5d5', stroke=C_NEW, sw=1.1)
     for p, t, lines, col in (
-            ((cx - 3, zt + 1.6), (62, zt + 8), ['24 V supply, on top of the W cove'], C_NEW),
+            ((cx - 7, zt + 1.6), (cx - 13, zt + 17), ['24 V supply,', 'on top of', 'the W cove'], C_NEW),
             ((hw[1][0] + 7, hw[1][1] + 1.2), (hw[1][0] + 14, 129), ['chain', 'motor on', 'each sash'], C_NEW),
             ((hw[0][0] - 3, zl), (54, 97), [f'cable and box under each sill, {fmt_fi(zl)}', 'AFF: now, blank covers'], C_NOW),
             ((px - 1.4, 55), (px + 6, 95), ['box HW: now. Wall', 'control: later'], C_NOW)):

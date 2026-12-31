@@ -147,6 +147,8 @@ crushed. The duct collars are 1-1/4" under the rails.
 
 ## Range hood vent placement (2026-12-19, 2; final configuration TBD)
 
+**Moved 2026-12-31 (CMU2-36):** the sleeve is at W 25'-8", 7'-8" AFF, and the duct runs N under the level cove C1 ([coves.md](coves.md)). The place below is the old one.
+
 **Settled 2026-12-27 (M-101, E-101):** 6" duct and flapped wall cap, for the owner's hood of 400 cfm at most (more needs
 makeup air, FBC-R M1503.6). Its outlet, circuit 25, hides in the hood's duct cover.
 *From: Answers to the 2026-12-19 questions*
@@ -351,7 +353,7 @@ ends in a 30 x 8 grille in the front of the W wall cove, over the refrigerator (
 **How it fits**
 - The water lines changed places with the duct. They are on the wall, the duct is on the room side, so
   nothing is in front of the grille (P-101, notes/plumbing.md).
-- The cove is still 18 x 11. The duct is 11-1/2 x 8 (was 12 x 8), which leaves 5/8" in front of it and
+- The cove is 18 x 12 and level since CMU2-36 ([coves.md](coves.md)); it was 18 x 11, sloped. The duct is 11-1/2 x 8 (was 12 x 8), which leaves 5/8" in front of it and
   1/4" between it and the pipes' foam.
 - Standing 3-3/8" further off the wall, it would hit the heater's intake riser. So it is 9 x 10-1/2
   there, 3/4" clear, and tapers to the cove's size inside P-WH, over 13-3/8".
@@ -566,7 +568,7 @@ with a capped duct over the beam, move the fan's box to the ceiling"*
 - **No wrap:** the bay is under the roof foam, and the air has been through the ERV. The HVAC contractor has to agree, and the energy rater that the duct counts as indoors.
 - **If the R-39 roof is built** (G-003), batts fill the bays: this duct pushes them aside, as the bath fan's does. Ask the energy rater.
 
-**What went:** 10 ft of duct and its wrap, cove C5 on the bedroom's E wall, two thirds of C4 in the living room, the opening in the bearing wall, the pass round the exhaust's riser over the ERV.
+**What went:** 10 ft of duct and its wrap, cove C5 on the bedroom's E wall, two thirds of C4 in the living room (back, for looks and cables, with CMU2-36), the opening in the bearing wall, the pass round the exhaust's riser over the ERV.
 - **C4 stays 3'-9" long, 7" x 9":** the conduits of outlets 16 (inside) and 26 (outside) enter the block 6" to 8" below its top. A ledge would not hide them.
 - **LED strips later:** strip e on the bedroom's E wall and strip b N of C4 need a ledge first, as on P-LV-BR in the bedroom (X-7). The switches and outlets are where they were.
 - **Paint:** white still starts 1'-0" below the ceiling on wall E (A-602), now at a plain line where there is no cove, so that later ledges cover it.

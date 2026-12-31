@@ -1718,7 +1718,7 @@ def test_wall_penetrations_on_elevations():
     """ERV exhaust in the top course under the tie beam, the inlet in course 11, level with
     the hung unit's ports (Dec 25), each centred on a block cell; dryer vent
     in course 2 centred on the dryer; range vent 3'-0" clear of the operable
-    W3-K, 1" N of the range's centre, in block (course 15), under the strip;
+    W3-K, on a cell in block (course 12), right under the level cove (CMU2-36);
     each drawn as a circle labelled with its id on the elevations (Dec 20 review)."""
     import gen_elev as ge
     m = Model(design)
@@ -1742,11 +1742,11 @@ def test_wall_penetrations_on_elevations():
         dx = max(j0 - r1, r0 - j1, 0.0)
         dz = max((o.sill or 0) - z1, z0 - m.frame_head(o), 0.0)
         assert math.hypot(dx, dz) >= 36, (k, dx, dz)
-    assert sum(m.op_s['RANGE-VENT']) / 2 == pytest.approx(fx['range']['at'][2] + 1)
+    assert design.HOOD_DUCT['s'] == pytest.approx(fx['range']['at'][2] + 1) and (r0 + r1) / 2 % 8 == 4
     assert m.cmu_top('W', r0) >= m.pen_z(rv) + 4 and m.cmu_top('W', r1) >= m.pen_z(rv) + 4
     import gen_sheets as gs
     a, b, zs = next(r[2:] for r in gs.strip_runs(m) if r[0] == 'KITCHEN W')
-    assert a < r0 and r1 < b and zs(r0) - z1 > 11                     # the strip passes over it
+    assert a < r0 and zs(r0) - z1 == 13                               # 1" under the cove
     sh = ge.Sheet()
     ge.draw_view(sh, ge.View(m, 'WEST', ge.VIEWS['WEST'], 0, 0, 1))
     svg = ''.join(sh.el)
@@ -1930,6 +1930,9 @@ def test_dec19b_doors_alarms_lights_plumbing(tmp_path):
     assert all(w[0] == 'part' for w, _c in gs.BEDROOM_RECEPT)
     for name, wall, s0, s1, zf in gs.strip_runs(m):
         for s in (s0, s1):
+            if name in ('KITCHEN W', 'LIVING E'):                # level (CMU2-36)
+                assert zf(s) == design.LEVEL_COVE[1]
+                continue
             c = (m.tie_top(m.pt(wall, s, m.t_in)) if wall in m.geo else
                  m.tie_top(gf.part_at(gf.part_by_id(wall), s)[0]))
             assert c - zf(s) == pytest.approx(gs.STRIP_BELOW.get(name, gs.STRIP_DROP))
@@ -2053,7 +2056,7 @@ def test_dec20b_cove_piping_erv_walls():
     c0, c1 = L['cove']
     kit = gf.part_by_id('P-KIT-S')
     assert L['H'][c1][1] == pytest.approx(kit.pts[0][1] + kit.t / 2 + gs.PIPE_COVE)
-    assert L['H'][c0][1] > m.op_s['RANGE-VENT'][1]           # in the cove, over the sleeve
+    assert L['H'][c0][1] > m.op_s['RANGE-VENT'][1] and m.pen_z(next(o for o in m.openings if o.id == 'RANGE-VENT')) + 3 <= design.LEVEL_COVE[0]
     r = gs.erv_routes(m)
     assert 'br' not in r and set(r['dampers']) == {'D1', 'D4', 'D5'}       # VD-2, VD-3: in their registers
     lv = gf.part_by_id('P-LV-BR')
@@ -2590,7 +2593,7 @@ def test_dec20_29_strip_corners_meet():
     import gen_sheets as gs
     m = Model(design)
     runs = gs.strip_runs(m)
-    assert len(gs.STRIP_JOINS) == 3
+    assert len(gs.STRIP_JOINS) == 2          # the living room's two are at different heights (CMU2-36)
     for (na, ea), (nb, eb) in gs.STRIP_JOINS:
         ra = next(r for r in runs if r[0] == na)
         rb = next(r for r in runs if r[0] == nb)
@@ -3186,8 +3189,8 @@ def test_wh_access_panel():
 
 def test_hpwh_ducts():
     """LATER, not installed now (CMU2-4): GE GeoSpring 50 in the alcove with GE's 7" at the sides and behind; the
-    intake just over the high windows as far as NB, the exhaust falling S in the W
-    wall cove over the range vent, in front of the water lines, to a grille in the
+    intake just over the high windows as far as NB, the exhaust level in the W
+    wall cove, in front of the water lines, to a grille in the
     cove's front; both within GE's duct limit; heater and kit linked in the set; the
     Blender model draws the same ducts."""
     import fitz
@@ -3220,7 +3223,7 @@ def test_hpwh_ducts():
     head = max(o.head for o in m.openings if o.run == 'N' and o.high)
     assert r['zi'] - r['ri'] >= head + 1 - 1e-9
     g0, g1 = r['out_y']
-    assert r['zx'](r['yr']) - r['zx'](g0) == pytest.approx((r['yr'] - g0) / 6)      # falls S, 2:12
+    assert r['zx'](r['yr']) == r['zx'](g0) == design.LEVEL_COVE[1] - 5.5             # level, as the cove (CMU2-36)
     # each part of the exhaust has at least the area of 10" round; 1/2" or more to the intake riser
     a10 = math.pi * 25
     assert min(r['w'] * r['h'], r['wa'] * r['ha'], r['rw'] * r['rd']) >= a10 and c['intake_exhaust'] >= 0
@@ -3334,8 +3337,8 @@ def test_cmu2_15_strips_by_the_owner_later():
     w3, sink = m.op_s['W3-K'], next(f for f in design.FIXTURES if f['kind'] == 'sink1')
     assert la[:2] == ('run', 'W') and la[2] == pytest.approx(sum(w3) / 2) and abs(la[2] - sink['at'][2]) < sink['w'] / 2
     r, head = gs.SINK_LIGHT_BOX[1] / 2, next(o.head for o in m.openings if o.id == 'W3-K')
-    cove = m.tie_top(m.pt('W', la[2], m.t_in)) - gs.STRIP_DROP - design.WH_COVE_H
-    assert head + 3 < gs.SINK_LIGHT_Z - r and gs.SINK_LIGHT_Z + r < cove - 12 and 48 < gs.SINK_LIGHT_CORD_Z < 72
+    cove = design.LEVEL_COVE[0]
+    assert head + 3 < gs.SINK_LIGHT_Z - r and gs.SINK_LIGHT_Z + r < cove - 5 and 48 < gs.SINK_LIGHT_CORD_Z < 72
     assert next(r for r in gs.CIRCUITS if r[0] == '22')[4] == 'DF GFCI/AFCI'       # kitchen and half bath outlets
     e102 = _set_text('E-102')
     for s in ('by the owner after the certificate of occupancy: strips NOT IN CONTRACT', 'NO dimmers',
@@ -4391,9 +4394,9 @@ def test_supply_over_the_ceiling():
     s201 = _built()[[no for no, _ in gs.SHEETS].index('S-201')]
     assert len({(round(r.x0), round(r.y0)) for r in s201.search_for('BLOCK CUT FOR A DUCT')}) == 2
     assert 'over P-LV-BR 7-1/4" of 1\'-3"' in _set_text('S-001') and 'Two roof blocks are cut for ducts' in _set_text('S-001')
-    # C4 is only as long as the outlets on wall E need; nothing on the bedroom's
+    # C4 on the living room's E wall; nothing on the bedroom's
     c4 = {k[0]: k for k in gs.cove_runs(m)}['LIVING E']
-    assert c4[2] == gs.C4_COVE['s'] and min(k[0]['s'] for k in st.cove_drops(m) if k[0]['run'] == 'E') - c4[2] >= 3
+    assert c4[2] < 0 and c4[3] == gs.living_e_face_s(m)                       # wall to wall since CMU2-36
     assert 'C5' not in _set_text('A-105') and 'ERV COVE' not in _set_text('X-7')
 
 
@@ -4951,8 +4954,8 @@ def test_sheet_review_section_5():
     ckt = {r[0]: r[1] for r in gs.CIRCUITS}
     assert 'hood' in ckt['25'] and 'pump' in ckt['32'] and 'Surge' in ckt['29-31']
     assert 'EMERGENCY DISCONNECT' in t['E-101'] and '40 spaces' in t['E-101']
-    a, b = m.op_s['RANGE-VENT']
-    assert gs.REC_HOOD_S + gs.SM_BOX['5748WH'][0] / 2 < a - 0.4 and (a + b) / 2 - gs.REC_HOOD_S < 5.5      # beside the 6" duct
+    a = design.HOOD_DUCT['s']
+    assert gs.REC_HOOD_S + gs.SM_BOX['5748WH'][0] / 2 < a - 3.4 and a - gs.REC_HOOD_S < 5.5      # beside the 6" duct
     # its 30" of working space: clear of the outdoor units; the box itself clear of the window
     assert gs.EMERG_S + 15 < min(q[2] for q in gs.odus(m)) - 12
     assert gs.EMERG_S + gs.EMERG_W / 2 < m.op_s['W2-LV'][0]
@@ -5011,7 +5014,7 @@ def test_a105_coves_ledges_soffits():
     rows = gc.rows(m)
     assert [r[0] for r in rows] == ['C1', 'C2', 'C3', 'C4', 'LG1', 'LG2', 'F1', 'F2', 'F3'] == [k.replace('L', 'LG') for k in gc.shapes(m)]
     size = {r[0]: r[3] for r in rows}
-    assert size['C1'] == '18" x 11"' and size['C2'] == size['C3'] == '11" x 7 1/2"' and size['C4'] == '7" x 9"'
+    assert size['C1'] == '18" x 12"' and size['C2'] == size['C3'] == '11" x 7 1/2"' and size['C4'] == '7" x 12"'
     # in plan, each duct and vent runs inside its box
     import gen_cmu2
     inside = lambda tag, p: gen_cmu2.inside_ring(p, gc.shapes(m)[tag])
@@ -5272,14 +5275,53 @@ def test_blend_inside_finishes_follow_the_design():
     names = [o['name'] for o in sc.objects]
     assert not [n for n in names if n.startswith(('Interior limewash BD', 'Interior limewash NE'))]
     assert {'Interior bath paint BD', 'Interior bath paint NE', 'Interior bath paint S2', 'Interior limewash S2'} <= set(names)
-    for v in sc.named('High wall limewash LIVING E')[0]['verts']:
+    lo, hi = design.LEVEL_COVE
+    for room in ('LIVING E', 'KITCHEN W'):                                # white down to the level coves' tops (CMU2-36)
+        assert min(v[2] for v in sc.named(f'High wall limewash {room}')[0]['verts']) == pytest.approx(hi, abs=0.2), room
+    for v in sc.named('High wall limewash BEDROOM E')[0]['verts']:
         assert v[2] >= m.tie_top(v[:2]) - gs.STRIP_DROP - 0.2
     ring = gen_coves.shapes(m)
     for tag, h in (('C2', design.KIT_COVE_H), ('C3', design.KIT_COVE_H), ('C4', gs.C4_COVE['h'])):
         vs = sc.named(f'Cove {tag}')[0]['verts']
         for p in ring[tag]:
             z = sorted(v[2] for v in vs if math.dist(v[:2], p) < 1e-3)
-            assert z == pytest.approx([m.tie_top(p) - gs.STRIP_DROP - h, m.tie_top(p) - gs.STRIP_DROP]), tag
+            top = hi if tag == 'C4' else m.tie_top(p) - gs.STRIP_DROP
+            assert z == pytest.approx([top - h, top]), tag
+    zs = [v[2] for v in sc.named('WH duct cove')[0]['verts']]
+    assert (min(zs), max(zs)) == pytest.approx((lo, hi))
+
+
+def test_cmu2_36_level_coves():
+    """CMU2-36 (owner, 2026-12-31): the coves on the kitchen's W and the living room's E block wall are level, 8'-0" to 9'-0"
+    AFF, wall to wall; the hood's duct passes under C1, clear of the space for the later heater's duct; the line sets come
+    into C4's S end and rise in it to C3; the walls are white from the coves' tops up."""
+    import gen_coves as gc
+    import gen_hpwh as gh
+    import gen_sheets as gs
+    d, m = design, Model(design)
+    lo, hi = d.LEVEL_COVE
+    assert (lo, hi) == (96, 108) and d.WH_COVE_H == gs.C4_COVE['h'] == 12
+    cv = {q[0]: q for q in gs.cove_runs(m)}
+    assert all(cv[k][4](s) == hi for k in ('KITCHEN W', 'LIVING E') for s in cv[k][2:4])
+    # C4 from wall B to P-LV-BR, over W2-LV's lintel; its riser meets C3 and holds the sleeve
+    q = gc.shapes(m)['C4']
+    assert q[0][1] == pytest.approx(q[3][1]) == pytest.approx(m.pt('B', 0, m.t_in)[1])
+    assert math.dist(q[1], q[2]) == pytest.approx(gs.C4_COVE['d'])
+    assert all(li['bottom'] + 8 <= lo for li in m.lintels if li['run'] == 'E')
+    s1 = gs.living_e_face_s(m)
+    assert s1 - d.KIT_COVE_D < gs.LS_RISER_S - 3 and gs.LS_RISER_S + 3 < s1 and lo + 0.5 <= gs.LS_SLEEVE_Z - 3 and gs.LS_SLEEVE_Z + 3 < hi
+    assert min(m.tie_top(p) for p in gc.riser(m)) - gs.STRIP_DROP - d.KIT_COVE_H > hi
+    # the ceiling is over both coves everywhere
+    assert min(m.tie_top(p) for t in ('C1', 'C4') for p in gc.shapes(m)[t]) > hi + 12
+    # the hood's duct: up S of its sleeve, under the cove; K-B's cell is beside it
+    rv = next(o for o in m.openings if o.id == 'RANGE-VENT')
+    assert m.pen_z(rv) + 3 <= lo and d.HOOD_DUCT['cover'][0] < d.WH_COVE_W and gh.checks(m)['cove_vent'] >= 0
+    t = {n: _set_text(n) for n in ('A-105', 'A-602', 'M-101', 'M-102', 'M-103')}
+    for n, w in (('A-105', "C1 and C4 level, from 8'-0\" to 9'-0\" AFF"), ('A-602', "down to the tops of C1 and C4, 9'-0\" AFF"),
+                 ('M-101', 'N under cove C1'), ('M-102', 'S end of cove C4'), ('M-103', "level, top 9'-0\" AFF")):
+        assert w in t[n], (n, w)
+    led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
+    assert '| CMU2-36 |' in led and 'CMU2-36)' in log and os.path.exists(os.path.join(HERE, 'notes', 'coves.md'))
 
 
 def test_blend_photo_views():
@@ -5361,8 +5403,8 @@ def test_cmu2_25_boxes_fed_from_the_coves():
     for s in ('K-A +52"', 'K-B +44"', '16 +28"', '26 +36", outside', '(flush, fed from the cove)'):
         assert s in e101, s
     assert 'K-A SM' not in e101 and 'K-B SM' not in e101 and '16 SM' not in e101
-    assert 'cove 9\'-0"' in s301 and 'cove 10\'-6"' in s301 and '(ENT)' in s301 and 'No grout in that cell' in s301
-    assert 'cove 10\'-2"' in s302 and 'cove 9\'-10"' in s302 and 'cold line 3/4" off the block' in a105
+    assert s301.count('cove 8\'-2"') >= 2 and '(ENT)' in s301 and 'No grout in that cell' in s301
+    assert s302.count('cove 8\'-2"') >= 2 and 'cold line 3/4" off the block' in a105
     led, log = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('COST-DOWN.md', 'CHANGELOG.md'))
     assert '| CMU2-25 |' in led and ', CMU2-25)' in log
 

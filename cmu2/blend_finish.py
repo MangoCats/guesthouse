@@ -24,9 +24,9 @@ RECESS = 0.25               # the tooled joints' depth, as blend_model.masonry's
 EASE = 0.08                 # block edges slope this much over the joint's depth
 SHEET = dict(w=48.0, h=96.0, gap=0.125)        # plywood sheets, upright, from each wall's start
 CASING = dict(w=2.5, t=0.625, reveal=0.1875)   # door casings; 3" at most fits beside D4 / D5's shelving
-HOOD = dict(d=19.0, z=66.0, h=3.0, duct=(11.0, 9.0))      # by the owner, not chosen: canopy depth, foot AFF, height; duct cover
+HOOD = dict(d=19.0, z=66.0, h=3.0, duct=10.0)      # by the owner, not chosen: canopy depth, foot AFF, height; duct cover's width
 BATH_SPANS = ('BD', 'NE')   # wholly in the master bath: bath paint, no limewash (CMU2-23)
-HIGH_WALLS = ('KITCHEN W', 'LIVING E', 'BEDROOM E')      # white from 1'-0" below the ceiling up (A-602), cove or not
+HIGH_WALLS = ('KITCHEN W', 'LIVING E', 'BEDROOM E')      # white (A-602) over C1 and C4 (d.LEVEL_COVE); bedroom: the top 1'-0"
 
 
 # ------------------------------------------------------------------ patches
@@ -190,10 +190,11 @@ def limewash(sc):
             s0, s1 = {'KITCHEN W': lambda: sorted(along(p) for p in shapes['C1'][:2]),
                       'LIVING E': lambda: (along(m.pt('E', 0.0, t)), along(m.pt('E', gs.living_e_face_s(m), t))),
                       'BEDROOM E': lambda: [along(m.pt('E', s, t)) for s in gs.bedroom_e_span(m)]}[room]()
+            foot = (lambda s: top(s) - gs.STRIP_DROP) if room == 'BEDROOM E' else (lambda s: design.LEVEL_COVE[1])
             me = bm.Mesh()
             for kind, polys in got.items():
                 for p in polys:
-                    for f in (lambda v: v[0] - s0, lambda v: s1 - v[0], lambda v: v[1] - top(v[0]) + gs.STRIP_DROP):
+                    for f in (lambda v: v[0] - s0, lambda v: s1 - v[0], lambda v: v[1] - foot(v[0])):
                         p = p and clip(p, f)
                     if p:
                         me.join(skin(sc, e, kind, p, hard + [s0, s1], lift=T))
@@ -269,8 +270,9 @@ def handles(u, side, w, t):
 def coves(sc):
     """Coves C2 to C4, ledges and soffits (A-105), as solid boxes; C1 is blend_model's 'WH duct cove'."""
     m, q = sc.m, gen_coves.shapes(sc.m)
-    top = lambda p: m.tie_top(p) - gs.STRIP_DROP
-    for tag, h in (('C2', design.KIT_COVE_H), ('C3', design.KIT_COVE_H), ('C4', gs.C4_COVE['h'])):
+    under = lambda p: m.tie_top(p) - gs.STRIP_DROP
+    level = lambda p: design.LEVEL_COVE[1]
+    for tag, h, top in (('C2', design.KIT_COVE_H, under), ('C3', design.KIT_COVE_H, under), ('C4', gs.C4_COVE['h'], level)):
         a, b, c, d = q[tag]                             # a-b on the wall, d-c the front, in 8' lengths
         n = max(1, math.ceil(math.dist(d, c) / 96.0 - 0.02))
         on = lambda p, r, k: tuple(v + (w - v) * k for v, w in zip(p, r))
@@ -280,7 +282,8 @@ def coves(sc):
             k1 -= 0.06 / math.dist(d, c) if i < n - 1 else 0.0
             me.join(bm.prism([on(a, b, k0), on(a, b, k1), on(d, c, k1), on(d, c, k0)], lambda p: top(p) - h, top))
         sc.add(f'Cove {tag}', bm.P_, 'cove', me, sheet='A-105')
-    zl = top(q['L1'][0])
+    sc.add('Cove C4 up to C3', bm.P_, 'cove', bm.prism(gen_coves.riser(m), level, lambda p: under(p) - design.KIT_COVE_H), sheet='A-105')
+    zl = under(q['L1'][0])
     for tag in ('L1', 'L2'):
         sc.add(f'Ledge {tag}', bm.P_, 'cove', bm.prism(q[tag], zl - gen_coves.LEDGE_T, zl), sheet='A-105')
     b0, b1 = gen_coves.bedroom_soffit_z()
@@ -297,14 +300,14 @@ def coves(sc):
 def hood(sc):
     """A plain range hood, to close the vent sleeve: the owner's, not chosen yet."""
     m, q = sc.m, HOOD
-    s0, s1 = m.op_s['RANGE-VENT']
+    s1 = sum(m.op_s['RANGE-VENT']) / 2
     g, w = m.geo['W'], design.RANGE['w'] / 2
-    b, c, z = bm.Band(g['p0'], g['u'], 0.0, 1.0), design.KIT_RANGE_S, m.pen_z(next(o for o in m.openings if o.id == 'RANGE-VENT'))
-    n = m.t_in + T
-    top = min(z + (s1 - s0) / 2 + 1.5, gen_hpwh.routes(m)['cove_bot'](c))
+    b, c = bm.Band(g['p0'], g['u'], 0.0, 1.0), design.KIT_RANGE_S
+    n, top = m.t_in + T, design.LEVEL_COVE[0] - T
     me = bm.box(b, c - w, c + w, n, n + q['d'], q['z'], q['z'] + q['h'])
-    mid, (dw, dd) = (s0 + s1) / 2, q['duct']
+    mid, dw, (dd, dh) = design.HOOD_DUCT['s'], q['duct'], design.HOOD_DUCT['cover']
     me.join(bm.box(b, mid - dw / 2, mid + dw / 2, n, n + dd, q['z'] + q['h'], top))
+    me.join(bm.box(b, mid + dw / 2, s1 + dw / 2, n, n + dd, top - dh, top))           # N under the cove, to the sleeve
     sc.add('Range hood (by the owner, assumed)', bm.X, 'steel', me)
 
 

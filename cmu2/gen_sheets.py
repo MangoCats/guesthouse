@@ -196,7 +196,7 @@ def callout(v, p, q, txt, col='#333', anchor='start', size=None):
                dy=sz * 0.35 + i * sz * 1.15, halo=True)
 
 
-def receptacle(v, p, n, tag='', col=C_EL, kind='duplex', toff=13.5, half='', sm=False):
+def receptacle(v, p, n, tag='', col=C_EL, kind='duplex', toff=13.5, half='', sm=False, side=0):
     """Duplex receptacle symbol on the wall face at p, its tag toff along n
     (negative: behind the wall, with a leader).  half = switch letter: a
     split receptacle, its outer half (filled) on that wall switch.  sm: a surface box."""
@@ -226,7 +226,7 @@ def receptacle(v, p, n, tag='', col=C_EL, kind='duplex', toff=13.5, half='', sm=
     if tag:
         if toff > 20:
             v.pline([add(p, n, 7.5), add(p, n, toff - 5)], stroke=col, sw=0.5)
-        v.text(add(p, n, toff), tag, size=PX8, fill=col, dy=4, halo=True)
+        v.text(add(add(p, n, toff), (0, 1), side), tag, size=PX8, fill=col, dy=4, halo=True)
 
 
 def alarm_r(tag):
@@ -3239,6 +3239,9 @@ def write_erv(m: Model, doc, sheet_of):
         q = {'D5': (dp[0] + 10.0, dp[1] - 0.4)}.get(tag) or add(dp, nn, side.get(tag, 8.0))
         v.text(q, f'V{tag[0]}-{tag[1:]}', size=PX8, fill='#000', weight='bold', dy=4, halo=True)
     duct(v, r['tr'], 6, C_TR, dash=True)
+    hx = m.t_in + d.HOOD_DUCT['off']                      # the range hood's, N under cove C1 to its sleeve (CMU2-36)
+    rv = sum(m.op_s['RANGE-VENT']) / 2
+    duct(v, [m.pt('W', d.HOOD_DUCT['s'], hx), m.pt('W', rv, hx), m.pt('W', rv, m.t_in)], 6, '#333')
     # terminals
     hoods = {}
     for k, col in (('ERV-IN', C_OA), ('ERV-OUT', C_EA)):
@@ -3328,7 +3331,7 @@ def write_erv(m: Model, doc, sheet_of):
             'from operable openings and the property line. Fresh air: bird screen, no flap; exhaust: flap.'])])
     more = [
         ('OTHER VENTS', [
-            'RANGE HOOD VENT: 6" sleeve in block 1" N of the range centre, '
+            'RANGE HOOD VENT: 6" steel duct, N under cove C1 to a sleeve, W ' + fmt_fi(sum(m.op_s['RANGE-VENT']) / 2) + ', '
             f'{fmt_fi(m.pen_z(next(o for o in m.openings if o.id == "RANGE-VENT")))} AFF, flapped wall cap; hood 400 cfm at most. Hood sizes: A-302. '
             f'DRYER VENT: {fin(d.DRYER_VENT["d"])} core, {fmt_fi(d.DRYER_VENT["s"])} on W, '
             f'{fmt_fi(d.DRYER_VENT["z"])} AFF: A-402.']),
@@ -3784,8 +3787,8 @@ def write_minisplit(m: Model, doc, sheet_of):
             'above grade at most: under the casement sashes and the W2-LV sill.']),
         ('LINE SETS', [
             'Line-hide behind the units ~12" above grade to the riser just N of the '
-            f'P-LV-BR junction; sleeve through E at {fmt_fi(LS_SLEEVE_Z)} AFF, up in the '
-            'corner into cove C3 along P-LV-BR (A-105). LS-1 '
+            f'P-LV-BR junction; sleeve through E at {fmt_fi(LS_SLEEVE_Z)} AFF, into the '
+            'S end of cove C4 and up in it into cove C3 along P-LV-BR (A-105). LS-1 '
             'passes through P-LV-BR at the back-to-back heads; LS-2 drops to the '
             'living head. LS-3 continues W in cove C2 on P-KIT-S to '
             'P-HALL-E, along it high in its 2x6 stud bays (A-403) '
@@ -3868,9 +3871,10 @@ REC_DW_S, REC_RANGE_S = 216.0, 300.0
 # flush boxes fed from the coves (CMU2-25, owner): conduit up the box's own cell to a hole behind the cove
 # (gen_struct.cove_drops).  The grouted sill courses run 16" past the windows, so K-A sits over W3-K's and
 # 16 over W2-LV's.  26, outside: over ODU-2, clear of its disconnect and of the line sets' riser and sleeve
-KIT_KA_S, REC_LV_S, REC_SVC_S = 204.0, 108.0, 125.0
+# K-B: one cell S of the hood's sleeve (CMU2-36), still over the work table; the range's raceway passes S of it
+KIT_KA_S, KIT_KB_S, REC_LV_S, REC_SVC_S = 204.0, 301.0, 108.0, 125.0
 REC_KA_Z, REC_KB_Z, REC_LV_Z, REC_SVC_Z, REC_MB_Z = 52.0, 44.0, 28.0, 36.0, 44.0
-# range hood: its outlet hides in the hood's duct cover, S of the 6" duct (RANGE-VENT, s 282.56)
+# range hood: its outlet hides in the hood's duct cover, S of the 6" duct (d.HOOD_DUCT, s 282.56)
 REC_HOOD_S, REC_HOOD_Z = 277.6, 84.0
 REC_PUMP_S = 26.0         # hot water pump: WR, 10" N of the heater's disconnect
 # outdoor emergency disconnect (NEC 225.41): on E, between its N corner and W2-LV; the feeder runs from it
@@ -3881,7 +3885,7 @@ REC_REF_S = 14.0          # refrigerator: P-KIT-S s, kitchen face, in the gap be
 # circuits: (where, circuit)
 KITCHEN_COUNTER = [
     (('run', 'W', KIT_KA_S), '2'),                      # W counter, S of the sink (over DW)
-    (('run', 'W', d.KIT_SST_S), '4'),             # over the SS work table
+    (('run', 'W', KIT_KB_S), '4'),                # over the SS work table
     (('run', 'N', 56 - d.N_X0), '6'),                   # W1 counter, W end
     (('run', 'N', PIER_RECEPT_X - d.N_X0), '2'),        # W1 counter, E end (18" poured pier)
     (('part', 'P-KIT-S', 100, 'L'), '4'),     # behind the shelving, laundry wall
@@ -3950,7 +3954,7 @@ COVE_REC_S, COVE_DEV_Z = d.COVE['bay'][0] + d.COVE['lining'] + COVE_REC_W / 2, 3
 COVE_WIRE_Z = 24.0      # 27's cable through the corner-side stud
 ERV_REC = ('S2', 68)    # 24, in a cell, on the wall under the hung ERV, in reach of its cord (M-101)
 RECEPT_Z = {('P-KIT-S', COVE_LOW_S): COVE_LOW_Z, ('P-KIT-S', COVE_REC_S): COVE_DEV_Z, ERV_REC: 68.0,
-            ('W', KIT_KA_S): REC_KA_Z, ('W', d.KIT_SST_S): REC_KB_Z, ('E', REC_LV_S): REC_LV_Z}
+            ('W', KIT_KA_S): REC_KA_Z, ('W', KIT_KB_S): REC_KB_Z, ('E', REC_LV_S): REC_LV_Z}
 # dryer receptacle on the laundry face of P-OFF-N, beside the dryer's S side,
 # in the W stud bay (J3 on the office face is 4-1/4" E of it)
 # lights beside the outside doors (run, s, tag), 6'-0" AFF: Xd in the poured pier, in its middle, between its bars; Xg on D2-OE's
@@ -4249,9 +4253,12 @@ def write_electrical(m: Model, doc, sheet_of):
         elif z:
             tag = f'{tag} +{z:g}"'
         sm = spec[1:3] in SURFACE_RECEPT
+        side = {('W', REC_RANGE_S): -4.5, ('W', KIT_KB_S): 4.5}.get(spec[1:3], 0)    # one over the other: tags apart, K-B further out
+        if spec[1:3] == ('W', KIT_KB_S):
+            p = add(p, n, 11)
         receptacle(v, p, n, tag, kind=kind,
-                   toff=out_w - (5 if sm else 9 if z else 0) if spec[:2] == ('run', 'W') else 19 if spec[1] == 'E' else 21 if spec[1] == 'P-HB-E' else 13.5,
-                   half=SWITCHED_RECEPT.get((spec[1], spec[2]), ''), sm=sm)
+                   toff=out_w - (5 if sm else 9 if z else 0) - (11 if side > 0 else 0) if spec[:2] == ('run', 'W') else 19 if spec[1] == 'E' else 21 if spec[1] == 'P-HB-E' else 13.5,
+                   half=SWITCHED_RECEPT.get((spec[1], spec[2]), ''), sm=sm, side=side)
     env = d.INSUL_T + d.EIFS_T
     es = elec_service(m)                               # under the tags
     v.pline(es['feed'], stroke=C_EL, sw=2.0, extra='stroke-dasharray="10 3 2 3"')
@@ -4778,9 +4785,9 @@ def write_alarms_data(m: Model, doc, sheet_of):
 # ==========================================================================
 STRIP_DROP = 12.0            # every LED strip: 1'-0" below the ceiling
 LEDGE = 7.0                  # cove ledge depth off the wall
-# cove C4 (CMU2-34; the 5" supply was in it, and in one on the bedroom's E wall): only as long as the cables of the outlets on
-# wall E need it, from C3 to this E s, and as high as their conduits' holes (gen_struct.cove_drops) need to stay hidden
-C4_COVE = dict(s=104.0, d=LEDGE, h=9.0)
+# cove C4: level, the whole living room E wall (CMU2-36).  Its last KIT_COVE_D at P-LV-BR goes on up to C3: the line sets come in
+# there and rise in it, with the cables of the outlets on wall E (gen_struct.cove_drops)
+C4_COVE = dict(d=LEDGE, h=d.LEVEL_COVE[1] - d.LEVEL_COVE[0])
 COVE_PLY = 0.5
 CLO_LEDGE_W, CLO_LEDGE_T, CLO_STRIP_OFF = 6.0, 0.75, 4.0     # closet strip l, d.WALL_GAP under the ceiling
 
@@ -4795,18 +4802,18 @@ def bedroom_e_span(m: Model):
 
 def strip_runs(m: Model, off=None, joins=None):
     """[(name, wall, s0, s1, z(s))] of the later LED strips (run s / part s); z
-    follows the 2:12 ceiling, STRIP_DROP below it.  off, joins: other plan offsets and corners
+    follows the 2:12 ceiling, STRIP_DROP below it, but on C1 and C4, which are level (d.LEVEL_COVE).  off, joins: other plan offsets and corners
     than the strips' (COVE_FRONT, COVE_JOINS: the front edges of the coves they will sit on)."""
     W = m.geo['W']
     s_n = d.KIT_Y + d.T6 / 2 - W['p0'][1]                    # kitchen face of P-KIT-S
     s_wh = d.N_IN - d.INT_SKIM - W['p0'][1] - 12.0           # short of the later intake duct (X-6)
-    zw = lambda s: m.tie_top(m.pt('W', s, m.t_in)) - STRIP_DROP
-    # kitchen W: unbroken, 1'-0" over the range vent sleeve (Dec 24)
-    runs = [('KITCHEN W', 'W', s_n, s_wh, zw)]
-    # living: E wall from the NE corner to the living face of P-LV-BR: on C4, then on a ledge, also later
+    level = lambda s: d.LEVEL_COVE[1]
+    # kitchen W: unbroken, on C1
+    runs = [('KITCHEN W', 'W', s_n, s_wh, level)]
+    # living: E wall from the NE corner to where C4 goes up to C3; strip b goes on 5" to 1'-1" higher, on C3
     lv = gf.part_by_id('P-LV-BR')
     ze = lambda s: m.tie_top(m.pt('E', s, m.t_in)) - STRIP_DROP
-    runs.append(('LIVING E', 'E', d.E_S0 + 4.0, living_e_face_s(m) - 2, ze))
+    runs.append(('LIVING E', 'E', d.E_S0 + 4.0, living_e_face_s(m) - d.KIT_COVE_D - 1.0, level))
     def z_part(pid):
         def z(sp):
             return m.tie_top(gf.part_at(gf.part_by_id(pid), sp)[0]) - STRIP_DROP
@@ -4839,8 +4846,17 @@ def strip_runs(m: Model, off=None, joins=None):
 
 
 def cove_runs(m: Model):
-    """strip_runs along the front edges of the coves and ledges built now (COVE_FRONT); C4 is shorter than its strip."""
-    return [(q[0], q[1], C4_COVE['s'], *q[3:]) if q[0] == 'LIVING E' else q for q in strip_runs(m, COVE_FRONT, COVE_JOINS)]
+    """strip_runs along the front edges of the coves and ledges built now (COVE_FRONT); C3 and C4 run from wall to wall."""
+    ends = {'LIVING E': (living_e_corner_s(m, C4_COVE['d']), living_e_face_s(m)),
+            'LIVING LV': (None, math.dist(*gf.part_by_id('P-LV-BR').pts))}
+    return [(q[0], q[1], *(a if b is None else b for a, b in zip(q[2:4], ends.get(q[0], (None, None)))), q[4])
+            for q in strip_runs(m, COVE_FRONT, COVE_JOINS)]
+
+
+def living_e_corner_s(m: Model, off=0.0):
+    """s on the E run where a line off its finish meets wall B's finish, the living room's NE corner."""
+    a, b = (m.pt('E', s, m.t_in + off)[1] for s in (0.0, 1.0))
+    return (m.pt('B', 0.0, m.t_in)[1] - a) / (b - a)
 
 
 def living_e_face_s(m: Model):
@@ -4882,8 +4898,7 @@ STRIP_OFF = {'KITCHEN W': d.WH_COVE_W - 1.5, 'CLOSET': CLO_STRIP_OFF}
 STRIP_BELOW = {'CLOSET': d.WALL_GAP + CLO_LEDGE_T}          # below the ceiling (else STRIP_DROP)
 # square corners where one switch's strips turn: ((name, end), (name, end)),
 # end 0 = s0, 1 = s1; they meet on their centrelines (join_strip_corners)
-STRIP_JOINS = [(('KITCHEN W', 0), ('KITCHEN S', 0)), (('LIVING E', 1), ('LIVING LV', 1)),
-               (('BEDROOM', 1), ('BEDROOM E', 0))]
+STRIP_JOINS = [(('KITCHEN W', 0), ('KITCHEN S', 0)), (('BEDROOM', 1), ('BEDROOM E', 0))]
 # built now: depth of the cove or ledge under each strip (0: none now, the wall's face)
 COVE_FRONT = {'KITCHEN W': d.WH_COVE_W, 'KITCHEN S': d.KIT_COVE_D, 'LIVING E': C4_COVE['d'], 'LIVING LV': d.KIT_COVE_D,
               'BEDROOM': 0.0, 'BEDROOM E': 0.0, 'HALF BATH': LEDGE, 'CLOSET': 0.0}
@@ -5031,7 +5046,7 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
             v.pline(pts, stroke='#7a5200', sw=1.0, extra='stroke-dasharray="6 3"')
     for name, wall, s0, s1, zf in runs:
         rows.append((name, s1 - s0, zf(s0), zf(s1)))
-        if later and name in ('HALF BATH', 'CLOSET', 'BEDROOM', 'BEDROOM E', 'LIVING E'):      # its ledge, dashed outline
+        if later and name in ('HALF BATH', 'CLOSET', 'BEDROOM', 'BEDROOM E'):      # its ledge, dashed outline
             sd = STRIP_SIDE.get(name, 'R')
             w_ = CLO_LEDGE_W if name == 'CLOSET' else LEDGE
             v.poly([strip_pts(m, wall, s0, 0, sd), strip_pts(m, wall, s1, 0, sd),
@@ -5044,8 +5059,6 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
                 continue
             s1 += 12.0 if name == 'KITCHEN W' else 0.0                    # its cove runs on to P-WH
             ln = [strip_pts(m, wall, s_, w_, sd) for s_ in (s0, s1)]
-            if name == 'LIVING E':
-                ln.insert(0, strip_pts(m, wall, s0, 0, sd))               # its free end
             v.pline(ln, stroke='#7a5200', sw=1.0, extra='stroke-dasharray="6 3"')
     label = {'KITCHEN W': 'a: kitchen W', 'KITCHEN S': 'a: P-KIT-S',
              'LIVING E': 'b: living E', 'LIVING LV': 'b: P-LV-BR liv.',
@@ -5119,12 +5132,12 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
         mid = strip_pts(m, wall, (s0 + s1) / 2, STRIP_OFF.get(name, 4.0), STRIP_SIDE.get(name, 'R'))
         if name == 'KITCHEN S':
             mid = strip_pts(m, wall, 190.0, 4.0, 'L')
-        q = {'KITCHEN W': (64, 217), 'KITCHEN S': (150, 190), 'LIVING E': (300, 300) if later else (296, 298),
+        q = {'KITCHEN W': (64, 217), 'KITCHEN S': (150, 190), 'LIVING E': (392, 300) if later else (296, 298),
              'LIVING LV': (228, 237), 'BEDROOM': (318, 186), 'BEDROOM E': (470, 150),
              'HALF BATH': (168, 66), 'CLOSET': (418, 22)}[name]
         txt = {'KITCHEN W': 'a: LATER, up-light on the front\nedge of the duct cove (M-103)',
                'KITCHEN S': 'a: LATER, continues\nalong the P-KIT-S cove',
-               'LIVING E': 'b: LATER, up-light on C4 and\na ledge N of it, also later',
+               'LIVING E': 'b: LATER, up-light\non C4, level',
                'LIVING LV': 'b: LATER, along P-LV-BR\n(cove box: line sets, M-102)',
                'BEDROOM': 'e: LATER, up-light on\na ledge, also later',
                'BEDROOM E': 'e: LATER, on a ledge\non the E wall, also later',
@@ -5148,11 +5161,10 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
             'Switches $a $b $e $l $m, plain on / off, and a switched outlet for each (table). The coves and the half bath ledge, '
             'tops flat and clear (A-105).']),
         ('TO ADD THEM', [
-            'Bedroom: 7" ledges on P-LV-BR and the E wall, 1\'-0" below the ceiling, on brackets into the studs and the block. Living room: the '
-            'same on the E wall, from C4 to the corner. The paint line is at their tops (A-602). Closet: a '
+            'Bedroom: 7" ledges on P-LV-BR and the E wall, 1\'-0" below the ceiling, on brackets into the studs and the block. The paint line on the E wall is at their tops (A-602). Closet: a '
             f'{fin(CLO_LEDGE_W)} x {fin(CLO_LEDGE_T)} ledge on P-CLO, {fin(d.WALL_GAP)} under the ceiling, the strip under it facing down.',
-            'Ask the City first whether it wants a permit. Strips in aluminum channels at the front edges of the coves, light up. The kitchen, living and bedroom strips '
-            'meet at the corners.',
+            'Ask the City first whether it wants a permit. Strips in aluminum channels at the front edges of the coves, light up. The kitchen and the bedroom strips '
+            'meet at their corners; in the living room the one on C3 is higher than the one on C4.',
             'Listed plug-in Class 2 24 V supplies, one at each outlet, and their wire on top of the coves, never inside with the '
             'water lines. Size each supply for the strip lengths in the table.',
             'The switches cut the supplies\' power: use controllers that come back on after a power cut. Dim on the 24 V side; '
@@ -5163,7 +5175,7 @@ def write_lighting(m: Model, doc, sheet_of, later=False):
             'cove\'s top, with the strip on it, stays when its front comes off for the exhaust duct.'])]
     sh = new_sheet(doc, fields('X-7', sheet_of, 'LATER: LED STRIPS', 'On the coves, by the owner') if later else
                    fields('E-102', sheet_of, 'ELECTRICAL: LIGHTING', 'Fixtures, switching'), notes=ref if later else [
-        ('LEGEND', ['Dashed brown: cove or ledge, 1\'-0" below the ceiling. Circle with two bars: switched outlet over it. Rectangle: bar light. '
+        ('LEGEND', ['Dashed brown: cove or ledge, heights on A-105. Circle with two bars: switched outlet over it. Rectangle: bar light. '
                     'Half-round: round light, blue: wet-rated. A light\'s second letter is its switch: $a .. $q ($3 = 3-way). $f $n $p $q '
                     'switch split receptacles (E-101). HW, LV: see HIGH WINDOWS. BOOST: ERV timer (M-101), '
                     f'Panasonic FV-SWLV1060, own 1-gang box, 18/4 cable: beside $j $k; under $i $m, {fmt_fi(BOOST_HB_Z)} AFF.']),

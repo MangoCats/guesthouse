@@ -61,7 +61,7 @@ Actual openings only. MO: between the actual jamb faces (a block jamb carries no
 | ERV-IN | E | ERV fresh air | 6" | 6" | 26'-9" - 27'-3" |  |  | new; 11" S and one course down (Dec 25) | 6" sleeve, east end of the bedroom closet, on a cell, in line with the ERV port |
 | ERV-OUT | S2 | ERV exhaust | 6" | 6" | 10'-1" - 10'-7" |  |  | new; moved SW for the 10' intake separation | 6" sleeve on a cell, 2'-0" SW of the S2 midpoint: >= 10'-0" from ERV-IN |
 | DRYER-VENT | W |  | 4 1/2" | 4 1/2" | 10'-9 3/8" - 11'-1 7/8" |  |  | new | 4-1/2" core for the 4" rigid dryer duct, straight out from the port |
-| RANGE-VENT | W |  | 6" | 6" | 23'-3 9/16" - 23'-9 9/16" |  |  | new; behind the range (Dec 24) | 6" sleeve behind the range, 1" N of its centre, in block; 3'-0" clear of W3-K; hood by the owner |
+| RANGE-VENT | W |  | 6" | 6" | 25'-5" - 25'-11" |  |  | one course under the level cove, 25-7/16" N (CMU2-36) | 6" sleeve right under the cove, N of the range, on a cell; 3'-0" clear of W3-K; hood by the owner |
 | PLBG-VENT | W |  | 3 1/2" | 3 1/2" | 11'-10 3/4" - 12'-2 1/4" |  |  | new | 3" sleeve in the tie beam for the 2" plumbing vent (P-102) |
 
 "head" is the rough-opening head: lintel bearing height, plus the 2-1/2" lintel notch at doors.

@@ -83,7 +83,7 @@ def boxes(m: Model):
 
 def cove_drops(m: Model):
     """Boxes in block fed from a cove (CMU2-25): [(box, z, z0, z1)].  A conduit runs in the box's own cell
-    from the box up to a hole in the inside face of the top course, centre z: under the tie beam (z1) and
+    from the box up to a hole in the block's inside face, centre z: under the tie beam (z1) and
     over the cove's bottom board (z0), so the cove hides it, and not on a bed joint."""
     fr = {r[0]: r for r in gs.cove_runs(m)}
     out = []
@@ -1918,7 +1918,7 @@ TO_SETTLE = {
         'before the pour: routes and sizes on P-104. "soffit", "P-WH": cable or conduit '
         'down from there. The cell stays open. The surface boxes (E-101, SM) need none.',
         '"cove" (dashed line): one piece of 3/4" flexible plastic conduit (ENT) down the box\'s cell, from a 1-1/8" hole '
-        'at the height in the table, in the inside face of the top course: below the grout stop of the tie beam, hidden by the '
+        'at the height in the table, in the inside face of the block: below the grout stop of the tie beam, hidden by the '
         'cove. Set conduit and box as the block is laid. No grout in that cell.',
         'RW1: 24" round form in a poured panel 3\'-4" x 2\'-0", cast with the tie beam that carries it '
         '(S-501). The bars at 2\'-4" and 5\'-0" run through it.',

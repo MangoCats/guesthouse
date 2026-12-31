@@ -1055,7 +1055,7 @@ def hpwh_ducts(sc):
             j = (i + 1) % 4
             me.face([lo[j], lo[i], hi[i], hi[j]])
     sc.add('WH exhaust duct', LATER, 'foam', me, size='11-1/2 x 8 + 1 in. wrap; 9 x 10-1/2 in the alcove', note=note)
-    # its grille in the cove's front, along the slope: neck, frame, blades tilted up
+    # its grille in the cove's front: neck, frame, blades tilted up
     e, k = r['h'] / 2, math.tan(math.radians(q['aim'][1]))
     slab = lambda x_, x2, a_, b_, lo, hi: prism(rect(x_, a_, x2, b_), lambda p: zx(p[1]) + lo, lambda p: zx(p[1]) + hi)
     me = slab(xf, xf + 0.5, g0 - 1, g1 + 1, e, e + 1)
@@ -1078,7 +1078,7 @@ def hpwh_ducts(sc):
     sc.add('Kitchen water chase', Q, 'white', prism(rect(x0, ch, x0 + d_, ch + w_), lambda p: 36.0, lambda p: zb(p[1])),
            note='H + C, M-103')
     # cove casing in the kitchen: bottom, top and front, 1/2" plywood (the grille comes later)
-    ct = lambda p: r['ceil'](p[1]) - gs.STRIP_DROP
+    ct = lambda p: design.LEVEL_COVE[1]
     lo = lambda p: zb(p[1])
     me = prism(rect(xf - 0.5, c0, xf, c1), lo, ct)
     me.join(prism(rect(x0, c0, xf - 0.5, c1), lo, lambda p: lo(p) + 0.5))

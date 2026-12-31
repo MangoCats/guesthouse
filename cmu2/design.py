@@ -79,8 +79,8 @@ INT_SKIM = 0.0          # interior skim coat on concrete / CMU: none, the finish
 LIMEWASH = dict(name='James Alexander Limewash Paint', color='Montagna Rossa', sku='LWG031',      # A-602
                 collection='https://jamesalexanderpaint.com/collections/signature-limewash-color-collection',
                 url='https://jamesalexanderpaint.com/products/limewash-wall-paint-montagna-rossa')
-# The ceiling, and the block walls from the top of a cove up to it (owner, 2026-12-27, CMU2-23); plywood there stays
-# matte clear, like all plywood
+# The ceiling, and the block walls from the top of a cove up to it (owner, 2026-12-27, CMU2-23): in the kitchen and living room
+# down to the level coves' tops, LEVEL_COVE (CMU2-36); plywood there stays matte clear, like all plywood
 LIMEWASH_HIGH = dict(color='Ghiaccio', range='Light & Airy',
                      url='https://jamesalexanderpaint.com/products/white-designer-limewash-paint?variant=49860557668628')
 # Master bath (owner, 2026-12-27): no limewash; bath paint in the same two colors: LIMEWASH on the bare block, LIMEWASH_HIGH
@@ -526,13 +526,13 @@ OPENINGS = [
     # range
     Opening('DRYER-VENT', 'W', 'start', DRYER_VENT['s'] - DRYER_VENT['d'] / 2, DRYER_VENT['d'], kind='penetration',
             z=DRYER_VENT['z'], note='4-1/2" core for the 4" rigid dryer duct, straight out from the port', change='new'),
-    # range hood vent (owner, Dec 24): straight out behind the range (KIT_RANGE_S,
-    # s 281 9/16) and 1" N of its centre (82), course 15 (112-120" AFF), all in block: 3'-0" (FBC-R M1506) from
-    # the operable W3-K (s 224-264, head 80").  A 6" duct; the hood 400 cfm at most (M1503.6).
-    Opening('RANGE-VENT', 'W', 'start', 282.5625 - 3, 6, kind='penetration',
-            course=15, note='6" sleeve behind the range, 1" N of its centre, in block; 3\'-0" '
+    # range hood vent: straight out behind the range, course 15, until the kitchen cove became level (CMU2-36, 2026-12-31) and
+    # crossed the duct's way up.  Now in course 12, right under the cove, 2'-1 1/2" N of the hood's outlet (HOOD_DUCT): the next
+    # cell N that is 3'-0" (FBC-R M1506) from the operable W3-K (s 224-264, head 80").  A 6" duct; the hood 400 cfm at most (M1503.6).
+    Opening('RANGE-VENT', 'W', 'start', 308.0 - 3, 6, kind='penetration',
+            course=12, note='6" sleeve right under the cove, N of the range, on a cell; 3\'-0" '
                             'clear of W3-K; hood by the owner',
-            change='new; behind the range (Dec 24)'),
+            change='one course under the level cove, 25-7/16" N (CMU2-36)'),
     # the one plumbing vent outlet (owner, Dec 25: no vent through the roof, and out on the W side):
     # the 2" pipe leaves the laundry on the face of P-KIT-S, in a sleeve cast in the tie beam midway
     # between its top and bottom bars (EOR), under the roof overhang, and turns up past the
@@ -884,7 +884,7 @@ TOILET_GAP = 1.0        # both toilets: back of tank to the finish face (12" rou
 # side: clear to the counter (owner).  hinge_gap: clear to the kitchen S wall.  LG's
 # 4-1/4" (handle; 2" without) is for 90 deg only: the handle would touch at about 91.
 # At 6-1/2" it touches at about 95; swing, the angle drawn, leaves 1/2" (81, owner:
-# 91+ deg).  RANGE-VENT is 1" N of the range's centre, 3'-0" from W3-K.
+# 91+ deg).
 # d: wall to the door face, the 2" included.
 FRIDGE = dict(kind='ref', w=32.75, d=35.0, gap=2.0, case_d=29.0, handle=1.875, open_d=62.75,
               h=69.875, case_h=68.625, side=1.0, hinge_gap=6.5, swing=94.0, hinge='left', label='REF',
@@ -976,7 +976,13 @@ WH_DUCT = dict(dia=10.0, max_ft=216.0, hood_top=74.0, outlet_z=55.0, riser=(18.0
                free=0.7, last=42.0,
                url='https://www.geappliances.com/appliance/GE-Profile-GEOSPRING-Heat-Pump-Water-Heater-'
                    'Duct-Accessory-Kit-PH10VK')
-WH_COVE_W, WH_COVE_H = 18.0, 11.0      # its cove on the kitchen W wall, strip a on top: built now
+# The coves on the block walls, kitchen W and living room E (C1, C4): level, bottom and top AFF (owner, 2026-12-31, CMU2-36;
+# before, their tops were 1'-0" below the ceiling and rose with it).  "Initially": the owner may still move them
+LEVEL_COVE = (96.0, 108.0)
+WH_COVE_W, WH_COVE_H = 18.0, LEVEL_COVE[1] - LEVEL_COVE[0]      # C1, its cove on the kitchen W wall, strip a on top: built now
+# the range hood's duct: s of its way up (1" N of the range's centre), its middle off the block; then N under C1 to RANGE-VENT.
+# cover: round it, depth off the block, height under the cove
+HOOD_DUCT = dict(s=282.5625, off=7.0, cover=(11.0, 8.0))
 WH_OPEN = dict(intake=(12.0, 12.0), exhaust=(14.0, 13.0))   # framed now over P-WH's header, covered
 KIT_COVE_D, KIT_COVE_H = 11.0, 7.5     # the P-KIT-S and P-LV-BR coves (A-105); the grille stops short of the first
 # Water lines in that cove (Dec 24 (84), owner: inside, not on top; hot and recirc R-6

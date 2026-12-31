@@ -670,14 +670,15 @@ def door_slab_spec():
 def limewash_spec():
     """The finish on the inside of the block (CMU2-12), on A-602."""
     import design
+    from cmu2_model import fmt_fi
     q, hi, bp = design.LIMEWASH, design.LIMEWASH_HIGH, design.BATH_PAINT
     return [
         f'{q["name"]}. WALLS: color {q["color"].upper()} ({q["sku"]}), on the inside of all block, '
         'poured piers and tie beams, but not in the master bath. NO skim coat, filler, primer or sealer under it. '
         'Behind the water heater panel only the samples.',
         f'CEILING, and the BLOCK ABOVE THE COVES up to it: color {hi["color"].upper()} ({hi["range"]} whites). On gypsum: a '
-        'water-based sealing primer, then the maker\'s Lime-Prep primer, both WHITE. On block: straight on; wall E: from 1\'-0" '
-        'below the ceiling, cove or not. Plywood above a cove '
+        'water-based sealing primer, then the maker\'s Lime-Prep primer, both WHITE. On block '
+        f'down to the tops of C1 and C4, {fmt_fi(design.LEVEL_COVE[1])} AFF; bedroom E wall: the top 1\'-0". Plywood above a cove '
         'stays clear, like the rest.',
         f'MASTER BATH: NO LIMEWASH. 2 coats of acrylic bath paint, {bp["finish"]}, {bp["name"]} ({bp["no"]}) or equal, matched to '
         f'the maker\'s color cards: {q["color"].upper()} on the bare block, concrete, conduits; {hi["color"].upper()} on the '
