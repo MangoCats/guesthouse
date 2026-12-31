@@ -239,19 +239,19 @@ FIXTURES = [
     dict(id='DAYBED', kind='daybed', box=(X1 - 85.5, Y_MID + H6, X1 - .5, Y_MID + H6 + 42), face='N', no=0),
     dict(id='SOFA', kind='sofa', box=(203, 276 - 41.56, 237.6, 276 + 41.56), face='E', no=0),
     dict(id='ARMCHAIR', kind='armchair', box=(268, Y1 - 40, 294, Y1 - 1), face='S', no=0),
-    dict(id='ROUND TABLE', kind='round', box=(94, 248, 130, 284), face='N', no=0),
+    dict(id='ROUND TABLE', kind='round', box=(96, 250, 128, 282), face='N', no=0),
 ]
 FIX = {f['id']: f for f in FIXTURES}
-# the owner's round table, 36" across, and four captain's chairs, plan sizes measured in photos against the table's top; heights of the top and the cushions taped, the chairs' other heights in proportion
-ROUND = dict(h=30.0, t=1.25, foot=15.3, foot_at=10.0)           # height, thickness of the top, reach and direction of the crossed feet
+# the owner's round table and four captain's chairs: the top's width and height and the cushions' height are taped, all else is measured in photos against the top, to about 1/2"
+ROUND = dict(h=30.0, t=1.1, foot=13.6, foot_at=10.0)           # height, thickness of the top, reach and direction of the crossed feet
 CHAIR = dict(                                                   # x to the side, y from its back; pad and arm: half outlines
-    w=26.0, d=23.8, mid=14.6,                                   # overall; y of the cushion's middle
-    pad=[(0, 23.6), (3.5, 23.3), (7.5, 23.4), (9.2, 23.0), (10.4, 21.6), (10.3, 19.5), (9.6, 16.8), (9.7, 14.0), (9.5, 11.4), (8.6, 8.8), (6.5, 6.9), (4.3, 6.4), (0, 6.2)],
-    arm=[(11.0, 20.0), (10.5, 17.2), (11.1, 14.6), (11.8, 12.2), (11.8, 9.7), (11.3, 7.5), (9.9, 5.4), (7.4, 3.7)], arm_w=2.4,
-    crest=(16.2, 1.1, 0.6), seat_z=19.0, arm_z=(24.0, 24.8), crest_z=(29.1, 32.3))      # the rail: long, thick, bow; tops of cushion and arm; the rail's bottom and top
+    w=23.1, d=21.2, mid=13.0,                                   # overall; y of the cushion's middle
+    pad=[(0, 21.0), (3.1, 20.7), (6.7, 20.8), (8.2, 20.4), (9.2, 19.2), (9.2, 17.3), (8.5, 14.9), (8.6, 12.4), (8.4, 10.1), (7.6, 7.8), (5.8, 6.1), (3.8, 5.7), (0, 5.5)],
+    arm=[(9.8, 17.8), (9.3, 15.3), (9.9, 13.0), (10.5, 10.8), (10.5, 8.6), (10.0, 6.7), (8.8, 4.8), (6.6, 3.3)], arm_w=2.1,
+    crest=(14.4, 1.0, 0.5), seat_z=19.0, arm_z=(24.3, 25.1), crest_z=(29.6, 32.9))      # the rail: long, thick, bow; tops of cushion and arm; the rail's bottom and top
 # as people leave them, not pushed in: the cushion's middle from the table's, and the way the chair faces, degrees from E; the whole group, feet of the
 # table too, is turned by `turn` so that the ways past it and the circles of X-3 stay open
-CHAIRS = dict(turn=76.0, at=[(-19.6, 16.7, -34.7), (3.9, 15.1, -111.8), (-11.6, -22.2, 67.4), (13.3, -15.1, 133.2)])
+CHAIRS = dict(turn=76.0, at=[(-17.4, 14.8, -34.7), (3.5, 13.4, -111.8), (-10.3, -19.7, 67.4), (11.8, -13.4, 133.2)])
 
 # ---------------------------------------------------------------- shower (A-501)
 SHOWER = dict(edge=Y0 + 40.0, trench=(22.0, 25.0), outlet_x=142.0, fall=5 / 16, step=0.375, bath_fall=1 / 8, recess=3.0,

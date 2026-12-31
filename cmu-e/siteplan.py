@@ -280,7 +280,7 @@ def x1(sh):
     sh.north(1050, 40)
     sh.bar(100, 1000, 48)
     sh.notes(712, 60, 418, 1000, [
-        ('COOKING, EATING', ['Refrigerator, counter, sink, range and work table stand in one line on wall W, with an aisle 4\'-10" wide in front of them, clear to the N wall. The table under W1 takes what comes off the stove and passes it out to the porch counter, on the shady side of the house.', 'A 36" round table with four armchairs in the middle, drawn as people leave them, not pushed in.']),
+        ('COOKING, EATING', ['Refrigerator, counter, sink, range and work table stand in one line on wall W, with an aisle 4\'-10" wide in front of them, clear to the N wall. The table under W1 takes what comes off the stove and passes it out to the porch counter, on the shady side of the house.', 'A 32" round table with four armchairs in the middle, drawn as people leave them, not pushed in.']),
         ('LIVING', ['The sofa looks E through the 6\' window. A screen rolls down over the same window: the projector stands on a shelf on wall P-MID or hangs behind the sofa. No walkway crosses between the seat and the screen but the way to the armchair.']),
         ('OFFICE', ['At the far SW corner, behind the laundry and two doors: the quiet end. Reached from the kitchen through 6\'-9" of laundry, 43" clear between the machines. A desk under wall S, its window at the W.']),
         ('BEDROOM, BATHS', ['The bedroom closes from the living room by one door. Its bath opens by a barn door, 36" clear, and has no door swing to step round. The half bath opens from the living side; its linen shelves are 41" wide and 18" deep.', 'In front of every toilet and sink: 36" and more.']),

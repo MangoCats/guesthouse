@@ -213,7 +213,7 @@ def chair_pad():
 def chair_crest(x):
     """y of the front of the chair's crest rail, at its bottom, x from the middle: bowed back between its ends."""
     long, thick, bow = design.KIT_CHAIR['crest']
-    return thick + 1.4 - bow * (1 - (2 * x / long) ** 2)
+    return thick + 1.2 - bow * (1 - (2 * x / long) ** 2)
 
 
 def chair_plan():
@@ -775,7 +775,7 @@ WASHER_LINK = 'washer page'
 DRYER_LINK = 'dryer page'
 FIXTURE_LINES = ('Kitchen: '
                  f'{fmt_fi((design.N_IN - design.INT_SKIM) - (design.KIT_Y + design.T6 / 2))} '
-                 'N-S, finish to finish; 36" round table and 4 chairs; sink on '
+                 'N-S, finish to finish; 32" round table and 4 chairs; sink on '
                  'the W3 window.',
                  'Master bath: curbless shower N end, pedestal sink on the BD '
                  'pier, toilet on S2, barn door.',

@@ -850,27 +850,26 @@ SOFA_W, SOFA_D = 83.125, 34.625    # IKEA Stockholm sofa, overall
 SOFA_SEAT = (62.25, 23.25)          # its seat width, seat depth
 CHAIR_W, CHAIR_D = 26.0, 39.0       # IKEA HAVBERG swivel easy chair, overall
 CHAIR_SEAT = (25.25, 21.25)         # its seat width, seat depth
-# Kitchen round table and its 4 captain's chairs, the owner's own (Dec 31): the top is 36" across (owner); all
-# else is measured in three photos of 12-30 against that circle, but the heights of the top and the cushions are
-# taped (owner, Dec 31), and the chairs' other heights are the photos' x 19 / 22.3.  The photos' own heights were
-# 34.5 and 22.3: with the taped ones they mean a top of about 31", not 36".  Open: tape it again, and a chair's
-# width; plan sizes would shrink alike.  Table centre: KIT_TABLE, below.
-KIT_TABLE_D = 36.0
+# Kitchen round table and its 4 captain's chairs, the owner's own (Dec 31): the top is 32" across and
+# 30" high, the cushions' tops 19" high, all taped (owner); all else is measured in three photos of 12-30 against
+# that circle, to about 1/2".  The photos' own heights, 30.7 and 19.8, stand 3/4" over the taped ones, so the
+# arms' and backs' are lowered as much.  Table centre: KIT_TABLE, below.
+KIT_TABLE_D = 32.0                  # taped
 KIT_TABLE_H = 30.0                  # taped
-KIT_TABLE_T = 1.25                  # the top's thickness
-KIT_TABLE_FOOT = 15.3               # the crossed feet reach this far from the centre
+KIT_TABLE_T = 1.1                   # the top's thickness
+KIT_TABLE_FOOT = 13.6               # the crossed feet reach this far from the centre
 # one chair: x to the side, y from its back.  pad, arm: half outlines, the other half mirrored
 KIT_CHAIR = dict(
-    w=26.0, d=23.8, mid=14.6,       # overall; y of the cushion's middle
-    pad=[(0, 23.6), (3.5, 23.3), (7.5, 23.4), (9.2, 23.0), (10.4, 21.6), (10.3, 19.5), (9.6, 16.8), (9.7, 14.0),
-         (9.5, 11.4), (8.6, 8.8), (6.5, 6.9), (4.3, 6.4), (0, 6.2)],
-    arm=[(11.0, 20.0), (10.5, 17.2), (11.1, 14.6), (11.8, 12.2), (11.8, 9.7), (11.3, 7.5), (9.9, 5.4), (7.4, 3.7)],
-    arm_w=2.4, crest=(16.2, 1.1, 0.6),                      # crest rail: long, thick, bow
-    seat_z=19.0, arm_z=(24.0, 24.8), crest_z=(29.1, 32.3))  # tops of the cushion (taped) and the arm (front, back); the rail
-# the chairs as they stood in the photos, not pushed in square (eased 0.6" at most, so that no arms touch): the cushion's middle from the table's, and the
+    w=23.1, d=21.2, mid=13.0,       # overall; y of the cushion's middle
+    pad=[(0, 21.0), (3.1, 20.7), (6.7, 20.8), (8.2, 20.4), (9.2, 19.2), (9.2, 17.3), (8.5, 14.9), (8.6, 12.4),
+         (8.4, 10.1), (7.6, 7.8), (5.8, 6.1), (3.8, 5.7), (0, 5.5)],
+    arm=[(9.8, 17.8), (9.3, 15.3), (9.9, 13.0), (10.5, 10.8), (10.5, 8.6), (10.0, 6.7), (8.8, 4.8), (6.6, 3.3)],
+    arm_w=2.1, crest=(14.4, 1.0, 0.5),                      # crest rail: long, thick, bow
+    seat_z=19.0, arm_z=(24.3, 25.1), crest_z=(29.6, 32.9))  # tops of the cushion (taped) and the arm (front, back); the rail
+# the chairs as they stood in the photos, not pushed in square (eased 1/2" at most, so that no arms touch): the cushion's middle from the table's, and the
 # heading; one foot of the table is at KIT_GROUP_FOOT.  The whole group is turned by KIT_GROUP_TURN to keep clear
 # of the walk between the shelves and the sink and of the 3'-0" circles of X-4
-KIT_GROUP = [(-19.6, 16.7, -34.7), (3.9, 15.1, -111.8), (-11.6, -22.2, 67.4), (13.3, -15.1, 133.2)]
+KIT_GROUP = [(-17.4, 14.8, -34.7), (3.5, 13.4, -111.8), (-10.3, -19.7, 67.4), (11.8, -13.4, 133.2)]
 KIT_GROUP_FOOT = 10.0
 KIT_GROUP_TURN = 276.0
 FOOTSTOOL = 25.25                   # HAVBERG footstool, square
@@ -1131,7 +1130,7 @@ FIXTURES = [
     dict(kind='dw', at=('run', 'W', KIT_DW_S), w=24, d=KIT_CTR_D, gap=KIT_CTR_D - 24, label='ICE'),
     dict(KSINK, at=('run', 'W', KIT_SINK_S)),                               # bowl under W3-K
     dict(RANGE, at=('run', 'W', KIT_RANGE_S)),
-    # 36" round table between the DW counter and the sofa, 4 captain's chairs as they really stand
+    # 32" round table between the DW counter and the sofa, 4 captain's chairs as they really stand
     dict(kind='table', at=('xy', *KIT_TABLE), face=KIT_GROUP_FOOT + KIT_GROUP_TURN, w=KIT_TABLE_D, d=KIT_TABLE_D),
     *[dict(kind='chair', face=h, w=KIT_CHAIR['w'], d=KIT_CHAIR['d'], at=('xy', x, y)) for x, y, h in kit_chairs()],
     # living

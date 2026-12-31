@@ -1340,7 +1340,7 @@ def test_ne_bump_square_and_sharp_corners():
 
 
 def test_kitchen_round_table_four_chairs():
-    """The owner's 36" round table and 4 captain's chairs, placed as photographed; drawn on the furnished sheet.
+    """The owner's 32" round table and 4 captain's chairs, placed as photographed; drawn on the furnished sheet.
     E-W the table is midway between the DW counter's E edge and the middle of the sofa's back.  The chairs clear each
     other, the post, the kitchen's pieces and the 3'-0" circles of X-4, and their arms go under the top."""
     import blend_finish as bf
@@ -1354,7 +1354,7 @@ def test_kitchen_round_table_four_chairs():
     east = max(gf.Local(*gf.frame(m, ctr))(x, ctr['d'])[0] for x in (-ctr['w'] / 2, ctr['w'] / 2))
     back = sofa['at'][1] - math.cos(math.radians(sofa['face'])) * sofa['d'] / 2
     tx = t['at'][1]
-    assert t['w'] == t['d'] == 36 and t['at'][2] == pytest.approx(233.4375)
+    assert t['w'] == t['d'] == 32 and t['at'][2] == pytest.approx(233.4375)
     assert tx - east == pytest.approx(back - tx) and tx == pytest.approx(114.589, abs=0.001)
     ch = [f for f in fx if f['kind'] == 'chair']
     assert len(ch) == 4
@@ -1366,7 +1366,7 @@ def test_kitchen_round_table_four_chairs():
         dx, dy = c['at'][1] + k * math.cos(a) - tx, c['at'][2] + k * math.sin(a) - ty
         away.append(math.hypot(dx, dy))
         assert math.cos(a) * dx + math.sin(a) * dy < -0.7 * away[-1]                   # turned to the table, more or less
-    assert away == pytest.approx([25.75, 15.6, 25.05, 20.1], abs=0.1)
+    assert away == pytest.approx([22.9, 13.85, 22.25, 17.9], abs=0.1)
     put = lambda f, seq: gf.Local(*gf.frame(m, f)).pts(seq)
     gap = lambda P, Q: min(math.dist(p, r) for p in P for r in Q)
     rings = [[p for o in gf.chair_plan() for p in put(c, o)] for c in ch]
@@ -1382,7 +1382,7 @@ def test_kitchen_round_table_four_chairs():
     for _l, o, r in gen_cmu2.temp_circles(m, design.DOOR_CIRCLES + design.KIT_CIRCLES):
         assert min(math.dist(p, o) for ring in rings for p in ring) > r + 2
     top = max(v[2] for _mat, me in bf.furniture(t) for v in me.verts)
-    assert top == design.KIT_TABLE_H == 30 and q['seat_z'] == 19                            # both taped
+    assert top == design.KIT_TABLE_H == 30 and q['seat_z'] == 19                            # taped, as the width
     assert all(me.volume() > 0 for f in (t, ch[0]) for _mat, me in bf.furniture(f))
     assert '<circle' in gf.draw_furnished_letter(m)
 

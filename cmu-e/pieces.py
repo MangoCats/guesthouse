@@ -27,10 +27,10 @@ def round_table(r):
     """A round top on a square post and two crossed feet with brackets, turned with the chairs."""
     q = d.ROUND
     u, f, a = q['h'] - q['t'], q['foot'], math.radians(q['foot_at'] + d.CHAIRS['turn'])
-    out = [prism(circle(0, 0, r, 96), u, q['h']), box(-2.3, -2.3, 2.3, 2.3, 2, u - 1), box(-f, -2, f, 2, 0, 3.2), box(-2, -f, 2, f, 0, 3.15),
-           box(-13, -1.5, 13, 1.5, u - 1.6, u + .1), box(-1.5, -13, 1.5, 13, u - 1.55, u + .1)]
+    out = [prism(circle(0, 0, r, 96), u, q['h']), box(-2.05, -2.05, 2.05, 2.05, 2, u - 1), box(-f, -1.8, f, 1.8, 0, 2.85), box(-1.8, -f, 1.8, f, 0, 2.8),
+           box(-11.5, -1.3, 11.5, 1.3, u - 1.4, u + .1), box(-1.3, -11.5, 1.3, 11.5, u - 1.35, u + .1)]
     for i, j in ((1, 0), (0, 1), (-1, 0), (0, -1)):
-        out.append(skin([[(i * s - j * w, j * s + i * w, z) for s, z in ((2, 3), (7.8, 3), (7.8, 4.6), (4.6, 6), (2, 11))] for w in (-1.3, 1.3)]))
+        out.append(skin([[(i * s - j * w, j * s + i * w, z) for s, z in ((1.8, 2.7), (6.9, 2.7), (6.9, 4.1), (4.1, 5.3), (1.8, 9.8))] for w in (-1.15, 1.15)]))
     return [('oak', [me.moved(lambda p: (-(p[0] * math.cos(a) - p[1] * math.sin(a)), r + p[0] * math.sin(a) + p[1] * math.cos(a), p[2])) for me in out])]
 
 
@@ -43,7 +43,7 @@ def pad():
 def crest(x):
     """y of the front of the chair's crest rail at its bottom, x from the middle: bowed back between its ends."""
     long, thick, bow = d.CHAIR['crest']
-    return thick + 1.4 - bow * (1 - (2 * x / long) ** 2)
+    return thick + 1.2 - bow * (1 - (2 * x / long) ** 2)
 
 
 def arm(side):
@@ -76,17 +76,17 @@ def chair():
     ring = lambda k, h: [(x * k, c + (y - c) * k, h) for x, y in o]
     oak, at = [skin([ring(.99, z - 3.3), ring(1, z - 3), ring(1, z - 2)])], {}
     for s in (-1, 1):
-        for name, (x, y), (fx, fy) in (('front', (7.8, 20), (10, 21)), ('rear', (6.8, 9), (8.2, 4.6))):
-            oak += [leg(s * x, y, 2.4, z - 3.1, .8, 1, s * (fx - x) * .88, (fy - y) * .88), leg(s * fx, fy, 0, 2.5, 1, 1.05)]
-            at[s, name] = s * (fx - (fx - x) * .33), fy - (fy - y) * .33, 7.0
-        oak += [tube(at[s, 'front'], at[s, 'rear'], .6, 12), tube((s * 9.3, 16.7, z - 2.6), (s * 10.6, 17, q['arm_z'][0] - .7), .85, 12), arm(s),
-                skin([[(x + i, y + j, h) for i, j in ((-.75, -.55), (.75, -.55), (.75, .55), (-.75, .55))] for x, y, h in ((s * 5.3, 5.6, z - 2.5), (s * 6.9, 2.2, b0 + .4))])]
-    oak.append(tube(*(tuple((a + b) / 2 for a, b in zip(at[s, 'front'], at[s, 'rear'])) for s in (-1, 1)), .6, 12))
+        for name, (x, y), (fx, fy) in (('front', (6.9, 17.8), (8.9, 18.7)), ('rear', (6, 8), (7.3, 4.1))):
+            oak += [leg(s * x, y, 2.4, z - 3.1, .7, .9, s * (fx - x) * .88, (fy - y) * .88), leg(s * fx, fy, 0, 2.5, .9, .95)]
+            at[s, name] = s * (fx - (fx - x) * .33), fy - (fy - y) * .33, 6.0
+        oak += [tube(at[s, 'front'], at[s, 'rear'], .55, 12), tube((s * 8.3, 14.8, z - 2.6), (s * 9.4, 15.1, q['arm_z'][0] - .7), .75, 12), arm(s),
+                skin([[(x + i, y + j, h) for i, j in ((-.65, -.5), (.65, -.5), (.65, .5), (-.65, .5))] for x, y, h in ((s * 4.7, 5, z - 2.5), (s * 6.1, 2, b0 + .4))])]
+    oak.append(tube(*(tuple((a + b) / 2 for a, b in zip(at[s, 'front'], at[s, 'rear'])) for s in (-1, 1)), .55, 12))
     up = lambda k: z - 2.4 + k * (b0 + 2.8 - z)
-    splat = curve([(w, y, up(k)) for w, y, k in ((1.7, 5.2, 0), (2.6, 4.4, .32), (2.1, 3.7, .49), (2.9, 2.8, .73), (2.6, 1.9, 1))])
+    splat = curve([(w, y, up(k)) for w, y, k in ((1.5, 4.6, 0), (2.3, 3.9, .32), (1.9, 3.3, .49), (2.6, 2.5, .73), (2.3, 1.7, 1))])
     oak.append(skin([[(-w, y - .35, h), (w, y - .35, h), (w, y + .35, h), (-w, y + .35, h)] for w, y, h in splat]))
-    oak.append(rail(long / 2, b0, lambda x: b1 - .5 * min(1, max(0, abs(x) - 3.5) / 2.5), 0, -thick))
-    return [('oak', oak), ('dark', [rail(7.1, b0 + .6, lambda x: b1 - 1, .06, -.3)]),           # the carving, dark
+    oak.append(rail(long / 2, b0, lambda x: b1 - .5 * min(1, max(0, abs(x) - 3.1) / 2.2), 0, -thick))
+    return [('oak', oak), ('dark', [rail(6.3, b0 + .6, lambda x: b1 - 1, .06, -.3)]),           # the carving, dark
             ('leather', [skin([ring(k, z + h) for k, h in ((.96, -2.1), (1, -1.6), (1, -.7), (.97, -.2), (.88, .05), (.6, .2))])])]
 
 

@@ -90,8 +90,8 @@ def test_round_table_and_its_chairs():
     import pieces
     x0, y0, x1, y1 = d.FIX['ROUND TABLE']['box']
     c = (x0 + x1) / 2, (y0 + y1) / 2
-    assert x1 - x0 == y1 - y0 == 36 and d.CHAIR['arm_z'][1] < d.ROUND['h'] - d.ROUND['t'] - 1.6
-    assert d.ROUND['h'] == 30 and d.CHAIR['seat_z'] == 19                                # both taped
+    assert x1 - x0 == y1 - y0 == 32 and d.CHAIR['arm_z'][1] < d.ROUND['h'] - d.ROUND['t'] - 1.6
+    assert d.ROUND['h'] == 30 and d.CHAIR['seat_z'] == 19                                # taped, as the width
     rings = [[p for o in one for p in o] for one in pieces.chair_plans()]
     assert len(rings) == 4
     for k in (slice(1), slice(1, None)):                              # cushions; arms and rails, which may pass over a cushion
