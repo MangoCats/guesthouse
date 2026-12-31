@@ -151,3 +151,55 @@ def test_package_stands_alone(books):
                 with open(os.path.join(folder, f), encoding='utf-8') as q:
                     hit = OTHER.search(q.read())
                 assert not hit, (f, hit.group())
+
+
+# ------------------------------------------------------------ the 3D model and the walk
+@pytest.fixture(scope='module')
+def house():
+    import scene
+    return scene.build()
+
+
+def test_solids_are_closed_and_have_a_material(house):
+    import look
+    import scene
+    assert not scene.check(house)
+    assert {o['mat'] for o in house.objects} <= set(look.MATERIALS)
+
+
+def test_model_agrees_with_the_plan(house):
+    c = m.count_blocks()
+    assert sum(o['props'].get('blocks', 0) for o in house.objects) == c['whole'] + c['half']
+    size = lambda name, k: (min(v[k] for o in house.objects if o['name'].startswith(name) and 'mesh' in o for v in o['mesh'].verts), max(v[k] for o in house.objects if o['name'].startswith(name) and 'mesh' in o for v in o['mesh'].verts))
+    assert size('Block wall', 0) == pytest.approx((0, d.W), abs=.01) and size('Block wall', 1) == pytest.approx((0, d.L + d.NOOK), abs=.01)
+    assert size('Truss ', 2)[1] <= d.deck_under(d.RIDGE_X) + .01 and size('Nook rafter', 2)[1] <= d.deck_under(m.NOOK_E) + .01    # nothing through the roof
+    assert size('Truss ', 0) == pytest.approx((-d.OH, d.W + d.OH), abs=1.5)
+    for f in d.FIXTURES:
+        if f['kind'] in ('ice', 'shower'):
+            continue
+        vs = [v for o in house.objects if o['name'].startswith(f['id'].title() + ',') for v in o['mesh'].verts]
+        x0, y0, x1, y1 = f['box']
+        assert vs and min(v[0] for v in vs) > x0 - 6 and max(v[0] for v in vs) < x1 + 6 and min(v[1] for v in vs) > y0 - 6 and max(v[1] for v in vs) < y1 + 6, f['id']
+
+
+def test_film_goes_through_the_doors_and_round_the_furniture():
+    import tour
+    assert not tour.check_path()
+    path = [p[0] for k, p, _ in tour.timeline() if k == 'new']
+    assert max(math.dist(p, q) for p, q in zip(path, path[1:])) < 12                          # no jump
+    at = {k: v[3][:2] for k, v in tour.STOPS.items()}
+    for k, room in (('08', 'OFFICE'), ('11', 'BEDROOM'), ('12', 'BEDROOM'), ('13', 'MASTER BATH'), ('14', 'MASTER BATH'), ('05', 'KITCHEN + LIVING'), ('15', 'KITCHEN + LIVING')):
+        box = next(r['box'] for r in d.ROOMS if r['name'] == room)
+        assert any(x0 < at[k][0] < x1 and y0 < at[k][1] < y1 for x0, y0, x1, y1 in box), k
+
+
+def test_notes_point_at_files_that_exist():
+    for folder in (HERE, os.path.join(HERE, 'notes')):
+        for f in os.listdir(folder):
+            if f.endswith('.md'):
+                with open(os.path.join(folder, f), encoding='utf-8') as q:
+                    text = q.read()
+                for link in re.findall(r'\]\(([^)#]+)\)', text):
+                    assert os.path.exists(os.path.join(folder, link)), (f, link)
+                for no in re.findall(r'\b([GCSAPMEX]-\d{1,3})\b', text):
+                    assert no in g.book.SHEETS or no in ('R-38',), (f, no)

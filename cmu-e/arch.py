@@ -238,7 +238,7 @@ def a103(sh):
     sh.table(760, 90, 'ROOF CORNERS, FROM K1 (S-101)', ['', 'E', 'N', 'TOP OF SEAM'], [[k, fi(p[0], 4), fi(p[1], 4), fi(d.roof_top(p[0]), 4)] for k, p in R_PTS], width=360)
     L = [m.ROOF_NOOK - m.ROOF_S, m.ROOF_N - m.ROOF_S, d.PORCH['x1'] - m.NOOK_E]
     y = sh.notes(760, 330, 372, 480, [
-        ('GUTTERS AND sv.DOWNSPOUTS', [f'Three straight runs: wall W {fi(L[0], 1)}, wall E {fi(L[1], 1)}, porch {fi(L[2], 1)}. 6" half-round or K-style, 0.032" aluminum or bare Galvalume, hangers 16" apart.',
+        ('GUTTERS AND DOWNSPOUTS', [f'Three straight runs: wall W {fi(L[0], 1)}, wall E {fi(L[1], 1)}, porch {fi(L[2], 1)}. 6" half-round or K-style, 0.032" aluminum or bare Galvalume, hangers 16" apart.',
                                     f'Each falls 1/16" per ft to its N end. Outlets there: {len(sv.DOWNSPOUTS)} downspouts, 4" round PVC, painted to match the wall. Where the water goes: C-101.',
                                     'Do not nail through the finish: brackets on sleeves set in the block (A-302).']),
         ('ROOF VENTS', [f"The attic is open to the air: a continuous slot in the soffits of the W and E eaves and the ridge vent. {m.AREAS['inside']:.0f} SF of ceiling needs {m.AREAS['inside'] / 300:.1f} SF of free opening (1 in 300, FBC-R R806.2): half of it low, half high.",

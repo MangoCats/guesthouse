@@ -1,0 +1,50 @@
+# Site and septic
+
+**Place.** Wall S is parallel to the south lot line, 13'-4" from it to the finish. The NW corner of the nook is 25.55' from the west line. The residence is 19.8' away. The place was
+chosen for three things at once: the setbacks of RA-26-01, the root circles of the cedar and the maple, and room for the trenches south and west of the house.
+
+**Levels.** Finished floor 9" above the finished grade. The ground falls 6" in the first 10', or to swales that lead the water east and north, away from the drainfield and the neighbor.
+
+## Septic, all by gravity (X-4)
+
+A proposal for the septic designer and DOH-Duval. One bedroom, 200 gallons a day.
+
+| part | what | where |
+|---|---|---|
+| tank | 900 gal, two compartments, concrete | between the W trenches and the office, 5'-1" from the house |
+| L1, L2, L3 | trenches 18.2', 18.2' and 14.0' long, 3 ft wide | W of the house, side by side |
+| L4 | 18.2' | S of the house |
+| R1, R2 | 18.2' each: kept free for the later 50% | S of the house, E of L4 |
+
+Drawn with Infiltrator Quick4 Equalizer 24 chambers, two rows in each trench: 257 SF credited, 250 needed. Every trench is 5' or more from the lot lines and the house, 25' or more from
+the cedar's trunk, and outside the palm's circle.
+
+**Levels below the finished grade:** pipe at the cleanout CO-1 6.6", into the tank 7", out of it 9", header 11", trench floor 17". The drain in the house is laid as high as it can be to make this work.
+
+## The one thing that decides it: ground water
+
+The trench floor has to stay 24" above the wet-season water. With a floor at 17" that asks for water at **41" (3'-5") or more below the finished grade**. The design assumes 42".
+
+Readings in a bore hole on the lot, below the ground there:
+
+| date | water at |
+|---|---|
+| 2026-12-21 | 42" |
+| 12-22 | 43" |
+| 12-25 | 38" |
+| 12-26 | 36-1/2" |
+| 12-28 | 35", after rain |
+| 12-29 | 35" |
+| 12-30 | 35-1/4" |
+
+December is the dry season. For this soil the soil maps give a wet-season high of about 21". So the readings already speak against 42", and the evaluator may well find less. Then there are two ways:
+
+- **Raise it:** each inch the water stands higher than 41" asks for an inch more ground over the trenches, and the floor of the house goes up with it. Fill over the root circles harms the trees.
+- **Pump it:** a small pump tank and a raised or shallow drainfield. The house stays as it is.
+
+**Don't stake the floor level and don't lay a drain before this is settled.**
+
+**Order of work.** Take down the dead oak T4 first: its roots lie in L1. Ask both neighbors about wells: none may be within 75' of a trench or the tank. Dig L3 from its south side only.
+Nothing heavy ever drives over the trenches or the reserve.
+
+**Underground lines** from the residence: water, feeder and data, each in its own trench, dug by hand inside the root circles.

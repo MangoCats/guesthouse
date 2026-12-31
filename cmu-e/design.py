@@ -242,6 +242,7 @@ FIXTURES = [
     dict(id='ROUND TABLE', kind='round', box=(90, 244, 134, 288), face='N', no=0),
 ]
 FIX = {f['id']: f for f in FIXTURES}
+CHAIRS = dict(angles=(40, 140, 220, 320), out=4.0)      # four at the round table: degrees from E; their backs stand this far past its edge
 
 # ---------------------------------------------------------------- shower (A-501)
 SHOWER = dict(edge=Y0 + 40.0, trench=(22.0, 25.0), outlet_x=142.0, fall=5 / 16, step=0.375, bath_fall=1 / 8, recess=3.0,

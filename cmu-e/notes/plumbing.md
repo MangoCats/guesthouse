@@ -1,0 +1,21 @@
+# Plumbing
+
+**Drains.** One straight 3" main runs west under the baths and the office, from the cleanout CO-2 to CO-1 outside wall W, then 4" to the tank. Both toilets, the master sink and the shower join it within a few feet, because
+the baths stand back to back on P-WET. It falls 1/4" per ft and leaves the house 15" below the floor. That is as high as it can go, and the gravity septic system needs it high. P-104 has the position and level of every fitting; the
+report repeats the levels.
+
+**Vents.** One dry vent, V1, at the master sink. It wet-vents both baths. V3 serves the washer and the half bath sink. The kitchen sink stands far off on wall W: its drain and vent are one oversized 2" pipe. All vents end in one
+outlet through the S gable. The AHJ has to accept these three.
+
+**Water.** 1" from the residence, under the slab edge, up in P-MID. Then PEX in the attic, below the insulation, down inside the stud walls. Nothing runs in the outside walls or under the slab except the service. Each outside bibb has
+a stop and drain inside, for a freeze.
+
+**Hot water.** The owner's plain electric heater stands in the nook, behind a screwed panel, close to the kitchen but far from the baths. So there is a return line with a pump, started by a button in the kitchen or the master bath and
+stopped by its own thermostat. Never on a clock: the energy code forbids it, and it would waste heat.
+
+**The shower** has no curb. The slab has a 3" recess; in it lie the slope, a PVC liner, and a topping that is polished with the floor. It falls to a trench drain across the room. The bath floor outside falls gently toward it, and
+the code's 2" threshold is replaced by that slope: ask the AHJ early. Flood test for 24 hours before the topping.
+
+**Three hose bibbs:** BIB-1 on wall E, BIB-2 at the nook, BIB-3 on wall W as a rinse station by the kitchen.
+
+**Before the pour:** strings for the inside walls over the pipes, and every riser measured again. A pipe that misses its wall means cutting the polished floor.

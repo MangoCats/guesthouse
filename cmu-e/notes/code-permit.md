@@ -1,0 +1,28 @@
+# Code and permit
+
+**Codes.** Florida Building Code, 9th Edition (2026): Residential, Energy Conservation, Plumbing, Mechanical. ASCE 7-22, NEC 2023, Florida Fire Prevention Code 9th
+Edition. Septic: chapter 62-6, Florida Administrative Code. The sheets quote the sections.
+
+**Zoning.** RR-Acre, City of Jacksonville. Reasonable Accommodation RA-26-01, approved 2026-06-10, allows up to 950 SF. It was approved with 11.5' to the south line and
+25.5' to the west line. It belongs to the applicants and does not run with the land (Ord. 656.112(f)). The house stands 13'-4" and 25.55' from those lines, so it is
+inside what was approved. The west figure has 0.05' to spare: **the surveyor stakes the corners and confirms the form boards before the pour.**
+
+**Floor area** is measured to the outside of the finished walls: 930.1 SF. The porch is open and not counted; ask the City if it sees that otherwise.
+
+**The permit set** goes in as three PDFs: architectural (G, A, P, M, E), structural (S), site (C). The X sheets are for the owner and the crews and stay out of it. Only the
+structural part has to be sealed by an engineer; the truss drawings come with the truss maker's own seal. The septic permit is a separate one, from DOH-Duval, and comes first.
+
+**Bedrooms and escape.** One bedroom. Its window WB is the escape opening of R310: sill 24", each sash 5.7 SF clear. The office is not a sleeping room and needs no escape opening.
+Its casement WO opens wide all the same. It has a desk and no closet; if anyone calls it a bedroom, the septic size, the smoke alarms and the ventilation rate change.
+
+**Smoke and carbon monoxide.** S1 living, S2 bedroom, S3 office, wired together. CO alarms are not required in an all-electric house without a garage; S1 and S2 have them.
+
+**Energy.** The house meets the prescriptive table of R402.1 with no exception: R-38 ceiling, 1-1/2" foam on the block, impact windows with a low solar factor, and three heat pumps
+that bring 13 credits; 10 are needed. The credit figures are from the State's draft form: the rater confirms them (G-003).
+
+**Wind.** The set gives no wind speed on purpose. The EOR takes it from Fig. R301.2.1 for the address and decides the exposure; the river is near. Windows and the entry door are
+impact rated in any case. "Rated for so many miles an hour" is not a rating: each unit needs the design pressure that the EOR writes on A-601.
+
+**Termites.** All of Florida counts as very heavy. The foam stops 6" above the ground, the slab edge stays in view, and the soil is treated in three steps (S-101).
+
+**Fire department.** Access as to the primary residence, by the limerock drive. Check with a tape that every part of the outside walls is within 150' of the drive by a way one can walk.

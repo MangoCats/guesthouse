@@ -45,6 +45,8 @@ this file (see HOWTO §15).
 | `blend/gen_blend.py` | `blend/<config>*.blend` Blender models (see `blend/README.md`; requires Blender) |
 | `cmu/gen_blend.py` | `cmu/out/cmu_adu.blend`, Blender model of the CMU design (source: `cmu/design.py`, not the DB; run on its own; requires Blender; see `cmu/HOWTO-BLEND.md`) |
 | `cmu2/gen_blend.py` | `cmu2/out/cmu2_adu.blend`, and with `--photo` photo-like renderings `cmu2_adu_photo_*.png`; the same for CMU2, the cost-down version of the CMU design (source: `cmu2/design.py`; `cmu2/gen_cmu2.py` runs it with the PDFs, without the pictures; see `cmu2/HOWTO-BLEND.md`) |
+| `cmu-e/gen_cmue.py` | `cmu-e/out/cmue_*`: plan set, reference sheets, report, points, and the Blender model through `cmu-e/gen_blend.py` (source: `cmu-e/design.py`, not the DB; see `cmu-e/README.md`) |
+| `cmu-e/tour.py` | `cmu-e/out/tour/`: the walk-through's 15 pictures, its page and the film (run on its own; Blender, ffmpeg; see `cmu-e/HOWTO-BLEND.md`) |
 
 After the scripts run, `gen_all.py` renders the site-plan PDFs and
 `3views.pdf` to 1920px PNGs (requires PyMuPDF).

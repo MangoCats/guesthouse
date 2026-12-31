@@ -257,6 +257,13 @@ def x1(sh):
     plan.porch(v)
     plan.roof_edge(v)
     plan.fixtures(v, furniture=True)
+    q = d.FIX['ROUND TABLE']['box']
+    c, r = ((q[0] + q[2]) / 2, (q[1] + q[3]) / 2), (q[2] - q[0]) / 2 + d.CHAIRS['out']
+    for deg in d.CHAIRS['angles']:                                    # the chairs, pushed in: what stands out from under the table
+        k = math.radians(deg)
+        at = lambda out, side: (c[0] + out * math.cos(k) - side * math.sin(k), c[1] + out * math.sin(k) + side * math.cos(k))
+        v.line(at(r - 5.5, -8.5), at(r, -8.5), at(r, 8.5), at(r - 5.5, 8.5), c='#777777', w=.7)
+        v.line(at(r - 1.3, -8.5), at(r - 1.3, 8.5), c='#777777', w=.5)
     s = d.FIX['SOFA']['box']
     v.line((d.X1 - 5, 234), (d.X1 - 5, 318), c=ORANGE, w=2, dash=DASH)
     for y in (240, 312):
@@ -268,7 +275,7 @@ def x1(sh):
     v.text((139, 392), 'food out through W1', 8, ORANGE)
     plan.names(v, skip=('KITCHEN', 'LIVING', 'WATER HEATER', 'BEDROOM', 'CLOSET', 'OFFICE'))
     v.text((66, 232), 'KITCHEN', 8.5, bold=True)
-    v.text((262, 340), 'LIVING', 8.5, bold=True)
+    v.text((224, 214), 'LIVING', 8.5, bold=True)
     v.text((215, 70), 'BEDROOM', 8.5, bold=True)
     v.text((262, 25), 'CLOSET', 8.5, bold=True)
     v.text((50, 100), 'OFFICE', 8.5, bold=True)

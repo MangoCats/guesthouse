@@ -1,0 +1,79 @@
+# Design notes: why it is as it is, and what is open
+
+The sheets say what to build. These notes say why, and what nobody has settled yet. "EOR" is the engineer of record, "AHJ" the
+authority that decides: the City of Jacksonville, or DOH-Duval for the septic system.
+
+## What the house has to do
+
+- **950 SF at most**, measured to the outside of the walls, on the place approved with RA-26-01. It has 930.1 SF.
+- **Little harm to the trees.** The digging takes 5% of the big cedar's root circle and 3% of the red maple's ([trees](notes/trees.md)).
+- **A septic system that works by gravity**, with room for half as much again later ([site and septic](notes/site-septic.md)).
+- **A counter window to the north**, W1, under an overhang: food and drink go out through it to a shaded counter.
+- **A wide view east from the living room**, and the same window as the place for a projection screen.
+- **A quiet office**, away from the living room.
+- **A master bath with a shower a wheelchair can turn in**, a separate half bath, a laundry in its own room.
+- **An ordinary building.** Block, trusses, gypsum, one slab: things every crew here has done before.
+
+## The main choices
+
+**A rectangle with one nook.** 29'-4" x 30'-0", all corners square, plus a 5'-4" square nook at the NW for the water heater and the
+pantry. Whole 8" modules everywhere, so the mason cuts nothing. The nook also makes the inside corner that shelters the porch and W1.
+
+**A gable roof on trusses.** The ridge runs north-south over the middle, 4 in 12, so water runs to the W and E eaves and never to the
+entry. Trusses span from wall W to wall E: no inside wall carries anything, and the inside walls can stand where the rooms want them. The W slope runs
+straight on over the nook: no valley anywhere.
+
+**A vault over the kitchen and living room.** Seven scissor trusses give a ceiling of 8'-1" at the side walls and 10'-5" under the ridge. The
+bedroom, office, baths and laundry have a flat ceiling at 8'-1", with the ducts and pipes in the attic over it.
+
+**One round window high in the north wall.** 2'-0" across, over the living room: evening sky, and light on the vault. It sits in a panel poured with
+the wall, 7' to the right of the counter window as seen from inside.
+
+**The tie beam is the lintel.** Every window head in walls W, E and S is at 6'-8", the underside of the beam. One poured lintel covers W1 and the
+entry. No precast lintels, no odd courses.
+
+**The kitchen in one line on wall W.** Refrigerator, counter, sink, range, steel table, then the pantry shelves in the nook. There is work space on both
+sides of the range. The aisle in front is 4'-10" wide and runs clear to the north wall, so the corner by the range is easy to reach. A 5 ft steel table
+stands under W1.
+
+**Shelves 18" deep.** Everything stands in the first 18", where it can be seen: pantry, kitchen shelves, and a wall of linen shelves in the half bath.
+
+**The office behind the laundry.** Two doors and 6'-9" of laundry lie between it and the kitchen; the walls have mineral wool. The way through the
+laundry is short and 43" wide between the machines.
+
+**Baths back to back on one wet wall**, both opening into clear floor: 36" and more in front of every toilet and sink. The half bath's door swings out. The
+master bath has a barn door and no curb; a 5'-0" circle turns there, half of it over the shower floor.
+
+**The view window.** 6'-0" x 4'-8" of fixed glass in the east wall. The sofa stands 9 ft in front of it. A screen can roll down over it; the wall above it is
+kept free of the heat pump, lights and outlets.
+
+**Bare block inside, plywood on the studs.** The block walls are limewashed, the stud walls get 1/2" plywood from the owner, the slab is the polished
+floor. No furring, no baseboard heaters, no wires on the surface.
+
+## Open: who has to answer
+
+| # | question | who | where |
+|---|---|---|---|
+| 1 | **How high does the ground water stand in the wet season?** Gravity septic works only if it is 3'-5" or more below the finished grade. Measured in the dry season: 42" to 35" | septic designer, DOH-Duval | [site and septic](notes/site-septic.md), X-4 |
+| 2 | The whole structure: wind speed and exposure, bars, slab edge, pier between W1 and D1, gables, ties. 14 questions are listed | EOR | S-001 |
+| 3 | Truss design, sealed; sideways push of the vaulted trusses | truss maker, EOR | S-201 |
+| 4 | Energy form: prescriptive route and credits | energy rater | G-003 |
+| 5 | Heat pump sizes (Manual J and S) | mechanical contractor | M-102 |
+| 6 | Wet vents, kitchen drain and vent, vent outlet through the gable, curbless shower liner | AHJ | P-102, A-501 |
+| 7 | House number, fire access, whether a JEA sewer is near | City | C-101 |
+| 8 | Wells within 75' on the neighbors' lots | owner | X-4 |
+| 9 | An arborist's look at the cedar and the maple before any digging | owner | C-102 |
+| 10 | Current boundary survey that shows the house, and the trees located on it | surveyor | C-101 |
+| 11 | Design pressures of the windows and the door | EOR | A-601 |
+| 12 | Data sheets of the washer, dryer, water heater and range bought | owner | A-603, G-002 |
+
+**Settle 1 first.** It can change the floor height, and with it the levels of every drain under the slab.
+
+## Order of the next steps
+
+1. A soil and water evaluation for the septic system; a talk with its designer over X-4.
+2. The structural engineer: S-001 with its questions, A-101, A-301, the S sheets.
+3. The truss maker's first drawings, for the engineer.
+4. The energy rater and the heat pump sizing.
+5. The surveyor, then the City's permit, in the three PDFs.
+6. The contractor's bids. G-002 says what the owner supplies and does.
