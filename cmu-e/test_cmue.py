@@ -1,0 +1,153 @@
+"""Checks of the CMU-E design, its drawings and its 3D model.    python -m pytest cmu-e/test_cmue.py -q"""
+import math
+import os
+import re
+import sys
+
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import design as d                                                    # noqa: E402
+import gen_cmue as g                                                  # noqa: E402
+import model as m                                                     # noqa: E402
+import services as sv                                                 # noqa: E402
+
+OTHER = re.compile(r'cmu2|cmu/|\bIFP\b|\boption [A-E]\b|\b(previous|earlier|older|former|original) (design|version|plan|drawing|layout)s?\b|\bcost.?down\b|\bused to be\b|\bformerly\b', re.I)
+
+
+# ------------------------------------------------------------ the design
+def test_design_and_services_hold_together():
+    assert m.check() and sv.check()
+
+
+def test_floor_area_and_setbacks():
+    assert m.AREAS['eifs'] <= 950
+    ring = m.site_ring(m.SKIN)
+    assert min(n for _, n in ring) >= 11.5 and min(map(m.to_w_line, ring)) >= 25.5       # as approved
+
+
+def test_walls_are_whole_modules_and_close():
+    for w in m.WALLS:
+        assert w.L % 8 == 0, w.name
+    for o in d.OPENINGS:
+        if o['mark'] != 'D1':
+            assert o['s'] % 8 == 0 and o['w'] % 8 == 0, o['mark']
+    x = sum(w.u[0] * w.L for w in m.WALLS), sum(w.u[1] * w.L for w in m.WALLS)
+    assert abs(x[0]) < 1e-9 and abs(x[1]) < 1e-9
+
+
+def test_no_course_has_a_joint_over_a_joint():
+    for name, cs in m.COURSES.items():
+        for (_, _, a), (_, _, b) in zip(cs, cs[1:]):
+            low = {e for s in a for e in s} - {s for s, _ in a[:1]} - {e for _, e in a[-1:]}
+            up = {e for s in b for e in s} - {s for s, _ in b[:1]} - {e for _, e in b[-1:]}
+            ends = {o[k] for o in d.OPENINGS if o['wall'] == name for k in ('s', 'e')} | {p[k] for p in d.POURS if p['wall'] == name for k in ('s0', 's1')}
+            inner = {0, m.W[name].L}
+            assert len((low & up) - ends - inner) <= 2, (name, sorted((low & up) - ends - inner))
+
+
+def test_bars_stand_at_most_48_apart_and_beside_every_opening():
+    for w in m.WALLS:
+        b = sorted(s for s, k in m.BARS[w.name])
+        ops = [(o['s'], o['e']) for o in d.OPENINGS if o['wall'] == w.name]
+        for p, q in zip(b, b[1:]):
+            assert q - p <= 48 or any(p < o[1] and q > o[0] for o in ops), (w.name, p, q)
+
+
+def test_beam_is_deep_enough_everywhere():
+    for w in m.WALLS:
+        for s in range(0, int(w.L) + 1, 4):
+            assert m.beam_top(w.name, s) - m.beam_bottom(w.name, min(s, w.L - 1)) >= d.BEAM_MIN - 1e-6 or w.name == 'R', (w.name, s)
+
+
+def test_escape_window_of_the_bedroom():
+    o = m.OPEN['WB']
+    assert o['sill'] <= 44 and o['h'] >= 24
+    x0, _, x1, y1 = d.FIX['BED']['box']
+    assert d.X1 - x1 >= 20                                            # room to reach it
+
+
+def test_bath_spaces():
+    for wc, wall, sink in (('MB WC', d.X_SIDE + d.H6, d.FIX['MB SINK']['box'][0]), ('HB WC', None, None)):
+        x0, y0, x1, y1 = d.FIX[wc]['box']
+        c = (x0 + x1) / 2
+        if wall:
+            assert c - wall >= 18 and sink - c >= 15
+        else:
+            assert d.X_BED - d.H6 - c >= 15
+    c, r = d.SHOWER['circle'], 30
+    x0, x1 = d.X_SIDE + d.H6, d.X_BED - d.H6
+    assert c[0] - r >= x0 and c[0] + r <= x1 and c[1] - r >= d.Y0
+    for i in ('MB WC', 'MB SINK'):
+        b = d.FIX[i]['box']
+        near = max(b[0], min(c[0], b[2])), max(b[1], min(c[1], b[3]))
+        assert math.dist(near, c) >= r, i
+
+
+def test_trees_lose_little():
+    for r in m.tree_rows():
+        assert r['pct'] < 10, r
+
+
+def test_septic_distances():
+    import siteplan as sp
+    tr, tank = m.septic()
+    house, palm = m.site_ring(m.SKIN), d.PALM
+    for k, r in {**tr, 'tank': tank}.items():
+        assert min(n for _, n in r) >= 5 and min(map(m.to_w_line, r)) >= 5 - 1e-6 and sp.ring_gap(r, house) >= 5 - .01, k
+        assert m.ring_dist(palm['at'], r) >= palm['r'] - .02, k
+        assert m.ring_dist(d.TREES[0]['at'], r) >= 25, k
+    assert d.SEPTIC['credit'] >= d.SEPTIC['need'] and sum(k[0] == 'R' for k in tr) * 2 >= 4
+    assert sp.LV['co1'] <= sp.LV['tin'] < sp.LV['tout'] < sp.LV['head'] < sp.LV['floor'] and sp.LV['floor'] - 11 >= 6
+
+
+# ------------------------------------------------------------ the sheets
+@pytest.fixture(scope='module')
+def books():
+    return {k: g.book.build(nos, 'x.pdf') for k, nos in (('set', g.book.ORDER), ('reference', g.book.REFERENCE))}
+
+
+def test_every_sheet_is_registered_and_numbered():
+    assert set(g.book.SHEETS) == set(g.book.ORDER) | set(g.book.REFERENCE)
+
+
+def test_sheets_have_no_words_on_words(books):
+    bad = [(s.no, *b) for _, shs in books.values() for s in shs for b in g.sheet.overlaps(s)]
+    assert not bad, bad
+
+
+def test_smallest_print(books):
+    for doc, _ in books.values():
+        assert g.sheet.min_font_pt(doc) >= g.sheet.MIN_PT - 1e-3
+
+
+def test_sheet_references_exist(books):
+    for doc, _ in books.values():
+        for p in doc:
+            for no in re.findall(r'\b([GCSAPMEX]-\d{1,3})\b', p.get_text().replace('\xad', '-')):
+                assert no in g.book.SHEETS or no in ('R-38', 'E-1'), (p.number, no)
+
+
+def test_details_named_exist(books):
+    """'S-502, detail 4' points at a detail with that number on that sheet."""
+    doc, shs = books['set']
+    text = {s.no: p.get_text().replace('\xad', '-') for s, p in zip(shs, doc)}
+    for no, t in text.items():
+        for ref, k in re.findall(r'([SAPM]-\d{3}),? detail (\d)', t.replace('\n', ' ')):
+            assert re.search(rf'(?m)^{k}\s+[A-Z]|^{k}$', text[ref]), (no, ref, k)
+
+
+def test_package_stands_alone(books):
+    for doc, shs in books.values():
+        for s, p in zip(shs, doc):
+            hit = OTHER.search(p.get_text().replace('\xad', '-').replace('\n', ' '))
+            assert not hit, (s.no, hit.group())
+    for folder, dirs, files in os.walk(HERE):
+        dirs[:] = [x for x in dirs if x not in ('__pycache__', 'tour', 'estimate', '.pytest_cache')]
+        for f in files:
+            assert not OTHER.search(f), f
+            if f.endswith(('.py', '.md', '.csv', '.html', '.json', '.txt')) and f != os.path.basename(__file__):
+                with open(os.path.join(folder, f), encoding='utf-8') as q:
+                    hit = OTHER.search(q.read())
+                assert not hit, (f, hit.group())

@@ -1,0 +1,358 @@
+"""Geometry worked out from design.py: walls, block courses, bars, roof, rooms, areas.  Inches; plan x east, y north, z up from the finished floor."""
+import math
+from collections import Counter
+
+import design as d
+
+DIRS = {'N': (0, 1), 'E': (1, 0), 'S': (0, -1), 'W': (-1, 0)}
+
+
+def area(p):
+    return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1]))) / 2
+
+
+def grow(ring, r):
+    """A clockwise ring of square corners with every side moved out by r."""
+    out = []
+    for p, q, s in zip(ring[-1:] + ring[:-1], ring, ring[1:] + ring[:1]):
+        u, v = unit(p, q), unit(q, s)
+        nu, nv = (-u[1], u[0]), (-v[1], v[0])                       # left of a clockwise run: outside
+        out.append((q[0] + r * (nu[0] + nv[0]), q[1] + r * (nu[1] + nv[1])))
+    return out
+
+
+def unit(a, b):
+    n = math.dist(a, b)
+    return (b[0] - a[0]) / n, (b[1] - a[1]) / n
+
+
+# ---------------------------------------------------------------- walls
+class Wall:
+    def __init__(self, i):
+        self.name = d.WALLS[i]
+        (self.k0, self.a), (self.k1, self.b) = d.CORNERS[i], d.CORNERS[(i + 1) % len(d.CORNERS)]
+        self.u = unit(self.a, self.b)
+        self.n = (-self.u[1], self.u[0])                             # to the outside
+        self.L = math.dist(self.a, self.b)
+
+    def at(self, s, t=0.0):
+        """The point s along the wall, t inches in from the block's outside face."""
+        return self.a[0] + self.u[0] * s - self.n[0] * t, self.a[1] + self.u[1] * s - self.n[1] * t
+
+    def s_of(self, p):
+        return (p[0] - self.a[0]) * self.u[0] + (p[1] - self.a[1]) * self.u[1]
+
+
+WALLS = [Wall(i) for i in range(len(d.WALLS))]
+W = {w.name: w for w in WALLS}
+CONVEX = [area([a for _, a in d.CORNERS]) and (WALLS[i - 1].u[0] * WALLS[i].u[1] - WALLS[i - 1].u[1] * WALLS[i].u[0]) < 0 for i in range(len(WALLS))]
+OUT = [p for _, p in d.CORNERS]
+SKIN = grow(OUT, d.SKIN)
+FOAM = grow(OUT, d.FOAM_T)
+INNER = grow(OUT, -d.WALL_T)
+for o in d.OPENINGS:
+    w = W[o['wall']]
+    o.update(e=o['s'] + o['w'], a=w.at(o['s']), b=w.at(o['s'] + o['w']), h=o['head'] - o['sill'], mid=w.at(o['s'] + o['w'] / 2))
+OPEN = {o['mark']: o for o in d.OPENINGS}
+
+
+def beam_top(wall, s):
+    """Top of the concrete beam at s, AFF."""
+    if wall in 'WES':
+        return d.BEAM_TOP
+    if wall == 'R':
+        return d.R_BEAM_TOP
+    return d.rake_beam_top(W[wall].at(s)[0])
+
+
+def beam_bottom(wall, s):
+    """Top of the block under it: level on W, E and S; stepped, a course at a time, on N and B; one course higher on R."""
+    if wall in 'WES':
+        return d.BLOCK_H
+    if wall == 'R':
+        return d.R_BLOCK
+    m = 16 * math.floor((s + 1e-6) / 16)                             # steps in whole 16" blocks
+    low = min(beam_top(wall, max(0.0, m)), beam_top(wall, min(W[wall].L, m + 16)))
+    return 8 * math.floor((low - d.BEAM_MIN) / 8 + 1e-9)
+
+
+# ---------------------------------------------------------------- courses: every wall is whole 8" modules, laid in running bond
+def start(i, c):
+    """Where wall i's course c begins and ends: at a corner one wall runs through, on alternate courses."""
+    w = WALLS[i]
+    def through(j, first):
+        """Corner j: is the incoming wall (first False: the outgoing one) the one that runs through on this course?"""
+        # chosen so that every course is whole 16" blocks between corners
+        return PATTERN[j][c % 2] == ('in' if first else 'out')
+    s0 = 0.0 if CONVEX[i] else 0.0
+    j, k = i, (i + 1) % len(WALLS)
+    if CONVEX[j]:
+        s0 = 0.0 if through(j, False) else 8.0
+    else:
+        s0 = -8.0 if through(j, False) else 0.0
+    if CONVEX[k]:
+        s1 = w.L if through(k, True) else w.L - 8.0
+    else:
+        s1 = w.L + 8.0 if through(k, True) else w.L
+    return s0, s1
+
+
+# which wall runs through at each corner, on the odd-numbered courses (1, 3 ...) and the even ones: 'in' the wall that ends there, 'out' the one that begins
+PATTERN = [('out', 'in'), ('out', 'in'), ('in', 'out'), ('in', 'out'), ('in', 'out'), ('in', 'out')]
+for i in range(len(WALLS)):
+    for c in (0, 1):
+        s0, s1 = start(i, c)
+        assert (s1 - s0) % 16 == 0, (WALLS[i].name, c, s0, s1)
+
+
+def courses(i):
+    """[(course, z0, [(s0, s1)])] of wall i: the blocks between the openings and the pours, on the 8" module."""
+    w, out = WALLS[i], []
+    top = max(beam_bottom(w.name, s) for s in range(0, int(w.L), 8))
+    for c in range(int(top // 8)):
+        z = 8.0 * c
+        s0, s1 = start(i, c)
+        row, s = [], s0
+        while s < s1 - 1e-6:
+            a, b = s, s + 16.0
+            cells = [(a, a + 8), (a + 8, b)]
+            keep = []
+            for q0, q1 in cells:
+                m = min(max((q0 + q1) / 2, 0.01), w.L - 0.01)
+                if z + 8 > beam_bottom(w.name, m) + 1e-6:
+                    continue
+                if any(o['wall'] == w.name and q0 < o['e'] - 1e-6 and q1 > o['s'] + 1e-6 and z < o['head'] - 1e-6 and z + 8 > o['sill'] + 1e-6 for o in d.OPENINGS):
+                    continue
+                if any(p['wall'] == w.name and q0 < p['s1'] - 1e-6 and q1 > p['s0'] + 1e-6 and p['z0'] < z + 7.9 and z < p['z1'] - 0.1 for p in d.POURS):
+                    continue
+                keep.append((q0, q1))
+            if len(keep) == 2:
+                row.append((a, b))
+            else:
+                row += keep
+            s = b
+        out.append((c, z, row))
+    return out
+
+
+COURSES = {w.name: courses(i) for i, w in enumerate(WALLS)}
+
+
+def count_blocks():
+    c = Counter()
+    for w, cs in COURSES.items():
+        for _, _, row in cs:
+            for a, b in row:
+                c['whole' if b - a == 16 else 'half'] += 1
+    return c
+
+
+# ---------------------------------------------------------------- bars: one #5 in the cell at s, inches along the wall; corner, jambs, then 48" apart at most
+def bars(w):
+    """[(s, kind)]: 'full' runs from the slab to the beam; 'sill' stands under a window."""
+    ops = sorted((o for o in d.OPENINGS if o['wall'] == w.name and o['kind'] != 'round'), key=lambda o: o['s'])
+    must = {4.0, w.L - 4.0}
+    if w.name == 'R':
+        must = {4.0, w.L + 4.0}                                       # the cell in the inside corner itself
+    for o in ops:
+        if o['mark'] == 'D1':
+            continue                                                  # its jambs are poured: S-501
+        must |= {o['s'] - 4.0, o['e'] + 4.0}
+    if w.name == 'N':
+        must -= {76.0}
+        must |= {148.0}
+    if w.name == 'S':
+        must |= {148.0}
+    full, out = sorted(must), []
+    for a, b in zip(full, full[1:]):
+        out.append((a, 'full'))
+        gap = [o for o in ops if o['s'] > a and o['e'] < b]
+        n = math.ceil((b - a) / 48.0 - 1e-9)
+        for i in range(1, n):
+            s = 8 * round((a + (b - a) * i / n - 4) / 8) + 4
+            if w.name == 'N' and s < 144:
+                continue
+            out.append((s, 'sill' if gap else 'full'))
+    out.append((full[-1], 'full'))
+    if w.name == 'N':
+        out += [(52.0, 'gable'), (100.0, 'gable')]                    # from the poured lintel up into the sloping beam
+    return out
+
+
+BARS = {w.name: bars(w) for w in WALLS}
+DOWELS = sum(k != 'gable' for b in BARS.values() for _, k in b) - 5 + 6                    # a corner bar counts once; the poured pier has 4, the jamb 2
+
+
+# ---------------------------------------------------------------- stud walls and doors
+PART = {p['id']: p for p in d.PARTITIONS}
+for p in d.PARTITIONS:
+    p['ew'] = abs(p['a'][1] - p['b'][1]) < 1e-6                      # runs E-W
+    p['L'] = math.dist(p['a'], p['b'])
+    h = p['t'] / 2
+    p['box'] = (p['a'][0], p['a'][1] - h, p['b'][0], p['b'][1] + h) if p['ew'] else (p['a'][0] - h, p['a'][1], p['b'][0] + h, p['b'][1])
+DOOR = {o['mark']: o for o in d.DOORS}
+for o in d.DOORS:
+    p = PART[o['wall']]
+    o.update(ew=p['ew'], c=p['a'][1] if p['ew'] else p['a'][0], t=p['t'], mid=o['at'] + o['ro'] / 2)
+
+
+def solids(p):
+    """The boxes of stud wall p between its doors."""
+    x0, y0, x1, y1 = p['box']
+    lo, hi = (x0, x1) if p['ew'] else (y0, y1)
+    out, s = [], lo
+    for m in sorted(p['doors'], key=lambda m: DOOR[m]['at']):
+        o = DOOR[m]
+        out.append((s, o['at']))
+        s = o['at'] + o['ro']
+    out.append((s, hi))
+    return [(a, y0, b, y1) if p['ew'] else (x0, a, x1, b) for a, b in out]
+
+
+def leaf(o):
+    """A hinged inside door: hinge point, the leaf's tip open, the jamb point it closes on, start and end angles of its swing."""
+    x0, x1 = o['at'] + (o['ro'] - o['leaf']) / 2, o['at'] + (o['ro'] + o['leaf']) / 2
+    y = o['c'] + (o['t'] / 2 if o['swing'] == 'N' else -o['t'] / 2)
+    h, t = (x1, x0) if o['hinge'] == 'E' else (x0, x1)
+    s = 1 if o['swing'] == 'N' else -1
+    return dict(h=(h, y), tip=(h, y + s * o['leaf']), shut=(t, y), a0=90.0 * s, a1=180.0 if t < h and s > 0 else -180.0 if t < h else 0.0, r=o['leaf'])
+
+
+# ---------------------------------------------------------------- roof
+EAVE_W, EAVE_E = -d.OH, d.W + d.OH
+ROOF_S, ROOF_N, ROOF_NOOK = -d.OH, d.L + d.OH, d.L + d.NOOK + d.OH
+NOOK_E = d.NOOK + d.OH                                                # the roof over the nook ends here
+ROOF_W = [(EAVE_W, ROOF_S), (d.RIDGE_X, ROOF_S), (d.RIDGE_X, ROOF_N), (NOOK_E, ROOF_N), (NOOK_E, ROOF_NOOK), (EAVE_W, ROOF_NOOK)]
+ROOF_E = [(d.RIDGE_X, ROOF_S), (EAVE_E, ROOF_S), (EAVE_E, ROOF_N), (d.RIDGE_X, ROOF_N)]
+ROOF_RING = [(EAVE_W, ROOF_S), (EAVE_W, ROOF_NOOK), (NOOK_E, ROOF_NOOK), (NOOK_E, ROOF_N), (EAVE_E, ROOF_N), (EAVE_E, ROOF_S)]
+P = d.PORCH
+PORCH_RING = [(P['x0'], P['y0']), (P['x0'], P['y1']), (P['x1'], P['y1']), (P['x1'], P['y0'])]
+_f = (1 + d.PITCH ** 2) ** 0.5
+ROOF_SF = (area(ROOF_W) + area(ROOF_E)) * _f / 144
+PORCH_SF = area(PORCH_RING) / 144
+VAULTED = [y for y in d.TRUSSES if y > d.Y_MID + 1]
+
+
+def porch_under(y):
+    return d.PORCH['under'] - d.PORCH['slope'] * (y - d.L)
+
+
+def truss(y):
+    """The members of the truss at y, [(name, (x, z), (x, z))], centerlines of the chords' outer edges."""
+    zt = lambda x: d.deck_under(x)
+    base = d.BEAM_TOP + d.PLATE
+    top = [('top', (-d.OH, zt(-d.OH)), (d.RIDGE_X, zt(d.RIDGE_X))), ('top', (d.W + d.OH, zt(d.W + d.OH)), (d.RIDGE_X, zt(d.RIDGE_X)))]
+    if y in VAULTED:
+        zb = lambda x: d.vault(x) + d.GYP
+        k = [d.X0, 62.0, 119.0, d.RIDGE_X]
+        web = []
+        for m in (lambda x: x, lambda x: d.W - x):
+            web += [('web', (m(62.0), zt(62.0)), (m(62.0), zb(62.0))), ('web', (m(62.0), zb(62.0)), (m(119.0), zt(119.0))),
+                    ('web', (m(119.0), zt(119.0)), (m(119.0), zb(119.0))), ('web', (m(119.0), zb(119.0)), (d.RIDGE_X, zt(d.RIDGE_X)))]
+        web.append(('web', (d.RIDGE_X, zt(d.RIDGE_X)), (d.RIDGE_X, zb(d.RIDGE_X))))
+        bot = [('bot', (0.0, base), (d.RIDGE_X, zb(d.RIDGE_X))), ('bot', (d.W, base), (d.RIDGE_X, zb(d.RIDGE_X)))]
+    else:
+        web = []
+        for m in (lambda x: x, lambda x: d.W - x):
+            web += [('web', (m(88.0), zt(88.0)), (m(117.0), base)), ('web', (m(117.0), base), (d.RIDGE_X, zt(d.RIDGE_X)))]
+            web += [('web', (m(88.0), zt(88.0)), (m(58.0), base))]
+        bot = [('bot', (0.0, base), (d.W, base))]
+    return top + bot + web
+
+
+# ---------------------------------------------------------------- rooms and areas
+def room_area(r):
+    return sum((x1 - x0) * (y1 - y0) for x0, y0, x1, y1 in r['box']) / 144
+
+
+ROOM_SF = {r['name']: room_area(r) for r in d.ROOMS if r['box']}
+AREAS = dict(eifs=area(SKIN) / 144, block=area(OUT) / 144, inside=area(INNER) / 144, roof=ROOF_SF, porch=PORCH_SF,
+             cover=(area(ROOF_RING) + area(PORCH_RING) - (NOOK_E - d.NOOK) * (P['y1'] - P['y0'])) / 144)
+VOLUME = AREAS['inside'] * d.CEILING / 12 + (d.X1 - d.X0) * (d.Y1 - d.Y_MID) * (d.vault(d.RIDGE_X) - d.CEILING) / 2 / 1728
+PERIM = sum(w.L for w in WALLS)
+
+
+# ---------------------------------------------------------------- the lot
+def to_w_line(p):
+    """Feet from a lot point (a, n) to the W property line."""
+    return p[0] * d.W_LINE[1] - p[1] * d.W_LINE[0]
+
+
+SITE_RING = [d.site(p) for p in OUT]
+
+
+def site_ring(ring):
+    return [((d.SITE_W_FT + (x + d.SKIN) / 12), (d.SITE_S_FT + (y + d.SKIN) / 12)) for x, y in ring]
+
+
+def inside(p, ring):
+    c = False
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < a[0] + (p[1] - a[1]) / (b[1] - a[1]) * (b[0] - a[0]):
+            c = not c
+    return c
+
+
+def seg_dist(p, a, b):
+    L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L2))
+    return math.dist(p, (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+
+
+def ring_dist(p, ring):
+    return 0.0 if inside(p, ring) else min(seg_dist(p, a, b) for a, b in zip(ring, ring[1:] + ring[:1]))
+
+
+def tree_rows():
+    """Per tree: critical root circle (1 ft per inch of trunk), the part of it that is dug (slab edge and 1 ft of working room; porch slab), distance trunk to dig."""
+    dig = [site_ring(grow(OUT, 12.0)), site_ring([(P['x0'], P['y0']), (P['x0'], P['y1'] - 12), (P['x1'] - 12, P['y1'] - 12), (P['x1'] - 12, P['y0'])])]
+    rows, h = [], 0.25
+    for t in d.TREES:
+        r, (a, n) = t['dbh'], t['at']
+        m, hit = int(r / h) + 1, 0
+        for i in range(-m, m):
+            for j in range(-m, m):
+                p = (a + (i + .5) * h, n + (j + .5) * h)
+                if (p[0] - a) ** 2 + (p[1] - n) ** 2 <= r * r and any(inside(p, q) for q in dig):
+                    hit += 1
+        rows.append(dict(t, r=r, circle=math.pi * r * r, dug=hit * h * h, pct=100 * hit * h * h / (math.pi * r * r), away=min(ring_dist(t['at'], q) for q in dig)))
+    return rows
+
+
+def rect(a, n, w, h):
+    return [(a, n), (a + w, n), (a + w, n + h), (a, n + h)]
+
+
+def septic():
+    q = d.SEPTIC
+    tr = {k: rect(*v, q['w']) for k, v in {**q['trench'], **q['reserve']}.items()}
+    return tr, rect(*q['tank'])
+
+
+# ---------------------------------------------------------------- checks of the design itself
+def check():
+    assert AREAS['eifs'] <= 950, AREAS
+    for m, s in d.FIX.items():
+        x0, y0, x1, y1 = s['box']
+        assert x0 >= d.X0 - .01 and y0 >= d.Y0 - .01 and x1 <= d.X1 + .01 and y1 <= d.YN + .01, (m, 'outside the room')
+        for p in d.PARTITIONS:
+            for a0, b0, a1, b1 in solids(p):
+                assert not (x0 < a1 - .01 and x1 > a0 + .01 and y0 < b1 - .01 and y1 > b0 + .01), (m, 'in stud wall', p['id'], s['box'], (a0, b0, a1, b1))
+    f = d.FIXTURES
+    pairs = [(a['id'], b['id']) for i, a in enumerate(f) for b in f[i + 1:] if a['box'][0] < b['box'][2] - .01 and a['box'][2] > b['box'][0] + .01
+             and a['box'][1] < b['box'][3] - .01 and a['box'][3] > b['box'][1] + .01]
+    assert set(pairs) <= {('CTR', 'ICE'), ('DESK', 'DESK CHAIR')}, pairs
+    return True
+
+
+if __name__ == '__main__':
+    check()
+    print({k: round(v, 1) for k, v in AREAS.items()}, round(VOLUME), round(PERIM / 12, 1))
+    print({k: round(v, 1) for k, v in ROOM_SF.items()})
+    print(count_blocks(), DOWELS)
+    for w in WALLS:
+        print(w.name, w.L / 12, BARS[w.name])
+    print([(s, beam_bottom('N', s), round(beam_top('N', s), 1)) for s in range(0, 289, 16)])
+    print(beam_bottom('B', 4), beam_top('B', 0), beam_bottom('B', 50), beam_top('B', 64), d.R_BEAM_TOP)
+    for r in tree_rows():
+        print(r['name'], {k: round(r[k], 1) for k in ('circle', 'dug', 'pct', 'away')})

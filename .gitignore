@@ -11,6 +11,8 @@ nul
 # cmu* covers cmu/ and copies of it, such as cmu2/
 cmu*/out/*.blend
 cmu2/out/tour/
+cmu-e/out/tour/
+cmu-e/estimate/
 # CMU plan review working papers (kept local)
 cmu*/REVIEW.md
 cmu*/REVIEW-CALCS.md

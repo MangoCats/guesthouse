@@ -1,0 +1,769 @@
+"""A-401 to A-404, A-501, A-601 to A-603: inside elevations, shower, schedules."""
+import math
+
+import design as d
+import model as m
+import plan
+import services as sv
+from book import sheet
+from details import SEAL, T, WET, course
+from sheet import *                                                   # noqa: F401,F403
+
+C = d.CEILING
+VIOLET = PURPLE
+
+
+def device(v, h, z, s, kind='out', d_=None):
+    d_ = d_ or (0, 2.2 * v.k + 7)
+    if kind == 'out':
+        v.box(h - 1.4, z - 2.2, h + 1.4, z + 2.2, c=VIOLET, w=.9, fill='#ffffff')
+    elif kind == 'sw':
+        v.box(h - 1.4, z - 2.2, h + 1.4, z + 2.2, c='#a07000', w=.9, fill='#fff1a8')
+    v.text((h, z), s, 8, VIOLET if kind == 'out' else '#7a5600', d=d_)
+
+
+def frame(v, a, b, name, z1=None, floor=True, fill=None):
+    """The outline of a wall between a and b on the paper, its name under it."""
+    a, b = min(a, b), max(a, b)
+    v.box(a, 0, b, z1 or C, w=1.2, fill=fill)
+    v.text(((a + b) / 2, -8), name, 8.5, bold=True)
+
+
+def toilet_front(v, h, z0=0):
+    v.box(h - 8.5, 15.5, h + 8.5, 32.8, w=.7, fill='#ffffff')
+    v.poly([(h - 5, 0), (h + 5, 0), (h + 7, 12), (h + 7.4, 17), (h - 7.4, 17), (h - 7, 12)], w=.7, fill='#ffffff')
+    v.box(h - 7.6, 17, h + 7.6, 18, w=.6, fill='#ffffff')
+
+
+def bar(v, a, b, z, s=None):
+    v.line((a, z), (b, z), c=RED, w=2.2, dash=DASH)
+    if s:
+        v.text(((a + b) / 2, z), s, 8, RED, d=(0, 10))
+
+
+def tiles(v, a, b, z1=84.0, mark=None):
+    a, b = min(a, b), max(a, b)
+    v.box(a, 0, b, z1, w=.6, fill='#eef4f7')
+    for i in range(1, 7):
+        v.line((a, z1 * i / 7), (b, z1 * i / 7), c='#9fb4bf', w=.35)
+    x = a + 24
+    while x < b - 1:
+        v.line((x, 0), (x, z1), c='#9fb4bf', w=.35)
+        x += 24
+
+
+# ================================================================ A-401
+@sheet('A-401', 'BATH ELEVATIONS', 'Blocking for later grab bars, tile', '1/2" = 1\'-0"', index='Bath elevations: fixtures, blocking for later grab bars, shower tile', notes=[
+    ('BLOCKING', ['Voluntary: put in now, so that bars can be added later without opening walls. DASHED RED BARS: LATER, by the owner.',
+                  'Solid 2x10 between the studs, flush with their face, middle at 34" AFF (brown bands); in the shower also a band at 60" to 70".', 'Bars and fasteners for 250 lb in any direction, 1-1/2" clear of the wall. Photographs before the walls close.']),
+    ('BLOCK WALL S, IN THE SHOWER', ['Bars go into grouted cells: at 11\'-8" and 16\'-4" E of K1 (S-302). Others: sleeve anchors in the face shells, sealed.']),
+    ('TOILETS', [f"{d.TOILET['name']}, 18\" x 29-1/2\" x 32-7/8\", rim 17\", 12\" rough-in. 18\" from the middle to the side walls where a bar goes; 15\" is the least (FBC-P 405.3.1)."]),
+    ('MIRRORS', ['None in the contract: the owner hangs framed ones.'])])
+def a401(sh):
+    y1, y2 = 350, 730
+    s, hb = d.FIX['SHOWER']['box'], d.X_LAU + d.H6
+    x0, x1 = d.X_SIDE + d.H6, d.X_BED - d.H6
+    yS, yN = d.Y0, d.Y_WET - d.H6
+    # 1 N wall of the master bath, looking N
+    v = sh.view(30, y1, 24, x0, 0)
+    v.box(x0, 29.4, x1, 38.6, c=None, fill='#ead9b8')
+    frame(v, x0, x1, 'MASTER BATH, N WALL')
+    toilet_front(v, 119.6)
+    bar(v, 107.6, 143.6, 35, None)
+    v.text((132, 41), '36" bar', 8, RED)
+    v.box(138, 27.5, 160, 33.25, w=.8, fill='#ffffff')
+    v.poly([(146, 0), (152, 0), (151, 27.5), (147, 27.5)], w=.7, fill='#ffffff')
+    v.line((149, 33.3), (149, 39), (147, 39), w=1.6)
+    v.box(137, 79, 161, 82, w=.8, fill='#fff1a8')
+    v.text((149, 86.5), 'M1', 8, '#7a5600')
+    device(v, 134, 44, '10', d_=(-9, 8))
+    device(v, 106, 18, '11')
+    v.dim((x1 - 8, 0), (x1 - 8, 33.25), 0, 'rim 33-1/4"')
+    v.dim((x0, 58), (119.6, 58), 0, '18-1/2"')
+    v.dim((119.6, 58), (149, 58), 0)
+    v.done()
+    # 2 W wall, looking W: S at left
+    v = sh.view(305, y1, 24, yS, 0)
+    tiles(v, yS, s[3])
+    v.box(s[3], 29.4, yN, 38.6, c=None, fill='#ead9b8')
+    frame(v, yS, yN, 'MASTER BATH, W WALL')
+    bar(v, yN - 54, yN - 12, 34, '42" bar')
+    bar(v, yS + 3, yS + 36, 32, None)
+    vy, vz = d.SHOWER['valve']
+    v.circle((vy, vz), 3, w=1)
+    v.text((vy - 5, vz - 7), 'valve', 8)
+    hy = d.SHOWER['hand'][0]
+    v.line((hy, 42), (hy, 70), w=1.8)
+    v.box(hy - 1.6, 64, hy + 1.6, 68, w=.8, fill='#dddddd')
+    v.text((hy, 74), 'hand shower', 8)
+    v.box(27.6 - 8, 83.2, 27.6 + 8, 84.4, w=.8, fill='#cccccc')
+    v.line((27.6, 84.4), (27.6, C), w=1.6)
+    v.dim((vy + 8, 0), (vy + 8, vz), 0)
+    v.dim((yS, 91), (s[3], 91), 0, 'tile 3\'-4"')
+    v.dim((yS + 34, 0), (yS + 34, 84), 0, "7 courses, 7'-0\"", at=.8)
+    v.text((s[3] + 22, 70), 'plywood,\nclear', 8, BROWN)
+    v.done()
+    # 3 S wall, looking S: E at left
+    v = sh.view(590, y1, 24, -x1, 0)
+    tiles(v, -x1, -x0)
+    frame(v, -x1, -x0, 'MASTER BATH, S WALL (BLOCK)')
+    v.box(-160, 40, -136, 80, w=1.0, fill='#e3eef6')
+    v.line((-136, 78), (-160, 60), (-136, 42), w=.4, dash=FINE)
+    v.text((-148, 60), 'WM', 8.5, BLUE, True)
+    v.box(-161, 38.8, -135, 40, w=.8, fill='#9aa0a6')
+    v.dim((-128, 0), (-128, 40), 0, "sill 3'-4\"")
+    bar(v, -176, -164, 34, None)
+    bar(v, -132, -108, 34, '24"')
+    v.text((-118, 91), 'bath paint, Ghiaccio', 8)
+    v.done()
+    # 4 E wall, looking E: N at left
+    v = sh.view(870, y1, 24, -yN, 0)
+    tiles(v, -s[3], -yS)
+    v.box(-yN, 29.4, -86, 38.6, c=None, fill='#ead9b8')
+    frame(v, -yN, -yS, 'MASTER BATH, E WALL')
+    v.box(-86, 0, -49, 81, w=1.0, fill='#f4f4f4')
+    v.text((-67.5, 45), 'D6', 9, RED, True)
+    v.text((-67.5, 38), 'barn door on the\nfar side', 8)
+    device(v, -90, 48, '$gh', 'sw', (3, 14))
+    bar(v, -40, -16, 34, '24" bar')
+    v.done()
+    # half bath
+    v = sh.view(30, y2, 24, -x1, 0)
+    v.box(-x1, 29.4, -119.1, 38.6, c=None, fill='#ead9b8')
+    frame(v, -x1, -x0, 'HALF BATH, S WALL')
+    toilet_front(v, -155.9)
+    bar(v, -174, -138, 35, '36" bar')
+    for z in (14, 30, 46, 62, 78):
+        v.box(-119.1, z, -x0, z + 1, w=.6, fill=WOOD_F)
+    v.text((-110, 54), 'LINEN', 8, BROWN)
+    device(v, -172, 18, '9')
+    v.dim((-155.9, 62), (-119.1, 62), 0)
+    v.dim((-x1, 62), (-155.9, 62), 0)
+    v.done()
+    v = sh.view(305, y2, 24, d.Y_WET + d.H6, 0)
+    a = d.Y_WET + d.H6
+    frame(v, a, d.Y_MID - d.H6, 'HALF BATH, W WALLS')
+    v.box(147.5, 28.9, 177.4, 34, w=.9, fill='#ffffff')
+    v.box(147.5, 22, 177.4, 31, c=BROWN, w=.6, dash=FINE)
+    v.line((162.5, 34), (162.5, 40), (161, 40), w=1.6)
+    v.line((162.5, 28.9), (162.5, 21), (160, 21), w=1.4)
+    v.box(150.5, 79, 174.5, 82, w=.8, fill='#fff1a8')
+    v.text((162.5, 86.5), 'H1', 8, '#7a5600')
+    device(v, 180, 44, '8')
+    v.line((d.Y_OFF - d.H6, 0), (d.Y_OFF - d.H6, C), w=.9)
+    for z in (14, 30, 46, 62, 78):
+        v.box(a, z, d.Y_OFF - d.H6, z + 1, w=.6, fill=WOOD_F)
+    v.text((119, 70), 'LINEN shelves', 8, BROWN)
+    v.dim((170, 0), (170, 28.9), 0, 'rim 34"')
+    v.done()
+    v = sh.view(590, y2, 24, d.X_LAU + d.H6, 0)
+    frame(v, hb, x1, 'HALF BATH, N WALL')
+    v.box(143.5, 0, 182, 82.5, w=1.0, fill='#f4f4f4')
+    v.text((162.7, 45), 'D4', 9, RED, True)
+    device(v, 138, 48, '$f', 'sw')
+    v.done()
+    v = sh.view(790, y2, 24, -(d.Y_MID - d.H6), 0)
+    v.box(-(a + 60), 29.4, -a, 38.6, c=None, fill='#ead9b8')
+    frame(v, -(d.Y_MID - d.H6), -a, 'HALF BATH, E WALL')
+    v.box(-(a + 8.5 + 1), 15.5, -(a + 1), 32.8, w=.7, fill='#ffffff')
+    v.poly([(-(a + 30), 17), (-(a + 9), 17), (-(a + 9), 0), (-(a + 22), 0), (-(a + 27), 12)], w=.7, fill='#ffffff')
+    bar(v, -(a + 54), -(a + 12), 34, '42" bar')
+    v.done()
+    sh.head(30, 30, 'MASTER BATH')
+    sh.head(30, 415, 'HALF BATH')
+    sh.notes(30, 775, 530, 350, [
+        ('SHOWER WALLS', ['TILE: 12 x 24 rectified ceramic or porcelain, laid flat, stacked, 1/8" joints, seven whole courses above the shower\'s edge; the lowest is cut to the slope of the floor. Metal trim on the top edge, sealed.',
+                          'STUD WALLS: cement backer board (HardieBacker 500 or equal), not plywood, up to the ceiling. BLOCK WALL S: no board, about 1/4" of mortar to level it.',
+                          'MEMBRANE on all three, up to the top of the tile, over the floor\'s liner (A-501), and round the window into its opening.', 'SOFT JOINT: silicone in the grout color where block meets board, and in every inside corner.',
+                          'ABOVE THE TILE: a thin skim coat, then bath paint, Ghiaccio (A-602).'])])
+    sh.notes(600, 775, 530, 350, [
+        ('WINDOW IN THE SHOWER (WM)', ['Vinyl or fiberglass frame, obscure safety glass (R308.4.5). Its sill is one piece of solid surface or granite, sloped 1/4" to the shower, over the membrane. Sides and head tiled. Crank handle: stainless.']),
+        ('SINKS', [f"Half bath: {d.HB_SINK['name']}, wall hung, white, on 2x8 blocking. Master bath: {d.MB_SINK['name']}, vitreous china, bolted to 2x10 blocking. Faucets: {d.FAUCET}."]),
+        ('THE ROOM', [f"Master bath {fi(x1 - x0)} x {fi(yN - yS)}, half bath {fi(x1 - x0)} x {fi(d.Y_OFF - d.H6 - a)} and the sink alcove {fi(x1 - hb)} wide. In front of both toilets and sinks 36\" and more stay clear."])])
+    sh.bar(940, 1135, 24, 5)
+
+
+# ================================================================ A-402
+@sheet('A-402', 'LAUNDRY', 'Washer, dryer, dryer duct', 'AS NOTED', index='Laundry: washer, dryer, dryer duct, makeup air, clearances', notes=[
+    ('MACHINES (BY THE OWNER)', [f"Models may vary. Drawn: large units, to keep room. Washer {d.WASHER['name']}, 217 lb, 120 V. Dryer {d.DRYER['name']}, 240 V, 30 A. Each on a {d.PEDESTAL['name']} pedestal, 13-5/8\" high."]),
+    ('DRYER DUCT', ['4" rigid smooth metal, straight from the port to the hood, about 15". No screws into the airway, no screen.', 'One hole 4-1/2" through an open block cell, 13\'-8" N of K1 and 31" AFF. Port position estimated: MEASURE THE DELIVERED DRYER BEFORE CORING.']),
+    ('MAKEUP AIR (M1502.6.1)', ['Grille T-3 in P-MID, E of the door D3, one on each face of the wall, the bay open between them, 48 sq in free at least each; and the 1" gap under D3. Block neither.']),
+    ('THE WAY TO THE OFFICE', ['It goes through this room, 43" between the machines. D2 and D3 stand opposite each other.'])])
+def a402(sh):
+    x0, x1, y0, y1 = d.X0, d.X_LAU - d.H6, d.Y_OFF + d.H6, d.Y_MID - d.H6
+    v = sh.view(60, 330, 16, 0, y0)
+    v.box(0, y0 - 6.5, T, y1 + 6.5, w=.7, fill=BLOCK_F)
+    for p in ('P-MID', 'P-OFF', 'P-LAU'):
+        for b in m.solids(m.PART[p]):
+            q = (max(b[0], 0), max(b[1], y0 - 6.5), min(b[2], x1 + 6.5), min(b[3], y1 + 6.5))
+            if q[2] > q[0] and q[3] > q[1]:
+                v.box(*q, w=.7, fill=WOOD_F)
+    D, Wa = d.FIX['DRYER']['box'], d.FIX['WASHER']['box']
+    for b, n, s in ((D, 'DRYER\n29" x 31-1/2"', 1), (Wa, 'WASHER\n29" x 31-1/8"', -1)):
+        v.box(*b, w=1.0, fill='#ffffff')
+        v.text(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), n, 8, bold=True)
+    v.box(T - 13, 162, D[0], 166, w=.8, fill='#dfe6ea')
+    v.box(-5, 160, -2, 168, w=.8, fill='#c9d1d6')
+    v.arc((D[2], D[1]), 24, 0, 60, w=.4, dash=FINE)
+    v.arc((Wa[0], Wa[3]), 24, 180, 240, w=.4, dash=FINE)
+    v.dim((x0, y0 - 14), (D[0], y0 - 14), 0, '5"')
+    v.dim((D[0], y0 - 14), (D[2], y0 - 14), 0)
+    v.dim((D[2], y0 - 14), (Wa[0], y0 - 14), 0)
+    v.dim((Wa[0], y0 - 14), (Wa[2], y0 - 14), 0)
+    v.dim((Wa[2], y0 - 14), (x1, y0 - 14), 0, '4"')
+    v.dim((66, y0), (66, y1), 0, "3'-0\"")
+    v.dim((x0, y1 + 14), (x1, y1 + 14), 0)
+    v.box(122.4, 156, 127, 164, c=BLUE, w=1, fill='#dfe9f7')
+    v.text((103, 177), 'washer box', 8, BLUE)
+    v.line((112, 176), (123, 165), c=BLUE, w=.4)
+    v.text((66.7, y1 + 3), 'D3', 8.5, RED, True)
+    v.text((66.7, y0 - 3), 'D2', 8.5, RED, True)
+    v.box(96, y1 - 1, 110, y1 + 7.5, c=TEAL, w=1.0, fill='#d9eef2')
+    v.text((103, y1 + 3.2), 'T-3', 8, TEAL)
+    device(v, 24, y1 + 1, '6', d_=(12, 4))
+    device(v, x1 + 1, 172, '7', d_=(12, 4))
+    v.done()
+    sh.head(30, 50, 'PLAN', '3/4" = 1\'-0"', no='1')
+    v = sh.view(60, 900, 16, 0, 0)
+    v.box(0, 0, T, 80, w=.7, fill=BLOCK_F)
+    v.box(0, 80, T, 96, w=.7, fill=CONC_F)
+    v.box(x1, 0, x1 + 6.5, C, w=.7, fill=WOOD_F)
+    v.line((x0, C), (x1, C), w=1.2)
+    v.line((0, 0), (x1 + 6.5, 0), w=1.4)
+    v.box(47.5, 1, 86, 82.5, w=.9, fill='#f4f4f4')
+    v.text((66.7, 30), 'D3\ninto the kitchen,\n1" gap', 8, RED)
+    P = d.PEDESTAL['h']
+    for b, h, n in ((D, d.DRYER['h'], 'DRYER'), (Wa, d.WASHER['h'], 'WASHER')):
+        v.box(b[0], 0, b[2], P, w=.8, fill='#ffffff')
+        v.box(b[0], P, b[2], P + h, w=.9, fill='#ffffff')
+        v.text(((b[0] + b[2]) / 2, P + 26), n, 8.5, bold=True)
+        v.text(((b[0] + b[2]) / 2, P / 2), 'pedestal', 8)
+    v.box(-2, 29, D[0], 33, w=.8, fill='#dfe6ea')
+    v.box(-5, 27, -2, 35, w=.8, fill='#c9d1d6')
+    v.box(96, 78, 110, 86, c=TEAL, w=1.1, fill='#d9eef2')
+    v.text((103, 82), 'T-3', 8, TEAL)
+    device(v, 24, 44 + 18, '6')
+    v.dim((30, 0), (30, P + d.DRYER['h']), 0, "4'-6 1/2\"", at=.42)
+    v.dim((52, 0), (52, C), 0, at=.8)
+    v.dim((114, P + 40.75), (114, C), 0)
+    v.box(x1, 43, x1 + 3.6, 53, c=BLUE, w=1, fill='#dfe9f7')
+    v.lead((x1 + 2, 48), (x1 - 5, 64), 'washer box, 43" to 53" AFF', c=BLUE, align='right')
+    v.done()
+    sh.head(30, 430, 'LOOKING N', '3/4" = 1\'-0"', no='2')
+    v = sh.view(790, 420, 12, 0, 16)
+    course(v, 8, 6)
+    v.box(-1.5, 8, 0, 56, w=.5, fill=FOAM_F)
+    v.box(-2, 8, -1.5, 56, w=.5, fill=EIFS_F)
+    v.box(-2, 28.8, T, 33.2, w=.5, fill='#ffffff')
+    v.box(-4, 29, 12.6, 33, w=1, fill='#dfe6ea')
+    v.poly([(-6, 27), (-2, 27), (-2, 35.5), (-4, 35.5), (-6, 31)], w=.9, fill='#c9d1d6')
+    v.box(12.6, 13.6, 34, 54.5, w=1, fill='#ffffff')
+    v.text((23, 34), 'dryer', 8.5, bold=True)
+    v.dim((T, 24), (12.6, 24), 0, '5"')
+    v.dim((40, 16), (40, 31), 0, 'to the floor 31"', d=(0, 0))
+    v.lead((-3, 31), (-9, 44), 'hood with flap,\nno screen', align='right')
+    v.lead((4, 28.9), (4, 3), 'sleeve sealed: A-303, detail 5', align='left')
+    v.done()
+    sh.head(690, 50, 'DRYER DUCT, LOOKING N', '1" = 1\'-0"', no='3')
+    _, th = sh.table(690, 560, 'CLEARANCES', ['CLEARANCE', 'MINIMUM', 'AS DRAWN'], [
+        ['Dryer, behind', '5"', '5"'], ['Dryer, sides (N, S)', '1"', f"{fin(y1 - D[3])}, {fin(D[1] - y0)}"], ['Dryer, in front', '21"', fin(Wa[0] - D[2])], ['Over the dryer', '18" if a shelf', f"{fin(C - P - d.DRYER['h'])} to the ceiling"],
+        ['Washer, behind', '4"', '4"'], ['Washer, sides', '1"', f"{fin(Wa[1] - y0)}, {fin(y1 - Wa[3])}"], ['Dryer outlet to the dryer\'s side', '24" at most', 'over it'], ['Washer outlet', '60" at most', 'behind it'],
+        ['Washer drain, AFF', '37-5/8"', '43" to 53" box'], ['Hood to a window or door that opens', '36" (M1502.3)', "7'-0\" and more"], ['Makeup air, high', '48 sq in', 'T-3, 14" x 8"'], ['Makeup air, low', '24 sq in', 'gap under D3, 36 sq in']],
+             widths=[190, 110, 140])
+    sh.notes(690, 560 + th + 26, 440, 540 - th, [('ORDER OF WORK', ['Sleeve as the block is laid, plugged. Plywood by the owner after the rough inspection. Machines on move-in; the dryer\'s duct is connected and its airflow felt at the hood with the owner present.']),
+                                  ('WATER', ['Washer box with arrestors, quarter-turn valves, 2" standpipe (P-101, P-102). No floor drain: a leak sensor on the floor is the owner\'s to add.'])])
+
+
+# ================================================================ A-403
+def studs_elev(v, p, h, a, b, z1):
+    """Studs of wall p between a and b seen square on; h: along the wall -> paper."""
+    from arch import stud_list
+    v.box(h(a), 0, h(b), 1.5, w=.6, fill=WOOD_F)
+    for s in stud_list(m.PART[p]):
+        if a - .1 <= s <= b + .1:
+            v.box(h(s - .75), 1.5, h(s + .75), z1(s) - 3, w=.5, fill='#f6ecd6')
+    n = 24
+    q = [(h(a + (b - a) * i / n), z1(a + (b - a) * i / n)) for i in range(n + 1)]
+    v.poly(q + [(x, z - 3) for x, z in reversed(q)], w=.6, fill=WOOD_F)
+    for mk in m.PART[p]['doors']:
+        o = m.DOOR[mk]
+        if a <= o['at'] and o['at'] + o['ro'] <= b:
+            v.box(h(o['at']), 0, h(o['at'] + o['ro']), 82.5, w=.9, fill='#ffffff')
+            v.box(h(o['at'] - 1.5), 82.5, h(o['at'] + o['ro'] + 1.5), 88, w=.6, fill=WOOD_F)
+            v.text((h(o['mid']), 44), mk, 9, RED, True)
+
+
+@sheet('A-403', 'WALLS WITH EVERY TRADE', 'Stud bays of P-MID, P-WET, P-LAU, P-BED', '3/8" = 1\'-0"', index='Walls with every trade: stud bays of the four busy stud walls', notes=[
+    ('WHAT THIS IS FOR', ['Four stud walls carry water, drains, vents, wires, data and the electrical panel at once. Agree the order of work here before drilling.']),
+    ('RULES', ['Studs 2x6. Holes at most 60% of the stud, 5/8" from its edges; steel plates where a pipe or wire is within 1-1/4" of a face (R602.6, P2603.2.1).', 'No wall carries the roof: but do not cut a stud through.', 'Boxes and stubs allow for the owner\'s 1/2" plywood (G-002).']),
+    ('ORDER', ['1. Drains and vents. 2. Water. 3. Panel, wires. 4. Data. 5. Blocking. 6. Pressure test, inspection, photographs. 7. Wool. 8. Plywood.']),
+    ('COLORS', ['Green: drains and vents. Blue: cold. Red: hot. Orange dashes: hot-water return. Violet: electrical. Teal: air, data.'])])
+def a403(sh):
+    ceil = lambda s: d.BEAM_TOP + .5
+    vt = lambda x: d.vault(x) - .5
+    v = sh.view(40, 350, 32, 0, 0)
+    studs_elev(v, 'P-MID', lambda x: x, d.X0, d.X1, vt)
+    v.line((d.X0, C), (d.X1, C), c='#888888', w=.7, dash=DASHDOT)
+    v.lead((348, C), (372, 104), 'blocks at the flat\nceiling line', c='#555555')
+    P = sv.PANEL
+    v.box(P['x'] - P['w'] / 2, P['z'][0], P['x'] + P['w'] / 2, P['z'][1], c=VIOLET, w=1.3, fill='#f3e9fb')
+    v.text((P['x'], 50), 'PANEL', 8, VIOLET, True, ang=90)
+    v.line((P['x'], 0), (P['x'], P['z'][0]), c=VIOLET, w=2)
+    for i in (-4, 0, 4):
+        v.line((P['x'] + i, P['z'][1]), (P['x'] + i, vt(P['x']) + 4), c=VIOLET, w=.7)
+    v.line((330, 0), (330, C + 6), c=BLUE, w=1.8)
+    v.box(324, 18, 336, 30, c=BLUE, w=1, dash=DASH)
+    v.text((308, 40), 'main shutoff,\nbedroom side', 8, BLUE)
+    for no, x, y, w, z, c, k in sv.OUTLETS:
+        if w.startswith('P-MID'):
+            device(v, x, z, str(no), d_=(-9, 12) if no == 14 else (9, 12) if no == 25 else None)
+    for x, y, w, s in sv.SWITCHES:
+        if w.startswith('P-MID'):
+            device(v, x, 48, '$' + s, 'sw', (0, -13) if x in (138,) else (0, 12))
+    v.box(96, 78, 110, 86, c=TEAL, w=1.1, fill='#d9eef2')
+    v.text((103, 82), 'T-3', 8, TEAL)
+    v.box(d.X0, sv.LEDGE_Z - .75, d.X1, sv.LEDGE_Z, c=BROWN, w=.8, dash=FINE)
+    for i, x, y, z, sw in sv.LED_OUT:
+        device(v, x, z + 2, i, d_=(12, 6))
+    v.text((66, sv.LEDGE_Z + 9), 'light ledge, kitchen and living side (A-105)', 8, BROWN, align='left', d=(-90, 6))
+    v.dim((d.X0, 0), (P['x'] - P['w'] / 2, 0), -9, above=False)
+    v.done()
+    sh.head(30, 34, 'P-MID, SEEN FROM THE S (LAUNDRY, HALF BATH, BEDROOM)', 'boxes of both faces; kitchen and living room behind', no='1')
+    # P-WET from the master bath
+    a, b = d.X_SIDE + d.H6, d.X_BED - d.H6
+    v = sh.view(40 - (a - 7) * 2.25 + 16, 712, 32, 0, 0)
+    studs_elev(v, 'P-WET', lambda x: x, a, b, ceil)
+    v.box(a, 29.4, b, 38.6, c=BROWN, w=.7, dash=FINE)
+    v.line((142, -6), (142, 104), c=GREEN, w=3)
+    v.text((142, 110), 'V1 2"', 8, GREEN, True)
+    v.line((149, 19), (142, 17.8), c=GREEN, w=2.4)
+    v.dot((149, 19), 3, GREEN, '#ffffff')
+    for x, h_, c in ((145.5, 21, RED), (152.5, 21, BLUE)):
+        v.line((x, h_), (x, 104), c=c, w=1.6)
+        v.dot((x, h_), 2.4, c, c)
+    for x in (113.6, 161.9):
+        v.line((x, 8), (x, 104), c=BLUE, w=1.6)
+        v.dot((x, 8), 2.4, BLUE, BLUE)
+    v.text((114, 60), 'MB toilet', 8, BLUE, ang=90, d=(-9, 0))
+    v.text((163, 62), 'HB toilet (far side)', 8, BLUE, ang=90, d=(9, 0))
+    for no, x, y, w, z, c, k in sv.OUTLETS:
+        if w.startswith('P-WET'):
+            device(v, x, z, str(no), d_=(-10, 6) if no == 10 else (0, 12))
+    v.line((a, 104), (b, 104), c='#bbbbbb', w=.4, dash=FINE)
+    v.done()
+    sh.head(30, 424, 'P-WET, FROM THE MASTER BATH', 'both toilets, the sink, vent V1', no='2')
+    # P-LAU from the laundry (looking E: N at left)
+    v = sh.view(400, 712, 32, -d.Y_MID, 0)
+    h = lambda y: -y
+    a, b = d.Y_OFF - d.H6, d.Y_MID - d.H6
+    studs_elev(v, 'P-LAU', h, a, b, ceil)
+    v.box(h(164), 43, h(154), 53, c=BLUE, w=1.2, fill='#dfe9f7')
+    v.text((h(159), 57), 'washer box', 8, BLUE)
+    v.line((h(157), 43), (h(157), -6), c=GREEN, w=3)
+    v.line((h(157), 60), (h(157), 60.1), w=.1)
+    v.line((h(153), 14), (h(153), 104), c=GREEN, w=2.4)
+    v.line((h(157), 14), (h(153), 14), c=GREEN, w=2.4)
+    v.line((h(162.5), 18.5), (h(153), 18), c=GREEN, w=2.0)
+    v.text((h(153), 110), 'V3 2"', 8, GREEN, True)
+    for y, c in ((167, RED), (170.5, BLUE)):
+        v.line((h(y), 21), (h(y), 104), c=c, w=1.6)
+        v.dot((h(y), 21), 2.4, c, c)
+    device(v, h(172), 48, '7', d_=(-12, 2))
+    device(v, h(180), 44, '8', d_=(0, -13))
+    v.done()
+    sh.head(390, 424, 'P-LAU, FROM LAUNDRY', 'N at the left', no='3')
+    # P-BED from the bedroom, looking W: S at left
+    v = sh.view(640, 712, 32, 0, 0)
+    studs_elev(v, 'P-BED', lambda y: y, d.Y0, d.Y_MID - d.H6, ceil)
+    q = sv.HOB
+    v.box(q['y'] - 6, q['z'] - 6, q['y'] + 6, q['z'] + 6, c=TEAL, w=1.2, fill='#d9eef2')
+    v.text((q['y'], q['z']), 'PB', 8, TEAL, True)
+    v.line((q['y'], 0), (q['y'], q['z'] - 6), c=TEAL, w=2)
+    v.line((q['y'], q['z'] + 6), (q['y'], 104), c=TEAL, w=1.2, dash=DASH)
+    v.text((q['y'] - 2, 80), 'data', 8, TEAL, ang=90, d=(-7, 0))
+    v.box(88, 80, 126, 90, c=BROWN, w=.8, dash=DASH)
+    v.text((107, 76), 'blocking for the track', 8, BROWN)
+    device(v, 92, 48, '$gh', 'sw')
+    device(v, 137, 18, '12')
+    device(v, 27, 60, '35')
+    v.done()
+    sh.head(630, 424, 'P-BED, FROM THE BEDROOM', 'S at the left', no='4')
+    sh.table(30, 760, 'IN P-WET AND P-LAU, FROM THE FLOOR UP', ['WHAT', 'WALL', 'HEIGHT', 'SIZE', 'SHEET'], [
+        ['Toilet stops, two', 'P-WET', '8" AFF', '1/2" PEX', 'P-101'], ['Sink drains', 'P-WET, P-LAU', '18" to 19" AFF', '1-1/2" arm into a 2" riser', 'P-102'], ['Sink stops, hot and cold', 'P-WET, P-LAU', '21" AFF', '1/2" PEX', 'P-101'],
+        ['Washer box and standpipe', 'P-LAU', '43" to 53" AFF; trap 12"', '2"', 'P-101, P-102'], ['Vents V1, V3', 'P-WET, P-LAU', 'up into the attic', '2"', 'P-102'], ['Outlets', 'both', 'A-401, A-402', '-', 'E-101']], widths=[160, 90, 130, 140, 80])
+    sh.notes(660, 755, 470, 370, [
+        ('P-MID', [f"The panel stands in the living room face, its middle {fi(P['x'])} E of the W face of wall W, 30\" wide and 36\" deep working space clear in front of it (NEC 110.26). The feeder comes up under it through the slab. Branch circuits leave it upward, into the attic.",
+                   'The water service comes up at the E end; its shutoff behind a screwed 12" x 12" panel, bedroom side.']),
+        ('WET WALLS', ['P-WET serves both baths back to back. Every fitting under the floor is within 4 ft of it. Water comes down from the attic into P-WET and P-LAU, inside the insulation line until it enters the wall (P-101).']),
+        ('P-BED', ['Data enters at the closet. N of D6 the wall keeps clear of everything but the blocking: the barn door slides over it.'])])
+
+
+# ================================================================ A-404
+@sheet('A-404', 'KITCHEN ELEVATIONS', 'W, N and S walls, heights', '3/8" = 1\'-0"', index='Kitchen elevations: fixtures, outlets, heights', notes=[
+    ('HOW TO READ IT', ['Numbers in circles: the fixtures of A-101 and A-603. Violet: outlets, their number and height (E-101). Yellow: lights, switches (E-102).', 'Green: heights above the finished floor.']),
+    ('WALLS BEHIND', ['W and N: limewash on bare block (A-602). The sink and the tables bring their own steel backsplash; seal the sink\'s to the block. S: the owner\'s plywood.']),
+    ('WORK SPACE', ['24" of steel table on the N side of the range, 45" of sink and 30" of counter on its S side; all of it reached from an aisle 4\'-10" wide, clear to the N wall.'])])
+def a404(sh):
+    h = lambda y: y
+    y0, y1 = d.Y_MID + d.H6, d.Y_WH - 2.25
+    v = sh.view(40 - y0 * 2.25 + 20, 330, 32, 0, 0)
+    v.box(y0, 0, y1, C, w=1.2, fill='#fbf3f0')
+    for z in range(8, 80, 8):
+        v.line((y0, z), (y1, z), c='#e3cfc8', w=.3)
+    v.line((y0, 80), (y1, 80), c='#c9a79c', w=.6)
+    o = m.OPEN['WK']
+    v.box(264, 48, 304, 80, w=1.2, fill='#e3eef6')
+    v.text((284, 64), 'WK', 9, BLUE, True)
+    F = lambda k: (d.FIX[k]['box'][1], d.FIX[k]['box'][3])
+    a, b = F('REF')
+    v.box(a, 0, b, d.REF['h'], w=1, fill='#ffffff')
+    v.line((a, 25), (b, 25), w=.5)
+    v.tag(((a + b) / 2, 54), 1, c=BROWN)
+    a, b = F('CTR')
+    v.box(a, 34.5, b, 36, w=1, fill='#cfcfcf')
+    v.box(a, 0, a + 1, 34.5, w=.8, fill=WOOD_F)
+    v.box(b - 1, 0, b, 34.5, w=.8, fill=WOOD_F)
+    v.box(a + 3, .5, b - 3, 33.5, w=.8, dash=DASH)
+    v.tag((a + 15, 22), 4, c=BROWN)
+    v.tag((a + 7, 41), 5, c=BROWN)
+    a, b = F('SINK')
+    v.box(a, 36, b, 37, w=.9, fill='#ffffff')
+    v.box(a, 37, b, 43, w=.7, fill='#ffffff')
+    v.box(a + 1.5, 23, a + 19.5, 36, w=.8, fill='#ffffff')
+    for x in (a + 2, b - 2):
+        v.line((x, 0), (x, 23 if x < a + 5 else 36), w=1.6)
+    v.line((a + 10.5, 43), (a + 10.5, 50), (a + 10.5, 46), w=1.6)
+    v.tag((a + 32, 30), 6, c=BROWN)
+    a, b = F('RANGE')
+    v.box(a, 0, b, d.RANGE['h'], w=1, fill='#ffffff')
+    v.box(a + 3, 9, b - 3, 24, w=.6)
+    v.tag(((a + b) / 2, 30), 2, c=BROWN)
+    v.box(a, 65, b, 71, w=1, fill='#dddddd')
+    v.poly([(a, 71), (b, 71), (b - 7, 75), (a + 7, 75)], w=.8, fill='#eeeeee')
+    v.box(a + 7, 73, 356 + 4, 80, w=.9, fill='#eeeeee')
+    v.circle((356, 76), 3.2, c=ORANGE, w=1)
+    v.tag(((a + b) / 2 - 6, 60), 3, c=BROWN)
+    v.text((345, 85), 'duct cover to hood HV', 8)
+    a, b = F('TBL')
+    v.box(a, 32.5, b, 34, w=1, fill='#ffffff')
+    for x in (a + 1.5, b - 1.5):
+        v.line((x, 0), (x, 32.5), w=1.6)
+    v.tag((a + 12, 24), 7, c=BROWN)
+    a, b = F('PANTRY')
+    for z in (6, 24, 42, 60, 72):
+        v.box(a, z, b, z + 1, w=.7, fill='#dddddd')
+    v.tag((a + 12, 52), 9, c=BROWN)
+    for no, x, y, w, z, c, k in sv.OUTLETS:
+        if w == 'W' and y0 < y < y1:
+            device(v, y, z, str(no))
+    v.dim((y0 + 2, 0), (y0 + 2, C), 0, at=.9)
+    v.dim((262, 0), (262, 36), 0, "3'-0\"", d=(-1, 0), at=.35)
+    v.dim((300, 0), (300, 48), 0, "4'-0\"", at=.2)
+    v.dim((322, 35.9), (322, 65), 0, '29"', at=.4)
+    x = y0
+    for k in ('REF', 'CTR', 'SINK', 'RANGE', 'TBL', 'PANTRY'):
+        a, b = F(k)
+        v.dim((a, -5), (b, -5), 0, fin(b - a), above=False)
+    v.done()
+    sh.head(30, 28, 'W WALL', 'S at the left; behind the N end: the nook, 40" x 48-3/4" with its pantry shelves')
+    # N wall
+    v = sh.view(560 - 56 * 2.25, 330, 32, 0, 0)
+    x0, x1 = d.XN, 256
+    v.poly([(x0, 0), (x1, 0), (x1, d.vault(x1)), (d.RIDGE_X, d.vault(d.RIDGE_X)), (x0, d.vault(x0))], w=1.2, fill='#fbf3f0')
+    v.line((x0, 96), (x1, 96), c='#c9a79c', w=.5, dash=FINE)
+    v.text((100, 101), 'white above 8\'-0"', 8, '#7a5a50')
+    v.box(72, 40, 136, 80, w=1.2, fill='#e3eef6')
+    v.line((104, 40), (104, 80), w=1)
+    v.text((104, 60), 'W1', 9, BLUE, True, d=(18, 0))
+    v.box(71, 38.8, 137, 40, w=.8, fill='#9aa0a6')
+    v.box(154, 0, 198, 82.5, w=1.2, fill='#ccd6e4')
+    v.text((176, 50), 'D1', 9, BLUE, True)
+    v.circle((236, 92), 12, w=1.2, fill='#e3eef6')
+    v.text((236, 92), 'RW1', 8, BLUE, True)
+    v.box(74, 32.5, 134, 34, w=1, fill='#ffffff')
+    for x in (75.5, 132.5):
+        v.line((x, 0), (x, 32.5), w=1.6)
+    v.tag((104, 24), 8, c=BROWN)
+    device(v, 141, 44, '22', d_=(-3, 12))
+    device(v, 149, 48, '$abc', 'sw', (2, 12))
+    device(v, 228, 18, '29')
+    v.dim((82, 0), (82, 34), 0, "2'-10\"", at=.45)
+    v.dim((112, 0), (112, 40), 0, "3'-4\"", at=.25)
+    v.dim((146, 0), (146, 80), 0, "6'-8\"", at=.2)
+    v.dim((210, 0), (210, d.vault(210)), 0, at=.6)
+    v.done()
+    sh.head(548, 28, 'N WALL', 'W at the left; the living room goes on at the right')
+    # S wall
+    v = sh.view(40 + 256 * 2.25 + 10, 720, 32, 0, 0)
+    f = lambda x: -x
+    v.poly([(f(d.X0), 0), (f(256), 0), (f(256), d.vault(256)), (f(d.RIDGE_X), d.vault(d.RIDGE_X)), (f(d.X0), C)], w=1.2, fill='#fbf5e8')
+    v.box(f(d.X0), sv.LEDGE_Z - .75, f(256), sv.LEDGE_Z, w=.8, fill=WOOD_F)
+    for mk in ('D3', 'D4', 'D5'):
+        o = m.DOOR[mk]
+        v.box(f(o['at']), 0, f(o['at'] + o['ro']), 82.5, w=1.1, fill='#ccd6e4')
+        v.text((f(o['mid']), 50), mk, 9, RED, True)
+    for z in (6, 26, 46, 66, 86):
+        v.box(f(90), z, f(138), z + 1, w=.7, fill='#dddddd')
+    v.tag((f(114), 56), 9, c=BROWN)
+    v.box(f(P0 := sv.PANEL['x'] - sv.PANEL['w'] / 2), sv.PANEL['z'][0], f(P0 + sv.PANEL['w']), sv.PANEL['z'][1], c=VIOLET, w=1.1, fill='#f3e9fb')
+    v.text((f(sv.PANEL['x']), 50), 'PANEL', 8, VIOLET, True, ang=90)
+    a, b = d.FIX['REF']['box'][0], d.FIX['REF']['box'][2]
+    v.box(f(a), 0, f(b), d.REF['h'], w=.8, dash=DASH)
+    v.tag((f((a + b) / 2), 40), 1, c=BROWN)
+    v.box(f(96), 78, f(110), 86, c=TEAL, w=1, dash=FINE)
+    v.text((f(103), 82), 'T-3', 8, TEAL)
+    for no, x, y, w, z, c, k in sv.OUTLETS:
+        if w == 'P-MID N' and x < 256:
+            device(v, f(x), z, str(no))
+    for x, y, w, s in sv.SWITCHES:
+        if w == 'P-MID N':
+            device(v, f(x) + (3 if s == 'd' else -2 if s == 'abm' else 0), 48, '$' + s, 'sw', (4, 12))
+    v.dim((f(216), 0), (f(216), sv.LEDGE_Z), 0, at=.8)
+    v.done()
+    sh.head(30, 412, 'S WALL (P-MID)', 'E at the left; the refrigerator in front, dashed')
+    ys = [('Refrigerator', 'REF', 1), ('Counter, 30"', 'CTR', 5), ('Kitchen sink', 'SINK', 6), ('Range', 'RANGE', 2), ('Work table, 24"', 'TBL', 7), ('Pantry shelves', 'PANTRY', 9)]
+    sh.table(700, 440, "ALONG THE W WALL, FROM THE S WALL'S PLYWOOD", ['NO.', 'ITEM', 'FROM', 'TO'], [[n, t, fi(F(k)[0] - y0), fi(F(k)[1] - y0)] for t, k, n in ys], width=400)
+    sh.notes(700, 610, 430, 520, [
+        ('RANGE HOOD (3)', ['Open: 6" duct, 400 cfm at most, 24" wide at most. Bottom 5\'-5", 29" over the cooktop: pick one whose maker allows that. Its duct runs 38" N in a painted metal cover along the wall to the sleeve HV in the block (M-101).']),
+        ('COUNTER (5)', ['Top 3\'-0", material open, on two end panels screwed to the block; between them, clear: 28" wide and 34" high for an ice maker later. No door, no shelf. Its outlet (19), stop and drain hose stay in reach from the front.']),
+        ('TABLE UNDER W1 (8)', ['24" deep and 34" high, 6" under the window\'s sill: food passes over it to the counter outside.']),
+        ('STORAGE', ['Shelves (9) 18" deep: 24" of wall in the nook, reached from the kitchen side, and a unit 48" wide on wall P-MID. Everything on them stands in the first 18".'])])
+    sh.bar(100, 1130, 32, 10)
+
+
+# ================================================================ A-501
+@sheet('A-501', 'CURBLESS SHOWER', 'Polished concrete floor, liner, trench drain', 'AS NOTED', index='Curbless shower: polished concrete floor, liner, trench drain', notes=[
+    ('SHOWER FLOOR', ['Polished, sealed concrete (no tile): a topping of 2" at least over a PVC liner in the recess of the slab. It falls 5/16" per ft from the edge line to the trench (FBC-P 421: 1/4" to 1/2"). The strip S of the trench falls back N to the grate.',
+                      'The bath floor outside the edge falls 1/8" per ft toward it, one pour with the house slab: no step anywhere from the bedroom to the shower.']),
+    ('LINER (FBC-P 421)', ['40 mil PVC on the pre-slope to the weep holes; up the walls 3", up the edge step to 1/4" under the floor. 24 h flood test before the topping.', 'Curbless: no threshold to rise 2" above; the bath floor sloping to the shower stands in for it (AHJ to accept).']),
+    ('OPEN SHOWER', ['No glass panel, no screen, no curb. The rain head sprays straight down in the middle of the W part. The barn door opening lies outside the edge line.']),
+    ('VALVE', ['Pressure balance or thermostatic (FBC-P 412). Pipes: P-103.'])])
+def a501(sh):
+    s, S = d.FIX['SHOWER']['box'], d.SHOWER
+    v = sh.view(110, 508, 16, d.X_SIDE - 6, 0)
+    for b in ((d.X_SIDE - 3.25, d.Y0, d.X_SIDE + 3.25, d.Y_WET - 3.25), (d.X_SIDE - 3.25, d.Y_WET - 3.25, d.X_BED + 3.25, d.Y_WET + 3.25), (d.X_BED - 3.25, d.Y0, d.X_BED + 3.25, 49), (d.X_BED - 3.25, 86, d.X_BED + 3.25, d.Y_WET - 3.25)):
+        v.box(*b, w=.7, fill=WOOD_F)
+    v.box(d.X_SIDE - 3.25, 0, d.X_BED + 3.25, T, w=.7, fill=BLOCK_F)
+    v.box(136, 0, 160, T, w=.7, fill='#e3eef6')
+    v.box(s[0], s[1], s[2], S['edge'], w=.4, fill='#f3f8fa')
+    v.line((s[0], S['edge']), (s[2], S['edge']), w=1.2, dash=DASH)
+    v.box(s[0], S['trench'][0], s[2], S['trench'][1], w=.9, fill='#c9ced2')
+    v.circle((S['outlet_x'], 23.5), 1.6, c=GREEN, w=1.6)
+    for y, t in ((36, '5/16" per ft'), (15, None)):
+        v.arrow((112, 45) if y == 36 else (112, 9.5), (112, 27) if y == 36 else (112, 20.5), c=BLUE)
+    v.text((114, 41), '5/16" per ft', 8, BLUE, align='left')
+    v.arrow((172, 86), (172, 52), c=BLUE)
+    v.text((168, 70), '1/8"\nper ft', 8, BLUE)
+    v.circle(S['circle'], 30, c=PURPLE, w=.8, dash=DOT)
+    v.text((S['circle'][0], 66), "5'-0\" circle", 8, PURPLE)
+    hx, hy, _ = S['head']
+    v.box(hx - 8, hy - 8, hx + 8, hy + 8, w=.9, dash=DASH)
+    v.dot((s[0], S['valve'][0]), 3, '#000000', '#ffffff')
+    v.dot((s[0], S['hand'][0]), 3, '#000000', '#ffffff')
+    for k in ('MB WC', 'MB SINK'):
+        plan.fixture(v, d.FIX[k], c='#888888')
+    v.dim((s[0], -2), (s[2], -2), -6, above=False)
+    v.dim((d.X_SIDE - 5, s[1]), (d.X_SIDE - 5, S['edge']), 5, "3'-4\"")
+    v.dim((d.X_SIDE - 5, S['edge']), (d.X_SIDE - 5, d.Y_WET - 3.25), 5)
+    v.dim((s[0], 33), (S['outlet_x'], 33), 0, at=.72)
+    v.lead((d.X_BED, 67), (200, 70), 'D6: opening\noutside the edge')
+    v.lead((S['outlet_x'], 23.5), (200, 32), 'trench 3", outlet 2",\ngrate wall to wall')
+    v.lead((180, S['edge']), (200, 48), 'edge line: sawcut,\nsealant')
+    v.lead((148, 4), (200, 8), 'window WM over it')
+    v.lead((hx + 5, hy + 6), (200, 20), 'rain head, 16" x 16"')
+    v.done()
+    sh.head(30, 34, 'MASTER BATH: SHOWER PLAN', '3/4" = 1\'-0"', no='1')
+    # 2 section, looking E... cut N-S through the outlet, 1-1/2"
+    z = lambda y: (-(S['edge'] - y) * 5 / 16 / 12 if y >= 25 else -(S['edge'] - 25) * 5 / 16 / 12 + max(0, 22 - y) / 12 * 5 / 16)
+    v = sh.view(60, 830, 8, 0, 0)
+    g = z(25)
+    v.poly([(0, -22), (T + 8.4, -22), (T + 8.4, -9.5), (21, -9.5), (21, -9.5), (30, -7.2), (45, -7.0), (50, -4), (66, -4), (66, 0), (S['edge'], 0), (S['edge'], -2.3), (25.4, -3.1), (25.4, -5.6), (21.6, -5.6), (21.6, -3.1), (T, -2.8), (0, -2.8)], w=.9, fill=CONC_F)
+    v.box(0, -2.8, T, 14, w=.8, fill=BLOCK_F)
+    v.poly([(T + .5, z(8)), (21.9, z(22)), (21.9, -3.0), (T + .5, -2.7)], w=.7, fill='#e8ddc4')
+    v.poly([(25.1, z(25)), (S['edge'] - .1, 0), (S['edge'] - .1, -2.2), (25.1, -3.0)], w=.7, fill='#e8ddc4')
+    v.poly([(22, z(22)), (25, z(25)), (25, -5), (22, -5)], w=1, fill='#ffffff')
+    v.box(22.2, g - .35, 24.8, g, w=.8, fill='#8d9aa5')
+    v.box(22.5, -13, 24.5, -5, w=1.0, fill='#ffffff')
+    v.arc((26.2, -13), 2.7, 180, 360, w=5.5, c=GREEN)
+    v.line((28.9, -13), (28.9, -10.3), (66, -11.05), w=5.5, c=GREEN)
+    v.line((T + .35, 3), (T + .35, -2.75), (21.8, -3.1), c=WET, w=2)
+    v.line((25.2, -3.1), (S['edge'] - .05, -2.3), (S['edge'] - .05, -.25), c=WET, w=2)
+    v.box(T, z(8), T + .45, 14, w=.6, fill='#eef4f7')
+    v.line((S['edge'], 0), (S['edge'], -.9), c=SEAL, w=2)
+    v.dim((25, 5), (S['edge'], 5), 0, '22-5/8", falls 5/16" per ft')
+    v.dim((T, 5), (22, 5), 0, '14-3/8"')
+    v.text((57, 1.6), 'bath floor', 8)
+    v.text((4, 9), 'WALL S', 8, ang=90)
+    L = v.lead
+    L((36, -1.5), (70, 9), 'polished topping, 2" at least')
+    L((40, -2.6), (70, 5), 'PVC liner on the pre-sloped recess', c=WET)
+    L((S['edge'], -.5), (70, 1), 'edge line: flush, sawcut and sealant', c=SEAL)
+    L((55, -3), (70, -3), '4" slab, 4" thick round the recess too')
+    L((60, -10.9), (70, -9.5), '2" trap arm, 1/4" per ft, to the main (P-102)', c=GREEN)
+    L((26.2, -15.7), (40, -16), '2" P-trap; keeps its water by a barrier-type trap seal (ASSE 1072)', c=GREEN)
+    L((23.5, g - .2), (34, -20), 'trench 3", clamping flange, weeps; grate ' + fin(-g, 16) + ' under the edge line')
+    L((10, -14), (28, -24), 'thickened edge: the trench stands 6" clear of it')
+    v.done()
+    sh.head(30, 596, 'SECTION N-S THROUGH THE OUTLET, LOOKING W', '1-1/2" = 1\'-0"', no='2')
+    sh.table(745, 40, 'LEVELS, FROM THE EDGE LINE', ['AT', 'FALL'], [['Barn door D6, N jamb', '+' + fin((86 - S['edge']) / 96, 16)], ['Edge line', '0'], ['Grate, whole length', '-' + fin(-g, 16)], ['Wall S', '-' + fin(-z(T), 16)], ['Slab recess at the edge line', '-2-1/4"'], ['Slab recess at the trench', '-3-1/8"']], width=385)
+    sh.notes(745, 215, 385, 400, [
+        ('DRAIN', ['Stainless trench, tile-in or slot grate, wall to wall, set level; 2" outlet 41" from the W wall, 7" clear of the thickened edge (S-501). The trap is under the slab: box out 12" x 14", closed after the test and new termite treatment.',
+                   'Seldom used, a trap dries out: the barrier-type trap seal under the grate holds the air back. It needs no water line.']),
+        ('WALLS', ['Backer board, membrane, tile: A-401. The membrane laps 2" over the liner.']),
+        ('TOPPING', ['3/8" stone mix, fiber, integral color to match the stained slab (A-602), screeded from the trench\'s edge to the edge line. Polished with the house floor to the same grit; penetrating sealer. Slip test wet: DCOF 0.42 or more.'])])
+    sh.notes(60, 1050, 1060, 70, [('ORDER OF WORK', ['1. Trap, arm, pressure test. 2. Slab with the recess. 3. Trench body, pre-slope, liner, flood test. 4. Membrane on the walls. 5. Topping. 6. Tile. 7. Edge sawcut and sealant after the last polish.'])])
+
+
+# ================================================================ A-601
+def unit(o):
+    w, h = o['w'], o['h']
+    if o['mark'] == 'D1':
+        return '44" x 82-1/2"', '43-1/2" x 82"'
+    if o['kind'] == 'round':
+        return '24" dia.', '23-1/2" dia.'
+    dw = .375 if o['mark'] != 'W1' else 0
+    if o['mark'] == 'W1':
+        return '64" x 40"', '63-1/2" x 39-1/2"'
+    return f'{fin(w + dw)} x {fin(h)}', f'{fin(w + dw - .5)} x {fin(h - .5)}'
+
+
+@sheet('A-601', 'WINDOW + DOOR SCHEDULE', 'Impact-rated units', 'AS NOTED', index='Window and door schedule', notes=[
+    ('PRODUCT BASIS', [f'Windows: {d.WINDOW_BASIS}; W1: {d.W1_BASIS}; or equal impact-rated units with a current Florida Product Approval for the size, design pressure and DIRECT-TO-MASONRY installation. At most U-0.65, average SHGC 0.25 (G-003).',
+                       'Entry door: fiberglass, prehung, impact rated.']),
+    ('DESIGN PRESSURE (DP)', ['The EOR fills in the DP column (ASCE 7-22, components and cladding); not by an mph label.']),
+    ('INSTALLATION', ['Unit = opening - 1/2" each way (1/4" shim and sealant). Measure the openings before ordering.', 'Flangeless (block-frame) units, frame flush with the outside face of the block (W1: mid-wall); anchors through the frame into grouted cells or poured jambs, by the approval\'s schedule.',
+                      'Flashing, sill pan, seals, water test: A-303. The EIFS forms a 2" reveal. No anchor passes through the foam. No wood bucks.']),
+    ('INSECT SCREENS', ['Inside, in the contract: on WO, WK, WB, WM. None on W1.'])])
+def a601(sh):
+    rows = []
+    typ = {'WO': 'Casement', 'WK': 'Awning', 'W1': 'Double slider, pass-through', 'D1': '42" slab, LH, opens in', 'RW1': 'Fixed, round', 'WV': 'Fixed, one lite', 'WB': 'Twin casement, ESCAPE', 'WM': 'Casement, obscure'}
+    lin = {'W1': 'Poured lintel', 'D1': 'Poured lintel', 'RW1': 'Poured panel'}
+    for o in d.OPENINGS:
+        op, un = unit(o)
+        rows.append([o['mark'], f"{o['room']}, wall {o['wall']}", typ[o['mark']], op, un, f"{fin(o['sill'])} / {fin(o['head'])}", lin.get(o['mark'], 'Tie beam'), 'EOR'])
+    sh.table(24, 24, 'WINDOWS AND OUTSIDE DOOR', ['MARK', 'LOCATION', 'TYPE', 'OPENING W x H', 'UNIT', 'SILL / HEAD', 'OVER IT', 'DP'], rows, widths=[54, 236, 196, 150, 160, 120, 124, 60])
+    v = sh.view(40, 480, 48, 0, 0)
+    x = 0
+    for o in d.OPENINGS:
+        w, z0, z1 = o['w'], o['sill'], o['head']
+        if o['kind'] == 'round':
+            v.circle((x + 12, 92), 12, w=1.1, fill='#e3eef6')
+        else:
+            v.box(x, z0, x + w, z1, w=1.1, fill='#ffffff')
+            if o['kind'] == 'door':
+                v.box(x + 1, .5, x + w - 1, 80.5, w=.8, fill='#ccd6e4')
+                for z in (8, 30, 54):
+                    v.box(x + 9, z, x + w - 9, z + 18, w=.4)
+            else:
+                n = 2 if o['kind'] in ('slider', 'twin casement') else 1
+                for j in range(n):
+                    p, q = x + w * j / n, x + w * (j + 1) / n
+                    v.box(p + 1.6, z0 + 1.6, q - 1.6, z1 - 1.6, w=.6, fill='#e3eef6')
+                    c = ((p + q) / 2, (z0 + z1) / 2)
+                    if 'casement' in o['kind']:
+                        a, b = (q - 1.6, p + 1.6) if j == 0 else (p + 1.6, q - 1.6)
+                        v.line((a, z1 - 1.6), (b, c[1]), (a, z0 + 1.6), w=.4, dash=FINE)
+                    elif o['kind'] == 'awning':
+                        v.line((p + 1.6, z0 + 1.6), (c[0], z1 - 1.6), (q - 1.6, z0 + 1.6), w=.4, dash=FINE)
+                    elif o['kind'] == 'slider':
+                        k = 6 if j == 0 else -6
+                        v.arrow((c[0] - k, c[1]), (c[0] + k, c[1]), w=.7, head=5)
+                    else:
+                        v.text(c, 'F', 9)
+        v.dim((x, -4), (x + w, -4), 0, fin(w), above=False)
+        v.text((x + w / 2, -22), o['mark'], 9, BLUE, True)
+        x += w + 30
+    v.line((-10, 0), (x - 16, 0), w=1.2)
+    v.text((x + 4, 0), 'FF', 8)
+    v.text((x + 4, 80), "6'-8\"", 8, GREEN)
+    v.line((-10, 80), (x - 16, 80), c=GREEN, w=.4, dash=FINE)
+    v.done()
+    sh.head(24, 285, 'UNITS, SEEN FROM OUTSIDE', '1/4" = 1\'-0"; openings in the block; dashed lines meet at the hinge side; F: fixed')
+    sh.notes(24, 570, 1100, 400, [
+        ('REMARKS', [f"{o['mark']}: {o['note']}." for o in d.OPENINGS if o['mark'] != 'D1']),
+        ('SAFETY GLASS', ['W1: a sash within 24" of the door D1 (R308.4.2). WM: in the shower wall (R308.4.5). WV and WB: sill 24" AFF, over 18", but the impact glass is laminated safety glass anyway.']),
+        ('ENTRY DOOR D1', [f"Basis: {d.DOOR_BASIS}, solid, no glass, or equal. Inswing: +60 / -65 psf. Frame at most 43-1/2\" wide, shims at most 1/4\", screwed straight into the poured jambs. Lock and deadbolt from the approval's list only. Low threshold. Paint: A-602."]),
+        ('SIZES', ['OPENING: between blocks, 3/8" more than the 8" module; W1 and D1: between block or pour as formed. All windows but RW1 have their heads at 6\'-8": the underside of the tie beam or of the poured lintel, so no window needs a lintel of its own.',
+                   'Order all windows from one maker, one color (white), so that the frames match.']),
+        ('ESCAPE (R310)', ['The bedroom has the window WB: sill 24" (44" at most), 5.7 SF clear at least, 20" wide and 24" high at least. The office is not a bedroom and needs none; its casement WO opens wide enough all the same.']),
+        ('SCREEN OVER WV', ['Inside, the owner may hang a roll-down projection screen on the beam over WV: 84" of bare wall and beam, no head, light or outlet in its way (E-102, M-102).'])], cols=2)
+
+
+# ================================================================ A-602
+@sheet('A-602', 'FINISH SCHEDULE', 'Room by room; paints; the polished floor', 'AS NOTED', index='Finish schedule: rooms, paints, floor joints and polish', notes=[
+    ('ELSEWHERE', ['Shower tile: A-401. Shower floor: A-501. EIFS: A-301. Roof metal, soffits: A-103. Inside plywood and the clear finish on all wood but the doors: by the owner, G-002.', 'Order of work: paint, then plywood, then doors, trim, sinks, toilets and covers.']),
+    ('BASEBOARD', ['NONE, in any room.']),
+    ('CEILING: GYPSUM, LEVEL 4', ['Every ceiling, flat or vaulted (GA-214). No texture. SIDE LIGHT CHECK over the light ledge: hold a bright work light at its height, mark every ridge and screw that shows, fill, sand, look again; only then the primer and the limewash.']),
+    ('PAINT SAMPLES', ['Owner\'s OK on each. Colors on a few loose blocks before the walls go up; coats and brushwork 3 x 4 ft high in the nook behind the water heater.'])])
+def a602(sh):
+    F, L_, P_, G = 'Polished, stained', f"Limewash, {d.LIMEWASH['name']}", 'Plywood, clear', 'Limewash, ' + d.WHITE['name']
+    rows = [['Kitchen', F, L_ + '; wall W sealed', P_, G], ['Living', F, L_ + '; wall N white above 8\'-0"', P_, G], ['Bedroom', F, L_, P_, G], ['Closet', F, L_, P_, G], ['Office', F, L_, P_, G], ['Laundry', F, L_, P_, G], ['Half bath', F, '-', P_, G],
+            ['Master bath', F, '-', P_, 'Bath paint, ' + d.WHITE['name']], ['Shower', F + ' (A-501)', 'Tile; above it bath paint, white', 'Tile; above it bath paint, white', 'Bath paint, ' + d.WHITE['name']], ['Water heater', F, 'Bare; paint samples', 'Panel: plywood, clear', 'Gypsum, no paint']]
+    sh.table(24, 24, 'FINISHES', ['ROOM', 'FLOOR', 'BLOCK WALLS, BEAMS', 'STUD WALLS', 'CEILING'], rows, widths=[110, 190, 340, 250, 220])
+    v = sh.view(60, 790, 96, 0, 0)
+    v.poly(m.OUT, w=.8, fill='#ececec')
+    v.poly(m.INNER, w=.6, fill='#ffffff')
+    plan.studs(v, faint=True)
+    J = [('SJ1', (d.X0, d.Y_MID), (d.X1, d.Y_MID)), ('SJ2', (d.X_BED, d.Y0), (d.X_BED, d.Y_MID)), ('SJ3', (d.RIDGE_X + 10, d.Y_MID), (d.RIDGE_X + 10, d.Y1)), ('SJ4', (d.X_SIDE, d.Y0), (d.X_SIDE, d.Y_MID)), ('SJ5', (d.XN + .1, d.Y1), (d.X0, d.Y1)), ('SJ6', (d.XN, d.Y_MID), (d.XN, d.Y1))]
+    for n, a, b in J:
+        v.line(a, b, c=MAGENTA, w=1.4, dash=DASH if n in ('SJ1', 'SJ2', 'SJ4') else None)
+        t = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        v.text((t[0] + (60 if n == 'SJ1' else 0), t[1]), n, 8, MAGENTA, True)
+    v.done()
+    sh.head(24, 390, 'FLOOR JOINTS', '1/8" = 1\'-0"; dashed: under a stud wall')
+    sh.notes(350, 380, 390, 750, [
+        ('JOINTS', ['Sawn 1" deep, 1/8" wide, early-entry saw the day of the pour. Straight, block to block. SJ5 and SJ6 start at the inside corner K4. Sill screws 1" off a joint. Shower joint: A-501. EOR confirms. Fill late, before the last polish: semi-rigid polyurea, color to match, shaved flush.']),
+        ('POUR AND CURE', ['This slab is the finished floor. One mix, one supplier, one day; water/cement 0.50 at most; no calcium chloride, no water added on the site. Hard steel trowel, no burn marks. Flat to 3/16" under a 10 ft straightedge, level to 1/4" across the house, checked the next day. Finisher: show a floor that was polished.',
+                           'Wet cure 7 days under white, non-staining covers. No curing compound, no bare plastic: both leave marks.']),
+        ('POLISH', ['After 28 days. Grind and densify once the roof is on, before the stud walls. Stain, last polish and stain guard after paint. Light grind to SALT AND PEPPER, SATIN, about 400 grit, by hand along the block. Wet DCOF 0.42 or more.',
+                    'STAIN: a translucent warm limestone wash, water based (e.g. SureCrete Eco-Stain Safari Tan, diluted 1:1 or 1:2) or equal. Sample 3 x 3 ft in the closet first.']),
+        ('PROTECT', ['From the pour to the last day: breathable floor board, joints taped to each other, never to the floor. No steel, wet wood, pipe oil, pencil or paint marks on it. The contractor repairs stains and chips.'])])
+    sh.notes(770, 380, 360, 750, [
+        ('LIMEWASH', [f"{d.LIMEWASH['brand']}. BLOCK, poured piers and beams: color {d.LIMEWASH['name'].upper()} ({d.LIMEWASH['sku']}). NO skim coat, filler, primer or sealer under it.",
+                      f"CEILINGS, and wall N above 8'-0\": color {d.WHITE['name'].upper()}. On gypsum: a water-based sealing primer, then the maker's Lime-Prep primer, both white.",
+                      'The block stays in view: clean, unchipped units, concave joints, no smears. By brush: 2 thin coats, a third if needed, 24 hours apart, bare block misted first. Kitchen wall W: 2 coats of its matte sealer on top. 55 to 90 F. Each wall in one go.']),
+        ('MASTER BATH', [f"No limewash. 2 coats of acrylic bath paint, matte, {d.BATH_PAINT} or equal, {d.WHITE['name']}, on the ceiling (mold-resistant gypsum) and in the shower above the tile, over the paint maker's primer."]),
+        ('DOORS, INSIDE AND OUTSIDE', [f"D1 to D5 with frames, slab of D6: all faces, all edges. Satin, washable, matched to the dry color card {d.DOOR_COLOR['name'].upper()}. Not limewash. Scuff, 1 coat bonding primer, 2 coats {d.DOOR_COLOR['paint']}, or equal. The maker of D1 OKs the dark color."]),
+        ('OUTSIDE', [f"EIFS finish: color of {d.EIFS_COLOR['brand']} {d.EIFS_COLOR['name']} ({d.EIFS_COLOR['sku']}), a pale green-grey, light reflectance over 50. Soffits, porch beam and post, downspouts: 2 coats of exterior acrylic in the same color."])])
+
+
+# ================================================================ A-603
+def fixture_rows():
+    f = lambda *v: ' x '.join(fin(x, 8) for x in v)
+    return [
+        [1, 'Refrigerator', 'Kitchen', d.REF['name'], f(d.REF['w'], d.REF['d'], d.REF['h']), 'Floor', 'Owner', 'Move-in', 'A-404, P-101, E-101'],
+        [2, 'Range, 24" induction', 'Kitchen', d.RANGE['name'].split(',')[0], f(d.RANGE['w'], d.RANGE['d'], d.RANGE['h']), 'Floor', 'Owner', 'Move-in', 'A-404, E-101'],
+        [3, 'Range hood', 'Kitchen', 'Open: 6" duct, 400 cfm at most', '24" wide at most', "Bottom 5'-5\"", 'Owner', 'Rough-in', 'A-404, M-101, E-101'],
+        [4, 'Ice maker', 'Kitchen', d.ICE['name'], f(d.ICE['w'], d.ICE['d'], d.ICE['h']), 'Floor, without its legs', 'Owner', 'Later, or never', 'P-101, P-102, E-101'],
+        [5, 'Counter', 'Kitchen', 'Material open', '30" x 28"', "Top 3'-0\"", 'Contractor', 'Finish', 'A-404'],
+        [6, 'Kitchen sink, faucet', 'Kitchen', d.KSINK['name'] + '; faucet ' + d.KFAUCET, f(45, 24, 43), "Rim 3'-1\"", 'Contractor', 'Finish', 'A-404, P-101, P-102'],
+        [7, 'Work table, 24"', 'Kitchen', d.TBL24, f(24, 24, 34), 'Floor; not fixed', 'Owner', 'Move-in', 'A-404'],
+        [8, 'Work table, 60"', 'Kitchen', d.TBL60, f(60, 24, 34), 'Floor; not fixed', 'Owner', 'Move-in', 'A-404'],
+        [9, 'Wire shelving, two', 'Kitchen, nook', 'Chrome, 5 shelves', f(48, 18, 86) + '; ' + f(24, 18, 74), 'Floor', 'Owner', 'Move-in', 'A-404'],
+        [10, 'Window counter', 'Outside, W1', 'Granite, stone open', '64-3/8" x 27-1/2" x 1-1/4"', "Top 3'-4\"", 'Contractor', 'Before window W1', 'A-302'],
+        [11, 'Water heater', 'Nook', 'Electric, 50 gal', '21" dia. x 59"', 'In a pan', 'Owner', 'Rough-in', 'M-103, P-101, E-101'],
+        [12, 'Dryer, pedestal', 'Laundry', 'LG DLEX9900B, WDP8B; may vary', f(29, 31.5, 54.5), 'Floor', 'Owner', 'Move-in; model before the vent hole', 'A-402, E-101'],
+        [13, 'Washer, pedestal', 'Laundry', 'LG WM9901HBA, WDP8B; may vary', f(29, 31.125, 54.375), 'Floor', 'Owner', 'Move-in', 'A-402, P-101, P-102'],
+        [14, 'Half bath sink, faucet', 'Half bath', 'Swiss Madison SM-WS325; Homewerks waterfall faucet, one hole, matte black, 1.2 gpm', f(29.9375, 17.75, 5.125), "Rim 2'-10\"", 'Contractor', 'Finish', 'A-401, P-101, P-102'],
+        [15, 'Toilets, with seats', 'Both baths', d.TOILET['name'], f(18, 29.5, 32.8), "Rim 1'-5\"; 12\" rough-in", 'Contractor', 'Finish', 'A-401, P-102'],
+        [16, 'Master bath sink, faucet', 'Master bath', 'Miuara 22 x 15 pedestal; the same faucet', f(22, 15, 33.25), "Rim 2'-9 1/4\"", 'Contractor', 'Finish', 'A-401, P-101, P-102'],
+        [17, 'Linen shelves', 'Half bath', 'Plywood or wire on cleats, 5 shelves', '41-1/2" x 18"', 'A-401', 'Contractor', 'Finish', 'A-401'],
+        [18, 'Shower: valve, hand shower, rain head', 'Master bath', 'Valve open, with slide bar; ' + d.SHOWER_HEAD, 'Head 16" x 16"', 'A-401', 'Contractor', 'Rough-in', 'A-401, A-501, P-103'],
+        [19, 'Shower trench drain', 'Master bath', 'Open: tile-in or slot grate', '3" wide, wall to wall', 'Floor', 'Contractor', 'Before the slab', 'A-501, P-104'],
+        [20, 'Hose bibb / rinse station', 'Outside, under WK', 'Open: vacuum breaker, hot and cold', '-', "3'-3\" above grade", 'Contractor', 'Finish', 'P-103'],
+        [21, 'Hose bibbs, two', 'Walls W, E', 'Open: vacuum breakers', '-', "2'-9\" above grade", 'Contractor', 'Finish', 'P-103'],
+        [22, 'Heat pump heads, three', 'Office, bedroom, living', 'Mitsubishi MSZ-FX06NL (two), FX12NL', f(39.28, 9.75, 12), 'High on the wall', 'Contractor', 'Rough-in', 'M-102'],
+        [23, 'Outdoor units, three', 'Walls E (two), W', 'Mitsubishi MUZ-FX06NLHZ (two), FX12NLHZ', f(31.5, 11.25, 28.125), 'On 3" pads', 'Contractor', 'Rough-in', 'M-102, E-101'],
+        [24, 'ERV (fresh air unit)', 'Closet', d.ERV['name'], f(28.625, 20.5, 10), "Bottom 6'-0\"", 'Owner', 'Rough-in', 'M-101']]
+
+
+@sheet('A-603', 'FIXTURE SCHEDULE', 'Fixtures and appliances, numbered as on A-101', index='Fixture and appliance schedule', notes=[
+    ('HOW TO READ IT', ['The models are examples that fit the plans. Equivalents are welcome; the owner approves each one first (G-001). "Open": no model chosen: the contractor proposes one.', 'Sizes: width x depth x height.']),
+    ('WHO DOES WHAT', ['BY: who buys it and has it on the site in time. The contractor installs and connects all of it but the loose tables, shelving and what only plugs in.', 'The owner\'s other purchases, and what is put off: G-002.']),
+    ('NOT IN THIS TABLE', ['Washer box P-101. Lights and switches E-102. Outlets E-101. Alarms, data E-103. Doors A-104, A-601. Ducts, grilles, hoods M-101. Pan, pump, expansion tank M-103.'])])
+def a603(sh):
+    _, h = sh.table(16, 20, 'FIXTURES AND APPLIANCES', ['NO.', 'ITEM', 'WHERE', 'EXAMPLE, OR EQUAL', 'SIZE', 'HEIGHT', 'BY', 'ON SITE BY', 'SHEETS'], fixture_rows(), widths=[38, 150, 104, 250, 168, 116, 88, 92, 112])
+    y = 20 + h + 16
+    sh.notes(16, y, 1110, 1128 - y, [
+        ('BEFORE ORDERING', ['Send the data sheet of every item, named or open, before the rough-in: size, power, pipe and duct connections. Check it against the sheets named in the last column. A different size can move a box, a pipe or a sleeve, and some of these are in the block.']),
+        ('AT INSTALLATION', ['Follow the maker\'s instructions; leave them and the warranty papers with the owner. Range: anti-tip bracket. Washer: arrestors and new hoses. Toilets, sinks: sealed to the wall or floor. Run every item with the owner present before the final payment.'])], cols=2)
