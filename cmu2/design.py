@@ -185,7 +185,7 @@ GUTTER = dict(w=6.0, h=5.0, lip=0.5, fall=1 / 8, hanger=16.0, ds=4.0, od=4.5, ou
 ERV_HOOD = dict(w=8.0, h=8.0, d=5.5)
 # Where the corner stakes stand, by the owner's tapes of 2026-12-28 (gen_site.CORNER_TAPES).  Before: 13.0 and 25.5
 # (2026-12-27); 11.5 and 25.5 in RA-26-01
-SITE_S_FT = 12 + 10 / 12    # S2's EIFS face to the 216.73' S property line, parallel: ST3 and ST4 to the S fence
+SITE_S_FT = 12 + 10 / 12    # S2's EIFS face to the 216.73' S property line, parallel (2026-12-31: the stakes tape 13'-0 1/2", 13'-2")
 SITE_W_FT = 23.78           # nearest EIFS to the 275.08' W line
 WALL_GAP, HEAD_PLATE = 0.75, 1.5   # inside walls that do not carry the roof: slip gap between the
                         # head plate on the roof framing and the wall's own top plates (S-502/7)

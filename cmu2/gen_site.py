@@ -35,8 +35,11 @@ TL_251 = (108.0, 174.5)         # 251.53' meets 163.69'
 RESIDENCE_LR = (661.35, 380.80)  # existing residence, corner nearest the ADU (the house, not its patio)
 RESIDENCE_TO = (46.7, 74.9)     # that corner to the S and W lines, ft, as printed on the survey: better than its page point
 RESIDENCE_TAPE = 21.0           # corner stake 2 (gen_stakes) to that corner, ft (owner, 2026-12-31)
-W_FENCE_TAPE = 33 + 7 / 12      # corner stake 1 square to the W fence, near side of its top rail, ft (owner, 2026-12-31).
-                                # Longer than drawn: notes/site-septic.md.  Not used for the placement
+# corner stakes square to the fences, ft (owner, 2026-12-31).  The stakes stand turned a little clockwise from the plan, by 0.4 to
+# 1.5 degrees: notes/site-septic.md.  Not used for the placement
+S_FENCE_TAPES = {'ST3': 13 + 0.5 / 12, 'ST4': 13 + 2 / 12}
+W_FENCE_TAPES = {'ST9': 23 + 8.75 / 12, 'ST1': 33 + 7 / 12}
+RESIDENCE_TAPE_SE = 39 + 10 / 12    # corner stake 3 to the residence corner, ft (same day)
 SURVEY_NORTH = ((336.25, 685.25), (183.5, 604.0))   # tail and tip of the survey's own north arrow
 SURVEY_PT_FT = 2.4              # survey page points per foot (1" = 30')
 K = SURVEY_PT_FT / 12           # survey points per plan inch
@@ -532,8 +535,6 @@ def write_site_plan(m, doc, sheet_of):
     from cmu2_model import fmt_fi
     fx = placement_facts(m)
     P = fx['P']
-    import gen_stakes
-    nw_w = abs(_dist_line(P(gen_stakes.stakes(m, -P.env)['ST1']), BOT_LEFT, LINE_BOT)) / SURVEY_PT_FT
     areas = gen_cmu2.areas(m)
     sh = tb.new_sheet(doc, gs.fields(
         'C-101', sheet_of, 'SITE PLAN',
@@ -668,7 +669,8 @@ def write_site_plan(m, doc, sheet_of):
                 ('To block face', f'{areas[1][1]:.1f} SF'),
                 ('S2 to S line', ' / '.join(_ft(v) for v in fx['s2_to_south'])),
                 ('To W line', _ft(fx['to_west'])),
-                ('NW corner to W fence', f'{_fi(W_FENCE_TAPE)} taped, {(W_FENCE_TAPE - nw_w) * 12:.0f}" more than drawn: to be checked'),
+                ('Stakes to S fence', 'taped 13\'-0 1/2" (E end of S2), 13\'-2" (W end)'),
+                ('Stakes to W fence', 'taped 23\'-8 3/4" (SW corner), 33\'-7" (NW corner)'),
                 ('To residence', f'{_fi(RESIDENCE_TAPE)}, taped to the corner of the house'),
                 ('Floor', f'FF {d.FF_GRADE:g}" above finished grade'),
                 ('Entry, notch slabs', ' + '.join(f'{q["sf"]:.0f}' for q in gen_cmu2.door_slabs(m))

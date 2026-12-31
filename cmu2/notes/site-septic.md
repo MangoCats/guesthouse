@@ -63,7 +63,7 @@ old site plan values. (`gen_site.CORNER_TAPES`; the result is in `design.py`: `S
 - **Changed with it:** install zone 414 SF, expansion area 201 SF, no full trench along S2 (below), the gutter's edge 11'-4" from the S line.
 - **The W distance is now 1'-8 1/2" less than the 25.5' of RA-26-01.** Ask the City with the S one (ATTENTION).
 
-## 2026-12-31: three more tapes; is the building turned a little?
+## 2026-12-31: seven more tapes; the stakes stand turned a little
 *From: owner, 2026-12-31, with our calculations.* The corner stakes have not moved since 2026-12-28. **The placement is unchanged: 12'-10", parallel.**
 
 | Tape | Taped | As drawn | Turned 1.25 degrees clockwise |
@@ -76,13 +76,36 @@ old site plan values. (`gen_site.CORNER_TAPES`; the result is in `design.py`: `S
 
 - **Two of the three say turned.** The five tapes of 2026-12-28 to the septic stakes, on their own, already gave 1.25 degrees. They foretell the new W fence tape
   within 1/2", though it was not used. The cedar tape also fits better.
-- **Two things say parallel:** the S fence tapes, and by a small margin the residence tape. The two readings agree if the S fence bows out 4" to 9" toward the house's E end, or if the
+- **Two things said parallel, until the four tapes below:** the S fence tapes, and by a small margin the residence tape. The two readings agree if the S fence bows out 4" to 9" toward the house's E end, or if the
   12'-10" tapes were rough. Fences stand only "more or less" on the lines, so tapes to them cannot settle it; the surveyor can.
 - **If it is turned:** the SE corner is about 12'-1" from the S line, still over the 11.5' of RA-26-01; the W distance hardly changes (23.9').
 - **Residence:** C-101 said 19.8', scaled off the survey picture, whose scale is off by about 1/2%. The survey's printed distances for that corner, 46.7' and 74.9', give 20'-8".
   C-101 now gives the tape, 21'-0".
-- **Next tapes, in this order:** (1) ST3 and ST4 to the S fence again, square to it, to the 1/4", same side of the rail; (2) ST9 to the W fence, the same way as ST1: about
-  23'-9 1/2" to 23'-10 1/2" means the turn is real, about 24'-6" means the whole house stands farther E or the fence bows; (3) ST3 to the residence corner: 39'-4" if parallel, 40'-1" if turned. This one needs no fence.
+### Later the same day: four tapes that answer it
+
+*From: owner, 2026-12-31, with our calculations.*
+
+| Tape | Taped | As drawn |
+|---|---|---|
+| ST3 to the S fence | 13'-0 1/2" | 12'-10" |
+| ST4 to the S fence | 13'-2" | 12'-10" |
+| ST9 to the W fence | 23'-8 3/4" | 23'-9 1/2" |
+| ST3 to the residence corner | 39'-10" | 39'-4" |
+
+- **The stakes do stand turned, clockwise.** Every check now says so; they differ in how much:
+
+| Check | Turn |
+|---|---|
+| ST3 against ST4, S fence (1/2" in each tape is 0.3 degrees) | 0.4 degrees |
+| All tapes together | 0.8 |
+| Five tapes to the septic stakes, alone | 1.25 |
+| ST9 against ST1, W fence | 1.5 |
+
+- The S and W fences do not meet at quite the survey's angle: 1.1 degrees off. So neither tells the turn to a property line; the surveyor can.
+- **How far the stakes are off the plan:** all tapes together, 1" to 4-1/2" (most at ST1). By the septic tapes alone up to 10", by the fences alone up to 11-1/2".
+- **Setbacks:** the stakes stand 2-1/2" to 4" farther from the S fence than the plan, and 3/4" nearer the W fence. The S one is over RA-26-01's 11.5' either way.
+- **The placement is unchanged:** 12'-10", parallel, 23.78' from the W line. These four replace the "about 12'-10"" tapes. C-101 lists them. Owner to choose: keep the plan and let
+  the surveyor set the corners from it (our pick), or draw the house as it is staked.
 
 ## Septic system (OSTDS), SW corner (C-101)
 

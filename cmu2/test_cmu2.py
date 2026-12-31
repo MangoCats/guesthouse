@@ -2043,10 +2043,14 @@ def test_dec20_site_routing_strips():
     assert len(gen_site.CORNER_TAPES) == 5
     for (a, b), t in gen_site.CORNER_TAPES.items():
         assert math.dist([c / 12 for c in st[a]], sept[b]) == pytest.approx(t, abs=2 / 12), (a, b)
-    # Dec 31: corner stake 2 to the house's corner, against the survey's printed distances; corner stake 1 to the W fence, which
-    # reads more than drawn (open: notes/site-septic.md)
+    # Dec 31: corner stake 2 to the house's corner, against the survey's printed distances; the corner stakes to the
+    # fences, all within 9" of the plan (they stand turned a little: notes/site-septic.md)
     assert fx['to_residence'] == pytest.approx(gen_site.RESIDENCE_TAPE, abs=0.5) and gen_site.RESIDENCE_TAPE == 21
-    assert "21'-0\"" in _set_text('C-101') and "33'-7\"" in _set_text('C-101')
+    for tapes, line in ((gen_site.S_FENCE_TAPES, (gen_site.LINE_TOP, gen_site.LINE_BOT)), (gen_site.W_FENCE_TAPES, (gen_site.BOT_LEFT, gen_site.LINE_BOT))):
+        for sid, t in tapes.items():
+            assert abs(gen_site._dist_line(fx['P'](st[sid]), *line)) / gen_site.SURVEY_PT_FT == pytest.approx(t, abs=0.75), sid
+    c101 = _set_text('C-101')
+    assert all(x in c101 for x in ("21'-0\"", "33'-7\"", "23'-8 3/4\"", "13'-0 1/2\"", "13'-2\""))
     r = gs.ls_routes(m)
     lv = gf.part_by_id('P-LV-BR')
     hall = gf.part_by_id('P-HALL-E')
