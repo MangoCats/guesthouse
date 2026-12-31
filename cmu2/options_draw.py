@@ -226,18 +226,18 @@ def compare():
 NOTES = dict(
     A=['Same outline angles as now: W1 keeps its north light,', 'the living room and bedroom keep windows and view.',
        'Bedroom, closet and the living room wall do not move.', '', 'Gone: the notch with its beam, slab and door; the water', 'heater and NE bumps; the diagonal outside wall S.', '',
-       'Office: reached only through the laundry, as now.', 'It loses its outside door; the W window is its escape.', '',
+       'Office: reached only through the laundry, as now.', 'It loses its outside door (code does not ask for one).', '',
        'West wall moves about 2 ft 9 in. E, off the cedar.', 'The house stands 6 in. N of its stakes.', '',
        'Watch: two corners are still not square. The tank must', 'be the small 900 gal one (7 ft x 4 ft 6 in.). The rinse', 'station needs a new place on an outside wall.'],
     B=['A band of rooms (laundry, half bath, hall, master bath)', 'stands between the living room and the quiet rooms.', '',
-       'Office: at the far SW corner, through the laundry.', 'The closet separates it from the bedroom.', 'No outside door; the W window is its escape.', '',
+       'Office: at the far SW corner, through the laundry.', 'The closet separates it from the bedroom.', 'No outside door (code does not ask for one).', '',
        'Least roots of the three: the house stands outside', "the big cedar's circle, all but its working room.", '',
        'Two straight bearing walls; no rafter over about 17 ft.', '', 'Watch: W1 LOSES ITS NORTH EXPOSURE. It turns 30 degrees',
        'to the W and gets about 4 hours of June afternoon sun,', 'even with the wing wall and the porch roof.',
        "The NE corner stands about 4 ft 6 in. N of the residence's", 'SW corner, which you ruled out on 12-28.', 'The hall takes 18 SF; the master bath is 4 SF smaller.'],
     C=['The simplest to build: four square corners, one straight', 'bearing wall, rafters of about 16 ft and 15 ft.', '',
        'Both baths, laundry and water heater in one block', 'beside the kitchen: the shortest pipes.', '',
-       'Office: at the SW corner, behind the laundry. It shares', 'no wall with the living room or the bedroom.', 'No outside door; the W window is its escape.', '',
+       'Office: at the SW corner, behind the laundry. It shares', 'no wall with the living room or the bedroom.', 'No outside door (code does not ask for one).', '',
        'Bedroom: door from the living room, as now; bed looks E.', '', 'Watch: W1 LOSES ITS NORTH EXPOSURE, as in B: about', '4 hours of June afternoon sun.',
        'The closet is 3 SF smaller. The tank must be the small', "900 gal one, and just enters the cedar's circle."])
 

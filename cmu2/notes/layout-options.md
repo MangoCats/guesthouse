@@ -62,7 +62,8 @@ circle, except C's tank, which enters it by 5".
 - **Tank:** A and C need the smallest listed 900 gallon tank, 7'-0" x 4'-6".
 - **Bush to keep:** not taped. It may stand in trench 4.
 - **Roof water:** its outlet has to be 15' clear of the reserve trenches when those are built.
-- **Office:** it loses its outside door in all three. Its W window becomes the escape opening and has to be sized for that.
+- **Office:** it loses its outside door in all three. The code asks for an escape opening only in sleeping rooms, basements and habitable attics (R310.1),
+  so an office needs none. Today's W window, a 2'-8" x 4'-8" casement with its sill at 24", should pass as one anyway if it is ever used as a bedroom (5.7 SF clear, 20" wide, 24" high; the maker's figures decide).
 - **Hose bibb/rinse station:** it is in the notch now, so it needs a new place on an outside wall.
 - **Not drawn:** the high windows (they can stay), and the water heater closet's door in A and B.
 - **Porch post and header:** drawn, but the present entry does without them (CMU2-33: rafters run on past wall N). The engineer may agree to the same here.
