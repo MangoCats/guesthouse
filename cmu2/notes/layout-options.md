@@ -5,9 +5,11 @@ existing trees, room for a gravity septic system and its 50% expansion area (wat
 lower construction cost.*
 
 *Owner, 2026-12-31: comments on C (dead kitchen corner, passage beside the daybed, no food or linen shelves, long way to the office,
-tight fronts at the toilets, the living window as a screen); optimize a D that cuts no more roots than now; add dimensions.*
+tight fronts at the toilets, the living window as a screen); optimize a D that cuts no more roots than now; add dimensions. Then: an E with D's floor plan under a conventional gable-end roof,
+and room dimensions as on A-101 on every option.*
 
-Drawings: `out/cmu2_layout_options.pdf` (one page on the lot, one of sizes and use, one per option; C and D with dimensions), written by `gen_options.py`, which also
+Drawings: `out/cmu2_layout_options.pdf` (one page on the lot, one of sizes and use, one per option, one of D's and E's roofs). Green
+dimensions are clear room sizes, wall to wall, as on A-101; brown ones on C, D and E are clearances, written by `gen_options.py`, which also
 checks every clearance below. `design.py` and the drawing set are not changed. The first step in detail, whichever is chosen, is the roof
 framing: none of the options has been framed or sized.
 
@@ -28,30 +30,34 @@ framing: none of the options has been framed or sized.
 - **C, compact box.** 27'-4" x 32'-8", square to the S line. One straight bearing wall; both baths, laundry and water heater in one block.
 - **D, square house with a pantry bump.** 29'-4" x 30'-0", square to the S line, with a 5'-4" x 5'-4" bump at the NW corner. The bump holds the
   water heater and a pantry nook, and shades W1. One straight bearing wall. Made from the comments on C.
+- **E, D with a gable roof.** D's walls, rooms and place on the lot. Trusses, 4:12, ridge N-S, flat 8'-0" ceilings, own low porch roof over W1 and the entry.
 
-| | Now | A | B | C | D |
-|---|---|---|---|---|---|
-| Floor area to the EIFS, SF | 931 | 908 | 917 | 913 | 930 |
-| Under the roof, SF | 1144 | 1075 | 1090 | 1080 | 1103 |
-| Outside wall, ft / corners | 145 / 13 | 118 / 5 | 123 / 4 | 120 / 4 | 129 / 6 |
-| Big cedar's circle dug | 8.2% | 4.8% | 2.0% | 5.8% | 7.4% |
-| Red maple's circle dug | 5.2% | 5.2% | 4.6% | 4.5% | 4.9% |
-| 4 trenches and tank | fits (X-9) | fits | fits | fits | fits, L3 shorter |
-| 2 reserve trenches (50%) | if moved 6" N | fits | fits | fits | fits |
-| Kitchen + living, SF | 390 | 376 | 379 | 386 | 390 |
-| Office, SF | 81 | 80 | 80 | 83 | 80 |
-| Bedroom / closet, SF | 154 / 30 | 155 / 30 | 147 / 27 | 152 / 27 | 153 / 31 |
-| Master / half bath, SF | 51 / 28 | 57 / 29 | 47 / 27 | 50 / 28 | 48 / 39 |
-| Laundry, SF | 29 | 30 | 36 | 46, with the water heater | 28 |
-| W1 faces | 11° W of N | same | 41° W of N | 41° W of N | 41° W of N |
-| Sun on W1, June afternoon | none | under 1 hour | about 4 hours | about 4 hours | about 1 hour |
+| | Now | A | B | C | D | E |
+|---|---|---|---|---|---|---|
+| Floor area to the EIFS, SF | 931 | 908 | 917 | 913 | 930 | 930 |
+| Under the roof, SF | 1144 | 1075 | 1090 | 1080 | 1103 | 1103 |
+| Outside wall, ft / corners | 145 / 13 | 118 / 5 | 123 / 4 | 120 / 4 | 129 / 6 | 129 / 6 |
+| Big cedar's circle dug | 8.2% | 4.8% | 2.0% | 5.8% | 7.4% | 7.4% |
+| Red maple's circle dug | 5.2% | 5.2% | 4.6% | 4.5% | 4.9% | 4.9% |
+| 4 trenches and tank | fits (X-9) | fits | fits | fits | fits, L3 shorter | fits, L3 shorter |
+| 2 reserve trenches (50%) | if moved 6" N | fits | fits | fits | fits | fits |
+| Kitchen + living, SF | 390 | 376 | 379 | 386 | 390 | 390 |
+| Office, SF | 81 | 80 | 80 | 83 | 80 | 80 |
+| Bedroom / closet, SF | 154 / 30 | 155 / 30 | 147 / 27 | 152 / 27 | 153 / 31 | 153 / 31 |
+| Master / half bath, SF | 51 / 28 | 57 / 29 | 47 / 27 | 50 / 28 | 48 / 39 | 48 / 39 |
+| Laundry, SF | 29 | 30 | 36 | 46, with the water heater | 28 | 28 |
+| W1 faces | 11° W of N | same | 41° W of N | 41° W of N | 41° W of N | 41° W of N |
+| Sun on W1, June afternoon | none | under 1 hour | about 4 hours | about 4 hours | about 1 hour | about 1 hour |
+| Roof | shed, 2:12 | same | same | same | same | gable, 4:12 |
+| Ceiling | slopes, 8' to 13' | same | same | same | same | flat, 8'-0" |
+| High windows, N wall | three and a round one | can stay | can stay | can stay | can stay | none |
 
 "Dug" is the house and porch slabs with 2' of working room; the trenches and the tank are not in it. They stay outside the big cedar's
 circle, except C's tank, which enters it by 5".
 
 ## How the rooms work
 
-Equal area is not equal use. Now is measured on sheet X-1, C and D on their plans.
+Equal area is not equal use. Now is measured on sheet X-1, C and D on their plans. E works as D.
 
 | | Now | C | D |
 |---|---|---|---|
@@ -75,6 +81,11 @@ Equal area is not equal use. Now is measured on sheet X-1, C and D on their plan
 - **D's roots:** 146 SF of the big cedar's circle (now 163) and 33 SF of the maple's (now 35).
 - **D's cost of fitting:** trench 3 is three pairs of chambers, not four, so that the tank fits beside it: 257 SF of credit, 250 needed.
   Turning D 10° or more toward N leaves no place for house, tank and trenches within today's roots.
+- **E or D** is a choice of roof only. E has level 8'-0" walls, no inside bearing wall or its footing, ordinary trusses and blown insulation, and
+  its gutters end at the N corners, away from the drainfield (D's low edge is the S one, beside the reserve trenches). It loses the ceiling that
+  rises to 13', the high and round windows, and the level coves at 8' to 9'.
+- **Why E's ridge runs N-S:** with a ridge E-W the N slope would come down to about 6'-6" over the W1 counter and drain onto it. N-S, the W slope
+  runs on over the bump, and W1 and the entry get a separate porch roof: 4'-6" deep, 8'-3" high at its edge, with one post.
 - **B and C fail the W1 requirement.** Square to the S line, the W1 wall turns 30° toward the W. Even with a 4' wing wall and a 4' porch roof
   the counter gets about 4 hours of sun on a June afternoon, 2 to 3 in late August.
 - **Turning them back does not help.** At 15° the June sun is still about 2.8 hours and the tank goes about 5' into the big cedar's circle. At 30° W1 is right,
@@ -87,12 +98,14 @@ Equal area is not equal use. Now is measured on sheet X-1, C and D on their plan
 - **Water table:** 42" is an assumption. The bore hole showed 35" on 2026-12-28, and nobody has evaluated the soil. X-9's gravity system needs
   41-1/2" as drawn (notes/site-septic.md).
 - **D's roof at the bump and W1:** the rafters run on past wall N without a post, and need a header over the 4'-0" opening of the pantry nook.
-- **Tank:** A, C and D need the smallest listed 900 gallon tank, 7'-0" x 4'-6".
+- **E's gable ends** are framed, not block: they need bracing for wind. Trusses with a sloped lower chord could give the kitchen and living room
+  a ceiling of about 10'; high windows would then go back in the N gable.
+- **Tank:** A, C, D and E need the smallest listed 900 gallon tank, 7'-0" x 4'-6".
 - **Bush to keep:** not taped. It may stand in trench 4.
 - **Roof water:** its outlet has to be 15' clear of the reserve trenches when those are built.
 - **Office:** it loses its outside door in all of them. The code asks for an escape opening only in sleeping rooms, basements and habitable attics (R310.1),
   so an office needs none. Today's W window, a 2'-8" x 4'-8" casement with its sill at 24", should pass as one anyway if it is ever used as a bedroom (5.7 SF clear, 20" wide, 24" high; the maker's figures decide).
 - **Hose bibb/rinse station:** it is in the notch now, so it needs a new place on an outside wall.
-- **Not drawn:** the high windows (they can stay), and the water heater closet's door in A, B and D (D: a panel at the back of the pantry nook).
+- **Not drawn:** the high windows (they can stay in A to D), and the water heater closet's door in A, B, D and E (D, E: a panel at the back of the pantry nook).
 - **Porch post and header:** drawn, but the present entry does without them (CMU2-33: rafters run on past wall N). The engineer may agree to the same here.
 - **Sun figures:** geometry only, at the middle of the counter. Trees are not counted.

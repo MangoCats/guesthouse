@@ -28,7 +28,7 @@ UW = (0.22433, 0.97451)         # the W line's direction in the site frame
 RES = (86.795, 46.482)          # the residence's SW corner, site frame
 PALM, PALM_R = (32.13, 11.509), 3.152
 
-# ------------------------------------------------------------------ the septic system, one layout for all the options (D: L3 a pair of chambers shorter)
+# ------------------------------------------------------------------ the septic system, one layout for all the options (D, E: L3 a pair of chambers shorter)
 TR_L, TR_W, ROW = 18.2, 3.0, 5.0            # X-9's trench: four pairs of Equalizer 24 HD, 68.6 SF; rows 5' apart
 HX = 28.2                                   # its header, between L1 to L3 and L4
 TRENCH = {f'L{i + 1}': (HX - 0.65 - TR_L, 5.333 + ROW * i) for i in range(3)}
@@ -85,7 +85,7 @@ A = dict(
     doors=[((82, _k), 37, 0, 'L', 0), ((172, _k), 37, 0, 'L', 0), ((82, 106.75), 37, 0, 'R', 0), ((238, 152.4), 37, 30, 'R', 0),
            ((d.MB_CORNER[0] + d._L2U[0] * 47.8, d.MB_CORNER[1] + d._L2U[1] * 47.8), 37, -60, 'S', 0)],
     gap=[(tuple(_clo[0][i] + t * _clo[1][i] for i in (0, 1)), 61, 210) for t in _clo[2]],
-    rooms={'KITCHEN + LIVING': (180, 200), 'OFFICE': (98, 62), 'LAUNDRY': (100, 128), 'HALF BATH': (200, 97), 'MASTER BATH': (247, 58),
+    rooms={'KITCHEN + LIVING': (180, 200), 'OFFICE': (98, 62), 'LAUNDRY': (101, 131), 'HALF BATH': (204, 97), 'MASTER BATH': (247, 58),
            'BEDROOM': (352, 118), 'CLOSET': (385, 55), 'WH': (60, 345)},
     fix=[('REF', xi + 1, 159, 35, 33), ('ICE', xi, 193, 28, 30), ('SINK', xi, 224, 24, 45), ('RANGE', xi, 270, 24, 24), ('', xi, 295, 24, 18),
          ('TABLE', 90, A_N - WT - 24, 60, 24), ('D', xi + 1, 113, 36, 30), ('W', 124, 113, 36, 30), ('DESK', 60, yi + 1, 84, 24),
@@ -113,8 +113,8 @@ B = dict(
     doors=[((_l - T6 / 2 - 37, s2), 37, 0, 'L', 0), ((_l + T6 / 2 + 9, s2), 37, 0, 'L', 0), ((_h1 + 1.7, s2), 37, 0, 'R', 1), ((_l - T6 / 2 - 37, s1), 37, 0, 'R', 0),
            ((_h1 + 1.7, s1), 37, 0, 'O', 0), ((_h2 + 5, s1), 37, 0, 'S', 0)],
     gap=[((_c, 22), 50, 90), ((_c, 84), 50, 90)],
-    rooms={'KITCHEN + LIVING': (112, 284), 'OFFICE': (50, 84), 'LAUNDRY': (62, 188), 'HALF BATH': (113, 214), 'HALL': (_h1 + 20, 172),
-           'MASTER BATH': (216, 172), 'BEDROOM': (160, 130), 'CLOSET': (_c - 16, 74), 'WH': (28, y1 - 18)},
+    rooms={'KITCHEN + LIVING': (112, 284), 'OFFICE': (50, 84), 'LAUNDRY': (62, 188), 'HALF BATH': (113, 214), 'HALL': (_h1 + 14, 200),
+           'MASTER BATH': (212, 172), 'BEDROOM': (160, 130), 'CLOSET': (_c - 19, 74), 'WH': (28, y1 - 18)},
     fix=[('REF', x0 + 1, s2 + 10, 35, 33), ('ICE', x0, s2 + 44, 28, 30), ('SINK', x0, s2 + 75, 24, 45), ('RANGE', x0, s2 + 121, 24, 24),
          ('TABLE', 58, y1 - 24, 60, 24), ('W', x0 + 1, s1 + 6, 35, 30), ('D', x0 + 1, s1 + 38, 35, 30), ('DESK', x0 + 2, y0 + 1, 66, 24),
          ('SHOWER', 240, s1 + T6 / 2, 40, 72), ('DAYBED', 190, s2 + T6 / 2, 85, 42), ('BED', 168, y0, 85, 94)],
@@ -139,8 +139,8 @@ C = dict(
     doors=[((x0 + 36.5, t1), 37, 0, 'L', 1), ((_w + 10, t1), 37, 0, 'L', 1), ((x0 + 36.5, t2), 37, 0, 'R', 0), ((C_W - WT - 42, t1), 37, 0, 'R', 1),
            ((_e, 51.5), 37, 90, 'S', 0)],
     gap=[((_e + 12, y0 + 28 + T4 / 2), 55, 0), ((_e + 76, y0 + 28 + T4 / 2), 55, 0)],
-    rooms={'KITCHEN + LIVING': (146, 252), 'OFFICE': (56, 88), 'LAUNDRY + WH': (78, 180), 'HALF BATH': (148, 184), 'MASTER BATH': (150, 87),
-           'BEDROOM': (250, 60), 'CLOSET': (250, 20)},
+    rooms={'KITCHEN + LIVING': (146, 252), 'OFFICE': (56, 88), 'LAUNDRY + WH': (80, 182), 'HALF BATH': (148, 184), 'MASTER BATH': (145, 88),
+           'BEDROOM': (250, 60), 'CLOSET': (250, 25)},
     fix=[('REF', x0 + 1, t1 + 10, 35, 33), ('ICE', x0, t1 + 44, 28, 30), ('SINK', x0, t1 + 75, 24, 45), ('RANGE', x0, t1 + 121, 24, 24),
          ('TABLE', 42, y1 - 24, 60, 24), ('W', x0 + 1, t2 + 5, 35, 30), ('D', x0 + 1, t2 + 36, 35, 30), ('DESK', x0 + 2, y0 + 1, 84, 24),
          ('SHOWER', _w + T6 / 2, y0, 61, 43), ('BED', _e + T6 / 2, 88, 94, 85), ('DAYBED', 190, t1 + T6 / 2, 85, 42)],
@@ -173,8 +173,8 @@ D = dict(
     ext=[((152, D_L), (200, D_L), (200, y1), (200, y1 - 42))],
     doors=[((47.5, t1), 37, 0, 'L', 1), ((143.5, t1), 37, 0, 'L', 1), ((47.5, _lo), 37, 0, 'R', 1), ((191.5, t1), 37, 0, 'R', 0), ((_bw, 41.5), 37, 90, 'S', 0)],
     gap=[((_bw + 14, _cl), 61, 0), ((_bw + 88, _cl), 61, 0)],
-    rooms={'KITCHEN + LIVING': (166, 294), 'OFFICE': (56, 78), 'LAUNDRY': (61, 165), 'HALF BATH': (156, 147), 'MASTER BATH': (149, 63),
-           'BEDROOM': (278, 64), 'CLOSET': (300, 22), 'WH': (47, 407)},
+    rooms={'KITCHEN + LIVING': (171, 294), 'OFFICE': (56, 80), 'LAUNDRY': (64, 170), 'HALF BATH': (154, 149), 'MASTER BATH': (149, 64),
+           'BEDROOM': (278, 66), 'CLOSET': (300, 26), 'WH': (42, 408)},
     fix=[('REF', x0 + 1, 195.7, 35, 32.8), ('ICE', x0, 229.5, 28, 30), ('SINK', x0, 260, 24, 45), ('RANGE', x0, 306, 24, 24), ('TABLE', x0, 331, 24, 24),
          ('PANTRY', x0, 355.5, 18, 25), ('TABLE', 74, y1 - 24, 60, 24), ('SHELVES', 89, t1 + _h, 48, 18),
          ('D', x0 + 5, 150.5, 31.5, 29), ('W', _hw - _h - 35.1, 150.5, 31.1, 29), ('DESK', x0 + 1.5, y0, 84, 30), ('LINEN', _oe + _h, _hm + _h, 18, _lo - _hm - T6),
@@ -184,15 +184,33 @@ D = dict(
     short=dict(L3=14.0),                                    # trench L3 is three pairs long, so that the tank fits beside it
     dims=[((x0 + 24, 340), (74, 340)), ((x0 + 18, 368), (D_B - WT, 368)), ((x0 + 24, 250), (90, 250)), ((134, 266), (203, 266)), ((237.6, _wy + 54), (x1, _wy + 54)),
           ((221, t1 + _h), (221, _wy - 5.5)), ((90, t1 + _h + 18), (90, y1 - 24)), ((81, _lo - _h), (81, t1 + _h)), ((_hw + _h + 17.75, 177), (_bw - _h, 177)),
-          ((179, _hm + _h + 30.5), (179, t1 - _h)), ((112, _hm - _h - 30.5), (112, y0)), ((172, _hm - _h - 15), (172, y0)), ((14, y0 + 30), (14, _lo - _h)),
+          ((179, _hm + _h + 30.5), (179, t1 - _h)), ((112, _hm - _h - 30.5), (112, y0)), ((162, _hm - _h - 15), (162, y0)), ((14, y0 + 30), (14, _lo - _h)),
           ((317, 120), (x1, 120)), ((238, _cl + T4 / 2), (238, t1 - _h - 94)), ((_bw + _h, 122), (232, 122)), ((305, t1 + _h + 42), (305, y1 - 39))])
 _t, _u, _v = C['walls'][0][0][0][1], C['walls'][2][0][0][0] + T6 / 2, C['walls'][3][0][0][0] - T6 / 2
 C['circle'] = (_u + 30.5, 38)
 C['dims'] = [((20, _t + 145), (20, C_L - WT)), ((WT + 24, 290), (82, 290)), ((213, 330), (C_W - WT, 330)), ((275, _t + 24), (C_W - WT, _t + 24)),
              ((100, C['walls'][1][0][0][1] - _h), (100, _t + _h)), ((_u, 152), (_v - 30.5, 152)), ((_u, 107), (_v - 30.5, 107)), ((_u + 16, 66), (_v, 66)), ((14, 32), (14, C['walls'][1][0][0][1] - _h))]
-OPTIONS = (A, B, C, D)
+
+# ------------------------------------------------------------------ option E (owner, 2026-12-31): D's floor plan under a gable-end roof.  The ridge
+# runs N-S over the middle of the house, so that no slope drains onto W1 and the entry; the W slope runs on over the bump; a low porch roof
+E_PITCH, E_RIDGE, E_BEAR, E_HEEL = 4 / 12, D_W / 2, d.S_WALL_CMU + d.S_WALL_TIE, 6.0
+E_PORCH = (108.0, 2 / 12)                                   # the porch roof: underside at wall N, AFF; its fall outward
+E = dict(D, key='E', name="D'S FLOOR PLAN, GABLE ROOF", sub='the same walls, rooms and place on the lot as D; roof trusses with the ridge N-S, flat ceilings',
+         roof=[(-14, -14), (D_W + 14, -14), (D_W + 14, D_L + 14), (D_B + 14, D_L + 14), (D_B + 14, D_L + D_B + 14), (-14, D_L + D_B + 14)],
+         cover=D['roof'], low=box(D_B, D_L, 214, D_L + 54), ridge=((E_RIDGE, -14), (E_RIDGE, D_L + 14)), post=(210, D_L + 50))
+
+# Clear room dimensions as on A-101: x, y, direction of a line through the room, and where on it its figure stands (0 to 1)
+A['span'] = [(150, 268, 0, .4), (163, 260, 90, .72), (300, 262, -60, .25), (98, 44, 0, .5), (62, 70, 90, .72), (100, 115, 0, .5), (79.5, 128, 90, .5), (200, 78, 0, .5), (191, 120, 90, .72),
+             (240, 42, 0, .55), (246, 40, 90, .82), (375, 118, -60, .3), (330, 90, 30, .5), (385, 44, 30, .28), (432, 72, -60, .5), (60, 325, 0, .42), (75, 340, 90, .66)]
+B['span'] = [(150, 262, 0, .45), (129, 300, 90, .62), (50, 62, 0, .5), (84, 80, 90, .5), (62, 164, 0, .6), (77, 180, 90, .8), (113, 188, 0, .5), (92, 200, 90, .3), (_h1 + 20, 162, 0, .5), (_h1 + 33, 190, 90, .6),
+             (216, 187, 0, .3), (238, 180, 90, .14), (160, 112, 0, .3), (270, 100, 90, .6), (_c - 16, 14, 0, .5), (_c - 7, 70, 90, .75), (28, B_L - WT - 31, 0, .42), (42, B_L - WT - 16, 90, .66)]
+C['span'] = [(150, 273, 0, .45), (138, 252, 90, .82), (56, 64, 0, .5), (94, 88, 90, .45), (78, 162, 0, .5), (50, 180, 90, .62), (148, 170, 0, .45), (171, 184, 90, .75), (150, 54, 0, .35), (172, 87, 90, .28),
+             (250, 44, 0, .5), (300, 60, 90, .3), (250, 12, 0, .4), (305, 20, 90, .5)]
+D['span'] = E['span'] = [(166, 232, 0, .4), (139.5, 240, 90, .87), (56, 60, 0, .4), (89, 78, 90, .55), (61, 151, 0, .5), (47, 165, 90, .5), (150, 134, 0, .3), (156, 162, 0, .55), (169, 150, 90, .27), (149, 52, 0, .3), (179, 66, 90, .2),
+                         (278, 48, 0, .55), (222, 64, 90, .36), (300, 12, 0, .4), (222, 22, 90, .5), (40, 390, 0, .36), (52, 400, 90, .5)]
+OPTIONS = (A, B, C, D, E)
 #            the tank, site frame ft: a, n, w, h.  7'-0" x 4'-6": the smallest 900 gal one on DEP's list (notes/site-septic.md)
-TANK_AT = dict(A=(35.6, 9.85, 7.0, 4.5), B=(29.1, 14.85, 8.0, 5.5), C=(29.1, 14.85, 4.5, 7.0), D=(25.0, 14.85, 7.0, 4.5))
+TANK_AT = dict(A=(35.6, 9.85, 7.0, 4.5), B=(29.1, 14.85, 8.0, 5.5), C=(29.1, 14.85, 4.5, 7.0), D=(25.0, 14.85, 7.0, 4.5), E=(25.0, 14.85, 7.0, 4.5))
 # today, site frame (EIFS) and its room areas, SF
 NOW = [(30.64, 27.11), (46.14, 53.96), (50.47, 51.46), (48.81, 48.57), (58.91, 42.74), (60.58, 45.63), (67.58, 41.58), (67.58, 12.83), (49.93, 12.83),
        (46.58, 21.39), (48.74, 25.13), (44.39, 27.65), (40.72, 21.3)]
@@ -322,7 +340,7 @@ def facts(o):
     assert credit >= si.septic_required(gp.LOADING, 0.0), (o['key'], credit)
     block = o['out']
     per = sum(math.dist(a, b) for a, b in zip(block, block[1:] + block[:1])) / 12
-    roof = (area(o['roof']) if 'roof' in o else area(grow(block, SKIN + d.ROOF_OVERHANG)) + area(o['porch']) * (1 - (SKIN + d.ROOF_OVERHANG) / 48)) / 144      # the porch past the eave
+    roof = (area(o.get('cover', o['roof'])) if 'roof' in o else area(grow(block, SKIN + d.ROOF_OVERHANG)) + area(o['porch']) * (1 - (SKIN + d.ROOF_OVERHANG) / 48)) / 144      # the porch past the eave
     return dict(credit=credit, ring=ring, porch=porch, tr=tr, tank=tank, clear=clear, rooms=rooms(o), roots=roots(ring, [porch] + [[o['site'](p) for p in o[k]] for k in ('wing',) if k in o]), block=area(block) / 144,
                 eifs=area(grow(block, SKIN)) / 144, inside=area(grow(block, -WT)) / 144, per=per, corners=len(block), roof=roof,
                 to_res=seg_poly(RES, ring), north=max(q[1] for q in ring[-3:-1]), south=min(q[1] for q in ring), west=min(to_w(q) for q in ring))
