@@ -4,7 +4,8 @@ The top part is plain Python (gen_blend.manifest calls facts); the rest runs ins
 gen_blend.in_blender.  Every texture is computed in the material itself: no image files.  Texture sizes are
 in feet, the scene's unit.
 
-The yard's fences, bamboo and trees are SCENERY: roughly placed, not surveyed, in their own collection.
+The yard's fences, bamboo and trees are SCENERY, in their own collection: roughly placed, not surveyed; the two cedars and the
+red maple stand where the owner's tapes put them (C-102, gen_trees.TREES), at the sizes in notes/trees.md.
 """
 import math
 
@@ -38,14 +39,6 @@ def facts(sc):
     m = sc.m
     P = bm.gen_site.Placement(m)
     tr, br, bl, tl = (P.inv(q) for q in (bm.gen_site.LINE_TOP, bm.gen_site.LINE_BOT, bm.gen_site.BOT_LEFT, bm.gen_site.TL_251))
-    unit = lambda a, b: tuple((q - p) / math.dist(a, b) for p, q in zip(a, b))
-    on = lambda p, u, k: (p[0] + u[0] * k, p[1] + u[1] * k)
-    s, w = unit(br, tr), unit(br, bl)                         # from the SW corner: along the S line, along the W line
-    # notes/trees.md: the cedar 6'-6" off the W line, 45' off the S line; two more by tapes to the building
-    n_s, n_w = (-s[1], s[0]), (w[1], -w[0])
-    det = n_s[0] * n_w[1] - n_s[1] * n_w[0]
-    a, b = 45 * 12 + 12, 6.5 * 12 + 12
-    cedar = (br[0] + (a * n_w[1] - b * n_s[1]) / det, br[1] + (n_s[0] * b - n_w[0] * a) / det)
     end = bm.gen_cmu2.gutter(m)['pipe'][-1]                   # the later drain pipe ends in the bamboo grove (X-5)
     tile = bm.gs.shower_tile(m)
     lights = []                                               # (middle, into the room, width, height) of the glass
@@ -54,8 +47,16 @@ def facts(sc):
         if o.kind in ('window', 'round') or lite:
             a, b, z0, z1 = lite or (*m.ro_s[o.id], o.sill, m.frame_head(o))
             lights.append(((*m.pt(o.run, (a + b) / 2, 5.5), (z0 + z1) / 2), m.geo[o.run]['n'], b - a - 5, z1 - z0 - 5))
+    import gen_trees
+    tf = gen_trees.tree_facts(m, P)
+    trees = [                                                 # T1 to T3 by the owner's tapes; the tallow roughly
+        ('cedar_lg', (tf['T1']['q'][0] * 12, tf['T1']['q'][1] * 12)),
+        ('maple',    (tf['T2']['q'][0] * 12, tf['T2']['q'][1] * 12)),
+        ('cedar_sm', (tf['T3']['q'][0] * 12, tf['T3']['q'][1] * 12)),
+        ('tallow',   (20.0, 590.0)),
+    ]
     return dict(grade=-design.FF_GRADE, lights=lights, fences=[(br, tr, 1, 48.0), (br, bl, 3, 56.0)], grove=end, along=m.geo['E']['u'],
-                trees=[('cedar', cedar), ('maple', (-150.0, 470.0)), ('tallow', (20.0, 590.0))],
+                trees=trees,
                 keep_off=[bm.gen_cmu2.offset_outline(m, -bm.ENV)] + [q['pts'] for q in bm.gen_cmu2.door_slabs(m)],
                 tile=(tile['low'], sum(design.SHOWER_TILE['h']) / 2 + design.SHOWER_TILE['joint'], design.SHOWER_TILE['w']))
 
@@ -386,7 +387,7 @@ def scenery(bpy, data):
                 me.leaf(c + Vector((rnd.gauss(0, 0.55), rnd.gauss(0, 0.55), rnd.gauss(0, 0.3))), rnd.uniform(0.35, 0.65), 0.075, 1, 0.9)
         return me.mesh(f'Bamboo {i}', [culm, mat(f'bamboo leaf {i}', ((0.20, 0.30, 0.055), (0.16, 0.26, 0.05), (0.25, 0.32, 0.07))[i])])
 
-    def tree(name, h, wide, rgb, foot, n=9000, size=0.42):
+    def tree(name, h, wide, rgb, foot, n=9000, size=0.42, lump=0.34):
         me = Parts()
         top = Vector((rnd.gauss(0, 0.6), rnd.gauss(0, 0.6), h * 0.8))
         me.tube([top * (k / 6) + Vector((rnd.gauss(0, 0.15), rnd.gauss(0, 0.15), 0)) for k in range(7)], [h * 0.021 * (1 - 0.8 * k / 6) for k in range(7)], 0, 9)
@@ -396,7 +397,7 @@ def scenery(bpy, data):
             r = wide * math.sin(math.pi * (0.12 + 0.80 * k)) * math.sqrt(rnd.uniform(0.15, 1))
             c = Vector((r * math.cos(a), r * math.sin(a), h * (foot + (1 - foot) * k)))
             puffs.append((c, wide * rnd.uniform(0.15, 0.28)))
-            j, q_ = len(me.v), puffs[-1][1] * 0.34            # a dark lump inside, so the crown is not see-through
+            j, q_ = len(me.v), puffs[-1][1] * lump            # a dark lump inside, so the crown is not see-through
             me.v += [c + Vector((q_ * math.sin(math.pi * v_ / 5) * math.cos(1.0472 * u_), q_ * math.sin(math.pi * v_ / 5) * math.sin(1.0472 * u_),
                                  q_ * 0.8 * math.cos(math.pi * v_ / 5))) for v_ in range(6) for u_ in range(6)]
             for v_ in range(5):
@@ -418,10 +419,45 @@ def scenery(bpy, data):
     for i in range(46):
         a, b = rnd.uniform(-20, 17) * 12, rnd.uniform(3, 15) * 12
         place(f'Bamboo {i + 1}', rnd.choice(kinds), (g[0] + u[0] * a + n[0] * b, g[1] + u[1] * a + n[1] * b), rnd.uniform(0.75, 1.1))
-    own = {'cedar': tree('Cedar', 38, 10, (0.055, 0.105, 0.045), 0.18, 24000, 0.34), 'maple': tree('Red maple', 34, 11, (0.11, 0.19, 0.045), 0.28, 22000, 0.38),
-           'tallow': tree('Chinese tallow', 28, 10, (0.15, 0.24, 0.05), 0.30, 22000, 0.34)}
+    def cedar_tree(name, h, wide, rgb, foot, trunk_r, irregular=0.14, n=26000, size=0.34):
+        """Conical evergreen cedar: tapered trunk, tiered conical crown starting at `h * foot`."""
+        me = Parts()
+        top = Vector((rnd.gauss(0, 0.25 if irregular < 0.1 else 0.7), rnd.gauss(0, 0.25 if irregular < 0.1 else 0.7), h * 0.96))
+        me.tube([top * (k / 7) for k in range(8)], [trunk_r * (1 - 0.9 * k / 7) for k in range(8)], 0, 9)
+        puffs = []
+        n_puffs = 110 if h > 25 else 75
+        for _ in range(n_puffs):
+            a, k = rnd.uniform(0, 6.28), rnd.random() ** 1.15
+            cone_r = wide * ((1.0 - k) ** 0.85) * (1.0 + rnd.gauss(0, irregular))
+            r = max(0.2, cone_r * math.sqrt(rnd.uniform(0.18, 1.0)))
+            c = Vector((r * math.cos(a), r * math.sin(a), h * (foot + (1.0 - foot) * k)))
+            pr = max(0.35, wide * (1.0 - k * 0.65) * rnd.uniform(0.10, 0.18))
+            puffs.append((c, pr))
+            j, q_ = len(me.v), pr * 0.22
+            me.v += [c + Vector((q_ * math.sin(math.pi * v_ / 5) * math.cos(1.0472 * u_), q_ * math.sin(math.pi * v_ / 5) * math.sin(1.0472 * u_),
+                                 q_ * 0.75 * math.cos(math.pi * v_ / 5))) for v_ in range(6) for u_ in range(6)]
+            for v_ in range(5):
+                for u_ in range(6):
+                    me.f.append((j + 6 * v_ + u_, j + 6 * v_ + (u_ + 1) % 6, j + 6 * v_ + 6 + (u_ + 1) % 6, j + 6 * v_ + 6 + u_))
+                    me.m.append(1)
+            s = top * min(0.95, max(foot, foot + (0.95 - foot) * k))
+            me.tube([s, s.lerp(c, 0.5) + Vector((0, 0, 0.2)), c], [trunk_r * 0.12, trunk_r * 0.07, 0.03], 0, 5)
+            puffs += [(s.lerp(c, k_), pr * 0.9) for k_ in (0.45, 0.72)]          # green along the limb too, not only at its end
+        for _ in range(n):
+            c, r = rnd.choice(puffs)
+            d = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 0.65))).normalized() * (r * rnd.random() ** 0.45)
+            me.leaf(c + d, size * rnd.uniform(0.7, 1.3), size * 0.55, 1, 0.4)
+        return me.mesh(name, [bark, mat(name + ' leaf', rgb)])
+
+    # height, crown radius, ft; foot: where the crown starts (owner, 2026-12-30, notes/trees.md)
+    own = {
+        'cedar_lg': cedar_tree('Large cedar (T1)', 55.0, 18.2, (0.052, 0.100, 0.042), 6.0 / 55.0, 25.1 / 24.0, irregular=0.18, n=170000, size=0.42),
+        'maple':    tree('Red maple (T2)', 32.0, 11.7, (0.11, 0.19, 0.045), 8.0 / 32.0, 90000, 0.36, lump=0.16),
+        'cedar_sm': cedar_tree('Small cedar (T3)', 11.5, 10.1, (0.060, 0.115, 0.048), 2.0 / 11.5, 5.0 / 24.0, irregular=0.06, n=70000, size=0.20),
+        'tallow':   tree('Chinese tallow', 28, 10, (0.15, 0.24, 0.05), 0.30, 22000, 0.34),
+    }
     for name, p in q['trees']:
-        place(own[name].name + ' (roughly placed)', own[name], p)
+        place(own[name].name + ' (taped)' if name in ('cedar_lg', 'maple', 'cedar_sm') else own[name].name + ' (roughly placed)', own[name], p)
     far = [tree(f'Far tree {i}', h, w, c, 0.12, 13000, 1.25) for i, (h, w, c) in enumerate((
         (48, 17, (0.075, 0.13, 0.04)), (58, 15, (0.06, 0.11, 0.045)), (40, 18, (0.10, 0.17, 0.045))))]
     for i in range(80):                                     # the horizon: neighbors' trees, invented

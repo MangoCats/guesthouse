@@ -21,6 +21,14 @@ Crepe Myrtle: 16" diameter to approximately 42" above ground, then forks into tw
 
 Small cedar, E of the E wall: about 5" dbh (owner, 2026-12-28)
 
+**Height and crown** (owner, 2026-12-30, by eye; for the 3D model, `blend_look.scenery`):
+
+| Tree | Height | Crown | Drawn: crown radius |
+|---|---|---|---|
+| T1 large cedar | about 55' | roughly conical, somewhat irregular; reaches barely to the W wall's eaves; branches down to 6' over grade | 18'-2" |
+| T2 red maple | about 32' | bare trunk up to 8'; barely reaches the eaves | 11'-8" |
+| T3 small cedar | about 11'-6" | conical, from about 2' over grade; to about 3' from the E wall's stucco | 10'-1" |
+
 ## Tapes from the corner stakes, 2026-12-28 (C-102)
 
 *From: owner, 2026-12-28; positions worked out by us.* Initial measurements, to the OUTSIDE of the trunk. Structure corner stakes, as on X-2.
