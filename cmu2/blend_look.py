@@ -209,7 +209,9 @@ def tiles(t, rgb, low, h, w):
 
 def glass(mt, t):
     """Window glass that lets the daylight in: clear, with its reflections, no refraction."""
-    fr = t.n('ShaderNodeFresnel', 1.45).outputs[0]
+    # the Fresnel node turns the index over on a pane's back faces, a full mirror beyond 44 degrees: give it turned over there
+    ior = t.n('ShaderNodeMapRange', t.n('ShaderNodeNewGeometry').outputs['Backfacing'], 0.0, 1.0, 1.45, 1 / 1.45).outputs[0]
+    fr = t.n('ShaderNodeFresnel', ior).outputs[0]
     cl = t.n('ShaderNodeBsdfTransparent', (0.93, 0.955, 0.945, 1)).outputs[0]
     gl = t.n('ShaderNodeBsdfAnisotropic', (1, 1, 1, 1), 0.0).outputs[0]
     t.put(t.out.inputs[0], t.n('ShaderNodeMixShader', fr, cl, gl).outputs[0])
