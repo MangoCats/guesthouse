@@ -236,7 +236,7 @@ sound. Rough numbers for discussion, not engineering.
   dig test holes at the corners, the middle and the S side facing the dead oak
   (notes/trees.md).
 - **Water:** 42-43" below grade on 2026-12-21 / 22, about 38" on 12-25, 36-1/2" on
-  12-26, 36" on 12-27 and 35" on 12-28, after 1.27" of rain on 12-24 and 0.2" on 12-27 (notes/site-septic.md); not a wet-season high. The
+  12-26, 36" on 12-27 and about 35" from 12-28 to 12-30, after 1.27" of rain on 12-24 and 0.2" on 12-27 (notes/site-septic.md); not a wet-season high. The
   soil survey gives 21" typical for Albany soil but 12" for Sapelo, the unit
   mapped at the parcel. At 12" the edge would stand in water in the wet
   season: borings govern, and dig in a dry spell.

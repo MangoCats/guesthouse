@@ -33,7 +33,7 @@ ROOF_WATER = 15.0               # ft from the roof water's swale (62-6.005(1)(f)
 PIT = 1.0                       # digging room round the tank, ft
 FALL = 0.125                    # in. per ft, 4" pipe
 COVER, WATER = 6.0, 24.0        # in.: soil over the chambers; trench floor to the wet-season water (62-6.014(5)(f), 62-6.006(2))
-SEEN = (35.0, '12-28')          # the last bore hole reading, in. below the ground
+SEEN = (35.0, '12-28')          # the highest bore hole reading so far, in. below the ground
 CIRCLES = (1.0, 1.25, 1.5)      # ft of radius per inch of trunk (notes/trees.md)
 PIPE, CHAMBER, TRENCH_C = (0.45, 0.2, 0.55), (0.80, 0.87, 0.97), (0.93, 0.90, 0.80)
 

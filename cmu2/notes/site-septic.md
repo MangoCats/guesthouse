@@ -13,7 +13,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-27: building setback, an extra trench, and the roof water
 - 2026-12-24: design in flux; high-capacity chambers likely; the cedar taped
 - Wet-season water table: preliminary estimate (2026-12-20, public data)
-- Bore hole water readings (2026-12-21 to 2026-12-28, owner's photos)
+- Bore hole water readings (2026-12-21 to 2026-12-30, owner's photos)
 - Alternative: ATU with a drip field (2026-12-20, preliminary)
 - Commonly available tank sizes
 - Setbacks (62-6.005, effective 6/8/2026)
@@ -339,12 +339,13 @@ table:
   site (redoximorphic features), and may fall anywhere in or outside this
   range.
 
-## Bore hole water readings (2026-12-21 to 2026-12-28, owner's photos)
-*From: owner, 2026-12-24 to 2026-12-28*
+## Bore hole water readings (2026-12-21 to 2026-12-30, owner's photos)
+*From: owner, 2026-12-24 to 2026-12-31*
 Field observation, not a soil evaluation. Water stood in a hand-dug hole. The
 owner gives the water surface as **42" below grade** on 12-21 and 12-22. After the
 12-24 rain it was about **38"** on 12-25, **36-1/2"** on 12-26 and **36"** on 12-27.
-After more rain on the evening of 12-27 it was about **35"** on 12-28.
+After more rain on the evening of 12-27 it was about **35"** on 12-28. With no rain since, it was still
+about **35"** on 12-29 and about **35-1/4"** on 12-30.
 
 | Photo taken (camera clock, EST) | Tape at the ground surface, read from the photo | Photo |
 |---|---|---|
@@ -354,11 +355,13 @@ After more rain on the evening of 12-27 it was about **35"** on 12-28.
 | Sat 2026-12-26, 11:28 AM | about 36-1/2" | [borehole-2026-12-26-1128.jpg](photos/borehole-2026-12-26-1128.jpg) |
 | Sun 2026-12-27, 10:02 AM | about 36" | [borehole-2026-12-27-1002.jpg](photos/borehole-2026-12-27-1002.jpg) |
 | Mon 2026-12-28, 12:37 PM | about 35" | [borehole-2026-12-28-1237.jpg](photos/borehole-2026-12-28-1237.jpg) |
+| Tue 2026-12-29, 3:37 PM (flash) | about 35" | [borehole-2026-12-29-1537.jpg](photos/borehole-2026-12-29-1537.jpg) |
+| Wed 2026-12-30, 5:53 PM (flash) | about 35-1/4" | [borehole-2026-12-30-1753.jpg](photos/borehole-2026-12-30-1753.jpg) |
 
-**Since the 2026-12-24 rain: water up 7" to 8"**, from 42"-43" to about 35", or about
+**From the 2026-12-24 rain to 12-28: water up 7" to 8"**, from 42"-43" to about 35", or about
 21.0 ft NAVD88 (approximate, like the figure below). About 5" by the first morning, 1-1/2" more
 the next day, then only 1/2" to 3/4"; then about 1" more after new rain on the evening of 12-27.
-No reading has shown it falling yet.
+**Since 12-28 the rise has stopped:** level on 12-29, and perhaps 1/4" lower on 12-30, too little to call a fall.
 - **Rain:** 1.27" at Fruit Cove 1.9 N, the nearest gauge, in its 12-25 morning report, then
   0.00" on 12-26 and 0.02" on 12-27. It fell from about 10 AM to 8 PM on 12-24 (hourly, NAS
   Jacksonville: 1.07", then only 0.01" through 9:53 AM on 12-27). The owner also saw no rain on
@@ -367,6 +370,8 @@ No reading has shown it falling yet.
 - **Rain on the evening of 12-27 (owner; gauges agree):** 0.20" at Fruit Cove 1.9 N in its 12-28
   morning report (0.24" at Fruit Cove 1.8 ESE). NAS Jacksonville had 0.17" between about 4 PM and
   7 PM, then none through 12:53 PM on 12-28. Since 12-24 Fruit Cove has 1.49" in all.
+- **No rain to speak of between the 12-28 and 12-30 photos:** 0.01" on 12-29 and 0.00" on 12-30 at Fruit Cove 1.9 N;
+  0.00" on 12-29, 12-30 and 12-31 at Fruit Cove 1.8 ESE; 0.00" in every hourly report at NAS Jacksonville.
 - **12-25 to 12-26: up about 1-1/2" more.** Checked against two marks in the hole wall that
   show in both photos, a stub of wood and a brown segmented piece: both sit 1-1/2" to 1-3/4"
   lower on the tape on 12-26. So this does not depend on where "grade" is read.
@@ -379,10 +384,22 @@ No reading has shown it falling yet.
   and a root near the tape all sit 0.9" to 1.2" lower on the tape. The new rain explains it: 0.2"
   at the ratio below is about 1". Because of that rain, this reading cannot show whether the rise
   from the 12-24 storm had already peaked.
+- **12-28 to 12-29: no change that the photos can show; 12-29 to 12-30: perhaps 1/4" down.** Read on the tape at three marks close to it:
+
+  | Mark | 12-28 | 12-29 | 12-30 |
+  |---|---|---|---|
+  | Grass clump at the rim | 34.4" | 34.3" to 34.5" | 34.5" |
+  | Upper root, where it meets the tape's right edge | 30.9" | 30.9" to 31.0" | 31.05" |
+  | Lower root, on the right | 27.3" | 27.1" to 27.35" | 27.6" to 27.7" |
+
+  A higher number means deeper water. On 12-30 all three are higher than on 12-28, by 0.1" to 0.4", but the tape is bent at the rim and the
+  camera stood differently, which can do as much. The stub and the segmented piece are too far from the tape to use in these two photos.
 - **Why it can rise without rain:** water still draining down through the sand above, and
   flowing in from the ground around. The readings of 12-25 to 12-27 are about 14, 39 and 62 hours
   after the 12-24 rain ended, and that of 12-28 about 18 hours after the 12-27 rain. The slowing up
-  to 12-27 suggested a peak was near, but only a falling reading shows that it has passed.
+  to 12-27 suggested a peak was near. The readings of 12-29 and 12-30, about 45 and 71 hours after the 12-27 rain, are level:
+  **the high point after these two rains was about 35"**, around 12-28 to 12-29. A clear fall has not been seen yet.
+- **It drains slowly:** three days after the last rain the water was down about 1/4", if at all. A second storm in such a spell starts from the higher level.
 - **Ratio:** 6" to 7" of rise by 12-27 for 1.27" of rain, about 4.7" to 5.5" per inch; 7" to 8"
   by 12-28 for 1.49", the same ratio. That is
   normal for a shallow water table in fine sand: water fills only the open pores, here about
@@ -390,9 +407,8 @@ No reading has shown it falling yet.
 - **Open hole:** rain and runoff also fall straight into it, through a mouth wider than the
   hole. In sand that should mostly have drained away by the next morning, so it is
   unlikely to explain a rise after that. Keep the hole covered between readings.
-- **Tape:** its end was just touching the water surface in the five photos up to 12-27 (owner,
-  2026-12-25 to 2026-12-27), so the reading at the ground is the depth to water. Assumed the same
-  on 12-28, not confirmed yet. On 12-26 the
+- **Tape:** its end was just touching the water surface in every photo (owner, 2026-12-25 to 2026-12-27, and
+  2026-12-31: "as always"), so the reading at the ground is the depth to water. On 12-26 the
   tape bows near the bottom; a bow makes the reading too long, so the water may have been a little
   higher than 36-1/2" that day, not lower.
 - **What it suggests for a wet season:** at the same ratio the 4.24" of mid December would be
@@ -401,8 +417,8 @@ No reading has shown it falling yet.
   not a design value.
 - **What it means for the drainfield:** a field wholly in the ground, with 12" of stone and
   6" of cover, has its bottom 18" down and needs the water at 42" or lower (24" separation).
-  12-21 and 12-22 only just met that; 12-28 misses it by about 7", after one ordinary
-  storm and a light rain, and the water has been too high in every reading since 12-25. The rule uses the wet-season
+  12-21 and 12-22 only just met that; 12-28 to 12-30 miss it by about 7", after one ordinary
+  storm and a light rain, and the water has been too high in all six readings since 12-25. The rule uses the wet-season
   high, which is higher still. This supports the raised
   field expected above, and changes no estimate or drawing.
 
@@ -458,7 +474,7 @@ No reading has shown it falling yet.
 - Not recorded: when digging started, and the measured depths of the soil
   color changes. Record them with any further readings.
 - Next: daily readings from a fixed mark at grade (a stake or a board across the hole)
-  until the level has peaked and fallen back; one just before the next storm.
+  until the level has clearly fallen back (the rise stopped by 12-29); one just before the next storm.
 - Photos are reduced copies with the original date and time kept in the file.
   No GPS position was recorded. Originals: PXL_20261221_193953090.jpg
   (soil), PXL_20261221_194539403.jpg and PXL_20261222_132500708.jpg (names are

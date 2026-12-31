@@ -356,7 +356,7 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   Needs the wet-season water at 41-1/2" or deeper, and the owner's yes to building in the expansion area (notes/site-septic.md).
 - Keep, E of the boundary stakes: the palm and a mature bird habitat bush (owner, 2026-12-28). The bush is not taped; it may move L4 or the tank of X-9.
 - Bore hole, SW corner: water 42-43" below grade on 12-21 / 22, about 36" on 12-27 after
-  1.27" of rain on 12-24, about 35" on 12-28 after 0.2" more. Not the wet-season high, but already too high for a
+  1.27" of rain on 12-24, about 35" on 12-28 after 0.2" more, and still there on 12-29 and 12-30 without rain. Not the wet-season high, but already too high for a
   field wholly in the ground (notes/site-septic.md). Keep taking daily readings.
 
 **Plumbing**
