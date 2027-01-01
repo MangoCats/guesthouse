@@ -108,7 +108,7 @@ OPENINGS = [
     dict(mark='W1', wall='N', s=16.0, w=72.0, sill=40.0, head=80.0, room='Kitchen, over the table', kind='slider',
          note='both sashes slide, either side opens; stands on the granite counter (A-302); NO insect screen; safety glass'),
     dict(mark='W2', wall='N', s=160.0, w=72.0, sill=40.0, head=80.0, room='Living, E of the entry', kind='slider',
-         note='both sashes slide, no counter; frame flush with the outside face like the other windows; insect screen; safety glass'),
+         note='both sashes slide, no counter; insect screen; safety glass'),
     dict(mark='D1', wall='N', s=102.0, w=44.0, sill=0.0, head=82.5, room='ENTRY, living', kind='door', note='42" leaf, opens out, hinges E; poured jambs'),
     dict(mark='RW1', wall='N', s=100.0, w=24.0, sill=114.0, head=138.0, room='Living, high, over the entry', kind='round', note='fixed; in a panel poured with the wall, its middle under the ridge, 12" W of the middle of D1; the porch roof meets the wall just under it (A-303, detail 8)'),
     dict(mark='WV', wall='E', s=48.0, w=72.0, sill=24.0, head=80.0, room='Living, the view', kind='fixed',
@@ -126,10 +126,17 @@ POURS = [
     dict(id='LINTEL', wall='N', s0=0.0, s1=248.0, z0=80.0, z1=96.0, what='poured lintel over W1, D1 and W2, 20\'-8" x 16"'),
     dict(id='PANEL', wall='N', s0=88.0, s1=136.0, z0=112.0, z1=144.0, what='poured panel round RW1, 48" x 32"'),
 ]
+# block with every cell grouted full, for the porch roof: s0, s1 along the wall, z0, z1; bars: the middle heights of the level ones in it
+GROUTS = [
+    dict(wall='N', s0=0.0, s1=248.0, z0=96.0, z1=112.0, bars=(99.0, 108.5), what="the bolts of the porch roof's ledger"),
+    dict(wall='R', s0=8.0, s1=16.0, z0=64.0, z1=104.0, bars=(), what='the hanger of the porch beam'),
+]
+LEDGER_BOLTS = dict(z=(102.25, 105.5), oc=16.0)      # 1/2" anchors in two rows, one in each of the two grouted courses, every 16", staggered
 
 BRACKETS = {'W1': (28.0, 52.0, 76.0)}      # under the granite counter: s of the grouted cells that hold them
-GRANITE = dict(t=1.25, out=20.0, into=1.0)          # thick, past the block outside, past it inside; honed
-SILLS = dict(at=('WO', 'WK', 'W2', 'WV', 'WB'), wet='WM', frame=3.25, gap=0.125)      # the inside sills, of the same slab: from the frame's back to 1" past the block; short of each jamb by gap.  wet: in the shower, one sloped piece
+GRANITE = dict(t=1.25, out=20.0, into=1.0, bed=0.125)          # thick, past the block outside, past it inside; its bed of sealant; honed
+FRAME_AT = (1.25, 4.5)              # every window frame: its front and its back, in from the block's outside face: the screws through it stand clear of the block's edge
+SILLS = dict(at=('WO', 'WK', 'W2', 'WV', 'WB'), wet='WM', gap=0.125)      # the inside sills, of the same slab: from the frame's back to 1" past the block; short of each jamb by gap.  wet: in the shower, one sloped piece
 
 # ---------------------------------------------------------------- stud walls: centerlines; none carries the roof
 PLY = 0.5                           # plywood each face, by the owner
@@ -163,6 +170,8 @@ PARTITIONS = [
 NICHE = dict(wall='P-SIDE', at=Y_WET + H6 + 3.0, ro=Y_OFF - Y_WET - 2 * H6 - 6.0, h=NIC_H, shelves=(26.0, 37.0, 48.0, 59.0, 70.0), deep=9.0, t=0.75)
 # the half bath's shelves: tops AFF of the 18" ones, and of the deep one that runs on over P-NIC, back to P-SIDE
 LINEN = dict(z=(15.0, 31.0, 47.0, 63.0), deep=NIC_H + .75, t=0.75)
+# the closet's pine shelf and rod along wall S, end to end: its top AFF, depth, thickness; cleat: the 1x4 under it on the block; rod: off the wall, its middle AFF, diameter; brackets between its ends
+CLOSET = dict(z=70.75, deep=12.0, t=0.75, cleat=3.5, rod=(11.5, 68.0, 1.25), brackets=3)
 # inside doors: at = the rough opening's low end along x (or y), RO width.  hinge: which end; swing: the side it opens to
 DOORS = [
     dict(mark='D2', wall='P-OFF', at=47.5, ro=38.5, leaf=36, hinge='E', swing='S', where='Laundry / office'),
@@ -213,7 +222,7 @@ MB_SINK = dict(name='Miuara 22 x 15 pedestal', w=22.0, d=15.0, h=33.25)
 FAUCET = 'Homewerks waterfall faucet: one hole, matte black, 1.2 gpm'
 SHELVING = dict(name='The Shelving Store, chrome wire, 18" x 48", 5 shelves', w=48.0, d=18.0, h={'PANTRY': 74.0, 'SHELVES': 86.0})      # posts come from 54" to 96"
 SHOWER_HEAD = 'SR SUN RISE 16" square, 304 stainless, brushed nickel'
-WH = dict(name='Electric, 50 gal, 4,500 W; the owner\'s', w=21.0, h=59.0)
+WH = dict(name='Electric, 50 gal, 4,500 W; the owner\'s', w=21.0, h=59.0, stand=3.5)      # stand: a frame of treated 2x4s on edge, so that its pan drains out through the wall
 ERV = dict(name='Panasonic FV-11ES1', w=28.625, d=20.5, h=10.0)
 # heat pumps, from the maker's data sheets: the 6,000 and the 12,000 have the same cabinets, inside and outside.  over, left, right: room round a head, seen from the front;
 # hole: the middle of its wall hole, up from the bottom and in from its left and right end
@@ -223,9 +232,8 @@ SPLITS = {'OFFICE': ('6,000', 'MSZ-FX06NL', 'MUZ-FX06NLHZ'), 'BEDROOM': ('6,000'
           'LIVING': ('12,000', 'MSZ-FX12NL', 'MUZ-FX12NLHZ')}
 LIGHT_BAR = 'Lithonia FMVCCLS 24IN, matte black'
 LIGHT_ROUND = 'Sunlite 81384-SU, black, wet-listed'
-WINDOW_BASIS = 'Pella Impervia (fiberglass) impact / Hurricane Shield Series'
-W1_BASIS = 'Wincore 8800 Double Slider (XX), impact, white vinyl'
-RW1_BASIS = 'GIG Series 21000 fixed circle, bent aluminum frame (FL42324)'
+WINDOW_BASIS = 'Wincore 8800 Series, impact, white vinyl'      # all but RW1: double slider, fixed, casement, awning
+RW1_BASIS = 'GIG Series 21000 fixed circle, bent aluminum frame, white (FL42324)'
 DOOR_BASIS = 'Plastpro Smooth Series, solid, impact, FL15209.3 (R7)'
 
 # ---------------------------------------------------------------- finishes
@@ -288,8 +296,8 @@ CHAIR = dict(                                                   # x to the side,
 # table too, is turned by `turn` so that the ways past it and the circles of X-3 stay open
 CHAIRS = dict(turn=76.0, at=[(-17.4, 14.8, -34.7), (3.5, 13.4, -111.8), (-10.3, -19.7, 67.4), (11.8, -13.4, 133.2)])
 
-# ---------------------------------------------------------------- shower (A-501).  tile_w, tile_e: how far N the wall tile runs, on P-SIDE two whole tiles, on P-BED to the opening of D6
-SHOWER = dict(edge=Y0 + 40.0, trench=(22.0, 25.0), outlet_x=142.0, fall=5 / 16, step=0.375, bath_fall=1 / 8, recess=3.0,
+# ---------------------------------------------------------------- shower (A-501).  recess: of the slab, at the edge line and at the trench.  tile_w, tile_e: how far N the wall tile runs, on P-SIDE two whole tiles, on P-BED to the opening of D6
+SHOWER = dict(edge=Y0 + 40.0, trench=(22.0, 25.0), outlet_x=142.0, fall=5 / 16, step=0.375, bath_fall=1 / 8, recess=(2.25, 3.125),
               tile_top=84.0, tile_w=Y0 + 48.0, tile_e=49.0, head=(X_SIDE + H6 + 24.0, Y0 + 20.0, 84.0), valve=(Y0 + 28.0, 44.0), hand=(Y0 + 12.0, 44.0), circle=(150.0, 40.5))
 
 # ---------------------------------------------------------------- the lot: feet along the S property line from its W end (a), and in from it (n)

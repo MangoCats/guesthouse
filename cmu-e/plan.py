@@ -46,7 +46,7 @@ def openings(v, c='#000000', marks=False, swing=True, w=0.6):
         else:
             v.line(q(s, 0), q(e, 0), c=c, w=0.4)
             v.line(q(s, T), q(e, T), c=c, w=0.4)
-            v.poly([q(s, .6), q(e, .6), q(e, 3.6), q(s, 3.6)], c=c, w=w, fill='#e3eef6')
+            v.poly([q(s, d.FRAME_AT[0]), q(e, d.FRAME_AT[0]), q(e, d.FRAME_AT[1]), q(s, d.FRAME_AT[1])], c=c, w=w, fill='#e3eef6')
     if marks:
         for o in d.OPENINGS:
             wl = m.W[o['wall']]
@@ -162,6 +162,15 @@ def fixture(v, f, c='#000000', w=0.6, fill='#ffffff'):
     elif k == 'deskchair':
         box(*b, fill=fill)
         box(x0 + 4, y0 + 3, x1 - 4, y1 - 6, w=.4)
+
+
+def closet(v, c='#000000', w=.5):
+    """The shelf and the rod along the closet's back wall, with their brackets."""
+    y = d.Y0 + d.CLOSET['deep']
+    v.box(d.X_BE, d.Y0, d.X1, y, c=c, w=w, fill='#ffffff')
+    v.line((d.X_BE, d.Y0 + d.CLOSET['rod'][0]), (d.X1, d.Y0 + d.CLOSET['rod'][0]), c=c, w=w, dash=DASHDOT)
+    for x in m.CLOSET_BRACKETS:
+        v.line((x, d.Y0), (x, y), c=c, w=w)
 
 
 def chairs(v, c='#777777', w=.5):

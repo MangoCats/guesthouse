@@ -26,6 +26,9 @@ URL = dict(
     ARMCHAIR='https://www.ikea.com/sg/en/p/havberg-swivel-easy-chair-and-footstool-grann-bomstad-golden-brown-s99485324/',
     SCREEN='https://www.amazon.com/Projector-Elite-Screens-Spectrum-128-INCH/dp/B0C6CJSRYM',
     DOOR='https://www.floridabuilding.org/upload/PR_Instl_Docs/FL15209_R7_II_(f)%20Inst%2015209.3.pdf',
+    WIN_SLIDER='https://www.floridabuilding.org/upload/PR_Instl_Docs/FL16092_R10_II_(h)%20Inst%2016092.7.pdf',
+    WIN_FIXED='https://www.floridabuilding.org/upload/PR_Instl_Docs/FL15816_R11_II_(j)%20Inst%2015816.14.pdf',
+    WIN_CASEMENT='https://www.floridabuilding.org/upload/PR_Instl_Docs/FL15817_R8_II_(f)%20Inst%2015817.2.pdf',
     EIFS_COLOR='https://jamesalexanderpaint.com/products/limewash-wall-paint-marinia-blue-green',
     LIMEWASH='https://jamesalexanderpaint.com/products/limewash-wall-paint-montagna-rossa',
     WHITE='https://jamesalexanderpaint.com/products/white-designer-limewash-paint?variant=49860557668628',
@@ -45,7 +48,7 @@ WORDS = [(re.compile(p), URL[k]) for p, k in [
     (r'(Regency )?600TSSB2424S', 'TBL24'), (r'(Regency )?600TSSB2460S', 'TBL60'), (r'The Shelving Store', 'SHELVES'), (r'LG DLEX9900B', 'DRYER'), (r'LG WM9901HBA', 'WASHER'),
     (r'Swiss Madison (Chateau )?SM-WS325', 'HB_SINK'), (r'Glacier Bay N2428E-17', 'TOILET'), (r'Miuara 22 x 15 pedestal', 'MB_SINK'), (r'Homewerks waterfall faucet', 'FAUCET'),
     (r'SR SUN RISE', 'SHOWER_HEAD'), (r'FIR-WMOB', 'WASHER_BOX'), (r'M[SU]Z-FX06NL(HZ)?', 'HEAD_6'), (r'(M[SU]Z-)?FX12NL(HZ)?', 'HEAD_12'), (r'(Panasonic )?FV-11ES1', 'ERV'),
-    (r'Lithonia FMVCCLS 24IN', 'LIGHT_BAR'), (r'Sunlite 81384-SU', 'LIGHT_ROUND'), (r'IKEA HAVBERG', 'ARMCHAIR'), (r'(Elite Screens Spectrum )?ELECTRIC128X2', 'SCREEN'), (r'FL15209\.3', 'DOOR'),
+    (r'Lithonia FMVCCLS 24IN', 'LIGHT_BAR'), (r'Sunlite 81384-SU', 'LIGHT_ROUND'), (r'IKEA HAVBERG', 'ARMCHAIR'), (r'(Elite Screens Spectrum )?ELECTRIC128X2', 'SCREEN'), (r'FL15209\.3', 'DOOR'), (r'FL16092\.7', 'WIN_SLIDER'), (r'FL15816\.14', 'WIN_FIXED'), (r'FL15817\.2', 'WIN_CASEMENT'),
     (r'Marinia|MARINIA', 'EIFS_COLOR'), (r'Montagna Rossa|MONTAGNA ROSSA', 'LIMEWASH'), (r'Ghiaccio|GHIACCIO', 'WHITE'), (r'Benjamin Moore Aura Bath & Spa', 'BATH_PAINT'),
     (r'Sherwin-Williams Emerald Urethane Trim Enamel', 'DOOR_PAINT'), (r'Blu Notte|BLU NOTTE', 'DOOR_COLOR')]]
 

@@ -16,9 +16,9 @@ wye and the standpipe with that in mind: FBC-P 314.2.1.1 does not let condensate
 **Hot water.** The owner's plain electric heater stands in the nook, behind a screwed panel, close to the kitchen but far from the baths. So there is a return line with a pump, started by a button in the kitchen or the master bath and
 stopped by its own thermostat. Never on a clock: the energy code forbids it, and it would waste heat.
 
-**The shower** has no curb. Its rain head hangs on a pipe straight down from the ceiling, 24" from the W wall. The slab has a 3" recess and is 4" thick under and beside it too; in it lie the slope, a PVC liner, and a topping that is polished with the floor. It falls to a trench drain across the room. The bath floor outside falls gently toward it, and
+**The shower** has no curb. Its rain head hangs on a pipe straight down from the ceiling, 24" from the W wall. The slab lies lower there, by 2-1/4" at the edge of the shower and by 3-1/8" at the trench drain, and is 4" thick under and beside it too; on it lie the slope, a PVC liner, and a topping that is polished with the floor. It falls to a trench drain across the room. The bath floor outside falls gently toward it, and
 the code's 2" threshold is replaced by that slope: ask the AHJ early. Flood test for 24 hours before the topping.
 
-**Two hose bibbs:** BIB-1 on wall S, close to the service, and BIB-2 at the nook. Both cold.
+**Two hose bibbs:** BIB-1 on wall S, close to the service, and BIB-2 at the nook. Both cold. The pipe of BIB-1 goes straight through the end stud of P-BED, close behind its closet side: a steel plate covers it there before the plywood goes on (P-103).
 
 **Before the pour:** strings for the inside walls over the pipes, and every riser measured again. A pipe that misses its wall means cutting the polished floor.

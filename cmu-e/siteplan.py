@@ -318,7 +318,7 @@ def x1(sh):
     sh.north(1050, 40)
     sh.bar(100, 1000, 48)
     sh.notes(712, 60, 418, 1000, [
-        ('COOKING, EATING', ['Refrigerator, counter, sink, range and work table stand in one line on wall W, with an aisle 4\'-10" wide in front of them, clear to the N wall. The table under W1 takes what comes off the stove and passes it out to the porch counter, on the shady side of the house. W2, E of the door, is a plain window of the same size.', 'A 32" round table with four armchairs in the middle, drawn as people leave them, not pushed in.']),
+        ('COOKING, EATING', ['Refrigerator, counter, sink, range and work table stand in one line on wall W, with an aisle 4\'-10" wide in front of the counter and 4\'-6" at its N end, beside the table under W1. That table takes what comes off the stove and passes it out to the porch counter, on the shady side of the house. W2, E of the door, is a plain window of the same size.', 'A 32" round table with four armchairs in the middle, drawn as people leave them, not pushed in.']),
         ('LIVING', ['The sofa looks E through the 6\' window. A 128" screen rolls down over the same window (A-404), its lower edge 17" over the floor; from a viewer\'s eyes on the sofa about 9\'-5". The projector stands on a shelf on wall P-MID or hangs behind the sofa. No walkway crosses between the seat and the screen but the way to the armchair. By the N wall the swivel chair with its footstool.']),
         ('SOFA, CHAIR (THE OWNER\'S)', [f"Drawn: sofa {d.SOFA['name']}, {fin(d.SOFA['w'])} x {fin(d.SOFA['d'])}; chair {d.ARMCHAIR['name']}, {fin(d.ARMCHAIR['w'])} x {fin(d.ARMCHAIR['d'])}, with its footstool, {fin(d.OTTOMAN)} square."]),
         ('OFFICE', ['At the far SW corner, behind the laundry and two doors: the quiet end. Reached from the kitchen through 6\'-9" of laundry, 43" clear between the machines. A desk under wall S, its window at the W; by the door, behind its open leaf, a niche with shelves for routers and computers.']),
@@ -403,10 +403,10 @@ WATER = LV['floor'] + 24.0
 
 
 @sheet('X-4', 'SEPTIC: PROPOSED LAYOUT', 'By gravity, away from the big cedar', 'As noted', notes=[
-    ('STATUS', [SRC, 'A proposal for the septic designer and DOH-Duval. Nobody has evaluated the soil or the wet-season water yet.']),
+    ('STATUS', ['A proposal for the septic designer and DOH-Duval. Nobody has evaluated the soil or the wet-season water yet.']),
     ('GRAVITY: NOT SETTLED', [f"It works only if the evaluator puts the wet-season water {fi(WATER)} or more below the finished grade; 42\" is assumed. A bore hole on the lot showed 42\" on 2026-12-21 and 35\" on 12-28, after rain, in the dry season. If the evaluator finds less than {fi(WATER)}: a higher yard and floor, or a pump.", 'Settle this before the floor level is staked.']),
     ('CEDAR', ["No trench or tank within 25' of the middle of its trunk. Dig L3 from its S side: no machine, spoil or fill N of it."]),
-    ('TANK', ["900 gallons, precast concrete, two compartments, DEP approved, outlet filter, lids within 8\" of the grade. 7'-7\" x 5'-0\" outside at most as drawn; one 8'-0\" long fits with 2'-1\" to L3.", 'Inlet in the N side at the E end, outlet at the W end.', 'It may stand in ground water: fill it at once, hold it down. Shore the hole; the EOR checks it against the footing.']),
+    ('TANK', ["900 gallons, precast concrete, two compartments, DEP approved, outlet filter, lids within 8\" of the grade. 7'-7\" x 5'-0\" outside at most as drawn; one 8'-0\" long fits with 2'-1\" to L3.", 'Inlet: N side, at the E end. Outlet: W end.', 'It may stand in ground water: fill it at once, hold it down. Shore the hole; the EOR checks it against the footing.']),
     ('TRENCHES', ['Infiltrator Quick4 Equalizer 24, two rows in each 36" trench, 11" high. Floor and header level. Soil cover 6" at least. No driving or parking on them.'])])
 def x4(sh):
     v = sh.view(60, 480, 60, 0, 0, site=True)

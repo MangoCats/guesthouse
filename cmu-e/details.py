@@ -10,6 +10,8 @@ from sheet import *                                                   # noqa: F4
 T, GL = d.WALL_T, -d.FF_GRADE
 WET = '#1f4fa3'                                                       # flashing, water barriers
 SEAL = '#c62828'                                                      # sealant
+F0, F1 = d.FRAME_AT                                                   # front and back of a window frame, in from the block's outside face
+FM = (F0 + F1) / 2
 
 
 def course(v, z, n=1, x=0.0, grout=False, t=T):
@@ -224,8 +226,8 @@ def a301(sh):
 # ================================================================ A-302
 @sheet('A-302', 'EXTERIOR DETAILS', 'Counter window, porch, gutter', 'AS NOTED', index='Exterior details: window W1 with its counter, porch, gutter', notes=[
     ('COUNTER WINDOW W1', ['One slab of granite runs through the wall: the sill inside, a counter outside, both at 3\'-4" and level with each other to the eye. Outside it falls 1/8" per ft.',
-                           'Food and drink pass through either half of the slider. The work table inside W1 stands 4-1/2" lower than the counter (A-404).']),
-    ('GRANITE', ['1-1/4" thick, one piece 72-3/8" x 27-1/2", about 245 lb, honed top and edges, drip groove under the outside edge. Sealed twice, then every year by the owner.', 'Template after the opening is built. The inside sills of the other windows come out of the same slab (A-601).']),
+                           'Food and drink pass through either half of the slider. The work table inside W1 stands 6" lower than the counter (A-404).']),
+    ('GRANITE', [f'1-1/4" thick, one piece {fin(m.counter()[0], 8)} x {fin(m.counter()[1], 8)}, about {5 * round(m.counter()[2] / 5)} lb, honed top and edges, drip groove under the outside edge. It lies on a 1/8" bed of sealant on a sill course that ends lower than the others (S-301). Sealed twice, then every year by the owner.', 'Template after the opening is built. The inside sills of the other windows come out of the same slab (A-601).']),
     ('PORCH', ['Open on N and E; no rail: the slab is 4" to 5" above the ground. Its roof keeps the rain from W1, D1 and W2.']),
     ('SEE', ['Window: A-601. Porch beam, post, ledger: S-502, detail 5. Slab: S-101. Lights: E-102.'])])
 def a302(sh):
@@ -235,42 +237,43 @@ def a302(sh):
     z0, z1 = 40, 80
     cut = lambda z: z if z < 54 else z - 16                           # the middle of the window is left out
     course(v, 24, 1)
-    course(v, 32, 1, grout=True)
+    zc = m.sill_top('W1')
+    v.box(0, 32, T, zc, w=.6, fill='#e2e2e2')
+    v.box(1.3, 32, T - 1.3, zc, w=.3, fill=CONC_F)
     v.dot((T / 2, 36), 2.6, STEEL, STEEL)
-    eifs(v, 24, 38.6)
-    v.line((-.12, 24), (-.12, 39.9), (T, 39.9), c=WET, w=1.2)
-    v.box(-20, 40 - 1.35, T + 1.0, 40 - .1, w=1, fill='#9aa0a6')
+    eifs(v, 24, 38.5)
+    v.box(-20, 40 - d.GRANITE['t'], T + d.GRANITE['into'], 40, w=1, fill='#9aa0a6')
+    v.line((-.12, 24), (-.12, zc + .05), (T, zc + .05), c=WET, w=1.4)
     v.box(-20 + .9, 38.55, -20 + 1.3, 38.9, w=.3, fill='#ffffff')
     v.poly([(-17, 38.6), (-2.05, 38.6), (-2.05, 26), (-3.2, 26), (-3.2, 37.2), (-17, 37.6)], w=.8, fill='#777777')
     v.line((-15, 37.6), (-3.2, 28), w=2.4, c='#777777')
-    v.box(1.2, 40, 5.4, 42.4, w=.8, fill='#ffffff')
-    v.box(2.0, 42.4, 3.0, 54, w=.6, fill='#ffffff')
-    v.box(2.35, 43.5, 2.65, 54, w=.4, fill='#cfe3f1')
-    v.box(3.6, 42.4, 4.6, 54, w=.6, fill='#ffffff')
-    v.box(3.95, 43.5, 4.25, 54, w=.4, fill='#cfe3f1')
+    v.box(F0, 40.1, F1, 42.4, w=.8, fill='#ffffff')
+    sash = (F0 + .35, F0 + 1.75)                                      # the two sashes, one behind the other
+    for a in sash:
+        v.box(a, 42.4, a + 1.05, 54, w=.6, fill='#ffffff')
+        v.box(a + .375, 43.5, a + .675, 54, w=.4, fill='#cfe3f1')
     v.line((-3, 54), (T + 3, 54.9), w=.4)
     v.line((-3, 54.6), (T + 3, 55.5), w=.4)
     q = lambda z: z - 24
-    v.box(1.2, q(80) - 1.0, 5.4, q(80), w=.8, fill='#ffffff')
-    v.box(2.0, 55.4, 3.0, q(80) - 1.0, w=.5, fill='#cfe3f1') if q(80) > 57 else None
+    v.box(F0, q(80) - 1.0, F1, q(80), w=.8, fill='#ffffff')
     v.box(0, q(80), T, q(88), w=.9, fill=CONC_F)
     v.dot((2, q(82)), 2.4, STEEL, STEEL)
     v.dot((T - 2, q(82)), 2.4, STEEL, STEEL)
     v.box(-d.FOAM_T, q(80), 0, q(88), w=.5, fill=FOAM_F)
-    v.box(-d.SKIN, q(80) - .4, -d.FOAM_T, q(88), w=.5, fill=EIFS_F)
-    v.line((-.12, q(88)), (-.12, q(80) - .1), (3, q(80) - .1), c=WET, w=1.2)
-    v.dot((1.0, 40.4), 2.4, SEAL, SEAL)
-    v.dot((5.7, 40.4), 2.4, SEAL, SEAL)
-    v.dot((1.0, q(80) - .4), 2.4, SEAL, SEAL)
+    v.poly([(-d.SKIN, q(88)), (-d.FOAM_T, q(88)), (-d.FOAM_T, q(80)), (F0 - .1, q(80)), (F0 - .1, q(80) - .4), (-d.SKIN, q(80) - .4)], w=.5, fill=EIFS_F)
+    v.line((-.12, q(88)), (-.12, q(80) + .05), (3, q(80) + .05), c=WET, w=1.2)
+    v.dot((F0 - .1, 40.35), 2.4, SEAL, SEAL)
+    v.dot((F1 + .25, 40.35), 2.4, SEAL, SEAL)
+    v.dot((F0, q(80) - .6), 2.4, SEAL, SEAL)
     L = v.lead
     L((-12, 39.3), (-21.5, 44), 'granite counter\n1-1/4", falls out', align='right')
     L((-12, 36), (-21.5, 34), 'three steel brackets,\ngalvanized, 24" apart,\nthrough-bolted into\ngrouted cells', align='right')
     L((-19.1, 38.7), (-21.5, 28), 'drip groove', align='right')
-    L((2.5, 50), (13, 52), 'both sashes slide')
-    L((3, 40), (13, 46.5), 'frame bedded in sealant on the granite;\nscrews at the jambs and head only')
+    L((sash[1] + .5, 50), (13, 53), 'both sashes slide')
+    L((FM, 40.1), (13, 47.2), f'frame bedded in sealant on the granite, its front\n{fin(F0)} in from the face of the block; screws at\nthe jambs and head only')
     L((T + .8, 39.3), (13, 41), 'granite 1" past the block inside')
-    L((5, 39.9), (13, 36.5), 'liquid flashing over the sill course,\nup the jambs 6", down the face')
-    L((T / 2, 36), (13, 31), 'grouted sill course, (1) #5')
+    L((5.6, zc + .05), (13, 36.6), 'liquid flashing over the sill course,\nup the jambs 6", down the face')
+    L((T / 2 + .2, 35.9), (13, 31.2), f"grouted sill course, (1) #5: under W1 it ends at\n{fi(zc, 8)}, {fin(o['sill'] - zc, 8)} lower than a full course")
     L((5, q(84)), (13, q(84)), 'poured lintel, 16" deep')
     L((-.8, q(85.5)), (-6, q(87.5)), 'EIFS returns to\nthe frame', align='right')
     v.dim((-20, 57), (-2, 57), 0, '18"')
@@ -288,12 +291,18 @@ def a302(sh):
     p.line((D, GL), (D + 20, GL), w=1.2)
     p.box(-T, 0, 0, 80, w=.7, fill=BLOCK_F)
     p.box(-T, 80, 0, 96, w=.7, fill=CONC_F)
-    p.box(-T, 96, 0, 128, w=.7, fill=BLOCK_F)
+    p.box(-T, 112, 0, 128, w=.7, fill=BLOCK_F)
+    for z in (96, 104):
+        p.box(-T, z, 0, z + 8, w=.6, fill='#d9d9d9')
+    for z in d.GROUTS[0]['bars']:
+        p.dot((-T / 2, z), 2.0, STEEL, STEEL)
     p.box(0, GL + 6, 1.5, 99.9, w=.4, fill=FOAM_F)
     p.box(1.5, GL + 6, 2, 99.9, w=.4, fill=EIFS_F)
     p.box(0, 111, 1.5, 128, w=.4, fill=FOAM_F)
     p.box(1.5, 111, 2, 128, w=.4, fill=EIFS_F)
     p.box(0, u(0) - 1.7, 1.5, u(0) + 5.55, w=.7, fill=WOOD_F)
+    for z in d.LEDGER_BOLTS['z']:
+        p.line((-4.6, z), (2.4, z), w=1.4, c='#444444')
     p.poly([(1.5, u(1.5)), (D - 1.5, u(D - 1.5)), (D - 1.5, u(D - 1.5) + 5.6), (1.5, u(1.5) + 5.6)], w=.7, fill=WOOD_F)
     p.poly([(1.5, u(1.5) + 5.6), (D - .5, u(D - .5) + 5.6), (D - .5, u(D - .5) + 6.3), (1.5, u(1.5) + 6.3)], w=.5, fill=PLY_F)
     p.line((1.5, u(1.5) + 7), (D + .2, u(D + .2) + 7), w=1.3)
@@ -306,7 +315,7 @@ def a302(sh):
     p.line((2, u(2) - .5), (by - 1.5, u(by - 1.5) - .5), w=1.6, c='#999999')
     p.line((D + .3, u(D) + 5.6), (D + .3, u(D)), (D + 3.6, u(D)), (D + 5.6, u(D) + 3.4), (D + 5.6, u(D) + 4.6), w=1.2)
     p.lead((-4, 88), (-14, 100), 'lintel', align='right')
-    p.lead((.8, 104), (D + 16, 128), 'ledger 2x8 PT, bolts into the wall; foam cut out behind it')
+    p.lead((.8, 104), (D + 16, 128), 'ledger 2x8 PT, bolted into two grouted courses')
     p.lead((2.2, 111.8), (D + 16, 119), 'flashing behind the EIFS (A-303, detail 8)')
     p.lead((25, u(25) + 3), (D + 16, 110), '2x6 rafters 24" apart, plywood, underlayment, metal')
     p.lead((20, u(20) - .5), (D + 16, 101), 'fiber cement soffit, closed, painted')
@@ -369,7 +378,7 @@ def _cap(sh, i, no, title, text):
     ('PRODUCTS', ['Liquid flashing, liquid barrier, sealants, tape: one maker, compatible with the EIFS, confirmed in writing before ordering (G-004). Sealant: silicone, class 50, where it shows and lasts.']),
     ('WATER TEST', ['The first window and the entry door: hose test before the others go in (G-004). Nobody covers a joint before the test.']),
     ('ORDER OF WORK', ['1. Liquid barrier on the block, into the openings.', '2. Sill pan, back dam.', '3. Window or door, fastened, sealed inside.', '4. Foam, base coat, mesh to the frame, finish.', '5. Outside sealant.']),
-    ('SEE', ['Openings and how each unit is fastened: A-601. W1 on its granite: A-302.'])])
+    ('SEE', ['Openings and how each unit is fastened: A-601. W1 on its granite: A-302. The porch ledger: S-502, detail 5.'])])
 def a303(sh):
     f = (1 + d.PITCH ** 2) ** .5
     Ltxt = lambda v, p, q, s, **k: v.lead(p, q, s, **k)
@@ -381,13 +390,14 @@ def a303(sh):
     v.poly([(0, -.1), (T, -.1), (T, .2)], w=.4, fill=CONC_F)
     v.line((-.15, -8), (-.15, 0), (T - 1.2, .3), (T - 1.2, 1.1), (T, 1.1), c=WET, w=1.8)
     v.box(T - 1.1, .3, T, 1.1, w=.5, fill=WOOD_F)
-    v.box(1.2, .7, 4.8, 3.4, w=.9, fill='#ffffff')
-    v.box(2.2, 3.4, 3.8, 12, w=.7, fill='#e3eef6')
+    v.box(F0, .7, F1, 3.4, w=.9, fill='#ffffff')
+    v.box(FM - .8, 3.4, FM + .8, 12, w=.7, fill='#e3eef6')
     v.poly([(-1.5, -8), (0, -8), (0, -.3), (1.0, .4), (-1.5, .1)], w=.5, fill=FOAM_F)
     v.poly([(-2, -8), (-1.5, -8), (-1.5, .1), (1.0, .5), (1.0, .9), (-2.6, .2), (-2.6, -.4), (-2, -.4)], w=.5, fill=EIFS_F)
-    v.poly([(5.0, .25), (T - 1.1, .35), (T - 1.1, 1.1), (T, 1.1), (T, 1.3), (5.0, 1.3)], w=.4, fill='#d8d4cc')
-    v.box(5.0, 1.3, T + 1, 2.55, w=.8, fill='#9aa0a6')
-    v.dot((4.95, 2.6), 2.6, SEAL, SEAL)
+    a = F1 + .15
+    v.poly([(a, .25), (T - 1.1, .35), (T - 1.1, 1.1), (T, 1.1), (T, 1.3), (a, 1.3)], w=.4, fill='#d8d4cc')
+    v.box(a, 1.3, T + d.GRANITE['into'], 1.3 + d.GRANITE['t'], w=.8, fill='#9aa0a6')
+    v.dot((F1 + .1, 2.65), 2.6, SEAL, SEAL)
     v.text((-5.5, 8), 'OUT', 8, bold=True)
     v.text((10, 8), 'IN', 8, bold=True)
     v.done()
@@ -397,29 +407,33 @@ def a303(sh):
     v.box(0, 0, T, 12, w=.9, fill=CONC_F)
     v.dot((2.1, 2.3), 2.4, STEEL, STEEL)
     v.dot((T - 2.1, 2.3), 2.4, STEEL, STEEL)
-    v.line((-.15, 12), (-.15, -.1), (5, -.1), c=WET, w=1.8)
+    v.line((-.15, 12), (-.15, -.1), (F1 + .2, -.1), c=WET, w=1.8)
     v.box(-1.5, .2, 0, 12, w=.5, fill=FOAM_F)
     v.poly([(-2, 12), (-1.5, 12), (-1.5, .2), (1.0, .2), (1.0, -.3), (-1.4, -.3), (-1.4, -.8), (-2, -.8)], w=.5, fill=EIFS_F)
-    v.box(1.2, -3.2, 4.8, -.4, w=.9, fill='#ffffff')
-    v.box(2.2, -12, 3.8, -3.2, w=.7, fill='#e3eef6')
-    v.dot((1.0, -.9), 2.4, SEAL, SEAL)
-    v.dot((5.2, -.6), 2.6, SEAL, SEAL)
+    v.box(F0, -3.2, F1, -.4, w=.9, fill='#ffffff')
+    v.box(FM - .8, -12, FM + .8, -3.2, w=.7, fill='#e3eef6')
+    v.dot((F0 - .2, -.9), 2.4, SEAL, SEAL)
+    v.dot((F1 + .4, -.6), 2.6, SEAL, SEAL)
     v.done()
     # 3 jamb, in plan
-    x, y = _cap(sh, 2, '3', 'WINDOW JAMB, IN PLAN', ['Units are fastened straight to the grouted jamb: screw anchors through the frame, by the maker\'s approval. No wood bucks.', 'The opening in the block is 3/8" wider than its nominal size (A-601).', 'EIFS returns to the frame; the mesh is wrapped behind the foam\'s edge.'])
+    x, y = _cap(sh, 2, '3', 'WINDOW JAMB, IN PLAN', ['Units are fastened straight to the grouted jamb: screw anchors through the frame, by the maker\'s approval. No wood bucks.', f'Every frame stands {fin(F0)} in from the block\'s outside face: nearer to it, the screws would be too close to the edge of the block.', 'The opening in the block is 3/8" wider than its nominal size (A-601).', 'EIFS returns to the frame; the mesh is wrapped behind the foam\'s edge.'])
     v = sh.view(x + 10, y + 30, 8, 0, 0)
     v.box(-14, -T, 0, 0, w=.7, fill='#e2e2e2')
     v.box(-6.6, -T + 1.3, -1.3, -1.3, w=.4, fill=CONC_F)
     v.box(-13.2, -T + 1.3, -7.9, -1.3, w=.4, fill='#ffffff')
     v.dot((-4, -T / 2), 3, STEEL, STEEL)
-    v.line((-14, .15), (.1, .15), (.1, -5), c=WET, w=1.8)
+    v.line((-14, .15), (.1, .15), (.1, -F1 - .2), c=WET, w=1.8)
     v.box(-14, .2, 0, 1.7, w=.5, fill=FOAM_F)
     v.poly([(-14, 1.7), (.6, 1.7), (.6, -1.0), (1.1, -1.0), (1.1, 2.2), (-14, 2.2)], w=.5, fill=EIFS_F)
-    v.box(.5, -4.8, 3.3, -1.2, w=.9, fill='#ffffff')
-    v.box(3.3, -3.8, 12, -2.2, w=.7, fill='#e3eef6')
-    v.line((2.6, -3.2), (-3.0, -3.2), w=1.6, c='#444444')
-    v.dot((.9, -.9), 2.4, SEAL, SEAL)
-    v.dot((.4, -5.2), 2.6, SEAL, SEAL)
+    v.box(.5, -F1, 3.3, -F0, w=.9, fill='#ffffff')
+    v.box(3.3, -FM - .8, 12, -FM + .8, w=.7, fill='#e3eef6')
+    v.line((2.6, -FM), (-3.0, -FM), w=1.6, c='#444444')
+    v.dot((.9, -F0 + .3), 2.4, SEAL, SEAL)
+    v.dot((.4, -F1 - .4), 2.6, SEAL, SEAL)
+    v.line((1.4, 0), (6.6, 0), c=GREEN, w=.3)
+    v.line((3.6, -F0), (6.6, -F0), c=GREEN, w=.3)
+    v.dim((5.8, -F0), (5.8, 0), 0, '')
+    v.text((7.0, -F0 / 2), fin(F0), 8, GREEN, True, align='left')
     v.text((6, 5), 'OUT', 8, bold=True)
     v.text((6, -9), 'IN', 8, bold=True)
     v.done()
@@ -489,11 +503,17 @@ def a303(sh):
     s = d.PORCH['slope']
     z = lambda q: -s * q
     r = m.OPEN['RW1']['sill'] - d.PORCH['under'] - 5.55
-    v.box(-T, -9.6, 0, r - 2, w=.7, fill=BLOCK_F)
+    top = d.PORCH['under'] + 5.55                                     # z 0 here: the ledger's top
+    for a, b in ((-9.6, 104 - top), (104 - top, r - 2)):              # two grouted courses
+        v.box(-T, a, 0, b, w=.6, fill='#d9d9d9')
+    for q in d.GROUTS[0]['bars']:
+        v.dot((-T / 2, q - top), 2.4, STEEL, STEEL)
     v.box(-T, r - 2, 0, r, w=.7, fill=CONC_F)
-    v.box(-5.2, r + .3, -2.4, r + 2.2, w=.9, fill='#ffffff')
-    v.box(-4.4, r + 2.2, -3.2, 17, w=.7, fill='#e3eef6')
+    v.box(-F1, r + .3, -F0, r + 2.2, w=.9, fill='#ffffff')
+    v.box(-FM - .6, r + 2.2, -FM + .6, 17, w=.7, fill='#e3eef6')
     v.box(0, -7.25, 1.5, 0, w=.7, fill=WOOD_F)
+    for q in d.LEDGER_BOLTS['z']:
+        v.line((-4.6, q - top), (2.3, q - top), w=1.8, c='#444444')
     v.poly([(1.5, z(1.5)), (17, z(17)), (17, z(17) - 5.5), (1.5, z(1.5) - 5.5)], w=.7, fill=WOOD_F)
     v.poly([(.2, z(.2) + .65), (17.4, z(17.4) + .65), (17.4, z(17.4)), (.2, z(.2))], w=.5, fill=PLY_F)
     v.line((17.4, z(17.4) + .9), (.3, .9), (.3, 5.0), c=WET, w=1.6)
@@ -501,8 +521,8 @@ def a303(sh):
     v.line((6, 1.0), (1.5, 1.6), (.55, 1.9), (.55, 5.0), w=1.8, c='#333333')
     v.line((-T + 1.2, r + .15), (.1, r + .15), (.85, r - .3), (.85, 3.6), c=WET, w=1.8)
     v.box(.9, 3.4, 2.0, r + .2, w=.4, fill=FOAM_F)
-    v.poly([(2.0, 3.4), (2.5, 3.4), (2.5, r + .4), (-2.2, r + 1.0), (-2.2, r + .5), (2.0, r + .1)], w=.4, fill=EIFS_F)
-    v.dot((-2.2, r + 1.1), 2.4, SEAL, SEAL)
+    v.poly([(2.0, 3.4), (2.5, 3.4), (2.5, r + .4), (-F0 + .1, r + 1.0), (-F0 + .1, r + .5), (2.0, r + .1)], w=.4, fill=EIFS_F)
+    v.dot((-F0 + .1, r + 1.05), 2.4, SEAL, SEAL)
     v.text((-8, 16), 'RW1', 8, BLUE, True)
     v.text((9, 5), '1 in 12', 8)
     v.done()

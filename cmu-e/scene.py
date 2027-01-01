@@ -13,7 +13,7 @@ COLLECTIONS = F, M, C, E, R, P, O, X, Q, S, V, U = (
 T, GL = d.WALL_T, -d.FF_GRADE
 PAINT = 0.03                                                          # as drawn
 RECESS = 0.25                                                         # the joints' depth
-FRAME = dict(w=2.0, n=(0.4, 3.6), glass=0.5)                          # window frames: face, place in the wall from the block's outside face, glass.  Not from the design
+FRAME = dict(w=2.0, n=d.FRAME_AT, glass=0.5)                          # window frames: face, place in the wall from the block's outside face, glass.  Face and glass are not from the design
 SHEET = 48.0                                                          # plywood sheets, upright, from each wall's start
 CASING = dict(w=2.5, t=0.625, reveal=0.1875)
 RISE = (1 + d.PITCH ** 2) ** 0.5
@@ -36,7 +36,7 @@ def openings(name):
 def hole(o, by=0.0):
     if o['kind'] == 'round':
         return circle(o['s'] + o['w'] / 2, (o['sill'] + o['head']) / 2, o['w'] / 2 + by)
-    return rect(o['s'] - by, o['e'] + by, o['sill'] - (by if o['sill'] else 0), o['head'] + by)
+    return rect(o['s'] - by, o['e'] + by, m.sill_top(o['mark']) - (by if o['sill'] else 0), o['head'] + by)
 
 
 def with_doors(outer, name, by=0.0):
@@ -58,6 +58,26 @@ def inner_ends(w):
     """The part of a wall's inside face that shows: its first and last s."""
     i = m.WALLS.index(w)
     return (T if m.CONVEX[i] else -T), w.L - (T if m.CONVEX[(i + 1) % len(m.WALLS)] else -T)
+
+
+def cut_course(name, p, q, z):
+    """The pieces of the course at z between p and q, each with its top: under the granite counter the block is cut lower between the jambs."""
+    low = [(o['s'], o['e'], m.sill_top(o['mark'])) for o in openings(name) if o['mark'] in d.BRACKETS and z < m.sill_top(o['mark']) < z + 8]
+    xs = sorted({p, q} | {s for a, b, _ in low for s in (a, b) if p < s < q})
+    return [(a, b, next((t for s, e, t in low if s < (a + b) / 2 < e), z + 8)) for a, b in zip(xs, xs[1:])]
+
+
+def sleeve(f, c, r, n0, n1, t=.04):
+    """The lining of a round opening in the wall f: middle c, radius r, t thick, from n0 to n1."""
+    A, B, A2, B2 = ([f.at(*q, n) for q in circle(*c, r - k)] for k, n in ((0, n0), (0, n1), (t, n0), (t, n1)))
+    me = Mesh()
+    for j in range(len(A)):
+        k = (j + 1) % len(A)
+        for q in ((A[j], A[k], B[k], B[j]), (A2[k], A2[j], B2[j], B2[k]), (A[k], A[j], A2[j], A2[k]), (B[j], B[k], B2[k], B2[j])):
+            me.face(list(q))
+    if me.volume() < 0:
+        me.faces = [q[::-1] for q in me.faces]
+    return me
 
 
 # ---------------------------------------------------------------- foundation, site
@@ -128,7 +148,8 @@ def masonry(sc):
         for c, z, row in m.COURSES[w.name]:
             ends = {q for r in row for q in r}
             for a, b in row:
-                blocks.join(f.box(-T if a < 0 else a + (J / 2 if a > .01 or not m.CONVEX[m.WALLS.index(w)] else 0), w.L + T if b > w.L else b - (J / 2 if b < w.L - .01 else 0), z + J, z + 8, 0, T))
+                ends_ = -T if a < 0 else a + (J / 2 if a > .01 or not m.CONVEX[m.WALLS.index(w)] else 0), w.L + T if b > w.L else b - (J / 2 if b < w.L - .01 else 0)
+                blocks.join(*(f.box(p, q, z + J, top, 0, T) for p, q, top in cut_course(w.name, *ends_, z)))
                 n += 1
             show = [(max(a + J / 2, s0), min(b - J / 2, s1)) for a, b in row]
             # an inside corner shows the other wall's block on the courses it runs through
@@ -148,9 +169,9 @@ def masonry(sc):
                     for x in (d.X_SIDE, d.X_BED):
                         k = d.W - x
                         parts = [q for p, r in parts for q in ([(p, k), (k, r)] if p < k < r else [(p, r)])]
-                for p, r in parts:
+                for p, r, top in (q for p, r in parts for q in cut_course(w.name, p, r, z)):
                     c_ = (p + r) / 2
-                    z_ = [z + J, z + 8]
+                    z_ = [z + J, top]
                     if color_of(w, c_, z_[0]) != color_of(w, c_, z_[1]):      # the color changes behind the pine strip's upper edge
                         z_ = [z + J, d.SPRING_WHITE, z + 8]
                     for lo, hi in zip(z_, z_[1:]):
@@ -279,28 +300,18 @@ def eifs(sc):
         outline, holes = with_doors([(a, GL + 6), (b, GL + 6)] + up, w.name)
         sc.plate(f'EIFS {w.name}', E, 'eifs', outline, -d.SKIN, -.01, holes, face_of(w), color=d.EIFS_COLOR['name'], sheet='A-301')
         f = face_of(w)
-        for o in openings(w.name):                                    # inside returns
-            if o['kind'] == 'round':
-                c = (o['s'] + o['w'] / 2, (o['sill'] + o['head']) / 2)
-                ring = [f.at(*q, 0) for q in circle(*c, o['w'] / 2)]
-                me = Mesh()
-                inn = circle(*c, o['w'] / 2 - .04)
-                out = circle(*c, o['w'] / 2)
-                A, B, A2, B2 = ([f.at(*q, n) for q in ps] for ps, n in ((out, FRAME['n'][1]), (out, T + PAINT), (inn, FRAME['n'][1]), (inn, T + PAINT)))
-                for j in range(len(ring)):
-                    k = (j + 1) % len(ring)
-                    for q in ((A[j], A[k], B[k], B[j]), (A2[k], A2[j], B2[j], B2[k]), (A[k], A[j], A2[j], A2[k]), (B[j], B[k], B2[k], B2[j])):
-                        me.face(list(q))
-                if me.volume() < 0:
-                    me.faces = [q[::-1] for q in me.faces]
-                sc.add('Returns RW1', E, 'limewash_high', me)
-                continue
-            mat = color_of(w, o['s'] + 1, 50)
-            z0, z1, n0 = o['sill'], o['head'], (5.6 if o['mark'] in d.BRACKETS else FRAME['n'][1])
-            me = Mesh().join(f.box(o['s'], o['s'] + .04, z0, z1, n0, T + PAINT), f.box(o['e'] - .04, o['e'], z0, z1, n0, T + PAINT), f.box(o['s'], o['e'], z1 - .04, z1, n0, T + PAINT))
-            if z0 and o['mark'] not in d.BRACKETS:
-                me.join(f.box(o['s'], o['e'], z0, z0 + .04, n0, T + PAINT))
-            sc.add(f"Returns {o['mark']}", E, 'tile' if o['mark'] == 'WM' else mat, me)
+        a, b = FRAME['n']
+        for o in openings(w.name):                                    # returns: inside from the frame's back, outside the finish to its front
+            sides = [('Returns', b, T + PAINT, 'limewash_high' if o['kind'] == 'round' else 'tile' if o['mark'] == 'WM' else color_of(w, o['s'] + 1, 50))] + [('Returns outside', 0.0, a, 'eifs')] * (o['kind'] != 'door')
+            for what, n0, n1, mat in sides:
+                if o['kind'] == 'round':
+                    me = sleeve(f, (o['s'] + o['w'] / 2, (o['sill'] + o['head']) / 2), o['w'] / 2, n0, n1)
+                else:
+                    z0, z1 = o['sill'], o['head']
+                    me = Mesh().join(f.box(o['s'], o['s'] + .04, z0, z1, n0, n1), f.box(o['e'] - .04, o['e'], z0, z1, n0, n1), f.box(o['s'], o['e'], z1 - .04, z1, n0, n1))
+                    if z0 and o['mark'] not in d.BRACKETS:
+                        me.join(f.box(o['s'], o['e'], z0, z0 + .04, n0, n1))
+                sc.add(f"{what} {o['mark']}", E, mat, me)
 
 
 # ---------------------------------------------------------------- roof
@@ -431,9 +442,9 @@ def ceilings(sc):
     for tag, a, b, k in (('W', d.X0, d.RIDGE_X, 1), ('E', d.RIDGE_X, d.X1, -1)):
         lo = d.vault(d.X0) - d.VAULT * d.X0 if k > 0 else d.CEILING + d.VAULT * d.X1
         sc.plate(f'Ceiling, vault {tag}', U, 'limewash_high', [(a, y), (b, y), (b, d.Y1), (a, d.Y1)], (lo, d.VAULT * k, 0.0), (lo + t, d.VAULT * k, 0.0), sheet='A-105')
-    sc.add('Ceiling, nook', U, 'limewash_high', box(d.X0, d.Y1, d.XN, d.YN, z, z + t), sheet='A-105')
+    sc.add('Ceiling, nook', U, 'limewash_high', box(d.X0, d.Y1 + t, d.XN, d.YN, z, z + t), sheet='A-105')
     f = Face((0.0, d.Y1), (1, 0), (0, 1))
-    sc.add('Gypsum over the nook opening', U, 'limewash_high', f.slab([(d.X0, z - .01), (d.XN, z - .01), (d.XN, d.vault(d.XN) + .3), (d.X0, z + .3)], 0, .6))
+    sc.add('Gypsum over the nook opening', U, 'limewash_high', f.slab([(d.X0, z), (d.XN, z), (d.XN, d.vault(d.XN) + .3), (d.X0, z + .3)], 0, t), sheet='A-105')
 
 
 # ---------------------------------------------------------------- stud walls, doors, trim
@@ -568,16 +579,15 @@ def windows(sc):
             continue
         n = {'slider': 2, 'twin casement': 2}.get(o['kind'], 1)
         z0 = z0 + (.12 if mk in d.BRACKETS else .02)
-        a0, a1 = (1.2, 5.4) if mk in d.BRACKETS else (n0, n1)
         cells = [(s0 + fw * .8 + (s1 - s0 - fw * 1.6) * i / n, s0 + fw * .8 + (s1 - s0 - fw * 1.6) * (i + 1) / n) for i in range(n)]
-        sc.plate(f'Window {mk} frame', O, 'frame', rect(s0 + .02, s1 - .02, z0, z1 - .05), a0, a1, [rect(s0 + fw * .8, s1 - fw * .8, z0 + fw * .8, z1 - fw * .8)], f, what=o['kind'], sheet='A-601')
+        sc.plate(f'Window {mk} frame', O, 'frame', rect(s0 + .02, s1 - .02, z0, z1 - .05), n0, n1, [rect(s0 + fw * .8, s1 - fw * .8, z0 + fw * .8, z1 - fw * .8)], f, what=o['kind'], sheet='A-601')
         for i, (p, q) in enumerate(cells):
             k = .9 if o['kind'] == 'slider' else 0
-            b0 = a0 + .6 + (1.7 * i if o['kind'] == 'slider' else 0)
+            b0 = n0 + (.2 + 1.45 * i if o['kind'] == 'slider' else .6)
             p, q = p - (k if i else 0), q + (k if not i else 0)
             y0, y1 = z0 + fw * .8, z1 - fw * .8
             if o['kind'] != 'fixed':
-                sc.plate(f'Window {mk} sash {i + 1}', O, 'frame', rect(p + .05, q - .05, y0 + .05, y1 - .05), b0, b0 + 1.5, [rect(p + 1.7, q - 1.7, y0 + 1.7, y1 - 1.7)], f)
+                sc.plate(f'Window {mk} sash {i + 1}', O, 'frame', rect(p + .05, q - .05, y0 + .05, y1 - .05), b0, b0 + 1.4, [rect(p + 1.7, q - 1.7, y0 + 1.7, y1 - 1.7)], f)
                 sc.add(f'Window {mk} glass {i + 1}', O, 'obscure' if mk == 'WM' else 'glass', f.box(p + 1.6, q - 1.6, y0 + 1.6, y1 - 1.6, b0 + .5, b0 + .5 + gt))
             else:
                 sc.add(f'Window {mk} glass', O, 'glass', f.box(p - .1, q + .1, y0 - .1, y1 + .1, b0 + .6, b0 + .6 + gt))
@@ -593,11 +603,12 @@ def windows(sc):
         fall = .25 if mk == q['wet'] else 0.0
         top = lambda p, o=o, k=fall: o['sill'] + g['t'] - k * (p[1] - n1) / (T + g['into'] - n1)      # wall S: n is y
         sc.add(f'Granite sill {mk}', X, 'granite', prism(pts, o['sill'] + .05, top), sheet='A-303')
-    # the granite counter through W1, on three brackets
+    # the granite counter through W1, on its bed and three brackets
     f = face_of(m.W['N'])
     for mk, at in d.BRACKETS.items():
         o = m.OPEN[mk]
         sc.add(f'Granite counter {mk}', X, 'granite', f.box(o['s'] + .1, o['e'] - .1, o['sill'] - g['t'], o['sill'], -g['out'], T + g['into']), sheet='A-302')
+        sc.add(f'Granite counter {mk}, its bed', X, 'mortar', f.box(o['s'] + .1, o['e'] - .1, m.sill_top(mk), o['sill'] - g['t'], -d.SKIN + .2, T - .1), sheet='A-302')
         br = Mesh()
         for s in at:
             br.join(f.box(s - 1, s + 1, 26, 38.5, -3.3, -2.05), f.box(s - 1, s + 1, 37.5, 38.7, -17, -2.05), f.slab([(s - .4, 28), (s + .4, 28), (s + .4, 30), (s - .4, 30)], -3.3, -2.05))
@@ -644,10 +655,12 @@ def fixtures(sc):
     (x0, y0, x1, y1), (_, z0, z1) = m.SCREEN_BOX, m.SCREEN_Z
     sc.add('Projection screen, case', X, 'dark', box(x0, y0, x1, y1, z0, z1), what='by the owner, after move-in', sheet='A-404')
     sc.add('Projection screen, lower bar', X, 'dark', box((x0 + x1) / 2 - .5, y0 + 4, (x0 + x1) / 2 + .5, y1 - 4, z0 - .8, z0))
-    # closet: rod and shelf
-    z = 68.0
-    sc.add('Closet rod and shelf', X, 'pine', box(d.X_BE, d.Y0 + PAINT, d.X1 - PAINT, d.Y0 + 12, z + 2, z + 2.75), box(d.X_BE, d.Y0 + PAINT, d.X1 - PAINT, d.Y0 + .75, z - 1.5, z + 2))
-    sc.add('Closet rod', X, 'steel', tube((d.X_BE, d.Y0 + 11.5, z), (d.X1, d.Y0 + 11.5, z), .6), *(box(xx - .3, d.Y0, xx + .3, d.Y0 + 11.6, z - .4, z + 2) for xx in (230, 282)))
+    # the closet's shelf on its cleat, the rod under the shelf's edge, the brackets
+    q, y = d.CLOSET, d.Y0
+    (rn, rz, dia), z = q['rod'], q['z'] - q['t']
+    sc.add('Closet shelf', X, 'pine', box(d.X_BE, y + PAINT, d.X1 - PAINT, y + q['deep'], z, q['z']), box(d.X_BE, y + PAINT, d.X1 - PAINT, y + .75, z - q['cleat'], z), sheet='A-104')
+    sc.add('Closet rod', X, 'steel', tube((d.X_BE, y + rn, rz), (d.X1, y + rn, rz), dia / 2), *(part for x in m.CLOSET_BRACKETS for part in (
+        box(x - .5, y + .75, x + .5, y + .95, z - 13, z - .2), box(x - .5, y + .75, x + .5, y + rn + .1, z - .2, z), tube((x, y + .85, z - 12), (x, y + 9.2, z - .1), .22), box(x - .5, y + rn - .1, x + .5, y + rn + .1, rz, z - .2))), sheet='A-104')
 
 
 def equipment(sc):
@@ -824,6 +837,9 @@ def small(sc):
             sl.join(prism([(x - 3.2, y + j * .9 - .2), (x + 3.2, y + j * .9 - .2), (x + 3.2, y + j * .9 + .2), (x - 3.2, y + j * .9 + .2)], q(.4), q(.34)))
     sc.add('Fresh air grilles', Q, 'white', gr, sheet='M-101')
     sc.add('Fresh air grilles, slots', Q, 'dark', sl)
+    q, sides = sv.T3, (('P-MID N', d.Y_MID + d.H6), ('P-MID S', d.Y_MID - d.H6))
+    sc.add('Dryer air T-3', Q, 'white', *(_plate(w, q['x'], y, q['z'], q['w'], q['h'], .35) for w, y in sides), sheet='A-402')
+    sc.add('Dryer air T-3, slots', Q, 'dark', *(_plate(w, q['x'], y, q['z'] + .8 * j, q['w'] - 1.6, .34, .41) for w, y in sides for j in range(-4, 5)))
 
 
 def build(swing=1.0):

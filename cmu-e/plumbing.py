@@ -68,7 +68,7 @@ def p101(sh):
     tags = [((210, -32), 1), ((206, 16), 2), ((62, 340), 3), ((20, 222), 4), ((112, 176), 5), ((170, 104), 6), ((86, 60), 7), ((70, 404), 8), ((-18, 418), 9), ((166, -16), 10), ((200, 74), 11), ((48, 284), 12)]
     for p, n in tags:
         v.tag(p, n)
-    for a, b in (((204, -32), (188, -32)), ((200, 16), (190, 16)), ((57, 340), (52, 340)), ((-14, 414), (-7, 406)), ((172, -13), (185, -5)), ((42, 284), (31, 282))):
+    for a, b in (((204, -32), (188, -32)), ((200, 16), (190, 16)), ((57, 340), (52, 340)), ((-14, 414), (-7, 406)), ((172, -13), (183, -5)), ((42, 284), (31, 282))):
         v.line(a, b, w=.4)
     plan.rooms_faint(v, skip=('KITCHEN', 'WATER HEATER', 'LAUNDRY', 'HALF BATH'))
     v.text((112, 300), 'KITCHEN', 8, '#777777', True)
@@ -232,6 +232,7 @@ def p103(sh):
     course(v, 8, 4)
     v.box(-1.5, 8, 0, 40, w=.5, fill=FOAM_F)
     v.box(-2, 8, -1.5, 40, w=.5, fill=EIFS_F)
+    v.box(d.WALL_T, 8, d.WALL_T + 1.5, 40, w=.7, fill=WOOD_F)
     v.line((16, 8), (16, 40), c=COLD, w=3)
     v.line((16, 24.3), (-2, 23.9), c=COLD, w=2.4)
     v.box(-5.5, 22.6, -2, 25.4, w=1.1, fill='#d9b45a')
@@ -241,6 +242,7 @@ def p103(sh):
     v.box(-1.9, 21.6, 0, 26.4, w=.8, fill=WOOD_F)
     v.box(10.4, 22.8, 13, 25.8, w=1.0, fill='#ffffff')
     v.box(14.6, 31, 17.4, 35, w=1.0, fill='#ffffff')
+    v.lead((8.4, 38.6), (22, 40.5), 'end stud of P-BED: 3/4" hole,\nsteel plate on its closet side')
     v.lead((17.2, 33), (22, 35), 'main shutoff on the service')
     v.lead((12.4, 24.4), (22, 29), 'stop-and-drain valve; both behind\nthe panel in the closet')
     v.lead((4, 24), (22, 21), 'one 1-1/2" hole through an open\ncell, sealed, falls outward')
@@ -252,7 +254,7 @@ def p103(sh):
             ((next(q for q in sv.HOLES if q['id'] == i), w, t) for i, w, t in (('BIB-1', 'cold', 'P-BED, closet side, beside the main shutoff'), ('BIB-2', 'cold', 'nook, behind the heater\'s panel')))]
     _, h = sh.table(590, 560, 'OUTSIDE FAUCETS', ['NO.', 'WALL', 'ABOVE GRADE', 'WATER', 'STOP-AND-DRAIN VALVE'], rows, widths=[54, 134, 84, 72, 196])
     sh.notes(590, 560 + h + 24, 540, 460, [
-        ('BIB-1', ['Straight out of wall P-BED through wall S, E of the shower\'s tile: no pipe shows inside. The water service rises in the same stud bay.']),
+        ('BIB-1', ['Out of wall P-BED straight through its end stud and wall S, E of the shower\'s tile: no pipe shows inside. It runs 7/8" behind the stud\'s closet side: a steel plate there, before the plywood is screwed on. The water service rises in the same stud bay.']),
         ('ORDER OF WORK', ['Mark the cells on the wall before the EIFS. Core from outside, sloping out 1/8". Pipe, sealant, spacer, then the EIFS up to the spacer with a sealant joint round it (A-303, detail 5). Bibbs last.']),
         ('SHOWER, IN ORDER', ['Blocking, valve at the depth of the finished tile (backer board, membrane, mortar, tile: about 1-1/4" in front of the stud), elbows, pressure test, photographs, wool, board, membrane, tile. Test twice: before the board and after the last screw.']),
         ('WHO CAN REACH WHAT', ['The valve is reached from the dry side: 1 ft from the edge line. The hand shower hangs on a slide bar, 3\'-6" to 5\'-10" AFF, its hose 5\'-0" long: it reaches the whole shower, also for someone who sits.'])])

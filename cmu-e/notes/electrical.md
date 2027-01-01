@@ -6,7 +6,9 @@ units bought, and the residence's own service with it.
 **Boxes in the block.** Wires come from the attic, through a sleeve cast in the tie beam, down an open cell to a deep box laid with the block. So the electrician has to be there while the mason works. S-301 and S-302 show each box
 and its cell; later there is no easy way to add one.
 
-**Outlets.** No point of a wall in the living room, bedroom and office is more than 6 ft from one. The kitchen has them at counter height on both sides of the sink and the range. One waits for an ice maker under the counter.
+**Outlets.** No point of a wall in the living room, bedroom and office is more than 6 ft from one. The kitchen has them at counter height on both sides of the sink and the range. One waits for an ice maker under the counter. The dryer's is over the dryer, 5'-2" up, in reach without moving it.
+
+**The water heater has no switch beside it.** Its breaker has a lock-off device that stays on it, and that is its disconnect (NEC 422.31(B), 110.25). In the nook there is only a cable box on wall W, 5'-0" up, and an outlet for the pump.
 
 **Light.** Round surface lights on the ceiling, a bar over each bath sink, no can lights: every can is a hole in the air barrier. Each closet door has its own flat light, behind the middle of the opening: a small disk, 7-1/2", so that it keeps 6" from the shelf. The porch has one wall light, Xd, beside the lock of the door, where the open leaf does not hide it.
 

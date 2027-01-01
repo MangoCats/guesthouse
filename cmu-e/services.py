@@ -1,7 +1,7 @@
 """Pipes, ducts, sleeves, equipment, boxes, lights: where they are.  The wall steel, the elevations, the P, M and E sheets and the 3D model read this file.
 
 Block walls are hollow: a sleeve or a box takes one open cell.  The cells' middles stand at 4", 12", 20" ... along every wall; check() proves that no
-sleeve or box meets a grouted cell, a poured part or a window."""
+sleeve or box meets a grouted cell or course, a poured part or a window, and that each stays inside its cell."""
 import math
 
 import design as d
@@ -90,7 +90,7 @@ HOLES = [
     dict(id='BIB-2', what='hose bibb', wall='W', at=404.0, z=24.0, dia=1.5, sheet='P-103'),
     dict(id='PAN', what='heater pan drain', wall='W', at=412.0, z=3.0, dia=1.5, sheet='M-103'),
     dict(id='LS-1', what='line set, bedroom', wall='E', at=28.0, z=76.0, dia=3.0, sheet='M-102'),
-    dict(id='BIB-1', what='hose bibb', wall='S', at=188.0, z=24.0, dia=1.5, sheet='P-103'),
+    dict(id='BIB-1', what='hose bibb', wall='S', at=186.0, z=24.0, dia=1.5, sheet='P-103'),
     dict(id='LS-2', what='line set, living room', wall='E', at=188.0, z=76.0, dia=3.0, sheet='M-102'),
 ]
 # the ERV's two outdoor ducts leave through the eaves, over the tie beam and down through the soffit: no hole in the block
@@ -110,7 +110,7 @@ R_ = 18.0
 OUTLETS = [
     (1, 28, d.Y0, 'S', R_, 22, 'duplex'), (2, 76, d.Y0, 'S', R_, 22, 'duplex'), (3, d.X0, 28, 'W', R_, 22, 'duplex'), (4, d.X0, 100, 'W', R_, 22, 'duplex'),
     (5, d.X_SIDE - d.H6, 80, 'P-SIDE W', R_, 22, 'duplex'),
-    (6, 24, d.Y_MID - d.H6, 'P-MID S', 44, 2, 'dryer'), (7, d.X_LAU - d.H6, 172, 'P-LAU W', 48, 17, 'washer'),
+    (6, 24, d.Y_MID - d.H6, 'P-MID S', 62, 2, 'dryer'), (7, d.X_LAU - d.H6, 172, 'P-LAU W', 48, 17, 'washer'),
     (8, d.X_LAU + d.H6, 180, 'P-LAU E', 44, 18, 'gfci'), (9, 134, d.Y_WET + d.H6, 'P-WET N', R_, 18, 'gfci'),
     (10, 134, d.Y_WET - d.H6, 'P-WET S', 44, 18, 'gfci'), (11, 106, d.Y_WET - d.H6, 'P-WET S', R_, 18, 'gfci'),
     (12, d.X_BE, 137, 'P-BED E', R_, 21, 'duplex'), (13, 236, d.Y_MID - d.H6, 'P-MID S', R_, 21, 'duplex'), (14, 326, d.Y_MID - d.H6, 'P-MID S', R_, 21, 'duplex'),
@@ -124,10 +124,11 @@ OUTLETS = [
     (36, d.X1, 340, 'E', 80, 19, 'duplex'),                           # for the projection screen, over outlet 27 in the same cell
 ]
 # fixed connections: id, x, y, wall, AFF, circuit, what
-FIXED = [('RH', d.X0, 324, 'W', 70, 16, 'range hood'), ('WHD', d.X0, 388, 'W', 60, 5, 'water heater: disconnect'), ('AC1', d.W, 52, 'E', 36, 6, 'ODU-1 disconnect'),
+FIXED = [('RH', d.X0, 324, 'W', 70, 16, 'range hood'), ('WHB', d.X0, 388, 'W', 60, 5, 'water heater: cable box'), ('AC1', d.W, 52, 'E', 36, 6, 'ODU-1 disconnect'),
          ('AC2', d.W, 324, 'E', 36, 9, 'ODU-2 disconnect'), ('AC3', 108, 0, 'S', 36, 10, 'ODU-3 disconnect'), ('ED', d.W, 180, 'E', 45, 0, 'emergency disconnect'),
          ('VS', d.X_LAU + d.H6, 152, 'P-LAU E', 98, 25, 'ERV: switch, over the dropped ceiling')]
 PANEL = dict(x=246.0, y=d.Y_MID + d.H6, w=14.5, z=(33.0, 66.0))
+T3 = dict(x=66.75, z=94.0, w=14.0, h=8.0)                             # the dryer's air: a grille on each face of P-MID over the door D3, above its header, the bay open between them
 HOB = dict(x=d.X_NIC - d.H6, y=112.0, z=16.0)                         # the data pull box, at the back of the office's niche under its lowest shelf, in wall P-NIC between two of its studs
 
 CIRCUITS = {
@@ -331,8 +332,12 @@ def check():
                 assert o['wall'] != w.name or not (o['s'] - 2 < s < o['e'] + 2 and o['sill'] - 8 - r < z < o['head'] + r), (w.name, i, 'in opening or sill course', o['mark'])
             if pour:
                 continue
-            assert abs((s - 4) % 8) < .01, (w.name, i, s, 'not at the middle of a cell')
+            off = abs((s - 4 + 4) % 8 - 4)                                # from the middle of its cell, which is 5.85" wide between the webs
+            assert off < .01 or (any(h['id'] == i for h in HOLES) and off + r <= 2.92), (w.name, i, s, 'not inside one cell')
             assert all(abs(s - g) > 4 for g in grout), (w.name, i, s, 'in a grouted cell', grout)
+            assert not any(q['wall'] == w.name and q['s0'] < s + r and q['s1'] > s - r and q['z0'] < z + r and q['z1'] > z - r for q in d.GROUTS), (w.name, i, 'in block grouted for the porch')
+    o, h = m.DOOR['D3'], T3
+    assert o['at'] <= h['x'] - h['w'] / 2 and h['x'] + h['w'] / 2 <= o['at'] + o['ro'] and h['z'] - h['h'] / 2 >= d.DOOR_RO_H + 5.5 and h['z'] + h['h'] / 2 <= d.CEILING - 3, 'grille T-3 over the door D3'
     return True
 
 

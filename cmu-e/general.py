@@ -3,6 +3,7 @@ import design as d
 import links
 import model as m
 import plan
+import services as sv
 from book import ORDER, REFERENCE, SHEETS, sheet
 from sheet import *                                                   # noqa: F401,F403
 
@@ -54,11 +55,11 @@ def g001(sh):
     ('HOW TO BID', ['Not on this sheet: in the contract, supplied and installed by the contractor. Price nothing listed here as the owner\'s, except setting and connecting what the owner supplies.', 'The models named in this set are examples; the owner approves equals first (G-001).', 'Questions on who does what: ask before bidding.'])])
 def g002(sh):
     y = sh.notes(24, 24, 530, 620, [
-        ('1. PLYWOOD, WOOD FINISH: BY THE OWNER', ['Supplies and puts up 1/2" plywood on the inside stud walls and over the raw edges of the closet openings (A-104), and the matte clear finish on all inside wood: plywood, trim, the pine strip and the shelf over the hood (A-404), before they go up; not the doors, which the contractor paints (A-602).',
+        ('1. PLYWOOD, WOOD FINISH: BY THE OWNER', ['Supplies and puts up 1/2" plywood on the inside stud walls and over the raw edges of the closet openings (A-104), and the matte clear finish on all inside wood: plywood, trim, the pine strip, the shelf over the hood (A-404) and the closet\'s (A-104), before they go up; not the doors, which the contractor paints (A-602).',
                                                   'Starts when the rough framing, electrical, plumbing and mechanical inspections have passed. Done before doors, trim, sinks, toilets and covers go on. The walls are ' + fi(d.CEILING) + ' high: 9 or 10 ft sheets, or a strip over 8 ft ones.',
                                                   'The contractor sets boxes, pipes and door jambs for it, and does the shower walls, the heater panel, trim, the pine strip, ceilings, limewash and all other paint.',
                                                   'The plywood braces the tops of stud walls: up before the final inspection (S-502, detail 4).']),
-        ('2. CLOSET OPENINGS D7, D8', ['Owner: plywood strips on their raw edges. Contractor: casings on both sides (A-104).']),
+        ('2. CLOSET: OPENINGS D7, D8, SHELF AND ROD', ['Owner: plywood strips on the raw edges of the openings. Contractor: casings on both sides, and the shelf and rod inside (A-104).']),
         ('3. PUT OFF: NOT IN THE CONTRACT', ['The contract holds only what makes each possible later. Closet doors: framed for standard 5\'-0" pairs. Grab bars: blocking and grouted cells (A-401, S-302). Ice maker: cold stop, outlet, drain connection (P-101). Solar panels: loads only (S-001); the roof\'s seams take clamps (A-103). Projection screen over the view window WV: the strip to hang it on and outlet 36 (A-404). Heat pump water heater: M-103. Cameras: boxes and cable at five eaves (E-103).'])])
     sh.notes(24, y + 16, 530, 1100 - y, [
         ('FOR THE ITEMS THE OWNER BUYS', ['The contractor unloads, stores, installs, connects and tests them, except the plywood and its finish, the furniture and everything marked "Later" or "Move-in" that only plugs in.',
@@ -74,7 +75,7 @@ def g002(sh):
         ['Furniture, blinds', 'X-1', 'Move-in']], widths=[270, 110, 160])
     sh.table(590, 24 + h + 20, 'OPENINGS TO LEAVE IN THE PLYWOOD', ['FOR', 'WHERE', 'CENTER AFF', 'SIZE, IN.', 'SHEET'], [
         ['Main water shutoff: panel, screwed', 'P-BED, closet, S end', '2\'-0"', '12 x 16', 'P-101'], ['Data pull box PB', 'P-NIC, back of the office\'s niche', '1\'-4"', '12 x 12', 'E-103'], ['Washer box', 'P-LAU, laundry', '4\'-0"', '10 x 9', 'A-402'],
-        ['Dryer air T-3', 'P-MID, laundry and kitchen faces', '6\'-10"', '14 x 8', 'A-402'], ['Electrical panel', 'P-MID, living room', 'E-101', 'Its trim', 'E-101'], ['Water stops, drain arms', 'Both bath sinks, both toilets, behind the refrigerator', 'P-101', 'Under the covers', 'A-403'],
+        ['Dryer air T-3', 'P-MID, over D3, both faces', fi(sv.T3['z']), f"{sv.T3['w']:.0f} x {sv.T3['h']:.0f}", 'A-402'], ['Electrical panel', 'P-MID, living room', 'E-101', 'Its trim', 'E-101'], ['Water stops, drain arms', 'Both bath sinks, both toilets, behind the refrigerator', 'P-101', 'Under the covers', 'A-403'],
         ['Living supply SR-3; exhaust EG-2', 'P-MID, over D4; P-WET, over the toilet', '8\'-4"; 8\'-2"', '10 x 6', 'M-101']], widths=[150, 180, 76, 72, 62])
 
 

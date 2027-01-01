@@ -162,10 +162,12 @@ def shape(f):
         st = [(-16, 1), (-4, 1), (8, 1), (-14, 2), (3, 2), (-15, 3), (-2, 3)]
         return [('pine', [box(-h, 0, h, dep, q - t, q) for q in z] + [box(-h, 1, -h + .75, dep - 2, q - t - 1.5, q - t) for q in z] + [box(h - .75, 1, h, dep - 2, q - t - 1.5, q - t) for q in z]),
                 ('sheet', [soft(x, 3, x + 9.5, 15.5, z[i] + j * 2.1, z[i] + 2.1 + j * 2.1, .9, .15) for n, (x, i) in enumerate(st) for j in range(3 + n % 2)])]
-    if k == 'wh':
-        r = d.WH['w'] / 2
-        return [('white', [tube((0, r, 3), (0, r, d.WH['h']), r, 48)]), ('grey', [tube((0, r, .3), (0, r, 2.8), r + 1.5, 48), box(-3, 2 * r - .8, 3, 2 * r + .3, 14, 22), box(-3, 2 * r - .8, 3, 2 * r + .3, 40, 48)]),
-                ('copper', [pipe([(x, r, d.WH['h']), (x, r, 90)], .45) for x in (-4, 4)])]
+    if k == 'wh':                                                     # in its pan, on a frame of 2x4s
+        r, s = d.WH['w'] / 2, d.WH['stand']
+        o, top = r + 1.5, s + .3 + d.WH['h']
+        return [('white', [tube((0, r, s + 3), (0, r, top), r, 48)]), ('grey', [tube((0, r, s + .05), (0, r, s + 2.5), o, 48), box(-3, 2 * r - .8, 3, 2 * r + .3, s + 14, s + 22), box(-3, 2 * r - .8, 3, 2 * r + .3, s + 40, s + 48)]),
+                ('stud', [box(-o, y, o, y + 1.5, 0, s) for y in (r - o, r + o - 1.5)] + [box(x - .75, r - o + 1.5, x + .75, r + o - 1.5, 0, s) for x in (.75 - o, 0, o - .75)]),
+                ('copper', [pipe([(x, r, top), (x, r, 90)], .45) for x in (-4, 4)])]
     if k in ('washer', 'dryer'):
         P, H = d.PEDESTAL['h'], d.PEDESTAL['h'] + d.WASHER['h']
         c = P + 21

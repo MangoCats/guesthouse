@@ -27,6 +27,8 @@ window over it. The table under W1 is one step across the aisle's north end: wha
 
 **Bedroom.** Room for a king bed, 34-3/8" on its window side, 42-5/8" on the door side, 47" at its foot. P-BED is a 2x4 wall: that gives the room 2" more. The bed is drawn 80" wide, as its frame is. A wheelchair wants 36" on the side it uses: that is the door side; the window side is 1-5/8" short of it. The way to the bath leads along the foot.
 
+**Closet.** Along wall S, from end to end, a pine shelf 12" deep, its top 5'-10 3/4" up, on a cleat and three steel brackets screwed into the block; a rod under its front edge, 5'-8" up (A-104). The lights keep 6" from it.
+
 **Doors D3 and D4** hinge on their W side and open into the big room. Standing open, D3 is in front of the refrigerator: shut it to get at that.
 
 **Half bath.** Door 36", opening out. Its ceiling is dropped to 7'-7": the fresh air unit hangs over it, with a hatch. The sink is beside the door, the toilet straight ahead with 4'-5" of clear floor before it. The linen shelves stand round the corner, out of sight from the door: four, 18" deep, up to 5'-3", and over them, at 6'-9", one that runs on over the wall P-NIC to P-SIDE, 27-3/4" deep. The toilet's middle is 1'-6" from the finished wall P-BED.

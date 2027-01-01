@@ -313,7 +313,26 @@ SCREEN_Z = (d.SPRING_WHITE - d.SCREEN['drop'], d.SPRING_WHITE - d.SCREEN['case']
 
 def sill_size(mark):
     """An inside granite sill: length, depth."""
-    return OPEN[mark]['w'] - 2 * d.SILLS['gap'] + d.JOINT, d.WALL_T - d.SILLS['frame'] + d.GRANITE['into']
+    return OPEN[mark]['w'] - 2 * d.SILLS['gap'] + d.JOINT, d.WALL_T - d.FRAME_AT[1] + d.GRANITE['into']
+
+
+def sill_top(mark):
+    """Top of the grouted course under a window, AFF: lower under the granite counter, by the stone and its bed."""
+    return OPEN[mark]['sill'] - (d.GRANITE['t'] + d.GRANITE['bed']) * (mark in d.BRACKETS)
+
+
+def counter():
+    """The granite counter of W1, one piece: length, depth, pounds."""
+    a, b = OPEN['W1']['w'] + d.JOINT, d.GRANITE['out'] + d.WALL_T + d.GRANITE['into']
+    return a, b, a * b * d.GRANITE['t'] / 1728 * 170
+
+
+def aisle(a, b):
+    """Free floor E-W between fixture a and fixture b, E of it."""
+    return d.FIX[b]['box'][0] - d.FIX[a]['box'][2]
+
+
+CLOSET_BRACKETS = [d.X_BE + (d.X1 - d.X_BE) * (i + 1) / (d.CLOSET['brackets'] + 1) for i in range(d.CLOSET['brackets'])]      # x
 
 
 # ---------------------------------------------------------------- rooms and areas

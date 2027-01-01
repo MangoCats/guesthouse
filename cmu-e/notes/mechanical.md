@@ -36,7 +36,7 @@ No hole in the block or the roof. The soffit's vent strip stays shut 6' to each 
 
 **Range hood.** 400 cfm at most, so no makeup air system is needed. Its 6" duct runs north along the wall in a painted cover, from the hood's left side on, and out at 6'-4": the window over the sink and the bars leave no closer place.
 
-**Dryer.** Straight out through wall W, 15" of duct, through one open cell. Its place is estimated from the maker's drawing: measure the dryer that is delivered before coring. Makeup air comes through a grille beside the laundry door, and a gap
-under that door.
+**Dryer.** Straight out through wall W, 15" of duct, through one open cell. Its place is estimated from the maker's drawing: measure the dryer that is delivered before coring. Makeup air comes from the kitchen through the grilles T-3, 14" x 8", one on each side of the wall over the
+laundry door D3, where no shelf or refrigerator can cover them, and through a gap under that door.
 
-**Water heater.** Plain electric, supplied by the owner, in the nook. A heat pump heater later needs louvers or a duct: the nook holds only about 85 cu ft of air.
+**Water heater.** Plain electric, supplied by the owner, in the nook. It stands in a pan on a frame of treated 2x4s, 3-1/2" high, so that the pan's drain falls to its hole in wall W (M-103). A heat pump heater later needs louvers or a duct: the nook holds only about 85 cu ft of air.

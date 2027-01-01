@@ -33,13 +33,13 @@ def outlet(v, x, y, u, s, kind='duplex', tag=True):
 
 
 # ================================================================ E-101
-KIND = {1: 'GF', 2: 'GF', 5: '-', 6: 'GF', 9: 'GF', 10: 'GF', 13: 'DF', 14: 'DF', 15: 'DF', 16: 'DF', 17: 'DF', 18: 'GF', 19: 'AF', 20: 'AF', 21: 'AF', 22: 'AF', 23: 'AF', 24: 'AF', 25: 'AF', 26: 'GF', 27: 'DF'}
+KIND = {1: 'GF', 2: 'GF', 5: 'LK', 6: 'GF', 9: 'GF', 10: 'GF', 13: 'DF', 14: 'DF', 15: 'DF', 16: 'DF', 17: 'DF', 18: 'GF', 19: 'AF', 20: 'AF', 21: 'AF', 22: 'AF', 23: 'AF', 24: 'AF', 25: 'AF', 26: 'GF', 27: 'DF'}
 
 
 @sheet('E-101', 'POWER', 'Panel, outlets, circuits', Q4, index='Power: panel, outlets, circuits, load', notes=[
     ('LEGEND', ['Circle with a line: outlet, its number (table). Shaded: GFCI. Red: 240 V. Square: fixed connection. Black box: panel; dashed: its clear space, 30" x 36" (NEC 110.26). Lights: E-102. Data, alarms: E-103.']),
     ('WIRING', ['From the panel up P-MID into the attic, on the trusses\' webs and running boards, then down. Stud walls: cable. BLOCK WALLS: 1/2" or 3/4" ENT from the attic through a sleeve set in the tie beam, down the open cell to a deep masonry box, laid with the block (S-301, S-302). Nothing in the slab but the feeder.']),
-    ('PROTECTION (NEC 2023)', ['Breaker types: GF GFCI, AF AFCI, DF both in one.', 'GFCI: baths, kitchen with its 240 V, laundry, outdoors, heat pumps (210.8). AFCI: 120 V in the living spaces, kitchen, laundry, closets (210.12). Tamper-resistant everywhere (406.12). Outside: weather-resistant, covers that close over a plug.']),
+    ('PROTECTION (NEC 2023)', ['Breaker types: GF GFCI, AF AFCI, DF both in one. LK: plain, with a lock-off device that stays on it; it is the heater\'s disconnect (422.31(B), 110.25).', 'GFCI: baths, kitchen with its 240 V, laundry, outdoors, heat pumps (210.8). AFCI: 120 V in the living spaces, kitchen, laundry, closets (210.12). Tamper-resistant everywhere (406.12). Outside: weather-resistant, covers that close over a plug.']),
     ('PLYWOOD', ['The owner\'s 1/2" plywood goes on after the rough inspections: set the boxes of stud walls for it (G-002).']), KEEP])
 def e101(sh):
     v = quarter(sh)
@@ -59,7 +59,7 @@ def e101(sh):
         s = way(w, i.startswith(('AC', 'ED')))
         p = (x + s[0] * 3.5, y + s[1] * 3.5)
         v.box(p[0] - 3.5, p[1] - 3.5, p[0] + 3.5, p[1] + 3.5, c=RED, w=1, fill='#ffffff')
-        v.text(p, i, 8, RED, True, d=(6, 13) if i == 'WHD' else (-15, 0) if i == 'VS' else (s[0] * (9 + 3.2 * len(i)), 14 * s[1]))
+        v.text(p, i, 8, RED, True, d=(6, 13) if i == 'WHB' else (-15, 0) if i == 'VS' else (s[0] * (9 + 3.2 * len(i)), 14 * s[1]))
     plan.rooms_faint(v, skip=('WATER HEATER',))
     v.done()
     who = {}
@@ -76,8 +76,9 @@ def e101(sh):
         ('SERVICE', ['Feeder from the residence\'s panel, underground, 24" deep, to the EMERGENCY DISCONNECT (ED) on wall E, 4\'-6" above grade, marked as 225.41 asks; 30" x 36" clear in front of it. Then under the slab edge and up into the panel. Neutral and ground separate. Type 2 surge protector in the panel (225.42).']),
         ('LOAD (220.82), ABOUT', ['General 950 SF x 3 VA and three 1,500 VA circuits 7.4 kVA; range 8.4, dryer 5.6, heater 4.5, other 1.5: 27.4 kVA, of it 10 + 40% of the rest = 17.0. Heat pumps 2.6. Together 19.6 kVA, 82 A. The electrician checks it with the real units, and the residence\'s service with it.'])])
     # outlet heights
+    z6 = fi(next(z for no, x, y_, w, z, *_ in sv.OUTLETS if no == 6))
     fix = [[i, f"{fi(z)}", what] for i, x, y_, w, z, c, what in sv.FIXED]
-    sh.notes(100, 878, 270, 250, [('HEIGHTS (AFF)', ['All outlets 1\'-6" but: 6, 8, 10, 18, 21: 3\'-8". 22: 3\'-4". 7, 17, 30: 4\'-0". 20 (range): 6". 35: 3\'-6". 36, for the projection screen: 6\'-8". There is no 31. Outside, 32 to 34: 2\'-0" over FF.', 'Fixed: RH hood 5\'-10"; WHD heater 5\'-0"; AC1 to AC3 3\'-0"; ED 3\'-9"; VS, the ERV\'s switch, 8\'-2", over the dropped ceiling, beside the hatch.'])])
+    sh.notes(100, 878, 270, 250, [('HEIGHTS (AFF)', [f'All outlets 1\'-6" but: 8, 10, 18, 21: 3\'-8". 6, over the dryer: {z6}. 22: 3\'-4". 7, 17, 30: 4\'-0". 20 (range): 6". 35: 3\'-6". 36, for the projection screen: 6\'-8". There is no 31. Outside, 32 to 34: 2\'-0" over FF.', 'Fixed: RH hood 5\'-10"; WHB, cable box of the heater, 5\'-0"; AC1 to AC3 3\'-0"; ED 3\'-9"; VS, the ERV\'s switch, 8\'-2", over the dropped ceiling, beside the hatch.'])])
     sh.notes(390, 878, 270, 250, [('WHERE THEY COUNT', ['Kitchen: 18, 21, 22 at counter height (210.52(C)); 19 behind the later ice maker. Living, bedroom, office: no point of a wall over 6 ft from an outlet (210.52(A)).', 'On block walls the numbers are cells: place them from S-301, S-302.'])])
     sh.north(1050, 1080)
     sh.bar(100, 1135, 48)

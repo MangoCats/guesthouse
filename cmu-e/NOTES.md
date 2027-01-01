@@ -17,7 +17,7 @@ authority that decides: the City of Jacksonville, or DOH-Duval for the septic sy
 ## The main choices
 
 **A rectangle with one nook.** 29'-4" x 30'-0", all corners square, plus a 5'-4" square nook at the NW for the water heater and the
-pantry. Whole 8" modules everywhere, so the mason cuts nothing. The nook also makes the inside corner that shelters the porch and W1. W1 and W2 are the same size, and the entry door stands exactly between them, 72" from window to window.
+pantry. Whole 8" modules everywhere: the mason cuts one course only, the one under W1, 1-3/8" lower for the granite. The nook also makes the inside corner that shelters the porch and W1. W1 and W2 are the same size, and the entry door stands exactly between them, 72" from window to window.
 
 **A gable roof on trusses.** The ridge runs north-south over the middle, 4 in 12, so water runs to the W and E eaves and never to the
 entry. Trusses span from wall W to wall E: no inside wall carries anything, and the inside walls can stand where the rooms want them. The W slope runs
@@ -36,8 +36,8 @@ is poured down to the head. One poured lintel covers W1, the entry and W2. No pr
 **Batts in the attic, nothing blown, nothing sprayed.** Two crossing layers of mineral wool, R-38 ([envelope](notes/envelope.md)).
 
 **The kitchen in one line on wall W.** Refrigerator, counter, sink, range, steel table, then the pantry shelves across the nook, loose like the table. There is work space on both
-sides of the range. The aisle in front is 4'-10" wide and runs clear to the north wall, so the corner by the range is easy to reach. A 5 ft steel table
-stands under W1.
+sides of the range. One aisle serves it all: 4'-10" wide in front of the counter, 4'-3" at the refrigerator, 4'-6" at its north end, beside the 5 ft steel table under W1. So the corner
+by the range is easy to reach.
 
 **Shelves 18" deep.** Everything stands in the first 18", where it can be seen: pantry, kitchen shelves, and linen shelves in the half bath.
 

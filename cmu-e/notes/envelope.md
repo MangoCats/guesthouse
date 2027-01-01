@@ -8,8 +8,11 @@ all, which is what the floor area is measured to. Heavy mesh up to 6 ft on walls
 **Why a liquid barrier.** Block is not airtight. The barrier is the wall's air seal and its second line against rain; the finish is only the first. Every hole through the wall is sealed to it
 before the foam covers it.
 
-**Windows** go straight into the block opening, frame flush with the outside of the block, with no wood bucks. Anchors go through the frame into grouted cells. The foam and finish form a 2" reveal. W1 is the exception:
-it stands mid-wall on the granite counter that runs through under it, and has no insect screen. W2, the same size, is a window like the others, with a screen.
+**Windows** go straight into the block opening, with no wood bucks. Each frame starts 1-1/4" in from the block's outside face, because the screws through it need that distance from the block's edge. They go into grouted cells. Foam and finish form a 3-1/4" reveal.
+W1 stands in the same plane, on the granite counter that runs through under it, and has no insect screen: food goes out there. W2, the same size, has one, outside, in the slider's own track. The others, casements and the awning, have theirs inside.
+
+**One line of windows.** All but the round RW1 come from one maker, in one line: impact glass in white vinyl, so that the frames match. The example on A-601 has approvals for a double slider, a fixed light and a casement in these sizes. For the awning over the sink, and for the
+post between the two casements of the bedroom, nobody has shown one yet: ask before ordering. RW1 is aluminum, white too.
 
 **The entry door opens out.** Wind presses it into its stops, and rain that runs down it stays outside. In return the hinges are outside: stainless, with pins that do not come out. The approval must be for the outswing unit (A-601).
 

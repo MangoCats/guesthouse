@@ -66,8 +66,8 @@ True north is about 41 degrees clockwise of plan north.
 **Walls** are named by the side they face: W, N, E, S for the main rectangle, B (north) and R (east) for the nook. Positions along a wall run clockwise,
 seen from above, from its first corner. Stud walls are P-MID, P-BED and so on (A-104).
 
-**The 8" module.** Every block wall is a whole number of 8" modules and every opening starts and ends on one, so no block is cut. Keep it
-that way: the tests fail otherwise.
+**The 8" module.** Every block wall is a whole number of 8" modules and every opening starts and ends on one, so no block is cut but the sill course
+under W1, for the granite. Keep it that way: the tests fail otherwise.
 
 **What the checks prove:** floor area and setbacks; the module; no two stacked joints; bars at 48" at most and beside openings; beam depth; the bedroom's
 escape window; room in front of and beside the bath fixtures; roots; septic distances and levels; no hole through a bar or pour; no words over words on

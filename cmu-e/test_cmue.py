@@ -182,6 +182,33 @@ def test_porch_covers_both_windows():
     assert max(q - p for p, q in zip(xs, xs[1:])) <= 153 and all(y == P['y1'] - 12 for _, y in P['posts'])
 
 
+def test_porch_hangs_on_grouted_block():
+    """The ledger lies across a bed joint: one row of its bolts in each of the two courses, 1-1/2" and more from the joint and from the ledger's edges; the beam's hanger on a grouted cell."""
+    a, b = d.GROUTS
+    joint, top, (z0, z1) = (a['z0'] + a['z1']) / 2, d.PORCH['under'] + 5.55, d.LEDGER_BOLTS['z']
+    assert a['wall'] == 'N' and a['s0'] <= 0 and a['s1'] >= d.PORCH['x1'] - d.NOOK and len(a['bars']) == 2
+    assert a['z0'] + 1.5 <= z0 <= joint - 1.5 and joint + 1.5 <= z1 <= a['z1'] - 1.5 and top - 7.25 + 1.5 <= z0 and z1 <= top - 1.5
+    assert b['wall'] == 'R' and m.W['R'].s_of((d.NOOK, d.PORCH['posts'][0][1])) == (b['s0'] + b['s1']) / 2 and b['z0'] < top - 14.8 and b['z1'] > top - 7
+
+
+def test_dryer_air_and_outlet(house):
+    """T-3 over the door D3, on both faces of the wall, clear of the shelves and the refrigerator; the dryer's outlet over the dryer."""
+    q, s = sv.T3, d.FIX['SHELVES']['box']
+    assert q['x'] + q['w'] / 2 <= s[0] and q['x'] - q['w'] / 2 >= d.FIX['REF']['box'][2] and q['z'] - q['h'] / 2 > d.SHELVING['h']['SHELVES']
+    y = [v[1] for o in house.objects if o['name'] == 'Dryer air T-3' for v in o['mesh'].verts]
+    assert min(y) < d.Y_MID - d.H6 and max(y) > d.Y_MID + d.H6
+    z = next(o[4] for o in sv.OUTLETS if o[-1] == 'dryer')
+    assert z - 3 > d.PEDESTAL['h'] + d.WASHER['h']
+
+
+def test_water_heater_pan_and_disconnect(books):
+    """The pan stands higher than its hole in the wall; no switch at the heater, a lock on its breaker."""
+    assert d.WH['stand'] > next(h['z'] for h in sv.HOLES if h['id'] == 'PAN')
+    assert 'WHD' not in {f[0] for f in sv.FIXED} and 'WHB' in {f[0] for f in sv.FIXED}
+    text = words(books['set'])
+    assert all('lock-off' in text[no] for no in ('M-103', 'E-101')) and not any('WHD' in t for t in text.values())
+
+
 def test_loose_shelves_across_the_nook():
     s, t = d.FIX['PANTRY']['box'], d.FIX['TBL']['box']
     assert (s[2] - s[0], s[3] - s[1]) == (48, 18) and s[1] - t[3] == 2
@@ -200,7 +227,9 @@ def test_shower_tile_and_rain_head(house):
 
 def test_water_comes_in_at_wall_S_and_data_in_the_office():
     at = {h['id']: h for h in sv.HOLES}
-    assert {i for i in at if i.startswith('BIB')} == {'BIB-1', 'BIB-2'} and at['BIB-1']['wall'] == 'S' and abs(at['BIB-1']['at'] - d.X_BED) <= 8
+    assert {i for i in at if i.startswith('BIB')} == {'BIB-1', 'BIB-2'} and at['BIB-1']['wall'] == 'S'
+    h, (x0, _, x1, _) = at['BIB-1'], m.PART['P-BED']['box']
+    assert x0 + d.PLY < h['at'] - h['dia'] / 2 and h['at'] + h['dia'] / 2 < x1 - d.PLY      # inside the stud wall, between the faces of its studs
     edge = {e['id']: e for e in sv.EDGE}
     assert edge['KO2']['wall'] == 'S' and edge['KO2']['at'] == d.X_BED
     assert sv.HOB['x'] == d.X_NIC - d.H6 and edge['KO4']['at'] == sv.HOB['y'] and d.NICHE['at'] < sv.HOB['y'] - 6 and sv.HOB['y'] + 6 < d.NICHE['at'] + d.NICHE['ro'] and sv.HOB['z'] + 6 < d.NICHE['shelves'][0] - 2
@@ -216,12 +245,22 @@ def test_niche_and_shelves():
     assert all(abs(s - sv.HOB['y']) > 6.7 for s in arch.stud_list(n)) and max(b - a for a, b in zip(arch.stud_list(n), arch.stud_list(n)[1:])) <= 16.1
 
 
+def test_closet_shelf_and_rod(books, house):
+    """Along wall S from end to end; named on the plan, in the schedule and in its detail, and in the model as drawn."""
+    q = d.CLOSET
+    assert q['rod'][0] < q['deep'] and q['z'] - q['t'] - q['rod'][1] - q['rod'][2] / 2 >= 1 and len(m.CLOSET_BRACKETS) == q['brackets']
+    text = words(books['set'])
+    assert '3 CLOSET SHELF' in text['A-104'] and '26 Closet: shelf and rod' in text['A-101'] and '26 Shelf and rod Closet' in text['A-603']
+    shelf = next(o for o in house.objects if o['name'] == 'Closet shelf')['mesh'].verts
+    assert max(v[2] for v in shelf) == q['z'] and max(v[1] for v in shelf) == d.Y0 + q['deep'] and min(v[0] for v in shelf) == d.X_BE
+
+
 def test_closet_lights():
     lights = {i: (x, y) for i, x, y, *_ in sv.LIGHTS}
     assert not {'K3', 'P1', 'P2', 'M2'} & set(lights)
     for i, mk in (('C1', 'D7'), ('C2', 'D8')):
         o = m.DOOR[mk]
-        assert lights[i][0] == pytest.approx(o['at'] + o['ro'] / 2, abs=.3) and lights[i][1] - 3.75 - (d.Y0 + 12) >= 6, i
+        assert lights[i][0] == pytest.approx(o['at'] + o['ro'] / 2, abs=.3) and lights[i][1] - 3.75 - (d.Y0 + d.CLOSET['deep']) >= 6, i
 
 
 def test_existing_patio_is_turned_with_the_residence():
@@ -263,11 +302,22 @@ def test_septic_distances():
 # ------------------------------------------------------------ the sheets
 @pytest.fixture(scope='module')
 def books():
-    return {k: g.book.build(nos, 'x.pdf') for k, nos in (('set', g.book.ORDER), ('reference', g.book.REFERENCE))}
+    return {k: g.book.build(nos, name) for k, nos, name in (('set', g.book.ORDER, g.SET), ('reference', g.book.REFERENCE, g.REF))}
+
+
+def words(book):
+    """The text of each sheet in one line, plain hyphens and spaces."""
+    return {s.no: ' '.join(p.get_text().replace('\xad', '-').split()) for s, p in zip(book[1], book[0])}
 
 
 def test_every_sheet_is_registered_and_numbered():
     assert set(g.book.SHEETS) == set(g.book.ORDER) | set(g.book.REFERENCE)
+
+
+def test_every_sheet_names_its_file(books):
+    for k, name in (('set', g.SET), ('reference', g.REF)):
+        for p in books[k][0]:
+            assert name in p.get_text().replace('\n', '').replace('\xad', '-'), p.number
 
 
 def test_sheets_have_no_words_on_words(books):
@@ -395,6 +445,29 @@ def test_entry_door_opens_out_and_clears_the_post(house):
 def test_granite_sills(house):
     have = {o['name'].split()[-1] for o in house.objects if o['name'].startswith('Granite sill ')}
     assert have == set(d.SILLS['at']) | {d.SILLS['wet']} == {o['mark'] for o in d.OPENINGS} - {'D1', 'W1', 'RW1'}
+    assert m.sill_size('W2')[1] == d.WALL_T - d.FRAME_AT[1] + d.GRANITE['into'] == 4.125
+
+
+def test_window_frames_stand_in_from_the_block_and_w1_on_its_granite(house):
+    """Each frame 1-1/4" in, for its screws' distance from the block's edge; under the granite counter the sill course ends lower, by the stone and its bed."""
+    at = {o['name']: o for o in house.objects}
+
+    def depth(o, w):                                                  # in from the block's outside face
+        if 'plate' in o:
+            return o['plate']['lo'][0], o['plate']['hi'][0]
+        n = [(w.a[0] - x) * w.n[0] + (w.a[1] - y) * w.n[1] for x, y, _ in o['mesh'].verts]
+        return min(n), max(n)
+    assert d.FRAME_AT[0] >= 1.25
+    for o in d.OPENINGS:
+        if o['kind'] != 'door':
+            w = m.W[o['wall']]
+            assert depth(at[f"Window {o['mark']} frame"], w) == pytest.approx(d.FRAME_AT), o['mark']
+            parts = [q for name, q in at.items() if re.match(rf"Window {o['mark']} (sash|glass)", name)]
+            assert parts and all(d.FRAME_AT[0] <= depth(q, w)[0] and depth(q, w)[1] <= d.FRAME_AT[1] for q in parts), o['mark']      # sashes and glass inside the frame's depth
+    o = m.OPEN['W1']
+    assert m.sill_top('W1') + d.GRANITE['bed'] + d.GRANITE['t'] == o['sill'] and all(m.sill_top(q['mark']) == q['sill'] for q in d.OPENINGS if q['mark'] != 'W1')
+    block = [z for x, y, z in at['Block wall N']['mesh'].verts if d.NOOK + o['s'] + 1 < x < d.NOOK + o['e'] - 1 and z < o['sill'] + 1]
+    assert max(block) == m.sill_top('W1')
 
 
 def test_screen_fits_over_the_view_window():

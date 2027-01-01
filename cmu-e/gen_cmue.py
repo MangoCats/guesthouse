@@ -21,7 +21,7 @@ import general, siteplan, struct_, arch, elev, details, inside, plumbing, mech, 
 OUT = os.path.join(HERE, 'out')
 SET, REF = 'cmue_set_ansic.pdf', 'cmue_reference_ansic.pdf'
 PARTS = {'cmue_architectural_ansic.pdf': 'GAPME', 'cmue_structural_ansic.pdf': 'S', 'cmue_site_ansic.pdf': 'C'}      # the City takes three files
-fi = sheet.fi
+fi, fin = sheet.fi, sheet.fin
 
 
 def write_book(nos, name):
@@ -78,7 +78,7 @@ def report():
     out += table(['measured', 'SF'], [['Floor area, to the outside of the finished walls (950 allowed, RA-26-01)', f"{A['eifs']:.1f}"], ['To the outside of the block', f"{A['block']:.1f}"], ['Inside the block', f"{A['inside']:.1f}"],
                                       ['Main roof, on the slope', f"{A['roof']:.0f}"], ['Porch roof', f"{A['porch']:.0f}"], ['Conditioned volume, cu ft', f'{m.VOLUME:,.0f}']])
     out += ['## Rooms, clear floor', ''] + table(['room', 'SF'], [[k.capitalize(), f'{v:.0f}'] for k, v in m.ROOM_SF.items()])
-    out += ['## Block walls', '', f'Outside face to outside face. Every wall is a whole number of 8" modules: no cut blocks. {c["whole"]} whole and {c["half"]} half blocks above the slab.', '']
+    out += ['## Block walls', '', f'Outside face to outside face. Every wall is a whole number of 8" modules. Only the sill course under W1 is cut, to {fin(m.sill_top("W1"))} AFF. {c["whole"]} whole and {c["half"]} half blocks above the slab.', '']
     out += table(['wall', 'length', 'block to', 'beam top', '#5 bars at (along the wall, clockwise)'],
                  [[w.name, fi(w.L), f'{fi(m.beam_bottom(w.name, 0))}' + (' and up, in steps' if w.name in 'NB' else ''), fi(max(m.beam_top(w.name, s) for s in range(0, int(w.L) + 1, 8)), 4), ', '.join(f'{s:.0f}"' + ('' if k == 'full' else f' ({k})') for s, k in sorted(m.BARS[w.name]))] for w in m.WALLS])
     out += ['## Openings', ''] + table(['mark', 'room', 'kind', 'wide', 'sill', 'head', 'from the corner'], [[o['mark'], o['room'], o['kind'], f"{o['w']:.0f}\"", f"{o['sill']:g}\"", f"{o['head']:g}\"", f"{fi(o['s'])}, wall {o['wall']}"] for o in d.OPENINGS])

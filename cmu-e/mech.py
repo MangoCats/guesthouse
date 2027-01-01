@@ -27,7 +27,7 @@ def duct(v, k, pts, w, fill='#ffffff'):
 
 # ================================================================ M-101
 @sheet('M-101', 'FRESH AIR, EXHAUST', 'ERV, ducts, grilles, hood and dryer vents', Q4, index='Fresh air: ERV, ducts, grilles, range hood and dryer vents', notes=[
-    ('LEGEND', ['Green OA: outdoor air in. Brown EA: exhaust out. Blue SA: supply to the rooms. Red RA: air from the baths. White inside: in the attic. Grey inside: over the half bath\'s dropped ceiling. SR: supply grille, EG: exhaust grille. T-3: makeup air for the dryer.']),
+    ('LEGEND', ['Green OA: outdoor air in. Brown EA: exhaust out. Blue SA: supply to the rooms. Red RA: air from the baths. White inside: in the attic. Grey inside: over the half bath\'s dropped ceiling. SR: supply grille, EG: exhaust grille. T-3: makeup air for the dryer, over the door D3 (A-402).']),
     ('AIRFLOW', ['Always on: 40 cfm in, 40 out, balanced (FBC-R M1507.4; M1507.3 asks 24 cfm, 32 if the office counts as a bedroom). BOOST: 100 cfm for 20 minutes, a timer at each bath (E-102).', 'Dampers behind the five grilles. Set and TESTED at start-up: the energy code route needs it (G-003).']),
     ('BEFORE THE DUCTS ARE ORDERED', ['THE ENERGY RATER CONFIRMS IN WRITING THAT R-8 IS ACCEPTED on the ducts in the attic, as drawn. If not: R-13.']),
     ('SOFFIT CAPS', [f"Fresh air: bird screen, no flap. Exhaust: flap. {fi(sv.CAPS[1]['at'][0] - sv.CAPS[0]['at'][0], 1)} apart (10'-0\" at least, M1506); 3'-0\" and more from windows that open.", f"The soffit's vent strip stays closed {fi(sv.EAVE_SHUT)} to each side of both, so that the attic does not draw the exhaust in. The City confirms an exhaust through a soffit before the permit."]), KEEP])
@@ -62,8 +62,9 @@ def m101(sh):
             v.line((x - 5, y - 5), (x + 5, y + 5), c=c, w=.5)
             v.line((x - 5, y + 5), (x + 5, y - 5), c=c, w=.5)
         v.text((x, y), f'{i}, {a} cfm', 8, c, True, d={'EG-1': (42, 0), 'EG-2': (0, 14), 'SR-2': (-8, 16), 'SR-1': (0, 18), 'SR-3': (0, -14)}[i])
-    v.box(96, d.Y_MID - 3.6, 110, d.Y_MID + 3.6, c=TEAL, w=1, fill='#d9eef2')
-    v.text((103, d.Y_MID), 'T-3', 8, TEAL, d=(0, -13))
+    h = sv.T3
+    v.box(h['x'] - h['w'] / 2, d.Y_MID - 3.6, h['x'] + h['w'] / 2, d.Y_MID + 3.6, c=TEAL, w=1, fill='#d9eef2')
+    v.text((h['x'], d.Y_MID), 'T-3', 8, TEAL, d=(0, -13))
     for i, s, side in (('HV', 'range hood', -1), ('DV', 'dryer', -1)):
         h = next(q for q in sv.HOLES if q['id'] == i)
         v.line((14, 318 if i == 'HV' else h['at']), (14, h['at']), (-4, h['at']), c=ORANGE, w=3)
@@ -246,7 +247,7 @@ def m102(sh):
 @sheet('M-103', 'WATER HEATER', 'The nook behind wall P-WH', 'AS NOTED', index='Water heater: nook, panel, pan, pump', notes=[
     ('WATER HEATER', ['Plain electric, SUPPLIED BY THE OWNER, set by the contractor: 240 V, 30 A. Drawn as a usual 50 gal tank, 21" x 59": get its data sheet before the rough-in.']),
     ('ACCESS (M1305.1)', ['The panel is screwed on, never glued or caulked. The shelves (9) stand loose 1" in front of it, and the work table (7) is loose too: move them aside, and 30" x 30" of level floor are clear in front of the opening. The heater comes out through it. Fix neither to the wall or floor.']),
-    ('PAN', ['Metal or plastic, 24" across at least, under the heater; its 1" drain leaves through PAN, 12" above grade. The pipe of the relief valve ends over the ground outside, through TP: 6" to 24" above grade, no thread at its end, never reduced (P2804.6.1).']),
+    ('PAN', [f'Metal or plastic, 24" across at least, on a level frame of treated 2x4s on edge, {fin(d.WH["stand"])} high: so its 1" drain falls to PAN, 3" over the floor and 12" above grade. The pipe of the relief valve ends over the ground outside, through TP: 6" to 24" above grade, no thread at its end, never reduced (P2804.6.1).']),
     ('THE ROOM', ['Unfinished: bare block, no paint; the owner tests paint and limewash there. Lamp with a pull chain.']), KEEP])
 def m103(sh):
     S = 16
@@ -294,22 +295,25 @@ def m103(sh):
                 v.box(b[0], z, b[2], z + 1, w=.5, c='#888888', dash=DASH)
             v.text((14, 66), 'shelves,\ndashed', 8, '#666666')
         else:
+            q = d.WH['stand']                                         # the frame under the pan; behind the studs its drain
+            v.line((29.2, q + .9), (d.X0, next(k['z'] for k in sv.HOLES if k['id'] == 'PAN')), c=TEAL, w=2.4)
             for a, b in ((d.X0, 9.1), (20, 21.5), (21.5, 23), (53.4, 54.9), (54.9, d.XN)):
                 v.box(a, 1.5 if a < 53 else 0, b, d.CEILING - 1.5, w=.6, fill=WOOD_F)
             v.box(d.X0, d.CEILING - 1.5, d.XN, d.CEILING, w=.6, fill=WOOD_F)
             v.box(21.5, 78, 54.9, 81.5, w=.6, fill=WOOD_F)
             v.box(d.X0, 0, 23, 1.5, w=.6, fill=WOOD_F)
-            v.box(31.5, 3, 52.5, 62, w=1.1, fill='#ffffff')
-            v.box(29.2, 0, 54.8 - 1.5, 2.6, w=.9, fill='#dddddd')
+            v.box(30.5, 0, 52, q, w=.7, fill=WOOD_F)
+            v.box(31.5, q + .3, 52.5, q + .3 + d.WH['h'], w=1.1, fill='#ffffff')
+            v.box(29.2, q, 54.8 - 1.5, q + 2.6, w=.9, fill='#dddddd')
             v.text((42, 34), 'WH, 50 gal', 8.5, bold=True)
             for x, c in ((36, HOT_), (47, BLUE)):
-                v.line((x, 62), (x, d.CEILING), c=c, w=1.8)
+                v.line((x, q + .3 + d.WH['h']), (x, d.CEILING), c=c, w=1.8)
             v.line((40.5, d.CEILING), (40.5, 70), (36, 70), c=ORANGE, w=1.4, dash=DASH)
             v.circle((40.5, 84), 2.6, w=1, fill='#ffffff')
             v.lead((40.5, 84), (64, 88), 'pump, check valve, its\ncontrol; plug: 30')
             v.lead((47, 70), (64, 74), 'stop, union, expansion\ntank on the cold', c=BLUE)
-            v.lead((36, 66), (64, 60), 'stop, union on the hot', c=RED)
-            v.lead((50, 1.4), (64, 10), 'pan', c=TEAL)
+            v.lead((36, 66.5), (64, 60), 'stop, union on the hot', c=RED)
+            v.lead((50, q + 1.3), (64, 12), f'pan on a frame of treated 2x4s,\n{fin(q)} high: its drain falls W to PAN', c=TEAL)
             v.lead((50, 20), (64, 26), "covers face the panel")
             v.dim((d.X0 + 6, 0), (d.X0 + 6, 78), 0, "6'-6\"")
         v.done()
@@ -317,7 +321,7 @@ def m103(sh):
     sh.notes(420, 60, 700, 380, [
         ('WALL P-WH', ['2x4 studs, plywood on the kitchen side. The panel covers an opening 30-3/8" wide and 6\'-6" high, with no plate on the floor: slab and polish run through level. Screws 12" apart into the studs.']),
         ('WATER LINES', ['Hot, return and cold come over the ceiling from the S and down behind the panel. The heater\'s cold also feeds the hose bibb BIB-2. Heat traps on both nipples. Hot and return: 1" foam, cold 1/2" (P-101).']),
-        ('ELECTRICAL', ['Disconnect WHD on wall W, 5\'-0" AFF, within sight of the heater. Outlet 30, 4\'-0" AFF, for the pump. Both in open cells, wired from the attic (E-101).']),
+        ('ELECTRICAL', ['No switch at the heater: its breaker, 5-7 in the panel on P-MID, has a lock-off device that stays on it (NEC 422.31(B), 110.25). On wall W the cable box WHB, 5\'-0" AFF, from it flexible conduit to the heater; outlet 30, 4\'-0" AFF, for the pump. Both in open cells, wired from the attic (E-101).']),
         ('RECIRCULATION PUMP', ['Bronze or stainless, ECM, with a built-in thermostat that stops it when hot water comes back; started only by the buttons BT1, BT2 (E-103).']),
         ('LATER: A HEAT PUMP HEATER', ['Not in the contract. The nook holds about 85 cu ft: such a heater needs louvers in the panel or a duct. The circuit and the pan drain fit it.'])])
 

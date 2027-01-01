@@ -305,12 +305,14 @@ def _strip(pen, f, notes):
     cells = [('drawn', f['drawn']), ('checked', f['checked']),
              ('date', f['date']), ('scale', f['scale']),
              ('version', f['version']), ('file', f['file'] if f['sheet_no'].startswith('X') else SET_FILE)]
-    ch = 27
-    r = box_up(ch * 3)                                     # fields
+    k, hs = cells[-1][1].rfind('_') + 1, [27, 27, 27]
+    if pen.width(cells[-1][1], 'tb', MIN_PT) > sw / 2 - 7:  # a file name too long for one line
+        cells[-1], hs[2] = ('file', cells[-1][1][:k] + '\n' + cells[-1][1][k:]), 37
+    r = box_up(sum(hs))                                    # fields
     xm = x0 + sw / 2
     for i, (k, v) in enumerate(cells):
-        cr = fitz.Rect(x0 if i % 2 == 0 else xm, r.y0 + ch * (i // 2),
-                       xm if i % 2 == 0 else x1, r.y0 + ch * (i // 2 + 1))
+        cr = fitz.Rect(x0 if i % 2 == 0 else xm, r.y0 + sum(hs[:i // 2]),
+                       xm if i % 2 == 0 else x1, r.y0 + sum(hs[:i // 2 + 1]))
         pen.label(cr, 'scale (22 x 17)' if k == 'scale' else k)
         pen.fit(fitz.Rect(cr.x0 + 3, cr.y0 + 11, cr.x1 - 2, cr.y1), v or '', 9)
         if i % 2 == 0:

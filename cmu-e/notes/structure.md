@@ -5,7 +5,7 @@ No engineer has designed this yet. The S sheets are starting guesses, made so th
 **Path of the loads.** Roof plywood, trusses 24" apart from wall W to wall E, treated plate, tie beam, block with bars, thickened slab edge. No bearing wall, beam or post inside. One
 end of a truss carries about 1,270 lb down. Wind lifts it with about 150 to 400 lb in the inner zone and about twice that near the edges, at the speeds tried on S-001.
 
-**Block.** 8" units, real size 7-5/8". 861 whole and 56 half blocks above the slab, openings taken out, none cut. At each corner the two walls take turns running through. Inside
+**Block.** 8" units, real size 7-5/8". 861 whole and 56 half blocks above the slab, openings taken out. Only the sill course under W1 is cut: it ends 1-3/8" lower, at 3'-2 5/8", for the granite counter and its bed. At each corner the two walls take turns running through. Inside
 faces stay in view, so the good face goes in.
 
 **Bars.** One #5 in each corner and window jamb, then 48" apart at most: 46 dowels in all. They avoid every sleeve and box; `services.check()` proves it. Move an outlet or a hole in
@@ -29,6 +29,9 @@ the wedge between the two slopes, the more: our rough figure is 5/8" sideways an
 **Nook.** 2x8 rafters carry the main slope on over it, from wall W to the beam of wall R; their tails are ripped to 3-1/2" for the soffit. Flat ceiling on 2x6 joists.
 
 **Porch.** Its own small roof, 1 in 12, falling north, its soffit 8'-6" above the floor at the wall, so that it passes under RW1: ledger on wall N, 2x6 rafters, a beam from wall R over two posts, 12" in from the edge: one midway between the door and W2, one at the E end. From wall R to the first post the beam spans 12'-9": the EOR confirms (2) 2x10 for it. The slab is sawn in four, one joint at each post. The roof is 20'-4" long. Slab and roof run 5'-4" out and end even with the slab edge of the nook's N wall. It touches nothing of the main roof.
+
+**What holds the porch to the block.** The ledger lies across the joint between the two courses right on the lintel. So both are grouted full, from K4 to the lintel's E end, with one #5 in each, and the ledger's 1/2" anchors stand in two rows, one row in each course,
+16" apart and staggered. The beam's hanger sits on wall R, on a cell grouted from 5'-4" to 8'-8". No sleeve or box may come into these places (S-502, detail 5).
 
 **Slab.** Ground floor and finished floor in one: 4", with a 16" x 22" edge under the block walls. The wall stands on the outer half of the edge, so #4 L-bars in the upper half of the slab hold
 the edge back. One drain passes through the edge, between its bars; everything else goes under it.
