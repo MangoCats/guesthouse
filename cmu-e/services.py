@@ -327,6 +327,10 @@ def check():
     assert x0 <= ERV_BOX[0] and ERV_BOX[2] <= x1 and y1 >= ERV_BOX[3] and ERV_Z + d.ERV['h'] + 1.5 <= d.CEILING and ERV_Z >= d.LOW_CEILING + d.GYP, 'the ERV does not fit over the dropped ceiling'
     h = d.ERV_HATCH
     assert ERV_BOX[0] >= h['x'] and ERV_BOX[2] <= h['x'] + h['w'] and ERV_BOX[1] >= h['y'] and ERV_BOX[3] <= h['y'] + h['h'], 'the ERV does not come down through its hatch'
+    for h in (d.HATCH, d.ERV_HATCH):                                  # nothing on the ceiling reaches over a hatch or its trim: the lid has to open
+        for i, x, y, r in [(q[0], q[1], q[2], {'round': 5.5, 'small': 3.75}[q[3]]) for q in LIGHTS if q[3] in ('round', 'small')] + [(q[0], q[1], q[2], 2.8) for q in ALARMS] + [(q[0], q[1], q[2], 5.7) for q in GRILLES if q[0] not in GRILLE_WALL]:
+            away = math.hypot(max(h['x'] - x, 0, x - h['x'] - h['w']), max(h['y'] - y, 0, y - h['y'] - h['h']))
+            assert away >= r + 2.5, (i, 'over the edge of a hatch')
     for i, x, y, t in ALARMS:                                         # 3 ft from any supply grille
         assert all(math.dist((x, y), g[1:3]) >= 36 for g in GRILLES if g[0][0] == 'S'), (i, 'too close to a supply grille')
     check_heat_pumps()

@@ -72,7 +72,7 @@ DOWN = (4.0, 'round PVC')           # downspouts
 GUTTER = dict(w=6.0, h=5.0, fall=1 / 16, hanger=16.0)      # fall: in. per ft
 PORCH = dict(x0=NOOK, x1=308.0, y0=L, y1=L + NOOK, under=102.0, slope=1 / 12, rafter=(1.5, 5.5), oc=24.0,
              posts=[(217.0, L + NOOK - 12.0), (304.0, L + NOOK - 12.0)], post_w=5.5, beam=(3.0, 9.25))      # the middle post stands between D1 and W2; slab and roof end even with the nook's N wall and slab edge; under: its soffit at wall N; it falls N, to 8'-0 5/8"
-HATCH = dict(x=200.0, y=121.0, w=30.0, h=22.5)             # attic hatch, in the bedroom ceiling between two trusses
+HATCH = dict(x=192.0, y=121.0, w=30.0, h=22.5)             # attic hatch, in the bedroom ceiling between two trusses, clear of the light B3
 
 
 LOW_CEILING = 91.0                  # 7'-7": the half bath's dropped ceiling, with the ERV and its inside ducts over it

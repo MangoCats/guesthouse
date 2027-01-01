@@ -730,6 +730,9 @@ def equipment(sc):
                 sc.add(f'Duct {what}, flat part', Q, 'aluminum', box(min(a, mid_(-5.0)), pts[-1][1] - sv.FLAT[0] / 2, max(a, mid_(-5.0)), pts[-1][1] + sv.FLAT[0] / 2, top - sv.FLAT[1], top),
                        box(min(mid_(-5.0), mid_(-11.0)), pts[-1][1] - sv.FLAT[0] / 2, max(mid_(-5.0), mid_(-11.0)), pts[-1][1] + sv.FLAT[0] / 2, d.roof_top(m.EAVE_W) - FASCIA + .6, top - 1.5), sheet='M-101')
                 pts = pts[:-1] + [(a, pts[-1][1])]
+            if any(i in sv.GRILLE_WALL and (x, y) == pts[-1] for i, x, y, *_ in sv.GRILLES):      # it stops behind its grille, inside the wall
+                back = (.6 * r + .6) / math.dist(pts[-2], pts[-1])
+                pts = pts[:-1] + [tuple(q + back * (p - q) for p, q in zip(pts[-2], pts[-1]))]
             sc.add(f'Duct {what} {k + 1}, {tag}', Q, 'aluminum', pipe([(*p, z(p)) for p in pts], r), smooth=True, sheet='M-101')
     for what, x, y in sv.UP:
         sc.add(f'Duct {what}, riser', Q, 'aluminum', pipe([(x, y, mid), (x, y, m.DUCT_Z)], 2.0 if what == 'SA' else 3.0), smooth=True, sheet='M-101')
