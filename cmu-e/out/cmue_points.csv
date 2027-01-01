@@ -11,18 +11,18 @@ ST3,corner of the finished faces,66.000,426.000,"5'-6""","35'-6""",44.312,53.917
 ST4,corner of the finished faces,66.000,362.000,"5'-6""","30'-2""",44.312,48.583,32.284
 ST5,corner of the finished faces,354.000,362.000,"29'-6""","30'-2""",68.312,48.583,55.673
 ST6,corner of the finished faces,354.000,-2.000,"29'-6""","-0'-2""",68.312,18.250,62.477
-D1,"drain: CO-2, up to the floor, inside bottom 11.42 in. below FF",172.000,70.000,"14'-4""","5'-10""",53.146,24.250,46.351
-D2,"drain: Half bath toilet, inside bottom 10.90 in. below FF",155.900,110.750,"12'-11 7/8""","9'-2 3/4""",51.804,27.646,44.282
-D3,"drain: toilet drain joins the main, inside bottom 11.75 in. below FF",155.900,70.000,"12'-11 7/8""","5'-10""",51.804,24.250,45.044
+D1,"drain: CO-2, up to the floor, inside bottom 11.33 in. below FF",176.000,70.000,"14'-8""","5'-10""",53.479,24.250,46.676
+D2,"drain: Half bath toilet, inside bottom 10.72 in. below FF",164.875,110.750,"13'-8 7/8""","9'-2 3/4""",52.552,27.646,45.011
+D3,"drain: toilet drain joins the main, inside bottom 11.57 in. below FF",164.875,70.000,"13'-8 7/8""","5'-10""",52.552,24.250,45.773
 D4,"drain: Master bath sink, vent V1, inside bottom 11.51 in. below FF",142.000,95.500,"11'-10""","7'-11 1/2""",50.646,26.375,43.438
 D5,"drain: sink joins the main, inside bottom 12.04 in. below FF",142.000,70.000,"11'-10""","5'-10""",50.646,24.250,43.915
 D6,"drain: Shower trap, its outlet, inside bottom 11.29 in. below FF",142.000,28.900,"11'-10""","2'-4 7/8""",50.646,20.825,44.683
 D7,"drain: shower joins the main, inside bottom 12.21 in. below FF",134.000,70.000,"11'-2""","5'-10""",49.979,24.250,43.265
-D8,"drain: Master bath toilet, inside bottom 12.29 in. below FF",119.600,80.250,"9'-11 5/8""","6'-8 1/4""",48.779,25.104,41.904
-D9,"drain: toilet joins the main, inside bottom 12.51 in. below FF",119.600,70.000,"9'-11 5/8""","5'-10""",48.779,24.250,42.096
-D10,"drain: Washer, half bath sink, V3, inside bottom 10.81 in. below FF",125.625,157.000,"10'-5 5/8""","13'-1""",49.281,31.500,40.959
-D11,"drain: bend, 45 degrees, inside bottom 11.40 in. below FF",106.000,137.000,"8'-10""","11'-5""",47.646,29.833,39.739
-D12,"drain: laundry joins the main, inside bottom 12.79 in. below FF",106.000,70.000,"8'-10""","5'-10""",47.646,24.250,40.991
+D8,"drain: Master bath toilet, inside bottom 12.31 in. below FF",119.100,80.250,"9'-11 1/8""","6'-8 1/4""",48.738,25.104,41.864
+D9,"drain: toilet joins the main, inside bottom 12.52 in. below FF",119.100,70.000,"9'-11 1/8""","5'-10""",48.738,24.250,42.055
+D10,"drain: Washer, half bath sink, V3, inside bottom 10.88 in. below FF",125.625,157.000,"10'-5 5/8""","13'-1""",49.281,31.500,40.959
+D11,"drain: bend, 45 degrees, inside bottom 11.64 in. below FF",100.000,131.375,"8'-4""","10'-11 3/8""",47.146,29.365,39.357
+D12,"drain: laundry joins the main, inside bottom 12.92 in. below FF",100.000,70.000,"8'-4""","5'-10""",47.146,24.250,40.504
 D13,"drain: Kitchen sink, inside bottom 10.08 in. below FF",20.000,271.000,"1'-8""","22'-7""",40.479,41.000,30.250
 D14,"drain: bend, 45 degrees, inside bottom 10.40 in. below FF",31.000,260.000,"2'-7""","21'-8""",41.396,40.083,31.349
 D15,"drain: kitchen joins the main, inside bottom 14.35 in. below FF",31.000,70.000,"2'-7""","5'-10""",41.396,24.250,34.901
