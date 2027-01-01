@@ -52,7 +52,7 @@ STOPS = {
            (120, 311, 62), (104, 372), 18, .02, 2.05, 6600, 0, 0),
     '07': ('laundry', 'The laundry', 'Dryer on the right, washer on the left, 3 ft between the walls; the office door straight ahead.',
            (66, 190, 58), (66, 100), 18, .02, 2.35, 6300, 0, 1),
-    '08': ('office', 'The office', 'Behind two doors from the living room: the 7 ft desk, its own window and heat pump.',
+    '08': ('office', 'The office', 'Behind two doors from the living room: the 7 ft desk and its own window.',
            (62, 130, 58), (40, 34), 18, .04, 2.15, 6500, 0, 1),
     '09': ('desk', 'At the desk', 'Seated, looking out of the west window.',
            (56, 54, 46), (0, 63), 21, .02, 1.90, 6600, 0, 1),

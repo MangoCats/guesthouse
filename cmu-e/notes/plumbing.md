@@ -10,6 +10,9 @@ outlet through the S gable. The AHJ has to accept these three.
 **Water.** 1" from the residence, under the slab edge, up in P-MID. Then PEX in the attic, on the gypsum and under the batts, down inside the stud walls. Nothing runs in the outside walls or under the slab except the service. Each outside bibb has
 a stop and drain inside, for a freeze.
 
+**Condensate of the heat pumps** falls into the plumbing, above a trap: two pipes into the washer's standpipe with a gap above its rim, one into a wye on the master sink's tailpiece ([mechanical](mechanical.md)). The plumber sets the
+wye and the standpipe with that in mind: FBC-P 314.2.1.1 does not let condensate go straight into a drain, waste or vent pipe.
+
 **Hot water.** The owner's plain electric heater stands in the nook, behind a screwed panel, close to the kitchen but far from the baths. So there is a return line with a pump, started by a button in the kitchen or the master bath and
 stopped by its own thermostat. Never on a clock: the energy code forbids it, and it would waste heat.
 

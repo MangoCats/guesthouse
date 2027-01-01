@@ -23,6 +23,8 @@ A proposal for the septic designer and DOH-Duval. One bedroom, 200 gallons a day
 Drawn with Infiltrator Quick4 Equalizer 24 chambers, two rows in each trench: 257 SF credited, 250 needed. Every trench is 5' or more from the lot lines and the house, 25' or more from
 the cedar's trunk, and outside the palm's circle.
 
+**Also into the tank:** the condensate of the three heat pumps, perhaps 5 to 10 gallons on a humid day (a rough figure), against the 200 that the system is sized for. Tell the septic designer. If it is not wanted there, the same pipes can end outside.
+
 **Levels below the finished grade:** pipe at the cleanout CO-1 6.6", into the tank 7.3", out of it 9.3", header 11", trench floor 17". The sewer turns 45 degrees at CO-1 and again at the tank, whose inlet is in its N side. Both runs fall 1/8" per ft. The drain in the house is laid as high as it can be to make this work.
 
 ## The one thing that decides it: ground water

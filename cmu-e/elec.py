@@ -125,10 +125,10 @@ def e102(sh):
     h = sh.table(712, 24, 'SWITCHES', ['', 'ROOM', 'LIGHTS', 'SWITCH AT'], [['$' + s if s else '-', where[s], ', '.join(by[s]), at[s]] for s in where], widths=[34, 100, 144, 140])[1]
     y = 24 + h + 14
     n = sum(1 for q in sv.LIGHTS if q[3] == 'round')
-    h = sh.table(712, y, 'LIGHTS', ['TYPE', 'EXAMPLE, OR EQUAL', 'HOW MANY', 'LUMENS'], [['Round, wet-listed', d.LIGHT_ROUND + ', 11", 3-5/8" deep', f'{n} + Xd', '1,000'], ['Bar', d.LIGHT_BAR, '2', '1,690'], ['LED strip on the ledge', 'By the owner, after the final inspection', '28 ft', '-']], widths=[106, 182, 72, 58])[1]
+    h = sh.table(712, y, 'LIGHTS', ['TYPE', 'EXAMPLE, OR EQUAL', 'HOW MANY', 'LUMENS'], [['Round, wet-listed', d.LIGHT_ROUND + ', 11", 3-5/8" deep', f'{n} + Xd', '1,000'], ['Bar', d.LIGHT_BAR, '2', '1,690'], ['LED strip on the ledge', 'By the owner, after the final inspection', '24 ft, in two', '-']], widths=[106, 182, 72, 58])[1]
     y += h + 20
     sh.notes(712, y, 418, 1128 - y, [
-        ('LIGHT LEDGE', ['LA and LB: outlets 8\'-1" AFF on P-MID, just over the ledge (A-105), on the switch m: plain on and off, no dimmer on an outlet (404.14(E)). The strip has its own dimmer. It washes the vault: the evening light for the living room and for films.']),
+        ('LIGHT LEDGE', ['LA and LB: outlets 8\'-5" AFF on P-MID, just over the ledge (A-105), on the switch m: plain on and off, no dimmer on an outlet (404.14(E)). The strip has its own dimmer. It washes the vault: the evening light for the living room and for films.']),
         ('FOR A PROJECTOR', ['L4 and L1 hang behind the sofa. K, L and m switch apart: the screen wall stays dark while the kitchen is lit. Outlet 24 is under the place for a projector shelf on P-MID.']),
         ('XD, ENTRY', ['On wall N, E of the door, 6\'-0" over FF, in an open cell; the mounting block goes in with the foam (A-303). P1, P2: in the porch soffit.']),
         ('M3, SHOWER', ['Listed for WET locations (410.10(D)), its box sealed to the gypsum. The bars H1 and M1: middle 6\'-8" AFF over the sinks.'])])

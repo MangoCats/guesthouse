@@ -160,10 +160,10 @@ def eave_duct(sh, x, y):
 
 # ================================================================ M-102
 @sheet('M-102', 'HEAT PUMPS', 'Three systems, one outdoor unit each', Q4, index='Heat pumps: heads, line sets, outdoor units, condensate', notes=[
-    ('SYSTEMS', ['Three single-zone heat pumps. Each head hangs on an outside wall with its outdoor unit (ODU) right behind it: line sets under 15 ft, nothing in the attic, no pump.',
-                 '6,000 BTU/h office, 6,000 bedroom, 12,000 kitchen and living: 24,000 in all. Manual J by room and Manual S confirm them BEFORE ORDERING.']),
+    ('SYSTEMS', ['Three single-zone heat pumps, one outdoor unit (ODU) each: 6,000 BTU/h office, 6,000 bedroom, 12,000 kitchen and living: 24,000 in all. Manual J by room and Manual S confirm them BEFORE ORDERING.',
+                 'Every head hangs on a STUD WALL over a door or an opening: clear floor under it for filters and service, and no bolt or hole in the tie beam.']),
     ('ENERGY CODE (G-003)', ['Each system at least 16.5 SEER2 and 8.2 HSPF2, no electric heat strips.']),
-    ('CONDENSATE', ['By gravity through the same sleeve, 1/4" per ft, down behind the line cover to 6" above grade, 12" off the slab edge, away from the walk. Drains and vents: P-102.']),
+    ('LINE SETS', [f'16 to 25 ft each: a shorter one can be heard in a quiet room, a longer one needs refrigerant added. Out through walls E and W at {fi(76)} AFF, each 3" sleeve in an open cell, a whole course under the tie beam, falling to the outside. Covers outside painted to match. No joint inside a wall.']),
     ('POWER', ['Three 240 V circuits (E-101); a disconnect within sight of each ODU; an outlet within 25 ft: 32, 33, 26 side (NEC 210.63).']), KEEP])
 def m102(sh):
     v = quarter(sh)
@@ -172,61 +172,73 @@ def m102(sh):
         b, o = sv.head_box(h), sv.ODU_BOX[h['odu']]
         v.box(*b, c=TEAL, w=1.2, fill='#d9eef2')
         v.box(*o, c=TEAL, w=1.2, fill='#d9eef2')
-        s = 1 if h['wall'] == 'E' else -1
         hole = next(q for q in sv.HOLES if q['id'] == 'LS-' + h['id'][-1])
-        x = d.W + 4 if s == 1 else -4
-        xi = d.X1 - 4 if s == 1 else d.X0 + 4
-        v.line((xi, h['y']), (xi, hole['at']), (x, hole['at']), (x, (o[1] + o[3]) / 2), (o[0] if s == 1 else o[2], (o[1] + o[3]) / 2), c=ORANGE, w=1.4)
-        v.lead((x, hole['at']), (x + s * 14, hole['at'] + (14 if h['id'] != 'HP-3' else 26)), hole['id'], c=ORANGE)
-        v.text(((b[0] + b[2]) / 2 - s * 16, h['y']), h['id'], 8.5, TEAL, True, ang=90)
+        s = 1 if hole['wall'] == 'E' else -1
+        x, (vx, vy) = (d.W + 5 if s == 1 else -5), sv.valve(h['odu'])
+        v.line(*h['drain'], c=BLUE, w=1.3, dash=DASH)
+        v.dot(h['drain'][-1], 2.6, BLUE, '#ffffff')
+        v.line(*h['line'], (x, hole['at']), (x, vy), (vx, vy), c=ORANGE, w=1.4)
+        v.lead((x, hole['at']), (x + s * 16, hole['at'] + {'LS-1': -24, 'LS-2': -14, 'LS-3': 16}[hole['id']]), hole['id'], c=ORANGE)
+        v.text((h['at'], (b[1] + b[3]) / 2), h['id'], 8.5, TEAL, True, halo=False)
         v.text(((o[0] + o[2]) / 2, (o[1] + o[3]) / 2), h['odu'], 8, TEAL, True, ang=90, halo=False)
-        v.arrow((b[0] - 4 if s == 1 else b[2] + 4, h['y'] - 14), (b[0] - 34 if s == 1 else b[2] + 34, h['y'] - 14), c=TEAL)
+        v.arrow((h['at'] - 12, h['y'] + h['out'] * 13), (h['at'] - 12, h['y'] + h['out'] * 38), c=TEAL)
     for n, p in (('T1', (246 + 14, d.Y_MID + 6)), ('T2', (240, d.Y_MID - 7)), ('T3', (90, 132))):
         v.box(p[0] - 5, p[1] - 4, p[0] + 5, p[1] + 4, w=.8, fill='#fff1a8')
         v.text(p, n, 8, halo=False)
     plan.rooms_faint(v, skip=())
     v.done()
-    rows = []
+    rows, rows2 = [], []
     for h in sv.HEADS:
         a, b, c = d.SPLITS[h['room']]
         rows.append([h['id'], h['room'].capitalize() if h['room'] != 'LIVING' else 'Kitchen, living', a, f"{fi(h['z'] - d.HEAD['h'] / 2)}", f"{b}; {h['odu']}: {c}"])
+        rows2.append([h['id'], f"{h['wall']}, over {h['over']}", f"LS-{h['id'][-1]}, {sv.line_length(h) / 12:.0f} ft", h['to']])
     hh = sh.table(712, 24, 'UNITS: MITSUBISHI, OR EQUAL (G-001)', ['HEAD', 'ROOM', 'BTU/H', 'BOTTOM', 'MODEL INSIDE; OUTSIDE'], rows, widths=[48, 76, 58, 66, 170])[1]
-    y = 24 + hh + 24
-    e = sh.view(800, y + 380, 24, d.W - 24, -14)
-    e.box(d.W - T, 0, d.W, d.BLOCK_H, w=.8, fill=BLOCK_F)
-    e.box(d.W - T, d.BLOCK_H, d.W, d.BEAM_TOP, w=.8, fill=CONC_F)
-    e.box(d.W, -3, d.W + 1.5, 102, w=.4, fill=FOAM_F)
-    e.box(d.W + 1.5, -3, d.W + 2, 102, w=.4, fill=EIFS_F)
-    e.box(d.W - 30, -4, d.W, 0, w=.7, fill=CONC_F)
-    e.box(d.W - 16, -14, d.W, -4, w=.1, fill=CONC_F)
-    e.line((d.W + 2, -9), (d.W + 50, -9), w=1)
-    e.line((d.W - 30, d.CEILING), (d.W - T, d.CEILING), w=1)
-    h = sv.HEADS[1]
-    e.box(d.X1 - 9.75, h['z'] - 6, d.X1, h['z'] + 6, c=TEAL, w=1.2, fill='#d9eef2')
-    ox = d.W + d.SKIN + 6
-    e.box(ox - 2, -9, ox + 13.5, -6, w=.8, fill='#cccccc')
-    e.box(ox, -6, ox + d.ODU['d'], -6 + d.ODU['h'], c=TEAL, w=1.2, fill='#d9eef2')
-    e.line((d.X1 - 3, 78), (d.X1, 77.5), (d.W + 4, 77), (d.W + 4, 8), (ox, 8), c=ORANGE, w=2)
-    e.line((d.W + 6.5, 76), (d.W + 6.5, -3), c=BLUE, w=1, dash=DASH)
-    e.text((d.X1 - 26, h['z']), h['id'], 8.5, TEAL, True)
-    e.lead((d.W - 4, 77.2), (d.W + 16, 86), 'sleeve in an open cell, falls out')
-    e.lead((d.W + 4, 50), (d.W + 16, 60), 'line cover, fastened to the block')
-    e.lead((d.W + 6.5, 32), (d.W + 16, 38), 'condensate')
-    e.lead((ox + 6, 14), (d.W + 30, 18), 'ODU on a 3" pad,\nstraps to the pad (wind)')
-    e.dim((d.W + 2, 26), (ox, 26), 0, '6"')
-    e.dim((d.X1 - 17, 0), (d.X1 - 17, h['z'] - 6), 0)
+    y = 24 + hh + 12
+    hh = sh.table(712, y, 'PLACES', ['HEAD', 'HANGS ON', 'LINE SET', 'CONDENSATE TO'], rows2, widths=[40, 158, 66, 154])[1]
+    y += hh + 20
+    # HP-2, its lines on the ledge and ODU-2, looking S: E at the left
+    e = sh.view(752, y + 236, 48, -(d.W + 26), -14)
+    F_ = lambda x: -x
+    h, hole = sv.HEADS[1], next(q for q in sv.HOLES if q['id'] == 'LS-2')
+    x0, _, x1, _ = sv.head_box(h)
+    lo, hi = h['z'] - d.HEAD['h'] / 2, h['z'] + d.HEAD['h'] / 2
+    D5, vx = m.DOOR['D5'], sv.ODU_BOX['ODU-2']
+    e.poly([(F_(d.X1), 0), (F_(182), 0), (F_(182), d.vault(182)), (F_(d.X1), d.CEILING)], w=.8, fill='#fbf5e8')
+    e.box(F_(D5['at'] + D5['ro']), 0, F_(D5['at']), d.DOOR_RO_H, w=.8, fill='#ccd6e4')
+    e.text((F_(D5['mid']), 40), 'D5', 9, RED, True, halo=False)
+    e.box(F_(d.X1), sv.LEDGE_Z - .75, F_(sv.LEDGE[1][0]), sv.LEDGE_Z, w=.7, fill=WOOD_F)
+    e.box(F_(x1), lo, F_(x0), hi, c=TEAL, w=1.2, fill='#d9eef2')
+    e.text((F_(h['at']), h['z']), h['id'], 8.5, TEAL, True, halo=False)
+    e.box(F_(d.W), 0, F_(d.X1), d.BLOCK_H, w=.8, fill=BLOCK_F)
+    e.box(F_(d.W), d.BLOCK_H, F_(d.X1), d.BEAM_TOP, w=.8, fill=CONC_F)
+    e.box(F_(d.W + 2), -3, F_(d.W), 102, w=.5, fill=EIFS_F)
+    e.box(F_(d.W), -14, F_(d.W - 16), 0, w=.1, fill=CONC_F)
+    e.box(F_(d.W), -4, F_(182), 0, w=.7, fill=CONC_F)
+    e.line((F_(d.W + 24), -9), (F_(d.W + 2), -9), w=1)
+    e.box(F_(vx[2] + 1.5), -9, F_(vx[0] - 1.5), -6, w=.8, fill='#cccccc')
+    e.box(F_(vx[2]), -6, F_(vx[0]), -6 + d.ODU['h'], c=TEAL, w=1.2, fill='#d9eef2')
+    zl = sv.LEDGE_Z + 1.8
+    e.line((F_(228), lo + 2), (F_(236), zl), (F_(d.X1 - 1.4), zl), (F_(d.X1 - 1.4), hole['z'] + .3), (F_(d.W + 5), hole['z'] - .2), (F_(d.W + 5), 0), (F_(vx[0] + 3), 0), c=ORANGE, w=2)
+    e.line((F_(195), lo + 2), (F_(182), lo + 1.7), c=BLUE, w=1.6, dash=DASH)
+    e.lead((F_(284), zl), (F_(276), 78), 'line set in its cover\non the light ledge', c=ORANGE)
+    e.lead((F_(d.X1 + 3), hole['z']), (F_(336), 50), 'sleeve, in an open\ncell, a course under\nthe tie beam', c=ORANGE)
+    e.lead((F_(184), lo + 1.8), (F_(176), 70), 'condensate,\nin the wall', c=BLUE)
+    e.lead((F_(vx[0] + 2), 12), (F_(330), 20), 'ODU-2 on a 3" pad, strapped (wind)')
+    e.dim((F_(188), 0), (F_(188), lo), 0, at=.5)
     e.done()
-    sh.head(712, y, 'HP-2 AND ITS OUTDOOR UNIT, LOOKING N', '1/2" = 1\'-0"; the other two the same')
-    y += 420
+    sh.head(712, y, 'HP-2 AND ITS OUTDOOR UNIT, LOOKING S', '1/4" = 1\'-0"; wall E cut')
+    y += 260
     sh.notes(712, y, 418, 1125 - y, [
         ('CONTROLLERS T1, T2, T3', ['One wireless, programmable controller for each, on a bracket 4\'-0" AFF, out of the sun and of the head\'s air (G-003).']),
         ('LOADS FOR MANUAL J', ['Two people sleep here; up to 6 share a meal in the late afternoon. Later a 24" ice maker, 2,500 BTU/h into the kitchen. Induction range, hood 400 cfm at most, vented dryer. ERV 40 cfm, 100 on boost. Kitchen and living room: vault, 7,000 cu ft in the whole house.'.replace('7,000', f'{round(m.VOLUME, -2):,.0f}')]),
-        ('SIZE', [f"Heads {fin(d.HEAD['w'])} x {fin(d.HEAD['d'])} x {fin(d.HEAD['h'])} high; outdoor units {fin(d.ODU['w'])} x {fin(d.ODU['d'])} x {fin(d.ODU['h'])} high. Larger ones may not fit. 24\" clear in front of each ODU."])])
+        ('SIZE', [f"Heads {fin(d.HEAD['w'], 32)} x {fin(d.HEAD['d'])} x {fin(d.HEAD['h'])} high; outdoor units {fin(d.ODU['w'])} x {fin(d.ODU['d'])} x {fin(d.ODU['h'])} high. Larger ones may not fit. All three are the same size, from the maker's data sheets. Over a head {fin(d.HEAD['over'])} clear. Round an ODU: 24\" in front, {fin(d.ODU['side'])} at its valves, 4\" behind and at the other end; drawn {fin(d.ODU['gap'])} off the finish, for the line cover."]),
+        ('OUTDOOR UNITS', [f'AT LEAST 10 FT FROM THE DRYER HOOD DV, whose lint clogs a coil: that is why ODU-3 stands at the SW corner. None in front of a window or a disconnect. ODU-2 ends 4" S of the view window, its top {fin(24 - (-d.FF_GRADE + d.ODU["pad"] + d.ODU["h"]))} under the sill.']),
+        ('FASTEN', ['Before the plywood: 2x12 blocking, flat, between the studs behind each head, its middle 7\'-10" AFF. Inside the wall, lines and pipe pass over the headers; steel plates where a screw could reach them.'])])
     sh.notes(100, 878, 550, 240, [
-        ('WHERE THE AIR GOES', ['HP-1 hangs over the bedroom window and blows W over the foot of the bed. HP-2, beside the view window, blows the length of the living room into the kitchen, over the sofa. HP-3 blows E across the office.', 'Laundry, baths: no head. Their air follows the exhaust (M-101).']),
-        ('VIEW WINDOW', ['Head and lines stay N of WV and out of the way of a roll-down screen in front of it (A-601).']),
-        ('FASTEN', ['Heads: sleeve anchors into the face shells or grouted cells of the block. Never into the foam.'])])
-    sh.north(1050, 1080)
+        ('WHERE THE AIR GOES', ['HP-1 blows N along the free side of the bed, not at the pillows. HP-2 hangs in the middle of the 28 ft room and swings its air both ways, to the kitchen and to the view. HP-3 stands near a side wall: set its installation position to "left" in the controller, so that it blows into the room.', 'Laundry, baths: no head. Their air follows the exhaust (M-101).']),
+        ('CONDENSATE', ['By gravity, no pump: 3/4" PVC in the stud walls, 1/4" per ft (HP-1: 1/8"), over the door headers. HP-2, HP-3: into the washer\'s standpipe, open end 1-1/2" over its rim. HP-1: into a wye on the tailpiece of the master bath sink, above its trap. Never straight into a drain or a vent (FBC-P 314.2.1.1).',
+                        'At each head: a tee with a cap to flush the pipe, and a water switch that stops the unit if it backs up.'])])
+    sh.north(560, 90)
     sh.bar(100, 1135, 48)
 
 

@@ -98,13 +98,18 @@ def holes(e, wall):
             continue
         p = (e.at(wall, h['at']), h['z'])
         if h['id'].startswith('LS'):
-            z0 = GL + 3 + 26
+            y0, y1 = sv.ODU_BOX['ODU-' + h['id'][-1]][1::2]
+            near = min(max(h['at'], y0), y1)
+            z0 = GL + 3 + d.ODU['h'] if near == h['at'] else GL + 7.4      # down behind the unit, or to the ground and along the wall to it
+            if near != h['at']:
+                q = e.at(wall, near)
+                e.v.box(min(p[0], q), z0, max(p[0], q), z0 + 3.6, w=.5, fill='#ffffff')
             e.v.box(p[0] - 1.6, z0, p[0] + 1.6, h['z'] + 2.5, w=.5, fill='#ffffff')
         elif h['dia'] > 4:
             e.v.box(p[0] - 4, p[1] - 4, p[0] + 4, p[1] + 4, w=.7, fill='#dfe4e8')
         else:
             e.v.circle(p, 1.6, w=.7, fill='#ffffff')
-        e.v.text(p, h['id'], 8, TEAL, d=(0, 12) if h['dia'] > 4 else (0, -11) if h['id'] == 'BIB-3' else (0, 10))
+        e.v.text(p, h['id'], 8, TEAL, d=(0, 12) if h['dia'] > 4 else (0, -11) if h['id'] == 'BIB-3' else (-13, -9) if h['id'] == 'BIB-1' else (0, 10))
 
 
 def gable(v, f, front):
@@ -192,7 +197,7 @@ def a201(sh):
 
 @sheet('A-202', 'ELEVATIONS: E, W', 'Eave sides', Q, index='Elevations: east and west', notes=[
     ('SEE', ['Finishes, marks and the ground: A-201. Gutters, downspouts, roof vents: A-103. What comes through the walls: S-301, S-302.']),
-    ('EAST', ['The view window WV and the escape window WB. No outdoor unit stands in front of either: 36" stay clear outside WB, for the way out.']),
+    ('EAST', ['The view window WV and the escape window WB. No outdoor unit stands in front of either; ODU-2 ends just S of WV, its top under the sill. 36" stay clear outside WB, for the way out.']),
     ('WEST', ['The sink window WK with the rinse station under it; the office window WO. Hoods stand 3 ft and more from every window that opens.']),
     ('SEEN PAST THE HOUSE', ['Both show the porch at the N end: its roof, 1:12, its beam and post.'])])
 def a202(sh):

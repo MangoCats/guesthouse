@@ -30,6 +30,6 @@ fireblock: there, mineral wool packed tight. For the crew: gloves, long sleeves,
 
 **No hole in the roof.** The plumbing vent leaves through the S gable and rises past the edge of the roof. Hood and dryer go out through wall W, the two ducts of the fresh air unit through the soffits. Solar panels, if they ever come, clamp to the seams.
 
-**Galvalume** must not touch or take water from copper, lead or fresh concrete. That is why the outside copper lines and the condensate stay below it.
+**Galvalume** must not touch or take water from copper, lead or fresh concrete. That is why the outside copper lines stay below it.
 
 **Ceiling as air barrier.** The gypsum, sealed to the beam all round, with airtight boxes for the lights. A blower door test at the end: 7 air changes is the limit, 3 the aim.

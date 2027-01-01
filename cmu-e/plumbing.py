@@ -127,7 +127,9 @@ def p102(sh):
         v.dot(sv._n[n], 3.4, GREEN, '#ffffff')
     v.circle((-30, 70), 4, c=GREEN, w=1.6, fill='#ffffff')
     v.dot(sv.VENT, 3.4, GREEN, '#ffffff')
-    for p, n in (((-30, 88), 1), ((84, 82), 2), ((172, 55), 3), ((176, 112), 4), ((156, 88), 5), ((119, 52), 6), ((148, 16), 7), ((112, 160), 8), ((44, 281), 9), ((86, -17), 10), ((-22, 416), 12), ((104, 34), 11)):
+    for h in sv.HEADS:
+        v.line(h['drain'], c=BLUE, w=1.2, dash=DASH)
+    for p, n in (((160, 196), 13), ((-30, 88), 1), ((84, 82), 2), ((172, 55), 3), ((176, 112), 4), ((156, 88), 5), ((119, 52), 6), ((148, 16), 7), ((112, 160), 8), ((44, 281), 9), ((86, -17), 10), ((-22, 416), 12), ((104, 34), 11)):
         v.tag(p, n, c=GREEN)
     v.line((-8, 412), (22, 412), c=TEAL, w=1.2, dash=DASH)
     plan.rooms_faint(v, skip=('HALF BATH', 'MASTER BATH', 'LAUNDRY', 'WATER HEATER'))
@@ -136,7 +138,7 @@ def p102(sh):
         [1, 'CO-1, two-way, to grade', '4" sewer from here to the tank, 1/8" per ft at least'], [2, 'Main, 3"', 'Through the slab edge in a 5" sleeve (KO1, S-501 detail 4)'], [3, 'CO-2, 3"', 'End of the main, in the dry part of the bath floor; flush brass cover'],
         [4, 'Half bath toilet, 3"', 'Alone upstream of V1'], [5, 'Master bath sink, 2"', 'Down P-WET; the vent V1, 2", goes up from the same fitting'], [6, 'Master bath toilet, 3"', 'Wet vented by the main'], [7, 'Shower trap, 2"', 'Trap pit, seal, liner: A-501. Its arm is 4 ft long (8 allowed)'],
         [8, 'Washer, half bath sink, 2"', 'Down P-LAU; vent V3, 2", up into the attic to V1'], [9, 'Kitchen sink, 2"', 'Riser under the sink; 2" all the way, no vent of its own'], [10, 'Vent outlet', 'Out through the S gable, past the edge of the roof (detail)'],
-        [11, 'Vents in the attic', 'V1 S and W over the bath; over the batts, hung from the trusses, falling back 1/8" per ft'], [12, 'Heater pan drain, relief pipe', 'Through wall W, open ends (M-103)']], [34, 146, 238])
+        [11, 'Vents in the attic', 'V1 S and W over the bath; over the batts, hung from the trusses, falling back 1/8" per ft'], [12, 'Heater pan drain, relief pipe', 'Through wall W, open ends (M-103)'], [13, 'Condensate, blue dashes', 'Heat pumps, 3/4", in the stud walls: to the washer box and the master bath sink (M-102)']], [34, 146, 238])
     h2 = sh.table(712, 24 + h + 14, 'DRAINAGE', ['FIXTURE', 'TRAP', 'DRAIN', 'DFU', 'VENTED BY'], [
         ['Kitchen sink', '1-1/2"', '2"', '2', 'its drain (915)'], ['Washer, standpipe', '2"', '2"', '2', 'V3'], ['Half bath sink', '1-1/4"', '1-1/2"', '1', 'V3'], ['Half bath toilet', 'in it', '3"', '3', 'the main (912)'],
         ['Master bath sink', '1-1/4"', '2"', '1', 'V1'], ['Shower', '2"', '2"', '2', 'the main (912)'], ['Master bath toilet', 'in it', '3"', '3', 'the main (912)'], ['TOTAL', '', '3" main', '14', '']], widths=[140, 62, 72, 44, 112])[1]
@@ -163,7 +165,7 @@ def p102(sh):
     sh.notes(100, 878, 550, 240, [
         ('ORDER OF WORK', ['Dig the trenches after the fill is compacted. Lay the main dead straight from CO-1, check its fall with a level at every joint, bed it in clean sand. Risers: braced, capped, checked against strings for the inside walls (P-104).', 'Trap pit of the shower: open until the trench drain is set (A-501), then filled, treated, closed with concrete.']),
         ('AHJ TO ACCEPT', ['The wet vent (912), the combination drain and vent of the kitchen sink (915), the vent outlet through the gable (903).']),
-        ('CONDENSATE', ['The three heat pump heads drain straight through the wall behind them to the outside (M-102): nothing enters the drains.'])])
+        ('CONDENSATE', ['HP-2 and HP-3 drip into the washer\'s standpipe through an air gap, HP-1 into a wye on the tailpiece of the master bath sink, above its trap (FBC-P 314.2.1.1; the AHJ confirms it for the 9th Edition). A few gallons a day in summer: tell the septic designer.'])])
     sh.north(1050, 1080)
     sh.bar(100, 1135, 48)
 

@@ -274,7 +274,7 @@ def a402(sh):
         ['Washer drain, AFF', '37-5/8"', '43" to 53" box'], ['Hood to a window or door that opens', '36" (M1502.3)', "7'-0\" and more"], ['Makeup air, high', '48 sq in', 'T-3, 14" x 8"'], ['Makeup air, low', '24 sq in', 'gap under D3, 36 sq in']],
              widths=[190, 110, 140])
     sh.notes(690, 560 + th + 26, 440, 540 - th, [('ORDER OF WORK', ['Sleeve as the block is laid, plugged. Plywood by the owner after the rough inspection. Machines on move-in; the dryer\'s duct is connected and its airflow felt at the hood with the owner present.']),
-                                  ('WATER', ['Washer box with arrestors, quarter-turn valves, 2" standpipe (P-101, P-102). No floor drain: a leak sensor on the floor is the owner\'s to add.'])])
+                                  ('WATER', ['Washer box with arrestors, quarter-turn valves, 2" standpipe (P-101, P-102). The condensate of two heat pumps drips into it from above, with an air gap (M-102). No floor drain: a leak sensor on the floor is the owner\'s to add.'])])
 
 
 # ================================================================ A-403
@@ -300,7 +300,7 @@ def studs_elev(v, p, h, a, b, z1):
     ('WHAT THIS IS FOR', ['Four stud walls carry water, drains, vents, wires, data and the electrical panel at once. Agree the order of work here before drilling.']),
     ('RULES', ['Studs 2x6. Holes at most 60% of the stud, 5/8" from its edges; steel plates where a pipe or wire is within 1-1/4" of a face (R602.6, P2603.2.1).', 'No wall carries the roof: but do not cut a stud through.', 'Boxes and stubs allow for the owner\'s 1/2" plywood (G-002).']),
     ('ORDER', ['1. Drains and vents. 2. Water. 3. Panel, wires. 4. Data. 5. Blocking. 6. Pressure test, inspection, photographs. 7. Wool. 8. Plywood.']),
-    ('COLORS', ['Green: drains and vents. Blue: cold. Red: hot. Orange dashes: hot-water return. Violet: electrical. Teal: air, data.'])])
+    ('COLORS', ['Green: drains and vents. Blue: cold. Red: hot. Blue dashes: condensate of the heat pumps. Orange dashes: hot-water return. Violet: electrical. Teal: air, data.'])])
 def a403(sh):
     ceil = lambda s: d.BEAM_TOP + .5
     vt = lambda x: d.vault(x) - .5
@@ -328,7 +328,14 @@ def a403(sh):
     v.line((d.X_LAU + d.H6, d.LOW_CEILING + .5), (d.X_BED - d.H6, d.LOW_CEILING + .5), c='#888888', w=.7, dash=DASHDOT)
     v.box(155, 96.5, 165, 102.5, c=TEAL, w=1.1, fill='#d9eef2')
     v.text((160, 99.5), 'SR-3', 8, TEAL)
-    v.box(d.X0, sv.LEDGE_Z - .75, d.X1, sv.LEDGE_Z, c=BROWN, w=.8, dash=FINE)
+    for a, b in sv.LEDGE:
+        v.box(a, sv.LEDGE_Z - .75, b, sv.LEDGE_Z, c=BROWN, w=.8, dash=FINE)
+    h = sv.HEADS[1]
+    a, _, b, _ = sv.head_box(h)
+    v.box(a, h['z'] - 6, b, h['z'] + 6, c=TEAL, w=1.1, dash=DASH)
+    v.text((h['at'] + 4, h['z'] + 1.5), 'HP-2', 8, TEAL, True)
+    v.line((h['drain'][0][0], sv.drain_z(h, 0)), (d.X_LAU, sv.drain_z(h, 2)), c=BLUE, w=1.6, dash=DASH)
+    v.lead((140, 88.7), (150, 70), 'condensate', c=BLUE)
     for i, x, y, z, sw in sv.LED_OUT:
         device(v, x, z + 2, i, d_=(12, 6))
     v.text((300, sv.LEDGE_Z - 7), 'light ledge, kitchen and living side (A-105)', 8, BROWN)
@@ -355,6 +362,10 @@ def a403(sh):
     for no, x, y, w, z, c, k in sv.OUTLETS:
         if w.startswith('P-WET'):
             device(v, x, z, str(no), d_=(-10, 6) if no == 10 else (0, 12))
+    h = sv.HEADS[0]
+    v.line((b, sv.drain_z(h, 3)), (138, sv.drain_z(h, 4)), (138, 24), c=BLUE, w=1.6, dash=DASH)
+    v.dot((138, 24), 2.4, BLUE, '#ffffff')
+    v.text((138, 50), 'condensate HP-1', 8, BLUE, ang=90, d=(-6, 0))
     v.line((a, 112), (b, 112), c='#bbbbbb', w=.4, dash=FINE)
     v.done()
     sh.head(30, 424, 'P-WET, FROM THE MASTER BATH', 'both toilets, the sink, vent V1', no='2')
@@ -374,6 +385,9 @@ def a403(sh):
     for y, c in ((167, RED), (170.5, BLUE)):
         v.line((h(y), 21), (h(y), 112), c=c, w=1.6)
         v.dot((h(y), 21), 2.4, c, c)
+    for q, y in ((sv.HEADS[1], b), (sv.HEADS[2], a)):
+        v.line((h(y), sv.drain_z(q, 2)), (h(sv.BOX_Y), sv.drain_z(q, 3)), c=BLUE, w=1.6, dash=DASH)
+    v.line((h(sv.BOX_Y), 88), (h(sv.BOX_Y), 53), c=BLUE, w=1.6, dash=DASH)
     device(v, h(172), 48, '7', d_=(-12, 2))
     device(v, h(180), 44, '8', d_=(0, -13))
     v.done()
@@ -389,6 +403,9 @@ def a403(sh):
     v.text((q['y'] - 2, 80), 'data', 8, TEAL, ang=90, d=(-7, 0))
     v.box(88, 80, 126, 90, c=BROWN, w=.8, dash=DASH)
     v.text((107, 76), 'blocking for the track', 8, BROWN)
+    h = sv.HEADS[0]
+    v.line((d.Y_CLO, sv.drain_z(h, 2)), (d.Y_WET, sv.drain_z(h, 3)), c=BLUE, w=1.6, dash=DASH)
+    v.text((66, 96), 'condensate HP-1', 8, BLUE)
     device(v, 92, 48, '$gh', 'sw')
     device(v, 137, 18, '12')
     device(v, 27, 60, '35')
@@ -396,7 +413,7 @@ def a403(sh):
     sh.head(630, 424, 'P-BED, FROM THE BEDROOM', 'S at the left', no='4')
     sh.table(30, 760, 'IN P-WET AND P-LAU, FROM THE FLOOR UP', ['WHAT', 'WALL', 'HEIGHT', 'SIZE', 'SHEET'], [
         ['Toilet stops, two', 'P-WET', '8" AFF', '1/2" PEX', 'P-101'], ['Sink drains', 'P-WET, P-LAU', '18" to 19" AFF', '1-1/2" arm into a 2" riser', 'P-102'], ['Sink stops, hot and cold', 'P-WET, P-LAU', '21" AFF', '1/2" PEX', 'P-101'],
-        ['Washer box and standpipe', 'P-LAU', '43" to 53" AFF; trap 12"', '2"', 'P-101, P-102'], ['Vents V1, V3', 'P-WET, P-LAU', 'up into the attic', '2"', 'P-102'], ['Outlets', 'both', 'A-401, A-402', '-', 'E-101']], widths=[160, 90, 130, 140, 80])
+        ['Washer box and standpipe', 'P-LAU', '43" to 53" AFF; trap 12"', '2"', 'P-101, P-102'], ['Vents V1, V3', 'P-WET, P-LAU', 'up into the attic', '2"', 'P-102'], ['Condensate, heat pumps', 'P-MID, P-OFF, P-LAU; P-BED, P-WET', '7\'-6" falling to 7\'-3"', '3/4"', 'M-102'], ['Outlets', 'both', 'A-401, A-402', '-', 'E-101']], widths=[160, 90, 130, 140, 80])
     sh.notes(660, 755, 470, 370, [
         ('P-MID', [f"The panel stands in the living room face, its middle {fi(P['x'])} E of the W face of wall W, 30\" wide and 36\" deep working space clear in front of it (NEC 110.26). The feeder comes up under it through the slab. Branch circuits leave it upward, into the attic.",
                    'The water service comes up at the E end; its shutoff behind a screwed 12" x 12" panel, bedroom side.']),
@@ -505,7 +522,12 @@ def a404(sh):
     v = sh.view(40 + 256 * 2.25 + 10, 758, 32, 0, 0)
     f = lambda x: -x
     v.poly([(f(d.X0), 0), (f(256), 0), (f(256), d.vault(256)), (f(d.RIDGE_X), d.vault(d.RIDGE_X)), (f(d.X0), C)], w=1.2, fill='#fbf5e8')
-    v.box(f(d.X0), sv.LEDGE_Z - .75, f(256), sv.LEDGE_Z, w=.8, fill=WOOD_F)
+    for a, b in sv.LEDGE:
+        v.box(f(min(b, 256)), sv.LEDGE_Z - .75, f(a), sv.LEDGE_Z, w=.8, fill=WOOD_F)
+    h = sv.HEADS[1]
+    a, _, b, _ = sv.head_box(h)
+    v.box(f(b), h['z'] - 6, f(a), h['z'] + 6, c=TEAL, w=1.1, fill='#d9eef2')
+    v.tag((f(h['at']), h['z']), 22, c=BROWN)
     for mk in ('D3', 'D4', 'D5'):
         o = m.DOOR[mk]
         v.box(f(o['at']), 0, f(o['at'] + o['ro']), 82.5, w=1.1, fill='#ccd6e4')
@@ -528,7 +550,7 @@ def a404(sh):
     for x, y, w, s in sv.SWITCHES:
         if w == 'P-MID N':
             device(v, f(x), 48, '$' + s, 'sw', (0, 12))
-    v.dim((f(216), 0), (f(216), sv.LEDGE_Z), 0, at=.8)
+    v.dim((f(30), 0), (f(30), sv.LEDGE_Z), 0, at=.66)
     v.done()
     sh.head(30, 412, 'S WALL (P-MID)', 'E at the left; the refrigerator in front, dashed')
     ys = [('Refrigerator', 'REF', 1), ('Counter, 30"', 'CTR', 5), ('Kitchen sink', 'SINK', 6), ('Range', 'RANGE', 2), ('Work table, 24"', 'TBL', 7), ('Pantry shelves', 'PANTRY', 9)]
@@ -764,7 +786,7 @@ def fixture_rows():
         [19, 'Shower trench drain', 'Master bath', 'Open: tile-in or slot grate', '3" wide, wall to wall', 'Floor', 'Contractor', 'Before the slab', 'A-501, P-104'],
         [20, 'Hose bibb / rinse station', 'Outside, under WK', 'Open: vacuum breaker, hot and cold', '-', "3'-3\" above grade", 'Contractor', 'Finish', 'P-103'],
         [21, 'Hose bibbs, two', 'Walls W, E', 'Open: vacuum breakers', '-', "2'-9\" above grade", 'Contractor', 'Finish', 'P-103'],
-        [22, 'Heat pump heads, three', 'Office, bedroom, living', 'Mitsubishi MSZ-FX06NL (two), FX12NL', f(39.28, 9.75, 12), 'High on the wall', 'Contractor', 'Rough-in', 'M-102'],
+        [22, 'Heat pump heads, three', 'Office, bedroom, living', 'Mitsubishi MSZ-FX06NL (two), FX12NL', f(39.28, 9.75, 12), '7\'-4" AFF, stud walls', 'Contractor', 'Rough-in', 'M-102'],
         [23, 'Outdoor units, three', 'Walls E (two), W', 'Mitsubishi MUZ-FX06NLHZ (two), FX12NLHZ', f(31.5, 11.25, 28.125), 'On 3" pads', 'Contractor', 'Rough-in', 'M-102, E-101'],
         [24, 'ERV (fresh air unit)', 'Half bath, over the ceiling', d.ERV['name'], f(28.625, 20.5, 10), "Bottom 7'-9\"; hatch", 'Owner', 'Rough-in', 'M-101']]
 

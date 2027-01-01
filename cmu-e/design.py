@@ -197,8 +197,10 @@ FAUCET = 'Homewerks waterfall faucet: one hole, matte black, 1.2 gpm'
 SHOWER_HEAD = 'SR SUN RISE 16" square, 304 stainless, brushed nickel'
 WH = dict(name='Electric, 50 gal, 4,500 W; the owner\'s', w=21.0, h=59.0)
 ERV = dict(name='Panasonic FV-11ES1', w=28.625, d=20.5, h=10.0)
-HEAD = dict(w=39.28, d=9.75, h=12.0)        # mini-split, inside unit
-ODU = dict(w=31.5, d=11.25, h=28.125, pad=3.0)
+# heat pumps, from the maker's data sheets: the 6,000 and the 12,000 have the same cabinets, inside and outside.  over, left, right: room round a head, seen from the front;
+# hole: the middle of its wall hole, up from the bottom and in from its left and right end
+HEAD = dict(w=39.28125, d=9.75, h=12.0, over=4.0, left=0.78, right=1.19, low=71.0, high=90.0, hole=(2.0, 2.78, 3.81))
+ODU = dict(w=31.5, d=11.25, h=28.125, pad=3.0, gap=8.0, valve=3.19, side=14.0)      # gap: to the finish (4" at least); side: room at the valves; valves: its right end, seen from the front
 SPLITS = {'OFFICE': ('6,000', 'MSZ-FX06NL', 'MUZ-FX06NLHZ'), 'BEDROOM': ('6,000', 'MSZ-FX06NL', 'MUZ-FX06NLHZ'),
           'LIVING': ('12,000', 'MSZ-FX12NL', 'MUZ-FX12NLHZ')}
 LIGHT_BAR = 'Lithonia FMVCCLS 24IN, matte black'

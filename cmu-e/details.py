@@ -351,7 +351,7 @@ def a302(sh):
         ('DOWNSPOUTS', ['4" round PVC, painted to match the wall, three: at the NW corner of the nook, at the NE corner, and on the nook\'s N wall beside the porch (A-103).',
                         'Two brackets each. A bracket never screws into the foam: its stainless rod goes through a plastic sleeve in the foam into an anchor in a block web, sealed at the finish.']),
         ('EVERYTHING FASTENED TO AN OUTSIDE WALL', ['Hose bibbs, lights, hoods, disconnects, line covers: the same way, or on a mounting block glued in with the foam. The liquid barrier is sealed round every anchor before the foam goes on.']),
-        ('OUTDOOR UNITS', ['On plastic pads on compacted gravel, 6" clear of the finish, tied down with straps to screw anchors for the design wind (M-102).']),
+        ('OUTDOOR UNITS', ['On plastic pads on compacted gravel, 8" clear of the finish, tied down with straps to screw anchors for the design wind (M-102).']),
         ('PORCH SLAB', ['Broom finish. It starts 5" below the finished floor and falls 1/4" per ft to the N: the step at D1 is 5" down (R311.3: 7-3/4" at most).'])])
 
 

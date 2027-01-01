@@ -462,10 +462,11 @@ def partitions(sc, swing):
             opening(sc, f, p, o, swing)
     # light ledge
     y, zl = d.Y_MID + d.H6, sv.LEDGE_Z
-    n = 4
-    L = (d.X1 - d.X0) / n
-    sc.add('Light ledge', P, 'pine', *(q for i in range(n) for q in (box(d.X0 + L * i + .03, y, d.X0 + L * (i + 1) - .03, y + 5.5, zl - .75, zl), box(d.X0 + L * i + .03, y + 4.75, d.X0 + L * (i + 1) - .03, y + 5.5, zl, zl + 1.5),
-                                                                     box(d.X0 + L * i + .03, y, d.X0 + L * (i + 1) - .03, y + .75, zl - 2.25, zl - .75))), sheet='A-105')
+    runs = []
+    for a, b in sv.LEDGE:                                             # boards of at most 8 ft
+        n = math.ceil((b - a) / 96)
+        runs += [(a + (b - a) * i / n + .03, a + (b - a) * (i + 1) / n - .03) for i in range(n)]
+    sc.add('Light ledge', P, 'pine', *(q for a, b in runs for q in (box(a, y, b, y + 5.5, zl - .75, zl), box(a, y + 4.75, b, y + 5.5, zl, zl + 1.5), box(a, y, b, y + .75, zl - 2.25, zl - .75))), sheet='A-105')
     # shower tile
     sh, q = d.FIX['SHOWER']['box'], d.SHOWER
     w = m.W['S']
@@ -617,29 +618,29 @@ def fixtures(sc):
 def equipment(sc):
     G = GL
     for h in sv.HEADS:
-        x0, y0, x1, y1 = sv.head_box(h)
-        k = d.HEAD['h'] / 2
-        s = -1 if h['wall'] == 'E' else 1
-        a = x1 if s < 0 else x0
-        put = lambda p, a=a, s=s, h=h, k=k: (a + s * p[0], p[1], h['z'] - k + p[2])
-        body = soft(0.05, y0, d.HEAD['d'], y1, 0, 2 * k, 1.6, .15).moved(put)
-        sc.add(f"Heat pump {h['id']}", Q, 'white', body, smooth=True, sheet='M-102')
-        sc.add(f"Heat pump {h['id']} louver", Q, 'grey', box(3.2, y0 + 2, d.HEAD['d'] - .8, y1 - 2, .1, .5).moved(lambda p, put=put: put((p[0], p[1], p[2] - .5))))
+        k, half = d.HEAD['h'] / 2, d.HEAD['w'] / 2
+        put = lambda p, h=h, k=k: (h['at'] - h['out'] * p[1], h['y'] + h['out'] * p[0], h['z'] - k + p[2])      # p: off the wall, along it, up
+        sc.add(f"Heat pump {h['id']}", Q, 'white', soft(0.05, -half, d.HEAD['d'], half, 0, 2 * k, 1.6, .15).moved(put), smooth=True, sheet='M-102')
+        sc.add(f"Heat pump {h['id']} louver", Q, 'grey', box(3.2, 2 - half, d.HEAD['d'] - .8, half - 2, .1, .5).moved(lambda p, put=put: put((p[0], p[1], p[2] - .5))))
+        sc.add(f"Line set cover {h['id']}, inside", Q, 'white', *(box(a, b, e, g, c, t) for a, b, c, e, g, t in h['cover']), sheet='M-102')
         ox0, oy0, ox1, oy1 = sv.ODU_BOX[h['odu']]
         H, pad = d.ODU['h'], d.ODU['pad']
-        out = 1 if h['wall'] == 'E' else -1
+        out = 1 if ox0 > 0 else -1
         fx = ox1 if out > 0 else ox0
-        c = (oy0 + oy1) / 2 - 3.5
+        c = (oy0 + oy1) / 2 - 3.5 * out                                   # the fan stands left of the middle, the valves at the right end
         sc.add(f"Outdoor unit {h['odu']}", Q, 'white', box(ox0, oy0, ox1, oy1, G + pad, G + pad + H), sheet='M-102')
+        (vx, vy), vw = sv.valve(h['odu']), d.ODU['valve'] / 2
+        sc.add(f"Outdoor unit {h['odu']} valves", Q, 'white', box(vx - 4, vy - vw + .02, vx + 4, vy + vw, G + pad + 1, G + pad + 10))
         sc.add(f"Outdoor unit {h['odu']} fan", Q, 'grey', tube((fx, c, G + pad + 14), (fx + out * .15, c, G + pad + 14), 11.2, 48), *(box(min(fx, fx + out * .5), c - 11.4, max(fx, fx + out * .5), c + 11.4, G + pad + 14 + k_ - .12, G + pad + 14 + k_ + .12) for k_ in range(-10, 11, 2)))
         sc.add(f"Pad {h['odu']}", S, 'concrete', box(ox0 - 3, oy0 - 3, ox1 + 3, oy1 + 3, G - 1, G + pad))
         ls = next(q for q in sv.HOLES if q['id'] == h['id'].replace('HP', 'LS'))
         fx = d.W + d.SKIN if out > 0 else -d.SKIN
         y = ls['at']
         sc.add(f"Line set cover {ls['id']}", Q, 'eifs', box(min(fx, fx + out * 2.8), y - 1.8, max(fx, fx + out * 2.8), y + 1.8, G + pad + 8, ls['z'] + 3), sheet='M-102')
-        near = min(max(y, oy0), oy1)
+        near = vy
         if abs(near - y) > .5:
-            sc.add(f"Line set cover {ls['id']}, foot", Q, 'eifs', box(min(fx, fx + out * 2.8), min(near, y) - 1.8, max(fx, fx + out * 2.8), max(near, y) + 1.8, G + pad + 6, G + pad + 9.6))
+            sc.add(f"Line set cover {ls['id']}, foot", Q, 'eifs', box(min(fx, fx + out * 2.8), min(near, y) - 1.8, max(fx, fx + out * 2.8), max(near, y) + 1.8, G + pad + 4.4, G + pad + 8))
+            sc.add(f"Line set {ls['id']}, to the unit", Q, 'eifs', box(min(fx + out * 2.8, vx - 4 * out), vy - 1.2, max(fx + out * 2.8, vx - 4 * out), vy + 1.2, G + pad + 4.8, G + pad + 7.4))
     for h in sv.HOLES:
         w = m.W[h['wall']]
         f, s = face_of(w, False), sv.wall_at(h['wall'], h['at'])

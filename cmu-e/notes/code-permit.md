@@ -27,6 +27,8 @@ the soffit and about 30' from the intake. Ask the City if it accepts a listed so
 the total UA of the house (R402.1.5); foam on the walls and the windows leave room for it. Else: R-38 ceiling, 1-1/2" foam on the block, impact windows with a low solar factor, and three heat pumps
 that bring 13 credits; 10 are needed. The credit figures are from the State's draft form: the rater confirms them (G-003).
 
+**Condensate into the plumbing.** FBC-Plumbing 2023, 314.2.1.1, allows the washer's standpipe and a wye on a sink's tailpiece, as drawn on M-102. The wording in the 9th Edition (2026) has not been checked: ask the AHJ.
+
 **Wind.** The set gives no wind speed on purpose. The EOR takes it from Fig. R301.2.1 for the address and decides the exposure; the river is near. Windows and the entry door are
 impact rated in any case. "Rated for so many miles an hour" is not a rating: each unit needs the design pressure that the EOR writes on A-601.
 

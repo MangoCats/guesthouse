@@ -62,7 +62,7 @@ floor. No furring, no baseboard heaters, no wires on the surface.
 | 3 | Truss design, sealed; sideways push of the vaulted trusses | truss maker, EOR | S-201 |
 | 4 | Energy form: credits; the thinner batts at the eaves by total UA; R-8 on the attic ducts, before they are ordered | energy rater | G-003 |
 | 5 | Heat pump sizes (Manual J and S) | mechanical contractor | M-102 |
-| 6 | Wet vents, kitchen drain and vent, vent outlet through the gable, curbless shower liner | AHJ | P-102, A-501 |
+| 6 | Wet vents, kitchen drain and vent, vent outlet through the gable, curbless shower liner; heat pump condensate into the standpipe and a sink's tailpiece | AHJ | P-102, A-501, M-102 |
 | 7 | House number, fire access, whether a JEA sewer is near; a ridge 15'-1" above grade under RA-26-01; the fresh air unit's exhaust through the soffit ([code and permit](notes/code-permit.md)) | City | C-101 |
 | 8 | Wells within 75' on the neighbors' lots | owner | X-4 |
 | 9 | An arborist's look at the cedar and the maple before any digging | owner | C-102 |

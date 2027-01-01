@@ -1,10 +1,24 @@
 # Heating, cooling, fresh air
 
-**Three small heat pumps** instead of ducts: 6,000 BTU/h each for the office and the bedroom, 12,000 for the kitchen and living room. Each head hangs on an outside wall with its outdoor unit right behind it, so the lines are short, the
-condensate falls out by itself, and nothing runs in the attic. Rooms can be set apart: a cool office does not need a cool house. Sizes are guesses until Manual J and S.
+**Three small heat pumps** instead of ducts: 6,000 BTU/h each for the office and the bedroom, 12,000 for the kitchen and living room. Rooms can be set apart: a cool office does not need a cool house. Sizes are guesses until
+Manual J and S. All three heads have the same cabinet, 39-9/32" x 9-3/4" x 12" high, and all three outdoor units too, 31-1/2" x 11-1/4" x 28-1/8" high: a change of size from 6,000 to 12,000 moves nothing.
 
-**Where the heads hang.** The living room's stands north of the view window, clear of a roll-down screen, and blows along the room to the kitchen. The bedroom's hangs over its window and blows over the foot of the bed. The office's
-is on wall W over the end of the desk side.
+**Where the heads hang.** Every head hangs on a stud wall, over a door or an opening, its bottom at 7'-4". So no bolt or hole comes near the tie beam or a lintel, the condensate pipe can run inside the wall, and the floor under it is clear for
+a ladder when the filters need washing. Above it, 4-7/8" to the flat ceiling; the maker asks for 4".
+
+- **Bedroom:** on P-CLO over the closet opening D7. It blows along the free side of the bed, not at the pillows.
+- **Kitchen and living room:** on P-MID over the bedroom door D5, in the middle of the long room. It reaches the kitchen and the view window, and leaves the wall over the window free for a screen. The light ledge stops at each end of it.
+- **Office:** on P-OFF by the door D2. It stands near wall W, so its "installation position" has to be set to one side in the controller.
+
+**Condensate runs by gravity, no pump.** 3/4" PVC inside the stud walls, over the door headers. The office's and the living room's end over the rim of the washer's standpipe; the bedroom's in a wye on the tailpiece of the master bath's sink.
+The fall is 1/4" per ft, for the bedroom 1/8", because its way is longer. Slime is what stops such a pipe, and inside a wall nobody sees it: so each head has a tee with a cap to flush it once a year, and a water switch that
+stops the unit before it drips. Fill and watch each pipe before the plywood closes the wall.
+
+**The refrigerant lines** leave at 6'-4", through an open cell, a whole course under the tie beam. Indoors they lie in a painted cover in the closet, on the light ledge, and in the corner of the office. Each line is 21 to 25 ft long. Shorter than 16 ft,
+the maker warns of noise in a quiet room; longer than 25 ft needs more refrigerant.
+
+**Outdoor units.** ODU-1 and ODU-2 on wall E, ODU-3 at the SW corner. Lint from a dryer clogs a coil, so none stands within 10 ft of the dryer's hood: that is good practice, not code. ODU-2 stands beside the view window and ends below its sill.
+None stands in front of a window or a disconnect.
 
 **Laundry and baths** have no head. Air drawn out through them pulls conditioned air in under their doors.
 

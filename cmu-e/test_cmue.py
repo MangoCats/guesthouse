@@ -21,6 +21,19 @@ def test_design_and_services_hold_together():
     assert m.check() and sv.check()
 
 
+def test_heat_pumps():
+    """The maker's sizes; each head on a stud wall, its condensate falling all the way to a trap; 10 ft from each outdoor unit to the dryer's hood."""
+    assert (d.HEAD['w'], d.HEAD['d'], d.HEAD['h']) == (pytest.approx(39 + 9 / 32, abs=.01), 9.75, 12) and (d.ODU['w'], d.ODU['d'], d.ODU['h']) == (31.5, 11.25, 28.125)
+    studs = {p['id'] for p in d.PARTITIONS}
+    ends = {'washer standpipe': (d.X_LAU, sv.BOX_Y), 'tailpiece of the master bath sink': (138.0, d.Y_WET)}
+    for h in sv.HEADS:
+        assert h['wall'] in studs and h['fall'] >= 1 / 8 and math.dist(h['drain'][-1], ends[h['to']]) < 1, h['id']
+        assert sv.drain_z(h, len(h['drain']) - 1) > 36, h['id']                               # still above the standpipe's rim, the sink's trap
+    hood = m.W['W'].at(sv.wall_at('W', next(h['at'] for h in sv.HOLES if h['id'] == 'DV')))
+    for k, (x0, y0, x1, y1) in sv.ODU_BOX.items():
+        assert math.hypot(max(x0 - hood[0], 0, hood[0] - x1), max(y0 - hood[1], 0, hood[1] - y1)) >= 120, k
+
+
 def test_floor_area_and_setbacks():
     assert m.AREAS['eifs'] <= 950
     ring = m.site_ring(m.SKIN)

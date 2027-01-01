@@ -91,8 +91,8 @@ def a101(sh):
     for f in d.FIXTURES:
         if f['id'] in TAGS and f['no']:
             v.tag(TAGS[f['id']], f['no'], c=BROWN)
-    for p, n in (((36, 326), 3), ((82, 370), 10), ((108, 34), 18), ((130, 23.5), 19), ((-10, 292), 20), ((-24, 404), 21), ((374, 200), 21), ((336, 34 + 50), 22), ((338, 332), 22), ((14, 108), 22),
-                 ((366, 30), 23), ((366, 332), 23), ((-14, 116), 23), ((175, 122), 24)):
+    for p, n in (((36, 326), 3), ((82, 370), 10), ((108, 34), 18), ((130, 23.5), 19), ((-10, 292), 20), ((-24, 404), 21), ((365, 184), 21), ((217.7, 62), 22), ((210.75, 216), 22), ((33.7, 124), 22),
+                 ((368, 30), 23), ((368, 217), 23), ((-16, 22), 23), ((175, 122), 24)):
         v.tag(p, n, c=BROWN)
     for o in d.OPENINGS:
         w = m.W[o['wall']]
@@ -399,8 +399,12 @@ def a105(sh):
     v.line((h['x'], h['y']), (h['x'] + h['w'], h['y'] + h['h']), w=.4)
     v.lead((h['x'] + h['w'], h['y'] + 11), (250, 128), 'ATTIC HATCH 30" x 22-1/2"')
     y = d.Y_MID + d.H6
-    v.box(d.X0, y, d.X1, y + 5.5, w=.9, fill=WOOD_F)
-    v.lead((270, y + 4), (280, 214), 'LIGHT LEDGE, detail 2', c=BROWN)
+    for a, b in sv.LEDGE:
+        v.box(a, y, b, y + 5.5, w=.9, fill=WOOD_F)
+    for h in sv.HEADS:
+        v.box(*sv.head_box(h), w=.8, c='#1f7f86', fill='#d9eef2')
+        v.text((h['at'], h['y'] + h['out'] * 5), h['id'], 8, '#1f7f86', True, halo=False)
+    v.lead((290, y + 4), (290, 214), 'LIGHT LEDGE, detail 2', c=BROWN)
     v.dim((d.X0, d.Y1 - 40), (d.X1, d.Y1 - 40), 0, at=.33)
     v.text((139, d.L + 30), f"porch soffit {fi(d.PORCH['under'])} to {fi(m.porch_under(d.PORCH['y1']))}", 8)
     v.done()
@@ -430,21 +434,23 @@ def a105(sh):
     e.box(0, sv.LEDGE_Z - .75, 5.5, sv.LEDGE_Z, w=1, fill=WOOD_F)
     e.box(4.75, sv.LEDGE_Z, 5.5, sv.LEDGE_Z + 1.5, w=1, fill=WOOD_F)
     e.box(0, sv.LEDGE_Z - 2.25, .75, sv.LEDGE_Z - .75, w=1, fill=WOOD_F)
-    e.box(1.4, sv.LEDGE_Z, 2.2, sv.LEDGE_Z + .35, w=.6, fill='#fff1a8')
-    e.arrow((1.8, sv.LEDGE_Z + .6), (3.6, sv.LEDGE_Z + 5.5), c=ORANGE)
+    e.box(3.3, sv.LEDGE_Z, 4.1, sv.LEDGE_Z + .35, w=.6, fill='#fff1a8')
+    e.arrow((3.5, sv.LEDGE_Z + .6), (3.2, sv.LEDGE_Z + 5.5), c=ORANGE)
+    e.box(.1, sv.LEDGE_Z + .05, 2.8, sv.LEDGE_Z + 3.6, w=.7, dash=DASH)
+    e.lead((2.6, sv.LEDGE_Z + 3), (8, sv.LEDGE_Z + 7.2), 'E of HP-2: line set in its\ncover; the strip before it')
     e.lead((3.4, sv.LEDGE_Z - .4), (8, sv.LEDGE_Z - 2.6), '1x6 clear pine, flat top')
     e.lead((5.1, sv.LEDGE_Z + 1), (8, sv.LEDGE_Z + 1.4), '1x2 lip hides the strip')
     e.lead((.4, sv.LEDGE_Z - 1.6), (8, sv.LEDGE_Z - 5), '1x2 cleat, screwed to\nevery stud')
-    e.lead((1.8, sv.LEDGE_Z + .2), (8, sv.LEDGE_Z + 4.6), "the owner's LED strip")
+    e.lead((3.8, sv.LEDGE_Z + .2), (8, sv.LEDGE_Z + 4.6), "the owner's LED strip")
     e.dim((0, sv.LEDGE_Z), (5.5, sv.LEDGE_Z), 7.2, '5-1/2"')
     e.text((-3.2, sv.LEDGE_Z - 4), 'P-MID', 8, bold=True, halo=False)
     e.done()
     sh.head(690, 470, 'LIGHT LEDGE ON WALL P-MID', '3" = 1\'-0"', no='2')
     sh.notes(690, 776, 440, 350, [
-        ('LIGHT LEDGE', [f"Along the whole kitchen and living side of wall P-MID, wall W to wall E, its top {fi(sv.LEDGE_Z)} above the floor: {fin(d.CEILING - sv.LEDGE_Z, 1)} under the flat ceiling line. By the contractor; clear finish by the owner (G-002).",
-                         'Two switched outlets stand over it (E-102): the owner lays LED strips on it later. Their light runs up the wall onto the vault.']),
+        ('LIGHT LEDGE', [f"Along the whole kitchen and living side of wall P-MID, wall W to wall E, in two pieces that stop at the heat pump head HP-2 over D5; its top {fi(sv.LEDGE_Z)} above the floor: {fin(d.CEILING - sv.LEDGE_Z, 1)} under the flat ceiling line. By the contractor; clear finish by the owner (G-002).",
+                         'Two switched outlets stand over it (E-102): the owner lays LED strips on it later. Their light runs up the wall onto the vault. E of HP-2 its line set lies at the back of the ledge in a slim painted cover (M-102); notch the lip for it at wall E.']),
         ('DROPPED CEILING, HALF BATH', [f"The whole half bath, {fi(d.LOW_CEILING)}: 5/8\" gypsum on 2x4 joists @ 16\" on edge, wall to wall, hung on ledgers, not on the trusses. The flat ceiling over it is finished and sealed first: it stays the air barrier. Between the two: the ERV and the ducts inside the house (M-101). Hatch {d.ERV_HATCH['w']:.0f}\" x {d.ERV_HATCH['h']:.0f}\" under the ERV: plywood lid, painted, on a frame, four turn latches, no insulation."]),
-        ('NOTHING ELSE HANGS', ['No soffit, cove or boxed duct in any other room; only the range hood\'s duct cover (A-404).'])])
+        ('NOTHING ELSE HANGS', ['No soffit, cove or boxed duct in any other room; only the range hood\'s duct cover (A-404) and the slim covers of the heat pumps\' lines (M-102).'])])
     sh.notes(100, 870, 265, 235, [('HEIGHTS', [f"Flat ceiling: tie beam {fi(d.BEAM_TOP)}, treated plate 1-1/2\", gypsum 5/8\" below the trusses: {fi(d.CEILING)}. The gypsum stops on the block; the crack is sealed.",
                                                f"Vault: the same height at walls W and E, {fi(d.vault(d.RIDGE_X))} under the ridge."])])
     sh.notes(385, 870, 285, 255, [('THE WALL UNDER THE VAULT', ['P-MID and wall N reach up to the vault. Above the flat ceiling, P-MID stands between the living room and the attic: its triangle, ' + f'{(d.X1 - d.X0) * (d.vault(d.RIDGE_X) - d.CEILING) / 288:.0f}' + ' SF, gets mineral wool batts, R-23, in the studs and a board on the attic side (S-502, detail 4).']),
