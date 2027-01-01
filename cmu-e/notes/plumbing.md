@@ -21,6 +21,13 @@ the code's 2" threshold is replaced by that slope: ask the AHJ early. Flood test
 
 **The kitchen sink** is bought by the owner, with its faucet; the contractor sets and connects it. Its data sheet comes before the rough-in.
 
+- **Chosen: Advance Tabco FS-1-1818-24R**, for its 14 gauge steel and its high rim, 37" over the floor. Two shops have the same model: WebstaurantStore,
+  <https://www.webstaurantstore.com/advance-tabco-fs1181824r-45-fabricated-one-compartment-sink-with-24-right-drainboard-18-x-18-x-14-bowl/109FS1R241818.html>, and CKitchen,
+  <https://www.ckitchen.com/p/advance-tabco-fs-1-1818-24r-fabricated-sink.html>.
+- **Lower cost alternative: Regency 60S1181824RX. Its steel is thinner, 16 gauge, and its rim is lower, 34-3/4".** Bowl, drainboard and faucet holes are the same, and it fits the same place. Its maker's
+  warranty is for commercial customers only.
+  <https://www.webstaurantstore.com/regency-44-1-2-16-gauge-stainless-steel-one-compartment-commercial-sink-with-stainless-steel-legs-cross-bracing-and-1-drainboard-18-x-18-x-14-bowl/60S1181824RX.html>
+
 **Two hose bibbs:** BIB-1 on wall S, close to the service, and BIB-2 at the nook. Both cold. The pipe of BIB-1 goes straight through the end stud of P-BED, close behind its closet side: a steel plate covers it there before the plywood goes on (P-103).
 
 **Before the pour:** strings for the inside walls over the pipes, and every riser measured again. A pipe that misses its wall means cutting the polished floor.

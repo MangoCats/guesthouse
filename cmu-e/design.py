@@ -211,7 +211,8 @@ LOW_BOX = [(X_LAU + H6, Y_OFF - H6, X_BW, _m), (X_SIDE + H6, Y_WET + H6, X_BW, _
 
 # ---------------------------------------------------------------- products (examples; "or equal")
 REF = dict(name='LG LRDCS2603S', w=32.75, d=35.0, h=69.875)
-KSINK = dict(name='Advance Tabco FS-1-1818-24R', w=45.0, d=24.0, bowl=18.0, rim=37.0, h=43.0)
+KSINK = dict(name='Advance Tabco FS-1-1818-24R', w=45.0, d=24.0, bowl=18.0, rim=37.0, h=43.0, gauge=14)      # chosen for its thick steel and its high rim
+KSINK_LOW = dict(name='Regency 60S1181824RX', w=44.5, d=23.5, bowl=18.0, rim=34.75, h=43.75, gauge=16)        # the lower cost alternative: thinner steel, a lower rim; not drawn
 KFAUCET = 'Advance Tabco K-1X: chrome, 8" centers, 12" spout'
 RANGE = dict(name='IKEA ÖRMINGE 005.910.93, 24" induction', w=23.625, d=23.625, h=35.875)
 ICE = dict(name='Hoshizaki KM-116BAK', w=23.75, d=24.0, h=33.0)

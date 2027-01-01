@@ -6,6 +6,8 @@ URL = dict(
     RANGE='https://www.ikea.com/us/en/p/oerminge-range-with-induction-cooktop-stainless-steel-00591093/',
     ICE='https://www.hoshizakiamerica.com/product/km-116bak/',
     KSINK='https://www.webstaurantstore.com/advance-tabco-fs1181824r-45-fabricated-one-compartment-sink-with-24-right-drainboard-18-x-18-x-14-bowl/109FS1R241818.html',
+    KSINK_SHOP2='https://www.ckitchen.com/p/advance-tabco-fs-1-1818-24r-fabricated-sink.html',
+    KSINK_LOW='https://www.webstaurantstore.com/regency-44-1-2-16-gauge-stainless-steel-one-compartment-commercial-sink-with-stainless-steel-legs-cross-bracing-and-1-drainboard-18-x-18-x-14-bowl/60S1181824RX.html',
     KFAUCET='https://www.katom.com/009-K1X.html',
     TBL24='https://www.webstaurantstore.com/regency-spec-line-24-x-24-14-gauge-stainless-steel-commercial-work-table-with-4-backsplash-and-undershelf/600TSSB2424S.html',
     TBL60='https://www.webstaurantstore.com/regency-spec-line-24-x-60-14-gauge-stainless-steel-commercial-work-table-with-4-backsplash-and-undershelf/600TSSB2460S.html',
@@ -46,7 +48,7 @@ BY_ID = {'ARMCHAIR': URL['ARMCHAIR'], 'OTTOMAN': URL['ARMCHAIR']}     # furnitur
 
 # words as printed -> page, on every sheet
 WORDS = [(re.compile(p), URL[k]) for p, k in [
-    (r'LG LRDCS2603S', 'REF'), (r'IKEA ÖRMINGE( 005\.910\.93)?', 'RANGE'), (r'Hoshizaki KM-116BAK', 'ICE'), (r'Advance Tabco FS-1-1818-24R', 'KSINK'), (r'(Advance Tabco )?\bK-1X\b', 'KFAUCET'),
+    (r'LG LRDCS2603S', 'REF'), (r'IKEA ÖRMINGE( 005\.910\.93)?', 'RANGE'), (r'Hoshizaki KM-116BAK', 'ICE'), (r'Advance Tabco FS-1-1818-24R', 'KSINK'), (r'CKitchen', 'KSINK_SHOP2'), (r'Regency 60S1181824RX', 'KSINK_LOW'), (r'(Advance Tabco )?\bK-1X\b', 'KFAUCET'),
     (r'(Regency )?600TSSB2424S', 'TBL24'), (r'(Regency )?600TSSB2460S', 'TBL60'), (r'The Shelving Store', 'SHELVES'), (r'LG DLEX9900B', 'DRYER'), (r'LG WM9901HBA', 'WASHER'),
     (r'Swiss Madison (Chateau )?SM-WS325', 'HB_SINK'), (r'Glacier Bay N2428E-17', 'TOILET'), (r'Miuara 22 x 15 pedestal', 'MB_SINK'), (r'Homewerks waterfall faucet', 'FAUCET'),
     (r'SR SUN RISE', 'SHOWER_HEAD'), (r'FIR-WMOB', 'WASHER_BOX'), (r'M[SU]Z-FX06NL(HZ)?', 'HEAD_6'), (r'M[SU]Z-JX12WL', 'HEAD_12'), (r'(Panasonic )?FV-11ES1', 'ERV'),

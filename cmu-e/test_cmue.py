@@ -274,6 +274,16 @@ def test_loose_shelves_across_the_nook():
     assert 1 <= wall - s[3] <= 1.5 and s[0] >= d.X0 and s[2] <= d.XN
 
 
+def test_lower_cost_sink_fits_where_the_chosen_one_is_drawn(books):
+    """The Regency takes no more room than the Advance Tabco and ends under the sill of WK; A-603 says what it gives up, thinner steel and a lower rim."""
+    a, b = d.KSINK, d.KSINK_LOW
+    assert b['w'] <= a['w'] and b['d'] <= a['d'] and b['bowl'] == a['bowl']
+    assert max(a['h'], b['h']) < next(o['sill'] for o in d.OPENINGS if o['mark'] == 'WK') - 1
+    assert b['gauge'] > a['gauge'] and b['rim'] < a['rim']                # a higher gauge number is a thinner sheet
+    t, fi = words(books['set'])['A-603'], g.sheet.fi
+    assert f"{a['gauge']} GAUGE STEEL and its HIGH RIM, {fi(a['rim'])}" in t and f"THINNER STEEL, {b['gauge']} gauge, and a LOWER RIM, {fi(b['rim'])}" in t
+
+
 def test_shower_tile_and_rain_head(house):
     q = d.SHOWER
     door = m.DOOR['D6']

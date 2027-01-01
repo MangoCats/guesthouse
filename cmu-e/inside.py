@@ -948,7 +948,9 @@ def fixture_rows():
     ('LINKS', ['Blue underline: in the PDF a click opens the maker\'s or a shop\'s page. So do the fixtures and their numbers on the plans and the elevations.']),
     ('HOW TO READ IT', ['The models are examples that fit the plans. Equivalents are welcome; the owner approves each one first (G-001). "Open": no model chosen: the contractor proposes one.', 'Sizes: width x depth x height.']),
     ('WHO DOES WHAT', ['BY: who buys it and has it on the site in time. The contractor installs and connects all of it but the owner\'s shelves (17, 24, 26), the loose tables and shelving and what only plugs in.', 'The owner\'s other purchases, and what is put off: G-002.']),
-    ('NOT IN THIS TABLE', ['Washer box P-101. Lights and switches E-102. Outlets E-101. Alarms, data E-103. Doors A-104, A-601. Ducts, grilles, hoods M-101. Pan, pump, expansion tank, water alarm M-103. Pine strip, hood cover A-404.'])])
+    ('NOT IN THIS TABLE', ['Washer box P-101. Lights and switches E-102. Outlets E-101. Alarms, data E-103. Doors A-104, A-601. Ducts, grilles, hoods M-101. Pan, pump, expansion tank, water alarm M-103. Pine strip, hood cover A-404.']),
+    ('THE KITCHEN SINK (6)', [f"Chosen for its {d.KSINK['gauge']} GAUGE STEEL and its HIGH RIM, {fi(d.KSINK['rim'])}. CKitchen sells the same model.",
+                              f"Lower cost alternative: {d.KSINK_LOW['name']}. Not an equal: THINNER STEEL, {d.KSINK_LOW['gauge']} gauge, and a LOWER RIM, {fi(d.KSINK_LOW['rim'])}. Bowl, drainboard and faucet holes are the same; it fits the same place."])])
 def a603(sh):
     _, h = sh.table(16, 20, 'FIXTURES AND APPLIANCES', ['NO.', 'ITEM', 'WHERE', 'EXAMPLE, OR EQUAL', 'SIZE', 'HEIGHT', 'BY', 'ON SITE BY', 'SHEETS'], fixture_rows(), widths=[38, 150, 104, 250, 168, 116, 88, 92, 112],
                     pages={(i, 1): links.BY_NO.get(r[0]) for i, r in enumerate(fixture_rows())})
