@@ -231,7 +231,9 @@ def beams(sc):
             for s, z in bot:
                 s = min(max(s, s0), s1)
                 vis.append((s, min(z, z_at(s) - .05)))
-            sc.plate(f'Paint on the beam {n}', E, 'limewash_high', vis + up, T - .02, T + PAINT, (), f)
+            sc.plate(f'Paint on the beam {n}', E, 'limewash_high', [(s, max(z, d.SPRING_WHITE)) for s, z in vis] + up, T - .02, T + PAINT, (), f)
+            low = [f.box(p, q, z, d.SPRING_WHITE, T - .02, T + PAINT) for (p, z), (q, _) in zip(vis[::2], vis[1::2]) if q - p > .01 and z < d.SPRING_WHITE - .01]
+            sc.add(f'Paint on the beam {n}, low', E, 'limewash', *low)   # the steps under the color line
             continue
         for a, b, mat in ([(s0, s1, 'limewash')] if n == 'E' else [(s0, abs(d.Y_WH - d.T4 / 2 - w.a[1]), 'limewash')] if n == 'W' else [(abs(d.Y_WH - d.T4 / 2 - w.a[1]), s1, 'limewash')] if n == 'R' else
                           [(s0, d.W - d.X_BED, 'limewash'), (d.W - d.X_BED, d.W - d.X_SIDE, 'bath_paint'), (d.W - d.X_SIDE, s1, 'limewash')]):

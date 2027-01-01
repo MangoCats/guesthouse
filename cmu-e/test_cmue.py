@@ -260,6 +260,14 @@ def test_no_hole_touches_the_edge_of_its_plate(house):
                         assert math.dist(c, (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))) > .05, (o['name'], c)
 
 
+def test_white_paint_starts_at_the_line(house):
+    white = [o for o in house.objects if 'plate' in o and o['name'].startswith(('Paint on the beam N', 'Paint in the joints N')) and o['mat'] == 'limewash_high']
+    assert len(white) >= 2
+    for o in white:
+        assert min(z for _, z in o['plate']['outer']) >= d.SPRING_WHITE - .01, o['name']
+    assert any(o['name'] == 'Paint on the beam N, low' and o['mat'] == 'limewash' for o in house.objects)
+
+
 def test_every_window_is_open(house):
     """No wall layer reaches into an opening: block, mortar, beam, paint, foam, finish."""
     def inside(q, ring):
