@@ -21,7 +21,7 @@ def g001(sh):
                            'Walls: 8" concrete block with poured tie beams, foam and synthetic stucco (EIFS) outside. Gable roof, 4 in 12, on wood trusses, vaulted over the kitchen and living room. Slab on grade.',
                            'Zoning: RR-Acre, City of Jacksonville. Size authority: Reasonable Accommodation RA-26-01, approved 2026-06-10: up to 950 SF; personal to the applicants, does not run with the land (Ord. 656.112(f)).',
                            f"Floor area: {EIFS_SF:.1f} SF to the outside of the walls (EIFS); {m.AREAS['block']:.1f} SF to the outside block face.",
-                           f"Highest point: the ridge, {fi(d.roof_top(d.RIDGE_X))} above the finished floor.", 'All-electric: no fuel-burning appliance, no garage.']),
+                           f"Highest point: the ridge, {fi(d.roof_top(d.RIDGE_X))} above the finished floor, {fi(d.roof_top(d.RIDGE_X) + d.FF_GRADE)} above the finished grade.", 'All-electric: no fuel-burning appliance, no garage.']),
          ('CODE BASIS', ['Florida Building Code, 9th Edition (2026): Residential, Energy Conservation, Plumbing, Mechanical. ASCE 7-22. National Electrical Code 2023. Florida Fire Prevention Code, 9th Edition. No sprinklers required.',
                          'For the City, in three PDFs: architectural (G, A, P, M, E), structural (S), site (C).']),
          ('DESIGN CRITERIA', ['Finished floor (FF): 9" above the finished grade. Wind speed, exposure, loads, soil: S-001 only, set by the EOR. Windows and outside door: impact rated. Energy: climate zone 2A, prescriptive (G-003).']),
@@ -41,7 +41,7 @@ def g001(sh):
     sh.bar(60, 1100, 96, 10)
     sh.table(350, 712, 'BUILDING SUMMARY', ['ITEM', 'THIS BUILDING'], [
         ['Occupancy, type', 'R-3, one-family dwelling; V-B, no sprinklers'], ['Occupant load', f"{m.AREAS['inside']:.0f} SF / 200 = 5 people"], ['Floor live load', '40 psf; bedroom 30 psf'],
-        ['Under roof, open', f"{m.AREAS['cover'] - EIFS_SF:.0f} SF: eaves, porch"], ['Conditioned space', f"{m.AREAS['inside']:.0f} SF, {round(m.VOLUME, -1):,.0f} cu ft"], ['Attic', 'vented, R-38 on the ceiling'], ['Bedrooms, baths', '1 bedroom, 1 office; 1-1/2 baths']], widths=[96, 114])
+        ['Under roof, open', f"{m.AREAS['cover'] - EIFS_SF:.0f} SF: eaves, porch"], ['Conditioned space', f"{m.AREAS['inside']:.0f} SF, {round(m.VOLUME, -1):,.0f} cu ft"], ['Attic', 'vented; mineral wool batts, R-38'], ['Bedrooms, baths', '1 bedroom, 1 office; 1-1/2 baths']], widths=[96, 114])
     rows = [[k, SHEETS[k][4]] for k in ORDER]
     sh.table(590, 20, 'SHEET INDEX', ['NO.', 'SHEET'], rows, widths=[56, 484])
     if __debug__:
@@ -54,7 +54,7 @@ def g001(sh):
 def g002(sh):
     y = sh.notes(24, 24, 530, 620, [
         ('1. PLYWOOD, WOOD FINISH: BY THE OWNER', ['Supplies and puts up 1/2" plywood on the inside stud walls and over the raw edges of the closet openings (A-104), and the matte clear finish on all inside wood: plywood, light ledge, trim; not the doors, which the contractor paints (A-602).',
-                                                  'Starts when the rough framing, electrical, plumbing and mechanical inspections have passed. Done before doors, trim, sinks, toilets and covers go on.',
+                                                  'Starts when the rough framing, electrical, plumbing and mechanical inspections have passed. Done before doors, trim, sinks, toilets and covers go on. The walls are ' + fi(d.CEILING) + ' high: 9 or 10 ft sheets, or a strip over 8 ft ones.',
                                                   'The contractor sets boxes, pipes and door jambs for it, and does the shower walls, the heater panel, light ledge, trim, ceilings, limewash and all other paint.',
                                                   'The plywood braces the tops of stud walls: up before the final inspection (S-502, detail 4).']),
         ('2. CLOSET OPENINGS D7, D8', ['Owner: plywood strips on their raw edges. Contractor: casings on both sides (A-104).']),
@@ -72,7 +72,7 @@ def g002(sh):
     sh.table(590, 24 + h + 20, 'OPENINGS TO LEAVE IN THE PLYWOOD', ['FOR', 'WHERE', 'CENTER AFF', 'SIZE, IN.', 'SHEET'], [
         ['Main water shutoff: panel, screwed', 'P-MID, bedroom, E end', '2\'-0"', '12 x 12', 'P-101'], ['Data pull box PB', 'P-BED, closet', '1\'-4"', '12 x 12', 'E-103'], ['Washer box', 'P-LAU, laundry', '4\'-0"', '10 x 9', 'A-402'],
         ['Dryer air T-3', 'P-MID, laundry and kitchen faces', '6\'-10"', '14 x 8', 'A-402'], ['Electrical panel', 'P-MID, living room', 'E-101', 'Its trim', 'E-101'], ['Water stops, drain arms', 'Both bath sinks, both toilets, behind the refrigerator', 'P-101', 'Under the covers', 'A-403'],
-        ['Screws of the light ledge', 'P-MID, living room: ledge on top of the plywood', '7\'-10"', '-', 'A-105']], widths=[150, 180, 76, 72, 62])
+        ['Screws of the light ledge', 'P-MID, living room: ledge on top of the plywood', '7\'-10"', '-', 'A-105'], ['Living supply SR-3; exhaust EG-2', 'P-MID, over D4; P-WET, over the toilet', '8\'-4"; 8\'-2"', '10 x 6', 'M-101']], widths=[150, 180, 76, 72, 62])
 
 
 # ================================================================ G-003
@@ -82,17 +82,18 @@ def g002(sh):
     ('NOT ON THIS SHEET', ['Roof and ceiling layers: A-301, S-502. Air barrier: A-301, A-303.'])])
 def g003(sh):
     y = sh.notes(24, 24, 540, 700, [
-        ('1. THE ROUTE: PRESCRIPTIVE', ['Climate zone 2, FBC-EC 9th Ed. (2026), R402.1. The house meets every limit of the table with no exception and no trade-off: R-38 over the ceiling, foam on the block, impact windows, heat pumps.']),
+        ('1. THE ROUTE: PRESCRIPTIVE', ['Climate zone 2, FBC-EC 9th Ed. (2026), R402.1. The house meets the limits of the table: R-38 over the ceiling, foam on the block, impact windows, heat pumps. ONE EXCEPTION: the edge of the ceiling insulation at the eaves, 6" to 16" wide, is thinner (4). It goes by the total UA of the whole house (R402.1.5); the rater shows it.']),
         ('2. CREDITS (R407)', ['10 are needed. The heat pumps give 13: 9 if they are at least 16.5 SEER2 and 8.2 HSPF2, 4 for having no ducts (M-102). Enough with the plain water heater.']),
         ('3. AIR TIGHTNESS', ['The barrier: the liquid coat on the block under the EIFS (A-301), the ceiling gypsum with its sealed joints, boxes and grilles (A-105), the tie beam between them, the window and door sealant (A-303).',
                              'EVERY TRADE: seal each hole in an outside wall to the liquid coat, round the sleeve and inside it, before the EIFS covers it. Seal every cable, pipe and duct through the ceiling and through the heads of the stud walls with foam or caulk before the insulation goes in.',
                              'BLOWER DOOR at the end: below 7 ACH50 (the limit); the aim is 3. A first test before the insulation finds the leaks while they can be reached.']),
-        ('4. THE CEILING', [f"R-38 over all of it, {m.AREAS['inside']:.0f} SF: blown or batts, 12\" deep. The vault: the same, between the trusses' chords.", 'AT THE EAVES the room above the beam is only 6" to 12": a strip 3\'-0" wide along walls W and E gets closed-cell foam, 5-1/2" (R-36), under a 1" air channel (S-502, detail 1).',
-                           'Attic hatch: R-38 lid, gasket (A-105). Wall P-MID over the flat ceiling: R-19 and a board (S-502, detail 4). Porch and eaves: none.']),
+        ('4. THE CEILING', [f"R-38 over all of it, {m.AREAS['inside']:.0f} SF: mineral wool batts in two layers that cross, R-15 (3-1/2\") between the lower chords, R-23 (5-1/2\") over them, 9\" in all. No blown-in fiber, no spray foam. The vault: the same, put in from below before its gypsum.",
+                           'AT THE EAVES the batts thin out under the 1" air channel: full depth begins 6" inside of walls W and E, 16" under the vault; at the plate about R-20 is left.',
+                           'Attic hatch: R-38 lid, gasket (A-105). Wall P-MID over the flat ceiling: R-23 and a board (S-502, detail 4); S gable: R-15. Porch and eaves: none.']),
         ('5. SLAB', ['Zone 2 asks for no slab insulation. The EIFS stops 6" over grade (termites): the slab\'s edge stays bare.'])])
     _, h = sh.table(590, 24, 'THE LIMITS', ['PART', 'LIMIT', 'THIS BUILDING', 'SHEET'], [
-        ['Ceiling', 'R-38', 'R-38; R-36 foam at the eave strip', 'A-301, S-502'], ['Block walls', 'R-4, foam outside', 'R-5.7: 1-1/2" foam under the finish', 'A-301'], ['Windows, glass in doors', 'U-0.65 (impact rated), SHGC 0.25 on average', 'The same, as the most allowed', 'A-601'],
-        ['Entry door', 'U-0.65', 'Foam core, no glass', 'A-601'], ['Air leakage', '7 ACH50', '7 at most, 3 is the aim', 'this sheet'], ['Heating', 'No electric resistance heat', 'Three heat pumps, no heat strips', 'M-102'], ['Ducts', 'R-8 in the attic', 'None for heating and cooling; the fresh air ducts R-8', 'M-101'],
+        ['Ceiling', 'R-38', 'R-38; thinner edge at the eaves by total UA', 'A-301, S-502'], ['Block walls', 'R-4, foam outside', 'R-5.7: 1-1/2" foam under the finish', 'A-301'], ['Windows, glass in doors', 'U-0.65 (impact rated), SHGC 0.25 on average', 'The same, as the most allowed', 'A-601'],
+        ['Entry door', 'U-0.65', 'Foam core, no glass', 'A-601'], ['Air leakage', '7 ACH50', '7 at most, 3 is the aim', 'this sheet'], ['Heating', 'No electric resistance heat', 'Three heat pumps, no heat strips', 'M-102'], ['Ducts', 'R-8 in the attic', 'None for heating and cooling. Fresh air ducts R-8 under R-23 batts: THE RATER CONFIRMS R-8 before they are ordered; if not, R-13', 'M-101'],
         ['Fresh air', '24 cfm (32)', '40 cfm, balanced, through an ERV', 'M-101'], ['Water heater', 'UEF 0.93 at 50 gallons', 'Plain electric, the owner\'s: read it off the label', 'M-103'], ['Hot water loop', 'Pump on demand only', 'Push buttons; R-6 on hot and return', 'P-101'], ['Lights', '45 lm/W at least', 'All LED', 'E-102']], widths=[110, 140, 190, 100])
     gl = {}
     for o in d.OPENINGS:
@@ -113,7 +114,7 @@ def g004(sh):
         ['Before the first footing trench', 'Trees fenced; roots cut by an arborist or by hand.', 'C-102'], ['Before the slab pour', 'Form boards surveyed: setbacks, square, level.', 'C-101, S-101'], ['Before the slab pour', 'Drains hold 10 ft of water, no air. Risers measured. The owner has confirmed P-104.', 'P-102, P-104'],
         ['Before the slab pour', 'Steel, dowels, sleeves, termite treatment, vapor retarder.', 'S-102, S-101'], ['The day after the pour', 'Slab flat and level; the wet cure has begun.', 'A-602'], ['Before each grout pour', 'Cells clean, bars in place and in the right cells, boxes and sleeves in the open ones.', 'S-301, S-302'],
         ['Before the beam pour', 'Bars, sleeves for the wires, bolts, ties at their marks.', 'S-502'], ['Before the roof plywood', 'Trusses braced, ties nailed, no truss cut.', 'S-201'], ['Before the other windows', 'Water test of the first window and of D1.', 'A-303'], ['Before the EIFS', 'Every hole in an outside wall sealed, the liquid coat whole.', 'G-003, A-301'],
-        ['Before the insulation', 'First air test. Water lines hold their pressure. Photographs of every open wall, a tape in the picture.', 'G-003, P-101'], ['Before wool and plywood', 'Framing, fireblocking, blocking. Rough inspections passed.', 'A-106, A-401'], ['Before the ceiling paint', 'Side light check: ridges and screws filled.', 'A-602'],
+        ['Before the insulation', 'First air test. Water lines hold their pressure. Photographs of every open wall, a tape in the picture.', 'G-003, P-101'], ['Before the gypsum of the vault', 'Both layers of batts full and tight, baffles open, ducts and wires done.', 'A-301, G-003'], ['Before wool and plywood', 'Framing, fireblocking, blocking. Rough inspections passed.', 'A-106, A-401'], ['Before the ceiling paint', 'Side light check: ridges and screws filled.', 'A-602'],
         ['Before the shower topping', 'Liner holds water for 24 hours.', 'A-501'], ['At the end', 'Air test that counts. ERV measured and balanced.', 'G-003, M-101'], ['Before the final payment', 'Every fixture, appliance, alarm and breaker run with the owner present.', 'A-603, E-103']], widths=w)
     y = 24 + h + 20
     sh.table(24, y, 'SAMPLES', ['OF', 'SAMPLE, WHEN', 'SHEET'], [

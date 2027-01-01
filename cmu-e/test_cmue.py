@@ -31,8 +31,10 @@ def test_walls_are_whole_modules_and_close():
     for w in m.WALLS:
         assert w.L % 8 == 0, w.name
     for o in d.OPENINGS:
-        if o['mark'] != 'D1':
+        if o['mark'] not in ('D1', 'RW1'):
             assert o['s'] % 8 == 0 and o['w'] % 8 == 0, o['mark']
+    q, o = next(p for p in d.POURS if p['id'] == 'PANEL'), m.OPEN['RW1']      # the round window: its panel is on the module
+    assert q['s0'] % 8 == q['s1'] % 8 == 0 and q['s0'] + q['s1'] == o['s'] + o['e'] and o['sill'] - q['z0'] >= 2 and q['z1'] - o['head'] >= 6
     x = sum(w.u[0] * w.L for w in m.WALLS), sum(w.u[1] * w.L for w in m.WALLS)
     assert abs(x[0]) < 1e-9 and abs(x[1]) < 1e-9
 
@@ -59,6 +61,38 @@ def test_beam_is_deep_enough_everywhere():
     for w in m.WALLS:
         for s in range(0, int(w.L) + 1, 4):
             assert m.beam_top(w.name, s) - m.beam_bottom(w.name, min(s, w.L - 1)) >= d.BEAM_MIN - 1e-6 or w.name == 'R', (w.name, s)
+
+
+def test_round_window_over_the_entry():
+    """Under the ridge, over the middle of D1's wall, clear of the vault's gypsum and of the porch roof."""
+    o, r = m.OPEN['RW1'], m.OPEN['RW1']['w'] / 2
+    x, z = d.RIDGE_X, (o['sill'] + o['head']) / 2
+    assert d.NOOK + (o['s'] + o['e']) / 2 == x and m.OPEN['D1']['s'] <= x - d.NOOK <= m.OPEN['D1']['e']
+    for a in range(0, 360, 5):
+        px, pz = x + r * math.cos(math.radians(a)), z + r * math.sin(math.radians(a))
+        assert d.vault(px) - pz > 1.5, a
+    assert o['sill'] - (d.PORCH['under'] + 9) >= 3                     # the porch roof's top at the wall
+
+
+def test_beam_reaches_the_window_heads():
+    for o in d.OPENINGS:
+        if o['wall'] in 'WES':
+            assert m.beam_bottom(o['wall'], (o['s'] + o['e']) / 2) == o['head'] == d.WIN_HEAD and d.BEAM_TOP - o['head'] == 24, o['mark']
+
+
+def test_no_attic_insulation_is_blown_or_sprayed(books):
+    """Two crossing layers of batts, R-15 and R-23; the fresh air unit under them, over the half bath."""
+    doc, _ = books['set']
+    text = ' '.join(p.get_text().replace('\xad', '-').replace('\xa0', ' ').replace('\n', ' ') for p in doc)
+    assert 'mineral wool batts' in text and not re.search(r'(?<!no )blown|closed-cell', text, re.I)
+    assert d.LOW_CEILING >= 84 and sv.ERV_Z >= d.LOW_CEILING and sv.ERV_Z + d.ERV['h'] < d.CEILING
+
+
+def test_switches_stand_clear_of_the_loose_shelves():
+    x0, _, x1, _ = d.FIX['SHELVES']['box']
+    for x, y, w, s in sv.SWITCHES:
+        if w == 'P-MID N':
+            assert not x0 - 1.3 - .75 * (len(s) - 1) < x < x1 + 1.3 + .75 * (len(s) - 1), s
 
 
 def test_escape_window_of_the_bedroom():
@@ -210,6 +244,42 @@ def test_solids_are_closed_and_have_a_material(house):
     import scene
     assert not scene.check(house)
     assert {o['mat'] for o in house.objects} <= set(look.MATERIALS)
+
+
+def test_no_hole_touches_the_edge_of_its_plate(house):
+    """Blender cannot fill such a plate: the hole has to be a notch in the outline."""
+    for o in house.objects:
+        if 'plate' in o:
+            p = o['plate']['outer']
+            for h in o['plate']['holes']:
+                for (x, z), (u, v) in zip(h, h[1:] + h[:1]):
+                    c = (x + u) / 2, (z + v) / 2
+                    for a, b in zip(p, p[1:] + p[:1]):
+                        q = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2
+                        t = min(max(((c[0] - a[0]) * (b[0] - a[0]) + (c[1] - a[1]) * (b[1] - a[1])) / q, 0), 1) if q else 0
+                        assert math.dist(c, (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))) > .05, (o['name'], c)
+
+
+def test_every_window_is_open(house):
+    """No wall layer reaches into an opening: block, mortar, beam, paint, foam, finish."""
+    def inside(q, ring):
+        return sum((a[1] > q[1]) != (b[1] > q[1]) and q[0] < a[0] + (q[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]) for a, b in zip(ring, ring[1:] + ring[:1])) % 2
+    seen = set()
+    for o in house.objects:
+        for w in m.WALLS:
+            if 'plate' in o and re.match(rf'(Joints|Tie beam|Sloping beam|EIFS|Foam|Paint in the joints|Air barrier) {w.name}\b|(Pour|Paint on the) (pier|jamb|lintel|panel)', o['name']):
+                if o['name'].startswith(('Pour', 'Paint on the')) and w.name != 'N':
+                    continue
+                seen.add(o['name'])
+                for g_ in (g_ for g_ in d.OPENINGS if g_['wall'] == w.name):
+                    for i in range(1, 10):
+                        for j in range(1, 10):
+                            s, z = g_['s'] + g_['w'] * i / 10, g_['sill'] + (g_['head'] - g_['sill']) * j / 10
+                            if g_['kind'] == 'round' and math.hypot(i - 5, j - 5) > 4:
+                                continue
+                            p = o['plate']
+                            assert not inside((s, z), p['outer']) or any(inside((s, z), h) for h in p['holes']), (o['name'], g_['mark'], s, z)
+    assert len(seen) >= 12, seen
 
 
 def test_model_agrees_with_the_plan(house):

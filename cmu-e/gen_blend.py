@@ -252,6 +252,9 @@ def in_blender(src):
         renders.append(scene.render.filepath)
     tag = lambda s: ''.join(c if c.isalnum() else '_' for c in s.lower()).strip('_')
     for name in data['views'] or ():
+        for o in bpy.data.objects:                 # D3 open would hide the refrigerator
+            if o.get('door') == 'D3':
+                o.rotation_euler.z = math.radians(o['shut'] if name.startswith(('Living', 'Kitchen')) else o['open'])
         look.ready(bpy, scene, photos[name], data['samples'], data['size'])
         shoot('photo_' + tag(name))
     # the overviews: Eevee, the plain sky

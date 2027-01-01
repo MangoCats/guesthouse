@@ -39,17 +39,17 @@ D1_OPEN = 140.0                         # degrees the entry door opens for the c
 # entry D1, and D3 between kitchen and laundry (the other inside doors stand open)
 STOPS = {
     '01': ('front', 'The front', 'The whole north side: the entry under its porch roof, the counter window W1 beside it, the one high round window, the gable.',
-           (134, 704, 62), (150, 360), 24, .07, 1.45, 7300, 0, 1),
+           (56, 690, 62), (160, 360), 24, .07, 1.45, 7300, 0, 0),
     '02': ('entry', 'Inside the entry', 'From the entry door across the living room: the view window, the daybed, the plywood wall under the vault.',
-           (172, 310, 60), (292, 226), 18, .06, 2.15, 6500, 1, 1),
+           (172, 310, 60), (292, 226), 18, .06, 2.15, 6500, 1, 0),
     '03': ('kitchen', 'The kitchen', 'From behind the sofa to the kitchen along the west wall: refrigerator, counter, sink, range, and the pantry in the nook.',
-           (188, 262, 60), (20, 290), 18, .08, 2.15, 6500, 0, 1),
-    '04': ('north_wall', 'The north wall', 'Counter window, entry, and high in the wall the round window; white paint from 8 ft up, on to the vault.',
-           (190, 252, 58), (164, 352), 18, .12, 2.15, 6500, 0, 1),
+           (188, 262, 60), (20, 290), 18, .08, 2.15, 6500, 0, 0),
+    '04': ('north_wall', 'The north wall', 'Counter window, entry, and high in the wall the round window; white paint above the limewash, on to the vault.',
+           (186, 226, 58), (164, 352), 18, .10, 2.15, 6500, 0, 0),
     '05': ('from_the_sink', 'From the sink', 'The living space from end to end, to the view window in the east wall.',
-           (48, 288, 60), (300, 262), 18, .08, 2.15, 6500, 0, 1),
+           (48, 288, 60), (300, 262), 18, .08, 2.15, 6500, 0, 0),
     '06': ('counter_window', 'The counter window', 'The 5 ft table inside and the granite counter outside, under the porch roof.',
-           (120, 311, 62), (104, 372), 18, .02, 2.05, 6600, 0, 1),
+           (120, 311, 62), (104, 372), 18, .02, 2.05, 6600, 0, 0),
     '07': ('laundry', 'The laundry', 'Dryer on the right, washer on the left, 3 ft between the walls; the office door straight ahead.',
            (66, 190, 58), (66, 100), 18, .02, 2.35, 6300, 0, 1),
     '08': ('office', 'The office', 'Behind two doors from the living room: the 7 ft desk, its own window and heat pump.',
@@ -87,16 +87,16 @@ def heading(p):
 
 # the walk: (stop, seconds there), then (seconds, points on the way)
 WALK = [
-    ('01', 2.4), (6.2, [via(150, 600, 62, -88, 22, .08, 1.5, 7100, .0), via(174, 455, 62, -88, 20, .07, 1.72, 6850, 1), via(176, 372, 61, -82, 19, .06, 1.95, 6650, 1)]),
-    ('02', 1.8), (3.6, [via(176, 284, 59, -100, d1=1), via(184, 268, 59, -150, d1=.5)]),
+    ('01', 2.4), (6.2, [via(112, 590, 62, -72, 22, .08, 1.5, 7100, .0, d3=0), via(174, 455, 62, -88, 20, .07, 1.72, 6850, 1, d3=0), via(176, 372, 61, -82, 19, .06, 1.95, 6650, 1, d3=0)]),
+    ('02', 1.8), (3.6, [via(176, 284, 59, -100, d1=1, d3=0), via(184, 268, 59, -150, d1=.5, d3=0)]),
     ('03', 2.0), (3.4, []),
-    ('04', 2.0), (5.2, [via(172, 300, 59, 160), via(140, 313, 60, 178), via(74, 313, 60, 200), via(52, 304, 60, 270)]),
-    ('05', 2.4), (4.2, [via(54, 306, 60, 40), via(84, 314, 61, 60)]),
-    ('06', 2.0), (5.2, [via(80, 314, 61, 170), via(54, 300, 60, 235), via(56, 250, 59, 268), via(64, 216, 58, 270, ev=2.25, kelvin=6400)]),
+    ('04', 2.0), (5.2, [via(172, 300, 59, 160, d3=0), via(140, 313, 60, 178, d3=0), via(74, 313, 60, 200, d3=0), via(52, 304, 60, 270, d3=0)]),
+    ('05', 2.4), (4.2, [via(54, 306, 60, 40, d3=0), via(84, 314, 61, 60, d3=0)]),
+    ('06', 2.0), (5.2, [via(80, 314, 61, 170, d3=0), via(54, 300, 60, 235, d3=0), via(56, 250, 59, 268), via(64, 216, 58, 270, ev=2.25, kelvin=6400)]),
     ('07', 1.4), (3.4, [via(66, 160, 58, -91, ev=2.35, kelvin=6300)]),
     ('08', 1.8), (4.0, [via(74, 92, 54, 215)]),
     ('09', 2.6), (8.4, [via(74, 88, 54, 100), via(66, 126, 57, 90), via(66, 160, 58, 90, ev=2.35, kelvin=6300), via(66, 206, 58, 88), via(62, 236, 58, 45), via(66, 238, 58, 10, d3=0),
-                        via(92, 222, 58, 0, d3=0), via(140, 220, 58, 0, d3=0), via(163, 212, 58, -60, 17.5, .02, 2.25, 6400, d3=0)]),
+                        via(92, 238, 58, 0, d3=0), via(140, 240, 58, 0, d3=0), via(164, 220, 58, -60, 17.5, .02, 2.25, 6400, d3=0)]),
     ('10', 2.0), (4.8, [via(163, 208, 58, -60, 17.5, .02, 2.25, 6400, d3=0), via(180, 238, 58, -20, d3=0), via(196, 226, 58, -55, d3=0), via(211, 204, 58, -90, d3=0)]),
     ('11', 2.2), (5.6, [via(212, 110, 58, -40, d3=0), via(222, 68, 58, 0, d3=0), via(290, 64, 58, 10, d3=0), via(314, 64, 58, 80, d3=0)]),
     ('12', 1.8), (4.6, [via(240, 66, 58, 180, d3=0), via(204, 68, 58, 186, 17.5, .05, 2.28, 6350, d3=0)]),
@@ -169,6 +169,10 @@ def check_path(clear=5.0):
     P = d.PORCH
     x, y = P['post']
     things.append(('porch post', (x - 3, y - 3, x + 3, y + 3), 0, 999))
+    import look
+    for t in d.TREES:                                                 # the trunks
+        (x, y), r = look.to_plan(*t['at']), t['dbh'] / 2
+        things.append((t['name'], (x - r, y - r, x + r, y + r), 0, 999))
     for o in d.OPENINGS:
         if o['mark'] == 'W1':
             things.append(('granite counter', (d.NOOK + o['s'], d.L - 13, d.NOOK + o['e'], d.L + 20), 38, 40))
@@ -201,11 +205,20 @@ def check_path(clear=5.0):
 
 
 # ------------------------------------------------------------ the page
+def stamp(samples=SAMPLES):
+    return hashlib.sha1(json.dumps([timeline(), samples, SIZE]).encode()).hexdigest()
+
+
+def film_fits():
+    """Is the film there, and of this path?  The page links it only then."""
+    return os.path.isfile(FILM) and os.path.isfile(STAMP) and open(STAMP).read() == stamp()
+
+
 def page(names=None):
     """A page to step through the stops: arrow keys, or the numbers."""
     esc = html.escape
     rows = [dict(img=f'{k}_{v[0]}.png', title=v[1], text=v[2]) for k, v in STOPS.items()]
-    film = f'<p><a href="{os.path.basename(FILM)}">The walk-through as a film</a></p>'
+    film = f'<p><a href="{os.path.basename(FILM)}">The walk-through as a film</a></p>' if film_fits() else ''
     body = ''.join(f'<figure id="s{i}"><img src="{r["img"]}" alt="{esc(r["title"])}: {esc(r["text"])}" loading="lazy"><figcaption><b>{i + 1}. {esc(r["title"])}</b> {esc(r["text"])}</figcaption></figure>' for i, r in enumerate(rows))
     nav = ''.join(f'<a href="#s{i}" title="{esc(r["title"])}">{i + 1}</a>' for i, r in enumerate(rows))
     text = f"""<!DOCTYPE html>
@@ -335,11 +348,11 @@ def main(argv=None):
         if not os.path.isfile(MODEL):
             shutil.copy2(BLEND, MODEL)
         n = a.samples or SAMPLES
-        stamp = hashlib.sha1(json.dumps([line, n, SIZE]).encode()).hexdigest()
-        if any(f.endswith('.png') for f in os.listdir(FRAMES)) and (not os.path.isfile(STAMP) or open(STAMP).read() != stamp):
+        mark = stamp(n)
+        if any(f.endswith('.png') for f in os.listdir(FRAMES)) and (not os.path.isfile(STAMP) or open(STAMP).read() != mark):
             raise SystemExit('The frames there are of another path: run with --fresh')
         with open(STAMP, 'w') as f:
-            f.write(stamp)
+            f.write(mark)
         blender(MODEL, dict(kind='film', samples=n, size=SIZE, shots=[(os.path.join(FRAMES, f'frame_{i:04d}.png'), p) for i, (k, p, _) in enumerate(line) if k == 'new']))
     if a.film or a.assemble:
         assemble()

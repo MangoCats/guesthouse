@@ -155,10 +155,10 @@ def a201(sh):
     v.text((-i[1], 62), 'light', 8)
     v.text((-32, 60), 'NOOK', 8, '#777777', True)
     levels(e, 28, [(_t(m.EAVE_W), f'eave, top {fi(_t(m.EAVE_W), 4)}'), (0, "FF 0'-0\""), (GL, 'grade -9"'), (40, "sill, W1 3'-4\""), (80, "heads 6'-8\"")])
-    levels(e, -392, [(_t(d.RIDGE_X), f'ridge {fi(_t(d.RIDGE_X), 4)}'), (92, "RW1, middle 7'-8\"")], 'left')
+    levels(e, -392, [(_t(d.RIDGE_X), f'ridge {fi(_t(d.RIDGE_X), 4)}'), (126, "RW1, middle 10'-6\"")], 'left')
     v.dim((-d.W, GL - 14), (-d.NOOK, GL - 14), 0, 'N  ' + fi(d.W - d.NOOK))
     v.dim((-d.NOOK, GL - 14), (0, GL - 14), 0, 'B  ' + fi(d.NOOK))
-    v.text((-139, 118), 'porch roof 2:12', 8)
+    v.text((-120, 119), 'porch roof 1:12', 8)
     v.text((-262, 146), '4:12', 8, d=(-14, 8))
     v.done()
     sh.head(60, 60, 'NORTH', 'The front: entry, counter window W1, porch')
@@ -185,8 +185,8 @@ def a201(sh):
     v.done()
     sh.head(60, 510, 'SOUTH', f"{fi(12 * d.SITE_S_FT)} from the S property line")
     sh.notes(60, 930, 500, 200, [('WIND ON THE GABLES', ['N: block and concrete up to the roof, no hinge at the ceiling. S: the gable truss stands on the level tie beam and is braced back into the roof (S-201, S-502 detail 3).']),
-                                 ('BIRDS, INSECTS', ['Fresh air hood: screen, no flap. Exhaust hoods: flap, no screen. Soffit and ridge vents: 1/8" mesh.'])])
-    sh.table(620, 930, 'WHAT COMES THROUGH, WALL S AND THE GABLE', ['', 'WHAT', 'SHEET'], [['EA', 'ERV exhaust hood, 6"', 'M-101'], ['-', 'Plumbing vent, 2"', 'P-102']], width=440)
+                                 ('BIRDS, INSECTS', ['The fresh air cap in the soffit E: screen, no flap. The exhaust cap in the soffit W and the hoods: flap, no screen. Soffit and ridge vents: 1/8" mesh.'])])
+    sh.table(620, 930, 'WHAT COMES THROUGH, WALL S AND THE GABLE', ['', 'WHAT', 'SHEET'], [['-', 'Plumbing vent, 2"', 'P-102']], width=440)
     sh.bar(900, 1130, 48)
 
 
@@ -194,7 +194,7 @@ def a201(sh):
     ('SEE', ['Finishes, marks and the ground: A-201. Gutters, downspouts, roof vents: A-103. What comes through the walls: S-301, S-302.']),
     ('EAST', ['The view window WV and the escape window WB. No outdoor unit stands in front of either: 36" stay clear outside WB, for the way out.']),
     ('WEST', ['The sink window WK with the rinse station under it; the office window WO. Hoods stand 3 ft and more from every window that opens.']),
-    ('SEEN PAST THE HOUSE', ['Both show the porch at the N end: its roof, 2:12, its beam and post.'])])
+    ('SEEN PAST THE HOUSE', ['Both show the porch at the N end: its roof, 1:12, its beam and post.'])])
 def a202(sh):
     P = d.PORCH
     for side, ox, oy in (('E', 160, 400), ('W', 790, 850)):
@@ -234,6 +234,11 @@ def a202(sh):
         for k in (('ODU-1', 'ODU-2') if side == 'E' else ('ODU-3',)):
             odu(e, k)
         holes(e, side)
+        for q in sv.CAPS:                                             # the ERV's caps, in the soffit
+            if q['wall'] == side:
+                h = f(q['at'][1])
+                v.box(h - 4, _t(-14) - 9, h + 4, _t(-14) - 6, c=TEAL, w=.9, fill='#dfe4e8')
+                v.text((h, _t(-14) - 9), q['id'], 8, TEAL, d=(0, 10))
         ds(e, sv.DOWNSPOUTS[1 if side == 'E' else 0]['at'], _t(-14) - 6)
         for no, x, y, w, z, c, k in sv.OUTLETS:
             if k == 'wp' and w == side:
@@ -257,7 +262,7 @@ def a202(sh):
         v.done()
     sh.head(60, 60, 'EAST', 'The view: living room at the right, bedroom at the left')
     sh.head(60, 510, 'WEST', 'Kitchen at the left, office at the right')
-    P_ = [[h['id'], h['what'][0].upper() + h['what'][1:], h['wall'], fi(h['z']), h['sheet']] for h in sv.HOLES if h['wall'] in 'EW']
-    sh.table(60, 910, 'WHAT COMES THROUGH THESE WALLS', ['', 'WHAT', 'WALL', 'AFF', 'SHEET'], P_[:6], widths=[52, 210, 48, 74, 64])
+    P_ = [[h['id'], h['what'][0].upper() + h['what'][1:], h['wall'], fi(h['z']), h['sheet']] for h in sv.HOLES if h['wall'] in 'EW'] + [[q['id'], q['what'], q['wall'], 'soffit', q['sheet']] for q in sv.CAPS]
+    sh.table(60, 910, 'WHAT COMES THROUGH THESE WALLS AND EAVES', ['', 'WHAT', 'WALL', 'AFF', 'SHEET'], P_[:6], widths=[52, 210, 48, 74, 64])
     sh.table(560, 910, 'AND', ['', 'WHAT', 'WALL', 'AFF', 'SHEET'], P_[6:], widths=[52, 210, 48, 74, 64])
     sh.bar(930, 1135, 48)

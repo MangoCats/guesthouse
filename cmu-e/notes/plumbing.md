@@ -7,7 +7,7 @@ report repeats the levels.
 **Vents.** One dry vent, V1, at the master sink. It wet-vents both baths. V3 serves the washer and the half bath sink. The kitchen sink stands far off on wall W: its drain and vent are one oversized 2" pipe. All vents end in one
 outlet through the S gable. The AHJ has to accept these three.
 
-**Water.** 1" from the residence, under the slab edge, up in P-MID. Then PEX in the attic, below the insulation, down inside the stud walls. Nothing runs in the outside walls or under the slab except the service. Each outside bibb has
+**Water.** 1" from the residence, under the slab edge, up in P-MID. Then PEX in the attic, on the gypsum and under the batts, down inside the stud walls. Nothing runs in the outside walls or under the slab except the service. Each outside bibb has
 a stop and drain inside, for a freeze.
 
 **Hot water.** The owner's plain electric heater stands in the nook, behind a screwed panel, close to the kitchen but far from the baths. So there is a return line with a pump, started by a button in the kitchen or the master bath and

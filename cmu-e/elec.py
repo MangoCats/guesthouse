@@ -55,7 +55,7 @@ def e101(sh):
         s = way(w, i.startswith(('AC', 'ED')))
         p = (x + s[0] * 3.5, y + s[1] * 3.5)
         v.box(p[0] - 3.5, p[1] - 3.5, p[0] + 3.5, p[1] + 3.5, c=RED, w=1, fill='#ffffff')
-        v.text(p, i, 8, RED, True, d=(6, 13) if i == 'WHD' else (s[0] * (9 + 3.2 * len(i)), 0))
+        v.text(p, i, 8, RED, True, d=(6, 13) if i == 'WHD' else (-15, 0) if i == 'VS' else (s[0] * (9 + 3.2 * len(i)), 0))
     plan.rooms_faint(v, skip=('WATER HEATER',))
     v.done()
     who = {}
@@ -73,7 +73,7 @@ def e101(sh):
         ('LOAD (220.82), ABOUT', ['General 950 SF x 3 VA and three 1,500 VA circuits 7.4 kVA; range 8.4, dryer 5.6, heater 4.5, other 1.5: 27.4 kVA, of it 10 + 40% of the rest = 17.0. Heat pumps 2.6. Together 19.6 kVA, 82 A. The electrician checks it with the real units, and the residence\'s service with it.'])])
     # outlet heights
     fix = [[i, f"{fi(z)}", what] for i, x, y_, w, z, c, what in sv.FIXED]
-    sh.notes(100, 878, 270, 250, [('HEIGHTS (AFF)', ['All outlets 1\'-6" but: 6, 8, 10, 18, 21, 22: 3\'-8". 7, 17, 30: 4\'-0". 20 (range): 6". 31 (ERV): 6\'-0". 35: 5\'-0". Outside, 32 to 34: 2\'-0" over FF.', 'Fixed: RH hood 5\'-10"; WHD heater 5\'-0"; AC1 to AC3 3\'-0"; ED 3\'-9".'])])
+    sh.notes(100, 878, 270, 250, [('HEIGHTS (AFF)', ['All outlets 1\'-6" but: 6, 8, 10, 18, 21, 22: 3\'-8". 7, 17, 30: 4\'-0". 20 (range): 6". 35: 5\'-0". There is no 31. Outside, 32 to 34: 2\'-0" over FF.', 'Fixed: RH hood 5\'-10"; WHD heater 5\'-0"; AC1 to AC3 3\'-0"; ED 3\'-9"; VS, the ERV\'s switch, 8\'-2", over the dropped ceiling, beside the hatch.'])])
     sh.notes(390, 878, 270, 250, [('WHERE THEY COUNT', ['Kitchen: 18, 21, 22 at counter height (210.52(C)); 19 behind the later ice maker. Living, bedroom, office: no point of a wall over 6 ft from an outlet (210.52(A)).', 'On block walls the numbers are cells: place them from S-301, S-302.'])])
     sh.north(1050, 1080)
     sh.bar(100, 1135, 48)
@@ -81,11 +81,11 @@ def e101(sh):
 
 # ================================================================ E-102
 @sheet('E-102', 'LIGHTING', 'Lights, switches, ledge outlets', Q4, index='Lighting: lights, switches, ledge outlets', notes=[
-    ('LEGEND', ['Round: 11" surface light on the ceiling. Bar: 24" light over a sink. Letters: the switch of each light. $ in a box: switches, 4\'-0" AFF. 3: three-way. Orange: switched outlet over the light ledge.']),
+    ('LEGEND', ['Round: 11" surface light on the ceiling; dashed: in the attic. Bar: 24" light over a sink. Letters: the switch of each light. $ in a box: switches, 4\'-0" AFF. 3: three-way. Orange: switched outlet over the light ledge.']),
     ('LIGHTS', ['All LED, 45 lumens per watt at least (FBC-EC R404.1), all set to 3000 K, dimmable. Surface boxes only: no can lights through the gypsum. In the vault the boxes sit flat on the slope.']),
-    ('THREE-WAY', ['a (kitchen) and b (living): at the entry D1 and at D4. d (laundry): at both of its doors. The rest: one switch.']),
+    ('THREE-WAY', ['a (kitchen): at the entry D1 and W of D4. b (living): at D1 and E of D4, on the living room\'s side. d (laundry): at both of its doors. The rest: one switch.']),
     ('BOOST', ['A timer for the ERV\'s high speed (M-101) in its own box under $f and under $gh, 3\'-6" AFF: Panasonic FV-SWLV1060, 18/4 cable.']),
-    ('REQUIRED (NEC 210.70)', ['Every room, both baths, the laundry and the outside door have a switched light. The heater\'s nook: a lamp with a pull chain, W1.'])])
+    ('REQUIRED (NEC 210.70)', ['Every room, both baths, the laundry and the outside door have a switched light. The heater\'s nook: a lamp with a pull chain, W1; the attic another, T1, over its access hatch.'])])
 def e102(sh):
     v = quarter(sh)
     plan.base(v)
@@ -99,7 +99,7 @@ def e102(sh):
             v.box(x - 5.5, d.L + d.SKIN, x + 5.5, d.L + d.SKIN + 4, c=Y, w=1.1, fill='#fff1a8')
             v.text((x, d.L + 8), f'{i} {s}', 8, Y, True, d=(0, 9))
         else:
-            v.circle((x, y), 5.5, c=Y, w=1.1, fill='#fff1a8')
+            v.circle((x, y), 5.5, c=Y, w=1.1, fill='#ffffff' if k == 'attic' else '#fff1a8', **({'dash': DASH} if k == 'attic' else {}))
             v.text((x, y), f'{i} {s}'.strip(), 8, Y, True, d=(0, -15))
     three = 'abd'
     for x, y, w, s in sv.SWITCHES:
@@ -116,12 +116,12 @@ def e102(sh):
     v.text((112, 262), 'KITCHEN', 8, '#777777', True)
     v.text((268, 108), 'BEDROOM', 8, '#777777', True)
     v.done()
-    where = {'a': 'Kitchen', 'b': 'Living', 'c': 'Porch, entry', 'd': 'Laundry', 'e': 'Office', 'f': 'Half bath', 'g': 'Master bath', 'h': 'Shower', 'i': 'Bedroom', 'j': 'Closet', 'm': 'Light ledge', '': 'Heater nook'}
+    where = {'a': 'Kitchen', 'b': 'Living', 'c': 'Porch, entry', 'd': 'Laundry', 'e': 'Office', 'f': 'Half bath', 'g': 'Master bath', 'h': 'Shower', 'i': 'Bedroom', 'j': 'Closet', 'm': 'Light ledge', '': 'Heater nook; attic'}
     by = {}
     for i, x, y, k, s in sv.LIGHTS:
         by.setdefault(s, []).append(i)
     by['m'] = [q[0] for q in sv.LED_OUT]
-    at = {'a': 'D1; D4', 'b': 'D1; D4', 'c': 'D1', 'd': 'D2; D3', 'e': 'D2', 'f': 'D4, inside', 'g': 'D6, inside', 'h': 'D6, inside', 'i': 'D5, inside', 'j': 'D5, inside', 'm': 'D4', '': 'pull chain'}
+    at = {'a': 'D1; W of D4', 'b': 'D1; E of D4', 'c': 'D1', 'd': 'D2; D3', 'e': 'D2', 'f': 'D4, inside', 'g': 'D6, inside', 'h': 'D6, inside', 'i': 'D5, inside', 'j': 'D5, inside', 'm': 'W of D4', '': 'pull chains'}
     h = sh.table(712, 24, 'SWITCHES', ['', 'ROOM', 'LIGHTS', 'SWITCH AT'], [['$' + s if s else '-', where[s], ', '.join(by[s]), at[s]] for s in where], widths=[34, 100, 144, 140])[1]
     y = 24 + h + 14
     n = sum(1 for q in sv.LIGHTS if q[3] == 'round')
@@ -133,7 +133,7 @@ def e102(sh):
         ('XD, ENTRY', ['On wall N, E of the door, 6\'-0" over FF, in an open cell; the mounting block goes in with the foam (A-303). P1, P2: in the porch soffit.']),
         ('M3, SHOWER', ['Listed for WET locations (410.10(D)), its box sealed to the gypsum. The bars H1 and M1: middle 6\'-8" AFF over the sinks.'])])
     sh.notes(100, 878, 550, 240, [
-        ('BOXES IN THE CEILING', ['Between two trusses on a bar hanger, airtight, sealed to the gypsum; wiring above them, under the R-38. Circuits 23 and 24 (E-101).']),
+        ('BOXES IN THE CEILING', ['Between two trusses on a bar hanger, airtight, sealed to the gypsum; wiring above them, stapled to the trusses; the lower batts are split round wires and cut close round boxes (A-105). Circuits 23 and 24 (E-101).']),
         ('LAY OUT ON THE SITE', ['Mark all lights on the floor with the owner before the gypsum, shift them up to 6" to stand clear of truss chords, keep each row straight.'])])
     sh.north(1050, 1080)
     sh.bar(100, 1135, 48)

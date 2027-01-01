@@ -6,7 +6,7 @@ authority that decides: the City of Jacksonville, or DOH-Duval for the septic sy
 ## What the house has to do
 
 - **950 SF at most**, measured to the outside of the walls, on the place approved with RA-26-01. It has 930.1 SF.
-- **Little harm to the trees.** The digging takes 5% of the big cedar's root circle and 3% of the red maple's ([trees](notes/trees.md)).
+- **Little harm to the trees.** The digging takes 5% of the big cedar's root circle and 6% of the red maple's ([trees](notes/trees.md)).
 - **A septic system that works by gravity**, with room for half as much again later ([site and septic](notes/site-septic.md)).
 - **A counter window to the north**, W1, under an overhang: food and drink go out through it to a shaded counter.
 - **A wide view east from the living room**, and the same window as the place for a projection screen.
@@ -23,14 +23,17 @@ pantry. Whole 8" modules everywhere, so the mason cuts nothing. The nook also ma
 entry. Trusses span from wall W to wall E: no inside wall carries anything, and the inside walls can stand where the rooms want them. The W slope runs
 straight on over the nook: no valley anywhere.
 
-**A vault over the kitchen and living room.** Seven scissor trusses give a ceiling of 8'-1" at the side walls and 10'-5" under the ridge. The
-bedroom, office, baths and laundry have a flat ceiling at 8'-1", with the ducts and pipes in the attic over it.
+**A vault over the kitchen and living room.** Seven scissor trusses give a ceiling of 8'-9" at the side walls and 11'-8" under the ridge. The
+bedroom, office, master bath and laundry have a flat ceiling at 8'-9". The half bath's is dropped to 7'-7": the fresh air unit and the ducts to the baths and the living
+room are over it, inside the house.
 
-**One round window high in the north wall.** 2'-0" across, over the living room: evening sky, and light on the vault. It sits in a panel poured with
-the wall, 7' to the right of the counter window as seen from inside.
+**One round window high in the north wall.** 2'-0" across, over the entry door and right under the ridge: sky, and light on the vault. It sits in a panel poured with
+the wall. The porch roof stays low and flat, 1 in 12, to pass under it.
 
-**The tie beam is the lintel.** Every window head in walls W, E and S is at 6'-8", the underside of the beam. One poured lintel covers W1 and the
-entry. No precast lintels, no odd courses.
+**The tie beam is the lintel.** Every window head in walls W, E and S is at 6'-8". The beam's underside is one course higher, and over each window the beam
+is poured down to the head. One poured lintel covers W1 and the entry. No precast lintels, no odd courses.
+
+**Batts in the attic, nothing blown, nothing sprayed.** Two crossing layers of mineral wool, R-38 ([envelope](notes/envelope.md)).
 
 **The kitchen in one line on wall W.** Refrigerator, counter, sink, range, steel table, then the pantry shelves in the nook. There is work space on both
 sides of the range. The aisle in front is 4'-10" wide and runs clear to the north wall, so the corner by the range is easy to reach. A 5 ft steel table
@@ -55,12 +58,12 @@ floor. No furring, no baseboard heaters, no wires on the surface.
 | # | question | who | where |
 |---|---|---|---|
 | 1 | **How high does the ground water stand in the wet season?** Gravity septic works only if it is 3'-5" or more below the finished grade. Measured in the dry season: 42" to 35" | septic designer, DOH-Duval | [site and septic](notes/site-septic.md), X-4 |
-| 2 | The whole structure: wind speed and exposure, bars, slab edge, pier between W1 and D1, gables, ties. 14 questions are listed | EOR | S-001 |
+| 2 | The whole structure: wind speed and exposure, bars, slab edge, pier between W1 and D1, gables, ties. 15 questions are listed | EOR | S-001 |
 | 3 | Truss design, sealed; sideways push of the vaulted trusses | truss maker, EOR | S-201 |
-| 4 | Energy form: prescriptive route and credits | energy rater | G-003 |
+| 4 | Energy form: credits; the thinner batts at the eaves by total UA; R-8 on the attic ducts, before they are ordered | energy rater | G-003 |
 | 5 | Heat pump sizes (Manual J and S) | mechanical contractor | M-102 |
 | 6 | Wet vents, kitchen drain and vent, vent outlet through the gable, curbless shower liner | AHJ | P-102, A-501 |
-| 7 | House number, fire access, whether a JEA sewer is near | City | C-101 |
+| 7 | House number, fire access, whether a JEA sewer is near; a ridge 15'-1" above grade under RA-26-01; the fresh air unit's exhaust through the soffit ([code and permit](notes/code-permit.md)) | City | C-101 |
 | 8 | Wells within 75' on the neighbors' lots | owner | X-4 |
 | 9 | An arborist's look at the cedar and the maple before any digging | owner | C-102 |
 | 10 | Current boundary survey that shows the house, and the trees located on it | surveyor | C-101 |

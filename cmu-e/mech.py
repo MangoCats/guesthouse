@@ -5,7 +5,7 @@ import plan
 import services as sv
 from arch import quarter
 from book import sheet
-from details import T
+from details import T, eave, eifs
 from plumbing import KEEP, key
 from sheet import *                                                   # noqa: F401,F403
 
@@ -16,84 +16,146 @@ AIR = {'OA': GREEN, 'EA': BROWN, 'SA': BLUE, 'RA': RED}
 def erv(v, c='#000000'):
     v.box(*sv.ERV_BOX, c=c, w=1.1, fill='#eef3f6')
     b = sv.ERV_BOX
-    v.text(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), 'ERV', 8.5, bold=True)
+    v.text(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), 'ERV', 8, bold=True)
+
+
+def duct(v, k, pts, w, fill='#ffffff'):
+    v.line(pts, c=AIR[k], w=w + 1.6)
+    v.line(pts, c=fill, w=w)
 
 
 # ================================================================ M-101
 @sheet('M-101', 'FRESH AIR, EXHAUST', 'ERV, ducts, grilles, hood and dryer vents', Q4, index='Fresh air: ERV, ducts, grilles, range hood and dryer vents', notes=[
-    ('LEGEND', ['Green OA: outdoor air in. Brown EA: exhaust out. Blue SA: supply to the rooms. Red RA: air from the baths. SR: supply grille, EG: exhaust grille, both in the ceiling. T-3: makeup air for the dryer.']),
+    ('LEGEND', ['Green OA: outdoor air in. Brown EA: exhaust out. Blue SA: supply to the rooms. Red RA: air from the baths. White inside: in the attic. Grey inside: over the half bath\'s dropped ceiling. SR: supply grille, EG: exhaust grille. T-3: makeup air for the dryer.']),
     ('AIRFLOW', ['Always on: 40 cfm in, 40 out, balanced (FBC-R M1507.4; M1507.3 asks 24 cfm, 32 if the office counts as a bedroom). BOOST: 100 cfm for 20 minutes, a timer at each bath (E-102).', 'Dampers behind the five grilles. Set and TESTED at start-up: the energy code route needs it (G-003).']),
-    ('DUCTS', ['Smooth metal, joints sealed with mastic, R-8 in the attic, lying on the lower chords under the R-38. OA and EA: insulated with a jacket all the way, falling to their hoods. At the unit: 6" of flexible duct, then 2\'-0" straight.']),
-    ('HOODS', ['Fresh air: bird screen, no flap. Exhaust: flap. OA to EA: 10\'-8" (10\'-0" at least, M1506). All 3\'-0" and more from windows that open.']), KEEP])
+    ('BEFORE THE DUCTS ARE ORDERED', ['THE ENERGY RATER CONFIRMS IN WRITING THAT R-8 IS ACCEPTED on the ducts in the attic, as drawn. If not: R-13.']),
+    ('SOFFIT CAPS', [f"Fresh air: bird screen, no flap. Exhaust: flap. {fi(sv.CAPS[1]['at'][0] - sv.CAPS[0]['at'][0], 1)} apart (10'-0\" at least, M1506); 3'-0\" and more from windows that open.", f"The soffit's vent strip stays closed {fi(sv.EAVE_SHUT)} to each side of both, so that the attic does not draw the exhaust in. The City confirms an exhaust through a soffit before the permit."]), KEEP])
 def m101(sh):
     v = quarter(sh)
     plan.base(v)
+    for x0, x1 in ((-d.OH, -d.SKIN), (d.W + d.SKIN, d.W + d.OH)):
+        v.box(x0, sv.EAVE_Y - sv.EAVE_SHUT, x1, sv.EAVE_Y + sv.EAVE_SHUT, c='#999999', w=.6, fill='#eeeeee')
+    v.text((-8, sv.EAVE_Y + 48), 'soffit vent closed', 8, '#555555', ang=90)
+    v.text((d.W + 8, sv.EAVE_Y + 48), 'soffit vent closed', 8, '#555555', ang=90)
+    h = d.ERV_HATCH
+    v.box(h['x'], h['y'], h['x'] + h['w'], h['y'] + h['h'], w=.8, dash=DASH)
+    for k, size, pts in sv.LOW_DUCTS:
+        duct(v, k, pts, 6 if size == '6"' else 4, '#dddddd')
     for k, size, pts in sv.DUCTS:
-        w = 6 if size == '6"' else 4
-        v.line(pts, c=AIR[k], w=w + 1.6)
-        v.line(pts, c='#ffffff', w=w)
-    for k, size, pts in sv.DUCTS:
-        v.line(pts, c=AIR[k], w=.5, dash=FINE)
+        duct(v, k, pts, 6 if size == '6"' else 4)
     erv(v)
-    for k, size, pts in sv.CLOSET_DUCTS:
-        v.line(pts, c=AIR[k], w=7)
-        v.line(pts, c='#ffffff', w=5.2)
-        v.arrow(*((pts[0], pts[1]) if k == 'OA' else (pts[-2], pts[-1])), c=AIR[k])
+    for k, x, y in sv.UP:
+        v.circle((x, y), 3.4, c=AIR[k], w=1.1, fill='#ffffff')
+        v.dot((x, y), 1.6, AIR[k], AIR[k])
+    for c in sv.CAPS:
+        k = c['id']
+        v.circle(c['at'], 4, c=AIR[k], w=1.4, fill='#ffffff')
+        v.text(c['at'], k, 8, AIR[k], True, d=(-16 if k == 'EA' else 16, 0))
     for i, x, y, t, a, b in sv.GRILLES:
         c = BLUE if i[0] == 'S' else RED
-        v.box(x - 5, y - 5, x + 5, y + 5, c=c, w=1.1, fill='#ffffff')
-        v.line((x - 5, y - 5), (x + 5, y + 5), c=c, w=.5)
-        v.line((x - 5, y + 5), (x + 5, y - 5), c=c, w=.5)
-        v.text((x, y), f'{i}, {a} cfm', 8, c, True, d={'EG-1': (0, 14), 'EG-2': (-2, -14), 'SR-2': (32, 12), 'SR-1': (0, 20)}.get(i, (0, 14)))
+        if i in sv.GRILLE_WALL:
+            s = 1 if sv.GRILLE_WALL[i][0].endswith('N') else -1
+            v.box(x - 5, min(y, y + 2.4 * s), x + 5, max(y, y + 2.4 * s), c=c, w=1.1, fill=c)
+        else:
+            v.box(x - 5, y - 5, x + 5, y + 5, c=c, w=1.1, fill='#ffffff')
+            v.line((x - 5, y - 5), (x + 5, y + 5), c=c, w=.5)
+            v.line((x - 5, y + 5), (x + 5, y - 5), c=c, w=.5)
+        v.text((x, y), f'{i}, {a} cfm', 8, c, True, d={'EG-1': (-4, 14), 'EG-2': (0, 14), 'SR-2': (-8, 16), 'SR-1': (0, 18), 'SR-3': (0, -14)}[i])
     v.box(96, d.Y_MID - 3.6, 110, d.Y_MID + 3.6, c=TEAL, w=1, fill='#d9eef2')
     v.text((103, d.Y_MID), 'T-3', 8, TEAL, d=(0, -13))
     for i, s, side in (('HV', 'range hood', -1), ('DV', 'dryer', -1)):
         h = next(q for q in sv.HOLES if q['id'] == i)
         v.line((14, 318 if i == 'HV' else h['at']), (14, h['at']), (-4, h['at']), c=ORANGE, w=3)
-        v.text((-8, h['at']), f'{i}\n{s}', 8, ORANGE, True, d=(-22, 0))
-    v.lead((d.W + 2, 20), (d.W + 9, -14), 'OA hood', c=GREEN)
-    v.lead((228, -3), (250, -20), 'EA hood', c=BROWN)
-    plan.rooms_faint(v, skip=('BEDROOM', 'CLOSET', 'MASTER BATH', 'OFFICE'))
+        v.text((-16, h['at'] + (0 if i == 'HV' else 8)), f'{i}\n{s}', 8, ORANGE, True, d=(-22, 0))
+    plan.rooms_faint(v, skip=('BEDROOM', 'CLOSET', 'MASTER BATH', 'OFFICE', 'HALF BATH', 'LAUNDRY'))
     v.text((46, 30), 'OFFICE', 8, '#777777', True)
+    v.text((284, 60), 'BEDROOM', 8, '#777777', True)
+    v.text((150, 56), 'MASTER BATH', 8, '#777777', True)
     v.done()
-    h = sh.table(712, 24, 'AIR, CFM', ['GRILLE', 'ROOM', 'DUCT', 'ALWAYS', 'BOOST'], [[i, t.capitalize(), '4"', str(a), str(b)] for i, x, y, t, a, b in sv.GRILLES] + [['OA, EA', 'outside', '6"', '40', '100']], widths=[70, 130, 60, 76, 76])[1]
-    y = 24 + h + 30
-    # closet, looking S
-    e = sh.view(748, y + 300, 32, 0, 0)
-    f = lambda x: 345 - x
-    x0, x1 = d.X_BED + d.H6, d.X1
-    e.box(f(x1), 0, f(x0), d.CEILING, w=1.1)
-    e.box(f(x1) - T, 0, f(x1), 96, w=.7, fill=BLOCK_F)
-    b = sv.ERV_BOX
-    e.box(f(b[2]), 72, f(b[0]), 82, w=1.1, fill='#eef3f6')
-    e.text((f((b[0] + b[2]) / 2), 77), 'ERV', 8, bold=True)
-    e.box(f(x1) - T - 4, 73, f(b[2]), 79, c=GREEN, w=1, fill='#ffffff')
-    e.box(f(341), 84, f(224), 90, c=BROWN, w=1, fill='#ffffff')
-    e.box(f(231), 73, f(225), 84, c=BROWN, w=1, fill='#ffffff')
-    e.circle((f(228), 76), 3.25, c=BROWN, w=1.2, fill='#ffffff')
-    for x, c in ((303, BLUE), (296, RED)):
-        e.box(f(x + 3), 78 if c == BLUE else 74, f(x - 3), 104, c=c, w=1, fill='#ffffff')
-    e.box(f(310), 73.5, f(293), 77.5, c=RED, w=.8, fill='#ffffff')
-    for x in (b[0] + 2, b[2] - 2):
-        e.line((f(x), 82), (f(x), d.CEILING), w=.6)
-    e.line((f(x0), 68), (f(x1), 68), c=BROWN, w=1, dash=DASH)
-    e.text((f(262), 64), 'clothes rod, shelf over it', 8, BROWN)
-    e.dim((f(320), 0), (f(320), 72), 0, "6'-0\"")
-    e.lead((f(303), 100), (f(292), 110), 'SA, RA up into the attic')
-    e.lead((f(250), 87), (f(262), 40), 'EA back over the unit,\ndown, out at 6\'-4" AFF', c=BROWN)
-    e.done()
-    sh.head(712, y, 'CLOSET, LOOKING S', '3/8" = 1\'-0"; E at the left')
-    y += 325
-    sh.notes(712, y, 418, 1125 - y, [
-        ('ERV', [f"{d.ERV['name']}, {fin(d.ERV['w'], 8)} x {fin(d.ERV['d'])} x {fin(d.ERV['h'])}, 51 lb, or equal. Hung flat from two 2x4 rails on the closet's walls, NOT from the trusses; its filter door faces down, reached from the door D8. By the owner, set by the contractor. Plug: outlet 31."]),
+    face = lambda i: 'wall' if i in sv.GRILLE_WALL else 'ceiling'
+    h = sh.table(712, 24, 'AIR, CFM', ['GRILLE', 'ROOM', 'IN THE', 'DUCT', 'ALWAYS', 'BOOST'], [[i, t.capitalize(), f'{face(i)}, {fi(sv.GRILLE_WALL[i][1], 1)}' if i in sv.GRILLE_WALL else 'ceiling', '4"', str(a), str(b)] for i, x, y, t, a, b in sv.GRILLES] + [['OA, EA', 'outside', 'soffits', '6"', '40', '100']], widths=[56, 86, 92, 48, 68, 64])[1]
+    y = 24 + h + 24
+    half_bath(sh, 712, y)
+    y += 262
+    eave_duct(sh, 712, y)
+    y += 222
+    sh.notes(712, y, 418, 1128 - y, [
+        ('ERV', [f"{d.ERV['name']}, {fin(d.ERV['w'], 8)} x {fin(d.ERV['d'])} x {fin(d.ERV['h'])}, 51 lb, or equal, hung flat from two 2x4 rails that run from wall to wall, rubber pads between, NOT from the trusses. Its filter door faces down, over the hatch; the whole unit comes out that way. By the owner, set by the contractor. Hard-wired with a switch beside it, as its maker permits: no cord and plug over a ceiling."]),
+        ('DUCTS IN THE ATTIC: OA, EA, OFFICE, BEDROOM', ['Smooth metal, joints sealed with mastic, in R-8 with a sealed vapor jacket, on the lower chords. Strips of mineral wool batt close along both sides, loose wool in the curved gaps, the 5-1/2" layer over the top. Where SA crosses OA and EA it climbs over them. Flat piece 12" x 3-1/4" over the beam, in a sleeve of 1" foam board, all joints taped.']),
+        ('GRILLES', ['SR-2 blows one way, S along wall E, not at the bed. SR-3 stands over the light ledge, 3\'-0" and more from the alarm S1. EG-1, EG-2: near the toilets.'])], cols=1)
+    sh.north(1050, 1090)
+    sh.notes(100, 842, 575, 250, [
+        ('DUCTS OVER THE DROPPED CEILING', ['Inside the house, under the sealed flat ceiling: both exhausts and the living supply, which goes straight through P-MID; its last 12" are lined against sound. OA and EA keep their jacket here too, and their risers are sealed to the flat ceiling.']),
         ('RANGE HOOD VENT', ['6" smooth steel, 38" N along wall W in a painted cover, out through HV, 6\'-4" AFF: flapped cap. 400 cfm at most: no makeup air system needed (M1503.6).']),
         ('DRYER VENT', ['4" straight out through DV, 31" AFF: A-402.']),
-        ('AIR UNDER THE DOORS', ['D4 of the half bath 3/4", D2 of the office 3/4", D3 of the laundry 1". The barn door D6 is open at its edges.'])])
-    sh.notes(100, 878, 550, 240, [
-        ('ORDER OF WORK', ['Ducts after the trusses, before the gypsum. Grille boxes sealed to the gypsum: G-003. Pressure test of the ducts: not required, they carry fresh air only and no heat pump air.']),
-        ('NO OTHER FAN', ['Neither bath needs a fan of its own: their air leaves through EG-1 and EG-2 all day, faster on BOOST. 20 cfm continuous each is what M1507.4 asks.'])])
-    sh.north(1050, 1080)
+        ('AIR UNDER THE DOORS', ['D4 of the half bath 3/4", D2 of the office 3/4", D3 of the laundry 1". The barn door D6 is open at its edges.']),
+        ('ORDER OF WORK', ['Ducts after the trusses, before the gypsum. Flat ceiling first, sealed, then the ERV and its ducts, tested, then the dropped ceiling. Grille boxes sealed to the gypsum: G-003.']),
+        ('NO OTHER FAN', ['Neither bath needs a fan of its own: their air leaves through EG-1 and EG-2 all day, faster on BOOST. 20 cfm continuous each is what M1507.4 asks.'])], cols=2)
     sh.bar(100, 1135, 48)
+
+
+def half_bath(sh, x, y):
+    """Section N-S over the half bath, looking W: N at the right."""
+    e = sh.view(x + 30, y + 236, 24, 92, 76)
+    lo, hi = d.Y_WET, d.Y_MID
+    z, g, w = d.CEILING, d.GYP, d.WOOL
+    for a, top in ((lo, z), (hi, d.vault(155))):
+        e.box(a - d.H6, 76, a + d.H6, min(top, 128), w=.8, fill='#fbf5e8')
+    e.box(92, z, hi - d.H6, z + g, w=.6, fill='#f4f4f4')
+    for a, b in ((z + g, z + g + w[0]), (z + g + w[0], z + g + sum(w))):
+        e.box(92, a, hi - d.H6, b, c='#e4a9c2', w=.4, fill=INS_F)
+    e.box(lo + d.H6, d.LOW_CEILING, hi - d.H6, d.LOW_CEILING + g, w=.6, fill='#f4f4f4')
+    h = d.ERV_HATCH
+    e.box(h['y'], d.LOW_CEILING - .6, h['y'] + h['h'], d.LOW_CEILING + g + .2, w=1, fill='#ffffff')
+    b, zu = sv.ERV_BOX, sv.ERV_Z
+    mid = zu + d.ERV['h'] / 2
+    for a in (b[1] + 2, b[3] - 3.5):
+        e.box(a, z - 1.5, a + 3.5, z, w=.6, fill=WOOD_F)
+    e.box(125, mid - 3, 131, 128, c=GREEN, w=1.1, fill='#ffffff')
+    e.box(125, mid - 3, b[1], mid + 3, c=GREEN, w=1.1, fill='#ffffff')
+    e.box(b[3], mid - 2, hi + d.H6, mid + 2, c=BLUE, w=1.1, fill='#ffffff')
+    e.box(hi + d.H6, sv.GRILLE_WALL['SR-3'][1] - 3, hi + d.H6 + .8, sv.GRILLE_WALL['SR-3'][1] + 3, c=BLUE, w=1, fill=BLUE)
+    e.box(lo - d.H6, mid - 2, 122, mid + 2, c=RED, w=1.1, fill='#ffffff')
+    e.box(114, d.LOW_CEILING - .6, 122, mid - 2, c=RED, w=1.1, fill='#ffffff')
+    e.box(lo - d.H6 - .8, sv.GRILLE_WALL['EG-2'][1] - 3, lo - d.H6, sv.GRILLE_WALL['EG-2'][1] + 3, c=RED, w=1, fill=RED)
+    e.box(b[1], zu, b[3], zu + d.ERV['h'], w=1.2, fill='#eef3f6')
+    e.text(((b[1] + b[3]) / 2, mid), 'ERV', 8.5, bold=True, halo=False)
+    e.box(hi + d.H6, sv.LEDGE_Z - .75, hi + d.H6 + 5.5, sv.LEDGE_Z, w=.7, fill=WOOD_F)
+    e.text((152, 83), f'HALF BATH, {fi(d.LOW_CEILING)}', 8, '#555555')
+    e.text((152, 110), 'attic: two layers of wool', 8, '#a04070')
+    e.text((h['y'] + h['h'] / 2, 87.6), 'hatch 24" x 32"', 8)
+    e.text((lo, 123.5), 'P-WET', 8)
+    e.text((hi, 84), 'P-MID', 8, ang=90)
+    e.text((128, 122), 'OA', 8, GREEN, True, halo=False)
+    e.lead((hi + d.H6 + .5, 100), (199, 110), 'SR-3', c=BLUE)
+    e.lead((hi + d.H6 + 4, 93.6), (199, 88), 'light ledge')
+    e.lead((lo - d.H6 - .5, 97), (91, 84), 'EG-2', c=RED, align='right')
+    e.lead((118, 91), (113, 82), 'EG-1', c=RED, align='right')
+    e.done()
+    sh.head(x, y, 'OVER THE HALF BATH, LOOKING W', '1/2" = 1\'-0"; N at the right; the EA duct, beside OA, is not shown')
+
+
+def eave_duct(sh, x, y):
+    """A duct's way out over the tie beam."""
+    e = sh.view(x + 86, y + 196, 16, 0, 92)
+    eifs(e, 92, 102)
+    e.box(0, 92, T, d.BEAM_TOP, w=.8, fill=CONC_F)
+    zs = eave(e, 32)
+    pl, (w_, h_) = d.BEAM_TOP + d.PLATE, sv.FLAT
+    a, b = pl + 1, pl + 1 + h_
+    board = '#f6e39a'
+    e.poly([(-4.6, pl), (9, pl), (24, pl + 3.5), (32, pl + 3.5), (32, pl + 13.5), (24, pl + 13.5), (9, b + 1), (-4, b + 1), (-11.6, b - 1.2), (-11.6, zs), (-4.6, zs)], w=.7, fill=board)
+    e.poly([(-5.6, a), (9, a), (24, pl + 5.5), (32, pl + 5.5), (32, pl + 11.5), (24, pl + 11.5), (9, b), (-5, b), (-10.6, b - 1.9), (-10.6, zs - .4), (-5.6, zs - .4)], c=BROWN, w=1.2, fill='#ffffff')
+    e.box(-11.8, zs - 1.3, -4.4, zs - .4, c=BROWN, w=1, fill=BROWN)
+    e.arrow((18, pl + 5), (2, pl + 2.6), c=BROWN)
+    e.arrow((-8.1, pl), (-8.1, zs + .6), c=BROWN)
+    e.lead((-8, zs - .9), (-15, 96), 'cap, flap', c=BROWN, align='right')
+    e.lead((4, b + .5), (37, 127), 'foam board 1", joints taped')
+    e.lead((28, pl + 8), (37, 118), '6" round, in R-8 and its\nvapor jacket')
+    e.lead((5, a + 1), (37, 107), 'flat piece 12" x 3-1/4",\nfalls out 1/4" per ft')
+    e.lead((3, pl - .7), (37, 97), 'no block between the trusses\nin this bay, W and E (S-001)')
+    e.done()
+    sh.head(x, y, 'OUT THROUGH THE EAVE: EA AT W, OA AT E', f'3/4" = 1\'-0"; the middle of both is {fi(sv.EAVE_Y)} N of K1')
 
 
 # ================================================================ M-102
@@ -130,11 +192,11 @@ def m102(sh):
         rows.append([h['id'], h['room'].capitalize() if h['room'] != 'LIVING' else 'Kitchen, living', a, f"{fi(h['z'] - d.HEAD['h'] / 2)}", f"{b}; {h['odu']}: {c}"])
     hh = sh.table(712, 24, 'UNITS: MITSUBISHI, OR EQUAL (G-001)', ['HEAD', 'ROOM', 'BTU/H', 'BOTTOM', 'MODEL INSIDE; OUTSIDE'], rows, widths=[48, 76, 58, 66, 170])[1]
     y = 24 + hh + 24
-    e = sh.view(800, y + 350, 24, d.W - 24, -14)
-    e.box(d.W - T, 0, d.W, 80, w=.8, fill=BLOCK_F)
-    e.box(d.W - T, 80, d.W, 96, w=.8, fill=CONC_F)
-    e.box(d.W, -3, d.W + 1.5, 100, w=.4, fill=FOAM_F)
-    e.box(d.W + 1.5, -3, d.W + 2, 100, w=.4, fill=EIFS_F)
+    e = sh.view(800, y + 380, 24, d.W - 24, -14)
+    e.box(d.W - T, 0, d.W, d.BLOCK_H, w=.8, fill=BLOCK_F)
+    e.box(d.W - T, d.BLOCK_H, d.W, d.BEAM_TOP, w=.8, fill=CONC_F)
+    e.box(d.W, -3, d.W + 1.5, 102, w=.4, fill=FOAM_F)
+    e.box(d.W + 1.5, -3, d.W + 2, 102, w=.4, fill=EIFS_F)
     e.box(d.W - 30, -4, d.W, 0, w=.7, fill=CONC_F)
     e.box(d.W - 16, -14, d.W, -4, w=.1, fill=CONC_F)
     e.line((d.W + 2, -9), (d.W + 50, -9), w=1)
@@ -155,7 +217,7 @@ def m102(sh):
     e.dim((d.X1 - 17, 0), (d.X1 - 17, h['z'] - 6), 0)
     e.done()
     sh.head(712, y, 'HP-2 AND ITS OUTDOOR UNIT, LOOKING N', '1/2" = 1\'-0"; the other two the same')
-    y += 390
+    y += 420
     sh.notes(712, y, 418, 1125 - y, [
         ('CONTROLLERS T1, T2, T3', ['One wireless, programmable controller for each, on a bracket 4\'-0" AFF, out of the sun and of the head\'s air (G-003).']),
         ('LOADS FOR MANUAL J', ['Two people sleep here; up to 6 share a meal in the late afternoon. Later a 24" ice maker, 2,500 BTU/h into the kitchen. Induction range, hood 400 cfm at most, vented dryer. ERV 40 cfm, 100 on boost. Kitchen and living room: vault, 7,000 cu ft in the whole house.'.replace('7,000', f'{round(m.VOLUME, -2):,.0f}')]),
@@ -201,7 +263,7 @@ def m103(sh):
     sh.head(30, 34, 'PLAN', '3/4" = 1\'-0"', no='1')
     # looking N at the panel, and with it off
     for ox, off, t, n in ((60, False, 'WALL P-WH FROM THE KITCHEN', '2'), (400, True, 'THE SAME, PANEL OFF', '3')):
-        v = sh.view(ox, 960, S, d.X0, 0)
+        v = sh.view(ox, 1000, S, d.X0, 0)
         v.box(d.X0, 0, d.XN, d.CEILING, w=1.1)
         if not off:
             v.box(20, 1, 55.4, 80, w=1.1, fill=PLY_F)
@@ -216,16 +278,16 @@ def m103(sh):
                 v.box(b[0], z, b[2], z + 1, w=.6, fill='#dddddd')
         else:
             for a, b in ((d.X0, 9.1), (20, 21.5), (21.5, 23), (53.4, 54.9), (54.9, d.XN)):
-                v.box(a, 1.5 if a < 53 else 0, b, 95, w=.6, fill=WOOD_F)
-            v.box(d.X0, 95, d.XN, 96.5, w=.6, fill=WOOD_F)
+                v.box(a, 1.5 if a < 53 else 0, b, d.CEILING - 1.5, w=.6, fill=WOOD_F)
+            v.box(d.X0, d.CEILING - 1.5, d.XN, d.CEILING, w=.6, fill=WOOD_F)
             v.box(21.5, 78, 54.9, 81.5, w=.6, fill=WOOD_F)
             v.box(d.X0, 0, 23, 1.5, w=.6, fill=WOOD_F)
             v.box(31.5, 3, 52.5, 62, w=1.1, fill='#ffffff')
             v.box(29.2, 0, 54.8 - 1.5, 2.6, w=.9, fill='#dddddd')
             v.text((42, 34), 'WH, 50 gal', 8.5, bold=True)
             for x, c in ((36, HOT_), (47, BLUE)):
-                v.line((x, 62), (x, 96), c=c, w=1.8)
-            v.line((40.5, 96), (40.5, 70), (36, 70), c=ORANGE, w=1.4, dash=DASH)
+                v.line((x, 62), (x, d.CEILING), c=c, w=1.8)
+            v.line((40.5, d.CEILING), (40.5, 70), (36, 70), c=ORANGE, w=1.4, dash=DASH)
             v.circle((40.5, 84), 2.6, w=1, fill='#ffffff')
             v.lead((40.5, 84), (64, 88), 'pump, check valve, its\ncontrol; plug: 30')
             v.lead((47, 70), (64, 74), 'stop, union, expansion\ntank on the cold', c=BLUE)

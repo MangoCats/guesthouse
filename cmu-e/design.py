@@ -36,13 +36,14 @@ XN, YN = NOOK - WALL_T, L + NOOK - WALL_T   # the nook's inside faces, E and N
 
 # ---------------------------------------------------------------- heights
 FF_GRADE = 9.0                      # finished floor above the finished grade
-BLOCK_H = 80.0                      # 10 courses; the tie beam sits on them and is the head of every window in walls W, E and S
+BLOCK_H = 88.0                      # 11 courses; the tie beam sits on them
+WIN_HEAD = 80.0                     # head of every window: one course below the beam, which is poured a course deeper over each window in walls W, E and S
 BEAM_H = 16.0                       # W, E, S: level
-BEAM_TOP = BLOCK_H + BEAM_H         # 8'-0": the trusses' bearing
+BEAM_TOP = BLOCK_H + BEAM_H         # 8'-8": the trusses' bearing
 BEAM_MIN = 12.0                     # the sloping beam on walls N and B: least depth over the stepped block
 PLATE = 1.5                         # treated plate on the beam
 GYP = 0.625
-CEILING = BEAM_TOP + PLATE - GYP    # 8'-0 7/8"
+CEILING = BEAM_TOP + PLATE - GYP    # 8'-8 7/8"
 
 # ---------------------------------------------------------------- slab and ground
 SLAB_T = 4.0
@@ -50,7 +51,7 @@ EDGE_W, EDGE_D = 16.0, 22.0         # thickened edge: width at the bottom from t
 PORCH_SLAB = dict(top=-5.0, slope=0.25 / 12, t=4.0, edge=(12.0, 12.0), joint=0.5)  # top at wall N; falls N; as large as PORCH; its open edges thickened
 
 # ---------------------------------------------------------------- roof
-PITCH, VAULT = 4 / 12, 2 / 12       # the roof; the ceiling over the kitchen and living room
+PITCH, VAULT = 4 / 12, 2.5 / 12     # the roof; the ceiling over the kitchen and living room
 RIDGE_X = W / 2
 HEEL = 6.0                          # the trusses' height at the outside face of the block, plate to top
 DECK = 19 / 32
@@ -62,12 +63,18 @@ TRUSSES = [2.0] + [TRUSS_OC * i for i in range(1, 15)]     # y of each truss's m
 RAFTER = (1.5, 7.25)                # the nook: 2x8 rafters, wall W to wall R, 24" apart
 NOOK_RAFTERS = [362.0, 384.0, 408.0]
 OUTLOOKER = 3.5                     # 2x4 on edge over the sloping beam, carries the N overhang
-R_BLOCK = 96.0                      # wall R: 12 courses, then its beam up to the rafters
+R_BLOCK = 104.0                     # wall R: 13 courses, then its beam up to the rafters
 DOWN = (4.0, 'round PVC')           # downspouts
 GUTTER = dict(w=6.0, h=5.0, fall=1 / 16, hanger=16.0)      # fall: in. per ft
-PORCH = dict(x0=NOOK, x1=214.0, y0=L, y1=L + NOOK, under=108.0, slope=2 / 12, rafter=(1.5, 5.5), oc=24.0,
-             post=(210.0, L + NOOK - 12.0), post_w=5.5, beam=(3.0, 9.25))      # slab and roof end even with the nook's N wall and slab edge; under: its soffit at wall N; it falls N, to 8'-1"
+PORCH = dict(x0=NOOK, x1=214.0, y0=L, y1=L + NOOK, under=102.0, slope=1 / 12, rafter=(1.5, 5.5), oc=24.0,
+             post=(210.0, L + NOOK - 12.0), post_w=5.5, beam=(3.0, 9.25))      # slab and roof end even with the nook's N wall and slab edge; under: its soffit at wall N; it falls N, to 8'-0 5/8"
 HATCH = dict(x=200.0, y=121.0, w=30.0, h=22.5)             # attic hatch, in the bedroom ceiling between two trusses
+
+
+LOW_CEILING = 91.0                  # 7'-7": the half bath's dropped ceiling, with the ERV and its inside ducts over it
+LOW_FRAME = 3.5                     # its 2x4 joists, on edge
+ERV_HATCH = dict(x=144.0, y=136.0, w=24.0, h=32.0)         # the opening in it, under the ERV
+WOOL = (3.5, 5.5)                   # attic: mineral wool batts, R-15 between the chords, R-23 across them
 
 
 def deck_under(x):
@@ -101,7 +108,7 @@ OPENINGS = [
     dict(mark='W1', wall='N', s=8.0, w=64.0, sill=40.0, head=80.0, room='Kitchen, over the counter', kind='slider',
          note='both sashes slide, either side opens; stands on the granite counter (A-302); NO insect screen; safety glass'),
     dict(mark='D1', wall='N', s=90.0, w=44.0, sill=0.0, head=82.5, room='ENTRY, living', kind='door', note='42" leaf, opens in, hinges E; poured jambs'),
-    dict(mark='RW1', wall='N', s=160.0, w=24.0, sill=80.0, head=104.0, room='Living, high', kind='round', note='fixed; in a panel poured with the wall'),
+    dict(mark='RW1', wall='N', s=100.0, w=24.0, sill=114.0, head=138.0, room='Living, high, over D1', kind='round', note='fixed; in a panel poured with the wall, its middle under the ridge; the porch roof meets the wall just under it (A-303, detail 8)'),
     dict(mark='WV', wall='E', s=48.0, w=72.0, sill=24.0, head=80.0, room='Living, the view', kind='fixed',
          note='one lite, no mullions; about 250 lb: glass lifter or three people. A projection screen can roll down over it inside'),
     dict(mark='WB', wall='E', s=224.0, w=72.0, sill=24.0, head=80.0, room='Bedroom', kind='twin casement',
@@ -109,12 +116,12 @@ OPENINGS = [
     dict(mark='WM', wall='S', s=192.0, w=24.0, sill=40.0, head=80.0, room='Master bath, shower', kind='casement',
          note='obscure safety glass, in the shower wall (A-501)'),
 ]
-# poured with the wall: s0, s1 along the wall, z0, z1.  The door frame: a pier, a jamb and one lintel over W1 and D1; the round window's panel
+# poured with the wall: s0, s1 along the wall, z0, z1.  The door frame: a pier, a jamb and one lintel over W1 and D1; the round window's panel, up to the sloping beam
 POURS = [
     dict(id='PIER', wall='N', s0=72.0, s1=90.0, z0=0.0, z1=80.0, what='poured pier W1 / D1, 18"'),
     dict(id='JAMB', wall='N', s0=134.0, s1=144.0, z0=0.0, z1=80.0, what='poured jamb, 10"'),
     dict(id='LINTEL', wall='N', s0=0.0, s1=144.0, z0=80.0, z1=96.0, what='poured lintel over W1 and D1, 12\'-0" x 16"'),
-    dict(id='PANEL', wall='N', s0=152.0, s1=192.0, z0=80.0, z1=104.0, what='poured panel round RW1, 40" x 24"'),
+    dict(id='PANEL', wall='N', s0=88.0, s1=136.0, z0=112.0, z1=144.0, what='poured panel round RW1, 48" x 32"'),
 ]
 
 # ---------------------------------------------------------------- stud walls: centerlines; none carries the roof
@@ -143,8 +150,8 @@ PARTITIONS = [
 # inside doors: at = the rough opening's low end along x (or y), RO width.  hinge: which end; swing: the side it opens to
 DOORS = [
     dict(mark='D2', wall='P-OFF', at=47.5, ro=38.5, leaf=36, hinge='E', swing='S', where='Laundry / office'),
-    dict(mark='D3', wall='P-MID', at=47.5, ro=38.5, leaf=36, hinge='E', swing='N', where='Kitchen / laundry'),
-    dict(mark='D4', wall='P-MID', at=143.5, ro=38.5, leaf=36, hinge='E', swing='N', where='Living / half bath'),
+    dict(mark='D3', wall='P-MID', at=47.5, ro=38.5, leaf=36, hinge='W', swing='N', where='Kitchen / laundry'),
+    dict(mark='D4', wall='P-MID', at=143.5, ro=38.5, leaf=36, hinge='W', swing='N', where='Living / half bath'),
     dict(mark='D5', wall='P-MID', at=191.5, ro=38.5, leaf=36, hinge='W', swing='S', where='Living / bedroom'),
     dict(mark='D6', wall='P-BED', at=49.0, ro=37.0, leaf=38, hinge='barn', swing='E', where='Bedroom / master bath'),
     dict(mark='D7', wall='P-CLO', at=201.0, ro=62.5, leaf=0, hinge='', swing='', where='Closet, W: open'),
@@ -198,6 +205,7 @@ LIGHT_BAR = 'Lithonia FMVCCLS 24IN, matte black'
 LIGHT_ROUND = 'Sunlite 81384-SU, black, wet-listed'
 WINDOW_BASIS = 'Pella Impervia (fiberglass) impact / Hurricane Shield Series'
 W1_BASIS = 'Wincore 8800 Double Slider (XX), impact, white vinyl'
+RW1_BASIS = 'GIG Series 21000 fixed circle, bent aluminum frame (FL42324)'
 DOOR_BASIS = 'Plastpro Smooth Series, solid, impact, FL15209.3 (R7)'
 
 # ---------------------------------------------------------------- finishes
@@ -206,7 +214,7 @@ LIMEWASH = dict(brand='James Alexander Limewash Paint', name='Montagna Rossa', s
 WHITE = dict(name='Ghiaccio', rgb='#eceae4')
 DOOR_COLOR = dict(name='Blu Notte', paint='Sherwin-Williams Emerald Urethane Trim Enamel, satin', rgb='#2f3f56')
 BATH_PAINT = 'Benjamin Moore Aura Bath & Spa (532), matte'
-SPRING_WHITE = 96.0                 # wall N: limewash color up to here, white above, up to the vault
+SPRING_WHITE = 104.0                # wall N: limewash color up to here (13 courses, where the vault starts), white above
 
 # ---------------------------------------------------------------- fixtures: kind, box (x0, y0, x1, y1), the side its front faces, number on A-101
 _kit = Y_MID + H6 + 6.5             # the refrigerator's door needs 6-1/2" at the wall
@@ -223,7 +231,7 @@ FIXTURES = [
     dict(id='TBL', kind='table', box=(X0, _tbl, X0 + 24, _tbl + 24), face='E', no=7),
     dict(id='PANTRY', kind='shelves', box=(X0, _tbl + 25, X0 + 18, Y_WH - T4 / 2 - .25), face='E', no=9),
     dict(id='TABLE', kind='table', box=(74, Y1 - 24, 134, Y1), face='S', no=8),
-    dict(id='SHELVES', kind='shelves', box=(90, Y_MID + H6, 138, Y_MID + H6 + 18), face='N', no=9),
+    dict(id='SHELVES', kind='shelves', box=(92.5, Y_MID + H6, 134.5, Y_MID + H6 + 18), face='N', no=9),
     dict(id='WH', kind='wh', box=(42 - 10.5, 401 - 10.5, 42 + 10.5, 401 + 10.5), face='S', no=11),
     dict(id='DRYER', kind='dryer', box=(X0 + 5, 149.5, X0 + 5 + 31.5, 178.5), face='E', no=12),
     dict(id='WASHER', kind='washer', box=(X_LAU - H6 - 4 - 31.125, Y_OFF + H6 + 1, X_LAU - H6 - 4, Y_OFF + H6 + 30), face='W', no=13),

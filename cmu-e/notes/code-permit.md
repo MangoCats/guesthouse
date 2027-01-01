@@ -17,7 +17,14 @@ Its casement WO opens wide all the same. It has a desk and no closet; if anyone 
 
 **Smoke and carbon monoxide.** S1 living, S2 bedroom, S3 office, wired together. CO alarms are not required in an all-electric house without a garage; S1 and S2 have them.
 
-**Energy.** The house meets the prescriptive table of R402.1 with no exception: R-38 ceiling, 1-1/2" foam on the block, impact windows with a low solar factor, and three heat pumps
+**Height.** The ridge stands 15'-1" above the finished grade. In RR-Acre an accessory building over 15' high must keep the setbacks of the main house and may be up to 35' high
+(Jacksonville 656.403(d)(3)). RA-26-01 approved this place on the lot; ask the City to confirm that it covers this height too. If not, 1-1/4" has to come off: a slope of 3-7/8 in 12 would do it.
+
+**Exhaust through the soffit.** The fresh air unit blows its stale air out through the soffit at wall W (M-101). The mechanical code wants such an outlet 3' from openings and 10' from air intakes; here it is 6' and more from every opening vent of
+the soffit and about 30' from the intake. Ask the City if it accepts a listed soffit cap. If not: a hood through the S gable.
+
+**Energy.** The house meets the prescriptive table of R402.1, with one sum: at the eaves the R-38 batts get thinner under the roof, down to about R-20 over the plate. The rater counts that strip by
+the total UA of the house (R402.1.5); foam on the walls and the windows leave room for it. Else: R-38 ceiling, 1-1/2" foam on the block, impact windows with a low solar factor, and three heat pumps
 that bring 13 credits; 10 are needed. The credit figures are from the State's draft form: the rater confirms them (G-003).
 
 **Wind.** The set gives no wind speed on purpose. The EOR takes it from Fig. R301.2.1 for the address and decides the exposure; the river is near. Windows and the entry door are

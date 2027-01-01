@@ -66,14 +66,27 @@ def beam_top(wall, s):
 
 
 def beam_bottom(wall, s):
-    """Top of the block under it: level on W, E and S; stepped, a course at a time, on N and B; one course higher on R."""
+    """Top of the block under it: level on W, E and S, but a course lower over each window; stepped, a course at a time, on N and B; higher on R."""
     if wall in 'WES':
-        return d.BLOCK_H
+        return d.WIN_HEAD if any(o['wall'] == wall and o['s'] < s < o['e'] for o in d.OPENINGS) else d.BLOCK_H
     if wall == 'R':
         return d.R_BLOCK
     m = 16 * math.floor((s + 1e-6) / 16)                             # steps in whole 16" blocks
     low = min(beam_top(wall, max(0.0, m)), beam_top(wall, min(W[wall].L, m + 16)))
     return 8 * math.floor((low - d.BEAM_MIN) / 8 + 1e-9)
+
+
+def pour(q):
+    """The outline (s, z) of a pour; the round window's panel runs up to the stepped underside of the sloping beam."""
+    a, b, z0, z1 = q['s0'], q['s1'], q['z0'], q['z1']
+    if q['id'] != 'PANEL':
+        return [(a, z0), (b, z0), (b, z1), (a, z1)]
+    s, top = a, []
+    while s < b:
+        z = min(z1, beam_bottom(q['wall'], s + 4))
+        top += [(s, z), (s + 8, z)]
+        s += 8
+    return [(b, z0), (a, z0)] + [p for i, p in enumerate(top) if not (0 < i < len(top) - 1 and top[i - 1][1] == p[1] == top[i + 1][1]) ]
 
 
 # ---------------------------------------------------------------- courses: every wall is whole 8" modules, laid in running bond
@@ -108,7 +121,7 @@ for i in range(len(WALLS)):
 def courses(i):
     """[(course, z0, [(s0, s1)])] of wall i: the blocks between the openings and the pours, on the 8" module."""
     w, out = WALLS[i], []
-    top = max(beam_bottom(w.name, s) for s in range(0, int(w.L), 8))
+    top = max(beam_bottom(w.name, s + 4) for s in range(0, int(w.L), 8))
     for c in range(int(top // 8)):
         z = 8.0 * c
         s0, s1 = start(i, c)
@@ -175,7 +188,7 @@ def bars(w):
             out.append((s, 'sill' if gap else 'full'))
     out.append((full[-1], 'full'))
     if w.name == 'N':
-        out += [(52.0, 'gable'), (100.0, 'gable')]                    # from the poured lintel up into the sloping beam
+        out += [(52.0, 'gable'), (92.0, 'gable'), (132.0, 'gable')]   # from the poured lintel up into the sloping beam; the last two beside RW1
     return out
 
 
@@ -235,6 +248,22 @@ VAULTED = [y for y in d.TRUSSES if y > d.Y_MID + 1]
 
 def porch_under(y):
     return d.PORCH['under'] - d.PORCH['slope'] * (y - d.L)
+
+
+def ceiling(x, y):
+    """Underside of the ceiling over a point of the floor, AFF: the vault, the half bath's dropped one, or the flat one."""
+    if d.Y_MID < y < d.Y1:
+        return d.vault(x)
+    low = next(r['box'] for r in d.ROOMS if r['name'] == 'HALF BATH')
+    return d.LOW_CEILING if any(a <= x <= c and b <= y <= e for a, b, c, e in low) else d.CEILING
+
+
+DUCT_Z = d.CEILING + d.GYP + d.WOOL[0] + 4.0                          # middle of the attic ducts: on the lower chords
+
+
+def truss_gap(y):
+    """Clear width of the truss bay at y."""
+    return min(t for t in d.TRUSSES if t > y) - max(t for t in d.TRUSSES if t <= y) - 1.5
 
 
 def truss(y):

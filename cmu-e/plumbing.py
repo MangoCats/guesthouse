@@ -136,18 +136,18 @@ def p102(sh):
         [1, 'CO-1, two-way, to grade', '4" sewer from here to the tank, 1/8" per ft at least'], [2, 'Main, 3"', 'Through the slab edge in a 5" sleeve (KO1, S-501 detail 4)'], [3, 'CO-2, 3"', 'End of the main, in the dry part of the bath floor; flush brass cover'],
         [4, 'Half bath toilet, 3"', 'Alone upstream of V1'], [5, 'Master bath sink, 2"', 'Down P-WET; the vent V1, 2", goes up from the same fitting'], [6, 'Master bath toilet, 3"', 'Wet vented by the main'], [7, 'Shower trap, 2"', 'Trap pit, seal, liner: A-501. Its arm is 4 ft long (8 allowed)'],
         [8, 'Washer, half bath sink, 2"', 'Down P-LAU; vent V3, 2", up into the attic to V1'], [9, 'Kitchen sink, 2"', 'Riser under the sink; 2" all the way, no vent of its own'], [10, 'Vent outlet', 'Out through the S gable, past the edge of the roof (detail)'],
-        [11, 'Vents in the attic', 'V1 S and W over the bath; under the insulation, falling back 1/8" per ft'], [12, 'Heater pan drain, relief pipe', 'Through wall W, open ends (M-103)']], [34, 146, 238])
+        [11, 'Vents in the attic', 'V1 S and W over the bath; over the batts, hung from the trusses, falling back 1/8" per ft'], [12, 'Heater pan drain, relief pipe', 'Through wall W, open ends (M-103)']], [34, 146, 238])
     h2 = sh.table(712, 24 + h + 14, 'DRAINAGE', ['FIXTURE', 'TRAP', 'DRAIN', 'DFU', 'VENTED BY'], [
         ['Kitchen sink', '1-1/2"', '2"', '2', 'its drain (915)'], ['Washer, standpipe', '2"', '2"', '2', 'V3'], ['Half bath sink', '1-1/4"', '1-1/2"', '1', 'V3'], ['Half bath toilet', 'in it', '3"', '3', 'the main (912)'],
         ['Master bath sink', '1-1/4"', '2"', '1', 'V1'], ['Shower', '2"', '2"', '2', 'the main (912)'], ['Master bath toilet', 'in it', '3"', '3', 'the main (912)'], ['TOTAL', '', '3" main', '14', '']], widths=[140, 62, 72, 44, 112])[1]
     y = 24 + h + 14 + h2 + 24
     # vent through the gable, looking W
-    e = sh.view(860, y + 235, 24, -17, 118)
+    e = sh.view(860, y + 235, 24, -17, 126)
     e.poly([(-19, d.roof_top(sv.VENT[0]) - 4.5), (24, d.roof_top(sv.VENT[0]) - 4.5), (24, d.roof_top(sv.VENT[0]) - 1.2), (-19, d.roof_top(sv.VENT[0]) - 1.2)], w=.8, fill='#cfd6db')
     zt = d.roof_top(sv.VENT[0])
-    e.box(-2, 104, -.5, zt - 4.5, w=.6, fill=EIFS_F)
-    e.box(-.5, 104, 0, zt - 4.5, w=.6, fill=PLY_F)
-    e.box(0, 104, 3.5, zt - 4.5, w=.6, fill=WOOD_F)
+    e.box(-2, 112, -.5, zt - 4.5, w=.6, fill=EIFS_F)
+    e.box(-.5, 112, 0, zt - 4.5, w=.6, fill=PLY_F)
+    e.box(0, 112, 3.5, zt - 4.5, w=.6, fill=WOOD_F)
     y0, z0 = -d.OH - 3, sv.VENT_Z[0]
     e.line((30, z0 + .7), (y0, z0), (y0, zt + 8), c=GREEN, w=7)
     e.line((30, z0 + .7), (y0, z0), (y0, zt + 8), c='#ffffff', w=5)
@@ -159,7 +159,7 @@ def p102(sh):
     e.lead((14, zt - 2), (28, zt + 6), 'the roof is not cut')
     e.dim((-24, zt), (-24, zt + 8), 0, '8"')
     e.done()
-    sh.head(712, y, 'VENT AT THE GABLE S, LOOKING W', '1/2" = 1\'-0"; 11 ft and more from the lot line, 13\'-7" above grade')
+    sh.head(712, y, 'VENT AT THE GABLE S, LOOKING W', '1/2" = 1\'-0"; 16 ft and more from the lot line, 14\'-3" above grade')
     sh.notes(100, 878, 550, 240, [
         ('ORDER OF WORK', ['Dig the trenches after the fill is compacted. Lay the main dead straight from CO-1, check its fall with a level at every joint, bed it in clean sand. Risers: braced, capped, checked against strings for the inside walls (P-104).', 'Trap pit of the shower: open until the trench drain is set (A-501), then filled, treated, closed with concrete.']),
         ('AHJ TO ACCEPT', ['The wet vent (912), the combination drain and vent of the kitchen sink (915), the vent outlet through the gable (903).']),
@@ -170,7 +170,7 @@ def p102(sh):
 
 # ================================================================ P-103
 @sheet('P-103', 'SHOWER, HOSE BIBB PIPING', 'Valve, rain head, hand shower, rinse station', 'AS NOTED', index='Shower piping, hose bibbs, rinse station', notes=[
-    ('SHOWER HEAD', [f'{d.SHOWER_HEAD}, or equal: 1/2" thread, 2.5 gpm at most, about 8 lb. On an 18" ceiling arm, cut or ordered so that its bottom hangs 7\'-0" above the shower\'s edge. Level, square to the walls.',
+    ('SHOWER HEAD', [f'{d.SHOWER_HEAD}, or equal: 1/2" thread, 2.5 gpm at most, about 8 lb. On a ceiling arm about 20" long, cut or ordered so that its bottom hangs 7\'-0" above the shower\'s edge. Level, square to the walls.',
                      'Elbow with ears, screwed up into a 2x6 between two trusses. It carries the head, not a person.']),
     ('SHOWER LINES', ['1/2" PEX in P-SIDE, no joints between the valve and the elbows. All rough-in before the backer board. The hand shower has backflow protection. Hot on the left, cold on the right.']),
     ('HOSE BIBBS', ['Brass, quarter turn, with a vacuum breaker (ASSE 1011) that lets them drain. Fastened to the BLOCK through a solid spacer in the foam, never to the EIFS. Hole through an open cell: S-301, S-302.']),
@@ -178,19 +178,19 @@ def p102(sh):
 def p103(sh):
     S = d.SHOWER
     a, b = d.Y0, d.Y_WET - d.H6
-    v = sh.view(60, 535, 16, a, 0)
+    v = sh.view(60, 562, 16, a, 0)
     studs_elev(v, 'P-SIDE', lambda y: y, a, b, lambda y: d.BEAM_TOP + .5)
     v.box(a, 29.4, b, 38.6, c=BROWN, w=.8, fill='#f3e4c4')
     v.box(S['valve'][0] - 8, 40, S['valve'][0] + 8, 47, c=BROWN, w=.8, fill='#f3e4c4')
     vy, hy = S['valve'][0], S['hand'][0]
-    v.line((vy - 1.8, 100), (vy - 1.8, 45), c=HOT, w=2)
-    v.line((vy + 1.8, 100), (vy + 1.8, 45), c=COLD, w=2)
-    v.line((vy, 46), (vy, 60), (27.6, 60), (27.6, 100), c=PURPLE, w=2)
+    v.line((vy - 1.8, 108), (vy - 1.8, 45), c=HOT, w=2)
+    v.line((vy + 1.8, 108), (vy + 1.8, 45), c=COLD, w=2)
+    v.line((vy, 46), (vy, 60), (27.6, 60), (27.6, 108), c=PURPLE, w=2)
     v.line((vy - 2, 43), (hy, 43), c=PURPLE, w=2)
-    v.line((vy + 5, 100), (vy + 5, 78), (vy - 1.8, 78), c=RET, w=1.4, dash=DASH)
+    v.line((vy + 5, 108), (vy + 5, 78), (vy - 1.8, 78), c=RET, w=1.4, dash=DASH)
     v.circle((vy, 44), 3.4, w=1.4, fill='#ffffff')
     v.dot((hy, 43), 4, PURPLE, '#ffffff')
-    v.box(17.6, 90, 21.6, 96.5, w=.1)
+    v.box(17.6, 90, 21.6, 104.5, w=.1)
     v.dim((a, 14), (hy, 14), 0, "12\"")
     v.dim((hy, 14), (vy, 14), 0)
     v.dim((vy, 14), (S['edge'], 14), 0)
@@ -205,24 +205,24 @@ def p103(sh):
     v.done()
     sh.head(30, 34, 'WALL P-SIDE FROM THE SHOWER, FACE REMOVED', '3/4" = 1\'-0"; S at the left', no='1')
     # head section, looking N
-    v = sh.view(620, 420, 24, d.X_SIDE - 8, 0)
-    v.box(d.X_SIDE - 3.25, 0, d.X_SIDE + 3.25, 96.5, w=.7, fill=WOOD_F)
-    v.box(d.X_BED - 3.25, 0, d.X_BED + 3.25, 96.5, w=.7, fill=WOOD_F)
-    v.box(d.X_SIDE - 6, 97.5, d.X_BED + 6, 101, w=.7, fill=WOOD_F)
-    v.box(d.X_SIDE + 3.25, d.CEILING, d.X_BED - 3.25, 97.5, w=.6, fill='#f4f4f4')
-    v.box(d.X_SIDE - 6, 101, d.X_BED + 6, 110, c=None, fill='#f8e3ec')
+    v = sh.view(620, 448, 24, d.X_SIDE - 8, 0)
+    v.box(d.X_SIDE - 3.25, 0, d.X_SIDE + 3.25, 104.5, w=.7, fill=WOOD_F)
+    v.box(d.X_BED - 3.25, 0, d.X_BED + 3.25, 104.5, w=.7, fill=WOOD_F)
+    v.box(d.X_SIDE - 6, 105.5, d.X_BED + 6, 109, w=.7, fill=WOOD_F)
+    v.box(d.X_SIDE + 3.25, d.CEILING, d.X_BED - 3.25, 105.5, w=.6, fill='#f4f4f4')
+    v.box(d.X_SIDE - 6, 109, d.X_BED + 6, 118, c=None, fill='#f8e3ec')
     hx, hy_, hz = S['head']
-    v.line((d.X_SIDE, 44), (d.X_SIDE, 102.5), (hx, 102.5), (hx, 85), c=PURPLE, w=2)
+    v.line((d.X_SIDE, 44), (d.X_SIDE, 110.5), (hx, 110.5), (hx, 85), c=PURPLE, w=2)
     v.box(hx - 8, hz - .4, hx + 8, hz + 1, w=1, fill='#cccccc')
     v.box(d.X_SIDE - 3.25, -4, d.X_BED + 3.25, 0, w=.7, fill=CONC_F)
     v.circle((d.X_SIDE + 3.4, 44), 2.4, w=1, fill='#ffffff')
     v.dim((hx, 0), (hx, hz), 0, "7'-0\"")
     v.dim((d.X_SIDE + 3.25, 20), (hx, 20), 0, "2'-0\"")
     v.dim((hx, 20), (d.X_BED - 3.25, 20), 0)
-    v.lead((hx, 100), (hx + 14, 118), '2x6 between two trusses,\nelbow with ears')
+    v.lead((hx, 108), (hx + 14, 126), '2x6 between two trusses,\nelbow with ears')
     v.lead((hx, 92), (hx + 14, 88), 'arm, seal round it')
     v.lead((hx + 6, hz), (hx + 14, 74), '16" head')
-    v.text((d.X_SIDE + 16, 105), 'R-38', 8, '#a03060')
+    v.text((d.X_SIDE + 16, 113), 'batts, R-38', 8, '#a03060')
     v.done()
     sh.head(590, 34, 'SECTION AT THE HEAD, LOOKING N', '1/2" = 1\'-0"', no='2')
     # rinse station section, looking N

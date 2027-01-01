@@ -98,6 +98,8 @@ def foundation(sc):
 
 def over_door(q, s0):
     """A pour's outline from s0; the lintel is notched to the door's head."""
+    if q['id'] == 'PANEL':
+        return tidy(m.pour(q))
     out = rect(s0, q['s1'], q['z0'], q['z1'])
     return with_doors(out, q['wall'])[0] if q['id'] == 'LINTEL' else out
 
@@ -134,7 +136,7 @@ def masonry(sc):
                 if on:
                     show.append((lo + (J / 2 if lo == w.L else 0), hi - (J / 2 if hi == 0.0 else 0)))
             for a, b in show:
-                if b - a < .3 or w.name == 'N' and b < 0 and z >= d.BLOCK_H and z < 96:      # the lintel's paint runs on over it
+                if b - a < .3 or w.name == 'N' and b < 0 and 80 <= z < 96:      # the lintel's paint runs on over it
                     continue
                 y = w.at((a + b) / 2)[1]
                 cut = d.Y_WH - d.T4 / 2
@@ -154,6 +156,11 @@ def masonry(sc):
         sc.add(f'Block wall {w.name}', M, 'block', blocks, blocks=n, sheet='A-102')
         outline = [(s0, 0.0), (s1, 0.0)] + [q for a, b, z in reversed(steps) for q in ((min(b, s1) if b < w.L - .01 else s1, z), (max(a, s0) if a > .01 else s0, z))]
         outline, holes = with_doors(outline, w.name)
+        for q in list(holes):                                         # a window whose head is the beam: a notch in the block's top, not a hole
+            (a, z0), (b, _), (_, z1) = q[0], q[1], q[2]
+            if (a, z1) in outline and (b, z1) in outline:
+                outline = [(s, z0) if a <= s <= b and z == z1 else (s, z) for s, z in outline]
+                holes.remove(q)
         sc.plate(f'Joints {w.name}', M, 'mortar', [(min(max(s, max(s0, 0)), min(s1, w.L)), z) for s, z in outline], RECESS, T - RECESS, holes, f)
         for mat, me in pads.items():
             sc.add(f'Paint on block {w.name}, {mat}', E, mat, me, sheet='A-602')
@@ -169,13 +176,11 @@ def masonry(sc):
             for i, (a, b) in enumerate({'limewash': [(s0, d.W - d.X_BED), (d.W - d.X_SIDE, s1)], 'bath_paint': [(d.W - d.X_BED, d.W - d.X_SIDE)]}[mat] if w.name == 'S' else [(None, None)]):
                 o2, h2 = (part, holes) if a is None else (clip_s(outline, a, b), [q for q in holes if a < q[0][0] < b])
                 h2 = [q for q in h2 if min(z for _, z in q) >= min(z for _, z in o2) - .1 and max(z for _, z in q) <= max(z for _, z in o2) + .1]
-                if w.name == 'N':                                     # not over the round window's panel: it has its own
-                    o2 = tidy(o2)
-                    lo, hi, p0, p1 = min(z for _, z in o2), max(z for _, z in o2), pan['s0'], pan['s1']
-                    k = next(k for k, (q, r_) in enumerate(zip(o2, o2[1:] + o2[:1])) if abs(q[1] - r_[1]) < .01 and min(q[0], r_[0]) <= p0 and max(q[0], r_[0]) >= p1 and q[1] == (hi if mat == 'limewash' else lo))
-                    z = pan['z0'] if mat == 'limewash' else pan['z1']
-                    cut = [(p0, o2[k][1]), (p0, z), (p1, z), (p1, o2[k][1])]
-                    o2 = o2[:k + 1] + (cut if o2[k][0] < o2[(k + 1) % len(o2)][0] else cut[::-1]) + o2[k + 1:]
+                if w.name == 'N' and mat == 'limewash_high':          # not over the round window's panel: it has its own
+                    h2, lo = [], min(z for _, z in o2)
+                    q0, q1 = min(s for s, _ in o2), max(s for s, _ in o2)
+                    up = clip_s(o2, q0, pan['s0'])[2:] + [(pan['s0'], pan['z0']), (pan['s1'], pan['z0'])] + clip_s(o2, pan['s1'], q1)[2:]
+                    o2 = [(q1, lo), (q0, lo)] + up
                 sc.plate(f'Paint in the joints {w.name} {mat} {i + 1}', E, mat, o2, T - RECESS - .01, T - RECESS + PAINT, h2, f)
 
 
@@ -231,6 +236,10 @@ def beams(sc):
         for a, b, mat in ([(s0, s1, 'limewash')] if n == 'E' else [(s0, abs(d.Y_WH - d.T4 / 2 - w.a[1]), 'limewash')] if n == 'W' else [(abs(d.Y_WH - d.T4 / 2 - w.a[1]), s1, 'limewash')] if n == 'R' else
                           [(s0, d.W - d.X_BED, 'limewash'), (d.W - d.X_BED, d.W - d.X_SIDE, 'bath_paint'), (d.W - d.X_SIDE, s1, 'limewash')]):
             sc.add(f'Paint on the beam {n}{int(a)}', E, mat, f.box(a, b, m.beam_bottom(n, 10), d.CEILING + .2, T - .02, T + PAINT))
+        for o in openings(n):                                         # the beam's deeper part over each window
+            z = m.beam_bottom(n, (o['s'] + o['e']) / 2)
+            if z < d.BLOCK_H:
+                sc.add(f"Paint over {o['mark']}", E, color_of(w, (o['s'] + o['e']) / 2, z), f.box(o['s'], o['e'], z, d.BLOCK_H, T - .02, T + PAINT))
     w = m.W['N']
     f = face_of(w)
     s0, _ = inner_ends(w)
@@ -240,16 +249,7 @@ def beams(sc):
         sc.plate(f"Pour {q['id'].lower()}", C, 'tie', over_door(q, max(q['s0'], 0)), 0.0, T - .01, rnd, f, what=q['what'])
         lo, hi = q['s0'] if q['s0'] else s0, q['s1']
         if q['id'] == 'PANEL':
-            c, r = (o['s'] + o['w'] / 2, (o['sill'] + o['head']) / 2), o['w'] / 2
-            for mat, z0, z1, a0 in (('limewash', q['z0'], 96.0, math.asin((96 - c[1]) / r)), ('limewash_high', 96.0, q['z1'], None)):
-                k, e = 40, math.asin((96 - c[1]) / r)
-                if mat == 'limewash':
-                    arc = [(c[0] + r * math.cos(t), c[1] + r * math.sin(t)) for t in (e - (math.pi + 2 * e) * i / k for i in range(k + 1))]
-                    ring = [(hi, 96), (hi, z0), (lo, z0), (lo, 96)] + arc[::-1]
-                else:
-                    arc = [(c[0] + r * math.cos(t), c[1] + r * math.sin(t)) for t in (e + (math.pi - 2 * e) * i / k for i in range(k + 1))]
-                    ring = [(lo, 96), (lo, z1), (hi, z1), (hi, 96)] + arc
-                sc.plate(f'Paint on the panel, {mat}', E, mat, ring, T - .02, T + PAINT, (), f)
+            sc.plate('Paint on the panel', E, 'limewash_high', over_door(q, lo), T - .02, T + PAINT, rnd, f)
         else:
             sc.plate(f"Paint on the {q['id'].lower()}", E, 'limewash', over_door(q, lo), T - .02, T + PAINT, (), f)
 
@@ -400,6 +400,14 @@ def ceilings(sc):
     hat = [(h['x'], h['y']), (h['x'] + h['w'], h['y']), (h['x'] + h['w'], h['y'] + h['h']), (h['x'], h['y'] + h['h'])]
     sc.plate('Ceiling, flat', U, 'limewash_high', [(d.X0, d.Y0), (d.X1, d.Y0), (d.X1, y), (d.X0, y)], z, z + t, [hat], sheet='A-105')
     sc.add('Attic hatch', U, 'limewash_high', box(hat[0][0] + .1, hat[0][1] + .1, hat[2][0] - .1, hat[2][1] - .1, z + .1, z + 1), sheet='A-105')
+    # the half bath's dropped ceiling, the ERV's hatch in it
+    lz, h = d.LOW_CEILING, d.ERV_HATCH
+    (a0, b0, a1, b1), (c0, e0, c1, e1) = next(r['box'] for r in d.ROOMS if r['name'] == 'HALF BATH')
+    hx = (h['x'], h['y'], h['x'] + h['w'], h['y'] + h['h'])
+    sc.plate('Ceiling, half bath', U, 'limewash_high', [(c0, e0), (c1, e0), (c1, e1), (a1, b0), (a1, b1), (a0, b1), (a0, b0), (c0, e1)] if abs(c1 - a1) > .01 else [(c0, e0), (a1, e0), (a1, b1), (a0, b1), (a0, b0), (c0, e1)], lz, lz + t,
+             [[(hx[0], hx[1]), (hx[2], hx[1]), (hx[2], hx[3]), (hx[0], hx[3])]], sheet='A-105')
+    sc.add('ERV hatch', U, 'limewash_high', box(hx[0] + .1, hx[1] + .1, hx[2] - .1, hx[3] - .1, lz + .1, lz + .9), sheet='A-105')
+    sc.add('ERV hatch, trim', U, 'limewash_high', *(box(*q, lz - .5, lz) for q in ((hx[0] - 1.5, hx[1] - 1.5, hx[2] + 1.5, hx[1]), (hx[0] - 1.5, hx[3], hx[2] + 1.5, hx[3] + 1.5), (hx[0] - 1.5, hx[1], hx[0], hx[3]), (hx[2], hx[1], hx[2] + 1.5, hx[3]))))
     i = 1.5
     sc.add('Attic hatch, trim', U, 'limewash_high', *(box(*q, z - .5, z) for q in ((hat[0][0] - i, hat[0][1] - i, hat[2][0] + i, hat[0][1]), (hat[0][0] - i, hat[2][1], hat[2][0] + i, hat[2][1] + i),
                                                                                  (hat[0][0] - i, hat[0][1], hat[0][0], hat[2][1]), (hat[2][0], hat[0][1], hat[2][0] + i, hat[2][1]))))
@@ -641,10 +649,29 @@ def equipment(sc):
         elif h['id'] in ('TP', 'PAN'):
             sc.add(f"Pipe {h['id']}", Q, 'copper', pipe([f.at(s, z, d.SKIN - .5), f.at(s, z, d.SKIN + 2.2), f.at(s, max(z - 6, G + 6) if z > 0 else z - 2, d.SKIN + 2.2)], .5), smooth=True)
     x0, y0, x1, y1 = sv.ERV_BOX
-    sc.add('ERV', Q, 'white', box(x0, y0, x1, y1, 74, 74 + d.ERV['h']), sheet='M-101')
-    sc.add('ERV rails', Q, 'stud', *(box(d.X1 - 60, y, d.X1, y + 1.5, 74 + d.ERV['h'], 87.5) for y in (y0 + 2, y1 - 3.5)))
-    sc.add('ERV ducts', Q, 'aluminum', pipe([(d.X1, 20, 79), (x1, 20, 79)], 3.2), pipe([(x0 + 4, 15, 84), (x0 + 4, 15, d.CEILING + 1)], 3.0), pipe([(x0 + 12, 24, 84), (x0 + 12, 24, d.CEILING + 1)], 3.0),
-           pipe([(x0, 26, 79), (228, 26, 79), (228, d.Y0, 79)], 3.2), smooth=True, sheet='M-101')
+    sc.add('ERV', Q, 'white', box(x0, y0, x1, y1, sv.ERV_Z, sv.ERV_Z + d.ERV['h']), sheet='M-101')
+    sc.add('ERV rails', Q, 'stud', *(box(d.X_LAU + d.H6, y, d.X_BED - d.H6, y + 3.5, d.CEILING - 1.5, d.CEILING) for y in (y0 + 2, y1 - 5.5)))
+    mid = sv.ERV_Z + d.ERV['h'] / 2
+    for tag, runs, z in (('over the dropped ceiling', sv.LOW_DUCTS, lambda p: mid), ('attic', sv.DUCTS, lambda p: m.DUCT_Z)):
+        for k, (what, size, pts) in enumerate(runs):
+            r = float(size[:-1]) / 2
+            if tag == 'attic' and what in ('OA', 'EA'):               # flat over the tie beam, then down through the soffit
+                x = pts[-1][0]
+                s = -1 if x < 0 else 1
+                mid_ = lambda q, s=s: q if s < 0 else d.W - q
+                a = sv.FLAT_FROM if s < 0 else d.W - sv.FLAT_FROM
+                top = d.BEAM_TOP + d.PLATE + sv.FLAT[1]
+                sc.add(f'Duct {what}, flat part', Q, 'aluminum', box(min(a, mid_(-5.0)), pts[-1][1] - sv.FLAT[0] / 2, max(a, mid_(-5.0)), pts[-1][1] + sv.FLAT[0] / 2, top - sv.FLAT[1], top),
+                       box(min(mid_(-5.0), mid_(-11.0)), pts[-1][1] - sv.FLAT[0] / 2, max(mid_(-5.0), mid_(-11.0)), pts[-1][1] + sv.FLAT[0] / 2, d.roof_top(m.EAVE_W) - FASCIA + .6, top - 1.5), sheet='M-101')
+                pts = pts[:-1] + [(a, pts[-1][1])]
+            sc.add(f'Duct {what} {k + 1}, {tag}', Q, 'aluminum', pipe([(*p, z(p)) for p in pts], r), smooth=True, sheet='M-101')
+    for what, x, y in sv.UP:
+        sc.add(f'Duct {what}, riser', Q, 'aluminum', pipe([(x, y, mid), (x, y, m.DUCT_Z)], 2.0 if what == 'SA' else 3.0), smooth=True, sheet='M-101')
+    zs = d.roof_top(m.EAVE_W) - FASCIA + .3
+    for c in sv.CAPS:
+        x, y = c['at']
+        sc.add(f"Soffit cap {c['id']}", Q, 'white', prism(circle(x, y, 3.9, 32), zs - .7, zs + .02), sheet='M-101')
+        sc.add(f"Soffit cap {c['id']}, grille", Q, 'dark', prism(circle(x, y, 2.9, 32), zs - .75, zs - .65))
     q = sv.PANEL
     (z0, z1), y = q['z'], q['y']
     sc.add('Electrical panel', Q, 'white', box(q['x'] - q['w'] / 2 - .8, y - .1, q['x'] + q['w'] / 2 + .8, y + .35, z0 - .8, z1 + .8), box(q['x'] - q['w'] / 2 + 1, y + .35, q['x'] + q['w'] / 2 - 1, y + .6, z0 + 2, z1 - 2), sheet='E-101')
@@ -698,7 +725,7 @@ def small(sc):
     for i, x, y, k, s in sv.LIGHTS:
         if k == 'round':
             inside_, vault = y < d.YN and not i.startswith('P'), d.Y_MID < y < d.Y1
-            z = (d.vault(x) if vault else d.CEILING) if inside_ else m.porch_under(y)
+            z = m.ceiling(x, y) if inside_ else m.porch_under(y)
             g = d.VAULT * (1 if x < d.RIDGE_X else -1) if inside_ and vault else 0.0
             sl = -d.PORCH['slope'] if not inside_ else 0.0
             at = lambda k_, x=x, y=y, z=z, g=g, sl=sl: (lambda p: z - k_ + g * (p[0] - x) + sl * (p[1] - y))
@@ -711,7 +738,7 @@ def small(sc):
             else:
                 rim.join(box(x - 12, y - 1.2, x + 12, y, sv.BAR_Z - 2.2, sv.BAR_Z + 2.2))
                 lamp.join(box(x - 11.6, y - 3.4, x + 11.6, y - 1.2, sv.BAR_Z - 1.5, sv.BAR_Z + 1.5))
-        else:
+        elif k == 'wall':
             rim.join(box(x - 2.5, d.L + d.SKIN, x + 2.5, d.L + d.SKIN + 4, 68, 76))
             lamp.join(box(x - 1.9, d.L + d.SKIN + .6, x + 1.9, d.L + d.SKIN + 3.4, 67.8, 68.0))
     sc.add('Lights', Q, 'dark', rim, sheet='E-102')
@@ -724,7 +751,13 @@ def small(sc):
     sc.add('Alarms', Q, 'white', al, sheet='E-103')
     gr, sl = Mesh(), Mesh()
     for i, x, y, t, c, b in sv.GRILLES:
-        z = d.vault(x) if y > d.Y_MID else d.CEILING
+        if i in sv.GRILLE_WALL:
+            wall, z = sv.GRILLE_WALL[i]
+            gr.join(_plate(wall, x, y, z, 10, 6, .35))
+            for j in range(-3, 4):
+                sl.join(_plate(wall, x, y, z + j * .7, 8.4, .32, .41))
+            continue
+        z = m.ceiling(x, y)
         g = d.VAULT * (1 if x < d.RIDGE_X else -1) if y > d.Y_MID else 0.0
         q = lambda k_, x=x, z=z, g=g: (lambda p: z - k_ + g * (p[0] - x))
         gr.join(prism([(x - 4, y - 4), (x + 4, y - 4), (x + 4, y + 4), (x - 4, y + 4)], q(.35), q(-.05)))
