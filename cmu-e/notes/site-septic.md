@@ -7,7 +7,7 @@ chosen for three things at once: the setbacks of RA-26-01, the root circles of t
 stands 2" farther in. The house stands far enough east to keep the 25.5' to the west line, which runs at a slant.
 
 **Levels.** Finished floor 9" above the finished ground at the walls, about 15" above today's. The ground beside the walls is raised 6": a strip 24" wide that falls 1", then 1 in 3 down to today's ground, 3'-3" from the wall; at the porch 16" from its N edge. So the fall of 6" that the code wants
-within 10' (R401.3) is made right beside the house, and beyond it rain runs as it does today. No ditch and no swale inside a root circle. The porch slab ends 9" to 10" above today's ground: a step there wants paving or soil beside it that comes up 3" to 4".
+within 10' (R401.3) is made right beside the house, and beyond it rain runs as it does today. No ditch and no swale inside a root circle. The porch slab ends 9" to 10" above today's ground. The step down needs a level landing at its foot: the owner lays the first 3 ft of the paver path there, 4" to 6" high, before the final inspection (G-002).
 
 So far nobody has measured the ground: the sheets take it as level. The surveyor's levels settle the height of the floor. Ask for them at the corners of the house, both ends of each trench, the S line, the bore hole, the foot of T1, T2 and T6, and the floor and patio of the residence.
 

@@ -23,7 +23,14 @@ Its casement WO opens wide all the same. It has a desk and no closet; if anyone 
 
 **Smoke and carbon monoxide.** S1 living, S2 bedroom, S3 office, wired together. CO alarms are not required in an all-electric house without a garage; S1 and S2 have them.
 
-**The step at the entry.** The door D1 opens out over a step of 5" down to the porch. The national code allows at most 1-1/2" there unless the door opens in; Florida's own text of R311.3.1 allows 7-3/4" for an outswing door with a landing. Ask the City to confirm it for the 9th Edition.
+**The step at the entry.** The door D1 opens out over a step of 5" down to the porch. The national code allows at most 1-1/2" there unless the door opens in; Florida's own text of R311.3.1 allows 7-3/4" for an outswing door with a landing. Ask the City to confirm it for the 9th Edition; the State's list of changes names only sunrooms and screen enclosures there.
+One more step leads from the porch to the yard. It needs a level landing at its foot, 36" deep (R311.7.6): the owner lays the first 3 ft of the paver path before the final inspection (G-002).
+
+**The entry door and rain.** A door may do with the lower water rating LW only under a roof that reaches out at least as far as it is high over the sill (R609.3). The porch roof reaches out 5'-4" at a height of 8'-6". So D1 needs the full one.
+FL15209.3, the example on A-601, covers a single outswing impact door up to a frame of 43-1/2", but strength only, and by the 2023 code: ask the maker for the renewal and the water test.
+State's summary: <https://www.floridabuilding.org/fbc/Committees/product_approval/2026_Changes/2026_FBC_Significant_Changes.pdf>
+
+**Near salt water.** New in the 9th Edition: within 3,000 ft of a saltwater coastline, fasteners, straps and truss plates need better protection (R332). Ask the City if the river counts as one here.
 
 **Height.** The ridge stands 14'-4 5/16" above the floor. How high that is depends on where one starts:
 

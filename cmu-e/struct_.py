@@ -36,7 +36,7 @@ def s001(sh):
     _, h = sh.table(24, y, 'MATERIALS', ['ITEM', 'STARTING GUESS', 'EOR'], [
         ['Concrete', "f'c 3,000 psi; 3/8\" stone in the piers, lintel, sloping beams", ''], ['Block', "ASTM C90, 8x8x16, f'm 2,000 psi", ''], ['Mortar', 'ASTM C270, Type S', ''],
         ['Grout', 'ASTM C476, coarse, 8" to 11" slump', ''], ['Bars', 'ASTM A615, Grade 60', ''], ['Ladder wire', '9 gauge, galvanized, ASTM A951', ''], ['Welded wire', '6x6-W2.9xW2.9, flat sheets, ASTM A1064', ''],
-        ['Anchor bolts', '5/8", ASTM F1554 Gr. 36, galvanized', ''], ['Trusses', 'Southern Pine; by the truss maker\'s engineer', ''], ['Framing', 'Southern Pine No. 2; treated on concrete', ''], ['Straps, ties', 'galvanized or stainless', '']], widths=[108, 352, 90])
+        ['Anchor bolts', '5/8", ASTM F1554 Gr. 36, galvanized', ''], ['Trusses', 'Southern Pine; by the truss maker\'s engineer', ''], ['Framing', 'Southern Pine No. 2; treated on concrete', ''], ['Straps, ties', 'galvanized or stainless; near salt water by R332', '']], widths=[108, 352, 90])
     y += h + 18
     _, h = sh.table(24, y, 'BARS AND ANCHORS', ['WHERE', 'STARTING GUESS', 'DRAWN ON'], [
         ['Slab, 4"', '6x6-W2.9xW2.9 on chairs, upper half', 'S-102'], ['Slab edge, all round', '(2) #5 top, (2) bottom; 36" corner bars', 'S-501/1, 6'],

@@ -247,7 +247,7 @@ def a301(sh):
     ('COUNTER WINDOW W1', ['One slab of granite runs through the wall: the sill inside, a counter outside, both at 3\'-4" and level with each other to the eye. Outside it falls 1/8" per ft.',
                            'Food and drink pass through either half of the slider. The work table inside W1 stands 6" lower than the counter (A-404).']),
     ('GRANITE', [f'1-1/4" thick, one piece {fin(m.counter()[0], 8)} x {fin(m.counter()[1], 8)}, about {5 * round(m.counter()[2] / 5)} lb, honed top and edges, drip groove under the outside edge. It lies on a 1/8" bed of sealant on a sill course that ends lower than the others (S-301). Sealed twice, then every year by the owner.', 'Template after the opening is built. The other windows have sills of marble (A-601).']),
-    ('PORCH', ['Open on N and E; no rail: the slab is 3" to 4" above the finished ground beside it, 9" to 10" above today\'s. Its roof keeps the rain from W1, D1 and W2.']),
+    ('PORCH', ['Open on N and E; no rail: the slab is 3" to 4" above the finished ground beside it, 9" to 10" above today\'s. Its roof keeps the rain from W1, D1 and W2. At the foot of the step down, in line with D1: a level landing, 3\'-0" deep, the first piece of the owner\'s paver path (G-002).']),
     ('SEE', ['Window: A-601. Porch beam, post, ledger: S-502, detail 5. Slab: S-101. Lights: E-102.'])])
 def a302(sh):
     # 1 the counter window

@@ -61,7 +61,8 @@ def g002(sh):
                                                   'The plywood braces the tops of stud walls: up before the final inspection (S-502, detail 4).']),
         ('2. PINE STRIP, HOOD COVER, SHELVES: BY THE OWNER', ['Builds and puts up: the pine strip round the kitchen and living room; the cover over the hood\'s duct and the shelf on it (A-404); the linen shelves (A-401); the shelves in the office\'s niche (A-403); the closet\'s shelf and rod (A-104). After the paint, and when the hood\'s duct has been tested.',
                                                           'The contractor leaves the duct, the boxes and a clean wall for them, and puts the casings on both sides of the closet openings D7 and D8.']),
-        ('3. PUT OFF: NOT IN THE CONTRACT', ['The contract holds only what makes each possible later. Closet doors: framed for standard 5\'-0" pairs. Grab bars: blocking and grouted cells (A-401, S-302). Ice maker: cold stop, outlet, drain connection (P-101). Solar panels: loads only (S-001); the roof\'s seams take clamps (A-103). Projection screen over the view window WV: outlet 36 (A-404). Heat pump water heater: M-103. Cameras: boxes and cable at five eaves (E-103).'])])
+        ('3. LANDING AT THE PORCH: BY THE OWNER', ['Lays the first 3\'-0" of a paver path before the final inspection: 5\'-0" wide, N of the porch, in line with D1; pavers on top of the ground, 4" to 6" in all, level. Nothing is dug there, for the sake of tree T6 (C-102). It is the landing at the foot of the step and takes the place of the raised strip.']),
+        ('4. PUT OFF: NOT IN THE CONTRACT', ['The contract holds only what makes each possible later. Closet doors: framed for standard 5\'-0" pairs. Grab bars: blocking and grouted cells (A-401, S-302). Ice maker: cold stop, outlet, drain connection (P-101). Solar panels: loads only (S-001); the roof\'s seams take clamps (A-103). Projection screen over the view window WV: outlet 36 (A-404). Heat pump water heater: M-103. Cameras: boxes and cable at five eaves (E-103).'])])
     sh.notes(24, y + 16, 530, 1100 - y, [
         ('FOR THE ITEMS THE OWNER BUYS', ['The contractor unloads, stores, installs, connects and tests them, except the wood of (1) and (2), the furniture and everything marked "Later" or "Move-in" that only plugs in.',
                                          'Rough-in items: their data sheets come before the rough-in. The owner buys the exact model: check the sizes on the sheets against it before framing, piping and wiring.']),
@@ -78,6 +79,7 @@ def g002(sh):
         ['Furniture, blinds', 'X-1', 'Move-in']], widths=[270, 110, 160])
     y = 24 + h + 20
     _, h = sh.table(590, y, 'THE OWNER HIRES, OUTSIDE THE CONTRACT', ['WHO', 'FOR WHAT', 'WHEN', 'SHEETS'], [
+        ['Arborist', 'First look at T1, T2 and T6, and at the path over T6\'s roots (X-5)', 'Before the permit', 'C-102'],
         ['Tree company', 'Dead oak T4 down, its stump ground', 'Before the contract starts', 'C-102'],
         ['Surveyor, Florida licensed', 'Boundary, trees, ground levels; stakes and the mark for FF; form boards; final survey', 'First visit before the permit; then when the contractor calls, five working days ahead', 'C-101'],
         ['Septic contractor, Florida licensed', 'Evaluation, design, health department permit, tank, drainfield, and the sewer from the cleanout CO-1 on', 'Its permit and the height at CO-1 before the slab drains are laid', 'C-101, X-4'],
