@@ -313,10 +313,10 @@ def c102(sh):
     r_ = lambda k: f"{rows[k]['raised']:.1f}%"
     sh.notes(800, 330, 330, 800, [
         ('RAISED GROUND', [f"Beside the walls the ground comes up {fin(d.RAISE)} and is back at today's level {fi(m.BANK_W)} from them, {fin(d.BANK['porch'])} from the porch's N edge (C-101): steep on purpose, to cover few roots. It takes {r_('T1')} of T1's circle, {r_('T2')} of T2's, {r_('T6')} of T6's, and stays outside the red circle.",
-                           'Inside the circles: clean sand on the mown grass, by hand, no stripping, no roller, then sod.']),
+                           'Inside the circles: clean sand on the mown grass, by hand, no stripping, no roller, then sod. It stays for good: the slab edge needs it (S-101).']),
         ('THE PALM T5', ['Stays. Nothing is dug inside its circle, 3\' round the middle.']),
         ('LATER LINES', ['Keep the strip S of the house between the reserve trenches and wall S free of new trees: roots seek the drainfield.']),
-        ('A PATH OVER T6\'S ROOTS, LATER', ['By the owner: pavers laid on top of the ground, nothing dug (X-5).']),
+        ('A PATH OVER T6\'S ROOTS, LATER', ['By the owner: pavers laid on top of the ground, nothing dug (X-5). Its first 3\'-0" at the porch come before the final inspection (G-002).']),
         ('WHILE THE WORK GOES ON', ['Power and water come from the residence, free of charge. The contractor brings a toilet and a dumpster, cleans up every day, and at the end repairs ruts and restores the lawn.',
                                     'Trucks stay off the root circles and off L1 to L4 and R1 to R4, the boom truck of the truss yard too: agree on its place with the yard before the slab is poured.'])])
 

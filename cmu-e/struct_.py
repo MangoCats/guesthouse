@@ -148,7 +148,7 @@ def s101(sh):
     sh.notes(700, 580, 430, 550, [
         ('SITE PREPARATION', ['Strip rooty topsoil under the slab and 3\' beyond, but only 12" beyond inside the root circles of C-102. Dig out large roots. Test holes set the depth. Proof-roll; refill with clean sand in 8" lifts, 95% modified Proctor, tested.',
                               f'The edge ends {fin(d.EDGE_D - d.FF_GRADE)} below the finished ground, {fin(d.EDGE_D - d.FF_GROUND)} below today\'s: on the ground that is there, firm clean sand, not on the fill. Check the trench for roots before the pour. Inside face vertical: form it if the sand will not stand.',
-                              f'The fill, about {5 * round(m.FILL_CY / 5)} cubic yards compacted, with the bank beside the walls: C-101.',
+                              f'The fill, about {5 * round(m.FILL_CY / 5)} cubic yards compacted, with the bank beside the walls: C-101. That ground stays for good: no bed or walk is dug into it later, because the edge needs it.',
                               'Roots of the cedar: its circle and the way to cut them, C-102.']),
         ('TERMITE TREATMENT (FBC-R R318)', ['Soil treatment by a licensed firm under the whole slab and in the trenches: after compaction, before the vapor retarder. Soil moved or rained on later: treat it again. No stakes or chair legs through the retarder.',
                                             'Trench and trap pit of the shower: permanent plastic or metal forms. Porch slab: treat the soil just before its pour. After final grading: a barrier down the outside of the edge.', 'Certificate to the building department. Or a bait system: contract signed before the pour.']),
