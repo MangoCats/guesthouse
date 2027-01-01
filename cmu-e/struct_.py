@@ -23,7 +23,7 @@ BEAR = (WALL_LB + GRAV / 2 + 150 * d.EDGE_W * d.EDGE_D / 144) / (d.EDGE_W / 12)
 @sheet('S-001', 'STRUCTURAL NOTES', 'Assumptions, bar schedule, open questions', index='Structural notes: assumptions, bar schedule, questions for the EOR', notes=[
     ('NOT ENGINEERED YET', ['No engineer has designed this structure. S-001 to S-502 are starting guesses, drawn so that the engineer of record (EOR) and the trades see what has to fit where. The EOR confirms, changes or replaces everything on them.']),
     ('HOW THE BARS WERE PLACED', ['A bar at every corner and window jamb, then 48" apart at most, never in a cell that a hole needs. Sizes are ordinary ones for one-story block.']),
-    ('HOLES ADDED LATER', ['Free to drill: an open cell (white on S-301, S-302), up to 3" across.', 'Never: tie beam, sloping beam, lintel, sill courses, grouted cells, poured piers and jamb, slab edge, trusses. Anything else: ask the EOR first.']),
+    ('HOLES ADDED LATER', ['Free to drill: an open cell (white on S-301, S-302), up to 3" across.', 'Never: tie beam, sloping beam, lintel, sill courses, grouted cells, poured piers, slab edge, trusses. Anything else: ask the EOR first.']),
     ('STARTING VALUES FROM', ['FBC-R R606, R802; CMHA TEK 05-11, 12-04D (block); ACI 318 (laps, cover); TPI 1 and BCSI (trusses).'])])
 def s001(sh):
     _, h = sh.table(24, 24, 'DESIGN VALUES', ['ITEM', 'USED HERE', 'SET BY THE EOR'], [
@@ -42,7 +42,7 @@ def s001(sh):
         ['Slab, 4"', '6x6-W2.9xW2.9 on chairs, upper half', 'S-102'], ['Slab edge, all round', '(2) #5 bottom, (2) #5 top; corner bars 36" x 36"', 'S-102, S-501/1, 6'],
         ['Slab to edge', '#4 L-bars @ 24", 3\'-0" into the slab, upper half', 'S-501/1'], ['Inside corner K4', '(2) #4 x 4\'-0" across it', 'S-102'],
         ['Walls', '(1) #5 per grouted cell', 'S-301, S-302'], ['Dowels', '#5, hooked in the edge, 30" up into the cell', 'S-102, S-501/1'], ['Piers beside D1, two', '(4) #5, #3 ties @ 8"', 'S-501/3, 7'],
-        ['Jamb of W2', '(2) #5, #3 ties @ 8"', 'S-501/3'], ['Lintel over W1, D1, W2', '(2) #5 bottom, (2) #5 top, #3 ties @ 8"', 'S-501/3'], ['Window sills', '(1) #5 in the grouted course, 16" past the jambs', 'S-301, S-302'],
+        ['Under each end of the lintel', '(1) #5 in each of two grouted cells', 'S-501/3'], ['Lintel over W1, D1, W2', '(2) #5 bottom, (2) #5 top, #3 ties @ 8"', 'S-501/3'], ['Window sills', '(1) #5 in the grouted course, 16" past the jambs', 'S-301, S-302'],
         ['Tie beam W, E, S', '(4) #5, #3 ties @ 24"', 'S-502/1'], ['The same over a window, 24" deep', '(2) #5 more at the bottom, #3 ties @ 8"', 'S-501/2'], ['Sloping beam N, B; beam R', '(4) #5, #3 ties @ 24"', 'S-502/2'], ['Plates', '5/8" bolts @ 24", 7" in', 'S-502/1, 2'], ['Trusses', 'one steel tie at each end, both faces of the plate', 'S-502/1']], widths=[130, 296, 124])
     x = 590
     y = sh.notes(x, 24, 540, 600, [
@@ -50,8 +50,8 @@ def s001(sh):
             '1. Wind speed (Vult, FBC Fig. R301.2.1) and exposure? From 130 mph, B to 140 mph, C every wind load grows by about 70%.',
             '2. The wall stands on the outer half of the slab edge. Is 16" with the #4 L-bars enough, or 24"?',
             '3. KO1: the 3" drain crosses the slab edge between its bars (S-501, detail 4). Agreed?',
-            '4. Wall N: on each side of the door D1 stands one pier, 12" x 7-5/8", between it and a 72" window; E of W2 a 12" jamb. Each pier takes the wind on 6 ft of wall and its share of the 20 ft lintel, the W one with the panel of RW1. Are (4) #5 enough, or must the piers be wider?',
-            '5. Shear in line with wall N: of its 24 ft only 16" of block W of W1 and 5\'-0" of block and jamb E of W2 are solid from the floor up; wall B adds 5\'-4". Enough, with the piers and the lintel as a frame? This is the weakest wall of the house: look at it first.',
+            '4. Wall N: on each side of the door D1 stands one pier, 14" x 7-5/8", between it and a 72" window. Each pier takes the wind on 6 ft of wall and its share of the 20\'-8" lintel, the W one with the panel of RW1. Are (4) #5 enough, or must the piers be wider?',
+            '5. Shear in line with wall N: of its 24 ft only 16" of block W of W1 and 4\'-8" of block E of W2 are solid from the floor up; wall B adds 5\'-4". Enough, with the piers and the lintel as a frame? This is the weakest wall of the house: look at it first.',
             f"6. The N gable is block up to {fi(max(m.beam_top('N', s) for s in range(0, 289, 8)))}, held at the roof by the sloping beam and the plywood. Bars 48\" apart: enough for wind? Walls W, E, S: {fi(d.BEAM_TOP)}.",
             '7. The S gable is a truss on a level beam: hinge at the ceiling. Braces 4 ft apart and the ceiling gypsum as a diaphragm (S-502, detail 3): agreed, or block up to the roof as at N?',
             '8. Vaulted trusses, ceiling 2-1/2 in 12 under a roof of 4 in 12: shallow, so they sag and push outward under load. Our rough figure is 5/8" sideways. Can the truss maker keep it under 1/2", or does one end need a sliding connection?',
@@ -67,7 +67,7 @@ def s001(sh):
     y += h + 30
     rows = [[w.name, fi(w.L), str(sum(k == 'full' for _, k in m.BARS[w.name])), str(sum(k == 'sill' for _, k in m.BARS[w.name]))] for w in m.WALLS]
     sh.table(x, y, 'WALL BARS', ['WALL', 'LENGTH', 'FULL HEIGHT', 'UNDER A SILL'], rows, widths=[46, 70, 74, 74])
-    sh.notes(x + 290, y, 250, 170, [('COUNTING', [f'{m.DOWELS} dowels in all, the poured piers and jamb with them. A corner bar counts for both walls.'])])
+    sh.notes(x + 290, y, 250, 170, [('COUNTING', [f'{m.DOWELS} dowels in all, the poured piers with them. A corner bar counts for both walls.'])])
     sh.notes(x, y + 190, 540, 1128 - y - 190, [('STOP AND CHECK', [
         '1. Before the slab pour: bars on chairs; every dowel against S-301 and S-302; sleeves KO1 to KO4; conduits (P-104); shower recess; soil treatment and its certificate; vapor retarder whole.',
         '2. At each course of block: sleeves, boxes, open wire cells, ladder wire.', '3. Before the grout: cells clean, bars lapped and held; cleanouts where a pour is over 5\'-4" high (wall N).',
@@ -194,7 +194,7 @@ def s102(sh):
     N = m.W['N']
     for k, q in m.PIER_BARS.items():
         for s in q:
-            for t in ((T / 2,) if k == 'JAMB' else (2, 5.6)):
+            for t in (2, 5.6):
                 v.dot(N.at(s, t), 2.0, STEEL, STEEL)
     recess(v)
     for i in range(18, 340, 12):
@@ -203,7 +203,7 @@ def s102(sh):
     for j in (250, 262, 274):
         v.line((24, j), (330, j), c='#d9a0a0', w=.3)
     v.text((230, 262), '6x6-W2.9xW2.9 WELDED WIRE, whole slab', 8, STEEL, d=(0, 0))
-    routes = {'KO1': ([(-26, 70), (60, 70)], GREEN), 'KO2': ([(d.X_BED, -26), sv.SERVICE[1]], BLUE), 'KO3': ([(d.W + 22, 180), (253, 180), (253, 188)], PURPLE), 'KO4': ([(d.W + 22, sv.HOB['y']), (d.X_SIDE, sv.HOB['y'])], TEAL)}
+    routes = {'KO1': ([(-26, 70), (60, 70)], GREEN), 'KO2': ([(d.X_BED, -26), sv.SERVICE[1]], BLUE), 'KO3': ([(d.W + 22, 180), (253, 180), (253, 188)], PURPLE), 'KO4': ([(d.W + 22, sv.HOB['y']), (d.X_NIC, sv.HOB['y'])], TEAL)}
     for k in sv.EDGE:
         pts, c = routes[k['id']]
         v.line(pts, c=c, w=1.3)
@@ -216,7 +216,7 @@ def s102(sh):
     v.lead((264, 40), (232, 90), '#4 L-bars @ 24", 3\'-0" into the slab,\nin its upper half', c=STEEL)
     v.lead((d.NOOK - 10, d.L - 8), (90, 322), 'INSIDE CORNER K4: (2) #4 x 4\'-0"', c=STEEL)
     v.lead(m.W['W'].at(212, T / 2), (40, 216), 'DOWEL at each wall bar (S-301, S-302)', c=STEEL)
-    v.lead(N.at(94, 4), (160, 300), 'POURED PIERS: (4) dowels each; JAMB: (2)', c=STEEL)
+    v.lead(N.at(94, 4), (160, 300), 'POURED PIERS: (4) dowels each', c=STEEL)
     v.lead((140, 40), (110, 112), 'SHOWER RECESS: the steel\ngoes down with the slab', c=BLUE)
     v.done()
     rows = [[k['id'], k['what'], f"{k['wall']}, {fi(k['at'])} {'E' if k['wall'] == 'S' else 'N'}", fi(-k['z']), k['size'], k['doing'], k['sheet']] for k in sv.EDGE]
@@ -328,7 +328,7 @@ def wall_view(v, name, x=0.0, boxes=True, blocks=True):
             a, b = max(0, o['s'] - 16), min(w.L, o['e'] + 16)
             v.box(X(a), o['sill'] - 8, X(b), o['sill'], c='#b9b9b9', w=.25, fill='#d9d9d9')
             v.line((X(a + 2), o['sill'] - 4), (X(b - 2), o['sill'] - 4), c=STEEL, w=1.2)
-    if name == 'N':                                                   # the cells that hold the counters' brackets
+    if name == 'N':                                                   # the cells that hold the counter's brackets
         for mk, at in d.BRACKETS.items():
             for s in at:
                 v.box(X(s - 2.6), 24, X(s + 2.6), m.OPEN[mk]['sill'], c=None, fill='#d9d9d9', op=.8)
@@ -356,7 +356,7 @@ def wall_view(v, name, x=0.0, boxes=True, blocks=True):
         for s in (s for q in m.PIER_BARS.values() for s in q):
             v.line((X(s), 0), (X(s), 93), c=STEEL, w=1.1)
         for z in (82.5, 93.5):
-            v.line((X(2), z), (X(238), z), c=STEEL, w=1.1)
+            v.line((X(2), z), (X(d.POURS[2]['s1'] - 2), z), c=STEEL, w=1.1)
         v.box(X(m.OPEN['D1']['s']), 80, X(m.OPEN['D1']['e']), 82.5, w=.5, fill='#ffffff')
     for s, k in m.BARS[name]:
         zt = m.beam_top(name, min(max(s, 0), w.L)) - 3
@@ -407,7 +407,7 @@ def box_rows(walls):
     out = []
     for w in walls:
         for i, s, z, o in sorted(sv.boxes(w), key=lambda b: b[1]):
-            pour = any(p['wall'] == w and b0 <= s <= b1 and z0 <= z <= z1 for p in d.POURS for b0, b1, z0, z1 in m.pour_boxes(p))
+            pour = any(p['wall'] == w and p['s0'] <= s <= p['s1'] and p['z0'] <= z <= p['z1'] for p in d.POURS)
             out.append([i, w, fi(s), fi(z), 'in the pour' if pour else 'open cell', 'yes' if o else ''])
     return out
 
@@ -421,7 +421,7 @@ def s301(sh):
     v.done()
     v = sh.view(70, 615, 48, 0, 0)
     wall_view(v, 'N')
-    v.lead((68, 88), (30, 176), 'poured lintel 16" deep over W1, D1 and W2, one pour with the two piers and the jamb', c='#000000', align='left')
+    v.lead((68, 88), (30, 176), 'poured lintel 16" deep over W1, D1 and W2, one pour with the two piers', c='#000000', align='left')
     v.lead((232, m.beam_top('N', 232) - 8), (262, 158), 'sloping beam, 12" deep at least, over\nblock stepped 8" every 24"', c='#000000')
     v.done()
     sh.table(560, 420, 'HOLES THROUGH THESE WALLS', ['', 'WHAT', 'WALL', 'AT', 'AFF', 'HOLE', 'SEE'], hole_rows('WBRN'), widths=[56, 186, 48, 70, 62, 64, 60])
@@ -432,7 +432,7 @@ def s301(sh):
     sh.notes(850, 612, 282, 515, [
         ('WIRES TO THE BOXES', ['From the attic: a 1" sleeve cast upright in the beam over the box\'s cell, then one piece of 3/4" flexible plastic conduit (ENT) down the open cell to the box. Set sleeve, conduit and box as the work goes up. No grout in that cell.',
                                 'Boxes in the two piers: 2-1/2" deep, in the form between two ties, with conduit in the pour up to the attic.']),
-        ('GROUT', ['Fill the marked cells and sill courses, full height, in lifts of 5\'-4" at most; stop 1-1/2" under the top of a course.', 'A mesh in the bed joint under the beam keeps its concrete out of the open cells.', 'Under W1 and W2 grout three cells each from 2\'-0" AFF up to the sill, for the through bolts of the counter brackets (A-302).']),
+        ('GROUT', ['Fill the marked cells and sill courses, full height, in lifts of 5\'-4" at most; stop 1-1/2" under the top of a course.', 'A mesh in the bed joint under the beam keeps its concrete out of the open cells.', 'Under W1 grout three cells from 2\'-0" AFF up to the sill, for the through bolts of the counter\'s brackets (A-302).']),
         ('WALL N', [f"The block goes up to the roof in steps: {fi(m.beam_bottom('N', 0))} at corner K4, {fi(max(m.beam_bottom('N', s) for s in range(0, 288, 8)))} under the ridge, {fi(m.beam_bottom('N', 284))} at corner K5. Brace it until the beam and the roof are on.",
                     'Over the lintel: (5) #5, from the lintel up into the beam. RW1: a 24" round form in the poured panel, 48" x 32", (1) #5 each side (S-501, detail 5). The panel stands on two courses of block over the lintel and runs up into the sloping beam.'])])
     sh.bar(900, 1135, 48)
@@ -501,51 +501,52 @@ def s501(sh):
     v.dim((8, 8), (24, 8), 0, '16"')
     v.done()
     sh.head(568, 34, 'WINDOW: JAMB, SILL, HEAD', '1/2" = 1\'-0", from inside', no='2')
-    # 3 the frame of the door and the two counter windows
+    # 3 the frame of the door and the two windows
     v = sh.view(85, 700, 48, 0, 0)
     for c, z, row in m.COURSES['N']:
         if z < 80:
             for q0, q1 in row:
-                v.box(max(q0, 0), z, min(q1, 264), z + 8, c='#b0b0b0', w=.3, fill='#ffffff') if q0 < 264 else None
+                v.box(max(q0, 0), z, min(q1, 288), z + 8, c='#b0b0b0', w=.3, fill='#ffffff')
     for k in ('W1', 'W2'):
         o = m.OPEN[k]
-        for q0, q1 in ((o['s'] - 16, o['s']), (o['s'], o['e'])) if k == 'W1' else ((160, 224),):
-            v.box(q0, 32, q1, 40, w=.3, fill='#d9d9d9')
-        v.line((o['s'] - (14 if k == 'W1' else 0), 36), (o['e'] + 4, 36), c=STEEL, w=1)
+        a, b = (o['s'] - 16, o['e']) if k == 'W1' else (o['s'], o['e'] + 16)
+        v.box(a, 32, b, 40, w=.3, fill='#d9d9d9')
+        v.line((a + 2, 36), (b - 2, 36), c=STEEL, w=1)
     for s, k in m.BARS['N']:
-        if k != 'gable' and s < 264:
+        if k != 'gable':
             zt = 38 if k == 'sill' else 93
             v.box(s - 2.6, 0, s + 2.6, min(zt, 80), c=None, fill='#d9d9d9')
             v.line((s, 0), (s, zt), c=STEEL, w=1.2)
-    for p in d.POURS[:4]:
+    for p in d.POURS[:3]:
         v.poly(m.pour(p), c=None, fill=CONC_F)
     D1 = m.OPEN['D1']
     v.line((0, 96), (0, 80), (16, 80), w=.9)
-    v.line((0, 96), (240, 96), (240, 0), (224, 0), (224, 40), (228, 40), (228, 80), (156, 80), (156, 40), (160, 40), (160, 0), (144, 0), (144, 82.5), (100, 82.5), (100, 0), (88, 0), (88, 80), (16, 80), w=.9)
+    a, b, e = D1['s'], D1['e'], d.POURS[2]['s1']
+    w1, w2 = m.OPEN['W1'], m.OPEN['W2']
+    v.line((0, 96), (e, 96), (e, 80), (w2['s'], 80), (w2['s'], 0), (b, 0), (b, 82.5), (a, 82.5), (a, 0), (w1['e'], 0), (w1['e'], 80), (16, 80), w=.9)
     v.box(D1['s'], 79.5, D1['e'], 82.5, c=None, fill='#ffffff')
-    v.line((100, 79), (100, 82.5), (144, 82.5), (144, 79), w=.9)
+    v.line((a, 79), (a, 82.5), (b, 82.5), (b, 79), w=.9)
     for s in (s for q in m.PIER_BARS.values() for s in q):
         v.line((s, 1), (s, 93.5), c=STEEL, w=1.2)
     for z in (84.5, 93.5):
-        v.line((2, z), (238, z), c=STEEL, w=1.2)
-    for x in range(6, 240, 8):
-        v.line((x, 83 if not 98 < x < 146 else 84), (x, 94), c=STEEL, w=.4)
-    for p in d.POURS[:3]:
+        v.line((2, z), (e - 2, z), c=STEEL, w=1.2)
+    for x in range(6, int(e), 8):
+        v.line((x, 83 if not a - 2 < x < b + 2 else 84), (x, 94), c=STEEL, w=.4)
+    for p in d.POURS[:2]:
         for z in range(4, 80, 8):
             v.line((p['s0'] + 1.6, z), (p['s1'] - 1.6, z), c=STEEL, w=.4)
     for k in ('W1', 'W2'):
         o = m.OPEN[k]
         v.box(o['s'], 40, o['e'], 80, w=.9, fill='#ffffff')
         v.text((o['mid'][0] - d.NOOK, 60), f'{k}\n72" x 40"', 8.5, BLUE, True)
-    v.text((122, 44), 'D1\n44" x\n82-1/2"', 8.5, BLUE, True)
-    for a, b, s in ((0, 16, '16"'), (16, 88, None), (88, 100, '12"'), (100, 144, None), (144, 156, '12"'), (156, 228, None), (228, 240, '12"')):
-        v.dim((a, 0), (b, 0), -9, s or fi(b - a), above=False)
-    v.dim((0, 96), (240, 96), 7, "lintel 20'-0\", 7-5/8\" x 16\": (4) #5, #3 ties @ 8\"")
-    v.dim((240, 80), (240, 96), -7, '16"')
+    v.text(((a + b) / 2, 44), 'D1\n44" x\n82-1/2"', 8.5, BLUE, True)
+    for p, q in zip(cuts := (0, w1['s'], w1['e'], a, b, w2['s'], w2['e'], m.W['N'].L), cuts[1:]):
+        v.dim((p, 0), (q, 0), -9, f'{q - p:.0f}"' if q - p < 20 else fi(q - p), above=False)
+    v.dim((0, 96), (e, 96), 7, f"lintel {fi(e)}, 7-5/8\" x 16\": (4) #5, #3 ties @ 8\"")
+    v.dim((w2['e'], 96), (e, 96), 7, '16"')
     v.text((-8, 48), 'corner K4', 8, ang=90)
-    v.lead((158, 20), (176, -36), 'foot: 4" more, up to the sill of W2,\nbeside whole blocks; the same at the jamb', align='left')
     v.done()
-    sh.head(30, 440, 'DOOR AND COUNTER WINDOWS: TWO PIERS, JAMB, LINTEL IN ONE POUR', '1/4" = 1\'-0", from inside; shore the lintel 7 days', no='3')
+    sh.head(30, 440, 'WALL N, DOOR AND WINDOWS: TWO PIERS, LINTEL IN ONE POUR', '1/4" = 1\'-0", from inside; shore the lintel 7 days', no='3')
     # 4 drain through the edge
     v = sh.view(590, 700, 16, 0, 0)
     v.box(-4, 0, 44, 16, w=.5, fill='#ffffff')
@@ -597,16 +598,16 @@ def s501(sh):
     sh.head(30, 860, 'CORNER BARS, IN PLAN', '3/4" = 1\'-0"; one L per bar, top and bottom', no='6')
     # 7 pier
     v = sh.view(430, 1010, 8, 0, 0)
-    v.box(0, 0, 12, T, w=1.0, fill=CONC_F)
-    v.box(1.5, 1.5, 10.5, T - 1.5, c=STEEL, w=1.2)
-    for p in ((2.2, 2.2), (9.8, 2.2), (2.2, T - 2.2), (9.8, T - 2.2)):
+    v.box(0, 0, 14, T, w=1.0, fill=CONC_F)
+    v.box(1.5, 1.5, 12.5, T - 1.5, c=STEEL, w=1.2)
+    for p in ((2.2, 2.2), (11.8, 2.2), (2.2, T - 2.2), (11.8, T - 2.2)):
         v.dot(p, 3.2, STEEL, STEEL)
-    v.box(3.2, T - 2.6, 8.8, T, c=PURPLE, w=1.0, fill='#f3e9fb')
+    v.box(4.2, T - 2.6, 9.8, T, c=PURPLE, w=1.0, fill='#f3e9fb')
     v.text((-4, 3.8), 'W1', 8.5, BLUE, True)
-    v.text((16, 3.8), 'D1', 8.5, BLUE, True)
-    v.lead((6, T - 1), (-3, 14), 'switches, 4\'-0" AFF; under them outlet 22, 3\'-4"', c=PURPLE, align='left')
-    v.dim((0, 0), (12, 0), -4, '12"', above=False)
-    v.text((6, -7.6), 'OUTSIDE', 8)
+    v.text((18, 3.8), 'D1', 8.5, BLUE, True)
+    v.lead((7, T - 1), (-3, 14), 'switches, 4\'-0" AFF; under them outlet 22, 3\'-4"', c=PURPLE, align='left')
+    v.dim((0, 0), (14, 0), -4, '14"', above=False)
+    v.text((7, -7.6), 'OUTSIDE', 8)
     v.done()
     sh.head(370, 860, 'PIER BESIDE D1, IN PLAN', '1-1/2" = 1\'-0"; W pier; E: no boxes', no='7')
     # 8 sleeves and boxes

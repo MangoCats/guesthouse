@@ -76,21 +76,9 @@ def beam_bottom(wall, s):
     return 8 * math.floor((low - d.BEAM_MIN) / 8 + 1e-9)
 
 
-def pour_boxes(q):
-    """[(s0, s1, z0, z1)] of a pour: itself, and its foot under the sill of W2."""
-    out = [(q['s0'], q['s1'], q['z0'], q['z1'])]
-    if 'foot' in q:
-        lo, hi = sorted((q['foot'], q['s1'] if q['foot'] > q['s1'] else q['s0']))
-        out.append((lo, hi, q['z0'], OPEN['W2']['sill']))
-    return out
-
-
 def pour(q):
     """The outline (s, z) of a pour, from its low end, counterclockwise; the round window's panel runs up to the stepped underside of the sloping beam."""
     a, b, z0, z1 = q['s0'], q['s1'], q['z0'], q['z1']
-    if 'foot' in q:
-        t, k = q['foot'], OPEN['W2']['sill']
-        return [(a, z0), (t, z0), (t, k), (b, k), (b, z1), (a, z1)] if t > b else [(t, z0), (b, z0), (b, z1), (a, z1), (a, k), (t, k)]
     if q['id'] != 'PANEL':
         return [(a, z0), (b, z0), (b, z1), (a, z1)]
     s, top = a, []
@@ -148,7 +136,7 @@ def courses(i):
                     continue
                 if any(o['wall'] == w.name and q0 < o['e'] - 1e-6 and q1 > o['s'] + 1e-6 and z < o['head'] - 1e-6 and z + 8 > o['sill'] + 1e-6 for o in d.OPENINGS):
                     continue
-                if any(p['wall'] == w.name and q0 < b1 - 1e-6 and q1 > b0 + 1e-6 and y0 < z + 7.9 and z < y1 - 0.1 for p in d.POURS for b0, b1, y0, y1 in pour_boxes(p)):
+                if any(p['wall'] == w.name and q0 < p['s1'] - 1e-6 and q1 > p['s0'] + 1e-6 and p['z0'] < z + 7.9 and z < p['z1'] - 0.1 for p in d.POURS):
                     continue
                 keep.append((q0, q1))
             if len(keep) == 2:
@@ -184,8 +172,8 @@ def bars(w):
             continue                                                  # its jambs are poured: S-501
         must |= {o['s'] - 4.0, o['e'] + 4.0}
     if w.name == 'N':
-        must -= {92.0, 152.0, 232.0}                                  # in the poured piers and the jamb
-        must |= {244.0}
+        must -= {92.0, 156.0}                                         # in the poured piers
+        must |= {244.0}                                               # the second cell under the E end of the lintel
     if w.name == 'S':
         must |= {148.0}
     full, out = sorted(must), []
@@ -195,7 +183,7 @@ def bars(w):
         n = math.ceil((b - a) / 48.0 - 1e-9)
         for i in range(1, n):
             s = 8 * round((a + (b - a) * i / n - 4) / 8) + 4
-            if w.name == 'N' and s < 240:
+            if w.name == 'N' and s < 244:
                 continue                                              # the sill bars, below
             if w.name == 'W' and s == 348:
                 s = 356                                               # the range hood's vent takes that cell
@@ -204,14 +192,14 @@ def bars(w):
             out.append((s, 'sill' if gap else 'full'))
     out.append((full[-1], 'full'))
     if w.name == 'N':
-        out += [(52.0, 'sill'), (188.0, 'sill')]                      # the middle of W1 and of W2
-        out += [(s, 'gable') for s in (52.0, 92.0, 132.0, 180.0, 228.0)]      # from the poured lintel up into the sloping beam; 92 and 132 beside RW1
+        out += [(52.0, 'sill'), (196.0, 'sill')]                      # the middle of W1 and of W2
+        out += [(s, 'gable') for s in (52.0, 92.0, 132.0, 172.0, 204.0)]      # from the poured lintel up into the sloping beam; 92 and 132 beside RW1
     return out
 
 
 BARS = {w.name: bars(w) for w in WALLS}
-PIER_BARS = {p['id']: (p['s0'] + 2.5, p['s1'] - 2.5) for p in d.POURS if p['id'] in ('PIER W', 'PIER E', 'JAMB')}      # s of the bars in the poured piers, (2) at each, and in the jamb, (1) at each
-DOWELS = sum(k != 'gable' for b in BARS.values() for _, k in b) - 5 + 10                   # a corner bar counts once; each poured pier has 4, the jamb 2
+PIER_BARS = {p['id']: (p['s0'] + 2.5, p['s1'] - 2.5) for p in d.POURS if p['id'].startswith('PIER')}      # s of the bars in the poured piers, (2) at each
+DOWELS = sum(k != 'gable' for b in BARS.values() for _, k in b) - 5 + 8                    # a corner bar counts once; each poured pier has 4
 
 
 # ---------------------------------------------------------------- stud walls and doors
@@ -227,15 +215,21 @@ for o in d.DOORS:
     o.update(ew=p['ew'], c=p['a'][1] if p['ew'] else p['a'][0], t=p['t'], mid=o['at'] + o['ro'] / 2)
 
 
+def gaps(p):
+    """[(from, to, top AFF)] of the openings in stud wall p: its doors, and the niche."""
+    out = [(DOOR[k]['at'], DOOR[k]['at'] + DOOR[k]['ro'], d.BARN['ro_h'] if DOOR[k]['hinge'] == 'barn' else d.DOOR_RO_H) for k in p['doors']]
+    q = d.NICHE
+    return sorted(out + [(q['at'], q['at'] + q['ro'], q['h'])] * (p['id'] == q['wall']))
+
+
 def solids(p):
-    """The boxes of stud wall p between its doors."""
+    """The boxes of stud wall p between its openings."""
     x0, y0, x1, y1 = p['box']
     lo, hi = (x0, x1) if p['ew'] else (y0, y1)
     out, s = [], lo
-    for m in sorted(p['doors'], key=lambda m: DOOR[m]['at']):
-        o = DOOR[m]
-        out.append((s, o['at']))
-        s = o['at'] + o['ro']
+    for a, b, _ in gaps(p):
+        out.append((s, a))
+        s = b
     out.append((s, hi))
     return [(a, y0, b, y1) if p['ew'] else (x0, a, x1, b) for a, b in out]
 
@@ -272,8 +266,7 @@ def ceiling(x, y):
     """Underside of the ceiling over a point of the floor, AFF: the vault, the half bath's dropped one, or the flat one."""
     if d.Y_MID < y < d.Y1:
         return d.vault(x)
-    low = next(r['box'] for r in d.ROOMS if r['name'] == 'HALF BATH')
-    return d.LOW_CEILING if any(a <= x <= c and b <= y <= e for a, b, c, e in low) else d.CEILING
+    return d.LOW_CEILING if any(a <= x <= c and b <= y <= e for a, b, c, e in d.LOW_BOX) else d.CEILING
 
 
 DUCT_Z = d.CEILING + d.GYP + d.WOOL[0] + 4.0                          # middle of the attic ducts: on the lower chords
@@ -390,6 +383,8 @@ def check():
                 assert not (x0 < a1 - .01 and x1 > a0 + .01 and y0 < b1 - .01 and y1 > b0 + .01), (m, 'in stud wall', p['id'], s['box'], (a0, b0, a1, b1))
     p, t = d.FIX['PANTRY']['box'], d.FIX['TBL']['box']
     assert abs(p[1] - t[3] - 2) < .01 and .9 < d.Y_WH - d.T4 / 2 - p[3] < 1.1, 'the shelves between the work table and the heater panel'
+    n, a = d.NICHE, PART['P-NIC']['box']
+    assert a[0] - PART['P-SIDE']['box'][0] >= n['deep'] + .5 and abs(a[2] + 18 - PART['P-LAU']['box'][2]) < .01, 'niche, shelves'
     f = d.FIXTURES
     pairs = [(a['id'], b['id']) for i, a in enumerate(f) for b in f[i + 1:] if a['box'][0] < b['box'][2] - .01 and a['box'][2] > b['box'][0] + .01
              and a['box'][1] < b['box'][3] - .01 and a['box'][3] > b['box'][1] + .01]

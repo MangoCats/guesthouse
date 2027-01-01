@@ -8,8 +8,8 @@ all, which is what the floor area is measured to. Heavy mesh up to 6 ft on walls
 **Why a liquid barrier.** Block is not airtight. The barrier is the wall's air seal and its second line against rain; the finish is only the first. Every hole through the wall is sealed to it
 before the foam covers it.
 
-**Windows** go straight into the block opening, frame flush with the outside of the block, with no wood bucks. Anchors go through the frame into grouted cells. The foam and finish form a 2" reveal. W1 and W2 are the exception:
-each stands mid-wall on the granite counter that runs through under it.
+**Windows** go straight into the block opening, frame flush with the outside of the block, with no wood bucks. Anchors go through the frame into grouted cells. The foam and finish form a 2" reveal. W1 is the exception:
+it stands mid-wall on the granite counter that runs through under it, and has no insect screen. W2, the same size, is a window like the others, with a screen.
 
 **Sun.** Plan east is true southeast. WV and WB get the low morning sun, under an eave of 14". The glass is specified to keep 75% of the heat out. The big cedar shades the W side in the afternoon.
 

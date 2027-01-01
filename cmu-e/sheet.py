@@ -21,6 +21,8 @@ import subprocess
 
 import fitz
 
+import links
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 BRAND = os.path.join(HERE, 'brand')
 
@@ -428,7 +430,7 @@ def notes_block(pen, rect, sections, size=MIN_PT, cols=1, gap=12.0, out=None):
     return []
 
 
-def table_block(pen, x, y, head, cols, rows, size=MIN_PT, width=None, spacing=1.5):
+def table_block(pen, x, y, head, cols, rows, size=MIN_PT, width=None, spacing=1.5, pages=None, mark=None):
     """A ruled table at (x, y) (top left, page points): bold `head` above,
     a bold header row, one row per entry; column widths fit the widest
     cell (or are stretched to `width`).  Returns (width, height)."""
@@ -451,8 +453,10 @@ def table_block(pen, x, y, head, cols, rows, size=MIN_PT, width=None, spacing=1.
     for j, r in enumerate([cols] + list(rows)):
         xx = x
         for i, c in enumerate(r):
-            pen.text((xx + pad, yy + lead - (lead - sz) / 2 - 1.5 * u), str(c), size,
-                     'tbb' if j == 0 else 'tb')
+            q = (xx + pad, yy + lead - (lead - sz) / 2 - 1.5 * u)
+            pen.text(q, str(c), size, 'tbb' if j == 0 else 'tb')
+            if pages and pages.get((j - 1, i)):
+                mark(q, pen.width(str(c), 'tb', sz), sz, pages[j - 1, i])
             xx += ws[i]
         yy += lead
         pen.line((x, yy), (x + W, yy), 0.8 if j == 0 else 0.4)
@@ -532,6 +536,7 @@ ORANGE, PURPLE, BROWN, TEAL = '#c25a00', '#7a2fa0', '#8a5a14', '#006b80'
 MAGENTA, INDIGO, STEEL = '#b0206a', '#3f51b5', '#c62828'
 BLOCK_F, CONC_F, FOAM_F, EIFS_F = '#dcdcdc', '#e9cf92', '#f7cbd2', '#9a9a9a'
 WOOD_F, PLY_F, SOIL_F, INS_F, METAL_F = '#f0dfbd', '#e8c98f', '#efe6d2', '#fbeaf0', '#8d9aa5'
+LINK = (0.05, 0.25, 0.7)              # the underline of words that open a page
 DASH, DOT, DASHDOT, FINE = '[5 3] 0', '[1.5 2] 0', '[8 2.5 2 2.5] 0', '[3 2] 0'
 
 
@@ -701,6 +706,14 @@ class View:
         self.shape.draw_circle(q, r)
         self._end(c, 0.7, None, fill, 1, True)
         self.text_at(q, s, size, c, halo=False)
+        if c == BROWN and s.isdigit() and int(s) in links.BY_NO:                   # brown numbers are those of A-603
+            self.sh.areas.append((fitz.Rect(q[0] - r, q[1] - r, q[0] + r, q[1] + r), links.BY_NO[int(s)]))
+
+    def link(self, x0, y0, x1, y1, url):
+        """A click on this box (inches) opens the page; nothing is drawn."""
+        if url:
+            a, b = self((x0, y0)), self((x1, y1))
+            self.sh.areas.append((fitz.Rect(min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])), url))
 
     def arrow(self, a, b, c='#000000', w=0.9, head=7.0):
         A, B = self(a), self(b)
@@ -737,7 +750,7 @@ class Sheet:
         assert not r['overflow'], (no, 'strip notes too long', r['overflow'])
         self.no, self.title, self.page, self.pen, self.views = no, title, r['page'], r['pen'], []
         self.box = fitz.Rect(DRAW.x0 + 12, DRAW.y0 + 12, DRAW.x1 - 12, DRAW.y1 - 12)
-        self.links = []
+        self.links, self.areas = list(links.WORDS), []
 
     def view(self, ox, oy, ratio, x0=0.0, y0=0.0, site=False):
         """ox, oy: page points from the drawing area's top left."""
@@ -760,15 +773,16 @@ class Sheet:
         assert not rest, (self.no, 'notes too long for their box', rest)
         return out['y'] - DRAW.y0
 
-    def table(self, x, y, head, cols, rows, widths=None, width=None):
-        """A ruled table; widths (points) wrap the cells.  Returns (width, height)."""
+    def table(self, x, y, head, cols, rows, widths=None, width=None, pages=None):
+        """A ruled table; widths (points) wrap the cells; pages: {(row, column): url}.  Returns (width, height)."""
+        pages = pages or {}
         pen, u = self.pen, U
         sz, pad = MIN_PT * u, 4 * u
         rows = [[str(c) for c in r] for r in rows]
         assert all(len(r) == len(cols) for r in rows), (self.no, head, [r for r in rows if len(r) != len(cols)])
         X, Y = DRAW.x0 + x, DRAW.y0 + y
         if widths is None:
-            return table_block(pen, X, Y, head, cols, rows, width=width)
+            return table_block(pen, X, Y, head, cols, rows, width=width, pages=pages, mark=self.mark)
 
         def wrap(s, w, font):
             out = []
@@ -806,9 +820,12 @@ class Sheet:
             cells = [wrap(c, w - 2 * pad, font) for c, w in zip(r, widths)]
             h = max(len(c) for c in cells) * lead + 3.2 * u
             xx = X
-            for c, w in zip(cells, widths):
+            for k, (c, w) in enumerate(zip(cells, widths)):
                 for i, ln in enumerate(c):
-                    pen.text((xx + pad, yy + 1.2 * u + lead * (i + 0.80)), ln, MIN_PT, font)
+                    q = (xx + pad, yy + 1.2 * u + lead * (i + 0.80))
+                    pen.text(q, ln, MIN_PT, font)
+                    if ln and pages.get((j - 1, k)):
+                        self.mark(q, pen.width(ln, font, sz), sz, pages[j - 1, k])
                 xx += w
             yy += h
             pen.line((X, yy), (X + W, yy), 0.8 if j == 0 else 0.4)
@@ -831,16 +848,41 @@ class Sheet:
     def bar(self, x, y, ratio, feet=10):
         scale_bar(self.pen, DRAW.x0 + x, DRAW.y0 + y, 72 / ratio, feet)
 
-    def link(self, words, url):
-        """Make every occurrence of `words` on the sheet a link."""
-        self.links.append((words, url))
+    def link(self, pattern, url):
+        """Words on this sheet that match open the page, besides the names in links.py."""
+        self.links.append((re.compile(pattern), url))
+
+    def mark(self, p, w, sz, url):
+        """A link over w points of words whose baseline starts at p, underlined blue."""
+        self.areas.append((fitz.Rect(p[0], p[1] - .8 * sz, p[0] + w, p[1] + .2 * sz), url))
+        self.page.draw_line((p[0], p[1] + .13 * sz), (p[0] + w, p[1] + .13 * sz), color=LINK, width=.6)
 
     def done(self):
         for v in self.views:
             v.done()
-        for words, url in self.links:
-            for r in self.page.search_for(words):
+        taken = [r for r, _ in self.areas]
+        for r, url in sorted(self.areas, key=lambda a: -a[0].get_area()):              # the smaller one lies on top
+            if not (r & self.page.rect).is_empty:
                 self.page.insert_link({'kind': fitz.LINK_URI, 'from': r, 'uri': url})
+        words, text, at = self.page.get_text('words', sort=False), '', []
+        for w in words:
+            at.append((len(text), w))
+            text += w[4].replace('\xad', '-').replace('\xa0', ' ') + ' '
+        for pat, url in self.links:
+            for hit in pat.finditer(text):
+                lines = {}
+                for i, w in at:
+                    a, b = max(hit.start(), i), min(hit.end(), i + len(w[4]))
+                    if a < b:                                                          # the part of the word that matches
+                        t = w[4].replace('\xad', '-')
+                        x = [w[0] + (w[2] - w[0]) * self.pen.width(t[:c - i], 'tb', 10) / self.pen.width(t, 'tb', 10) for c in (a, b)]
+                        r = fitz.Rect(x[0], w[1], x[1], w[3])
+                        lines[w[5:7]] = lines.get(w[5:7], r) | r
+                for r in lines.values():
+                    if any(t.contains(r.tl + (1, 3)) and t.contains(r.br - (1, 3)) and t.height < 2 * r.height for t in taken):
+                        continue                                                       # its cell is a link already
+                    self.page.insert_link({'kind': fitz.LINK_URI, 'from': r, 'uri': url})
+                    self.page.draw_line(r.bl - (0, 1.6), r.br - (0, 1.6), color=LINK, width=.6)
         return self
 
 

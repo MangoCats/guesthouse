@@ -45,9 +45,7 @@ def test_walls_are_whole_modules_and_close():
         assert w.L % 8 == 0, w.name
     for o in d.OPENINGS:
         if o['mark'] not in ('D1', 'RW1'):
-            for k in ('s', 'e'):                                      # on the module, or the block stops at a poured foot that is
-                feet = [p['foot'] for p in d.POURS if 'foot' in p and p['wall'] == o['wall'] and abs(p['foot'] - o[k]) == 4]
-                assert o[k] % 8 == 0 or feet and feet[0] % 8 == 0, (o['mark'], k)
+            assert o['s'] % 8 == o['e'] % 8 == 0, o['mark']
     q, o = next(p for p in d.POURS if p['id'] == 'PANEL'), m.OPEN['RW1']      # the round window: its panel is on the module
     assert q['s0'] % 8 == q['s1'] % 8 == 0 and q['s0'] + q['s1'] == o['s'] + o['e'] and o['sill'] - q['z0'] >= 2 and q['z1'] - o['head'] >= 6
     x = sum(w.u[0] * w.L for w in m.WALLS), sum(w.u[1] * w.L for w in m.WALLS)
@@ -118,13 +116,11 @@ def test_escape_window_of_the_bedroom():
 
 
 def test_bath_spaces():
-    for wc, wall, sink in (('MB WC', d.X_SIDE + d.H6, d.FIX['MB SINK']['box'][0]), ('HB WC', None, None)):
+    for wc, wall in (('MB WC', d.X_SIDE + d.H6), ('HB WC', d.X_BED - d.H6)):           # the middle of each toilet 18" from the finished side wall
         x0, y0, x1, y1 = d.FIX[wc]['box']
-        c = (x0 + x1) / 2
-        if wall:
-            assert c - wall >= 18 and sink - c >= 15
-        else:
-            assert d.X_BED - d.H6 - c >= 15
+        assert abs((x0 + x1) / 2 - wall) == pytest.approx(18), wc
+        assert next(q[3] for q in sv.DRAINS if 'toilet' in q[1] and abs(q[3] - wall) < 19 and abs(q[4] - (y0 + y1) / 2) < 10) == pytest.approx((x0 + x1) / 2), wc
+    assert d.FIX['MB SINK']['box'][0] - d.FIX['MB WC']['box'][2] >= 6
     c, r = d.SHOWER['circle'], 30
     x0, x1 = d.X_SIDE + d.H6, d.X_BED - d.H6
     assert c[0] - r >= x0 and c[0] + r <= x1 and c[1] - r >= d.Y0
@@ -169,15 +165,16 @@ def test_trees_lose_little():
         assert r['away'] - r['dbh'] / 24 > r.get('hold', 0) + .4, r           # the roots that hold a tree up are left alone
 
 
-def test_two_counter_windows_with_the_door_between():
+def test_two_wide_windows_with_the_door_between():
     a, b, o = m.OPEN['W1'], m.OPEN['W2'], m.OPEN['D1']
     assert (a['w'], a['sill'], a['head']) == (b['w'], b['sill'], b['head']) == (72, 40, 80)
-    assert b['s'] - a['e'] == 68 and a['e'] + b['s'] == o['s'] + o['e']
+    assert b['s'] - a['e'] == 72 and a['e'] + b['s'] == o['s'] + o['e']
+    assert all(p['s1'] - p['s0'] == 14 for p in d.POURS if p['id'].startswith('PIER')) and set(d.BRACKETS) == {'W1'}
     for k, at in d.BRACKETS.items():                                  # at the middles of cells, under the window
         assert all((s - 4) % 8 == 0 and m.OPEN[k]['s'] < s < m.OPEN[k]['e'] for s in at), k
 
 
-def test_porch_covers_both_counters():
+def test_porch_covers_both_windows():
     P, lap = d.PORCH, [d.NOOK + m.OPEN['W2']['e'], d.NOOK + m.OPEN['W1']['e'], d.NOOK + m.OPEN['D1']['s']]
     assert P['x1'] >= lap[0] + 12 and len(P['posts']) == 2
     assert P['posts'][0][0] == (lap[1] + lap[2]) / 2                  # midway between W1 and the door
@@ -206,7 +203,17 @@ def test_water_comes_in_at_wall_S_and_data_in_the_office():
     assert {i for i in at if i.startswith('BIB')} == {'BIB-1', 'BIB-2'} and at['BIB-1']['wall'] == 'S' and abs(at['BIB-1']['at'] - d.X_BED) <= 8
     edge = {e['id']: e for e in sv.EDGE}
     assert edge['KO2']['wall'] == 'S' and edge['KO2']['at'] == d.X_BED
-    assert sv.HOB['x'] == d.X_SIDE - d.H6 and edge['KO4']['at'] == sv.HOB['y'] and sv.NET['y'][0] < sv.HOB['y'] < sv.NET['y'][1]
+    assert sv.HOB['x'] == d.X_NIC - d.H6 and edge['KO4']['at'] == sv.HOB['y'] and d.NICHE['at'] < sv.HOB['y'] - 6 and sv.HOB['y'] + 6 < d.NICHE['at'] + d.NICHE['ro'] and sv.HOB['z'] + 6 < d.NICHE['shelves'][0] - 2
+
+
+def test_niche_and_shelves():
+    """P-NIC 18" W of P-LAU, as high as the niche; 18" shelves in front of it, a deep one over it; no stud where the pull box sits."""
+    import arch
+    n, q = m.PART['P-NIC'], d.NICHE
+    assert d.X_LAU - d.X_NIC == 18 and n['h'] == q['h'] == 80 and n['box'][0] - m.PART['P-SIDE']['box'][0] > q['deep']
+    assert d.FIX['LINEN']['box'][0] == n['box'][2] and d.FIX['LINEN']['box'][2] == pytest.approx(m.PART['P-LAU']['box'][2])
+    assert d.LINEN['deep'] - d.LINEN['t'] == q['h'] and d.LOW_CEILING - d.LINEN['deep'] >= 9
+    assert all(abs(s - sv.HOB['y']) > 6.7 for s in arch.stud_list(n)) and max(b - a for a, b in zip(arch.stud_list(n), arch.stud_list(n)[1:])) <= 16.1
 
 
 def test_closet_lights():
@@ -287,6 +294,19 @@ def test_details_named_exist(books):
     for no, t in text.items():
         for ref, k in re.findall(r'([SAPM]-\d{3}),? detail (\d)', t.replace('\n', ' ')):
             assert re.search(rf'(?m)^{k}\s+[A-Z]|^{k}$', text[ref]), (no, ref, k)
+
+
+def test_links_open_the_products(books):
+    """Every product of links.py opens from both the schedule and the floor plan; names, numbers and drawn fixtures are links in the set and in the reference sheets."""
+    import links
+    on = {s.no: {k['uri'] for k in p.get_links()} for doc, shs in books.values() for s, p in zip(shs, doc)}
+    numbered = set(links.BY_NO.values())
+    assert numbered <= on['A-603'] and numbered <= on['A-101']
+    assert links.URL['ARMCHAIR'] in on['X-1'] and links.URL['ARMCHAIR'] in on['X-3']
+    assert {links.URL[k] for k in ('LIGHT_BAR', 'LIGHT_ROUND')} <= on['E-102'] and links.URL['WASHER_BOX'] in on['P-101']
+    missing = {k for k, u in links.URL.items() if not any(u in s for s in on.values())}
+    assert not missing, missing
+    assert all(u.startswith('https://') for u in links.URL.values())
 
 
 def test_package_stands_alone(books):
@@ -374,6 +394,9 @@ def test_model_agrees_with_the_plan(house):
             continue
         vs = [v for o in house.objects if o['name'].startswith(f['id'].title() + ',') for v in o['mesh'].verts]
         x0, y0, x1, y1 = f['box']
+        if f['id'] == 'LINEN':                                         # its top shelf runs on over the low wall P-NIC, to P-SIDE
+            x0 = d.X_SIDE + d.H6
+            assert min(v[0] for v in vs) == pytest.approx(x0, abs=.3)
         assert vs and min(v[0] for v in vs) > x0 - 6 and max(v[0] for v in vs) < x1 + 6 and min(v[1] for v in vs) > y0 - 6 and max(v[1] for v in vs) < y1 + 6, f['id']
 
 

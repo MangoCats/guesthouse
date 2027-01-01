@@ -153,7 +153,8 @@ def a201(sh):
     P = d.PORCH
     for o in (m.OPEN['W1'], m.OPEN['W2']):
         a, b = o['s'] + d.NOOK, o['e'] + d.NOOK
-        v.box(-a, o['sill'] - 1.25, -b, o['sill'], w=.8, fill='#8a8f94')
+        if o['mark'] in d.BRACKETS:
+            v.box(-a, o['sill'] - 1.25, -b, o['sill'], w=.8, fill='#8a8f94')
         v.text((-(a + b) / 2, o['sill'] + 30), o['mark'], 8, BLUE, True)
     zt = m.porch_under(P['y1']) + 7.5
     zw = P['under'] + 9
@@ -183,7 +184,7 @@ def a201(sh):
     v.text((-120, 119), 'porch roof 1:12', 8)
     v.text((-262, 146), '4:12', 8, d=(-14, 8))
     v.done()
-    sh.head(60, 60, 'NORTH', 'The front: entry between the counter windows W1 and W2, porch')
+    sh.head(60, 60, 'NORTH', 'The front: entry between the windows W1, with its counter, and W2; porch')
 
     e = Side(sh, 'S', 262, 860)
     v = e.v

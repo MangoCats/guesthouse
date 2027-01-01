@@ -100,7 +100,7 @@ def over_door(q, s0):
     """A pour's outline from s0; the lintel is notched to the door's head."""
     if q['id'] == 'PANEL':
         return tidy(m.pour(q))
-    out = m.pour(q) if 'foot' in q else rect(s0, q['s1'], q['z0'], q['z1'])
+    out = rect(s0, q['s1'], q['z0'], q['z1'])
     return with_doors(out, q['wall'])[0] if q['id'] == 'LINTEL' else out
 
 
@@ -406,7 +406,7 @@ def ceilings(sc):
     sc.add('Attic hatch', U, 'limewash_high', box(hat[0][0] + .1, hat[0][1] + .1, hat[2][0] - .1, hat[2][1] - .1, z + .1, z + 1), sheet='A-105')
     # the half bath's dropped ceiling, the ERV's hatch in it
     lz, h = d.LOW_CEILING, d.ERV_HATCH
-    (a0, b0, a1, b1), (c0, e0, c1, e1) = next(r['box'] for r in d.ROOMS if r['name'] == 'HALF BATH')
+    (a0, b0, a1, b1), (c0, e0, c1, e1) = d.LOW_BOX
     hx = (h['x'], h['y'], h['x'] + h['w'], h['y'] + h['h'])
     sc.plate('Ceiling, half bath', U, 'limewash_high', [(c0, e0), (c1, e0), (c1, e1), (a1, b0), (a1, b1), (a0, b1), (a0, b0), (c0, e1)] if abs(c1 - a1) > .01 else [(c0, e0), (a1, e0), (a1, b1), (a0, b1), (a0, b0), (c0, e1)], lz, lz + t,
              [[(hx[0], hx[1]), (hx[2], hx[1]), (hx[2], hx[3]), (hx[0], hx[3])]], sheet='A-105')
@@ -437,25 +437,26 @@ def partitions(sc, swing):
         f = Face((0.0, c), (1, 0), (0, 1)) if p['ew'] else Face((c, 0.0), (0, 1), (1, 0))
         core = p['t'] / 2 - d.PLY
         doors = [m.DOOR[k] for k in p['doors']]
-        tall = p['id'] == 'P-MID'
-        ceil = lambda s: d.vault(s) if tall else z
+        holes = [dict(at=u, ro=v - u, top=t) for u, v, t in m.gaps(p)]
+        tall, low = p['id'] == 'P-MID', p.get('h', 0)
+        ceil = lambda s: d.vault(s) if tall else (low - .3 if low else z)
         me, skins = Mesh(), Mesh()
-        cuts = sorted({a, b} | {q for o in doors for q in (o['at'], o['at'] + o['ro'])} | ({d.RIDGE_X} if tall else set()))
+        cuts = sorted({a, b} | {q for o in holes for q in (o['at'], o['at'] + o['ro'])} | ({d.RIDGE_X} if tall else set()))
         for s0, s1 in zip(cuts, cuts[1:]):
-            o = next((o for o in doors if o['at'] < (s0 + s1) / 2 < o['at'] + o['ro']), None)
-            foot = door_top(o) if o else 0.0
+            o = next((o for o in holes if o['at'] < (s0 + s1) / 2 < o['at'] + o['ro']), None)
+            foot = o['top'] if o else 0.0
             me.join(f.slab([(s0, foot), (s1, foot), (s1, ceil(s1) + .3), (s0, ceil(s0) + .3)], -core, core))
         for side in (-1, 1):
             high = tall and side > 0
-            zc = ceil if high else (lambda s: z)
-            js = [a] + [a + SHEET * i for i in range(1, int((b - a) / SHEET) + 1) if a + SHEET * i < b - 6 and all(min(abs(a + SHEET * i - o['at']), abs(a + SHEET * i - o['at'] - o['ro'])) > 4 for o in doors)]
+            zc = ceil if high else (lambda s: low or z)
+            js = [a] + [a + SHEET * i for i in range(1, int((b - a) / SHEET) + 1) if a + SHEET * i < b - 6 and all(min(abs(a + SHEET * i - o['at']), abs(a + SHEET * i - o['at'] - o['ro'])) > 4 for o in holes)]
             mid = sorted(set(cuts) | set(js))
             for s0, s1 in zip(mid, mid[1:]):
-                o = next((o for o in doors if o['at'] < (s0 + s1) / 2 < o['at'] + o['ro']), None)
-                foot = door_top(o) if o else 0.0
+                o = next((o for o in holes if o['at'] < (s0 + s1) / 2 < o['at'] + o['ro']), None)
+                foot = o['top'] if o else 0.0
                 p0, p1 = s0 + (g if s0 in js[1:] else 0), s1 - (g if s1 in js[1:] else 0)
                 n0, n1 = (core, p['t'] / 2) if side > 0 else (-p['t'] / 2, -core)
-                skins.join(f.box(p0, p1, foot, 95.95, n0, n1))
+                skins.join(f.box(p0, p1, foot, min(95.95, low or 999), n0, n1))
                 if zc((p0 + p1) / 2) > 96.05:
                     skins.join(f.slab([(p0, 96.05), (p1, 96.05), (p1, zc(p1)), (p0, zc(p0))], n0, n1))
         sc.add(f"{p['id']} studs", P, 'stud', me, what=p['what'], type=p['type'], sheet='A-106')
@@ -570,7 +571,7 @@ def windows(sc):
                 sc.add(f'Window {mk} glass', O, 'glass', f.box(p - .1, q + .1, y0 - .1, y1 + .1, b0 + .6, b0 + .6 + gt))
         sc.lights.append((mid, f.n, o['w'] - 5, o['head'] - o['sill'] - 5))
     sc.lights = [q for q in sc.lights if q]
-    # the granite counters through W1 and W2, on three brackets each
+    # the granite counter through W1, on three brackets
     f, g = face_of(m.W['N']), d.GRANITE
     for mk, at in d.BRACKETS.items():
         o = m.OPEN[mk]
@@ -698,6 +699,20 @@ def _plate(wall, x, y, z, w, h, t=.25):
     return box(x - w / 2, y, x + w / 2, y + b * t, z - h / 2, z + h / 2)
 
 
+def niche(sc):
+    """The office's niche: its lining and shelves, a router, a switch and a small computer as examples; over P-NIC the half bath's deep shelf."""
+    q, x, t = d.NICHE, sv.HOB['x'], d.PLY
+    a, b, x0 = q['at'], q['at'] + q['ro'], d.X_SIDE - d.H6
+    sc.add('Niche, lining', P, 'plywood', box(x0, a, x, a + t, 0, q['h']), box(x0, b - t, x, b, 0, q['h']), box(x0, a + t, d.X_SIDE + d.H6, b - t, q['h'] - t, q['h']), sheet='A-403')
+    sc.add('Niche, shelves', X, 'pine', *(box(x - q['deep'], a + t, x, b - t, z - q['t'], z) for z in q['shelves']), sheet='A-403')
+    z = q['shelves']
+    sc.add('Niche, network gear', X, 'dark', box(x - 7.5, 120, x - 1, 131, z[1], z[1] + 1.7), box(x - 7.5, 107, x - 1, 115, z[2], z[2] + 2.2), *(box(x - 7 + 5 * i, 107.4, x - 6.6 + 5 * i, 107.8, z[2] + 2, z[2] + 8) for i in (0, 1)),
+           box(x - 8, 121, x - 1, 128, z[2], z[2] + 2.2), what='the owner\'s, examples')
+    sc.add('Niche, books and boxes', X, 'sheet', box(x - 8, 105, x - 1, 117, z[3], z[3] + 6), box(x - 8, 120, x - 1, 132, z[4], z[4] + 5.5), what='the owner\'s, examples')
+    u = d.LINEN
+    sc.add('Linen, deep shelf', X, 'pine', box(d.X_SIDE + d.H6, d.Y_WET + d.H6, d.X_LAU + d.H6, d.Y_OFF - d.H6, u['deep'] - u['t'], u['deep']), sheet='A-401')
+
+
 def small(sc):
     """Outlets, switches, lights, alarms, grilles."""
     me, dk, wp = Mesh(), Mesh(), Mesh()
@@ -716,11 +731,11 @@ def small(sc):
             q = (i - (len(s) - 1) / 2) * 1.8
             me.join(_plate(w, x + (q if w[-1] in 'NS' else 0), y + (0 if w[-1] in 'NS' else q), 48, 1.3, 2.6, .36))
     for i, x, y, z, t in sv.DATA[:4]:
-        side = {'J1': 'P-SIDE W', 'J2': 'P-SIDE W', 'J3': 'P-MID N', 'J4': 'P-MID S'}[i]
+        side = {'J1': 'P-NIC W', 'J2': 'P-SIDE W', 'J3': 'P-MID N', 'J4': 'P-MID S'}[i]
         me.join(_plate(side, x, y, z, 2.8, 4.6))
-    x, (y0, y1), z = sv.HOB['x'], sv.NET['y'], sv.NET['z']
-    me.join(_plate('P-SIDE W', x, sv.HOB['y'], sv.HOB['z'], 12, 12))     # the data pull box
-    sc.add('Network shelf', X, 'pine', box(x - sv.NET['deep'], y0, x, y1, z - .75, z), *(box(x - .75, y - .6, x, y + .6, z - 6, z - .75) for y in (y0 + 4, y1 - 4)), sheet='E-103')
+    x = sv.HOB['x']
+    me.join(_plate('P-NIC W', x, sv.HOB['y'], sv.HOB['z'], 12, 12))      # the data pull box
+    niche(sc)
     me.join(_plate('P-BED E', d.X_BED + d.H6, sv.SERVICE[-1][1], 24, 12, 16))      # the panel over the main shutoff
     sc.add('Cover plates', Q, 'white', me, sheet='E-101')
     sc.add('Cover plates, slots', Q, 'grey', dk)

@@ -2,8 +2,10 @@
 import math
 
 import design as d
+import links
 import model as m
 import pieces
+from solids import rrect
 from sheet import *                                                   # noqa: F401,F403  colors, View, fi, fin
 
 LIGHT = '#b5b5b5'
@@ -89,6 +91,7 @@ def fixture(v, f, c='#000000', w=0.6, fill='#ffffff'):
     x0, y0, x1, y1 = b = f['box']
     k, cx, cy = f['kind'], (x0 + x1) / 2, (y0 + y1) / 2
     box = lambda *q, **kw: v.box(*q, c=c, w=kw.pop('w', w), **kw)
+    v.link(*b, links.of(f))
     if k == 'ref':
         box(x0, y0, x1 - 4, y1, fill=fill)
         box(x1 - 4, y0, x1, y1, fill=fill)
@@ -139,10 +142,24 @@ def fixture(v, f, c='#000000', w=0.6, fill='#ffffff'):
         box(*b, fill=fill)
         box(x0 + 4, y0 + 8, x1 - 4, y1, w=.4)
     elif k == 'sofa':
+        s, q = d.SOFA['seat']
+        v.poly(rrect(x0, y0, x1, y1, 2.5), c=c, w=w, fill=fill)
+        v.poly(rrect(x1 - q, cy - s / 2, x1, cy + s / 2, 1.5), c=c, w=.4)
+        for i in range(1, d.SOFA['cushions']):
+            v.line((x1 - q, cy - s / 2 + s * i / d.SOFA['cushions']), (x1, cy - s / 2 + s * i / d.SOFA['cushions']), c=c, w=.4)
+    elif k == 'linen':                                                # four shelves, and the deep one over the wall behind them
         box(*b, fill=fill)
-        box(x0 + 9, y0 + 7, x1, y1 - 7, w=.4)
-        v.line((x0 + 9, cy), (x1, cy), c=c, w=.4)
-    elif k in ('armchair', 'deskchair'):
+        v.line((x0, y0), (x1, y1), c=c, w=.25)
+        v.line((x0, y1), (x1, y0), c=c, w=.25)
+        box(d.X_SIDE + d.H6, y0, x0, y1, w=.5, dash=DASH)
+    elif k == 'ottoman':
+        v.poly(rrect(x0, y0, x1, y1, 3.0), c=c, w=w, fill=fill)
+    elif k == 'armchair':
+        s, q = d.ARMCHAIR['seat']
+        v.poly(rrect(x0, y0, x1, y1, 4.0), c=c, w=w, fill=fill)
+        v.poly(rrect(cx - s / 2 + 1, y0 + 1, cx + s / 2 - 1, y0 + q, 3.0), c=c, w=.4)
+        v.line((cx - s / 2, y0 + q + 3), (cx + s / 2, y0 + q + 3), c=c, w=.4)
+    elif k == 'deskchair':
         box(*b, fill=fill)
         box(x0 + 4, y0 + 3, x1 - 4, y1 - 6, w=.4)
 
@@ -154,7 +171,7 @@ def chairs(v, c='#777777', w=.5):
             v.poly(q, c=c, w=w, fill='#ffffff')
 
 
-OWNER = {'DESK', 'DESK CHAIR', 'BED', 'DAYBED', 'SOFA', 'ARMCHAIR', 'ROUND TABLE'}
+OWNER = {'DESK', 'DESK CHAIR', 'BED', 'DAYBED', 'SOFA', 'ARMCHAIR', 'OTTOMAN', 'ROUND TABLE'}
 
 
 def fixtures(v, c='#000000', w=0.6, furniture=False, skip=()):

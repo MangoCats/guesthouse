@@ -1,5 +1,6 @@
 """G-001 to G-004: cover, work by the owner, energy code, checks and papers."""
 import design as d
+import links
 import model as m
 import plan
 from book import ORDER, REFERENCE, SHEETS, sheet
@@ -63,13 +64,16 @@ def g002(sh):
         ('FOR THE ITEMS THE OWNER BUYS', ['The contractor unloads, stores, installs, connects and tests them, except the plywood and its finish, the furniture and everything marked "Later" or "Move-in" that only plugs in.',
                                          'Rough-in items: their data sheets come before the rough-in. The owner buys the exact model: check the sizes on the sheets against it before framing, piping and wiring.']),
         ('AND EVERY BOX', ['Outlets, switches, lights: E-101, E-102. Data, alarms: E-103. The contractor marks each box, pipe and duct on the floor and photographs the open walls with a tape in the picture; the owner cuts from the photos. Never cover a box, valve or panel.'])])
+    for words, k in ((r'ERV \(fresh air unit\)', 'ERV'), (r'Refrigerator', 'REF'), (r'Range, 24" induction', 'RANGE'), (r'Washer(?=, dryer)', 'WASHER'), (r'(?<=Washer, )dryer', 'DRYER'),
+                     (r'(?<=Work tables )24 x 24', 'TBL24'), (r'60 x 24', 'TBL60'), (r'wire shelving', 'SHELVES'), (r'Ice maker, 24"', 'ICE')):
+        sh.link(words, links.URL[k])
     _, h = sh.table(590, 24, 'THE OWNER BUYS', ['ITEM', 'SHEETS', 'ON THE SITE BY'], [
         ['Water heater', 'M-103', 'Rough-in'], ['ERV (fresh air unit)', 'M-101', 'Rough-in'], ['Range hood, 6" duct, 400 cfm at most, 24" wide', 'A-404, M-101', 'Rough-in'], ['Inside plywood, its fasteners, clear finish', 'this sheet', 'After the rough inspections'],
         ['Paper holders, towel bars, hooks, mirrors', '-', 'After the plywood finish'], ['Refrigerator', 'A-404', 'Move-in'], ['Range, 24" induction', 'A-404, E-101', 'Move-in'], ['Washer, dryer, two pedestals', 'A-402', 'Move-in; dryer model before its hole is cored'],
-        ['Work tables 24 x 24, 60 x 24; wire shelving', 'A-404', 'Move-in'], ['Router, network gear, television, projector', 'E-103', 'Move-in'], ['Ice maker, 24"', 'A-404, P-101', 'Later, or never'], ['Grab bars', 'A-401', 'Later'],
+        ['Work tables 24 x 24, 60 x 24; wire shelving, two', 'A-404', 'Move-in'], ['Router, network gear, television, projector', 'E-103', 'Move-in'], ['Ice maker, 24"', 'A-404, P-101', 'Later, or never'], ['Grab bars', 'A-401', 'Later'],
         ['Furniture, blinds', 'X-1', 'Move-in']], widths=[270, 110, 160])
     sh.table(590, 24 + h + 20, 'OPENINGS TO LEAVE IN THE PLYWOOD', ['FOR', 'WHERE', 'CENTER AFF', 'SIZE, IN.', 'SHEET'], [
-        ['Main water shutoff: panel, screwed', 'P-BED, closet, S end', '2\'-0"', '12 x 16', 'P-101'], ['Data pull box PB', 'P-SIDE, office, behind D2', '1\'-4"', '12 x 12', 'E-103'], ['Washer box', 'P-LAU, laundry', '4\'-0"', '10 x 9', 'A-402'],
+        ['Main water shutoff: panel, screwed', 'P-BED, closet, S end', '2\'-0"', '12 x 16', 'P-101'], ['Data pull box PB', 'P-NIC, back of the office\'s niche', '1\'-4"', '12 x 12', 'E-103'], ['Washer box', 'P-LAU, laundry', '4\'-0"', '10 x 9', 'A-402'],
         ['Dryer air T-3', 'P-MID, laundry and kitchen faces', '6\'-10"', '14 x 8', 'A-402'], ['Electrical panel', 'P-MID, living room', 'E-101', 'Its trim', 'E-101'], ['Water stops, drain arms', 'Both bath sinks, both toilets, behind the refrigerator', 'P-101', 'Under the covers', 'A-403'],
         ['Living supply SR-3; exhaust EG-2', 'P-MID, over D4; P-WET, over the toilet', '8\'-4"; 8\'-2"', '10 x 6', 'M-101']], widths=[150, 180, 76, 72, 62])
 

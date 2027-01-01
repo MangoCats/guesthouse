@@ -309,18 +309,19 @@ def x1(sh):
     v.text((215, 70), 'BEDROOM', 8.5, bold=True)
     v.text((262, 25), 'CLOSET', 8.5, bold=True)
     v.text((50, 100), 'OFFICE', 8.5, bold=True)
-    for i, t in (('BED', 'king'), ('DAYBED', 'twin XL daybed'), ('SOFA', 'sofa'), ('DESK', 'desk 84" x 30"')):
+    for i, t in (('BED', 'king'), ('DAYBED', 'twin XL daybed'), ('SOFA', 'sofa'), ('ARMCHAIR', 'chair'), ('OTTOMAN', 'stool'), ('DESK', 'desk 84" x 30"')):
         b = d.FIX[i]['box']
         v.text(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), t, 8, '#555555', ang=90 if i == 'SOFA' else 0)
     v.done()
     sh.north(1050, 40)
     sh.bar(100, 1000, 48)
     sh.notes(712, 60, 418, 1000, [
-        ('COOKING, EATING', ['Refrigerator, counter, sink, range and work table stand in one line on wall W, with an aisle 4\'-10" wide in front of them, clear to the N wall. The table under W1 takes what comes off the stove and passes it out to the porch counter, on the shady side of the house. W2, E of the door, has the same counter for the living room.', 'A 32" round table with four armchairs in the middle, drawn as people leave them, not pushed in.']),
-        ('LIVING', ['The sofa looks E through the 6\' window. A screen rolls down over the same window: the projector stands on a shelf on wall P-MID or hangs behind the sofa. No walkway crosses between the seat and the screen but the way to the armchair.']),
-        ('OFFICE', ['At the far SW corner, behind the laundry and two doors: the quiet end. Reached from the kitchen through 6\'-9" of laundry, 43" clear between the machines. A desk under wall S, its window at the W.']),
-        ('BEDROOM, BATHS', ['The bedroom closes from the living room by one door. Its bath opens by a barn door, 36" clear, and has no door swing to step round. The half bath opens from the living side; its linen shelves are 41" wide and 18" deep.', 'In front of every toilet and sink: 36" and more.']),
-        ('OUTSIDE', ['Porch 20\'-4" x 5\'-4" over the entry and the two window counters.'])])
+        ('COOKING, EATING', ['Refrigerator, counter, sink, range and work table stand in one line on wall W, with an aisle 4\'-10" wide in front of them, clear to the N wall. The table under W1 takes what comes off the stove and passes it out to the porch counter, on the shady side of the house. W2, E of the door, is a plain window of the same size.', 'A 32" round table with four armchairs in the middle, drawn as people leave them, not pushed in.']),
+        ('LIVING', ['The sofa looks E through the 6\' window. A screen rolls down over the same window: the projector stands on a shelf on wall P-MID or hangs behind the sofa. No walkway crosses between the seat and the screen but the way to the armchair. By the N wall the swivel chair with its footstool.']),
+        ('SOFA, CHAIR (THE OWNER\'S)', [f"Drawn: sofa {d.SOFA['name']}, {fin(d.SOFA['w'])} x {fin(d.SOFA['d'])}; chair {d.ARMCHAIR['name']}, {fin(d.ARMCHAIR['w'])} x {fin(d.ARMCHAIR['d'])}, with its footstool, {fin(d.OTTOMAN)} square."]),
+        ('OFFICE', ['At the far SW corner, behind the laundry and two doors: the quiet end. Reached from the kitchen through 6\'-9" of laundry, 43" clear between the machines. A desk under wall S, its window at the W; by the door, behind its open leaf, a niche with shelves for routers and computers.']),
+        ('BEDROOM, BATHS', ['The bedroom closes from the living room by one door. Its bath opens by a barn door, 36" clear, and has no door swing to step round. The half bath opens from the living side; its shelves are 41" wide, 18" deep, and one over them deeper still.', 'In front of every toilet and sink: 36" and more.']),
+        ('OUTSIDE', ['Porch 20\'-4" x 5\'-4" over the entry, the counter of W1 and the window W2.'])])
 
 
 # ================================================================ X-2
@@ -371,13 +372,15 @@ def x3(sh):
     plan.chairs(v, c='#8a8a8a')
     plan.fixtures(v, c='#8a8a8a', furniture=True)
     S = d.SHOWER['circle']
-    big = [(S, 'bath'), ((62, 300), 'kitchen'), ((170, 222), ''), ((210, 90 + 26), 'bedroom'), ((60, 98), 'office')]
-    small = [((155.9, 160), ''), ((119.6, 40), ''), ((66, 163), ''), ((104, 309), ''), ((52, 282), ''), ((66, 330), ''), ((262, 22), ''), ((176, 330), '')]
+    big = [(S, 'bath'), ((62, 300), 'kitchen'), ((170, 222), ''), ((228, 58), 'bedroom'), ((60, 98), 'office')]
+    small = [((155.9, 160), ''), ((119.1, 40), ''), ((66, 163), ''), ((104, 309), ''), ((52, 282), ''), ((66, 330), ''), ((262, 22), ''), ((176, 330), '')]
     for p, t in big:
         v.circle(p, 30, c=PURPLE, w=1.1, dash=DASH)
         v.text(p, "5'-0\"", 8, PURPLE, True)
     for p, t in small:
         v.circle(p, 18 if p[1] != 22 else 14, c=TEAL, w=1, dash=DASH)
+    v.dim((d.X_SIDE + d.H6, 52), (sv._mb[0], 52), 0, '1\'-6"')
+    v.dim((sv._hb[0], 134), (d.X_BED - d.H6, 134), 0, '1\'-6"')
     v.done()
     sh.north(1050, 40)
     sh.bar(100, 1000, 48)
@@ -385,8 +388,8 @@ def x3(sh):
     sh.table(712, 60, 'CLEAR WIDTH OF THE DOORS, ABOUT', ['DOOR', 'WHERE', 'CLEAR'], [['D1', 'Entry', '39"']] + dr, widths=[60, 220, 120])
     sh.notes(712, 330, 418, 600, [
         ('MASTER BATH', [f"The 5'-0\" circle lies half in the shower, over the flush edge line; it clears the toilet and the sink. In front of both the floor is open for {fi(d.FIX['MB WC']['box'][1] - d.Y0, 2)}, to wall S; the last 3'-4\" of it is the shower.",
-                         'Toilet: 18-1/2" from its middle to the wall P-SIDE, where a bar goes; 29" to the sink.']),
-        ('HALF BATH', [f"The door swings out. {fi(d.Y_OFF - d.H6 - d.FIX['HB WC']['box'][3] + 42.5)} of clear floor in front of the toilet, 36\" beside the sink."]),
+                         'Toilet: 1\'-6" from its middle to the finished wall P-SIDE, where a bar goes; 30" to the middle of the sink.']),
+        ('HALF BATH', [f"The door swings out. {fi(d.Y_OFF - d.H6 - d.FIX['HB WC']['box'][3] + 42.5)} of clear floor in front of the toilet, its middle 1'-6\" from the finished wall P-BED; 36\" beside the sink."]),
         ('KITCHEN', ['Aisle 4\'-10" and more between the counters on wall W and the round table; the 3\'-0" circle fits in front of every appliance with its door open.']),
         ('NO STEP', ['Entry: the porch slab is 5" under the floor: one step, or a ramp 5\' long on the porch later. Inside there is no step, no threshold and no curb.'])])
 

@@ -261,7 +261,7 @@ def p103(sh):
 # ================================================================ P-104
 @sheet('P-104', 'UNDER THE SLAB', 'Pipes and conduits: positions and levels', Q4, index='Under the slab: positions and levels of pipes and conduits', notes=[
     ('NOT FINAL', ['LAY NO DRAIN AND POUR NO SLAB BEFORE THE OWNER CONFIRMS THIS SHEET: the levels hang on the level of the drainfield (C-101).']),
-    ('SETTING OUT', ['E and N: from K1, the SW corner of the block (S-101), to the middle of the pipe. Minus: W or S of K1.', 'Drains: the level is the INSIDE BOTTOM of the pipe, below the finished floor. Others: the middle.']),
+    ('SETTING OUT', ['Toilets: 1\'-6" from the FINISHED side wall (plywood, in the master bath too) to the middle of the drain. E and N: from K1, the SW corner of the block (S-101), to the middle of the pipe. Minus: W or S of K1.', 'Drains: the level is the INSIDE BOTTOM of the pipe, below the finished floor. Others: the middle.']),
     ('RISERS', ['The slab is the finished floor: a pipe that misses its wall means cutting polished concrete. String the inside walls (A-104) over the pipes and measure every riser again before the pour. Brace and cap them.']),
     ('COVER', ['Pipes lie in the sand, at least 3" of it between them and the slab. The main passes N of the shower\'s recess (A-501).']),
     ('ELSEWHERE', ['Vents, cleanouts, test: P-102. Sleeves and steel: S-102. Trap pit: A-501. Power: E-101. Data: E-103.'])])
@@ -269,9 +269,9 @@ def p104(sh):
     v = quarter(sh)
     plan.base(v, fix=False)
     drain_plan(v)
-    w = [('WP', [(d.X_BED, -30), sv.SERVICE[1]], BLUE), ('FP', [(d.W + 30, 180), (246, 180), (246, 186)], PURPLE), ('DP', [(d.W + 30, sv.HOB['y']), (d.X_SIDE, sv.HOB['y'])], TEAL)]
+    w = [('WP', [(d.X_BED, -30), sv.SERVICE[1]], BLUE), ('FP', [(d.W + 30, 180), (246, 180), (246, 186)], PURPLE), ('DP', [(d.W + 30, sv.HOB['y']), (d.X_NIC, sv.HOB['y'])], TEAL)]
     v.line([(-30, 70), (-62, 70)], c=GREEN, w=3.5, dash=DASHDOT)
-    off = {1: (12, -14), 2: (15, 8), 3: (15, 8), 4: (16, 10), 5: (6, -14), 6: (16, 0), 7: (-4, -15), 8: (-14, 10), 9: (2, -15), 10: (16, 6), 11: (-15, 4), 12: (-7, -15), 13: (16, 8), 14: (15, -4), 15: (0, -15), 16: (4, 15), 17: (0, 16)}
+    off = {1: (12, -14), 2: (15, 8), 3: (15, 8), 4: (16, 10), 5: (6, -14), 6: (16, 0), 7: (-4, -15), 8: (-14, 10), 9: (0, -15), 10: (16, 6), 11: (-15, 4), 12: (-7, -15), 13: (16, 8), 14: (15, -4), 15: (0, -15), 16: (4, 15), 17: (0, 16)}
     for n, what, size, x, y, z in sv.DRAINS:
         v.dot((x, y), 2.4, '#000000', '#ffffff')
         v.text((x, y), str(n), 8, GREEN, True, d=off[n])
@@ -282,7 +282,9 @@ def p104(sh):
             q = p if i else (p[0], 0) if k == 'WP' else (d.W, p[1])
             v.dot(q, 2.4, c, '#ffffff')
             v.text(q, f'{k}{i + 1}', 8, c, True, d=(18, -6 if i == 0 else 7) if k == 'WP' else (17, 9) if i == 0 else (-16, 0) if k == 'DP' else (-2, -12) if i == 1 else (0, 12))
-    v.dim((0, 100), (106, 100), 0, at=.4)
+    v.dim((0, 100), (sv._lx, 100), 0, at=.4)
+    for (x, y), w_, k in ((sv._hb, d.X_BED - d.H6, 14), (sv._mb, d.X_SIDE + d.H6, -36)):
+        v.dim((min(x, w_), y + k), (max(x, w_), y + k), 0, '1\'-6"')
     v.dim((18, 0), (18, 70), 0)
     v.text((-6, -8), 'K1', 8.5, RED, True)
     v.dot((0, 0), 2.6, RED, RED)
@@ -296,7 +298,7 @@ def p104(sh):
     _, h = sh.table(712, y, 'WATER, POWER, DATA', ['NO.', 'WHAT', 'E', 'N', 'BELOW FF'], [
         ['WP1', 'Water service 1", outside of wall S', fi(d.X_BED, 8), fi(0), fin(-e['KO2']['z'])], ['WP2', 'riser, up into P-BED', fi(d.X_BED, 8), fi(sv.SERVICE[1][1]), 'rises'],
         ['FP1', 'Feeder, 2" conduit, wall E', fi(d.W), fi(180), fin(-e['KO3']['z'])], ['FP2', 'bend, 2 ft radius', fi(246), fi(180), 'rising'], ['FP3', 'riser, into the panel', fi(246), fi(186), 'rises'],
-        ['DP1', 'Data, 1-1/2" conduit, wall E', fi(d.W), fi(sv.HOB['y']), fin(-e['KO4']['z'])], ['DP2', 'riser, up into P-SIDE', fi(d.X_SIDE, 8), fi(sv.HOB['y']), 'rises']], widths=[44, 172, 74, 68, 60])
+        ['DP1', 'Data, 1-1/2" conduit, wall E', fi(d.W), fi(sv.HOB['y']), fin(-e['KO4']['z'])], ['DP2', 'riser, up into P-NIC', fi(d.X_NIC, 8), fi(sv.HOB['y']), 'rises']], widths=[44, 172, 74, 68, 60])
     y += h + 20
     sh.notes(712, y, 418, 1128 - y, [('CROSSINGS', ['Water from the S, power and data from the E pass under the slab edge; the drain passes through it. Water and drain never cross under the slab. The data conduit passes under the drains of the laundry and of the half bath toilet, 8" and more below them.'])])
     sh.notes(100, 878, 550, 240, [

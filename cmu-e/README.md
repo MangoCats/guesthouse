@@ -52,6 +52,7 @@ It needs Python with PyMuPDF and Pillow; Blender 5 for the model and pictures; f
 | `model.py` | Geometry worked out from it: wall lines, block courses, bars, beam steps, trusses, room areas, roots, checks |
 | `services.py` | Pipes, ducts, sleeves, outlets, lights, equipment, drain levels, and the check that no hole meets a bar or a pour |
 | `sheet.py`, `plan.py`, `book.py` | The sheet with its title strip; drawing tools; the list and order of sheets |
+| `links.py` | The products' web pages: what a click in the PDFs opens |
 | `general.py`, `siteplan.py`, `struct_.py`, `arch.py`, `elev.py`, `details.py`, `inside.py`, `plumbing.py`, `mech.py`, `elec.py` | The sheets, by trade |
 | `gen_cmue.py` | Writes `out/` |
 | `scene.py`, `pieces.py`, `solids.py` | The house as solids; furniture and fixtures; the shapes they are made of |

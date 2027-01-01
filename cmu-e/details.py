@@ -222,10 +222,10 @@ def a301(sh):
 
 
 # ================================================================ A-302
-@sheet('A-302', 'EXTERIOR DETAILS', 'Counter windows, porch, gutter', 'AS NOTED', index='Exterior details: windows W1 and W2 with their counters, porch, gutter', notes=[
-    ('COUNTER WINDOWS W1, W2', ['Both alike, one on each side of the entry. At each, one slab of granite runs through the wall: the sill inside, a counter outside, both at 3\'-4" and level with each other to the eye. Outside it falls 1/8" per ft.',
+@sheet('A-302', 'EXTERIOR DETAILS', 'Counter window, porch, gutter', 'AS NOTED', index='Exterior details: window W1 with its counter, porch, gutter', notes=[
+    ('COUNTER WINDOW W1', ['One slab of granite runs through the wall: the sill inside, a counter outside, both at 3\'-4" and level with each other to the eye. Outside it falls 1/8" per ft.',
                            'Food and drink pass through either half of the slider. The work table inside W1 stands 4-1/2" lower than the counter (A-404).']),
-    ('GRANITE', ['1-1/4" thick, one piece 72-3/8" x 27-1/2" at each window, about 245 lb, polished top and edges, drip groove under the outside edge. Sealed twice, then every year by the owner.', 'Template after the opening is built.']),
+    ('GRANITE', ['1-1/4" thick, one piece 72-3/8" x 27-1/2", about 245 lb, polished top and edges, drip groove under the outside edge. Sealed twice, then every year by the owner.', 'Template after the opening is built.']),
     ('PORCH', ['Open on N and E; no rail: the slab is 4" to 5" above the ground. Its roof keeps the rain from W1, D1 and W2.']),
     ('SEE', ['Window: A-601. Porch beam, post, ledger: S-502, detail 5. Slab: S-101. Lights: E-102.'])])
 def a302(sh):
@@ -275,7 +275,7 @@ def a302(sh):
     L((-.8, q(85.5)), (-6, q(87.5)), 'EIFS returns to\nthe frame', align='right')
     v.dim((-20, 57), (-2, 57), 0, '18"')
     v.done()
-    sh.head(60, 60, 'WINDOWS W1 AND W2, EACH WITH ITS COUNTER', '1-1/2" = 1\'-0"; the middle of the window is left out', no='1')
+    sh.head(60, 60, 'WINDOW W1 WITH ITS COUNTER', '1-1/2" = 1\'-0"; the middle of the window is left out', no='1')
     # 2 the porch
     P = d.PORCH
     p = sh.view(150, 1030, 24, 0, 0)
@@ -369,7 +369,7 @@ def _cap(sh, i, no, title, text):
     ('PRODUCTS', ['Liquid flashing, liquid barrier, sealants, tape: one maker, compatible with the EIFS, confirmed in writing before ordering (G-004). Sealant: silicone, class 50, where it shows and lasts.']),
     ('WATER TEST', ['The first window and the entry door: hose test before the others go in (G-004). Nobody covers a joint before the test.']),
     ('ORDER OF WORK', ['1. Liquid barrier on the block, into the openings.', '2. Sill pan, back dam.', '3. Window or door, fastened, sealed inside.', '4. Foam, base coat, mesh to the frame, finish.', '5. Outside sealant.']),
-    ('SEE', ['Openings and how each unit is fastened: A-601. W1, W2 on their granite: A-302.'])])
+    ('SEE', ['Openings and how each unit is fastened: A-601. W1 on its granite: A-302.'])])
 def a303(sh):
     f = (1 + d.PITCH ** 2) ** .5
     Ltxt = lambda v, p, q, s, **k: v.lead(p, q, s, **k)

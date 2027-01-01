@@ -1,5 +1,6 @@
 """M-101 to M-103: fresh air and exhaust, heat pumps, water heater."""
 import design as d
+import links
 import model as m
 import plan
 import services as sv
@@ -60,7 +61,7 @@ def m101(sh):
             v.box(x - 5, y - 5, x + 5, y + 5, c=c, w=1.1, fill='#ffffff')
             v.line((x - 5, y - 5), (x + 5, y + 5), c=c, w=.5)
             v.line((x - 5, y + 5), (x + 5, y - 5), c=c, w=.5)
-        v.text((x, y), f'{i}, {a} cfm', 8, c, True, d={'EG-1': (-4, 14), 'EG-2': (0, 14), 'SR-2': (-8, 16), 'SR-1': (0, 18), 'SR-3': (0, -14)}[i])
+        v.text((x, y), f'{i}, {a} cfm', 8, c, True, d={'EG-1': (42, 0), 'EG-2': (0, 14), 'SR-2': (-8, 16), 'SR-1': (0, 18), 'SR-3': (0, -14)}[i])
     v.box(96, d.Y_MID - 3.6, 110, d.Y_MID + 3.6, c=TEAL, w=1, fill='#d9eef2')
     v.text((103, d.Y_MID), 'T-3', 8, TEAL, d=(0, -13))
     for i, s, side in (('HV', 'range hood', -1), ('DV', 'dryer', -1)):
@@ -116,7 +117,7 @@ def half_bath(sh, x, y):
     e.box(b[3], mid - 2, hi + d.H6, mid + 2, c=BLUE, w=1.1, fill='#ffffff')
     e.box(hi + d.H6, sv.GRILLE_WALL['SR-3'][1] - 3, hi + d.H6 + .8, sv.GRILLE_WALL['SR-3'][1] + 3, c=BLUE, w=1, fill=BLUE)
     e.box(lo - d.H6, mid - 2, 122, mid + 2, c=RED, w=1.1, fill='#ffffff')
-    e.box(114, d.LOW_CEILING - .6, 122, mid - 2, c=RED, w=1.1, fill='#ffffff')
+    e.box(112, d.LOW_CEILING - .6, 120, mid - 2, c=RED, w=1.1, fill='#ffffff')
     e.box(lo - d.H6 - .8, sv.GRILLE_WALL['EG-2'][1] - 3, lo - d.H6, sv.GRILLE_WALL['EG-2'][1] + 3, c=RED, w=1, fill=RED)
     e.box(b[1], zu, b[3], zu + d.ERV['h'], w=1.2, fill='#eef3f6')
     e.text(((b[1] + b[3]) / 2, mid), 'ERV', 8.5, bold=True, halo=False)
@@ -168,6 +169,8 @@ def m102(sh):
     plan.base(v)
     for h in sv.HEADS:
         b, o = sv.head_box(h), sv.ODU_BOX[h['odu']]
+        for q in (b, o):
+            v.link(*q, links.URL['HEAD_12' if h['room'] == 'LIVING' else 'HEAD_6'])
         v.box(*b, c=TEAL, w=1.2, fill='#d9eef2')
         v.box(*o, c=TEAL, w=1.2, fill='#d9eef2')
         hole = next(q for q in sv.HOLES if q['id'] == 'LS-' + h['id'][-1])

@@ -156,12 +156,12 @@ def shape(f):
         H = 34.0
         return [('steel', [box(-h, 0, h, dep, H - 1.5, H), box(-h + 1.5, 1.5, h - 1.5, dep - 1.5, 10, 11)] + [leg(x, y, 0, H - 1.5, .8, .8) for x, y in ring4(1.9, 1.9)])]
     if k == 'shelves':
-        out = [('steel', shelves(w, 6, 86 if f['id'] == 'SHELVES' else 74, 5, dep))]
-        if f['id'] == 'LINEN':
-            z = [6 + (74 - 8) * i / 4 for i in range(5)]
-            st = [(-13, 1), (-2, 1), (9, 1), (-12, 2), (4, 2), (-13, 3), (-1, 3)]
-            out.append(('sheet', [soft(x, 3, x + 9.5, 15.5, z[i] + j * 2.1, z[i] + 2.1 + j * 2.1, .9, .15) for n, (x, i) in enumerate(st) for j in range(3 + n % 2)]))
-        return out
+        return [('steel', shelves(w, 6, d.SHELVING['h'][f['id']], 5, dep))]
+    if k == 'linen':                                                  # plywood on cleats; the deep shelf on top: scene.py
+        z, t = d.LINEN['z'], d.LINEN['t']
+        st = [(-16, 1), (-4, 1), (8, 1), (-14, 2), (3, 2), (-15, 3), (-2, 3)]
+        return [('pine', [box(-h, 0, h, dep, q - t, q) for q in z] + [box(-h, 1, -h + .75, dep - 2, q - t - 1.5, q - t) for q in z] + [box(h - .75, 1, h, dep - 2, q - t - 1.5, q - t) for q in z]),
+                ('sheet', [soft(x, 3, x + 9.5, 15.5, z[i] + j * 2.1, z[i] + 2.1 + j * 2.1, .9, .15) for n, (x, i) in enumerate(st) for j in range(3 + n % 2)])]
     if k == 'wh':
         r = d.WH['w'] / 2
         return [('white', [tube((0, r, 3), (0, r, d.WH['h']), r, 48)]), ('grey', [tube((0, r, .3), (0, r, 2.8), r + 1.5, 48), box(-3, 2 * r - .8, 3, 2 * r + .3, 14, 22), box(-3, 2 * r - .8, 3, 2 * r + .3, 40, 48)]),
@@ -206,17 +206,20 @@ def shape(f):
         return [('wood', [box(-h, 0, h, 1.6, 6, 34), box(-h, 1.6, -h + 1.8, dep, 0, 28), box(h - 1.8, 1.6, h, dep, 0, 28), box(-h + 1.8, 1.6, h - 1.8, dep, 7, 12)]),
                 ('fabric', [soft(-h + 2, 1.8, h - 2, dep - .6, 12, 20, 2, .3)]), ('sheet', [soft(-h + 4, 4, -h + 21, dep - 6, 19.5, 25.5, 2.6, .9), soft(h - 22, 3, h - 5, 9, 19.5, 34, 2.4, 1, tilt=10, pivot=(4, 20)), soft(-8, 3, 9, 9, 19.5, 34, 2.4, 1, tilt=10, pivot=(4, 20))])]
     if k == 'sofa':
-        a, bk = 6.5, dep - 22.0
-        sw = w - 2 * a
+        (sw, sd), n = d.SOFA['seat'], d.SOFA['cushions']
+        a, bk = (w - sw) / 2, dep - sd
         out = [soft(-h, 1, h, dep - 1, 5.5, 11.5, 1.5, 0), soft(-h, 0, h, bk - 2.5, 5.5, 27, 2.2, .3), soft(-h, 0, -h + a, dep, 5.5, 22, 2.4, .4), soft(h - a, 0, h, dep, 5.5, 22, 2.4, .4)]
-        for i in range(2):
-            p, q = -sw / 2 + sw * i / 2 + .1, -sw / 2 + sw * (i + 1) / 2 - .1
-            out += [soft(p, bk - 2.5, q, dep, 11.3, 16.8, 1.8, .8), soft(p + .2, bk - 2, q - .2, bk + 3.5, 16.2, 31, 2.4, 1.2, tilt=9, pivot=(bk, 16.5))]
+        for i in range(n):
+            p, q = -sw / 2 + sw * i / n + .1, -sw / 2 + sw * (i + 1) / n - .1
+            out += [soft(p, bk - 2.5, q, dep, 11.3, 16.5, 1.8, .8), soft(p + .2, bk - 2, q - .2, bk + 3.5, 16.2, 31, 2.4, 1.2, tilt=9, pivot=(bk, 16.5))]
         return [('fabric', out), ('wood', [leg(x, y, 0, 5.7, .6, .9) for x, y in ring4(3, 3)])]
     if k == 'armchair':
-        s, bk = 11.5, dep - 22.0
+        s, bk = d.ARMCHAIR['seat'][0] / 2, dep - d.ARMCHAIR['seat'][1]
         c = dep / 2 + 3
         return [('fabric', [soft(-s, bk - 4, s, dep, 9.5, 16.5, 2.4, .8), soft(-s, bk - 6, s, bk - .5, 15, 38, 2.6, 1, tilt=16, pivot=(bk - 3, 15))]), ('dark', [tube((0, c, 0), (0, c, 1), 11.5, 40), tube((0, c, 1), (0, c, 9.8), 1.4)])]
+    if k == 'ottoman':
+        c = dep / 2
+        return [('fabric', [soft(-h, 0, h, dep, 9, 16, 2.4, .9)]), ('dark', [tube((0, c, 0), (0, c, 1), 9.5, 40), tube((0, c, 1), (0, c, 9.4), 1.4)])]
     if k == 'round':
         return round_table(h)
     raise KeyError(f"no 3D form for fixture kind '{k}'")

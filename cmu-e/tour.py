@@ -38,13 +38,13 @@ D1_OPEN = 140.0                         # degrees the entry door opens for the c
 # stop: slug, title, what it shows, eye (plan in., AFF), a point straight ahead, lens mm, up / down shift, exposure (stops), white balance (K), open doors:
 # entry D1, and D3 between kitchen and laundry (the other inside doors stand open)
 STOPS = {
-    '01': ('front', 'The front', 'The north side: the entry under its porch roof, a counter window on each side of it, the one high round window, the gable.',
+    '01': ('front', 'The front', 'The north side: the entry under its porch roof, a wide window on each side of it, the one with a counter, the high round window, the gable.',
            (160, 640, 62), (176, 360), 24, .07, 1.45, 7300, 0, 0),
     '02': ('entry', 'Inside the entry', 'From the entry door across the living room: the view window, the daybed, the plywood wall under the vault.',
            (184, 310, 60), (300, 226), 18, .06, 2.15, 6500, 1, 0),
     '03': ('kitchen', 'The kitchen', 'From behind the sofa to the kitchen along the west wall: refrigerator, counter, sink, range, and the pantry in the nook.',
            (188, 262, 60), (20, 290), 18, .08, 2.15, 6500, 0, 0),
-    '04': ('north_wall', 'The north wall', 'Two counter windows, the entry between them, and high in the wall the round window; white paint above the limewash, on to the vault.',
+    '04': ('north_wall', 'The north wall', 'Two wide windows, the entry between them, and high in the wall the round window; white paint above the limewash, on to the vault.',
            (186, 226, 58), (186, 352), 18, .10, 2.15, 6500, 0, 0),
     '05': ('from_the_sink', 'From the sink', 'The living space from end to end, to the view window in the east wall.',
            (48, 288, 60), (300, 262), 18, .08, 2.15, 6500, 0, 0),
@@ -156,8 +156,8 @@ def check_path(clear=5.0):
     for p in d.PARTITIONS:
         x0, y0, x1, y1 = p['box']
         run, ends = (x0 if p['ew'] else y0), []
-        for o in sorted((m.DOOR[k] for k in p['doors']), key=lambda o: o['at']):
-            ends, run = ends + [(run, o['at'] + 1.25)], o['at'] + o['ro'] - 1.25
+        for lo, hi, _ in m.gaps(p):
+            ends, run = ends + [(run, lo + 1.25)], hi - 1.25
         for a, b in ends + [(run, x1 if p['ew'] else y1)]:
             things.append((p['id'], (a, y0, b, y1) if p['ew'] else (x0, a, x1, b), 0, 999))
     for f in d.FIXTURES:
