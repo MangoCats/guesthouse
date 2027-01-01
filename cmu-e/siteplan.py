@@ -363,7 +363,7 @@ def x3(sh):
 
 # ================================================================ X-4
 # levels, inches below the finished grade at the house: cleanout, tank in, tank out, header, trench floor; the floor sits low enough for 6" of soil over 11" chambers
-LV = dict(co1=round(sv.main_inv(-30.0) - 9.0, 2), tin=7.3, tout=9.3, head=11.0, floor=17.0)
+LV = dict(co1=round(sv.main_inv(-30.0) - 9.0, 2), tin=7.32, tout=9.32, head=11.0, floor=17.0)
 WATER = LV['floor'] + 24.0
 
 

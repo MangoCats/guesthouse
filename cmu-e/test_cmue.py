@@ -135,7 +135,7 @@ def test_septic_distances():
         assert m.ring_dist(d.TREES[0]['at'], r) >= 25, k
     a0, a1, s = min(a for a, _ in house), max(a for a, _ in house), min(n for _, n in house)
     rows = {min(n for _, n in r) for r in tr.values() if max(a for a, _ in r) > a0 and min(a for a, _ in r) < a1 and max(n for _, n in r) < s}
-    assert rows == {5.0, 10.0} and s == pytest.approx(18.0)                  # two rows between wall S and the lot line
+    assert sorted(rows) == pytest.approx([5 + 1 / 12, 10 + 1 / 6]) and s == pytest.approx(18.25)      # two rows between wall S and the lot line, every gap 1" over its least
     span = lambda r, k: (min(p[k] for p in r), max(p[k] for p in r))
     for k, r in tr.items():
         for j, q in tr.items():

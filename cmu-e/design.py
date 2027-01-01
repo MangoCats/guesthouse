@@ -258,7 +258,7 @@ SHOWER = dict(edge=Y0 + 40.0, trench=(22.0, 25.0), outlet_x=142.0, fall=5 / 16, 
               tile_top=84.0, head=(X_SIDE + H6 + 24.0, Y0 + 20.0, 84.0), valve=(Y0 + 28.0, 44.0), hand=(Y0 + 12.0, 44.0), circle=(150.0, 40.5))
 
 # ---------------------------------------------------------------- the lot: feet along the S property line from its W end (a), and in from it (n)
-SITE_W_FT, SITE_S_FT = 38.0 + 7 / 12, 18.0       # the finished walls to the W line (at the SW corner, along the S line) and to the S line: 5' + trench 3' + 2' + trench 3' + 5'
+SITE_W_FT, SITE_S_FT = 38.0 + 7.75 / 12, 18.25       # the finished walls to the W line (at the SW corner, along the S line) and to the S line: 5' + trench 3' + 2' + trench 3' + 5' and 3" to spare, 1" in each gap
 TRUE_N = 41.0                       # true north, degrees clockwise from plan north, by the survey's arrow
 W_LINE = (0.22433, 0.97451)         # the W property line's direction, from the parcel's SW corner
 RESIDENCE = (86.795, 46.482)        # the primary residence's nearest corner
@@ -270,9 +270,9 @@ TREES = [
 ]
 OAK = dict(id='T4', name='Oak, dead', dbh=36.0, at=(24.0, 0.0))
 PALM = dict(id='T5', name='Palm', at=(32.13, 11.509), r=3.152)
-SEPTIC = dict(gpd=200, tank=(25.94, 15.05, 7.57, 5.0), gal=900, w=3.0,
-              trench=dict(L1=(9.35, 5.333, 18.2), L2=(9.35, 10.333, 18.2), L3=(9.36, 15.333, 14.0), L4=(29.15, 5.0, 18.2)),
-              reserve=dict(R1=(49.1, 5.0, 18.2), R2=(69.05, 5.0, 18.2), R3=(35.5, 10.0, 18.2), R4=(55.45, 10.0, 18.2)), credit=257, need=250)
+SEPTIC = dict(gpd=200, tank=(26.0, 15.05, 7.57, 5.0), gal=900, w=3.0,
+              trench=dict(L1=(9.35, 5.333, 18.2), L2=(9.35, 10.333, 18.2), L3=(9.36, 15.333, 14.0), L4=(29.15, 5 + 1 / 12, 18.2)),
+              reserve=dict(R1=(49.1, 5 + 1 / 12, 18.2), R2=(69.05, 5 + 1 / 12, 18.2), R3=(35.5, 10 + 1 / 6, 18.2), R4=(55.45, 10 + 1 / 6, 18.2)), credit=257, need=250)
 
 
 def site(p):

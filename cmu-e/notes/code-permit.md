@@ -4,8 +4,8 @@
 Edition. Septic: chapter 62-6, Florida Administrative Code. The sheets quote the sections.
 
 **Zoning.** RR-Acre, City of Jacksonville. Reasonable Accommodation RA-26-01, approved 2026-06-10, allows up to 950 SF. It was approved with 11.5' to the south line and
-25.5' to the west line. It belongs to the applicants and does not run with the land (Ord. 656.112(f)). The house stands 18'-0" and 25.56' from those lines, so it is
-inside what was approved. The west figure has 0.06' to spare: **the surveyor stakes the corners and confirms the form boards before the pour.**
+25.5' to the west line. It belongs to the applicants and does not run with the land (Ord. 656.112(f)). The house stands 18'-3" and 25.57' from those lines, so it is
+inside what was approved. The west figure has 0.07' to spare: **the surveyor stakes the corners and confirms the form boards before the pour.**
 
 **Floor area** is measured to the outside of the finished walls: 930.1 SF. The porch is open and not counted; ask the City if it sees that otherwise.
 

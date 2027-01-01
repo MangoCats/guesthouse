@@ -1,9 +1,9 @@
 # Site and septic
 
-**Place.** Wall S is parallel to the south lot line, 18'-0" from it to the finish. The NW corner of the nook is 25.56' from the west line. The residence is 18.5' away. The place was
+**Place.** Wall S is parallel to the south lot line, 18'-3" from it to the finish. The NW corner of the nook is 25.57' from the west line. The residence is 18.5' away. The place was
 chosen for three things at once: the setbacks of RA-26-01, the root circles of the cedar and the maple, and room for the trenches south and west of the house.
 
-**Two rows of trenches fit south of the house, with nothing to spare:** 5'-0" from the lot line, a trench of 3'-0", 2'-0" between, a trench of 3'-0", 5'-0" to the finish of wall S. That is 18'-0". The block itself
+**Two rows of trenches fit south of the house, with 3" to spare.** They need 18'-0": 5'-0" from the lot line, a trench of 3'-0", 2'-0" between, a trench of 3'-0", 5'-0" to the finish of wall S. Drawn with 1" more in each of the three gaps. The block itself
 stands 2" farther in. The house stands far enough east to keep the 25.5' to the west line, which runs at a slant.
 
 **Levels.** Finished floor 9" above the finished grade. The ground falls 6" in the first 10', or to swales that lead the water east and north, away from the drainfield and the neighbor.

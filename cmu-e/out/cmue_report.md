@@ -56,8 +56,8 @@ Outside face to outside face. Every wall is a whole number of 8" modules: no cut
 
 |  |  |
 |---|---|
-| To the S property line | 18.00 ft |
-| To the W property line, nearest | 25.56 ft |
+| To the S property line | 18.25 ft |
+| To the W property line, nearest | 25.57 ft |
 | To the residence | 18.5 ft |
 
 | tree | root circle, SF | dug | % |
@@ -65,7 +65,7 @@ Outside face to outside face. Every wall is a whole number of 8" modules: no cut
 | Cedar | 1979 | 99 | 5.0 |
 | Red maple | 670 | 42 | 6.3 |
 | Cedar, small | 79 | 0 | 0.0 |
-| Chinese tallow | 642 | 33 | 5.1 |
+| Chinese tallow | 642 | 37 | 5.8 |
 
 ## Fall of the drains
 
