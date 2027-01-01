@@ -66,7 +66,7 @@ def tiles(v, a, b, z1=84.0, mark=None):
 @sheet('A-401', 'BATH ELEVATIONS', 'Blocking for later grab bars, tile', '1/2" = 1\'-0"', index='Bath elevations: fixtures, blocking for later grab bars, shower tile', notes=[
     ('BLOCKING', ['Voluntary: put in now, so that bars can be added later without opening walls. DASHED RED BARS: LATER, by the owner.',
                   'Solid 2x10 between the studs, flush with their face, middle at 34" AFF (brown bands); in the shower also a band at 60" to 70".', 'Bars and fasteners for 250 lb in any direction, 1-1/2" clear of the wall. Photographs before the walls close.']),
-    ('BLOCK WALL S, IN THE SHOWER', ['Bars go into grouted cells: at 10\'-4" and 13\'-8" E of K1, beside the window (S-302). Others: sleeve anchors in the face shells, sealed.']),
+    ('BLOCK WALL S, IN THE SHOWER', ['Bars go into grouted cells: at 11\'-0" and 14\'-4" E of K1, beside the window (S-302): a level bar on its W side, an upright one on its E side. Others: sleeve anchors in the face shells, sealed.']),
     ('TOILETS', [f"{d.TOILET['name']}, 18\" x 29-1/2\" x 32-7/8\", rim 17\", 12\" rough-in. Each stands with its middle 1'-6\" from the finished side wall: P-SIDE in the master bath, P-BED in the half bath; 15\" is the least (FBC-P 405.3.1)."]),
     ('MIRRORS', ['None in the contract: the owner hangs framed ones.'])])
 def a401(sh):
@@ -132,10 +132,11 @@ def a401(sh):
     v.line((b, 78), (a, 60), (b, 42), w=.4, dash=FINE)
     v.text(((a + b) / 2, 60), 'WM', 8.5, BLUE, True)
     v.box(a - 1, 38.8, b + 1, 40, w=.8, fill='#9aa0a6')
-    v.dim((b + 8, 0), (b + 8, 40), 0, "sill 3'-4\"", at=.3)
+    v.dim((b + 31, 0), (b + 31, 40), 0, "sill 3'-4\"", at=.3)
     v.dim((a, 84), (b, 84), 0)
-    bar(v, -176, -164, 34, None)
-    bar(v, -124, -106, 34, '18"')
+    bar(v, -132, -108, 34, '24" bar')
+    v.line((-172.5, 38), (-172.5, 56), c=RED, w=2.4, dash=DASH)
+    v.text((-175.5, 47), '18" bar', 8, RED, ang=90)
     v.text((-118, 91), 'bath paint, Ghiaccio', 8)
     v.done()
     # 4 E wall, looking E: N at left

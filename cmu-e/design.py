@@ -115,7 +115,7 @@ OPENINGS = [
          note='one lite, no mullions; about 250 lb: glass lifter or three people. The owner\'s projection screen rolls down over it inside'),
     dict(mark='WB', wall='E', s=216.0, w=72.0, sill=24.0, head=80.0, room='Bedroom', kind='twin casement',
          note='ESCAPE WINDOW: each sash 5.7 SF clear, 20" x 24" at least (R310); screens lift out by hand'),
-    dict(mark='WM', wall='S', s=192.0, w=32.0, sill=40.0, head=80.0, room='Master bath, shower', kind='casement',
+    dict(mark='WM', wall='S', s=184.0, w=32.0, sill=40.0, head=80.0, room='Master bath, shower', kind='casement',
          note='obscure safety glass, in the shower wall (A-501)'),
 ]
 # poured with the wall: s0, s1 along the wall, z0, z1.  One frame: a pier on each side of D1 and one lintel over D1 and the two windows, 16" past both on grouted block;
@@ -269,7 +269,7 @@ FIXTURES = [
     dict(id='SHOWER', kind='shower', box=(X_SIDE + H6, Y0, X_BW, Y0 + 40), face='N', no=18),
     dict(id='DESK', kind='desk', box=(X0 + 1.5, Y0, X0 + 85.5, Y0 + 30), face='N', no=0),
     dict(id='DESK CHAIR', kind='deskchair', box=(40, Y0 + 32, 64, Y0 + 56), face='S', no=0),
-    dict(id='BED', kind='bed', box=(230, _m - 94, 315, _m), face='S', no=0),
+    dict(id='BED', kind='bed', box=(230, _m - 94, 310, _m), face='S', no=0),
     dict(id='DAYBED', kind='daybed', box=(X1 - 90.5, Y_MID + H6, X1 - 5.5, Y_MID + H6 + 42), face='N', no=0),
     dict(id='SOFA', kind='sofa', box=(211, 276 - SOFA['w'] / 2, 211 + SOFA['d'], 276 + SOFA['w'] / 2), face='E', no=0),
     dict(id='ARMCHAIR', kind='armchair', box=(ARMCHAIR['x'] - ARMCHAIR['w'] / 2, Y1 - 1 - ARMCHAIR['d'], ARMCHAIR['x'] + ARMCHAIR['w'] / 2, Y1 - 1), face='S', no=0),
