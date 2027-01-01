@@ -37,7 +37,7 @@ Outside face to outside face. Every wall is a whole number of 8" modules: no cut
 | R | 5'-4" | 8'-8" | 10'-3 3/4" | 4", 36", 68" |
 | N | 24'-0" | 9'-4" and up, in steps | 13'-9" | 4", 12", 52" (gable), 52" (sill), 92" (gable), 132" (gable), 172" (gable), 196" (sill), 204" (gable), 236", 244", 284" |
 | E | 30'-0" | 7'-4" | 8'-8" | 4", 44", 84" (sill), 124", 164", 212", 260" (sill), 292", 324", 356" |
-| S | 29'-4" | 7'-4" | 8'-8" | 4", 52", 100", 148", 188", 228", 268", 308", 348" |
+| S | 29'-4" | 7'-4" | 8'-8" | 4", 52", 100", 148", 180", 220", 260", 308", 348" |
 
 ## Openings
 
@@ -51,7 +51,7 @@ Outside face to outside face. Every wall is a whole number of 8" modules: no cut
 | RW1 | Living, high, over the entry | round | 24" | 114" | 138" | 8'-4", wall N |
 | WV | Living, the view | fixed | 72" | 24" | 80" | 4'-0", wall E |
 | WB | Bedroom | twin casement | 72" | 24" | 80" | 18'-0", wall E |
-| WM | Master bath, shower | casement | 32" | 40" | 80" | 16'-0", wall S |
+| WM | Master bath, shower | casement | 32" | 40" | 80" | 15'-4", wall S |
 
 ## On the lot
 
