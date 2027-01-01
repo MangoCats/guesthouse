@@ -54,3 +54,8 @@ December is the dry season. For this soil the soil maps give a wet-season high o
 Nothing heavy ever drives over the trenches or the reserve.
 
 **Underground lines** from the residence: water, feeder and data, each in its own trench, dug by hand inside the root circles.
+
+**The water line** goes round the SE corner of the house and comes up at the S end of wall P-BED. On the way it passes the reserve trench R4 at 4'-1". Rule 62-6.005 wants 10 ft between a drinking water line and the drainfield, or else a line of
+Schedule 40 PVC or a sleeve, never closer than 2 ft, and no lower than the trench floor. So: Schedule 40, about 15" deep, where the trench floor is at 17" (C-101).
+
+**The residence** is not parallel to this house: it is turned about 13 degrees. Its corner is 18.5' away; its patio reaches to 8.9'.

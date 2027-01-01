@@ -38,18 +38,18 @@ D1_OPEN = 140.0                         # degrees the entry door opens for the c
 # stop: slug, title, what it shows, eye (plan in., AFF), a point straight ahead, lens mm, up / down shift, exposure (stops), white balance (K), open doors:
 # entry D1, and D3 between kitchen and laundry (the other inside doors stand open)
 STOPS = {
-    '01': ('front', 'The front', 'The whole north side: the entry under its porch roof, the counter window W1 beside it, the one high round window, the gable.',
-           (56, 690, 62), (160, 360), 24, .07, 1.45, 7300, 0, 0),
+    '01': ('front', 'The front', 'The north side: the entry under its porch roof, a counter window on each side of it, the one high round window, the gable.',
+           (160, 640, 62), (176, 360), 24, .07, 1.45, 7300, 0, 0),
     '02': ('entry', 'Inside the entry', 'From the entry door across the living room: the view window, the daybed, the plywood wall under the vault.',
-           (172, 310, 60), (292, 226), 18, .06, 2.15, 6500, 1, 0),
+           (184, 310, 60), (300, 226), 18, .06, 2.15, 6500, 1, 0),
     '03': ('kitchen', 'The kitchen', 'From behind the sofa to the kitchen along the west wall: refrigerator, counter, sink, range, and the pantry in the nook.',
            (188, 262, 60), (20, 290), 18, .08, 2.15, 6500, 0, 0),
-    '04': ('north_wall', 'The north wall', 'Counter window, entry, and high in the wall the round window; white paint above the limewash, on to the vault.',
-           (186, 226, 58), (164, 352), 18, .10, 2.15, 6500, 0, 0),
+    '04': ('north_wall', 'The north wall', 'Two counter windows, the entry between them, and high in the wall the round window; white paint above the limewash, on to the vault.',
+           (186, 226, 58), (186, 352), 18, .10, 2.15, 6500, 0, 0),
     '05': ('from_the_sink', 'From the sink', 'The living space from end to end, to the view window in the east wall.',
            (48, 288, 60), (300, 262), 18, .08, 2.15, 6500, 0, 0),
-    '06': ('counter_window', 'The counter window', 'The 5 ft table inside and the granite counter outside, under the porch roof.',
-           (120, 311, 62), (104, 372), 18, .02, 2.05, 6600, 0, 0),
+    '06': ('counter_window', 'The kitchen\'s counter window', 'W1: the 5 ft table inside and the granite counter outside, under the porch roof.',
+           (126, 311, 62), (112, 372), 18, .02, 2.05, 6600, 0, 0),
     '07': ('laundry', 'The laundry', 'Dryer on the right, washer on the left, 3 ft between the walls; the office door straight ahead.',
            (66, 190, 58), (66, 100), 18, .02, 2.35, 6300, 0, 1),
     '08': ('office', 'The office', 'Behind two doors from the living room: the 7 ft desk and its own window.',
@@ -67,7 +67,7 @@ STOPS = {
     '14': ('master_bath', 'The master bath', 'From the shower to the sink and the toilet.',
            (152, 26, 58), (138, 92), 17, -.10, 2.30, 6300, 0, 0),
     '15': ('sofa', 'On the sofa', 'Seated: the view to the east. A screen can roll down over this window for films.',
-           (226, 276, 46), (344, 276), 20, .04, 2.05, 6500, 0, 0),
+           (234, 276, 46), (344, 276), 20, .04, 2.05, 6500, 0, 0),
 }
 
 
@@ -87,8 +87,8 @@ def heading(p):
 
 # the walk: (stop, seconds there), then (seconds, points on the way)
 WALK = [
-    ('01', 2.4), (6.2, [via(112, 590, 62, -72, 22, .08, 1.5, 7100, .0, d3=0), via(174, 455, 62, -88, 20, .07, 1.72, 6850, 1, d3=0), via(176, 372, 61, -82, 19, .06, 1.95, 6650, 1, d3=0)]),
-    ('02', 1.8), (3.6, [via(176, 284, 59, -100, d1=1, d3=0), via(184, 268, 59, -150, d1=.5, d3=0)]),
+    ('01', 2.4), (6.2, [via(176, 540, 62, -86, 22, .08, 1.5, 7100, .0, d3=0), via(184, 455, 62, -88, 20, .07, 1.72, 6850, 1, d3=0), via(184, 372, 61, -82, 19, .06, 1.95, 6650, 1, d3=0)]),
+    ('02', 1.8), (3.6, [via(186, 284, 59, -100, d1=1, d3=0), via(184, 268, 59, -150, d1=.5, d3=0)]),
     ('03', 2.0), (3.4, []),
     ('04', 2.0), (5.2, [via(172, 300, 59, 160, d3=0), via(140, 313, 60, 178, d3=0), via(74, 313, 60, 200, d3=0), via(52, 304, 60, 270, d3=0)]),
     ('05', 2.4), (4.2, [via(54, 306, 60, 40, d3=0), via(84, 314, 61, 60, d3=0)]),
@@ -102,8 +102,8 @@ WALK = [
     ('12', 1.8), (4.6, [via(240, 66, 58, 180, d3=0), via(204, 68, 58, 186, 17.5, .05, 2.28, 6350, d3=0)]),
     ('13', 2.0), (3.8, [via(162, 46, 58, 200, 17, .03, 2.35, 6250, d3=0)]),
     ('14', 1.8), (11.0, [via(164, 52, 58, 40, 17, .02, 2.35, 6300, d3=0), via(186, 68, 58, 5, 17.5, .05, 2.25, 6400, d3=0), via(210, 78, 58, 60, d3=0), via(211, 130, 58, 90, d3=0),
-                         via(211, 200, 58, 95, d3=0), via(192, 226, 58, 100, d3=0), via(187, 268, 59, 80, d3=0), via(188, 322, 60, 20, d3=0), via(222, 334, 59, -5, d3=0),
-                         via(252, 316, 57, -50, d3=0), via(254, 280, 54, -5, d3=0)]),
+                         via(211, 200, 58, 95, d3=0), via(192, 226, 58, 100, d3=0), via(187, 268, 59, 80, d3=0), via(188, 322, 60, 20, d3=0), via(222, 336, 59, -5, d3=0),
+                         via(262, 322, 57, -50, d3=0), via(262, 280, 54, -5, d3=0)]),
     ('15', 5.0),
 ]
 
@@ -166,15 +166,13 @@ def check_path(clear=5.0):
         vs = [v for _, me in pieces.piece(f) for v in me.verts]
         if vs:
             things.append((f['id'], (min(v[0] for v in vs), min(v[1] for v in vs), max(v[0] for v in vs), max(v[1] for v in vs)), 0, max(v[2] for v in vs)))
-    P = d.PORCH
-    x, y = P['post']
-    things.append(('porch post', (x - 3, y - 3, x + 3, y + 3), 0, 999))
+    things += [('porch post', (x - 3, y - 3, x + 3, y + 3), 0, 999) for x, y in d.PORCH['posts']]
     import look
     for t in d.TREES:                                                 # the trunks
         (x, y), r = look.to_plan(*t['at']), t['dbh'] / 2
         things.append((t['name'], (x - r, y - r, x + r, y + r), 0, 999))
     for o in d.OPENINGS:
-        if o['mark'] == 'W1':
+        if o['mark'] in d.BRACKETS:
             things.append(('granite counter', (d.NOOK + o['s'], d.L - 13, d.NOOK + o['e'], d.L + 20), 38, 40))
     import scene
     sc = scene.build(1.0)

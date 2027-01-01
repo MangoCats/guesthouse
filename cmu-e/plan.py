@@ -177,8 +177,8 @@ def porch(v, c='#000000', w=0.6, fill='#efefef', slab=True):
     P = d.PORCH
     if slab:
         v.box(P['x0'], P['y0'] + d.SKIN, P['x1'], P['y1'], c=c, w=w, fill=fill)
-    x, y = P['post']
-    v.box(x - 2.75, y - 2.75, x + 2.75, y + 2.75, c=c, w=w, fill='#ffffff')
+    for x, y in P['posts']:
+        v.box(x - 2.75, y - 2.75, x + 2.75, y + 2.75, c=c, w=w, fill='#ffffff')
 
 
 def roof_edge(v, c='#555555', w=0.7, dash=DASHDOT):

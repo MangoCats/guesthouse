@@ -5,17 +5,18 @@ No engineer has designed this yet. The S sheets are starting guesses, made so th
 **Path of the loads.** Roof plywood, trusses 24" apart from wall W to wall E, treated plate, tie beam, block with bars, thickened slab edge. No bearing wall, beam or post inside. One
 end of a truss carries about 1,270 lb down. Wind lifts it with about 150 to 400 lb in the inner zone and about twice that near the edges, at the speeds tried on S-001.
 
-**Block.** 8" units, real size 7-5/8". 902 whole and 56 half blocks above the slab, openings taken out, none cut. At each corner the two walls take turns running through. Inside
+**Block.** 8" units, real size 7-5/8". 852 whole and 61 half blocks above the slab, openings taken out, none cut. At each corner the two walls take turns running through. Inside
 faces stay in view, so the good face goes in.
 
-**Bars.** One #5 in each corner and window jamb, then 48" apart at most: 42 dowels in all. They avoid every sleeve and box; `services.check()` proves it. Move an outlet or a hole in
+**Bars.** One #5 in each corner and window jamb, then 48" apart at most: 47 dowels in all. They avoid every sleeve and box; `services.check()` proves it. Move an outlet or a hole in
 `services.py` and the test tells you if it hits a grouted cell.
 
 **The tie beam.** W, E and S: level, 16" deep on 11 courses (7'-4"), top at 8'-8". Over each window it is poured a course deeper, 24", down to the window's head at 6'-8": so it is the lintel too, with no joint between the two. N and B: the block climbs in steps and a sloping beam
 follows the roof on top of it, 12" deep at least (the least drawn is 12.9"). R: level, just under the nook's rafters.
 
-**Wall N, the hard one.** W1 (5'-4") and the entry D1 stand close together near its W end, with an 18" poured pier between them. A single poured lintel, 12'-0" x 16", spans both. It is notched 2-1/2"
-over the door for the frame. The pier takes the wind of about 7 ft of wall and half the lintel. RW1, a 24" circle, sits over the door in its own poured panel, 48" x 32", with a round form. The sloping beam steps over it.
+**Wall N, the hard one.** Two windows of 6'-0" and the entry between them, all in 18'-4" of wall. What is left is a 12" poured pier on each side of the door and a 12" poured jamb E of W2. A single poured lintel, 20'-0" x 16", spans all three openings. It is notched 2-1/2"
+over the door for the frame. Each pier takes the wind of 6 ft of wall and its share of the lintel. Solid from the floor up are only 16" W of W1 and 5'-0" E of W2: **shear along this wall is the first thing to check** (S-001, questions 4 and 5).
+If it does not work, narrower windows or wider piers come before steel. RW1, a 24" circle, sits over the door, under the ridge, 10" W of the door's middle, in its own poured panel, 48" x 32", with a round form. The sloping beam steps over it.
 
 **Gables.** N: block and beam up to the roof. S: a gable truss on the level beam, so there is a hinge at the ceiling. Braces and the ceiling gypsum have to hold it (S-502, detail 3); if the
 EOR does not like that, block up to the roof as at N.
@@ -27,7 +28,7 @@ the wedge between the two slopes, the more: our rough figure is 5/8" sideways an
 
 **Nook.** 2x8 rafters carry the main slope on over it, from wall W to the beam of wall R; their tails are ripped to 3-1/2" for the soffit. Flat ceiling on 2x6 joists.
 
-**Porch.** Its own small roof, 1 in 12, falling north, its soffit 8'-6" above the floor at the wall, so that it passes under RW1: ledger on wall N, 2x6 rafters, a beam from wall R to one post, 12" in from the edge. Slab and roof run 5'-4" out and end even with the slab edge of the nook's N wall. It touches nothing of the main roof.
+**Porch.** Its own small roof, 1 in 12, falling north, its soffit 8'-6" above the floor at the wall, so that it passes under RW1: ledger on wall N, 2x6 rafters, a beam from wall R over two posts, 12" in from the edge: one midway between W1 and the door, one at the E end. The roof is 20'-4" long. Slab and roof run 5'-4" out and end even with the slab edge of the nook's N wall. It touches nothing of the main roof.
 
 **Slab.** Ground floor and finished floor in one: 4", with a 16" x 22" edge under the block walls. The wall stands on the outer half of the edge, so #4 L-bars in the upper half of the slab hold
 the edge back. One drain passes through the edge, between its bars; everything else goes under it.

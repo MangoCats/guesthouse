@@ -100,7 +100,7 @@ def over_door(q, s0):
     """A pour's outline from s0; the lintel is notched to the door's head."""
     if q['id'] == 'PANEL':
         return tidy(m.pour(q))
-    out = rect(s0, q['s1'], q['z0'], q['z1'])
+    out = m.pour(q) if 'foot' in q else rect(s0, q['s1'], q['z0'], q['z1'])
     return with_doors(out, q['wall'])[0] if q['id'] == 'LINTEL' else out
 
 
@@ -283,9 +283,9 @@ def eifs(sc):
                 sc.add('Returns RW1', E, 'limewash_high', me)
                 continue
             mat = color_of(w, o['s'] + 1, 50)
-            z0, z1, n0 = o['sill'], o['head'], (5.6 if o['mark'] == 'W1' else FRAME['n'][1])
+            z0, z1, n0 = o['sill'], o['head'], (5.6 if o['mark'] in d.BRACKETS else FRAME['n'][1])
             me = Mesh().join(f.box(o['s'], o['s'] + .04, z0, z1, n0, T + PAINT), f.box(o['e'] - .04, o['e'], z0, z1, n0, T + PAINT), f.box(o['s'], o['e'], z1 - .04, z1, n0, T + PAINT))
-            if z0 and o['mark'] != 'W1':
+            if z0 and o['mark'] not in d.BRACKETS:
                 me.join(f.box(o['s'], o['e'], z0, z0 + .04, n0, T + PAINT))
             sc.add(f"Returns {o['mark']}", E, 'tile' if o['mark'] == 'WM' else mat, me)
 
@@ -387,12 +387,14 @@ def porch(sc):
     y0, y1, x0, x1 = ring[0][1], P['y1'], ring[0][0], P['x1']
     edge(sc, 'Porch fascia N', (x0, y1), (x1, y1), (0, 1), z(-.2), z(6.8), 1.0, 'eifs')
     edge(sc, 'Porch fascia E', (x1, y0), (x1, y1 + 1), (1, 0), z(-.2), z(6.8), 1.0, 'eifs')
-    a, (px, py), w = m.porch_under(y1) + 6.4, P['post'], P['post_w'] / 2
+    a, w = m.porch_under(y1) + 6.4, P['post_w'] / 2
     g = y1 + 1.0
     sc.add('Porch gutter', V, 'metal', box(x0, g, x1, g + 5, a - 5, a - 4.9), box(x0, g + 4.9, x1, g + 5, a - 4.9, a), box(x0, g, x1, g + .1, a - 4.9, a), box(x0, g, x0 + .1, g + 5, a - 4.9, a), box(x1 - .1, g, x1, g + 5, a - 4.9, a))
+    px, py = P['posts'][-1]
     zb = m.porch_under(py) + .2
     sc.add('Porch beam', R, 'eifs', box(d.NOOK + d.SKIN, py - P['beam'][0] / 2, px + w, py + P['beam'][0] / 2, zb - P['beam'][1], zb), sheet='S-502')
-    sc.add('Porch post', R, 'eifs', box(px - w, py - w, px + w, py + w, -5.5, zb - P['beam'][1]), sheet='S-502')
+    for i, (px, py) in enumerate(P['posts']):
+        sc.add(f'Porch post {i + 1}', R, 'eifs', box(px - w, py - w, px + w, py + w, -5.5, zb - P['beam'][1]), sheet='S-502')
 
 
 def ceilings(sc):
@@ -460,21 +462,14 @@ def partitions(sc, swing):
         sc.add(f"{p['id']} plywood", P, 'plywood', skins, sheet='G-002')
         for o in doors:
             opening(sc, f, p, o, swing)
-    # light ledge
-    y, zl = d.Y_MID + d.H6, sv.LEDGE_Z
-    runs = []
-    for a, b in sv.LEDGE:                                             # boards of at most 8 ft
-        n = math.ceil((b - a) / 96)
-        runs += [(a + (b - a) * i / n + .03, a + (b - a) * (i + 1) / n - .03) for i in range(n)]
-    sc.add('Light ledge', P, 'pine', *(q for a, b in runs for q in (box(a, y, b, y + 5.5, zl - .75, zl), box(a, y + 4.75, b, y + 5.5, zl, zl + 1.5), box(a, y, b, y + .75, zl - 2.25, zl - .75))), sheet='A-105')
     # shower tile
     sh, q = d.FIX['SHOWER']['box'], d.SHOWER
     w = m.W['S']
     o = m.OPEN['WM']
     sc.plate('Tile, wall S', E, 'tile', rect(d.W - sh[2], d.W - sh[0], 0.0, q['tile_top']), T + .01, T + .45, [hole(o)], face_of(w), sheet='A-401')
-    sc.add('Tile, P-SIDE and P-BED', E, 'tile', box(sh[0], sh[1], sh[0] + .4, q['edge'], -.3, q['tile_top']), box(sh[2] - .4, sh[1], sh[2], q['edge'], -.3, q['tile_top']), sheet='A-401')
-    for x0, x1 in ((sh[0], sh[0] + .03), (sh[2] - .03, sh[2])):
-        sc.add(f'Bath paint over the tile {int(x0)}', E, 'bath_paint', box(x0, sh[1], x1, q['edge'], q['tile_top'], d.CEILING))
+    sc.add('Tile, P-SIDE and P-BED', E, 'tile', box(sh[0], sh[1], sh[0] + .4, q['tile_w'], -.3, q['tile_top']), box(sh[2] - .4, sh[1], sh[2], q['tile_e'], -.3, q['tile_top']), sheet='A-401')
+    for x0, x1, y1 in ((sh[0], sh[0] + .03, q['tile_w']), (sh[2] - .03, sh[2], q['tile_e'])):
+        sc.add(f'Bath paint over the tile {int(x0)}', E, 'bath_paint', box(x0, sh[1], x1, y1, q['tile_top'], d.CEILING))
 
 
 def opening(sc, f, p, o, swing):
@@ -559,8 +554,8 @@ def windows(sc):
             sc.lights.append((mid, f.n, o['w'] - 5, o['w'] - 5))
             continue
         n = {'slider': 2, 'twin casement': 2}.get(o['kind'], 1)
-        z0 = z0 + (.12 if mk == 'W1' else .02)
-        a0, a1 = (1.2, 5.4) if mk == 'W1' else (n0, n1)
+        z0 = z0 + (.12 if mk in d.BRACKETS else .02)
+        a0, a1 = (1.2, 5.4) if mk in d.BRACKETS else (n0, n1)
         cells = [(s0 + fw * .8 + (s1 - s0 - fw * 1.6) * i / n, s0 + fw * .8 + (s1 - s0 - fw * 1.6) * (i + 1) / n) for i in range(n)]
         sc.plate(f'Window {mk} frame', O, 'frame', rect(s0 + .02, s1 - .02, z0, z1 - .05), a0, a1, [rect(s0 + fw * .8, s1 - fw * .8, z0 + fw * .8, z1 - fw * .8)], f, what=o['kind'], sheet='A-601')
         for i, (p, q) in enumerate(cells):
@@ -575,15 +570,16 @@ def windows(sc):
                 sc.add(f'Window {mk} glass', O, 'glass', f.box(p - .1, q + .1, y0 - .1, y1 + .1, b0 + .6, b0 + .6 + gt))
         sc.lights.append((mid, f.n, o['w'] - 5, o['head'] - o['sill'] - 5))
     sc.lights = [q for q in sc.lights if q]
-    # the granite counter through W1
-    o = m.OPEN['W1']
-    f = face_of(m.W['N'])
-    sc.add('Granite counter W1', X, 'granite', f.box(o['s'] + .1, o['e'] - .1, 38.75, 40.0, -20, T + 1), sheet='A-302')
-    br = Mesh()
-    for s in (o['s'] + 16, o['e'] - 16):
-        br.join(f.box(s - 1, s + 1, 26, 38.5, -3.3, -2.05), f.box(s - 1, s + 1, 37.5, 38.7, -17, -2.05), f.slab([(s - .4, 28), (s + .4, 28), (s + .4, 30), (s - .4, 30)], -3.3, -2.05))
-        br.join(tube(f.at(s, 28.5, -3), f.at(s, 37.6, -15), .8, 10))
-    sc.add('Granite counter brackets', X, 'grey', br, sheet='A-302')
+    # the granite counters through W1 and W2, on three brackets each
+    f, g = face_of(m.W['N']), d.GRANITE
+    for mk, at in d.BRACKETS.items():
+        o = m.OPEN[mk]
+        sc.add(f'Granite counter {mk}', X, 'granite', f.box(o['s'] + .1, o['e'] - .1, o['sill'] - g['t'], o['sill'], -g['out'], T + g['into']), sheet='A-302')
+        br = Mesh()
+        for s in at:
+            br.join(f.box(s - 1, s + 1, 26, 38.5, -3.3, -2.05), f.box(s - 1, s + 1, 37.5, 38.7, -17, -2.05), f.slab([(s - .4, 28), (s + .4, 28), (s + .4, 30), (s - .4, 30)], -3.3, -2.05))
+            br.join(tube(f.at(s, 28.5, -3), f.at(s, 37.6, -15), .8, 10))
+        sc.add(f'Granite counter brackets {mk}', X, 'grey', br, sheet='A-302')
 
 
 # ---------------------------------------------------------------- things
@@ -596,10 +592,10 @@ def fixtures(sc):
     for i, parts in enumerate(pieces.chairs()):
         for mat, me in parts:
             sc.add(f'Chair {i + 1}, {mat}', X, mat, me, smooth=True)
-    # shower: rain head on its arm, hand shower on a bar, valve, on P-SIDE
+    # shower: rain head, straight down from the ceiling; hand shower on a bar and valve, on P-SIDE
     x, q = d.X_SIDE + d.H6 + .4, d.SHOWER
     hx, hy, hz = q['head']
-    sc.add('Shower fittings', X, 'aluminum', pipe([(x, hy, hz + 1), (hx, hy, hz + 1), (hx, hy, hz - 1)], .5), box(hx - 8, hy - 8, hx + 8, hy + 8, hz - 1.4, hz - 1), tube((x, hy, hz + 1), (x + .4, hy, hz + 1), 1.6),
+    sc.add('Shower fittings', X, 'aluminum', tube((hx, hy, hz - 1), (hx, hy, d.CEILING), .5), box(hx - 8, hy - 8, hx + 8, hy + 8, hz - 1.4, hz - 1), tube((hx, hy, d.CEILING - .4), (hx, hy, d.CEILING), 1.6),
            tube((x, q['valve'][0], q['valve'][1]), (x + .4, q['valve'][0], q['valve'][1]), 3.2, 36), tube((x + .4, q['valve'][0], q['valve'][1]), (x + 2, q['valve'][0], q['valve'][1]), .7), box(x + 1.4, q['valve'][0] - .4, x + 2, q['valve'][0] + .4, q['valve'][1], q['valve'][1] + 3.4),
            pipe([(x + 1.6, q['hand'][0], 36), (x + 1.6, q['hand'][0], 66)], .45), box(x, q['hand'][0] - .4, x + 1.6, q['hand'][0] + .4, 37, 38), box(x, q['hand'][0] - .4, x + 1.6, q['hand'][0] + .4, 64, 65),
            tube((x + 2.4, q['hand'][0], 60), (x + 5, q['hand'][0], 65), .55), tube((x + 5.0, q['hand'][0], 65.4), (x + 5.5, q['hand'][0], 64.5), 2.0, 28), smooth=True, sheet='A-401')
@@ -622,25 +618,28 @@ def equipment(sc):
         put = lambda p, h=h, k=k: (h['at'] - h['out'] * p[1], h['y'] + h['out'] * p[0], h['z'] - k + p[2])      # p: off the wall, along it, up
         sc.add(f"Heat pump {h['id']}", Q, 'white', soft(0.05, -half, d.HEAD['d'], half, 0, 2 * k, 1.6, .15).moved(put), smooth=True, sheet='M-102')
         sc.add(f"Heat pump {h['id']} louver", Q, 'grey', box(3.2, 2 - half, d.HEAD['d'] - .8, half - 2, .1, .5).moved(lambda p, put=put: put((p[0], p[1], p[2] - .5))))
-        sc.add(f"Line set cover {h['id']}, inside", Q, 'white', *(box(a, b, e, g, c, t) for a, b, c, e, g, t in h['cover']), sheet='M-102')
-        ox0, oy0, ox1, oy1 = sv.ODU_BOX[h['odu']]
-        H, pad = d.ODU['h'], d.ODU['pad']
-        out = 1 if ox0 > 0 else -1
-        fx = ox1 if out > 0 else ox0
-        c = (oy0 + oy1) / 2 - 3.5 * out                                   # the fan stands left of the middle, the valves at the right end
-        sc.add(f"Outdoor unit {h['odu']}", Q, 'white', box(ox0, oy0, ox1, oy1, G + pad, G + pad + H), sheet='M-102')
-        (vx, vy), vw = sv.valve(h['odu']), d.ODU['valve'] / 2
-        sc.add(f"Outdoor unit {h['odu']} valves", Q, 'white', box(vx - 4, vy - vw + .02, vx + 4, vy + vw, G + pad + 1, G + pad + 10))
-        sc.add(f"Outdoor unit {h['odu']} fan", Q, 'grey', tube((fx, c, G + pad + 14), (fx + out * .15, c, G + pad + 14), 11.2, 48), *(box(min(fx, fx + out * .5), c - 11.4, max(fx, fx + out * .5), c + 11.4, G + pad + 14 + k_ - .12, G + pad + 14 + k_ + .12) for k_ in range(-10, 11, 2)))
-        sc.add(f"Pad {h['odu']}", S, 'concrete', box(ox0 - 3, oy0 - 3, ox1 + 3, oy1 + 3, G - 1, G + pad))
+        if h['cover']:
+            sc.add(f"Line set cover {h['id']}, inside", Q, 'white', *(box(a, b, e, g, c, t) for a, b, c, e, g, t in h['cover']), sheet='M-102')
+        # outside: along the wall it stands at, and off it.  Seen from the front, s runs to the left
+        k_ = h['odu']
+        side = sv.odu_wall(k_)
+        f = face_of(m.W[side], False)
+        put = lambda x, y, side=side: (sv.wall_at(side, x if side == 'S' else y), {'E': x - d.W, 'W': -x, 'S': -y}[side])
+        x0, y0, x1, y1 = sv.ODU_BOX[k_]
+        (sa, sb), (na, nb) = (sorted(q) for q in zip(put(x0, y0), put(x1, y1)))
+        z = G + d.ODU['pad']
+        c = (sa + sb) / 2 + 3.5                                       # the fan stands left of the middle, the valves at the right end
+        sc.add(f'Outdoor unit {k_}', Q, 'white', f.box(sa, sb, z, z + d.ODU['h'], na, nb), sheet='M-102')
+        (vs, vn), vw = put(*sv.valve(k_)), d.ODU['valve'] / 2
+        sc.add(f'Outdoor unit {k_} valves', Q, 'white', f.box(vs - vw, vs + vw - .02, z + 1, z + 10, vn - 4, vn + 4))
+        sc.add(f'Outdoor unit {k_} fan', Q, 'grey', tube(f.at(c, z + 14, nb), f.at(c, z + 14, nb + .15), 11.2, 48), *(f.box(c - 11.4, c + 11.4, z + 14 + q - .12, z + 14 + q + .12, nb, nb + .5) for q in range(-10, 11, 2)))
+        sc.add(f'Pad {k_}', S, 'concrete', f.box(sa - 3, sb + 3, G - 1, z, na - 3, nb + 3))
         ls = next(q for q in sv.HOLES if q['id'] == h['id'].replace('HP', 'LS'))
-        fx = d.W + d.SKIN if out > 0 else -d.SKIN
-        y = ls['at']
-        sc.add(f"Line set cover {ls['id']}", Q, 'eifs', box(min(fx, fx + out * 2.8), y - 1.8, max(fx, fx + out * 2.8), y + 1.8, G + pad + 8, ls['z'] + 3), sheet='M-102')
-        near = vy
-        if abs(near - y) > .5:
-            sc.add(f"Line set cover {ls['id']}, foot", Q, 'eifs', box(min(fx, fx + out * 2.8), min(near, y) - 1.8, max(fx, fx + out * 2.8), max(near, y) + 1.8, G + pad + 4.4, G + pad + 8))
-            sc.add(f"Line set {ls['id']}, to the unit", Q, 'eifs', box(min(fx + out * 2.8, vx - 4 * out), vy - 1.2, max(fx + out * 2.8, vx - 4 * out), vy + 1.2, G + pad + 4.8, G + pad + 7.4))
+        s, n = sv.wall_at(side, ls['at']), d.SKIN
+        sc.add(f"Line set cover {ls['id']}", Q, 'eifs', f.box(s - 1.8, s + 1.8, z + 8, ls['z'] + 3, n, n + 2.8), sheet='M-102')
+        if abs(vs - s) > .5:
+            sc.add(f"Line set cover {ls['id']}, foot", Q, 'eifs', f.box(min(vs, s) - 1.8, max(vs, s) + 1.8, z + 4.4, z + 8, n, n + 2.8))
+            sc.add(f"Line set {ls['id']}, to the unit", Q, 'eifs', f.box(vs - 1.2, vs + 1.2, z + 4.8, z + 7.4, n + 2.8, vn - 4))
     for h in sv.HOLES:
         w = m.W[h['wall']]
         f, s = face_of(w, False), sv.wall_at(h['wall'], h['at'])
@@ -717,23 +716,27 @@ def small(sc):
             q = (i - (len(s) - 1) / 2) * 1.8
             me.join(_plate(w, x + (q if w[-1] in 'NS' else 0), y + (0 if w[-1] in 'NS' else q), 48, 1.3, 2.6, .36))
     for i, x, y, z, t in sv.DATA[:4]:
-        side = {'J1': 'P-BED E', 'J2': 'P-SIDE W', 'J3': 'P-MID N', 'J4': 'P-MID S'}[i]
+        side = {'J1': 'P-SIDE W', 'J2': 'P-SIDE W', 'J3': 'P-MID N', 'J4': 'P-MID S'}[i]
         me.join(_plate(side, x, y, z, 2.8, 4.6))
-    for i, x, y, z, s in sv.LED_OUT:
-        me.join(_plate('P-MID N', x, y, z + 1.2, 4.6, 2.8))
+    x, (y0, y1), z = sv.HOB['x'], sv.NET['y'], sv.NET['z']
+    me.join(_plate('P-SIDE W', x, sv.HOB['y'], sv.HOB['z'], 12, 12))     # the data pull box
+    sc.add('Network shelf', X, 'pine', box(x - sv.NET['deep'], y0, x, y1, z - .75, z), *(box(x - .75, y - .6, x, y + .6, z - 6, z - .75) for y in (y0 + 4, y1 - 4)), sheet='E-103')
+    me.join(_plate('P-BED E', d.X_BED + d.H6, sv.SERVICE[-1][1], 24, 12, 16))      # the panel over the main shutoff
     sc.add('Cover plates', Q, 'white', me, sheet='E-101')
     sc.add('Cover plates, slots', Q, 'grey', dk)
     sc.add('Outlet boxes outside', Q, 'grey', wp)
     rim, lamp = Mesh(), Mesh()
     for i, x, y, k, s in sv.LIGHTS:
         if k == 'round':
-            inside_, vault = y < d.YN and not i.startswith('P'), d.Y_MID < y < d.Y1
-            z = m.ceiling(x, y) if inside_ else m.porch_under(y)
-            g = d.VAULT * (1 if x < d.RIDGE_X else -1) if inside_ and vault else 0.0
-            sl = -d.PORCH['slope'] if not inside_ else 0.0
-            at = lambda k_, x=x, y=y, z=z, g=g, sl=sl: (lambda p: z - k_ + g * (p[0] - x) + sl * (p[1] - y))
+            z = m.ceiling(x, y)
+            g = d.VAULT * (1 if x < d.RIDGE_X else -1) if d.Y_MID < y < d.Y1 else 0.0
+            at = lambda k_, x=x, y=y, z=z, g=g: (lambda p: z - k_ + g * (p[0] - x))
             rim.join(prism(circle(x, y, 3.7, 40), at(.9), at(-.05)))
             lamp.join(prism(circle(x, y, 3.0, 40), at(1.05), at(.88)))
+        elif k == 'small':
+            z = m.ceiling(x, y)
+            rim.join(prism(circle(x, y, 3.75, 40), z - .6, z + .05))
+            lamp.join(prism(circle(x, y, 3.3, 40), z - .7, z - .58))
         elif k == 'bar':
             if i == 'H1':
                 rim.join(box(x, y - 12, x + 1.2, y + 12, sv.BAR_Z - 2.2, sv.BAR_Z + 2.2))

@@ -7,7 +7,7 @@ report repeats the levels.
 **Vents.** One dry vent, V1, at the master sink. It wet-vents both baths. V3 serves the washer and the half bath sink. The kitchen sink stands far off on wall W: its drain and vent are one oversized 2" pipe. All vents end in one
 outlet through the S gable. The AHJ has to accept these three.
 
-**Water.** 1" from the residence, under the slab edge, up in P-MID. Then PEX in the attic, on the gypsum and under the batts, down inside the stud walls. Nothing runs in the outside walls or under the slab except the service. Each outside bibb has
+**Water.** 1" from the residence, round the SE corner, under the slab edge at wall S, up in the S end of P-BED. The main shutoff is there, behind a panel in the closet. Then PEX in the attic, on the gypsum and under the batts, down inside the stud walls. Nothing runs in the outside walls or under the slab except the service. Each outside bibb has
 a stop and drain inside, for a freeze.
 
 **Condensate of the heat pumps** falls into the plumbing, above a trap: two pipes into the washer's standpipe with a gap above its rim, one into a wye on the master sink's tailpiece ([mechanical](mechanical.md)). The plumber sets the
@@ -16,9 +16,9 @@ wye and the standpipe with that in mind: FBC-P 314.2.1.1 does not let condensate
 **Hot water.** The owner's plain electric heater stands in the nook, behind a screwed panel, close to the kitchen but far from the baths. So there is a return line with a pump, started by a button in the kitchen or the master bath and
 stopped by its own thermostat. Never on a clock: the energy code forbids it, and it would waste heat.
 
-**The shower** has no curb. The slab has a 3" recess; in it lie the slope, a PVC liner, and a topping that is polished with the floor. It falls to a trench drain across the room. The bath floor outside falls gently toward it, and
+**The shower** has no curb. Its rain head hangs on a pipe straight down from the ceiling, 24" from the W wall. The slab has a 3" recess and is 4" thick under and beside it too; in it lie the slope, a PVC liner, and a topping that is polished with the floor. It falls to a trench drain across the room. The bath floor outside falls gently toward it, and
 the code's 2" threshold is replaced by that slope: ask the AHJ early. Flood test for 24 hours before the topping.
 
-**Three hose bibbs:** BIB-1 on wall E, BIB-2 at the nook, BIB-3 on wall W as a rinse station by the kitchen.
+**Two hose bibbs:** BIB-1 on wall S, close to the service, and BIB-2 at the nook. Both cold.
 
 **Before the pour:** strings for the inside walls over the pipes, and every riser measured again. A pipe that misses its wall means cutting the polished floor.

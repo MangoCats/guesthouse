@@ -38,7 +38,7 @@ def water_plan(v):
         return out
     for n in o:
         v.line(shift(sv.TRUNK, o[n]), c=col[n], w=1.5, dash=DASH if n == 'ret' else None)
-    v.line([(330, 186), (330, 172.8), (134.8, 172.8)], c=COLD, w=1.5)
+    v.line(sv.COLD_MAIN, c=COLD, w=1.5)
     v.line(sv.SERVICE, c=COLD, w=2.4, dash=DASHDOT)
     drops = [((28, 186), (48, 176), 'hc'), ((d.X_LAU, 168), (138, 168), 'hc'), ((149, d.Y_WET), (138, d.Y_WET + 7.5), 'hc'), ((161.9, d.Y_WET), (138, 110), 'c'), ((113.6, d.Y_WET), (113.6, 103), 'c'), ((d.X_SIDE, 38), (d.X_SIDE, 38), 'hc')]
     for p, q, k in drops:
@@ -48,9 +48,10 @@ def water_plan(v):
         v.dot(p, 3, '#000000', '#ffffff')
     for i, (c, x) in enumerate(((HOT, 9.4), (COLD, 12.0))):           # on the face of wall W, behind the refrigerator
         v.line((28 + 1.5 * i, 189), (28 + 1.5 * i, 192.5 + i), (x, 192.5 + i), (x, 268 + 3 * i), c=c, w=1)
-        v.line((x, 268 + 3 * i), (x, 292 - 1.2 + 2.4 * i), (-6, 292 - 1.2 + 2.4 * i), c=c, w=.8)
     v.line((48, 398), (18, 404), (-6, 404), c=COLD, w=.8)
-    v.line((330, 189), (330, 196), (d.W + 6, 196), c=COLD, w=.8)
+    (x, y), b = sv.SERVICE[1], next(q['at'] for q in sv.HOLES if q['id'] == 'BIB-1')
+    v.dot((x, y), 3, '#000000', '#ffffff')
+    v.line((x, y), (b, y), (b, -6), c=COLD, w=.8)
 
 
 # ================================================================ P-101
@@ -64,23 +65,23 @@ def p101(sh):
     plan.base(v)
     water_plan(v)
     x, y = 42, 401
-    tags = [((380, 210), 1), ((342, 172), 2), ((62, 340), 3), ((20, 222), 4), ((112, 176), 5), ((170, 104), 6), ((86, 60), 7), ((70, 404), 8), ((-18, 280), 9), ((-18, 418), 10), ((366, 236), 11), ((230, 162), 12), ((48, 284), 13)]
+    tags = [((210, -32), 1), ((206, 16), 2), ((62, 340), 3), ((20, 222), 4), ((112, 176), 5), ((170, 104), 6), ((86, 60), 7), ((70, 404), 8), ((-18, 418), 9), ((166, -16), 10), ((200, 74), 11), ((48, 284), 12)]
     for p, n in tags:
         v.tag(p, n)
-    for a, b in (((380, 204), (380, 197)), ((338, 176), (331, 184)), ((57, 340), (52, 340)), ((-13, 284), (-7, 291)), ((-14, 414), (-7, 406)), ((362, 232), (358, 199)), ((42, 284), (31, 282))):
+    for a, b in (((204, -32), (188, -32)), ((200, 16), (190, 16)), ((57, 340), (52, 340)), ((-14, 414), (-7, 406)), ((172, -13), (185, -5)), ((42, 284), (31, 282))):
         v.line(a, b, w=.4)
     plan.rooms_faint(v, skip=('KITCHEN', 'WATER HEATER', 'LAUNDRY', 'HALF BATH'))
     v.text((112, 300), 'KITCHEN', 8, '#777777', True)
     v.done()
     y = key(sh, 712, 24, 'KEY', [
-        [1, 'Service, 1"', "From the residence, 24\" below FF at the slab edge (KO2), sleeved"], [2, 'Riser, main shutoff', 'P-MID, 2\'-0" AFF, behind a 12" x 12" panel in the bedroom; pressure reducer if over 80 psi'],
+        [1, 'Service, 1"', "From the residence, 24\" below FF at the slab edge (KO2), sleeved"], [2, 'Riser, main shutoff', 'P-BED, at its S end, 2\'-0" AFF, behind a 12" x 16" panel in the closet; pressure reducer if over 80 psi'],
         [3, 'Trunks: hot, return, cold', 'Side by side in the attic, wall W side, to the heater'], [4, 'Kitchen drop', 'Down P-MID at its W end, out 20" AFF; then on the face of wall W behind the refrigerator and under the counter, foam, clamps'],
         [5, 'Laundry drop', 'P-LAU: washer box 43" AFF; back to back the half bath sink, 21" AFF'], [6, 'Bath drop', 'P-WET: master bath sink 21" AFF, both toilets 8" AFF'], [7, 'Shower drop', 'P-SIDE: valve 3\'-8" AFF; end of the loop (P-103)'],
-        [8, 'Water heater', 'Stops, unions, expansion tank, pump, check valve (M-103)'], [9, 'Rinse station BIB-3', 'Hot and cold, from the kitchen sink through the block (P-103)'], [10, 'Hose bibb BIB-2', 'From the heater\'s cold (P-103)'],
-        [11, 'Hose bibb BIB-1', 'From P-MID through the block (P-103)'], [12, 'Cold main, 3/4"', 'Attic, over the flat ceiling along P-MID'], [13, 'Kitchen sink', 'Stops hot and cold; cold stops for the refrigerator (1/4") and the later ice maker (3/8", filter)']], [34, 126, 258])
+        [8, 'Water heater', 'Stops, unions, expansion tank, pump, check valve (M-103)'], [9, 'Hose bibb BIB-2', 'From the heater\'s cold (P-103)'],
+        [10, 'Hose bibb BIB-1', 'From the riser through wall S (P-103)'], [11, 'Cold main, 3/4"', 'Attic, over P-BED and the master bath, to the trunks'], [12, 'Kitchen sink', 'Stops hot and cold; cold stops for the refrigerator (1/4") and the later ice maker (3/8", filter)']], [34, 126, 258])
     y2 = sh.table(712, 24 + y + 14, 'WATER SUPPLY FIXTURE UNITS', ['FIXTURE', 'HOT', 'COLD', 'BRANCH', 'WSFU'], [
         ['Kitchen sink', 'yes', 'yes', '1/2"', '1.4'], ['Ice maker, refrigerator', '', 'yes', '3/8", 1/4"', '1.4'], ['Washer', 'yes', 'yes', '1/2"', '1.4'], ['Half bath sink', 'yes', 'yes', '3/8"', '0.7'], ['Toilets, two', '', 'yes', '3/8"', '4.4'],
-        ['Shower', 'yes', 'yes', '1/2"', '1.4'], ['Master bath sink', 'yes', 'yes', '3/8"', '0.7'], ['Rinse station', 'yes', 'yes', '1/2"', '1.0'], ['Hose bibbs, two', '', 'yes', '1/2"', '3.5'], ['TOTAL', '', '', '', '15.9']], widths=[160, 50, 50, 90, 60])[1]
+        ['Shower', 'yes', 'yes', '1/2"', '1.4'], ['Master bath sink', 'yes', 'yes', '3/8"', '0.7'], ['Hose bibbs, two', '', 'yes', '1/2"', '3.5'], ['TOTAL', '', '', '', '14.9']], widths=[160, 50, 50, 90, 60])[1]
     y = 24 + y + 14 + y2 + 20
     v = sh.view(712, 1088, 48, 0, 0)
     v.line((20, 78), (258, 78), c=HOT, w=1.6)
@@ -171,8 +172,8 @@ def p102(sh):
 
 
 # ================================================================ P-103
-@sheet('P-103', 'SHOWER, HOSE BIBB PIPING', 'Valve, rain head, hand shower, rinse station', 'AS NOTED', index='Shower piping, hose bibbs, rinse station', notes=[
-    ('SHOWER HEAD', [f'{d.SHOWER_HEAD}, or equal: 1/2" thread, 2.5 gpm at most, about 8 lb. On a ceiling arm about 20" long, cut or ordered so that its bottom hangs 7\'-0" above the shower\'s edge. Level, square to the walls.',
+@sheet('P-103', 'SHOWER, HOSE BIBB PIPING', 'Valve, rain head, hand shower, hose bibbs', 'AS NOTED', index='Shower piping, hose bibbs', notes=[
+    ('SHOWER HEAD', [f'{d.SHOWER_HEAD}, or equal: 1/2" thread, 2.5 gpm at most, about 8 lb. STRAIGHT DOWN FROM THE CEILING on an arm about 20" long, never from the wall, cut or ordered so that its bottom hangs 7\'-0" above the shower\'s edge. Level, square to the walls.',
                      'Elbow with ears, screwed up into a 2x6 between two trusses. It carries the head, not a person.']),
     ('SHOWER LINES', ['1/2" PEX in P-SIDE, no joints between the valve and the elbows. All rough-in before the backer board. The hand shower has backflow protection. Hot on the left, cold on the right.']),
     ('HOSE BIBBS', ['Brass, quarter turn, with a vacuum breaker (ASSE 1011) that lets them drain. Fastened to the BLOCK through a solid spacer in the foam, never to the EIFS. Hole through an open cell: S-301, S-302.']),
@@ -192,7 +193,6 @@ def p103(sh):
     v.line((vy + 5, 108), (vy + 5, 78), (vy - 1.8, 78), c=RET, w=1.4, dash=DASH)
     v.circle((vy, 44), 3.4, w=1.4, fill='#ffffff')
     v.dot((hy, 43), 4, PURPLE, '#ffffff')
-    v.box(17.6, 90, 21.6, 104.5, w=.1)
     v.dim((a, 14), (hy, 14), 0, "12\"")
     v.dim((hy, 14), (vy, 14), 0)
     v.dim((vy, 14), (S['edge'], 14), 0)
@@ -227,29 +227,32 @@ def p103(sh):
     v.text((d.X_SIDE + 16, 113), 'batts, R-38', 8, '#a03060')
     v.done()
     sh.head(590, 34, 'SECTION AT THE HEAD, LOOKING N', '1/2" = 1\'-0"', no='2')
-    # rinse station section, looking N
-    v = sh.view(175, 880, 8, 0, 26)
-    course(v, 16, 3)
-    v.box(-1.5, 16, 0, 40, w=.5, fill=FOAM_F)
-    v.box(-2, 16, -1.5, 40, w=.5, fill=EIFS_F)
-    v.box(0, 40, T, 48, w=.6, fill=BLOCK_F)
-    for z, c in ((30.5, HOT), (29.5, COLD)):
-        v.line((14, z), (-2, z - .1), c=c, w=2.4)
-    v.box(-5.5, 27.4, -2, 32.6, w=1.1, fill='#d9b45a')
-    v.poly([(-5.5, 29), (-8, 27.6), (-8, 26), (-6.6, 26), (-5.5, 27.4)], w=1.1, fill='#d9b45a')
-    v.box(-1.9, 27.6, 0, 32.4, w=.8, fill=WOOD_F)
-    v.box(13, 28.2, 16, 31.8, w=1.0, fill='#ffffff')
-    v.lead((14.6, 31), (22, 36), 'two stop-and-drain valves\nunder the kitchen sink')
-    v.lead((4, 30.9), (22, 30.5), 'one 1-1/2" hole through an open\ncell, sealed, falls outward')
-    v.lead((-1, 28), (22, 24), 'spacer: solid plastic, screwed\nto the block', align='left')
-    v.lead((-5, 32), (-8, 38), 'faucet, hot\nand cold,\nvacuum\nbreaker', align='right')
+    # hose bibb at wall S, looking W: N at the right
+    v = sh.view(175, 880, 8, 0, 20)
+    course(v, 8, 4)
+    v.box(-1.5, 8, 0, 40, w=.5, fill=FOAM_F)
+    v.box(-2, 8, -1.5, 40, w=.5, fill=EIFS_F)
+    v.line((16, 8), (16, 40), c=COLD, w=3)
+    v.line((16, 24.3), (-2, 23.9), c=COLD, w=2.4)
+    v.box(-5.5, 22.6, -2, 25.4, w=1.1, fill='#d9b45a')
+    v.poly([(-5.5, 24.4), (-8, 23), (-8, 20.6), (-6.6, 20.6), (-5.5, 22.6)], w=1.1, fill='#d9b45a')
+    v.line((-4, 25.4), (-4, 27.4), w=1.4)
+    v.line((-5.6, 27.4), (-2.4, 27.4), w=2)
+    v.box(-1.9, 21.6, 0, 26.4, w=.8, fill=WOOD_F)
+    v.box(10.4, 22.8, 13, 25.8, w=1.0, fill='#ffffff')
+    v.box(14.6, 31, 17.4, 35, w=1.0, fill='#ffffff')
+    v.lead((17.2, 33), (22, 35), 'main shutoff on the service')
+    v.lead((12.4, 24.4), (22, 29), 'stop-and-drain valve; both behind\nthe panel in the closet')
+    v.lead((4, 24), (22, 21), 'one 1-1/2" hole through an open\ncell, sealed, falls outward')
+    v.lead((-1, 22), (22, 13), 'spacer: solid plastic, screwed\nto the block', align='left')
+    v.lead((-5, 25), (-8, 33), 'quarter-turn\nbibb, vacuum\nbreaker', align='right')
     v.done()
-    sh.head(30, 600, 'RINSE STATION BIB-3, LOOKING N', '1-1/2" = 1\'-0"; under the window WK, 3\'-3" above grade', no='3')
-    rows = [[h['id'], {'W': 'W', 'E': 'E'}[h['wall']] + f", {fi(h['at'])} N of {'K1' if h['wall'] == 'W' else 'K6'}", f"{fi(h['z'] + d.FF_GRADE)}", w, t] for h, w, t in
-            ((next(q for q in sv.HOLES if q['id'] == i), w, t) for i, w, t in (('BIB-1', 'cold', 'P-MID, bedroom side, beside the main shutoff'), ('BIB-2', 'cold', 'nook, behind the heater\'s panel'), ('BIB-3', 'hot, cold', 'under the kitchen sink')))]
+    sh.head(30, 600, 'HOSE BIBB BIB-1 AND THE WATER SERVICE, LOOKING W', '1-1/2" = 1\'-0"; in wall P-BED; BIB-2 alike, in the nook', no='3')
+    rows = [[h['id'], f"{h['wall']}, {fi(h['at'])} {'N' if h['wall'] == 'W' else 'E'} of K1", f"{fi(h['z'] + d.FF_GRADE)}", w, t] for h, w, t in
+            ((next(q for q in sv.HOLES if q['id'] == i), w, t) for i, w, t in (('BIB-1', 'cold', 'P-BED, closet side, beside the main shutoff'), ('BIB-2', 'cold', 'nook, behind the heater\'s panel')))]
     _, h = sh.table(590, 560, 'OUTSIDE FAUCETS', ['NO.', 'WALL', 'ABOVE GRADE', 'WATER', 'STOP-AND-DRAIN VALVE'], rows, widths=[54, 134, 84, 72, 196])
     sh.notes(590, 560 + h + 24, 540, 460, [
-        ('BIB-1', ['Leaves wall P-MID at its E end, 1/2" copper on the face of wall E for 7", then through the block. Low, under the light ledge; the owner\'s daybed stands in front.']),
+        ('BIB-1', ['Straight out of wall P-BED through wall S, E of the shower\'s tile: no pipe shows inside. The water service rises in the same stud bay.']),
         ('ORDER OF WORK', ['Mark the cells on the wall before the EIFS. Core from outside, sloping out 1/8". Pipe, sealant, spacer, then the EIFS up to the spacer with a sealant joint round it (A-303, detail 5). Bibbs last.']),
         ('SHOWER, IN ORDER', ['Blocking, valve at the depth of the finished tile (backer board, membrane, mortar, tile: about 1-1/4" in front of the stud), elbows, pressure test, photographs, wool, board, membrane, tile. Test twice: before the board and after the last screw.']),
         ('WHO CAN REACH WHAT', ['The valve is reached from the dry side: 1 ft from the edge line. The hand shower hangs on a slide bar, 3\'-6" to 5\'-10" AFF, its hose 5\'-0" long: it reaches the whole shower, also for someone who sits.'])])
@@ -266,7 +269,7 @@ def p104(sh):
     v = quarter(sh)
     plan.base(v, fix=False)
     drain_plan(v)
-    w = [('WP', [(d.W + 30, 196), (330, 196), (330, 186)], BLUE), ('FP', [(d.W + 30, 180), (246, 180), (246, 186)], PURPLE), ('DP', [(d.W + 30, 52), (d.X_BED, 52), (d.X_BED, 18)], TEAL)]
+    w = [('WP', [(d.X_BED, -30), sv.SERVICE[1]], BLUE), ('FP', [(d.W + 30, 180), (246, 180), (246, 186)], PURPLE), ('DP', [(d.W + 30, sv.HOB['y']), (d.X_SIDE, sv.HOB['y'])], TEAL)]
     v.line([(-30, 70), (-62, 70)], c=GREEN, w=3.5, dash=DASHDOT)
     off = {1: (12, -14), 2: (15, 8), 3: (15, 8), 4: (16, 10), 5: (6, -14), 6: (16, 0), 7: (-4, -15), 8: (-14, 10), 9: (2, -15), 10: (16, 6), 11: (-15, 4), 12: (-7, -15), 13: (16, 8), 14: (15, -4), 15: (0, -15), 16: (4, 15), 17: (0, 16)}
     for n, what, size, x, y, z in sv.DRAINS:
@@ -276,26 +279,26 @@ def p104(sh):
     for k, pts, c in w:
         v.line(pts, c=c, w=1.8)
         for i, p in enumerate(pts):
-            q = (d.W, p[1]) if i == 0 else p
+            q = p if i else (p[0], 0) if k == 'WP' else (d.W, p[1])
             v.dot(q, 2.4, c, '#ffffff')
-            v.text(q, f'{k}{i + 1}', 8, c, True, d=(17, 9) if i == 0 else (-2, -12) if i == 1 and k != 'WP' else (-17, 2) if k == 'WP' else (0, 12))
+            v.text(q, f'{k}{i + 1}', 8, c, True, d=(18, -6 if i == 0 else 7) if k == 'WP' else (17, 9) if i == 0 else (-16, 0) if k == 'DP' else (-2, -12) if i == 1 else (0, 12))
     v.dim((0, 100), (106, 100), 0, at=.4)
     v.dim((18, 0), (18, 70), 0)
     v.text((-6, -8), 'K1', 8.5, RED, True)
     v.dot((0, 0), 2.6, RED, RED)
     v.box(136, 17, 148, 31, c=ORANGE, w=1, dash=DASH)
-    v.lead((148, 20), (196, 16), 'trap pit 12" x 14"', c=ORANGE)
+    v.lead((148, 29), (196, 34), 'trap pit 12" x 14"', c=ORANGE)
     plan.rooms_faint(v, skip=('HALF BATH', 'MASTER BATH', 'CLOSET', 'OFFICE'))
     v.done()
     _, h = sh.table(712, 24, 'DRAINS', ['NO.', 'WHAT', 'SIZE', 'E', 'N', 'BELOW FF'], [[n, t, z, fi(x, 8), fi(y, 8), fin(b, 8)] for n, t, z, x, y, b in sv.DRAINS], widths=[32, 150, 40, 74, 68, 54])
     y = 24 + h + 14
     e = {k['id']: k for k in sv.EDGE}
     _, h = sh.table(712, y, 'WATER, POWER, DATA', ['NO.', 'WHAT', 'E', 'N', 'BELOW FF'], [
-        ['WP1', 'Water service 1", outside of wall E', fi(d.W), fi(196), fin(-e['KO2']['z'])], ['WP2', 'its riser\'s foot, bend', fi(330), fi(196), fin(-e['KO2']['z'])], ['WP3', 'riser, up into P-MID', fi(330), fi(186), 'rises'],
+        ['WP1', 'Water service 1", outside of wall S', fi(d.X_BED, 8), fi(0), fin(-e['KO2']['z'])], ['WP2', 'riser, up into P-BED', fi(d.X_BED, 8), fi(sv.SERVICE[1][1]), 'rises'],
         ['FP1', 'Feeder, 2" conduit, wall E', fi(d.W), fi(180), fin(-e['KO3']['z'])], ['FP2', 'bend, 2 ft radius', fi(246), fi(180), 'rising'], ['FP3', 'riser, into the panel', fi(246), fi(186), 'rises'],
-        ['DP1', 'Data, 1-1/2" conduit, wall E', fi(d.W), fi(52), fin(-e['KO4']['z'])], ['DP2', 'bend, 2 ft radius', fi(d.X_BED), fi(52), 'rising'], ['DP3', 'riser, into P-BED', fi(d.X_BED), fi(18), 'rises']], widths=[44, 172, 74, 68, 60])
+        ['DP1', 'Data, 1-1/2" conduit, wall E', fi(d.W), fi(sv.HOB['y']), fin(-e['KO4']['z'])], ['DP2', 'riser, up into P-SIDE', fi(d.X_SIDE, 8), fi(sv.HOB['y']), 'rises']], widths=[44, 172, 74, 68, 60])
     y += h + 20
-    sh.notes(712, y, 418, 1128 - y, [('CROSSINGS', ['The three lines from the E pass under the slab edge; the drain passes through it. Water and drain never cross under the slab. Feeder and water run 16" apart.'])])
+    sh.notes(712, y, 418, 1128 - y, [('CROSSINGS', ['Water from the S, power and data from the E pass under the slab edge; the drain passes through it. Water and drain never cross under the slab. The data conduit passes under the drains of the laundry and of the half bath toilet, 8" and more below them.'])])
     sh.notes(100, 878, 550, 240, [
         ('ORDER OF WORK', ['1. WP, FP, DP in one trench each, under the edge, backfilled and compacted. 2. The drains, tested. 3. Termite treatment, vapor retarder, every pipe taped to it. 4. Measure all risers again; the owner is there. 5. Steel, pour.']),
         ('PULL STRINGS', ['In the feeder and data conduits, both ends capped.'])])

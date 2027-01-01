@@ -55,6 +55,33 @@ def lot(v, n1, a1, block=True, fill='#eef0fb'):
     v.poly(ring(m.ROOF_RING), c='#0a1a8c', w=.5, dash=FINE)
 
 
+def clip(poly, a1, n1):
+    """The part of a lot polygon with a <= a1 and n <= n1."""
+    for i, lim in ((0, a1), (1, n1)):
+        out = []
+        for p, q in zip(poly, poly[1:] + poly[:1]):
+            if (p[i] <= lim) != (q[i] <= lim):
+                t = (lim - p[i]) / (q[i] - p[i])
+                c = (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+                out += [p, c] if p[i] <= lim else [c]
+            elif p[i] <= lim:
+                out.append(p)
+        poly = out
+    return poly
+
+
+def residence(v, n1, a1):
+    """The existing residence and its patio, turned as the survey shows them, as far as the drawing reaches."""
+    u, t = d.RES_SIDE, d.RES_DEPTH
+    v.poly(F(clip([d.res(0, 0)] + [d.res(*q) for q in d.PATIO] + [d.res(u, 0)], a1, n1)), c='#777777', w=.7, fill='#ecebe6')
+    v.poly(F(clip([d.res(0, 0), d.res(u, 0), d.res(u, -t), d.res(0, -t)], a1, n1)), c='#333333', w=1.8, fill='#d5d5d5')
+    v.text(F([d.res(5.2, -3.9)])[0], 'EXISTING\nRESIDENCE', 8, '#333333', True, halo=False)
+    v.text(F([d.res(5.4, 5)])[0], 'concrete\npatio', 8, '#555555', halo=False)
+
+
+WATER_WAY = [(78.3, 25.2), (72.5, 25.2), (72.5, 17.25), (d.site((d.X_BED, 0))[0], 17.25), d.site((d.X_BED, 0))]      # the water line on the lot: round the SE corner to wall S
+
+
 def septic(v, names=True, skip=()):
     tr, tank = m.septic()
     for k, r in tr.items():
@@ -92,6 +119,8 @@ D_S = lambda: d.SITE_S_FT
 W_NEAR = min(m.site_ring(m.SKIN), key=m.to_w_line)
 W_FT = m.to_w_line(W_NEAR)
 RES = m.ring_dist(d.RESIDENCE, m.site_ring(m.SKIN))
+PAT_AT = min((d.res(*q) for q in d.PATIO), key=lambda p: m.ring_dist(p, m.site_ring(m.SKIN)))
+PAT = m.ring_dist(PAT_AT, m.site_ring(m.SKIN))
 
 
 # ================================================================ C-101
@@ -120,6 +149,7 @@ def c101(sh):
     sh.notes(628, 330, 130, 80, [('PROPOSED ADU', ['enlarged below'])])
     # enlarged
     v = sh.view(50, 1080, 120, -36, -36, site=True)
+    residence(v, 62, 97)
     lot(v, 62, 97)
     septic(v)
     v.text(F([d.site((176, 200))])[0], f'PROPOSED ADU\n1 story, {m.AREAS["eifs"]:.0f} SF\n(950 SF allowed)', 9, '#0a1a8c', True)
@@ -132,19 +162,20 @@ def c101(sh):
     v.dim(F([foot])[0], F([W_NEAR])[0], 0, f"{W_FT:.1f}'")
     near = on_ring(d.RESIDENCE, m.site_ring(m.SKIN))
     v.dim(F([near])[0], F([d.RESIDENCE])[0], 0, f"{RES:.1f}'")
-    a, n = d.RESIDENCE
-    v.line(F([(a, 62), (a, n), (97, n)]), c='#777777', w=1.6)
-    v.text((12 * (a + 5.5), 12 * (n + 6)), 'RESIDENCE\n(patio)', 8, '#555555', True)
+    near = on_ring(PAT_AT, m.site_ring(m.SKIN))
+    v.dim(F([near])[0], F([PAT_AT])[0], 0, f"{PAT:.1f}'")
     N, E = d.L + d.NOOK, d.W
     v.dim(F([d.site((-2, -2))])[0], F([d.site((-2, N + 2))])[0], 26, fi(N + 4))
     v.dim(F([d.site((-2, -2))])[0], F([d.site((E + 2, -2))])[0], -18, fi(E + 4), above=False)
     for i, b in sv.ODU_BOX.items():
         q0, q1 = d.site(b[:2]), d.site(b[2:])
         v.box(12 * q0[0], 12 * q0[1], 12 * q1[0], 12 * q1[1], c=TEAL, w=.9)
-    for (x, y), t, c, to in (((E, 180), 'E', RED, 9), ((E, 196), 'W', BLUE, 12), ((E, 52), 'D', TEAL, 7)):
+    for (x, y), t, c, to in (((E, 180), 'E', RED, 8), ((E, sv.HOB['y']), 'D', TEAL, 8)):
         p, r = d.site((x, y)), to
         v.line(F([p, (p[0] + r, p[1])]), c=c, w=1.4, dash=DASH)
         v.tag((12 * (p[0] + r + 1.3), 12 * p[1]), t, c=c)
+    v.line(F(WATER_WAY), c=BLUE, w=1.4, dash=DASH)
+    v.tag((12 * 79.6, 12 * 25.2), 'W', c=BLUE)
     for q_ in sv.DOWNSPOUTS:
         p = F([d.site(q_['at'])])[0]
         v.dot(p, 3, TEAL, TEAL)
@@ -164,14 +195,14 @@ def c101(sh):
     sh.bar(560, 1120, 120, 20)
     true_north(sh, 720, 560)
     _, h = sh.table(790, 34, 'SITE DATA', ['ITEM', 'VALUE'], [
-        ['Parcel', 'Parcel "A", 1.22 acres (survey)'], ['Zoning', 'RR-Acre; ADU by RA-26-01, 950 SF at most'], ['Floor area', f'{m.AREAS["eifs"]:.1f} SF to the outside of the walls'], ['To the S line', fi(12 * s)], ['To the W line', f"{W_FT:.1f}'"], ['To the residence', f"{RES:.1f}'"],
+        ['Parcel', 'Parcel "A", 1.22 acres (survey)'], ['Zoning', 'RR-Acre; ADU by RA-26-01, 950 SF at most'], ['Floor area', f'{m.AREAS["eifs"]:.1f} SF to the outside of the walls'], ['To the S line', fi(12 * s)], ['To the W line', f"{W_FT:.1f}'"], ['To the residence', f"{RES:.1f}' to its SE corner, {PAT:.1f}' to its patio"],
         ['Porch slab', f'{m.PORCH_SF:.0f} SF'], ['Under roof', f'{m.AREAS["cover"]:.0f} SF'], ['Trees', 'None protected is removed (C-102)'], ['Sewage', 'Septic (OSTDS), 200 gallons a day']], widths=[90, 250])
     y = 34 + h + 24
     y = sh.notes(790, y, 340, 500, [
         ('SEPTIC (OSTDS)', ['Drawn: a proposal, all by gravity (X-4). Design and permit by others (DOH-Duval, 62-6 FAC) after an independent evaluation of the soil and the wet-season water. L: first drainfield. R, dotted: ground kept for the later 50% and more: build, pave or park on neither.',
                             'Sewer 4" from the cleanout CO-1 (P-102). Its level may change until the drainfield\'s is set. Confirm that no JEA sewer is available.']),
         ('ROOF WATER', ['Gutters along the W and E eaves and the porch; downspouts DS1 to DS3 onto splash blocks turned away from the house (A-103, A-302). Shallow grassed swales lead the water E and N. None toward the drainfield (62-6.006), the neighbor, or within 1\' of a wall.']),
-        ('UNDERGROUND LINES', ['W water, E electric feeder, D data: from the residence, 24" deep, W 12" from E at least, by hand inside the root circles of C-102. Potable water 10\' from the septic system.'])]) 
+        ('UNDERGROUND LINES', ['W water, E electric feeder, D data: from the residence, 24" deep, W 12" from E and D at least, by hand inside the root circles of C-102. W goes round the SE corner to wall S. Within 10\' of the trenches, R3 and R4 too: SCHEDULE 40 PVC in one line, 24" and more from them, 15" below grade, above the floor of the trenches (62-6.005).'])]) 
     v = sh.view(796, y + 40, 48)
     rows = [('#0a1a8c', None, 'the house, finished face; dots: roof edge'), ('#000000', None, 'property line'), (GREEN, DASH, 'building sewer, CO-1'), (RED, DASH, 'E, electric feeder'), (BLUE, DASH, 'W, water service'), (TEAL, DASH, 'D, data; DS, downspouts; heat pumps')]
     for i, (c, ds, t) in enumerate(rows):
@@ -197,14 +228,15 @@ T6 = next(r for r in m.tree_rows() if r['id'] == 'T6')
 
 @sheet('C-102', 'TREE PLAN', 'Trees, root circles, building, septic', '1" = 10\'', index='Tree plan: trees, root circles, protection', notes=[
     ('STATUS', ['Trees from the owner\'s tapes, good to about 3". The survey locates them for the permit.']),
-    ('TREES THAT STAY', ['No protected tree is removed. The house stands so that its digging stays out of the root circles as far as it can.', 'Fence the trees off at the circles, or as far out as the work allows, before any digging. No parking, stored material, washout or change of grade inside the fence.']),
+    ('TREES THAT STAY', ['No protected tree is removed.', 'Fence the trees off at the circles, or as far out as the work allows, before any digging. No parking, stored material, washout or change of grade inside the fence.']),
     ('ROOTS', ['Dashed circles: 1\' of radius for each inch of trunk, a rule of thumb and not a survey of the roots. An arborist looks at T1, T2 and T6 before the slab edge is dug.', 'Inside a circle: dig by hand or air tool, cut roots over 1" clean with a saw, cover them the same day.', 'Lines for water, power and data run outside the circles, or are bored or dug by hand.']),
-    ('T6: RED CIRCLE', ['No digging, footing, post hole, change of grade or machine within 7\' of the bark: the roots there hold the tree up. An estimate, about 6 trunk diameters.', f"The digging for the porch slab ends {fi(12 * (T6['away'] - T6['dbh'] / 24), 1)} from the bark at the slab's NE corner. Dig that corner by hand; machines and spoil stay S and W of it."]),
+    ('T6: RED CIRCLE', ['No digging, footing, post hole, change of grade or machine within 7\' of the bark: the roots there hold the tree up. An estimate.', f"The digging for the porch slab ends {fi(12 * (T6['away'] - T6['dbh'] / 24), 1)} from the bark at the slab's N edge. Dig the E half of that slab by hand; machines and spoil stay S and W of it."]),
     ('NOT PLACED YET', ['Crepe myrtle, 16".'])])
 def c102(sh):
     v = sh.view(60, 640, 120, -36, -36, site=True)
     for t in d.TREES:
         tree(v, t)
+    residence(v, 74, 96)
     lot(v, 74, 96, block=False, fill=None)
     v.poly(ring(m.DIG), c=BROWN, w=.8, dash=DASH)
     septic(v)
@@ -220,8 +252,6 @@ def c102(sh):
     v.circle(p, 12 * d.PALM['r'], c=GREEN, w=.7, dash=DASH)
     v.text(p, 'T5\npalm', 8, GREEN)
     v.text(F([d.site((190, 190))])[0], 'PROPOSED ADU', 9, '#0a1a8c', True)
-    a, n = d.RESIDENCE
-    v.line(F([(a, 74), (a, n), (96, n)]), c='#777777', w=1.6)
     rows = {r['id']: r for r in m.tree_rows()}
     for i, c in (('T1', (0, d.L + d.NOOK)), ('T2', (d.W, d.L))):
         t = rows[i]
@@ -231,7 +261,7 @@ def c102(sh):
     v.done()
     sh.head(24, 34, 'TREES', '1" = 10\'; brown dashes: 12" of working room round the slab edge')
     sh.bar(60, 700, 120, 20)
-    true_north(sh, 760, 120)
+    true_north(sh, 850, 120)
     tr, tank = m.septic()
     rr = []
     for t in d.TREES:
@@ -268,14 +298,14 @@ def x1(sh):
     v.line((d.X1 - 5, 234), (d.X1 - 5, 318), c=ORANGE, w=2, dash=DASH)
     for y in (240, 312):
         v.line((s[0] + 24, 276), (d.X1, y), (d.W + 40, 276 + (y - 276) * 1.4), c=TEAL, w=.7, dash=DASH)
-    v.text((292, 276), "view and screen,\n8'-6\" from the seat", 8, TEAL)
+    v.text((292, 276), "view and screen,\n7'-10\" from the seat", 8, TEAL)
     v.text((d.W + 32, 276), 'E', 9, TEAL, True)
-    for q in (((104, 360), (104, 400)),):
+    for q in (((116, 360), (116, 400)),):
         v.arrow(*q, c=ORANGE)
-    v.text((139, 392), 'food out through W1', 8, ORANGE)
+    v.text((112, 408), 'food out through W1', 8, ORANGE)
     plan.names(v, skip=('KITCHEN', 'LIVING', 'WATER HEATER', 'BEDROOM', 'CLOSET', 'OFFICE'))
     v.text((66, 232), 'KITCHEN', 8.5, bold=True)
-    v.text((224, 214), 'LIVING', 8.5, bold=True)
+    v.text((180, 232), 'LIVING', 8.5, bold=True)
     v.text((215, 70), 'BEDROOM', 8.5, bold=True)
     v.text((262, 25), 'CLOSET', 8.5, bold=True)
     v.text((50, 100), 'OFFICE', 8.5, bold=True)
@@ -286,11 +316,11 @@ def x1(sh):
     sh.north(1050, 40)
     sh.bar(100, 1000, 48)
     sh.notes(712, 60, 418, 1000, [
-        ('COOKING, EATING', ['Refrigerator, counter, sink, range and work table stand in one line on wall W, with an aisle 4\'-10" wide in front of them, clear to the N wall. The table under W1 takes what comes off the stove and passes it out to the porch counter, on the shady side of the house.', 'A 32" round table with four armchairs in the middle, drawn as people leave them, not pushed in.']),
+        ('COOKING, EATING', ['Refrigerator, counter, sink, range and work table stand in one line on wall W, with an aisle 4\'-10" wide in front of them, clear to the N wall. The table under W1 takes what comes off the stove and passes it out to the porch counter, on the shady side of the house. W2, E of the door, has the same counter for the living room.', 'A 32" round table with four armchairs in the middle, drawn as people leave them, not pushed in.']),
         ('LIVING', ['The sofa looks E through the 6\' window. A screen rolls down over the same window: the projector stands on a shelf on wall P-MID or hangs behind the sofa. No walkway crosses between the seat and the screen but the way to the armchair.']),
         ('OFFICE', ['At the far SW corner, behind the laundry and two doors: the quiet end. Reached from the kitchen through 6\'-9" of laundry, 43" clear between the machines. A desk under wall S, its window at the W.']),
         ('BEDROOM, BATHS', ['The bedroom closes from the living room by one door. Its bath opens by a barn door, 36" clear, and has no door swing to step round. The half bath opens from the living side; its linen shelves are 41" wide and 18" deep.', 'In front of every toilet and sink: 36" and more.']),
-        ('OUTSIDE', ['Porch 12\'-6" x 5\'-4" over the entry and the window counter.'])])
+        ('OUTSIDE', ['Porch 20\'-4" x 5\'-4" over the entry and the two window counters.'])])
 
 
 # ================================================================ X-2
@@ -413,7 +443,7 @@ def x4(sh):
     near = lambda rs: min(trench_w(r) for r in rs)
     L = [r for k, r in tr.items()]
     rows = [['Trench to the S line', "5'-0\"", fi(12 * min(x(r, 1)[0] for r in L))], ['Trench to the W line', "5'-0\"", fi(12 * near(L))], ['Trench to the house', "5'-0\"", fi(12 * min(ring_gap(r, hs) for r in L))], ['Tank to the house', "5'-0\"", fi(12 * ring_gap(tk, hs), 2)], ['Tank to a trench', '-', fi(12 * min(ring_gap(tk, r) for r in L))],
-            ['Trench to trench, side by side', "2'-0\"", fi(12 * (x(tr['L2'], 1)[0] - x(l1, 1)[1]))], ['To the water line W', "10'-0\"", fi(12 * min(math.dist(d.site((d.W, 196)), p) for r in L + [tk] for p in r))], ['To the well on this lot', "75'-0\"", "about 145'"]]
+            ['Trench to trench, side by side', "2'-0\"", fi(12 * (x(tr['L2'], 1)[0] - x(l1, 1)[1]))], ['To the water line W, Schedule 40 (C-101)', "2'-0\"", fi(12 * min(m.seg_dist(p, a, b) for r in L + [tk] for p in r for a, b in zip(WATER_WAY, WATER_WAY[1:])))], ['To the well on this lot', "75'-0\"", "about 145'"]]
     _, h2 = sh.table(24, 560 + h + 20, 'DISTANCES', ['', 'LEAST', 'HERE'], rows, widths=[190, 70, 80])
     _, h3 = sh.table(24, 560 + h + h2 + 40, 'DOES GRAVITY WORK?', ['WET-SEASON WATER', 'GRAVITY'], [[f'{fi(WATER)} or deeper', 'yes, as drawn'], ['35", seen 2026-12-28', f'{fin(WATER - 35)} too high'], ['21", usual for the soil on the map', f'{fi(WATER - 21)} too high']], widths=[190, 150])
     # levels
@@ -460,7 +490,6 @@ def ring_gap(a, b):
 @sheet('X-5', 'LATER: SMALL PROJECTS', 'What the contract makes ready', notes=[('STATUS', [SRC, 'Each can be done alone, any time after move-in. Ask the City first whether it wants a permit.'])])
 def x5(sh):
     sh.table(30, 40, 'READY FOR LATER', ['WHAT', 'BUILT NOW', 'TO ADD IT', 'SHEETS'], [
-        ['LED strip on the light ledge', 'Ledge with a lip along P-MID; two switched outlets over it', 'Strip in an aluminum channel behind the lip, 28 ft; plug-in Class 2 supply with its own dimmer; a controller that comes back on after a power cut', 'A-105, E-102'],
         ['Projection screen', 'Bare wall and beam over the view window; an outlet on wall E at each side', 'Roll-down screen 84" to 92" wide on the tie beam, sleeve anchors into the concrete; projector on a shelf on P-MID', 'A-601, E-101'],
         ['Closet doors', 'Two openings framed for standard 5\'-0" pairs', 'Two pairs of bifold or sliding doors, casings cut to suit', 'A-104'],
         ['Grab bars', '2x10 blocking in the bath walls, grouted cells in wall S', 'Bars into the blocking; sleeve anchors into the grouted cells; seal every hole in tile', 'A-401, S-302'],
@@ -469,5 +498,5 @@ def x5(sh):
         ['Solar panels', 'Seams of the roof take clamps; loads allowed for (EOR)', 'No hole in the roof; an inverter beside the emergency disconnect; export limit cable in the data conduit', 'S-001, A-103, E-103'],
         ['Heat pump water heater', '240 V circuit, pan with drain, condensate can use it', 'Louvers in the panel or a duct: the nook holds only 85 cu ft of air', 'M-103'],
         ['Ramp to the entry', 'Porch slab 5" under the floor, D1 with a low threshold', 'Wood or aluminum ramp, 5\' long, on the porch slab', 'A-302'],
-        ['Screened porch', 'Post and beam on two sides', 'Aluminum frames between post, beam and wall; its own permit', 'A-302'],
+        ['Screened porch', 'Posts and beam on two sides', 'Aluminum frames between posts, beam and wall; its own permit', 'A-302'],
         ['50% more drainfield', 'Ground kept free S of the house: R1 to R4', 'Two trenches of the four, by the septic contractor', 'X-4, C-101']], widths=[170, 290, 490, 130])

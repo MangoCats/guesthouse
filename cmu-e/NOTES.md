@@ -6,9 +6,9 @@ authority that decides: the City of Jacksonville, or DOH-Duval for the septic sy
 ## What the house has to do
 
 - **950 SF at most**, measured to the outside of the walls, on the place approved with RA-26-01. It has 930.1 SF.
-- **Little harm to the trees.** The digging takes 5% of the big cedar's root circle and 6% of the red maple's ([trees](notes/trees.md)).
+- **Little harm to the trees.** The digging takes 5% of the big cedar's root circle, 6% of the red maple's and 12% of the Chinese tallow's ([trees](notes/trees.md)).
 - **A septic system that works by gravity**, with room for half as much again later ([site and septic](notes/site-septic.md)).
-- **A counter window to the north**, W1, under an overhang: food and drink go out through it to a shaded counter.
+- **Counter windows to the north**, W1 from the kitchen and W2 from the living room, under an overhang: food and drink go out through them to a shaded counter.
 - **A wide view east from the living room**, and the same window as the place for a projection screen.
 - **A quiet office**, away from the living room.
 - **A master bath with a shower a wheelchair can turn in**, a separate half bath, a laundry in its own room.
@@ -17,7 +17,7 @@ authority that decides: the City of Jacksonville, or DOH-Duval for the septic sy
 ## The main choices
 
 **A rectangle with one nook.** 29'-4" x 30'-0", all corners square, plus a 5'-4" square nook at the NW for the water heater and the
-pantry. Whole 8" modules everywhere, so the mason cuts nothing. The nook also makes the inside corner that shelters the porch and W1.
+pantry. Whole 8" modules everywhere, so the mason cuts nothing. The nook also makes the inside corner that shelters the porch and W1. W1 and W2 are alike, and the entry door stands exactly between them, 68" from window to window.
 
 **A gable roof on trusses.** The ridge runs north-south over the middle, 4 in 12, so water runs to the W and E eaves and never to the
 entry. Trusses span from wall W to wall E: no inside wall carries anything, and the inside walls can stand where the rooms want them. The W slope runs
@@ -31,11 +31,11 @@ room are over it, inside the house.
 the wall. The porch roof stays low and flat, 1 in 12, to pass under it.
 
 **The tie beam is the lintel.** Every window head in walls W, E and S is at 6'-8". The beam's underside is one course higher, and over each window the beam
-is poured down to the head. One poured lintel covers W1 and the entry. No precast lintels, no odd courses.
+is poured down to the head. One poured lintel covers W1, the entry and W2. No precast lintels, no odd courses.
 
 **Batts in the attic, nothing blown, nothing sprayed.** Two crossing layers of mineral wool, R-38 ([envelope](notes/envelope.md)).
 
-**The kitchen in one line on wall W.** Refrigerator, counter, sink, range, steel table, then the pantry shelves in the nook. There is work space on both
+**The kitchen in one line on wall W.** Refrigerator, counter, sink, range, steel table, then the pantry shelves across the nook, loose like the table. There is work space on both
 sides of the range. The aisle in front is 4'-10" wide and runs clear to the north wall, so the corner by the range is easy to reach. A 5 ft steel table
 stands under W1.
 
@@ -47,7 +47,7 @@ laundry is short and 43" wide between the machines.
 **Baths back to back on one wet wall**, both opening into clear floor: 36" and more in front of every toilet and sink. The half bath's door swings out. The
 master bath has a barn door and no curb; a 5'-0" circle turns there, half of it over the shower floor.
 
-**The view window.** 6'-0" x 4'-8" of fixed glass in the east wall. The sofa stands 9 ft in front of it. A screen can roll down over it; the wall above it is
+**The view window.** 6'-0" x 4'-8" of fixed glass in the east wall. The sofa's seat is 7'-10" in front of it. A screen can roll down over it; the wall above it is
 kept free of the heat pump, lights and outlets.
 
 **Bare block inside, plywood on the studs.** The block walls are limewashed, the stud walls get 1/2" plywood from the owner, the slab is the polished
@@ -58,7 +58,7 @@ floor. No furring, no baseboard heaters, no wires on the surface.
 | # | question | who | where |
 |---|---|---|---|
 | 1 | **How high does the ground water stand in the wet season?** Gravity septic works only if it is 3'-5" or more below the finished grade. Measured in the dry season: 42" to 35" | septic designer, DOH-Duval | [site and septic](notes/site-septic.md), X-4 |
-| 2 | The whole structure: wind speed and exposure, bars, slab edge, pier between W1 and D1, gables, ties. 15 questions are listed | EOR | S-001 |
+| 2 | The whole structure: wind speed and exposure, bars, slab edge, wall N with its two 12" piers and little solid wall, gables, ties. 15 questions are listed | EOR | S-001 |
 | 3 | Truss design, sealed; sideways push of the vaulted trusses | truss maker, EOR | S-201 |
 | 4 | Energy form: credits; the thinner batts at the eaves by total UA; R-8 on the attic ducts, before they are ordered | energy rater | G-003 |
 | 5 | Heat pump sizes (Manual J and S) | mechanical contractor | M-102 |

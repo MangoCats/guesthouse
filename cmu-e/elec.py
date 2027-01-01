@@ -48,14 +48,14 @@ def e101(sh):
     v.box(P['x'] - 7.2, d.Y_MID - 2.6, P['x'] + 7.2, d.Y_MID + 3.2, w=1, fill='#000000')
     v.text((P['x'], d.Y_MID + 18), 'PANEL\n125 A', 8, bold=True, d=(0, 0))
     v.line([(d.W + 38, 180), (P['x'], 180), (P['x'], 184)], c=V, w=1.8, dash=DASHDOT)
-    v.text((286, 154), 'feeder, under the slab (P-104)', 8, V)
+    v.text((262, 161), 'feeder, under the slab (P-104)', 8, V)
     for no, x, y, w, z, c, k in sv.OUTLETS:
         outlet(v, x, y, way(w, k == 'wp'), str(no), k)
     for i, x, y, w, z, c, what in sv.FIXED:
         s = way(w, i.startswith(('AC', 'ED')))
         p = (x + s[0] * 3.5, y + s[1] * 3.5)
         v.box(p[0] - 3.5, p[1] - 3.5, p[0] + 3.5, p[1] + 3.5, c=RED, w=1, fill='#ffffff')
-        v.text(p, i, 8, RED, True, d=(6, 13) if i == 'WHD' else (-15, 0) if i == 'VS' else (s[0] * (9 + 3.2 * len(i)), 0))
+        v.text(p, i, 8, RED, True, d=(6, 13) if i == 'WHD' else (-15, 0) if i == 'VS' else (s[0] * (9 + 3.2 * len(i)), 14 * s[1]))
     plan.rooms_faint(v, skip=('WATER HEATER',))
     v.done()
     who = {}
@@ -73,15 +73,15 @@ def e101(sh):
         ('LOAD (220.82), ABOUT', ['General 950 SF x 3 VA and three 1,500 VA circuits 7.4 kVA; range 8.4, dryer 5.6, heater 4.5, other 1.5: 27.4 kVA, of it 10 + 40% of the rest = 17.0. Heat pumps 2.6. Together 19.6 kVA, 82 A. The electrician checks it with the real units, and the residence\'s service with it.'])])
     # outlet heights
     fix = [[i, f"{fi(z)}", what] for i, x, y_, w, z, c, what in sv.FIXED]
-    sh.notes(100, 878, 270, 250, [('HEIGHTS (AFF)', ['All outlets 1\'-6" but: 6, 8, 10, 18, 21, 22: 3\'-8". 7, 17, 30: 4\'-0". 20 (range): 6". 35: 5\'-0". There is no 31. Outside, 32 to 34: 2\'-0" over FF.', 'Fixed: RH hood 5\'-10"; WHD heater 5\'-0"; AC1 to AC3 3\'-0"; ED 3\'-9"; VS, the ERV\'s switch, 8\'-2", over the dropped ceiling, beside the hatch.'])])
+    sh.notes(100, 878, 270, 250, [('HEIGHTS (AFF)', ['All outlets 1\'-6" but: 6, 8, 10, 18, 21: 3\'-8". 22: 3\'-4". 7, 17, 30: 4\'-0". 20 (range): 6". 35: 6\'-6". There is no 31. Outside, 32 to 34: 2\'-0" over FF.', 'Fixed: RH hood 5\'-10"; WHD heater 5\'-0"; AC1 to AC3 3\'-0"; ED 3\'-9"; VS, the ERV\'s switch, 8\'-2", over the dropped ceiling, beside the hatch.'])])
     sh.notes(390, 878, 270, 250, [('WHERE THEY COUNT', ['Kitchen: 18, 21, 22 at counter height (210.52(C)); 19 behind the later ice maker. Living, bedroom, office: no point of a wall over 6 ft from an outlet (210.52(A)).', 'On block walls the numbers are cells: place them from S-301, S-302.'])])
     sh.north(1050, 1080)
     sh.bar(100, 1135, 48)
 
 
 # ================================================================ E-102
-@sheet('E-102', 'LIGHTING', 'Lights, switches, ledge outlets', Q4, index='Lighting: lights, switches, ledge outlets', notes=[
-    ('LEGEND', ['Round: 11" surface light on the ceiling; dashed: in the attic. Bar: 24" light over a sink. Letters: the switch of each light. $ in a box: switches, 4\'-0" AFF. 3: three-way. Orange: switched outlet over the light ledge.']),
+@sheet('E-102', 'LIGHTING', 'Lights, switches', Q4, index='Lighting: lights and switches', notes=[
+    ('LEGEND', ['Round: 11" surface light on the ceiling, small in the closet; dashed: in the attic. Bar: 24" light over a sink. Letters: the switch of each light. $ in a box: switches, 4\'-0" AFF. 3: three-way.']),
     ('LIGHTS', ['All LED, 45 lumens per watt at least (FBC-EC R404.1), all set to 3000 K, dimmable. Surface boxes only: no can lights through the gypsum. In the vault the boxes sit flat on the slope.']),
     ('THREE-WAY', ['a (kitchen): at the entry D1 and W of D4. b (living): at D1 and E of D4, on the living room\'s side. d (laundry): at both of its doors. The rest: one switch.']),
     ('BOOST', ['A timer for the ERV\'s high speed (M-101) in its own box under $f and under $gh, 3\'-6" AFF: Panasonic FV-SWLV1060, 18/4 cable.']),
@@ -89,7 +89,6 @@ def e101(sh):
 def e102(sh):
     v = quarter(sh)
     plan.base(v)
-    v.box(d.X0, d.Y_MID + d.H6, d.X1, d.Y_MID + d.H6 + 5.5, c=BROWN, w=.8, fill='#f6ecd6')
     for i, x, y, k, s in sv.LIGHTS:
         if k == 'bar':
             b = (x, y - 12, x + 4, y + 12) if i == 'H1' else (x - 12, y - 4, x + 12, y)
@@ -99,8 +98,8 @@ def e102(sh):
             v.box(x - 5.5, d.L + d.SKIN, x + 5.5, d.L + d.SKIN + 4, c=Y, w=1.1, fill='#fff1a8')
             v.text((x, d.L + 8), f'{i} {s}', 8, Y, True, d=(0, 9))
         else:
-            v.circle((x, y), 5.5, c=Y, w=1.1, fill='#ffffff' if k == 'attic' else '#fff1a8', **({'dash': DASH} if k == 'attic' else {}))
-            v.text((x, y), f'{i} {s}'.strip(), 8, Y, True, d=(0, -15))
+            v.circle((x, y), 3.75 if k == 'small' else 5.5, c=Y, w=1.1, fill='#ffffff' if k == 'attic' else '#fff1a8', **({'dash': DASH} if k == 'attic' else {}))
+            v.text((x, y), f'{i} {s}'.strip(), 8, Y, True, d=(0, -12 if k == 'small' else -15))
     three = 'abd'
     for x, y, w, s in sv.SWITCHES:
         u = way(w)
@@ -109,28 +108,24 @@ def e102(sh):
         q = (x + u[0] * (n / 1.5 + 2), y + u[1] * 7)
         v.box(q[0] - n / 1.5, q[1] - 4.4, q[0] + n / 1.5, q[1] + 4.4, c=Y, w=.8, fill='#ffffff')
         v.text(q, t, 8, '#5f4300', True, halo=False)
-    for i, x, y, z, s in sv.LED_OUT:
-        v.circle((x, y + 9), 3.2, c=ORANGE, w=1.2, fill='#ffffff')
-        v.text((x, y + 9), f'{i} {s}', 8, ORANGE, True, d=(0, 12))
-    plan.rooms_faint(v, skip=('WATER HEATER', 'HALF BATH', 'MASTER BATH', 'LAUNDRY', 'KITCHEN', 'BEDROOM'))
+    plan.rooms_faint(v, skip=('WATER HEATER', 'HALF BATH', 'MASTER BATH', 'LAUNDRY', 'KITCHEN', 'BEDROOM', 'CLOSET'))
     v.text((112, 262), 'KITCHEN', 8, '#777777', True)
     v.text((268, 108), 'BEDROOM', 8, '#777777', True)
     v.done()
-    where = {'a': 'Kitchen', 'b': 'Living', 'c': 'Porch, entry', 'd': 'Laundry', 'e': 'Office', 'f': 'Half bath', 'g': 'Master bath', 'h': 'Shower', 'i': 'Bedroom', 'j': 'Closet', 'm': 'Light ledge', '': 'Heater nook; attic'}
+    where = {'a': 'Kitchen', 'b': 'Living', 'c': 'Entry, outside', 'd': 'Laundry', 'e': 'Office', 'f': 'Half bath', 'g': 'Master bath', 'h': 'Shower', 'i': 'Bedroom', 'j': 'Closet', '': 'Heater nook; attic'}
     by = {}
     for i, x, y, k, s in sv.LIGHTS:
         by.setdefault(s, []).append(i)
-    by['m'] = [q[0] for q in sv.LED_OUT]
-    at = {'a': 'D1; W of D4', 'b': 'D1; E of D4', 'c': 'D1', 'd': 'D2; D3', 'e': 'D2', 'f': 'D4, inside', 'g': 'D6, inside', 'h': 'D6, inside', 'i': 'D5, inside', 'j': 'D5, inside', 'm': 'W of D4', '': 'pull chains'}
+    at = {'a': 'D1; W of D4', 'b': 'D1; E of D4', 'c': 'D1', 'd': 'D2; D3', 'e': 'D2', 'f': 'D4, inside', 'g': 'D6, inside', 'h': 'D6, inside', 'i': 'D5, inside', 'j': 'D5, inside', '': 'pull chains'}
     h = sh.table(712, 24, 'SWITCHES', ['', 'ROOM', 'LIGHTS', 'SWITCH AT'], [['$' + s if s else '-', where[s], ', '.join(by[s]), at[s]] for s in where], widths=[34, 100, 144, 140])[1]
     y = 24 + h + 14
     n = sum(1 for q in sv.LIGHTS if q[3] == 'round')
-    h = sh.table(712, y, 'LIGHTS', ['TYPE', 'EXAMPLE, OR EQUAL', 'HOW MANY', 'LUMENS'], [['Round, wet-listed', d.LIGHT_ROUND + ', 11", 3-5/8" deep', f'{n} + Xd', '1,000'], ['Bar', d.LIGHT_BAR, '2', '1,690'], ['LED strip on the ledge', 'By the owner, after the final inspection', '24 ft, in two', '-']], widths=[106, 182, 72, 58])[1]
+    h = sh.table(712, y, 'LIGHTS', ['TYPE', 'EXAMPLE, OR EQUAL', 'HOW MANY', 'LUMENS'], [['Round, wet-listed', d.LIGHT_ROUND + ', 11", 3-5/8" deep', f'{n} + Xd', '1,000'], ['Small round, closed lens', 'Surface LED disk, 7-1/2" across at most, 1-1/2" deep', '2', '800'], ['Bar', d.LIGHT_BAR, '2', '1,690']], widths=[106, 182, 72, 58])[1]
     y += h + 20
     sh.notes(712, y, 418, 1128 - y, [
-        ('LIGHT LEDGE', ['LA and LB: outlets 8\'-5" AFF on P-MID, just over the ledge (A-105), on the switch m: plain on and off, no dimmer on an outlet (404.14(E)). The strip has its own dimmer. It washes the vault: the evening light for the living room and for films.']),
-        ('FOR A PROJECTOR', ['L4 and L1 hang behind the sofa. K, L and m switch apart: the screen wall stays dark while the kitchen is lit. Outlet 24 is under the place for a projector shelf on P-MID.']),
-        ('XD, ENTRY', ['On wall N, E of the door, 6\'-0" over FF, in an open cell; the mounting block goes in with the foam (A-303). P1, P2: in the porch soffit.']),
+        ('C1, C2, CLOSET', ['One behind the middle of each opening, D7 and D8, 1\'-10" N of the back wall\'s face: 6" clear of the shelf and of what stands on it (410.16(C)).']),
+        ('FOR A PROJECTOR', ['L4 and L1 hang behind the sofa. K and L switch apart: the screen wall stays dark while the kitchen is lit. Outlet 24 is under the place for a projector shelf on P-MID.']),
+        ('XD, ENTRY', ['On wall N, E of the door, 6\'-0" over FF, its box in the poured pier; the mounting block goes in with the foam (A-303). It is the light of the outside door (210.70(A)(2)); none in the porch soffit.']),
         ('M3, SHOWER', ['Listed for WET locations (410.10(D)), its box sealed to the gypsum. The bars H1 and M1: middle 6\'-8" AFF over the sinks.'])])
     sh.notes(100, 878, 550, 240, [
         ('BOXES IN THE CEILING', ['Between two trusses on a bar hanger, airtight, sealed to the gypsum; wiring above them, stapled to the trusses; the lower batts are split round wires and cut close round boxes (A-105). Circuits 23 and 24 (E-101).']),
@@ -143,25 +138,27 @@ def e102(sh):
 @sheet('E-103', 'ALARMS, DATA', 'Smoke and CO alarms, data, pump buttons', Q4, index='Smoke and CO alarms, data, hot water buttons', notes=[
     ('LEGEND', ['S: alarm. Diamond: data jack. PB: pull box. Blue: data cables, in the attic. Dash-dot: data conduit under the slab. Green: hot water buttons.']),
     ('ALARMS', ['Hardwired on circuit 24, battery backup, interconnected, photoelectric (FBC-R R314). On the ceiling, 3\'-0" and more from a head, a grille and a bath door, 10\'-0" from the range. S1 in the vault: 28" from the ridge, 4" to 6" under it.', 'CO is not required in an all-electric house without a garage (R315): S1 and S2 have it all the same.']),
-    ('DATA CONDUIT', ['1-1/2" PVC from the residence, 24" deep, under the slab edge (KO4, S-102) into P-BED: its own trench, sweeps, pull tape left in.']),
+    ('DATA CONDUIT', ['1-1/2" PVC from the residence, 24" deep, under the slab edge (KO4, S-102) into P-SIDE: its own trench, sweeps, pull tape left in.']),
     ('CABLES', ['Cat 6, solid copper, indoor and outdoor rated, in one run each from the network shelf. 12" from power where side by side.'])])
 def e103(sh):
     v = quarter(sh)
     plan.base(v)
-    hub = (sv.HOB['x'] - 3.25, 18)
-    v.line([(d.W + 38, 52), (d.X_BED, 52), hub], c=TEAL, w=1.8, dash=DASHDOT)
+    hub = (d.X_SIDE, sv.HOB['y'])
+    v.line([(d.W + 38, hub[1]), hub], c=TEAL, w=1.8, dash=DASHDOT)
     for i, x, y, z, t in sv.DATA[1:]:
-        v.line([hub, (hub[0], 60 if x < 186 else 72), (x, 60 if x < 186 else 72), (x, y)], c=BLUE, w=.7, dash=DOT)
+        v.line([hub, (x, y)] if i == 'J2' else [hub, (hub[0], 150), (x, 150), (x, y)], c=BLUE, w=.7, dash=DOT)
     for i, x, y, t in sv.EAVES:
-        v.line([hub, (hub[0], 100 if y > 100 else 4), (x, 100 if y > 100 else 4), (x, y)], c=BLUE, w=.5, dash=DOT)
+        v.line([hub, (hub[0], 158 if y > 100 else 30), (x, 158 if y > 100 else 30), (x, y)], c=BLUE, w=.5, dash=DOT)
     for i, x, y, z, t in sv.DATA:
         v.poly([(x, y - 5), (x + 5, y), (x, y + 5), (x - 5, y)], c=BLUE, w=1, fill='#ffffff')
-        v.text((x, y), i, 8, BLUE, True, d={'J1': (15, -4), 'J2': (-14, 0)}.get(i, (0, 14 if i != 'J4' else -14)))
+        v.text((x, y), i, 8, BLUE, True, d={'J1': (-15, 10), 'J2': (-14, 0)}.get(i, (0, 14 if i != 'J4' else -14)))
     for i, x, y, t in sv.EAVES:
         v.box(x - 4, y - 4, x + 4, y + 4, c=BLUE, w=1, fill='#ffffff')
         v.text((x, y), i, 8, BLUE, True, d=(-16, 0) if x < 100 else (16, 0))
-    v.box(sv.HOB['x'] - 3.25, 23, sv.HOB['x'] + 1, 35, c=TEAL, w=1.2, fill='#d9eef2')
-    v.text((sv.HOB['x'], 29), 'PB', 8, TEAL, True, d=(13, 0))
+    x, (a, b), y = sv.HOB['x'], sv.NET['y'], sv.HOB['y']
+    v.box(x - sv.NET['deep'], a, x, b, c=BROWN, w=.7, dash=DASH)
+    v.box(x - 1, y - 6, x + 3.25, y + 6, c=TEAL, w=1.2, fill='#d9eef2')
+    v.text((x, y), 'PB', 8, TEAL, True, d=(18, -9))
     for i, x, y, t in sv.ALARMS:
         v.circle((x, y), 6, c=RED, w=1.2, fill='#ffffff')
         v.text((x, y), 'S', 8, RED, True, halo=False)
@@ -179,7 +176,7 @@ def e103(sh):
     h = sh.table(712, y, 'DATA', ['NO.', 'WHERE', 'BOX'], rows, widths=[40, 200, 178])[1]
     y += h + 20
     sh.notes(712, y, 418, 1128 - y, [
-        ('NETWORK SHELF', ['In the closet, on wall P-BED, 5\'-0" AFF: an 18" x 12" shelf for the router and a switch, plate J1 with ten jacks, outlet 35 on circuit 25. The pull box PB, 12" x 12" x 4", sits 16" AFF under it, flush, with a screwed cover.']),
+        ('NETWORK SHELF', ['In the office, on wall P-SIDE behind the door D2: a shelf 24" x 8" for the router and a switch, its top 7\'-0" AFF, over the open door; under it plate J1 with ten jacks and outlet 35 on circuit 25, 6\'-6" AFF. The pull box PB, 12" x 12" x 4", sits 16" AFF below, flush, with a screwed cover: close the door to open it. Every run starts here. The line set of HP-3 crosses the wall 7\'-7" up: cables pass it with plates, not through its holes.']),
         ('EAVES J6 TO J10', ['The contractor: 3/4" flexible conduit from the attic, sealed at the ceiling line, cable, box, both ends on jacks, tested. The owner, later: cameras, a PoE switch, a surge protector on each, grounded.']),
         ('HOT WATER BUTTONS', ['BT1 beside the laundry door, kitchen side, and BT2 in the master bath, under the switches, 3\'-6" AFF. A push on either starts the pump (P-101); it stops by itself. Low-voltage cable through the attic to the pump\'s control in the heater nook. Wireless buttons: ask the owner; then no cable.'])])
     sh.notes(100, 878, 550, 240, [

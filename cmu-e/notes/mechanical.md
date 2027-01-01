@@ -7,17 +7,18 @@ Manual J and S. All three heads have the same cabinet, 39-9/32" x 9-3/4" x 12" h
 a ladder when the filters need washing. Above it, 4-7/8" to the flat ceiling; the maker asks for 4".
 
 - **Bedroom:** on P-CLO over the closet opening D7. It blows along the free side of the bed, not at the pillows.
-- **Kitchen and living room:** on P-MID over the bedroom door D5, in the middle of the long room. It reaches the kitchen and the view window, and leaves the wall over the window free for a screen. The light ledge stops at each end of it.
-- **Office:** on P-OFF by the door D2. It stands near wall W, so its "installation position" has to be set to one side in the controller.
+- **Kitchen and living room:** on P-MID over the bedroom door D5, in the middle of the long room. It reaches the kitchen and the view window, and leaves the wall over the window free for a screen.
+- **Office:** on P-OFF over the door D2. Nothing stands under it, so the filters are easy to reach. The open door does not touch it.
 
 **Condensate runs by gravity, no pump.** 3/4" PVC inside the stud walls, over the door headers. The office's and the living room's end over the rim of the washer's standpipe; the bedroom's in a wye on the tailpiece of the master bath's sink.
 The fall is 1/4" per ft, for the bedroom 1/8", because its way is longer. Slime is what stops such a pipe, and inside a wall nobody sees it: so each head has a tee with a cap to flush it once a year, and a water switch that
 stops the unit before it drips. Fill and watch each pipe before the plywood closes the wall.
 
-**The refrigerant lines** leave at 6'-4", through an open cell, a whole course under the tie beam. Indoors they lie in a painted cover in the closet, on the light ledge, and in the corner of the office. Each line is 21 to 25 ft long. Shorter than 16 ft,
+**The refrigerant lines** leave at 6'-4", through an open cell, a whole course under the tie beam. In the closet they lie in a painted cover. Those of the living room and the office run inside the stud walls P-MID, P-OFF and P-SIDE, over the door headers:
+no joint inside a wall, steel plates where a screw could reach them, and a pressure test before the plywood closes the wall. The office's leave through wall S, where the office and the master bath meet. Each line is 21 to 25 ft long. Shorter than 16 ft,
 the maker warns of noise in a quiet room; longer than 25 ft needs more refrigerant.
 
-**Outdoor units.** ODU-1 and ODU-2 on wall E, ODU-3 at the SW corner. Lint from a dryer clogs a coil, so none stands within 10 ft of the dryer's hood: that is good practice, not code. ODU-2 stands beside the view window and ends below its sill.
+**Outdoor units.** ODU-1 and ODU-2 on wall E, ODU-3 on wall S in front of the office. Lint from a dryer clogs a coil, so none stands within 10 ft of the dryer's hood: that is good practice, not code. ODU-2 stands beside the view window and ends below its sill.
 None stands in front of a window or a disconnect.
 
 **Laundry and baths** have no head. Air drawn out through them pulls conditioned air in under their doors.

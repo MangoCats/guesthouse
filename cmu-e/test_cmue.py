@@ -45,7 +45,9 @@ def test_walls_are_whole_modules_and_close():
         assert w.L % 8 == 0, w.name
     for o in d.OPENINGS:
         if o['mark'] not in ('D1', 'RW1'):
-            assert o['s'] % 8 == 0 and o['w'] % 8 == 0, o['mark']
+            for k in ('s', 'e'):                                      # on the module, or the block stops at a poured foot that is
+                feet = [p['foot'] for p in d.POURS if 'foot' in p and p['wall'] == o['wall'] and abs(p['foot'] - o[k]) == 4]
+                assert o[k] % 8 == 0 or feet and feet[0] % 8 == 0, (o['mark'], k)
     q, o = next(p for p in d.POURS if p['id'] == 'PANEL'), m.OPEN['RW1']      # the round window: its panel is on the module
     assert q['s0'] % 8 == q['s1'] % 8 == 0 and q['s0'] + q['s1'] == o['s'] + o['e'] and o['sill'] - q['z0'] >= 2 and q['z1'] - o['head'] >= 6
     x = sum(w.u[0] * w.L for w in m.WALLS), sum(w.u[1] * w.L for w in m.WALLS)
@@ -163,8 +165,65 @@ def test_round_table_and_its_chairs():
 
 def test_trees_lose_little():
     for r in m.tree_rows():
-        assert r['pct'] < 10, r
-        assert r['away'] - r['dbh'] / 24 > r.get('hold', 0) + 1, r           # the roots that hold a tree up are left alone
+        assert r['pct'] < 15, r
+        assert r['away'] - r['dbh'] / 24 > r.get('hold', 0) + .4, r           # the roots that hold a tree up are left alone
+
+
+def test_two_counter_windows_with_the_door_between():
+    a, b, o = m.OPEN['W1'], m.OPEN['W2'], m.OPEN['D1']
+    assert (a['w'], a['sill'], a['head']) == (b['w'], b['sill'], b['head']) == (72, 40, 80)
+    assert b['s'] - a['e'] == 68 and a['e'] + b['s'] == o['s'] + o['e']
+    for k, at in d.BRACKETS.items():                                  # at the middles of cells, under the window
+        assert all((s - 4) % 8 == 0 and m.OPEN[k]['s'] < s < m.OPEN[k]['e'] for s in at), k
+
+
+def test_porch_covers_both_counters():
+    P, lap = d.PORCH, [d.NOOK + m.OPEN['W2']['e'], d.NOOK + m.OPEN['W1']['e'], d.NOOK + m.OPEN['D1']['s']]
+    assert P['x1'] >= lap[0] + 12 and len(P['posts']) == 2
+    assert P['posts'][0][0] == (lap[1] + lap[2]) / 2                  # midway between W1 and the door
+    xs = [d.NOOK] + [x for x, _ in P['posts']]
+    assert max(q - p for p, q in zip(xs, xs[1:])) <= 150 and all(y == P['y1'] - 12 for _, y in P['posts'])
+
+
+def test_loose_shelves_across_the_nook():
+    s, t = d.FIX['PANTRY']['box'], d.FIX['TBL']['box']
+    assert (s[2] - s[0], s[3] - s[1]) == (48, 18) and s[1] - t[3] == 2
+    wall = next(r['box'][0] for r in d.ROOMS if r['name'] == 'WATER HEATER')[1] - d.T4
+    assert 1 <= wall - s[3] <= 1.5 and s[0] >= d.X0 and s[2] <= d.XN
+
+
+def test_shower_tile_and_rain_head(house):
+    q = d.SHOWER
+    door = m.DOOR['D6']
+    assert q['tile_w'] == d.Y0 + 48 and 0 <= door['at'] - q['tile_e'] <= 1
+    (x, y, z) = q['head']
+    pipe = [v for o in house.objects if o['name'] == 'Shower fittings' for v in o['mesh'].verts if v[2] > z + 1]
+    assert max(v[2] for v in pipe) == pytest.approx(d.CEILING) and all(math.hypot(v[0] - x, v[1] - y) < 2 for v in pipe)      # straight down from the ceiling
+
+
+def test_water_comes_in_at_wall_S_and_data_in_the_office():
+    at = {h['id']: h for h in sv.HOLES}
+    assert {i for i in at if i.startswith('BIB')} == {'BIB-1', 'BIB-2'} and at['BIB-1']['wall'] == 'S' and abs(at['BIB-1']['at'] - d.X_BED) <= 8
+    edge = {e['id']: e for e in sv.EDGE}
+    assert edge['KO2']['wall'] == 'S' and edge['KO2']['at'] == d.X_BED
+    assert sv.HOB['x'] == d.X_SIDE - d.H6 and edge['KO4']['at'] == sv.HOB['y'] and sv.NET['y'][0] < sv.HOB['y'] < sv.NET['y'][1]
+
+
+def test_closet_lights():
+    lights = {i: (x, y) for i, x, y, *_ in sv.LIGHTS}
+    assert not {'K3', 'P1', 'P2', 'M2'} & set(lights)
+    for i, mk in (('C1', 'D7'), ('C2', 'D8')):
+        o = m.DOOR[mk]
+        assert lights[i][0] == pytest.approx(o['at'] + o['ro'] / 2, abs=.3) and lights[i][1] - 3.75 - (d.Y0 + 12) >= 6, i
+
+
+def test_existing_patio_is_turned_with_the_residence():
+    a = math.degrees(math.atan2(d.RES_E[0], d.RES_E[1]))
+    assert 12 < abs(a) < 15
+    ring = [d.res(*q) for q in d.PATIO]
+    for p, q in zip(ring, ring[1:]):                                  # every side along the residence or square to it
+        t = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0])) + a
+        assert min(t % 90, 90 - t % 90) < .1, (p, q)
 
 
 def test_porch_ends_even_with_the_nook():

@@ -44,7 +44,7 @@ VIEWS = {
     'Kitchen': ((172, 248, 60), (20, 292), 19, 0.10, 2.15, 6500),
     'Bedroom': ((200, 62, 58), (330, 130), 18, 0.06, 2.15, 6500),
     'Office': ((78, 118, 58), (22, 24), 18, 0.04, 2.15, 6500),
-    'Entry': ((66, 620, 62), (166, 350), 24, 0.10, 1.4, 7600),
+    'Entry': ((160, 590, 62), (178, 350), 24, 0.10, 1.4, 7600),
     'North-west corner': ((-230, 690, 62), (110, 330), 25, 0.10, 1.4, 7600),
     'East side': ((468, 610, 62), (340, 240), 24, 0.08, 1.4, 7600),
     'South side': ((420, -330, 62), (180, 60), 27, 0.08, 0.6, 6700),
@@ -65,8 +65,8 @@ def facts(sc):
     import services as sv
     lamps = []
     for i, x, y, k, _ in sv.LIGHTS:
-        if i in ('U1', 'H1', 'H2', 'M1', 'M2', 'M3', 'C1'):
-            lamps.append(((x, y, m.ceiling(x, y) - 1.4), (0, 0, -1), 7, 7) if k == 'round' else ((x + 4, y, sv.BAR_Z), (1, 0, -.3), 22, 3) if i == 'H1' else ((x, y - 4, sv.BAR_Z), (0, -1, -.3), 22, 3))
+        if i in ('U1', 'H1', 'H2', 'M1', 'M3', 'C1', 'C2'):
+            lamps.append(((x, y, m.ceiling(x, y) - 1.4), (0, 0, -1), 7, 7) if k in ('round', 'small') else ((x + 4, y, sv.BAR_Z), (1, 0, -.3), 22, 3) if i == 'H1' else ((x, y - 4, sv.BAR_Z), (0, -1, -.3), 22, 3))
             lamps[-1] += (LAMP * {'M': .32, 'H': .7}.get(i[0], 1),)
     q = d.PORCH
     at = {t['id']: to_plan(*t['at']) for t in d.TREES}

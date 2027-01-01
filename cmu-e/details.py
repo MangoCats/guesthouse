@@ -115,7 +115,7 @@ def eave(v, x1, vaulted=False, z_low=None):
     ('INSIDE FACE', ['The block stays bare and is limewashed (A-602): lay it with the good face in, joints struck flush, no chips. No furring, no wiring on the surface: boxes sit in the cells (S-301).']),
     ('EIFS', ['Its own Florida approval, over masonry, with drainage. Heavy mesh (15 oz) up to 6\'-0" on walls E and N and round the porch.',
               'Stops 6" above the ground: the inspector sees the slab edge, and termites cannot pass behind it unseen (R318).']),
-    ('SEE', ['Steel: S-501, S-502. Roof edges, windows, pipes: A-303. Ledge and ceilings: A-105.'])])
+    ('SEE', ['Steel: S-501, S-502. Roof edges, windows, pipes: A-303. Ceilings: A-105.'])])
 def a301(sh):
     v = sh.view(215, 850, 16, 0, 0)
     slab(v, 48)
@@ -222,11 +222,11 @@ def a301(sh):
 
 
 # ================================================================ A-302
-@sheet('A-302', 'EXTERIOR DETAILS', 'Counter window, porch, gutter', 'AS NOTED', index='Exterior details: window W1 and its counter, porch, gutter', notes=[
-    ('COUNTER WINDOW W1', ['One slab of granite runs through the wall: the sill inside, a counter outside, both at 3\'-4" and level with each other to the eye. Outside it falls 1/8" per ft.',
-                           'Food and drink pass through either half of the slider. The work table inside stands 4-1/2" lower than the counter (A-404).']),
-    ('GRANITE', ['1-1/4" thick, one piece 64-3/8" x 27-1/2", polished top and edges, drip groove under the outside edge. Sealed twice, then every year by the owner.', 'Template after the opening is built.']),
-    ('PORCH', ['Open on N and E; no rail: the slab is 4" to 5" above the ground. Its roof stops the rain from W1 and D1.']),
+@sheet('A-302', 'EXTERIOR DETAILS', 'Counter windows, porch, gutter', 'AS NOTED', index='Exterior details: windows W1 and W2 with their counters, porch, gutter', notes=[
+    ('COUNTER WINDOWS W1, W2', ['Both alike, one on each side of the entry. At each, one slab of granite runs through the wall: the sill inside, a counter outside, both at 3\'-4" and level with each other to the eye. Outside it falls 1/8" per ft.',
+                           'Food and drink pass through either half of the slider. The work table inside W1 stands 4-1/2" lower than the counter (A-404).']),
+    ('GRANITE', ['1-1/4" thick, one piece 72-3/8" x 27-1/2" at each window, about 245 lb, polished top and edges, drip groove under the outside edge. Sealed twice, then every year by the owner.', 'Template after the opening is built.']),
+    ('PORCH', ['Open on N and E; no rail: the slab is 4" to 5" above the ground. Its roof keeps the rain from W1, D1 and W2.']),
     ('SEE', ['Window: A-601. Porch beam, post, ledger: S-502, detail 5. Slab: S-101. Lights: E-102.'])])
 def a302(sh):
     # 1 the counter window
@@ -264,7 +264,7 @@ def a302(sh):
     v.dot((1.0, q(80) - .4), 2.4, SEAL, SEAL)
     L = v.lead
     L((-12, 39.3), (-21.5, 44), 'granite counter\n1-1/4", falls out', align='right')
-    L((-12, 36), (-21.5, 34), 'two steel brackets,\ngalvanized, 32" apart,\nthrough-bolted into\ngrouted cells', align='right')
+    L((-12, 36), (-21.5, 34), 'three steel brackets,\ngalvanized, 24" apart,\nthrough-bolted into\ngrouted cells', align='right')
     L((-19.1, 38.7), (-21.5, 28), 'drip groove', align='right')
     L((2.5, 50), (13, 52), 'both sashes slide')
     L((3, 40), (13, 46.5), 'frame bedded in sealant on the granite;\nscrews at the jambs and head only')
@@ -272,10 +272,10 @@ def a302(sh):
     L((5, 39.9), (13, 36.5), 'liquid flashing over the sill course,\nup the jambs 6", down the face')
     L((T / 2, 36), (13, 31), 'grouted sill course, (1) #5')
     L((5, q(84)), (13, q(84)), 'poured lintel, 16" deep')
-    L((-.8, q(83)), (-6, q(84)), 'EIFS returns to\nthe frame', align='right')
+    L((-.8, q(85.5)), (-6, q(87.5)), 'EIFS returns to\nthe frame', align='right')
     v.dim((-20, 57), (-2, 57), 0, '18"')
     v.done()
-    sh.head(60, 60, 'WINDOW W1 AND ITS COUNTER', '1-1/2" = 1\'-0"; the middle of the window is left out', no='1')
+    sh.head(60, 60, 'WINDOWS W1 AND W2, EACH WITH ITS COUNTER', '1-1/2" = 1\'-0"; the middle of the window is left out', no='1')
     # 2 the porch
     P = d.PORCH
     p = sh.view(150, 1030, 24, 0, 0)
@@ -299,7 +299,7 @@ def a302(sh):
     p.line((1.5, u(1.5) + 7), (D + .2, u(D + .2) + 7), w=1.3)
     p.line((2.2, 112.5), (2.2, u(2.2) + 7.4), (8, u(8) + 7.4), c=WET, w=1.4)
     p.box(D - 1.5, u(D - 1.5) - .3, D, u(D - 1.5) + 5.8, w=.6, fill=WOOD_F)
-    by = P['post'][1] - d.L
+    by = P['posts'][0][1] - d.L
     p.box(by - 1.5, u(by) - 9.25, by + 1.5, u(by), w=.8, fill=WOOD_F)
     p.box(by - 2.75, -3.9, by + 2.75, u(by) - 9.25, w=.8, fill=WOOD_F)
     p.box(by - 3.2, -5.9, by + 3.2, -3.9, w=.6, fill='#777777')
@@ -312,7 +312,7 @@ def a302(sh):
     p.lead((20, u(20) - .5), (D + 16, 101), 'fiber cement soffit, closed, painted')
     p.lead((by, u(by) - 5), (D + 16, 92), '(2) 2x10 PT beam, metal wrapped')
     p.lead((D + 3, u(D) + 1), (D + 16, 83), 'gutter, 6"')
-    p.lead((by + 2, 50), (D + 16, 60), '6x6 PT post, painted')
+    p.lead((by + 2, 50), (D + 16, 60), '6x6 PT posts, two, painted')
     p.lead((by + 2, -5), (D + 16, 20), 'post base, 1" standoff')
     p.lead((30, -7.5), (D + 16, 6), 'porch slab: S-101')
     p.lead((.25, -7), (D + 16, -8), '1/2" rubber strip, sealed: not tied to the house')
@@ -369,7 +369,7 @@ def _cap(sh, i, no, title, text):
     ('PRODUCTS', ['Liquid flashing, liquid barrier, sealants, tape: one maker, compatible with the EIFS, confirmed in writing before ordering (G-004). Sealant: silicone, class 50, where it shows and lasts.']),
     ('WATER TEST', ['The first window and the entry door: hose test before the others go in (G-004). Nobody covers a joint before the test.']),
     ('ORDER OF WORK', ['1. Liquid barrier on the block, into the openings.', '2. Sill pan, back dam.', '3. Window or door, fastened, sealed inside.', '4. Foam, base coat, mesh to the frame, finish.', '5. Outside sealant.']),
-    ('SEE', ['Openings and how each unit is fastened: A-601. W1 on its granite: A-302.'])])
+    ('SEE', ['Openings and how each unit is fastened: A-601. W1, W2 on their granite: A-302.'])])
 def a303(sh):
     f = (1 + d.PITCH ** 2) ** .5
     Ltxt = lambda v, p, q, s, **k: v.lead(p, q, s, **k)

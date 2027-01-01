@@ -9,7 +9,7 @@ Sizes and places by the owner's tape, good to about 3". Heights and crowns by ey
 | T3 | Small cedar | 5" | about 11'-6" | conical, 10' across, from 2' up | 74.2' | 19'-10" | 11.5' |
 | T4 | Oak, dead | 36" | | comes down first | | on the line | |
 | T5 | Palm | | | stays; nothing is dug within 3' | 28.7' | 11'-6" | |
-| T6 | Chinese tallow | 14.3" | about 28', a guess | 10' radius, a guess; branches start 7' up | 45.2' | 62'-10" | 8.7' |
+| T6 | Chinese tallow | 14.3" | about 28', a guess | 10' radius, a guess; branches start 7' up | 45.2' | 62'-10" | 8.1' |
 | | Crepe myrtle | 16", forks at 42" | | not placed yet | | | |
 
 "From the house" is from the middle of the trunk to the edge of the digging.
@@ -23,7 +23,7 @@ The survey for the permit locates them exactly.
 | T1 cedar | 1,979 SF | 99 SF, 5.0% |
 | T2 red maple | 670 SF | 42 SF, 6.3% |
 | T3 small cedar | 79 SF | none |
-| T6 Chinese tallow | 642 SF | 37 SF, 5.8% |
+| T6 Chinese tallow | 642 SF | 80 SF, 12.4% |
 
 Arborists usually start to worry at 20 to 25%. Not counted: ground that is only driven on, and trenches for water, power and data. Those can do more harm than the house: keep machines and stored material out of
 the circles, and dig there by hand.
@@ -31,8 +31,8 @@ the circles, and dig there by hand.
 **T6, the Chinese tallow, stays: no digging within 7' of its bark** (the red circle on C-102). The roots there hold it up. That is about 6 trunk diameters, an estimate from the trunk's size. Arborists ask for 5 to 6 between a trunk
 and a root cut (Bartlett, Root Pruning); small red maples lost 22% of their hold to a trench on one side at 5 diameters (Miesbauer and others, Arboriculture & Urban Forestry 51(1), 2025).
 The species is in the lowest class of wind resistance (UF/IFAS, FOR119), so its roots are worth the care. 
-**The porch slab comes close to it:** its NE corner is 9'-5" from the bark, and the digging ends at 8'-1" with 12" of working room, 1'-1" outside the red circle. With 24" it would reach 2" into the circle. So: dig that corner by hand,
-strip the topsoil 12" past the porch slab and no more (S-101), keep machines and spoil south and west of it. The porch roof ends 9'-5" from the bark, about where the crown ends: expect some pruning.
+**The porch slab comes close to it:** its N edge passes 8'-6" from the bark, and the digging ends at 7'-6" with 12" of working room, 6" outside the red circle. With 24" it would reach 6" into the circle. So: dig the E half of the slab by hand,
+strip the topsoil 12" past the porch slab and no more (S-101), keep machines and spoil south and west of it. The porch roof ends as close, under the crown: expect some pruning. Ask the arborist about this tree first. Only a porch less deep than 5'-4" would keep farther away.
 
 **Septic.** L3 comes to 25.5' from the middle of the cedar's trunk, just outside its circle. The tank is 25.0' away, at its edge.
 
