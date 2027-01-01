@@ -19,17 +19,18 @@ SAMPLES, SIZE = 64, (1536, 1024)
 # name: (linear RGB, alpha, roughness, metallic).  Paint colors are read from the makers' photos: a screen is not a sample (A-602)
 MATERIALS = {
     'block': ((0.42, 0.42, 0.41), 1, 0.95, 0), 'mortar': ((0.60, 0.59, 0.56), 1, 1.0, 0), 'concrete': ((0.50, 0.49, 0.46), 1, 0.85, 0), 'tie': ((0.55, 0.53, 0.48), 1, 0.85, 0),
-    'slab': ((0.36, 0.31, 0.245), 1, 0.25, 0),            # polished, warm limestone stain
+    'slab': ((0.36, 0.31, 0.245), 1, 0.25, 0),            # polished in the cream, warm limestone stain
     'eifs': ((0.533, 0.578, 0.527), 1, 0.95, 0),          # Marinia
     'limewash': ((0.202, 0.098, 0.095), 1, 1.0, 0),       # Montagna Rossa
     'limewash_high': ((0.80, 0.81, 0.80), 1, 1.0, 0),     # Ghiaccio
+    'ceiling_paint': ((0.80, 0.81, 0.80), 1, 1.0, 0),     # Ghiaccio, flat ceiling paint
     'bath_paint': ((0.80, 0.81, 0.80), 1, 0.8, 0),        # Ghiaccio, bath paint
     'plywood': ((0.60, 0.40, 0.205), 1, 0.5, 0), 'pine': ((0.54, 0.32, 0.145), 1, 0.45, 0), 'stud': ((0.75, 0.58, 0.36), 1, 0.8, 0), 'plywood_rough': ((0.62, 0.45, 0.25), 1, 0.8, 0),
     'metal': ((0.62, 0.64, 0.65), 1, 0.4, 0.9),           # bare Galvalume
     'aluminum': ((0.70, 0.72, 0.75), 1, 0.3, 0.9), 'steel': ((0.55, 0.56, 0.58), 1, 0.3, 0.9), 'copper': ((0.72, 0.33, 0.18), 1, 0.35, 0.9), 'brass': ((0.62, 0.45, 0.18), 1, 0.35, 0.9),
     'glass': ((0.70, 0.82, 0.88), 0.25, 0.05, 0), 'obscure': ((0.80, 0.84, 0.84), 0.8, 0.4, 0), 'dark_glass': ((0.02, 0.022, 0.025), 1, 0.06, 0), 'frame': ((0.78, 0.78, 0.76), 1, 0.4, 0),
     'door_paint': ((0.072, 0.120, 0.156), 1, 0.4, 0),     # Blu Notte
-    'granite': ((0.05, 0.05, 0.055), 1, 0.38, 0), 'wood': ((0.36, 0.21, 0.105), 1, 0.5, 0), 'oak': ((0.075, 0.027, 0.011), 1, 0.4, 0), 'leather': ((0.27, 0.155, 0.085), 1, 0.45, 0),
+    'granite': ((0.05, 0.05, 0.055), 1, 0.38, 0), 'marble': ((0.74, 0.73, 0.70), 1, 0.32, 0), 'wood': ((0.36, 0.21, 0.105), 1, 0.5, 0), 'oak': ((0.075, 0.027, 0.011), 1, 0.4, 0), 'leather': ((0.27, 0.155, 0.085), 1, 0.45, 0),
     'fabric': ((0.47, 0.41, 0.34), 1, 0.95, 0), 'sheet': ((0.74, 0.71, 0.66), 1, 0.95, 0),
     'tile': ((0.80, 0.80, 0.78), 1, 0.2, 0), 'white': ((0.85, 0.85, 0.85), 1, 0.3, 0), 'grey': ((0.35, 0.36, 0.37), 1, 0.4, 0), 'dark': ((0.03, 0.03, 0.03), 1, 0.5, 0),
     'lamp': ((0.95, 0.93, 0.88), 1, 0.4, 0), 'grass': ((0.12, 0.22, 0.06), 1, 1.0, 0), 'broomed': ((0.50, 0.49, 0.46), 1, 0.95, 0),
@@ -45,10 +46,10 @@ VIEWS = {
     'Bedroom': ((200, 62, 58), (330, 130), 18, 0.06, 2.15, 6500),
     'Office': ((78, 118, 58), (22, 24), 18, 0.04, 2.15, 6500),
     'Office niche': ((34, 74, 60), (103, 122), 21, -0.10, 2.15, 6500),
-    'Entry': ((160, 590, 62), (178, 350), 24, 0.10, 1.4, 7600),
-    'North-west corner': ((-230, 690, 62), (110, 330), 25, 0.10, 1.4, 7600),
-    'East side': ((468, 610, 62), (340, 240), 24, 0.08, 1.4, 7600),
-    'South side': ((420, -330, 62), (180, 60), 27, 0.08, 0.6, 6700),
+    'Entry': ((160, 590, 56), (178, 350), 24, 0.10, 1.4, 7600),
+    'North-west corner': ((-230, 690, 56), (110, 330), 25, 0.10, 1.4, 7600),
+    'East side': ((468, 610, 56), (340, 240), 24, 0.08, 1.4, 7600),
+    'South side': ((420, -330, 56), (180, 60), 27, 0.08, 0.6, 6700),
 }
 
 
@@ -72,7 +73,7 @@ def facts(sc):
     q = d.PORCH
     at = {t['id']: to_plan(*t['at']) for t in d.TREES}
     end = 275.08
-    return dict(grade=-d.FF_GRADE, lights=sc.lights, lamps=lamps, fences=[(to_plan(0, 0), to_plan(216.73, 0), 1, 48.0), (to_plan(0, 0), to_plan(d.W_LINE[0] * end, d.W_LINE[1] * end), 3, 56.0)],
+    return dict(grade=-d.FF_GROUND, bank=[(m.bank(0, 0), -d.FF_GRADE), (m.STRIP_RING, -d.FF_GRADE - d.BANK['fall']), (m.BANK_RING, -d.FF_GROUND)], lights=sc.lights, lamps=lamps, fences=[(to_plan(0, 0), to_plan(216.73, 0), 1, 48.0), (to_plan(0, 0), to_plan(d.W_LINE[0] * end, d.W_LINE[1] * end), 3, 56.0)],
                 grove=to_plan(90.5, 20.0), along=(0.0, -1.0),        # the bamboo's edge: roughly, by eye
                 trees=[('cedar_lg', at['T1']), ('maple', at['T2']), ('cedar_sm', at['T3']), ('palm', to_plan(*d.PALM['at'])), ('tallow', at['T6'])],
                 keep_off=[m.SKIN, [(q['x0'], q['y0']), (q['x1'], q['y0']), (q['x1'], q['y1']), (q['x0'], q['y1'])]], tile=(0.0, 12.0, 24.0))
@@ -190,13 +191,10 @@ def wood(t, rgb, rings=9.0, contrast=0.30, wide=0.9, rough=0.42):
 
 
 def concrete(t, rgb):
-    """The slab, ground and polished: clouds, fine sand, soft reflections."""
+    """The slab's troweled face, polished in the cream: clouds, no sand, soft reflections."""
     big, mid = t.noise(t.ob, 0.35, 6, 0.62, 0.9), t.noise(t.ob, 1.9, 8, 0.68, 0.6)
     f = t.span(t.math('ADD', t.math('MULTIPLY', big, 0.6), t.math('MULTIPLY', mid, 0.4)), 0.34, 0.66)
     c = t.mix(f, shade(rgb, 0.72), shade(rgb, 1.22))
-    sand = t.noise(t.ob, 150, 2, 0.5)
-    c = t.mix(t.span(sand, 0.60, 0.72, 0, 0.30), c, shade(rgb, 1.7))
-    c = t.mix(t.span(sand, 0.40, 0.28, 0, 0.35), c, shade(rgb, 0.45))
     t.end(c, t.span(mid, 0.3, 0.7, 0.16, 0.34), t.bump(t.noise(t.ob, 1.3, 3), 0.0025, 0.35), Specular_IOR_Level=0.5)
 
 
@@ -270,6 +268,10 @@ def textures(mats, colors, data):
     mt, t, rgb = k('granite')
     s = t.noise(t.ob, 130, 2, 0.6)
     t.end(t.mix(t.span(s, 0.60, 0.70), shade(rgb, 1), (0.22, 0.22, 0.23, 1)), 0.38)      # honed
+    mt, t, rgb = k('marble')
+    vein = t.math('ABSOLUTE', t.math('SUBTRACT', t.noise(t.ob, 1.7, 6, 0.6, 1.4), 0.5))
+    t.end(t.mix(t.span(vein, 0.0, 0.05), shade(rgb, 0.74), shade(rgb, 1)), 0.32)         # honed, a few soft grey veins
+    grainy(*k('ceiling_paint')[1:], 120, 0.0006, 0.01)
     mt, t, rgb = k('grass')
     t.end(t.mix(t.span(t.noise(t.ob, 1.6, 8, 0.7), 0.3, 0.7), shade(rgb, 0.55), (0.23, 0.21, 0.09, 1)), 1.0, t.bump(t.noise(t.ob, 14, 6, 0.7), 0.12, 0.9))
 
@@ -327,7 +329,7 @@ def map_uv(me, wooden, upright):
             uv.data[li].uv = (sum((q[i] - c[i]) * t[i] for i in range(3)), sum((q[i] - c[i]) * g[i] for i in range(3)))
 
 
-ROUND = {'wood': 0.10, 'oak': 0.12, 'pine': 0.05, 'door_paint': 0.06, 'white': 0.30, 'steel': 0.06, 'dark': 0.10, 'granite': 0.12, 'grey': 0.05}     # in.
+ROUND = {'wood': 0.10, 'oak': 0.12, 'pine': 0.05, 'door_paint': 0.06, 'white': 0.30, 'steel': 0.06, 'dark': 0.10, 'granite': 0.12, 'marble': 0.08, 'grey': 0.05}     # in.
 
 
 def soften(ob, mat):
@@ -559,19 +561,34 @@ def grass(bpy, coll, q, rnd, Parts, mat, z0):
     from mathutils import Vector
     FT = 1 / 12.0
 
+    def where(p, ring):
+        """Is p inside the ring, and how far from its line."""
+        ins, near = False, 1e9
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]):
+                ins = not ins
+            L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2
+            k = max(0, min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L2)) if L2 else 0
+            near = min(near, math.dist(p, (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)))
+        return ins, near
+
     def off(x, y):
-        p = (x * 12, y * 12)
-        for ring in q['keep_off']:
-            ins, near = False, 1e9
-            for a, b in zip(ring, ring[1:] + ring[:1]):
-                if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]):
-                    ins = not ins
-                L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2
-                k = max(0, min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L2)) if L2 else 0
-                near = min(near, math.dist(p, (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)))
-            if ins or near < 9:
-                return False
-        return True
+        return not any(ins or near < 9 for ins, near in (where((x * 12, y * 12), ring) for ring in q['keep_off']))
+
+    far = q['bank'][-1][0]
+    lo, hi = [min(c) / 12 for c in zip(*far)], [max(c) / 12 for c in zip(*far)]
+
+    def ground(x, y):
+        """The lawn's height: today's ground, higher on the bank beside the house."""
+        if not (lo[0] < x < hi[0] and lo[1] < y < hi[1]):
+            return z0
+        last = None
+        for ring, z in q['bank']:
+            ins, near = where((x * 12, y * 12), ring)
+            if ins:
+                return (z if last is None else last[1] + (z - last[1]) * last[0] / max(last[0] + near, 1e-6)) * FT
+            last = near, z
+        return z0
     tuft = Parts()
     for _ in range(26):
         p, a, h = Vector((rnd.gauss(0, 0.13), rnd.gauss(0, 0.13), 0)), rnd.uniform(0, 6.28), rnd.uniform(0.12, 0.27)
@@ -592,7 +609,7 @@ def grass(bpy, coll, q, rnd, Parts, mat, z0):
             x, y = cx - R + i * step, cy - R + j * step
             if math.hypot(x - cx, y - cy) < R and off(x + step / 2, y + step / 2):
                 k = len(v)
-                v += [(x, y, z0), (x + step, y, z0), (x + step, y + step, z0), (x, y + step, z0)]
+                v += [(a, b, ground(a, b)) for a, b in ((x, y), (x + step, y), (x + step, y + step), (x, y + step))]
                 f.append((k, k + 1, k + 2, k + 3))
     me = bpy.data.meshes.new('Lawn')
     me.from_pydata(v, [], f)

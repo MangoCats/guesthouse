@@ -1,9 +1,9 @@
 # Electrical, light, data
 
-**Service.** Underground from the residence to a disconnect on wall E, then under the slab edge and up into the panel in P-MID, on the living room side. About 82 A by the optional method of NEC 220.82. The electrician checks that with the
-units bought, and the residence's own service with it.
+**Service.** Underground from the residence to a disconnect on wall E, then under the slab edge and up into the panel in P-MID, on the living room side. About 95 A by the optional method of NEC 220.82, with each heat pump at its highest input; the panel has 125 A. The electrician checks that with the
+units bought, and the residence's own service with it. The feeder starts at the plan SE corner of the residence; beside wall E its conduit has 18" of ground over it ([site and septic](site-septic.md)).
 
-**Boxes in the block.** Wires come from the attic, through a sleeve cast in the tie beam, down an open cell to a deep box laid with the block. So the electrician has to be there while the mason works. S-301 and S-302 show each box
+**Boxes in the block.** Wires come from the attic, through a sleeve set in the tie beam before it is filled, down an open cell to a deep box laid with the block. So the electrician has to be there while the mason works. S-301 and S-302 show each box
 and its cell; later there is no easy way to add one.
 
 **Outlets.** No point of a wall in the living room, bedroom and office is more than 6 ft from one. The kitchen has them at counter height on both sides of the sink and the range. One waits for an ice maker under the counter. The dryer's is over the dryer, 5'-2" up, in reach without moving it.

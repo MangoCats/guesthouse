@@ -38,7 +38,7 @@ KIND = {1: 'GF', 2: 'GF', 5: 'LK', 6: 'GF', 9: 'GF', 10: 'GF', 13: 'DF', 14: 'DF
 
 @sheet('E-101', 'POWER', 'Panel, outlets, circuits', Q4, index='Power: panel, outlets, circuits, load', notes=[
     ('LEGEND', ['Circle with a line: outlet, its number (table). Shaded: GFCI. Red: 240 V. Square: fixed connection. Black box: panel; dashed: its clear space, 30" x 36" (NEC 110.26). Lights: E-102. Data, alarms: E-103.']),
-    ('WIRING', ['From the panel up P-MID into the attic, on the trusses\' webs and running boards, then down. Stud walls: cable. BLOCK WALLS: 1/2" or 3/4" ENT from the attic through a sleeve set in the tie beam, down the open cell to a deep masonry box, laid with the block (S-301, S-302). Nothing in the slab but the feeder.']),
+    ('WIRING', ['From the panel up P-MID into the attic, on the trusses\' webs and running boards, then down. Stud walls: cable. BLOCK WALLS: 1/2" or 3/4" ENT from the attic through a sleeve set in the tie beam before it is filled, down the open cell to a deep masonry box, laid with the block (S-301, S-302). Nothing in the slab but the feeder.']),
     ('PROTECTION (NEC 2023)', ['Breaker types: GF GFCI, AF AFCI, DF both in one. LK: plain, with a lock-off device that stays on it; it is the heater\'s disconnect (422.31(B), 110.25).', 'GFCI: baths, kitchen with its 240 V, laundry, outdoors, heat pumps (210.8). AFCI: 120 V in the living spaces, kitchen, laundry, closets (210.12). Tamper-resistant everywhere (406.12). Outside: weather-resistant, covers that close over a plug.']),
     ('PLYWOOD', ['The owner\'s 1/2" plywood goes on after the rough inspections: set the boxes of stud walls for it (G-002).']), KEEP])
 def e101(sh):
@@ -73,8 +73,8 @@ def e101(sh):
     h = sh.table(712, 24, 'PANEL: 125 A MAIN, 40 SPACES', ['CKT', 'LOAD', 'BREAKER', 'TYPE', 'OUTLETS'], rows, widths=[48, 126, 86, 46, 112])[1]
     y = 24 + h + 16
     sh.notes(712, y, 418, 1128 - y, [
-        ('SERVICE', ['Feeder from the residence\'s panel, underground, 24" deep, to the EMERGENCY DISCONNECT (ED) on wall E, 4\'-6" above grade, marked as 225.41 asks; 30" x 36" clear in front of it. Then under the slab edge and up into the panel. Neutral and ground separate. Type 2 surge protector in the panel (225.42).']),
-        ('LOAD (220.82), ABOUT', ['General 950 SF x 3 VA and three 1,500 VA circuits 7.4 kVA; range 8.4, dryer 5.6, heater 4.5, other 1.5: 27.4 kVA, of it 10 + 40% of the rest = 17.0. Heat pumps 2.6. Together 19.6 kVA, 82 A. The electrician checks it with the real units, and the residence\'s service with it.'])])
+        ('SERVICE', ['Feeder from the residence\'s panel: out at its plan SE corner, underground, 24" deep, by the route still to be mapped (C-101), to the EMERGENCY DISCONNECT (ED) on wall E, 4\'-6" above grade, marked as 225.41 asks; 30" x 36" clear in front of it. Then under the slab edge and up into the panel. Neutral and ground separate. Type 2 surge protector in the panel (225.42).']),
+        ('LOAD (220.82), ABOUT', ['General 950 SF x 3 VA and three 1,500 VA circuits 7.4 kVA; range 8.4, dryer 5.6, heater 4.5, other 1.5: 27.4 kVA, of it 10 + 40% of the rest = 17.0. Heat pumps, each at its highest input, 1.8 + 1.8 + 2.1 = 5.7. Together 22.7 kVA, 95 A. The electrician checks it with the real units, and the residence\'s service with it.'])])
     # outlet heights
     z6 = fi(next(z for no, x, y_, w, z, *_ in sv.OUTLETS if no == 6))
     fix = [[i, f"{fi(z)}", what] for i, x, y_, w, z, c, what in sv.FIXED]
@@ -147,7 +147,7 @@ def e102(sh):
 @sheet('E-103', 'ALARMS, DATA', 'Smoke and CO alarms, data, pump buttons', Q4, index='Smoke and CO alarms, data, hot water buttons', notes=[
     ('LEGEND', ['S: alarm. Diamond: data jack. PB: pull box. Blue: data cables, in the attic. Dash-dot: data conduit under the slab. Green: hot water buttons.']),
     ('ALARMS', ['Hardwired on circuit 24, battery backup, interconnected, photoelectric (FBC-R R314). On the ceiling, 3\'-0" and more from a head, a grille and a bath door, 10\'-0" from the range. S1 in the vault: 28" from the ridge, 4" to 6" under it.', 'CO is not required in an all-electric house without a garage (R315): S1 and S2 have it all the same.']),
-    ('DATA CONDUIT', ['1-1/2" PVC from the residence, 24" deep, under the slab edge (KO4, S-102) into P-NIC, the wall behind the office\'s niche: its own trench, sweeps, pull tape left in.']),
+    ('DATA CONDUIT', ['1-1/2" PVC from the residence\'s plan SE corner (C-101), 24" deep, beside the feeder where the two run together, under the slab edge (KO4, S-102) into P-NIC, the wall behind the office\'s niche. Sweeps; a pull tape left in.']),
     ('CABLES', ['Cat 6, solid copper, indoor and outdoor rated, in one run each from the niche. 12" from power where side by side.'])])
 def e103(sh):
     v = quarter(sh)

@@ -11,8 +11,8 @@ before the foam covers it.
 **Windows** go straight into the block opening, with no wood bucks. Each frame starts 1-1/4" in from the block's outside face, because the screws through it need that distance from the block's edge. They go into grouted cells. Foam and finish form a 3-1/4" reveal.
 W1 stands in the same plane, on the granite counter that runs through under it, and has no insect screen: food goes out there. W2, the same size, has one, outside, in the slider's own track. The others, casements and the awning, have theirs inside.
 
-**One line of windows.** All but the round RW1 come from one maker, in one line: impact glass in white vinyl, so that the frames match. The example on A-601 has approvals for a double slider, a fixed light and a casement in these sizes. For the awning over the sink, and for the
-post between the two casements of the bedroom, nobody has shown one yet: ask before ordering. RW1 is aluminum, white too.
+**Fiberglass windows.** WO, WK, WV, WB and WM: casements, an awning and a fixed light with impact glass in white frames of fiberglass. Over 30 years they are meant to cost less than cheaper frames: fewer repairs, and none of the trouble that comes with them. The example on A-601 has Florida approvals for these three kinds, set
+straight into block. For the post between the two casements of the bedroom see a current approval before ordering. W1 and W2 are double sliders: for a fiberglass one no Florida impact approval was found, so these two are white vinyl. RW1 is aluminum, white too.
 
 **The entry door opens out.** Wind presses it into its stops, and rain that runs down it stays outside. In return the hinges are outside: stainless, with pins that do not come out. The approval must be for the outswing unit (A-601).
 

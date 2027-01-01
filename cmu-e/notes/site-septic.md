@@ -6,11 +6,14 @@ chosen for three things at once: the setbacks of RA-26-01, the root circles of t
 **Two rows of trenches fit south of the house, with 3" to spare.** They need 18'-0": 5'-0" from the lot line, a trench of 3'-0", 2'-0" between, a trench of 3'-0", 5'-0" to the finish of wall S. Drawn with 1" more in each of the three gaps. The block itself
 stands 2" farther in. The house stands far enough east to keep the 25.5' to the west line, which runs at a slant.
 
-**Levels.** Finished floor 9" above the finished grade. The ground falls 6" in the first 10', or to swales that lead the water east and north, away from the drainfield and the neighbor.
+**Levels.** Finished floor 9" above the finished ground at the walls, about 15" above today's. The ground beside the walls is raised 6": a strip 24" wide that falls 1", then 1 in 3 down to today's ground, 3'-3" from the wall; at the porch 16" from its N edge. So the fall of 6" that the code wants
+within 10' (R401.3) is made right beside the house, and beyond it rain runs as it does today. No ditch and no swale inside a root circle. The porch slab ends 9" to 10" above today's ground: a step there wants paving or soil beside it that comes up 3" to 4".
+
+So far nobody has measured the ground: the sheets take it as level. The surveyor's levels settle the height of the floor. Ask for them at the corners of the house, both ends of each trench, the S line, the bore hole, the foot of T1, T2 and T6, and the floor and patio of the residence.
 
 ## Septic, all by gravity (X-4)
 
-A proposal for the septic designer and DOH-Duval. One bedroom, 200 gallons a day.
+A proposal for the owner's septic contractor and DOH-Duval. One bedroom, 200 gallons a day.
 
 | part | what | where |
 |---|---|---|
@@ -23,13 +26,24 @@ A proposal for the septic designer and DOH-Duval. One bedroom, 200 gallons a day
 Drawn with Infiltrator Quick4 Equalizer 24 chambers, two rows in each trench: 257 SF credited, 250 needed. Every trench is 5' or more from the lot lines and the house, 25' or more from
 the cedar's trunk, and outside the palm's circle.
 
-**Also into the tank:** the condensate of the three heat pumps, perhaps 5 to 10 gallons on a humid day (a rough figure), against the 200 that the system is sized for. Tell the septic designer. If it is not wanted there, the same pipes can end outside.
+**Also into the tank:** the condensate of the three heat pumps, perhaps 5 to 10 gallons on a humid day (a rough figure), against the 200 that the system is sized for. Tell the septic contractor. If it is not wanted there, the same pipes can end outside.
 
-**Levels below the finished grade:** pipe at the cleanout CO-1 6.6", into the tank 7.3", out of it 9.3", header 11", trench floor 17". The sewer turns 45 degrees at CO-1 and again at the tank, whose inlet is in its N side. Both runs fall 1/8" per ft. The drain in the house is laid as high as it can be to make this work.
+**Levels.** X-4 counts from the finished ground at the house, which is 6" over today's:
+
+| inside bottom of | below the finished ground | below today's |
+|---|---|---|
+| cleanout CO-1 | 6-5/8" | 5/8" |
+| tank, in | 7-5/16" | 1-5/16" |
+| tank, out | 9-5/16" | 3-5/16" |
+| header | 11" | 5" |
+| trench floor | 17" | 11" |
+
+So the ground over sewer, tank and trenches comes up about 6" as well. The rule calls that a filled system: level for 4' past the trenches, then 1 in 2 down (62-6.009). At 6" that takes just the 5' there are to the S line. The septic contractor settles these levels with DOH-Duval and gives the plumber the
+height at CO-1. The sewer turns 45 degrees at CO-1 and again at the tank, whose inlet is in its N side. Both runs fall 1/8" per ft. The drain in the house is laid as high as it can be to make this work.
 
 ## The one thing that decides it: ground water
 
-The trench floor has to stay 24" above the wet-season water. With a floor at 17" that asks for water at **41" (3'-5") or more below the finished grade**. The design assumes 42".
+The trench floor has to stay 24" above the wet-season water. As drawn that asks for water at **35" or more below today's ground**, which is 41" (3'-5") below the finished ground at the house.
 
 Readings in a bore hole on the lot, below the ground there:
 
@@ -43,17 +57,19 @@ Readings in a bore hole on the lot, below the ground there:
 | 12-29 | 35" |
 | 12-30 | 35-1/4" |
 
-December is the dry season. For this soil the soil maps give a wet-season high of about 21". So the readings already speak against 42", and the evaluator may well find less. Then there are two ways:
+December is the dry season. For this soil the soil maps give a wet-season high of about 21": 14" too high. So the evaluator may well find less than 35". Then there are two ways:
 
-- **Raise it:** each inch the water stands higher than 41" asks for an inch more ground over the trenches, and the floor of the house goes up with it. Fill over the root circles harms the trees.
+- **Raise it:** each inch the water stands higher asks for an inch more ground over the trenches, and the floor of the house goes up with it, because its drain is as high as it can be already. The bank gets 2" longer for each inch, toward the S line, where there is no room to spare. Fill over the root circles harms the trees.
 - **Pump it:** a small pump tank and a raised or shallow drainfield. The house stays as it is.
 
 **Don't stake the floor level and don't lay a drain before this is settled.**
 
-**Order of work.** Take down the dead oak T4 first: its roots lie in L1. Ask both neighbors about wells: none may be within 75' of a trench or the tank. Dig L3 from its south side only.
-Nothing heavy ever drives over the trenches or the reserve.
+**Order of work.** The owner has the dead oak T4 taken down before the contract starts: its roots lie in L1. Dig L3 from its south side only. Nothing heavy ever drives over the trenches or the reserve.
 
-**Underground lines** from the residence: water, feeder and data, each in its own trench, dug by hand inside the root circles.
+**Wells.** None may be within 75' of a trench or the tank. The survey shows one on this lot, 1-1/4" wide, near the S line: 99' from the reserve trench R2, 139' from L4. The old pump house holds no well, only the pump and the pressure tank. Ask both neighbors about theirs.
+
+**Underground lines.** Water, power and data come from the plan SE corner of the residence (the red dot on C-101). Its own septic tank and drainfield lie between there and the house. Nobody has mapped the way yet: find and mark both first, then go round them. Where the lines run side by side they share one wide
+trench, 24" deep. Inside the root circles it is dug by hand.
 
 **The water line** goes round the SE corner of the house and comes up at the S end of wall P-BED. On the way it passes the reserve trench R4 at 4'-1". Rule 62-6.005 wants 10 ft between a drinking water line and the drainfield, or else a line of
 Schedule 40 PVC or a sleeve, never closer than 2 ft, and no lower than the trench floor. So: Schedule 40, about 15" deep, where the trench floor is at 17" (C-101).

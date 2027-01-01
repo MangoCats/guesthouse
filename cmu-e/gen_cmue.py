@@ -78,12 +78,15 @@ def report():
     out += table(['measured', 'SF'], [['Floor area, to the outside of the finished walls (950 allowed, RA-26-01)', f"{A['eifs']:.1f}"], ['To the outside of the block', f"{A['block']:.1f}"], ['Inside the block', f"{A['inside']:.1f}"],
                                       ['Main roof, on the slope', f"{A['roof']:.0f}"], ['Porch roof', f"{A['porch']:.0f}"], ['Conditioned volume, cu ft', f'{m.VOLUME:,.0f}']])
     out += ['## Rooms, clear floor', ''] + table(['room', 'SF'], [[k.capitalize(), f'{v:.0f}'] for k, v in m.ROOM_SF.items()])
-    out += ['## Block walls', '', f'Outside face to outside face. Every wall is a whole number of 8" modules. Only the sill course under W1 is cut, to {fin(m.sill_top("W1"))} AFF. {c["whole"]} whole and {c["half"]} half blocks above the slab.', '']
-    out += table(['wall', 'length', 'block to', 'beam top', '#5 bars at (along the wall, clockwise)'],
-                 [[w.name, fi(w.L), f'{fi(m.beam_bottom(w.name, 0))}' + (' and up, in steps' if w.name in 'NB' else ''), fi(max(m.beam_top(w.name, s) for s in range(0, int(w.L) + 1, 8)), 4), ', '.join(f'{s:.0f}"' + ('' if k == 'full' else f' ({k})') for s, k in sorted(m.BARS[w.name]))] for w in m.WALLS])
+    out += ['## Block walls', '', f'Outside face to outside face. Every wall is a whole number of 8" modules. Only the sill course under W1 is cut, to {fin(m.sill_top("W1"))} AFF. {c["whole"]} whole and {c["half"]} half blocks above the slab; in the beams of walls W, E and S {c["beam whole"]} whole and {c["beam half"]} half bond beam units.', '']
+    out += table(['wall', 'length', 'beam', 'from', 'to', '#5 bars at (along the wall, clockwise)'],
+                 [[w.name, fi(w.L), 'block, grouted' if w.name in 'WES' else 'poured', ' to '.join(fi(k(m.beam_bottom(w.name, s) for s in range(4, int(w.L), 8) if w.name in 'NB' or s < 8)) for k in ((min, max) if w.name in 'NB' else (min,))) + (', in steps' if w.name in 'NB' else ''), fi(max(m.beam_top(w.name, s) for s in range(0, int(w.L) + 1, 8)), 4), ', '.join(f'{s:.0f}"' + ('' if k == 'full' else f' ({k})') for s, k in sorted(m.BARS[w.name]))] for w in m.WALLS])
     out += ['## Openings', ''] + table(['mark', 'room', 'kind', 'wide', 'sill', 'head', 'from the corner'], [[o['mark'], o['room'], o['kind'], f"{o['w']:.0f}\"", f"{o['sill']:g}\"", f"{o['head']:g}\"", f"{fi(o['s'])}, wall {o['wall']}"] for o in d.OPENINGS])
+    zr = d.roof_top(d.RIDGE_X)
+    out += ['## Heights', ''] + table(['', ''], [['Finished floor over the finished ground at the walls', fi(d.FF_GRADE)], ["over today's ground, about", fi(d.FF_GROUND)], ['Ridge over the finished floor', fi(zr, 16)],
+                                                 ['over the finished ground', fi(zr + d.FF_GRADE, 16)], ['Fill for the raised ground, compacted, about', f'{m.FILL_CY:.0f} cu yd']])
     out += ['## On the lot', ''] + table(['', ''], [['To the S property line', f'{d.SITE_S_FT:.2f} ft'], ['To the W property line, nearest', f'{min(map(m.to_w_line, m.site_ring(m.SKIN))):.2f} ft'], ['To the residence', f'{siteplan.RES:.1f} ft']])
-    out += table(['tree', 'root circle, SF', 'dug', '%'], [[r['name'], f"{r['circle']:.0f}", f"{r['dug']:.0f}", f"{r['pct']:.1f}"] for r in m.tree_rows()])
+    out += table(['tree', 'root circle, SF', 'dug', '%', 'raised, %'], [[r['name'], f"{r['circle']:.0f}", f"{r['dug']:.0f}", f"{r['pct']:.1f}", f"{r['raised']:.1f}"] for r in m.tree_rows()])
     out += ['## Fall of the drains', ''] + table(['point', '', 'pipe', 'inside bottom, below FF'], [[r[0], r[1], r[2], f'{r[5]:.2f}"'] for r in sv.DRAINS])
     with open(os.path.join(OUT, 'cmue_report.md'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(out))

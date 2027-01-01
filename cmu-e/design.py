@@ -35,12 +35,16 @@ X1, Y1 = W - WALL_T, L - WALL_T
 XN, YN = NOOK - WALL_T, L + NOOK - WALL_T   # the nook's inside faces, E and N
 
 # ---------------------------------------------------------------- heights
-FF_GRADE = 9.0                      # finished floor above the finished grade
+FF_GRADE = 9.0                      # finished floor above the finished ground at the walls
+RAISE = 6.0                         # the ground is raised this much at the walls and falls back to today's: that makes the fall of 6" in the first 10 ft (R401.3)
+FF_GROUND = FF_GRADE + RAISE        # finished floor above today's ground; the surveyor's levels settle it
+BANK = dict(flat=24.0, fall=1.0, slope=3.0, porch=16.0)      # the raised ground: a strip beside the walls and its fall, then 1 in `slope` down to today's ground; porch: only this far from the porch's N edge, because of tree T6
 BLOCK_H = 88.0                      # 11 courses; the tie beam sits on them
-WIN_HEAD = 80.0                     # head of every window: one course below the beam, which is poured a course deeper over each window in walls W, E and S
-BEAM_H = 16.0                       # W, E, S: level
+WIN_HEAD = 80.0                     # head of every window: one course below the beam, which is a course deeper over each window in walls W, E and S
+BEAM_H = 16.0                       # W, E, S: level, two courses of bond beam block, grouted solid
+BEAM_LAP = 16.0                     # its third course, over a window, runs on this far past each jamb, at least
 BEAM_TOP = BLOCK_H + BEAM_H         # 8'-8": the trusses' bearing
-BEAM_MIN = 12.0                     # the sloping beam on walls N and B: least depth over the stepped block
+BEAM_MIN = 12.0                     # the sloping beam on walls N and B, poured in forms like R's: least depth over the stepped block
 PLATE = 1.5                         # treated plate on the beam
 GYP = 0.625
 CEILING = BEAM_TOP + PLATE - GYP    # 8'-8 7/8"
@@ -136,7 +140,7 @@ LEDGER_BOLTS = dict(z=(102.25, 105.5), oc=16.0)      # 1/2" anchors in two rows,
 BRACKETS = {'W1': (28.0, 52.0, 76.0)}      # under the granite counter: s of the grouted cells that hold them
 GRANITE = dict(t=1.25, out=20.0, into=1.0, bed=0.125)          # thick, past the block outside, past it inside; its bed of sealant; honed
 FRAME_AT = (1.25, 4.5)              # every window frame: its front and its back, in from the block's outside face: the screws through it stand clear of the block's edge
-SILLS = dict(at=('WO', 'WK', 'W2', 'WV', 'WB'), wet='WM', gap=0.125)      # the inside sills, of the same slab: from the frame's back to 1" past the block; short of each jamb by gap.  wet: in the shower, one sloped piece
+SILLS = dict(at=('WO', 'WK', 'W2', 'WV', 'WB'), wet='WM', gap=0.125, t=0.75, into=1.0, stock=(6.0, 74.0))      # the inside sills, honed marble, cut from stock pieces: from the frame's back to 1" past the block; short of each jamb by gap.  wet: in the shower, one sloped piece
 
 # ---------------------------------------------------------------- stud walls: centerlines; none carries the roof
 PLY = 0.5                           # plywood each face, by the owner
@@ -222,17 +226,20 @@ MB_SINK = dict(name='Miuara 22 x 15 pedestal', w=22.0, d=15.0, h=33.25)
 FAUCET = 'Homewerks waterfall faucet: one hole, matte black, 1.2 gpm'
 SHELVING = dict(name='The Shelving Store, chrome wire, 18" x 48", 5 shelves', w=48.0, d=18.0, h={'PANTRY': 74.0, 'SHELVES': 86.0})      # posts come from 54" to 96"
 SHOWER_HEAD = 'SR SUN RISE 16" square, 304 stainless, brushed nickel'
-WH = dict(name='Electric, 50 gal, 4,500 W; the owner\'s', w=21.0, h=59.0, stand=3.5)      # stand: a frame of treated 2x4s on edge, so that its pan drains out through the wall
+WH = dict(name='Electric, 50 gal, 4,500 W; the owner\'s', w=21.0, h=59.0, stand=3.5, alarm=(14.0, 80.0))      # stand: a frame of treated 2x4s on edge, so that its pan drains out through the wall; alarm: the water alarm's box on the panel's face, x and AFF, over the loose shelves
 ERV = dict(name='Panasonic FV-11ES1', w=28.625, d=20.5, h=10.0)
-# heat pumps, from the maker's data sheets: the 6,000 and the 12,000 have the same cabinets, inside and outside.  over, left, right: room round a head, seen from the front;
-# hole: the middle of its wall hole, up from the bottom and in from its left and right end
-HEAD = dict(w=39.28125, d=9.75, h=12.0, over=4.0, left=0.78, right=1.19, low=71.0, high=90.0, hole=(2.0, 2.78, 3.81))
-ODU = dict(w=31.5, d=11.25, h=28.125, pad=3.0, gap=8.0, valve=3.19, side=14.0)      # gap: to the finish (4" at least); side: room at the valves; valves: its right end, seen from the front
-SPLITS = {'OFFICE': ('6,000', 'MSZ-FX06NL', 'MUZ-FX06NLHZ'), 'BEDROOM': ('6,000', 'MSZ-FX06NL', 'MUZ-FX06NLHZ'),
-          'LIVING': ('12,000', 'MSZ-FX12NL', 'MUZ-FX12NLHZ')}
+# heat pumps, from the maker's data sheets; two lines: FX in the two small rooms, JX in the big one.  Heads: over, left, right: room round one, seen from the front (over: at the
+# JX as its lines leave at the left); hole: the middle of its wall hole, up from the bottom and in from its left and right end
+HEAD = {'FX': dict(w=39.28125, d=9.75, h=12.0, over=4.0, left=0.78, right=1.19, low=71.0, high=90.0, hole=(2.0, 2.78, 3.81)),
+        'JX': dict(w=33.0, d=9.25, h=11.03125, over=4.91, left=0.78, right=1.19, low=71.0, high=90.0, hole=(1.69, 2.06, 3.59))}
+ODU = dict(w=31.5, d=11.25, h={'FX': 28.125, 'JX': 21.625}, valve={'FX': 3.19, 'JX': 2.75}, pad=3.0, gap=8.0, side=14.0)      # gap: to the finish (4" at least); side: room at the valves; valves: its right end, seen from the front
+SPLITS = {'OFFICE': ('6,000', 'MSZ-FX06NL', 'MUZ-FX06NLHZ', 'FX'), 'BEDROOM': ('6,000', 'MSZ-FX06NL', 'MUZ-FX06NLHZ', 'FX'),
+          'LIVING': ('12,000', 'MSZ-JX12WL', 'MUZ-JX12WL', 'JX')}      # the last: its line; the JX runs on 115 V
 LIGHT_BAR = 'Lithonia FMVCCLS 24IN, matte black'
 LIGHT_ROUND = 'Sunlite 81384-SU, black, wet-listed'
-WINDOW_BASIS = 'Wincore 8800 Series, impact, white vinyl'      # all but RW1: double slider, fixed, casement, awning
+FIBERGLASS = ('WO', 'WK', 'WV', 'WB', 'WM')
+WINDOW_BASIS = 'Pella Impervia, fiberglass, impact glass, white'
+SLIDER_BASIS = 'Wincore 8800 double slider, impact, white vinyl (FL16092.7)'      # W1, W2: no fiberglass slider with an approval for impact was found
 RW1_BASIS = 'GIG Series 21000 fixed circle, bent aluminum frame, white (FL42324)'
 DOOR_BASIS = 'Plastpro Smooth Series, solid, impact, FL15209.3 (R7)'
 
@@ -304,9 +311,10 @@ SHOWER = dict(edge=Y0 + 40.0, trench=(22.0, 25.0), outlet_x=142.0, fall=5 / 16, 
 SITE_W_FT, SITE_S_FT = 38.0 + 7.75 / 12, 18.25       # the finished walls to the W line (at the SW corner, along the S line) and to the S line: 5' + trench 3' + 2' + trench 3' + 5' and 3" to spare, 1" in each gap
 TRUE_N = 41.0                       # true north, degrees clockwise from plan north, by the survey's arrow
 W_LINE = (0.22433, 0.97451)         # the W property line's direction, from the parcel's SW corner
-RESIDENCE = (86.795, 46.482)        # the primary residence's nearest corner, its SE one
+RESIDENCE = (86.795, 46.482)        # the primary residence's nearest corner, in plan its SW one
 RES_E, RES_F = (.2307, .9730), (-.9730, .2307)      # its directions, from the survey: along the side that faces the ADU, and out from it toward the ADU
 RES_SIDE, RES_DEPTH = 28.2, 14.4    # ft of that side; of the next one, as far as it is drawn
+RES_SE = 32.0                       # ft of the whole S side, to its plan SE corner: water, power and data come from there
 PATIO = [(0.0, 9.86), (11.1, 9.86), (11.1, 13.86), (17.0, 13.86), (17.0, 9.86), (28.2, 9.86)]      # the concrete patio on that side: (along RES_E, along RES_F) from the corner, scaled off the survey
 TREES = [
     dict(id='T1', name='Cedar', dbh=25.1, at=(17.756, 43.859)),

@@ -10,7 +10,13 @@ inside what was approved. The west figure has 0.07' to spare: **the surveyor sta
 **Floor area** is measured to the outside of the finished walls: 930.1 SF. The porch is open and not counted; ask the City if it sees that otherwise.
 
 **The permit set** goes in as three PDFs: architectural (G, A, P, M, E), structural (S), site (C). The X sheets are for the owner and the crews and stay out of it. Only the
-structural part has to be sealed by an engineer; the truss drawings come with the truss maker's own seal. The septic permit is a separate one, from DOH-Duval, and comes first.
+structural part has to be sealed by an engineer; the truss drawings come with the truss maker's own seal. The septic permit is a separate one, from DOH-Duval, and comes first; the owner's septic contractor applies for it.
+
+**What else the accessory dwelling rule asks for** (656.403(g)):
+
+- A homestead exemption: in the owner's name since 2013.
+- A statement on deed restrictions: none beyond RR-Acre zoning and the usual minimum standards of Duval County.
+- A "visual relationship to the main house", by roof shape, porches or color: still to be answered in the permit letter, with a photo of each house.
 
 **Bedrooms and escape.** One bedroom. Its window WB is the escape opening of R310: sill 24", each sash 5.7 SF clear. The office is not a sleeping room and needs no escape opening.
 Its casement WO opens wide all the same. It has a desk and no closet; if anyone calls it a bedroom, the septic size, the smoke alarms and the ventilation rate change.
@@ -19,8 +25,16 @@ Its casement WO opens wide all the same. It has a desk and no closet; if anyone 
 
 **The step at the entry.** The door D1 opens out over a step of 5" down to the porch. The national code allows at most 1-1/2" there unless the door opens in; Florida's own text of R311.3.1 allows 7-3/4" for an outswing door with a landing. Ask the City to confirm it for the 9th Edition.
 
-**Height.** The ridge stands 15'-1" above the finished grade. In RR-Acre an accessory building over 15' high must keep the setbacks of the main house and may be up to 35' high
-(Jacksonville 656.403(d)(3)). RA-26-01 approved this place on the lot; ask the City to confirm that it covers this height too. If not, 1-1/4" has to come off: a slope of 3-7/8 in 12 would do it.
+**Height.** The ridge stands 14'-4 5/16" above the floor. How high that is depends on where one starts:
+
+| from | the ridge is at |
+|---|---|
+| the "required finished floor", one foot above the historical grade; the City measures from there (656.1601) | 14'-7 5/16", if today's ground is that grade |
+| the finished ground at the walls | 15'-1 5/16" |
+| today's ground | about 15'-7 5/16" |
+
+So by the City's own way it stays under 15'. Over 15' an accessory building in RR-Acre must keep the setbacks of the main house and may be up to 35' high (656.403(d)(3)): this one keeps them. RA-26-01 approved this place on the lot; ask the City to confirm that it covers this height too, and where it
+measures from. If it has to be under 15' from the finished ground, the roof gets flatter: 3-3/4 in 12 brings the ridge to 14'-9 5/8". 3-7/8 in 12 is not enough: 14'-11 1/2", and the ridge cap goes on top of that.
 
 **Exhaust through the soffit.** The fresh air unit blows its stale air out through the soffit at wall W (M-101). The mechanical code wants such an outlet 3' from openings and 10' from air intakes; here it is 6' and more from every opening vent of
 the soffit and about 30' from the intake. Ask the City if it accepts a listed soffit cap. If not: a hood through the S gable.

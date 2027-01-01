@@ -26,17 +26,35 @@ def course(v, z, n=1, x=0.0, grout=False, t=T):
         v.box(x, q + 7.625, x + t, q + 8, w=.25, fill='#bdbdbd')
 
 
+def bond(v, z, n=2, x=0.0, lintel=False):
+    """The tie beam of walls W, E and S in section: n courses of bond beam block from z up, grouted solid, two bars in each; lintel: the lowest course is U-block, closed below, with a stirrup."""
+    for i in range(n):
+        q = z + 8 * i
+        v.box(x, q, x + T, q + 7.625, w=.7, fill='#e2e2e2')
+        v.box(x, q + 7.625, x + T, q + 8, w=.25, fill='#bdbdbd')
+    v.box(x + 1.3, z + (1.5 if lintel else 0), x + T - 1.3, z + 8 * n - .375, w=.5, fill=CONC_F)
+    for i in range(n):
+        for a in (x + 2.5, x + T - 2.5):
+            v.dot((a, z + 8 * i + 3.2), 2.2, STEEL, STEEL)
+    if lintel:
+        v.line((x + 2.0, z + 8 * n - 2), (x + 2.0, z + 2.3), (x + T - 2.0, z + 2.3), (x + T - 2.0, z + 8 * n - 2), c=STEEL, w=.7)
+
+
 def eifs(v, z0, z1, x=0.0):
     v.box(x - d.FOAM_T, z0, x, z1, w=.5, fill=FOAM_F)
     v.box(x - d.SKIN, z0, x - d.FOAM_T, z1, w=.5, fill=EIFS_F)
 
 
 def slab(v, x1=60.0, steel=True, soil=True, wire=True):
-    """Thickened edge and slab, outside face of the edge at x 0."""
+    """Thickened edge and slab, outside face of the edge at x 0; the raised ground beside it, and today's (fine dashes)."""
     if soil:
         v.box(0, d.EDGE_D * -1 - 8, x1, -d.SLAB_T, c=None, fill=SOIL_F)
-        v.box(-26, -d.EDGE_D - 8, 0, GL, c=None, fill=SOIL_F)
-        v.line((-26, GL), (0, GL), w=1.2)
+        f = d.BANK['flat']
+        top = [(0, GL), (-f, GL - d.BANK['fall']), (-26, GL - d.BANK['fall'] - (26 - f) / d.BANK['slope'])]
+        v.poly([(0, -d.EDGE_D - 8)] + top + [(-26, -d.EDGE_D - 8)], c=None, fill=SOIL_F)
+        v.line(top, w=1.2)
+        for a, b in ((-26, 0), (d.EDGE_W + 1, x1)):
+            v.line((a, -d.FF_GROUND), (b, -d.FF_GROUND), c='#8a6d3b', w=.5, dash=FINE)
     v.poly([(0, 0), (x1, 0), (x1, -d.SLAB_T), (d.EDGE_W, -d.SLAB_T), (d.EDGE_W, -d.EDGE_D), (0, -d.EDGE_D)], w=.9, fill=CONC_F)
     v.line((x1, -d.SLAB_T - .5), (d.EDGE_W + .5, -d.SLAB_T - .5), (d.EDGE_W + .5, -d.EDGE_D - .5), (-.0, -d.EDGE_D - .5), c=WET, w=1.0, dash=DASH)
     if steel:
@@ -122,8 +140,8 @@ def a301(sh):
     v = sh.view(215, 850, 16, 0, 0)
     slab(v, 48)
     course(v, 0, 11)
-    beam(v, 88, 104)
-    v.line((T / 2 + .9, -14), (T / 2 + .9, 96), c=STEEL, w=1.3)
+    bond(v, 88)
+    v.line((T / 2 + .9, -14), (T / 2 + .9, 101), c=STEEL, w=1.3)
     eifs(v, GL + 6, 104)
     v.line((-.12, GL + 6), (-.12, 104), c=SEAL, w=1.1, dash=DASHDOT)
     v.box(-d.SKIN - .1, GL + 5.7, 0, GL + 6.1, w=.5, fill='#333333')
@@ -136,13 +154,14 @@ def a301(sh):
     L((2.4, 109.2), (54, 112.5), 'baffle and blocks at the plate hold the wool\nback from the soffit vent')
     L((38, d.CEILING + .3), (54, 103), '5/8" gypsum, sealed to the beam')
     L((5, 104.8), (54, 95), 'PT 2x8 plate, 5/8" bolts, sill sealer')
-    L((5.5, 93), (54, 87), 'tie beam 7-5/8" x 16", (4) #5; over each window\na course deeper (S-501, detail 2)')
+    L((5.5, 93), (54, 87), 'tie beam: two courses of bond beam block,\ngrouted solid, (2) #5 in each; over each window\na third one below them (S-501, detail 2)')
     L((6.8, 60), (54, 66), 'block 8x8x16, inside face bare, limewashed')
     L((T / 2 + .9, 48), (54, 55), '#5 in a grouted cell: S-301')
     L((3, 31.8), (54, 44), 'ladder wire every second joint')
     L((30, -.2), (54, 22), 'FF: polished slab 4", on a 10 mil retarder')
-    L((14, -12), (54, 11), 'thickened edge 16" x 22", one pour')
-    L((38, -5), (54, -13), 'compacted, termite-treated sand')
+    L((34, -d.FF_GROUND), (54, -23), f"today's ground, about {fin(d.RAISE)} lower than the\nfinished ground at the wall (C-101)", c='#8a6d3b')
+    L((14, -8), (54, 11), 'thickened edge 16" x 22", one pour')
+    L((38, -5.5), (54, -11), 'compacted, termite-treated sand')
     L((-1.8, 70), (-14, 73), 'EIFS: finish, base coat,\nmesh', align='right')
     L((-.8, 58), (-14, 61), '1-1/2" EPS foam, R-5.7,\nglued, no anchors', align='right')
     L((-.12, 46), (-14, 48), 'liquid air and\nwater barrier', align='right')
@@ -151,7 +170,7 @@ def a301(sh):
     v.dim((0, -d.EDGE_D), (d.EDGE_W, -d.EDGE_D), -5, '16"', above=False)
     v.dim((24, -d.EDGE_D), (24, 0), 0, '22"', at=.3)
     v.dim((18, 0), (18, 88), 0, '11 courses  7\'-4"')
-    v.dim((18, 88), (18, 104), 0, '16"')
+    v.dim((18, 88), (18, 104), 0, '2 courses 16"')
     v.dim((28, 0), (28, d.CEILING), 0)
     v.dim((-d.OH, 126), (0, 126), 0, '14"')
     v.text((-20, 108), 'gutter\nA-302', 8)
@@ -190,7 +209,7 @@ def a301(sh):
     sh.head(730, 60, 'TOP OF WALL N (GABLE)', '3/4" = 1\'-0"; drawn where the beam is 12\'-5" up', no='2')
     s = sh.view(800, 772, 16, 0, 104)
     course(s, 80, 1)
-    beam(s, 88, 104)
+    bond(s, 88)
     eifs(s, 80, 104)
     s.line((-.12, 80), (-.12, 104), c=SEAL, w=1.1, dash=DASHDOT)
     s.box(0, 104, 7.25, 105.5, w=.7, fill=WOOD_F)
@@ -214,7 +233,7 @@ def a301(sh):
     s.lead((1.2, 124), (38, 129), 'gable truss: 2x4 studs\n16" apart, plywood')
     s.lead((15, 120.3), (38, 121), '2x4 braces, 4 ft apart\n(S-502, detail 3)')
     s.lead((-.9, 104.2), (38, 98), 'joint in the foam at the plate:\nbacker rod, sealant, flashing')
-    s.lead((5, 96), (38, 90), 'tie beam')
+    s.lead((5, 96), (38, 90), 'tie beam of block')
     s.done()
     sh.head(730, 470, 'TOP OF WALL S (GABLE)', '3/4" = 1\'-0"; at 5 ft from the corner', no='3')
     sh.table(690, 895, 'HEAT', ['PART', 'LAYERS', 'R', 'LIMIT'], [
@@ -227,8 +246,8 @@ def a301(sh):
 @sheet('A-302', 'EXTERIOR DETAILS', 'Counter window, porch, gutter', 'AS NOTED', index='Exterior details: window W1 with its counter, porch, gutter', notes=[
     ('COUNTER WINDOW W1', ['One slab of granite runs through the wall: the sill inside, a counter outside, both at 3\'-4" and level with each other to the eye. Outside it falls 1/8" per ft.',
                            'Food and drink pass through either half of the slider. The work table inside W1 stands 6" lower than the counter (A-404).']),
-    ('GRANITE', [f'1-1/4" thick, one piece {fin(m.counter()[0], 8)} x {fin(m.counter()[1], 8)}, about {5 * round(m.counter()[2] / 5)} lb, honed top and edges, drip groove under the outside edge. It lies on a 1/8" bed of sealant on a sill course that ends lower than the others (S-301). Sealed twice, then every year by the owner.', 'Template after the opening is built. The inside sills of the other windows come out of the same slab (A-601).']),
-    ('PORCH', ['Open on N and E; no rail: the slab is 4" to 5" above the ground. Its roof keeps the rain from W1, D1 and W2.']),
+    ('GRANITE', [f'1-1/4" thick, one piece {fin(m.counter()[0], 8)} x {fin(m.counter()[1], 8)}, about {5 * round(m.counter()[2] / 5)} lb, honed top and edges, drip groove under the outside edge. It lies on a 1/8" bed of sealant on a sill course that ends lower than the others (S-301). Sealed twice, then every year by the owner.', 'Template after the opening is built. The other windows have sills of marble (A-601).']),
+    ('PORCH', ['Open on N and E; no rail: the slab is 3" to 4" above the finished ground beside it, 9" to 10" above today\'s. Its roof keeps the rain from W1, D1 and W2.']),
     ('SEE', ['Window: A-601. Porch beam, post, ledger: S-502, detail 5. Slab: S-101. Lights: E-102.'])])
 def a302(sh):
     # 1 the counter window
@@ -284,11 +303,14 @@ def a302(sh):
     p = sh.view(150, 1030, 24, 0, 0)
     u = lambda y: P['under'] - P['slope'] * y
     D = P['y1'] - P['y0']
-    p.box(-30, -30, D + 20, GL, c=None, fill=SOIL_F)
+    low = lambda x: GL - d.BANK['fall'] * min(x, d.BANK['flat']) / d.BANK['flat']
+    p.poly([(-30, -30), (D + 20, -30), (D + 20, low(20)), (D, GL), (-30, GL)], c=None, fill=SOIL_F)
+    for a, b in ((-30, -16.5), (1, D - 12.5), (D, D + 20)):
+        p.line((a, -d.FF_GROUND), (b, -d.FF_GROUND), c='#8a6d3b', w=.5, dash=FINE)
     p.poly([(-30, 0), (0, 0), (0, -22), (-16, -22), (-16, -4), (-30, -4)], w=.8, fill=CONC_F)
     p.poly([(.5, -5), (D, -6.3), (D, -18.3), (D - 12, -18.3), (D - 12, -10.1), (.5, -9)], w=.8, fill=CONC_F)
     p.line((0, GL), (0.4, GL), w=1)
-    p.line((D, GL), (D + 20, GL), w=1.2)
+    p.line((D, GL), (D + 20, low(20)), w=1.2)
     p.box(-T, 0, 0, 80, w=.7, fill=BLOCK_F)
     p.box(-T, 80, 0, 96, w=.7, fill=CONC_F)
     p.box(-T, 112, 0, 128, w=.7, fill=BLOCK_F)
@@ -324,7 +346,8 @@ def a302(sh):
     p.lead((by + 2, 50), (D + 16, 60), '6x6 PT posts, two, painted')
     p.lead((by + 2, -5), (D + 16, 20), 'post base, 1" standoff')
     p.lead((30, -7.5), (D + 16, 6), 'porch slab: S-101')
-    p.lead((.25, -7), (D + 16, -8), '1/2" rubber strip, sealed: not tied to the house')
+    p.lead((.25, -7), (D + 16, -6), '1/2" rubber strip, sealed: not tied to the house')
+    p.lead((D + 8, -d.FF_GROUND), (D + 16, -24), "today's ground, about", c='#8a6d3b')
     p.dim((0, 40), (D, 40), 0, fi(D))
     p.dim((25, -5.5), (25, u(25)), 0, f"{fi(u(D) + 6.3, 1)} to {fi(u(0) + 5)}", at=.62)
     p.done()
@@ -347,9 +370,9 @@ def a302(sh):
     g.line((G, t0), (G, t0 - 5), (G - 4.0, t0 - 5), (G - 6, t0 - 1.8), (G - 6, t0 - .7), (G - 5.4, t0 - .7), w=1.8, c=BLUE)
     g.line((G, t0 - .3), (G - 5.8, t0 - .9), w=1.0)
     g.line((G, t0 - .6), (G + 2.4, t0 - .6), w=1.4)
-    g.box(-d.SKIN, 98, -d.FOAM_T, zs - .4, w=.4, fill=EIFS_F)
-    g.box(-d.FOAM_T, 98, 0, zs - .4, w=.4, fill=FOAM_F)
-    g.box(0, 98, T, 104, w=.6, fill=CONC_F)
+    g.box(-d.SKIN, 88, -d.FOAM_T, zs - .4, w=.4, fill=EIFS_F)
+    g.box(-d.FOAM_T, 88, 0, zs - .4, w=.4, fill=FOAM_F)
+    bond(g, 88, 2)
     g.box(0, 104, 7.25, 105.5, w=.6, fill=WOOD_F)
     g.lead((-13, U_(-13) + .9), (-16, 117), 'drip edge, over the gutter\'s back')
     g.lead((G - 3, t0 - .6), (-28, 113), 'hidden hanger\n16" apart, screw\ninto the fascia', align='left')
@@ -383,7 +406,7 @@ def a303(sh):
     f = (1 + d.PITCH ** 2) ** .5
     Ltxt = lambda v, p, q, s, **k: v.lead(p, q, s, **k)
     # 1 sill
-    x, y = _cap(sh, 0, '1', 'WINDOW SILL', ['The sill course is grouted flush, sloped 1/4" out, coated with liquid flashing 6" up the jambs and down the face.', 'A back dam 3/4" high keeps water from the room. The frame stands on shims; its weeps stay open: never seal under the outside edge.', 'EIFS sill slopes out 2 in 12 with a drip. Inside: honed granite, 1-1/4", in mortar over the dam, 1" past the block, 1/8" short of each side, sealant at the frame. In the shower (WM): sloped in 1/4", over the membrane, a drip groove below.'])
+    x, y = _cap(sh, 0, '1', 'WINDOW SILL', ['The sill course is grouted flush, sloped 1/4" out, coated with liquid flashing 6" up the jambs and down the face.', 'A back dam 3/4" high keeps water from the room. The frame stands on shims; its weeps stay open: never seal under the outside edge.', 'EIFS sill slopes out 2 in 12 with a drip. Inside: honed marble, 3/4", in mortar over the dam, 1" past the block, 1/8" short of each side, sealant at the frame. In the shower (WM): sloped in 1/4", over the membrane, a drip groove below.'])
     v = sh.view(x + 10, y + 50, 8, 0, 0)
     course(v, -8, 1, grout=True)
     course(v, -12, 0)
@@ -396,17 +419,20 @@ def a303(sh):
     v.poly([(-2, -8), (-1.5, -8), (-1.5, .1), (1.0, .5), (1.0, .9), (-2.6, .2), (-2.6, -.4), (-2, -.4)], w=.5, fill=EIFS_F)
     a = F1 + .15
     v.poly([(a, .25), (T - 1.1, .35), (T - 1.1, 1.1), (T, 1.1), (T, 1.3), (a, 1.3)], w=.4, fill='#d8d4cc')
-    v.box(a, 1.3, T + d.GRANITE['into'], 1.3 + d.GRANITE['t'], w=.8, fill='#9aa0a6')
-    v.dot((F1 + .1, 2.65), 2.6, SEAL, SEAL)
+    v.box(a, 1.3, T + d.SILLS['into'], 1.3 + d.SILLS['t'], w=.8, fill='#eceef0')
+    v.dot((F1 + .1, 1.4 + d.SILLS['t']), 2.6, SEAL, SEAL)
     v.text((-5.5, 8), 'OUT', 8, bold=True)
     v.text((10, 8), 'IN', 8, bold=True)
     v.done()
     # 2 head
-    x, y = _cap(sh, 1, '2', 'WINDOW HEAD', ['The tie beam is the head, 24" deep over each window. The liquid barrier turns into the opening and laps over the frame\'s fin or edge.', 'A drip in the finish, 1/2" deep, over the whole width. Sealant between frame and EIFS, with two 1-1/2" gaps as weeps.', 'Inside: sealant all round, the air barrier\'s line; then a thin smooth mortar coat and limewash, no gypsum.'])
+    x, y = _cap(sh, 1, '2', 'WINDOW HEAD', ['The tie beam is the head, a third course of U-block under it. The liquid barrier turns into the opening and laps over the frame\'s fin or edge.', 'A drip in the finish, 1/2" deep, over the whole width. Sealant between frame and EIFS, with two 1-1/2" gaps as weeps.', 'Inside: sealant all round, the air barrier\'s line; then a thin smooth mortar coat and limewash, no gypsum.'])
     v = sh.view(x + 10, y - 40, 8, 0, 0)
-    v.box(0, 0, T, 12, w=.9, fill=CONC_F)
-    v.dot((2.1, 2.3), 2.4, STEEL, STEEL)
-    v.dot((T - 2.1, 2.3), 2.4, STEEL, STEEL)
+    v.box(0, 0, T, 7.625, w=.9, fill='#e2e2e2')
+    v.box(0, 7.625, T, 8, w=.25, fill='#bdbdbd')
+    v.box(0, 8, T, 12, w=.9, fill='#e2e2e2')
+    v.box(1.3, 1.5, T - 1.3, 12, w=.5, fill=CONC_F)
+    v.dot((2.5, 3.2), 2.4, STEEL, STEEL)
+    v.dot((T - 2.5, 3.2), 2.4, STEEL, STEEL)
     v.line((-.15, 12), (-.15, -.1), (F1 + .2, -.1), c=WET, w=1.8)
     v.box(-1.5, .2, 0, 12, w=.5, fill=FOAM_F)
     v.poly([(-2, 12), (-1.5, 12), (-1.5, .2), (1.0, .2), (1.0, -.3), (-1.4, -.3), (-1.4, -.8), (-2, -.8)], w=.5, fill=EIFS_F)

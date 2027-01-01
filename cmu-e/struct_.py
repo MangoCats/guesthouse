@@ -6,7 +6,7 @@ import model as m
 import plan
 import services as sv
 from book import sheet
-from details import GL, T, beam, chord, course, eifs, insul, slab
+from details import GL, T, beam, bond, chord, course, eifs, insul, slab
 from sheet import *                                                   # noqa: F401,F403
 
 Q4 = '1/4" = 1\'-0"'
@@ -15,7 +15,7 @@ TRIB = (d.W / 2 + d.OH) * d.TRUSS_OC / 144                            # SF of ro
 GRAV = TRIB * 40                                                      # 20 live, 10 + 10 dead
 QU = [0.00256 * k * 0.85 * v * v for k, v in ((0.57, 130), (0.85, 140))]     # psf, Vult, at 15 ft: exposure B, C
 UP = [TRIB * (0.6 * 0.85 * q - 0.6 * 10) for q in QU]                 # lb at each end of an inner truss, allowable stress, coefficient 0.85 net
-WALL_LB = 57 * d.BLOCK_H / 12 + 130                                   # lb per ft: block, beam
+WALL_LB = 57 * d.BLOCK_H / 12 + 80 * d.BEAM_H / 12                    # lb per ft: open block, grouted beam
 BEAR = (WALL_LB + GRAV / 2 + 150 * d.EDGE_W * d.EDGE_D / 144) / (d.EDGE_W / 12)
 
 
@@ -23,18 +23,18 @@ BEAR = (WALL_LB + GRAV / 2 + 150 * d.EDGE_W * d.EDGE_D / 144) / (d.EDGE_W / 12)
 @sheet('S-001', 'STRUCTURAL NOTES', 'Assumptions, bar schedule, open questions', index='Structural notes: assumptions, bar schedule, questions for the EOR', notes=[
     ('NOT ENGINEERED YET', ['No engineer has designed this structure. S-001 to S-502 are starting guesses, drawn so that the engineer of record (EOR) and the trades see what has to fit where. The EOR confirms, changes or replaces everything on them.']),
     ('HOW THE BARS WERE PLACED', ['A bar at every corner and window jamb, then 48" apart at most, never in a cell that a hole needs. Sizes are ordinary ones for one-story block.']),
-    ('HOLES ADDED LATER', ['Free to drill: an open cell (white on S-301, S-302), up to 3" across.', 'Never: tie beam, sloping beam, lintel, sill courses, grouted cells, poured piers, slab edge, trusses. Anything else: ask the EOR first.']),
-    ('STARTING VALUES FROM', ['FBC-R R606, R802; CMHA TEK 05-11, 12-04D (block); ACI 318 (laps, cover); TPI 1 and BCSI (trusses).'])])
+    ('HOLES ADDED LATER', ['Free to drill: an open cell (white on S-301, S-302), up to 3" across.', 'Never: tie beam, the course under it at a window, sloping beam, lintel, sill courses, grouted cells, poured piers, slab edge, trusses. Anything else: ask the EOR first.']),
+    ('STARTING VALUES FROM', ['FBC-R R606, R802; TMS 402 and CMHA TEK 05-11, 12-04D (block); ACI 318 (laps, cover); TPI 1 and BCSI (trusses).'])])
 def s001(sh):
     _, h = sh.table(24, 24, 'DESIGN VALUES', ['ITEM', 'USED HERE', 'SET BY THE EOR'], [
         ['Code', 'FBC-Residential 9th Ed. (2026), ASCE 7-22', ''], ['Risk category', 'II', ''], ['Wind speed, Vult', 'open; 130 to 140 mph looked at', ''], ['Exposure', 'open; B and C looked at', ''],
-        ['Enclosure', 'enclosed, impact-rated openings', ''], ['Roof live load', '20 psf', ''], ['Dead load', '10 psf top chord, 10 psf bottom chord', ''], ['Block wall', '57 psf', ''],
+        ['Enclosure', 'enclosed, impact-rated openings', ''], ['Roof live load', '20 psf', ''], ['Dead load', '10 psf top chord, 10 psf bottom chord', ''], ['Block wall', '57 psf; grouted solid 80 psf', ''],
         ['Soil bearing', f'1,500 psf presumptive; about {round(BEAR, -1):,.0f} used', ''], ['Flood zone, BFE', 'not looked up yet', ''],
         ['Truss reaction', f'{round(GRAV, -1):,.0f} lb down at each end', ''], ['Uplift, inner truss', f'{round(UP[0], -1):.0f} to {round(UP[1], -1):.0f} lb each end; end zones about double', ''],
         ['C&C pressures', 'open; by zone, and by opening: DP column, A-601', '']], widths=[108, 330, 112])
     y = 24 + h + 18
     _, h = sh.table(24, y, 'MATERIALS', ['ITEM', 'STARTING GUESS', 'EOR'], [
-        ['Concrete', "f'c 3,000 psi; 3/8\" stone in the piers, lintel, beams", ''], ['Block', "ASTM C90, 8x8x16, f'm 2,000 psi", ''], ['Mortar', 'ASTM C270, Type S', ''],
+        ['Concrete', "f'c 3,000 psi; 3/8\" stone in the piers, lintel, sloping beams", ''], ['Block', "ASTM C90, 8x8x16, f'm 2,000 psi", ''], ['Mortar', 'ASTM C270, Type S', ''],
         ['Grout', 'ASTM C476, coarse, 8" to 11" slump', ''], ['Bars', 'ASTM A615, Grade 60', ''], ['Ladder wire', '9 gauge, galvanized, ASTM A951', ''], ['Welded wire', '6x6-W2.9xW2.9, flat sheets, ASTM A1064', ''],
         ['Anchor bolts', '5/8", ASTM F1554 Gr. 36, galvanized', ''], ['Trusses', 'Southern Pine; by the truss maker\'s engineer', ''], ['Framing', 'Southern Pine No. 2; treated on concrete', ''], ['Straps, ties', 'galvanized or stainless', '']], widths=[108, 352, 90])
     y += h + 18
@@ -43,35 +43,33 @@ def s001(sh):
         ['Slab to edge', '#4 L @ 24", 3\'-0" into the slab, upper half', 'S-501/1'], ['Inside corner K4', '(2) #4 x 4\'-0" across it', 'S-102'],
         ['Walls', '(1) #5 per grouted cell', 'S-301, S-302'], ['Dowels', '#5, hooked, 30" up into the cell', 'S-102, S-501'], ['Piers beside D1, two', '(4) #5, #3 ties @ 8"', 'S-501/3, 7'],
         ['Under each end of the lintel', '(1) #5 in each of two grouted cells', 'S-501/3'], ['Lintel over W1, D1, W2', '(2) #5 bottom, (2) #5 top, #3 ties @ 8"', 'S-501/3'], ['Behind the porch ledger', '(1) #5 in each of two grouted courses', 'S-502/5'], ['Window sills', '(1) #5 in the course, 16" past the jambs', 'S-301, S-302'],
-        ['Tie beam W, E, S', '(4) #5, #3 ties @ 24"', 'S-502/1'], ['The same over a window, 24" deep', '(2) #5 more at the bottom, #3 ties @ 8"', 'S-501/2'], ['Sloping beam N, B; beam R', '(4) #5, #3 ties @ 24"', 'S-502/2'], ['Plates', '5/8" bolts @ 24", 7" in', 'S-502/1, 2'], ['Trusses', 'one steel tie at each end, both faces of the plate', 'S-502/1']], widths=[176, 276, 98])
+        ['Tie beam W, E, S: of block', 'two courses of bond beam block, (2) #5 in each, grouted solid', 'S-502/1'], ['Its third course, over a window', 'U-block, (2) #5, #3 stirrups @ 8"', 'S-501/2'], ['Sloping beam N, B; beam R: poured', '(4) #5, #3 ties @ 24"', 'S-502/2'], ['Plates', '5/8" bolts @ 24", 7" in', 'S-502/1, 2'], ['Trusses', 'one steel tie at each end, both faces of the plate', 'S-502/1']], widths=[176, 276, 98])
     x = 590
-    y = sh.notes(x, 24, 540, 600, [
+    y = sh.notes(x, 24, 540, 660, [
         ('QUESTIONS FOR THE EOR', [
             '1. Wind speed (Vult, FBC Fig. R301.2.1) and exposure? From 130 mph, B to 140 mph, C every wind load grows by about 70%.',
             '2. The wall stands on the outer half of the slab edge. Is 16" with the #4 L-bars enough, or 24"?',
             '3. KO1: the 3" drain crosses the slab edge between its bars (S-501, detail 4). Agreed?',
-            '4. Wall N: on each side of the door D1 stands one pier, 14" x 7-5/8", between it and a 72" window. Each pier takes the wind on 6 ft of wall and its share of the 20\'-8" lintel, the W one with the panel of RW1. Are (4) #5 enough, or must the piers be wider?',
+            '4. Wall N: a pier, 14" x 7-5/8", on each side of the door D1, between it and a 72" window. Each takes the wind on 6 ft of wall and its share of the 20\'-8" lintel, the W one with the panel of RW1. Are (4) #5 enough, or must they be wider?',
             '5. Shear in line with wall N: of its 24 ft only 16" of block W of W1 and 4\'-8" of block E of W2 are solid from the floor up; wall B adds 5\'-4". Enough, with the piers and the lintel as a frame? This is the weakest wall of the house: look at it first.',
             f"6. The N gable is block up to {fi(max(m.beam_top('N', s) for s in range(0, 289, 8)))}, held at the roof by the sloping beam and the plywood. Bars 48\" apart: enough for wind? Walls W, E, S: {fi(d.BEAM_TOP)}.",
             '7. The S gable is a truss on a level beam: hinge at the ceiling. Braces 4 ft apart and the ceiling gypsum as a diaphragm (S-502, detail 3): agreed, or block up to the roof as at N?',
-            '8. Vaulted trusses, ceiling 2-1/2 in 12 under a roof of 4 in 12: shallow, so they sag and push outward under load. Our rough figure is 5/8" sideways. Can the truss maker keep it under 1/2", or does one end need a sliding connection?',
+            '8. Vaulted trusses, ceiling 2-1/2 in 12 under a roof of 4 in 12: shallow, so they push outward, by our rough figure 5/8". Can the truss maker keep it under 1/2", or does one end need a sliding connection?',
             '9. Roof diaphragm: which plywood nailing, zone by zone? Blocks over walls W and E? In the bay 12\'-0" to 14\'-0" N of K1 two flat ducts pass over the beam (M-101): no blocks there, on both sides. Agreed?',
             '10. Control joints: none in the walls (longest 35\'-4"); slab: A-602. Agreed?',
             '11. The vapor retarder under the edge keeps its steel off the earth: no electrical ground there. Stop it at the inside face, or ground rods?',
             '12. Solar panels may be clamped to the seams later. Allow 4 psf and their uplift in the trusses now?',
             '13. Porch: ledger bolted into two grouted courses of wall N, two posts, 12\'-9" from wall R to the first one for the (2) 2x10 beam, the beam\'s W end in a hanger on a grouted cell of wall R (S-502, detail 5). Uplift of the open roof, at 1 in 12?',
             '14. The block sits level with the floor: a flat way in for rain. Drop its seat 3/4" to 1-1/2"?',
-            '15. The tie beam is poured 24" deep over each window in walls W, E and S, 16" elsewhere (S-501, detail 2). Agreed, or a lintel course of block?'])])
+            '15. Walls W, E and S: the tie beam is block, two courses grouted solid, three over each window (S-501, detail 2). Its bars, the stirrups, and the laps with the poured beams at the corners K2 and K5: agreed?',
+            f'16. The ground is raised {fin(d.RAISE)} at the walls (C-101): the slab edge then ends {fin(d.EDGE_D - d.FF_GRADE)} under the finished ground and {fin(d.EDGE_D - d.FF_GROUND)} under today\'s. Deep enough with a tested fill, or a 28" edge?'])])
     y = max(y, 590)
     _, h = sh.table(x, y + 14, 'LAPS AND COVER', ['', '#4 LAP', '#5 LAP', 'TO SOIL', 'TO WEATHER', 'GROUT ROUND A BAR'], [['in block', '24"', '30"', '2"', '2"', '1/2"'], ['in concrete', '29"', '36", top bars 47"', '3"', '1-1/2"', '-']], widths=[76, 58, 116, 66, 88, 126])
     y += h + 30
-    rows = [[w.name, fi(w.L), str(sum(k == 'full' for _, k in m.BARS[w.name])), str(sum(k == 'sill' for _, k in m.BARS[w.name]))] for w in m.WALLS]
-    sh.table(x, y, 'WALL BARS', ['WALL', 'LENGTH', 'FULL HEIGHT', 'UNDER A SILL'], rows, widths=[46, 70, 74, 74])
-    sh.notes(x + 290, y, 250, 170, [('COUNTING', [f'{m.DOWELS} dowels in all, the poured piers with them. A corner bar counts for both walls.'])])
-    sh.notes(x, y + 190, 540, 1128 - y - 190, [('STOP AND CHECK', [
+    sh.notes(x, y, 540, 1128 - y, [('STOP AND CHECK', [
         '1. Before the slab pour: bars on chairs; every dowel against S-301 and S-302; sleeves KO1 to KO4; conduits (P-104); shower recess; soil treatment and its certificate; vapor retarder whole.',
         '2. At each course of block: sleeves, boxes, open wire cells, ladder wire.', '3. Before the grout: cells clean, bars lapped and held; cleanouts where a pour is over 5\'-4" high (wall N).',
-        '4. Before the lintel and beam pours: bars, ties, corner bars, bolts, the forms over the windows and of RW1.', '5. Before the trusses: plates in one plane; the sealed truss drawings on site. Before the roof: braces, ties, plywood nailing. The building department\'s inspections come on top.'
+        '4. Before the lintel is poured and the beams are filled: bars, ties, stirrups, corner bars, bolts, the shores under the U-block over the windows, the form of RW1.', '5. Before the trusses: plates in one plane; the sealed truss drawings on site. Before the roof: braces, ties, plywood nailing.'
         ])], cols=2)
 
 
@@ -92,8 +90,9 @@ PORCH_JOINTS = (125.0, 186.0, 247.0)                                         # s
 @sheet('S-101', 'FOUNDATION PLAN', 'Monolithic slab, thickened edge', Q4, index='Foundation plan: slab, corner points, porch slab, termite treatment', notes=[
     ('LEGEND', ['Grey: block (A-102). Tan: poured with the wall. Dashed: thickened edge, 16" in from the block\'s outside face. Faint: stud walls. Blue: shower recess.']),
     ('MONOLITHIC SLAB', ['4" slab and a continuous 16" wide x 22" deep thickened edge in one pour, under every block wall. Steel: S-102, S-501.', 'No footing inside: no inside wall carries the roof.',
-                         f"Outside to outside: {fi(d.W)} E-W, {fi(d.L)} N-S, {fi(d.L + d.NOOK)} with the nook. FF 9\" above grade."]),
+                         f"Outside to outside: {fi(d.W)} E-W, {fi(d.L)} N-S, {fi(d.L + d.NOOK)} with the nook."]),
     ('PLACE ON THE LOT', [f"Wall S is parallel to the S property line, {fi(12 * d.SITE_S_FT)} from it to the finish (C-101)."]),
+    ('HEIGHT OF THE FLOOR', [f"FF {fin(d.FF_GRADE)} above the finished ground at the walls, about {fin(d.FF_GROUND)} above today's: the ground is raised {fin(d.RAISE)} there. The surveyor's levels settle it (C-101)."]),
     ('SLAB FINISH, SLEEVES', ['Joints, flatness, curing, polish: A-602. Pipes and conduits at the edge: S-102. Risers through the slab: thin sleeve, clamped (R318.2).']),
     ('EOR TO CONFIRM', ['Everything structural: S-001.'])])
 def s101(sh):
@@ -139,23 +138,25 @@ def s101(sh):
     eifs(e, GL + 6, 16)
     e.dim((0, -d.EDGE_D), (16, -d.EDGE_D), -4, '16"', above=False)
     e.dim((21, -d.EDGE_D), (21, 0), 0, '22"', at=.35)
-    e.dim((-13, -d.EDGE_D), (-13, GL), 0, '13"')
-    e.dim((-13, GL), (-13, 0), 0, '9"')
-    for p, q, n in (((26, -2), (34, 4), 'slab, one pour\nwith the edge'), ((26, -4.5), (34, -5), '10 mil retarder'), ((24, -10), (34, -13), 'compacted,\ntreated sand'), ((-1.5, -2.8), (34, 14), 'EIFS stops 6"\nabove grade'), ((12.7, -18.6), (34, -22), '(2) #5 top,\nbottom: S-501')):
+    e.dim((-13, -d.EDGE_D), (-13, GL - .5), 0, '13"')
+    e.dim((-13, GL - .5), (-13, 0), 0, '9"')
+    for p, q, n in (((26, -2), (34, 4), 'slab, one pour\nwith the edge'), ((26, -4.5), (34, -5), '10 mil retarder'), ((24, -9), (34, -12), 'compacted,\ntreated sand'), ((-1.5, -2.8), (34, 14), 'EIFS stops 6"\nabove grade'), ((12.7, -18.6), (34, -25), '(2) #5 top,\nbottom: S-501')):
         e.lead(p, q, n)
+    e.lead((28, -d.FF_GROUND), (34, -18.5), "today's ground", c='#8a6d3b')
     e.done()
     sh.head(700, 250, 'THICKENED EDGE', '3/4" = 1\'-0"', no='1')
     sh.notes(700, 580, 430, 550, [
-        ('SITE PREPARATION', ['Strip rooty topsoil under the slab and 3\' beyond, but only 12" beyond at the porch: tree T6 (C-102). Dig out large roots. Test holes set the depth. Proof-roll; refill with clean sand in 8" lifts, 95% modified Proctor, tested.',
-                              'Edge 13" below grade, on firm clean sand; check the trench for roots before the pour. Inside face vertical: form it if the sand will not stand.',
+        ('SITE PREPARATION', ['Strip rooty topsoil under the slab and 3\' beyond, but only 12" beyond inside the root circles of C-102. Dig out large roots. Test holes set the depth. Proof-roll; refill with clean sand in 8" lifts, 95% modified Proctor, tested.',
+                              f'The edge ends {fin(d.EDGE_D - d.FF_GRADE)} below the finished ground, {fin(d.EDGE_D - d.FF_GROUND)} below today\'s: on the ground that is there, firm clean sand, not on the fill. Check the trench for roots before the pour. Inside face vertical: form it if the sand will not stand.',
+                              f'The fill, about {5 * round(m.FILL_CY / 5)} cubic yards compacted, with the bank beside the walls: C-101.',
                               'Roots of the cedar: its circle and the way to cut them, C-102.']),
         ('TERMITE TREATMENT (FBC-R R318)', ['Soil treatment by a licensed firm under the whole slab and in the trenches: after compaction, before the vapor retarder. Soil moved or rained on later: treat it again. No stakes or chair legs through the retarder.',
                                             'Trench and trap pit of the shower: permanent plastic or metal forms. Porch slab: treat the soil just before its pour. After final grading: a barrier down the outside of the edge.', 'Certificate to the building department. Or a bait system: contract signed before the pour.']),
         ('PORCH SLAB', ['4" concrete, 3,000 psi, 5" below FF at wall N, falling 1/4" per ft to the N. Broom finish. Open outer edges thickened to 12" x 12", (2) #5 in them; a 24" x 24" x 12" pad in the same pour under each post, even with the slab\'s N edge. The N edge is in line with the slab edge of the nook\'s N wall. Its own pour: 1/2" rubber strip between, sealed on top.',
-                        'Three joints sawn 1" deep within 12 hours (thin lines).']),
-        ('CORNER POINTS', ['Stake the six corners to 1/8"; the diagonal K1 to K5 proves the square. Every wall is on the 8" module: a corner 1/4" off shows in every joint (A-102).'])])
-    sh.notes(100, 890, 265, 200, [('POURING ORDER', ['Slab and edge in one go. The day after: wet cure on (A-602). Block may start after 3 days, trusses after the beam has 7.'])])
-    sh.notes(385, 890, 270, 200, [('SHOWER RECESS', ['Form it 1/8" exact: the liner, topping and trench drain are built into it later (A-501). The recess has the same welded wire, following the step.'])])
+                        'Three joints sawn 1" deep within 12 hours (thin lines).'])])
+    sh.notes(100, 1018, 555, 90, [('CORNER POINTS', ['The owner\'s surveyor stakes the six corners to 1/8"; the diagonal K1 to K5 proves the square. Every wall is on the 8" module: a corner 1/4" off shows in every joint (A-102).'])])
+    sh.notes(100, 890, 265, 120, [('POURING ORDER', ['Slab and edge in one go. The day after: wet cure on (A-602). Block may start after 3 days, trusses when the beams are 7 days old.'])])
+    sh.notes(385, 890, 270, 120, [('SHOWER RECESS', ['Form it 1/8" exact: the liner, topping and trench drain are built into it later (A-501). The recess has the same welded wire, following the step.'])])
     sh.north(1080, 40)
     sh.bar(100, 1135, 48)
 
@@ -234,7 +235,7 @@ def s102(sh):
 # ================================================================ S-201
 @sheet('S-201', 'ROOF FRAMING', 'Trusses, bracing, porch and nook', Q4, index='Roof framing: trusses, bracing, nook and porch rafters', notes=[
     ('TRUSSES', ['Metal-plate connected wood trusses, 24" apart, wall W to wall E: no bearing in between. Designed and sealed by the truss maker\'s engineer for the loads on S-001; the EOR reviews the drawings before they are built.',
-                 'Heel 6" at the outside face of the block. Pitch 4 in 12; T2: ceiling 2-1/2 in 12.', 'Handle, brace and set them by BCSI.']),
+                 'Heel 6" at the outside face of the block. Pitch 4 in 12; T2: ceiling 2-1/2 in 12.', 'The truss yard brings them and sets them with its own boom truck: clear of the root circles and the drainfield (C-102). Brace by BCSI.']),
     ('DECK', ['19/32" plywood, clips between the trusses, blocked edges over walls W and E, nailed as the EOR sets it zone by zone. Roof covering: A-103.']),
     ('TIES', ['A steel tie at both ends of every truss and rafter, sized for the uplift of its zone: S-502, detail 1.']),
     ('TRUSS 15', ['Between it and the flat ceiling of the nook the vault\'s edge lies on 2x4 blocks and a 2x4 frame: A-105, detail 2.']),
@@ -289,7 +290,7 @@ def s201(sh):
     for i, (y, t, s) in enumerate(((48.0, 'T1  FLAT CEILING', f"{sum(1 for y in d.TRUSSES if y not in m.VAULTED) - 1} trusses, 24\" apart: numbers 2 to 8"), (240.0, 'T2  VAULTED', f'{len(m.VAULTED)} trusses, 24" apart: numbers 9 to 15'))):
         e = sh.view(715, 363 + 215 * i, 64, 0, 0)
         for x0, x1 in ((0, T), (d.W - T, d.W)):
-            e.box(x0, 78, x1, d.BEAM_TOP, w=.6, fill=CONC_F)
+            e.box(x0, 78, x1, d.BEAM_TOP, w=.6, fill=BLOCK_F)
             e.box(x0, d.BEAM_TOP, x1, d.BEAM_TOP + d.PLATE, w=.5, fill=WOOD_F)
         for k, a, b in m.truss(y):
             e.line(a, b, c=BROWN, w=2.0 if k != 'web' else 1.1)
@@ -327,10 +328,11 @@ def wall_view(v, name, x=0.0, boxes=True, blocks=True):
     """Block wall `name` seen from inside, its start corner at x: blocks, bars, beam, holes, boxes."""
     w = m.W[name]
     X = lambda s: x + s
+    if name in 'WES':
+        v.box(X(0), d.BLOCK_H, X(w.L), d.BEAM_TOP, c=None, fill='#d9d9d9')
     for c, z, row in m.COURSES[name]:
         for a, b in row:
-            a, b = max(a, 0), min(b, w.L)
-            v.box(X(a), z, X(b), z + 8, c='#b9b9b9', w=.25, fill='#ffffff')
+            v.box(X(max(a, 0)), z, X(min(b, w.L)), z + 8, c='#b9b9b9', w=.25, fill='#d9d9d9' if m.beam_unit(name, a, b, z) else '#ffffff')
     for o in d.OPENINGS:
         if o['wall'] == name and o['kind'] not in ('round', 'door'):    # the grouted sill course
             a, b = max(0, o['s'] - 16), min(w.L, o['e'] + 16)
@@ -356,14 +358,22 @@ def wall_view(v, name, x=0.0, boxes=True, blocks=True):
     hi = [(X(w.L), m.beam_top(name, w.L)), (X(0), m.beam_top(name, 0))]
     if name == 'N':
         hi = [(X(w.L), m.beam_top(name, w.L)), (X(d.RIDGE_X - d.NOOK), m.beam_top(name, d.RIDGE_X - d.NOOK)), (X(0), m.beam_top(name, 0))]
-    v.poly(lo + hi, w=.8, fill=CONC_F)
-    top = [(p[0], p[1] - 2.5) for p in reversed(hi)]
-    v.line(top, c=STEEL, w=1.1)
-    v.line([(p[0], p[1] - (13 if name in 'NB' else 13.5 if name in 'WES' else m.beam_top('R', 0) - d.R_BLOCK - 2.5)) for p in reversed(hi)], c=STEEL, w=1.1)
-    if name in 'WES':                                                 # the beam's deeper parts, over the windows
+    if name in 'WES':                                                 # the tie beam, of block: two bars in each course, and in the third one over a window, with stirrups; the corners K2, K5 are poured
+        for a, b in {'W': [(w.L - 8, w.L)], 'E': [(0, 8)], 'S': []}[name]:
+            v.box(X(a), d.BLOCK_H, X(b), d.BEAM_TOP, w=.8, fill=CONC_F)
+        v.line((X(0), d.BEAM_TOP), (X(w.L), d.BEAM_TOP), w=.8)
+        for z in (d.BLOCK_H, d.BLOCK_H + 8):
+            v.line((X(2), z + 3.5), (X(w.L - 2), z + 3.5), c=STEEL, w=1.1)
         for o in d.OPENINGS:
             if o['wall'] == name:
-                v.line((X(o['s'] + 1), 86), (X(o['s'] + 1), 82.5), (X(o['e'] - 1), 82.5), (X(o['e'] - 1), 86), c=STEEL, w=1.1)
+                a, b = o['s'] - d.BEAM_LAP + 2, o['e'] + d.BEAM_LAP - 2
+                v.line((X(a), d.WIN_HEAD + 3.2), (X(b), d.WIN_HEAD + 3.2), c=STEEL, w=1.1)
+                for i in range(int(o['w'] // 8)):
+                    v.line((X(o['s'] + 4 + 8 * i), d.WIN_HEAD + 2), (X(o['s'] + 4 + 8 * i), d.BEAM_TOP - 2), c=STEEL, w=.5)
+    else:
+        v.poly(lo + hi, w=.8, fill=CONC_F)
+        v.line([(p[0], p[1] - 2.5) for p in reversed(hi)], c=STEEL, w=1.1)
+        v.line([(p[0], p[1] - (13 if name in 'NB' else m.beam_top('R', 0) - d.R_BLOCK - 2.5)) for p in reversed(hi)], c=STEEL, w=1.1)
     for p in d.POURS:
         if p['wall'] == name:
             v.poly([(X(s), z) for s, z in m.pour(p)], w=.7, fill=CONC_F)
@@ -409,7 +419,7 @@ def wall_view(v, name, x=0.0, boxes=True, blocks=True):
 
 STEEL_NOTES = [('LEGEND', ['Seen from INSIDE the building, unrolled; distances run left to right from the start corner of each wall (clockwise in plan), along the outside block face.',
                            'Red: bars. Grey: grouted cell or course. Tan: poured concrete. Orange: holes. Purple: electrical boxes (dashed: outside). Under a wall: start corner to the middle of each bar\'s cell.']),
-               ('STARTING VALUES', ['(1) #5 in each grouted cell, slab edge to beam: corners, jambs, then 48" apart at most. Hook the bottom, lap 30".', '(1) #5 in the grouted course under each window sill, 16" past the jambs.',
+               ('STARTING VALUES', ['(1) #5 in each grouted cell, slab edge to the top course of the beam: corners, jambs, then 48" apart at most. Hook both ends, lap 30".', '(1) #5 in the grouted course under each window sill, 16" past the jambs.',
                                     '9 gauge ladder wire in every second bed joint, at 8", 24", 40" ... AFF.']),
                ('SLEEVES AND BOXES', ['Set each one as the block is laid. The cell a sleeve passes stays open: no bar, no grout. Never drill a grouted cell, the lintel or a beam.'])]
 
@@ -446,9 +456,9 @@ def s301(sh):
     sh.table(40, 735, 'BOXES IN THESE WALLS (E-101 to E-103)', ['', 'WALL', 'AT', 'AFF', 'WHERE', 'OUTSIDE'], b[:n], widths=[50, 50, 72, 62, 86, 68])
     sh.table(445, 735, 'AND', ['', 'WALL', 'AT', 'AFF', 'WHERE', 'OUTSIDE'], b[n:], widths=[50, 50, 72, 62, 86, 68])
     sh.notes(850, 612, 282, 515, [
-        ('WIRES TO THE BOXES', ['From the attic: a 1" sleeve cast upright in the beam over the box\'s cell, then one piece of 3/4" flexible plastic conduit (ENT) down the open cell to the box. Set sleeve, conduit and box as the work goes up. No grout in that cell.',
+        ('WIRES TO THE BOXES', ['From the attic: a 1" sleeve set upright in the beam over the box\'s cell, then one piece of 3/4" flexible plastic conduit (ENT) down the open cell to the box. Set sleeve, conduit and box as the work goes up. No grout in that cell.',
                                 'Boxes in the two piers: 2-1/2" deep, in the form between two ties, with conduit in the pour up to the attic.']),
-        ('GROUT', ['Fill the marked cells and sill courses, full height, in lifts of 5\'-4" at most; stop 1-1/2" under the top of a course.', 'A mesh in the bed joint under the beam keeps its concrete out of the open cells.', 'Under W1 grout three cells from 2\'-0" AFF up to the sill, for the through bolts of the counter\'s brackets (A-302).']),
+        ('GROUT', ['Fill the marked cells and sill courses, full height, in lifts of 5\'-4" at most; stop 1-1/2" under the top of a course.', 'A mesh in the bed joint under the beams keeps the open cells open.', 'Under W1 grout three cells from 2\'-0" AFF up to the sill, for the through bolts of the counter\'s brackets (A-302).']),
         ('WALL N', [f"The block goes up to the roof in steps: {fi(m.beam_bottom('N', 0))} at corner K4, {fi(max(m.beam_bottom('N', s) for s in range(0, 288, 8)))} under the ridge, {fi(m.beam_bottom('N', 284))} at corner K5. Brace it until the beam and the roof are on.",
                     'Over the lintel: (5) #5, from the lintel up into the beam. RW1: a 24" round form in the poured panel, 48" x 32", (1) #5 each side (S-501, detail 5). The panel stands on the two grouted courses over the lintel and runs up into the sloping beam.'])])
     a, b = d.GROUTS
@@ -459,7 +469,7 @@ def s301(sh):
     sh.notes(432, 975, 398, 165, [
         ('FOR THE PORCH ROOF', [f"Wall N: the two courses right on the lintel, {fi(a['z0'])} to {fi(a['z1'])} AFF, every cell grouted from K4 to the lintel's E end, (1) #5 in each. The bolts of the ledger go into them from outside (S-502, detail 5). First bring the conduits of the two piers up through them. From {fi(step)} on the sloping beam takes the place of the upper one.",
                                 f"Wall R: the cell {fi((b['s0'] + b['s1']) / 2)} from K3 grouted from {fi(b['z0'])} AFF up to the beam, no bar: for the hanger of the porch beam."])])
-    sh.bar(900, 1135, 48)
+    sh.bar(900, 1145, 48)
 
 
 @sheet('S-302', 'WALL STEEL: E, S', 'Bars, holes, boxes, from inside', Q4, index='Wall steel, holes and boxes: walls E, S', notes=STEEL_NOTES + [('THE REST', ['Walls W, B, R, N: S-301. Details: S-501, S-502.'])])
@@ -472,7 +482,14 @@ def s302(sh):
     v.done()
     sh.table(660, 60, 'HOLES THROUGH THESE WALLS', ['', 'WHAT', 'WALL', 'AT', 'AFF', 'HOLE', 'SEE'], hole_rows('ES'), widths=[54, 150, 48, 66, 58, 58, 48])
     sh.table(660, 330, 'BOXES IN THESE WALLS (E-101 to E-103)', ['', 'WALL', 'AT', 'AFF', 'WHERE', 'OUTSIDE'], box_rows('ES'), widths=[50, 50, 80, 72, 96, 72])
-    sh.notes(60, 690, 270, 400, [('THE TIE BEAM IS THE LINTEL', ['Every window in walls W, E and S has its head one course under the tie beam. There the beam is formed a course deeper, in the same pour: 24" instead of 16", with (2) #5 more at the bottom, hooked up at both ends, and ties @ 8". No precast lintel anywhere.', 'Over the 72" windows WV and WB it carries two truss ends each. Shore it for 7 days.'])])
+    rows = [[w.name, fi(w.L), str(sum(k == 'full' for _, k in m.BARS[w.name])), str(sum(k == 'sill' for _, k in m.BARS[w.name]))] for w in m.WALLS]
+    _, h = sh.table(660, 700, 'WALL BARS, ALL WALLS', ['WALL', 'LENGTH', 'FULL HEIGHT', 'UNDER A SILL'], rows, widths=[60, 90, 130, 140])
+    sh.notes(660, 700 + h + 16, 420, 100, [('COUNTING', [f'{m.DOWELS} dowels in all, the poured piers with them. A corner bar counts for both walls.'])])
+    sh.notes(60, 690, 270, 400, [
+        ('THE TIE BEAM OF WALLS W, E, S', ['Block, no wood forms: the two top courses are bond beam units, their webs knocked out, (2) #5 in each, grouted solid in one go with the wall bars hooked into them. Bolts and truss ties are set in the wet grout. Corner bars at K1 and K6.',
+                                           'The last 8" at the corners K2 (wall W) and K5 (wall E) are poured with the sloping beams they meet: the beam\'s bars run 36" into them, tied before both pours.']),
+        ('IT IS THE LINTEL TOO', [f'Every window in walls W, E and S has its head one course under the beam. Over it a third course joins in: U-shaped units, closed below, laid on a shore, {fin(d.BEAM_LAP)} or more past both jambs, with (2) #5 and #3 stirrups @ 8" up into the beam. No precast lintel anywhere.',
+                                  'Over the 72" windows WV and WB it carries two truss ends each. The shore stays until the grout is 7 days old.'])])
     sh.notes(350, 690, 270, 400, [('BARS UNDER THE WIDE WINDOWS', ['One short bar under WV and one under WB, up to the sill course.']), ('BEHIND THE SHOWER', ['Wall S between 14\'-1" and 20\'-11" from K6 is tiled inside: no box, no hole there but WM. The hose bibb BIB-1 and the line set LS-3 pass the wall inside P-BED and P-SIDE, just past the two ends of the tile.'])])
     sh.bar(900, 1135, 48)
 
@@ -493,6 +510,7 @@ def s501(sh):
     L((T / 2 + 1, 13), (14, 13), '#5 wall bar, lap 30"', c=STEEL)
     L((30, -1.6), (30, 6), '#4 L @ 24", upper half of the slab', c=STEEL)
     L((44, -2.2), (51, -4), '6x6-W2.9\nwire', c=STEEL)
+    L((45, -d.FF_GROUND), (51, -d.FF_GROUND), "today's\nground", c='#8a6d3b')
     L((12.7, -3.3), (22, -11), '(2) #5 top', c=STEEL)
     L((12.7, -18.6), (22, -18), '(2) #5 bottom, 3" cover', c=STEEL)
     L((T / 2, -13), (-6, -30), '#5 dowel, hooked', c=STEEL, align='right')
@@ -511,21 +529,26 @@ def s501(sh):
     v.box(8, 16, 56, 24, w=.4, fill='#d9d9d9')
     v.line((10, 20), (56, 20), c=STEEL, w=1.6)
     v.line((20, 0), (20, 101), c=STEEL, w=1.8)
-    v.poly([(-4, 88), (24, 88), (24, 80), (56, 80), (56, 104), (-4, 104)], w=.8, fill=CONC_F)
-    for z in (90.5, 101.5):
+    for z, xs in ((80, (8, 24, 40, 56)), (88, (-4, 0, 16, 32, 48, 56)), (96, (-4, 8, 24, 40, 56))):          # the beam's two courses and the third one over the window
+        for a, b in zip(xs, xs[1:]):
+            v.box(a, z, b, z + 8, c='#8a8a8a', w=.4, fill='#d9d9d9')
+    v.line((-4, 104), (56, 104), w=.9)
+    for z in (91.5, 99.5):
         v.line((-4, z), (56, z), c=STEEL, w=1.6)
-    v.line((26, 95), (26, 82.5), (56, 82.5), c=STEEL, w=1.6)
-    for x, z in ((4, 90), (30, 82), (38, 82), (46, 82), (54, 82)):
-        v.line((x, z), (x, 102), c=STEEL, w=.9)
+    v.line((10, 83.2), (56, 83.2), c=STEEL, w=1.6)
+    for x in (28, 36, 44, 52):
+        v.line((x, 82), (x, 102), c=STEEL, w=.9)
+    v.line((20, 60), (20, 101), c=STEEL, w=1.8)
     v.box(24, 24, 56, 80, w=.9, fill='#ffffff')
     v.text((40, 54), 'window', 8, BLUE)
     v.lead((20, 60), (62, 66), '#5 in the jamb cell, grouted', c=STEEL)
     v.lead((50, 20), (62, 12), '(1) #5 in the sill course', c=STEEL)
-    v.lead((50, 101.5), (62, 101), 'tie beam: (4) #5, ties @ 24"', c=STEEL)
-    v.lead((50, 82.5), (62, 84), 'over the window 24" deep, one\npour: (2) #5 more, ties @ 8"', c=STEEL)
+    v.lead((50, 99.5), (62, 101), 'tie beam: two courses, (2) #5\nin each, grouted solid', c=STEEL)
+    v.lead((50, 83.2), (62, 84), 'third course, over the window:\nU-block, (2) #5, #3 stirrups @ 8"', c=STEEL)
     v.dim((8, 8), (24, 8), 0, '16"')
+    v.dim((8, 76), (24, 76), 0, '16"')
     v.done()
-    sh.head(568, 34, 'WINDOW: JAMB, SILL, HEAD', '1/2" = 1\'-0", from inside', no='2')
+    sh.head(568, 34, 'WINDOW: JAMB, SILL, HEAD', '1/2" = 1\'-0", from inside; walls W, E, S; shore the head 7 days', no='2')
     # 3 the frame of the door and the two windows
     v = sh.view(85, 700, 48, 0, 0)
     for c, z, row in m.COURSES['N']:
@@ -667,7 +690,7 @@ def s501(sh):
 
 # ================================================================ S-502
 @sheet('S-502', 'STEEL DETAILS 2', 'Roof, beams, wall heads, porch', 'AS NOTED', index='Steel details: trusses on the beam, gables, wall heads, porch', notes=[
-    ('TRUSSES ON CONCRETE', ['A 1-1/2" treated plate, bolted to the beam on sill sealer, carries every truss. The tie goes from the concrete to the truss: embedded, or screwed to the beam\'s face, never to the plate alone.']),
+    ('TRUSSES ON THE BEAM', ['A 1-1/2" treated plate, bolted to the beam on sill sealer, carries every truss. The tie goes from the beam\'s grout to the truss: embedded, or screwed to the beam\'s face, never to the plate alone.']),
     ('THE ROOF IS ONE PLATE', ['The plywood ties the four walls together at the top. Blocks between the trusses over walls W and E carry its edge into the plate; leave the vent path open over them (A-301).']),
     ('INSIDE WALLS', ['None carries the roof. Clips with slots let the trusses move up and down and hold the walls upright (detail 4).']),
     ('SEE', ['Plan S-201. Walls S-301, S-302. Layers A-301.'])])
@@ -675,8 +698,8 @@ def s502(sh):
     f = (1 + d.PITCH ** 2) ** .5
     u = d.deck_under
     # 1
-    v = sh.view(130, 330, 8, 0, 104)
-    beam(v, 92, 104)
+    v = sh.view(130, 285, 8, 0, 104)
+    bond(v, 88)
     v.box(0, 104, 7.25, 105.5, w=.8, fill=WOOD_F)
     v.box(0, 105.5, 18, 109, w=.8, fill=WOOD_F)
     chord(v, -10, 18, u)
@@ -685,8 +708,9 @@ def s502(sh):
     v.box(3.6, 105.5, 5.2, 105.9, w=.6, fill='#444444')
     v.line((1.4, 96.5), (1.4, 109.8), w=2.2, c='#888888')
     v.line((1.4, 96.5), (2.8, 96.5), w=2.2, c='#888888')
-    v.lead((1.4, 103), (21, 99), 'steel tie, every truss, set in the\nbeam or anchored to it')
-    v.lead((4.4, 101), (21, 94), '5/8" bolt @ 24", 7" in; ties of the\nbeam: #3 @ 24"')
+    v.lead((1.4, 103), (21, 99), 'steel tie, every truss, set in the\ngrout or anchored to the beam')
+    v.lead((4.4, 101), (21, 94), '5/8" bolt @ 24", 7" in')
+    v.lead((5.2, 91), (21, 89), 'two courses of bond beam block,\n(2) #5 in each, grouted solid')
     v.lead((6.5, 104.8), (21, 104.6), 'PT 2x8 plate on sill sealer')
     v.lead((14, 107), (21, 109), 'truss, by its maker; heel 6"')
     v.lead((14, u(14) + .3), (21, 116.5), 'plywood; blocks between the\ntrusses over the plate, 1" vent gap;\nnone in the bay of the ERV ducts')
@@ -712,7 +736,7 @@ def s502(sh):
     sh.head(600, 34, 'ROOF ON WALL N (AND B)', '1-1/2" = 1\'-0"; cut square to the slope', no='2')
     # 3 S gable brace
     v = sh.view(150, 730, 16, 0, 104)
-    beam(v, 88, 104)
+    bond(v, 88)
     v.box(0, 104, 7.25, 105.5, w=.7, fill=WOOD_F)
     v.box(.5, 105.5, 2, 133, w=.7, fill=WOOD_F)
     v.box(0, 105.5, .5, 133, w=.6, fill=PLY_F)
@@ -750,7 +774,7 @@ def s502(sh):
     v.lead((-4.6, d.CEILING + .8), (17, 98), 'ceiling clip on the plate carries the\ngypsum edge; first screw into a truss\n16" from the wall', c='#333333')
     v.done()
     sh.head(600, 470, 'HEAD OF AN INSIDE WALL', '1-1/2" = 1\'-0"; P-MID over the ceiling: note below', no='4')
-    sh.notes(600, 800, 530, 100, [('P-MID ABOVE THE FLAT CEILING', ['Its studs run on, 2x6 @ 16", up to the vault, 6" S of truss 9. Living side: gypsum. Attic side: mineral wool batts, R-23, and a 1/2" board, taped (air barrier). At the flat ceiling line a row of 2x6 blocks, sealed. The top meets a 2x6 along the vault with the same slotted clips.'])])
+    sh.notes(600, 800, 530, 100, [('P-MID ABOVE THE FLAT CEILING', ['Its studs run on, 2x6 @ 16", up to the vault, 6" S of truss 9. Living side: the owner\'s plywood, as below it. Attic side: mineral wool batts, R-23, and a 1/2" board, taped (air barrier). At the flat ceiling line a row of 2x6 blocks, sealed. The top meets a 2x6 along the vault with the same slotted clips.'])])
     # 5 porch
     P = d.PORCH
     top = P['under'] + 5.55                                           # the rafters' top at the wall; the ledger's too
@@ -783,7 +807,7 @@ def s502(sh):
     # 6 nook
     v = sh.view(630, 1100, 16, 0, 92)
     v.box(0, 86, T, 88, w=.6, fill='#e2e2e2')
-    beam(v, 88, 104)
+    bond(v, 88)
     v.box(0, 104, 7.25, 105.5, w=.7, fill=WOOD_F)
     v.box(56.4, 86, 64, 104, w=.6, fill='#e2e2e2')
     beam(v, d.R_BLOCK, d.R_BEAM_TOP, 56.4)
@@ -793,6 +817,6 @@ def s502(sh):
     v.box(T, d.CEILING, 56.4, d.CEILING + .6, w=.5, fill='#f4f4f4')
     v.lead((30, u(30) - 3), (76, 127), '2x8 rafters @ 24", tied\nat both ends')
     v.lead((40, 108), (76, 111), '2x6 joists: W on the plate,\nE on hangers')
-    v.lead((60, 113), (76, 97), 'wall R: 13 courses, then its\nbeam up to the rafters')
+    v.lead((60, 113), (76, 97), 'wall R: 13 courses, then its\npoured beam up to the rafters')
     v.done()
     sh.head(600, 920, 'NOOK ROOF', '3/4" = 1\'-0", looking N', no='6')

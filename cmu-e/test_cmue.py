@@ -22,8 +22,12 @@ def test_design_and_services_hold_together():
 
 
 def test_heat_pumps():
-    """The maker's sizes; each head on a stud wall, its condensate falling all the way to a trap; 10 ft from each outdoor unit to the dryer's hood."""
-    assert (d.HEAD['w'], d.HEAD['d'], d.HEAD['h']) == (pytest.approx(39 + 9 / 32, abs=.01), 9.75, 12) and (d.ODU['w'], d.ODU['d'], d.ODU['h']) == (31.5, 11.25, 28.125)
+    """The maker's sizes, two lines; each head on a stud wall, its condensate falling all the way to a trap; 10 ft from each outdoor unit to the dryer's hood."""
+    size = lambda h: tuple(sv.head(h)[k] for k in 'wdh')
+    assert {h['id']: size(h) for h in sv.HEADS} == {'HP-1': (39.28125, 9.75, 12), 'HP-2': (33, 9.25, 11.03125), 'HP-3': (39.28125, 9.75, 12)}
+    assert (d.ODU['w'], d.ODU['d'], d.ODU['h']) == (31.5, 11.25, {'FX': 28.125, 'JX': 21.625}) and sv.LINE['ODU-2'] == sv.LINE['HP-2'] == d.SPLITS['LIVING'][3] == 'JX'
+    assert [k for k, c in sv.CIRCUITS.items() if c[0].startswith('Heat pump, living')] == [9] and sv.CIRCUITS[9][1:3] == (20, 1)      # 115 V: one pole
+    assert d.ODU['pad'] - d.FF_GRADE + d.ODU['h']['JX'] <= m.OPEN['WV']['sill'] - 8                                # below the view
     studs = {p['id'] for p in d.PARTITIONS}
     ends = {'washer standpipe': (d.X_LAU, sv.BOX_Y), 'tailpiece of the master bath sink': (138.0, d.Y_WET)}
     for h in sv.HEADS:
@@ -32,6 +36,60 @@ def test_heat_pumps():
     hood = m.W['W'].at(sv.wall_at('W', next(h['at'] for h in sv.HOLES if h['id'] == 'DV')))
     for k, (x0, y0, x1, y1) in sv.ODU_BOX.items():
         assert math.hypot(max(x0 - hood[0], 0, hood[0] - x1), max(y0 - hood[1], 0, hood[1] - y1)) >= 120, k
+
+
+def test_line_set_of_the_office_passes_inside_its_wall():
+    """LS-3 goes through wall S inside P-SIDE, clear of the shower's tile on one side and of the office's plywood on the other."""
+    h, (x0, _, x1, _) = next(h for h in sv.HOLES if h['id'] == 'LS-3'), m.PART['P-SIDE']['box']
+    assert h['wall'] == 'S' and x0 + d.PLY + .5 <= h['at'] - h['dia'] / 2 and h['at'] + h['dia'] / 2 <= x1 - d.PLY - .1
+
+
+def test_ground_is_raised_beside_the_house(house):
+    """The floor is high enough over today's ground; the ground falls 6" within 10 ft; the slab edge stands in the ground that is there; no fill on the roots that hold T6 up; the feeder is covered."""
+    assert d.FF_GROUND - d.FF_GRADE == d.RAISE == 6 and d.FF_GROUND >= 12 and m.BANK_W <= 120
+    assert d.EDGE_D - d.FF_GRADE >= 12 and d.EDGE_D > d.FF_GROUND                          # 12" into the finished ground (R403.1.4); through the fill
+    bank = m.site_ring(m.BANK_RING)
+    for t in d.TREES:
+        assert m.ring_dist(t['at'], bank) >= t.get('hold', 0) + t['dbh'] / 24, t['id']
+    assert all(r['raised'] < 8 and r['pct'] + r['raised'] < 20 for r in m.tree_rows())
+    z = next(e for e in sv.EDGE if e['id'] == 'KO3')['z']
+    assert -z - 2.375 / 2 - d.FF_GRADE >= 18                                               # NEC 300.5
+    top = lambda name: {round(v[2], 2) for o in house.objects if o['name'] == name for v in o['mesh'].verts}
+    assert max(top('Raised ground, strip')) == -d.FF_GRADE and min(top('Raised ground, strip') - {min(top('Raised ground, strip'))}) == -d.FF_GRADE - d.BANK['fall']
+    now = next(o for o in house.objects if o['name'] == "Today's ground")['plate']
+    assert now['hi'][0] == pytest.approx(-d.FF_GROUND, abs=.1)
+
+
+def test_level_beams_are_block(books, house):
+    """Walls W, E and S: two courses of bond beam units up to the plate, a third one over each window and 16" past it; poured only at the corners K2 and K5, with the sloping beams."""
+    assert (d.BEAM_TOP - d.BLOCK_H) / 8 == 2 and d.BLOCK_H - d.WIN_HEAD == 8
+    for w in (m.W[k] for k in 'WES'):
+        units = {z: sorted(r for r in row if m.beam_unit(w.name, *r, z)) for _, z, row in m.COURSES[w.name]}
+        for z in (d.BLOCK_H, d.BLOCK_H + 8):
+            r = units[z]
+            assert all(p[1] == q[0] for p, q in zip(r, r[1:])) and r[0][0] <= 8 and r[-1][1] >= w.L - 8, (w.name, z)      # from corner to corner: 8" there belong to the next wall, or to a pour
+            assert (w.name != 'W' or r[-1][1] == w.L - 8) and (w.name != 'E' or r[0][0] == 8), (w.name, z)
+        for o in (o for o in d.OPENINGS if o['wall'] == w.name):
+            over = [r for r in units[d.WIN_HEAD] if r[1] > o['s'] - 20 and r[0] < o['e'] + 20]
+            assert over[0][0] <= o['s'] - d.BEAM_LAP and over[-1][1] >= o['e'] + d.BEAM_LAP and all(p[1] == q[0] for p, q in zip(over, over[1:])), o['mark']
+    assert {o['name'] for o in house.objects if o['name'].startswith('Tie beam')} == {'Tie beam N', 'Tie beam B', 'Tie beam R'}
+    for k in 'WES':
+        assert max(v[2] for o in house.objects if o['name'] == f'Block wall {k}' for v in o['mesh'].verts) == d.BEAM_TOP, k
+    text = words(books['set'])
+    assert all('bond beam' in text[no] for no in ('S-001', 'S-302', 'S-502', 'A-102', 'A-301')) and 'U-block' in text['S-501']
+
+
+def test_ceilings_are_painted_and_block_is_limewashed(house):
+    assert {o['mat'] for o in house.objects if o['coll'].startswith('13')} == {'ceiling_paint'}
+    assert {o['mat'] for o in house.objects if o['name'].startswith('Paint on block')} == {'limewash', 'limewash_high', 'bath_paint'}
+
+
+def test_water_alarm(books, house):
+    """Its box hangs on the room side of the heater's panel, over the loose shelves, where its battery can be changed."""
+    vs = [v for o in house.objects if o['name'] == 'Water alarm' for v in o['mesh'].verts]
+    face = d.Y_WH - d.T4 / 2
+    assert vs and max(v[1] for v in vs) == face and min(v[1] for v in vs) >= face - 1.5 and min(v[0] for v in vs) > d.X0 and min(v[2] for v in vs) > d.SHELVING['h']['PANTRY']
+    assert 'WATER ALARM' in words(books['set'])['M-103']
 
 
 def test_floor_area_and_setbacks():
@@ -442,10 +500,15 @@ def test_entry_door_opens_out_and_clears_the_post(house):
     assert tour.D1_OPEN < 0
 
 
-def test_granite_sills(house):
-    have = {o['name'].split()[-1] for o in house.objects if o['name'].startswith('Granite sill ')}
+def test_marble_sills_and_the_granite_counter(house):
+    """Every square window has a marble sill, each cut from one stock piece; W1 alone has its one stone of granite, sill and counter."""
+    mat = {o['name']: o['mat'] for o in house.objects if ' sill ' in o['name'] or o['name'].startswith('Granite')}
+    have = {k.split()[-1] for k, v in mat.items() if k.startswith('Marble sill ') and v == 'marble'}
     assert have == set(d.SILLS['at']) | {d.SILLS['wet']} == {o['mark'] for o in d.OPENINGS} - {'D1', 'W1', 'RW1'}
-    assert m.sill_size('W2')[1] == d.WALL_T - d.FRAME_AT[1] + d.GRANITE['into'] == 4.125
+    assert m.sill_size('W2')[1] == d.WALL_T - d.FRAME_AT[1] + d.SILLS['into'] == 4.125
+    wide, long_ = d.SILLS['stock']
+    assert all(m.sill_size(k)[0] <= long_ and m.sill_size(k)[1] <= wide for k in have)
+    assert {k for k, v in mat.items() if v == 'granite'} == {'Granite counter W1'}
 
 
 def test_window_frames_stand_in_from_the_block_and_w1_on_its_granite(house):
@@ -505,7 +568,7 @@ def test_every_window_is_open(house):
 
 def test_model_agrees_with_the_plan(house):
     c = m.count_blocks()
-    assert sum(o['props'].get('blocks', 0) for o in house.objects) == c['whole'] + c['half']
+    assert sum(o['props'].get('blocks', 0) for o in house.objects) == sum(c.values())
     size = lambda name, k: (min(v[k] for o in house.objects if o['name'].startswith(name) and 'mesh' in o for v in o['mesh'].verts), max(v[k] for o in house.objects if o['name'].startswith(name) and 'mesh' in o for v in o['mesh'].verts))
     assert size('Block wall', 0) == pytest.approx((0, d.W), abs=.01) and size('Block wall', 1) == pytest.approx((0, d.L + d.NOOK), abs=.01)
     assert size('Truss ', 2)[1] <= d.deck_under(d.RIDGE_X) + .01 and size('Nook rafter', 2)[1] <= d.deck_under(m.NOOK_E) + .01    # nothing through the roof

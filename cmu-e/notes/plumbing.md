@@ -2,12 +2,12 @@
 
 **Drains.** One straight 3" main runs west under the baths and the office, from the cleanout CO-2 to CO-1 outside wall W, then 4" to the tank. Both toilets, the master sink and the shower join it within a few feet, because
 the baths stand back to back on P-WET. It falls 1/4" per ft and leaves the house 15" below the floor. That is as high as it can go, and the gravity septic system needs it high. P-104 has the position and level of every fitting; the
-report repeats the levels.
+report repeats the levels. They are not final: first the owner's septic contractor gives the height at CO-1 ([site and septic](site-septic.md)). The plumber builds up to CO-1, the septic contractor from there on.
 
 **Vents.** One dry vent, V1, at the master sink. It wet-vents both baths. V3 serves the washer and the half bath sink. The kitchen sink stands far off on wall W: its drain and vent are one oversized 2" pipe. All vents end in one
 outlet through the S gable. The AHJ has to accept these three.
 
-**Water.** 1" from the residence, round the SE corner, under the slab edge at wall S, up in the S end of P-BED. The main shutoff is there, behind a panel in the closet. Then PEX in the attic, on the gypsum and under the batts, down inside the stud walls. Nothing runs in the outside walls or under the slab except the service. Each outside bibb has
+**Water.** 1" from the plan SE corner of the residence, round the SE corner of this house, under the slab edge at wall S, up in the S end of P-BED. The main shutoff is there, behind a panel in the closet. Then PEX in the attic, on the gypsum and under the batts, down inside the stud walls. Nothing runs in the outside walls or under the slab except the service. Each outside bibb has
 a stop and drain inside, for a freeze.
 
 **Condensate of the heat pumps** falls into the plumbing, above a trap: two pipes into the washer's standpipe with a gap above its rim, one into a wye on the master sink's tailpiece ([mechanical](mechanical.md)). The plumber sets the
@@ -18,6 +18,8 @@ stopped by its own thermostat. Never on a clock: the energy code forbids it, and
 
 **The shower** has no curb. Its rain head hangs on a pipe straight down from the ceiling, 24" from the W wall. The slab lies lower there, by 2-1/4" at the edge of the shower and by 3-1/8" at the trench drain, and is 4" thick under and beside it too; on it lie the slope, a PVC liner, and a topping that is polished with the floor. It falls to a trench drain across the room. The bath floor outside falls gently toward it, and
 the code's 2" threshold is replaced by that slope: ask the AHJ early. Flood test for 24 hours before the topping.
+
+**The kitchen sink** is bought by the owner, with its faucet; the contractor sets and connects it. Its data sheet comes before the rough-in.
 
 **Two hose bibbs:** BIB-1 on wall S, close to the service, and BIB-2 at the nook. Both cold. The pipe of BIB-1 goes straight through the end stud of P-BED, close behind its closet side: a steel plate covers it there before the plywood goes on (P-103).
 

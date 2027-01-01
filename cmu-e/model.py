@@ -57,7 +57,7 @@ OPEN = {o['mark']: o for o in d.OPENINGS}
 
 
 def beam_top(wall, s):
-    """Top of the concrete beam at s, AFF."""
+    """Top of the tie beam at s, AFF."""
     if wall in 'WES':
         return d.BEAM_TOP
     if wall == 'R':
@@ -66,7 +66,7 @@ def beam_top(wall, s):
 
 
 def beam_bottom(wall, s):
-    """Top of the block under it: level on W, E and S, but a course lower over each window; stepped, a course at a time, on N and B; higher on R."""
+    """The beam's underside: level on W, E and S, but a course lower over each window; stepped, a course at a time, on N and B; higher on R."""
     if wall in 'WES':
         return d.WIN_HEAD if any(o['wall'] == wall and o['s'] < s < o['e'] for o in d.OPENINGS) else d.BLOCK_H
     if wall == 'R':
@@ -74,6 +74,18 @@ def beam_bottom(wall, s):
     m = 16 * math.floor((s + 1e-6) / 16)                             # steps in whole 16" blocks
     low = min(beam_top(wall, max(0.0, m)), beam_top(wall, min(W[wall].L, m + 16)))
     return 8 * math.floor((low - d.BEAM_MIN) / 8 + 1e-9)
+
+
+def block_top(wall, s):
+    """Top of the block: on W, E and S the beam itself is block, but at the corners K2 and K5, poured with the sloping beams they meet; on N, B and R the poured beam's underside."""
+    if wall in 'WES' and not (wall == 'W' and s > W['W'].L - 8 or wall == 'E' and s < 8):
+        return d.BEAM_TOP
+    return beam_bottom(wall, s)
+
+
+def beam_unit(wall, a, b, z):
+    """Is the block from a to b in the course from z up a bond beam unit: one of the beam's two level courses, or of the third one over a window and past it?"""
+    return wall in 'WES' and (z >= d.BLOCK_H or z >= d.WIN_HEAD and any(o['wall'] == wall and a < o['e'] + d.BEAM_LAP - .1 and b > o['s'] - d.BEAM_LAP + .1 for o in d.OPENINGS))
 
 
 def pour(q):
@@ -121,7 +133,7 @@ for i in range(len(WALLS)):
 def courses(i):
     """[(course, z0, [(s0, s1)])] of wall i: the blocks between the openings and the pours, on the 8" module."""
     w, out = WALLS[i], []
-    top = max(beam_bottom(w.name, s + 4) for s in range(0, int(w.L), 8))
+    top = max(block_top(w.name, s + 4) for s in range(0, int(w.L), 8))
     for c in range(int(top // 8)):
         z = 8.0 * c
         s0, s1 = start(i, c)
@@ -132,7 +144,7 @@ def courses(i):
             keep = []
             for q0, q1 in cells:
                 m = min(max((q0 + q1) / 2, 0.01), w.L - 0.01)
-                if z + 8 > beam_bottom(w.name, m) + 1e-6:
+                if z + 8 > block_top(w.name, m) + 1e-6:
                     continue
                 if any(o['wall'] == w.name and q0 < o['e'] - 1e-6 and q1 > o['s'] + 1e-6 and z < o['head'] - 1e-6 and z + 8 > o['sill'] + 1e-6 for o in d.OPENINGS):
                     continue
@@ -152,11 +164,12 @@ COURSES = {w.name: courses(i) for i, w in enumerate(WALLS)}
 
 
 def count_blocks():
+    """Blocks above the slab: whole and half ones, and the whole and half bond beam units of the beams of walls W, E and S."""
     c = Counter()
     for w, cs in COURSES.items():
-        for _, _, row in cs:
+        for _, z, row in cs:
             for a, b in row:
-                c['whole' if b - a == 16 else 'half'] += 1
+                c['beam ' * beam_unit(w, a, b, z) + ('whole' if b - a == 16 else 'half')] += 1
     return c
 
 
@@ -312,8 +325,8 @@ SCREEN_Z = (d.SPRING_WHITE - d.SCREEN['drop'], d.SPRING_WHITE - d.SCREEN['case']
 
 
 def sill_size(mark):
-    """An inside granite sill: length, depth."""
-    return OPEN[mark]['w'] - 2 * d.SILLS['gap'] + d.JOINT, d.WALL_T - d.FRAME_AT[1] + d.GRANITE['into']
+    """An inside marble sill: length, depth."""
+    return OPEN[mark]['w'] - 2 * d.SILLS['gap'] + d.JOINT, d.WALL_T - d.FRAME_AT[1] + d.SILLS['into']
 
 
 def sill_top(mark):
@@ -379,21 +392,38 @@ def ring_dist(p, ring):
 
 
 DIG = grow([OUT[0], OUT[1], (P['x1'], P['y1']), (P['x1'], P['y0']), OUT[4], OUT[5]], 12.0)      # the digging: slab edge, porch slab, 12" of working room
+# the ground raised beside the house and the porch: a strip, then a slope down to today's ground
+YARD = [SKIN[0], SKIN[1], (P['x1'], SKIN[1][1]), (P['x1'], SKIN[4][1]), SKIN[4], SKIN[5]]
+BANK_W = d.BANK['flat'] + (d.RAISE - d.BANK['fall']) * d.BANK['slope']
+
+
+def bank(w, p):
+    """The line w out from the yard, but p from the porch's N edge."""
+    a = grow(YARD, w)
+    return [a[0], a[1], (SKIN[2][0] + w, a[1][1]), (SKIN[2][0] + w, P['y1'] + p), (a[2][0], P['y1'] + p), *a[3:]]
+
+
+STRIP_RING, BANK_RING = bank(d.BANK['flat'], 2.0), bank(BANK_W, d.BANK['porch'])
+FILL_CY = (area(YARD) * d.RAISE + (area(STRIP_RING) - area(YARD)) * (d.RAISE - d.BANK['fall'] / 2) + (area(BANK_RING) - area(STRIP_RING)) * (d.RAISE - d.BANK['fall']) / 2) / 46656      # what the raise takes, compacted, under the house and beside it
 
 
 def tree_rows():
-    """Per tree: critical root circle (1 ft per inch of trunk), the part of it that is dug (slab edge, porch slab, 1 ft of working room round both), distance trunk to dig."""
-    dig = [site_ring(DIG)]
+    """Per tree: critical root circle (1 ft per inch of trunk), the part of it that is dug (slab edge, porch slab, 1 ft of working room round both), the part beside that where the ground is raised,
+    distance trunk to dig."""
+    dig, bank = [site_ring(DIG)], site_ring(BANK_RING)
     rows, h = [], 0.25
     for t in d.TREES:
         r, (a, n) = t['dbh'], t['at']
-        m, hit = int(r / h) + 1, 0
+        m, hit, up = int(r / h) + 1, 0, 0
         for i in range(-m, m):
             for j in range(-m, m):
                 p = (a + (i + .5) * h, n + (j + .5) * h)
-                if (p[0] - a) ** 2 + (p[1] - n) ** 2 <= r * r and any(inside(p, q) for q in dig):
-                    hit += 1
-        rows.append(dict(t, r=r, circle=math.pi * r * r, dug=hit * h * h, pct=100 * hit * h * h / (math.pi * r * r), away=min(ring_dist(t['at'], q) for q in dig)))
+                if (p[0] - a) ** 2 + (p[1] - n) ** 2 <= r * r:
+                    if any(inside(p, q) for q in dig):
+                        hit += 1
+                    elif inside(p, bank):
+                        up += 1
+        rows.append(dict(t, r=r, circle=math.pi * r * r, dug=hit * h * h, pct=100 * hit * h * h / (math.pi * r * r), raised=100 * up * h * h / (math.pi * r * r), away=min(ring_dist(t['at'], q) for q in dig)))
     return rows
 
 
@@ -439,5 +469,6 @@ if __name__ == '__main__':
         print(w.name, w.L / 12, BARS[w.name])
     print([(s, beam_bottom('N', s), round(beam_top('N', s), 1)) for s in range(0, 289, 16)])
     print(beam_bottom('B', 4), beam_top('B', 0), beam_bottom('B', 50), beam_top('B', 64), d.R_BEAM_TOP)
+    print('raised ground:', BANK_W, 'in. wide,', round(FILL_CY, 1), 'CY')
     for r in tree_rows():
-        print(r['name'], {k: round(r[k], 1) for k in ('circle', 'dug', 'pct', 'away')})
+        print(r['name'], {k: round(r[k], 1) for k in ('circle', 'dug', 'pct', 'raised', 'away')})

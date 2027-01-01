@@ -6,9 +6,9 @@ authority that decides: the City of Jacksonville, or DOH-Duval for the septic sy
 ## What the house has to do
 
 - **950 SF at most**, measured to the outside of the walls, on the place approved with RA-26-01. It has 930.1 SF.
-- **Little harm to the trees.** The digging takes 5% of the big cedar's root circle, 6% of the red maple's and 12% of the Chinese tallow's ([trees](notes/trees.md)).
+- **Little harm to the trees.** The digging takes 5% of the big cedar's root circle, 6% of the red maple's and 12% of the Chinese tallow's; the raised ground covers 3% to 7% more ([trees](notes/trees.md)).
 - **A septic system that works by gravity**, with room for half as much again later ([site and septic](notes/site-septic.md)).
-- **A counter window to the north**, W1, from the kitchen to the porch: food and drink go out through it to a shaded counter. Beside the door a second window of the same size, W2, for the living room.
+- **A counter window to the north**, W1, from the kitchen to the porch: food and drink go out through it to a shaded counter. That counter is 45" above the porch, as high as a bar: wanted, so that the steel table inside need not be lower. Beside the door a second window of the same size, W2, for the living room.
 - **A wide view east from the living room**, and the same window as the place for a projection screen.
 - **A quiet office**, away from the living room.
 - **A master bath with a shower a wheelchair can turn in**, a separate half bath, a laundry in its own room.
@@ -30,8 +30,13 @@ room are over it, inside the house.
 **One round window high in the north wall.** 2'-0" across, over the entry door and right under the ridge: sky, and light on the vault. It sits in a panel poured with
 the wall. The porch roof stays low and flat, 1 in 12, to pass under it.
 
-**The tie beam is the lintel.** Every window head in walls W, E and S is at 6'-8". The beam's underside is one course higher, and over each window the beam
-is poured down to the head. One poured lintel covers W1, the entry and W2. No precast lintels, no odd courses.
+**The floor 15" over today's ground.** The ground beside the walls is raised 6", and the floor stands 9" over that. So rain runs away from the house on every side, the floor is higher than the 1' above the historical grade that the City wants, and the slab edge still stands on the
+ground that is there, not on fill. The raised strip is narrow and its bank steep, 3'-3" in all, so that it covers few roots ([structure](notes/structure.md), [site and septic](notes/site-septic.md)).
+
+**The tie beam is the lintel, and the level part is of block.** Every window head in walls W, E and S is at 6'-8". Over it lie a course of U-shaped block and two courses of bond beam block, grouted solid as one beam: no wood forms on these walls. Poured are the sloping beams of the
+north gable and the nook, the short one of wall R, and one lintel over W1, the entry and W2. No precast lintels, no odd courses.
+
+**Windows that last.** Frames of fiberglass: they cost more to buy and need fewer repairs in 30 years ([envelope](notes/envelope.md)).
 
 **Batts in the attic, nothing blown, nothing sprayed.** Two crossing layers of mineral wool, R-38 ([envelope](notes/envelope.md)).
 
@@ -52,33 +57,38 @@ master bath has a barn door and no curb; a 5'-0" circle turns there, half of it 
 **The view window.** 6'-0" x 4'-8" of fixed glass in the east wall. The sofa's seat is 7'-10" in front of it. The owner's 128" screen will roll down over it from
 a pine strip on the beam; no heat pump, light or outlet is in its way, and its own outlet is beside its N end.
 
-**Bare block inside, plywood on the studs.** The block walls are limewashed, the stud walls get 1/2" plywood from the owner, the slab is the polished
-floor. One pine board runs round the block walls of the big room over the windows; over it they have the ceiling's color. No other furring, no baseboard heaters, no wires on the surface.
+**Bare block inside, plywood on the studs.** The block walls are limewashed, the stud walls get 1/2" plywood from the owner. The floor is the slab itself, polished in its cream, without grinding down to the sand. The ceilings get flat ceiling paint in the white of the upper walls. One pine board runs round the block walls of the big room over the windows; over it they have the ceiling's color. No other furring, no baseboard heaters, no wires on the surface.
 
 ## Open: who has to answer
 
 | # | question | who | where |
 |---|---|---|---|
-| 1 | **How high does the ground water stand in the wet season?** Gravity septic works only if it is 3'-5" or more below the finished grade. Measured in the dry season: 42" to 35" | septic designer, DOH-Duval | [site and septic](notes/site-septic.md), X-4 |
-| 2 | The whole structure: wind speed and exposure, bars, slab edge, wall N with its two 14" piers and little solid wall, gables, ties. 15 questions are listed | EOR | S-001 |
+| 1 | **How high does the ground water stand in the wet season?** Gravity septic works as drawn only if it is 35" or more below today's ground, 41" below the finished ground. Measured in the dry season: 43" to 35" below today's | the owner's septic contractor, DOH-Duval | [site and septic](notes/site-septic.md), X-4 |
+| 2 | The whole structure: wind speed and exposure, bars, slab edge, wall N with its two 14" piers and little solid wall, gables, ties, the beams of block. 16 questions are listed | EOR | S-001 |
 | 3 | Truss design, sealed; sideways push of the vaulted trusses | truss maker, EOR | S-201 |
 | 4 | Energy form: credits; the thinner batts at the eaves by total UA; R-8 on the attic ducts, before they are ordered | energy rater | G-003 |
 | 5 | Heat pump sizes (Manual J and S) | mechanical contractor | M-102 |
 | 6 | Wet vents, kitchen drain and vent, vent outlet through the gable, curbless shower liner; heat pump condensate into the standpipe and a sink's tailpiece | AHJ | P-102, A-501, M-102 |
-| 7 | House number, fire access, whether a JEA sewer is near; a ridge 15'-1" above grade under RA-26-01; the fresh air unit's exhaust through the soffit ([code and permit](notes/code-permit.md)) | City | C-101 |
+| 7 | House number, fire access, whether a JEA sewer is near; a ridge 15'-1" above the finished ground under RA-26-01; the "visual relationship to the main house" that 656.403(g) asks for; the fresh air unit's exhaust through the soffit ([code and permit](notes/code-permit.md)) | City | C-101 |
 | 8 | Wells within 75' on the neighbors' lots | owner | X-4 |
-| 9 | An arborist's look at the cedar and the maple before any digging | owner | C-102 |
-| 10 | Current boundary survey that shows the house, and the trees located on it | surveyor | C-101 |
+| 9 | An arborist's look at the cedar, the maple and the tallow before any digging, and at the paver path planned over the tallow's roots | owner | C-102, X-5 |
+| 10 | Current boundary survey that shows the house, the trees and the levels of the ground | surveyor | C-101 |
 | 11 | Design pressures of the windows and the door | EOR | A-601 |
-| 12 | Data sheets of the washer, dryer, water heater and range bought | owner | A-603, G-002 |
+| 12 | Data sheets of the washer, dryer, water heater, range and kitchen sink bought | owner | A-603, G-002 |
+| 13 | The way of water, power and data from the residence, round its septic tank and drainfield | owner, contractor | C-101 |
+| 14 | A 42" impact door that opens out, with a Florida approval for its size | owner | A-601 |
 
-**Settle 1 first.** It can change the floor height, and with it the levels of every drain under the slab.
+**Settle 1 and 10 first.** The water decides how high the drainfield lies, and with it every drain under the slab, maybe the floor too. The surveyor's levels say if 6" of raised ground is the right figure all round.
 
 ## Order of the next steps
 
-1. A soil and water evaluation for the septic system; a talk with its designer over X-4.
-2. The structural engineer: S-001 with its questions, A-101, A-301, the S sheets.
-3. The truss maker's first drawings, for the engineer.
-4. The energy rater and the heat pump sizing.
-5. The surveyor, then the City's permit, in the three PDFs.
-6. The contractor's bids. G-002 says what the owner supplies and does.
+1. A licensed septic contractor, hired by the owner: soil and water evaluation, a talk over X-4, then the septic permit.
+2. The surveyor: boundary, trees, levels of the ground. In the same price: the stakes, the form boards and the final survey.
+3. The structural engineer: S-001 with its questions, A-101, A-301, the S sheets.
+4. The truss maker's first drawings, for the engineer. Ask for the yard's own boom truck.
+5. The energy rater and the heat pump sizing.
+6. The City's permit, in the three PDFs.
+7. The dead oak T4 comes down, hired by the owner, before the contract starts.
+8. The contractor's bids. G-002 says what the owner supplies, does and hires.
+
+**Everything is ready before the first day of work:** permits in hand, oak down, the way of the underground lines marked, every product chosen with its approval on file, long waits ordered.

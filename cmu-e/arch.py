@@ -145,7 +145,7 @@ def course_plan(v, c):
 @sheet('A-102', 'MASONRY PLAN', 'Block layout, courses 1 and 2', '3/16" = 1\'-0"', index='Masonry plan: block layout, courses 1 and 2', notes=[
     ('LEGEND', ['Grey: whole block 8x8x16 (actual 7-5/8 x 7-5/8 x 15-5/8). Light blue: half block. Tan: concrete poured with the wall. Pink: 1-1/2" foam. Dark grey: EIFS coats.']),
     ('ON THE MODULE', ['Every wall is a whole number of 8" modules, every corner is square, every opening in the block starts and ends on the module.',
-                       f'Whole and half blocks do it all. Only one course is cut: the sill course under W1 ends {fin(m.OPEN["W1"]["sill"] - m.sill_top("W1"))} lower (S-301).',
+                       f'Whole and half blocks do it all; the beams of walls W, E and S are of block too, bond beam units of the same size (S-302). Only one course is cut: the sill course under W1 ends {fin(m.OPEN["W1"]["sill"] - m.sill_top("W1"))} lower (S-301).',
                        'Odd courses as the left plan, even courses as the right one. At each corner the two walls take turns running through.',
                        'Head joints 3/8". Openings between blocks measure the nominal size + 3/8".']),
     ('UP THE WALL', ['Course heights, sills, steps and bars: S-301, S-302. The block sits level with the floor.', 'Corner points: S-101. Windows and doors: A-601.'])])
@@ -174,7 +174,7 @@ def a102(sh):
     sh.table(60, 760, 'BLOCKS IN EACH WALL', ['WALL', 'LENGTH', '1: WHOLE', 'HALF', '2: WHOLE', 'HALF'], rows)
     n = m.count_blocks()
     sh.notes(540, 758, 270, 330, [('READING IT', ['Lengths: outside face of the block. 1, 2: course number.',
-                                                  f"In all walls together, from the slab to the beam: {n['whole']} whole blocks and {n['half']} half blocks, openings taken out. Order lintel, sash and corner units and the usual waste on top."])])
+                                                  f"In all walls together, openings taken out: {n['whole']} whole blocks and {n['half']} half ones, and for the beams of walls W, E and S and over their windows {n['beam whole']} whole bond beam units and {n['beam half']} half ones (S-302). Order lintel, sash and corner units and the usual waste on top."])])
     sh.notes(840, 758, 290, 330, [('POURED WITH THE WALL', [f"{p['what'][0].upper()}{p['what'][1:]}: {fi(p['s0'] + d.NOOK)} to {fi(p['s1'] + d.NOOK)} E of K2, {fi(p['z0'])} to {fi(p['z1'])} up." for p in d.POURS] +
                                    ['Forms and steel: S-501.'])])
     sh.north(1080, 40)
@@ -269,7 +269,7 @@ def a103(sh):
     ('OUTSIDE DOOR', ['D1 stands between poured jambs, 44" apart, and opens out: A-601, S-501.']),
     ('UNDER THE DOORS', ['No thresholds. D3 hangs 1", D4 3/4", D2 3/4" over the finished floor: the air of the exhaust grilles and of the dryer comes in under them (M-101, A-402).']),
     ('THE CLOSET', ['D7, D8: no door, the closet is open. The openings are framed for standard 5\'-0" pairs, if doors are wanted later.',
-                    'SHELF AND ROD (26) along its back wall, by the contractor: detail 3. Clear finish by the owner, before the shelf goes up (G-002). Their W ends are screwed to the blocking in P-BED (A-106), the E ends to the block.'])])
+                    'SHELF AND ROD (26) along its back wall, by the owner (G-002), the shelf finished before it goes up: detail 3. Their W ends are screwed to the blocking in P-BED (A-106), the E ends to the block.'])])
 def a104(sh):
     v = quarter(sh, 100, 800)
     plan.base(v, faint=False, fix=False)
@@ -390,7 +390,7 @@ def a104(sh):
     e.done()
     sh.head(381, 980, 'CLOSET SHELF, LOOKING W', '1" = 1\'-0"', no='3')
     sh.north(1060, 34)
-    sh.bar(100, 1135, 48)
+    sh.bar(100, 1145, 48)
 
 
 # ================================================================ A-105 ceilings
@@ -439,11 +439,11 @@ def a105(sh):
     v.done()
     # section through the vault, looking N
     e = sh.view(695, 330, 64)
-    zg = -d.FF_GRADE
     ceil = [(d.X0, d.CEILING), (d.RIDGE_X, d.vault(d.RIDGE_X)), (d.X1, d.CEILING)]
     for x0, x1 in ((0, d.X0), (d.X1, d.W)):
         e.box(x0, 0, x1, d.BLOCK_H, w=.7, fill=BLOCK_F)
-        e.box(x0, d.BLOCK_H, x1, d.BEAM_TOP, w=.7, fill=CONC_F)
+        e.box(x0, d.BLOCK_H, x1, d.BEAM_TOP, w=.7, fill='#d9d9d9')        # the beam: block, grouted
+        e.line((x0, d.BLOCK_H + 8), (x1, d.BLOCK_H + 8), w=.4)
     e.poly([(-d.OH, d.deck_under(-d.OH)), (d.RIDGE_X, d.deck_under(d.RIDGE_X)), (d.W + d.OH, d.deck_under(-d.OH)), (d.W + d.OH, d.roof_top(-d.OH)), (d.RIDGE_X, d.roof_top(d.RIDGE_X)), (-d.OH, d.roof_top(-d.OH))], w=.7, fill='#cfd6db')
     for k, a, b in m.truss(240.0):
         e.line(a, b, c=BROWN, w=.8)

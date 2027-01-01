@@ -8,7 +8,7 @@ Everything is made from one file of sizes, [design.py](design.py): the plan set,
 walk-through film. Change a number there, run one command, and all of them follow.
 
 **Status: a first complete pass, not for construction.** Nothing is signed or sealed. The engineer of record, the truss maker,
-the septic designer and the City still have to do their parts. What is open: [NOTES.md](NOTES.md).
+the septic contractor and the City still have to do their parts. What is open: [NOTES.md](NOTES.md).
 
 ## What to look at
 
@@ -70,7 +70,7 @@ seen from above, from its first corner. Stud walls are P-MID, P-BED and so on (A
 under W1, for the granite. Keep it that way: the tests fail otherwise.
 
 **What the checks prove:** floor area and setbacks; the module; no two stacked joints; bars at 48" at most and beside openings; beam depth; the bedroom's
-escape window; room in front of and beside the bath fixtures; roots; septic distances and levels; no hole through a bar or pour; no words over words on
+escape window; room in front of and beside the bath fixtures; roots; the raised ground beside the walls; septic distances and levels; no hole through a bar or pour; no words over words on
 any sheet; smallest print; every sheet and detail that is named exists; the 3D model closed and in agreement with the plan; the film's camera going
 only through door openings.
 

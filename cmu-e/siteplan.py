@@ -127,9 +127,10 @@ PAT = m.ring_dist(PAT_AT, m.site_ring(m.SKIN))
 # ================================================================ C-101
 @sheet('C-101', 'SITE PLAN', 'Parcel, setbacks, building placement', '1" = 40\', 1" = 10\'', index='Site plan: parcel, setbacks, building, septic', notes=[
     ('BASE', ['Boundary survey of the parcel, drawn at 1" = 30\', shown at 1" = 40\'. A current boundary survey that shows the ADU follows for the permit.']),
-    ('PLACEMENT', [f"Wall S stands parallel to the 216.73' south line, {fi(12 * d.SITE_S_FT)} from it to the finish. The nearest point to the 275.08' west line, the nook's NW corner, is {W_FT:.1f}' from it. RA-26-01 was approved with 11.5' and 25.5'.",
-                   'A Florida-licensed surveyor stakes the block corners K1 to K6 (S-101) after the permit; a form-board survey confirms the setbacks before the pour.']),
-    ('GRADES', ['FF 9" above the finished grade. The ground falls 6" in the first 10\' away from the walls (FBC-R R401.3) or to swales.']),
+    ('PLACEMENT', [f"Wall S stands parallel to the 216.73' south line, {fi(12 * d.SITE_S_FT)} from it to the finish. The nearest point to the 275.08' west line, the nook's NW corner, is {W_FT:.1f}' from it. RA-26-01 was approved with 11.5' and 25.5'."]),
+    ('SURVEYOR', ['One Florida-licensed surveyor, hired by the owner: boundary, trees and ground levels for the permit; stakes of the corners K1 to K6 (S-101); the form boards before the pour; the final survey. The contractor calls them five working days ahead.']),
+    ('HEIGHTS', [f'FF {fin(d.FF_GRADE)} above the finished ground at the walls, about {fin(d.FF_GROUND)} above today\'s: over the 1\' above the historical grade that Ord. 656.1601 asks for. The ground is raised {fin(d.RAISE)} at the walls and is back at today\'s {fi(m.BANK_W)} from them (detail 1): the fall of 6" within 10\' of FBC-R R401.3.',
+                 'The surveyor\'s levels settle it. Then one mark on the site fixes FF for everybody.']),
     ('FIRE ACCESS, HOUSE NUMBER', ['By the limerock drive, as to the primary residence. Number: the signs at the gate and at the residence; City to confirm.'])])
 def c101(sh):
     clip, z = fitz.Rect(70, 22, 870, 592), .75
@@ -146,12 +147,16 @@ def c101(sh):
         sh.page.draw_polyline([q(p) for p in r], color=blue, width=.6, closePath=True)
     sh.page.draw_polyline([q(p) for p in ((-4, -4), (97, -4), (97, 60), (-4, 60))], color=red, width=.8, dashes='[4 3] 0', closePath=True)
     sh.head(24, 34, 'SITE PLAN, WHOLE PARCEL', '1" = 40\'')
-    p = q((100, 30))
     sh.notes(628, 330, 130, 80, [('PROPOSED ADU', ['enlarged below'])])
+    p = q(d.res(0, -d.RES_SE))
+    sh.page.draw_circle(p, 3.2, color=red, fill=red, width=.6)
+    sh.page.draw_polyline([p, (p[0] + 14, p[1] + 9), (sh_x(sh, 628), sh_y(sh, 276))], color=red, width=.6)
+    sh.notes(634, 262, 140, 60, [(None, ['Red dot: water, power and data come from here.'])])
     # enlarged
     v = sh.view(50, 1080, 120, -36, -36, site=True)
     residence(v, 62, 97)
     lot(v, 62, 97)
+    v.poly(ring(m.BANK_RING), c=BROWN, w=1.0, dash=DOT)
     septic(v)
     v.text(F([d.site((176, 200))])[0], f'PROPOSED ADU\n1 story, {m.AREAS["eifs"]:.0f} SF\n(950 SF allowed)', 9, '#0a1a8c', True)
     s = d.SITE_S_FT
@@ -177,6 +182,7 @@ def c101(sh):
         v.tag((12 * (p[0] + r + 1.3), 12 * p[1]), t, c=c)
     v.line(F(WATER_WAY), c=BLUE, w=1.4, dash=DASH)
     v.tag((12 * 79.6, 12 * 25.2), 'W', c=BLUE)
+    v.text((12 * 88.6, 12 * 30.6), 'E, D, W: from the\nresidence\'s plan SE\ncorner; the route is\nnot mapped yet', 8, '#555555')
     for q_ in sv.DOWNSPOUTS:
         p = F([d.site(q_['at'])])[0]
         v.dot(p, 3, TEAL, TEAL)
@@ -196,21 +202,50 @@ def c101(sh):
     sh.bar(560, 1120, 120, 20)
     true_north(sh, 720, 560)
     _, h = sh.table(790, 34, 'SITE DATA', ['ITEM', 'VALUE'], [
-        ['Parcel', 'Parcel "A", 1.22 acres (survey)'], ['Zoning', 'RR-Acre; ADU by RA-26-01, 950 SF at most'], ['Floor area', f'{m.AREAS["eifs"]:.1f} SF to the outside of the walls'], ['To the S line', fi(12 * s)], ['To the W line', f"{W_FT:.1f}'"], ['To the residence', f"{RES:.1f}' to its SE corner, {PAT:.1f}' to its patio"],
+        ['Parcel', 'Parcel "A", 1.22 acres (survey)'], ['Zoning', 'RR-Acre; ADU by RA-26-01, 950 SF at most'], ['Floor area', f'{m.AREAS["eifs"]:.1f} SF to the outside of the walls'], ['To the S line', fi(12 * s)], ['To the W line', f"{W_FT:.1f}'"], ['To the residence', f"{RES:.1f}' to its nearest corner, {PAT:.1f}' to its patio"], ['Ridge', f"{fi(d.roof_top(d.RIDGE_X) + d.FF_GRADE, 2)} above the finished ground"],
         ['Porch slab', f'{m.PORCH_SF:.0f} SF'], ['Under roof', f'{m.AREAS["cover"]:.0f} SF'], ['Trees', 'None protected is removed (C-102)'], ['Sewage', 'Septic (OSTDS), 200 gallons a day']], widths=[90, 250])
     y = 34 + h + 24
     y = sh.notes(790, y, 340, 500, [
-        ('SEPTIC (OSTDS)', ['Drawn: a proposal, all by gravity (X-4). Design and permit by others (DOH-Duval, 62-6 FAC) after an independent evaluation of the soil and the wet-season water. L: first drainfield. R, dotted: ground kept for the later 50% and more: build, pave or park on neither.',
-                            'Sewer 4" from the cleanout CO-1 (P-102). Its level may change until the drainfield\'s is set. Confirm that no JEA sewer is available.']),
-        ('ROOF WATER', ['Gutters along the W and E eaves and the porch; downspouts DS1 to DS3 onto splash blocks turned away from the house (A-103, A-302). Shallow grassed swales lead the water E and N. None toward the drainfield (62-6.006), the neighbor, or within 1\' of a wall.']),
-        ('UNDERGROUND LINES', ['W water, E electric feeder, D data: from the residence, 24" deep, W 12" from E and D at least, by hand inside the root circles of C-102. W goes round the SE corner to wall S. Within 10\' of the trenches, R3 and R4 too: SCHEDULE 40 PVC in one line, 24" and more from them, 15" below grade, above the floor of the trenches (62-6.005).'])]) 
-    v = sh.view(796, y + 40, 48)
-    rows = [('#0a1a8c', None, 'the house, finished face; dots: roof edge'), ('#000000', None, 'property line'), (GREEN, DASH, 'building sewer, CO-1'), (RED, DASH, 'E, electric feeder'), (BLUE, DASH, 'W, water service'), (TEAL, DASH, 'D, data; DS, downspouts; heat pumps')]
+        ('SEPTIC (OSTDS), BY THE OWNER', ['A licensed septic contractor, signed by the owner, designs it, gets the permit (DOH-Duval, 62-6 FAC) and builds it, from the cleanout CO-1 on (P-102), after an evaluation of the soil and the wet-season water. Drawn: a proposal by gravity (X-4). L: first drainfield. R, dotted: kept for the later 50% and more: build, pave or park on neither.',
+                            'Its levels are open: lower for cover, or built up over ground water. The house drains follow them: settle both before the slab drains are laid. Confirm that no JEA sewer is available.']),
+        ('ROOF WATER', ['Gutters along the W and E eaves and the porch; downspouts DS1 to DS3 onto splash blocks that reach over the raised strip (A-103, A-302). From there over grass to the E and N, no swale dug in a root circle. None toward the drainfield (62-6.006), the neighbor, or within 1\' of a wall.']),
+        ('UNDERGROUND LINES', ['W water, E electric feeder, D data: from the residence\'s plan SE corner. Its own septic tank and drainfield lie in between: they are found and marked first, then the route round them is mapped.',
+                               '24" deep, W 12" from E and D at least, side by side in one wide trench where they can; by hand in the root circles of C-102. Within 10\' of a drainfield, old, new, R3 and R4 too, W is SCHEDULE 40 PVC in one line, 24" and more from it, 15" below grade, above the floor of the trenches (62-6.005).'])])
+    sh.head(790, y + 16, 'LEGEND')
+    v = sh.view(796, y + 34, 48)
+    rows = [('#0a1a8c', None, 'house; dots: roof edge'), ('#000000', None, 'property line'), (GREEN, DASH, 'building sewer, CO-1'), (RED, DASH, 'E, electric feeder'), (BLUE, DASH, 'W, water service'), (TEAL, DASH, 'D, data; DS; heat pumps'), (BROWN, DOT, 'foot of raised ground')]
     for i, (c, ds, t) in enumerate(rows):
-        v.line((0, -13 * i), (30, -13 * i), c=c, w=1.6, dash=ds)
-        v.text((36, -13 * i), t, 8, align='left')
+        a, b = 116 * (i % 2), -10 * (i // 2)
+        v.line((a, b), (a + 15, b), c=c, w=1.6, dash=ds)
+        v.text((a + 19, b), t, 8, align='left')
     v.done()
-    sh.head(790, y + 18, 'LEGEND')
+    y += 104
+    sh.head(790, y, 'THE GROUND AT THE WALLS', '1/2" = 1\'-0"', no='1')
+    ground(sh.view(980, y + 62, 24, 0, 0))
+
+
+def ground(v):
+    """The raised ground at a wall, in section: outside face of the block at x 0, FF at 0."""
+    T, (f, e), g, t = d.WALL_T, (d.BANK['flat'], d.BANK['fall']), -d.FF_GRADE, -d.FF_GROUND
+    sk = d.SKIN
+    top = [(0, g), (-sk, g), (-sk - f, g - e), (-sk - m.BANK_W, t)]
+    v.poly([(46, t), (46, -d.SLAB_T), (d.EDGE_W, -d.SLAB_T), (d.EDGE_W, t)], c=None, fill='#f2e3c4')
+    v.poly(top + [(0, t)], c=None, fill='#f2e3c4')
+    v.line((-62, t), (-sk - m.BANK_W, t), c='#8a6d3b', w=1.3)
+    v.line((-sk - m.BANK_W, t), (46, t), c='#8a6d3b', w=.8, dash=DASH)
+    v.line(top, w=1.3)
+    v.poly([(0, 0), (46, 0), (46, -d.SLAB_T), (d.EDGE_W, -d.SLAB_T), (d.EDGE_W, -d.EDGE_D), (0, -d.EDGE_D)], w=.9, fill=CONC_F)
+    v.box(0, 0, T, 9, w=.7, fill=BLOCK_F)
+    v.box(-sk, g + 6, 0, 9, w=.5, fill=FOAM_F)
+    v.dim((-sk - f, g - e), (-sk, g - e), 14.5, fin(f))
+    v.line((-13, 0), (0, 0), w=.3)
+    v.dim((-sk - m.BANK_W, t), (-sk - f, t), -3.5, fin(m.BANK_W - f), above=False)
+    v.dim((31, t), (31, 0), 0, fin(-t), at=.62)
+    v.dim((-10, -d.EDGE_D), (-10, g - .3), 0, fin(d.EDGE_D + g), at=.35)
+    v.dim((-10, g - .3), (-10, 0), 0, fin(-g))
+    v.text((-61, t), "today's\nground", 8, '#8a6d3b', align='left', d=(0, 15))
+    v.text((38, 3.6), 'FF', 8.5, bold=True)
+    v.done()
 
 
 def sh_x(sh, x):
@@ -229,10 +264,10 @@ T6 = next(r for r in m.tree_rows() if r['id'] == 'T6')
 
 @sheet('C-102', 'TREE PLAN', 'Trees, root circles, building, septic', '1" = 10\'', index='Tree plan: trees, root circles, protection', notes=[
     ('STATUS', ['Trees from the owner\'s tapes, good to about 3". The survey locates them for the permit.']),
-    ('TREES THAT STAY', ['No protected tree is removed.', 'Fence the trees off at the circles, or as far out as the work allows, before any digging. No parking, stored material, washout or change of grade inside the fence.']),
+    ('TREES THAT STAY', ['No protected tree is removed.', 'Fence the trees off at the circles, or as far out as the work allows, before any digging. No parking, stored material or washout inside the fence, and no change of grade but the strip along the walls.']),
     ('ROOTS', ['Dashed circles: 1\' of radius for each inch of trunk, a rule of thumb and not a survey of the roots. An arborist looks at T1, T2 and T6 before the slab edge is dug.', 'Inside a circle: dig by hand or air tool, cut roots over 1" clean with a saw, cover them the same day.', 'Lines for water, power and data run outside the circles, or are bored or dug by hand.']),
     ('T6: RED CIRCLE', ['No digging, footing, post hole, change of grade or machine within 7\' of the bark: the roots there hold the tree up. An estimate.', f"The digging for the porch slab ends {fi(12 * (T6['away'] - T6['dbh'] / 24), 1)} from the bark at the slab's N edge. Dig the E half of that slab by hand; machines and spoil stay S and W of it."]),
-    ('NOT PLACED YET', ['Crepe myrtle, 16".'])])
+    ('NOT PLACED YET', ['Crepe myrtle, 16". The pad of pavers beside T6: laid in 2015, on just under a quarter of its circle; it stays.'])])
 def c102(sh):
     v = sh.view(60, 640, 120, -36, -36, site=True)
     for t in d.TREES:
@@ -240,6 +275,7 @@ def c102(sh):
     residence(v, 74, 96)
     lot(v, 74, 96, block=False, fill=None)
     v.poly(ring(m.DIG), c=BROWN, w=.8, dash=DASH)
+    v.poly(ring(m.BANK_RING), c=BROWN, w=1.0, dash=DOT)
     septic(v)
     for t in d.TREES:
         trunk(v, t)
@@ -260,7 +296,7 @@ def c102(sh):
         L = math.dist(q, t['at']) - t['dbh'] / 24
         v.dim(F([t['at']])[0], F([q])[0], 0, fi(12 * L, 1), at=.5)
     v.done()
-    sh.head(24, 34, 'TREES', '1" = 10\'; brown dashes: 12" of working room round the slab edge')
+    sh.head(24, 34, 'TREES', '1" = 10\'; brown dashes: 12" of working room round the slab edge; brown dots: foot of the raised ground')
     sh.bar(60, 700, 120, 20)
     true_north(sh, 850, 120)
     tr, tank = m.septic()
@@ -269,12 +305,20 @@ def c102(sh):
         r = rows[t['id']]
         h = t['dbh'] / 24
         w = m.to_w_line(t['at']) - h
-        rr.append([t['id'], t['name'], f"{t['dbh']:.0f}\"", fi(12 * (t['at'][1] - h), 1), fi(12 * w, 1), fi(12 * (m.ring_dist(t['at'], m.site_ring(m.SKIN)) - h), 1), fi(12 * (min(m.ring_dist(t['at'], x) for k, x in list(tr.items()) + [('T', tank)] if k[0] != 'R') - h), 1), f"{t['dbh']:.0f}'", f"{r['pct']:.1f}%"])
-    sh.table(60, 740, 'TREES: FROM THE OUTSIDE OF THE TRUNK', ['', 'TREE', 'TRUNK', 'S LINE', 'W LINE', 'HOUSE', 'SEPTIC', 'CIRCLE', 'OF IT DUG'], rr, widths=[36, 128, 60, 72, 72, 72, 72, 64, 92])
+        rr.append([t['id'], t['name'], f"{t['dbh']:.0f}\"", fi(12 * (t['at'][1] - h), 1), fi(12 * w, 1), fi(12 * (m.ring_dist(t['at'], m.site_ring(m.SKIN)) - h), 1), fi(12 * (min(m.ring_dist(t['at'], x) for k, x in list(tr.items()) + [('T', tank)] if k[0] != 'R') - h), 1), f"{t['dbh']:.0f}'", f"{r['pct']:.1f}%", f"{r['raised']:.1f}%"])
+    sh.table(60, 740, 'TREES: FROM THE OUTSIDE OF THE TRUNK', ['', 'TREE', 'TRUNK', 'S LINE', 'W LINE', 'HOUSE', 'SEPTIC', 'CIRCLE', 'OF IT DUG', 'RAISED'], rr, widths=[36, 118, 60, 68, 68, 68, 68, 64, 62, 62])
     sh.notes(60, 896, 630, 240, [
-        ('WHAT THE NUMBERS SAY', [f"The digging for the house, with 12\" of room to work, takes {rows['T1']['pct']:.1f}% of the big cedar's circle, {rows['T2']['pct']:.1f}% of the red maple's and {rows['T6']['pct']:.1f}% of the tallow's; the porch slab included. Arborists usually worry above 20 to 25%. No septic trench comes nearer than {min(m.ring_dist(d.TREES[0]['at'], x) for x in tr.values()):.0f}' to the middle of the cedar's trunk."]),
-        ('ORDER OF WORK', ['1. Dead oak T4 down, stump ground. 2. Arborist, fences. 3. Slab edge near T1 and T2, and the porch near T6, by hand, roots cut clean. 4. Fences stay until the final grading.'])])
-    sh.notes(800, 330, 330, 300, [('THE PALM T5', ['Stays. Nothing is dug inside its circle, 3\' round the middle.']), ('LATER LINES', ['Keep the strip S of the house between the reserve trenches and wall S free of new trees: roots seek the drainfield.'])])
+        ('WHAT THE NUMBERS SAY', [f"The digging for the house, with 12\" of room to work, takes {rows['T1']['pct']:.1f}% of the big cedar's circle, {rows['T2']['pct']:.1f}% of the red maple's and {rows['T6']['pct']:.1f}% of the tallow's; the porch slab included. Arborists usually worry above 20 to 25%: for T6, whose old pavers count too, ask first. No septic trench comes nearer than {min(m.ring_dist(d.TREES[0]['at'], x) for x in tr.values()):.0f}' to the middle of the cedar's trunk."]),
+        ('ORDER OF WORK', ['1. Before the contract, by the owner: dead oak T4 down, stump ground. 2. Arborist, fences. 3. Slab edge near T1 and T2, and the porch near T6, by hand, roots cut clean. 4. At the end the raised ground beside the walls; then the fences go.'])])
+    r_ = lambda k: f"{rows[k]['raised']:.1f}%"
+    sh.notes(800, 330, 330, 800, [
+        ('RAISED GROUND', [f"Beside the walls the ground comes up {fin(d.RAISE)} and is back at today's level {fi(m.BANK_W)} from them, {fin(d.BANK['porch'])} from the porch's N edge (C-101): steep on purpose, to cover few roots. It takes {r_('T1')} of T1's circle, {r_('T2')} of T2's, {r_('T6')} of T6's, and stays outside the red circle.",
+                           'Inside the circles: clean sand on the mown grass, by hand, no stripping, no roller, then sod.']),
+        ('THE PALM T5', ['Stays. Nothing is dug inside its circle, 3\' round the middle.']),
+        ('LATER LINES', ['Keep the strip S of the house between the reserve trenches and wall S free of new trees: roots seek the drainfield.']),
+        ('A PATH OVER T6\'S ROOTS, LATER', ['By the owner: pavers laid on top of the ground, nothing dug (X-5).']),
+        ('WHILE THE WORK GOES ON', ['Power and water come from the residence, free of charge. The contractor brings a toilet and a dumpster, cleans up every day, and at the end repairs ruts and restores the lawn.',
+                                    'Trucks stay off the root circles and off L1 to L4 and R1 to R4, the boom truck of the truss yard too: agree on its place with the yard before the slab is poured.'])])
 
 
 # ================================================================ X-1
@@ -397,17 +441,18 @@ def x3(sh):
 
 
 # ================================================================ X-4
-# levels, inches below the finished grade at the house: cleanout, tank in, tank out, header, trench floor; the floor sits low enough for 6" of soil over 11" chambers
+# levels, inches below the finished ground at the house: cleanout, tank in, tank out, header, trench floor; the floor sits low enough for 6" of soil over 11" chambers, if the ground over them comes up as high
 LV = dict(co1=round(sv.main_inv(-30.0) - 9.0, 2), tin=7.32, tout=9.32, head=11.0, floor=17.0)
 WATER = LV['floor'] + 24.0
 
 
 @sheet('X-4', 'SEPTIC: PROPOSED LAYOUT', 'By gravity, away from the big cedar', 'As noted', notes=[
-    ('STATUS', ['A proposal for the septic designer and DOH-Duval. Nobody has evaluated the soil or the wet-season water yet.']),
-    ('GRAVITY: NOT SETTLED', [f"It works only if the evaluator puts the wet-season water {fi(WATER)} or more below the finished grade; 42\" is assumed. A bore hole on the lot showed 42\" on 2026-12-21 and 35\" on 12-28, after rain, in the dry season. If the evaluator finds less than {fi(WATER)}: a higher yard and floor, or a pump.", 'Settle this before the floor level is staked.']),
-    ('CEDAR', ["No trench or tank within 25' of the middle of its trunk. Dig L3 from its S side: no machine, spoil or fill N of it."]),
-    ('TANK', ["900 gallons, precast concrete, two compartments, DEP approved, outlet filter, lids within 8\" of the grade. 7'-7\" x 5'-0\" outside at most as drawn; one 8'-0\" long fits with 2'-1\" to L3.", 'Inlet: N side, at the E end. Outlet: W end.', 'It may stand in ground water: fill it at once, hold it down. Shore the hole; the EOR checks it against the footing.']),
-    ('TRENCHES', ['Infiltrator Quick4 Equalizer 24, two rows in each 36" trench, 11" high. Floor and header level. Soil cover 6" at least. No driving or parking on them.'])])
+    ('STATUS', ['A proposal for the owner\'s septic contractor and DOH-Duval. Nobody has evaluated the soil or the wet-season water yet.']),
+    ('HOW HIGH: NOT SETTLED', [f"Levels count from the finished ground at the house, {fin(d.RAISE)} over today's. As drawn, the ground over sewer, tank and trenches comes up as high: a filled system, level for 4' past the trenches, then 1 in 2 down (62-6.009).",
+                               f"Gravity works only if the wet-season water stands {fin(WATER - d.RAISE)} or more below today's ground. A bore hole showed 42\" on 2026-12-21, 35\" on 12-28. Higher water: a pump, or more fill, but S of L1 there is no room for a longer bank. Settle it before FF."]),
+    ('CEDAR', ["No trench or tank within 25' of the middle of its trunk. Dig L3 from its S side: no machine or spoil N of it."]),
+    ('TANK', ["900 gallons, concrete, two compartments, DEP approved, outlet filter, lids within 8\" of the ground. 7'-7\" x 5'-0\" outside at most; 8'-0\" long fits too. Inlet: N side, E end. Outlet: W end.", 'Ground water lifts it: fill it at once, hold it down. Shore the hole; the EOR checks it against the slab edge.']),
+    ('TRENCHES', ['Infiltrator Quick4 Equalizer 24, 11" high, two rows in each 36" trench. Floor and header level. 6" of soil over them at least. No driving on them.'])])
 def x4(sh):
     v = sh.view(60, 480, 60, 0, 0, site=True)
     v.line(F([w_line(27), (0, 0), (72, 0)]), w=2)
@@ -448,14 +493,18 @@ def x4(sh):
     near = lambda rs: min(trench_w(r) for r in rs)
     L = [r for k, r in tr.items()]
     rows = [['Trench to the S line', "5'-0\"", fi(12 * min(x(r, 1)[0] for r in L))], ['Trench to the W line', "5'-0\"", fi(12 * near(L))], ['Trench to the house', "5'-0\"", fi(12 * min(ring_gap(r, hs) for r in L))], ['Tank to the house', "5'-0\"", fi(12 * ring_gap(tk, hs), 2)], ['Tank to a trench', '-', fi(12 * min(ring_gap(tk, r) for r in L))],
-            ['Trench to trench, side by side', "2'-0\"", fi(12 * (x(tr['L2'], 1)[0] - x(l1, 1)[1]))], ['To the water line W, Schedule 40 (C-101)', "2'-0\"", fi(12 * min(m.seg_dist(p, a, b) for r in L + [tk] for p in r for a, b in zip(WATER_WAY, WATER_WAY[1:])))], ['To the well on this lot', "75'-0\"", "about 145'"]]
+            ['Trench to trench, side by side', "2'-0\"", fi(12 * (x(tr['L2'], 1)[0] - x(l1, 1)[1]))], ['To the water line W, Schedule 40 (C-101)', "2'-0\"", fi(12 * min(m.seg_dist(p, a, b) for r in L + [tk] for p in r for a, b in zip(WATER_WAY, WATER_WAY[1:])))], ['R2 to the well, S line', "75'-0\"", "99'"]]
     _, h2 = sh.table(24, 560 + h + 20, 'DISTANCES', ['', 'LEAST', 'HERE'], rows, widths=[190, 70, 80])
-    _, h3 = sh.table(24, 560 + h + h2 + 40, 'DOES GRAVITY WORK?', ['WET-SEASON WATER', 'GRAVITY'], [[f'{fi(WATER)} or deeper', 'yes, as drawn'], ['35", seen 2026-12-28', f'{fin(WATER - 35)} too high'], ['21", usual for the soil on the map', f'{fi(WATER - 21)} too high']], widths=[190, 150])
+    low = WATER - d.RAISE                                             # below today's ground
+    _, h3 = sh.table(24, 560 + h + h2 + 36, 'DOES GRAVITY WORK? WET-SEASON WATER', ["BELOW TODAY'S GROUND", 'AS DRAWN'], [[f'{fin(low)} or deeper', 'yes'], ['35", seen 2026-12-28', 'just enough' if low == 35 else f'{fin(low - 35)} too high'], ['21", usual for the soil on the map', f'{fin(low - 21)} too high']], widths=[238, 102])
     # levels
-    sh.head(420, 560, 'LEVELS', '1/2" = 1\'-0"; heights only, below the finished grade at the house; lengths shortened')
+    sh.head(420, 560, 'LEVELS', '1/2" = 1\'-0"; heights only, below the finished ground at the house; lengths shortened')
     v = sh.view(440, 680, 24)
     G = lambda y: -y
     v.line((0, 0), (224, 0), c=GREEN, w=1.6)
+    v.line((-4, G(d.RAISE)), (180, G(d.RAISE)), c='#8a6d3b', w=.9, dash=DASH)
+    v.text((-4, 0), 'finished ground, built up as high as at the house', 8, GREEN, align='left', d=(0, 9))
+    v.text((-4, G(d.RAISE)), "today's", 8, '#8a6d3b', align='left', d=(-36, 0))
     v.box(180, G(14), 224, 9, c='#0a1a8c', w=1.4, fill='#eef0fb')
     v.text((202, 1), 'ADU', 9, '#0a1a8c', True)
     v.line((224, 9), (180, 9), w=1.6)
@@ -467,17 +516,17 @@ def x4(sh):
     v.box(8, G(LV['floor']), 70, G(LV['floor'] - 11), c='#0a1a8c', w=1.4, fill='#dfeaf8')
     v.text((39, G(LV['floor'] - 5.5)), 'CHAMBERS', 8, '#0a1a8c', True)
     v.line((0, G(WATER)), (94, G(WATER)), c=BLUE, w=1.4, dash=DASH)
-    v.line((0, G(35)), (94, G(35)), c=RED, w=1, dash=DOT)
     v.text((47, G(WATER)), f'WET-SEASON WATER: {fi(WATER)} OR DEEPER', 8, BLUE, True, d=(0, -11))
-    v.text((40, G(35)), 'seen 12-28: 35"', 8, RED, d=(0, 9))
+    v.text((47, G(WATER)), f'{fin(low)} below today\'s ground; seen 12-28: 35"', 8, RED, d=(0, -24))
     v.line((70, G(LV['floor'])), (90, G(LV['floor'])), w=.4)
     v.dim((84, G(LV['floor'])), (84, G(WATER)), 0, '24" least')
     v.done()
-    sh.table(820, 890, 'INSIDE BOTTOMS, BELOW GRADE', ['', 'BELOW'], [['CO-1', fin(LV['co1'])], ['Tank, in', fin(LV['tin'])], ['Tank, out', fin(LV['tout'])], ['Header', fin(LV['head'])], ['Trench floor', fin(LV['floor'])]], widths=[130, 90])
-    sh.notes(820, 1040, 310, 100, [('FIRST', ["Take down the dead oak T4 and take its roots out of L1. Ask both neighbors about wells: none may be within 75' of a trench or the tank."])])
+    sh.table(820, 890, 'INSIDE BOTTOMS, BELOW', ['', 'FINISHED GROUND', "TODAY'S"], [[t, fin(LV[k]), fin(LV[k] - d.RAISE)] for t, k in (('CO-1', 'co1'), ('Tank, in', 'tin'), ('Tank, out', 'tout'), ('Header', 'head'), ('Trench floor', 'floor'))], widths=[90, 120, 80])
+    sh.notes(820, 1054, 310, 90, [('FIRST', ["The owner has the dead oak T4 taken down; its roots come out of L1. Ask both neighbors about wells: none may be within 75' of a trench or the tank."])])
     sh.head(420, 900, 'ACROSS TWO TRENCHES', '1/2" = 1\'-0"')
     v = sh.view(440, 960, 24)
     v.line((-6, 0), (110, 0), c=GREEN, w=1.6)
+    v.line((-6, G(d.RAISE)), (110, G(d.RAISE)), c='#8a6d3b', w=.9, dash=DASH)
     for x0 in (0, 60):
         v.poly([(x0, 0), (x0, G(LV['floor'])), (x0 + 36, G(LV['floor'])), (x0 + 36, 0)], c=BROWN, w=.8, fill='#f6efe2')
         for k in (1, 19):
@@ -502,6 +551,7 @@ def x5(sh):
         ['Cameras', 'Boxes and cable at five eaves', 'Cameras, PoE switch, surge protectors', 'E-103'],
         ['Solar panels', 'Seams of the roof take clamps; loads allowed for (EOR)', 'No hole in the roof; an inverter beside the emergency disconnect; export limit cable in the data conduit', 'S-001, A-103, E-103'],
         ['Heat pump water heater', '240 V circuit, pan with drain, condensate can use it', 'Louvers in the panel or a duct: the nook holds only 85 cu ft of air', 'M-103'],
-        ['Ramp to the entry', 'Porch slab 5" under the floor, D1 with a low threshold, 12\'-6" open between wall R and the first post', 'Platform level with the floor, 5\' x 5\', for the door to open over; from it a ramp N off the porch, 9\' down to the ground', 'A-302'],
+        ['Paver path, porch to the pad beside T6', 'The ground N of the porch stays as it is; the pad has been there since 2015', 'Pavers that let water through, 5\' wide, in line with D1, laid ON TOP of the ground: grass cut short, fabric, a plastic grid of 1" to 3" filled with clean stone, pavers; 4" to 6" in all. No digging, no plate compactor, no cement; clear of the swelling at the foot of the trunk. The arborist agrees first', 'C-102'],
+        ['Ramp to the entry', 'Porch slab 5" under the floor, D1 with a low threshold, 12\'-6" open between wall R and the first post', f'Platform level with the floor, 5\'-4" deep and 6\'-6" wide, 18" of it past the latch side of D1; from it straight N, 1 in 12: about 10\' down to the paver path, {d.FF_GROUND:.0f}\' to today\'s ground. On pads laid on the ground: nothing is dug within 7\' of T6', 'A-302, C-102'],
         ['Screened porch', 'Posts and beam on two sides', 'Aluminum frames between posts, beam and wall; its own permit', 'A-302'],
         ['50% more drainfield', 'Ground kept free S of the house: R1 to R4', 'Two trenches of the four, by the septic contractor', 'X-4, C-101']], widths=[170, 290, 490, 130])

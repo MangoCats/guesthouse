@@ -23,11 +23,13 @@ HEADS = [
     dict(id='HP-1', room='BEDROOM', wall='P-CLO', over='closet opening D7', at=217.7, y=d.Y_CLO + d.T4 / 2, out=1, z=94.0, odu='ODU-1', side='left', line=[(234.6, 41.1), (234.6, _c - 1.4), (d.X1 - 1.4, _c - 1.4), (d.X1 - 1.4, 28.0)],
          cover=[(232.8, _c - 2.8, 88.2, d.X1, _c, 91.8), (d.X1 - 2.8, 26.2, 88.2, d.X1, _c - 2.8, 91.8), (d.X1 - 2.8, 26.2, 74.0, d.X1, 29.8, 88.2)],
          drain=[(201.9, 41.1), (201.9, d.Y_CLO), (d.X_BED, d.Y_CLO), (d.X_BED, d.Y_WET), (138.0, d.Y_WET)], fall=1 / 8, to='tailpiece of the master bath sink'),
-    dict(id='HP-2', room='LIVING', wall='P-MID', over='door D5', at=208.75, y=_m, out=1, z=94.0, odu='ODU-2', side='left', line=[(225.6, _m), (225.6, d.Y_MID + .6), (d.X1, d.Y_MID + .6)], cover=[],
-         drain=[(193.0, _m), (193.0, d.Y_MID), (d.X_LAU, d.Y_MID), (d.X_LAU, BOX_Y)], fall=1 / 4, to='washer standpipe'),
+    dict(id='HP-2', room='LIVING', wall='P-MID', over='door D5', at=208.75, y=_m, out=1, z=94.0, odu='ODU-2', side='left', line=[(223.19, _m), (223.19, d.Y_MID + .6), (d.X1, d.Y_MID + .6)], cover=[],
+         drain=[(195.84, _m), (195.84, d.Y_MID), (d.X_LAU, d.Y_MID), (d.X_LAU, BOX_Y)], fall=1 / 4, to='washer standpipe'),
     dict(id='HP-3', room='OFFICE', wall='P-OFF', over='door D2', at=66.75, y=d.Y_OFF - d.H6, out=-1, z=94.0, odu='ODU-3', side='right', line=[(82.58, d.Y_OFF - d.H6), (82.58, d.Y_OFF), (d.X_SIDE, d.Y_OFF), (d.X_SIDE, d.Y0)], cover=[],
          drain=[(82.58, d.Y_OFF - d.H6), (82.58, d.Y_OFF), (d.X_LAU, d.Y_OFF), (d.X_LAU, BOX_Y)], fall=1 / 4, to='washer standpipe'),
 ]
+LINE = {h['id']: d.SPLITS[h['room']][3] for h in HEADS}               # the line of heat pumps each one is from: FX, JX
+LINE.update({h['odu']: LINE[h['id']] for h in HEADS})
 # the outdoor units: 10 ft and more from the dryer's hood, clear of the disconnects and of the escape window
 _x = d.SKIN + o_['gap']
 ODU_BOX = {'ODU-1': (d.W + _x, 14.0, d.W + _x + o_['d'], 14.0 + o_['w']), 'ODU-2': (d.W + _x, 201.0, d.W + _x + o_['d'], 201.0 + o_['w']), 'ODU-3': (60.0, -_x - o_['d'], 60.0 + o_['w'], -_x)}
@@ -42,22 +44,30 @@ def odu_wall(k):
 def odu_span(k):
     """(lo, hi) of unit k along its wall, x on wall S, y on the others, with its valves: they stand at its right end, seen from the front."""
     x0, y0, x1, y1 = ODU_BOX[k]
-    return {'E': (y0, y1 + o_['valve']), 'W': (y0 - o_['valve'], y1), 'S': (x0, x1 + o_['valve'])}[odu_wall(k)]
+    q = o_['valve'][LINE[k]]
+    return {'E': (y0, y1 + q), 'W': (y0 - q, y1), 'S': (x0, x1 + q)}[odu_wall(k)]
 
 
 def valve(k):
     """Where the lines join unit k: (x, y)."""
     x0, y0, x1, y1 = ODU_BOX[k]
-    return {'E': (x0 + 6.7, y1 + o_['valve'] / 2), 'W': (x1 - 6.7, y0 - o_['valve'] / 2), 'S': (x1 + o_['valve'] / 2, y1 - 6.7)}[odu_wall(k)]
+    q = o_['valve'][LINE[k]] / 2
+    return {'E': (x0 + 6.7, y1 + q), 'W': (x1 - 6.7, y0 - q), 'S': (x1 + q, y1 - 6.7)}[odu_wall(k)]
 
 
 ERV_BOX = (146.0, 138.0, 146.0 + d.ERV['d'], 138.0 + d.ERV['w'])      # over the half bath's dropped ceiling, long side N-S
 ERV_Z = 93.0                                                          # its bottom; hung from two rails on the walls
 
 
+def head(h):
+    """The maker's data of a head."""
+    return d.HEAD[LINE[h['id']]]
+
+
 def head_box(h):
-    a, b = sorted((h['y'], h['y'] + h['out'] * d.HEAD['d']))
-    return (h['at'] - d.HEAD['w'] / 2, a, h['at'] + d.HEAD['w'] / 2, b)
+    H = head(h)
+    a, b = sorted((h['y'], h['y'] + h['out'] * H['d']))
+    return (h['at'] - H['w'] / 2, a, h['at'] + H['w'] / 2, b)
 
 
 LINE_Z = 91.0                                                         # middle of the line sets inside the stud walls, over the door headers
@@ -70,7 +80,7 @@ def way(pts):
 def line_length(h):
     """Inches of line set from the head to its outdoor unit: inside, through the wall, down and along it, to the valves."""
     hole = next(q for q in HOLES if q['id'] == 'LS-' + h['id'][-1])
-    lo, top = h['z'] - d.HEAD['h'] / 2 + 2, max([c[5] - 1.8 for c in h['cover']] + [LINE_Z])
+    lo, top = h['z'] - head(h)['h'] / 2 + 2, max([c[5] - 1.8 for c in h['cover']] + [LINE_Z])
     vx, vy = valve(h['odu'])
     wall = d.X0 + d.SKIN + 1.4
     return way(h['line']) + abs(top - lo) + top - hole['z'] + wall + hole['z'] + d.FF_GRADE - 9 + abs((vx if hole['wall'] == 'S' else vy) - hole['at']) + d.ODU['gap'] + 6
@@ -78,12 +88,12 @@ def line_length(h):
 
 def drain_z(h, k):
     """Middle of the condensate pipe at point k of its way, AFF."""
-    return h['z'] - d.HEAD['h'] / 2 + d.HEAD['hole'][0] - way(h['drain'][:k + 1]) / 12 * h['fall']
+    return h['z'] - head(h)['h'] / 2 + head(h)['hole'][0] - way(h['drain'][:k + 1]) / 12 * h['fall']
 
 
 # ---------------------------------------------------------------- holes through the outside walls: at = plan y on walls W, R, E; plan x on N, S
 HOLES = [
-    dict(id='LS-3', what='line set, office', wall='S', at=100.0, z=76.0, dia=3.0, sheet='M-102'),
+    dict(id='LS-3', what='line set, office', wall='S', at=98.625, z=76.0, dia=3.0, sheet='M-102'),
     dict(id='DV', what='dryer vent, 4"', wall='W', at=164.0, z=31.0, dia=4.5, sheet='A-402'),
     dict(id='HV', what='range hood vent, 6"', wall='W', at=348.0, z=76.0, dia=6.5, sheet='M-101'),
     dict(id='TP', what='heater relief valve pipe', wall='W', at=396.0, z=10.0, dia=1.5, sheet='M-103'),
@@ -96,11 +106,11 @@ HOLES = [
 # the ERV's two outdoor ducts leave through the eaves, over the tie beam and down through the soffit: no hole in the block
 EAVE_Y, EAVE_SHUT = 156.0, 72.0                                       # in the truss bay y 144 to 168; the soffit vent is closed this far to each side
 CAPS = [dict(id='EA', what='ERV exhaust, through the soffit', wall='W', at=(-8.0, EAVE_Y), sheet='M-101'), dict(id='OA', what='ERV fresh air, through the soffit', wall='E', at=(d.W + 8.0, EAVE_Y), sheet='M-101')]
-# ---------------------------------------------------------------- pipes and conduits in the slab edge: at along the wall, z of the middle, below FF negative
+# ---------------------------------------------------------------- pipes and conduits in the slab edge: at along the wall, z of the middle, below FF negative; the feeder with 18" of ground over it (NEC 300.5)
 EDGE = [
     dict(id='KO1', what='3" building drain', wall='W', at=70.0, z=-13.5, size='5" sleeve', doing='through the edge, between its top and bottom bars (S-501, detail 4)', sheet='P-102'),
     dict(id='KO2', what='1" water service', wall='S', at=d.X_BED, z=-24.0, size='2" sleeve', doing='under the edge, up into wall P-BED, at its S end', sheet='P-101'),
-    dict(id='KO3', what='electric feeder', wall='E', at=180.0, z=-25.0, size='2" conduit', doing='under the edge, along P-MID, up into the panel', sheet='E-101'),
+    dict(id='KO3', what='electric feeder', wall='E', at=180.0, z=-28.5, size='2" conduit', doing='under the edge, along P-MID, up into the panel', sheet='E-101'),
     dict(id='KO4', what='data conduit', wall='E', at=112.0, z=-24.5, size='1-1/2" conduit', doing='under the edge, straight W under the drains, up into P-NIC', sheet='E-103'),
 ]
 
@@ -132,7 +142,7 @@ T3 = dict(x=66.75, z=94.0, w=14.0, h=8.0)                             # the drye
 HOB = dict(x=d.X_NIC - d.H6, y=112.0, z=16.0)                         # the data pull box, at the back of the office's niche under its lowest shelf, in wall P-NIC between two of its studs
 
 CIRCUITS = {
-    1: ('Range, 24" induction', 40, 2, '8'), 2: ('Dryer', 30, 2, '10'), 5: ('Water heater', 30, 2, '10'), 6: ('Heat pump, bedroom', 15, 2, '12'), 9: ('Heat pump, living room', 20, 2, '12'),
+    1: ('Range, 24" induction', 40, 2, '8'), 2: ('Dryer', 30, 2, '10'), 5: ('Water heater', 30, 2, '10'), 6: ('Heat pump, bedroom', 15, 2, '12'), 9: ('Heat pump, living room, 120 V', 20, 1, '12'),
     10: ('Heat pump, office', 15, 2, '12'), 13: ('Kitchen counters: N end, W1 table', 20, 1, '12'), 14: ('Kitchen counter, S end', 20, 1, '12'), 15: ('Refrigerator', 20, 1, '12'),
     16: ('Range hood, ice maker', 20, 1, '12'), 17: ('Washer', 20, 1, '12'), 18: ('Both baths', 20, 1, '12'), 19: ('Living room, N and E', 20, 1, '12'),
     20: ('Living room, S', 20, 1, '12'), 21: ('Bedroom', 15, 1, '14'), 22: ('Office', 20, 1, '12'), 23: ('Lights: kitchen, living, porch', 15, 1, '14'),
@@ -254,10 +264,9 @@ def boxes(wall):
 
 def check_heat_pumps():
     """The maker's clearances, the beams, the dryer's hood, room at the disconnects, the alarms."""
-    H, O = d.HEAD, d.ODU
     hood = next(h for h in HOLES if h['id'] == 'DV')
     for h in HEADS:
-        x0, y0, x1, y1 = head_box(h)
+        H, (x0, y0, x1, y1) = head(h), head_box(h)
         lo, hi = h['z'] - H['h'] / 2, h['z'] + H['h'] / 2
         assert H['low'] <= lo <= H['high'], (h['id'], 'height')
         assert all((d.vault(x) if y0 > d.Y_MID else d.CEILING) - hi >= H['over'] for x in (x0, x1)), (h['id'], 'too close to the ceiling')
@@ -322,6 +331,8 @@ def check():
         assert all(math.dist((x, y), g[1:3]) >= 36 for g in GRILLES if g[0][0] == 'S'), (i, 'too close to a supply grille')
     check_heat_pumps()
     assert abs(_lx - d.X_NIC) >= 6, 'the data riser in P-NIC meets the laundry drain'
+    ls, p = next(h for h in HOLES if h['id'] == 'LS-3'), m.PART['P-SIDE']['box']      # inside the wall's studs, clear of the shower's tile
+    assert p[0] + d.PLY < ls['at'] - ls['dia'] / 2 and ls['at'] + ls['dia'] / 2 < p[2] - d.PLY, 'LS-3 is not inside P-SIDE'
     for w in m.WALLS:
         grout = [s for s, k in m.BARS[w.name] if k != 'gable']
         things = [(h['id'], wall_at(w.name, h['at']), h['z'], h['dia'] / 2) for h in HOLES if h['wall'] == w.name] + [(b[0], b[1], b[2], 2.0) for b in boxes(w.name)]
