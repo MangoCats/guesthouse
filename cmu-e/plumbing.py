@@ -209,18 +209,18 @@ def p103(sh):
     # head section, looking N
     v = sh.view(620, 448, 24, d.X_SIDE - 8, 0)
     v.box(d.X_SIDE - 3.25, 0, d.X_SIDE + 3.25, 104.5, w=.7, fill=WOOD_F)
-    v.box(d.X_BED - 3.25, 0, d.X_BED + 3.25, 104.5, w=.7, fill=WOOD_F)
+    v.box(d.X_BW, 0, d.X_BE, 104.5, w=.7, fill=WOOD_F)
     v.box(d.X_SIDE - 6, 105.5, d.X_BED + 6, 109, w=.7, fill=WOOD_F)
-    v.box(d.X_SIDE + 3.25, d.CEILING, d.X_BED - 3.25, 105.5, w=.6, fill='#f4f4f4')
+    v.box(d.X_SIDE + 3.25, d.CEILING, d.X_BW, 105.5, w=.6, fill='#f4f4f4')
     v.box(d.X_SIDE - 6, 109, d.X_BED + 6, 118, c=None, fill='#f8e3ec')
     hx, hy_, hz = S['head']
     v.line((d.X_SIDE, 44), (d.X_SIDE, 110.5), (hx, 110.5), (hx, 85), c=PURPLE, w=2)
     v.box(hx - 8, hz - .4, hx + 8, hz + 1, w=1, fill='#cccccc')
-    v.box(d.X_SIDE - 3.25, -4, d.X_BED + 3.25, 0, w=.7, fill=CONC_F)
+    v.box(d.X_SIDE - 3.25, -4, d.X_BE, 0, w=.7, fill=CONC_F)
     v.circle((d.X_SIDE + 3.4, 44), 2.4, w=1, fill='#ffffff')
     v.dim((hx, 0), (hx, hz), 0, "7'-0\"")
     v.dim((d.X_SIDE + 3.25, 20), (hx, 20), 0, "2'-0\"")
-    v.dim((hx, 20), (d.X_BED - 3.25, 20), 0)
+    v.dim((hx, 20), (d.X_BW, 20), 0)
     v.lead((hx, 108), (hx + 14, 126), '2x6 between two trusses,\nelbow with ears')
     v.lead((hx, 92), (hx + 14, 88), 'arm, seal round it')
     v.lead((hx + 6, hz), (hx + 14, 74), '16" head')
@@ -283,7 +283,7 @@ def p104(sh):
             v.dot(q, 2.4, c, '#ffffff')
             v.text(q, f'{k}{i + 1}', 8, c, True, d=(18, -6 if i == 0 else 7) if k == 'WP' else (17, 9) if i == 0 else (-16, 0) if k == 'DP' else (-2, -12) if i == 1 else (0, 12))
     v.dim((0, 100), (sv._lx, 100), 0, at=.4)
-    for (x, y), w_, k in ((sv._hb, d.X_BED - d.H6, 14), (sv._mb, d.X_SIDE + d.H6, -36)):
+    for (x, y), w_, k in ((sv._hb, d.X_BW, 14), (sv._mb, d.X_SIDE + d.H6, -36)):
         v.dim((min(x, w_), y + k), (max(x, w_), y + k), 0, '1\'-6"')
     v.dim((18, 0), (18, 70), 0)
     v.text((-6, -8), 'K1', 8.5, RED, True)

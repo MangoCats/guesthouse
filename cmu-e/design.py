@@ -67,7 +67,7 @@ R_BLOCK = 104.0                     # wall R: 13 courses, then its beam up to th
 DOWN = (4.0, 'round PVC')           # downspouts
 GUTTER = dict(w=6.0, h=5.0, fall=1 / 16, hanger=16.0)      # fall: in. per ft
 PORCH = dict(x0=NOOK, x1=308.0, y0=L, y1=L + NOOK, under=102.0, slope=1 / 12, rafter=(1.5, 5.5), oc=24.0,
-             posts=[(159.0, L + NOOK - 12.0), (304.0, L + NOOK - 12.0)], post_w=5.5, beam=(3.0, 9.25))      # the W post stands between W1 and D1; slab and roof end even with the nook's N wall and slab edge; under: its soffit at wall N; it falls N, to 8'-0 5/8"
+             posts=[(217.0, L + NOOK - 12.0), (304.0, L + NOOK - 12.0)], post_w=5.5, beam=(3.0, 9.25))      # the middle post stands between D1 and W2; slab and roof end even with the nook's N wall and slab edge; under: its soffit at wall N; it falls N, to 8'-0 5/8"
 HATCH = dict(x=200.0, y=121.0, w=30.0, h=22.5)             # attic hatch, in the bedroom ceiling between two trusses
 
 
@@ -109,10 +109,10 @@ OPENINGS = [
          note='both sashes slide, either side opens; stands on the granite counter (A-302); NO insect screen; safety glass'),
     dict(mark='W2', wall='N', s=160.0, w=72.0, sill=40.0, head=80.0, room='Living, E of the entry', kind='slider',
          note='both sashes slide, no counter; frame flush with the outside face like the other windows; insect screen; safety glass'),
-    dict(mark='D1', wall='N', s=102.0, w=44.0, sill=0.0, head=82.5, room='ENTRY, living', kind='door', note='42" leaf, opens in, hinges E; poured jambs'),
+    dict(mark='D1', wall='N', s=102.0, w=44.0, sill=0.0, head=82.5, room='ENTRY, living', kind='door', note='42" leaf, opens out, hinges E; poured jambs'),
     dict(mark='RW1', wall='N', s=100.0, w=24.0, sill=114.0, head=138.0, room='Living, high, over the entry', kind='round', note='fixed; in a panel poured with the wall, its middle under the ridge, 12" W of the middle of D1; the porch roof meets the wall just under it (A-303, detail 8)'),
     dict(mark='WV', wall='E', s=48.0, w=72.0, sill=24.0, head=80.0, room='Living, the view', kind='fixed',
-         note='one lite, no mullions; about 250 lb: glass lifter or three people. A projection screen can roll down over it inside'),
+         note='one lite, no mullions; about 250 lb: glass lifter or three people. The owner\'s projection screen rolls down over it inside'),
     dict(mark='WB', wall='E', s=216.0, w=72.0, sill=24.0, head=80.0, room='Bedroom', kind='twin casement',
          note='ESCAPE WINDOW: each sash 5.7 SF clear, 20" x 24" at least (R310); screens lift out by hand'),
     dict(mark='WM', wall='S', s=192.0, w=32.0, sill=40.0, head=80.0, room='Master bath, shower', kind='casement',
@@ -128,7 +128,8 @@ POURS = [
 ]
 
 BRACKETS = {'W1': (28.0, 52.0, 76.0)}      # under the granite counter: s of the grouted cells that hold them
-GRANITE = dict(t=1.25, out=20.0, into=1.0)          # thick, past the block outside, past it inside
+GRANITE = dict(t=1.25, out=20.0, into=1.0)          # thick, past the block outside, past it inside; honed
+SILLS = dict(at=('WO', 'WK', 'W2', 'WV', 'WB'), wet='WM', frame=3.25, gap=0.125)      # the inside sills, of the same slab: from the frame's back to 1" past the block; short of each jamb by gap.  wet: in the shower, one sloped piece
 
 # ---------------------------------------------------------------- stud walls: centerlines; none carries the roof
 PLY = 0.5                           # plywood each face, by the owner
@@ -136,8 +137,10 @@ T6, T4 = 5.5 + 2 * PLY, 3.5 + 2 * PLY
 H6 = T6 / 2
 Y_MID = 186.0                       # P-MID: kitchen and living room / the rooms S of it
 Y_OFF = Y_MID - 2 * H6 - 36.0       # P-OFF: laundry / office; the laundry is 36" clear
-X_BED = X1 - 155.0 - H6             # P-BED: baths / bedroom; the bedroom is 12'-11" clear
-X_LAU = X_BED - 2 * H6 - 54.0       # P-LAU: laundry / half bath
+X_BW = X1 - 161.5                   # P-BED, baths / bedroom, a 2x4 wall: its face to the baths
+X_BE = X_BW + T4                    # and to the bedroom, which is 13'-1" clear
+X_BED = (X_BW + X_BE) / 2
+X_LAU = X_BW - H6 - 54.0            # P-LAU: laundry / half bath
 X_SIDE = 97.85                      # P-SIDE: office / baths
 X_NIC = X_LAU - 18.0                # P-NIC: the office's niche / the half bath's shelves, which are 18" deep up to P-LAU's line
 NIC_H = 80.0                        # its height, and the niche's
@@ -151,9 +154,9 @@ PARTITIONS = [
     dict(id='P-LAU', a=(X_LAU, Y_OFF - H6), b=(X_LAU, Y_MID - H6), t=T6, doors=[], what='laundry / half bath', type='FR2'),
     dict(id='P-SIDE', a=(X_SIDE, Y0), b=(X_SIDE, Y_OFF - H6), t=T6, doors=[], what='office / half bath, master bath', type='FR2'),
     dict(id='P-NIC', a=(X_NIC, Y_WET + H6), b=(X_NIC, Y_OFF - H6), t=T6, doors=[], h=NIC_H, grid=Y0, what='the niche of the office / shelves of the half bath', type='FR5'),
-    dict(id='P-WET', a=(X_SIDE + H6, Y_WET), b=(X_BED - H6, Y_WET), t=T6, doors=[], what='half bath / master bath', type='FR2'),
-    dict(id='P-BED', a=(X_BED, Y0), b=(X_BED, Y_MID - H6), t=T6, doors=['D6'], what='baths / bedroom, closet', type='FR2'),
-    dict(id='P-CLO', a=(X_BED + H6, Y_CLO), b=(X1, Y_CLO), t=T4, doors=['D7', 'D8'], what='closet / bedroom', type='FR3'),
+    dict(id='P-WET', a=(X_SIDE + H6, Y_WET), b=(X_BW, Y_WET), t=T6, doors=[], what='half bath / master bath', type='FR2'),
+    dict(id='P-BED', a=(X_BED, Y0), b=(X_BED, Y_MID - H6), t=T4, doors=['D6'], what='baths / bedroom, closet', type='FR3'),
+    dict(id='P-CLO', a=(X_BE, Y_CLO), b=(X1, Y_CLO), t=T4, doors=['D7', 'D8'], what='closet / bedroom', type='FR3'),
     dict(id='P-WH', a=(X0, Y_WH), b=(XN, Y_WH), t=T4, doors=[], what='pantry / water heater', type='FR4'),
 ]
 # the niche: an opening in P-SIDE, y from `at`, as deep as the room between the office's face of P-SIDE and P-NIC; shelves: their tops AFF, how deep
@@ -165,7 +168,7 @@ DOORS = [
     dict(mark='D2', wall='P-OFF', at=47.5, ro=38.5, leaf=36, hinge='E', swing='S', where='Laundry / office'),
     dict(mark='D3', wall='P-MID', at=47.5, ro=38.5, leaf=36, hinge='W', swing='N', where='Kitchen / laundry'),
     dict(mark='D4', wall='P-MID', at=143.5, ro=38.5, leaf=36, hinge='W', swing='N', where='Living / half bath'),
-    dict(mark='D5', wall='P-MID', at=191.5, ro=38.5, leaf=36, hinge='W', swing='S', where='Living / bedroom'),
+    dict(mark='D5', wall='P-MID', at=189.5, ro=38.5, leaf=36, hinge='W', swing='S', where='Living / bedroom'),
     dict(mark='D6', wall='P-BED', at=49.0, ro=37.0, leaf=38, hinge='barn', swing='E', where='Bedroom / master bath'),
     dict(mark='D7', wall='P-CLO', at=201.0, ro=62.5, leaf=0, hinge='', swing='', where='Closet, W: open'),
     dict(mark='D8', wall='P-CLO', at=274.0, ro=62.5, leaf=0, hinge='', swing='', where='Closet, E: open'),
@@ -181,17 +184,17 @@ ROOMS = [
     dict(name='KITCHEN + LIVING', at=None, box=[(X0, Y_MID + H6, X1, Y1), (X0, Y1, XN, Y_WH - T4 / 2)]),
     dict(name='OFFICE', at=(46, 84), box=[(X0, Y0, X_SIDE - H6, _o)]),
     dict(name='LAUNDRY', at=(62, 173), box=[(X0, Y_OFF + H6, X_LAU - H6, _m)]),
-    dict(name='HALF BATH', at=(150, 146), box=[(X_LAU + H6, Y_OFF - H6, X_BED - H6, _m), (X_NIC + H6, Y_WET + H6, X_BED - H6, _o)]),
-    dict(name='MASTER BATH', at=(158, 64), box=[(X_SIDE + H6, Y0, X_BED - H6, Y_WET - H6)]),
-    dict(name='BEDROOM', at=(284, 76), box=[(X_BED + H6, Y_CLO + T4 / 2, X1, _m)]),
-    dict(name='CLOSET', at=(262, 29), box=[(X_BED + H6, Y0, X1, Y_CLO - T4 / 2)]),
+    dict(name='HALF BATH', at=(150, 146), box=[(X_LAU + H6, Y_OFF - H6, X_BW, _m), (X_NIC + H6, Y_WET + H6, X_BW, _o)]),
+    dict(name='MASTER BATH', at=(158, 64), box=[(X_SIDE + H6, Y0, X_BW, Y_WET - H6)]),
+    dict(name='BEDROOM', at=(284, 76), box=[(X_BE, Y_CLO + T4 / 2, X1, _m)]),
+    dict(name='CLOSET', at=(262, 29), box=[(X_BE, Y0, X1, Y_CLO - T4 / 2)]),
     dict(name='WATER HEATER', at=(17, 410), box=[(X0, Y_WH + T4 / 2, XN, YN)]),
 ]
 # clear dimensions on A-101: a point, the direction (0: E-W, 90: N-S), where along it the figure stands (0 to 1)
 SPANS = [((166, 233), 0, .37), ((146, 240), 90, .80), ((56, 62), 0, .40), ((78, 80), 90, .55), ((60, 152), 0, .40), ((80, 165), 90, .28),
          ((150, 130), 0, .24), ((156, 158), 0, .36), ((172, 150), 90, .86), ((149, 50.5), 0, .22), ((179, 66), 90, .24),
          ((278, 52), 0, .55), ((222, 64), 90, .50), ((300, 11.5), 0, .42), ((222, 22), 90, .5), ((40, 388), 0, .36), ((54, 402), 90, .5)]
-LOW_BOX = [(X_LAU + H6, Y_OFF - H6, X_BED - H6, _m), (X_SIDE + H6, Y_WET + H6, X_BED - H6, _o)]      # the dropped ceiling: on over P-NIC to P-SIDE
+LOW_BOX = [(X_LAU + H6, Y_OFF - H6, X_BW, _m), (X_SIDE + H6, Y_WET + H6, X_BW, _o)]      # the dropped ceiling: on over P-NIC to P-SIDE
 
 # ---------------------------------------------------------------- products (examples; "or equal")
 REF = dict(name='LG LRDCS2603S', w=32.75, d=35.0, h=69.875)
@@ -231,7 +234,10 @@ LIMEWASH = dict(brand='James Alexander Limewash Paint', name='Montagna Rossa', s
 WHITE = dict(name='Ghiaccio', rgb='#eceae4')
 DOOR_COLOR = dict(name='Blu Notte', paint='Sherwin-Williams Emerald Urethane Trim Enamel, satin', rgb='#2f3f56')
 BATH_PAINT = 'Benjamin Moore Aura Bath & Spa (532), matte'
-SPRING_WHITE = 104.0                # wall N: limewash color up to here (13 courses, where the vault starts), white above
+STRIP = dict(z=84.0, h=11.25, t=0.75, wood='1x12 pine')      # on the block walls W, R, N and E of the kitchen and living room: its bottom 4" over the window heads
+SPRING_WHITE = STRIP['z'] + STRIP['h']      # those walls: limewash color up to the strip, the ceiling's color above it
+HOOD_BOX = dict(z=(73.0, 80.0), d=8.0, shelf=(12.0, 0.75))      # the cover over the range hood's duct: heights, depth; the pine shelf on it: depth, thickness
+SCREEN = dict(name='Elite Screens Spectrum ELECTRIC128X2', w=121.7, d=3.1, drop=77.9, case=3.25, image=(108.5, 67.8))      # by the owner, after move-in: over all, lowered; the case's height is a guess
 
 # ---------------------------------------------------------------- fixtures: kind, box (x0, y0, x1, y1), the side its front faces, number on A-101
 SOFA = dict(name='IKEA STOCKHOLM, 3 seats', w=83.125, d=34.625, seat=(62.25, 23.25), cushions=3)
@@ -256,15 +262,15 @@ FIXTURES = [
     dict(id='DRYER', kind='dryer', box=(X0 + 5, 149.5, X0 + 5 + 31.5, 178.5), face='E', no=12),
     dict(id='WASHER', kind='washer', box=(X_LAU - H6 - 4 - 31.125, Y_OFF + H6 + 1, X_LAU - H6 - 4, Y_OFF + H6 + 30), face='W', no=13),
     dict(id='HB SINK', kind='hbsink', box=(X_LAU + H6, 147.5, X_LAU + H6 + 17.75, 147.5 + 29.94), face='E', no=14),
-    dict(id='HB WC', kind='wc', box=(X_BED - H6 - 27, Y_WET + H6 + 1, X_BED - H6 - 9, Y_WET + H6 + 30.5), face='N', no=15),
+    dict(id='HB WC', kind='wc', box=(X_BW - 27, Y_WET + H6 + 1, X_BW - 9, Y_WET + H6 + 30.5), face='N', no=15),
     dict(id='LINEN', kind='linen', box=(X_NIC + H6, Y_WET + H6, X_NIC + H6 + 18, _o), face='E', no=17),
     dict(id='MB WC', kind='wc', box=(X_SIDE + H6 + 9, Y_WET - H6 - 30.5, X_SIDE + H6 + 27, Y_WET - H6 - 1), face='S', no=15),
     dict(id='MB SINK', kind='mbsink', box=(138, Y_WET - H6 - 15, 160, Y_WET - H6), face='S', no=16),
-    dict(id='SHOWER', kind='shower', box=(X_SIDE + H6, Y0, X_BED - H6, Y0 + 40), face='N', no=18),
+    dict(id='SHOWER', kind='shower', box=(X_SIDE + H6, Y0, X_BW, Y0 + 40), face='N', no=18),
     dict(id='DESK', kind='desk', box=(X0 + 1.5, Y0, X0 + 85.5, Y0 + 30), face='N', no=0),
     dict(id='DESK CHAIR', kind='deskchair', box=(40, Y0 + 32, 64, Y0 + 56), face='S', no=0),
-    dict(id='BED', kind='bed', box=(232, _m - 94, 317, _m), face='S', no=0),
-    dict(id='DAYBED', kind='daybed', box=(X1 - 85.5, Y_MID + H6, X1 - .5, Y_MID + H6 + 42), face='N', no=0),
+    dict(id='BED', kind='bed', box=(230, _m - 94, 315, _m), face='S', no=0),
+    dict(id='DAYBED', kind='daybed', box=(X1 - 90.5, Y_MID + H6, X1 - 5.5, Y_MID + H6 + 42), face='N', no=0),
     dict(id='SOFA', kind='sofa', box=(211, 276 - SOFA['w'] / 2, 211 + SOFA['d'], 276 + SOFA['w'] / 2), face='E', no=0),
     dict(id='ARMCHAIR', kind='armchair', box=(ARMCHAIR['x'] - ARMCHAIR['w'] / 2, Y1 - 1 - ARMCHAIR['d'], ARMCHAIR['x'] + ARMCHAIR['w'] / 2, Y1 - 1), face='S', no=0),
     dict(id='OTTOMAN', kind='ottoman', box=(ARMCHAIR['x'] - OTTOMAN / 2, Y1 - 4 - ARMCHAIR['d'] - OTTOMAN, ARMCHAIR['x'] + OTTOMAN / 2, Y1 - 4 - ARMCHAIR['d']), face='S', no=0),

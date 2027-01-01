@@ -3,7 +3,7 @@
 | room | clear SF | |
 |---|---|---|
 | Kitchen and living | 390 | vaulted, 8'-9" to 11'-8" |
-| Bedroom | 152 | and a closet of 31, two open bays |
+| Bedroom | 154 | and a closet of 32, two open bays |
 | Office | 80 | desk 7'-0" along wall S |
 | Master bath | 48 | shower floor 6'-10" x 3'-4", no curb |
 | Half bath | 37 | with 41" of linen shelves; ceiling 7'-7" |
@@ -17,13 +17,15 @@ window over it. The table under W1 is one step across the aisle's north end: wha
 
 **Eating.** A 32" round table with four captain's chairs, the owner's own, between the kitchen line and the sofa.
 
-**Living.** The sofa faces the view window, 7'-10" from the seat to the glass. It stands clear of the swing of the entry door. To its right a daybed for a guest, along the plywood wall. By the north wall, clear of W2, a swivel chair with its footstool. The way from the entry to every room passes behind the sofa, never between it and the screen.
+**Living.** The sofa faces the view window, 7'-10" from the seat to the glass. The entry door opens out, onto the porch, and takes no floor inside. To its right a daybed for a guest, along the plywood wall. By the north wall, clear of W2, a swivel chair with its footstool. The way from the entry to every room passes behind the sofa, never between it and the screen.
+
+**The screen** is the owner's, after move-in: 128", electric, over the view window, its case 121-3/4" long on the pine strip (A-404). Lowered, it ends about 17" over the floor and passes the daybed, which stands 5" off wall E for that. From the sofa the picture is about 9'-5" from the eyes: large. Measure the case before hanging it; its height is taken from pictures.
 
 **Niche in the office.** In wall P-SIDE beside the door, 35-1/2" wide, 9-3/4" deep, 6'-8" high, five shelves 9" deep on pins. The open door D2 stands in front of it.
 
 **Office to kitchen:** through the laundry, 6'-9", two 36" doors in one line, 43" clear between the machines.
 
-**Bedroom.** Room for a king bed, 27" on its window side, 42" on the door side, 47" at its foot. The way to the bath leads along the foot.
+**Bedroom.** Room for a king bed, 29-3/8" on its window side, 42-5/8" on the door side, 47" at its foot. P-BED is a 2x4 wall: that gives the room 2" more. The bed is drawn 85" wide, with its frame; a wheelchair wants 36" on the side it uses, which a frame 78" wide leaves on the window side too. The way to the bath leads along the foot.
 
 **Doors D3 and D4** hinge on their W side and open into the big room. Standing open, D3 is in front of the refrigerator: shut it to get at that.
 
@@ -31,7 +33,9 @@ window over it. The table under W1 is one step across the aisle's north end: wha
 
 **Master bath.** The rain head comes straight down from the ceiling. Wall tile: on wall S all along; on the W wall two whole tiles, 4'-0"; on the E wall to the door. Window WM is 32" x 40". Barn door, 36" clear. The toilet's middle is 1'-6" from the finished wall where a grab bar can go; the blocking is in. The 5'-0" circle clears both the toilet and the sink.
 
-**Finishes.** Block: limewash, Montagna Rossa, straight on the bare block. Ceilings, and the north wall above 8'-8": Ghiaccio white. Stud walls: 1/2" plywood with a clear matte finish, by the owner. Doors: Blu Notte. Floor: the slab, stained like
+**Finishes.** Block: limewash, Montagna Rossa, straight on the bare block. Ceilings: Ghiaccio white, and so are the block walls of the kitchen and living room from the pine strip up. Inside sills: honed granite, of the slab of W1's counter; the sides and heads of the windows get a thin smooth mortar coat and limewash, in the shower tile. No wood or gypsum against the block there: both hold damp. Stud walls: 1/2" plywood with a clear matte finish, by the owner. Doors: Blu Notte. Floor: the slab, stained like
 warm limestone and polished to a satin. Outside: pale green-grey, Marinia. Try each on a sample first (A-602).
+
+**Pine strip.** A 1x12 runs level on the block walls W, N and E of the kitchen and living room, its lower edge at 7'-0", 4" over the window heads. It covers the line between the two wall colors and is what the screen hangs on. Over the range the cover of the hood's duct starts at the hood's left side and carries a pine shelf, 12" deep, with pine behind it up to the strip.
 
 **Plywood and boxes.** The owner's plywood goes on after the rough inspections. Every box, pipe stub and door jamb in a stud wall is set for its 1/2" (G-002).

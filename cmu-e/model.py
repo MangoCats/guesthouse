@@ -300,6 +300,22 @@ def truss(y):
     return top + bot + web
 
 
+# ---------------------------------------------------------------- the pine strip on the block walls of the kitchen and living room; the cover over the hood's duct; the screen
+_y, _t = d.Y_WH - d.T4 / 2, d.STRIP['t']
+STRIP_BOX = {'W': (d.X0, d.Y_MID + d.H6, d.X0 + _t, _y), 'R': (d.XN - _t, d.Y1 - _t, d.XN, _y), 'N': (d.XN, d.Y1 - _t, d.X1, d.Y1), 'E': (d.X1 - _t, d.Y_MID + d.H6, d.X1, d.Y1 - _t)}      # wall: plan box
+STRIP_FT = sum(max(b[2] - b[0], b[3] - b[1]) for b in STRIP_BOX.values()) / 12
+HOOD_TO = 352.0                                                       # the duct cover's N end, past the hole HV
+HOOD_Y = (d.FIX['RANGE']['box'][1], HOOD_TO)                          # from the hood's S side, its left one seen from the room
+SCREEN_Y = (OPEN['WV']['mid'][1] - d.SCREEN['w'] / 2, OPEN['WV']['mid'][1] + d.SCREEN['w'] / 2)
+SCREEN_BOX = (d.X1 - _t - d.SCREEN['d'], SCREEN_Y[0], d.X1 - _t, SCREEN_Y[1])
+SCREEN_Z = (d.SPRING_WHITE - d.SCREEN['drop'], d.SPRING_WHITE - d.SCREEN['case'], d.SPRING_WHITE)      # lowered: its lower edge; raised: the case
+
+
+def sill_size(mark):
+    """An inside granite sill: length, depth."""
+    return OPEN[mark]['w'] - 2 * d.SILLS['gap'] + d.JOINT, d.WALL_T - d.SILLS['frame'] + d.GRANITE['into']
+
+
 # ---------------------------------------------------------------- rooms and areas
 def room_area(r):
     return sum((x1 - x0) * (y1 - y0) for x0, y0, x1, y1 in r['box']) / 144
@@ -385,6 +401,9 @@ def check():
     assert abs(p[1] - t[3] - 2) < .01 and .9 < d.Y_WH - d.T4 / 2 - p[3] < 1.1, 'the shelves between the work table and the heater panel'
     n, a = d.NICHE, PART['P-NIC']['box']
     assert a[0] - PART['P-SIDE']['box'][0] >= n['deep'] + .5 and abs(a[2] + 18 - PART['P-LAU']['box'][2]) < .01, 'niche, shelves'
+    day, s = d.FIX['DAYBED']['box'], SCREEN_BOX
+    assert day[2] <= s[0] or day[3] <= s[1], 'the lowered screen meets the daybed'
+    assert d.STRIP['z'] == d.WIN_HEAD + 4 and d.HOOD_BOX['z'][1] + d.HOOD_BOX['shelf'][1] < d.STRIP['z'], 'strip, hood box'
     f = d.FIXTURES
     pairs = [(a['id'], b['id']) for i, a in enumerate(f) for b in f[i + 1:] if a['box'][0] < b['box'][2] - .01 and a['box'][2] > b['box'][0] + .01
              and a['box'][1] < b['box'][3] - .01 and a['box'][3] > b['box'][1] + .01]

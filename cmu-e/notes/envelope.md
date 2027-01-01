@@ -11,6 +11,8 @@ before the foam covers it.
 **Windows** go straight into the block opening, frame flush with the outside of the block, with no wood bucks. Anchors go through the frame into grouted cells. The foam and finish form a 2" reveal. W1 is the exception:
 it stands mid-wall on the granite counter that runs through under it, and has no insect screen. W2, the same size, is a window like the others, with a screen.
 
+**The entry door opens out.** Wind presses it into its stops, and rain that runs down it stays outside. In return the hinges are outside: stainless, with pins that do not come out. The approval must be for the outswing unit (A-601).
+
 **Sun.** Plan east is true southeast. WV and WB get the low morning sun, under an eave of 14". The glass is specified to keep 75% of the heat out. The big cedar shades the W side in the afternoon.
 
 **Roof, from outside:** bare Galvalume standing seam, underlayment, 19/32" plywood, 1" of moving air, R-38, trusses, 5/8" gypsum. The attic is vented from the W and E soffits to the ridge. Over the vault

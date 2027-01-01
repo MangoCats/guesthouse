@@ -38,11 +38,11 @@ def openings(v, c='#000000', marks=False, swing=True, w=0.6):
             v.line(q(x, -d.SKIN), q(x, T), c=c, w=0.9)
         if o['kind'] == 'door':
             v.line(q(s, T), q(e, T), c=c, w=0.3)
-            if swing:                                                 # 42" leaf, opens in, hinge at its E end
-                h, r = q(e - 1, T), 42.0
-                tip = (h[0], h[1] - r)
+            if swing:                                                 # 42" leaf, opens out, hinge at its E end
+                h, r = q(e - 1, 0), 42.0
+                tip = (h[0], h[1] + r)
                 v.line(h, tip, c=c, w=1.3)
-                v.arc(h, r, 180, 270, c=c, w=0.4)
+                v.arc(h, r, 90, 180, c=c, w=0.4)
         else:
             v.line(q(s, 0), q(e, 0), c=c, w=0.4)
             v.line(q(s, T), q(e, T), c=c, w=0.4)

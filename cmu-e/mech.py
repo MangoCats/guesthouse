@@ -87,7 +87,7 @@ def m101(sh):
     sh.north(1050, 1090)
     sh.notes(100, 842, 575, 250, [
         ('DUCTS OVER THE DROPPED CEILING', ['Inside the house, under the sealed flat ceiling: both exhausts and the living supply, which goes straight through P-MID; its last 12" are lined against sound. OA and EA keep their jacket here too, and their risers are sealed to the flat ceiling.']),
-        ('RANGE HOOD VENT', ['6" smooth steel, 30" N along wall W in a painted cover, out through HV, 6\'-4" AFF: flapped cap. 400 cfm at most: no makeup air system needed (M1503.6).']),
+        ('RANGE HOOD VENT', ['6" smooth steel, N along wall W in a cover (A-404), out through HV, 6\'-4" AFF: flapped cap. 400 cfm at most: no makeup air system needed (M1503.6).']),
         ('DRYER VENT', ['4" straight out through DV, 31" AFF: A-402.']),
         ('AIR UNDER THE DOORS', ['D4 of the half bath 3/4", D2 of the office 3/4", D3 of the laundry 1". The barn door D6 is open at its edges.']),
         ('ORDER OF WORK', ['Ducts after the trusses, before the gypsum. Flat ceiling first, sealed, then the ERV and its ducts, tested, then the dropped ceiling. Grille boxes sealed to the gypsum: G-003.']),

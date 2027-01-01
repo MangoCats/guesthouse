@@ -24,6 +24,7 @@ URL = dict(
     LIGHT_BAR='https://homedepot.com/p/Lithonia-Lighting-22-38-in-Black-Integrated-LED-Vanity-Light-Bar-with-Selectable-Color-Temperature-FMVCCLS-24IN-MVOLT-30K35K40K-90CRI-MB-M6/309791401',
     LIGHT_ROUND='https://lightbulbsurplus.com/content/81384-SU-Spec%20Sheet.pdf',
     ARMCHAIR='https://www.ikea.com/sg/en/p/havberg-swivel-easy-chair-and-footstool-grann-bomstad-golden-brown-s99485324/',
+    SCREEN='https://www.amazon.com/Projector-Elite-Screens-Spectrum-128-INCH/dp/B0C6CJSRYM',
     DOOR='https://www.floridabuilding.org/upload/PR_Instl_Docs/FL15209_R7_II_(f)%20Inst%2015209.3.pdf',
     EIFS_COLOR='https://jamesalexanderpaint.com/products/limewash-wall-paint-marinia-blue-green',
     LIMEWASH='https://jamesalexanderpaint.com/products/limewash-wall-paint-montagna-rossa',
@@ -34,7 +35,7 @@ URL = dict(
 
 # numbers of A-101 and A-603 -> page; the numbers that are not here have no model yet
 NO = {1: 'REF', 2: 'RANGE', 4: 'ICE', 6: 'KSINK', 7: 'TBL24', 8: 'TBL60', 9: 'SHELVES', 12: 'DRYER', 13: 'WASHER', 14: 'HB_SINK', 15: 'TOILET', 16: 'MB_SINK', 18: 'SHOWER_HEAD',
-      21: 'HEAD_12', 22: 'HEAD_12', 23: 'ERV'}
+      21: 'HEAD_12', 22: 'HEAD_12', 23: 'ERV', 25: 'SCREEN'}
 BY_NO = {n: URL[k] for n, k in NO.items()}
 BY_ID = {'ARMCHAIR': URL['ARMCHAIR'], 'OTTOMAN': URL['ARMCHAIR']}     # furniture has no number
 
@@ -44,7 +45,7 @@ WORDS = [(re.compile(p), URL[k]) for p, k in [
     (r'(Regency )?600TSSB2424S', 'TBL24'), (r'(Regency )?600TSSB2460S', 'TBL60'), (r'The Shelving Store', 'SHELVES'), (r'LG DLEX9900B', 'DRYER'), (r'LG WM9901HBA', 'WASHER'),
     (r'Swiss Madison (Chateau )?SM-WS325', 'HB_SINK'), (r'Glacier Bay N2428E-17', 'TOILET'), (r'Miuara 22 x 15 pedestal', 'MB_SINK'), (r'Homewerks waterfall faucet', 'FAUCET'),
     (r'SR SUN RISE', 'SHOWER_HEAD'), (r'FIR-WMOB', 'WASHER_BOX'), (r'M[SU]Z-FX06NL(HZ)?', 'HEAD_6'), (r'(M[SU]Z-)?FX12NL(HZ)?', 'HEAD_12'), (r'(Panasonic )?FV-11ES1', 'ERV'),
-    (r'Lithonia FMVCCLS 24IN', 'LIGHT_BAR'), (r'Sunlite 81384-SU', 'LIGHT_ROUND'), (r'IKEA HAVBERG', 'ARMCHAIR'), (r'FL15209\.3', 'DOOR'),
+    (r'Lithonia FMVCCLS 24IN', 'LIGHT_BAR'), (r'Sunlite 81384-SU', 'LIGHT_ROUND'), (r'IKEA HAVBERG', 'ARMCHAIR'), (r'(Elite Screens Spectrum )?ELECTRIC128X2', 'SCREEN'), (r'FL15209\.3', 'DOOR'),
     (r'Marinia|MARINIA', 'EIFS_COLOR'), (r'Montagna Rossa|MONTAGNA ROSSA', 'LIMEWASH'), (r'Ghiaccio|GHIACCIO', 'WHITE'), (r'Benjamin Moore Aura Bath & Spa', 'BATH_PAINT'),
     (r'Sherwin-Williams Emerald Urethane Trim Enamel', 'DOOR_PAINT'), (r'Blu Notte|BLU NOTTE', 'DOOR_COLOR')]]
 

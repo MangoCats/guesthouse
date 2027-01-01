@@ -23,8 +23,8 @@ HEADS = [
     dict(id='HP-1', room='BEDROOM', wall='P-CLO', over='closet opening D7', at=217.7, y=d.Y_CLO + d.T4 / 2, out=1, z=94.0, odu='ODU-1', side='left', line=[(234.6, 41.1), (234.6, _c - 1.4), (d.X1 - 1.4, _c - 1.4), (d.X1 - 1.4, 28.0)],
          cover=[(232.8, _c - 2.8, 88.2, d.X1, _c, 91.8), (d.X1 - 2.8, 26.2, 88.2, d.X1, _c - 2.8, 91.8), (d.X1 - 2.8, 26.2, 74.0, d.X1, 29.8, 88.2)],
          drain=[(201.9, 41.1), (201.9, d.Y_CLO), (d.X_BED, d.Y_CLO), (d.X_BED, d.Y_WET), (138.0, d.Y_WET)], fall=1 / 8, to='tailpiece of the master bath sink'),
-    dict(id='HP-2', room='LIVING', wall='P-MID', over='door D5', at=210.75, y=_m, out=1, z=94.0, odu='ODU-2', side='left', line=[(227.6, _m), (227.6, d.Y_MID + .6), (d.X1, d.Y_MID + .6)], cover=[],
-         drain=[(195.0, _m), (195.0, d.Y_MID), (d.X_LAU, d.Y_MID), (d.X_LAU, BOX_Y)], fall=1 / 4, to='washer standpipe'),
+    dict(id='HP-2', room='LIVING', wall='P-MID', over='door D5', at=208.75, y=_m, out=1, z=94.0, odu='ODU-2', side='left', line=[(225.6, _m), (225.6, d.Y_MID + .6), (d.X1, d.Y_MID + .6)], cover=[],
+         drain=[(193.0, _m), (193.0, d.Y_MID), (d.X_LAU, d.Y_MID), (d.X_LAU, BOX_Y)], fall=1 / 4, to='washer standpipe'),
     dict(id='HP-3', room='OFFICE', wall='P-OFF', over='door D2', at=66.75, y=d.Y_OFF - d.H6, out=-1, z=94.0, odu='ODU-3', side='right', line=[(82.58, d.Y_OFF - d.H6), (82.58, d.Y_OFF), (d.X_SIDE, d.Y_OFF), (d.X_SIDE, d.Y0)], cover=[],
          drain=[(82.58, d.Y_OFF - d.H6), (82.58, d.Y_OFF), (d.X_LAU, d.Y_OFF), (d.X_LAU, BOX_Y)], fall=1 / 4, to='washer standpipe'),
 ]
@@ -113,14 +113,15 @@ OUTLETS = [
     (6, 24, d.Y_MID - d.H6, 'P-MID S', 44, 2, 'dryer'), (7, d.X_LAU - d.H6, 172, 'P-LAU W', 48, 17, 'washer'),
     (8, d.X_LAU + d.H6, 180, 'P-LAU E', 44, 18, 'gfci'), (9, 134, d.Y_WET + d.H6, 'P-WET N', R_, 18, 'gfci'),
     (10, 134, d.Y_WET - d.H6, 'P-WET S', 44, 18, 'gfci'), (11, 106, d.Y_WET - d.H6, 'P-WET S', R_, 18, 'gfci'),
-    (12, d.X_BED + d.H6, 137, 'P-BED E', R_, 21, 'duplex'), (13, 236, d.Y_MID - d.H6, 'P-MID S', R_, 21, 'duplex'), (14, 326, d.Y_MID - d.H6, 'P-MID S', R_, 21, 'duplex'),
+    (12, d.X_BE, 137, 'P-BED E', R_, 21, 'duplex'), (13, 236, d.Y_MID - d.H6, 'P-MID S', R_, 21, 'duplex'), (14, 326, d.Y_MID - d.H6, 'P-MID S', R_, 21, 'duplex'),
     (15, d.X1, 164, 'E', R_, 21, 'duplex'), (16, d.X1, 52, 'E', R_, 21, 'duplex'),
     (17, d.X0, 204, 'W', 48, 15, 'gfci'), (18, d.X0, 244, 'W', 44, 14, 'gfci'), (19, d.X0, 252, 'W', R_, 16, 'gfci'), (20, d.X0, 316, 'W', 6, 1, 'range'),
     (21, d.X0, 340, 'W', 44, 13, 'gfci'), (22, 158, d.Y1, 'N', 40, 13, 'gfci'), (23, 115, d.Y_MID + d.H6, 'P-MID N', R_, 20, 'duplex'),
     (24, 262, d.Y_MID + d.H6, 'P-MID N', R_, 20, 'duplex'), (25, 326, d.Y_MID + d.H6, 'P-MID N', R_, 20, 'duplex'),
-    (26, d.X1, 220, 'E', R_, 19, 'duplex'), (27, d.X1, 332, 'E', R_, 19, 'duplex'), (28, 316, d.Y1, 'N', R_, 19, 'duplex'), (29, 217, d.Y1, 'N', R_, 19, 'duplex'),
+    (26, d.X1, 220, 'E', R_, 19, 'duplex'), (27, d.X1, 340, 'E', R_, 19, 'duplex'), (28, 316, d.Y1, 'N', R_, 19, 'duplex'), (29, 217, d.Y1, 'N', R_, 19, 'duplex'),
     (30, d.X0, 388, 'W', 48, 27, 'duplex'),
     (32, d.W, 172, 'E', 24, 26, 'wp'), (33, 0, 140, 'W', 24, 26, 'wp'), (34, d.NOOK, 396, 'R', 24, 26, 'wp'), (35, d.X_NIC - d.H6, 127.5, 'P-NIC W', 42, 25, 'quad'),
+    (36, d.X1, 340, 'E', 80, 19, 'duplex'),                           # for the projection screen, over outlet 27 in the same cell
 ]
 # fixed connections: id, x, y, wall, AFF, circuit, what
 FIXED = [('RH', d.X0, 324, 'W', 70, 16, 'range hood'), ('WHD', d.X0, 388, 'W', 60, 5, 'water heater: disconnect'), ('AC1', d.W, 52, 'E', 36, 6, 'ODU-1 disconnect'),
@@ -141,15 +142,15 @@ CIRCUITS = {
 LIGHTS = [
     ('K1', 62, 326, 'round', 'a'), ('K2', 62, 262, 'round', 'a'), ('K4', 122, 300, 'round', 'a'),
     ('L1', 214, 322, 'round', 'b'), ('L2', 304, 322, 'round', 'b'), ('L3', 304, 240, 'round', 'b'), ('L4', 214, 226, 'round', 'b'),
-    ('Xd', 217, d.L, 'wall', 'c'),
+    ('Xd', 159, d.L, 'wall', 'c'),
     ('U1', 62, 165, 'round', 'd'), ('O1', 48, 44, 'round', 'e'), ('O2', 48, 112, 'round', 'e'),
     ('H1', d.X_LAU + d.H6, 162.5, 'bar', 'f'), ('H2', 142, 112, 'round', 'f'), ('M1', 149, d.Y_WET - d.H6, 'bar', 'g'), ('M3', 150, 28, 'round', 'h'),
     ('B1', 232, 72, 'round', 'i'), ('B2', 304, 72, 'round', 'i'), ('B3', 232, 146, 'round', 'i'), ('B4', 304, 146, 'round', 'i'), ('C1', 232.25, 29.5, 'small', 'j'), ('C2', 305.25, 29.5, 'small', 'j'), ('W1', 20, 401, 'round', ''), ('T1', 215, 152, 'attic', ''),
 ]
 BAR_Z = 80.0
 # switch places: (x, y, wall, letters)
-SWITCHES = [(159, d.Y1, 'N', 'abc'), (186.75, d.Y_MID + d.H6, 'P-MID N', 'b'), (91, d.Y_MID + d.H6, 'P-MID N', 'ad'), (91, d.Y_OFF - d.H6, 'P-OFF S', 'e'), (91, d.Y_OFF + d.H6, 'P-OFF N', 'd'),
-            (138, d.Y_MID - d.H6, 'P-MID S', 'f'), (d.X_BED - d.H6, 92, 'P-BED W', 'gh'), (235, d.Y_MID - d.H6, 'P-MID S', 'ij')]
+SWITCHES = [(159, d.Y1, 'N', 'abc'), (234, d.Y_MID + d.H6, 'P-MID N', 'b'), (91, d.Y_MID + d.H6, 'P-MID N', 'ad'), (91, d.Y_OFF - d.H6, 'P-OFF S', 'e'), (91, d.Y_OFF + d.H6, 'P-OFF N', 'd'),
+            (138, d.Y_MID - d.H6, 'P-MID S', 'f'), (d.X_BW, 92, 'P-BED W', 'gh'), (233.5, d.Y_MID - d.H6, 'P-MID S', 'ij')]
 ALARMS = [('S1', 148, 228, 'LIVING, smoke + CO'), ('S2', 268, 112, 'BEDROOM, smoke + CO'), ('S3', 84, 88, 'OFFICE, smoke')]
 
 
@@ -221,7 +222,7 @@ FLAT, FLAT_FROM = (12.0, 3.25), 24.0                                   # the two
 WALK = (207.0, 24.0, 223.0, 168.0)                                    # the boards in the attic, over the wool
 
 
-PUMP_BUTTONS = [('BT1', 91, d.Y_MID + d.H6, 42.0), ('BT2', d.X_BED - d.H6, 92, 42.0)]
+PUMP_BUTTONS = [('BT1', 91, d.Y_MID + d.H6, 42.0), ('BT2', d.X_BW, 92, 42.0)]
 DATA = [('J1', HOB['x'], 112, 42.0, 'niche, in the office'), ('J2', 94.6, 24, 18.0, 'office, P-SIDE'), ('J3', 268, d.Y_MID + d.H6, 18.0, 'living room, P-MID'), ('J4', 244, d.Y_MID - d.H6, 18.0, 'bedroom, P-MID'), ('J5', 212, 300, 0.0, 'living room ceiling')]
 EAVES = [('J6', 40, d.L + d.NOOK + 8, 'nook, NW corner'), ('J7', 322, 366, 'N, E of the porch'), ('J8', d.W + 8, 366, 'NE corner'), ('J9', -8, -8, 'SW corner'), ('J10', d.W + 8, -8, 'SE corner')]
 

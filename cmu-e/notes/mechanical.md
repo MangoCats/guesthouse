@@ -34,7 +34,7 @@ No hole in the block or the roof. The soffit's vent strip stays shut 6' to each 
 
 **The bedroom's supply** comes down near the NE corner and blows along wall E, not at the bed.
 
-**Range hood.** 400 cfm at most, so no makeup air system is needed. Its 6" duct runs north along the wall in a painted cover and out at 6'-4": the window over the sink and the bars leave no closer place.
+**Range hood.** 400 cfm at most, so no makeup air system is needed. Its 6" duct runs north along the wall in a painted cover, from the hood's left side on, and out at 6'-4": the window over the sink and the bars leave no closer place.
 
 **Dryer.** Straight out through wall W, 15" of duct, through one open cell. Its place is estimated from the maker's drawing: measure the dryer that is delivered before coring. Makeup air comes through a grille beside the laundry door, and a gap
 under that door.

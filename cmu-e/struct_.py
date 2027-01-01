@@ -59,7 +59,7 @@ def s001(sh):
             '10. Control joints: none in the walls (longest 35\'-4"); slab: A-602. Agreed?',
             '11. The vapor retarder under the edge keeps its steel off the earth: no electrical ground there. Stop it at the inside face, or ground rods?',
             '12. Solar panels may be clamped to the seams later. Allow 4 psf and their uplift in the trusses now?',
-            '13. Porch: ledger on wall N, two posts, the beam\'s W end in a pocket or hanger on wall R (S-502, detail 5). Uplift of the open roof, at 1 in 12?',
+            '13. Porch: ledger on wall N, two posts, 12\'-9" from wall R to the first one for the (2) 2x10 beam, the beam\'s W end in a pocket or hanger on wall R (S-502, detail 5). Uplift of the open roof, at 1 in 12?',
             '14. The block sits level with the floor: a flat way in for rain. Drop its seat 3/4" to 1-1/2"?',
             '15. The tie beam is poured 24" deep over each window in walls W, E and S, 16" elsewhere (S-501, detail 2). Agreed, or a lintel course of block?'])])
     y = max(y, 590)
@@ -86,7 +86,7 @@ def edge_lines(v, c='#000000', w=.9):
     v.poly(m.grow(m.OUT, -d.EDGE_W), c=c, w=.6, dash=DASH)
 
 
-PORCH_JOINTS = (146.0, 227.0)                                         # sawn across the porch slab
+PORCH_JOINTS = (125.0, 186.0, 247.0)                                         # sawn across the porch slab
 
 
 @sheet('S-101', 'FOUNDATION PLAN', 'Monolithic slab, thickened edge', Q4, index='Foundation plan: slab, corner points, porch slab, termite treatment', notes=[
@@ -126,7 +126,7 @@ def s101(sh):
         v.text(p, k, 8.5, RED, True, d=q)
     v.line((0, 0), (d.W, d.L), c='#bbbbbb', w=.4, dash=DASHDOT)
     v.text((250, 256), f'square check: {fi(math.hypot(d.W, d.L))}', 8, '#666666', ang=45.6, d=(-8, 8))
-    v.text((232, d.L + 47), 'PORCH SLAB\n5" to 6-3/8" below FF', 8)
+    v.text((156, d.L + 47), 'PORCH SLAB\n5" to 6-3/8" below FF', 8)
     v.lead((150, 30), (222, 30), 'SHOWER RECESS (A-501): the slab goes\ndown 2" at the edge line, 3" at the\ntrench; 4" thick under it too', c=BLUE)
     v.lead((150, 70), (222, 78), 'BATH FLOOR: falls 1/8" per ft from\nthe door D6 to the shower', c=BLUE)
     v.lead((0, 70), (-20, 52), 'KO1', c=RED)
@@ -152,7 +152,7 @@ def s101(sh):
         ('TERMITE TREATMENT (FBC-R R318)', ['Soil treatment by a licensed firm under the whole slab and in the trenches: after compaction, before the vapor retarder. Soil moved or rained on later: treat it again. No stakes or chair legs through the retarder.',
                                             'Trench and trap pit of the shower: permanent plastic or metal forms. Porch slab: treat the soil just before its pour. After final grading: a barrier down the outside of the edge.', 'Certificate to the building department. Or a bait system: contract signed before the pour.']),
         ('PORCH SLAB', ['4" concrete, 3,000 psi, 5" below FF at wall N, falling 1/4" per ft to the N. Broom finish. Open outer edges thickened to 12" x 12", (2) #5 in them; a 24" x 24" x 12" pad in the same pour under each post, even with the slab\'s N edge. The N edge is in line with the slab edge of the nook\'s N wall. Its own pour: 1/2" rubber strip between, sealed on top.',
-                        'Two joints sawn 1" deep within 12 hours (thin lines).']),
+                        'Three joints sawn 1" deep within 12 hours (thin lines).']),
         ('CORNER POINTS', ['Stake the six corners to 1/8"; the diagonal K1 to K5 proves the square. Every wall is on the 8" module: a corner 1/4" off shows in every joint (A-102).'])])
     sh.notes(100, 890, 265, 200, [('POURING ORDER', ['Slab and edge in one go. The day after: wet cure on (A-602). Block may start after 3 days, trusses after the beam has 7.'])])
     sh.notes(385, 890, 270, 200, [('SHOWER RECESS', ['Form it 1/8" exact: the liner, topping and trench drain are built into it later (A-501). The recess has the same welded wire, following the step.'])])
@@ -274,7 +274,7 @@ def s201(sh):
     v.text((90, 108), 'T1  FLAT CEILING\n24" apart', 8.5, BROWN, True)
     v.text((176, 13), 'T1G  GABLE TRUSS on wall S', 8, BROWN, True)
     v.text((196, d.L + 30), 'PORCH: 2x6 @ 24"', 8, PURPLE, True)
-    v.lead((210, py), (190, 458), 'porch beam (2) 2x10 PT: hanger on wall R,\ntwo posts; its joint over the W post', c=BLUE, align='left')
+    v.lead((200, py), (190, 458), 'porch beam (2) 2x10 PT: hanger on wall R,\ntwo posts; its joint over the W one', c=BLUE, align='left')
     v.lead((20, 396), (-6, 460), 'NOOK: 2x8 rafters @ 24", wall W to beam R', c=PURPLE, align='left')
     v.lead((264, 350), (258, 392), '2x4 outlookers @ 24" over the beam of wall N', c=PURPLE, align='left')
     v.lead((276, -6), (190, -34), '2x4 outlookers @ 24", let into T1G', c=PURPLE, align='left')
@@ -605,7 +605,7 @@ def s501(sh):
     v.box(4.2, T - 2.6, 9.8, T, c=PURPLE, w=1.0, fill='#f3e9fb')
     v.text((-4, 3.8), 'W1', 8.5, BLUE, True)
     v.text((18, 3.8), 'D1', 8.5, BLUE, True)
-    v.lead((7, T - 1), (-3, 14), 'switches, 4\'-0" AFF; under them outlet 22, 3\'-4"', c=PURPLE, align='left')
+    v.lead((7, T - 1), (-3, 14), 'switches, 4\'-0" AFF; under them outlet 22, 3\'-4"; over them, outside, the light Xd', c=PURPLE, align='left')
     v.dim((0, 0), (14, 0), -4, '14"', above=False)
     v.text((7, -7.6), 'OUTSIDE', 8)
     v.done()

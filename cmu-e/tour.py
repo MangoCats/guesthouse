@@ -33,7 +33,7 @@ MODEL = os.path.join(TOUR, 'film_model.blend')
 STAMP = os.path.join(FRAMES, 'path.txt')
 FILM = os.path.join(TOUR, 'cmue_walkthrough_720p.mp4')
 SIZE, FPS, SAMPLES = (1280, 720), 15, 6
-D1_OPEN = 140.0                         # degrees the entry door opens for the camera
+D1_OPEN = -90.0                         # degrees the entry door opens, out, for the camera
 
 # stop: slug, title, what it shows, eye (plan in., AFF), a point straight ahead, lens mm, up / down shift, exposure (stops), white balance (K), open doors:
 # entry D1, and D3 between kitchen and laundry (the other inside doors stand open)
@@ -44,7 +44,7 @@ STOPS = {
            (184, 310, 60), (300, 226), 18, .06, 2.15, 6500, 1, 0),
     '03': ('kitchen', 'The kitchen', 'From behind the sofa to the kitchen along the west wall: refrigerator, counter, sink, range, and the pantry in the nook.',
            (188, 262, 60), (20, 290), 18, .08, 2.15, 6500, 0, 0),
-    '04': ('north_wall', 'The north wall', 'Two wide windows, the entry between them, and high in the wall the round window; white paint above the limewash, on to the vault.',
+    '04': ('north_wall', 'The north wall', 'Two wide windows, the entry between them, and high in the wall the round window; a pine strip over the windows, and above it the ceiling\'s white.',
            (186, 226, 58), (186, 352), 18, .10, 2.15, 6500, 0, 0),
     '05': ('from_the_sink', 'From the sink', 'The living space from end to end, to the view window in the east wall.',
            (48, 288, 60), (300, 262), 18, .08, 2.15, 6500, 0, 0),

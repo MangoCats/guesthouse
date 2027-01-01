@@ -49,11 +49,11 @@ laundry is short and 43" wide between the machines.
 **Baths back to back on one wet wall**, both opening into clear floor: 36" and more in front of every toilet and sink, and each toilet with its middle 1'-6" from the finished wall beside it. The half bath's door swings out. The
 master bath has a barn door and no curb; a 5'-0" circle turns there, half of it over the shower floor.
 
-**The view window.** 6'-0" x 4'-8" of fixed glass in the east wall. The sofa's seat is 7'-10" in front of it. A screen can roll down over it; the wall above it is
-kept free of the heat pump, lights and outlets.
+**The view window.** 6'-0" x 4'-8" of fixed glass in the east wall. The sofa's seat is 7'-10" in front of it. The owner's 128" screen will roll down over it from
+a pine strip on the beam; no heat pump, light or outlet is in its way, and its own outlet is beside its N end.
 
 **Bare block inside, plywood on the studs.** The block walls are limewashed, the stud walls get 1/2" plywood from the owner, the slab is the polished
-floor. No furring, no baseboard heaters, no wires on the surface.
+floor. One pine board runs round the block walls of the big room over the windows; over it they have the ceiling's color. No other furring, no baseboard heaters, no wires on the surface.
 
 ## Open: who has to answer
 

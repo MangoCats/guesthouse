@@ -26,7 +26,7 @@ def outer_dims(v, off=30.0, walls='WBRNES'):
 NAMES = {1: 'Refrigerator', 2: 'Range, 24" induction', 3: 'Range hood', 4: 'Ice maker (later)', 5: 'Counter, 30"', 6: 'Kitchen sink, faucet', 7: 'Work table, 24"',
          8: 'Work table, 60"', 9: 'Wire shelving, loose, two', 10: 'Window counter, outside', 11: 'Water heater', 12: 'Dryer, pedestal', 13: 'Washer, pedestal', 14: 'Half bath sink, faucet',
          15: 'Toilets, with seats', 16: 'Master bath sink, faucet', 17: 'Linen shelves', 18: 'Shower: valve, hand shower, rain head', 19: 'Shower trench drain',
-         20: 'Hose bibbs, two', 21: 'Heat pump heads, three', 22: 'Outdoor units, three', 23: 'ERV (fresh air unit)', 24: 'Network niche: shelves'}
+         20: 'Hose bibbs, two', 21: 'Heat pump heads, three', 22: 'Outdoor units, three', 23: 'ERV (fresh air unit)', 24: 'Network niche: shelves', 25: 'Projection screen (after move-in)'}
 
 def room_dims(v):
     """The clear room dimensions, measured on the model."""
@@ -86,9 +86,11 @@ def a101(sh):
     for k, b in sv.ODU_BOX.items():
         v.box(*b, w=.6, fill='#ffffff')
     v.box(*sv.ERV_BOX, w=.5, dash=FINE)
+    v.box(*m.SCREEN_BOX, w=.5, dash=FINE)
+    v.link(*m.SCREEN_BOX, links.URL['SCREEN'])
     room_dims(v)
     v.dim((d.X_SIDE + d.H6, 59.5), (sv._mb[0], 59.5), 0)                    # the toilets, from the finished side walls
-    v.dim((sv._hb[0], 133), (d.X_BED - d.H6, 133), 0)
+    v.dim((sv._hb[0], 133), (d.X_BW, 133), 0)
     plan.names(v)
     outer_dims(v, 32)
     v.dim((0, -58), (d.W, -58), 0, f'{fi(d.W)} block; {fi(d.W + 2 * d.SKIN)} finished')
@@ -96,8 +98,8 @@ def a101(sh):
     for f in d.FIXTURES:
         if f['id'] in TAGS and f['no']:
             v.tag(TAGS[f['id']], f['no'], c=BROWN)
-    for p, n in (((36, 326), 3), ((90, 370), 10), ((108, 34), 18), ((130, 23.5), 19), ((-24, 404), 20), ((200, -12), 20), ((217.7, 62), 21), ((210.75, 216), 21), ((66.75, 124), 21),
-                 ((368, 30), 22), ((368, 217), 22), ((76, -16), 22), ((176.5, 121), 23), ((88, 120), 24)):
+    for p, n in (((36, 326), 3), ((90, 370), 10), ((108, 34), 18), ((130, 23.5), 19), ((-24, 404), 20), ((200, -12), 20), ((217.7, 62), 21), ((208.75, 216), 21), ((66.75, 124), 21),
+                 ((368, 30), 22), ((368, 217), 22), ((76, -16), 22), ((176.5, 121), 23), ((88, 120), 24), ((331, 300), 25)):
         v.tag(p, n, c=BROWN)
     for o in d.OPENINGS:
         w = m.W[o['wall']]
@@ -106,7 +108,7 @@ def a101(sh):
         v.tag((o['mid'], o['c']) if o['ew'] else (o['c'], o['mid']), o['mark'], r=11)
     v.text((d.W - 12, 96), 'ESCAPE', bold=True, c=RED, align='right')
     x, y = d.PORCH['x1'], d.L + 36
-    v.text((206, d.L + 46), 'PORCH', 8.5, bold=True)
+    v.text((150, d.L + 50), 'PORCH', 8.5, bold=True)
     sh.north(1080, 70)
     sh.bar(850, 1120, 48)
     sh.table(742, 130, 'FIXTURES (A-603)', ['NO.', 'ITEM'], [[k, s] for k, s in NAMES.items()], width=380, pages={(i, 1): links.BY_NO.get(k) for i, k in enumerate(NAMES)})
@@ -116,7 +118,7 @@ def a101(sh):
     sh.notes(742, 870, 390, 230, [('HOW THE HOUSE WORKS', [
         'The front door opens into the living room; the kitchen line stands on wall W, with work space at both sides of the range and 4\'-10" clear in front of it.',
         'The office is behind two walls and the laundry, away from the living room.',
-        'WV, the large E window, is the view; from the sofa it is also the place for a projection screen that rolls down over it.',
+        'WV, the large E window, is the view; from the sofa it is also the place of a projection screen that rolls down over it (25, the owner\'s, after move-in).',
         'A 5\'-0" circle turns in the master bath, over the shower\'s edge: the floor has no step (A-501).'])])
     v.circle(d.SHOWER['circle'], 30, c=PURPLE, w=.5, dash=DOT)
     v.done()
@@ -263,7 +265,7 @@ def a103(sh):
     ('DIMENSIONS', ['Green: inside door openings (RO, the framed rough opening) and their places, from finish face to edge. Finish: the bare block, 1/2" plywood on studs. Allow for the plywood when setting out studs.',
                     'RO = leaf + 2-1/2" (jambs, shims): check against the prehung units before framing. Height of D2 to D5: 82-1/2" from the finished floor.',
                     'Brown: names of the inside walls, as on all sheets.']),
-    ('OUTSIDE DOOR', ['D1 stands between poured jambs, 44" apart: A-601, S-501.']),
+    ('OUTSIDE DOOR', ['D1 stands between poured jambs, 44" apart, and opens out: A-601, S-501.']),
     ('UNDER THE DOORS', ['No thresholds. D3 hangs 1", D4 3/4", D2 3/4" over the finished floor: the air of the exhaust grilles and of the dryer comes in under them (M-101, A-402).']),
     ('NO DOOR', ['D7, D8: the closet is open. The openings are framed for standard 5\'-0" pairs, if doors are wanted later.'])])
 def a104(sh):
@@ -287,14 +289,14 @@ def a104(sh):
     y = d.Y_MID + 28
     q(d.X0, D['D3']['at'], y)
     q(D['D3']['at'] + 38.5, D['D4']['at'], y)
-    q(D['D4']['at'] + 38.5, D['D5']['at'], y, s=fin(9.5))
+    q(D['D4']['at'] + 38.5, D['D5']['at'], y, s=fin(7.5))
     q(D['D5']['at'] + 38.5, d.X1, y)
     y = d.Y_CLO + 24
-    q(d.X_BED + d.H6, D['D7']['at'], y - 12, s=fin(D['D7']['at'] - d.X_BED - d.H6), d=(4, 0))
+    q(d.X_BE, D['D7']['at'], y - 12, s=fin(D['D7']['at'] - d.X_BE), d=(4, 0))
     q(D['D7']['at'] + 62.5, D['D8']['at'], y, s=fin(10.5))
     q(D['D8']['at'] + 62.5, d.X1, y, s=fin(d.X1 - D['D8']['at'] - 62.5))
-    v.dim((d.X_BED + d.H6 + 24, d.Y0), (d.X_BED + d.H6 + 24, 49), 0, at=.22)
-    v.dim((d.X_BED + d.H6 + 24, 86), (d.X_BED + d.H6 + 24, d.Y_MID - d.H6), 0)
+    v.dim((d.X_BE + 24, d.Y0), (d.X_BE + 24, 49), 0, at=.22)
+    v.dim((d.X_BE + 24, 86), (d.X_BE + 24, d.Y_MID - d.H6), 0)
     for o in d.DOORS:
         v.tag((o['mid'], o['c']) if o['ew'] else (o['c'], o['mid']), o['mark'], c=RED, r=11)
     v.tag((m.OPEN['D1']['mid'][0], d.L - 4), 'D1', c=RED, r=11)
@@ -308,7 +310,7 @@ def a104(sh):
     v.text((266, 16), 'CLOSET', 8.5, bold=True)
     v.text((140, 130), 'HALF\nBATH', 8, bold=True)
     v.done()
-    rows = [['D1', 'Entry, living', '42"', '44" RO', 'LH inswing, hinge E']]
+    rows = [['D1', 'Entry, living', '42"', '44" RO', 'hinge E, OUT, onto the porch']]
     for o in d.DOORS:
         op = {'barn': 'barn door on the bedroom side, parks N', '': 'no door: open'}.get(o['hinge']) or f"hinge {o['hinge']}, into the " + \
             {'D2': 'office', 'D3': 'kitchen', 'D4': 'living room', 'D5': 'bedroom'}[o['mark']]
@@ -339,22 +341,22 @@ def a104(sh):
     # head and foot, 1-1/2" = 1'-0"
     e = sh.view(815, 1118, 8, 0, 0)
     z = lambda q: q if q < 8 else q - 66                              # the middle is left out
-    for x0, x1, f in ((-2.75, 2.75, WOOD_F), (-3.25, -2.75, PLY_F), (2.75, 3.25, PLY_F)):
+    for x0, x1, f in ((-1.75, 1.75, WOOD_F), (-2.25, -1.75, PLY_F), (1.75, 2.25, PLY_F)):
         e.box(x0, z(81), x1, z(94.5), w=.6, fill=f)
-    e.line((-2.75, z(88.25)), (2.75, z(88.25)), w=.5)
+    e.line((-1.75, z(88.25)), (1.75, z(88.25)), w=.5)
     e.text((0, z(84.6)), 'header', halo=False)
-    e.box(3.25, z(83.6), 4.0, z(89.1), w=.6, fill=WOOD_F)
-    e.box(4.6, z(85.4), 4.85, z(86.9), w=.6, fill='#555555')
-    e.line((4.85, z(86.1)), (1.7, z(86.1)), w=1.2)
-    e.box(5.4, z(84.75) - 2.6, 6.8, z(84.75), w=.7, fill='#e6ebf2')
-    e.line((5.1, z(84.75) - 2), (5.1, z(87.6)), (4.7, z(87.6)), w=1.2)
-    e.box(5.4, .75, 6.8, 5.5, w=.7, fill='#e6ebf2')
+    e.box(2.25, z(83.6), 3.0, z(89.1), w=.6, fill=WOOD_F)
+    e.box(3.6, z(85.4), 3.85, z(86.9), w=.6, fill='#555555')
+    e.line((3.85, z(86.1)), (.9, z(86.1)), w=1.2)
+    e.box(4.4, z(84.75) - 2.6, 5.8, z(84.75), w=.7, fill='#e6ebf2')
+    e.line((4.1, z(84.75) - 2), (4.1, z(87.6)), (3.7, z(87.6)), w=1.2)
+    e.box(4.4, .75, 5.8, 5.5, w=.7, fill='#e6ebf2')
     e.box(-9, -1.4, 13, 0, w=.7, fill=CONC_F)
-    e.box(5.75, 0, 6.45, 1.4, w=.6, fill='#555555')
-    e.lead((3.7, z(88)), (12, z(91)), '1x6 board, screwed\nto studs and header')
-    e.lead((4.7, z(86)), (12, z(86.6)), 'flat track, 5/16" lags\nat 16", 1-1/2" into wood')
-    e.lead((6.7, 4), (12, 7), 'slab 1-3/8", 3/4" over\nthe floor')
-    e.lead((6.4, .8), (12, 1.6), 'floor guide, screwed\nbeside the opening')
+    e.box(4.75, 0, 5.45, 1.4, w=.6, fill='#555555')
+    e.lead((2.7, z(88)), (12, z(91)), '1x6 board, screwed\nto studs and header')
+    e.lead((3.7, z(86)), (12, z(86.6)), 'flat track, 5/16" lags\nat 16", 1-1/2" into wood')
+    e.lead((5.7, 4), (12, 7), 'slab 1-3/8", 3/4" over\nthe floor')
+    e.lead((5.4, .8), (12, 1.6), 'floor guide, screwed\nbeside the opening')
     e.text((-6, 4), 'BATH', 8, bold=True)
     e.done()
     sh.head(690, 802, 'D6, HEAD AND FOOT', '1-1/2" = 1\'-0"', no='2')
@@ -432,7 +434,7 @@ def a105(sh):
     sh.head(690, 60, 'THE VAULT, LOOKING N', '3/16" = 1\'-0"', no='1')
     sh.notes(690, 480, 440, 350, [
         ('DROPPED CEILING, HALF BATH', [f"The whole half bath, {fi(d.LOW_CEILING)}: 5/8\" gypsum on 2x4 joists @ 16\" on edge, wall to wall, hung on ledgers, not on the trusses. The flat ceiling over it is finished and sealed first: it stays the air barrier. Between the two: the ERV and the ducts inside the house (M-101). Hatch {d.ERV_HATCH['w']:.0f}\" x {d.ERV_HATCH['h']:.0f}\" under the ERV: plywood lid, painted, on a frame, four turn latches, no insulation."]),
-        ('NOTHING ELSE HANGS', ['No soffit, cove or boxed duct in any other room; only the range hood\'s duct cover (A-404) and the slim cover of the bedroom heat pump\'s lines in the closet (M-102).'])])
+        ('NOTHING ELSE HANGS', ['No soffit, cove or boxed duct in any other room but the kitchen and living room: there the range hood\'s duct cover, the pine strip and the later screen (A-404). In the closet, the slim cover of the bedroom heat pump\'s lines (M-102).'])])
     sh.notes(100, 870, 265, 235, [('HEIGHTS', [f"Flat ceiling: tie beam {fi(d.BEAM_TOP)}, treated plate 1-1/2\", gypsum 5/8\" below the trusses: {fi(d.CEILING)}. The gypsum stops on the block; the crack is sealed.",
                                                f"Vault: the same height at walls W and E, {fi(d.vault(d.RIDGE_X))} under the ridge."])])
     sh.notes(385, 870, 285, 255, [('THE WALL UNDER THE VAULT', ['P-MID and wall N reach up to the vault. Above the flat ceiling, P-MID stands between the living room and the attic: its triangle, ' + f'{(d.X1 - d.X0) * (d.vault(d.RIDGE_X) - d.CEILING) / 288:.0f}' + ' SF, gets mineral wool batts, R-23, in the studs and a board on the attic side (S-502, detail 4).']),
@@ -455,11 +457,14 @@ def stud_list(p):
     while s < lo + 2:
         s += 16
     while s < hi - 2:
-        if not any(a - 3 < s < b + 3 for a, b in gaps):
+        if not any(a - 3.8 < s < b + 3.8 for a, b in gaps):
             out.add(s)
         s += 16
     for a, b in gaps:
         out |= {a - .75, a - 2.25, b + .75, b + 2.25}
+    if p['id'] == 'P-MID':                                            # the panel stands between two studs
+        a, b = sv.PANEL['x'] - sv.PANEL['w'] / 2, sv.PANEL['x'] + sv.PANEL['w'] / 2
+        out = {s for s in out if not a - 3 < s < b + 3} | {a - .75, b + .75}
     return sorted(q for q in out if lo <= q <= hi)
 
 
@@ -482,28 +487,28 @@ def a106(sh):
             c = p['a'][1] if p['ew'] else p['a'][0]
             v.box(*((s - .75, c - dep, s + .75, c + dep) if p['ew'] else (c - dep, s - .75, c + dep, s + .75)), w=.35, fill='#c98f3f')
 
-    def wool(a, b):
+    def wool(a, b, h=2.2):
         L, n = math.dist(a, b), int(math.dist(a, b) / 3)
         u = m.unit(a, b)
-        v.line([(a[0] + u[0] * L * i / n - u[1] * (2.2 if i % 2 else -2.2), a[1] + u[1] * L * i / n + u[0] * (2.2 if i % 2 else -2.2)) for i in range(n + 1)], c=RED, w=.5)
+        v.line([(a[0] + u[0] * L * i / n - u[1] * (h if i % 2 else -h), a[1] + u[1] * L * i / n + u[0] * (h if i % 2 else -h)) for i in range(n + 1)], c=RED, w=.5)
     wool((d.X0, d.Y_OFF), (47.5, d.Y_OFF))
     wool((86, d.Y_OFF), (d.X_LAU - 3, d.Y_OFF))
     wool((d.X0, d.Y_MID), (47.5, d.Y_MID))
     wool((86, d.Y_MID), (143, d.Y_MID))
-    wool((d.X_BED, 90), (d.X_BED, d.Y_MID - 3))
+    wool((d.X_BED, 90), (d.X_BED, d.Y_MID - 3), 1.6)
     wool((d.X_NIC, d.Y_WET + 4), (d.X_NIC, d.Y_OFF - 4))
     s5 = .5
     v.dim((60, d.Y0), (60, d.Y_OFF - d.H6 + s5), 0)
     v.dim((60, d.Y_OFF + d.H6 - s5), (60, d.Y_MID - d.H6 + s5), 0)
     v.dim((60, d.Y_MID + d.H6 - s5), (60, d.Y1 + 0), 0)
     v.dim((d.X0, 100), (d.X_SIDE - d.H6 + s5, 100), 0)
-    v.dim((d.X_SIDE + d.H6 - s5, 60), (d.X_BED - d.H6 + s5, 60), 0)
-    v.dim((d.X_BED + d.H6 - s5, 100), (d.X1, 100), 0)
+    v.dim((d.X_SIDE + d.H6 - s5, 60), (d.X_BW + s5, 60), 0)
+    v.dim((d.X_BE - s5, 100), (d.X1, 100), 0)
     v.dim((d.X0, 163), (d.X_LAU - d.H6 + s5, 163), 0, at=.62)
-    v.dim((d.X_LAU + d.H6 - s5, 160), (d.X_BED - d.H6 + s5, 160), 0)
+    v.dim((d.X_LAU + d.H6 - s5, 160), (d.X_BW + s5, 160), 0)
     v.dim((116, d.Y0), (116, d.Y_WET - d.H6 + s5), 0)
     v.dim((147, d.Y_WET + d.H6 - s5), (147, d.Y_MID - d.H6 + s5), 0, at=.4)
-    v.dim((d.X_NIC + d.H6 - s5, 122), (d.X_BED - d.H6 + s5, 122), 0, at=.62)
+    v.dim((d.X_NIC + d.H6 - s5, 122), (d.X_BW + s5, 122), 0, at=.62)
     v.dim((216, d.Y0), (216, d.Y_CLO - 1.75), 0)
     v.dim((262, d.Y_CLO + 1.75), (262, d.Y_MID - d.H6 + s5), 0, at=.2)
     v.dim((d.X0 + 26, d.Y_WH + 1.75), (d.X0 + 26, d.YN), 0)
@@ -521,12 +526,12 @@ def a106(sh):
     sh.table(700, 74, 'WALL TYPES', ['TYPE', 'WALLS', 'STUDS', 'HEIGHT', 'TOP'], rows, widths=[46, 124, 84, 72, 114])
     n = sum(len(stud_list(p)) for p in d.PARTITIONS)
     y = sh.notes(700, 326, 440, 760, [
-        ('HEADERS', ['Nothing rests on these walls. D2 to D5: (2) 2x6, also the backing for grilles and boxes over the doors. D6: (2) 2x8, it carries the barn door\'s track (A-104). D7, D8: one 2x4 flat, cripples over it. The niche in P-SIDE: one 2x6 flat at 6\'-8", cripples over it.',
+        ('HEADERS', ['Nothing rests on these walls. D2 to D5: (2) 2x6, also the backing for grilles and boxes over the doors. D6, in a 2x4 wall: (2) 2x8 with 1/2" plywood between them, it carries the barn door\'s track (A-104). D7, D8: one 2x4 flat, cripples over it. The niche in P-SIDE: one 2x6 flat at 6\'-8", cripples over it.',
                      'Rough openings 82-1/2" high from the finished floor, D6 81".']),
         ('THE GAP AT THE CEILING', ['Leave 1/2" between the top plate and the trusses and tie the wall with slotted clips: S-502, detail 4. The gypsum hides it.']),
-        ('SOUND', ['Mineral wool batts, unfaced, 5-1/2", friction fit, floor to plates, in P-OFF, in P-MID between kitchen and laundry and half bath, in P-NIC, and in P-BED beside the half bath. Cut round pipes and boxes, never pressed flat. Irregular gaps they leave: the owner\'s loose sheep\'s wool, pushed in lightly, but not where fireblocking goes.',
+        ('SOUND', ['Mineral wool batts, unfaced, friction fit, floor to plates: 5-1/2" in P-OFF, in P-MID between kitchen and laundry and half bath, and in P-NIC; 3-1/2" in P-BED beside the half bath. Cut round pipes and boxes, never pressed flat. Irregular gaps they leave: the owner\'s loose sheep\'s wool, pushed in lightly, but not where fireblocking goes.',
                    'Gloves, long sleeves, eye protection, dust mask. No boxes back to back in one bay there; seal boxes and holes with acoustic sealant. The office door D2: solid core, soft seals at the jambs.']),
-        ('FIREBLOCKING (R302.11)', [f'The plates close the stud bays at the floor and at 8\'-8". A row of 2x6 blocks: in P-MID at the flat ceiling line, and in every wall of the half bath at its dropped ceiling, {fi(d.LOW_CEILING)}. Holes of pipes and wires through plates and blocks: fire-rated sealant or mineral wool, never sheep\'s wool.',
+        ('FIREBLOCKING (R302.11)', [f'The plates close the stud bays at the floor and at 8\'-8". A row of blocks as deep as the studs: in P-MID at the flat ceiling line, and in every wall of the half bath at its dropped ceiling, {fi(d.LOW_CEILING)}. Holes of pipes and wires through plates and blocks: fire-rated sealant or mineral wool, never sheep\'s wool.',
                                     'The 1/2" plywood is not a fire rating: none is needed here (one dwelling, no garage).']),
         ('THE NICHE, P-NIC', [f'A second stud wall, {fi(d.X_LAU - d.X_NIC)} W of P-LAU, middle to middle, 6\'-8" high with its plate, its studs in line with those of P-SIDE. P-SIDE is open in front of it, {fin(d.NICHE["ro"])} wide and 6\'-8" high: the office gets a niche {fin(d.X_NIC - d.X_SIDE, 4)} deep for routers and computers, the half bath its shelves (A-401, A-403).']),
         ('BLOCKING FOR LATER AND NOW', ['2x8 flat for grab bars, 2x10 behind both sinks, 2x6 for the barn door\'s track N of D6, 2x6 for the linen shelves and towel bars. Take photographs with a tape in the picture before the plywood goes on.']),

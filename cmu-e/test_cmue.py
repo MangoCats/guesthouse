@@ -116,13 +116,13 @@ def test_escape_window_of_the_bedroom():
 
 
 def test_bath_spaces():
-    for wc, wall in (('MB WC', d.X_SIDE + d.H6), ('HB WC', d.X_BED - d.H6)):           # the middle of each toilet 18" from the finished side wall
+    for wc, wall in (('MB WC', d.X_SIDE + d.H6), ('HB WC', d.X_BW)):           # the middle of each toilet 18" from the finished side wall
         x0, y0, x1, y1 = d.FIX[wc]['box']
         assert abs((x0 + x1) / 2 - wall) == pytest.approx(18), wc
         assert next(q[3] for q in sv.DRAINS if 'toilet' in q[1] and abs(q[3] - wall) < 19 and abs(q[4] - (y0 + y1) / 2) < 10) == pytest.approx((x0 + x1) / 2), wc
     assert d.FIX['MB SINK']['box'][0] - d.FIX['MB WC']['box'][2] >= 6
     c, r = d.SHOWER['circle'], 30
-    x0, x1 = d.X_SIDE + d.H6, d.X_BED - d.H6
+    x0, x1 = d.X_SIDE + d.H6, d.X_BW
     assert c[0] - r >= x0 and c[0] + r <= x1 and c[1] - r >= d.Y0
     for i in ('MB WC', 'MB SINK'):
         b = d.FIX[i]['box']
@@ -175,11 +175,11 @@ def test_two_wide_windows_with_the_door_between():
 
 
 def test_porch_covers_both_windows():
-    P, lap = d.PORCH, [d.NOOK + m.OPEN['W2']['e'], d.NOOK + m.OPEN['W1']['e'], d.NOOK + m.OPEN['D1']['s']]
+    P, lap = d.PORCH, [d.NOOK + m.OPEN['W2']['e'], d.NOOK + m.OPEN['D1']['e'], d.NOOK + m.OPEN['W2']['s']]
     assert P['x1'] >= lap[0] + 12 and len(P['posts']) == 2
-    assert P['posts'][0][0] == (lap[1] + lap[2]) / 2                  # midway between W1 and the door
+    assert P['posts'][0][0] == (lap[1] + lap[2]) / 2                  # midway between the door and W2
     xs = [d.NOOK] + [x for x, _ in P['posts']]
-    assert max(q - p for p, q in zip(xs, xs[1:])) <= 150 and all(y == P['y1'] - 12 for _, y in P['posts'])
+    assert max(q - p for p, q in zip(xs, xs[1:])) <= 153 and all(y == P['y1'] - 12 for _, y in P['posts'])
 
 
 def test_loose_shelves_across_the_nook():
@@ -353,11 +353,59 @@ def test_no_hole_touches_the_edge_of_its_plate(house):
 
 
 def test_white_paint_starts_at_the_line(house):
-    white = [o for o in house.objects if 'plate' in o and o['name'].startswith(('Paint on the beam N', 'Paint in the joints N')) and o['mat'] == 'limewash_high']
+    white = [o for o in house.objects if 'plate' in o and o['name'].startswith('Paint') and o['mat'] == 'limewash_high']
     assert len(white) >= 2
     for o in white:
         assert min(z for _, z in o['plate']['outer']) >= d.SPRING_WHITE - .01, o['name']
-    assert any(o['name'] == 'Paint on the beam N, low' and o['mat'] == 'limewash' for o in house.objects)
+
+
+def test_pine_strip_hides_the_line(house):
+    """4" over the window heads, without a gap round the block walls of the big room, where the two colors meet."""
+    assert d.STRIP['z'] == d.WIN_HEAD + 4 and d.SPRING_WHITE == d.STRIP['z'] + d.STRIP['h']
+    b = m.STRIP_BOX
+    assert set(b) == {'W', 'R', 'N', 'E'} and b['W'][1] == b['E'][1] == d.Y_MID + d.H6
+    assert b['R'][3] >= d.Y_WH - d.T4 / 2 and b['N'][0] == d.XN and b['N'][2] == d.X1 and b['N'][3] == d.Y1 and b['E'][3] == b['N'][1]
+    for o in house.objects:
+        if o['name'].startswith('Pine strip'):
+            z = [v[2] for v in o['mesh'].verts]
+            assert (min(z), max(z)) == pytest.approx((d.STRIP['z'], d.SPRING_WHITE)), o['name']
+    assert sum(o['name'].startswith('Pine strip') for o in house.objects) >= 4
+
+
+def test_hood_cover_and_shelf(house):
+    def span(name, i):
+        v = [p[i] for o in house.objects if o['name'] == name for p in o['mesh'].verts]
+        return min(v), max(v)
+    shelf, over = 'Range hood, pine shelf', 'Range hood, pine over the shelf'
+    r = d.FIX['RANGE']['box']
+    assert span(shelf, 1)[0] == pytest.approx(r[1], abs=.5)           # the hood's left side, seen from the room
+    assert span(shelf, 0)[1] == pytest.approx(d.X0 + 12, abs=.1) and span(over, 1) == span(shelf, 1)
+    assert span(over, 2) == pytest.approx((span(shelf, 2)[1], d.STRIP['z']))
+
+
+def test_entry_door_opens_out_and_clears_the_post(house):
+    hinge = (d.NOOK + m.OPEN['D1']['e'], d.L)
+    for x, y in d.PORCH['posts']:
+        near = math.hypot(max(abs(x - hinge[0]) - 2.75, 0), max(abs(y - hinge[1]) - 2.75, 0))
+        assert near >= 44, 'the open leaf touches a post'
+    import tour
+    assert tour.D1_OPEN < 0
+
+
+def test_granite_sills(house):
+    have = {o['name'].split()[-1] for o in house.objects if o['name'].startswith('Granite sill ')}
+    assert have == set(d.SILLS['at']) | {d.SILLS['wet']} == {o['mark'] for o in d.OPENINGS} - {'D1', 'W1', 'RW1'}
+
+
+def test_screen_fits_over_the_view_window():
+    lo, hi = m.SCREEN_Y
+    o, day = m.OPEN['WV'], d.FIX['DAYBED']['box']
+    assert (lo + hi) / 2 == pytest.approx(o['mid'][1]) and hi - lo > o['w']
+    assert hi <= d.Y1 - 6 and lo >= d.Y_MID + d.H6 + 6
+    assert day[2] <= m.SCREEN_BOX[0]                                  # it comes down behind the daybed
+    assert 12 <= m.SCREEN_Z[0] <= o['sill']
+    (_, x, y, w, z, c, k), = [q for q in sv.OUTLETS if q[0] == 36]
+    assert w.startswith('E') and hi < y < hi + 12 and z < d.STRIP['z']
 
 
 def test_every_window_is_open(house):

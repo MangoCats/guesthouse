@@ -17,6 +17,8 @@ Its casement WO opens wide all the same. It has a desk and no closet; if anyone 
 
 **Smoke and carbon monoxide.** S1 living, S2 bedroom, S3 office, wired together. CO alarms are not required in an all-electric house without a garage; S1 and S2 have them.
 
+**The step at the entry.** The door D1 opens out over a step of 5" down to the porch. The national code allows at most 1-1/2" there unless the door opens in; Florida's own text of R311.3.1 allows 7-3/4" for an outswing door with a landing. Ask the City to confirm it for the 9th Edition.
+
 **Height.** The ridge stands 15'-1" above the finished grade. In RR-Acre an accessory building over 15' high must keep the setbacks of the main house and may be up to 35' high
 (Jacksonville 656.403(d)(3)). RA-26-01 approved this place on the lot; ask the City to confirm that it covers this height too. If not, 1-1/4" has to come off: a slope of 3-7/8 in 12 would do it.
 

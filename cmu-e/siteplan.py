@@ -5,6 +5,7 @@ import os
 import fitz
 
 import design as d
+import links
 import model as m
 import plan
 import services as sv
@@ -285,17 +286,18 @@ SRC = 'Reference: not in the permit set.'
     ('LEGEND', ['Teal: view lines. Orange dashes: projection screen, rolled down over the view window. Grey dots: overhead.'])])
 def x1(sh):
     v = quarter(sh, 112, 760)
+    plan.porch(v)
     plan.skin(v)
     plan.block(v)
     plan.openings(v)
     plan.studs(v)
     plan.doors(v)
-    plan.porch(v)
     plan.roof_edge(v)
     plan.chairs(v)
     plan.fixtures(v, furniture=True)
     s = d.FIX['SOFA']['box']
-    v.line((d.X1 - 5, 234), (d.X1 - 5, 318), c=ORANGE, w=2, dash=DASH)
+    v.line(((m.SCREEN_BOX[0] + m.SCREEN_BOX[2]) / 2, m.SCREEN_Y[0]), ((m.SCREEN_BOX[0] + m.SCREEN_BOX[2]) / 2, m.SCREEN_Y[1]), c=ORANGE, w=2, dash=DASH)
+    v.link(*m.SCREEN_BOX, links.URL['SCREEN'])
     for y in (240, 312):
         v.line((s[0] + 24, 276), (d.X1, y), (d.W + 40, 276 + (y - 276) * 1.4), c=TEAL, w=.7, dash=DASH)
     v.text((292, 276), "view and screen,\n7'-10\" from the seat", 8, TEAL)
@@ -317,7 +319,7 @@ def x1(sh):
     sh.bar(100, 1000, 48)
     sh.notes(712, 60, 418, 1000, [
         ('COOKING, EATING', ['Refrigerator, counter, sink, range and work table stand in one line on wall W, with an aisle 4\'-10" wide in front of them, clear to the N wall. The table under W1 takes what comes off the stove and passes it out to the porch counter, on the shady side of the house. W2, E of the door, is a plain window of the same size.', 'A 32" round table with four armchairs in the middle, drawn as people leave them, not pushed in.']),
-        ('LIVING', ['The sofa looks E through the 6\' window. A screen rolls down over the same window: the projector stands on a shelf on wall P-MID or hangs behind the sofa. No walkway crosses between the seat and the screen but the way to the armchair. By the N wall the swivel chair with its footstool.']),
+        ('LIVING', ['The sofa looks E through the 6\' window. A 128" screen rolls down over the same window (A-404), its lower edge 17" over the floor; from a viewer\'s eyes on the sofa about 9\'-5". The projector stands on a shelf on wall P-MID or hangs behind the sofa. No walkway crosses between the seat and the screen but the way to the armchair. By the N wall the swivel chair with its footstool.']),
         ('SOFA, CHAIR (THE OWNER\'S)', [f"Drawn: sofa {d.SOFA['name']}, {fin(d.SOFA['w'])} x {fin(d.SOFA['d'])}; chair {d.ARMCHAIR['name']}, {fin(d.ARMCHAIR['w'])} x {fin(d.ARMCHAIR['d'])}, with its footstool, {fin(d.OTTOMAN)} square."]),
         ('OFFICE', ['At the far SW corner, behind the laundry and two doors: the quiet end. Reached from the kitchen through 6\'-9" of laundry, 43" clear between the machines. A desk under wall S, its window at the W; by the door, behind its open leaf, a niche with shelves for routers and computers.']),
         ('BEDROOM, BATHS', ['The bedroom closes from the living room by one door. Its bath opens by a barn door, 36" clear, and has no door swing to step round. The half bath opens from the living side; its shelves are 41" wide, 18" deep, and one over them deeper still.', 'In front of every toilet and sink: 36" and more.']),
@@ -363,12 +365,12 @@ def x2(sh):
     ('CIRCLES', ["Purple: 5'-0\", a wheelchair's turn. Teal: 3'-0\", a person who stands and turns."])])
 def x3(sh):
     v = quarter(sh, 112, 760)
+    plan.porch(v)
     plan.skin(v)
     plan.block(v)
     plan.openings(v)
     plan.studs(v)
     plan.doors(v)
-    plan.porch(v)
     plan.chairs(v, c='#8a8a8a')
     plan.fixtures(v, c='#8a8a8a', furniture=True)
     S = d.SHOWER['circle']
@@ -380,7 +382,7 @@ def x3(sh):
     for p, t in small:
         v.circle(p, 18 if p[1] != 22 else 14, c=TEAL, w=1, dash=DASH)
     v.dim((d.X_SIDE + d.H6, 52), (sv._mb[0], 52), 0, '1\'-6"')
-    v.dim((sv._hb[0], 134), (d.X_BED - d.H6, 134), 0, '1\'-6"')
+    v.dim((sv._hb[0], 134), (d.X_BW, 134), 0, '1\'-6"')
     v.done()
     sh.north(1050, 40)
     sh.bar(100, 1000, 48)
@@ -391,7 +393,7 @@ def x3(sh):
                          'Toilet: 1\'-6" from its middle to the finished wall P-SIDE, where a bar goes; 30" to the middle of the sink.']),
         ('HALF BATH', [f"The door swings out. {fi(d.Y_OFF - d.H6 - d.FIX['HB WC']['box'][3] + 42.5)} of clear floor in front of the toilet, its middle 1'-6\" from the finished wall P-BED; 36\" beside the sink."]),
         ('KITCHEN', ['Aisle 4\'-10" and more between the counters on wall W and the round table; the 3\'-0" circle fits in front of every appliance with its door open.']),
-        ('NO STEP', ['Entry: the porch slab is 5" under the floor: one step, or a ramp 5\' long on the porch later. Inside there is no step, no threshold and no curb.'])])
+        ('NO STEP', ['Entry: the porch slab is 5" under the floor: one step; a level platform and a ramp can come later (X-5). D1 opens out: no swing inside. Inside there is no step, no threshold and no curb.'])])
 
 
 # ================================================================ X-4
@@ -493,13 +495,13 @@ def ring_gap(a, b):
 @sheet('X-5', 'LATER: SMALL PROJECTS', 'What the contract makes ready', notes=[('STATUS', [SRC, 'Each can be done alone, any time after move-in. Ask the City first whether it wants a permit.'])])
 def x5(sh):
     sh.table(30, 40, 'READY FOR LATER', ['WHAT', 'BUILT NOW', 'TO ADD IT', 'SHEETS'], [
-        ['Projection screen', 'Bare wall and beam over the view window; an outlet on wall E at each side', 'Roll-down screen 84" to 92" wide on the tie beam, sleeve anchors into the concrete; projector on a shelf on P-MID', 'A-601, E-101'],
+        ['Projection screen', 'Pine strip and beam over the view window; outlet 36 beside the N end', f"{d.SCREEN['name']}, sleeve anchors through the strip into the beam; projector on a shelf on P-MID", 'A-404, E-101'],
         ['Closet doors', 'Two openings framed for standard 5\'-0" pairs', 'Two pairs of bifold or sliding doors, casings cut to suit', 'A-104'],
         ['Grab bars', '2x10 blocking in the bath walls, grouted cells in wall S', 'Bars into the blocking; sleeve anchors into the grouted cells; seal every hole in tile', 'A-401, S-302'],
         ['Ice maker', 'Counter on two panels, 28" clear; cold stop, outlet, drain connection', 'Slide it in, connect three things', 'A-404, P-101'],
         ['Cameras', 'Boxes and cable at five eaves', 'Cameras, PoE switch, surge protectors', 'E-103'],
         ['Solar panels', 'Seams of the roof take clamps; loads allowed for (EOR)', 'No hole in the roof; an inverter beside the emergency disconnect; export limit cable in the data conduit', 'S-001, A-103, E-103'],
         ['Heat pump water heater', '240 V circuit, pan with drain, condensate can use it', 'Louvers in the panel or a duct: the nook holds only 85 cu ft of air', 'M-103'],
-        ['Ramp to the entry', 'Porch slab 5" under the floor, D1 with a low threshold', 'Wood or aluminum ramp, 5\' long, on the porch slab', 'A-302'],
+        ['Ramp to the entry', 'Porch slab 5" under the floor, D1 with a low threshold, 12\'-6" open between wall R and the first post', 'Platform level with the floor, 5\' x 5\', for the door to open over; from it a ramp N off the porch, 9\' down to the ground', 'A-302'],
         ['Screened porch', 'Posts and beam on two sides', 'Aluminum frames between posts, beam and wall; its own permit', 'A-302'],
         ['50% more drainfield', 'Ground kept free S of the house: R1 to R4', 'Two trenches of the four, by the septic contractor', 'X-4, C-101']], widths=[170, 290, 490, 130])
