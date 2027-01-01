@@ -28,6 +28,7 @@ Units in Blender: 1 = 1 foot, z = 0 at the finished floor, +Y = plan north. The 
 
 ## What it does not show
 
+- What may come after move-in (X-5 to X-9). The house stands as it is on that day, with the owner's furniture and machines in it, the washed stone under the eaves and the landing at the porch.
 - Reinforcing bars, pipes, wires, ducts in the attic, insulation, steel ties and truss plates. They are on the S, P, E and M sheets.
 - The yard is scenery: fences, bamboo and grass by eye. The two cedars, the red maple and the tallow stand where they were taped, at the sizes in [notes/trees.md](notes/trees.md).
 - Colors come from the makers' pictures. A screen is not a sample: A-602 asks for real ones.

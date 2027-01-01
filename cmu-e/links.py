@@ -41,10 +41,10 @@ URL = dict(
     DOOR_COLOR='https://jamesalexanderpaint.com/collections/blue-limewash-colors/products/limewash-paint-blu-notte-blue')
 
 # numbers of A-101 and A-603 -> page; the numbers that are not here have no model yet
-NO = {1: 'REF', 2: 'RANGE', 4: 'ICE', 6: 'KSINK', 7: 'TBL24', 8: 'TBL60', 9: 'SHELVES', 12: 'DRYER', 13: 'WASHER', 14: 'HB_SINK', 15: 'TOILET', 16: 'MB_SINK', 18: 'SHOWER_HEAD',
-      21: 'HEAD_12', 22: 'HEAD_12', 23: 'ERV', 25: 'SCREEN'}
+NO = {1: 'REF', 2: 'RANGE', 6: 'KSINK', 7: 'TBL24', 8: 'TBL60', 9: 'SHELVES', 12: 'DRYER', 13: 'WASHER', 14: 'HB_SINK', 15: 'TOILET', 16: 'MB_SINK', 18: 'SHOWER_HEAD',
+      21: 'HEAD_12', 22: 'HEAD_12', 23: 'ERV'}
 BY_NO = {n: URL[k] for n, k in NO.items()}
-BY_ID = {'ARMCHAIR': URL['ARMCHAIR'], 'OTTOMAN': URL['ARMCHAIR']}     # furniture has no number
+BY_ID = {'ARMCHAIR': URL['ARMCHAIR'], 'OTTOMAN': URL['ARMCHAIR'], 'ICE': URL['ICE']}     # furniture and what may come after move-in have no number
 
 # words as printed -> page, on every sheet
 WORDS = [(re.compile(p), URL[k]) for p, k in [

@@ -131,7 +131,7 @@ OUTLETS = [
     (26, d.X1, 220, 'E', R_, 19, 'duplex'), (27, d.X1, 340, 'E', R_, 19, 'duplex'), (28, 316, d.Y1, 'N', R_, 19, 'duplex'), (29, 217, d.Y1, 'N', R_, 19, 'duplex'),
     (30, d.X0, 388, 'W', 48, 27, 'duplex'),
     (32, d.W, 172, 'E', 24, 26, 'wp'), (33, 0, 140, 'W', 24, 26, 'wp'), (34, d.NOOK, 396, 'R', 24, 26, 'wp'), (35, d.X_NIC - d.H6, 127.5, 'P-NIC W', 42, 25, 'quad'),
-    (36, d.X1, 340, 'E', 80, 19, 'duplex'),                           # for the projection screen, over outlet 27 in the same cell
+    (36, d.X1, 340, 'E', 80, 19, 'duplex'),                           # a provision (G-003), over outlet 27 in the same cell
 ]
 # fixed connections: id, x, y, wall, AFF, circuit, what
 FIXED = [('RH', d.X0, 324, 'W', 70, 16, 'range hood'), ('WHB', d.X0, 388, 'W', 60, 5, 'water heater: cable box'), ('AC1', d.W, 52, 'E', 36, 6, 'ODU-1 disconnect'),
@@ -144,7 +144,7 @@ HOB = dict(x=d.X_NIC - d.H6, y=112.0, z=16.0)                         # the data
 CIRCUITS = {
     1: ('Range, 24" induction', 40, 2, '8'), 2: ('Dryer', 30, 2, '10'), 5: ('Water heater', 30, 2, '10'), 6: ('Heat pump, bedroom', 15, 2, '12'), 9: ('Heat pump, living room, 120 V', 20, 1, '12'),
     10: ('Heat pump, office', 15, 2, '12'), 13: ('Kitchen counters: N end, W1 table', 20, 1, '12'), 14: ('Kitchen counter, S end', 20, 1, '12'), 15: ('Refrigerator', 20, 1, '12'),
-    16: ('Range hood, ice maker', 20, 1, '12'), 17: ('Washer', 20, 1, '12'), 18: ('Both baths', 20, 1, '12'), 19: ('Living room, N and E', 20, 1, '12'),
+    16: ('Range hood, outlet 19', 20, 1, '12'), 17: ('Washer', 20, 1, '12'), 18: ('Both baths', 20, 1, '12'), 19: ('Living room, N and E', 20, 1, '12'),
     20: ('Living room, S', 20, 1, '12'), 21: ('Bedroom', 15, 1, '14'), 22: ('Office', 20, 1, '12'), 23: ('Lights: kitchen, living, porch', 15, 1, '14'),
     24: ('Lights: other rooms; alarms', 15, 1, '14'), 25: ('ERV, attic light, network niche', 15, 1, '14'), 26: ('Outside outlets', 20, 1, '12'), 27: ('Hot water pump', 20, 1, '12'),
 }

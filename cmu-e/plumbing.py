@@ -11,7 +11,7 @@ from sheet import *                                                   # noqa: F4
 
 Q4 = '1/4" = 1\'-0"'
 HOT, COLD, RET = RED, BLUE, ORANGE
-KEEP = ('NEVER DRILL', ['The tie beam, a lintel, a sill course or a grouted cell (S-301, S-302). Seal every hole in an outside wall to the air barrier (A-303, G-003).'])
+KEEP = ('NEVER DRILL', ['The tie beam, a lintel, a sill course or a grouted cell (S-301, S-302). Seal every hole in an outside wall to the air barrier (A-303, G-002).'])
 
 
 def key(sh, x, y, title, rows, widths, head=('NO.', 'WHAT', 'HOW')):
@@ -57,7 +57,7 @@ def water_plan(v):
 # ================================================================ P-101
 @sheet('P-101', 'PLUMBING: WATER', 'Cold, hot, hot-water return', Q4, index='Water supply: cold, hot, hot-water return', notes=[
     ('LEGEND', ['Red: hot. Blue: cold. Orange, dashed: return. Dash-dot: the service, under the ground and the slab. White dots: drops inside a stud wall. Everything else runs in the attic.']),
-    ('PIPE', ['PEX-A, listed for drinking water: 1" service, 3/4" trunks, 1/2" branches, 3/8" to one faucet or toilet. No joints under the slab or inside a wall but the stub fittings.', 'Stubs and stops: set for the owner\'s 1/2" plywood (G-002).']),
+    ('PIPE', ['PEX-A, listed for drinking water: 1" service, 3/4" trunks, 1/2" branches, 3/8" to one faucet or toilet. No joints under the slab or inside a wall but the stub fittings.', 'Stubs and stops: set for the owner\'s 1/2" plywood (G-004).']),
     ('IN THE ATTIC', ['On the ceiling side: lying on the trusses\' lower chords, UNDER the R-38, never above it. 2\'-0" and more from the eaves. Straps every 32". R-6 (1" foam) on hot and return, 1/2" foam on cold. Slope to the drops where it is easy; an air vent at the high point.']),
     ('TEST', ['Before insulation: 100 psi water, or by the code (FBC-P 312). Photographs of every wall.']), KEEP])
 def p101(sh):
@@ -78,9 +78,9 @@ def p101(sh):
         [3, 'Trunks: hot, return, cold', 'Side by side in the attic, wall W side, to the heater'], [4, 'Kitchen drop', 'Down P-MID at its W end, out 20" AFF; then on the face of wall W behind the refrigerator and under the counter, foam, clamps'],
         [5, 'Laundry drop', 'P-LAU: washer box 43" AFF; back to back the half bath sink, 21" AFF'], [6, 'Bath drop', 'P-WET: master bath sink 21" AFF, both toilets 8" AFF'], [7, 'Shower drop', 'P-SIDE: valve 3\'-8" AFF; end of the loop (P-103)'],
         [8, 'Water heater', 'Stops, unions, expansion tank, pump, check valve (M-103)'], [9, 'Hose bibb BIB-2', 'From the heater\'s cold (P-103)'],
-        [10, 'Hose bibb BIB-1', 'From the riser through wall S (P-103)'], [11, 'Cold main, 3/4"', 'Attic, over P-BED and the master bath, to the trunks'], [12, 'Kitchen sink', 'Stops hot and cold; cold stops for the refrigerator (1/4") and the later ice maker (3/8", filter)']], [34, 126, 258])
+        [10, 'Hose bibb BIB-1', 'From the riser through wall S (P-103)'], [11, 'Cold main, 3/4"', 'Attic, over P-BED and the master bath, to the trunks'], [12, 'Kitchen sink', 'Stops hot and cold; cold stops for the refrigerator (1/4") and, capped, for the open bay under the counter (3/8", filter)']], [34, 126, 258])
     y2 = sh.table(712, 24 + y + 14, 'WATER SUPPLY FIXTURE UNITS', ['FIXTURE', 'HOT', 'COLD', 'BRANCH', 'WSFU'], [
-        ['Kitchen sink', 'yes', 'yes', '1/2"', '1.4'], ['Ice maker, refrigerator', '', 'yes', '3/8", 1/4"', '1.4'], ['Washer', 'yes', 'yes', '1/2"', '1.4'], ['Half bath sink', 'yes', 'yes', '3/8"', '0.7'], ['Toilets, two', '', 'yes', '3/8"', '4.4'],
+        ['Kitchen sink', 'yes', 'yes', '1/2"', '1.4'], ['Refrigerator, counter bay', '', 'yes', '1/4", 3/8"', '1.4'], ['Washer', 'yes', 'yes', '1/2"', '1.4'], ['Half bath sink', 'yes', 'yes', '3/8"', '0.7'], ['Toilets, two', '', 'yes', '3/8"', '4.4'],
         ['Shower', 'yes', 'yes', '1/2"', '1.4'], ['Master bath sink', 'yes', 'yes', '3/8"', '0.7'], ['Hose bibbs, two', '', 'yes', '1/2"', '3.5'], ['TOTAL', '', '', '', '14.9']], widths=[160, 50, 50, 90, 60])[1]
     y = 24 + y + 14 + y2 + 20
     v = sh.view(712, 1088, 48, 0, 0)
@@ -95,11 +95,11 @@ def p101(sh):
         v.line((x, 78), (x, 92), c=HOT, w=1.2)
         v.text((x, 104 if '\n' in s else 98), s, 8)
     v.done()
-    sh.head(712, y, 'HOT WATER LOOP', 'not to scale; about 85 ft round')
+    sh.head(712, y + 12, 'HOT WATER LOOP', 'not to scale; about 85 ft round')
     sh.notes(100, 878, 550, 240, [
         ('HOT WATER ON DEMAND', ['The pump starts only when someone pushes the button BT1 (kitchen) or BT2 (master bath), and stops by itself when hot water comes back (FBC-EC R403.5.1.1). Never on a clock. Hot water then waits within a few feet of every faucet; the kitchen branch is about 20 ft of 1/2" pipe. Buttons: E-103.']),
         ('WASHER BOX', ['One box, at most 10" wide, 9" high and 3-5/8" deep: quarter-turn valves with hammer arrestors, a 2" drain. Example: FIR-WMOB.']),
-        ('ICE MAKER', ['The owner may add one under the counter: the cold stop and a drain connection wait for it. Its pump discharges to the sink\'s tailpiece through an air gap.'])])
+        ('OPEN BAY UNDER THE COUNTER', ['A provision (G-003): in it a 3/8" cold stop with a filter, capped, and a drain connection on the kitchen sink\'s tailpiece, above the trap, for a small pumped drain with an air gap, capped. Both are tested with the rest.'])])
     sh.north(1050, 1080)
     sh.bar(100, 1135, 48)
 
@@ -202,7 +202,7 @@ def p103(sh):
     v.lead((hy, 43), (24, 26), 'outlet of the\nhand shower')
     v.lead((27.6, 88), (64, 88), 'to the rain head, over the ceiling', c=PURPLE)
     v.lead((vy + 5, 82), (64, 78), 'return: the end of the hot loop', c='#a05000')
-    v.lead((72, 34), (76, 24), '2x10, later grab bar', c=BROWN)
+    v.lead((72, 34), (76, 24), '2x10 blocking', c=BROWN)
     v.text((S['edge'] + 2, 6), 'edge line', 8, align='left')
     v.done()
     sh.head(30, 34, 'WALL P-SIDE FROM THE SHOWER, FACE REMOVED', '3/4" = 1\'-0"; S at the left', no='1')

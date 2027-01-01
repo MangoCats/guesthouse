@@ -38,8 +38,8 @@ The species is in the lowest class of wind resistance (UF/IFAS, FOR119), so its 
 strip the topsoil 12" past the porch slab and no more (S-101), keep machines and spoil south and west of it. The porch roof ends as close, under the crown: expect some pruning. Ask the arborist about this tree first. Only a porch less deep than 5'-4" would keep farther away.
 
 **Pavers and a path over T6's roots.** A paver pad has covered just under a quarter of T6's circle since 2015. With it, what is dug (12.4%) and what is raised (2.9%) about 40% of the circle is touched: one more reason for the arborist.
-Later a path of pavers is to join the porch to that pad, with a ramp straight out from the door. Its first 3 ft, at the porch, come before the final inspection: they are the landing at the foot of the step. Both can cross the red circle if nothing is dug there: pavers that let water through, on fabric and a plastic grid filled with clean stone, 4" to 6" in all, laid by hand on top of the ground, no plate compactor, no cement,
-clear of the swelling at the foot of the trunk. The ramp stands on pads that lie on the ground (X-5). Measure where the pad lies before anything is laid.
+The owner lays a landing of pavers at the foot of the porch's step before the final inspection (C-102). After move-in a path of pavers can join it to that pad, with a ramp straight out from the door (X-9). All three can lie in the red circle if nothing is dug there: pavers that let water through, on fabric and a plastic grid filled with clean stone, 4" to 6" in all, laid by hand on top of the ground, no plate compactor, no cement,
+clear of the swelling at the foot of the trunk. The ramp stands on pads that lie on the ground. Measure where the pad lies before anything is laid.
 
 **Septic.** L3 comes to 25.5' from the middle of the cedar's trunk, just outside its circle. The tank is 25.0' away, at its edge.
 

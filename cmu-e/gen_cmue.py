@@ -16,7 +16,7 @@ import design as d                                                    # noqa: E4
 import model as m                                                     # noqa: E402
 import sheet                                                          # noqa: E402
 import services as sv                                                 # noqa: E402
-import general, siteplan, struct_, arch, elev, details, inside, plumbing, mech, elec      # noqa: E401,E402,F401  they register their sheets
+import general, siteplan, struct_, arch, elev, details, inside, plumbing, mech, elec, later      # noqa: E401,E402,F401  they register their sheets
 
 OUT = os.path.join(HERE, 'out')
 SET, REF = 'cmue_set_ansic.pdf', 'cmue_reference_ansic.pdf'

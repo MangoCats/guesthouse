@@ -3,7 +3,7 @@
 No engineer has designed this yet. The S sheets are starting guesses, made so that the EOR and the trades see what has to fit where. S-001 lists 16 questions.
 
 **Path of the loads.** Roof plywood, trusses 24" apart from wall W to wall E, treated plate, tie beam, block with bars, thickened slab edge. No bearing wall, beam or post inside. One
-end of a truss carries about 1,270 lb down. Wind lifts it with about 150 to 400 lb in the inner zone and about twice that near the edges, at the speeds tried on S-001.
+end of a truss carries about 1,390 lb down. Wind lifts it with about 150 to 400 lb in the inner zone and about twice that near the edges, at the speeds tried on S-001.
 
 **Block.** 8" units, real size 7-5/8". Above the slab, openings taken out: 851 whole and 53 half blocks, and 164 whole and 2 half units of bond beam block for the beams of walls W, E and S. Only the sill course under W1 is cut: it ends 1-3/8" lower, at 3'-2 5/8", for the granite counter and its bed. At each corner the two walls take turns running through. Inside
 faces stay in view, so the good face goes in.
@@ -29,6 +29,8 @@ the wedge between the two slopes, the more: our rough figure is 5/8" sideways an
 
 **Truss ends** are 6" high over the outside of the wall. In the bay y 12'-0" to 14'-0" the fresh air ducts pass over the beam: no edge block there, and the EOR says how the roof's edge is tied instead.
 
+**4 psf more.** Trusses, ties and the loads on S-001 allow for 4 psf on the whole roof that is not there at move-in, and for its uplift: a provision of the contract (G-003). Solar panels weigh less than that (X-6).
+
 **Nook.** 2x8 rafters carry the main slope on over it, from wall W to the beam of wall R; their tails are ripped to 3-1/2" for the soffit. Flat ceiling on 2x6 joists.
 
 **Porch.** Its own small roof, 1 in 12, falling north, its soffit 8'-6" above the floor at the wall, so that it passes under RW1: ledger on wall N, 2x6 rafters, a beam from wall R over two posts, 12" in from the edge: one midway between the door and W2, one at the E end. From wall R to the first post the beam spans 12'-9": the EOR confirms (2) 2x10 for it. The slab is sawn in four, one joint at each post. The roof is 20'-4" long. Slab and roof run 5'-4" out and end even with the slab edge of the nook's N wall. It touches nothing of the main roof.
@@ -40,6 +42,6 @@ the wedge between the two slopes, the more: our rough figure is 5/8" sideways an
 the edge back. One drain passes through the edge, between its bars; everything else goes under it.
 
 **How deep the edge stands.** Its underside is 22" below the floor: 13" below the finished ground and 7" below today's. Florida's code wants 12" and counts from the finished ground (R403.1.4); the national text counts from undisturbed ground. So it stands on the ground that is there, not on the fill. That holds if the rooty topsoil is stripped first, the fill under the slab is clean
-sand in 8" lifts at 95%, tested, and nobody digs the raised strip beside the house away later. If the EOR or the City wants more: an edge of 28", about 3 CY more concrete (S-001, question 16).
+sand in 8" lifts at 95%, tested, and nobody ever digs the raised strip beside the house away. If the EOR or the City wants more: an edge of 28", about 3 CY more concrete (S-001, question 16).
 
 **Drawn after:** FBC-R R403, R606 and R802; CMHA TEK 05-11 and 12-04D; TMS 402 for the beams of block; ACI 318 for laps and cover; TPI 1 and BCSI for the trusses.

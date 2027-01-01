@@ -1,4 +1,4 @@
-"""The walk-through: 15 stops as pictures with a page to step through them, and a film that walks from one to the next.
+"""The walk-through of the house as it stands at move-in: 15 stops as pictures with a page to step through them, and a film that walks from one to the next.
 
     python cmu-e/tour.py --stills                 # the 15 pictures and out/tour/index.html
     python cmu-e/tour.py --stills 05 11 --size 640 --samples 16      # only these, small, as a test
@@ -66,7 +66,7 @@ STOPS = {
            (174, 74, 58), (122, 6), 17, -.04, 2.30, 6200, 0, 0),
     '14': ('master_bath', 'The master bath', 'From the shower to the sink and the toilet.',
            (152, 26, 58), (138, 92), 17, -.10, 2.30, 6300, 0, 0),
-    '15': ('sofa', 'On the sofa', 'Seated: the view to the east. A screen can roll down over this window for films.',
+    '15': ('sofa', 'On the sofa', 'Seated: the view to the east, over the daybed.',
            (234, 276, 46), (344, 276), 20, .04, 2.05, 6500, 0, 0),
 }
 

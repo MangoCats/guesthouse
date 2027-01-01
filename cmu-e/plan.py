@@ -183,9 +183,10 @@ def chairs(v, c='#777777', w=.5):
 OWNER = {'DESK', 'DESK CHAIR', 'BED', 'DAYBED', 'SOFA', 'ARMCHAIR', 'OTTOMAN', 'ROUND TABLE'}
 
 
-def fixtures(v, c='#000000', w=0.6, furniture=False, skip=()):
+def fixtures(v, c='#000000', w=0.6, furniture=False, skip=(), later=False):
+    """furniture: the owner's too; later: what may come after move-in, only on the reference sheets."""
     for f in d.FIXTURES:
-        if f['id'] in skip or (f['id'] in OWNER and not furniture):
+        if f['id'] in skip or (f['id'] in OWNER and not furniture) or (f.get('later') and not later):
             continue
         fixture(v, f, LIGHT if c == 'faint' else c, .4 if c == 'faint' else w)
 

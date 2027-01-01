@@ -34,6 +34,7 @@ MATERIALS = {
     'fabric': ((0.47, 0.41, 0.34), 1, 0.95, 0), 'sheet': ((0.74, 0.71, 0.66), 1, 0.95, 0),
     'tile': ((0.80, 0.80, 0.78), 1, 0.2, 0), 'white': ((0.85, 0.85, 0.85), 1, 0.3, 0), 'grey': ((0.35, 0.36, 0.37), 1, 0.4, 0), 'dark': ((0.03, 0.03, 0.03), 1, 0.5, 0),
     'lamp': ((0.95, 0.93, 0.88), 1, 0.4, 0), 'grass': ((0.12, 0.22, 0.06), 1, 1.0, 0), 'broomed': ((0.50, 0.49, 0.46), 1, 0.95, 0),
+    'stone': ((0.40, 0.375, 0.335), 1, 0.9, 0), 'paver': ((0.37, 0.30, 0.235), 1, 0.95, 0),      # examples: washed stone, the landing's pavers
 }
 
 # name: eye (plan in., AFF), a plan point straight ahead, lens mm, up / down shift, exposure (stops), white balance (K)
@@ -76,7 +77,8 @@ def facts(sc):
     return dict(grade=-d.FF_GROUND, bank=[(m.bank(0, 0), -d.FF_GRADE), (m.STRIP_RING, -d.FF_GRADE - d.BANK['fall']), (m.BANK_RING, -d.FF_GROUND)], lights=sc.lights, lamps=lamps, fences=[(to_plan(0, 0), to_plan(216.73, 0), 1, 48.0), (to_plan(0, 0), to_plan(d.W_LINE[0] * end, d.W_LINE[1] * end), 3, 56.0)],
                 grove=to_plan(90.5, 20.0), along=(0.0, -1.0),        # the bamboo's edge: roughly, by eye
                 trees=[('cedar_lg', at['T1']), ('maple', at['T2']), ('cedar_sm', at['T3']), ('palm', to_plan(*d.PALM['at'])), ('tallow', at['T6'])],
-                keep_off=[m.SKIN, [(q['x0'], q['y0']), (q['x1'], q['y0']), (q['x1'], q['y1']), (q['x0'], q['y1'])]], tile=(0.0, 12.0, 24.0))
+                keep_off=[(m.SKIN, 9)] + [([(a, b), (c, b), (c, e), (a, e)], k) for (a, b, c, e), k in [((q['x0'], q['y0'], q['x1'], q['y1']), 9)] + [(v, 7) for v in (*m.STONE.values(), m.LANDING)]],
+                tile=(0.0, 12.0, 24.0))
 
 
 # -------------------------------------------------------------- materials
@@ -213,6 +215,18 @@ def cloth(t, rgb):
     t.end(c, 0.95, t.bump(w, 0.002, 0.8, folds), Sheen_Weight=0.25, Sheen_Roughness=0.5)
 
 
+def pebbles(t, rgb):
+    """Washed stone, 3/4 to 1-1/2 in.: round cells, each its own shade, dark between them."""
+    nd = t.n('ShaderNodeTexVoronoi')
+    for k, v in (('Vector', t.ob), ('Scale', 11.0)):
+        t.put(nd.inputs[k], v)
+    far, one = nd.outputs['Distance'], t.n('ShaderNodeSeparateColor', nd.outputs['Color'])
+    c = t.mix(one.outputs[0], shade(rgb, 0.55), shade(rgb, 1.45))
+    c = t.mix(t.math('MULTIPLY', one.outputs[1], 0.5), c, (0.46, 0.33, 0.22, 1))
+    c = t.mix(t.span(far, 0.38, 0.62), c, shade(rgb, 0.10))
+    t.end(c, 0.85, t.bump(t.math('SUBTRACT', 1.0, t.math('MULTIPLY', far, far)), 0.07, 1.0))
+
+
 def tiles(t, rgb, low, h, w):
     nd = t.n('ShaderNodeTexBrick', offset=0.0, squash=1.0)
     v = t.n('ShaderNodeMapping', t.uv, (0, -low / 12, 0)).outputs[0]
@@ -260,6 +274,9 @@ def textures(mats, colors, data):
         grainy(*k(name)[1:], scale, dist)
     for name in ('fabric', 'sheet'):
         cloth(*k(name)[1:])
+    pebbles(*k('stone')[1:])
+    mt, t, rgb = k('paver')
+    t.end(t.tone(rgb, 0.16), 0.95, t.bump(t.noise(t.ob, 70, 3, 0.65), 0.004, 0.8))
     tiles(*k('tile')[1:], *data['tile'])
     glass(*k('glass')[:2])
     obscure(*k('obscure')[1:])
@@ -557,7 +574,7 @@ def scenery(bpy, data):
 
 
 def grass(bpy, coll, q, rnd, Parts, mat, z0):
-    """Tufts on the lawn round the house, off the building and its slabs."""
+    """Tufts on the lawn round the house, off the building, its slabs, the washed stone and the landing."""
     from mathutils import Vector
     FT = 1 / 12.0
 
@@ -573,7 +590,7 @@ def grass(bpy, coll, q, rnd, Parts, mat, z0):
         return ins, near
 
     def off(x, y):
-        return not any(ins or near < 9 for ins, near in (where((x * 12, y * 12), ring) for ring in q['keep_off']))
+        return not any(ins or near < k for (ins, near), k in ((where((x * 12, y * 12), ring), k) for ring, k in q['keep_off']))
 
     far = q['bank'][-1][0]
     lo, hi = [min(c) / 12 for c in zip(*far)], [max(c) / 12 for c in zip(*far)]

@@ -1,4 +1,6 @@
-"""The house in 3D, built from design.py, model.py and services.py: build() returns a solids.Scene.  Plain Python; gen_blend.py draws it in Blender."""
+"""The house in 3D as it stands at move-in, built from design.py, model.py and services.py: build() returns a solids.Scene.  Plain Python; gen_blend.py draws it in Blender.
+
+What may come after move-in (X-5) is not in it."""
 import math
 
 import design as d
@@ -18,6 +20,7 @@ SHEET = 48.0                                                          # plywood 
 CASING = dict(w=2.5, t=0.625, reveal=0.1875)
 RISE = (1 + d.PITCH ** 2) ** 0.5
 FASCIA = 6.5
+PAVER = dict(size=12.0, t=2.25, joint=0.2)                            # the landing's pavers, as drawn: the owner picks them
 under = lambda q: d.deck_under(q[0])
 top_z = lambda q: d.roof_top(q[0])
 steel_top = lambda q: d.deck_under(q[0]) + d.DECK * RISE
@@ -81,6 +84,30 @@ def sleeve(f, c, r, n0, n1, t=.04):
 
 
 # ---------------------------------------------------------------- foundation, site
+def within(poly, q):
+    """The part of a convex outline inside the box q, or nothing."""
+    for f in (lambda p: p[0] - q[0], lambda p: q[2] - p[0], lambda p: p[1] - q[1], lambda p: q[3] - p[1]):
+        poly = poly and clip(poly, f)
+    return poly
+
+
+def raised_ground():
+    """The ground raised beside the walls and the porch, but not at the landing: [(part, outline, its height at a plan point)].  The strip falls an inch, then it slopes down to today's."""
+    rings, out, far = ((m.bank(0, 0), 0.0), (m.STRIP_RING, d.BANK['fall']), (m.BANK_RING, d.RAISE + .04)), [], 1e4
+    x0, y0, x1, y1 = m.LANDING
+    for part, (r0, f0), (r1, f1) in zip(('strip', 'slope'), rings, rings[1:]):
+        for i, (a, b) in enumerate(zip(r0, r0[1:] + r0[:1])):
+            o, L = (r1[i], r1[(i + 1) % len(r1)]), math.dist(a, b)
+            off = lambda p, a=a, n=((b[1] - a[1]) / L, (a[0] - b[0]) / L): (p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1]
+            z = lambda p, off=off, k=(f0 - f1) / off(o[0]), f0=f0: GL - f0 + k * off(p)
+            quad = [a, b, o[1], o[0]]
+            cut = within(quad, m.LANDING)
+            for q in ((-far, -far, x0, far), (x1, -far, far, far), (x0, -far, x1, y0), (x0, y1, x1, far)) if cut else ((-far, -far, far, far),):
+                if within(quad, q):
+                    out.append((part, within(quad, q), z))
+    return out
+
+
 def foundation(sc):
     sh = d.FIX['SHOWER']['box']
     pit = [(sh[0], sh[1]), (sh[2], sh[1]), (sh[2], d.SHOWER['edge']), (sh[0], d.SHOWER['edge'])]
@@ -99,31 +126,19 @@ def foundation(sc):
     sc.add('Porch slab', F, 'broomed', prism([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], GL - 6, lambda p: Q_['top'] - Q_['slope'] * (p[1] - P['y0'])), sheet='S-101')
     w = [(-600.0, -400.0), (900.0, -400.0), (900.0, 1100.0), (-600.0, 1100.0)]
     sc.plate("Today's ground", S, 'grass', w, NOW - .4, NOW - .05, sheet='C-101')
-    # the ground raised beside the walls and the porch: a strip that falls an inch, then the slope down to today's
-    foot, rings = NOW - .2, ((m.bank(0, 0), 0.0), (m.STRIP_RING, d.BANK['fall']), (m.BANK_RING, d.RAISE + .04))
-    for name, (r0, f0), (r1, f1) in zip(('Raised ground, strip', 'Raised ground, slope'), rings, rings[1:]):
-        me = Mesh()
-        for i, (a, b) in enumerate(zip(r0, r0[1:] + r0[:1])):
-            o = r1[i], r1[(i + 1) % len(r1)]
-            z = {**{q: GL - f1 for q in o}, a: GL - f0, b: GL - f0}
-            me.join(prism([a, b, o[1], o[0]], foot, z.get))
-        sc.add(name, S, 'grass', me, sheet='C-101')
-    for q in sv.DOWNSPOUTS:
-        (x, y), z = q['at'], d.roof_top(m.EAVE_W) - FASCIA + 1
-        toward = {'DS1': (-1, 0), 'DS2': (1, 0), 'DS3': (0, 1)}[q['id']]
-        gx = {'DS1': m.EAVE_W - 3, 'DS2': m.EAVE_E + 3, 'DS3': x}[q['id']]
-        if q['id'] == 'DS3':
-            a = (d.NOOK + d.SKIN + 4, d.PORCH['y1'] + 3, m.porch_under(d.PORCH['y1']) + 2)       # the W end of the porch gutter
-            head = [a, (a[0], a[1], a[2] - 3), (x, y, a[2] - 3 - (a[0] - x))]
-        else:
-            head = [(gx, y, z), (gx, y, z - 3), (x, y, z - 13)]
-        foot = (x + toward[0] * 5, y + toward[1] * 5, GL + 3)
-        sc.add(f"Downspout {q['id']}", Q, 'eifs', pipe([*head, (x, y, GL + 6), foot], 2.0), smooth=True, sheet='A-103')
-        a, b = foot[0] + toward[0] * 2, foot[1] + toward[1] * 2
-        u, v = toward, (-toward[1], toward[0])
-        pts = [(a + u[0] * i + v[0] * j, b + u[1] * i + v[1] * j) for i, j in ((-4, -6), (22, -6), (22, 6), (-4, 6))]
-        down = lambda p, a=a, b=b, u=u: GL + 1 - .09 * ((p[0] - a) * u[0] + (p[1] - b) * u[1])      # it falls outward and ends over the slope
-        sc.add(f"Splash block {q['id']}", S, 'concrete', prism(pts, lambda p, k=down: k(p) - 3, down), sheet='A-302')
+    ground = raised_ground()
+    for part in ('strip', 'slope'):
+        sc.add(f'Raised ground, {part}', S, 'grass', *(prism(poly, NOW - .2, z) for p, poly, z in ground if p == part), sheet='C-101')
+    # washed stone where the roof's water falls, in the top of that ground
+    for k, q in m.STONE.items():
+        sc.add(f'Washed stone {k}', S, 'stone', *(prism(within(poly, q), lambda p, z=z: z(p) - 1, lambda p, z=z: z(p) + .2) for _, poly, z in ground if within(poly, q)), sheet='C-101')
+    # the landing in line with D1: pavers on their bed, on top of today's ground
+    (x0, y0, x1, y1), pv = m.LANDING, PAVER
+    top, g = NOW + d.LANDING['t'], pv['joint'] / 2
+    nx, ny = round((x1 - x0) / pv['size']), round((y1 - y0) / pv['size'])
+    u, v = (x1 - x0) / nx, (y1 - y0) / ny
+    sc.add('Landing, bed', S, 'stone', box(x0 + .6, y0 + .1, x1 - .6, y1 - .6, NOW - .2, top - pv['t'] + .3), sheet='C-102')
+    sc.add('Landing, pavers', S, 'paver', *(box(x0 + u * i + g, y0 + v * j + g, x0 + u * (i + 1) - g, y0 + v * (j + 1) - g, top - pv['t'], top) for i in range(nx) for j in range(ny)), what='by the owner, before the final inspection', sheet='C-102')
 
 
 def over_door(q, s0):
@@ -378,11 +393,6 @@ def roof(sc):
     for tag, xs, y0, y1 in (('S', (-sk, d.RIDGE_X, d.W + sk), m.ROOF_S, -sk), ('N', (m.NOOK_E, d.RIDGE_X, d.W + sk), K + sk, m.ROOF_N), ('B', (-sk, d.NOOK + sk), N_ + sk, m.ROOF_NOOK)):
         for j, (a, b) in enumerate(zip(xs, xs[1:])):
             sc.add(f'Soffit {tag}{j + 1}', V, 'eifs', prism([(a, y0), (b, y0), (b, y1), (a, y1)], g, lambda q: g(q) + .3))
-    for tag, x, s, y0, y1 in (('W', m.EAVE_W, -1, m.ROOF_S, m.ROOF_NOOK), ('E', m.EAVE_E, 1, m.ROOF_S, m.ROOF_N)):
-        z, w, h = d.roof_top(m.EAVE_W) - 1.2, d.GUTTER['w'], d.GUTTER['h']
-        x = x + s * .5
-        sc.add(f'Gutter {tag}', V, 'metal', box(x, y0, x + s * w, y1, z - h, z - h + .1), box(x + s * (w - .1), y0, x + s * w, y1, z - h + .1, z), box(x, y0, x + s * .1, y1, z - h + .1, z),
-               box(x, y0, x + s * w, y0 + .1, z - h + .1, z), box(x, y1 - .1, x + s * w, y1, z - h + .1, z), sheet='A-302')
     # trusses, the nook's rafters
     for i, y in enumerate(d.TRUSSES):
         me = Mesh()
@@ -420,10 +430,7 @@ def porch(sc):
     y0, y1, x0, x1 = ring[0][1], P['y1'], ring[0][0], P['x1']
     edge(sc, 'Porch fascia N', (x0, y1), (x1, y1), (0, 1), z(-.2), z(6.8), 1.0, 'eifs')
     edge(sc, 'Porch fascia E', (x1, y0), (x1, y1 + 1), (1, 0), z(-.2), z(6.8), 1.0, 'eifs')
-    a, w = m.porch_under(y1) + 6.4, P['post_w'] / 2
-    g = y1 + 1.0
-    sc.add('Porch gutter', V, 'metal', box(x0, g, x1, g + 5, a - 5, a - 4.9), box(x0, g + 4.9, x1, g + 5, a - 4.9, a), box(x0, g, x1, g + .1, a - 4.9, a), box(x0, g, x0 + .1, g + 5, a - 4.9, a), box(x1 - .1, g, x1, g + 5, a - 4.9, a))
-    px, py = P['posts'][-1]
+    (px, py), w = P['posts'][-1], P['post_w'] / 2
     zb = m.porch_under(py) + .2
     sc.add('Porch beam', R, 'eifs', box(d.NOOK + d.SKIN, py - P['beam'][0] / 2, px + w, py + P['beam'][0] / 2, zb - P['beam'][1], zb), sheet='S-502')
     for i, (px, py) in enumerate(P['posts']):
@@ -493,7 +500,7 @@ def partitions(sc, swing):
                 if zc((p0 + p1) / 2) > 96.05:
                     skins.join(f.slab([(p0, 96.05), (p1, 96.05), (p1, zc(p1)), (p0, zc(p0))], n0, n1))
         sc.add(f"{p['id']} studs", P, 'stud', me, what=p['what'], type=p['type'], sheet='A-106')
-        sc.add(f"{p['id']} plywood", P, 'plywood', skins, sheet='G-002')
+        sc.add(f"{p['id']} plywood", P, 'plywood', skins, sheet='G-004')
         for o in doors:
             opening(sc, f, p, o, swing)
     # shower tile
@@ -660,10 +667,6 @@ def fixtures(sc):
             bit = lambda u, v, j: u + (v - u) * j / n + (.03 if 0 < j < n else 0) * (1 if j == i else -1)
             q = (bit(a, c, i), e, bit(a, c, i + 1), g) if c - a > g - e else (a, bit(e, g, i), c, bit(e, g, i + 1))
             sc.add(f'Pine strip {k}{i + 1}', X, 'pine', box(*q, d.STRIP['z'], d.STRIP['z'] + d.STRIP['h']), sheet='A-404')
-    # the owner's projection screen, rolled up
-    (x0, y0, x1, y1), (_, z0, z1) = m.SCREEN_BOX, m.SCREEN_Z
-    sc.add('Projection screen, case', X, 'dark', box(x0, y0, x1, y1, z0, z1), what='by the owner, after move-in', sheet='A-404')
-    sc.add('Projection screen, lower bar', X, 'dark', box((x0 + x1) / 2 - .5, y0 + 4, (x0 + x1) / 2 + .5, y1 - 4, z0 - .8, z0))
     # the closet's shelf on its cleat, the rod under the shelf's edge, the brackets
     q, y = d.CLOSET, d.Y0
     (rn, rz, dia), z = q['rod'], q['z'] - q['t']

@@ -68,10 +68,13 @@ RAFTER = (1.5, 7.25)                # the nook: 2x8 rafters, wall W to wall R, 2
 NOOK_RAFTERS = [362.0, 384.0, 408.0]
 OUTLOOKER = 3.5                     # 2x4 on edge over the sloping beam, carries the N overhang
 R_BLOCK = 104.0                     # wall R: 13 courses, then its beam up to the rafters
-DOWN = (4.0, 'round PVC')           # downspouts
-GUTTER = dict(w=6.0, h=5.0, fall=1 / 16, hanger=16.0)      # fall: in. per ft
+DRIP = OH + 1.15                    # the drip edge at the eaves, out from the block: the water falls off here
+STONE = dict(t=3.0, size='3/4" to 1-1/2"')      # washed stone under it, in the top of the raised ground, m.STONE: its depth, its size
+DOWN = (4.0, 'round PVC')           # X-6: downspouts
+GUTTER = dict(w=6.0, h=5.0, fall=1 / 16, hanger=16.0)      # X-6; fall: in. per ft
 PORCH = dict(x0=NOOK, x1=308.0, y0=L, y1=L + NOOK, under=102.0, slope=1 / 12, rafter=(1.5, 5.5), oc=24.0,
              posts=[(217.0, L + NOOK - 12.0), (304.0, L + NOOK - 12.0)], post_w=5.5, beam=(3.0, 9.25))      # the middle post stands between D1 and W2; slab and roof end even with the nook's N wall and slab edge; under: its soffit at wall N; it falls N, to 8'-0 5/8"
+LANDING = dict(w=60.0, deep=36.0, t=5.0)      # by the owner: pavers on top of today's ground, N of the porch, in line with D1; t: in all
 HATCH = dict(x=192.0, y=121.0, w=30.0, h=22.5)             # attic hatch, in the bedroom ceiling between two trusses, clear of the light B3
 
 
@@ -116,7 +119,7 @@ OPENINGS = [
     dict(mark='D1', wall='N', s=102.0, w=44.0, sill=0.0, head=82.5, room='ENTRY, living', kind='door', note='42" leaf, opens out, hinges E; poured jambs'),
     dict(mark='RW1', wall='N', s=100.0, w=24.0, sill=114.0, head=138.0, room='Living, high, over the entry', kind='round', note='fixed; in a panel poured with the wall, its middle under the ridge, 12" W of the middle of D1; the porch roof meets the wall just under it (A-303, detail 8)'),
     dict(mark='WV', wall='E', s=48.0, w=72.0, sill=24.0, head=80.0, room='Living, the view', kind='fixed',
-         note='one lite, no mullions; about 250 lb: glass lifter or three people. The owner\'s projection screen rolls down over it inside'),
+         note='one lite, no mullions; about 250 lb: glass lifter or three people'),
     dict(mark='WB', wall='E', s=216.0, w=72.0, sill=24.0, head=80.0, room='Bedroom', kind='twin casement',
          note='ESCAPE WINDOW: each sash 5.7 SF clear, 20" x 24" at least (R310); screens lift out by hand'),
     dict(mark='WM', wall='S', s=184.0, w=32.0, sill=40.0, head=80.0, room='Master bath, shower', kind='casement',
@@ -255,7 +258,7 @@ SPRING_WHITE = STRIP['z'] + STRIP['h']      # those walls: limewash color up to 
 HOOD_BOX = dict(z=(73.0, 80.0), d=8.0, shelf=(12.0, 0.75))      # the cover over the range hood's duct: heights, depth; the pine shelf on it: depth, thickness
 SCREEN = dict(name='Elite Screens Spectrum ELECTRIC128X2', w=121.7, d=3.1, drop=77.9, case=3.25, image=(108.5, 67.8))      # by the owner, after move-in: over all, lowered; the case's height is a guess
 
-# ---------------------------------------------------------------- fixtures: kind, box (x0, y0, x1, y1), the side its front faces, number on A-101
+# ---------------------------------------------------------------- fixtures: kind, box (x0, y0, x1, y1), the side its front faces, number on A-101; later: may come after move-in (X-5)
 SOFA = dict(name='IKEA STOCKHOLM, 3 seats', w=83.125, d=34.625, seat=(62.25, 23.25), cushions=3)
 ARMCHAIR = dict(name='IKEA HAVBERG, swivels', w=26.0, d=39.0, seat=(25.25, 21.25), x=311.0)      # x: its middle, by wall N, clear of W2 and of the view window
 OTTOMAN = 25.25                     # the chair's footstool, square, 3" in front of it
@@ -267,7 +270,7 @@ _tbl = _rng + RANGE['w'] + 1.0
 FIXTURES = [
     dict(id='REF', kind='ref', box=(X0 + 2, _kit, X0 + REF['d'], _kit + REF['w']), face='E', no=1),
     dict(id='CTR', kind='counter', box=(X0, _ctr, X0 + CTR['d'], _ctr + CTR['w']), face='E', no=5),
-    dict(id='ICE', kind='ice', box=(X0 + 4, _ctr + 3, X0 + 4 + ICE['d'], _ctr + 3 + ICE['w']), face='E', no=4),
+    dict(id='ICE', kind='ice', box=(X0 + 4, _ctr + 3, X0 + 4 + ICE['d'], _ctr + 3 + ICE['w']), face='E', no=0, later=True),
     dict(id='SINK', kind='ksink', box=(X0, _snk, X0 + KSINK['d'], _snk + KSINK['w']), face='E', no=6),
     dict(id='RANGE', kind='range', box=(X0, _rng, X0 + RANGE['d'], _rng + RANGE['w']), face='E', no=2),
     dict(id='TBL', kind='table', box=(X0, _tbl, X0 + 24, _tbl + 24), face='E', no=7),

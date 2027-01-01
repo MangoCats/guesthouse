@@ -7,7 +7,11 @@ chosen for three things at once: the setbacks of RA-26-01, the root circles of t
 stands 2" farther in. The house stands far enough east to keep the 25.5' to the west line, which runs at a slant.
 
 **Levels.** Finished floor 9" above the finished ground at the walls, about 15" above today's. The ground beside the walls is raised 6": a strip 24" wide that falls 1", then 1 in 3 down to today's ground, 3'-3" from the wall; at the porch 16" from its N edge. So the fall of 6" that the code wants
-within 10' (R401.3) is made right beside the house, and beyond it rain runs as it does today. No ditch and no swale inside a root circle. The porch slab ends 9" to 10" above today's ground. The step down needs a level landing at its foot: the owner lays the first 3 ft of the paver path there, 4" to 6" high, before the final inspection (G-002).
+within 10' (R401.3) is made right beside the house, and beyond it rain runs as it does today. No ditch and no swale inside a root circle. The porch slab ends 9" to 10" above today's ground. The step down needs a level landing at its foot: the owner lays one of pavers there, 5'-0" x 3'-0" and 4" to 6" high, before the final inspection (G-004).
+
+**Rain off the roof** falls free from the W and E eaves and from the porch's N edge. It lands on washed stone, 3/4" to 1-1/2", 3" deep on filter fabric, in the top of the raised ground: all of the 24" strip along the two eaves, and the 16" along the porch but for the landing. That is about 170 SF,
+1.6 cubic yards (A-302, detail 3). So the drops wash no ditch and splash no sand on the finish, and the ground keeps its height. Order: fill, termite treatment, fabric, stone. The water soaks in beside the house or runs off over the grass. At the SW and SE corners the strip is shaped so that
+none runs to the trenches: the septic rule asks for a site that roof drains do not soak (62-6.006).
 
 So far nobody has measured the ground: the sheets take it as level. The surveyor's levels settle the height of the floor. Ask for them at the corners of the house, both ends of each trench, the S line, the bore hole, the foot of T1, T2 and T6, and the floor and patio of the residence.
 
@@ -20,7 +24,7 @@ A proposal for the owner's septic contractor and DOH-Duval. One bedroom, 200 gal
 | tank | 900 gal, two compartments, concrete | between the W trenches and the office, 5'-1" from the house |
 | L1, L2, L3 | trenches 18.2', 18.2' and 14.0' long, 3 ft wide | W of the house, side by side |
 | L4 | 18.2' | S of the house |
-| R1, R2 | 18.2' each: kept free for the later 50% | S of the house, E of L4 |
+| R1, R2 | 18.2' each: kept free, should 50% more ever be asked for | S of the house, E of L4 |
 | R3, R4 | 18.2' each: kept free too, 274 SF with R1 and R2 | the second row, between the first and wall S, E of the palm |
 
 Drawn with Infiltrator Quick4 Equalizer 24 chambers, two rows in each trench: 257 SF credited, 250 needed. Every trench is 5' or more from the lot lines and the house, 25' or more from

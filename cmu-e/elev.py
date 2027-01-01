@@ -84,9 +84,11 @@ def levels(e, x, items, side='right'):
         e.v.text((x + (10 if side == 'right' else -10), z), s, 8, GREEN, align='left' if side == 'right' else 'right', d=(0, {GL: 1.5, -d.FF_GROUND: -1.5}.get(z, 0)))
 
 
-def ds(e, q, z0, wide=4.0):
-    h = e.f(*q)
-    e.v.box(h - wide / 2, GL + 3, h + wide / 2, z0, w=.5, fill='#ffffff')
+def landing(e):
+    """The pavers at the foot of the porch step, on top of today's ground."""
+    a, b = sorted((e.f(*m.LANDING[:2]), e.f(*m.LANDING[2:])))
+    e.v.box(a, -d.FF_GROUND, b, -d.FF_GROUND + d.LANDING['t'], w=.7, fill='#e6d9c6')
+    e.v.lead((a + 5, -d.FF_GROUND + 2), (a - 30, -d.FF_GROUND - 6), 'landing (G-004)', align='right')
 
 
 def odu(e, k):
@@ -145,9 +147,9 @@ def gable(v, f, front):
 
 @sheet('A-201', 'ELEVATIONS: N, S', 'Gable ends', Q := '1/4" = 1\'-0"', index='Elevations: north and south', notes=[
     ('FINISHES', [f"Walls: EIFS, fine sand finish, color {d.EIFS_COLOR['name']} (A-602), down to 6\" above the ground. The S gable over the tie beam: the same finish on foam and sheathing (S-502, detail 3).",
-                  'Roof, edges, gutters: bare Galvalume. Soffits: fiber cement, painted to match the walls.', 'Window frames: white. Entry door: Blu Notte.']),
+                  'Roof and its edges: bare Galvalume. Soffits: fiber cement, painted to match the walls.', 'Window frames: white. Entry door: Blu Notte.']),
     ('MARKS', ['Dashed lines on a sash meet at its hinge side; arrows: sliding sash; no marks: fixed. Teal: things that come through the wall, listed on S-301 and S-302.', 'Openings: A-601.']),
-    ('GROUND', [f'Heavy line: the finished ground, {fin(d.FF_GRADE)} under the finished floor at the walls. Brown dashes: today\'s, about {fin(d.FF_GROUND)} under it. The raised strip is back at today\'s ground {fi(m.BANK_W)} from the walls (C-101).'])])
+    ('GROUND', [f'Heavy line: the finished ground, {fin(d.FF_GRADE)} under the finished floor at the walls. Brown dashes: today\'s, about {fin(d.FF_GROUND)} under it. The raised strip is back at today\'s ground {fi(m.BANK_W)} from the walls (C-101). Under the eaves E and W, and along the porch, its top is washed stone: the roof water falls on it (A-302, detail 3).'])])
 def a201(sh):
     e = Side(sh, 'N', 790, 420)
     v = e.v
@@ -168,8 +170,7 @@ def a201(sh):
     zt = m.porch_under(P['y1']) + 7.5
     zw = P['under'] + 9
     v.box(-m.NOOK_E, zt, -P['x1'], zw, w=.6, fill=MET)
-    v.box(-m.NOOK_E, zt - 6.5, -P['x1'], zt, w=.8, fill='#f4f4f4')
-    v.box(-m.NOOK_E, zt - 5, -P['x1'], zt, w=.8, fill='#ffffff')
+    v.box(-m.NOOK_E, zt - 6.5, -P['x1'], zt, w=.8, fill=MET)
     for px, _ in P['posts']:
         v.box(-px - 2.75, d.PORCH_SLAB['top'] - 1, -px + 2.75, zt - 6.5, w=.8, fill='#ffffff')
     v.box(-d.NOOK - d.SKIN, -5.9, -P['x1'], -9.0, w=.7, fill='#dddddd')
@@ -177,11 +178,7 @@ def a201(sh):
     v.line((-m.NOOK_E, _u(m.NOOK_E)), (-m.NOOK_E, _t(m.NOOK_E)), w=.9)
     xs = (m.EAVE_W, m.NOOK_E)
     v.poly([(-x, _t(x)) for x in xs] + [(-x, _u(x)) for x in reversed(xs)], w=.9, fill=MET)
-    for q, z in ((sv.DOWNSPOUTS[0]['at'], _u(-8)), (sv.DOWNSPOUTS[1]['at'], _u(-8))):
-        ds(e, q, z)
-    ds(e, sv.DOWNSPOUTS[2]['at'], zt - 5)
-    for h in (m.EAVE_W - 3, m.EAVE_E + 3):
-        v.box(-h - 3, _t(-14) - 6, -h + 3, _t(-14) - 1, w=.7, fill='#ffffff')
+    landing(e)
     i = [q for q in sv.LIGHTS if q[0] == 'Xd'][0]
     v.box(-i[1] - 2.5, 68, -i[1] + 2.5, 76, w=.7, fill='#333333')
     v.text((-i[1], 62), 'light', 8)
@@ -211,10 +208,6 @@ def a201(sh):
     v.circle((vx, vz[0]), 2.2, w=.7)
     v.box(vx - 1.2, vz[0], vx + 1.2, vz[1], w=.7, fill='#ffffff')
     v.lead((vx, vz[1]), (30, 163), 'plumbing vent, painted (P-102)')
-    for q in sv.DOWNSPOUTS[:2]:
-        ds(e, q['at'], _u(-8))
-    for h in (m.EAVE_W - 3, m.EAVE_E + 3):
-        v.box(h - 3, _t(-14) - 6, h + 3, _t(-14) - 1, w=.7, fill='#ffffff')
     levels(e, 392, [(_t(d.RIDGE_X), f'ridge {fi(_t(d.RIDGE_X))}'), (_t(-14), f'eave, top {fi(_t(-14), 4)}'), (80, "head 6'-8\""), (40, "sill, WM 3'-4\""), (0, "FF 0'-0\""), *GROUND])
     v.dim((0, GL - 20), (d.W, GL - 20), 0, 'S  ' + fi(d.W))
     v.done()
@@ -226,7 +219,7 @@ def a201(sh):
 
 
 @sheet('A-202', 'ELEVATIONS: E, W', 'Eave sides', Q, index='Elevations: east and west', notes=[
-    ('SEE', ['Finishes, marks and the ground: A-201. Gutters, downspouts, roof vents: A-103. What comes through the walls: S-301, S-302.']),
+    ('SEE', ['Finishes, marks and the ground: A-201. Roof, roof vents: A-103. Roof water: A-302. What comes through the walls: S-301, S-302.']),
     ('EAST', ['The view window WV and the escape window WB. No outdoor unit stands in front of either; ODU-2 ends just S of WV, its top under the sill. 36" stay clear outside WB, for the way out.']),
     ('WEST', ['The sink window WK and the office window WO. Hoods stand 3 ft and more from every window that opens.']),
     ('SEEN PAST THE HOUSE', ['Both show the porch at the N end: its roof, 1:12, its beam and posts.'])])
@@ -252,7 +245,6 @@ def a202(sh):
             v.box(py - 1.5, m.porch_under(py) - 9.25, py + 1.5, m.porch_under(py), w=.7, fill=WOOD_F)
             v.poly([(d.L, P['under'] + 5.5), (d.L, P['under']), (P['y1'], m.porch_under(P['y1'])), (P['y1'], m.porch_under(P['y1']) + 5.5)], w=.7, fill='#f4f4f4')
             v.poly([(d.L, P['under'] + 9), (d.L, P['under'] + 5.5), (P['y1'], m.porch_under(P['y1']) + 5.5), (P['y1'], m.porch_under(P['y1']) + 9)], w=.7, fill=MET)
-            v.box(P['y1'], m.porch_under(P['y1']) + 1.5, P['y1'] + 6, m.porch_under(P['y1']) + 6.5, w=.7, fill='#ffffff')
             v.poly([(d.L + 2, -5), (P['y1'], -6.3), (P['y1'], GL), (d.L + 2, GL)], w=.6, fill='#dddddd')
         v.box(f(y0), GL + 6, f(y1 if side == 'E' else yn), _u(-14) + 2, w=.9, fill='#ffffff')
         top = m.ROOF_N if side == 'E' else m.ROOF_NOOK
@@ -265,7 +257,9 @@ def a202(sh):
             v.line((f(y), _t(-14)), (f(y), zr if y < m.ROOF_N else _t(m.NOOK_E)), c='#9aa3a8', w=.3)
             y += 16
         v.box(f(m.ROOF_S), zr - .5, f(m.ROOF_N), zr + 2, w=.6, fill='#c9ced2')
-        v.box(f(m.ROOF_S), _t(-14) - 6, f(top), _t(-14), w=.8, fill='#ffffff')
+        v.box(f(m.ROOF_S), _t(-14) - 6, f(top), _t(-14), w=.8, fill='#f4f6f7')
+        if side == 'E':
+            landing(e)
         for o in d.OPENINGS:
             if o['wall'] == side:
                 window(e, o)
@@ -277,7 +271,6 @@ def a202(sh):
                 h = f(q['at'][1])
                 v.box(h - 4, _t(-14) - 9, h + 4, _t(-14) - 6, c=TEAL, w=.9, fill='#dfe4e8')
                 v.text((h, _t(-14) - 9), q['id'], 8, TEAL, d=(0, 10))
-        ds(e, sv.DOWNSPOUTS[1 if side == 'E' else 0]['at'], _t(-14) - 6)
         boxes(e, side)
         vy, vz = sv.VENT[1], sv.VENT_Z
         v.box(f(vy) - 1.2, vz[0], f(vy) + 1.2, vz[1], w=.6, fill='#ffffff')

@@ -40,7 +40,7 @@ KIND = {1: 'GF', 2: 'GF', 5: 'LK', 6: 'GF', 9: 'GF', 10: 'GF', 13: 'DF', 14: 'DF
     ('LEGEND', ['Circle with a line: outlet, its number (table). Shaded: GFCI. Red: 240 V. Square: fixed connection. Black box: panel; dashed: its clear space, 30" x 36" (NEC 110.26). Lights: E-102. Data, alarms: E-103.']),
     ('WIRING', ['From the panel up P-MID into the attic, on webs and running boards, 1-1/2" and more below the roof plywood (R803.3), then down. Stud walls: cable. BLOCK WALLS: 1/2" or 3/4" ENT from the attic through a sleeve set in the tie beam before it is filled, down the open cell to a deep masonry box, laid with the block (S-301, S-302). Nothing in the slab but the feeder.']),
     ('PROTECTION (NEC 2023)', ['Breaker types: GF GFCI, AF AFCI, DF both in one. LK: plain, with a lock-off device that stays on it, the heater\'s disconnect (422.31(B), 110.25).', 'GFCI: baths, kitchen with its 240 V, laundry, outdoors, heat pumps (210.8). AFCI: 120 V in the living spaces, kitchen, laundry, closets (210.12). Tamper-resistant everywhere (406.12). Outside: weather-resistant, covers that close over a plug.']),
-    ('PLYWOOD', ['The owner\'s 1/2" plywood goes on after the rough inspections: set the boxes of stud walls for it (G-002).']), KEEP])
+    ('PLYWOOD', ['The owner\'s 1/2" plywood goes on after the rough inspections: set the boxes of stud walls for it (G-004).']), KEEP])
 def e101(sh):
     v = quarter(sh)
     plan.base(v)
@@ -78,8 +78,8 @@ def e101(sh):
     # outlet heights
     z6 = fi(next(z for no, x, y_, w, z, *_ in sv.OUTLETS if no == 6))
     fix = [[i, f"{fi(z)}", what] for i, x, y_, w, z, c, what in sv.FIXED]
-    sh.notes(100, 878, 270, 250, [('HEIGHTS (AFF)', [f'All outlets 1\'-6" but: 8, 10, 18, 21: 3\'-8". 6, over the dryer: {z6}. 22: 3\'-4". 7, 17, 30: 4\'-0". 20 (range): 6". 35: 3\'-6". 36, for the projection screen: 6\'-8". There is no 31. Outside, 32 to 34: 2\'-0" over FF.', 'Fixed: RH hood 5\'-10"; WHB, cable box of the heater, 5\'-0"; AC1 to AC3 3\'-0"; ED 3\'-9"; VS, the ERV\'s switch, 8\'-2", over the dropped ceiling, beside the hatch.'])])
-    sh.notes(390, 878, 270, 250, [('WHERE THEY COUNT', ['Kitchen: 18, 21, 22 at counter height (210.52(C)); 19 behind the later ice maker. Living, bedroom, office: no point of a wall over 6 ft from an outlet (210.52(A)).', 'On block walls the numbers are cells: place them from S-301, S-302.'])])
+    sh.notes(100, 878, 270, 250, [('HEIGHTS (AFF)', [f'All outlets 1\'-6" but: 8, 10, 18, 21: 3\'-8". 6, over the dryer: {z6}. 22: 3\'-4". 7, 17, 30: 4\'-0". 20 (range): 6". 35: 3\'-6". 36: 6\'-8", a provision (G-003). There is no 31. Outside, 32 to 34: 2\'-0" over FF.', 'Fixed: RH hood 5\'-10"; WHB, cable box of the heater, 5\'-0"; AC1 to AC3 3\'-0"; ED 3\'-9"; VS, the ERV\'s switch, 8\'-2", over the dropped ceiling, beside the hatch.'])])
+    sh.notes(390, 878, 270, 250, [('WHERE THEY COUNT', ['Kitchen: 18, 21, 22 at counter height (210.52(C)); 19 in the open bay under the counter. Living, bedroom, office: no point of a wall over 6 ft from an outlet (210.52(A)).', 'On block walls the numbers are cells: place them from S-301, S-302.'])])
     sh.north(1050, 1080)
     sh.bar(100, 1135, 48)
 
@@ -133,7 +133,7 @@ def e102(sh):
     y += h + 20
     sh.notes(712, y, 418, 1128 - y, [
         ('C1, C2, CLOSET', ['One behind the middle of each opening, D7 and D8, 1\'-10" N of the back wall\'s face: 6" clear of the shelf and of what stands on it (410.16(C)).']),
-        ('FOR A PROJECTOR', ['L4 and L1 hang behind the sofa. K and L switch apart: the screen wall stays dark while the kitchen is lit. Outlet 24 is under the place for a projector shelf on P-MID. The screen over WV (A-404) plugs into outlet 36 and has a remote: no switch.']),
+        ('K AND L', ['Switch apart: one side of the big room can be dark while the other is lit.']),
         ('XD, ENTRY', ['On wall N, W of the door, at the lock\'s side, 6\'-0" over FF, over the switches, its box in the same poured pier: the open door does not hide it; the mounting block goes in with the foam (A-303). It is the light of the outside door (210.70(A)(2)); none in the porch soffit.']),
         ('M3, SHOWER', ['Listed for WET locations (410.10(D)), its box sealed to the gypsum. The bars H1 and M1: middle 6\'-8" AFF over the sinks.'])])
     sh.notes(100, 878, 550, 240, [
@@ -186,10 +186,10 @@ def e103(sh):
     y += h + 20
     sh.notes(712, y, 418, 1128 - y, [
         ('NETWORK NICHE', [f'In the office, in wall P-SIDE behind the door D2: {fin(d.NICHE["ro"])} wide, 6\'-8" high, {fin(d.X_NIC - d.X_SIDE, 4)} deep, five shelves (A-403). At its back, in wall P-NIC: plate J1 with ten jacks and outlet 35, two duplexes on circuit 25, both 3\'-6" AFF; under the lowest shelf the pull box PB, 12" x 12" x 4", 16" AFF, flush, screwed cover. Close the door D2 to reach all of it. Every run starts here: up in P-NIC, over into the stud bay of P-OFF beside it, up into the attic, clear of the condensate pipe of HP-3.']),
-        ('EAVES J6 TO J10', ['The contractor: 3/4" flexible conduit from the attic, sealed at the ceiling line, cable, box, both ends on jacks, tested. The owner, later: cameras, a PoE switch, a surge protector on each, grounded.']),
+        ('EAVES J6 TO J10', ['A provision (G-003): 3/4" flexible conduit from the attic, sealed at the ceiling line, cable, box with its cover, both ends on jacks, tested.']),
         ('HOT WATER BUTTONS', ['BT1 beside the laundry door, kitchen side, and BT2 in the master bath, under the switches, 3\'-6" AFF. A push on either starts the pump (P-101); it stops by itself. Low-voltage cable through the attic to the pump\'s control in the heater nook. Wireless buttons: ask the owner; then no cable.'])])
     sh.notes(100, 878, 550, 240, [
-        ('LATER', ['The conduit has room for two more cables to the residence, for an export limit of a solar array on this roof. Leave it a pull tape.']),
+        ('ROOM IN THE CONDUIT', ['A provision (G-003): beside its data cable the conduit keeps room for two more cables to the residence. Leave the pull tape in it.']),
         ('TEST', ['Alarms: one pressed, all sound. Data: certified Cat 6, a printout for each run. Tape labels on both ends of every cable.'])])
     sh.north(1050, 1080)
     sh.bar(100, 1135, 48)

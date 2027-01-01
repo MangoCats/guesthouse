@@ -28,7 +28,7 @@ def duct(v, k, pts, w, fill='#ffffff'):
 # ================================================================ M-101
 @sheet('M-101', 'FRESH AIR, EXHAUST', 'ERV, ducts, grilles, hood and dryer vents', Q4, index='Fresh air: ERV, ducts, grilles, range hood and dryer vents', notes=[
     ('LEGEND', ['Green OA: outdoor air in. Brown EA: exhaust out. Blue SA: supply to the rooms. Red RA: air from the baths. White inside: in the attic. Grey inside: over the half bath\'s dropped ceiling. SR: supply grille, EG: exhaust grille. T-3: makeup air for the dryer, over the door D3 (A-402).']),
-    ('AIRFLOW', ['Always on: 40 cfm in, 40 out, balanced (FBC-R M1507.4; M1507.3 asks 24 cfm, 32 if the office counts as a bedroom). BOOST: 100 cfm for 20 minutes, a timer at each bath (E-102).', 'Dampers behind the five grilles. Set and TESTED at start-up: the energy code route needs it (G-003).']),
+    ('AIRFLOW', ['Always on: 40 cfm in, 40 out, balanced (FBC-R M1507.4; M1507.3 asks 24 cfm, 32 if the office counts as a bedroom). BOOST: 100 cfm for 20 minutes, a timer at each bath (E-102).', 'Dampers behind the five grilles. Set and TESTED at start-up: the energy code route needs it (G-002).']),
     ('BEFORE THE DUCTS ARE ORDERED', ['THE ENERGY RATER CONFIRMS IN WRITING THAT R-8 IS ACCEPTED on the ducts in the attic, as drawn. If not: R-13.']),
     ('SOFFIT CAPS', [f"Fresh air: bird screen, no flap. Exhaust: flap. {fi(sv.CAPS[1]['at'][0] - sv.CAPS[0]['at'][0], 1)} apart (10'-0\" at least, M1506); 3'-0\" and more from windows that open.", f"The soffit's vent strip stays closed {fi(sv.EAVE_SHUT)} to each side of both, so that the attic does not draw the exhaust in. The City confirms an exhaust through a soffit before the permit."]), KEEP])
 def m101(sh):
@@ -91,7 +91,7 @@ def m101(sh):
         ('RANGE HOOD VENT', ['6" smooth steel, N along wall W in a cover (A-404), out through HV, 6\'-4" AFF: flapped cap. 400 cfm at most: no makeup air system needed (M1503.6).']),
         ('DRYER VENT', ['4" straight out through DV, 31" AFF: A-402.']),
         ('AIR UNDER THE DOORS', ['D4 of the half bath 3/4", D2 of the office 3/4", D3 of the laundry 1". The barn door D6 is open at its edges.']),
-        ('ORDER OF WORK', ['Ducts after the trusses, before the gypsum. Flat ceiling first, sealed, then the ERV and its ducts, tested, then the dropped ceiling. Grille boxes sealed to the gypsum: G-003.']),
+        ('ORDER OF WORK', ['Ducts after the trusses, before the gypsum. Flat ceiling first, sealed, then the ERV and its ducts, tested, then the dropped ceiling. Grille boxes sealed to the gypsum: G-002.']),
         ('NO OTHER FAN', ['Neither bath needs a fan of its own: their air leaves through EG-1 and EG-2 all day, faster on BOOST. 20 cfm continuous each is what M1507.4 asks.'])], cols=2)
     sh.bar(100, 1135, 48)
 
@@ -169,7 +169,7 @@ def size(line):
 @sheet('M-102', 'HEAT PUMPS', 'Three systems, one outdoor unit each', Q4, index='Heat pumps: heads, line sets, outdoor units, condensate', notes=[
     ('SYSTEMS', ['Three single-zone heat pumps, one outdoor unit (ODU) each: 6,000 BTU/h office, 6,000 bedroom, 12,000 kitchen and living. Manual J by room and Manual S confirm them BEFORE ORDERING.',
                  'Every head hangs on a STUD WALL over a door or an opening: clear floor under it, no bolt or hole in the tie beam.']),
-    ('ENERGY CODE (G-003)', ['Each at least 16.5 SEER2 and 8.2 HSPF2, no electric heat strips.']),
+    ('ENERGY CODE (G-002)', ['Each at least 16.5 SEER2 and 8.2 HSPF2, no electric heat strips.']),
     ('LINE SETS', [f'1/4" and 3/8" copper, 16 to 25 ft each: a shorter one can be heard in a quiet room, a longer one needs refrigerant added. Out through walls E and S at {fi(76)} AFF, each 3" sleeve in an open cell, a whole course under the tie beam, falling to the outside. Covers outside painted to match. HP-2 and HP-3: inside the stud walls P-MID, P-OFF and P-SIDE, 7\'-7" up, one piece each, NO JOINT in a wall, foam on both pipes.']),
     ('POWER', ['E-101. ODU-1, ODU-3: 240 V. ODU-2: 115 V, a 20 A circuit of its own. A disconnect within sight of each; an outlet within 25 ft: 32, 33 (NEC 210.63).']), KEEP])
 def m102(sh):
@@ -238,8 +238,8 @@ def m102(sh):
     sh.head(712, y, 'HP-2 AND ITS OUTDOOR UNIT, LOOKING S', '1/4" = 1\'-0"; wall E cut')
     y += 260
     sh.notes(712, y, 418, 1125 - y, [
-        ('CONTROLLERS T1, T2, T3', ['One wireless, programmable controller for each, on a bracket 4\'-0" AFF, out of the sun and of the head\'s air (G-003).']),
-        ('LOADS FOR MANUAL J', ['Two people sleep here; up to 6 share a meal in the late afternoon. Later a 24" ice maker, 2,500 BTU/h into the kitchen. Induction range, hood 400 cfm, vented dryer. ERV 40 cfm, 100 on boost. 7,000 cu ft in the whole house, with the vault.'.replace('7,000', f'{round(m.VOLUME, -2):,.0f}')]),
+        ('CONTROLLERS T1, T2, T3', ['One wireless, programmable controller for each, on a bracket 4\'-0" AFF, out of the sun and of the head\'s air (G-002).']),
+        ('LOADS FOR MANUAL J', ['Two people sleep here; up to 6 share a meal in the late afternoon. The open bay in the kitchen (G-003): allow 2,500 BTU/h. Induction range, hood 400 cfm, vented dryer. ERV 40 cfm, 100 on boost. 7,000 cu ft in the whole house, with the vault.'.replace('7,000', f'{round(m.VOLUME, -2):,.0f}')]),
         ('SIZE', [f"W x D x H; larger ones may not fit. HP-1, HP-3: {size('FX')}, {fin(d.HEAD['FX']['over'])} clear over them. HP-2: {size('JX')}, {fin(d.HEAD['JX']['over'], 16)} clear. Outdoor units {fin(d.ODU['w'])} x {fin(d.ODU['d'])} x {fin(d.ODU['h']['FX'])}; ODU-2 only {fin(d.ODU['h']['JX'])} high. Round an ODU: 24\" in front, {fin(d.ODU['side'])} at its valves, 4\" behind and at the other end; drawn {fin(d.ODU['gap'])} off the finish."]),
         ('OUTDOOR UNITS', [f'AT LEAST 10 FT FROM THE DRYER HOOD DV, whose lint clogs a coil: so ODU-3 stands at wall S. None in front of a window or a disconnect. ODU-2 ends 4" S of the view window, its top {fin(24 - (-d.FF_GRADE + d.ODU["pad"] + O))} under the sill.']),
         ('SMALL ROOMS', ['Their models must run down to about 1,700 BTU/h: a stronger one leaves the air damp.']),
@@ -260,7 +260,7 @@ def m102(sh):
     ('THE ROOM', ['Unfinished: bare block, no paint; the owner tests paint and limewash there. Lamp with a pull chain.']), KEEP])
 def m103(sh):
     S = 16
-    v = sh.view(80, 428, S, 0, 340)
+    v = sh.view(80, 436, S, 0, 340)
     v.poly([(0, 340), (T, 340), (T, d.L + d.NOOK - T), (d.XN, d.L + d.NOOK - T), (d.XN, d.Y1), (72, d.Y1), (72, d.L), (d.NOOK, d.L), (d.NOOK, d.L + d.NOOK), (0, d.L + d.NOOK)], w=.8, fill=BLOCK_F)
     y = d.Y_WH
     v.box(d.X0, y - 2.25, 23, y + 2.25, w=.7, fill=WOOD_F)
@@ -275,7 +275,7 @@ def m103(sh):
     v.box(t[0], 340, t[2], t[3], w=.9)
     v.text((20, 346), 'work table (7), loose', 8)
     v.box(25.9, d.Y_WH - 2.4 - 30, 55.9, d.Y_WH - 2.4, c=PURPLE, w=.9, dash=DOT)
-    v.text((52, 349), '30" x 30" clear\nonce both are\nmoved', 8, PURPLE)
+    v.text((45.5, 349), '30" x 30" clear\nonce both are\nmoved', 8, PURPLE)
     v.dim((40, t[3]), (40, b[1]), 0, '2"', d=(12, 0))
     v.line((32, 408), (T - 12, 412), c=TEAL, w=1.6)
     v.line((33, 396), (T - 12, 396), c=ORANGE, w=1.6)
@@ -339,8 +339,7 @@ def m103(sh):
         ('WATER LINES', ['Hot, return and cold come over the ceiling from the S and down behind the panel. The heater\'s cold also feeds the hose bibb BIB-2. Heat traps on both nipples. Hot and return: 1" foam, cold 1/2" (P-101).']),
         ('ELECTRICAL', ['No switch at the heater: its breaker, 5-7 in the panel on P-MID, has a lock-off device that stays on it (NEC 422.31(B), 110.25). On wall W the cable box WHB, 5\'-0" AFF, from it flexible conduit to the heater; outlet 30, 4\'-0" AFF, for the pump. Both in open cells, wired from the attic (E-101).']),
         ('WATER ALARM', [f'Battery type, by the contractor. Its sensor lies in the pan, on a cable; the box with the siren hangs outside, on the W end of wall P-WH, {fi(d.WH["alarm"][1])} AFF: the battery can be changed with the panel on. Test it with a cup of water.']),
-        ('RECIRCULATION PUMP', ['Bronze or stainless, ECM, with a built-in thermostat that stops it when hot water comes back; started only by the buttons BT1, BT2 (E-103).']),
-        ('LATER: A HEAT PUMP HEATER', ['Not in the contract. The nook holds about 85 cu ft: such a heater needs louvers in the panel or a duct. The circuit and the pan drain fit it.'])])
+        ('RECIRCULATION PUMP', ['Bronze or stainless, ECM, with a built-in thermostat that stops it when hot water comes back; started only by the buttons BT1, BT2 (E-103).'])])
 
 
 HOT_ = RED

@@ -17,7 +17,7 @@ If Manual J asks for the FX12 in the big room, its head fits the same place, but
 a ladder when the filters need washing. Above it, 4-7/8" to the flat ceiling; the maker asks for 4".
 
 - **Bedroom:** on P-CLO over the closet opening D7. It blows along the free side of the bed, not at the pillows.
-- **Kitchen and living room:** on P-MID over the bedroom door D5, in the middle of the long room. It reaches the kitchen and the view window, and leaves the wall over the window free for a screen.
+- **Kitchen and living room:** on P-MID over the bedroom door D5, in the middle of the long room. It reaches the kitchen and the view window, and leaves the wall over the window free for a screen (X-7).
 - **Office:** on P-OFF over the door D2. Nothing stands under it, so the filters are easy to reach. The open door does not touch it.
 
 **Condensate runs by gravity, no pump.** 3/4" PVC inside the stud walls, over the door headers. The office's and the living room's end over the rim of the washer's standpipe; the bedroom's in a wye on the tailpiece of the master bath's sink.
@@ -49,4 +49,4 @@ No hole in the block or the roof. The soffit's vent strip stays shut 6' to each 
 **Dryer.** Straight out through wall W, 15" of duct, through one open cell. Its place is estimated from the maker's drawing: measure the dryer that is delivered before coring. Makeup air comes from the kitchen through the grilles T-3, 14" x 8", one on each side of the wall over the
 laundry door D3, where no shelf or refrigerator can cover them, and through a gap under that door.
 
-**Water heater.** Plain electric, supplied by the owner, in the nook. It stands in a pan on a frame of treated 2x4s, 3-1/2" high, so that the pan's drain falls to its hole in wall W (M-103). Behind the screwed panel nobody would see a leak: so a battery water alarm has its sensor in the pan and its siren outside the panel, 6'-8" up. A heat pump heater later needs louvers or a duct: the nook holds only about 85 cu ft of air.
+**Water heater.** Plain electric, supplied by the owner, in the nook. It stands in a pan on a frame of treated 2x4s, 3-1/2" high, so that the pan's drain falls to its hole in wall W (M-103). Behind the screwed panel nobody would see a leak: so a battery water alarm has its sensor in the pan and its siren outside the panel, 6'-8" up. A heat pump heater in its place one day needs louvers or a duct: the nook holds only about 85 cu ft of air (X-5).

@@ -16,7 +16,7 @@ the septic contractor and the City still have to do their parts. What is open: [
 |---|---|
 | **The plan set**, 43 sheets, 22 x 17 (ANSI C) | `out/cmue_set_ansic.pdf` |
 | The same set in the three PDFs the City takes | `out/cmue_architectural_ansic.pdf`, `cmue_structural_ansic.pdf`, `cmue_site_ansic.pdf` |
-| Reference sheets X-1 to X-5: furniture and views, corner tapes, room to turn, gravity septic, projects for later | `out/cmue_reference_ansic.pdf` |
+| Reference sheets X-1 to X-9: furniture and views, corner tapes, room to turn, gravity septic; from X-5 on: what may come after move-in | `out/cmue_reference_ansic.pdf` |
 | Areas, walls, openings, trees, drain levels in tables | [out/cmue_report.md](out/cmue_report.md) |
 | Corner points for the surveyor | [out/cmue_points.csv](out/cmue_points.csv) |
 | 3D model | `out/cmue_adu.blend` |
@@ -54,8 +54,9 @@ It needs Python with PyMuPDF and Pillow; Blender 5 for the model and pictures; f
 | `sheet.py`, `plan.py`, `book.py` | The sheet with its title strip; drawing tools; the list and order of sheets |
 | `links.py` | The products' web pages: what a click in the PDFs opens |
 | `general.py`, `siteplan.py`, `struct_.py`, `arch.py`, `elev.py`, `details.py`, `inside.py`, `plumbing.py`, `mech.py`, `elec.py` | The sheets, by trade |
+| `later.py` | Sheets X-5 to X-9: what may come after move-in |
 | `gen_cmue.py` | Writes `out/` |
-| `scene.py`, `pieces.py`, `solids.py` | The house as solids; furniture and fixtures; the shapes they are made of |
+| `scene.py`, `pieces.py`, `solids.py` | The house as solids, as it stands at move-in; furniture and fixtures; the shapes they are made of |
 | `look.py`, `gen_blend.py` | Materials, light, yard, cameras; the Blender side. See [HOWTO-BLEND.md](HOWTO-BLEND.md) |
 | `tour.py` | The walk-through |
 | `test_cmue.py` | The checks |
@@ -69,9 +70,13 @@ seen from above, from its first corner. Stud walls are P-MID, P-BED and so on (A
 **The 8" module.** Every block wall is a whole number of 8" modules and every opening starts and ends on one, so no block is cut but the sill course
 under W1, for the granite. Keep it that way: the tests fail otherwise.
 
+**At move-in, and after it.** The 43 sheets for permit and bid show what is there at move-in and name nothing that may come after it: that is on X-5 to X-9. What is
+built now to make it possible, such as blocking in the bath walls or an open bay under the counter, is in the contract and due at move-in: the twelve provisions of G-003.
+The 3D model, the pictures and the film show the house at move-in. The tests check all of it.
+
 **What the checks prove:** floor area and setbacks; the module; no two stacked joints; bars at 48" at most and beside openings; beam depth; the bedroom's
 escape window; room in front of and beside the bath fixtures; roots; the raised ground beside the walls; septic distances and levels; no hole through a bar or pour; no words over words on
-any sheet; smallest print; every sheet and detail that is named exists; the 3D model closed and in agreement with the plan; the film's camera going
+any sheet; smallest print; every sheet and detail that is named exists; no sheet for permit or bid names what comes after move-in; the 3D model closed and in agreement with the plan; the film's camera going
 only through door openings.
 
 ## Notes

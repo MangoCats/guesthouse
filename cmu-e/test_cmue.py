@@ -13,6 +13,8 @@ import gen_cmue as g                                                  # noqa: E4
 import model as m                                                     # noqa: E402
 import services as sv                                                 # noqa: E402
 
+# what may come after move-in: on X-5 to X-9 only
+LATER = re.compile(r'gutter|downspout|splash block|grab bar|\bice\b|projection|projector|solar|photovoltaic|inverter|\bcameras?\b|heat pump (water )?heater|\bramps?\b|screened porch|bifold|(water|leak) sensor|put off|after move-in|\bX-[1-35-9]\b', re.I)
 OTHER = re.compile(r'cmu2|cmu/|\bIFP\b|\boption [A-E]\b|\b(previous|earlier|older|former|original) (design|version|plan|drawing|layout)s?\b|\bcost.?down\b|\bused to be\b|\bformerly\b', re.I)
 
 
@@ -318,7 +320,7 @@ def test_closet_shelf_and_rod(books, house):
     q = d.CLOSET
     assert q['rod'][0] < q['deep'] and q['z'] - q['t'] - q['rod'][1] - q['rod'][2] / 2 >= 1 and len(m.CLOSET_BRACKETS) == q['brackets']
     text = words(books['set'])
-    assert '3 CLOSET SHELF' in text['A-104'] and '26 Closet: shelf and rod' in text['A-101'] and '26 Shelf and rod Closet' in text['A-603']
+    assert '3 CLOSET SHELF' in text['A-104'] and '25 Closet: shelf and rod' in text['A-101'] and '25 Shelf and rod Closet' in text['A-603']
     shelf = next(o for o in house.objects if o['name'] == 'Closet shelf')['mesh'].verts
     assert max(v[2] for v in shelf) == q['z'] and max(v[1] for v in shelf) == d.Y0 + q['deep'] and min(v[0] for v in shelf) == d.X_BE
 
@@ -373,9 +375,14 @@ def books():
     return {k: g.book.build(nos, name) for k, nos, name in (('set', g.book.ORDER, g.SET), ('reference', g.book.REFERENCE, g.REF))}
 
 
+def plain(t):
+    """Text out of a PDF in one line, as it was typed: the font gives some signs back as others that look the same."""
+    return ' '.join(t.replace('\xad', '-').replace('\u037e', ';').split())
+
+
 def words(book):
-    """The text of each sheet in one line, plain hyphens and spaces."""
-    return {s.no: ' '.join(p.get_text().replace('\xad', '-').split()) for s, p in zip(book[1], book[0])}
+    """The text of each sheet."""
+    return {s.no: plain(p.get_text()) for s, p in zip(book[1], book[0])}
 
 
 def test_every_sheet_is_registered_and_numbered():
@@ -403,6 +410,37 @@ def test_sheet_references_exist(books):
         for p in doc:
             for no in re.findall(r'\b([GCSAPMEX]-\d{1,3})\b', p.get_text().replace('\xad', '-')):
                 assert no in g.book.SHEETS or no in ('R-38', 'E-1'), (p.number, no)
+
+
+def test_permit_sheets_name_nothing_that_comes_after_move_in(books):
+    """It is on X-5 to X-9.  What is built now for it is on the set, in words of its own: the provisions of G-003, in the contract and due at move-in."""
+    import general
+    import later
+    text = {**words(books['set']), **words(books['reference'])}
+    for no in g.book.ORDER:
+        hit = LATER.search(text[no])
+        assert not hit, (no, text[no][max(0, hit.start() - 60):hit.end() + 40])
+    assert 'PROVISIONS: IN THE CONTRACT, DUE AT MOVE-IN' in text['G-003']
+    for k, (what, sheets) in general.PROVISIONS.items():
+        assert f'{general.PROV_NO[k]} {what}' in text['G-003'], k
+        assert any('G-003' in text[no] for no in sheets.split(', ')), (k, 'no sheet says that it is a provision')
+    assert {k for q in later.LIST for k in q[2]} == set(general.PROVISIONS), 'a provision that serves nothing, or one that does not exist'
+    for i, (what, _, _, _, sheets) in enumerate(later.LIST):
+        assert f'{i + 1} {what} ' in text['X-5'], what
+        for no in sheets.split(', '):
+            assert no in g.book.ORDER or no == 'X-4' or re.search(rf'\b{i + 1}\. {what.split()[0].strip(",")}', text[no], re.I), (what, 'is not told on', no)
+
+
+def test_status_line_stands_out(books):
+    """'First pass, not for construction.' and its like: bold, in the middle of the title strip, one size over the normal text, on every sheet."""
+    sh = g.sheet
+    want = {'S': 'First pass for the EOR: S-001.', 'X': 'Reference, not part of the permit set.'}
+    for doc, shs in books.values():
+        for s, p in zip(shs, doc):
+            line = want.get(s.no[0], 'First pass, not for construction.')
+            q, = [q for b in p.get_text('dict')['blocks'] for l in b.get('lines', ()) for q in l['spans'] if plain(q['text']) == line]
+            assert 'Bold' in q['font'] and q['size'] == pytest.approx((sh.MIN_PT + 1) * sh.U, abs=.1), (s.no, q['font'], q['size'])
+            assert (q['bbox'][0] + q['bbox'][2]) / 2 == pytest.approx((sh.STRIP.x0 + sh.STRIP.x1) / 2, abs=1.5), s.no
 
 
 def test_ridge_has_one_height(books):
@@ -604,6 +642,24 @@ def test_model_agrees_with_the_plan(house):
         assert vs and min(v[0] for v in vs) > x0 - 6 and max(v[0] for v in vs) < x1 + 6 and min(v[1] for v in vs) > y0 - 6 and max(v[1] for v in vs) < y1 + 6, f['id']
 
 
+def test_model_shows_the_house_at_move_in(house):
+    """Nothing that may come later; the washed stone and the landing are there."""
+    from solids import poly_area
+    import scene
+    hit = [o['name'] for o in house.objects if LATER.search(o['name']) or re.search(r'screen|splash|solar|ramp|closet door', o['name'], re.I)]
+    assert not hit, hit
+    span = lambda name: [(min(v[i] for v in vs), max(v[i] for v in vs)) for vs in [[v for o in house.objects if o['name'].startswith(name) for v in o['mesh'].verts]] for i in range(3)]
+    x0, y0, x1, y1 = m.LANDING
+    sx, sy, sz = span('Landing, pavers')
+    assert sx == pytest.approx((x0, x1), abs=.2) and sy == pytest.approx((y0, y1), abs=.2) and sz[1] == pytest.approx(d.LANDING['t'] - d.FF_GROUND)
+    ground = scene.raised_ground()
+    assert not any(scene.within(q, m.LANDING) for _, q, _ in ground)
+    for k, q in m.STONE.items():                                      # all the stone that lies outside the finish
+        assert span(f'Washed stone {k}')[2][1] == pytest.approx(-d.FF_GRADE, abs=.25), k
+    laid = sum(poly_area(scene.within(p, q)) for q in m.STONE.values() for _, p, _ in ground if scene.within(p, q)) / 144
+    assert laid == pytest.approx(m.STONE_SF - d.SKIN * sum(m.STONE[k][3] - m.STONE[k][1] for k in 'WE') / 144, abs=1.5)
+
+
 def test_film_goes_through_the_doors_and_round_the_furniture():
     import tour
     assert not tour.check_path()
@@ -613,6 +669,30 @@ def test_film_goes_through_the_doors_and_round_the_furniture():
     for k, room in (('08', 'OFFICE'), ('11', 'BEDROOM'), ('12', 'BEDROOM'), ('13', 'MASTER BATH'), ('14', 'MASTER BATH'), ('05', 'KITCHEN + LIVING'), ('15', 'KITCHEN + LIVING')):
         box = next(r['box'] for r in d.ROOMS if r['name'] == room)
         assert any(x0 < at[k][0] < x1 and y0 < at[k][1] < y1 for x0, y0, x1, y1 in box), k
+
+
+def test_roof_water_lands_on_stone():
+    """The water leaves the three edges more than a foot out from the finish, onto washed stone, over the whole length of each edge but for the landing; outlets and units under it are made for rain."""
+    assert d.DRIP - d.SKIN >= 12 and d.OH - d.SKIN >= 6               # R318.5: no gutters are required
+    for k, x, (y0, y1) in (('W', -d.DRIP, (m.ROOF_S, m.ROOF_NOOK)), ('E', d.W + d.DRIP, (m.ROOF_S, m.ROOF_N))):
+        q = m.STONE[k]
+        assert q[0] + 8 <= x <= q[2] - 8 and q[1] <= y0 and q[3] >= y1, k
+    a, b, L, P = m.STONE['porch, W part'], m.STONE['porch, E part'], m.LANDING, d.PORCH
+    assert a[1] == b[1] == L[1] == P['y1'] and a[3] == b[3] >= P['y1'] + 12                                            # from the slab's edge on
+    assert a[0] == d.NOOK + d.SKIN and a[2] == L[0] and L[2] == b[0] and b[2] == P['x1']                              # no gap between them
+
+
+def test_landing_and_ramp_fit_the_porch():
+    """The landing at the foot of the step: in line with the entry, as wide as the door at least and 36" deep (R311.7.6).  Platform and ramp of X-9: clear of the post, 1 in 12, 36" wide at least."""
+    import later
+    L, o, P = m.LANDING, m.OPEN['D1'], d.PORCH
+    assert (L[0] + L[2]) / 2 == pytest.approx(o['mid'][0]) and L[2] - L[0] >= o['w'] and L[3] - L[1] >= 36 and L[1] == P['y1']
+    R, post = later.ramp(), P['posts'][0][0] - P['post_w'] / 2
+    x0, y0, x1, y1 = R['platform']
+    assert x1 <= post and x1 - x0 >= 60 and y1 - y0 >= 60 and x0 <= o['mid'][0] - o['w'] / 2 and x1 >= o['mid'][0] + o['w'] / 2 - 2
+    for k, rise in (('pavers', d.FF_GROUND - d.LANDING['t']), ('ground', d.FF_GROUND)):
+        a = R[k]
+        assert a[2] - a[0] >= 36 and x0 <= a[0] and a[2] <= x1 and a[1] == y1 and (a[3] - a[1]) / rise >= 12, k
 
 
 def test_notes_point_at_files_that_exist():

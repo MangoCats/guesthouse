@@ -12,7 +12,8 @@ from sheet import *                                                   # noqa: F4
 Q4 = '1/4" = 1\'-0"'
 SPAN = d.W
 TRIB = (d.W / 2 + d.OH) * d.TRUSS_OC / 144                            # SF of roof on one end of a truss
-GRAV = TRIB * 40                                                      # 20 live, 10 + 10 dead
+PROV = 4                                                              # psf on the whole roof, a provision (G-003)
+GRAV = TRIB * (40 + PROV)                                             # 20 live, 10 + 10 dead, the provision
 QU = [0.00256 * k * 0.85 * v * v for k, v in ((0.57, 130), (0.85, 140))]     # psf, Vult, at 15 ft: exposure B, C
 UP = [TRIB * (0.6 * 0.85 * q - 0.6 * 10) for q in QU]                 # lb at each end of an inner truss, allowable stress, coefficient 0.85 net
 WALL_LB = 57 * d.BLOCK_H / 12 + 80 * d.BEAM_H / 12                    # lb per ft: open block, grouted beam
@@ -23,12 +24,12 @@ BEAR = (WALL_LB + GRAV / 2 + 150 * d.EDGE_W * d.EDGE_D / 144) / (d.EDGE_W / 12)
 @sheet('S-001', 'STRUCTURAL NOTES', 'Assumptions, bar schedule, open questions', index='Structural notes: assumptions, bar schedule, questions for the EOR', notes=[
     ('NOT ENGINEERED YET', ['No engineer has designed this structure. S-001 to S-502 are starting guesses, drawn so that the engineer of record (EOR) and the trades see what has to fit where. The EOR confirms, changes or replaces everything on them.']),
     ('HOW THE BARS WERE PLACED', ['A bar at every corner and window jamb, then 48" apart at most, never in a cell that a hole needs. Sizes are ordinary ones for one-story block.']),
-    ('HOLES ADDED LATER', ['Free to drill: an open cell (white on S-301, S-302), up to 3" across.', 'Never: tie beam, the course under it at a window, sloping beam, lintel, sill courses, grouted cells, poured piers, slab edge, trusses. Anything else: ask the EOR first.']),
+    ('HOLES THAT NO SHEET SHOWS', ['Free to drill: an open cell (white on S-301, S-302), up to 3" across.', 'Never: tie beam, the course under it at a window, sloping beam, lintel, sill courses, grouted cells, poured piers, slab edge, trusses. Anything else: ask the EOR first.']),
     ('STARTING VALUES FROM', ['FBC-R R606, R802; TMS 402 and CMHA TEK 05-11, 12-04D (block); ACI 318 (laps, cover); TPI 1 and BCSI (trusses).'])])
 def s001(sh):
     _, h = sh.table(24, 24, 'DESIGN VALUES', ['ITEM', 'USED HERE', 'SET BY THE EOR'], [
         ['Code', 'FBC-Residential 9th Ed. (2026), ASCE 7-22', ''], ['Risk category', 'II', ''], ['Wind speed, Vult', 'open; 130 to 140 mph looked at', ''], ['Exposure', 'open; B and C looked at', ''],
-        ['Enclosure', 'enclosed, impact-rated openings', ''], ['Roof live load', '20 psf', ''], ['Dead load', '10 psf top chord, 10 psf bottom chord', ''], ['Block wall', '57 psf; grouted solid 80 psf', ''],
+        ['Enclosure', 'enclosed, impact-rated openings', ''], ['Roof live load', '20 psf', ''], ['Dead load', f'10 + {PROV} (G-003) psf top chord, 10 psf bottom', ''], ['Block wall', '57 psf; grouted solid 80 psf', ''],
         ['Soil bearing', f'1,500 psf presumptive; about {round(BEAR, -1):,.0f} used', ''], ['Flood zone, BFE', 'not looked up yet', ''],
         ['Truss reaction', f'{round(GRAV, -1):,.0f} lb down at each end', ''], ['Uplift, inner truss', f'{round(UP[0], -1):.0f} to {round(UP[1], -1):.0f} lb each end; end zones about double', ''],
         ['C&C pressures', 'open; by zone, and by opening: DP column, A-601', '']], widths=[108, 330, 112])
@@ -58,7 +59,7 @@ def s001(sh):
             '9. Roof diaphragm: which plywood nailing, zone by zone? Blocks over walls W and E? In the bay 12\'-0" to 14\'-0" N of K1 two flat ducts pass over the beam (M-101): no blocks there, on both sides. Agreed?',
             '10. Control joints: none in the walls (longest 35\'-4"); slab: A-602. Agreed?',
             '11. The vapor retarder under the edge keeps its steel off the earth: no electrical ground there. Stop it at the inside face, or ground rods?',
-            '12. Solar panels may be clamped to the seams later. Allow 4 psf and their uplift in the trusses now?',
+            f'12. Trusses and ties for {PROV} psf more on the whole roof, and its uplift: a provision of this contract (G-003). Agreed?',
             '13. Porch: ledger bolted into two grouted courses of wall N, two posts, 12\'-9" from wall R to the first one for the (2) 2x10 beam, the beam\'s W end in a hanger on a grouted cell of wall R (S-502, detail 5). Uplift of the open roof, at 1 in 12?',
             '14. The block sits level with the floor: a flat way in for rain. Drop its seat 3/4" to 1-1/2"?',
             '15. Walls W, E and S: the tie beam is block, two courses grouted solid, three over each window (S-501, detail 2). Its bars, the stirrups, and the laps with the poured beams at the corners K2 and K5: agreed?',
@@ -148,7 +149,7 @@ def s101(sh):
     sh.notes(700, 580, 430, 550, [
         ('SITE PREPARATION', ['Strip rooty topsoil under the slab and 3\' beyond, but only 12" beyond inside the root circles of C-102. Dig out large roots. Test holes set the depth. Proof-roll; refill with clean sand in 8" lifts, 95% modified Proctor, tested.',
                               f'The edge ends {fin(d.EDGE_D - d.FF_GRADE)} below the finished ground, {fin(d.EDGE_D - d.FF_GROUND)} below today\'s: on the ground that is there, firm clean sand, not on the fill. Check the trench for roots before the pour. Inside face vertical: form it if the sand will not stand.',
-                              f'The fill, about {5 * round(m.FILL_CY / 5)} cubic yards compacted, with the bank beside the walls: C-101. That ground stays for good: no bed or walk is dug into it later, because the edge needs it.',
+                              f'The fill, about {5 * round(m.FILL_CY / 5)} cubic yards compacted, with the bank beside the walls: C-101. That ground stays for good: no bed or walk is dug into it, because the edge needs it.',
                               'Roots of the cedar: its circle and the way to cut them, C-102.']),
         ('TERMITE TREATMENT (FBC-R R318)', ['Soil treatment by a licensed firm under the whole slab and in the trenches: after compaction, before the vapor retarder. Soil moved or rained on later: treat it again. No stakes or chair legs through the retarder.',
                                             'Trench and trap pit of the shower: permanent plastic or metal forms. Porch slab: treat the soil just before its pour. After final grading: a barrier down the outside of the edge.', 'Certificate to the building department. Or a bait system: contract signed before the pour.']),

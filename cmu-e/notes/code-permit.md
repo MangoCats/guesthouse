@@ -24,7 +24,9 @@ Its casement WO opens wide all the same. It has a desk and no closet; if anyone 
 **Smoke and carbon monoxide.** S1 living, S2 bedroom, S3 office, wired together. CO alarms are not required in an all-electric house without a garage; S1 and S2 have them.
 
 **The step at the entry.** The door D1 opens out over a step of 5" down to the porch. The national code allows at most 1-1/2" there unless the door opens in; Florida's own text of R311.3.1 allows 7-3/4" for an outswing door with a landing. Ask the City to confirm it for the 9th Edition; the State's list of changes names only sunrooms and screen enclosures there.
-One more step leads from the porch to the yard. It needs a level landing at its foot, 36" deep (R311.7.6): the owner lays the first 3 ft of the paver path before the final inspection (G-002).
+One more step leads from the porch to the yard. It needs a level landing at its foot, 36" deep (R311.7.6): the owner lays one of pavers, 5'-0" x 3'-0", before the final inspection (G-004, C-102).
+
+**No gutters needed.** Florida asks for gutters and downspouts only on eaves that reach out less than 6" (R318.5, 8th Edition). Ours reach 12" past the finish. Where the water lands: [site and septic](site-septic.md).
 
 **The entry door and rain.** A door may do with the lower water rating LW only under a roof that reaches out at least as far as it is high over the sill (R609.3). The porch roof reaches out 5'-4" at a height of 8'-6". So D1 needs the full one.
 FL15209.3, the example on A-601, covers a single outswing impact door up to a frame of 43-1/2", but strength only, and by the 2023 code: ask the maker for the renewal and the water test.
@@ -48,7 +50,7 @@ the soffit and about 30' from the intake. Ask the City if it accepts a listed so
 
 **Energy.** The house meets the prescriptive table of R402.1, with one sum: at the eaves the R-38 batts get thinner under the roof, down to about R-20 over the plate. The rater counts that strip by
 the total UA of the house (R402.1.5); foam on the walls and the windows leave room for it. Else: R-38 ceiling, 1-1/2" foam on the block, impact windows with a low solar factor, and three heat pumps
-that bring 13 credits; 10 are needed. The credit figures are from the State's draft form: the rater confirms them (G-003).
+that bring 13 credits; 10 are needed. The credit figures are from the State's draft form: the rater confirms them (G-002).
 
 **Condensate into the plumbing.** FBC-Plumbing 2023, 314.2.1.1, allows the washer's standpipe and a wye on a sink's tailpiece, as drawn on M-102. The wording in the 9th Edition (2026) has not been checked: ask the AHJ.
 

@@ -10,7 +10,6 @@ from book import sheet
 from sheet import *                                                   # noqa: F401,F403
 
 Q4 = '1/4" = 1\'-0"'
-FIRST = 'First pass, not for construction.'
 
 
 def quarter(sh, ox=112, oy=800):
@@ -23,10 +22,10 @@ def outer_dims(v, off=30.0, walls='WBRNES'):
             v.dim(w.a, w.b, off, f'{w.name}  {fi(w.L)}')
 
 
-NAMES = {1: 'Refrigerator', 2: 'Range, 24" induction', 3: 'Range hood', 4: 'Ice maker (later)', 5: 'Counter, 30"', 6: 'Kitchen sink, faucet', 7: 'Work table, 24"',
+NAMES = {1: 'Refrigerator', 2: 'Range, 24" induction', 3: 'Range hood', 4: 'Hood cover, pine shelf', 5: 'Counter, 30"', 6: 'Kitchen sink, faucet', 7: 'Work table, 24"',
          8: 'Work table, 60"', 9: 'Wire shelving, loose, two', 10: 'Window counter, outside', 11: 'Water heater', 12: 'Dryer, pedestal', 13: 'Washer, pedestal', 14: 'Half bath sink, faucet',
          15: 'Toilets, with seats', 16: 'Master bath sink, faucet', 17: 'Linen shelves', 18: 'Shower: valve, hand shower, rain head', 19: 'Shower trench drain',
-         20: 'Hose bibbs, two', 21: 'Heat pump heads, three', 22: 'Outdoor units, three', 23: 'ERV (fresh air unit)', 24: 'Network niche: shelves', 25: 'Projection screen (after move-in)', 26: 'Closet: shelf and rod'}
+         20: 'Hose bibbs, two', 21: 'Heat pump heads, three', 22: 'Outdoor units, three', 23: 'ERV (fresh air unit)', 24: 'Network niche: shelves', 25: 'Closet: shelf and rod'}
 
 def room_dims(v):
     """The clear room dimensions, measured on the model."""
@@ -51,7 +50,7 @@ def room_dims(v):
 
 
 # tags of the fixtures on A-101: id -> where the number stands
-TAGS = {'REF': (26, 212), 'CTR': (14, 245), 'ICE': (30, 238), 'SINK': (28, 293), 'RANGE': (19.6, 318), 'TBL': (19.6, 343), 'PANTRY': (32, 366), 'TABLE': (116, 340), 'SHELVES': (117.6, 198),
+TAGS = {'REF': (26, 212), 'CTR': (14, 245), 'SINK': (28, 293), 'RANGE': (19.6, 318), 'TBL': (19.6, 343), 'PANTRY': (32, 366), 'TABLE': (116, 340), 'SHELVES': (117.6, 198),
         'WH': (38, 404), 'DRYER': (28, 165), 'WASHER': (103, 165), 'HB SINK': (140, 172), 'HB WC': (162.8, 121), 'LINEN': (120, 120), 'MB WC': (119.1, 72), 'MB SINK': (149, 84)}
 
 
@@ -63,7 +62,7 @@ TAGS = {'REF': (26, 212), 'CTR': (14, 245), 'ICE': (30, 238), 'SINK': (28, 293),
                     'Limit: 950 SF (RA-26-01, G-001).']),
     ('CEILINGS', [f"Flat at {fi(d.CEILING)} S of the wall P-MID. Vaulted over the kitchen and living room: {fi(d.CEILING)} at walls W and E, {fi(d.vault(d.RIDGE_X))} under the ridge. Half bath: {fi(d.LOW_CEILING)}, the ERV over it (A-105)."]),
     ('WHERE TO LOOK', ['Blue marks: windows and outside doors, sizes and types on A-601; inside doors D2 to D8, A-104.', 'Block layout: A-102. Corner points: S-101. Finishes, paint: A-602. Fixtures: A-603.',
-                       'ESCAPE: the bedroom window (R310).', 'Inside plywood and other work by the owner: G-002.'])])
+                       'ESCAPE: the bedroom window (R310).', 'Inside plywood and other work by the owner: G-004.'])])
 def a101(sh):
     v = quarter(sh)
     plan.roof_edge(v)
@@ -87,8 +86,6 @@ def a101(sh):
     for k, b in sv.ODU_BOX.items():
         v.box(*b, w=.6, fill='#ffffff')
     v.box(*sv.ERV_BOX, w=.5, dash=FINE)
-    v.box(*m.SCREEN_BOX, w=.5, dash=FINE)
-    v.link(*m.SCREEN_BOX, links.URL['SCREEN'])
     room_dims(v)
     v.dim((d.X_SIDE + d.H6, 59.5), (sv._mb[0], 59.5), 0)                    # the toilets, from the finished side walls
     v.dim((sv._hb[0], 133), (d.X_BW, 133), 0)
@@ -99,8 +96,8 @@ def a101(sh):
     for f in d.FIXTURES:
         if f['id'] in TAGS and f['no']:
             v.tag(TAGS[f['id']], f['no'], c=BROWN)
-    for p, n in (((36, 326), 3), ((90, 370), 10), ((108, 34), 18), ((130, 23.5), 19), ((-24, 404), 20), ((200, -12), 20), ((217.7, 62), 21), ((208.75, 216), 21), ((66.75, 124), 21),
-                 ((368, 30), 22), ((368, 217), 22), ((76, -16), 22), ((176.5, 121), 23), ((88, 120), 24), ((331, 300), 25), ((333, 20), 26)):
+    for p, n in (((36, 326), 3), ((36, 343), 4), ((90, 370), 10), ((108, 34), 18), ((130, 23.5), 19), ((-24, 404), 20), ((200, -12), 20), ((217.7, 62), 21), ((208.75, 216), 21), ((66.75, 124), 21),
+                 ((368, 30), 22), ((368, 217), 22), ((76, -16), 22), ((176.5, 121), 23), ((88, 120), 24), ((333, 20), 25)):
         v.tag(p, n, c=BROWN)
     for o in d.OPENINGS:
         w = m.W[o['wall']]
@@ -119,7 +116,7 @@ def a101(sh):
     sh.notes(742, 870, 390, 230, [('HOW THE HOUSE WORKS', [
         f'The front door opens into the living room; the kitchen line stands on wall W, with work space at both sides of the range. In front of it {fi(m.aisle("CTR", "SHELVES"), 1)} are free at the counter, {fi(m.aisle("TBL", "TABLE"), 8)} between the tables (A-404).',
         'The office is behind two walls and the laundry, away from the living room.',
-        'WV, the large E window, is the view; from the sofa it is also the place of a projection screen that rolls down over it (25, the owner\'s, after move-in).',
+        'WV, the large E window, is the view from the sofa, the round table and the kitchen.',
         'A 5\'-0" circle turns in the master bath, over the shower\'s edge: the floor has no step (A-501).'])])
     v.circle(d.SHOWER['circle'], 30, c=PURPLE, w=.5, dash=DOT)
     v.done()
@@ -185,16 +182,16 @@ def a102(sh):
 R_PTS = [('R1', m.ROOF_RING[0]), ('R2', m.ROOF_RING[1]), ('R3', m.ROOF_RING[2]), ('R4', m.ROOF_RING[3]), ('R5', (d.RIDGE_X, m.ROOF_N)), ('R6', m.ROOF_RING[4]), ('R7', m.ROOF_RING[5]), ('R8', (d.RIDGE_X, m.ROOF_S))]
 
 
-@sheet('A-103', 'ROOF PLAN', 'Seen from above', Q4, index='Roof plan: slopes, gutters, ridge vent, porch roof', notes=[
+@sheet('A-103', 'ROOF PLAN', 'Seen from above', Q4, index='Roof plan: slopes, eaves, ridge vent, porch roof', notes=[
     ('ROOF', [f"Gable, 4:12, ridge N-S. {(m.area(m.ROOF_W) + m.area(m.ROOF_E)) / 144:.0f} SF in plan, {m.ROOF_SF:.0f} SF on the slope; porch roof {m.PORCH_SF:.0f} SF, 1:12.",
               'Trusses, spans, bracing: S-201. Layers: A-301. Edges, ridge, wall joint: A-303.',
               'The W slope runs on over the nook. No valley, no skylight, no pipe through the roof.']),
     ('OVERHANG', ['12" past the finished wall all round (14" past the block).']),
     ('ROOF METAL', ['Standing seam, BARE GALVALUME steel (ASTM A792, AZ55), clear acrylic coat, no paint: panels, edges, ridge and trim alike.',
                     'Panel, gauge and clips: by its Florida approval, for this deck and the EOR\'s pressures, and for the porch\'s slope of 1:12.',
+                    'Seams of a profile that standard clamps hold, with no screw through the metal: a provision of G-003. The trusses are made for it (S-001).',
                     'No copper or lead on it or draining onto it. A barrier between it and treated wood. Rinse off wet mortar and EIFS base coat.']),
-    ('SOLAR PANELS LATER', ['Clamps on the seams only, no holes: aluminum with stainless screws. Loads: S-001, question 12.']),
-    ('LEGEND', ['Heavy: roof edge. Blue: gutter, dot: outlet, circle: downspout. Dashed: finished walls.'])])
+    ('LEGEND', ['Heavy: roof edge. Dashed: finished walls. Blue dots: the edges where the roof\'s water falls off.'])])
 def a103(sh):
     v = quarter(sh, 130, 800)
     y = m.ROOF_S + 8
@@ -214,12 +211,7 @@ def a103(sh):
     v.line((d.RIDGE_X - 2, m.ROOF_S), (d.RIDGE_X - 2, m.ROOF_N), w=.8)
     v.line((d.RIDGE_X + 2, m.ROOF_S), (d.RIDGE_X + 2, m.ROOF_N), w=.8)
     for a, b in (((m.EAVE_W - 3, m.ROOF_S), (m.EAVE_W - 3, m.ROOF_NOOK)), ((m.EAVE_E + 3, m.ROOF_S), (m.EAVE_E + 3, m.ROOF_N)), ((m.NOOK_E, d.PORCH['y1'] + 3), (d.PORCH['x1'], d.PORCH['y1'] + 3))):
-        v.line(a, b, c=BLUE, w=4)
-    outs = [(m.EAVE_W - 3, d.L + d.NOOK - 5), (m.EAVE_E + 3, d.L - 8), (d.NOOK + d.SKIN + 4, d.PORCH['y1'] + 3)]
-    for q, ds in zip(outs, sv.DOWNSPOUTS):
-        v.line(q, ds['at'], c=BLUE, w=.8, dash=FINE)
-        v.dot(q, 3.2)
-        v.circle(ds['at'], 2.2, c=BLUE, w=1.0, fill='#ffffff')
+        v.line(a, b, c=BLUE, w=2.2, dash=DOT)                         # the water falls off here
     v.arrow((130, 150), (60, 150), c=BLUE, w=1.4, head=10)
     v.text((95, 160), '4:12 DOWN', 8.5, BLUE, True)
     v.arrow((222, 150), (292, 150), c=BLUE, w=1.4, head=10)
@@ -242,20 +234,19 @@ def a103(sh):
         v.text(p, k, 8, RED, True, d=off[k])
     v.circle(sv.VENT, 1.6, c=GREEN, w=1.2, fill='#ffffff')
     v.lead(sv.VENT, (56, -64), 'PLUMBING VENT past the edge, no hole in the roof (P-102)', c=GREEN, align='left')
-    for q, s, a in (((-3, 60), 'GUTTER, falls N 1/16" per ft', 90), ((d.W + 3, 60), 'GUTTER, falls N 1/16" per ft', 90)):
-        v.text(q, s, 8, BLUE, ang=a)
+    for x, a in ((m.EAVE_W - 3, 90), (m.EAVE_E + 3, 90)):
+        v.text((x + (-7 if x < 0 else 7), 60), 'water falls free', 8, BLUE, ang=a)
     v.done()
     sh.table(760, 90, 'ROOF CORNERS, FROM K1 (S-101)', ['', 'E', 'N', 'TOP OF SEAM'], [[k, fi(p[0], 4), fi(p[1], 4), fi(d.roof_top(p[0]), 16 if p[0] == d.RIDGE_X else 4)] for k, p in R_PTS], width=360)
     L = [m.ROOF_NOOK - m.ROOF_S, m.ROOF_N - m.ROOF_S, d.PORCH['x1'] - d.NOOK - d.SKIN]
     y = sh.notes(760, 330, 372, 560, [
-        ('GUTTERS AND DOWNSPOUTS', [f'Three straight runs: wall W {fi(L[0], 1)}, wall E {fi(L[1], 1)}, porch {fi(L[2], 1)}. 6" half-round or K-style, 0.032" aluminum or bare Galvalume, hangers 16" apart.',
-                                    f'Those of the walls fall 1/16" per ft to the N, the porch\'s to the W. Outlets there: {len(sv.DOWNSPOUTS)} downspouts, 4" round PVC, painted to match the wall. Where the water goes: C-101.',
-                                    'Do not nail through the finish: brackets on sleeves set in the block (A-302).']),
+        ('ROOF WATER', [f'It falls free from three edges, 12" and a little more outside the finish: the W eave, {fi(L[0], 1)} long, with {m.area(m.ROOF_W) / 144:.0f} SF of roof in plan, the E eave, {fi(L[1], 1)}, with {m.area(m.ROOF_E) / 144:.0f} SF, and the porch\'s N edge, {fi(L[2], 1)}, with {m.PORCH_SF:.0f} SF. Under each lies a strip of clean stone: A-302, detail 3. The ground beyond it: C-101.']),
         ('ROOF VENTS', [f"The attic is open to the air: a continuous slot in the soffits of the W and E eaves and the ridge vent. {m.AREAS['inside']:.0f} SF of ceiling needs {m.AREAS['inside'] / 300:.1f} SF of free opening (1 in 300, FBC-R R806.2): half of it low, half high.",
                         f"Ridge: 9 sq in per ft x {(m.ROOF_N - m.ROOF_S) / 12 - 2:.0f} ft = {9 * ((m.ROOF_N - m.ROOF_S) / 12 - 2) / 144:.1f} SF. Eaves: 9 sq in per ft on both sides, without the {4 * sv.EAVE_SHUT / 12:.0f} ft closed at the ERV's soffit caps (M-101) = {9 * ((L[0] + L[1]) / 12 - 4 * sv.EAVE_SHUT / 12) / 144:.1f} SF.",
                         'Baffles keep a 1" air path over the insulation at every truss bay (A-301). Over the vault the path runs from eave to ridge in each bay.',
                         'Corrosion resistant mesh, 1/8" openings. Ridge vent: a type tested for wind-driven rain (TAS 100A).']),
-        ('EAVES', ['Fascia of the roof\'s metal over the whole face of the board; its top lapped under the drip edge, its bottom turned under.',
+        ('EAVES', ['Behind the fascia of the W and E eaves and of the porch\'s N edge a solid, straight 2x6, its face plumb, joints on rafter tails: a provision of G-003.',
+                   'Fascia of the roof\'s metal over the whole face of the board; its top lapped under the drip edge, its bottom turned under. The drip edge stands 1/2" off it (A-303, detail 6).',
                    'Soffits: 5/16" fiber cement, vented strip at W and E, closed at the gables and the porch. Painted to match the EIFS (A-602). Stainless or hot-dip galvanized fasteners.'])])
     sh.north(1080, 40)
     sh.bar(900, 1130, 48)
@@ -268,8 +259,8 @@ def a103(sh):
                     'Brown: names of the inside walls, as on all sheets.']),
     ('OUTSIDE DOOR', ['D1 stands between poured jambs, 44" apart, and opens out: A-601, S-501.']),
     ('UNDER THE DOORS', ['No thresholds. D3 hangs 1", D4 3/4", D2 3/4" over the finished floor: the air of the exhaust grilles and of the dryer comes in under them (M-101, A-402).']),
-    ('THE CLOSET', ['D7, D8: no door, the closet is open. The openings are framed for standard 5\'-0" pairs, if doors are wanted later.',
-                    'SHELF AND ROD (26) along its back wall, by the owner (G-002), the shelf finished before it goes up: detail 3. Their W ends are screwed to the blocking in P-BED (A-106), the E ends to the block.'])])
+    ('THE CLOSET', ['D7, D8: no door, the closet is open. Each opening is 5\'-0" x 6\'-8" between its casings, plumb, square, its head level: a provision of G-003.',
+                    'SHELF AND ROD (25) along its back wall, by the owner (G-004), the shelf finished before it goes up: detail 3. Their W ends are screwed to the blocking in P-BED (A-106), the E ends to the block.'])])
 def a104(sh):
     v = quarter(sh, 100, 800)
     plan.base(v, faint=False, fix=False)
@@ -363,7 +354,7 @@ def a104(sh):
     e.lead((5.4, .8), (12, 1.6), 'floor guide, screwed\nbeside the opening')
     e.text((-6, 4), 'BATH', 8, bold=True)
     e.done()
-    sh.head(690, 802, 'D6, HEAD AND FOOT', '1-1/2" = 1\'-0"', no='2')
+    sh.head(690, 814, 'D6, HEAD AND FOOT', '1-1/2" = 1\'-0"', no='2')
     sh.notes(100, 905, 540, 230, [('BARN DOOR (D6)', [
         f"Rough opening 3'-1\" x 6'-9\", lined to 36\" x 80\". Open, the slab stands N of the opening against wall P-BED, y {fi(86.5)} to {fi(124.5)} from the S wall's outside face: no switch, outlet or picture there.",
         'The slab laps the opening about 1" all round when closed. A soft-close kit for a 38" x 84" slab, track 6\'-7". Its lags go into the header and into 2x6 blocking between the studs N of the opening (A-106).',
@@ -399,7 +390,7 @@ def a104(sh):
                     'Lights: E-102. Grilles: M-101. Alarms: E-103.']),
     ('THE VAULT', ['Its slope is 2-1/2 in 12 under the roof\'s 4 in 12: vaulted (scissor) trusses, seven of them, 24" apart (S-201).',
                    'No beam, no post, no tie shows. The gypsum turns sharp at the ridge: tape with a flexible paper-faced metal corner.']),
-    ('GYPSUM', ['5/8" on every ceiling, screwed to the trusses, painted (A-602). It is part of the air barrier: seal it to the beam and to wall P-MID, and seal every box and grille (G-003).']),
+    ('GYPSUM', ['5/8" on every ceiling, screwed to the trusses, painted (A-602). It is part of the air barrier: seal it to the beam and to wall P-MID, and seal every box and grille (G-002).']),
     ('TRUSSES MOVE', ['Inside walls carry nothing. Fasten the gypsum to clips on the wall heads, not to the trusses, within 16" of an inside wall (S-502, detail 4): trusses rise a little in winter.'])])
 def a105(sh):
     v = quarter(sh, 100, 780)
@@ -458,7 +449,7 @@ def a105(sh):
     sh.head(690, 60, 'THE VAULT, LOOKING N', '3/16" = 1\'-0"', no='1')
     sh.notes(690, 480, 440, 350, [
         ('DROPPED CEILING, HALF BATH', [f"The whole half bath, {fi(d.LOW_CEILING)}: 5/8\" gypsum on 2x4 joists @ 16\" on edge, wall to wall, hung on ledgers, not on the trusses. The flat ceiling over it is finished and sealed first: it stays the air barrier. Between the two: the ERV and the ducts inside the house (M-101). Hatch {d.ERV_HATCH['w']:.0f}\" x {d.ERV_HATCH['h']:.0f}\" under the ERV: plywood lid, painted, on a frame, four turn latches, no insulation."]),
-        ('NOTHING ELSE HANGS', ['No soffit, cove or boxed duct in any other room but the kitchen and living room: there the range hood\'s duct cover, the pine strip and the later screen (A-404). In the closet, the slim cover of the bedroom heat pump\'s lines (M-102).'])])
+        ('NOTHING ELSE HANGS', ['No soffit, cove or boxed duct in any other room but the kitchen and living room: there the range hood\'s duct cover and the pine strip (A-404). In the closet, the slim cover of the bedroom heat pump\'s lines (M-102).'])])
     # where the vault meets the nook's flat ceiling, looking W: N at the right
     x, g, c_ = 40.0, d.GYP, d.CEILING
     zv, zd, hi = d.vault(x), d.deck_under(x), d.vault(d.XN) - d.CEILING
@@ -492,7 +483,7 @@ def a105(sh):
     e.done()
     sh.head(690, 742, 'THE VAULT AT THE NOOK, LOOKING W', f'3/4" = 1\'-0"; cut {fi(x)} E of K1', no='2')
     sh.notes(690, 925, 440, 205, [('THE TRIANGLE OVER THE NOOK\'S OPENING', [
-        f"The kitchen's ceiling climbs, the nook's stays flat at {fi(c_)}. Between them, in line with the inside face of wall N, a triangle is left, {fi(d.XN - d.X0)} long. Close it with gypsum on a 2x4 frame, tape it to both ceilings and seal it to the block: it is part of the air barrier (G-003). Painted as the kitchen's ceiling (A-602).",
+        f"The kitchen's ceiling climbs, the nook's stays flat at {fi(c_)}. Between them, in line with the inside face of wall N, a triangle is left, {fi(d.XN - d.X0)} long. Close it with gypsum on a 2x4 frame, tape it to both ceilings and seal it to the block: it is part of the air barrier (G-002). Painted as the kitchen's ceiling (A-602).",
         'The batts of the nook run up against its back. Close nothing over them: the air under that roof has no other way out.'])])
     sh.notes(100, 870, 265, 235, [('HEIGHTS', [f"Flat ceiling: tie beam {fi(d.BEAM_TOP)}, treated plate 1-1/2\", gypsum 5/8\" below the trusses: {fi(d.CEILING)}. The gypsum stops on the block; the crack is sealed.",
                                                f"Vault: the same height at walls W and E, {fi(d.vault(d.RIDGE_X))} under the ridge."])])
@@ -531,7 +522,7 @@ def stud_list(p):
     ('READING IT', ['Brown: the studs, without the owner\'s plywood. Green: bare block face to stud face, stud face to stud face. FR1 to FR5: the wall types in the table. Zigzag: mineral wool for sound.']),
     ('NO WALL CARRIES THE ROOF', ['The trusses span from wall W to wall E. Every stud wall stands on the plain 4" slab.']),
     ('SETTING OUT', ['P-MID first, then the others from it; check against the block. Door positions: A-104, from the plywood.',
-                     'Where pipes and boxes fix the stud bays: A-403. Blocking for grab bars, sinks and the barn door before the wool: A-401, A-403, A-104.']),
+                     'Where pipes and boxes fix the stud bays: A-403. Blocking in the bath walls, behind the sinks and at the barn door before the wool: A-401, A-403, A-104.']),
     ('SILLS, ENDS', ['Pressure treated 2x on sill sealer, 1/4" concrete screws 24" apart, 1-1/4" into the slab, clear of the conduits (P-104). End studs on block: the same screws into the face shells.',
                      'Fasteners for treated wood: hot-dip galvanized or stainless.'])])
 def a106(sh):
@@ -593,9 +584,9 @@ def a106(sh):
         ('FIREBLOCKING (R302.11)', [f'The plates close the stud bays at the floor and at 8\'-8". A row of blocks as deep as the studs: in P-MID at the flat ceiling line, and in every wall of the half bath at its dropped ceiling, {fi(d.LOW_CEILING)}. Holes of pipes and wires through plates and blocks: fire-rated sealant or mineral wool, never sheep\'s wool.',
                                     'The 1/2" plywood is not a fire rating: none is needed here (one dwelling, no garage).']),
         ('THE NICHE, P-NIC', [f'A second stud wall, {fi(d.X_LAU - d.X_NIC)} W of P-LAU, middle to middle, 6\'-8" high with its plate, its studs in line with those of P-SIDE. P-SIDE is open in front of it, {fin(d.NICHE["ro"])} wide and 6\'-8" high: the office gets a niche {fin(d.X_NIC - d.X_SIDE, 4)} deep for routers and computers, the half bath its shelves (A-401, A-403).']),
-        ('BLOCKING FOR LATER AND NOW', [f'2x10 flat for grab bars and behind both sinks (A-401), 2x6 for the barn door\'s track N of D6, 2x6 for the linen shelves and towel bars. In P-BED, closet side, 2x10 from wall S to 2\'-0" N, its middle {fi(d.CLOSET["rod"][1])} up: for the W end of the closet\'s shelf and rod (A-104). Take photographs with a tape in the picture before the plywood goes on.']),
+        ('BLOCKING', [f'2x10 flat in the bath walls and behind both sinks (A-401), 2x6 for the barn door\'s track N of D6, 2x6 for the linen shelves and towel bars. In P-BED, closet side, 2x10 from wall S to 2\'-0" N, its middle {fi(d.CLOSET["rod"][1])} up: for the W end of the closet\'s shelf and rod (A-104). Take photographs with a tape in the picture before the plywood goes on.']),
         ('COUNT', [f"{n} studs with the pairs at the door jambs; the corner and tee studs come on top. {sum(p['L'] for p in d.PARTITIONS) / 12:.0f} ft of wall."])])
-    sh.notes(100, 905, 560, 200, [('BEFORE THE PLYWOOD', ['Rough plumbing, wiring, ducts inspected; pressure test held; wool in; photographs taken (G-004). The owner then puts up 1/2" plywood on both sides of every stud wall, except inside the shower and on the water heater\'s panel (G-002).']),
+    sh.notes(100, 905, 560, 200, [('BEFORE THE PLYWOOD', ['Rough plumbing, wiring, ducts inspected; pressure test held; wool in; photographs taken (G-003). The owner then puts up 1/2" plywood on both sides of every stud wall, except inside the shower and on the water heater\'s panel (G-004).']),
                                   ('AT THE BLOCK', ['The end stud of each wall stands on a strip of sill sealer against the bare block. The plywood stops 1/8" short of the block; the owner caulks the line.'])], cols=2)
     sh.north(1050, 40)
     sh.bar(100, 1135, 48)

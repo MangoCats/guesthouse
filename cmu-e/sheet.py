@@ -29,7 +29,8 @@ BRAND = os.path.join(HERE, 'brand')
 PAGE_W, PAGE_H = 22 * 72.0, 17 * 72.0    # ANSI C, landscape
 PRINT_W, PRINT_H = 17 * 72.0, 11 * 72.0  # 11x17 (tabloid), landscape
 U = 17 / 11                               # ANSI C pt per 11x17 printed pt
-MIN_PT = 8.0                              # smallest text, printed on 11x17
+MIN_PT = 8.0                              # smallest text, printed on 11x17: the normal text
+STATUS_PT = MIN_PT + 1                    # the status line of each sheet ("First pass ..."), bold
 M_BIND, M = 72.0, 36.0                    # binding (left) margin, others
 DRAW_W = 16.0 * 72                        # drawing area exactly 16.000" wide
 PAD = 5.0                                 # (strip: 11x17 print points)
@@ -82,7 +83,7 @@ DEFAULTS = dict(
     project=['ADU, CMU-E', '11910 Hood Landing Rd.'],
     sheet_title='SHEET TITLE', sheet_sub='', sheet_no='X-000', sheet_of='',
     scale='AS NOTED', date='', drawn=DRAWN_BY, checked='', version='', file='',
-    source='First pass, not for construction.', revisions=[], notes_title='NOTES',
+    status='First pass, not for construction.', revisions=[], notes_title='NOTES',
 )
 
 
@@ -176,6 +177,18 @@ class Pen:
                                  fontname=self.f[font][0], fontsize=sz,
                                  align=align, color=color)
         return sz
+
+    def wrap(self, s, width, font='tb', size=MIN_PT):
+        """s in lines that fit width."""
+        out, line = [], ''
+        for word in s.split():
+            t = (line + ' ' + word).strip()
+            if line and self.width(t, font, size) > width:
+                out.append(line)
+                line = word
+            else:
+                line = t
+        return out + [line]
 
     def clip(self, s, width, font='tb', size=MIN_PT):
         """s cut to fit width, with an ellipsis when cut."""
@@ -344,10 +357,12 @@ def _strip(pen, f, notes):
         pen.text((c2 + 3, yy), pen.clip(str(ds), x1 - c2 - 5), MIN_PT)
 
     notes_r = fitz.Rect(x0, y, x1, yb)
-    if f['source']:                                        # source, foot of notes
-        sr = fitz.Rect(x0 + 3, yb - 26, x1 - 3, yb - 1)
-        pen.fit(sr, f['source'], MIN_PT)
-        notes_r.y1 = sr.y0
+    if f['status']:                                        # foot of the notes: bold, centered, one size over the normal text
+        lines, lead = pen.wrap(f['status'], sw - 10, 'tbb', STATUS_PT), 1.22 * STATUS_PT
+        assert len(lines) <= 2, f['status']
+        for i, s in enumerate(lines):
+            pen.text((x0 + sw / 2, yb - 13 + lead * (i + .5 - len(lines) / 2) + .36 * STATUS_PT), s, STATUS_PT, 'tbb', align='center')
+        notes_r.y1 = yb - 26
     pen.label(notes_r, f['notes_title'])
     return notes_block(pen, fitz.Rect(notes_r.x0 + 3, notes_r.y0 + 14, notes_r.x1 - 3,
                                       notes_r.y1), notes)
@@ -745,9 +760,9 @@ class Sheet:
         f = dict(sheet_no=no, sheet_title=title, sheet_sub=sub, scale=scale, sheet_of=sheet_of, date=date, file=file,
                  revisions=[('A', date, 'First issue')])
         if no.startswith('S-'):
-            f['source'] = 'First pass for the EOR: S-001.'
+            f['status'] = 'First pass for the EOR: S-001.'
         if no.startswith('X-'):
-            f['source'] = 'Reference, not part of the permit set.'
+            f['status'] = 'Reference, not part of the permit set.'
         r = new_sheet(doc, f, notes)
         assert not r['overflow'], (no, 'strip notes too long', r['overflow'])
         self.no, self.title, self.page, self.pen, self.views = no, title, r['page'], r['pen'], []

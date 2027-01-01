@@ -404,6 +404,13 @@ def bank(w, p):
 
 
 STRIP_RING, BANK_RING = bank(d.BANK['flat'], 2.0), bank(BANK_W, d.BANK['porch'])
+_x = OPEN['D1']['mid'][0]
+LANDING = (_x - d.LANDING['w'] / 2, P['y1'], _x + d.LANDING['w'] / 2, P['y1'] + d.LANDING['deep'])
+# stone where the roof's water falls: the strip beside walls W and E as long as the eaves, and the bank along the porch's N edge, but not at the landing
+_f = d.SKIN + d.BANK['flat']
+STONE = {'W': (-_f, ROOF_S, 0.0, ROOF_NOOK), 'E': (d.W, ROOF_S, d.W + _f, ROOF_N), 'porch, W part': (d.NOOK + d.SKIN, P['y1'], LANDING[0], P['y1'] + d.BANK['porch']), 'porch, E part': (LANDING[2], P['y1'], P['x1'], P['y1'] + d.BANK['porch'])}
+STONE_SF = sum((q[2] - q[0]) * (q[3] - q[1]) for q in STONE.values()) / 144
+assert d.SKIN + 12 <= d.DRIP <= _f - 8, 'the roof water misses the stone'
 FILL_CY = (area(YARD) * d.RAISE + (area(STRIP_RING) - area(YARD)) * (d.RAISE - d.BANK['fall'] / 2) + (area(BANK_RING) - area(STRIP_RING)) * (d.RAISE - d.BANK['fall']) / 2) / 46656      # what the raise takes, compacted, under the house and beside it
 
 
