@@ -40,7 +40,7 @@ Units in Blender: 1 = 1 foot, z = 0 at the finished floor, +Y = plan north. The 
 - The camera goes only where a person can: through the door openings, round the furniture, at least 5" from everything. `check_path()` proves it, and a test runs it.
   The entry door and the laundry's kitchen door move for the camera; the other inside doors stand open.
 - 1280 x 720, 15 frames a second. Every moving frame is computed; expect several hours. It runs at low priority. Stop it any time and give the same command again:
-  finished frames are kept. After a change of the path or the house, start with `--fresh`.
+  finished frames are kept. After a change of the path or the house, start with `--fresh`; the film before it stays as `cmue_walkthrough_720p_last.mp4`.
 - The film works from its own copy of the model, so the house can be rebuilt meanwhile.
 
 ## Changing it

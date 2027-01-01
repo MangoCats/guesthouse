@@ -5,7 +5,7 @@
     python cmu-e/tour.py --page                   # only the page
     python cmu-e/tour.py --plan                   # the film's length and number of frames, renders nothing
     python cmu-e/tour.py --film                   # the film: hours; run it again to go on where it stopped
-    python cmu-e/tour.py --film --fresh           # throws away the frames and the model copy of the last film first
+    python cmu-e/tour.py --film --fresh           # throws away the frames and the model copy of the last film first; that film itself stays, as ..._last.mp4
     python cmu-e/tour.py --assemble               # only makes the .mp4 from the frames
 
 Run gen_blend.py first: the pictures are of out/cmue_adu.blend.  The film works from its own copy of the model, taken when it starts, so the house
@@ -342,6 +342,8 @@ def main(argv=None):
             shutil.rmtree(FRAMES, ignore_errors=True)
             if os.path.exists(MODEL):
                 os.remove(MODEL)
+            if os.path.exists(FILM):                                  # so the page does not link it as the new one
+                os.replace(FILM, FILM[:-4] + '_last.mp4')
         os.makedirs(FRAMES, exist_ok=True)
         if not os.path.isfile(MODEL):
             shutil.copy2(BLEND, MODEL)
@@ -354,6 +356,7 @@ def main(argv=None):
         blender(MODEL, dict(kind='film', samples=n, size=SIZE, shots=[(os.path.join(FRAMES, f'frame_{i:04d}.png'), p) for i, (k, p, _) in enumerate(line) if k == 'new']))
     if a.film or a.assemble:
         assemble()
+        page()
 
 
 if __name__ == '__main__':

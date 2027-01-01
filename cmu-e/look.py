@@ -526,7 +526,7 @@ def scenery(bpy, data):
         'maple':    tree('Red maple (T2)', 32.0, 11.7, (0.11, 0.19, 0.045), 8.0 / 32.0, 90000, 0.36, lump=0.16),
         'cedar_sm': cedar_tree('Small cedar (T3)', 11.5, 10.1, (0.060, 0.115, 0.048), 2.0 / 11.5, 5.0 / 24.0, irregular=0.06, n=70000, size=0.20),
         'palm':     palm_tree('Palm (T5)', 5.0, 3.2, (0.09, 0.17, 0.045)),
-        'tallow':   tree('Chinese tallow (T6)', 28, 10, (0.15, 0.24, 0.05), 7.0 / 28, 22000, 0.34),
+        'tallow':   tree('Chinese tallow (T6)', 28, 10, (0.15, 0.24, 0.05), 7.0 / 28, 60000, 0.28, lump=0.12),
     }
     for name, p in q['trees']:
         place(own[name].name + ' (taped)' if name in ('cedar_lg', 'maple', 'cedar_sm', 'palm', 'tallow') else own[name].name + ' (roughly placed)', own[name], p)
