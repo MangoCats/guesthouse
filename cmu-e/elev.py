@@ -188,7 +188,7 @@ def a201(sh):
     v.text((-32, 60), 'NOOK', 8, '#777777', True)
     levels(e, 28, [(_t(m.EAVE_W), f'eave, top {fi(_t(m.EAVE_W), 4)}'), (0, "FF 0'-0\""), (40, "sills 3'-4\""), (80, "heads 6'-8\"")])
     levels(e, 62, GROUND)
-    levels(e, -392, [(_t(d.RIDGE_X), f'ridge {fi(_t(d.RIDGE_X), 4)}'), (126, "RW1, middle 10'-6\"")], 'left')
+    levels(e, -392, [(_t(d.RIDGE_X), f'ridge {fi(_t(d.RIDGE_X))}'), (126, "RW1, middle 10'-6\"")], 'left')
     v.dim((-d.W, GL - 20), (-d.NOOK, GL - 20), 0, 'N  ' + fi(d.W - d.NOOK))
     v.dim((-d.NOOK, GL - 20), (0, GL - 20), 0, 'B  ' + fi(d.NOOK))
     v.text((-120, 119), 'porch roof 1:12', 8)
@@ -215,7 +215,7 @@ def a201(sh):
         ds(e, q['at'], _u(-8))
     for h in (m.EAVE_W - 3, m.EAVE_E + 3):
         v.box(h - 3, _t(-14) - 6, h + 3, _t(-14) - 1, w=.7, fill='#ffffff')
-    levels(e, 392, [(_t(d.RIDGE_X), f'ridge {fi(_t(d.RIDGE_X), 4)}'), (_t(-14), f'eave, top {fi(_t(-14), 4)}'), (80, "head 6'-8\""), (40, "sill, WM 3'-4\""), (0, "FF 0'-0\""), *GROUND])
+    levels(e, 392, [(_t(d.RIDGE_X), f'ridge {fi(_t(d.RIDGE_X))}'), (_t(-14), f'eave, top {fi(_t(-14), 4)}'), (80, "head 6'-8\""), (40, "sill, WM 3'-4\""), (0, "FF 0'-0\""), *GROUND])
     v.dim((0, GL - 20), (d.W, GL - 20), 0, 'S  ' + fi(d.W))
     v.done()
     sh.head(60, 510, 'SOUTH', f"{fi(12 * d.SITE_S_FT)} from the S property line")
@@ -281,7 +281,7 @@ def a202(sh):
         boxes(e, side)
         vy, vz = sv.VENT[1], sv.VENT_Z
         v.box(f(vy) - 1.2, vz[0], f(vy) + 1.2, vz[1], w=.6, fill='#ffffff')
-        lv = [(zr + 2, f'ridge {fi(zr, 4)}'), (_t(-14), f'eave, top {fi(_t(-14), 4)}'), (80, "heads 6'-8\""), (24, "sills 2'-0\""), (0, "FF 0'-0\""), *GROUND]
+        lv = [(zr + 2, f'ridge {fi(zr)}'), (_t(-14), f'eave, top {fi(_t(-14), 4)}'), (80, "heads 6'-8\""), (24, "sills 2'-0\""), (0, "FF 0'-0\""), *GROUND]
         if side == 'W':
             lv.insert(3, (48, "sill, WK 4'-0\""))
         levels(e, f(-64) if side == 'W' else 458, lv, 'right')

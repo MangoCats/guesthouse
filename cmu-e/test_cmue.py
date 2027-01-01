@@ -395,6 +395,16 @@ def test_sheet_references_exist(books):
                 assert no in g.book.SHEETS or no in ('R-38', 'E-1'), (p.number, no)
 
 
+def test_ridge_has_one_height(books):
+    """Every sheet that gives the ridge gives the same figure, over the floor or over the finished ground."""
+    z, fi = d.roof_top(d.RIDGE_X), g.sheet.fi
+    text = words(books['set'])
+    seen = {(no, h) for no, t in text.items() for h in re.findall(r"""(?<!under the )[Rr]idge,? (\d+'-\d+(?: \d+/\d+)?")""", t)}
+    assert {no for no, _ in seen} >= {'G-001', 'C-101', 'A-201', 'A-202'}
+    assert {h for _, h in seen} == {fi(z), fi(z + d.FF_GRADE)}, seen
+    assert text['A-103'].count(fi(z)) >= 3 and fi(z, 4) not in text['A-103']          # its label and the two ridge corners in the table
+
+
 def test_details_named_exist(books):
     """'S-502, detail 4' points at a detail with that number on that sheet."""
     doc, shs = books['set']

@@ -202,7 +202,7 @@ def c101(sh):
     sh.bar(560, 1120, 120, 20)
     true_north(sh, 720, 560)
     _, h = sh.table(790, 34, 'SITE DATA', ['ITEM', 'VALUE'], [
-        ['Parcel', 'Parcel "A", 1.22 acres (survey)'], ['Zoning', 'RR-Acre; ADU by RA-26-01, 950 SF at most'], ['Floor area', f'{m.AREAS["eifs"]:.1f} SF to the outside of the walls'], ['To the S line', fi(12 * s)], ['To the W line', f"{W_FT:.1f}'"], ['To the residence', f"{RES:.1f}' to its nearest corner, {PAT:.1f}' to its patio"], ['Ridge', f"{fi(d.roof_top(d.RIDGE_X) + d.FF_GRADE, 2)} above the finished ground"],
+        ['Parcel', 'Parcel "A", 1.22 acres (survey)'], ['Zoning', 'RR-Acre; ADU by RA-26-01, 950 SF at most'], ['Floor area', f'{m.AREAS["eifs"]:.1f} SF to the outside of the walls'], ['To the S line', fi(12 * s)], ['To the W line', f"{W_FT:.1f}'"], ['To the residence', f"{RES:.1f}' to its nearest corner, {PAT:.1f}' to its patio"], ['Ridge', f"{fi(d.roof_top(d.RIDGE_X) + d.FF_GRADE)} above the finished ground"],
         ['Porch slab', f'{m.PORCH_SF:.0f} SF'], ['Under roof', f'{m.AREAS["cover"]:.0f} SF'], ['Trees', 'None protected is removed (C-102)'], ['Sewage', 'Septic (OSTDS), 200 gallons a day']], widths=[90, 250])
     y = 34 + h + 24
     y = sh.notes(790, y, 340, 500, [

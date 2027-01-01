@@ -245,7 +245,7 @@ def a103(sh):
     for q, s, a in (((-3, 60), 'GUTTER, falls N 1/16" per ft', 90), ((d.W + 3, 60), 'GUTTER, falls N 1/16" per ft', 90)):
         v.text(q, s, 8, BLUE, ang=a)
     v.done()
-    sh.table(760, 90, 'ROOF CORNERS, FROM K1 (S-101)', ['', 'E', 'N', 'TOP OF SEAM'], [[k, fi(p[0], 4), fi(p[1], 4), fi(d.roof_top(p[0]), 4)] for k, p in R_PTS], width=360)
+    sh.table(760, 90, 'ROOF CORNERS, FROM K1 (S-101)', ['', 'E', 'N', 'TOP OF SEAM'], [[k, fi(p[0], 4), fi(p[1], 4), fi(d.roof_top(p[0]), 16 if p[0] == d.RIDGE_X else 4)] for k, p in R_PTS], width=360)
     L = [m.ROOF_NOOK - m.ROOF_S, m.ROOF_N - m.ROOF_S, d.PORCH['x1'] - d.NOOK - d.SKIN]
     y = sh.notes(760, 330, 372, 560, [
         ('GUTTERS AND DOWNSPOUTS', [f'Three straight runs: wall W {fi(L[0], 1)}, wall E {fi(L[1], 1)}, porch {fi(L[2], 1)}. 6" half-round or K-style, 0.032" aluminum or bare Galvalume, hangers 16" apart.',
