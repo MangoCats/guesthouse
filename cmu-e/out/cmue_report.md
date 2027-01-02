@@ -58,10 +58,10 @@ Outside face to outside face. Every wall is a whole number of 8" modules. Only t
 |  |  |
 |---|---|
 | Finished floor over the finished ground at the walls | 0'-7" |
-| over today's ground, about | 1'-2" |
+| over today's ground, about | 1'-3" |
 | Ridge over the finished floor | 14'-4 5/16" |
 | over the finished ground | 14'-11 5/16" |
-| Fill for the raised ground, compacted, about | 29 cu yd |
+| Fill for the raised ground, compacted, about | 34 cu yd |
 
 ## On the lot
 
@@ -73,10 +73,10 @@ Outside face to outside face. Every wall is a whole number of 8" modules. Only t
 
 | tree | root circle, SF | dug | % | raised, % |
 |---|---|---|---|---|
-| Cedar | 1979 | 99 | 5.0 | 4.0 |
-| Red maple | 670 | 42 | 6.3 | 7.9 |
+| Cedar | 1979 | 99 | 5.0 | 4.5 |
+| Red maple | 670 | 42 | 6.3 | 8.8 |
 | Cedar, small | 79 | 0 | 0.0 | 0.0 |
-| Chinese tallow | 642 | 80 | 12.4 | 3.1 |
+| Chinese tallow | 642 | 80 | 12.4 | 3.3 |
 
 ## Fall of the drains
 
