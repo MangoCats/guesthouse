@@ -62,7 +62,24 @@ Readings in a bore hole on the lot, below the ground there:
 | 12-30 | 35-1/4" |
 | 2027-01-01 | 35-1/2", five days without rain |
 
-December is the dry season. For this soil the soil maps give a wet-season high of about 21": 14" too high. So the evaluator may well find less than 35". Then there are two ways:
+**What counts** is not a flood but the ground water in the wettest season of a normal year (62-6.006(2)). The rule gives no number of days; the Health Department teaches its evaluators "in most years" and "several weeks", and soil tables leave out what lasts under 30 days.
+So: the level that the water holds for about 30 days in more than half of all years. A peak of a few days after a storm does not count. Rules and sources: `groundwater/RULES.md`.
+
+**Where that level is, as far as known on 2027-01-02:**
+
+| by | wet-season high, below today's ground | against the 35" needed |
+|---|---|---|
+| **best estimate:** bore hole, soil map and rain since 1871 together | **about 33", likely 26" to 38"** | 2" too high; about one chance in three that it is deep enough |
+| the bore hole and the rain alone | 41", 36" to 57" | deep enough |
+| soil map, Albany fine sand | 21", 12" to 30" | 14" too high |
+| soil map, Sapelo fine sand | 12", 6" to 18" | 23" too high |
+
+The drainfield is drawn on the map's Sapelo side, but only 20 to 45 ft from the line to Albany, and no county soil map is that exact. The hole showed no dark layer, which Sapelo normally has: more like Albany. The estimate is a daily simulation (`groundwater/`), fitted to eleven days of readings;
+tried on three other wells in Florida, it was off by 16 points of a hundred on average in the share of wet days. More readings make it better, those in a dry spell too. **The evaluator decides, and reads the soil's color and the soil map first.** So less than 35" remains the likelier finding.
+
+**Floods** do not reach the trenches: FEMA Zone X, outside the 100-year and the 500-year flood. The nearest 100-year level, about 420 ft away, is 10 ft NAVD88; the ground here is at about 24 ft.
+
+If the evaluator finds less than 35", there are two ways:
 
 - **Raise it:** each inch the water stands higher asks for an inch more ground over the trenches, and the floor of the house goes up with it, because its drain is as high as it can be already. The bank gets 2" longer for each inch, toward the S line, where there is no room to spare. Fill over the root circles harms the trees.
 - **Pump it:** a small pump tank and a raised or shallow drainfield. The house stays as it is.

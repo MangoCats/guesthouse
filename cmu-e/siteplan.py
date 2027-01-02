@@ -458,7 +458,7 @@ WATER = LV['floor'] + 24.0
 @sheet('X-4', 'SEPTIC: PROPOSED LAYOUT', 'By gravity, away from the big cedar', 'As noted', notes=[
     ('STATUS', ['A proposal for the owner\'s septic contractor and DOH-Duval. Nobody has evaluated the soil or the wet-season water yet.']),
     ('HOW HIGH: NOT SETTLED', [f"Levels count from the finished ground at the house, {fin(d.RAISE)} over today's. As drawn, the ground over sewer, tank and trenches comes up as high: a filled system, level for 4' past the trenches, then 1 in 2 down (62-6.009).",
-                               f"Gravity works only if the wet-season water stands {fin(WATER - d.RAISE)} or more below today's ground. A bore hole showed 42\" on 2026-12-21, 35\" on 12-28. Higher water: a pump, or more fill, but S of L1 there is no room for a longer bank. Settle it before FF."]),
+                               f"Gravity works only if the wet-season water stands {fin(WATER - d.RAISE)} or more below today's ground. Best estimate: 33\" (26\" to 38\"). Higher water: a pump, or more fill, but S of L1 there is no room for a longer bank. Settle it before FF."]),
     ('CEDAR', ["No trench or tank within 25' of the middle of its trunk. Dig L3 from its S side: no machine or spoil N of it."]),
     ('TANK', ["900 gallons, concrete, two compartments, DEP approved, outlet filter, lids within 8\" of the ground. 7'-7\" x 5'-0\" outside at most; 8'-0\" long fits too. Inlet: N side, E end. Outlet: W end.", 'Ground water lifts it: fill it at once, hold it down. Shore the hole; the EOR checks it against the slab edge.']),
     ('TRENCHES', ['Infiltrator Quick4 Equalizer 24, 11" high, two rows in each 36" trench. Floor and header level. 6" of soil over them at least. No driving on them.'])])
@@ -505,7 +505,7 @@ def x4(sh):
             ['Trench to trench, side by side', "2'-0\"", fi(12 * (x(tr['L2'], 1)[0] - x(l1, 1)[1]))], ['To the water line W, Schedule 40 (C-101)', "2'-0\"", fi(12 * min(m.seg_dist(p, a, b) for r in L + [tk] for p in r for a, b in zip(WATER_WAY, WATER_WAY[1:])))], ['R2 to the well, S line', "75'-0\"", "99'"]]
     _, h2 = sh.table(24, 560 + h + 20, 'DISTANCES', ['', 'LEAST', 'HERE'], rows, widths=[190, 70, 80])
     low = WATER - d.RAISE                                             # below today's ground
-    _, h3 = sh.table(24, 560 + h + h2 + 36, 'DOES GRAVITY WORK? WET-SEASON WATER', ["BELOW TODAY'S GROUND", 'AS DRAWN'], [[f'{fin(low)} or deeper', 'yes'], ['35", seen 2026-12-28', 'just enough' if low == 35 else f'{fin(low - 35)} too high'], ['21", usual for the soil on the map', f'{fin(low - 21)} too high']], widths=[238, 102])
+    _, h3 = sh.table(24, 560 + h + h2 + 36, 'DOES GRAVITY WORK? WET-SEASON WATER', ["BELOW TODAY'S GROUND", 'AS DRAWN'], [[f'{fin(low)} or deeper', 'yes'], ['35", seen 2026-12-28', 'just enough' if low == 35 else f'{fin(low - 35)} too high'], ['33", best estimate: 26" to 38"', f'{fin(low - 33)} too high'], ['21", Albany soil, by the map', f'{fin(low - 21)} too high'], ['12", Sapelo soil, by the map', f'{fin(low - 12)} too high']], widths=[238, 102])
     # levels
     sh.head(420, 560, 'LEVELS', '1/2" = 1\'-0"; heights only, below the finished ground at the house; lengths shortened')
     v = sh.view(440, 680, 24)

@@ -33,6 +33,7 @@ ROOF_WATER = 15.0               # ft from the roof water's swale (62-6.005(1)(f)
 PIT = 1.0                       # digging room round the tank, ft
 FALL = 0.125                    # in. per ft, 4" pipe
 COVER, WATER = 6.0, 24.0        # in.: soil over the chambers; trench floor to the wet-season water (62-6.014(5)(f), 62-6.006(2))
+EST = (33.0, 26, 38)            # best estimate of the wet-season high and its range, in. below the ground (groundwater/facts.py)
 SEEN = (35.0, '12-28')          # the highest bore hole reading so far, in. below the ground
 CIRCLES = (1.0, 1.25, 1.5)      # ft of radius per inch of trunk (notes/trees.md)
 PIPE, CHAMBER, TRENCH_C = (0.45, 0.2, 0.55), (0.80, 0.87, 0.97), (0.93, 0.90, 0.80)
@@ -271,7 +272,7 @@ def write_septic(m, doc, sheet_of='Reference', alt=False):
                     'Nobody has evaluated the soil or the wet-season water yet.']),
         ('GRAVITY: NOT SETTLED', [
             f'It works only if the evaluator puts the wet-season water {k(lv["water"])} or more below the finished grade. The bore hole showed {SEEN[0]:g}" on {SEEN[1]}, '
-            'in the dry season. If it is higher: a higher floor and yard, or a pump.']),
+            f'in the dry season; the best estimate for the wet one is {EST[0]:g}", {EST[1]}" to {EST[2]}". If it is higher: a higher floor and yard, or a pump.']),
         ('THE OWNER DECIDES', [
             'L4 and the tank stand E of the install zone of C-101, in ground kept for the expansion only. That is what keeps the digging away from the cedar. '
             'Nothing stands inside the palm\'s circle.']),
@@ -427,7 +428,7 @@ def write_septic(m, doc, sheet_of='Reference', alt=False):
                  [(f"{c * ced['dbh']:.0f}'", f'{f["roots"][c]:.0f}%', f'{100 * z:.0f}%') for c, z in zip(CIRCLES, _zone_share(f))])
     y += tab('WATER: DOES GRAVITY WORK?', ['WET-SEASON DEPTH', 'GRAVITY'], [
         (f'{k(lv["water"])} or more', 'as drawn'), *([] if alt else [(f'{k(lv["water_lp"])} or more', '8" high chambers *')]),
-        *((f'{a:g}" {t}', f'{k(lv["water"] - a)} too high') for a, t in ((SEEN[0], f'seen {SEEN[1]}'), (21.0, 'Albany soil'), (12.0, 'Sapelo soil')))])
+        *((f'{a:g}" {t}', f'{k(lv["water"] - a)} too high') for a, t in ((SEEN[0], f'seen {SEEN[1]}'), (EST[0], 'best estimate'), (21.0, 'Albany soil'), (12.0, 'Sapelo soil')))])
     if not alt:
         pen.text((x, y - 8 * U), f'* {LP["name"]}: {f["sf_lp"]:.1f} SF, a hair under {f["need"]:.0f}', 8)
     y += 8 * U

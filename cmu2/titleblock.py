@@ -1199,7 +1199,7 @@ def _slab_edge_detail(sh, ny):
             'for roots before the pour. Inside face vertical: form it if the sand '
             'will not stand.',
             f'Or slope it, 45 deg at most, where no pipe or box-out lies within {dp - st + 3:g}" of it (P-104). Keep the {w:g}" at the bottom. EOR to confirm.',
-            'Wet-season water: 21" down, maybe 12". Borings govern.'])])
+            'Wet-season water: about 33" down, maybe 12". Borings govern.'])])
     assert not rest, rest
 
 

@@ -8,6 +8,13 @@ How high does the water stand at the drainfield of the guest house, and how ofte
 
 Add a line to `READINGS` in `data.py`, then run with `--refresh` (it fetches the rain again; NOAA is a day or two behind).
 
+## Keep the project in step
+
+`facts.py` holds the current figures on soil and water; the designs in `cmu-e/` and `cmu2/` repeat them. When a new run changes a figure: change `facts.py`, run `python -m pytest groundwater -q` (by itself: other folders have modules of the same names), and correct each file that the test names.
+`cmu/` is frozen and keeps its older figures.
+
+[RULES.md](RULES.md): what Florida asks for, how often and how long the water has to stand at a level for it to count, and the flood zone.
+
 ## How it works
 
 | file | what |
@@ -20,6 +27,8 @@ Add a line to `READINGS` in `data.py`, then run with `--refresh` (it fetches the
 | `report.py` | charts and report |
 
 Every answer comes from many parameter sets, not one. Evaporation is held to what was measured on Florida pine flatwoods, 27" to 42" a year.
+
+The "Albany" and "Sapelo" runs add the soil map's figure to the readings: the line between those two soils runs 20 to 45 ft from the drainfield. Best estimate: readings and Albany, because the bore hole shows no dark layer.
 
 Rain: the volunteer gauge at Fruit Cove (2 miles, since October 2018), then NAS Jacksonville (1945), Jacksonville airport (1938), downtown (1871 to 1956). NAS and the airport are scaled to Fruit Cove's total.
 

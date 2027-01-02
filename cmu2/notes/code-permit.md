@@ -88,8 +88,8 @@ per ft. That works if these are met:
   - **Own pour,** on a trip the concrete crew makes anyway (after the house slab, or with the shower floor), never tied to the house
     slab: a 1/2" rubber strip between them, sealed on top. No foam in the soil (R318.8), and no wood fiber, which feeds termites.
   - **Joints** sawn from the notch's inside corner and across the middle of the alcove. Bars and wire: EOR to confirm.
-- **Flood zone.** Still check the FEMA FIRM panel. If the site is in a
-  mapped flood zone, BFE + 1 ft governs over the 8" (R322).
+- **Flood zone.** Zone X by the FEMA map (looked up 2027-01-02): outside the 100-year and the 500-year flood, so the 8" governs,
+  not BFE + 1 ft (R322). The nearest 100-year zone is about 420 ft away, at 10 ft NAVD88; the ground here is at about 24 ft. The surveyor confirms it.
 
 ## Sheet set ordering and missing sheets
 *From: Answers to the 2026-12-19 questions (round 3)*

@@ -99,7 +99,7 @@ Equal area is not equal use. Now is measured on sheet X-1, C and D on their plan
 
 ## To settle before any of them is drawn up
 
-- **Water table:** 42" is an assumption. The bore hole showed 35" on 2026-12-28, and nobody has evaluated the soil. X-9's gravity system needs
+- **Water table:** 42" is an assumption. The bore hole showed 35" on 2026-12-28, the best estimate of the wet-season high is about 33" (2027-01-02), and nobody has evaluated the soil. X-9's gravity system needs
   41-1/2" as drawn (notes/site-septic.md).
 - **D's roof at the bump and W1:** the rafters run on past wall N without a post, and need a header over the 4'-0" opening of the pantry nook.
 - **E's S gable** is framed, not block: it needs bracing for wind. Wall N is block to the roof. The truss maker has to confirm the 2:12 vault under a 4:12 roof.

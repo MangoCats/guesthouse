@@ -69,7 +69,7 @@ the pine strip on the beam (X-7): no heat pump, light or outlet is in its way, a
 
 | # | question | who | where |
 |---|---|---|---|
-| 1 | **How high does the ground water stand in the wet season?** Gravity septic works as drawn only if it is 35" or more below today's ground, 41" below the finished ground. Measured in the dry season: 43" to 35" below today's | the owner's septic contractor, DOH-Duval | [site and septic](notes/site-septic.md), X-4 |
+| 1 | **How high does the ground water stand in the wet season?** Gravity septic works as drawn only if it is 35" or more below today's ground, 41" below the finished ground. Best estimate of the wet-season high: about 33", likely 26" to 38". Measured in the dry season: 43" to 35" | the owner's septic contractor, DOH-Duval | [site and septic](notes/site-septic.md), X-4 |
 | 2 | The whole structure: wind speed and exposure, bars, slab edge, wall N with its two 14" piers and little solid wall, gables, ties, the beams of block. 16 questions are listed | EOR | S-001 |
 | 3 | Truss design, sealed; sideways push of the vaulted trusses | truss maker, EOR | S-201 |
 | 4 | Energy form: credits; the thinner batts at the eaves by total UA; R-8 on the attic ducts, before they are ordered | energy rater | G-002 |

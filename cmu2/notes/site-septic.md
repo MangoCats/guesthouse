@@ -12,6 +12,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-28: tank at the office wall (X-10), and moving the house
 - 2026-12-27: building setback, an extra trench, and the roof water
 - 2026-12-24: design in flux; high-capacity chambers likely; the cedar taped
+- **Wet-season water: best estimate, and the rule (2027-01-02)**
 - Wet-season water table: preliminary estimate (2026-12-20, public data)
 - Bore hole water readings (2026-12-21 to 2027-01-01, owner's photos)
 - Alternative: ATU with a drip field (2026-12-20, preliminary)
@@ -216,6 +217,7 @@ Drawn on X-9 (`gen_septic.py`), a reference sheet for the septic designer and DO
 | 41-1/2" or deeper | works as drawn |
 | 38" or deeper | with the 8" high version of the chamber (Equalizer 24 LP), 249.6 SF: 0.4 SF under, so ask, or add a chamber or two |
 | 35" (seen 12-28) | 6-1/2" too high |
+| 33" (best estimate, 2027-01-02) | 8-1/2" too high |
 | 21" (typical, Albany soil) | 1'-8-1/2" too high |
 | 12" (typical, Sapelo soil) | 2'-5-1/2" too high |
 
@@ -327,6 +329,25 @@ C-101 draws it (`SITE_S_FT`), with the W distance still 25.5'. The septic areas 
   The dripline (the usual measure) is not taped yet. A survey of the tree
   and the staked corners confirms the tape. The other trees: notes/trees.md.
 
+## Wet-season water: best estimate, and the rule (2027-01-02)
+*From: owner, 2027-01-02. This section goes before the older ones below.*
+
+**What counts** is the ground water in the wettest season of a normal year, 24" below the trench floor (62-6.006(2)), not a flood. The rule gives no number of days; the Health
+Department teaches "in most years" and "several weeks", and soil tables leave out what lasts under 30 days. Sources: [RULES.md](../../groundwater/RULES.md).
+
+| By | Wet-season high, below the ground |
+|---|---|
+| **Best estimate:** bore hole, soil map and rain since 1871 together | **about 33", likely 26" to 38"** |
+| The bore hole and the rain alone | 41", 36" to 57" |
+| Soil map, Albany fine sand | 21", 12" to 30" |
+| Soil map, Sapelo fine sand | 12", 6" to 18" |
+
+- **X-9 needs 41-1/2", X-10 needs 36":** neither is likely to pass as drawn.
+- **Two soils meet here.** Placed by the county's lot lines, the drainfield is on the map's Sapelo side, 20 to 45 ft from the line to Albany, and the house's middle about 30 ft from it. No county soil map is
+  that exact. The hole without a dark layer speaks for Albany.
+- **Flood:** FEMA Zone X, outside the 100-year and the 500-year flood; nearest 100-year zone about 420 ft away, at 10 ft NAVD88.
+- **The estimate** is a daily simulation fitted to eleven days of readings: [report](../../groundwater/out/groundwater_report.md). More readings make it better. The evaluator decides, from the soil first.
+
 ## Wet-season water table: preliminary estimate (2026-12-20, public data)
 *From: Septic system (OSTDS), SW corner (C-101)*
 
@@ -336,7 +357,7 @@ C-101 draws it (`SITE_S_FT`), with the W distance still 25.5'. The septic areas 
 > - **Soil:** at the ADU the USDA map shows unit 63, **Sapelo fine sand**
 >   (poorly drained), not Albany. Its wet-season high water table is typically
 >   **12" below grade, range 6"-18"**, against 21" (12"-30") for Albany.
->   Albany is mapped about 300 ft NW of the ADU; map lines are approximate.
+>   Corrected 2027-01-02: the line to Albany runs only 20 to 45 ft E of the drainfield; map lines are approximate.
 > - **Bore hole:** no dark band was seen, which looks more like Albany than
 >   Sapelo (next section). An indication only: treat 21" as provisional and
 >   12" or less as possible.
@@ -466,7 +487,7 @@ perhaps 1/2" lower on 1-1. That looks like the start of a slow fall, but it is s
 - **What it suggests for a wet season:** at the same ratio the 4.24" of mid December would be
   a rise of about 20" to 23". Starting from the 12-28 level, that would put the water about 12"
   to 15" below grade, so the soil survey's 12" to 21" is believable. A crude scaling,
-  not a design value.
+  not a design value. **Replaced 2027-01-02:** such a peak lasts days, and only what lasts weeks counts; see the best estimate above.
 - **What it means for the drainfield:** a field wholly in the ground, with 12" of stone and
   6" of cover, has its bottom 18" down and needs the water at 42" or lower (24" separation).
   12-21 and 12-22 only just met that; 12-28 to 1-1 miss it by about 6-1/2" to 7", after one ordinary

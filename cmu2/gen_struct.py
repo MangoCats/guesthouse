@@ -1693,7 +1693,7 @@ def write_struct_notes(m: Model, doc, sheet_of):
              ('Wind speed, Vult', 'open; 130 to 140 mph looked at'), ('Exposure', 'open; B and C looked at'),
              ('Enclosure', 'enclosed, impact-rated openings'), ('Roof live load', '20 psf'),
              ('Roof weight', '10 psf, with the ceiling'), ('Block wall', '57 psf'),
-             ('Soil bearing', '1,500 psf, presumptive, no test yet'), ('Flood zone, BFE', 'not looked up yet'),
+             ('Soil bearing', '1,500 psf, presumptive, no test yet'), ('Flood zone, BFE', 'Zone X by the FEMA map: none'),
              ('Uplift, bearing wall', f'{UPLIFT_BW[0]} to {UPLIFT_BW[1]} lb per ft'),
              ('C&C pressures, roof', 'open; psf by zone and area'), ('C&C pressures, walls', 'open; psf by opening: DP column, A-601')]
     mats = [('Concrete', "f'c 3,000 psi; 3/8\" stone in piers and beams"), ('Block', "ASTM C90, 8x8x16, f'm 2,000 psi"),

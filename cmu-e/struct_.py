@@ -30,7 +30,7 @@ def s001(sh):
     _, h = sh.table(24, 24, 'DESIGN VALUES', ['ITEM', 'USED HERE', 'SET BY THE EOR'], [
         ['Code', 'FBC-Residential 9th Ed. (2026), ASCE 7-22', ''], ['Risk category', 'II', ''], ['Wind speed, Vult', 'open; 130 to 140 mph looked at', ''], ['Exposure', 'open; B and C looked at', ''],
         ['Enclosure', 'enclosed, impact-rated openings', ''], ['Roof live load', '20 psf', ''], ['Dead load', f'10 + {PROV} (G-003) psf top chord, 10 psf bottom', ''], ['Block wall', '57 psf; grouted solid 80 psf', ''],
-        ['Soil bearing', f'1,500 psf presumptive; about {round(BEAR, -1):,.0f} used', ''], ['Flood zone, BFE', 'not looked up yet', ''],
+        ['Soil bearing', f'1,500 psf presumptive; about {round(BEAR, -1):,.0f} used', ''], ['Flood zone, BFE', 'Zone X by the FEMA map: none', ''],
         ['Truss reaction', f'{round(GRAV, -1):,.0f} lb down at each end', ''], ['Uplift, inner truss', f'{round(UP[0], -1):.0f} to {round(UP[1], -1):.0f} lb each end; end zones about double', ''],
         ['C&C pressures', 'open; by zone, and by opening: DP column, A-601', '']], widths=[108, 330, 112])
     y = 24 + h + 18

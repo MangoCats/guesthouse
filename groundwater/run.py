@@ -100,7 +100,7 @@ def _normal(job):
     u, rain, pet = job
     a, b = data.day('2008-01-01'), data.day('2010-01-01')
     z, t = simulate(to_params(u), rain[a:], pet[a:], balance=True)
-    h = np.median([high30(z[data.day(f'{y}-01-01') - a:data.day(f'{y + 1}-01-01') - a]) for y in range(2010, 2027)], axis=0)
+    h = np.median([held(z[data.day(f'{y}-01-01') - a:data.day(f'{y + 1}-01-01') - a]) for y in range(2010, 2027)], axis=0)
     return h, t['evap'] / (len(z) / 365.25)
 
 
@@ -111,6 +111,12 @@ def _long(job):
 
 def years(z, y0, y1):
     return [(y, z[data.day(f'{y}-01-01'):data.day(f'{y + 1}-01-01')]) for y in range(y0, y1 + 1)]
+
+
+def held(z, n=30):
+    """Shallowest level that the water reaches and holds n days running, per set: the meaning of a wet-season high."""
+    worst = np.lib.stride_tricks.sliding_window_view(z, n, axis=0).max(axis=-1)
+    return worst.min(axis=0)
 
 
 def high30(z):
@@ -149,7 +155,7 @@ if __name__ == '__main__':
     q = (10, 50, 90)
     print('readings', [v for _, v in data.READINGS])
     for k, d in out.items():
-        H = np.array([high30(b) for _, b in years(d['z'], 1991, 2026)])
+        H = np.array([held(b) for _, b in years(d['z'], 1991, 2026)])
         above = np.array([(b < LIMIT).mean(axis=0) for _, b in years(d['z'], 1991, 2026)])
         print(k, '\n  model   ', np.round(np.median(at_readings(d['zs'], START), axis=1), 1).tolist())
         print('  wet-season high, normal year', np.round(np.percentile(np.median(H, axis=0), q), 1), 'halves', [np.round(np.median(np.median(H[:, i::2], axis=0)), 1) for i in (0, 1)],

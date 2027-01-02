@@ -236,11 +236,12 @@ sound. Rough numbers for discussion, not engineering.
   dig test holes at the corners, the middle and the S side facing the dead oak
   (notes/trees.md).
 - **Water:** 42-43" below grade on 2026-12-21 / 22, about 38" on 12-25, 36-1/2" on
-  12-26, 36" on 12-27 and about 35" from 12-28 to 12-30 and 35-1/2" on 1-1, after 1.27" of rain on 12-24 and 0.2" on 12-27 (notes/site-septic.md); not a wet-season high. The
-  soil survey gives 21" typical for Albany soil but 12" for Sapelo, the unit
-  mapped at the parcel. At 12" the edge would stand in water in the wet
+  12-26, 36" on 12-27 and about 35" from 12-28 to 12-30 and 35-1/2" on 1-1, after 1.27" of rain on 12-24 and 0.2" on 12-27 (notes/site-septic.md); not a wet-season high. Best
+  estimate of that high (2027-01-02): about 33", likely 26" to 38". The soil survey gives 21" typical for Albany
+  soil and 12" for Sapelo; the line between the two runs about 30 ft E of the house's middle. At 12" the edge would stand in water in the wet
   season: borings govern, and dig in a dry spell.
-- **Open:** flood elevation, borings, and the master bath sink drain at the edge.
+- **Flood:** FEMA Zone X, no base flood elevation (looked up 2027-01-02; the surveyor confirms).
+- **Open:** borings, and the master bath sink drain at the edge.
   The shower recess is on S-101 and the sleeves on S-102 since 2026-12-25.
 
 ## 2026-12-25: first-pass steel and keep-out zones (S-001, S-102, S-301 to S-502)

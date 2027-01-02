@@ -6,15 +6,19 @@ Made by `python groundwater/gen_groundwater.py`. Depths are inches below today's
 
 | | Your readings alone | Readings + Albany soil map (21") | Readings + Sapelo soil map (12") |
 |---|---|---|---|
-| Water in the wettest 30 days of a normal year | 37" (30 to 54) | 29" (24 to 35) | 14" (12 to 19) |
-| The same, in the wettest year of ten | 29" (21 to 35) | 25" (18 to 32) | 11" (7 to 13) |
-| Days a year above 35" | 20 (8 to 74) | 87 (26 to 160) | 208 (144 to 321) |
-| Years in ten with 30 days averaging above 35" | 4 (1 to 9) | 9 (5 to 10) | 9 (9 to 10) |
-| Chance that a normal year goes above 35" for 30 days | 36% | 90% | 100% |
-| Days a year within 6" of the surface | 0 (0 to 1) | 0 (0 to 3) | 5 (1 to 11) |
-| Typical gap between model and readings | 4" | 8" | 23" |
+| **Wet-season high of a normal year: held 30 days running** | 41" (36 to 57) | 33" (26 to 38) | 18" (17 to 19) |
+| Held 14 days running | 38" (32 to 54) | 30" (20 to 36) | 15" (14 to 17) |
+| Average of the wettest 30 days | 37" (30 to 54) | 28" (19 to 34) | 13" (12 to 16) |
+| Held 30 days in the wettest year of ten | 36" (29 to 41) | 31" (21 to 36) | 16" (16 to 17) |
+| **Chance that the wet-season high is above 35"** | **7%** | **67%** | **100%** |
+| The same, if 14 days count | 24% | 87% | 100% |
+| Days a year above 35" | 20 (8 to 74) | 118 (40 to 204) | 252 (196 to 321) |
+| Days a year within 6" of the surface | 0 (0 to 1) | 0 (0 to 3) | 5 (0 to 11) |
+| Typical gap between model and readings | 4" | 9" | 23" |
 
-The Sapelo column rests on few parameter sets (49 different ones): almost nothing that is that wet agrees with the readings.
+The Sapelo column rests on few parameter sets (17 different ones): almost nothing that is that wet agrees with the readings.
+
+"Wet-season high" as the State uses it: the highest saturated level in most years, lasting several weeks; soil tables leave out what lasts under 30 days. Rule and sources: [RULES.md](../RULES.md).
 
 ![this autumn](recent.png)
 
@@ -30,8 +34,8 @@ The Sapelo column rests on few parameter sets (49 different ones): almost nothin
 
 | Fall per day without rain | 20" to 28" down | 32" to 40" down |
 |---|---|---|
-| December and January | 0.77" (0.37 to 1.44) | 0.28" (0.13 to 0.57) |
-| May to July | 1.39" (0.80 to 2.30) | 0.60" (0.31 to 1.09) |
+| December and January | 0.57" (0.27 to 1.13) | 0.24" (0.10 to 0.50) |
+| May to July | 1.10" (0.64 to 1.88) | 0.51" (0.23 to 0.95) |
 
 ## How far to trust it
 

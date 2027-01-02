@@ -68,3 +68,10 @@ def test_wettest_30_days():
     z = np.full((365, 1), 50.0)
     z[100:130] = 20
     assert run.high30(z)[0] == pytest.approx(20)
+
+
+def test_held_needs_the_days_in_a_row():
+    z = np.full((365, 1), 50.0)
+    z[100:130] = 20
+    z[115] = 30
+    assert run.held(z)[0] == pytest.approx(30) and run.held(z, 14)[0] == pytest.approx(20)

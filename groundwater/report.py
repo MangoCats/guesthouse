@@ -58,8 +58,8 @@ def chart_years(H, yrs):
         q = pct(H[k])
         ax.fill_between(yrs, q[0], q[2], color=c, alpha=0.15, lw=0)
         ax.plot(yrs, q[1], color=c, lw=1.6, label=name)
-    ax.set(ylabel='inches below the ground', ylim=(100, 0), xlim=(yrs[0], yrs[-1]))
-    ax.set_title("Each year's wettest 30 days: average depth of the water, 1872 to 2026")
+    ax.set(ylabel='inches below the ground', ylim=(105, 0), xlim=(yrs[0], yrs[-1]))
+    ax.set_title("Each year's wet-season high: the level held 30 days running, 1872 to 2026")
     limit(ax)
     ax.legend(loc='lower left', ncols=2, fontsize=10)
     f.savefig(OUT / 'years.png')
@@ -116,7 +116,9 @@ def main():
     near, far = data.site_weather(True)[0], data.site_weather(False)[0]
     yrs = list(range(1872, Y1 + 1))
     views = list(run.MAPS)
-    H = {k: np.array([run.high30(b) for _, b in run.years(d[f'{k}|z'], 1872, Y1)]) for k in views}
+    H = {k: np.array([run.held(b) for _, b in run.years(d[f'{k}|z'], 1872, Y1)]) for k in views}
+    A = {k: np.array([run.high30(b) for _, b in run.years(d[f'{k}|z'], Y0, Y1)]) for k in views}
+    W = {k: np.array([run.held(b, 14) for _, b in run.years(d[f'{k}|z'], Y0, Y1)]) for k in views}
     a, b = data.day(f'{Y0}-01-01'), data.day(f'{Y1 + 1}-01-01') - 3
     mon = np.array([data.date(k).month for k in range(a, b)])
     M = {k: np.array([(d[f'{k}|z'][a:b][mon == m] < run.LIMIT).mean(axis=0) for m in range(1, 13)]) for k in views}
@@ -140,14 +142,17 @@ def main():
          'Made by `python groundwater/gen_groundwater.py`. Depths are inches below today\'s ground. "35"" is what the trenches need as drawn on X-4. Middle value first, then the range that holds 80% of the answers.', '',
          f'## Results, {Y0} to {Y1}', '',
          '| | Your readings alone | Readings + Albany soil map (21") | Readings + Sapelo soil map (12") |', '|---|---|---|---|',
-         row('Water in the wettest 30 days of a normal year', lambda v: np.median(H[v][i0:], axis=0), unit='"'),
-         row('The same, in the wettest year of ten', lambda v: np.percentile(H[v][i0:], 10, axis=0), unit='"'),
+         row('**Wet-season high of a normal year: held 30 days running**', lambda v: np.median(H[v][i0:], axis=0), unit='"'),
+         row('Held 14 days running', lambda v: np.median(W[v], axis=0), unit='"'),
+         row('Average of the wettest 30 days', lambda v: np.median(A[v], axis=0), unit='"'),
+         row('Held 30 days in the wettest year of ten', lambda v: np.percentile(H[v][i0:], 10, axis=0), unit='"'),
+         '| **Chance that the wet-season high is above 35"** | ' + ' | '.join(f'**{(np.median(H[v][i0:], axis=0) < run.LIMIT).mean() * 100:.0f}%**' for v in views) + ' |',
+         '| The same, if 14 days count | ' + ' | '.join(f'{(np.median(W[v], axis=0) < run.LIMIT).mean() * 100:.0f}%' for v in views) + ' |',
          row('Days a year above 35"', lambda v: (zz(v) < run.LIMIT).mean(axis=0) * 365),
-         row('Years in ten with 30 days averaging above 35"', lambda v: (H[v][i0:] < run.LIMIT).mean(axis=0) * 10),
-         '| Chance that a normal year goes above 35" for 30 days | ' + ' | '.join(f'{(np.median(H[v][i0:], axis=0) < run.LIMIT).mean() * 100:.0f}%' for v in views) + ' |',
          row('Days a year within 6" of the surface', lambda v: (zz(v) < 6).mean(axis=0) * 365),
          '| Typical gap between model and readings | ' + ' | '.join(f"{np.median(np.abs(run.at_readings(d[f'{v}|zs'], run.START) - np.array([q for _, q in data.READINGS])[:, None])):.0f}\"" for v in views) + ' |', '',
          f'The Sapelo column rests on few parameter sets ({len(np.unique(d["Sapelo|x"][:, 0]))} different ones): almost nothing that is that wet agrees with the readings.', '',
+         '"Wet-season high" as the State uses it: the highest saturated level in most years, lasting several weeks; soil tables leave out what lasts under 30 days. Rule and sources: [RULES.md](../RULES.md).', '',
          '![this autumn](recent.png)', '', '![every year](years.png)', '', '![months](months.png)', '',
          '## The two rules, as this model sees them', '', '| | 12" down | 24" down | 36" down | 48" down |', '|---|---|---|---|---|']
     x = d['readings only|x']
