@@ -3840,10 +3840,18 @@ def get_roof_corners(db_path=None):
                 "SELECT value FROM config WHERE key='roof_overhang'"
             ).fetchone()
             overhang = float(ov_row["value"]) if ov_row else 0.5
+            # Saved configs older than the shortcut column are read as they are:
+            # only opening them in the app migrates them.
+            cols = {r[1] for r in conn.execute(
+                "PRAGMA table_info(roof_corners)").fetchall()}
+            shortcut = "shortcut" if "shortcut" in cols else "0 AS shortcut"
             rows = conn.execute(
-                "SELECT seq, center_name, radiused, shortcut FROM roof_corners ORDER BY seq"
+                f"SELECT seq, center_name, radiused, {shortcut} "
+                "FROM roof_corners ORDER BY seq"
             ).fetchall()
-        except Exception:
+        except sqlite3.OperationalError as exc:
+            if "no such table" not in str(exc):
+                raise
             return None
     if not rows:
         return None

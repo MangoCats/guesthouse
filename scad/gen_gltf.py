@@ -325,7 +325,13 @@ def _triangulate_polygon(pts_2d):
     # Signed area: positive = CCW, negative = CW
     area2 = sum(_cross2(pts[0], pts[i], pts[i + 1]) for i in range(1, n - 1))
 
-    indices = list(range(n))
+    # A point that repeats the one before it (a closed path repeats its first
+    # point at the end) lies "in" every ear beside it and would stop the
+    # clipping early, leaving a hole.
+    def _same(p, q):
+        return abs(p[0] - q[0]) < 1e-7 and abs(p[1] - q[1]) < 1e-7
+
+    indices = [i for i in range(n) if not _same(pts[i], pts[i - 1])]
     triangles = []
     limit = n * n + 10  # safety iteration cap
 
@@ -801,30 +807,22 @@ def generate(gd=None):
             with open(p, encoding='utf-8', errors='replace') as f:
                 scad_originals[scad_name] = f.read()
 
-    try:
-        from app.engine import build_generator_data_from_db
-    except ImportError:
-        build_generator_data_from_db = None
+    from app.engine import build_generator_data_from_db
 
     variant_glbs = {}
 
     for variant_name, db_stem, roof_type in _VARIANTS:
         db_path = os.path.join(configs_dir, f"{db_stem}.db")
-        scad_name = f"{roof_type}.scad"
-
-        if build_generator_data_from_db and os.path.exists(db_path):
-            try:
-                var_gd    = build_generator_data_from_db(db_path)
-                scad_text = _generate_variant_scad(var_gd, roof_type)
-            except Exception as exc:
-                print(f"  {variant_name}: SCAD generation failed ({exc}), using active-DB SCAD")
-                scad_text = scad_originals.get(scad_name, "")
-        elif scad_originals.get(scad_name):
-            # Fallback: use the pre-generated SCAD from the active DB
-            print(f"  {variant_name}: no DB at {db_path}, using active-DB SCAD")
-            scad_text = scad_originals[scad_name]
-        else:
-            print(f"  {variant_name}: skipped (no DB and no SCAD)")
+        # Never fall back to the active DB here: that would show one house
+        # under another one's name.  A variant that fails gets no model.
+        if not os.path.exists(db_path):
+            print(f"  {variant_name}: LEFT OUT, no DB at {db_path}")
+            continue
+        try:
+            var_gd    = build_generator_data_from_db(db_path)
+            scad_text = _generate_variant_scad(var_gd, roof_type)
+        except Exception as exc:
+            print(f"  {variant_name}: LEFT OUT, SCAD generation failed ({exc!r})")
             continue
 
         data       = _parse_scad_text(scad_text)
