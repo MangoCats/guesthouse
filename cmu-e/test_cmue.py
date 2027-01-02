@@ -88,12 +88,12 @@ def test_line_set_of_the_office_passes_inside_its_wall():
 
 def test_ground_is_raised_beside_the_house(house):
     """The floor is high enough over today's ground; the ground falls 6" within 10 ft; the slab edge stands in the ground that is there; no fill on the roots that hold T6 up; the feeder is covered."""
-    assert d.FF_GROUND - d.FF_GRADE == d.RAISE == 7 and d.FF_GROUND >= 12 and m.BANK_W <= 120
+    assert d.FF_GROUND - d.FF_GRADE == d.RAISE == 8 and d.FF_GROUND >= 12 and m.BANK_W <= 120
     assert d.EDGE_D - d.FF_GRADE >= 12 and d.EDGE_D > d.FF_GROUND                          # 12" into the finished ground (R403.1.4); through the fill
     bank = m.site_ring(m.BANK_RING)
     for t in d.TREES:
         assert m.ring_dist(t['at'], bank) >= t.get('hold', 0) + t['dbh'] / 24, t['id']
-    assert all(r['raised'] < 8 and r['pct'] + r['raised'] < 20 for r in m.tree_rows())
+    assert all(r['raised'] < 9 and r['pct'] + r['raised'] < 20 for r in m.tree_rows())
     z = next(e for e in sv.EDGE if e['id'] == 'KO3')['z']
     assert -z - 2.375 / 2 - d.FF_GRADE >= 18                                               # NEC 300.5
     top = lambda name: {round(v[2], 2) for o in house.objects if o['name'] == name for v in o['mesh'].verts}

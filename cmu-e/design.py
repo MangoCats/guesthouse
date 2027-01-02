@@ -36,7 +36,7 @@ XN, YN = NOOK - WALL_T, L + NOOK - WALL_T   # the nook's inside faces, E and N
 
 # ---------------------------------------------------------------- heights
 FF_GRADE = 7.0                      # finished floor above the finished ground at the walls
-RAISE = 7.0                         # the ground is raised this much at the walls and falls back to today's: that makes the fall of 6" in the first 10 ft (R401.3)
+RAISE = 8.0                         # the ground is raised this much at the walls and falls back to today's: that makes the fall of 6" in the first 10 ft (R401.3)
 FF_GROUND = FF_GRADE + RAISE        # finished floor above today's ground; the surveyor's levels settle it
 BANK = dict(flat=24.0, fall=1.0, slope=3.0, porch=16.0)      # the raised ground: a strip beside the walls and its fall, then 1 in `slope` down to today's ground; porch: only this far from the porch's N edge, because of tree T6
 BLOCK_H = 88.0                      # 11 courses; the tie beam sits on them

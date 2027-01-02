@@ -41,7 +41,7 @@ the wedge between the two slopes, the more: our rough figure is 5/8" sideways an
 **Slab.** Ground floor and finished floor in one: 4", with a 16" x 22" edge under the block walls. The wall stands on the outer half of the edge, so #4 L-bars in the upper half of the slab hold
 the edge back. One drain passes through the edge, between its bars; everything else goes under it.
 
-**How deep the edge stands.** Its underside is 22" below the floor: 15" below the finished ground and 8" below today's. Florida's code wants 12" and counts from the finished ground (R403.1.4); the national text counts from undisturbed ground. So it stands on the ground that is there, not on the fill. That holds if the rooty topsoil is stripped first, the fill under the slab is clean
+**How deep the edge stands.** Its underside is 22" below the floor: 15" below the finished ground and 7" below today's. Florida's code wants 12" and counts from the finished ground (R403.1.4); the national text counts from undisturbed ground. So it stands on the ground that is there, not on the fill. That holds if the rooty topsoil is stripped first, the fill under the slab is clean
 sand in 8" lifts at 95%, tested, and nobody ever digs the raised strip beside the house away. If the EOR or the City wants more: an edge of 28", about 3 CY more concrete (S-001, question 16).
 
 **Drawn after:** FBC-R R403, R606 and R802; CMHA TEK 05-11 and 12-04D; TMS 402 for the beams of block; ACI 318 for laps and cover; TPI 1 and BCSI for the trusses.

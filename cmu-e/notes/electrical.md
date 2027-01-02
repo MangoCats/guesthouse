@@ -7,7 +7,7 @@ units bought, and the residence's own service with it. The feeder starts at the 
 and its cell; once the beam is poured there is no easy way to add one.
 
 **Outlets.** No point of a wall in the living room, bedroom and office is more than 6 ft from one. The kitchen has them at counter height on both sides of the sink and the range. One is in the open bay under the counter, on the range hood's circuit: an ice maker can plug in there (X-7). The dryer's is over the dryer, 5'-2" up, in reach without moving it.
-Wall E of the bedroom needs its outlet, 15: from 14 on P-MID to 16 on the closet's pier it is more than 12 ft of wall. Two are outside: 32 on wall S, within 25 ft of all three outdoor units (NEC 210.63), in one cell and on one sleeve with the disconnect AC1; and 34 at the porch counter, 4" over the stone. Together they are the one at the back and the one at the front that 210.52(E) asks for.
+Wall E of the bedroom needs its outlet, 15: from 14 on P-MID to 16 on the closet's pier it is more than 12 ft of wall. No shift of 14 and 16 changes that: wall E alone is 11'-9 5/8", and a box in a stud wall sits 2-1/2" from the corner at least. Two are outside: 32 on wall S, within 25 ft of all three outdoor units (NEC 210.63), in one cell and on one sleeve with the disconnect AC1; and 34 at the porch counter, 4" over the stone. Together they are the one at the back and the one at the front that 210.52(E) asks for.
 
 **The water heater has no switch beside it.** Its breaker has a lock-off device that stays on it, and that is its disconnect (NEC 422.31(B), 110.25). In the nook there is only a cable box on wall W, 5'-0" up, and an outlet for the pump.
 

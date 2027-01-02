@@ -43,9 +43,9 @@ State's summary: <https://www.floridabuilding.org/fbc/Committees/product_approva
 
 | from | the ridge is at |
 |---|---|
-| the "required finished floor", one foot above the historical grade; the City measures from there (656.1601) | 14'-6 5/16", if today's ground is that grade |
+| the "required finished floor", one foot above the historical grade; the City measures from there (656.1601) | 14'-7 5/16", if today's ground is that grade |
 | the finished ground at the walls | 14'-11 5/16" |
-| today's ground | about 15'-6 5/16" |
+| today's ground | about 15'-7 5/16" |
 
 So by the City's own way it stays under 15'. Counted from the finished ground it does too, but by 11/16" only, and the cap on the ridge vent stands on top of that. Over 15' an accessory building in RR-Acre must keep the setbacks of the main house and may be up to 35' high (656.403(d)(3)): this one keeps them. RA-26-01 approved this place on the lot; ask the City to confirm that it covers this height too, and where it
 measures from. If it has to be under 15' from the finished ground with its cap, the roof gets a little flatter: 3-7/8 in 12 brings the ridge to 14'-9 1/2", 3-3/4 in 12 to 14'-7 5/8".

@@ -19,7 +19,7 @@ EVAP = (36.0, 4.0)                # inches a year that leave by evaporation, mea
 START = data.day('2024-10-01')
 I0 = data.day('1871-10-01')
 WIDEN = float(os.environ.get('GW_WIDEN', 4))   # set by check.py: wide enough that forecasts for the test wells come out honest
-LIMIT = 36.0                      # inches below today's ground: what the trenches need (X-4)
+LIMIT = 35.0                      # inches below today's ground: what the trenches need (X-4)
 MAPS = {'readings only': None, 'Albany': (21, 5.5), 'Sapelo': (12, 3.6)}   # wet-season high by the soil map, inches: typical, spread
 FREE = ('drain36', 'base', 'power')
 
