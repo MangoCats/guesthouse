@@ -28,6 +28,7 @@ Use:
     k = place_svg(sh['page'], svg_text, sh['draw'])          # a drawing
     doc.save(path); assert min_font_pt(path) >= MIN_PT
 """
+import functools
 import math
 import os
 import re
@@ -118,11 +119,14 @@ def rgb(h):
     return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
 
 
+@functools.lru_cache(maxsize=None)
 def git_version():
+    """The commit, with a + when this design's own files have uncommitted changes (out/ not counted)."""
+    def git(*a):
+        return subprocess.run(['git', *a], cwd=HERE, capture_output=True, text=True, timeout=10).stdout.strip()
     try:
-        return subprocess.run(['git', 'describe', '--always', '--dirty=+'], cwd=HERE,
-                              capture_output=True, text=True, timeout=10
-                              ).stdout.strip()
+        v = git('describe', '--always')
+        return v + ('+' if v and git('status', '--porcelain', '--untracked-files=no', '--', '.', ':(exclude)out') else '')
     except Exception:
         return ''
 
