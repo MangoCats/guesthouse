@@ -19,7 +19,7 @@ straight into block. For the post between the two casements of the bedroom see a
 **Sun.** Plan east is true southeast. WV and WB get the low morning sun, under an eave of 14". The glass is specified to keep 75% of the heat out. The big cedar shades the W side in the afternoon.
 
 **Roof, from outside:** bare Galvalume standing seam, underlayment, 19/32" plywood, 1" of moving air, R-38, trusses, 5/8" gypsum. The attic is vented from the W and E soffits to the ridge. Over the vault
-the same air path runs in each bay between the two chords.
+the same air path runs in each bay between the two chords. Where the soffit is closed for the fresh air unit (M-101), the bays draw their air from the open attic beside them, between the truss webs.
 
 **Insulation in the attic: mineral wool batts, two layers.** R-15 (3-1/2") between the lower chords, R-23 (5-1/2") across them: R-38, 9" in all. No blown fiber: nothing drifts, and nothing falls out when someone opens the hatch. No spray foam:
 the plywood stays in view from the attic, so a leak shows before it rots. Over the vault the batts go in from below, before the gypsum, and are inspected then.
