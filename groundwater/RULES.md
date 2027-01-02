@@ -1,6 +1,6 @@
 # What the drainfield's height has to clear
 
-Looked up 2027-01-02. Florida Administrative Code 62-6 (text posted by the Health Department, June 2025), Florida Statutes 381.0065 with the 2026 changes (Ch. 2026-62). Neither change of 2026 found here touches the 24".
+Looked up 2027-01-02. Florida Administrative Code 62-6 (text posted by the Health Department, June 2025), Florida Statutes 381.0065 with the 2026 changes (Ch. 2026-62). The 2026 changes do not touch the 24".
 
 ## The short answer
 
@@ -29,6 +29,17 @@ So a working reading, ours and not the law's: **the level that the water reaches
 ## Who decides, and by what
 
 The evaluator, from the soil more than from a water reading (62-6.006(2)): USDA soil maps, soil color and mottling, tight layers, plants, and a visit that weighs the season, past weather and recent rain. A simulation is not on that list. It can back up a case, and so can dated readings.
+
+## The 2026 law: order of permits, not height
+
+[HB 589](https://www.flsenate.gov/Session/Bill/2026/589), now Ch. 2026-62, approved May 6, 2026. (Its Senate twin, SB 698, was tabled.) In s. 381.0065:
+
+- **(4)(a), since May 6, 2026:** for a single-family residence a city may not ask for the septic permit before it issues the building permit. Proof that the application is in is enough. The law does not say if an accessory dwelling counts: ask the City.
+- **(4)(b):** whoever starts septic work before its permit carries all legal, financial and safety liability. The permit itself is still required first.
+- **(10), since July 1, 2026:** a new septic rule does not apply to applications handed in within 90 days after the rule is adopted.
+- **Unchanged:** the 24" (it is in the rule, 62-6.006, not in this law), and no occupancy before the final approval of the septic system.
+
+**The plan here keeps the septic permit first all the same** (owner, 2027-01-02): binding bids from general contractors only after the septic design is settled and permitted, because the water level can still change the drainfield. Rough order of magnitude prices may be asked earlier.
 
 ## At this lot
 

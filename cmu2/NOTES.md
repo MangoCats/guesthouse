@@ -340,6 +340,9 @@ Updated 2026-12-26. Grouped by trade; each item names the sheet that carries it.
   staked ADU corners, the FEMA flood zone / FIRM panel (a flood zone
   could override the FF 9" above grade), drainfield and septic setbacks (FDOH)
   and impervious area are still needed.
+- Order (owner, 2027-01-02): binding bids only after the septic design is settled and permitted; rough order
+  of magnitude prices from general contractors, on the basic CMU2 and CMU-E variations, earlier. The law no longer asks for the
+  septic permit before the building permit of a single-family residence, only proof of the application ([Ch. 2026-62](https://laws.flrules.org/2026/62)).
 - Septic (C-101): design in flux, by others (DOH-Duval permit). Likely
   high-capacity chambers, e.g. ADS / Infiltrator Quick4 Plus High Capacity,
   Infiltrator Low Profile or Prinsco chambers, which DOH product approvals

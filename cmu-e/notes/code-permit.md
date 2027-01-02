@@ -10,7 +10,12 @@ inside what was approved. The west figure has 0.07' to spare: **the surveyor sta
 **Floor area** is measured to the outside of the finished walls: 930.1 SF. The porch is open and not counted; ask the City if it sees that otherwise.
 
 **The permit set** goes in as three PDFs: architectural (G, A, P, M, E), structural (S), site (C). The X sheets are for the owner and the crews and stay out of it. Only the
-structural part has to be sealed by an engineer; the truss drawings come with the truss maker's own seal. The septic permit is a separate one, from DOH-Duval, and comes first; the owner's septic contractor applies for it.
+structural part has to be sealed by an engineer; the truss drawings come with the truss maker's own seal. The septic permit is a separate one, from DOH-Duval; the owner's septic contractor applies for it.
+
+**Septic permit first, by the owner's plan, not by law.** Since May 2026 Florida law (Laws of Florida, Ch. 2026-62, s. 381.0065(4)(a)) no longer lets a city hold back the building permit of a single-family residence
+until the septic permit is there: proof that it was applied for is enough. The plan keeps the old order all the same. The septic design is settled and permitted first, and only then are binding bids
+asked from general contractors, because the drainfield sets the height of every drain under the slab. Rough order of magnitude prices may be asked earlier; they bind nobody.
+Ask the City if it counts an accessory dwelling as a "single-family residence" here: the law does not say. Septic work still needs its own permit before it starts, and nobody may move in before the health department's final approval.
 
 **What else the accessory dwelling rule asks for** (656.403(g)):
 

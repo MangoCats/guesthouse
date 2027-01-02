@@ -89,13 +89,13 @@ the pine strip on the beam (X-7): no heat pump, light or outlet is in its way, a
 
 ## Order of the next steps
 
-1. A licensed septic contractor, hired by the owner: soil and water evaluation, a talk over X-4, then the septic permit.
+1. A licensed septic contractor, hired by the owner: soil and water evaluation, a talk over X-4, then the septic permit. The law no longer asks for it before the building permit; the owner's plan does, before any binding bid ([code and permit](notes/code-permit.md)). Rough order of magnitude prices from general contractors may be asked meanwhile.
 2. The surveyor: boundary, trees, levels of the ground. In the same price: the stakes, the form boards and the final survey.
 3. The structural engineer: S-001 with its questions, A-101, A-301, the S sheets.
 4. The truss maker's first drawings, for the engineer. Ask for the yard's own boom truck.
 5. The energy rater and the heat pump sizing.
 6. The City's permit, in the three PDFs.
 7. The dead oak T4 comes down, hired by the owner, before the contract starts.
-8. The contractor's bids. G-004 says what the owner supplies, does and hires.
+8. The contractor's binding bids, not before the septic design is settled and permitted (step 1). G-004 says what the owner supplies, does and hires.
 
 **Everything is ready before the first day of work:** permits in hand, oak down, the way of the underground lines marked, every product chosen with its approval on file, long waits ordered.
