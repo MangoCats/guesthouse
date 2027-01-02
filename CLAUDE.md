@@ -86,6 +86,7 @@ elevations/          — gen_elevations.py: elevation drawings
 sketch/              — gen_sketch_nnw.py: perspective sketch from reference photo
 opt_rot/             — C17 sweep-angle analysis (see opt_rot/ABOUT_OPT_ROT.md)
 ani/                 — Floorplan-history animation tooling (see ani/README.md)
+groundwater/         — Ground water simulation at the drainfield, 1871 to now (gen_groundwater.py; see groundwater/README.md).
 options/, opts/      — Published option-comparison pages and GLB model exports (gen_options.py)
 main/                — Reference site photos
 gen_all.py           — Regenerate all outputs from the DB (see GENERATORS.md)

@@ -69,4 +69,5 @@ Regenerate menu drives the same in-process/subprocess dispatch as
 | `opt_rot/gen_opt_rot.py` | `opt_rot/path_area_*.svg` | C17 sweep analysis (see `opt_rot/ABOUT_OPT_ROT.md`) |
 | `gen_options.py` | `options/index.html`, `opts/index.html` + GLBs | Option comparison pages |
 | `gen_overlay.py` | overlay comparison drawing | |
+| `groundwater/gen_groundwater.py` | `groundwater/out/groundwater_report.md` + 4 PNG charts | Ground water at the drainfield since 1871; NOAA and USGS records, not the DB. See `groundwater/README.md` |
 | `ani/make_video.py` | floorplan history MP4 | See `ani/README.md` |
