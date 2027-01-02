@@ -169,7 +169,9 @@ def test_fresh_air_goes_the_short_way():
         assert run <= 66 and turns == 1, i
     assert {q[0] for q in sv.DUCTS} == {q[0] for q in sv.UP} == {'OA', 'EA'}                       # the rooms' air stays out of the attic
     port = {k: next(q[2][0][0] for q in sv.LOW_DUCTS if q[:2] == (k, '6"')) for k in ('OA', 'EA', 'SA', 'RA')}
-    assert port['EA'] == port['SA'] == sv.PORT_W and port['OA'] == port['RA'] == sv.PORT_E         # as its maker sets them
+    assert port['EA'] == port['SA'] == sv.PORT_W and port['OA'] == port['RA'] == sv.PORT_E         # both fans blow out on its cord side, W
+    end = {k: next(q[2][0][1] for q in sv.LOW_DUCTS if q[:2] == (k, '6"')) for k in port}
+    assert end['OA'] == end['EA'] == sv.ERV_BOX[3] and end['SA'] == end['RA'] == sv.ERV_BOX[1]     # each stream crosses it: in at one end, out at the other
     w, h = sv.GRILLE
     for i, x, y, *_ in sv.GRILLES:
         if i in sv.GRILLE_WALL:
@@ -182,6 +184,20 @@ def test_fresh_air_goes_the_short_way():
             assert d.LOW_CEILING + d.GYP <= z - 2 and z + h / 2 <= d.BEAM_TOP + .5 - 3, i
             pipe = next(q for q in sv.LOW_DUCTS if q[2][-1] == (x, y))
             assert pipe[3] == z and pipe[2][-2][k] == s, i
+
+
+def test_erv_hangs_on_chains_and_comes_out_through_its_hatch():
+    """With its ports and the plates of its chains it goes straight up and down through the hatch; the chains hang from rails that reach from wall to wall."""
+    h, (x0, y0, x1, y1) = d.ERV_HATCH, sv.ERV_BOX
+    assert h['h'] >= d.ERV['over'] + 1.5 and h['w'] >= d.ERV['chain'][1] + 1.5 and d.ERV['over'] > d.ERV['w'] == y1 - y0
+    assert h['y'] < (y0 + y1 - d.ERV['over']) / 2 and (y0 + y1 + d.ERV['over']) / 2 < h['y'] + h['h']
+    assert len(sv.CHAINS) == 4 and all(h['x'] < x < h['x'] + h['w'] and not (x0 <= x <= x1) and not (y0 <= y <= y1) for x, y in sv.CHAINS)
+    assert {y for _, y in sv.RAILS} == {y for _, y in sv.CHAINS}
+    for x, y in sv.RAILS:
+        for face, w in ((x, 'P-SIDE' if y < d.Y_OFF else 'P-LAU'), (d.X_BW, 'P-BED')):             # a wall stands at each end, and reaches up to the flat ceiling
+            a, b, c, e = m.PART[w]['box']
+            assert face in (a, c) and b <= y - 1.75 and y + 1.75 <= e and 'h' not in m.PART[w], (w, y)
+    assert d.ERV['chain'][0] > d.ERV['w'] and sv.ERV_Z + d.ERV['h'] <= d.CEILING - 1.5
 
 
 def test_alarms_stand_clear_of_grilles_and_bath_doors():

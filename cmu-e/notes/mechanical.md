@@ -39,6 +39,13 @@ minutes, so neither bath needs a fan.
 **Where it hangs.** Over the half bath, between its dropped ceiling (7'-7") and the sealed flat ceiling above. So the unit, its filters and its condensate are inside the house, in reach through a hatch, and it hums over a bath and not in the bedroom's closet.
 All the pipes to and from the rooms lie there too, a few feet long, and never see the attic. Only the two outside ducts do ([envelope](envelope.md) says how they are wrapped).
 
+**Which way round.** Its cord and display side faces W, its door down. The two streams cross in its core: outdoor air comes in at one end and leaves for the rooms at the other, stale air goes the opposite way, and both fans blow out on the cord side.
+So fresh air and exhaust always share one end, supply and return the other. Which end is which can be changed: a damper and a shutter inside trade places (pages 12 and 13 of the maker's manual, named below). Hung this way, nothing has to be changed: as the unit comes,
+its outdoor end is N. At the first start its display must show "OA L", and it runs the supply alone: feel for air at SR-1, SR-2 and SR-3, then hold its mode button.
+
+**What it hangs on.** Four chains, as its maker advises against vibration, each good for 66 lb or more. They run from the maker's L plates at the lower corners, up beside the case, to two flat 2x4 rails close under the flat ceiling. The rails end on the walls,
+not on the trusses: the S one from P-SIDE to P-BED, the N one from P-LAU to P-BED. The case is 28-5/8" long, but 33-3/8" over its ports, and the plates stand out 2" on both sides: so the hatch is 27" x 36", clear between its framing.
+
 **To office and bedroom: level, through the walls.** The unit's ports for the rooms face S. Right in front of its supply port stands a small box. From its W side one straight 4" pipe runs through P-SIDE to the office, from its E side one through P-BED to the bedroom, 8'-2 1/4" up: over the joists of the
 dropped ceiling, under the top plates of the walls, each in one open stud bay. From the unit to the grille it is 5'-2" and 5'-0", with one turn, in the box. The way over the flat ceiling would be longer even at its shortest: about 15" up, over the wall, 9" down, four bends. It would also need two more holes in the
 ceiling that keeps the air in, and R-8 round each pipe. The living room's pipe leaves the office's one, runs N beside P-LAU and through P-MID beside the door D4: 8'-5".
@@ -49,7 +56,7 @@ ceiling that keeps the air in, and R-8 round each pipe. The living room's pipe l
 
 - Both boxes and the last 22" of the pipes to office and bedroom are lined with 1" foam duct liner, no glass fiber.
 - The two pipes leave the box 6" apart, not face to face: no straight way for a voice from room to room.
-- Rubber pads under the unit's hangers and a 6" flexible piece at each port keep its shaking out of walls and pipes.
+- The chains and a 6" flexible piece at each port keep the unit's shaking out of walls and pipes.
 - Mineral wool in P-BED and in P-SIDE over the niche, a gasket round the hatch lid.
 - The button's speed is set by ear at start-up, between 60 and 100 cfm. At 70 the fan is about 7 dB quieter than at 100.
 
@@ -63,7 +70,7 @@ The maker publishes no sound figure for this unit: ask for one. A similar 110 cf
 
 The heat pump's head makes 20 at its lowest speed. Good to 10 dB either way; the differences between the lines are surer than the lines. If the button is still too loud in the finished house: a lower speed, or no button at night. The baths do not need it: 20 cfm each, all day, is what the code asks.
 
-**Short straight ducts at the ports.** The maker's manual, <https://s3.amazonaws.com/s3.supplyhouse.com/product_files/Panasonic-FV-11ES1-Install.pdf>, asks for 2 to 3 ft of straight duct at all four ports before any bend. The half bath has 18" for the two outside ducts, and the boxes for the two others. The air is slow there, 510 ft per minute
+**Short straight ducts at the ports.** The maker's manual, <https://s3.amazonaws.com/s3.supplyhouse.com/product_files/Panasonic-FV-11ES1-Install.pdf>, asks for 2 to 3 ft of straight duct at all four ports before any bend. The half bath has 18" for the two outside ducts, from the case to the bend, and the boxes for the two others. The air is slow there, 510 ft per minute
 at 100 cfm in a 6" duct, so little is lost. But the maker has to accept it in writing before the ducts are ordered (G-003).
 
 **Out through the eaves.** Stale air leaves through the soffit at wall W, fresh air comes in through the soffit at wall E, 30' apart, both in the truss bay 13' N of the S wall. Over the tie beam each duct is flat, 12" x 3-1/4", in a sleeve of taped rigid foam.

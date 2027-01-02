@@ -80,8 +80,8 @@ HATCH = dict(x=192.0, y=121.0, w=30.0, h=22.5)             # attic hatch, in the
 
 LOW_CEILING = 91.0                  # 7'-7": the half bath's dropped ceiling, with the ERV and its inside ducts over it
 LOW_FRAME = 3.5                     # its 2x4 joists, on edge, N-S
-LOW_JOISTS = tuple(113.25 + 12.75 * i for i in range(6))     # their middles along x: two frame the hatch, the boxes and pipes of the ERV lie between them
-ERV_HATCH = dict(x=139.5, y=123.75, w=24.0, h=32.0)         # the opening in it, under the ERV
+LOW_JOISTS = tuple(108.75 + 14.25 * i for i in range(6))     # their middles along x: two frame the hatch, the boxes and pipes of the ERV lie between them
+ERV_HATCH = dict(x=138.0, y=122.25, w=27.0, h=36.0)         # the clear opening in it, under the ERV: room for its ports and for the plates it hangs on
 WOOL = (3.5, 5.5)                   # attic: mineral wool batts, R-15 between the chords, R-23 across them
 
 
@@ -232,8 +232,9 @@ FAUCET = 'Homewerks waterfall faucet: one hole, matte black, 1.2 gpm'
 SHELVING = dict(name='The Shelving Store, chrome wire, 18" x 48", 5 shelves', w=48.0, d=18.0, h={'PANTRY': 74.0, 'SHELVES': 86.0})      # posts come from 54" to 96"
 SHOWER_HEAD = 'SR SUN RISE 16" square, 304 stainless, brushed nickel'
 WH = dict(name='Electric, 50 gal, 4,500 W; the owner\'s', w=21.0, h=59.0, stand=3.5, alarm=(14.0, 80.0))      # stand: a frame of treated 2x4s on edge, so that its pan drains out through the wall; alarm: the water alarm's box on the panel's face, x and AFF, over the loose shelves
-# ports: the two on each short end, middle to middle.  EA and SA are on one long side, OA and RA on the other (its maker's standard setting)
-ERV = dict(name='Panasonic FV-11ES1', w=28.625, d=20.5, h=10.0, ports=12.875)
+# ports: the two on each short end, middle to middle; over: its length with them.  Both fans blow out (EA, SA) on the long side with its cord and display, OA and RA are on the other; each stream
+# crosses to the other end.  Which end is the outdoor one depends on a damper and a shutter inside.  chain: the holes of its maker's L plates at the four lower corners, along it and across it
+ERV = dict(name='Panasonic FV-11ES1', w=28.625, d=20.5, h=10.0, ports=12.875, over=33.375, chain=(31.0, 24.625))
 # heat pumps, from the maker's data sheets; two lines: FX in the two small rooms, JX in the big one.  Heads: over, left, right: room round one, seen from the front (over: at the
 # JX as its lines leave at the left); hole: the middle of its wall hole, up from the bottom and in from its left and right end
 HEAD = {'FX': dict(w=39.28125, d=9.75, h=12.0, over=4.0, left=0.78, right=1.19, low=71.0, high=90.0, hole=(2.0, 2.78, 3.81)),

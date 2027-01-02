@@ -83,23 +83,65 @@ def m101(sh):
     h = sh.table(712, 24, 'AIR, CFM', ['GRILLE', 'ROOM', 'IN THE', 'DUCT', 'ALWAYS', 'BOOST'], [[i, t.capitalize(), f'{face(i)}, {fi(sv.GRILLE_WALL[i][1], 1)}' if i in sv.GRILLE_WALL else 'ceiling', '4"', str(a), str(b)] for i, x, y, t, a, b in sv.GRILLES] + [['OA, EA', 'outside', 'soffits', '6"', '40', '100']], widths=[54, 90, 100, 46, 66, 58])[1]
     y = 24 + h + 24
     half_bath(sh, 712, y)
+    from_below(sh, 196, 24)
     y += 208
     eave_duct(sh, 712, y)
     y += 204
     sh.notes(712, y, 418, 1142 - y, [
-        ('ERV', [f"{d.ERV['name']}, {fin(d.ERV['w'], 8)} x {fin(d.ERV['d'])} x {fin(d.ERV['h'])}, 51 lb, or equal, hung flat from two 2x4 rails that run from wall to wall, rubber pads between, NOT from the trusses. Its filter door faces down, over the hatch; the whole unit comes out that way. By the owner, set by the contractor. Hard-wired, a switch beside it, as its maker permits."]),
+        ('ERV', [f"{d.ERV['name']}, {fin(d.ERV['w'], 8)} x {fin(d.ERV['d'])} x {fin(d.ERV['h'])}, {fin(d.ERV['over'], 8)} over its ports, 51 lb. By the owner, set by the contractor: level, on four chains from two flat 2x4 rails that run from wall to wall, NOT from the trusses. Its cord and display side faces W: then every port is right as it comes, no damper to move. The filter door faces down; the whole unit comes out through the hatch. Hard-wired with the connector in its package, a switch beside it."]),
         ('SUPPLY: LEVEL, THROUGH THE WALLS', [f"A box S of the ERV. From its sides one straight pipe runs W to the office, one E to the bedroom, {fi(sv.PORT_Z, 4)} AFF: over the dropped ceiling's joists, under the top plates. From the ERV to the grille: office {fi(sv.supply_run('SR-1')[0], 1)}, bedroom {fi(sv.supply_run('SR-2')[0], 1)}, with one turn, in the box. Living room {fi(sv.supply_run('SR-3')[0], 1)}: off the W pipe, N along P-LAU. Inside the house: no insulation. Blades turned up: the air runs along the ceiling."]),
         ('KEEP IT QUIET', [f"A short pipe carries the fan's sound, and voices. So both boxes and the last {fin(sv.LINED)} of the pipes to office and bedroom, 6\" x 6\" there, are lined with 1\" foam duct liner (ASTM C1534), NO GLASS FIBER, and the two leave the box {fin(sv.SR_Y['office'] - sv.SR_Y['bedroom'])} apart, not face to face. A 6\" piece of flexible pipe at each port. A gasket round the hatch lid.", 'BOOST is the loudest: the owner sets it at start-up, 60 to 100 cfm. The baths do not need it, nor a fan of their own: 20 cfm each, all day, is what M1507.4 asks.']),
         ('DUCTS IN THE ATTIC: OA, EA ONLY', ['Smooth metal, joints sealed with mastic, in R-8 with a sealed vapor jacket, on the lower chords. Strips of mineral wool batt close along both sides, loose wool in the curved gaps, the 5-1/2" layer over the top. Flat piece 12" x 3-1/4" over the beam, in a sleeve of 1" foam board, all joints taped.'])], cols=1)
-    sh.north(560, 90)
+    sh.north(600, 140)
     sh.notes(100, 820, 575, 290, [
         ('OA, EA, RA IN THE HALF BATH', ['Over the dropped ceiling. OA and EA run straight N, then up; they keep their jacket here too, and their risers are sealed to the flat ceiling. RA: a box 10" x 10" with EG-1 as its floor. From its S side, low between two joists, the pipe to EG-2 passes under the bedroom\'s supply, straight through P-WET.']),
-        ('STRAIGHT DUCT AT THE PORTS', ['18" at OA and EA, boxes at SA and RA. The maker asks for 2 to 3 ft; the half bath has no more room. At 100 cfm the air in a 6" duct moves only 510 ft per minute. Ports as the maker sets them: EA, SA on the W side, OA, RA on the E side.']),
+        ('STRAIGHT DUCT AT THE PORTS', ['18" at OA and EA, from the ERV\'s case to the bend; boxes at SA and RA. The maker asks for 2 to 3 ft; the half bath has no more room. At 100 cfm the air in a 6" duct moves only 510 ft per minute.']),
         ('RANGE HOOD VENT', ['6" smooth steel, N along wall W in a cover (A-404), out through HV, 6\'-4" AFF: flapped cap. 400 cfm at most: no makeup air system needed (M1503.6).']),
         ('DRYER VENT', ['4" straight out through DV, 31" AFF: A-402.']),
         ('AIR UNDER THE DOORS', ['D4 of the half bath 3/4", D2 of the office 3/4", D3 of the laundry 1". The barn door D6 is open at its edges.']),
         ('ORDER OF WORK', ['Ducts after the trusses, before the gypsum. Flat ceiling first, sealed, then the ERV and its ducts, tested, then the dropped ceiling. Grille boxes sealed to the gypsum: G-002.'])], cols=2)
     sh.bar(100, 1135, 48)
+
+
+def from_below(sh, x, y):
+    """The ERV as it hangs, seen from the half bath's floor: W at the top, N at the left."""
+    b, h, c = sv.ERV_BOX, d.ERV_HATCH, (d.ERV['over'] - d.ERV['w']) / 2
+    at = lambda px, py: (b[3] - py, b[2] - px)
+    e = sh.view(x + 92, y + 142, 16)
+    L, W_ = d.ERV['w'], d.ERV['d']
+    e.box(*at(h['x'], h['y']), *at(h['x'] + h['w'], h['y'] + h['h']), w=.8, dash=DASH)
+    e.box(0, 0, L, W_, w=1.2, fill='#eef3f6')
+    out, in_ = at(sv.PORT_W, 0)[1], at(sv.PORT_E, 0)[1]
+    for v in (out, in_):
+        for s, t in ((0, -1), (L, 1)):
+            e.box(s, v - 3.6, s + t * 1.1, v + 3.6, w=.7, fill='#ffffff')
+            e.box(s + t * 1.1, v - 2.875, s + t * c, v + 2.875, w=.7, fill='#ffffff')
+    m_ = (L / 2, W_ / 2)
+    e.poly([(m_[0] - 6.5, m_[1]), (m_[0], m_[1] + 5), (m_[0] + 6.5, m_[1]), (m_[0], m_[1] - 5)], w=.5, fill='#ffffff')
+    for k, q, s in (('OA', 'SA', 1), ('RA', 'EA', -1)):               # each stream: in on the E side, through the core, out on the W side at the other end
+        f = lambda a, v, s=s: (m_[0] - s * a, v)
+        e.line(f(L / 2 + c + 3, in_), f(9.5, in_), f(7.5, in_ + .8), m_, c=AIR[k], w=2.2)
+        e.line(m_, f(-7.5, out - .8), f(-9.5, out), f(-L / 2 - c, out), c=AIR[q], w=2.2)
+        e.arrow(f(-L / 2 - c, out), f(-L / 2 - c - 4, out), c=AIR[q], w=2.2, head=8)
+        e.arrow(f(L / 2 + c + 1, in_), f(L / 2 + c - 2.5, in_), c=AIR[k], w=2.2, head=8)
+    for px, py in sv.CHAINS:
+        p = at(px, py)
+        end, s, t = (0, -1, 1 if p[1] < 0 else -1) if p[0] < 0 else (L, 1, 1 if p[1] < 0 else -1)
+        e.line((end, p[1] + 3.6 * t), (end, p[1]), (p[0] + .8 * s, p[1]), w=1.6)
+        e.dot(p, 2.2, '#000000', '#ffffff', 1.0)
+    e.text((L / 2, W_ + 1.75), 'W: cord, display', 8, halo=False)
+    e.text((L / 2, -1.6), 'E: hinges of its door', 8, halo=False)
+    lo, hi = at(0, h['y'] + h['h'])[0] - 3.4, at(0, h['y'])[0] + 3.4
+    e.text((lo, out), 'EA, out', 8, BROWN, True, 'right')
+    e.text((lo, in_), 'OA, in', 8, GREEN, True, 'right')
+    e.text((hi, out), 'SA, to the rooms', 8, BLUE, True, 'left')
+    e.text((hi, in_), 'RA, from the baths', 8, RED, True, 'left')
+    e.text((lo, m_[1]), 'N', 8, bold=True, align='right')
+    e.text((hi, m_[1]), 'S', 8, bold=True, align='left')
+    e.lead(at(*sv.CHAINS[0]), (37, 24.4), 'a chain at each corner,\n66 lb or more')
+    e.lead(at(h['x'] + h['w'], h['y'] + 2), (37, -3.4), 'the hatch')
+    e.done()
+    sh.head(x, y, 'THE ERV FROM BELOW', '3/4" = 1\'-0"; the maker\'s standard setting, display "OA L"')
 
 
 def half_bath(sh, x, y):
@@ -119,26 +161,29 @@ def half_bath(sh, x, y):
     top = d.LOW_CEILING + g
     for p, q in ((lo + d.H6, h['y']), (h['y'] + h['h'], hi - d.H6)):
         e.box(p, top, q, top + d.LOW_FRAME, w=.6, fill=WOOD_F)
-    for a in (b[1] + 2, b[3] - 5.5):
-        e.box(a, z - 1.5, a + 3.5, z, w=.6, fill=WOOD_F)
+    for _, a in sv.RAILS:
+        e.box(a - 1.75, z - 1.5, a + 1.75, z, w=.6, fill=WOOD_F)
     e.poly([(b[3], mid - 3), (r + 1, mid - 3), (r + 3, mid - 1), (r + 3, 128), (r - 3, 128), (r - 3, mid + 3), (b[3], mid + 3)], c=GREEN, w=1.1, fill='#ffffff')
     e.box(sv.SA_BOX[1], top, sv.SA_BOX[3], sv.BOX_TOP, c=BLUE, w=.9, fill='#e9f0fb')
     e.box(lo - d.H6, sv.RA_Z - 2, k[1], sv.RA_Z + 2, c=RED, w=1.1, fill='#ffffff')
     e.box(k[3], mid - 3, b[1], mid + 3, c=RED, w=1.1, fill='#ffffff')
     e.box(k[1], top, k[3], sv.BOX_TOP, c=RED, w=1.1, fill='#ffffff')
-    e.box(k[1] + 1, d.LOW_CEILING - .6, k[3] - 1, top, c=RED, w=1, fill=RED)
+    eg = next(q[2] for q in sv.GRILLES if q[0] == 'EG-1')
+    e.box(eg - 4, d.LOW_CEILING - .6, eg + 4, top, c=RED, w=1, fill=RED)
     e.box(lo - d.H6 - .8, sv.RA_Z - 3, lo - d.H6, sv.RA_Z + 3, c=RED, w=1, fill=RED)
     e.circle((u, mid), 2, c=BLUE, w=1.3, fill='#ffffff')
     e.box(b[1], zu, b[3], zu + d.ERV['h'], w=1.2, fill='#eef3f6')
     e.text(((b[1] + b[3]) / 2, mid), 'ERV', 8.5, bold=True, halo=False)
+    for _, a in sv.RAILS:                                             # its chains, from the plates at its lower corners up to the rails
+        e.line((a, zu + 1.5), (a, z - 1.5), w=1.3, dash=DASH)
     e.text((152, 82), f'HALF BATH, {fi(d.LOW_CEILING)}', 8, '#555555')
     e.text((146, 110), 'attic: two layers of wool', 8, '#a04070')
-    e.text((h['y'] + h['h'] / 2, 87.6), 'hatch 24" x 32"', 8)
+    e.text((h['y'] + h['h'] / 2, 87.6), f'hatch {fin(h["w"])} x {fin(h["h"])}', 8)
     e.text((lo, 123.5), 'P-WET', 8)
     e.text((hi, 84), 'P-MID', 8, ang=90)
     e.text((r, 122), 'OA', 8, GREEN, True, halo=False)
     e.lead((lo - d.H6 - .5, sv.RA_Z), (91, 84), 'EG-2', c=RED, align='right')
-    e.lead((k[1] + 5, 90.6), (110, 82), 'EG-1', c=RED, align='right')
+    e.lead((eg, 90.6), (110, 82), 'EG-1', c=RED, align='right')
     e.lead((u, mid + 1), (114, 121), 'to the bedroom; behind it\nthe box of the supply', c=BLUE)
     e.done()
     sh.head(x, y, 'OVER THE HALF BATH, LOOKING W', '1/2" = 1\'-0"; N at the right; EA, beside OA, is not shown')

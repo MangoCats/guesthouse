@@ -424,7 +424,7 @@ def a105(sh):
     h = d.HATCH
     v.box(h['x'], h['y'], h['x'] + h['w'], h['y'] + h['h'], w=1.0, fill='#ffffff')
     v.line((h['x'], h['y']), (h['x'] + h['w'], h['y'] + h['h']), w=.4)
-    v.lead((h['x'] + h['w'], h['y'] + 11), (250, 128), 'ATTIC HATCH 30" x 22-1/2"')
+    v.lead((h['x'] + h['w'], h['y'] + 11), (238, 128), 'ATTIC HATCH 30" x 22-1/2"')
     for h in sv.HEADS:
         v.box(*sv.head_box(h), w=.8, c='#1f7f86', fill='#d9eef2')
         v.text((h['at'], h['y'] + h['out'] * 5), h['id'], 8, '#1f7f86', True, halo=False)
@@ -451,7 +451,7 @@ def a105(sh):
     e.done()
     sh.head(690, 60, 'THE VAULT, LOOKING N', '3/16" = 1\'-0"', no='1')
     sh.notes(690, 480, 440, 350, [
-        ('DROPPED CEILING, HALF BATH', [f"The whole half bath, {fi(d.LOW_CEILING)}: 5/8\" gypsum on 2x4 joists on edge, N-S, 12-3/4\" apart (dashed: two frame the hatch, and the boxes and low pipe of the ERV lie between them), on ledgers, not on the trusses. The flat ceiling over it is finished and sealed first: it stays the air barrier. Between the two: the ERV and the ducts inside the house (M-101). Hatch {d.ERV_HATCH['w']:.0f}\" x {d.ERV_HATCH['h']:.0f}\" under the ERV: plywood lid, painted, on a frame with a gasket, four turn latches, no insulation."]),
+        ('DROPPED CEILING, HALF BATH', [f"The whole half bath, {fi(d.LOW_CEILING)}: 5/8\" gypsum on 2x4 joists on edge, N-S, {fin(d.LOW_JOISTS[1] - d.LOW_JOISTS[0])} apart (dashed: two frame the hatch, and the boxes and low pipe of the ERV lie between them), on ledgers, not on the trusses. The flat ceiling over it is finished and sealed first: it stays the air barrier. Between the two: the ERV and the ducts inside the house (M-101). Hatch {d.ERV_HATCH['w']:.0f}\" x {d.ERV_HATCH['h']:.0f}\" under the ERV: plywood lid, painted, on a frame with a gasket, four turn latches, no insulation."]),
         ('NOTHING ELSE HANGS', ['No soffit, cove or boxed duct in any other room but the kitchen and living room: there the range hood\'s duct cover and the pine strip (A-404). In the closet, the slim cover of the bedroom heat pump\'s lines (M-102).'])])
     # where the vault meets the nook's flat ceiling, looking W: N at the right
     x, g, c_ = 40.0, d.GYP, d.CEILING

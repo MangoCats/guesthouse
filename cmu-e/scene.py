@@ -727,7 +727,8 @@ def equipment(sc):
             sc.add(f"Pipe {h['id']}", Q, 'copper', pipe([f.at(s, z, d.SKIN - .5), f.at(s, z, d.SKIN + 2.2), f.at(s, max(z - 6, G + 6) if z > 0 else z - 2, d.SKIN + 2.2)], .5), smooth=True)
     x0, y0, x1, y1 = sv.ERV_BOX
     sc.add('ERV', Q, 'white', box(x0, y0, x1, y1, sv.ERV_Z, sv.ERV_Z + d.ERV['h']), sheet='M-101')
-    sc.add('ERV rails', Q, 'stud', *(box(d.X_LAU + d.H6, y, d.X_BW, y + 3.5, d.CEILING - 1.5, d.CEILING) for y in (y0 + 2, y1 - 5.5)))
+    sc.add('ERV rails', Q, 'stud', *(box(x, y - 1.75, d.X_BW, y + 1.75, d.CEILING - 1.5, d.CEILING) for x, y in sv.RAILS), sheet='M-101')
+    sc.add('ERV chains', Q, 'aluminum', *(tube((x, y, sv.ERV_Z + 1.5), (x, y, d.CEILING - 1.5), .15, 8) for x, y in sv.CHAINS), sheet='M-101')
     for what, q in (('SA', sv.SA_BOX), ('RA', sv.RA_BOX)):
         sc.add(f'Duct {what}, box', Q, 'aluminum', box(*q, d.LOW_CEILING + d.GYP + .1, sv.BOX_TOP), sheet='M-101')
     sc.add('Duct SA, lined ends', Q, 'aluminum', *(box(x0_ + (.6 if x0_ < 100 else 0), y0_, x1_ - (0 if x0_ < 100 else .6), y1_, sv.PORT_Z - 3, sv.PORT_Z + 3) for x0_, y0_, x1_, y1_ in sv.LINED_ENDS), sheet='M-101')

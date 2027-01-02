@@ -55,10 +55,13 @@ def valve(k):
     return {'E': (x0 + 6.7, y1 + q), 'W': (x1 - 6.7, y0 - q), 'S': (x1 + q, y1 - 6.7)}[odu_wall(k)]
 
 
-# over the half bath's dropped ceiling, long side N-S: the outdoor ports at its N end, the indoor ports at its S end, where office and bedroom lie straight W and E
+# over the half bath's dropped ceiling, long side N-S, its cord and display side W: the outdoor ports at its N end, as its maker sets them, the indoor ports at its S end, where office and bedroom lie
+# straight W and E
 ERV_AT = (151.5, 125.5)                                               # middle of its width, S end
 ERV_BOX = (ERV_AT[0] - d.ERV['d'] / 2, ERV_AT[1], ERV_AT[0] + d.ERV['d'] / 2, ERV_AT[1] + d.ERV['w'])
-ERV_Z = 93.25                                                         # its bottom; hung from two rails on the walls
+ERV_Z = 93.25                                                         # its bottom; on four chains from two flat 2x4 rails
+CHAINS = [(ERV_AT[0] + s * d.ERV['chain'][1] / 2, (ERV_BOX[1] + ERV_BOX[3] + t * d.ERV['chain'][0]) / 2) for t in (-1, 1) for s in (-1, 1)]
+RAILS = [(d.LOW_BOX[1][0], CHAINS[0][1]), (d.LOW_BOX[0][0], CHAINS[2][1])]      # the face of the wall at their W end, P-SIDE and P-LAU; their middle.  Both run E to P-BED
 PORT_Z = ERV_Z + d.ERV['h'] / 2                                       # middle of its four ports, and of every supply pipe
 PORT_W, PORT_E = ERV_AT[0] - d.ERV['ports'] / 2, ERV_AT[0] + d.ERV['ports'] / 2      # EA and SA; OA and RA
 
@@ -229,7 +232,7 @@ BOX_TOP, LINED = 102.0, 22.0                                          # top of b
 GRILLE = (6.0, 6.0)                                                   # every grille in a wall, w x h; the lined ends have its size, 4 x 4 inside
 LINED_ENDS = [(d.X_SIDE - d.H6, SR_Y['office'] - 3, d.X_SIDE - d.H6 + LINED, SR_Y['office'] + 3), (d.X_BE - LINED, SR_Y['bedroom'] - 3, d.X_BE, SR_Y['bedroom'] + 3)]
 # grilles (id, x, y, what, cfm, boost); all but EG-1 stand in a wall: its face, AFF
-GRILLES = [('SR-1', d.X_SIDE - d.H6, SR_Y['office'], 'office', 10, 25), ('SR-2', d.X_BE, SR_Y['bedroom'], 'bedroom', 20, 50), ('SR-3', SR_X, d.Y_MID + d.H6, 'living', 10, 25), ('EG-1', PORT_E, 115.0, 'half bath', 20, 50), ('EG-2', PORT_E, d.Y_WET - d.H6, 'master bath', 20, 50)]
+GRILLES = [('SR-1', d.X_SIDE - d.H6, SR_Y['office'], 'office', 10, 25), ('SR-2', d.X_BE, SR_Y['bedroom'], 'bedroom', 20, 50), ('SR-3', SR_X, d.Y_MID + d.H6, 'living', 10, 25), ('EG-1', PORT_E, 114.0, 'half bath', 20, 50), ('EG-2', PORT_E, d.Y_WET - d.H6, 'master bath', 20, 50)]
 GRILLE_WALL = {'SR-1': ('P-SIDE W', PORT_Z), 'SR-2': ('P-BED E', PORT_Z), 'SR-3': ('P-MID N', PORT_Z), 'EG-2': ('P-WET S', RA_Z)}
 # ducts: in the attic (kind, size, points), in R-8 with a vapor jacket; over the dropped ceiling, inside the house (kind, size, points, AFF).  UP: where they pass through the flat ceiling
 DUCTS = [('OA', '6"', [(PORT_E, RISER_Y), (PORT_E, EAVE_Y), (d.W + 8.0, EAVE_Y)]), ('EA', '6"', [(PORT_W, RISER_Y), (PORT_W, EAVE_Y), (-8.0, EAVE_Y)])]
@@ -352,8 +355,13 @@ def check():
     assert all(min(abs(q - j) for j in d.LOW_JOISTS) >= .75 + r for q, r in ((PORT_W, 5), (PORT_E, 5), (next(q[1] for q in LIGHTS if q[0] == 'H2'), 3))), 'boxes, pipe and light lie between the joists'
     assert math.dist(next(q[1:3] for q in LIGHTS if q[0] == 'H2'), (SA_BOX[0], 112)) >= 5.5, 'the light H2 under the supply box'
     assert RISER_Y - ELBOW - ERV_BOX[3] >= 18 and RISER_Y + 3 + 1.5 <= y1, '18 in. of straight duct at the ports OA and EA, and room for the jacket'
-    h = d.ERV_HATCH
-    assert ERV_BOX[0] >= h['x'] and ERV_BOX[2] <= h['x'] + h['w'] and ERV_BOX[1] >= h['y'] and ERV_BOX[3] <= h['y'] + h['h'], 'the ERV does not come down through its hatch'
+    h, c = d.ERV_HATCH, (d.ERV['over'] - d.ERV['w']) / 2
+    assert min(ERV_BOX[1] - c - h['y'], h['y'] + h['h'] - ERV_BOX[3] - c) >= .75, 'the ERV with its ports does not come straight down through its hatch'
+    assert all(h['x'] + .75 <= x <= h['x'] + h['w'] - .75 and h['y'] + .75 <= y <= h['y'] + h['h'] - .75 for x, y in CHAINS), 'the plates of its chains meet the frame of the hatch'
+    assert {h['x'] - .75, h['x'] + h['w'] + .75} <= set(d.LOW_JOISTS) and h['y'] - 1.5 >= RA_BOX[3], 'the frame of the hatch: two joists, and a piece across, clear of the boxes'
+    assert ERV_Z + d.ERV['h'] <= d.CEILING - 1.5 and RAILS[0][1] - 1.75 >= RA_BOX[3] and RAILS[1][1] + 1.75 <= RISER_Y - 3, 'the rails pass over the ERV, clear of boxes and risers'
+    y = next(g[2] for g in GRILLES if g[0] == 'EG-1')
+    assert RA_BOX[1] <= y - 3.5 and y + 3.5 <= RA_BOX[3], 'EG-1 is in the floor of its box'
     for h in (d.HATCH, d.ERV_HATCH):                                  # nothing on the ceiling reaches over a hatch or its trim: the lid has to open
         for i, x, y, r in [(q[0], q[1], q[2], {'round': 5.5, 'small': 3.75}[q[3]]) for q in LIGHTS if q[3] in ('round', 'small')] + [(q[0], q[1], q[2], 2.8) for q in ALARMS] + [(q[0], q[1], q[2], 5.7) for q in GRILLES if q[0] not in GRILLE_WALL]:
             away = math.hypot(max(h['x'] - x, 0, x - h['x'] - h['w']), max(h['y'] - y, 0, y - h['y'] - h['h']))

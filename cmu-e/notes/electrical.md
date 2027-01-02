@@ -19,7 +19,7 @@ and its cell; once the beam is poured there is no easy way to add one.
 
 **Data.** A conduit from the residence comes up in the wall between office and half bath, into the pull box PB at the bottom of the office's niche, behind the open door D2. The niche is 35-1/2" wide, 9-3/4" deep and 6'-8" high, with five shelves for the router, small computers and the like; a double outlet and the jacks are in its back wall, 3'-6" up. Shut the door to reach all of it. Warm gear goes on the upper shelves. From there Cat 6 runs to four rooms and, in conduit, to boxes in five eaves, for cameras if they come (X-6). The conduit to the residence has room for two more cables. The office stays quiet if what stands there has no fan. The niche's back wall is filled with mineral wool, so the half bath does not hear it.
 
-**In the attic:** a lamp with a pull chain beside the hatch. The fresh air unit is wired fast, with a switch beside its hatch, if its maker allows that; if not, it gets an outlet there.
+**In the attic:** a lamp with a pull chain beside the hatch. The fresh air unit is wired fast, with a switch beside its hatch: no cord and plug may lie over a dropped ceiling (NEC 400.12). Its maker allows that, and the connector for it comes in the package.
 
 **Solar panels, if they come** (X-6): the roof's seams take their clamps, trusses and ties carry 4 psf more, and the data conduit has room for the cables a shared export limit would need (G-003). Wiring and inverter are not in the house. How much current the
 electrical panel can take from them depends on its bus (NEC 705.12).
