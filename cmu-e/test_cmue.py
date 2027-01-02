@@ -45,8 +45,8 @@ def test_heat_pumps():
 def test_outlets_reach_every_wall():
     """Bedroom and office: no more than 12 ft of wall between two outlets, doorways left out (NEC 210.52(A)).  The niche: one in the middle of each space."""
     at = {q[0]: q[1:5] for q in sv.OUTLETS}
-    assert not {1, 33} & set(at) and len(at) + 5 == len(sv.OUTLETS)                          # only the niche's number is there six times
-    bed = {'14 to 15': (d.X1 - at[14][0]) + (d.Y_MID - d.H6 - at[15][1]), '15 to 16': (at[15][1] - at[16][1]) + (d.X1 - at[16][0]), '13 to 14': at[14][0] - at[13][0]}
+    assert not {1, 14, 33} & set(at) and len(at) + 5 == len(sv.OUTLETS)                          # only the niche's number is there six times
+    bed = {'13 to 15': (d.X1 - at[13][0]) + (d.Y_MID - d.H6 - at[15][1]), '15 to 16': (at[15][1] - at[16][1]) + (d.X1 - at[16][0])}
     office = {'2 to 3': (at[2][1] - d.Y0) + (at[2][0] - d.X0) + (at[3][1] - d.Y0), '3 to 4': (d.Y_OFF - d.H6 - at[3][1]) + (at[4][0] - d.X0), '5 to 2': at[5][1] - at[2][1]}
     assert all(0 < v <= 144 for v in {**bed, **office}.values()), (bed, office)
     z = sorted(q[4] for q in sv.OUTLETS if q[0] == 35)

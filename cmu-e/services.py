@@ -134,7 +134,7 @@ OUTLETS = [
     (6, 24, d.Y_MID - d.H6, 'P-MID S', 62, 2, 'dryer'), (7, d.X_LAU - d.H6, 172, 'P-LAU W', 48, 17, 'washer'),
     (8, d.X_LAU + d.H6, 180, 'P-LAU E', 44, 18, 'gfci'), (9, 134, d.Y_WET + d.H6, 'P-WET N', R_, 18, 'gfci'),
     (10, 134, d.Y_WET - d.H6, 'P-WET S', 44, 18, 'gfci'), (11, 106, d.Y_WET - d.H6, 'P-WET S', R_, 18, 'gfci'),
-    (12, d.X_BE, 137, 'P-BED E', R_, 21, 'duplex'), (13, 236, d.Y_MID - d.H6, 'P-MID S', R_, 21, 'duplex'), (14, 326, d.Y_MID - d.H6, 'P-MID S', R_, 21, 'duplex'),
+    (12, d.X_BE, 137, 'P-BED E', R_, 21, 'duplex'), (13, 236, d.Y_MID - d.H6, 'P-MID S', R_, 21, 'duplex'),
     (15, d.X1, 164, 'E', R_, 21, 'duplex'), (16, 341.2, d.Y_CLO + d.T4 / 2, 'P-CLO N', R_, 21, 'duplex'),
     (17, d.X0, 204, 'W', 48, 15, 'gfci'), (18, d.X0, 244, 'W', 44, 14, 'gfci'), (19, d.X0, 252, 'W', R_, 16, 'gfci'), (20, d.X0, 316, 'W', 6, 1, 'range'),
     (21, d.X0, 340, 'W', 44, 13, 'gfci'), (22, 158, d.Y1, 'N', 40, 13, 'gfci'), (23, 115, d.Y_MID + d.H6, 'P-MID N', R_, 20, 'duplex'),

@@ -383,7 +383,7 @@ def a403(sh):
         v.line((P['x'] + i, P['z'][1]), (P['x'] + i, vt(P['x']) + 4), c=VIOLET, w=.7)
     for no, x, y, w, z, c, k in sv.OUTLETS:
         if w.startswith('P-MID'):
-            device(v, x, z, str(no), d_=(-9, 12) if no == 14 else (9, 12) if no == 25 else None)
+            device(v, x, z, str(no), d_=(9, 12) if no == 25 else None)
     for x, y, w, s in sv.SWITCHES:
         if w.startswith('P-MID'):
             device(v, x, 48, '$' + s, 'sw', (0, -13) if s in ('f', 'b') else (0, 12))
