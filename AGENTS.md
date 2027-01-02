@@ -1,8 +1,11 @@
 # ADU Project — Agent Instructions
 
 **See [CLAUDE.md](CLAUDE.md).** That file is the single source of agent/project
-instructions for this repository: coordinate system, project structure,
-traversal conventions, DB authority, workflow, and the app overview.
+instructions for this repository: its two parts, the workflow (what to test,
+commit and build) and the rules for the CMU designs.
+
+For the curved-wall house, also read [CURVED.md](CURVED.md): coordinate system,
+project structure, traversal conventions, DB authority, and the app overview.
 
 Other key references:
 

@@ -37,7 +37,7 @@ this file (see HOWTO §15).
 | `survey/gen_path_svg_wo.py` | `survey/path_area_wo.svg` |
 | `survey/gen_path_svg_ks.py` | `survey/path_area_ks.svg` |
 | `survey/gen_points_pdf.py` | `survey/points.pdf` |
-| `scad/gen_views.py` | `scad/*_patio.png`, `*_corner.png`, `*_bumpout.png` (per roof style) |
+| `scad/gen_views.py` | `scad/*_patio.png`, `*_corner.png`, `*_bumpout.png` (per roof style); only for models whose `.scad` changed |
 | `scad/gen_line_drawings.py` | `scad/*_ld.png` line drawings |
 | `gen_3views.py` | `3views.pdf` (+ PNG) |
 | `plumbing/gen_plumbing.py` | `plumbing/plumbing.svg` (standalone; the DB path renders `floorplan/floorplan_plumbing.svg` instead) |

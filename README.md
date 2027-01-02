@@ -1,6 +1,11 @@
 # ADU
 
-Curved-wall building outline geometry and floorplan SVG generation.
+Designs of a small guest house. Two parts that share no code:
+
+- **CMU designs** (concrete block, the current work): `cmu2/`, `cmu-e/` and others, with the ground water study in
+  `groundwater/`. Start with the `README.md` in each folder.
+- **Curved-wall house** (the older design): outline geometry, floorplan SVG generation and an interactive editor.
+  The rest of this page is about it.
 
 ## Setup
 
@@ -62,8 +67,12 @@ This starts the Flask server on `127.0.0.1:5000` and opens the app in your defau
 ## Tests
 
 ```
-pytest
+python check.py
 ```
+
+This runs the tests of the parts that changed since they last passed (`python check.py all` runs everything);
+after the commit, `python check.py --build` runs their generators. Plain `pytest` runs the tests of the curved-wall
+house only.
 
 ## Project Structure
 
@@ -82,6 +91,6 @@ app/                 Interactive Flask editor + SQLite database (authoritative)
 tests/               Unit tests
 ```
 
-See `CLAUDE.md` for detailed file descriptions, dependency graph, and naming
+See `CURVED.md` for detailed file descriptions, dependency graph, and naming
 conventions; `GENERATORS.md` for the generator/output inventory; and
 `app/ARCHITECTURE.md` for the editor internals.

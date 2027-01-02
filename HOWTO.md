@@ -3,7 +3,7 @@
 Step-by-step instructions for common but complex tasks in the ADU project. Consult this before researching the codebase from scratch.
 
 **Seed vs. live:** The database (`app/adu.db`) is the sole source of truth for
-building geometry (see CLAUDE.md § DB Authority). Sections marked **[SEED]**
+building geometry (see CURVED.md § DB Authority). Sections marked **[SEED]**
 below edit the `floorplan/` seed modules — those changes only take effect after
 File → Reset Database and do **not** alter the currently loaded design. To
 change the live design, use the app (canvas tools, constants table, REST API)
@@ -547,7 +547,7 @@ from shared.wall_shells import openings_on_seg, solid_ranges
    - The relevant helper functions or patterns
    - Step-by-step instructions
    - A concrete code example from the codebase
-3. Keep instructions concise and focused on the "how", not the "why" — the architecture is documented in `CLAUDE.md`.
+3. Keep instructions concise and focused on the "how", not the "why" — the architecture is documented in `CURVED.md`.
 4. Mark seed-module procedures **[SEED]** and say what the live (DB/app) equivalent is.
 
 ---
@@ -782,6 +782,9 @@ gen_all.py` regenerates everything, and update `GENERATORS.md`.
 - `shared.svg.git_describe()` reads this file so all outputs get the same version stamp
 - Builds `GeneratorData` from the DB once, runs in-process handlers, then runs subprocess scripts
 - The `.git_describe` cache file is cleaned up in a `finally` block
+- Two slow steps skip what has not changed: `scad/gen_views.py` (record: `scad/.views.json`) and
+  `blend/gen_blend.py` (record: `blend/.built`). Run either with `--all` to redo everything
+- It makes nothing for the CMU designs. `python check.py --build` runs it only when the curved part has changed
 
 
 ---
@@ -833,7 +836,7 @@ python gen_all.py
 
 ## 17. Editing the Live Design (DB / App)
 
-The database is authoritative (CLAUDE.md § DB Authority). Common live-design
+The database is authoritative (CURVED.md § DB Authority). Common live-design
 operations and where they happen:
 
 | Task | App UI | API |

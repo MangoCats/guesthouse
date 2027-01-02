@@ -190,8 +190,10 @@ class FormulaEvaluator:
     def topo_sort(self):
         """Topological sort using Kahn's algorithm.  Raises CycleError on cycles."""
         # Build adjacency: dep_key → set of formula keys that depend on it
+        # (dicts used as ordered sets: the order, and with it the order of walls
+        # in the outputs, is the same on every run)
         in_degree = defaultdict(int)
-        adjacency = defaultdict(set)
+        adjacency = defaultdict(dict)
 
         # Initialise all formula nodes
         for key in self.formulas:
@@ -207,7 +209,7 @@ class FormulaEvaluator:
                     # Look for any formula key with this element_name
                     for fkey in self.formulas:
                         if fkey[0] == dep_name and fkey != key:
-                            adjacency[fkey].add(key)
+                            adjacency[fkey][key] = None
                             in_degree[key] += 1
                 # Constants and points are leaves — no formula dependency
 

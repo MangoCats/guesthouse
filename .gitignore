@@ -21,3 +21,7 @@ cmu*/RECEPTACLES.md
 cmu*/ATTENTION.md
 # ground water simulation: downloads and run files
 groundwater/cache/
+# records of what was last tested, rendered and built (check.py, scad/gen_views.py, blend/gen_blend.py)
+.check.json
+scad/.views.json
+blend/.built

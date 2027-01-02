@@ -17,8 +17,7 @@ currently-loaded editor model (`app/adu.db`).
    the committed SCAD files.
 3. **Mesh build (inside Blender):** reuses `scad/gen_gltf.py`'s SCAD parser
    and mesh builders so geometry matches the `.glb` models exactly, except:
-   - the roof is rebuilt natively as a planar n-gon prism (gen_gltf's
-     ear-clipping leaves a triangular gap on the repeated closing vertex);
+   - the roof is rebuilt natively as a planar n-gon prism;
    - interior walls are built per-wall with their door openings boolean-cut
      to door height (the GLB build omits them);
    - window glazing gets a very transparent material (alpha 0.18, EEVEE
@@ -56,6 +55,9 @@ config name, plus each of the other styles suffixed — for a config named
   (`MarkZ_2in12_walkaround.mp4` is a rendered example.)
 
 ## Running
+
+The models are written only when something they are made from has changed
+(record: `blend/.built`); `--all` writes them anyway.
 
 ```
 python blend/gen_blend.py        # or via python gen_all.py

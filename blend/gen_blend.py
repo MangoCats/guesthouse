@@ -950,6 +950,27 @@ def _find_blender():
     return None
 
 
+_STAMP = os.path.join(_DIR, ".built")
+
+
+def _stamp(manifest, blender):
+    """What the .blend files depend on: geometry, the two scripts, Blender."""
+    import hashlib
+    h = hashlib.sha256(json.dumps([manifest, blender], sort_keys=True).encode())
+    for path in (os.path.abspath(__file__), os.path.join(_ROOT, "scad", "gen_gltf.py")):
+        with open(path, "rb") as f:
+            h.update(f.read().replace(b"\r\n", b"\n"))
+    return h.hexdigest()
+
+
+def _read_stamp():
+    try:
+        with open(_STAMP, encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return None
+
+
 def generate(gd=None):
     """Entry point.  Re-launches under Blender if bpy is unavailable.
 
@@ -971,12 +992,21 @@ def generate(gd=None):
         return
 
     cmd = [blender, "--background", "--python", os.path.abspath(__file__)]
+    stamp = None
 
     # Build the currently-loaded model (SCAD + parcel) here, where the full app
     # stack and PyMuPDF are available, and hand it to Blender as a manifest.
     manifest = _prepare_from_db()
     manifest_path = None
     if manifest:
+        # Blender never writes the same file twice, so do not write at all when
+        # nothing the models are made from has changed.  (--all: write anyway.)
+        stamp = _stamp(manifest, blender)
+        outs = [os.path.join(_DIR, f"{m['name']}.blend") for m in manifest["models"]]
+        if ("--all" not in sys.argv[1:] and _read_stamp() == stamp
+                and all(os.path.exists(p) for p in outs)):
+            print("gen_blend: unchanged, the models are kept")
+            return
         fd, manifest_path = tempfile.mkstemp(prefix="adu_blend_", suffix=".json")
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(manifest, f)
@@ -990,6 +1020,9 @@ def generate(gd=None):
     print(f"gen_blend: launching {blender} headless ...")
     try:
         subprocess.check_call(cmd, cwd=_ROOT)
+        if stamp:
+            with open(_STAMP, "w", encoding="utf-8") as f:
+                f.write(stamp + "\n")
     finally:
         if manifest_path and os.path.exists(manifest_path):
             os.remove(manifest_path)

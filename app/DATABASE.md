@@ -1,7 +1,7 @@
 # ADU Editor — Database Schema Reference
 
 The SQLite database `app/adu.db` is the **sole source of truth** for all
-building geometry and design content (CLAUDE.md § DB Authority).  This file
+building geometry and design content (CURVED.md § DB Authority).  This file
 documents the 19 tables and the JSON property shapes stored inside them.
 
 Regenerate the authoritative column list at any time:
