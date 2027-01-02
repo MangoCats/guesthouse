@@ -7,7 +7,7 @@ import design as d
 import model as m
 import pieces
 import services as sv
-from solids import Face, Mesh, Scene, box, circle, clip, pipe, poly_area, prism, rect, soft, tidy, tube
+from solids import Face, Mesh, Scene, box, circle, clip, pipe, poly_area, prism, rect, skin, soft, tidy, tube
 
 COLLECTIONS = F, M, C, E, R, P, O, X, Q, S, V, U = (
     '01 Foundation', '02 Masonry', '03 Poured concrete', '04 Finishes on the walls', '05 Roof framing', '06 Inside walls', '07 Windows and doors',
@@ -740,8 +740,11 @@ def equipment(sc):
                 s = -1 if x < 0 else 1
                 mid_ = lambda q, s=s: q if s < 0 else d.W - q
                 a = sv.FLAT_FROM if s < 0 else d.W - sv.FLAT_FROM
-                top = d.BEAM_TOP + d.PLATE + sv.FLAT[1]
-                sc.add(f'Duct {what}, flat part', Q, 'aluminum', box(min(a, mid_(-5.0)), pts[-1][1] - sv.FLAT[0] / 2, max(a, mid_(-5.0)), pts[-1][1] + sv.FLAT[0] / 2, top - sv.FLAT[1], top),
+                top = d.BEAM_TOP + d.PLATE + sv.FOAM + sv.FLAT[1]
+                b, yc, one = a + 14 * s, pts[-1][1], lambda q: max(-1, min(1, 2 ** .5 * q))
+                turn = [(math.cos(i * math.pi / 8), math.sin(i * math.pi / 8)) for i in range(16)]
+                sc.add(f'Duct {what}, round to flat', Q, 'aluminum', skin([[(a, yc + r * p, z + r * q) for p, q in turn], [(b, yc + sv.FLAT[0] / 2 * one(p), top - sv.FLAT[1] / 2 * (1 - one(q))) for p, q in turn]]), sheet='M-101')
+                sc.add(f'Duct {what}, flat part', Q, 'aluminum', box(min(b, mid_(-5.0)), pts[-1][1] - sv.FLAT[0] / 2, max(b, mid_(-5.0)), pts[-1][1] + sv.FLAT[0] / 2, top - sv.FLAT[1], top),
                        box(min(mid_(-5.0), mid_(-11.0)), pts[-1][1] - sv.FLAT[0] / 2, max(mid_(-5.0), mid_(-11.0)), pts[-1][1] + sv.FLAT[0] / 2, d.roof_top(m.EAVE_W) - FASCIA + .6, top - 1.5), sheet='M-101')
                 pts = pts[:-1] + [(a, pts[-1][1])]
             if any(i in sv.GRILLE_WALL and (x, y) == pts[-1] for i, x, y, *_ in sv.GRILLES):      # it stops behind its grille, inside the wall

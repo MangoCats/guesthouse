@@ -476,7 +476,7 @@ def a403(sh):
     v.line((h(157), 14), (h(153), 14), c=GREEN, w=2.4)
     v.line((h(162.5), 18.5), (h(153), 18), c=GREEN, w=2.0)
     v.text((h(153), 118), 'V3 2"', 8, GREEN, True)
-    for y, c in ((167, RED), (170.5, BLUE)):
+    for y, c in ((sv.LAU_DROP[1] - .75, RED), (sv.LAU_DROP[1] + .75, BLUE)):
         v.line((h(y), 21), (h(y), 112), c=c, w=1.6)
         v.dot((h(y), 21), 2.4, c, c)
     for q, y in ((sv.HEADS[1], b), (sv.HEADS[2], a)):

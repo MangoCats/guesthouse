@@ -38,7 +38,7 @@ KIND = {1: 'GF', 2: 'GF', 5: 'LK', 6: 'GF', 9: 'GF', 10: 'GF', 13: 'DF', 14: 'DF
 
 @sheet('E-101', 'POWER', 'Panel, outlets, circuits', Q4, index='Power: panel, outlets, circuits, load', notes=[
     ('LEGEND', ['Circle with a line: outlet, its number (table). Shaded: GFCI. Red: 240 V. Square: fixed connection. Black box: panel; dashed: its clear space, 30" x 36" (NEC 110.26). Lights: E-102. Data, alarms: E-103.']),
-    ('WIRING', ['From the panel up P-MID into the attic, on webs and running boards, 1-1/2" and more below the roof plywood (R803.3), then down. Stud walls: cable. BLOCK WALLS: 1/2" or 3/4" ENT from the attic through a sleeve set in the tie beam before it is filled, down the open cell to a deep masonry box, laid with the block (S-301, S-302). Nothing in the slab but the feeder.']),
+    ('WIRING', ['From the panel up P-MID into the attic, over the ERV\'s duct, on webs and boards, 1-1/2" and more below the roof plywood (R803.3), then down. Stud walls: cable. BLOCK WALLS: 1/2" or 3/4" ENT from the attic through a sleeve set in the tie beam before it is filled, down the open cell to a deep masonry box, laid with the block (S-301, S-302). Nothing in the slab but the feeder.']),
     ('PROTECTION (NEC 2023)', ['Breaker types: GF GFCI, AF AFCI, DF both in one. LK: plain, with a lock-off device that stays on it, the heater\'s disconnect (422.31(B), 110.25).', 'GFCI: baths, kitchen with its 240 V, laundry, outdoors, heat pumps (210.8). AFCI: 120 V in the living spaces, kitchen, laundry, closets (210.12). Tamper-resistant everywhere (406.12). Outside: weather-resistant, covers that close over a plug.']),
     ('PLYWOOD', ['The owner\'s 1/2" plywood goes on after the rough inspections: set the boxes of stud walls for it (G-004).']), KEEP])
 def e101(sh):
@@ -78,7 +78,7 @@ def e101(sh):
     # outlet heights
     z6 = fi(next(z for no, x, y_, w, z, *_ in sv.OUTLETS if no == 6))
     fix = [[i, f"{fi(z)}", what] for i, x, y_, w, z, c, what in sv.FIXED]
-    sh.notes(100, 878, 270, 250, [('HEIGHTS (AFF)', [f'All outlets 1\'-6" but: 8, 10, 18, 21: 3\'-8". 6, over the dryer: {z6}. 22: 3\'-4". 7, 17, 30: 4\'-0". 20 (range): 6". 35: 3\'-6". 36: 6\'-8", a provision (G-003). There is no 31. Outside, 32 to 34: 2\'-0" over FF.', 'Fixed: RH hood 5\'-10"; WHB, cable box of the heater, 5\'-0"; AC1 to AC3 3\'-0"; ED 3\'-9"; VS, the ERV\'s switch, 8\'-2", over the dropped ceiling, beside the hatch.'])])
+    sh.notes(100, 878, 270, 250, [('HEIGHTS (AFF)', [f'All outlets 1\'-6" but: 8, 10, 18, 21: 3\'-8". 6, over the dryer: {z6}. 22: 3\'-4". 7, 17, 30: 4\'-0". 20 (range): 6". 35: 3\'-6". 36: 6\'-8", a provision (G-003). There is no 31. Outside: 32 2\'-4", 33 and 34 2\'-0".', 'Fixed: RH hood 5\'-10"; WHB, cable box of the heater, 5\'-0"; AC1 to AC3 3\'-0"; ED 3\'-9"; VS, the ERV\'s switch, 8\'-2", over the dropped ceiling, beside the hatch.'])])
     sh.notes(390, 878, 270, 250, [('WHERE THEY COUNT', ['Kitchen: 18, 21, 22 at counter height (210.52(C)); 19 in the open bay under the counter. Living, bedroom, office: no point of a wall over 6 ft from an outlet (210.52(A)).', 'On block walls the numbers are cells: place them from S-301, S-302.'])])
     sh.north(1050, 1080)
     sh.bar(100, 1135, 48)
@@ -157,7 +157,11 @@ def e103(sh):
     for i, x, y, z, t in sv.DATA[1:]:
         v.line([hub, (x, y)] if i == 'J2' else [hub, (hub[0], 150), (x, 150), (x, y)], c=BLUE, w=.7, dash=DOT)
     for i, x, y, t in sv.EAVES:
-        v.line([hub, (hub[0], 158 if y > 100 else 30), (x, 158 if y > 100 else 30), (x, y)], c=BLUE, w=.5, dash=DOT)
+        run = 158 if y > 100 else 30
+        if i == 'J8':                                                 # N over the living room, then E: the ERV's fresh air comes in through the eave at wall E
+            v.line([hub, (hub[0], run), (318, run), (318, 342), (x, 342), (x, y)], c=BLUE, w=.5, dash=DOT)
+            continue
+        v.line([hub, (hub[0], run), (x, run), (x, y)], c=BLUE, w=.5, dash=DOT)
     for i, x, y, z, t in sv.DATA:
         v.poly([(x, y - 5), (x + 5, y), (x, y + 5), (x - 5, y)], c=BLUE, w=1, fill='#ffffff')
         v.text((x, y), i, 8, BLUE, True, d={'J1': (-15, 10), 'J2': (-14, 0)}.get(i, (0, 14 if i != 'J4' else -14)))

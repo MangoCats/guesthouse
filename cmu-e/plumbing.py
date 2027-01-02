@@ -19,7 +19,7 @@ def key(sh, x, y, title, rows, widths, head=('NO.', 'WHAT', 'HOW')):
 
 
 def water_plan(v):
-    o = {'hot': -3.2, 'ret': 0.0, 'cold': 3.2}
+    o = {'hot': -sv.LANE, 'ret': 0.0, 'cold': sv.LANE}
     col = {'hot': HOT, 'ret': RET, 'cold': COLD}
 
     def shift(pts, k):
@@ -40,7 +40,14 @@ def water_plan(v):
         v.line(shift(sv.TRUNK, o[n]), c=col[n], w=1.5, dash=DASH if n == 'ret' else None)
     v.line(sv.COLD_MAIN, c=COLD, w=1.5)
     v.line(sv.SERVICE, c=COLD, w=2.4, dash=DASHDOT)
-    drops = [((28, 186), (48, 176), 'hc'), ((d.X_LAU, 168), (138, 168), 'hc'), ((149, d.Y_WET), (138, d.Y_WET + 7.5), 'hc'), ((161.9, d.Y_WET), (138, 110), 'c'), ((113.6, d.Y_WET), (113.6, 103), 'c'), ((d.X_SIDE, 38), (d.X_SIDE, 38), 'hc')]
+    drops = [((149, d.Y_WET), (138, d.Y_WET + 7.5), 'hc'), ((161.9, d.Y_WET), (138, 110), 'c'), ((113.6, d.Y_WET), (113.6, 103), 'c'), ((d.X_SIDE, 38), (d.X_SIDE, 38), 'hc')]
+    for n, k, i in (('hot', HOT, 0), ('cold', COLD, 1)):              # kitchen: W off the trunk, N of P-MID; laundry: N off it, over P-LAU
+        (a, b), (x, y) = sv.KIT_TEE, sv.KIT_DROP
+        v.line((a + o[n], b + 1 - 2 * i), (x + 1.5 * i, b + 1 - 2 * i), (x + 1.5 * i, y), c=k, w=1)
+        x, y = sv.LAU_DROP
+        v.line((x + 1.5 * i, sv.TRUNK[1][1] + o[n]), (x + 1.5 * i, y), c=k, w=1)
+    for p in (sv.KIT_DROP, sv.LAU_DROP):
+        v.dot(p, 3, '#000000', '#ffffff')
     for p, q, k in drops:
         if k == 'hc':
             v.line((q[0], q[1] + 1), (p[0], q[1] + 1), (p[0], p[1]), c=HOT, w=1)
@@ -58,14 +65,14 @@ def water_plan(v):
 @sheet('P-101', 'PLUMBING: WATER', 'Cold, hot, hot-water return', Q4, index='Water supply: cold, hot, hot-water return', notes=[
     ('LEGEND', ['Red: hot. Blue: cold. Orange, dashed: return. Dash-dot: the service, under the ground and the slab. White dots: drops inside a stud wall. Everything else runs in the attic.']),
     ('PIPE', ['PEX-A, listed for drinking water: 1" service, 3/4" trunks, 1/2" branches, 3/8" to one faucet or toilet. No joints under the slab or inside a wall but the stub fittings.', 'Stubs and stops: set for the owner\'s 1/2" plywood (G-004).']),
-    ('IN THE ATTIC', ['On the ceiling side: lying on the trusses\' lower chords, UNDER the R-38, never above it. 2\'-0" and more from the eaves. Straps every 32". R-6 (1" foam) on hot and return, 1/2" foam on cold. Slope to the drops where it is easy; an air vent at the high point.']),
+    ('IN THE ATTIC', ['On the ceiling side: lying on the trusses\' lower chords, UNDER the 5-1/2" layer of wool, never above it. Beside P-MID over the ERV\'s duct EA (M-101), still under that layer. 2\'-0" and more from the eaves. Straps every 32". R-6 (1" foam) on hot and return, 1/2" foam on cold. Slope to the drops where it is easy; an air vent at the high point.']),
     ('TEST', ['Before insulation: 100 psi water, or by the code (FBC-P 312). Photographs of every wall.']), KEEP])
 def p101(sh):
     v = quarter(sh)
     plan.base(v)
     water_plan(v)
     x, y = 42, 401
-    tags = [((210, -32), 1), ((206, 16), 2), ((62, 340), 3), ((20, 222), 4), ((112, 176), 5), ((170, 104), 6), ((86, 60), 7), ((70, 404), 8), ((-18, 418), 9), ((166, -16), 10), ((200, 74), 11), ((48, 284), 12)]
+    tags = [((210, -32), 1), ((206, 16), 2), ((62, 340), 3), ((20, 222), 4), ((112, 172), 5), ((170, 104), 6), ((86, 60), 7), ((70, 404), 8), ((-18, 418), 9), ((166, -16), 10), ((200, 74), 11), ((48, 284), 12)]
     for p, n in tags:
         v.tag(p, n)
     for a, b in (((204, -32), (188, -32)), ((200, 16), (190, 16)), ((57, 340), (52, 340)), ((-14, 414), (-7, 406)), ((172, -13), (183, -5)), ((42, 284), (31, 282))):

@@ -27,7 +27,7 @@ EOR does not like that, block up to the roof as at N.
 **Vaulted trusses.** Numbers 9 to 15, y 16'-0" to 28'-0". Ceiling 2-1/2 in 12 under a roof of 4 in 12. Scissor trusses push outward under load, and the flatter
 the wedge between the two slopes, the more: our rough figure is 5/8" sideways and 1-1/4" down in the middle. The truss maker limits the movement; the beam takes the rest.
 
-**Truss ends** are 6" high over the outside of the wall. In the bay y 12'-0" to 14'-0" the fresh air ducts pass over the beam: no edge block there, and the EOR says how the roof's edge is tied instead.
+**Truss ends** are 6" high over the outside of the wall. In the bay y 14'-0" to 16'-0" the fresh air ducts pass over the beam: no edge block there, and the EOR says how the roof's edge is tied instead.
 
 **4 psf more.** Trusses, ties and the loads on S-001 allow for 4 psf on the whole roof that is not there at move-in, and for its uplift: a provision of the contract (G-003). Solar panels weigh less than that (X-6).
 

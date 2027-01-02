@@ -30,6 +30,9 @@ adds that strip up with the rest (G-002). Higher truss ends would give the full 
 **Ducts in the attic**, only the fresh air unit's two outside ones, from over the half bath out through the eaves: R-8 with a sealed vapor jacket, lying on the lower batts. Batt strips and the owner's loose sheep's wool close the sides, the R-23 goes over the top. The jacket must have no gap:
 in summer the ducts are cooler than the attic's damp air. The rater confirms R-8 before the ducts are ordered; if that is not enough, R-13.
 
+More wool over them would gain next to nothing. Worked out for a July afternoon, 125 F in the attic, 93 F outside, 40 cfm: in the wrap alone, open on top, the fresh air duct takes in 74 BTU/h and its air reaches the unit 1.7 F warmer. As drawn it is 16 BTU/h and 0.4 F; another 3-1/2" of wool on top would save 3 BTU/h more.
+Most of the 16 comes in over the last 3 ft, where the duct lies flat under the low roof. So the wool goes over that part too, as far as it fits. The unit's core takes out about four fifths of what is left; the other duct carries air that leaves the house, so its wrap is there against damp, not heat.
+
 **Inside walls.** Mineral wool batts, friction fit, for quiet: between kitchen and laundry, laundry and office, half bath and living room, bedroom and office. Loose sheep's wool only in the gaps a batt cannot fill, round pipes and boxes. Never where the code wants a
 fireblock: there, mineral wool packed tight. For the crew: gloves, long sleeves, eye protection, a dust mask.
 

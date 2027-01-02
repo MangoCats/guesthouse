@@ -111,7 +111,7 @@ HOLES = [
     dict(id='LS-2', what='line set, living room', wall='E', at=188.0, z=76.0, dia=3.0, sheet='M-102'),
 ]
 # the ERV's two outdoor ducts leave through the eaves, over the tie beam and down through the soffit: no hole in the block
-EAVE_Y, EAVE_SHUT = 156.0, 72.0                                       # in the truss bay y 144 to 168; the soffit vent is closed this far to each side
+EAVE_Y, EAVE_SHUT = 175.75, 72.0                                      # the middle of the 14" between truss 8 and wall P-MID; the soffit vent is closed this far to each side
 CAPS = [dict(id='EA', what='ERV exhaust, through the soffit', wall='W', at=(-8.0, EAVE_Y), sheet='M-101'), dict(id='OA', what='ERV fresh air, through the soffit', wall='E', at=(d.W + 8.0, EAVE_Y), sheet='M-101')]
 # ---------------------------------------------------------------- pipes and conduits in the slab edge: at along the wall, z of the middle, below FF negative; the feeder with 18" of ground over it (NEC 300.5)
 EDGE = [
@@ -137,7 +137,7 @@ OUTLETS = [
     (24, 262, d.Y_MID + d.H6, 'P-MID N', R_, 20, 'duplex'), (25, 326, d.Y_MID + d.H6, 'P-MID N', R_, 20, 'duplex'),
     (26, d.X1, 220, 'E', R_, 19, 'duplex'), (27, d.X1, 340, 'E', R_, 19, 'duplex'), (28, 316, d.Y1, 'N', R_, 19, 'duplex'), (29, 217, d.Y1, 'N', R_, 19, 'duplex'),
     (30, d.X0, 388, 'W', 48, 27, 'duplex'),
-    (32, d.W, 172, 'E', 24, 26, 'wp'), (33, 0, 140, 'W', 24, 26, 'wp'), (34, d.NOOK, 396, 'R', 24, 26, 'wp'), (35, d.X_NIC - d.H6, 127.5, 'P-NIC W', 42, 25, 'quad'),
+    (32, d.W, 156, 'E', 28, 26, 'wp'), (33, 0, 140, 'W', 24, 26, 'wp'), (34, d.NOOK, 396, 'R', 24, 26, 'wp'), (35, d.X_NIC - d.H6, 127.5, 'P-NIC W', 42, 25, 'quad'),
     (36, d.X1, 340, 'E', 80, 19, 'duplex'),                           # a provision (G-003), over outlet 27 in the same cell
 ]
 # fixed connections: id, x, y, wall, AFF, circuit, what
@@ -218,15 +218,17 @@ VENT_LINES = [[V1_AT, (142.0, 64.0), (VENT[0], 64.0), VENT], [V3_AT, (d.X_LAU, 6
 
 # ---------------------------------------------------------------- water: attic trunks (plan), drops in the walls
 SERVICE = [(d.X_BED, -38.0), (d.X_BED, 16.0)]                         # it rises in P-BED; the main shutoff there, behind a panel in the closet
-TRUNK = [(48.0, 398.0), (48.0, 176.0), (138.0, 176.0), (138.0, 103.0), (d.X_SIDE, 103.0), (d.X_SIDE, 38.0)]      # hot, return and cold side by side
+TRUNK = [(48.0, 398.0), (48.0, 159.0), (138.0, 159.0), (138.0, 103.0), (d.X_SIDE, 103.0), (d.X_SIDE, 38.0)]      # hot, return and cold side by side, LANE apart; W-E between the vent V3 and the light U1
+LANE, LAGGED = 3.0, dict(hot=1.45, ret=1.45, cold=0.95)               # middle to middle; the radius of each in its foam
 COLD_MAIN = [(d.X_BED, 16.0), (d.X_BED, 103.0), (138.0, 103.0)]
-KIT_DROP = (28.0, d.Y_MID)
+KIT_DROP, KIT_TEE = (28.0, d.Y_MID), (48.0, 204.0)                    # its branch leaves the trunk N of P-MID
+LAU_DROP = (d.X_LAU, 166.0)                                           # S of truss 8
 
 # ---------------------------------------------------------------- fresh air.  The supply goes level through the walls: a lined box S of the ERV, from it a straight pipe W to the office, one E to the bedroom
 SR_Y = dict(bedroom=107.5, office=113.5)                              # both in one stud bay of P-BED and of P-SIDE; 6" apart, so that no voice goes straight through the box
 SR_X = 131.5                                                          # the living room's pipe, off the office's, N along P-LAU, in a stud bay of P-MID
 SA_BOX = (PORT_W - 5, 104.5, PORT_W + 5, 120.0)                       # the supply's box
-RISER_Y, ELBOW = 178.25, 6.0                                          # where OA and EA turn up into the attic; the radius of their bend
+RISER_Y, ELBOW = 178.25, 6.0                                          # where OA and EA turn up into the attic, then W and E; the radius of their bends
 RA_BOX, RA_Z = (PORT_E - 5, 110.0, PORT_E + 5, 120.0), 93.875         # the exhaust's box, over EG-1; its pipe to EG-2 lies low, between two joists, under the bedroom's supply
 BOX_TOP, LINED = 102.0, 22.0                                          # top of both boxes; the last part of the pipes to office and bedroom, lined
 GRILLE = (6.0, 6.0)                                                   # every grille in a wall, w x h; the lined ends have its size, 4 x 4 inside
@@ -234,8 +236,9 @@ LINED_ENDS = [(d.X_SIDE - d.H6, SR_Y['office'] - 3, d.X_SIDE - d.H6 + LINED, SR_
 # grilles (id, x, y, what, cfm, boost); all but EG-1 stand in a wall: its face, AFF
 GRILLES = [('SR-1', d.X_SIDE - d.H6, SR_Y['office'], 'office', 10, 25), ('SR-2', d.X_BE, SR_Y['bedroom'], 'bedroom', 20, 50), ('SR-3', SR_X, d.Y_MID + d.H6, 'living', 10, 25), ('EG-1', PORT_E, 114.0, 'half bath', 20, 50), ('EG-2', PORT_E, d.Y_WET - d.H6, 'master bath', 20, 50)]
 GRILLE_WALL = {'SR-1': ('P-SIDE W', PORT_Z), 'SR-2': ('P-BED E', PORT_Z), 'SR-3': ('P-MID N', PORT_Z), 'EG-2': ('P-WET S', RA_Z)}
-# ducts: in the attic (kind, size, points), in R-8 with a vapor jacket; over the dropped ceiling, inside the house (kind, size, points, AFF).  UP: where they pass through the flat ceiling
-DUCTS = [('OA', '6"', [(PORT_E, RISER_Y), (PORT_E, EAVE_Y), (d.W + 8.0, EAVE_Y)]), ('EA', '6"', [(PORT_W, RISER_Y), (PORT_W, EAVE_Y), (-8.0, EAVE_Y)])]
+# ducts: in the attic (kind, size, points), straight from the riser to the eave beside P-MID, in R-8 with a vapor jacket; over the dropped ceiling, inside the house (kind, size, points, AFF).  UP: where they pass through the flat ceiling
+DUCTS = [('OA', '6"', [(PORT_E, RISER_Y), (d.W + 8.0, EAVE_Y)]), ('EA', '6"', [(PORT_W, RISER_Y), (-8.0, EAVE_Y)])]
+JACKET, FOAM = 5.0, 1.0                                               # a 6" duct in R-8: its radius over all; the foam board round its flat piece
 LOW_DUCTS = [
     ('OA', '6"', [(PORT_E, ERV_BOX[3]), (PORT_E, RISER_Y)], PORT_Z), ('EA', '6"', [(PORT_W, ERV_BOX[3]), (PORT_W, RISER_Y)], PORT_Z),
     ('RA', '4"', [(PORT_E, RA_BOX[1]), (PORT_E, d.Y_WET - d.H6)], RA_Z), ('RA', '6"', [(PORT_E, ERV_BOX[1]), (PORT_E, RA_BOX[3])], PORT_Z),
@@ -252,7 +255,7 @@ def supply_run(i):
     return (ERV_BOX[1] - u + PORT_W - SR_X + y - u, 2) if i == 'SR-3' else (ERV_BOX[1] - u + abs(x - PORT_W), 1)
 
 
-FLAT, FLAT_FROM = (12.0, 3.25), 24.0                                   # the two outdoor ducts over the tie beam: a flat piece, w x h, from this far inside the block's outside face
+FLAT, FLAT_FROM = (10.0, 3.25), 36.0                                   # the two outdoor ducts near the eaves: a flat piece, w x h, a stock size as large as the 6" pipe, from this far inside the block's outside face, where the roof gets too low for the jacket
 WALK = (207.0, 24.0, 223.0, 168.0)                                    # the boards in the attic, over the wool
 
 
@@ -328,6 +331,38 @@ def check_heat_pumps():
                 assert any(not any(s + q < hi and s + q + 30 > lo for lo, hi in spans) for q in range(-27, 0)), (i, 'no room in front')
 
 
+def strip():
+    """The free way W-E in the attic beside P-MID: the N face of the truss before it, the board on the wall's attic side."""
+    return max(y for y in d.TRUSSES if y < EAVE_Y) + .75, d.Y_MID - d.H6
+
+
+def apart(p, a, b):
+    """From the point p to the line a-b."""
+    n = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2
+    t = 0 if n == 0 else min(1, max(0, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / n))
+    return math.dist(p, (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
+
+
+def check_attic():
+    """The ERV's two outside ducts beside P-MID: one bend each, room for jacket and foam, and nothing else in their way."""
+    s, n = strip()
+    for k, size, pts in DUCTS:
+        assert len(pts) == 2, (k, 'more than one bend in the attic')
+        assert all(s <= y - JACKET and y + JACKET <= n + .5 for x, y in pts), (k, 'its jacket meets the truss or P-MID')
+        assert s <= EAVE_Y - FLAT[0] / 2 - FOAM and EAVE_Y + FLAT[0] / 2 + FOAM <= n, (k, 'its flat piece meets the truss or P-MID')
+        for x, y in [q for v in VENT_LINES for q in v] + [q[1:3] for q in LIGHTS if q[3] == 'attic']:
+            assert apart((x, y), *pts) >= JACKET + 1.25, (k, 'on the way of a vent or a lamp', x, y)
+        for a, b in zip(TRUNK, TRUNK[1:]):                            # the water lines cross one of them once, at a right angle; no line runs beside it
+            assert abs(a[0] - b[0]) < .1 or min(abs(a[1] - y) for _, y in pts) >= JACKET + LANE + LAGGED['hot'], (k, 'on the way of the water lines')
+        assert max(WALK[3], d.HATCH['y'] + d.HATCH['h']) <= min(y for _, y in pts) - JACKET, (k, 'over the boards or the hatch')
+        assert d.deck_under(FLAT_FROM) - 1.5 - (m.DUCT_Z + JACKET) >= 3.5, (k, 'no room for wool over its jacket under the roof')
+        for w in 'WE':                                                # the conduits that come down through the tie beam under it
+            assert all(abs(m.W[w].at(b[1])[1] - EAVE_Y) >= FLAT[0] / 2 + FOAM + .5 for b in boxes(w) if b[0] != 'ED'), (k, 'over the conduit of a box in wall', w)
+    y, u = TRUNK[1][1], next(q for q in LIGHTS if q[0] == 'U1')
+    assert y - LANE - LAGGED['hot'] >= V3_AT[1] + 1.19 and y + LANE + LAGGED['cold'] <= u[2] - 2, 'the water lines W-E pass between the vent V3 and the box of the light U1'
+    assert abs(LAU_DROP[1] + .75 - min(d.TRUSSES, key=lambda t: abs(t - LAU_DROP[1]))) >= .75 + .3, 'the laundry drop comes up into a truss'
+
+
 def check():
     for o in d.OPENINGS:                                              # no box in the grouted course under a window
         if o['kind'] not in ('round', 'door'):
@@ -344,8 +379,7 @@ def check():
         if o['kind'] != 'fixed':
             assert math.dist(ea, o['mid']) - o['w'] / 2 >= 36, (o['mark'], 'too close to the exhaust cap')
     assert all(math.dist(oa, m.W[h['wall']].at(wall_at(h['wall'], h['at']))) >= 120 for h in HOLES if h['id'] in ('DV', 'HV')) and math.dist(oa, VENT) >= 120
-    bay = [y for y in d.TRUSSES if y < EAVE_Y][-1]
-    assert EAVE_Y - bay == 12 and m.truss_gap(EAVE_Y) >= 20, 'the eave ducts need the middle of a truss bay'
+    check_attic()
     x0, y0, x1, y1 = next(r['box'] for r in d.ROOMS if r['name'] == 'HALF BATH')[0]
     assert x0 <= ERV_BOX[0] and ERV_BOX[2] <= x1 and y1 >= ERV_BOX[3] and ERV_Z + d.ERV['h'] + 1.5 <= d.CEILING and ERV_Z >= d.LOW_CEILING + d.GYP, 'the ERV does not fit over the dropped ceiling'
     joist, plate = d.LOW_CEILING + d.GYP + d.LOW_FRAME, d.BEAM_TOP + .5 - 3      # top of the dropped ceiling's joists; under the walls' top plates

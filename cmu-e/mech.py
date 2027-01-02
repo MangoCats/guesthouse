@@ -6,7 +6,7 @@ import plan
 import services as sv
 from arch import quarter
 from book import sheet
-from details import T, bond, eave, eifs
+from details import T, bond, eave, eifs, insul
 from plumbing import KEEP, key
 from sheet import *                                                   # noqa: F401,F403
 
@@ -69,37 +69,37 @@ def m101(sh):
         v.text((x, y), f'{i}, {a} cfm', 8, c, True, d={'EG-2': (0, -14), 'SR-2': (36, 0), 'SR-1': (-36, 0), 'SR-3': (0, 14)}[i])
     h = sv.T3
     v.box(h['x'] - h['w'] / 2, d.Y_MID - 3.6, h['x'] + h['w'] / 2, d.Y_MID + 3.6, c=TEAL, w=1, fill='#d9eef2')
-    v.text((h['x'], d.Y_MID), 'T-3', 8, TEAL, d=(0, -13))
+    v.text((h['x'], d.Y_MID), 'T-3', 8, TEAL, d=(0, 13))
     for i, s, side in (('HV', 'range hood', -1), ('DV', 'dryer', -1)):
         h = next(q for q in sv.HOLES if q['id'] == i)
         v.line((14, 318 if i == 'HV' else h['at']), (14, h['at']), (-4, h['at']), c=ORANGE, w=3)
-        v.text((-16, h['at'] + (0 if i == 'HV' else 8)), f'{i}\n{s}', 8, ORANGE, True, d=(-22, 0))
+        v.text((-16, h['at'] - (0 if i == 'HV' else 8)), f'{i}\n{s}', 8, ORANGE, True, d=(-22, 0))
     plan.rooms_faint(v, skip=('BEDROOM', 'CLOSET', 'MASTER BATH', 'OFFICE', 'HALF BATH', 'LAUNDRY'))
     v.text((46, 30), 'OFFICE', 8, '#777777', True)
     v.text((284, 60), 'BEDROOM', 8, '#777777', True)
     v.text((150, 56), 'MASTER BATH', 8, '#777777', True)
     v.done()
     face = lambda i: 'wall' if i in sv.GRILLE_WALL else 'ceiling'
-    h = sh.table(712, 24, 'AIR, CFM', ['GRILLE', 'ROOM', 'IN THE', 'DUCT', 'ALWAYS', 'BOOST'], [[i, t.capitalize(), f'{face(i)}, {fi(sv.GRILLE_WALL[i][1], 1)}' if i in sv.GRILLE_WALL else 'ceiling', '4"', str(a), str(b)] for i, x, y, t, a, b in sv.GRILLES] + [['OA, EA', 'outside', 'soffits', '6"', '40', '100']], widths=[54, 90, 100, 46, 66, 58])[1]
-    y = 24 + h + 24
+    h = sh.table(712, 24, 'AIR, CFM', ['GRILLE', 'ROOM', 'IN THE', 'DUCT', 'ALWAYS', 'BOOST'], [[i, t.capitalize(), f'{face(i)}, {fi(sv.GRILLE_WALL[i][1], 1)}' if i in sv.GRILLE_WALL else 'ceiling', '4"', str(a), str(b)] for i, x, y, t, a, b in sv.GRILLES] + [['OA, EA', 'outside', 'soffits', '6"', '40', '100']], widths=[64, 90, 86, 52, 73, 61])[1]
+    y = 24 + h + 22
     half_bath(sh, 712, y)
     from_below(sh, 196, 24)
-    y += 208
+    y += 206
     eave_duct(sh, 712, y)
-    y += 204
+    y += 202
     sh.notes(712, y, 418, 1142 - y, [
         ('ERV', [f"{d.ERV['name']}, {fin(d.ERV['w'], 8)} x {fin(d.ERV['d'])} x {fin(d.ERV['h'])}, {fin(d.ERV['over'], 8)} over its ports, 51 lb. By the owner, set by the contractor: level, on four chains from two flat 2x4 rails that run from wall to wall, NOT from the trusses. Its cord and display side faces W: then every port is right as it comes, no damper to move. The filter door faces down; the whole unit comes out through the hatch. Hard-wired with the connector in its package, a switch beside it."]),
         ('SUPPLY: LEVEL, THROUGH THE WALLS', [f"A box S of the ERV. From its sides one straight pipe runs W to the office, one E to the bedroom, {fi(sv.PORT_Z, 4)} AFF: over the dropped ceiling's joists, under the top plates. From the ERV to the grille: office {fi(sv.supply_run('SR-1')[0], 1)}, bedroom {fi(sv.supply_run('SR-2')[0], 1)}, with one turn, in the box. Living room {fi(sv.supply_run('SR-3')[0], 1)}: off the W pipe, N along P-LAU. Inside the house: no insulation. Blades turned up: the air runs along the ceiling."]),
-        ('KEEP IT QUIET', [f"A short pipe carries the fan's sound, and voices. So both boxes and the last {fin(sv.LINED)} of the pipes to office and bedroom, 6\" x 6\" there, are lined with 1\" foam duct liner (ASTM C1534), NO GLASS FIBER, and the two leave the box {fin(sv.SR_Y['office'] - sv.SR_Y['bedroom'])} apart, not face to face. A 6\" piece of flexible pipe at each port. A gasket round the hatch lid.", 'BOOST is the loudest: the owner sets it at start-up, 60 to 100 cfm. The baths do not need it, nor a fan of their own: 20 cfm each, all day, is what M1507.4 asks.']),
-        ('DUCTS IN THE ATTIC: OA, EA ONLY', ['Smooth metal, joints sealed with mastic, in R-8 with a sealed vapor jacket, on the lower chords. Strips of mineral wool batt close along both sides, loose wool in the curved gaps, the 5-1/2" layer over the top. Flat piece 12" x 3-1/4" over the beam, in a sleeve of 1" foam board, all joints taped.'])], cols=1)
+        ('KEEP IT QUIET', [f"A short pipe carries the fan's sound, and voices. So both boxes and the last {fin(sv.LINED)} of the pipes to office and bedroom, 6\" x 6\" there, are lined with 1\" foam duct liner (ASTM C1534), NO GLASS FIBER, and the two leave the box {fin(sv.SR_Y['office'] - sv.SR_Y['bedroom'])} apart, not face to face. A 6\" piece of flexible pipe at each port. A gasket round the hatch lid.", 'BOOST is loudest: the owner sets it at start-up, 60 to 100 cfm. The baths meet M1507.4 without it: 20 cfm each, all day.']),
+        ('DUCTS IN THE ATTIC: OA, EA ONLY', [f'Straight W and E in the {sv.strip()[1] - sv.strip()[0]:.0f}" between P-MID and truss 8, one bend each. Smooth metal, joints in mastic, R-8 with a sealed vapor jacket, on 1x4s every 4 ft, from the truss\'s lower chord to a cleat on P-MID. Wool strips at both sides, the 5-1/2" layer over the top. The last {sv.FLAT_FROM / 12:.0f} ft, under the low roof: a flat piece, {fin(sv.FLAT[0])} x {fin(sv.FLAT[1], 4)}, in 1" foam board, joints taped, wool on top where it fits.'])], cols=1)
     sh.north(600, 140)
-    sh.notes(100, 820, 575, 290, [
+    sh.notes(100, 820, 575, 322, [
         ('OA, EA, RA IN THE HALF BATH', ['Over the dropped ceiling. OA and EA run straight N, then up; they keep their jacket here too, and their risers are sealed to the flat ceiling. RA: a box 10" x 10" with EG-1 as its floor. From its S side, low between two joists, the pipe to EG-2 passes under the bedroom\'s supply, straight through P-WET.']),
         ('STRAIGHT DUCT AT THE PORTS', ['18" at OA and EA, from the ERV\'s case to the bend; boxes at SA and RA. The maker asks for 2 to 3 ft; the half bath has no more room. At 100 cfm the air in a 6" duct moves only 510 ft per minute.']),
         ('RANGE HOOD VENT', ['6" smooth steel, N along wall W in a cover (A-404), out through HV, 6\'-4" AFF: flapped cap. 400 cfm at most: no makeup air system needed (M1503.6).']),
         ('DRYER VENT', ['4" straight out through DV, 31" AFF: A-402.']),
         ('AIR UNDER THE DOORS', ['D4 of the half bath 3/4", D2 of the office 3/4", D3 of the laundry 1". The barn door D6 is open at its edges.']),
-        ('ORDER OF WORK', ['Ducts after the trusses, before the gypsum. Flat ceiling first, sealed, then the ERV and its ducts, tested, then the dropped ceiling. Grille boxes sealed to the gypsum: G-002.'])], cols=2)
+        ('ORDER OF WORK', ['After the trusses: P-MID\'s wool and board in the attic, then OA and EA, then the gypsum. Flat ceiling first, sealed, then the ERV and its ducts, tested, then the dropped ceiling. Grille boxes sealed to the gypsum: G-002.'])], cols=2)
     sh.bar(100, 1135, 48)
 
 
@@ -152,8 +152,12 @@ def half_bath(sh, x, y):
     for a, top in ((lo, z), (hi, d.vault(155))):
         e.box(a - d.H6, 76, a + d.H6, min(top, 128), w=.8, fill='#fbf5e8')
     e.box(92, z, hi - d.H6, z + g, w=.6, fill='#f4f4f4')
-    for a, b in ((z + g, z + g + w[0]), (z + g + w[0], z + g + sum(w))):
-        e.box(92, a, hi - d.H6, b, c='#e4a9c2', w=.4, fill=INS_F)
+    (s, n), zu_, dz = sv.strip(), z + g + w[0], m.DUCT_Z
+    over = dz + sv.JACKET + w[1]                                      # the upper layer climbs over the duct beside P-MID
+    e.box(92, z + g, n, zu_, c='#e4a9c2', w=.4, fill=INS_F)
+    e.poly([(92, zu_), (n, zu_), (n, over), (s + 2, over), (s - 5, zu_ + w[1]), (92, zu_ + w[1])], c='#e4a9c2', w=.4, fill=INS_F)
+    for t in (t for t in d.TRUSSES if 93 < t < hi):
+        e.box(t - .75, z + g, t + .75, zu_, w=.6, fill=WOOD_F)
     e.box(lo + d.H6, d.LOW_CEILING, hi - d.H6, d.LOW_CEILING + g, w=.6, fill='#f4f4f4')
     h = d.ERV_HATCH
     e.box(h['y'], d.LOW_CEILING - .6, h['y'] + h['h'], d.LOW_CEILING + g + .2, w=1, fill='#ffffff')
@@ -163,7 +167,10 @@ def half_bath(sh, x, y):
         e.box(p, top, q, top + d.LOW_FRAME, w=.6, fill=WOOD_F)
     for _, a in sv.RAILS:
         e.box(a - 1.75, z - 1.5, a + 1.75, z, w=.6, fill=WOOD_F)
-    e.poly([(b[3], mid - 3), (r + 1, mid - 3), (r + 3, mid - 1), (r + 3, 128), (r - 3, 128), (r - 3, mid + 3), (b[3], mid + 3)], c=GREEN, w=1.1, fill='#ffffff')
+    e.poly([(b[3], mid - 3), (r + 1, mid - 3), (r + 3, mid - 1), (r + 3, dz + 2), (r - 3, dz + 2), (r - 3, mid + 3), (b[3], mid + 3)], c=GREEN, w=1.1, fill='#ffffff')
+    oa = r - .3                                                       # cut a foot or two E of its riser
+    e.circle((oa, dz), n - oa, w=.7, fill='#f6e39a')
+    e.circle((oa, dz), 3, c=GREEN, w=1.3, fill='#ffffff')
     e.box(sv.SA_BOX[1], top, sv.SA_BOX[3], sv.BOX_TOP, c=BLUE, w=.9, fill='#e9f0fb')
     e.box(lo - d.H6, sv.RA_Z - 2, k[1], sv.RA_Z + 2, c=RED, w=1.1, fill='#ffffff')
     e.box(k[3], mid - 3, b[1], mid + 3, c=RED, w=1.1, fill='#ffffff')
@@ -177,11 +184,13 @@ def half_bath(sh, x, y):
     for _, a in sv.RAILS:                                             # its chains, from the plates at its lower corners up to the rails
         e.line((a, zu + 1.5), (a, z - 1.5), w=1.3, dash=DASH)
     e.text((152, 82), f'HALF BATH, {fi(d.LOW_CEILING)}', 8, '#555555')
-    e.text((146, 110), 'attic: two layers of wool', 8, '#a04070')
+    e.text((134, zu_ + w[1] / 2), 'attic: two layers of wool', 8, '#a04070')
     e.text((h['y'] + h['h'] / 2, 87.6), f'hatch {fin(h["w"])} x {fin(h["h"])}', 8)
     e.text((lo, 123.5), 'P-WET', 8)
     e.text((hi, 84), 'P-MID', 8, ang=90)
-    e.text((r, 122), 'OA', 8, GREEN, True, halo=False)
+    e.lead((oa + 1, dz + 1), (193, 119), 'OA on its way E,\nin R-8', c=GREEN)
+    e.lead((n - 3, over - 2), (193, 127), 'R-23 over it')
+    e.lead((168, z + g + 2), (193, 103), 'truss 8')
     e.lead((lo - d.H6 - .5, sv.RA_Z), (91, 84), 'EG-2', c=RED, align='right')
     e.lead((eg, 90.6), (110, 82), 'EG-1', c=RED, align='right')
     e.lead((u, mid + 1), (114, 121), 'to the bedroom; behind it\nthe box of the supply', c=BLUE)
@@ -196,20 +205,23 @@ def eave_duct(sh, x, y):
     bond(e, 96, 1)
     e.box(0, 92, T, 95.6, w=.1, fill='#e2e2e2')
     e.box(1.3, 92, T - 1.3, 96, w=.1, fill=CONC_F)
-    zs = eave(e, 32)
+    x1, f1 = 40, sv.FLAT_FROM
+    zs = eave(e, x1)
     pl, (w_, h_) = d.BEAM_TOP + d.PLATE, sv.FLAT
-    a, b = pl + 1, pl + 1 + h_
-    board = '#f6e39a'
-    e.poly([(-4.6, pl), (9, pl), (24, pl + 3.5), (32, pl + 3.5), (32, pl + 13.5), (24, pl + 13.5), (9, b + 1), (-4, b + 1), (-11.6, b - 1.2), (-11.6, zs), (-4.6, zs)], w=.7, fill=board)
-    e.poly([(-5.6, a), (9, a), (24, pl + 5.5), (32, pl + 5.5), (32, pl + 11.5), (24, pl + 11.5), (9, b), (-5, b), (-10.6, b - 1.9), (-10.6, zs - .4), (-5.6, zs - .4)], c=BROWN, w=1.2, fill='#ffffff')
+    a, b, f0, zc = pl + 1, pl + 1 + h_, f1 - 14, m.DUCT_Z
+    board, air = '#f6e39a', lambda q: d.deck_under(q) - 1.6
+    insul(e, [(4, b + 1), (4, air(4)), (3 * (b + 6.5 - air(0)), b + 6.5), (f0, b + 6.5), (f1, air(f1)), (x1, air(x1)), (x1, zc), (f0, b)])
+    e.poly([(-4.6, pl), (f0, pl), (f1, zc - 5), (x1, zc - 5), (x1, zc + 5), (f1, zc + 5), (f0, b + 1), (-4, b + 1), (-11.6, b - 1.2), (-11.6, zs), (-4.6, zs)], w=.7, fill=board)
+    e.poly([(-5.6, a), (f0, a), (f1, zc - 3), (x1, zc - 3), (x1, zc + 3), (f1, zc + 3), (f0, b), (-5, b), (-10.6, b - 1.9), (-10.6, zs - .4), (-5.6, zs - .4)], c=BROWN, w=1.2, fill='#ffffff')
     e.box(-11.8, zs - 1.3, -4.4, zs - .4, c=BROWN, w=1, fill=BROWN)
     e.arrow((18, pl + 5), (2, pl + 2.6), c=BROWN)
     e.arrow((-8.1, pl), (-8.1, zs + .6), c=BROWN)
     e.lead((-8, zs - .9), (-15, 96), 'cap, flap', c=BROWN, align='right')
-    e.lead((4, b + .5), (37, 127), 'foam board 1", joints taped')
-    e.lead((28, pl + 8), (37, 118), '6" round, in R-8 and its\nvapor jacket')
-    e.lead((5, a + 1), (37, 107), 'flat piece 12" x 3-1/4",\nfalls out 1/4" per ft')
-    e.lead((3, pl - .7), (37, 97), 'no block between the trusses\nin this bay, W and E (S-001)')
+    e.lead((22, b + 4), (44, 127), 'wool on top')
+    e.lead((38, zc), (44, 120.5), '6" round, in R-8 and\nits vapor jacket')
+    e.lead((f0 - 4, b + .5), (44, 113), 'foam board 1", taped')
+    e.lead((10, a + 1), (44, 106), f'flat piece {fin(w_)} x {fin(h_, 4)},\nfalls out 1/4" per ft')
+    e.lead((3, pl - .7), (44, 97), 'no block between the\ntrusses here (S-001)')
     e.done()
     sh.head(x, y, 'OUT THROUGH THE EAVE: EA AT W, OA AT E', f'3/4" = 1\'-0"; the middle of both is {fi(sv.EAVE_Y)} N of K1')
 

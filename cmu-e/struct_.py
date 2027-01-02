@@ -56,7 +56,7 @@ def s001(sh):
             f"6. The N gable is block up to {fi(max(m.beam_top('N', s) for s in range(0, 289, 8)))}, held at the roof by the sloping beam and the plywood. Bars 48\" apart: enough for wind? Walls W, E, S: {fi(d.BEAM_TOP)}.",
             '7. The S gable is a truss on a level beam: hinge at the ceiling. Braces 4 ft apart and the ceiling gypsum as a diaphragm (S-502, detail 3): agreed, or block up to the roof as at N?',
             '8. Vaulted trusses, ceiling 2-1/2 in 12 under a roof of 4 in 12: shallow, so they push outward, by our rough figure 5/8". Can the truss maker keep it under 1/2", or does one end need a sliding connection?',
-            '9. Roof diaphragm: which plywood nailing, zone by zone? Blocks over walls W and E? In the bay 12\'-0" to 14\'-0" N of K1 two flat ducts pass over the beam (M-101): no blocks there, on both sides. Agreed?',
+            '9. Roof diaphragm: which plywood nailing, zone by zone? Blocks over walls W and E? In the bay 14\'-0" to 16\'-0" N of K1 two flat ducts pass over the beam (M-101): no blocks there, on both sides. Agreed?',
             '10. Control joints: none in the walls (longest 35\'-4"); slab: A-602. Agreed?',
             '11. The vapor retarder under the edge keeps its steel off the earth: no electrical ground there. Stop it at the inside face, or ground rods?',
             f'12. Trusses and ties for {PROV} psf more on the whole roof, and its uplift: a provision of this contract (G-003). Agreed?',
@@ -268,7 +268,8 @@ def s201(sh):
     for x, y in P['posts']:
         v.box(x - 2.75, y - 2.75, x + 2.75, y + 2.75, w=.9, fill='#ffffff')
     for x in (62, 119, 176, 233, 290):
-        v.line((x, d.TRUSSES[0]), (x, d.TRUSSES[-1]), c=RED, w=.6, dash=DASH)
+        for q in ([t for t in d.TRUSSES if t < d.Y_MID], m.VAULTED):  # none between the two: P-MID and the ERV's ducts stand there
+            v.line((x, min(q)), (x, max(q)), c=RED, w=.6, dash=DASH)
     for a, b in (((40, 2), (119, 72)), ((312, 2), (233, 72)), ((40, 336), (119, 264)), ((312, 336), (233, 264)), ((119, 2), (176, 48)), ((233, 2), (176, 48))):
         v.line(a, b, c=RED, w=.9, dash=DASH)
     v.line((d.X0, d.Y_MID), (d.X1, d.Y_MID), c='#888888', w=.8, dash=DASHDOT)
@@ -306,8 +307,8 @@ def s201(sh):
         ['T1G', 'gable truss, studs 16" apart, dropped top for the outlookers', '1', fi(d.W) + ' + tails'], ['T1', 'fink truss, 14" tails', str(len(d.TRUSSES) - len(m.VAULTED) - 1), 'same'],
         ['T2', 'vaulted truss, 14" tails', str(len(m.VAULTED)), 'same'], ['R1', 'nook rafter, 2x8', str(len(d.NOOK_RAFTERS) + 1), "8'-6\""], ['R2', 'nook ceiling joist, 2x6', '3', "5'-0\""],
         ['R3', 'porch rafter, 2x6 PT', str(int((P['x1'] - P['x0'] - 2) // P['oc']) + 2), "5'-6\""], ['O1', 'outlooker, 2x4, over wall N', '15', "4'-0\""], ['O2', 'outlooker, 2x4, over T1G', '15', "3'-2\""]], widths=[50, 214, 58, 118])
-    sh.notes(690, 830, 440, 300, [
-        ('BRACING, PERMANENT', ['2x4 runs along the lower chords and at the web lines the truss drawings call for (red dashes), lapped over two trusses. Diagonals at both ends of the house, in the web planes.', 'The S gable\'s braces: S-502, detail 3.']),
+    sh.notes(690, 830, 440, 312, [
+        ('BRACING, PERMANENT', ['2x4 runs along the lower chords and at the web lines the truss drawings call for (red dashes), lapped over two trusses; none from truss 8 to 9, where P-MID and the ERV\'s ducts are. Diagonals at both ends of the house, in the web planes.', 'The S gable\'s braces: S-502, detail 3.']),
         ('NOOK', ['The W slope runs on over the nook on 2x8 rafters from the plate on wall W to the beam of wall R, with 2x6 joists for its flat ceiling. The rafter against wall N hangs from a ledger on the sloping beam.']),
         ('PORCH', ['Its own small roof: ledger 2x8 on wall N, rafters 2x6, beam, two posts. It touches nothing of the main roof.']),
         ('IN THE ATTIC', ['Ducts, pipes and cables lie on or above the lower chords. Never cut, notch or drill a truss; hang only lights from it. Walk boards on 2x6 sleepers, for one person.'])])

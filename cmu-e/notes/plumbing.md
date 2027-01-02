@@ -7,7 +7,7 @@ report repeats the levels. They are not final: first the owner's septic contract
 **Vents.** One dry vent, V1, at the master sink. It wet-vents both baths. V3 serves the washer and the half bath sink. The kitchen sink stands far off on wall W: its drain and vent are one oversized 2" pipe. All vents end in one
 outlet through the S gable. The AHJ has to accept these three.
 
-**Water.** 1" from the plan SE corner of the residence, round the SE corner of this house, under the slab edge at wall S, up in the S end of P-BED. The main shutoff is there, behind a panel in the closet. Then PEX in the attic, on the gypsum and under the batts, down inside the stud walls. Nothing runs in the outside walls or under the slab except the service. Each outside bibb has
+**Water.** 1" from the plan SE corner of the residence, round the SE corner of this house, under the slab edge at wall S, up in the S end of P-BED. The main shutoff is there, behind a panel in the closet. Then PEX in the attic, on the trusses' lower chords and under the upper batts, down inside the stud walls. Beside P-MID the lines to the baths cross over the fresh air unit's exhaust duct, still under the batts. Nothing runs in the outside walls or under the slab except the service. Each outside bibb has
 a stop and drain inside, for a freeze.
 
 **Condensate of the heat pumps** falls into the plumbing, above a trap: two pipes into the washer's standpipe with a gap above its rim, one into a wye on the master sink's tailpiece ([mechanical](mechanical.md)). The plumber sets the

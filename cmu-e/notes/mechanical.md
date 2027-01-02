@@ -73,7 +73,8 @@ The heat pump's head makes 20 at its lowest speed. Good to 10 dB either way; the
 **Short straight ducts at the ports.** The maker's manual, <https://s3.amazonaws.com/s3.supplyhouse.com/product_files/Panasonic-FV-11ES1-Install.pdf>, asks for 2 to 3 ft of straight duct at all four ports before any bend. The half bath has 18" for the two outside ducts, from the case to the bend, and the boxes for the two others. The air is slow there, 510 ft per minute
 at 100 cfm in a 6" duct, so little is lost. But the maker has to accept it in writing before the ducts are ordered (G-003).
 
-**Out through the eaves.** Stale air leaves through the soffit at wall W, fresh air comes in through the soffit at wall E, 30' apart, both in the truss bay 13' N of the S wall. Over the tie beam each duct is flat, 12" x 3-1/4", in a sleeve of taped rigid foam.
+**Out through the eaves.** Stale air leaves through the soffit at wall W, fresh air comes in through the soffit at wall E, 30' apart. From the risers the two ducts run straight W and E, in the 14" between the wall P-MID and the truss S of it: one bend each in the attic, no truss to cross, and the plumbing vent, the walk boards and the hatch stay free.
+The water lines to the baths cross over the one in the W, the cables from the panel over the one in the E. Near the eaves the roof is too low for a round duct in its jacket. So the last 3 ft are flat, 10" x 3-1/4", a stock size with as much room for the air as the 6" pipe, in a sleeve of taped rigid foam.
 No hole in the block or the roof. The soffit's vent strip stays shut 6' to each side, so that the attic does not draw the stale air in. The EOR says if the blocks between the trusses can be left out in these two places.
 
 **Range hood.** 400 cfm at most, so no makeup air system is needed. Its 6" duct runs north along the wall in a cover that the owner builds, from the hood's left side on, and out at 6'-4": the window over the sink and the bars leave no closer place.

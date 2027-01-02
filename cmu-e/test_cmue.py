@@ -186,6 +186,21 @@ def test_fresh_air_goes_the_short_way():
             assert pipe[3] == z and pipe[2][-2][k] == s, i
 
 
+def test_outside_ducts_run_straight_beside_the_kitchen_wall():
+    """From the riser to the eave with one bend, in the gap between P-MID and the truss before it; the water lines cross one of them, once."""
+    s, n = sv.strip()
+    assert 12 <= n - s < 24 and n == m.PART['P-MID']['box'][1]
+    for k, _, pts in sv.DUCTS:
+        assert pts == [next(q[1:] for q in sv.UP if q[0] == k), next(q['at'] for q in sv.CAPS if q['id'] == k)], k
+        (x0, y0), (x1, y1) = pts
+        assert abs(x1 - x0) <= sv.way(pts) < abs(x1 - x0) + .1, k                                  # straight, no way round
+        assert s < min(y0, y1) - 3 and max(y0, y1) + 3 < n, k
+    assert sv.FLAT[0] * sv.FLAT[1] >= math.pi * 3 ** 2 and sv.FLAT[0] + 2 * sv.FOAM <= n - s       # as much room for the air as the round one
+    legs = [(a, b) for a, b in zip(sv.TRUNK, sv.TRUNK[1:]) if min(a[1], b[1]) < sv.EAVE_Y < max(a[1], b[1])]
+    assert len(legs) == 1 and legs[0][0][0] == legs[0][1][0]
+    assert sv.KIT_TEE[1] > d.Y_MID + d.H6 and sv.KIT_TEE[0] == legs[0][0][0]                       # the kitchen's branch needs no second crossing
+
+
 def test_erv_hangs_on_chains_and_comes_out_through_its_hatch():
     """With its ports and the plates of its chains it goes straight up and down through the hatch; the chains hang from rails that reach from wall to wall."""
     h, (x0, y0, x1, y1) = d.ERV_HATCH, sv.ERV_BOX
