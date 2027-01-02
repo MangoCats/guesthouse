@@ -13,7 +13,7 @@ Part of the CMU2 ADU notes; index, owner decisions and open items: [../NOTES.md]
 - 2026-12-27: building setback, an extra trench, and the roof water
 - 2026-12-24: design in flux; high-capacity chambers likely; the cedar taped
 - Wet-season water table: preliminary estimate (2026-12-20, public data)
-- Bore hole water readings (2026-12-21 to 2026-12-30, owner's photos)
+- Bore hole water readings (2026-12-21 to 2027-01-01, owner's photos)
 - Alternative: ATU with a drip field (2026-12-20, preliminary)
 - Commonly available tank sizes
 - Setbacks (62-6.005, effective 6/8/2026)
@@ -383,13 +383,13 @@ table:
   site (redoximorphic features), and may fall anywhere in or outside this
   range.
 
-## Bore hole water readings (2026-12-21 to 2026-12-30, owner's photos)
-*From: owner, 2026-12-24 to 2026-12-31*
+## Bore hole water readings (2026-12-21 to 2027-01-01, owner's photos)
+*From: owner, 2026-12-24 to 2027-01-01*
 Field observation, not a soil evaluation. Water stood in a hand-dug hole. The
 owner gives the water surface as **42" below grade** on 12-21 and 12-22. After the
 12-24 rain it was about **38"** on 12-25, **36-1/2"** on 12-26 and **36"** on 12-27.
 After more rain on the evening of 12-27 it was about **35"** on 12-28. With no rain since, it was still
-about **35"** on 12-29 and about **35-1/4"** on 12-30.
+about **35"** on 12-29, about **35-1/4"** on 12-30 and about **35-1/2"** on 1-1.
 
 | Photo taken (camera clock, EST) | Tape at the ground surface, read from the photo | Photo |
 |---|---|---|
@@ -401,11 +401,13 @@ about **35"** on 12-29 and about **35-1/4"** on 12-30.
 | Mon 2026-12-28, 12:37 PM | about 35" | [borehole-2026-12-28-1237.jpg](photos/borehole-2026-12-28-1237.jpg) |
 | Tue 2026-12-29, 3:37 PM (flash) | about 35" | [borehole-2026-12-29-1537.jpg](photos/borehole-2026-12-29-1537.jpg) |
 | Wed 2026-12-30, 5:53 PM (flash) | about 35-1/4" | [borehole-2026-12-30-1753.jpg](photos/borehole-2026-12-30-1753.jpg) |
+| Fri 2027-01-01, 5:29 PM (flash), two photos | about 35-1/2" | [borehole-2027-01-01-1729.jpg](photos/borehole-2027-01-01-1729.jpg), [close](photos/borehole-2027-01-01-1729-close.jpg) |
 
 **From the 2026-12-24 rain to 12-28: water up 7" to 8"**, from 42"-43" to about 35", or about
 21.0 ft NAVD88 (approximate, like the figure below). About 5" by the first morning, 1-1/2" more
 the next day, then only 1/2" to 3/4"; then about 1" more after new rain on the evening of 12-27.
-**Since 12-28 the rise has stopped:** level on 12-29, and perhaps 1/4" lower on 12-30, too little to call a fall.
+**Since 12-28 the rise has stopped:** level on 12-29, perhaps 1/4" lower on 12-30 and
+perhaps 1/2" lower on 1-1. That looks like the start of a slow fall, but it is still within the precision of the photos.
 - **Rain:** 1.27" at Fruit Cove 1.9 N, the nearest gauge, in its 12-25 morning report, then
   0.00" on 12-26 and 0.02" on 12-27. It fell from about 10 AM to 8 PM on 12-24 (hourly, NAS
   Jacksonville: 1.07", then only 0.01" through 9:53 AM on 12-27). The owner also saw no rain on
@@ -416,6 +418,8 @@ the next day, then only 1/2" to 3/4"; then about 1" more after new rain on the e
   7 PM, then none through 12:53 PM on 12-28. Since 12-24 Fruit Cove has 1.49" in all.
 - **No rain to speak of between the 12-28 and 12-30 photos:** 0.01" on 12-29 and 0.00" on 12-30 at Fruit Cove 1.9 N;
   0.00" on 12-29, 12-30 and 12-31 at Fruit Cove 1.8 ESE; 0.00" in every hourly report at NAS Jacksonville.
+- **No rain between the 12-30 and 1-1 photos:** 0.00" on 12-31 and 1-1 at both Fruit Cove gauges, and in every hourly report at
+  NAS Jacksonville through the evening of 1-1.
 - **12-25 to 12-26: up about 1-1/2" more.** Checked against two marks in the hole wall that
   show in both photos, a stub of wood and a brown segmented piece: both sit 1-1/2" to 1-3/4"
   lower on the tape on 12-26. So this does not depend on where "grade" is read.
@@ -438,12 +442,16 @@ the next day, then only 1/2" to 3/4"; then about 1" more after new rain on the e
 
   A higher number means deeper water. On 12-30 all three are higher than on 12-28, by 0.1" to 0.4", but the tape is bent at the rim and the
   camera stood differently, which can do as much. The stub and the segmented piece are too far from the tape to use in these two photos.
+- **12-30 to 1-1: perhaps 1/4" down.** Two photos, 21 seconds apart. The grass clump at the rim reads 34.8" to 34.9" (34.5" on 12-30), the upper root
+  31.05" to 31.1" (31.05" on 12-30): 0" to 0.4" deeper. The lower root on the right now meets the tape at about 30.5" in both photos, almost 3" higher up than on
+  12-30. The other marks rule out that much water, so the root has moved or the tape hangs in another place: it is left out, and is no longer a mark to rely on.
+  The tape's end is too dark to read, but looks to be at the water.
 - **Why it can rise without rain:** water still draining down through the sand above, and
   flowing in from the ground around. The readings of 12-25 to 12-27 are about 14, 39 and 62 hours
   after the 12-24 rain ended, and that of 12-28 about 18 hours after the 12-27 rain. The slowing up
   to 12-27 suggested a peak was near. The readings of 12-29 and 12-30, about 45 and 71 hours after the 12-27 rain, are level:
-  **the high point after these two rains was about 35"**, around 12-28 to 12-29. A clear fall has not been seen yet.
-- **It drains slowly:** three days after the last rain the water was down about 1/4", if at all. A second storm in such a spell starts from the higher level.
+  **the high point after these two rains was about 35"**, around 12-28 to 12-29. By 1-1, about 118 hours after that rain, it was perhaps 1/2" lower: not yet a clear fall.
+- **It drains slowly:** three days after the last rain the water was down about 1/4", if at all; five days after, about 1/2". A second storm in such a spell starts from the higher level.
 - **Ratio:** 6" to 7" of rise by 12-27 for 1.27" of rain, about 4.7" to 5.5" per inch; 7" to 8"
   by 12-28 for 1.49", the same ratio. That is
   normal for a shallow water table in fine sand: water fills only the open pores, here about
@@ -461,8 +469,8 @@ the next day, then only 1/2" to 3/4"; then about 1" more after new rain on the e
   not a design value.
 - **What it means for the drainfield:** a field wholly in the ground, with 12" of stone and
   6" of cover, has its bottom 18" down and needs the water at 42" or lower (24" separation).
-  12-21 and 12-22 only just met that; 12-28 to 12-30 miss it by about 7", after one ordinary
-  storm and a light rain, and the water has been too high in all six readings since 12-25. The rule uses the wet-season
+  12-21 and 12-22 only just met that; 12-28 to 1-1 miss it by about 6-1/2" to 7", after one ordinary
+  storm and a light rain, and the water has been too high in all seven readings since 12-25. The rule uses the wet-season
   high, which is higher still. This supports the raised
   field expected above, and changes no estimate or drawing.
 
@@ -518,7 +526,7 @@ the next day, then only 1/2" to 3/4"; then about 1" more after new rain on the e
 - Not recorded: when digging started, and the measured depths of the soil
   color changes. Record them with any further readings.
 - Next: daily readings from a fixed mark at grade (a stake or a board across the hole)
-  until the level has clearly fallen back (the rise stopped by 12-29); one just before the next storm.
+  until the level has clearly fallen back (the rise stopped by 12-29; perhaps 1/2" down by 1-1); one just before the next storm.
 - Photos are reduced copies with the original date and time kept in the file.
   No GPS position was recorded. Originals: PXL_20261221_193953090.jpg
   (soil), PXL_20261221_194539403.jpg and PXL_20261222_132500708.jpg (names are
