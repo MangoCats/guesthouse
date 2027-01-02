@@ -696,6 +696,8 @@ def test_model_agrees_with_the_plan(house):
     assert size('Block wall', 0) == pytest.approx((0, d.W), abs=.01) and size('Block wall', 1) == pytest.approx((0, d.L + d.NOOK), abs=.01)
     assert size('Truss ', 2)[1] <= d.deck_under(d.RIDGE_X) + .01 and size('Nook rafter', 2)[1] <= d.deck_under(m.NOOK_E) + .01    # nothing through the roof
     assert size('Truss ', 0) == pytest.approx((-d.OH, d.W + d.OH), abs=1.5)
+    ns = lambda name: [f(q[1] for q in next(o for o in house.objects if o['name'] == name)['plate']['outer']) for f in (min, max)]
+    assert ns('Ceiling, flat') == pytest.approx([d.Y0, d.Y_MID]) and ns('Ceiling, vault W') == ns('Ceiling, vault E') == pytest.approx([d.Y_MID, d.Y1])     # flat S of P-MID, the vault N of it
     for f in d.FIXTURES:
         if f['kind'] in ('ice', 'shower'):
             continue

@@ -455,8 +455,8 @@ def ceilings(sc):
         y0, y1 = d.Y_WET + d.H6, e1 if x < a0 else b1
         for p, q in ([(y0, hx[1]), (hx[3], y1)] if hx[0] < x < hx[2] else [(y0, y1)]):
             jo.join(box(x - .75, p, x + .75, q, lz + t, lz + t + d.LOW_FRAME))
-    for y in (hx[1] - 1.5, hx[3]):
-        jo.join(box(hx[0], y, hx[2], y + 1.5, lz + t, lz + t + d.LOW_FRAME))
+    for p in (hx[1] - 1.5, hx[3]):                                    # the hatch's frame
+        jo.join(box(hx[0], p, hx[2], p + 1.5, lz + t, lz + t + d.LOW_FRAME))
     sc.add('Joists over the half bath', Q, 'stud', jo, sheet='A-105')
     sc.add('ERV hatch', U, 'ceiling_paint', box(hx[0] + .1, hx[1] + .1, hx[2] - .1, hx[3] - .1, lz + .1, lz + .9), sheet='A-105')
     sc.add('ERV hatch, trim', U, 'ceiling_paint', *(box(*q, lz - .5, lz) for q in ((hx[0] - 1.5, hx[1] - 1.5, hx[2] + 1.5, hx[1]), (hx[0] - 1.5, hx[3], hx[2] + 1.5, hx[3] + 1.5), (hx[0] - 1.5, hx[1], hx[0], hx[3]), (hx[2], hx[1], hx[2] + 1.5, hx[3]))))
