@@ -60,6 +60,7 @@ Readings in a bore hole on the lot, below the ground there:
 | 12-28 | 35", after rain |
 | 12-29 | 35" |
 | 12-30 | 35-1/4" |
+| 2027-01-01 | 35-1/2", five days without rain |
 
 December is the dry season. For this soil the soil maps give a wet-season high of about 21": 14" too high. So the evaluator may well find less than 35". Then there are two ways:
 
