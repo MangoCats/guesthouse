@@ -6,8 +6,8 @@ chosen for three things at once: the setbacks of RA-26-01, the root circles of t
 **Two rows of trenches fit south of the house, with 3" to spare.** They need 18'-0": 5'-0" from the lot line, a trench of 3'-0", 2'-0" between, a trench of 3'-0", 5'-0" to the finish of wall S. Drawn with 1" more in each of the three gaps. The block itself
 stands 2" farther in. The house stands far enough east to keep the 25.5' to the west line, which runs at a slant.
 
-**Levels.** Finished floor 9" above the finished ground at the walls, about 15" above today's. The ground beside the walls is raised 6": a strip 24" wide that falls 1", then 1 in 3 down to today's ground, 3'-3" from the wall; at the porch 16" from its N edge. So the fall of 6" that the code wants
-within 10' (R401.3) is made right beside the house, and beyond it rain runs as it does today. No ditch and no swale inside a root circle. The porch slab ends 9" to 10" above today's ground. The step down needs a level landing at its foot: the owner lays one of pavers there, 5'-0" x 3'-0" and 4" to 6" high, before the final inspection (G-004).
+**Levels.** Finished floor 7" above the finished ground at the walls, about 14" above today's. The ground beside the walls is raised 7": a strip 24" wide that falls 1", then 1 in 3 down to today's ground, 3'-6" from the wall; at the porch 16" from its N edge. So the fall of 6" that the code wants
+within 10' (R401.3) is made right beside the house, and beyond it rain runs as it does today. No ditch and no swale inside a root circle. The porch slab lies 8-5/8" to 10" above today's ground, its N edge lowest. The step down needs a level landing at its foot: the owner lays one of pavers there, 5'-0" x 3'-0" and 4" to 6" high, before the final inspection (G-004).
 
 **Rain off the roof** falls free from the W and E eaves and from the porch's N edge. It lands on washed stone, 3/4" to 1-1/2", 3" deep on filter fabric, in the top of the raised ground: all of the 24" strip along the two eaves, and the 16" along the porch but for the landing. That is about 170 SF,
 1.6 cubic yards (A-302, detail 3). So the drops wash no ditch and splash no sand on the finish, and the ground keeps its height. Order: fill, termite treatment, fabric, stone. The water soaks in beside the house or runs off over the grass. At the SW and SE corners the strip is shaped so that
@@ -32,22 +32,22 @@ the cedar's trunk, and outside the palm's circle.
 
 **Also into the tank:** the condensate of the three heat pumps, perhaps 5 to 10 gallons on a humid day (a rough figure), against the 200 that the system is sized for. Tell the septic contractor. If it is not wanted there, the same pipes can end outside.
 
-**Levels.** X-4 counts from the finished ground at the house, which is 6" over today's:
+**Levels.** X-4 counts from the ground over the septic, which is built up 6" over today's, 1" less than at the walls of the house:
 
-| inside bottom of | below the finished ground | below today's |
+| inside bottom of | below the ground built up there | below today's |
 |---|---|---|
-| cleanout CO-1 | 6-5/8" | 5/8" |
-| tank, in | 7-5/16" | 1-5/16" |
-| tank, out | 9-5/16" | 3-5/16" |
-| header | 11" | 5" |
-| trench floor | 17" | 11" |
+| cleanout CO-1 | 7-5/8" | 1-5/8" |
+| tank, in | 8-5/16" | 2-5/16" |
+| tank, out | 10-5/16" | 4-5/16" |
+| header | 12" | 6" |
+| trench floor | 18" | 12" |
 
-So the ground over sewer, tank and trenches comes up about 6" as well. The rule calls that a filled system: level for 4' past the trenches, then 1 in 2 down (62-6.009). At 6" that takes just the 5' there are to the S line. The septic contractor settles these levels with DOH-Duval and gives the plumber the
+So the ground over sewer, tank and trenches comes up about 6". The rule calls that a filled system: level for 4' past the trenches, then 1 in 2 down (62-6.009). At 6" that takes just the 5' there are to the S line. The septic contractor settles these levels with DOH-Duval and gives the plumber the
 height at CO-1. The sewer turns 45 degrees at CO-1 and again at the tank, whose inlet is in its N side. Both runs fall 1/8" per ft. The drain in the house is laid as high as it can be to make this work.
 
 ## The one thing that decides it: ground water
 
-The trench floor has to stay 24" above the wet-season water. As drawn that asks for water at **35" or more below today's ground**, which is 41" (3'-5") below the finished ground at the house.
+The trench floor has to stay 24" above the wet-season water. As drawn that asks for water at **36" or more below today's ground**, which is 42" (3'-6") below the ground built up over the trenches.
 
 Readings in a bore hole on the lot, below the ground there:
 
@@ -67,19 +67,19 @@ So: the level that the water holds for about 30 days in more than half of all ye
 
 **Where that level is, as far as known on 2027-01-02:**
 
-| by | wet-season high, below today's ground | against the 35" needed |
+| by | wet-season high, below today's ground | against the 36" needed |
 |---|---|---|
-| **best estimate:** bore hole, soil map and rain since 1871 together | **about 33", likely 26" to 38"** | 2" too high; about one chance in three that it is deep enough |
+| **best estimate:** bore hole, soil map and rain since 1871 together | **about 33", likely 26" to 38"** | 3" too high; about one chance in four that it is deep enough |
 | the bore hole and the rain alone | 41", 36" to 57" | deep enough |
-| soil map, Albany fine sand | 21", 12" to 30" | 14" too high |
-| soil map, Sapelo fine sand | 12", 6" to 18" | 23" too high |
+| soil map, Albany fine sand | 21", 12" to 30" | 15" too high |
+| soil map, Sapelo fine sand | 12", 6" to 18" | 24" too high |
 
 The drainfield is drawn on the map's Sapelo side, but only 20 to 45 ft from the line to Albany, and no county soil map is that exact. The hole showed no dark layer, which Sapelo normally has: more like Albany. The estimate is a daily simulation (`groundwater/`), fitted to eleven days of readings;
-tried on three other wells in Florida, it was off by 16 points of a hundred on average in the share of wet days. More readings make it better, those in a dry spell too. **The evaluator decides, and reads the soil's color and the soil map first.** So less than 35" remains the likelier finding.
+tried on three other wells in Florida, it was off by 16 points of a hundred on average in the share of wet days. More readings make it better, those in a dry spell too. **The evaluator decides, and reads the soil's color and the soil map first.** So less than 36" remains the likelier finding.
 
 **Floods** do not reach the trenches: FEMA Zone X, outside the 100-year and the 500-year flood. The nearest 100-year level, about 420 ft away, is 10 ft NAVD88; the ground here is at about 24 ft.
 
-If the evaluator finds less than 35", there are two ways:
+If the evaluator finds less than 36", there are two ways:
 
 - **Raise it:** each inch the water stands higher asks for an inch more ground over the trenches, and the floor of the house goes up with it, because its drain is as high as it can be already. The bank gets 2" longer for each inch, toward the S line, where there is no room to spare. Fill over the root circles harms the trees.
 - **Pump it:** a small pump tank and a raised or shallow drainfield. The house stays as it is.
@@ -93,7 +93,7 @@ If the evaluator finds less than 35", there are two ways:
 **Underground lines.** Water, power and data come from the plan SE corner of the residence (the red dot on C-101). Its own septic tank and drainfield lie between there and the house. Nobody has mapped the way yet: find and mark both first, then go round them. Where the lines run side by side they share one wide
 trench, 24" deep. Inside the root circles it is dug by hand.
 
-**The water line** goes round the SE corner of the house and comes up at the S end of wall P-BED. On the way it passes the reserve trench R4 at 4'-1". Rule 62-6.005 wants 10 ft between a drinking water line and the drainfield, or else a line of
-Schedule 40 PVC or a sleeve, never closer than 2 ft, and no lower than the trench floor. So: Schedule 40, about 15" deep, where the trench floor is at 17" (C-101).
+**The water line** goes round the SE corner of the house and comes up at the S end of wall P-BED. On the way it passes the reserve trench R4 at 2'-9", because it stays clear of ODU-1's pad on wall S. Rule 62-6.005 wants 10 ft between a drinking water line and the drainfield, or else a line of
+Schedule 40 PVC or a sleeve, never closer than 2 ft, and no lower than the trench floor. So: Schedule 40, about 15" deep, where the trench floor is at 18" (C-101).
 
 **The residence** is not parallel to this house: it is turned about 13 degrees. Its corner is 18.5' away; its patio reaches to 8.9'.

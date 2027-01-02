@@ -173,7 +173,7 @@ def a201(sh):
     v.box(-m.NOOK_E, zt - 6.5, -P['x1'], zt, w=.8, fill=MET)
     for px, _ in P['posts']:
         v.box(-px - 2.75, d.PORCH_SLAB['top'] - 1, -px + 2.75, zt - 6.5, w=.8, fill='#ffffff')
-    v.box(-d.NOOK - d.SKIN, -5.9, -P['x1'], -9.0, w=.7, fill='#dddddd')
+    v.box(-d.NOOK - d.SKIN, m.PORCH_Z[1], -P['x1'], GL, w=.7, fill='#dddddd')
     v.poly([(-x, z) for x, z in ((x0, GL + 6), (x0, _u(x0)), (d.NOOK + d.SKIN, _u(d.NOOK)), (d.NOOK + d.SKIN, GL + 6))], w=1.0, fill='#ffffff')
     v.line((-m.NOOK_E, _u(m.NOOK_E)), (-m.NOOK_E, _t(m.NOOK_E)), w=.9)
     xs = (m.EAVE_W, m.NOOK_E)
@@ -201,7 +201,8 @@ def a201(sh):
     v.text((262, d.BEAM_TOP + 6), 'top of the tie beam; a joint in the finish', 8, '#666666')
     gable(v, lambda x: x, True)
     window(e, m.OPEN['WM'])
-    odu(e, 'ODU-3')
+    for k in ('ODU-1', 'ODU-3'):
+        odu(e, k)
     holes(e, 'S')
     boxes(e, 'S')
     vx, vz = sv.VENT[0], sv.VENT_Z
@@ -245,7 +246,7 @@ def a202(sh):
             v.box(py - 1.5, m.porch_under(py) - 9.25, py + 1.5, m.porch_under(py), w=.7, fill=WOOD_F)
             v.poly([(d.L, P['under'] + 5.5), (d.L, P['under']), (P['y1'], m.porch_under(P['y1'])), (P['y1'], m.porch_under(P['y1']) + 5.5)], w=.7, fill='#f4f4f4')
             v.poly([(d.L, P['under'] + 9), (d.L, P['under'] + 5.5), (P['y1'], m.porch_under(P['y1']) + 5.5), (P['y1'], m.porch_under(P['y1']) + 9)], w=.7, fill=MET)
-            v.poly([(d.L + 2, -5), (P['y1'], -6.3), (P['y1'], GL), (d.L + 2, GL)], w=.6, fill='#dddddd')
+            v.poly([(d.L + 2, m.PORCH_Z[0]), (P['y1'], m.PORCH_Z[1]), (P['y1'], GL), (d.L + 2, GL)], w=.6, fill='#dddddd')
         v.box(f(y0), GL + 6, f(y1 if side == 'E' else yn), _u(-14) + 2, w=.9, fill='#ffffff')
         top = m.ROOF_N if side == 'E' else m.ROOF_NOOK
         # the slope, foreshortened, with its seams
@@ -263,8 +264,8 @@ def a202(sh):
         for o in d.OPENINGS:
             if o['wall'] == side:
                 window(e, o)
-        for k in (('ODU-1', 'ODU-2') if side == 'E' else ()):
-            odu(e, k)
+        if side == 'E':
+            odu(e, 'ODU-2')
         holes(e, side)
         for q in sv.CAPS:                                             # the ERV's caps, in the soffit
             if q['wall'] == side:

@@ -19,7 +19,7 @@ EVAP = (36.0, 4.0)                # inches a year that leave by evaporation, mea
 START = data.day('2024-10-01')
 I0 = data.day('1871-10-01')
 WIDEN = float(os.environ.get('GW_WIDEN', 4))   # set by check.py: wide enough that forecasts for the test wells come out honest
-LIMIT = 35.0                      # inches below today's ground: what the trenches need (X-4)
+LIMIT = 36.0                      # inches below today's ground: what the trenches need (X-4)
 MAPS = {'readings only': None, 'Albany': (21, 5.5), 'Sapelo': (12, 3.6)}   # wet-season high by the soil map, inches: typical, spread
 FREE = ('drain36', 'base', 'power')
 
@@ -159,7 +159,7 @@ if __name__ == '__main__':
         above = np.array([(b < LIMIT).mean(axis=0) for _, b in years(d['z'], 1991, 2026)])
         print(k, '\n  model   ', np.round(np.median(at_readings(d['zs'], START), axis=1), 1).tolist())
         print('  wet-season high, normal year', np.round(np.percentile(np.median(H, axis=0), q), 1), 'halves', [np.round(np.median(np.median(H[:, i::2], axis=0)), 1) for i in (0, 1)],
-              '| share of days above 35"', np.round(np.percentile(above.mean(axis=0), q), 2), '| years with 30 days above', np.round(np.percentile((H < LIMIT).mean(axis=0), q), 2))
+              f'| share of days above {LIMIT:.0f}"', np.round(np.percentile(above.mean(axis=0), q), 2), '| years with 30 days above', np.round(np.percentile((H < LIMIT).mean(axis=0), q), 2))
         for z in (12, 24, 36, 48):
             print('  ', z, 'rise per inch', np.round(np.percentile(rise_per_inch(z, d['x']), q), 1), end='')
         print('\n  ', {n: np.round(np.percentile(d['x'][:, i], q), 3).tolist() for i, n in enumerate(NAMES)})

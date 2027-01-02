@@ -1,6 +1,6 @@
 # Ground water at the drainfield: simulation, 1871 to now
 
-Made by `python groundwater/gen_groundwater.py`. Depths are inches below today's ground. "35"" is what the trenches need as drawn on X-4. Middle value first, then the range that holds 80% of the answers.
+Made by `python groundwater/gen_groundwater.py`. Depths are inches below today's ground. "36"" is what the trenches need as drawn on X-4. Middle value first, then the range that holds 80% of the answers.
 
 ## Results, 1991 to 2026
 
@@ -10,9 +10,9 @@ Made by `python groundwater/gen_groundwater.py`. Depths are inches below today's
 | Held 14 days running | 38" (32 to 54) | 30" (20 to 36) | 15" (14 to 17) |
 | Average of the wettest 30 days | 37" (30 to 54) | 28" (19 to 34) | 13" (12 to 16) |
 | Held 30 days in the wettest year of ten | 36" (29 to 41) | 31" (21 to 36) | 16" (16 to 17) |
-| **Chance that the wet-season high is above 35"** | **7%** | **67%** | **100%** |
-| The same, if 14 days count | 24% | 87% | 100% |
-| Days a year above 35" | 20 (8 to 74) | 118 (40 to 204) | 252 (196 to 321) |
+| **Chance that the wet-season high is above 36"** | **10%** | **76%** | **100%** |
+| The same, if 14 days count | 32% | 92% | 100% |
+| Days a year above 36" | 25 (9 to 92) | 135 (54 to 218) | 260 (206 to 327) |
 | Days a year within 6" of the surface | 0 (0 to 1) | 0 (0 to 3) | 5 (0 to 11) |
 | Typical gap between model and readings | 4" | 9" | 23" |
 

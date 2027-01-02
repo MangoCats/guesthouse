@@ -33,7 +33,7 @@ MATERIALS = {
     'granite': ((0.05, 0.05, 0.055), 1, 0.38, 0), 'marble': ((0.74, 0.73, 0.70), 1, 0.32, 0), 'wood': ((0.36, 0.21, 0.105), 1, 0.5, 0), 'oak': ((0.075, 0.027, 0.011), 1, 0.4, 0), 'leather': ((0.27, 0.155, 0.085), 1, 0.45, 0),
     'fabric': ((0.47, 0.41, 0.34), 1, 0.95, 0), 'sheet': ((0.74, 0.71, 0.66), 1, 0.95, 0),
     'tile': ((0.80, 0.80, 0.78), 1, 0.2, 0), 'white': ((0.85, 0.85, 0.85), 1, 0.3, 0), 'grey': ((0.35, 0.36, 0.37), 1, 0.4, 0), 'dark': ((0.03, 0.03, 0.03), 1, 0.5, 0),
-    'lamp': ((0.95, 0.93, 0.88), 1, 0.4, 0), 'grass': ((0.12, 0.22, 0.06), 1, 1.0, 0), 'broomed': ((0.50, 0.49, 0.46), 1, 0.95, 0),
+    'lamp': ((0.95, 0.93, 0.88), 1, 0.4, 0), 'grass': ((0.12, 0.22, 0.06), 1, 1.0, 0), 'porch': ((0.47, 0.40, 0.31), 1, 0.9, 0),      # its concrete, stained Safari Tan
     'stone': ((0.40, 0.375, 0.335), 1, 0.9, 0), 'paver': ((0.37, 0.30, 0.235), 1, 0.95, 0),      # examples: washed stone, the landing's pavers
 }
 
@@ -201,9 +201,20 @@ def concrete(t, rgb):
 
 
 def grainy(t, rgb, scale, dist, vary=0.05, rough=0.95):
-    """EIFS finish coat, broomed slab, soil: an even color with a rough surface."""
+    """EIFS finish coat, concrete, soil: an even color with a rough surface."""
     c = t.mix(t.span(t.noise(t.ob, 0.8, 5, 0.6), 0.3, 0.7), shade(rgb, 1 - vary), shade(rgb, 1 + vary))
     t.end(c, rough, t.bump(t.noise(t.ob, scale, 3, 0.65), dist, 0.8))
+
+
+def swirls(t, rgb):
+    """The porch slab: a stained float finish, arcs about 9 in. wide that cut into each other."""
+    nd = t.n('ShaderNodeTexVoronoi')
+    for k, v in (('Vector', t.ob), ('Scale', 1.35)):
+        t.put(nd.inputs[k], v)
+    arcs = t.math('SINE', t.math('MULTIPLY', nd.outputs['Distance'], 150.0))
+    cloud = t.span(t.noise(t.ob, 1.1, 6, 0.62, 0.8), 0.3, 0.7)
+    c = t.mix(t.math('ADD', t.math('MULTIPLY', cloud, 0.85), t.math('MULTIPLY', arcs, 0.07)), shade(rgb, 0.82), shade(rgb, 1.14))
+    t.end(c, 0.9, t.bump(arcs, 0.0016, 0.7, t.bump(t.noise(t.ob, 70, 3, 0.65), 0.002, 0.7)))
 
 
 def cloth(t, rgb):
@@ -269,9 +280,10 @@ def textures(mats, colors, data):
                     ('oak', dict(rings=9, contrast=0.55, wide=2.4, rough=0.35))):
         wood(*k(name)[1:], **q)
     concrete(*k('slab')[1:])
-    for name, scale, dist in (('eifs', 110, 0.0035), ('broomed', 60, 0.004), ('concrete', 50, 0.004), ('tie', 50, 0.003),
+    for name, scale, dist in (('eifs', 110, 0.0035), ('concrete', 50, 0.004), ('tie', 50, 0.003),
                               ('block', 70, 0.005), ('mortar', 90, 0.004)):
         grainy(*k(name)[1:], scale, dist)
+    swirls(*k('porch')[1:])
     for name in ('fabric', 'sheet'):
         cloth(*k(name)[1:])
     pebbles(*k('stone')[1:])

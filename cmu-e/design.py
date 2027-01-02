@@ -16,7 +16,7 @@ def ft(feet, inches=0.0):
 
 
 NAME = 'CMU-E'
-DATE = '2027-01-01'
+DATE = '2027-01-02'
 
 # ---------------------------------------------------------------- block walls
 WALL_T = 7.625                      # 8" block, actual; joints 3/8"
@@ -35,8 +35,8 @@ X1, Y1 = W - WALL_T, L - WALL_T
 XN, YN = NOOK - WALL_T, L + NOOK - WALL_T   # the nook's inside faces, E and N
 
 # ---------------------------------------------------------------- heights
-FF_GRADE = 9.0                      # finished floor above the finished ground at the walls
-RAISE = 6.0                         # the ground is raised this much at the walls and falls back to today's: that makes the fall of 6" in the first 10 ft (R401.3)
+FF_GRADE = 7.0                      # finished floor above the finished ground at the walls
+RAISE = 7.0                         # the ground is raised this much at the walls and falls back to today's: that makes the fall of 6" in the first 10 ft (R401.3)
 FF_GROUND = FF_GRADE + RAISE        # finished floor above today's ground; the surveyor's levels settle it
 BANK = dict(flat=24.0, fall=1.0, slope=3.0, porch=16.0)      # the raised ground: a strip beside the walls and its fall, then 1 in `slope` down to today's ground; porch: only this far from the porch's N edge, because of tree T6
 BLOCK_H = 88.0                      # 11 courses; the tie beam sits on them
@@ -52,7 +52,9 @@ CEILING = BEAM_TOP + PLATE - GYP    # 8'-8 7/8"
 # ---------------------------------------------------------------- slab and ground
 SLAB_T = 4.0
 EDGE_W, EDGE_D = 16.0, 22.0         # thickened edge: width at the bottom from the block's outside face; finished floor to its bottom
-PORCH_SLAB = dict(top=-5.0, slope=0.25 / 12, t=4.0, edge=(12.0, 12.0), joint=0.5)  # top at wall N; falls N; as large as PORCH; its open edges thickened
+PORCH_SLAB = dict(top=-4.0, slope=0.25 / 12, t=4.0, edge=(12.0, 12.0), joint=0.5)  # top at wall N; falls N; as large as PORCH; its open edges thickened
+# its face: float swirls, the color of the floor inside, a water repellent in the pores.  The stain comes first: it is water based and does not enter concrete that turns water away
+PORCH_FINISH = dict(float='light swirl finish, made with a magnesium float', cure=28, stain='SureCrete Eco-Stain in "Safari Tan", diluted 1:1 with water', repellent='penetrating silane/siloxane water repellent, such as Prosoco Siloxane PD or Ghostshield Siloxa-Tek 8500')
 
 # ---------------------------------------------------------------- roof
 PITCH, VAULT = 4 / 12, 2.5 / 12     # the roof; the ceiling over the kitchen and living room
@@ -331,7 +333,7 @@ TREES = [
 ]
 OAK = dict(id='T4', name='Oak, dead', dbh=36.0, at=(24.0, 0.0))
 PALM = dict(id='T5', name='Palm', at=(32.13, 11.509), r=3.152)
-SEPTIC = dict(gpd=200, tank=(26.0, 15.05, 7.57, 5.0), gal=900, w=3.0,
+SEPTIC = dict(gpd=200, fill=6.0, tank=(26.0, 15.05, 7.57, 5.0), gal=900, w=3.0,
               trench=dict(L1=(9.35, 5.333, 18.2), L2=(9.35, 10.333, 18.2), L3=(9.36, 15.333, 14.0), L4=(29.15, 5 + 1 / 12, 18.2)),
               reserve=dict(R1=(49.1, 5 + 1 / 12, 18.2), R2=(69.05, 5 + 1 / 12, 18.2), R3=(35.5, 10 + 1 / 6, 18.2), R4=(55.45, 10 + 1 / 6, 18.2)), credit=257, need=250)
 

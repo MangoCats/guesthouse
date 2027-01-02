@@ -40,6 +40,9 @@ The master bath gets bath paint. Stud walls: 1/2" plywood with a clear matte fin
 
 **The floor** is the slab, stained like warm limestone and polished to a satin in its cream, the fine skin that the trowel leaves. Nothing is ground down to the sand. That saves work, and it asks more of the day of the pour: every mark of the trowel stays in view. So the finisher shows a floor done this way before the pour.
 
+**The porch slab** gets a light swirl finish from a magnesium float, for grip, and the same stain as the floor inside: SureCrete Eco-Stain, Safari Tan, 1:1. Stain first, water repellent after: the stain has to soak into open concrete, and the repellent closes it. Both wait until the concrete is 28 days old (A-302).
+A floated face drinks more stain than a troweled one: a sample piece, 2 x 2 ft, shows the color first. If it comes out too pale, ask SureCrete about its Eco-Prime under the stain. Sources: <https://cdn.shopify.com/s/files/1/0681/0737/0788/files/Eco-Stain_Concentrate_TDS.pdf>, <https://prosoco.com/Content/Documents/Product/WS_Siloxane_PD_PDS.pdf>, <https://cdn.shopify.com/s/files/1/2077/9359/files/Siloxa-Tek_8500_Application_RTU.pdf>
+
 **Inside sills.** Honed marble, 3/4" thick, cut from stock pieces of 6" x 74". W1 has none: its granite is one stone that runs from the kitchen through to the counter outside. The sides and heads of the windows get a thin smooth mortar coat and limewash, in the shower tile. No wood or gypsum against the block there: both hold damp.
 Marble does not stand acid: no vinegar, no lemon, no bath cleaner on it.
 

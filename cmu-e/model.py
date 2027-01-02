@@ -268,6 +268,7 @@ PORCH_RING = [(P['x0'], P['y0']), (P['x0'], P['y1']), (P['x1'], P['y1']), (P['x1
 _f = (1 + d.PITCH ** 2) ** 0.5
 ROOF_SF = (area(ROOF_W) + area(ROOF_E)) * _f / 144
 PORCH_SF = area(PORCH_RING) / 144
+PORCH_Z = (d.PORCH_SLAB['top'], d.PORCH_SLAB['top'] - d.PORCH_SLAB['slope'] * (P['y1'] - P['y0']))      # its top at wall N and at its N edge
 VAULTED = [y for y in d.TRUSSES if y > d.Y_MID + 1]
 
 

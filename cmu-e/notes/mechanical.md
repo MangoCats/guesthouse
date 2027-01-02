@@ -11,7 +11,7 @@ Manual J and S. The bedroom and the office get the finer line, FX: it is quieter
 | SEER2 | 35 | 20 |
 | sound of the head, lowest to highest speed | 20 to 40 dB(A) | 22 to 47 dB(A) |
 
-If Manual J asks for the FX12 in the big room, its head fits the same place, but its outdoor unit ends only 1-7/8" under the sill of WV, and it wants 240 V.
+If Manual J asks for the FX12 in the big room, its head fits the same place, but its outdoor unit ends 1/8" above the sill of WV, and it wants 240 V.
 
 **Where the heads hang.** Every head hangs on a stud wall, over a door or an opening, its bottom at about 7'-4". So no bolt or hole comes near the tie beam or a lintel, the condensate pipe can run inside the wall, and the floor under it is clear for
 a ladder when the filters need washing. Above it, 4-7/8" to the flat ceiling; the maker asks for 4".
@@ -24,11 +24,11 @@ a ladder when the filters need washing. Above it, 4-7/8" to the flat ceiling; th
 The fall is 1/4" per ft, for the bedroom 1/8", because its way is longer. Slime is what stops such a pipe, and inside a wall nobody sees it: so each head has a tee with a cap to flush it once a year, and a water switch that
 stops the unit before it drips. Fill and watch each pipe before the plywood closes the wall.
 
-**The refrigerant lines** leave at 6'-4", through an open cell, a whole course under the tie beam. In the closet they lie in a painted cover. Those of the living room and the office run inside the stud walls P-MID, P-OFF and P-SIDE, over the door headers:
-no joint inside a wall, steel plates where a screw could reach them, and a pressure test before the plywood closes the wall. The office's leave through wall S, where the office and the master bath meet. Each line is 21 to 25 ft long. Shorter than 16 ft,
+**The refrigerant lines** leave at 6'-4", through an open cell, a whole course under the tie beam. The bedroom's lies in a painted cover under the closet's ceiling: from behind the head along P-CLO to the pier between D7 and D8, then straight across to wall S. Those of the living room and the office run inside the stud walls P-MID, P-OFF and P-SIDE, over the door headers:
+no joint inside a wall, steel plates where a screw could reach them, and a pressure test before the plywood closes the wall. The office's leave through wall S, where the office and the master bath meet. Each line is 19 to 24 ft long. Shorter than 16 ft,
 the maker warns of noise in a quiet room; longer than 25 ft needs more refrigerant.
 
-**Outdoor units.** ODU-1 and ODU-2 on wall E, ODU-3 on wall S in front of the office. Lint from a dryer clogs a coil, so none stands within 10 ft of the dryer's hood: that is good practice, not code. ODU-2 stands beside the view window; its top is 8-3/8" under the sill.
+**Outdoor units.** ODU-2 on wall E. ODU-1 and ODU-3 on wall S, one on each side of the master bath's window and as far from it: ODU-1 in front of the closet, ODU-3 in front of the office. Lint from a dryer clogs a coil, so none stands within 10 ft of the dryer's hood: that is good practice, not code. ODU-2 stands beside the view window; its top is 6-3/8" under the sill.
 None stands in front of a window or a disconnect.
 
 **Laundry and baths** have no head. Air drawn out through them pulls conditioned air in under their doors.

@@ -28,7 +28,7 @@ Its casement WO opens wide all the same. It has a desk and no closet; if anyone 
 
 **Smoke and carbon monoxide.** S1 living, S2 bedroom, S3 office, wired together. CO alarms are not required in an all-electric house without a garage; S1 and S2 have them.
 
-**The step at the entry.** The door D1 opens out over a step of 5" down to the porch. The national code allows at most 1-1/2" there unless the door opens in; Florida's own text of R311.3.1 allows 7-3/4" for an outswing door with a landing. Ask the City to confirm it for the 9th Edition; the State's list of changes names only sunrooms and screen enclosures there.
+**The step at the entry.** The door D1 opens out over a step of 4" down to the porch. The national code allows at most 1-1/2" there unless the door opens in; Florida's own text of R311.3.1 allows 7-3/4" for an outswing door with a landing. Ask the City to confirm it for the 9th Edition; the State's list of changes names only sunrooms and screen enclosures there.
 One more step leads from the porch to the yard. It needs a level landing at its foot, 36" deep (R311.7.6): the owner lays one of pavers, 5'-0" x 3'-0", before the final inspection (G-004, C-102).
 
 **No gutters needed.** Florida asks for gutters and downspouts only on eaves that reach out less than 6" (R318.5, 8th Edition). Ours reach 12" past the finish. Where the water lands: [site and septic](site-septic.md).
@@ -43,12 +43,12 @@ State's summary: <https://www.floridabuilding.org/fbc/Committees/product_approva
 
 | from | the ridge is at |
 |---|---|
-| the "required finished floor", one foot above the historical grade; the City measures from there (656.1601) | 14'-7 5/16", if today's ground is that grade |
-| the finished ground at the walls | 15'-1 5/16" |
-| today's ground | about 15'-7 5/16" |
+| the "required finished floor", one foot above the historical grade; the City measures from there (656.1601) | 14'-6 5/16", if today's ground is that grade |
+| the finished ground at the walls | 14'-11 5/16" |
+| today's ground | about 15'-6 5/16" |
 
-So by the City's own way it stays under 15'. Over 15' an accessory building in RR-Acre must keep the setbacks of the main house and may be up to 35' high (656.403(d)(3)): this one keeps them. RA-26-01 approved this place on the lot; ask the City to confirm that it covers this height too, and where it
-measures from. If it has to be under 15' from the finished ground, the roof gets flatter: 3-3/4 in 12 brings the ridge to 14'-9 5/8". 3-7/8 in 12 is not enough: 14'-11 1/2", and the ridge cap goes on top of that.
+So by the City's own way it stays under 15'. Counted from the finished ground it does too, but by 11/16" only, and the cap on the ridge vent stands on top of that. Over 15' an accessory building in RR-Acre must keep the setbacks of the main house and may be up to 35' high (656.403(d)(3)): this one keeps them. RA-26-01 approved this place on the lot; ask the City to confirm that it covers this height too, and where it
+measures from. If it has to be under 15' from the finished ground with its cap, the roof gets a little flatter: 3-7/8 in 12 brings the ridge to 14'-9 1/2", 3-3/4 in 12 to 14'-7 5/8".
 
 **Exhaust through the soffit.** The fresh air unit blows its stale air out through the soffit at wall W (M-101). The mechanical code wants such an outlet 3' from openings and 10' from air intakes; here it is 6' and more from every opening vent of
 the soffit and about 30' from the intake. Ask the City if it accepts a listed soffit cap. If not: a hood through the S gable.

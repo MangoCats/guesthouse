@@ -22,7 +22,7 @@ def pct(v, axis=1):
 
 
 def limit(ax):
-    ax.axhline(run.LIMIT, color=INK, lw=1.2, ls=(0, (5, 3)), label='35": the trenches need the water below this')
+    ax.axhline(run.LIMIT, color=INK, lw=1.2, ls=(0, (5, 3)), label=f'{run.LIMIT:.0f}": the trenches need the water below this')
 
 
 def owner_rule(rain, k0, k1, z0, fall=0.25):
@@ -75,7 +75,7 @@ def chart_months(M):
         ax.vlines(x, q[0], q[2], color=INK, lw=1)
     ax.set_xticks(range(12), 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split())
     ax.set(ylabel='% of days', ylim=(0, 100))
-    ax.set_title(f'How often the water stands above 35", by month, {Y0} to {Y1}')
+    ax.set_title(f'How often the water stands above {run.LIMIT:.0f}", by month, {Y0} to {Y1}')
     ax.legend(loc='upper left', ncols=2, fontsize=10)
     f.savefig(OUT / 'months.png')
     plt.close(f)
@@ -139,16 +139,16 @@ def main():
         return d[f'{v}|z'][a:b]
 
     L = ['# Ground water at the drainfield: simulation, 1871 to now', '',
-         'Made by `python groundwater/gen_groundwater.py`. Depths are inches below today\'s ground. "35"" is what the trenches need as drawn on X-4. Middle value first, then the range that holds 80% of the answers.', '',
+         f'Made by `python groundwater/gen_groundwater.py`. Depths are inches below today\'s ground. "{run.LIMIT:.0f}"" is what the trenches need as drawn on X-4. Middle value first, then the range that holds 80% of the answers.', '',
          f'## Results, {Y0} to {Y1}', '',
          '| | Your readings alone | Readings + Albany soil map (21") | Readings + Sapelo soil map (12") |', '|---|---|---|---|',
          row('**Wet-season high of a normal year: held 30 days running**', lambda v: np.median(H[v][i0:], axis=0), unit='"'),
          row('Held 14 days running', lambda v: np.median(W[v], axis=0), unit='"'),
          row('Average of the wettest 30 days', lambda v: np.median(A[v], axis=0), unit='"'),
          row('Held 30 days in the wettest year of ten', lambda v: np.percentile(H[v][i0:], 10, axis=0), unit='"'),
-         '| **Chance that the wet-season high is above 35"** | ' + ' | '.join(f'**{(np.median(H[v][i0:], axis=0) < run.LIMIT).mean() * 100:.0f}%**' for v in views) + ' |',
+         f'| **Chance that the wet-season high is above {run.LIMIT:.0f}"** | ' + ' | '.join(f'**{(np.median(H[v][i0:], axis=0) < run.LIMIT).mean() * 100:.0f}%**' for v in views) + ' |',
          '| The same, if 14 days count | ' + ' | '.join(f'{(np.median(W[v], axis=0) < run.LIMIT).mean() * 100:.0f}%' for v in views) + ' |',
-         row('Days a year above 35"', lambda v: (zz(v) < run.LIMIT).mean(axis=0) * 365),
+         row(f'Days a year above {run.LIMIT:.0f}"', lambda v: (zz(v) < run.LIMIT).mean(axis=0) * 365),
          row('Days a year within 6" of the surface', lambda v: (zz(v) < 6).mean(axis=0) * 365),
          '| Typical gap between model and readings | ' + ' | '.join(f"{np.median(np.abs(run.at_readings(d[f'{v}|zs'], run.START) - np.array([q for _, q in data.READINGS])[:, None])):.0f}\"" for v in views) + ' |', '',
          f'The Sapelo column rests on few parameter sets ({len(np.unique(d["Sapelo|x"][:, 0]))} different ones): almost nothing that is that wet agrees with the readings.', '',

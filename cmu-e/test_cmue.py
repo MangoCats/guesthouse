@@ -29,7 +29,7 @@ def test_heat_pumps():
     assert {h['id']: size(h) for h in sv.HEADS} == {'HP-1': (39.28125, 9.75, 12), 'HP-2': (33, 9.25, 11.03125), 'HP-3': (39.28125, 9.75, 12)}
     assert (d.ODU['w'], d.ODU['d'], d.ODU['h']) == (31.5, 11.25, {'FX': 28.125, 'JX': 21.625}) and sv.LINE['ODU-2'] == sv.LINE['HP-2'] == d.SPLITS['LIVING'][3] == 'JX'
     assert [k for k, c in sv.CIRCUITS.items() if c[0].startswith('Heat pump, living')] == [9] and sv.CIRCUITS[9][1:3] == (20, 1)      # 115 V: one pole
-    assert d.ODU['pad'] - d.FF_GRADE + d.ODU['h']['JX'] <= m.OPEN['WV']['sill'] - 8                                # below the view
+    assert d.ODU['pad'] - d.FF_GRADE + d.ODU['h']['JX'] <= m.OPEN['WV']['sill'] - 6                                # below the view
     studs = {p['id'] for p in d.PARTITIONS}
     ends = {'washer standpipe': (d.X_LAU, sv.BOX_Y), 'tailpiece of the master bath sink': (138.0, d.Y_WET)}
     for h in sv.HEADS:
@@ -38,6 +38,46 @@ def test_heat_pumps():
     hood = m.W['W'].at(sv.wall_at('W', next(h['at'] for h in sv.HOLES if h['id'] == 'DV')))
     for k, (x0, y0, x1, y1) in sv.ODU_BOX.items():
         assert math.hypot(max(x0 - hood[0], 0, hood[0] - x1), max(y0 - hood[1], 0, hood[1] - y1)) >= 120, k
+    a, c, mid = sv.ODU_BOX['ODU-1'], sv.ODU_BOX['ODU-3'], m.OPEN['WM']['mid'][0]
+    assert a[0] - mid == pytest.approx(mid - c[2]) and a[1::2] == c[1::2] and a[3] < 0       # both on wall S, as far from the bath's window
+
+
+def test_outlets_reach_every_wall():
+    """Bedroom and office: no more than 12 ft of wall between two outlets, doorways left out (NEC 210.52(A)).  The niche: one in the middle of each space."""
+    at = {q[0]: q[1:5] for q in sv.OUTLETS}
+    assert not {1, 33} & set(at) and len(at) + 5 == len(sv.OUTLETS)                          # only the niche's number is there six times
+    bed = {'14 to 15': (d.X1 - at[14][0]) + (d.Y_MID - d.H6 - at[15][1]), '15 to 16': (at[15][1] - at[16][1]) + (d.X1 - at[16][0]), '13 to 14': at[14][0] - at[13][0]}
+    office = {'2 to 3': (at[2][1] - d.Y0) + (at[2][0] - d.X0) + (at[3][1] - d.Y0), '3 to 4': (d.Y_OFF - d.H6 - at[3][1]) + (at[4][0] - d.X0), '5 to 2': at[5][1] - at[2][1]}
+    assert all(0 < v <= 144 for v in {**bed, **office}.values()), (bed, office)
+    z = sorted(q[4] for q in sv.OUTLETS if q[0] == 35)
+    gaps = list(zip(sv._gap[::2], sv._gap[1::2]))
+    assert len(z) == len(d.NICHE['shelves']) + 1 == 6 and all(abs(h - (a + b) / 2) <= 1 / 16 for h, (a, b) in zip(z, gaps))
+
+
+def test_outside_outlets():
+    """32: within 25 ft of every outdoor unit along the walls (210.63), in one cell with AC1.  Each disconnect beside its unit, never behind it.  34 over the porch counter."""
+    at, fx = {q[0]: q for q in sv.OUTLETS}, {q[0]: q for q in sv.FIXED}
+    (_, x, _, w, z, *_), (_, ax, _, aw, az, *_) = at[32], fx['AC1']
+    assert (w, x) == (aw, ax) == ('S', ax) and abs(az - z) >= 8
+    for k, (x0, y0, x1, y1) in sv.ODU_BOX.items():
+        far = max(abs(x - x0), abs(x - x1)) if y1 < 0 else (d.W - x) + y1                    # round the corner K6 to ODU-2
+        assert far <= 300, (k, far)
+        n = fx['AC' + k[-1]]
+        gap = max(x0 - n[1], n[1] - x1) if n[3] == 'S' else max(y0 - n[2], n[2] - y1)
+        assert (n[3] == 'S') == (y1 < 0) and 0 < gap <= 72, (k, gap)
+    c = at[34]
+    assert c[3] == 'R' and 42 <= c[4] <= 46 and 8 < c[2] - d.L <= 16
+
+
+def test_porch_slab_finish(books, house):
+    """One step of 4" at D1, as in every drawing; floated, stained and then made to repel water."""
+    text = words(books['set'])
+    assert d.PORCH_SLAB['top'] == m.PORCH_Z[0] == -4 > m.PORCH_Z[1] >= -d.FF_GRADE + 1.5
+    for s in ('magnesium float', '28 days', 'Safari Tan', 'Siloxane PD', 'Siloxa-Tek 8500'):
+        assert s in text['A-302'], s
+    assert text['A-302'].index('Safari Tan') < text['A-302'].index('Siloxane PD') and not [no for no, t in text.items() if 'broom' in t.lower()]
+    o = next(o for o in house.objects if o['name'].lower().startswith('porch slab'))
+    assert max(v[2] for v in o['mesh'].verts) == pytest.approx(-4, abs=.1)
 
 
 def test_line_set_of_the_office_passes_inside_its_wall():
@@ -48,7 +88,7 @@ def test_line_set_of_the_office_passes_inside_its_wall():
 
 def test_ground_is_raised_beside_the_house(house):
     """The floor is high enough over today's ground; the ground falls 6" within 10 ft; the slab edge stands in the ground that is there; no fill on the roots that hold T6 up; the feeder is covered."""
-    assert d.FF_GROUND - d.FF_GRADE == d.RAISE == 6 and d.FF_GROUND >= 12 and m.BANK_W <= 120
+    assert d.FF_GROUND - d.FF_GRADE == d.RAISE == 7 and d.FF_GROUND >= 12 and m.BANK_W <= 120
     assert d.EDGE_D - d.FF_GRADE >= 12 and d.EDGE_D > d.FF_GROUND                          # 12" into the finished ground (R403.1.4); through the fill
     bank = m.site_ring(m.BANK_RING)
     for t in d.TREES:

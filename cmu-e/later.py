@@ -33,7 +33,7 @@ LIST = [
     ('Grab bars', '2x10 blocking in the bath walls, two grouted cells in wall S', ('BLOCKING', 'CELLS'), 'Screws into the blocking, sleeve anchors into the grouted cells; every hole in tile sealed', 'X-8'),
     ('Closet doors', 'Two openings of a standard size, 5\'-0" x 6\'-8", plumb and level', ('CLOSET',), 'Two pairs of bifold doors, or of sliding ones', 'X-8'),
     ('Paver path to the pad beside T6', 'The landing at the porch, by the owner (G-004). The pad of pavers has been there since 2015', (), 'Pavers on top of the ground, in line with D1; nothing dug. The arborist agrees first', 'X-9'),
-    ('Platform and ramp to the entry', 'A porch slab 5" under the floor, a threshold 1/2" high, 12\'-6" of slab edge without a post, box or pipe', ('ENTRY',), 'A platform level with the floor, a ramp straight N from it, 1 in 12. Its own permit', 'X-9'),
+    ('Platform and ramp to the entry', f'A porch slab {fin(-d.PORCH_SLAB["top"])} under the floor, a threshold 1/2" high, 12\'-6" of slab edge without a post, box or pipe', ('ENTRY',), 'A platform level with the floor, a ramp straight N from it, 1 in 12. Its own permit', 'X-9'),
     ('Screened porch', 'Posts and a beam on two sides, walls on the other two', (), 'Aluminum frames between posts, beam and walls. Its own permit', 'X-9'),
     ('Heat pump water heater', 'The 240 V circuit, the pan and its drain fit one', (), 'When the present heater is worn out. Louvers in the panel or a duct: the nook holds only 85 cu ft of air', 'M-103'),
     ('50% more drainfield', 'The ground of R1 to R4, S of the house, left as it is', ('GROUND',), 'Two of the four trenches, by the septic contractor, if the health department ever asks for them', 'X-4, C-101'),
@@ -109,9 +109,11 @@ def x6(sh):
     v.dim((d.NOOK + d.SKIN, P['y1']), (P['x1'], P['y1']), 26)
     for k, (x, y, w, h) in sv.ODU_BOX.items():
         v.box(x, y, w, h, c=TEAL, w=.9, dash=DASH)
-    for k in ('ODU-1', 'ODU-2'):
+    q = sv.ODU_BOX['ODU-2']
+    v.lead((q[0], (q[1] + q[3]) / 2), (330, (q[1] + q[3]) / 2 + 12), 'ODU-2,\non the ground', c=TEAL, align='right')
+    for k in ('ODU-1', 'ODU-3'):
         q = sv.ODU_BOX[k]
-        v.lead((q[0], (q[1] + q[3]) / 2), (330, (q[1] + q[3]) / 2 + 12), k + ',\non the ground', c=TEAL, align='right')
+        v.text(((q[0] + q[2]) / 2, (q[1] + q[3]) / 2), k, 8, TEAL, halo=False)
     ed = next(q for q in sv.FIXED if q[0] == 'ED')
     v.dot((ed[1] + 3, ed[2]), 3, RED, RED)
     v.lead((ed[1] + 2, ed[2]), (330, 168), 'ED, inverter', c=RED, align='right')
@@ -173,7 +175,7 @@ def x6(sh):
     sh.notes(690, 610, 440, 520, [
         (f'{GUT}. GUTTERS, DOWNSPOUTS', [f'Provision {pn("FASCIA")}. Three straight runs: W {fi(L[0], 1)}, E {fi(L[1], 1)}, porch {fi(L[2], 1)}; {fin(d.GUTTER["w"])}, half-round or K-style, 0.032" aluminum or bare Galvalume, hangers {fin(d.GUTTER["hanger"])} apart into the 2x6. Fall 1/16" per ft: W and E to the N, the porch to the W. Wire mesh on top: trees stand close.',
                                        f'Three downspouts, {fin(d.DOWN[0])} {d.DOWN[1]}: DS1 at the nook\'s NW corner, DS2 at the NE corner, DS3 on the nook\'s N wall beside the porch. Two brackets each, never a screw in the foam. They let go of the water 12" and more from the wall (R318.5), N of the house: none toward the drainfield.',
-                                       'If only one: the E side first. It keeps the drip off the two outdoor units.']),
+                                       'If only one: the E side first. It keeps the drip off the outdoor unit ODU-2.']),
         (f'{SOL}. SOLAR PANELS', [f'Provisions {pn("SEAMS", "LOAD", "CONDUIT")}. The W slope first: it faces about {az(270)} degrees, southwest; the E slope {az(90)}, northeast. Drawn: {len(S)} panels, {fin(FREE["ends"])} free at both ends and {fin(FREE["ridge"])} under the ridge for the fire department (R324.6); the installer\'s drawing decides.',
                                   'Clamps on the seams, tested on the roof\'s own profile. Measure the shade of the trees before you buy. What the panel on P-MID can take from an inverter depends on its bus (NEC 705.12).']),
         (f'{CAM}. CAMERAS', [f'Provision {pn("EAVES")}. On the boxes J6 to J10; the PoE switch stands in the network niche.'])])
@@ -384,7 +386,7 @@ def x9(sh):
     w.poly([(d.L - 20, zt), (x1, zt), (x1, zt - 10), (d.L - 20, zt - 10)], c=None, fill=SOIL_F)
     w.line((P['y1'], zt), (x1, zt), c='#8a6d3b', w=1.2)
     w.poly([(d.L - 20, 0), (d.L, 0), (d.L, -d.EDGE_D), (d.L - d.EDGE_W, -d.EDGE_D), (d.L - d.EDGE_W, -4), (d.L - 20, -4)], w=.8, fill=CONC_F)
-    w.poly([(d.L + .5, -5), (P['y1'], -6.3), (P['y1'], -18.3), (P['y1'] - 12, -18.3), (P['y1'] - 12, -10.3), (d.L + .5, -9)], w=.8, fill=CONC_F)
+    w.poly([(d.L + .5, m.PORCH_Z[0]), (P['y1'], m.PORCH_Z[1]), (P['y1'], m.PORCH_Z[1] - 12), (P['y1'] - 12, m.PORCH_Z[1] - 12), (P['y1'] - 12, m.PORCH_Z[1] - 3.8), (d.L + .5, m.PORCH_Z[0] - 4)], w=.8, fill=CONC_F)
     w.box(P['y1'], zt, x1, zp, c='#7a5a30', w=.8, fill=PAVER_F)
     w.poly([(p[1], 0), (P['y1'], 0), (P['y1'], -1.5), (p[1], -1.5)], c=ORANGE, w=1.3, fill='#fdf1e4')
     w.poly([(a[1], 0), (a[3], zp), (a[3], zp), (a[1], -1.5)], c=ORANGE, w=1.3, fill='#fdf1e4')

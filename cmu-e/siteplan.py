@@ -93,7 +93,8 @@ def landing(v):
     v.text(ring([((x0 + x1) / 2, (y0 + y1) / 2)])[0], 'landing', 8, '#7a5a30')
 
 
-WATER_WAY = [(78.3, 25.2), (72.5, 25.2), (72.5, 17.25), (d.site((d.X_BED, 0))[0], 17.25), d.site((d.X_BED, 0))]      # the water line on the lot: round the SE corner to wall S
+_w = d.site((d.X_BED, -30.0))                                         # S of the pad of ODU-1 and its anchors
+WATER_WAY = [(78.3, 25.2), (72.5, 25.2), (72.5, _w[1]), _w, d.site((d.X_BED, 0))]      # the water line on the lot: round the SE corner to wall S
 
 
 def septic(v, names=True, skip=()):
@@ -446,19 +447,22 @@ def x3(sh):
                          'Toilet: 1\'-6" from its middle to the finished wall P-SIDE, where a bar can go (X-8); 30" to the middle of the sink.']),
         ('HALF BATH', [f"The door swings out. {fi(d.Y_OFF - d.H6 - d.FIX['HB WC']['box'][3] + 42.5)} of clear floor in front of the toilet, its middle 1'-6\" from the finished wall P-BED; 36\" beside the sink."]),
         ('KITCHEN', ['Aisle 4\'-10" and more between the counters on wall W and the round table; the 3\'-0" circle fits in front of every appliance with its door open.']),
-        ('NO STEP', ['Entry: the porch slab is 5" under the floor: one step; a level platform and a ramp: X-9. D1 opens out: no swing inside. Inside there is no step, no threshold and no curb.'])])
+        ('NO STEP', [f'Entry: the porch slab is {fin(-d.PORCH_SLAB['top'])} under the floor: one step; a level platform and a ramp: X-9. D1 opens out: no swing inside. Inside there is no step, no threshold and no curb.'])])
 
 
 # ================================================================ X-4
-# levels, inches below the finished ground at the house: cleanout, tank in, tank out, header, trench floor; the floor sits low enough for 6" of soil over 11" chambers, if the ground over them comes up as high
-LV = dict(co1=round(sv.main_inv(-30.0) - 9.0, 2), tin=7.32, tout=9.32, head=11.0, floor=17.0)
+# the ground over sewer, tank and trenches is built up by SEPTIC['fill'] only: a higher bank does not fit between L1 and the S line.  OVER: how far it lies below FF.
+# levels, inches below that ground: cleanout, tank in, tank out, header, trench floor.  The drains of the house set them, as high as they go; 6" of soil and more over the 11" chambers
+FILL = d.SEPTIC['fill']
+OVER = d.FF_GROUND - FILL
+LV = {k: round(z - OVER, 2) for k, z in dict(co1=sv.main_inv(-30.0), tin=16.32, tout=18.32, head=20.0, floor=26.0).items()}
 WATER = LV['floor'] + 24.0
 
 
 @sheet('X-4', 'SEPTIC: PROPOSED LAYOUT', 'By gravity, away from the big cedar', 'As noted', notes=[
     ('STATUS', ['A proposal for the owner\'s septic contractor and DOH-Duval. Nobody has evaluated the soil or the wet-season water yet.']),
-    ('HOW HIGH: NOT SETTLED', [f"Levels count from the finished ground at the house, {fin(d.RAISE)} over today's. As drawn, the ground over sewer, tank and trenches comes up as high: a filled system, level for 4' past the trenches, then 1 in 2 down (62-6.009).",
-                               f"Gravity works only if the wet-season water stands {fin(WATER - d.RAISE)} or more below today's ground. Best estimate: 33\" (26\" to 38\"). Higher water: a pump, or more fill, but S of L1 there is no room for a longer bank. Settle it before FF."]),
+    ('HOW HIGH: NOT SETTLED', [f"The ground over sewer, tank and trenches is built up {fin(FILL)} over today's, {fin(OVER - d.FF_GRADE)} less than at the house: a filled system, level for 4' past the trenches, then 1 in 2 down (62-6.009). Levels count from that ground.",
+                               f"Gravity works only if the wet-season water stands {fin(WATER - FILL)} or more below today's ground. Best estimate: 33\" (26\" to 38\"). Higher water: a pump, or more fill, but S of L1 there is no room for a longer bank. Settle it before FF."]),
     ('CEDAR', ["No trench or tank within 25' of the middle of its trunk. Dig L3 from its S side: no machine or spoil N of it."]),
     ('TANK', ["900 gallons, concrete, two compartments, DEP approved, outlet filter, lids within 8\" of the ground. 7'-7\" x 5'-0\" outside at most; 8'-0\" long fits too. Inlet: N side, E end. Outlet: W end.", 'Ground water lifts it: fill it at once, hold it down. Shore the hole; the EOR checks it against the slab edge.']),
     ('TRENCHES', ['Infiltrator Quick4 Equalizer 24, 11" high, two rows in each 36" trench. Floor and header level. 6" of soil over them at least. No driving on them.'])])
@@ -504,19 +508,19 @@ def x4(sh):
     rows = [['Trench to the S line', "5'-0\"", fi(12 * min(x(r, 1)[0] for r in L))], ['Trench to the W line', "5'-0\"", fi(12 * near(L))], ['Trench to the house', "5'-0\"", fi(12 * min(ring_gap(r, hs) for r in L))], ['Tank to the house', "5'-0\"", fi(12 * ring_gap(tk, hs), 2)], ['Tank to a trench', '-', fi(12 * min(ring_gap(tk, r) for r in L))],
             ['Trench to trench, side by side', "2'-0\"", fi(12 * (x(tr['L2'], 1)[0] - x(l1, 1)[1]))], ['To the water line W, Schedule 40 (C-101)', "2'-0\"", fi(12 * min(m.seg_dist(p, a, b) for r in L + [tk] for p in r for a, b in zip(WATER_WAY, WATER_WAY[1:])))], ['R2 to the well, S line', "75'-0\"", "99'"]]
     _, h2 = sh.table(24, 560 + h + 20, 'DISTANCES', ['', 'LEAST', 'HERE'], rows, widths=[190, 70, 80])
-    low = WATER - d.RAISE                                             # below today's ground
+    low = WATER - FILL                                             # below today's ground
     _, h3 = sh.table(24, 560 + h + h2 + 36, 'DOES GRAVITY WORK? WET-SEASON WATER', ["BELOW TODAY'S GROUND", 'AS DRAWN'], [[f'{fin(low)} or deeper', 'yes'], ['35", seen 2026-12-28', 'just enough' if low == 35 else f'{fin(low - 35)} too high'], ['33", best estimate: 26" to 38"', f'{fin(low - 33)} too high'], ['21", Albany soil, by the map', f'{fin(low - 21)} too high'], ['12", Sapelo soil, by the map', f'{fin(low - 12)} too high']], widths=[238, 102])
     # levels
-    sh.head(420, 560, 'LEVELS', '1/2" = 1\'-0"; heights only, below the finished ground at the house; lengths shortened')
+    sh.head(420, 560, 'LEVELS', '1/2" = 1\'-0"; heights only, below the ground over the septic; lengths shortened')
     v = sh.view(440, 680, 24)
     G = lambda y: -y
-    v.line((0, 0), (224, 0), c=GREEN, w=1.6)
-    v.line((-4, G(d.RAISE)), (180, G(d.RAISE)), c='#8a6d3b', w=.9, dash=DASH)
-    v.text((-4, 0), 'finished ground, built up as high as at the house', 8, GREEN, align='left', d=(0, 9))
-    v.text((-4, G(d.RAISE)), "today's", 8, '#8a6d3b', align='left', d=(-36, 0))
-    v.box(180, G(14), 224, 9, c='#0a1a8c', w=1.4, fill='#eef0fb')
+    v.line((0, 0), (172, 0), (180, OVER - d.FF_GRADE), (224, OVER - d.FF_GRADE), c=GREEN, w=1.6)
+    v.line((-4, G(FILL)), (180, G(FILL)), c='#8a6d3b', w=.9, dash=DASH)
+    v.text((-4, 0), f"ground over the septic, built up {fin(FILL)}", 8, GREEN, align='left', d=(0, 9))
+    v.text((-4, G(FILL)), "today's", 8, '#8a6d3b', align='left', d=(-36, 0))
+    v.box(180, G(d.EDGE_D - OVER), 224, OVER, c='#0a1a8c', w=1.4, fill='#eef0fb')
     v.text((202, 1), 'ADU', 9, '#0a1a8c', True)
-    v.line((224, 9), (180, 9), w=1.6)
+    v.line((224, OVER), (180, OVER), w=1.6)
     v.box(166, G(LV['co1'] + 2), 171, 0, c=GREEN, w=1)
     v.box(100, G(62), 158, G(3), c='#0a1a8c', w=1.4, fill='#ffffff')
     v.text((129, G(34)), 'TANK', 9, '#0a1a8c', True)
@@ -530,12 +534,12 @@ def x4(sh):
     v.line((70, G(LV['floor'])), (90, G(LV['floor'])), w=.4)
     v.dim((84, G(LV['floor'])), (84, G(WATER)), 0, '24" least')
     v.done()
-    sh.table(820, 890, 'INSIDE BOTTOMS, BELOW', ['', 'FINISHED GROUND', "TODAY'S"], [[t, fin(LV[k]), fin(LV[k] - d.RAISE)] for t, k in (('CO-1', 'co1'), ('Tank, in', 'tin'), ('Tank, out', 'tout'), ('Header', 'head'), ('Trench floor', 'floor'))], widths=[90, 120, 80])
+    sh.table(820, 890, 'INSIDE BOTTOMS, BELOW', ['', 'BUILT UP GROUND', "TODAY'S"], [[t, fin(LV[k]), fin(LV[k] - FILL)] for t, k in (('CO-1', 'co1'), ('Tank, in', 'tin'), ('Tank, out', 'tout'), ('Header', 'head'), ('Trench floor', 'floor'))], widths=[90, 120, 80])
     sh.notes(820, 1054, 310, 90, [('FIRST', ["The owner has the dead oak T4 taken down; its roots come out of L1. Ask both neighbors about wells: none may be within 75' of a trench or the tank."])])
     sh.head(420, 900, 'ACROSS TWO TRENCHES', '1/2" = 1\'-0"')
     v = sh.view(440, 960, 24)
     v.line((-6, 0), (110, 0), c=GREEN, w=1.6)
-    v.line((-6, G(d.RAISE)), (110, G(d.RAISE)), c='#8a6d3b', w=.9, dash=DASH)
+    v.line((-6, G(FILL)), (110, G(FILL)), c='#8a6d3b', w=.9, dash=DASH)
     for x0 in (0, 60):
         v.poly([(x0, 0), (x0, G(LV['floor'])), (x0 + 36, G(LV['floor'])), (x0 + 36, 0)], c=BROWN, w=.8, fill='#f6efe2')
         for k in (1, 19):

@@ -237,7 +237,7 @@ def size(line):
                  'Every head hangs on a STUD WALL over a door or an opening: clear floor under it, no bolt or hole in the tie beam.']),
     ('ENERGY CODE (G-002)', ['Each at least 16.5 SEER2 and 8.2 HSPF2, no electric heat strips.']),
     ('LINE SETS', [f'1/4" and 3/8" copper, 16 to 25 ft each: a shorter one can be heard in a quiet room, a longer one needs refrigerant added. Out through walls E and S at {fi(76)} AFF, each 3" sleeve in an open cell, a whole course under the tie beam, falling to the outside. Covers outside painted to match. HP-2 and HP-3: inside the stud walls P-MID, P-OFF and P-SIDE, 7\'-7" up, one piece each, NO JOINT in a wall, foam on both pipes.']),
-    ('POWER', ['E-101. ODU-1, ODU-3: 240 V. ODU-2: 115 V, a 20 A circuit of its own. A disconnect within sight of each; an outlet within 25 ft: 32, 33 (NEC 210.63).']), KEEP])
+    ('POWER', ['E-101. ODU-1, ODU-3: 240 V. ODU-2: 115 V, a 20 A circuit of its own. A disconnect within sight of each; the outlet 32 within 25 ft of all three, along the wall (NEC 210.63).']), KEEP])
 def m102(sh):
     v = quarter(sh)
     plan.base(v)
@@ -253,10 +253,11 @@ def m102(sh):
         v.line(*h['drain'], c=BLUE, w=1.3, dash=DASH)
         v.dot(h['drain'][-1], 2.6, BLUE, '#ffffff')
         v.line(*h['line'], *out, (vx, vy), c=ORANGE, w=1.4)
-        v.lead(out[0], (out[0][0] + {'LS-1': 16, 'LS-2': 16, 'LS-3': 20}[hole['id']], out[0][1] + {'LS-1': -24, 'LS-2': -18, 'LS-3': -14}[hole['id']]), hole['id'], c=ORANGE)
+        v.lead(out[0], (out[0][0] + {'LS-1': 18, 'LS-2': 16, 'LS-3': 20}[hole['id']], out[0][1] + {'LS-1': -14, 'LS-2': -18, 'LS-3': -14}[hole['id']]), hole['id'], c=ORANGE)
         v.text((h['at'], (b[1] + b[3]) / 2), h['id'], 8.5, TEAL, True, halo=False)
         v.text(((o[0] + o[2]) / 2, (o[1] + o[3]) / 2), h['odu'], 8, TEAL, True, ang=0 if S_ else 90, halo=False)
         v.arrow((h['at'] - 12, h['y'] + h['out'] * 13), (h['at'] - 12, h['y'] + h['out'] * 38), c=TEAL)
+    v.lead((sv.LS1_X + 1, 14), (286, -36), 'HP-1: in a painted cover\nunder the closet\'s ceiling', c=ORANGE, align='left')
     for n, p in (('T1', (246 + 14, d.Y_MID + 6)), ('T2', (240, d.Y_MID - 7)), ('T3', (36, 132))):
         v.box(p[0] - 5, p[1] - 4, p[0] + 5, p[1] + 4, w=.8, fill='#fff1a8')
         v.text(p, n, 8, halo=False)
@@ -286,12 +287,13 @@ def m102(sh):
     e.text((F_(h['at']), h['z']), h['id'], 8.5, TEAL, True, halo=False)
     e.box(F_(d.W), 0, F_(d.X1), d.BLOCK_H, w=.8, fill=BLOCK_F)
     e.box(F_(d.W), d.BLOCK_H, F_(d.X1), d.BEAM_TOP, w=.8, fill='#c9c9c9')
-    e.box(F_(d.W + 2), -3, F_(d.W), 102, w=.5, fill=EIFS_F)
+    G = -d.FF_GRADE
+    e.box(F_(d.W + 2), G + 6, F_(d.W), 102, w=.5, fill=EIFS_F)
     e.box(F_(d.W), -14, F_(d.W - 16), 0, w=.1, fill=CONC_F)
     e.box(F_(d.W), -4, F_(182), 0, w=.7, fill=CONC_F)
-    e.line((F_(d.W + 24), -9), (F_(d.W + 2), -9), w=1)
-    e.box(F_(vx[2] + 1.5), -9, F_(vx[0] - 1.5), -6, w=.8, fill='#cccccc')
-    e.box(F_(vx[2]), -6, F_(vx[0]), -6 + O, c=TEAL, w=1.2, fill='#d9eef2')
+    e.line((F_(d.W + 24), G), (F_(d.W + 2), G), w=1)
+    e.box(F_(vx[2] + 1.5), G, F_(vx[0] - 1.5), G + 3, w=.8, fill='#cccccc')
+    e.box(F_(vx[2]), G + 3, F_(vx[0]), G + 3 + O, c=TEAL, w=1.2, fill='#d9eef2')
     zl = sv.LINE_Z
     e.line((F_(h['line'][0][0]), lo + H['hole'][0]), (F_(h['line'][0][0] + 5), zl), (F_(d.X1 - 6), zl), (F_(d.X1), hole['z'] + .3), (F_(d.W + 5), hole['z'] - .2), (F_(d.W + 5), 0), (F_(vx[0] + 3), 0), c=ORANGE, w=2, dash=DASH)
     e.line((F_(h['drain'][0][0]), sv.drain_z(h, 0)), (F_(182), sv.drain_z(h, 0) - .3), c=BLUE, w=1.6, dash=DASH)
@@ -307,7 +309,7 @@ def m102(sh):
         ('CONTROLLERS T1, T2, T3', ['One wireless, programmable controller for each, on a bracket 4\'-0" AFF, out of the sun and of the head\'s air (G-002).']),
         ('LOADS FOR MANUAL J', ['Two people sleep here; up to 6 share a meal in the late afternoon. The open bay in the kitchen (G-003): allow 2,500 BTU/h. Induction range, hood 400 cfm, vented dryer. ERV 40 cfm, 100 on boost. 7,000 cu ft in the whole house, with the vault.'.replace('7,000', f'{round(m.VOLUME, -2):,.0f}')]),
         ('SIZE', [f"W x D x H; larger ones may not fit. HP-1, HP-3: {size('FX')}, {fin(d.HEAD['FX']['over'])} clear over them. HP-2: {size('JX')}, {fin(d.HEAD['JX']['over'], 16)} clear. Outdoor units {fin(d.ODU['w'])} x {fin(d.ODU['d'])} x {fin(d.ODU['h']['FX'])}; ODU-2 only {fin(d.ODU['h']['JX'])} high. Round an ODU: 24\" in front, {fin(d.ODU['side'])} at its valves, 4\" behind and at the other end; drawn {fin(d.ODU['gap'])} off the finish."]),
-        ('OUTDOOR UNITS', [f'AT LEAST 10 FT FROM THE DRYER HOOD DV, whose lint clogs a coil: so ODU-3 stands at wall S. None in front of a window or a disconnect. ODU-2 ends 4" S of the view window, its top {fin(24 - (-d.FF_GRADE + d.ODU["pad"] + O))} under the sill.']),
+        ('OUTDOOR UNITS', [f'AT LEAST 10 FT FROM THE DRYER HOOD DV, whose lint clogs a coil: so ODU-1 and ODU-3 stand at wall S. None in front of a window or a disconnect. ODU-2 ends 4" S of the view window, its top {fin(24 - (-d.FF_GRADE + d.ODU["pad"] + O))} under the sill.']),
         ('SMALL ROOMS', ['Their models must run down to about 1,700 BTU/h: a stronger one leaves the air damp.']),
         ('FASTEN', ['Before the plywood: 2x12 blocking, flat, between the studs behind each head, its middle 7\'-10" AFF. Inside the wall, lines and pipe pass over the headers; steel plates where a screw could reach them. Line sets: 2-1/2" holes in mid-stud, a plate on both faces.'])])
     sh.notes(100, 866, 550, 250, [
@@ -322,7 +324,7 @@ def m102(sh):
 @sheet('M-103', 'WATER HEATER', 'The nook behind wall P-WH', 'AS NOTED', index='Water heater: nook, panel, pan, pump', notes=[
     ('WATER HEATER', ['Plain electric, SUPPLIED BY THE OWNER, set by the contractor: 240 V, 30 A. Drawn as a usual 50 gal tank, 21" x 59": get its data sheet before the rough-in.']),
     ('ACCESS (M1305.1)', ['The panel is screwed on, never glued or caulked. The shelves (9) stand loose 1" in front of it, and the work table (7) is loose too: move them aside, and 30" x 30" of level floor are clear in front of the opening. The heater comes out through it. Fix neither to the wall or floor.']),
-    ('PAN', [f'Metal or plastic, 24" across at least, on a level frame of treated 2x4s on edge, {fin(d.WH["stand"])} high: so its 1" drain falls to PAN, 3" over the floor and 12" above grade. The pipe of the relief valve ends over the ground outside, through TP: 6" to 24" above grade, no thread at its end, never reduced (P2804.6.1).']),
+    ('PAN', [f'Metal or plastic, 24" across at least, on a level frame of treated 2x4s on edge, {fin(d.WH["stand"])} high: so its 1" drain falls to PAN, 3" over the floor and {fin(3 + d.FF_GRADE)} above grade. The pipe of the relief valve ends over the ground outside, through TP: 6" to 24" above grade, no thread at its end, never reduced (P2804.6.1).']),
     ('THE ROOM', ['Unfinished: bare block, no paint; the owner tests paint and limewash there. Lamp with a pull chain.']), KEEP])
 def m103(sh):
     S = 16

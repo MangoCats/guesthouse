@@ -18,10 +18,11 @@ VENT_Z = (134.0, 162.0)                                               # out thro
 # side: the end where the lines leave, seen from the front (the condensate leaves at the other); line: their way in plan to the hole in the outside wall;
 # cover: what covers them inside (x0, y0, z0, x1, y1, z1), none where they run inside the stud walls; drain: the condensate's way in plan, in the stud walls
 _c, _m = d.Y_CLO - d.T4 / 2, d.Y_MID + d.H6
+LS1_X = 268.0                                                         # the bedroom's line set crosses the closet under its ceiling here, behind the pier between its two openings, and goes out through wall S
 BOX_Y = 160.0                                                         # the condensate comes down into the washer box here, in P-LAU
 HEADS = [
-    dict(id='HP-1', room='BEDROOM', wall='P-CLO', over='closet opening D7', at=217.7, y=d.Y_CLO + d.T4 / 2, out=1, z=94.0, odu='ODU-1', side='left', line=[(234.6, 41.1), (234.6, _c - 1.4), (d.X1 - 1.4, _c - 1.4), (d.X1 - 1.4, 28.0)],
-         cover=[(232.8, _c - 2.8, 88.2, d.X1, _c, 91.8), (d.X1 - 2.8, 26.2, 88.2, d.X1, _c - 2.8, 91.8), (d.X1 - 2.8, 26.2, 74.0, d.X1, 29.8, 88.2)],
+    dict(id='HP-1', room='BEDROOM', wall='P-CLO', over='closet opening D7', at=217.7, y=d.Y_CLO + d.T4 / 2, out=1, z=94.0, odu='ODU-1', side='left', line=[(234.6, 41.1), (234.6, _c - 1.4), (LS1_X, _c - 1.4), (LS1_X, d.Y0)],
+         cover=[(232.8, _c - 2.8, 88.2, 236.4, _c, d.CEILING - 3.6), (232.8, _c - 2.8, d.CEILING - 3.6, LS1_X + 1.8, _c, d.CEILING), (LS1_X - 1.8, d.Y0, d.CEILING - 3.6, LS1_X + 1.8, _c - 2.8, d.CEILING), (LS1_X - 1.8, d.Y0, 74.0, LS1_X + 1.8, d.Y0 + 2.8, d.CEILING - 3.6)],
          drain=[(201.9, 41.1), (201.9, d.Y_CLO), (d.X_BED, d.Y_CLO), (d.X_BED, d.Y_WET), (138.0, d.Y_WET)], fall=1 / 8, to='tailpiece of the master bath sink'),
     dict(id='HP-2', room='LIVING', wall='P-MID', over='door D5', at=208.75, y=_m, out=1, z=94.0, odu='ODU-2', side='left', line=[(223.19, _m), (223.19, d.Y_MID + .6), (d.X1, d.Y_MID + .6)], cover=[],
          drain=[(195.84, _m), (195.84, d.Y_MID), (d.X_LAU, d.Y_MID), (d.X_LAU, BOX_Y)], fall=1 / 4, to='washer standpipe'),
@@ -32,7 +33,8 @@ LINE = {h['id']: d.SPLITS[h['room']][3] for h in HEADS}               # the line
 LINE.update({h['odu']: LINE[h['id']] for h in HEADS})
 # the outdoor units: 10 ft and more from the dryer's hood, clear of the disconnects and of the escape window
 _x = d.SKIN + o_['gap']
-ODU_BOX = {'ODU-1': (d.W + _x, 14.0, d.W + _x + o_['d'], 14.0 + o_['w']), 'ODU-2': (d.W + _x, 201.0, d.W + _x + o_['d'], 201.0 + o_['w']), 'ODU-3': (60.0, -_x - o_['d'], 60.0 + o_['w'], -_x)}
+_wm = m.OPEN['WM']['mid'][0]                                           # ODU-1 and ODU-3 stand alike on both sides of the master bath's window
+ODU_BOX = {'ODU-1': (2 * _wm - 60.0 - o_['w'], -_x - o_['d'], 2 * _wm - 60.0, -_x), 'ODU-2': (d.W + _x, 201.0, d.W + _x + o_['d'], 201.0 + o_['w']), 'ODU-3': (60.0, -_x - o_['d'], 60.0 + o_['w'], -_x)}
 
 
 def odu_wall(k):
@@ -106,7 +108,7 @@ HOLES = [
     dict(id='TP', what='heater relief valve pipe', wall='W', at=396.0, z=10.0, dia=1.5, sheet='M-103'),
     dict(id='BIB-2', what='hose bibb', wall='W', at=404.0, z=24.0, dia=1.5, sheet='P-103'),
     dict(id='PAN', what='heater pan drain', wall='W', at=412.0, z=3.0, dia=1.5, sheet='M-103'),
-    dict(id='LS-1', what='line set, bedroom', wall='E', at=28.0, z=76.0, dia=3.0, sheet='M-102'),
+    dict(id='LS-1', what='line set, bedroom', wall='S', at=LS1_X, z=76.0, dia=3.0, sheet='M-102'),
     dict(id='BIB-1', what='hose bibb', wall='S', at=186.0, z=24.0, dia=1.5, sheet='P-103'),
     dict(id='LS-2', what='line set, living room', wall='E', at=188.0, z=76.0, dia=3.0, sheet='M-102'),
 ]
@@ -124,25 +126,27 @@ EDGE = [
 # ---------------------------------------------------------------- outlets and boxes: (no, x, y, wall it is in, AFF, circuit, kind)
 # wall: a block wall's letter, or a stud wall's name with the side it faces
 R_ = 18.0
+_gap = [0.0, *[z for t in d.NICHE['shelves'] for z in (t - d.NICHE['t'], t)], d.NICHE['h']]      # the niche: the open spaces between floor, shelves and head
+NICHE_Z = [round(4 * (a + b)) / 8 for a, b in zip(_gap[::2], _gap[1::2])]      # outlet 35: one in the middle of each space, to 1/8"
 OUTLETS = [
-    (1, 28, d.Y0, 'S', R_, 22, 'duplex'), (2, 76, d.Y0, 'S', R_, 22, 'duplex'), (3, d.X0, 28, 'W', R_, 22, 'duplex'), (4, d.X0, 100, 'W', R_, 22, 'duplex'),
+    (2, d.X_SIDE - d.H6, 16, 'P-SIDE W', R_, 22, 'duplex'), (3, d.X0, 28, 'W', R_, 22, 'duplex'), (4, 37.5, d.Y_OFF - d.H6, 'P-OFF S', R_, 22, 'duplex'),
     (5, d.X_SIDE - d.H6, 80, 'P-SIDE W', R_, 22, 'duplex'),
     (6, 24, d.Y_MID - d.H6, 'P-MID S', 62, 2, 'dryer'), (7, d.X_LAU - d.H6, 172, 'P-LAU W', 48, 17, 'washer'),
     (8, d.X_LAU + d.H6, 180, 'P-LAU E', 44, 18, 'gfci'), (9, 134, d.Y_WET + d.H6, 'P-WET N', R_, 18, 'gfci'),
     (10, 134, d.Y_WET - d.H6, 'P-WET S', 44, 18, 'gfci'), (11, 106, d.Y_WET - d.H6, 'P-WET S', R_, 18, 'gfci'),
     (12, d.X_BE, 137, 'P-BED E', R_, 21, 'duplex'), (13, 236, d.Y_MID - d.H6, 'P-MID S', R_, 21, 'duplex'), (14, 326, d.Y_MID - d.H6, 'P-MID S', R_, 21, 'duplex'),
-    (15, d.X1, 164, 'E', R_, 21, 'duplex'), (16, d.X1, 52, 'E', R_, 21, 'duplex'),
+    (15, d.X1, 164, 'E', R_, 21, 'duplex'), (16, 341.2, d.Y_CLO + d.T4 / 2, 'P-CLO N', R_, 21, 'duplex'),
     (17, d.X0, 204, 'W', 48, 15, 'gfci'), (18, d.X0, 244, 'W', 44, 14, 'gfci'), (19, d.X0, 252, 'W', R_, 16, 'gfci'), (20, d.X0, 316, 'W', 6, 1, 'range'),
     (21, d.X0, 340, 'W', 44, 13, 'gfci'), (22, 158, d.Y1, 'N', 40, 13, 'gfci'), (23, 115, d.Y_MID + d.H6, 'P-MID N', R_, 20, 'duplex'),
     (24, 262, d.Y_MID + d.H6, 'P-MID N', R_, 20, 'duplex'), (25, 326, d.Y_MID + d.H6, 'P-MID N', R_, 20, 'duplex'),
     (26, d.X1, 220, 'E', R_, 19, 'duplex'), (27, d.X1, 340, 'E', R_, 19, 'duplex'), (28, 316, d.Y1, 'N', R_, 19, 'duplex'), (29, 217, d.Y1, 'N', R_, 19, 'duplex'),
     (30, d.X0, 388, 'W', 48, 27, 'duplex'),
-    (32, d.W, 156, 'E', 28, 26, 'wp'), (33, 0, 140, 'W', 24, 26, 'wp'), (34, d.NOOK, 396, 'R', 24, 26, 'wp'), (35, d.X_NIC - d.H6, 127.5, 'P-NIC W', 42, 25, 'quad'),
+    (32, 292, 0, 'S', 24, 26, 'wp'), (34, d.NOOK, 372, 'R', 44, 26, 'wp'), *[(35, d.X_NIC - d.H6, 127.5, 'P-NIC W', z, 25, 'duplex') for z in NICHE_Z],
     (36, d.X1, 340, 'E', 80, 19, 'duplex'),                           # a provision (G-003), over outlet 27 in the same cell
 ]
 # fixed connections: id, x, y, wall, AFF, circuit, what
-FIXED = [('RH', d.X0, 324, 'W', 70, 16, 'range hood'), ('WHB', d.X0, 388, 'W', 60, 5, 'water heater: cable box'), ('AC1', d.W, 52, 'E', 36, 6, 'ODU-1 disconnect'),
-         ('AC2', d.W, 324, 'E', 36, 9, 'ODU-2 disconnect'), ('AC3', 108, 0, 'S', 36, 10, 'ODU-3 disconnect'), ('ED', d.W, 180, 'E', 45, 0, 'emergency disconnect'),
+FIXED = [('RH', d.X0, 324, 'W', 70, 16, 'range hood'), ('WHB', d.X0, 388, 'W', 60, 5, 'water heater: cable box'), ('AC1', 292, 0, 'S', 36, 6, 'ODU-1 disconnect'),
+         ('AC2', d.W, 156, 'E', 36, 9, 'ODU-2 disconnect'), ('AC3', 108, 0, 'S', 36, 10, 'ODU-3 disconnect'), ('ED', d.W, 180, 'E', 45, 0, 'emergency disconnect'),
          ('VS', d.X_LAU + d.H6, 152, 'P-LAU E', 98, 25, 'ERV: switch, over the dropped ceiling')]
 PANEL = dict(x=246.0, y=d.Y_MID + d.H6, w=14.5, z=(33.0, 66.0))
 T3 = dict(x=66.75, z=94.0, w=14.0, h=8.0)                             # the dryer's air: a grille on each face of P-MID over the door D3, above its header, the bay open between them
@@ -167,7 +171,7 @@ LIGHTS = [
 ]
 BAR_Z = 80.0
 # switch places: (x, y, wall, letters)
-SWITCHES = [(159, d.Y1, 'N', 'abc'), (234, d.Y_MID + d.H6, 'P-MID N', 'b'), (91, d.Y_MID + d.H6, 'P-MID N', 'ad'), (91, d.Y_OFF - d.H6, 'P-OFF S', 'e'), (91, d.Y_OFF + d.H6, 'P-OFF N', 'd'),
+SWITCHES = [(159, d.Y1, 'N', 'abc'), (234, d.Y_MID + d.H6, 'P-MID N', 'b'), (91, d.Y_MID + d.H6, 'P-MID N', 'ad'), (42, d.Y_OFF - d.H6, 'P-OFF S', 'e'), (91, d.Y_OFF + d.H6, 'P-OFF N', 'd'),
             (138, d.Y_MID - d.H6, 'P-MID S', 'f'), (d.X_BW, 92, 'P-BED W', 'gh'), (233.5, d.Y_MID - d.H6, 'P-MID S', 'ij')]
 ALARMS = [('S1', 148, 228, 'LIVING, smoke + CO'), ('S2', 268, 112, 'BEDROOM, smoke + CO'), ('S3', 70, 78, 'OFFICE, smoke')]
 

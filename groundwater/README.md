@@ -1,6 +1,6 @@
 # Ground water simulation
 
-How high does the water stand at the drainfield of the guest house, and how often is it above the 35" that gravity trenches need? A daily water balance, run on every day of rain since 1871.
+How high does the water stand at the drainfield of the guest house, and how often is it above the 36" that gravity trenches need? A daily water balance, run on every day of rain since 1871.
 
 `python groundwater/gen_groundwater.py` does everything in about two minutes and writes `out/groundwater_report.md` with its charts. Results: see that report. It needs numpy and matplotlib.
 

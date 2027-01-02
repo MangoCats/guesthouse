@@ -183,7 +183,7 @@ def a301(sh):
     L((-.8, 58), (-14, 61), '1-1/2" EPS foam, R-5.7,\nglued, no anchors', align='right')
     L((-.12, 46), (-14, 48), 'liquid air and\nwater barrier', align='right')
     L((-1, GL + 5.9), (-14, 14), 'track with weeps, 6"\nabove the ground', align='right')
-    v.dim((-9, GL), (-9, 0), 0, '9"', d=(-6, 0))
+    v.dim((-9, GL), (-9, 0), 0, fin(-GL), d=(-6, 0))
     v.dim((0, -d.EDGE_D), (d.EDGE_W, -d.EDGE_D), -5, '16"', above=False)
     v.dim((24, -d.EDGE_D), (24, 0), 0, '22"', at=.3)
     v.dim((18, 0), (18, 88), 0, '11 courses  7\'-4"')
@@ -264,7 +264,7 @@ def a301(sh):
     ('COUNTER WINDOW W1', ['One slab of granite runs through the wall: the sill inside, a counter outside, both at 3\'-4" and level with each other to the eye. Outside it falls 1/8" per ft.',
                            'Food and drink pass through either half of the slider. The work table inside W1 stands 6" lower than the counter (A-404).']),
     ('GRANITE', [f'1-1/4" thick, one piece {fin(m.counter()[0], 8)} x {fin(m.counter()[1], 8)}, about {5 * round(m.counter()[2] / 5)} lb, honed top and edges, drip groove under the outside edge. It lies on a 1/8" bed of sealant on a sill course that ends lower than the others (S-301). Sealed twice, then every year by the owner.', 'Template after the opening is built. The other windows have sills of marble (A-601).']),
-    ('PORCH', ['Open on N and E; no rail: the slab is 3" to 4" above the finished ground beside it, 9" to 10" above today\'s. Its roof keeps the rain from W1, D1 and W2. At the foot of the step down, in line with D1: a level landing of pavers, 3\'-0" deep, by the owner (G-004).', 'PROVISION (G-003): between wall R and the W post, 12\'-6", the edge of the slab stays free: no box, pipe, light or rail.']),
+    ('PORCH', [f'Open on N and E; no rail: the slab is {fin(m.PORCH_Z[1] - GL, 8)} to {fin(m.PORCH_Z[0] - GL)} above the finished ground beside it, {fin(m.PORCH_Z[1] + d.FF_GROUND, 8)} to {fin(m.PORCH_Z[0] + d.FF_GROUND)} above today\'s. Its roof keeps the rain from W1, D1 and W2. At the foot of the step down, in line with D1: a level landing of pavers, 3\'-0" deep, by the owner (G-004).', 'PROVISION (G-003): between wall R and the W post, 12\'-6", the edge of the slab stays free: no box, pipe, light or rail.']),
     ('SEE', ['Window: A-601. Porch beam, post, ledger: S-502, detail 5. Slab: S-101. Lights: E-102.'])])
 def a302(sh):
     # 1 the counter window
@@ -327,7 +327,8 @@ def a302(sh):
     for a, b in ((-30, -16.5), (1, D - 12.5), (D, D + 20)):
         p.line((a, -d.FF_GROUND), (b, -d.FF_GROUND), c='#8a6d3b', w=.5, dash=FINE)
     p.poly([(-30, 0), (0, 0), (0, -22), (-16, -22), (-16, -4), (-30, -4)], w=.8, fill=CONC_F)
-    p.poly([(.5, -5), (D, -6.3), (D, -18.3), (D - 12, -18.3), (D - 12, -10.1), (.5, -9)], w=.8, fill=CONC_F)
+    top, edge, thick = (lambda y: m.PORCH_Z[0] - d.PORCH_SLAB['slope'] * y), m.PORCH_Z[1] - d.PORCH_SLAB['edge'][1], d.PORCH_SLAB['t']
+    p.poly([(.5, top(0)), (D, top(D)), (D, edge), (D - 12, edge), (D - 12, top(D - 12) - thick), (.5, top(0) - thick)], w=.8, fill=CONC_F)
     p.line((0, GL), (0.4, GL), w=1)
     p.line((D, GL), (D + foot, low(D + foot)), (D + 20, low(D + 20)), w=1.2)
     p.box(-T, 0, 0, 80, w=.7, fill=BLOCK_F)
@@ -351,8 +352,8 @@ def a302(sh):
     p.box(D - 1.5, u(D - 1.5) - .3, D, u(D - 1.5) + 5.8, w=.6, fill=WOOD_F)
     by = P['posts'][0][1] - d.L
     p.box(by - 1.5, u(by) - 9.25, by + 1.5, u(by), w=.8, fill=WOOD_F)
-    p.box(by - 2.75, -3.9, by + 2.75, u(by) - 9.25, w=.8, fill=WOOD_F)
-    p.box(by - 3.2, -5.9, by + 3.2, -3.9, w=.6, fill='#777777')
+    p.box(by - 2.75, top(by) + 2.2, by + 2.75, u(by) - 9.25, w=.8, fill=WOOD_F)
+    p.box(by - 3.2, top(by) + .2, by + 3.2, top(by) + 2.2, w=.6, fill='#777777')
     p.line((2, u(2) - .5), (by - 1.5, u(by - 1.5) - .5), w=1.6, c='#999999')
     p.line((D - .5, u(D) + 6.2), (D + .5, u(D) + 6.1), (D + .5, u(D) + 4.6), (D + .9, u(D) + 4.2), w=1.1)
     p.line((D + 1.2, u(D) + 3.6), (D + 1.2, low(D + 1.2) + .4), c=BLUE, w=1.0, dash=DOT)
@@ -365,13 +366,13 @@ def a302(sh):
     p.lead((D + .2, u(D) + 2), (D + 16, 83), 'straight 2x6 behind the metal (G-003)')
     p.lead((D + 1.2, 72), (D + 16, 72), 'roof water, onto stone: detail 3', c=BLUE)
     p.lead((by + 2, 50), (D + 16, 60), '6x6 PT posts, two, painted')
-    p.lead((by + 2, -5), (D + 16, 20), 'post base, 1" standoff')
-    p.lead((30, -7.5), (D + 16, 6), 'porch slab: S-101')
-    p.lead((.25, -7), (D + 16, -6), '1/2" rubber strip, sealed: not tied to the house')
+    p.lead((by + 2, top(by) + 1.1), (D + 16, 20), 'post base, 1" standoff')
+    p.lead((30, top(30) - 2), (D + 16, 6), 'porch slab: float swirls, stained')
+    p.lead((.25, -6), (D + 16, -6), '1/2" rubber strip, sealed: not tied to the house')
     p.lead((D + 9, low(D + 9) - 1.2), (D + 22, -15), f'the bank, {fin(foot)} wide, of stone')
     p.lead((D + 18, -d.FF_GROUND), (D + 22, -26), "today's ground, about", c='#8a6d3b')
     p.dim((0, 40), (D, 40), 0, fi(D))
-    p.dim((25, -5.5), (25, u(25)), 0, f"{fi(u(D) + 6.3, 1)} to {fi(u(0) + 5)}", at=.62)
+    p.dim((25, top(25)), (25, u(25)), 0, f"{fi(u(D) - top(D), 1)} to {fi(u(0) - top(0))}", at=.62)
     p.done()
     sh.head(60, 560, 'THE PORCH, LOOKING W', '1/2" = 1\'-0"', no='2')
     # 3 the roof's water at the eave: the middle of the wall is left out, so the two halves stand in two views
@@ -418,7 +419,9 @@ def a302(sh):
                         'LAST OF ALL: the fill, then the termite treatment beside the slab, then fabric and stone. Nothing is dug for it in today\'s ground.']),
         ('EVERYTHING FASTENED TO AN OUTSIDE WALL', ['Hose bibbs, lights, hoods, disconnects, line covers: never into the foam. Either a stainless rod through a plastic sleeve in the foam into an anchor in a block web, sealed at the finish, or a mounting block glued in with the foam. The liquid barrier is sealed round every anchor before the foam goes on.']),
         ('OUTDOOR UNITS', ['On plastic pads on the compacted ground, 8" clear of the finish, the stone laid round them; tied down with straps to screw anchors for the design wind (M-102).']),
-        ('PORCH SLAB', ['Broom finish. It starts 5" below the finished floor and falls 1/4" per ft to the N: the step at D1 is 5" down. The door opens out over it: Florida\'s R311.3.1 allows up to 7-3/4" there; the City confirms.'])])
+        ('PORCH SLAB', [f'A {d.PORCH_FINISH["float"]}. It starts {fin(-m.PORCH_Z[0])} below the finished floor and falls 1/4" per ft to the N: the step at D1 is {fin(-m.PORCH_Z[0])} down. The door opens out over it: Florida\'s R311.3.1 allows up to 7-3/4" there; the City confirms.',
+                        f'After the concrete cures (typically {d.PORCH_FINISH["cure"]} days) and is clean and dry: FIRST THE STAIN, {d.PORCH_FINISH["stain"]}; once it is dry, a {d.PORCH_FINISH["repellent"]}, or equivalent. Never the repellent first: no stain goes in after it. No curing compound: wet cure.',
+                        'Both when the porch is painted and the wall finished, by the makers\' data sheets, no rain for a day before and two days after. Sample first (G-003).'])])
 
 
 # ================================================================ A-303 flashing
@@ -498,7 +501,7 @@ def a303(sh):
     v.text((6, -9), 'IN', 8, bold=True)
     v.done()
     # 4 door sill
-    x, y = _cap(sh, 3, '4', 'ENTRY DOOR SILL', ['The slab\'s edge at the door: a seat 1-1/4" deep and 7" wide, sloped out, coated with liquid flashing up the back and 6" up both jambs. A metal pan with end dams on it.', 'The threshold stands on sealant on the inside line only. The door opens OUT: its stop and weatherstrip are inside the leaf, so wind presses it shut. Threshold 1/2" at most over the floor.', 'The porch slab starts 5" lower, behind a 1/2" rubber strip.'])
+    x, y = _cap(sh, 3, '4', 'ENTRY DOOR SILL', ['The slab\'s edge at the door: a seat 1-1/4" deep and 7" wide, sloped out, coated with liquid flashing up the back and 6" up both jambs. A metal pan with end dams on it.', 'The threshold stands on sealant on the inside line only. The door opens OUT: its stop and weatherstrip are inside the leaf, so wind presses it shut. Threshold 1/2" at most over the floor.', 'The porch slab starts 4" lower, behind a 1/2" rubber strip.'])
     v = sh.view(x, y + 20, 8, 0, 0)
     v.poly([(0, -1.5), (7, -1.2), (7, 0), (15, 0), (15, -4), (9, -9), (0, -9)], w=.8, fill=CONC_F)
     v.line((-.15, -5), (-.15, -1.35), (6.9, -1.05), (6.9, -.05), c=WET, w=1.8)

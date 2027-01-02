@@ -51,8 +51,10 @@ def e101(sh):
     v.line([(d.W + 38, 180), (P['x'], 180), (P['x'], 184)], c=V, w=1.8, dash=DASHDOT)
     v.text((262, 161), 'feeder, under the slab (P-104)', 8, V)
     for no, x, y, w, z, c, k in sv.OUTLETS:
+        if no == 35 and z > sv.NICHE_Z[0]:                            # six, one over the other
+            continue
         if no != 36:                                                  # over 27, in the same cell
-            outlet(v, x, y, way(w, k == 'wp'), str(no), k)
+            outlet(v, x + (14 if no == 32 else 0), y, way(w, k == 'wp'), str(no), k)      # 32: drawn beside AC1, it stands under it
         else:
             v.text((x, y), '+36', 8, V, True, d=(-14, 12))
     for i, x, y, w, z, c, what in sv.FIXED:
@@ -64,7 +66,8 @@ def e101(sh):
     v.done()
     who = {}
     for no, *_r in sv.OUTLETS:
-        who.setdefault(_r[4], []).append(str(no))
+        if str(no) not in who.setdefault(_r[4], []):
+            who[_r[4]].append(str(no))
     for i, x, y, w, z, c, what in sv.FIXED:
         who.setdefault(c, []).append(i)
     rows = []
@@ -72,14 +75,16 @@ def e101(sh):
         rows.append([f'{n}-{n + 2}' if poles == 2 else str(n), t, f"{a} A{' 2P' if poles == 2 else ''}, #{awg}", KIND[n], ', '.join(who.get(n, ['E-102']))])
     h = sh.table(712, 24, 'PANEL: 125 A MAIN, 40 SPACES', ['CKT', 'LOAD', 'BREAKER', 'TYPE', 'OUTLETS'], rows, widths=[48, 126, 86, 46, 112])[1]
     y = 24 + h + 16
+    ed = next(q[4] for q in sv.FIXED if q[0] == 'ED')
     sh.notes(712, y, 418, 1128 - y, [
-        ('SERVICE', ['Feeder from the residence\'s panel: out at its plan SE corner, underground, 24" deep, by the route still to be mapped (C-101), to the EMERGENCY DISCONNECT (ED) on wall E, 4\'-6" above grade, marked as 225.41 asks; 30" x 36" clear in front of it. Then under the slab edge and up into the panel. Neutral and ground separate. Type 2 surge protector in the panel (225.42).']),
+        ('SERVICE', [f'Feeder from the residence\'s panel: out at its plan SE corner, underground, 24" deep, by the route still to be mapped (C-101), to the EMERGENCY DISCONNECT (ED) on wall E, {fi(ed + d.FF_GRADE)} above grade, marked as 225.41 asks; 30" x 36" clear in front of it. Then under the slab edge and up into the panel. Neutral and ground separate. Type 2 surge protector in the panel (225.42).']),
         ('LOAD (220.82), ABOUT', ['General 950 SF x 3 VA and three 1,500 VA circuits 7.4 kVA; range 8.4, dryer 5.6, heater 4.5, other 1.5: 27.4 kVA, of it 10 + 40% of the rest = 17.0. Heat pumps, each at its highest input, 1.8 + 1.8 + 2.1 = 5.7. Together 22.7 kVA, 95 A. The electrician checks it with the real units, and the residence\'s service with it.'])])
     # outlet heights
+    out = {no: z for no, x, y_, w, z, c, k in sv.OUTLETS if k == 'wp'}
     z6 = fi(next(z for no, x, y_, w, z, *_ in sv.OUTLETS if no == 6))
     fix = [[i, f"{fi(z)}", what] for i, x, y_, w, z, c, what in sv.FIXED]
-    sh.notes(100, 878, 270, 250, [('HEIGHTS (AFF)', [f'All outlets 1\'-6" but: 8, 10, 18, 21: 3\'-8". 6, over the dryer: {z6}. 22: 3\'-4". 7, 17, 30: 4\'-0". 20 (range): 6". 35: 3\'-6". 36: 6\'-8", a provision (G-003). There is no 31. Outside: 32 2\'-4", 33 and 34 2\'-0".', 'Fixed: RH hood 5\'-10"; WHB, cable box of the heater, 5\'-0"; AC1 to AC3 3\'-0"; ED 3\'-9"; VS, the ERV\'s switch, 8\'-2", over the dropped ceiling, beside the hatch.'])])
-    sh.notes(390, 878, 270, 250, [('WHERE THEY COUNT', ['Kitchen: 18, 21, 22 at counter height (210.52(C)); 19 in the open bay under the counter. Living, bedroom, office: no point of a wall over 6 ft from an outlet (210.52(A)).', 'On block walls the numbers are cells: place them from S-301, S-302.'])])
+    sh.notes(100, 878, 270, 250, [('HEIGHTS (AFF)', [f'All outlets 1\'-6" but: 8, 10, 18, 21: 3\'-8". 6, over the dryer: {z6}. 22: 3\'-4". 7, 17, 30: 4\'-0". 20 (range): 6". 35, in the niche, one in the middle of each space under, between and over the shelves: {", ".join(fi(z, 8) for z in sv.NICHE_Z)}. 36: 6\'-8", a provision (G-003). There is no 1, 31, 33. Outside: 32 {fi(out[32])}; 34 {fi(out[34])}, in the course over the counter of W1.', 'Fixed: RH hood 5\'-10"; WHB, cable box of the heater, 5\'-0"; AC1 to AC3 3\'-0"; ED 3\'-9"; VS, the ERV\'s switch, 8\'-2", over the dropped ceiling, beside the hatch.'])])
+    sh.notes(390, 878, 270, 250, [('WHERE THEY COUNT', ['Kitchen: 18, 21, 22 at counter height (210.52(C)); 19 in the open bay under the counter. Living, bedroom, office: no point of a wall over 6 ft from an outlet (210.52(A)); 15 covers wall E between 14 and 16. Outside (210.52(E)): 34 in front, 32 behind, for ODU-1, 2, 3 too (210.63).', 'On block walls the numbers are cells: place them from S-301, S-302.']), ('AC1 AND 32', ['One sleeve, one cell, one 3/4" ENT for both: through the deep box behind AC1, down to 32.'])])
     sh.north(1050, 1080)
     sh.bar(100, 1135, 48)
 
@@ -189,7 +194,7 @@ def e103(sh):
     h = sh.table(712, y, 'DATA', ['NO.', 'WHERE', 'BOX'], rows, widths=[40, 200, 178])[1]
     y += h + 20
     sh.notes(712, y, 418, 1128 - y, [
-        ('NETWORK NICHE', [f'In the office, in wall P-SIDE behind the door D2: {fin(d.NICHE["ro"])} wide, 6\'-8" high, {fin(d.X_NIC - d.X_SIDE, 4)} deep, five shelves (A-403). At its back, in wall P-NIC: plate J1 with ten jacks and outlet 35, two duplexes on circuit 25, both 3\'-6" AFF; under the lowest shelf the pull box PB, 12" x 12" x 4", 16" AFF, flush, screwed cover. Close the door D2 to reach all of it. Every run starts here: up in P-NIC, over into the stud bay of P-OFF beside it, up into the attic, clear of the condensate pipe of HP-3.']),
+        ('NETWORK NICHE', [f'In the office, in wall P-SIDE behind the door D2: {fin(d.NICHE["ro"])} wide, 6\'-8" high, {fin(d.X_NIC - d.X_SIDE, 4)} deep, five shelves (A-403). At its back, in wall P-NIC: plate J1 with ten jacks, 3\'-6" AFF, and the outlets 35: six duplexes on circuit 25, one over the other, in the middle of each space between floor, shelves and head (E-101). Under the lowest shelf the pull box PB, 12" x 12" x 4", 16" AFF, flush, screwed cover. Close the door D2 to reach all of it. Every run starts here: up in P-NIC, over into the stud bay of P-OFF beside it, up into the attic, clear of the condensate pipe of HP-3.']),
         ('EAVES J6 TO J10', ['A provision (G-003): 3/4" flexible conduit from the attic, sealed at the ceiling line, cable, box with its cover, both ends on jacks, tested.']),
         ('HOT WATER BUTTONS', ['BT1 beside the laundry door, kitchen side, and BT2 in the master bath, under the switches, 3\'-6" AFF. A push on either starts the pump (P-101); it stops by itself. Low-voltage cable through the attic to the pump\'s control in the heater nook. Wireless buttons: ask the owner; then no cable.'])])
     sh.notes(100, 878, 550, 240, [

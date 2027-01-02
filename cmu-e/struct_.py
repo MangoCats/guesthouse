@@ -126,7 +126,7 @@ def s101(sh):
         v.text(p, k, 8.5, RED, True, d=q)
     v.line((0, 0), (d.W, d.L), c='#bbbbbb', w=.4, dash=DASHDOT)
     v.text((250, 256), f'square check: {fi(math.hypot(d.W, d.L))}', 8, '#666666', ang=45.6, d=(-8, 8))
-    v.text((156, d.L + 47), 'PORCH SLAB\n5" to 6-3/8" below FF', 8)
+    v.text((156, d.L + 47), f'PORCH SLAB\n{fin(-m.PORCH_Z[0])} to {fin(-m.PORCH_Z[1], 8)} below FF', 8)
     v.lead((150, 30), (222, 34), f"SHOWER RECESS (A-501): the\nslab goes down {fin(d.SHOWER['recess'][0])} at the\nedge line, {fin(d.SHOWER['recess'][1])} at the trench;\n4\" thick under it too", c=BLUE)
     v.lead((150, 70), (222, 78), 'BATH FLOOR: falls 1/8" per ft\nfrom the door D6 to the shower', c=BLUE)
     v.lead((0, 70), (-20, 52), 'KO1', c=RED)
@@ -139,9 +139,9 @@ def s101(sh):
     eifs(e, GL + 6, 16)
     e.dim((0, -d.EDGE_D), (16, -d.EDGE_D), -4, '16"', above=False)
     e.dim((21, -d.EDGE_D), (21, 0), 0, '22"', at=.35)
-    e.dim((-13, -d.EDGE_D), (-13, GL - .5), 0, '13"')
-    e.dim((-13, GL - .5), (-13, 0), 0, '9"')
-    for p, q, n in (((26, -2), (34, 4), 'slab, one pour\nwith the edge'), ((26, -4.5), (34, -5), '10 mil retarder'), ((24, -9), (34, -12), 'compacted,\ntreated sand'), ((-1.5, -2.8), (34, 14), 'EIFS stops 6"\nabove grade'), ((12.7, -18.6), (34, -25), '(2) #5 top,\nbottom: S-501')):
+    e.dim((-13, -d.EDGE_D), (-13, GL - .5), 0, fin(d.EDGE_D + GL))
+    e.dim((-13, GL - .5), (-13, 0), 0, fin(-GL))
+    for p, q, n in (((26, -2), (34, 4), 'slab, one pour\nwith the edge'), ((26, -4.5), (34, -5), '10 mil retarder'), ((24, -9), (34, -12), 'compacted,\ntreated sand'), ((-1.5, GL + 6.2), (34, 14), 'EIFS stops 6"\nabove grade'), ((12.7, -18.6), (34, -25), '(2) #5 top,\nbottom: S-501')):
         e.lead(p, q, n)
     e.lead((28, -d.FF_GROUND), (34, -18.5), "today's ground", c='#8a6d3b')
     e.done()
@@ -153,7 +153,7 @@ def s101(sh):
                               'Roots of the cedar: its circle and the way to cut them, C-102.']),
         ('TERMITE TREATMENT (FBC-R R318)', ['Soil treatment by a licensed firm under the whole slab and in the trenches: after compaction, before the vapor retarder. Soil moved or rained on later: treat it again. No stakes or chair legs through the retarder.',
                                             'Trench and trap pit of the shower: permanent plastic or metal forms. Porch slab: treat the soil just before its pour. After final grading: a barrier down the outside of the edge.', 'Certificate to the building department. Or a bait system: contract signed before the pour.']),
-        ('PORCH SLAB', ['4" concrete, 3,000 psi, 5" below FF at wall N, falling 1/4" per ft to the N. Broom finish. Open outer edges thickened to 12" x 12", (2) #5 in them; a 24" x 24" x 12" pad in the same pour under each post, even with the slab\'s N edge. The N edge is in line with the slab edge of the nook\'s N wall. Its own pour: 1/2" rubber strip between, sealed on top.',
+        ('PORCH SLAB', [f'4" concrete, 3,000 psi, {fin(-m.PORCH_Z[0])} below FF at wall N, falling 1/4" per ft to the N. A {d.PORCH_FINISH["float"]}; wet cure, no curing compound; stain and water repellent later (A-302). Open outer edges thickened to 12" x 12", (2) #5 in them; a 24" x 24" x 12" pad in the same pour under each post, even with the slab\'s N edge. The N edge is in line with the slab edge of the nook\'s N wall. Its own pour: 1/2" rubber strip between, sealed on top.',
                         'Three joints sawn 1" deep within 12 hours (thin lines).'])])
     sh.notes(100, 1018, 555, 90, [('CORNER POINTS', ['The owner\'s surveyor stakes the six corners to 1/8"; the diagonal K1 to K5 proves the square. Every wall is on the 8" module: a corner 1/4" off shows in every joint (A-102).'])])
     sh.notes(100, 890, 265, 120, [('POURING ORDER', ['Slab and edge in one go. The day after: wet cure on (A-602). Block may start after 3 days, trusses when the beams are 7 days old.'])])

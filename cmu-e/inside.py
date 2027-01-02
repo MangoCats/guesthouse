@@ -412,7 +412,7 @@ def a403(sh):
     v.text((h(60), sv.LINE_Z + 6), 'line set HP-3, out through wall S', 8, ORANGE)
     for z in n['shelves']:
         v.box(h(n['at'] + n['ro']), z - n['t'], h(n['at']), z, c=BROWN, w=.9, fill=WOOD_F)
-    v.text((h(n['at'] + n['ro'] / 2), 64.5), 'NICHE', 8, BROWN, True)
+    v.text((h(n['at'] + 11), 64.5), 'NICHE', 8, BROWN, True)
     v.box(h(q['y']) - 6, q['z'] - 6, h(q['y']) + 6, q['z'] + 6, c=TEAL, w=1.2, fill='#d9eef2')
     v.text((h(q['y']), q['z']), 'PB', 8, TEAL, True)
     v.line((h(q['y']), 0), (h(q['y']), q['z'] - 6), c=TEAL, w=2, dash=DASH)
@@ -428,7 +428,7 @@ def a403(sh):
     v.text((h(sv.SR_Y['office']), sv.PORT_Z + 9), 'SR-1', 8, TEAL)
     for no, x, y, w, z, c, k in sv.OUTLETS:
         if w in ('P-SIDE W', 'P-NIC W'):
-            device(v, h(y), z, str(no), d_=(0, 12) if no == 5 else (-11, 0))
+            device(v, h(y), z, str(no), d_=(0, 12) if no == 5 else (0, -12) if no == 2 else (-11, 0))
     for i, x, y, z, t in sv.DATA:
         if i in ('J1', 'J2'):
             device(v, h(y), z, i, d_=(0, 12) if i == 'J2' else (12, 0))
@@ -943,7 +943,8 @@ def a602(sh):
         ('WINDOW SIDES, HEADS', ['A mortar coat 1/8" to 1/4" thick, troweled smooth, edges eased with a trowel, limewashed with the wall. No gypsum, no wood against the block. Sills: marble, A-601.']),
         ('MASTER BATH', [f"No limewash. 2 coats of acrylic bath paint, matte, {d.BATH_PAINT} or equal, {d.WHITE['name']}, on the ceiling (mold-resistant gypsum) and in the shower above the tile, over the paint maker's primer."]),
         ('DOORS, INSIDE AND OUTSIDE', [f"D1 to D5 with frames, slab of D6: all faces, all edges. Satin, washable, matched to the dry color card {d.DOOR_COLOR['name'].upper()}. Not limewash. Scuff, 1 coat bonding primer, 2 coats {d.DOOR_COLOR['paint']}, or equal. The maker of D1 OKs the dark color."]),
-        ('OUTSIDE', [f"EIFS finish: color of {d.EIFS_COLOR['brand']} {d.EIFS_COLOR['name']} ({d.EIFS_COLOR['sku']}), a pale green-grey, light reflectance over 50. Soffits, porch beam and posts: 2 coats of exterior acrylic in the same color."])])
+        ('OUTSIDE', [f"EIFS finish: color of {d.EIFS_COLOR['brand']} {d.EIFS_COLOR['name']} ({d.EIFS_COLOR['sku']}), a pale green-grey, light reflectance over 50. Soffits, porch beam and posts: 2 coats of exterior acrylic in the same color.",
+                      f'Porch slab: {d.PORCH_FINISH["float"]}; stain as the floor inside, {d.PORCH_FINISH["stain"]}, then a silane/siloxane water repellent (A-302).'])])
 
 
 # ================================================================ A-603
@@ -969,9 +970,9 @@ def fixture_rows():
         [17, 'Linen shelves', 'Half bath', '3/4" plywood on cleats: four 18" deep, one deep one over them', '41-1/2" x 18"; top one 27-3/4"', 'A-401', 'Owner', 'Finish', 'A-401'],
         [18, 'Shower: valve, hand shower, rain head', 'Master bath', 'Valve open, with slide bar; ' + d.SHOWER_HEAD, 'Head 16" x 16"', 'A-401', 'Contractor', 'Rough-in', 'A-401, A-501, P-103'],
         [19, 'Shower trench drain', 'Master bath', 'Open: tile-in or slot grate', '3" wide, wall to wall', 'Floor', 'Contractor', 'Before the slab', 'A-501, P-104'],
-        [20, 'Hose bibbs, two', 'Walls W, S', 'Open: vacuum breakers', '-', "2'-9\" above grade", 'Contractor', 'Finish', 'P-103'],
+        [20, 'Hose bibbs, two', 'Walls W, S', 'Open: vacuum breakers', '-', f'{fi(24 + d.FF_GRADE)} above grade', 'Contractor', 'Finish', 'P-103'],
         [21, 'Heat pump heads, three', 'Office, bedroom, living', 'Mitsubishi MSZ-FX06NL (two), MSZ-JX12WL', f(*(d.HEAD['FX'][k] for k in 'wdh')) + f"; JX {fin(d.HEAD['JX']['w'])} wide", '7\'-4" AFF, stud walls', 'Contractor', 'Rough-in', 'M-102'],
-        [22, 'Outdoor units, three', 'Walls E (two), S', 'Mitsubishi MUZ-FX06NLHZ (two), MUZ-JX12WL', f(d.ODU['w'], d.ODU['d']) + '; heights: M-102', 'On 3" pads', 'Contractor', 'Rough-in', 'M-102, E-101'],
+        [22, 'Outdoor units, three', 'Walls S (two), E', 'Mitsubishi MUZ-FX06NLHZ (two), MUZ-JX12WL', f(d.ODU['w'], d.ODU['d']) + '; heights: M-102', 'On 3" pads', 'Contractor', 'Rough-in', 'M-102, E-101'],
         [23, 'ERV (fresh air unit)', 'Half bath, over the ceiling', d.ERV['name'], f(28.625, 20.5, 10), "Bottom 7'-9\"; hatch", 'Owner', 'Rough-in', 'M-101'],
         [24, 'Network niche', 'Office', '3/4" plywood on pins, 5 shelves', fin(d.NICHE['ro'], 4) + ' x 9"', "6'-8\" high", 'Owner', 'Finish', 'A-403, E-103'],
         [25, 'Shelf and rod', 'Closet', '3/4" pine on a cleat, 1-1/4" steel rod, three brackets', f"{fi(d.X1 - d.X_BE)} x {fin(d.CLOSET['deep'])}", f"Top {fi(d.CLOSET['z'])}", 'Owner', 'Finish', 'A-104']]

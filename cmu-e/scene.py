@@ -123,7 +123,7 @@ def foundation(sc):
            *(box(sh[0] + (sh[2] - sh[0]) * i / n, t0 + .3, sh[0] + (sh[2] - sh[0]) * i / n + .28, t1 - .3, lowest - .35, lowest - .02) for i in range(n)), sheet='A-501')
     P, Q_ = d.PORCH, d.PORCH_SLAB
     x0, x1, y0, y1 = P['x0'] + d.SKIN + .5, P['x1'], P['y0'] + d.SKIN + .5, P['y1']
-    sc.add('Porch slab', F, 'broomed', prism([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], GL - 6, lambda p: Q_['top'] - Q_['slope'] * (p[1] - P['y0'])), sheet='S-101')
+    sc.add('Porch slab', F, 'porch', prism([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], GL - 6, lambda p: Q_['top'] - Q_['slope'] * (p[1] - P['y0'])), sheet='S-101')
     w = [(-600.0, -400.0), (900.0, -400.0), (900.0, 1100.0), (-600.0, 1100.0)]
     sc.plate("Today's ground", S, 'grass', w, NOW - .4, NOW - .05, sheet='C-101')
     ground = raised_ground()
@@ -763,7 +763,7 @@ def equipment(sc):
     sc.add('Electrical panel', Q, 'white', box(q['x'] - q['w'] / 2 - .8, y - .1, q['x'] + q['w'] / 2 + .8, y + .35, z0 - .8, z1 + .8), box(q['x'] - q['w'] / 2 + 1, y + .35, q['x'] + q['w'] / 2 - 1, y + .6, z0 + 2, z1 - 2), sheet='E-101')
     for i, x, y, w, z, c, what in sv.FIXED:
         if i[0] in 'AE':
-            f, s, (a, b, t) = face_of(m.W[w], False), sv.wall_at(w, y), (6, 9, 4.5) if i == 'ED' else (3, 5, 3)
+            f, s, (a, b, t) = face_of(m.W[w], False), sv.wall_at(w, y if w in 'WRE' else x), (6, 9, 4.5) if i == 'ED' else (3, 5, 3)
             sc.add(f'Box {i}', Q, 'grey', f.box(s - a, s + a, z - b, z + b, d.SKIN, d.SKIN + t), what=what)
     sc.add('Pump buttons', Q, 'white', box(sv.PUMP_BUTTONS[0][1] - 1.4, d.Y_MID + d.H6, sv.PUMP_BUTTONS[0][1] + 1.4, d.Y_MID + d.H6 + .3, 39.7, 44.3), box(d.X_BW - .3, 87, d.X_BW, 89.8, 39.7, 44.3))
 
@@ -801,7 +801,7 @@ def small(sc):
     me, dk, wp = Mesh(), Mesh(), Mesh()
     for no, x, y, w, z, c, k in sv.OUTLETS:
         if k == 'wp':
-            f, s = face_of(m.W[w], False), sv.wall_at(w, y)
+            f, s = face_of(m.W[w], False), sv.wall_at(w, y if w in 'WRE' else x)
             wp.join(f.box(s - 1.8, s + 1.8, z - 2.8, z + 2.8, d.SKIN, d.SKIN + 2.2))
             continue
         big = k in ('range', 'dryer', 'washer')

@@ -25,7 +25,7 @@ The survey for the permit locates them exactly.
 | T3 small cedar | 79 SF | none |
 | T6 Chinese tallow | 642 SF | 80 SF, 12.4% |
 
-**The raised ground beside the walls** covers a little more of each circle: 3.6% of T1's, 7.1% of T2's, 2.9% of T6's, and nothing inside T6's red circle. Soil on top of roots takes their air. That is why the strip is narrow, 24", and the bank behind it steep, 1 in 3: it ends 3'-3" from the walls, and 16" from the N edge of the porch.
+**The raised ground beside the walls** covers a little more of each circle: 4.0% of T1's, 7.9% of T2's, 3.1% of T6's, and nothing inside T6's red circle. Soil on top of roots takes their air. That is why the strip is narrow, 24", and the bank behind it steep, 1 in 3: it ends 3'-6" from the walls, and 16" from the N edge of the porch.
 Inside the circles: clean sand on the mown grass, by hand, no stripping and no roller, then sod.
 
 Arborists usually start to worry at 20 to 25%. Not counted: ground that is only driven on, and trenches for water, power and data. Those can do more harm than the house: keep machines and stored material out of
@@ -37,7 +37,7 @@ The species is in the lowest class of wind resistance (UF/IFAS, FOR119), so its 
 **The porch slab comes close to it:** its N edge passes 8'-6" from the bark, and the digging ends at 7'-6" with 12" of working room, 6" outside the red circle. With 24" it would reach 6" into the circle. So: dig the E half of the slab by hand,
 strip the topsoil 12" past the porch slab and no more (S-101), keep machines and spoil south and west of it. The porch roof ends as close, under the crown: expect some pruning. Ask the arborist about this tree first. Only a porch less deep than 5'-4" would keep farther away.
 
-**Pavers and a path over T6's roots.** A paver pad has covered just under a quarter of T6's circle since 2015. With it, what is dug (12.4%) and what is raised (2.9%) about 40% of the circle is touched: one more reason for the arborist.
+**Pavers and a path over T6's roots.** A paver pad has covered just under a quarter of T6's circle since 2015. With it, what is dug (12.4%) and what is raised (3.1%) about 40% of the circle is touched: one more reason for the arborist.
 The owner lays a landing of pavers at the foot of the porch's step before the final inspection (C-102). After move-in a path of pavers can join it to that pad, with a ramp straight out from the door (X-9). All three can lie in the red circle if nothing is dug there: pavers that let water through, on fabric and a plastic grid filled with clean stone, 4" to 6" in all, laid by hand on top of the ground, no plate compactor, no cement,
 clear of the swelling at the foot of the trunk. The ramp stands on pads that lie on the ground. Measure where the pad lies before anything is laid.
 
