@@ -24,8 +24,8 @@ entry. Trusses span from wall W to wall E: no inside wall carries anything, and 
 straight on over the nook: no valley anywhere.
 
 **A vault over the kitchen and living room.** Seven scissor trusses give a ceiling of 8'-9" at the side walls and 11'-8" under the ridge. The
-bedroom, office, master bath and laundry have a flat ceiling at 8'-9". The half bath's is dropped to 7'-7": the fresh air unit and the ducts to the baths and the living
-room are over it, inside the house.
+bedroom, office, master bath and laundry have a flat ceiling at 8'-9". The half bath's is dropped to 7'-7": the fresh air unit and its pipes to and from the
+rooms are over it, inside the house. They go level through the walls to office and bedroom, 5 ft each.
 
 **One round window high in the north wall.** 2'-0" across, over the entry door and right under the ridge: sky, and light on the vault. It sits in a panel poured with
 the wall. The porch roof stays low and flat, 1 in 12, to pass under it.
@@ -83,6 +83,7 @@ the pine strip on the beam (X-7): no heat pump, light or outlet is in its way, a
 | 12 | Data sheets of the washer, dryer, water heater, range and kitchen sink bought | owner | A-603, G-004 |
 | 13 | The way of water, power and data from the residence, round its septic tank and drainfield | owner, contractor | C-101 |
 | 14 | A 42" impact door that opens out, with a Florida approval for its size and a full water rating ([code and permit](notes/code-permit.md)) | owner | A-601 |
+| 15 | Does the fresh air unit's maker accept 18" of straight duct at the two outside ports and a lined box at each of the two others, where its manual asks for 2 to 3 ft? And how loud is the unit at 40 and at 100 cfm ([mechanical](notes/mechanical.md))? | owner, mechanical contractor | M-101, G-003 |
 
 **Settle 1 and 10 first.** The water decides how high the drainfield lies, and with it every drain under the slab, maybe the floor too. The surveyor's levels say if 6" of raised ground is the right figure all round.
 

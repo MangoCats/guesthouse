@@ -27,10 +27,10 @@ the plywood stays in view from the attic, so a leak shows before it rots. Over t
 **At the eaves** the trusses are 6" high over the outside of the wall. Batts and a baffle fit there, with 1" of air above: about R-20 over the plate, the full 9" from about 6" inside the wall, 16" under the vault. The rater
 adds that strip up with the rest (G-002). Higher truss ends would give the full depth everywhere, and lift the whole roof by as much.
 
-**Ducts in the attic**, only to the bedroom, the office and out through the eaves: R-8 with a sealed vapor jacket, lying on the lower batts. Batt strips and the owner's loose sheep's wool close the sides, the R-23 goes over the top. The jacket must have no gap:
+**Ducts in the attic**, only the fresh air unit's two outside ones, from over the half bath out through the eaves: R-8 with a sealed vapor jacket, lying on the lower batts. Batt strips and the owner's loose sheep's wool close the sides, the R-23 goes over the top. The jacket must have no gap:
 in summer the ducts are cooler than the attic's damp air. The rater confirms R-8 before the ducts are ordered; if that is not enough, R-13.
 
-**Inside walls.** Mineral wool batts, friction fit, for quiet: between kitchen and laundry, laundry and office, half bath and living room and bedroom. Loose sheep's wool only in the gaps a batt cannot fill, round pipes and boxes. Never where the code wants a
+**Inside walls.** Mineral wool batts, friction fit, for quiet: between kitchen and laundry, laundry and office, half bath and living room, bedroom and office. Loose sheep's wool only in the gaps a batt cannot fill, round pipes and boxes. Never where the code wants a
 fireblock: there, mineral wool packed tight. For the crew: gloves, long sleeves, eye protection, a dust mask.
 
 **No hole in the roof.** The plumbing vent leaves through the S gable and rises past the edge of the roof. Hood and dryer go out through wall W, the two ducts of the fresh air unit through the soffits. Solar panels, if they ever come, clamp to the seams (X-6).

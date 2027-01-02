@@ -28,8 +28,8 @@ def duct(v, k, pts, w, fill='#ffffff'):
 # ================================================================ M-101
 @sheet('M-101', 'FRESH AIR, EXHAUST', 'ERV, ducts, grilles, hood and dryer vents', Q4, index='Fresh air: ERV, ducts, grilles, range hood and dryer vents', notes=[
     ('LEGEND', ['Green OA: outdoor air in. Brown EA: exhaust out. Blue SA: supply to the rooms. Red RA: air from the baths. White inside: in the attic. Grey inside: over the half bath\'s dropped ceiling. SR: supply grille, EG: exhaust grille. T-3: makeup air for the dryer, over the door D3 (A-402).']),
-    ('AIRFLOW', ['Always on: 40 cfm in, 40 out, balanced (FBC-R M1507.4; M1507.3 asks 24 cfm, 32 if the office counts as a bedroom). BOOST: 100 cfm for 20 minutes, a timer at each bath (E-102).', 'Dampers behind the five grilles. Set and TESTED at start-up: the energy code route needs it (G-002).']),
-    ('BEFORE THE DUCTS ARE ORDERED', ['THE ENERGY RATER CONFIRMS IN WRITING THAT R-8 IS ACCEPTED on the ducts in the attic, as drawn. If not: R-13.']),
+    ('AIRFLOW', ['Always on: 40 cfm in, 40 out, balanced (FBC-R M1507.4; M1507.3 asks 24 cfm, 32 if the office counts as a bedroom). BOOST: up to 100 cfm for 20 minutes, a timer at each bath (E-102).', 'Dampers behind the five grilles, SR-2\'s wide open: a throttled one hisses. Set and TESTED at start-up: the energy code route needs it (G-002).']),
+    ('BEFORE THE DUCTS ARE ORDERED', ["IN WRITING: THE ENERGY RATER ACCEPTS R-8 on the ducts in the attic (if not: R-13), and THE ERV'S MAKER the short straight ducts at its ports."]),
     ('SOFFIT CAPS', [f"Fresh air: bird screen, no flap. Exhaust: flap. {fi(sv.CAPS[1]['at'][0] - sv.CAPS[0]['at'][0], 1)} apart (10'-0\" at least, M1506); 3'-0\" and more from windows that open.", f"The soffit's vent strip stays closed {fi(sv.EAVE_SHUT)} to each side of both, so that the attic does not draw the exhaust in. The City confirms an exhaust through a soffit before the permit."]), KEEP])
 def m101(sh):
     v = quarter(sh)
@@ -40,8 +40,10 @@ def m101(sh):
     v.text((d.W + 8, sv.EAVE_Y + 48), 'soffit vent closed', 8, '#555555', ang=90)
     h = d.ERV_HATCH
     v.box(h['x'], h['y'], h['x'] + h['w'], h['y'] + h['h'], w=.8, dash=DASH)
-    for k, size, pts in sv.LOW_DUCTS:
+    for k, size, pts, z in sv.LOW_DUCTS:
         duct(v, k, pts, 6 if size == '6"' else 4, '#dddddd')
+    for q, c in ((sv.RA_BOX, RED), (sv.SA_BOX, BLUE), *((q, BLUE) for q in sv.LINED_ENDS)):
+        v.box(*q, c=c, w=1.1, fill='#dddddd')
     for k, size, pts in sv.DUCTS:
         duct(v, k, pts, 6 if size == '6"' else 4)
     erv(v)
@@ -55,13 +57,16 @@ def m101(sh):
     for i, x, y, t, a, b in sv.GRILLES:
         c = BLUE if i[0] == 'S' else RED
         if i in sv.GRILLE_WALL:
-            s = 1 if sv.GRILLE_WALL[i][0].endswith('N') else -1
-            v.box(x - 5, min(y, y + 2.4 * s), x + 5, max(y, y + 2.4 * s), c=c, w=1.1, fill=c)
+            r, (dx, dy) = sv.GRILLE[0] / 2, {'N': (0, 2.4), 'S': (0, -2.4), 'E': (2.4, 0), 'W': (-2.4, 0)}[sv.GRILLE_WALL[i][0][-1]]
+            p, q = (x - (r if dy else 0), y - (r if dx else 0)), (x + (r if dy else dx), y + (r if dx else dy))
+            v.box(min(p[0], q[0]), min(p[1], q[1]), max(p[0], q[0]), max(p[1], q[1]), c=c, w=1.1, fill=c)
         else:
-            v.box(x - 5, y - 5, x + 5, y + 5, c=c, w=1.1, fill='#ffffff')
-            v.line((x - 5, y - 5), (x + 5, y + 5), c=c, w=.5)
-            v.line((x - 5, y + 5), (x + 5, y - 5), c=c, w=.5)
-        v.text((x, y), f'{i}, {a} cfm', 8, c, True, d={'EG-1': (42, 0), 'EG-2': (0, 14), 'SR-2': (-8, 16), 'SR-1': (0, 18), 'SR-3': (0, -14)}[i])
+            v.box(x - 4, y - 4, x + 4, y + 4, c=c, w=1.1, fill='#ffffff')
+            v.line((x - 4, y - 4), (x + 4, y + 4), c=c, w=.5)
+            v.line((x - 4, y + 4), (x + 4, y - 4), c=c, w=.5)
+            v.lead((x + 4, y + 2), (200, 124), f'{i}, {a} cfm', c=c)
+            continue
+        v.text((x, y), f'{i}, {a} cfm', 8, c, True, d={'EG-2': (0, -14), 'SR-2': (36, 0), 'SR-1': (-36, 0), 'SR-3': (0, 14)}[i])
     h = sv.T3
     v.box(h['x'] - h['w'] / 2, d.Y_MID - 3.6, h['x'] + h['w'] / 2, d.Y_MID + 3.6, c=TEAL, w=1, fill='#d9eef2')
     v.text((h['x'], d.Y_MID), 'T-3', 8, TEAL, d=(0, -13))
@@ -75,30 +80,31 @@ def m101(sh):
     v.text((150, 56), 'MASTER BATH', 8, '#777777', True)
     v.done()
     face = lambda i: 'wall' if i in sv.GRILLE_WALL else 'ceiling'
-    h = sh.table(712, 24, 'AIR, CFM', ['GRILLE', 'ROOM', 'IN THE', 'DUCT', 'ALWAYS', 'BOOST'], [[i, t.capitalize(), f'{face(i)}, {fi(sv.GRILLE_WALL[i][1], 1)}' if i in sv.GRILLE_WALL else 'ceiling', '4"', str(a), str(b)] for i, x, y, t, a, b in sv.GRILLES] + [['OA, EA', 'outside', 'soffits', '6"', '40', '100']], widths=[56, 86, 92, 48, 68, 64])[1]
+    h = sh.table(712, 24, 'AIR, CFM', ['GRILLE', 'ROOM', 'IN THE', 'DUCT', 'ALWAYS', 'BOOST'], [[i, t.capitalize(), f'{face(i)}, {fi(sv.GRILLE_WALL[i][1], 1)}' if i in sv.GRILLE_WALL else 'ceiling', '4"', str(a), str(b)] for i, x, y, t, a, b in sv.GRILLES] + [['OA, EA', 'outside', 'soffits', '6"', '40', '100']], widths=[54, 90, 100, 46, 66, 58])[1]
     y = 24 + h + 24
     half_bath(sh, 712, y)
-    y += 262
+    y += 208
     eave_duct(sh, 712, y)
-    y += 222
-    sh.notes(712, y, 418, 1128 - y, [
-        ('ERV', [f"{d.ERV['name']}, {fin(d.ERV['w'], 8)} x {fin(d.ERV['d'])} x {fin(d.ERV['h'])}, 51 lb, or equal, hung flat from two 2x4 rails that run from wall to wall, rubber pads between, NOT from the trusses. Its filter door faces down, over the hatch; the whole unit comes out that way. By the owner, set by the contractor. Hard-wired with a switch beside it, as its maker permits: no cord and plug over a ceiling."]),
-        ('DUCTS IN THE ATTIC: OA, EA, OFFICE, BEDROOM', ['Smooth metal, joints sealed with mastic, in R-8 with a sealed vapor jacket, on the lower chords. Strips of mineral wool batt close along both sides, loose wool in the curved gaps, the 5-1/2" layer over the top. Where SA crosses OA and EA it climbs over them. Flat piece 12" x 3-1/4" over the beam, in a sleeve of 1" foam board, all joints taped.']),
-        ('GRILLES', ['SR-2 blows one way, S along wall E, not at the bed. SR-3 stands over the door D4, 3\'-0" and more from the alarm S1. EG-1, EG-2: near the toilets.'])], cols=1)
-    sh.north(1050, 1090)
-    sh.notes(100, 842, 575, 250, [
-        ('DUCTS OVER THE DROPPED CEILING', ['Inside the house, under the sealed flat ceiling: both exhausts and the living supply, which goes straight through P-MID; its last 12" are lined against sound. OA and EA keep their jacket here too, and their risers are sealed to the flat ceiling.']),
+    y += 204
+    sh.notes(712, y, 418, 1142 - y, [
+        ('ERV', [f"{d.ERV['name']}, {fin(d.ERV['w'], 8)} x {fin(d.ERV['d'])} x {fin(d.ERV['h'])}, 51 lb, or equal, hung flat from two 2x4 rails that run from wall to wall, rubber pads between, NOT from the trusses. Its filter door faces down, over the hatch; the whole unit comes out that way. By the owner, set by the contractor. Hard-wired, a switch beside it, as its maker permits."]),
+        ('SUPPLY: LEVEL, THROUGH THE WALLS', [f"A box S of the ERV. From its sides one straight pipe runs W to the office, one E to the bedroom, {fi(sv.PORT_Z, 4)} AFF: over the dropped ceiling's joists, under the top plates. From the ERV to the grille: office {fi(sv.supply_run('SR-1')[0], 1)}, bedroom {fi(sv.supply_run('SR-2')[0], 1)}, with one turn, in the box. Living room {fi(sv.supply_run('SR-3')[0], 1)}: off the W pipe, N along P-LAU. Inside the house: no insulation. Blades turned up: the air runs along the ceiling."]),
+        ('KEEP IT QUIET', [f"A short pipe carries the fan's sound, and voices. So both boxes and the last {fin(sv.LINED)} of the pipes to office and bedroom, 6\" x 6\" there, are lined with 1\" foam duct liner (ASTM C1534), NO GLASS FIBER, and the two leave the box {fin(sv.SR_Y['office'] - sv.SR_Y['bedroom'])} apart, not face to face. A 6\" piece of flexible pipe at each port. A gasket round the hatch lid.", 'BOOST is the loudest: the owner sets it at start-up, 60 to 100 cfm. The baths do not need it, nor a fan of their own: 20 cfm each, all day, is what M1507.4 asks.']),
+        ('DUCTS IN THE ATTIC: OA, EA ONLY', ['Smooth metal, joints sealed with mastic, in R-8 with a sealed vapor jacket, on the lower chords. Strips of mineral wool batt close along both sides, loose wool in the curved gaps, the 5-1/2" layer over the top. Flat piece 12" x 3-1/4" over the beam, in a sleeve of 1" foam board, all joints taped.'])], cols=1)
+    sh.north(560, 90)
+    sh.notes(100, 820, 575, 290, [
+        ('OA, EA, RA IN THE HALF BATH', ['Over the dropped ceiling. OA and EA run straight N, then up; they keep their jacket here too, and their risers are sealed to the flat ceiling. RA: a box 10" x 10" with EG-1 as its floor. From its S side, low between two joists, the pipe to EG-2 passes under the bedroom\'s supply, straight through P-WET.']),
+        ('STRAIGHT DUCT AT THE PORTS', ['18" at OA and EA, boxes at SA and RA. The maker asks for 2 to 3 ft; the half bath has no more room. At 100 cfm the air in a 6" duct moves only 510 ft per minute. Ports as the maker sets them: EA, SA on the W side, OA, RA on the E side.']),
         ('RANGE HOOD VENT', ['6" smooth steel, N along wall W in a cover (A-404), out through HV, 6\'-4" AFF: flapped cap. 400 cfm at most: no makeup air system needed (M1503.6).']),
         ('DRYER VENT', ['4" straight out through DV, 31" AFF: A-402.']),
         ('AIR UNDER THE DOORS', ['D4 of the half bath 3/4", D2 of the office 3/4", D3 of the laundry 1". The barn door D6 is open at its edges.']),
-        ('ORDER OF WORK', ['Ducts after the trusses, before the gypsum. Flat ceiling first, sealed, then the ERV and its ducts, tested, then the dropped ceiling. Grille boxes sealed to the gypsum: G-002.']),
-        ('NO OTHER FAN', ['Neither bath needs a fan of its own: their air leaves through EG-1 and EG-2 all day, faster on BOOST. 20 cfm continuous each is what M1507.4 asks.'])], cols=2)
+        ('ORDER OF WORK', ['Ducts after the trusses, before the gypsum. Flat ceiling first, sealed, then the ERV and its ducts, tested, then the dropped ceiling. Grille boxes sealed to the gypsum: G-002.'])], cols=2)
     sh.bar(100, 1135, 48)
 
 
 def half_bath(sh, x, y):
     """Section N-S over the half bath, looking W: N at the right."""
-    e = sh.view(x + 30, y + 236, 24, 92, 76)
+    e = sh.view(x + 30, y + 182, 24, 92, 76)
     lo, hi = d.Y_WET, d.Y_MID
     z, g, w = d.CEILING, d.GYP, d.WOOL
     for a, top in ((lo, z), (hi, d.vault(155))):
@@ -109,30 +115,33 @@ def half_bath(sh, x, y):
     e.box(lo + d.H6, d.LOW_CEILING, hi - d.H6, d.LOW_CEILING + g, w=.6, fill='#f4f4f4')
     h = d.ERV_HATCH
     e.box(h['y'], d.LOW_CEILING - .6, h['y'] + h['h'], d.LOW_CEILING + g + .2, w=1, fill='#ffffff')
-    b, zu = sv.ERV_BOX, sv.ERV_Z
-    mid = zu + d.ERV['h'] / 2
-    for a in (b[1] + 2, b[3] - 3.5):
+    b, zu, mid, r, k, u = sv.ERV_BOX, sv.ERV_Z, sv.PORT_Z, sv.RISER_Y, sv.RA_BOX, sv.SR_Y['bedroom']
+    top = d.LOW_CEILING + g
+    for p, q in ((lo + d.H6, h['y']), (h['y'] + h['h'], hi - d.H6)):
+        e.box(p, top, q, top + d.LOW_FRAME, w=.6, fill=WOOD_F)
+    for a in (b[1] + 2, b[3] - 5.5):
         e.box(a, z - 1.5, a + 3.5, z, w=.6, fill=WOOD_F)
-    e.box(125, mid - 3, 131, 128, c=GREEN, w=1.1, fill='#ffffff')
-    e.box(125, mid - 3, b[1], mid + 3, c=GREEN, w=1.1, fill='#ffffff')
-    e.box(b[3], mid - 2, hi + d.H6, mid + 2, c=BLUE, w=1.1, fill='#ffffff')
-    e.box(hi + d.H6, sv.GRILLE_WALL['SR-3'][1] - 3, hi + d.H6 + .8, sv.GRILLE_WALL['SR-3'][1] + 3, c=BLUE, w=1, fill=BLUE)
-    e.box(lo - d.H6, mid - 2, 122, mid + 2, c=RED, w=1.1, fill='#ffffff')
-    e.box(112, d.LOW_CEILING - .6, 120, mid - 2, c=RED, w=1.1, fill='#ffffff')
-    e.box(lo - d.H6 - .8, sv.GRILLE_WALL['EG-2'][1] - 3, lo - d.H6, sv.GRILLE_WALL['EG-2'][1] + 3, c=RED, w=1, fill=RED)
+    e.poly([(b[3], mid - 3), (r + 1, mid - 3), (r + 3, mid - 1), (r + 3, 128), (r - 3, 128), (r - 3, mid + 3), (b[3], mid + 3)], c=GREEN, w=1.1, fill='#ffffff')
+    e.box(sv.SA_BOX[1], top, sv.SA_BOX[3], sv.BOX_TOP, c=BLUE, w=.9, fill='#e9f0fb')
+    e.box(lo - d.H6, sv.RA_Z - 2, k[1], sv.RA_Z + 2, c=RED, w=1.1, fill='#ffffff')
+    e.box(k[3], mid - 3, b[1], mid + 3, c=RED, w=1.1, fill='#ffffff')
+    e.box(k[1], top, k[3], sv.BOX_TOP, c=RED, w=1.1, fill='#ffffff')
+    e.box(k[1] + 1, d.LOW_CEILING - .6, k[3] - 1, top, c=RED, w=1, fill=RED)
+    e.box(lo - d.H6 - .8, sv.RA_Z - 3, lo - d.H6, sv.RA_Z + 3, c=RED, w=1, fill=RED)
+    e.circle((u, mid), 2, c=BLUE, w=1.3, fill='#ffffff')
     e.box(b[1], zu, b[3], zu + d.ERV['h'], w=1.2, fill='#eef3f6')
     e.text(((b[1] + b[3]) / 2, mid), 'ERV', 8.5, bold=True, halo=False)
-    e.text((152, 83), f'HALF BATH, {fi(d.LOW_CEILING)}', 8, '#555555')
-    e.text((152, 110), 'attic: two layers of wool', 8, '#a04070')
+    e.text((152, 82), f'HALF BATH, {fi(d.LOW_CEILING)}', 8, '#555555')
+    e.text((146, 110), 'attic: two layers of wool', 8, '#a04070')
     e.text((h['y'] + h['h'] / 2, 87.6), 'hatch 24" x 32"', 8)
     e.text((lo, 123.5), 'P-WET', 8)
     e.text((hi, 84), 'P-MID', 8, ang=90)
-    e.text((128, 122), 'OA', 8, GREEN, True, halo=False)
-    e.lead((hi + d.H6 + .5, 100), (199, 110), 'SR-3', c=BLUE)
-    e.lead((lo - d.H6 - .5, 97), (91, 84), 'EG-2', c=RED, align='right')
-    e.lead((118, 91), (113, 82), 'EG-1', c=RED, align='right')
+    e.text((r, 122), 'OA', 8, GREEN, True, halo=False)
+    e.lead((lo - d.H6 - .5, sv.RA_Z), (91, 84), 'EG-2', c=RED, align='right')
+    e.lead((k[1] + 5, 90.6), (110, 82), 'EG-1', c=RED, align='right')
+    e.lead((u, mid + 1), (114, 121), 'to the bedroom; behind it\nthe box of the supply', c=BLUE)
     e.done()
-    sh.head(x, y, 'OVER THE HALF BATH, LOOKING W', '1/2" = 1\'-0"; N at the right; the EA duct, beside OA, is not shown')
+    sh.head(x, y, 'OVER THE HALF BATH, LOOKING W', '1/2" = 1\'-0"; N at the right; EA, beside OA, is not shown')
 
 
 def eave_duct(sh, x, y):

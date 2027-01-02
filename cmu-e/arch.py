@@ -414,8 +414,11 @@ def a105(sh):
     v.text((232, 233), '2-1/2 in 12', 8, PURPLE)
     for p in ((50, 60), (62, 165), (150, 60), (282, 86), (262, 22), (30, 400)):
         v.text(p, fi(d.CEILING), 8, bold=True)
-    v.text((156, 112), fi(d.LOW_CEILING), 8, bold=True)
     h = d.ERV_HATCH
+    for x in d.LOW_JOISTS:
+        y = d.Y_OFF - d.H6 if x < d.X_LAU + d.H6 else d.Y_MID - d.H6
+        v.line((x, d.Y_WET + d.H6), (x, y), c='#777777', w=.5, dash=DASH)
+    v.text((172, 104), fi(d.LOW_CEILING), 8, bold=True)
     v.box(h['x'], h['y'], h['x'] + h['w'], h['y'] + h['h'], w=1.0, fill='#ffffff')
     v.text((h['x'] + h['w'] / 2, h['y'] + h['h'] / 2), 'ERV\nhatch', 8, halo=False)
     h = d.HATCH
@@ -448,7 +451,7 @@ def a105(sh):
     e.done()
     sh.head(690, 60, 'THE VAULT, LOOKING N', '3/16" = 1\'-0"', no='1')
     sh.notes(690, 480, 440, 350, [
-        ('DROPPED CEILING, HALF BATH', [f"The whole half bath, {fi(d.LOW_CEILING)}: 5/8\" gypsum on 2x4 joists @ 16\" on edge, wall to wall, hung on ledgers, not on the trusses. The flat ceiling over it is finished and sealed first: it stays the air barrier. Between the two: the ERV and the ducts inside the house (M-101). Hatch {d.ERV_HATCH['w']:.0f}\" x {d.ERV_HATCH['h']:.0f}\" under the ERV: plywood lid, painted, on a frame, four turn latches, no insulation."]),
+        ('DROPPED CEILING, HALF BATH', [f"The whole half bath, {fi(d.LOW_CEILING)}: 5/8\" gypsum on 2x4 joists on edge, N-S, 12-3/4\" apart (dashed: two frame the hatch, and the boxes and low pipe of the ERV lie between them), on ledgers, not on the trusses. The flat ceiling over it is finished and sealed first: it stays the air barrier. Between the two: the ERV and the ducts inside the house (M-101). Hatch {d.ERV_HATCH['w']:.0f}\" x {d.ERV_HATCH['h']:.0f}\" under the ERV: plywood lid, painted, on a frame with a gasket, four turn latches, no insulation."]),
         ('NOTHING ELSE HANGS', ['No soffit, cove or boxed duct in any other room but the kitchen and living room: there the range hood\'s duct cover and the pine strip (A-404). In the closet, the slim cover of the bedroom heat pump\'s lines (M-102).'])])
     # where the vault meets the nook's flat ceiling, looking W: N at the right
     x, g, c_ = 40.0, d.GYP, d.CEILING
@@ -575,11 +578,12 @@ def a106(sh):
         rows.append([t, ', '.join(p['id'] for p in ws), st, h, {'FR1': 'Double plate; studs run up to the vault', 'FR2': 'Double plate, gap', 'FR3': 'Double plate, gap', 'FR4': 'Screwed panel: M-103', 'FR5': 'One plate, 6\'-8" up'}[t]])
     sh.table(700, 74, 'WALL TYPES', ['TYPE', 'WALLS', 'STUDS', 'HEIGHT', 'TOP'], rows, widths=[46, 124, 84, 72, 114])
     n = sum(len(stud_list(p)) for p in d.PARTITIONS)
-    y = sh.notes(700, 326, 440, 760, [
+    y = sh.notes(700, 326, 440, 800, [
         ('HEADERS', ['Nothing rests on these walls. D2 to D5: (2) 2x6, also the backing for grilles and boxes over the doors; over the middle of D3 two cripples 14-1/2" apart, for the grille T-3 (A-402). D6, in a 2x4 wall: (2) 2x8 with 1/2" plywood between them, it carries the barn door\'s track (A-104). D7, D8: one 2x4 flat, cripples over it. The niche in P-SIDE: one 2x6 flat at 6\'-8", cripples over it.',
+                     'Where the four 4" pipes of the ERV pass P-SIDE, P-BED, P-MID and P-WET: an open bay, a 2x block over and under each grille (M-101).',
                      'Rough openings 82-1/2" high from the finished floor, D6 81".']),
         ('THE GAP AT THE CEILING', ['Leave 1/2" between the top plate and the trusses and tie the wall with slotted clips: S-502, detail 4. The gypsum hides it.']),
-        ('SOUND', ['Mineral wool batts, unfaced, friction fit, floor to plates: 5-1/2" in P-OFF, in P-MID between kitchen and laundry and half bath, and in P-NIC; 3-1/2" in P-BED beside the half bath. Cut round pipes and boxes, never pressed flat. Irregular gaps they leave: the owner\'s loose sheep\'s wool, pushed in lightly, but not where fireblocking goes.',
+        ('SOUND', ['Mineral wool batts, unfaced, friction fit, floor to plates: 5-1/2" in P-OFF, in P-MID between kitchen and laundry and half bath, in P-NIC and over the niche in P-SIDE; 3-1/2" in P-BED beside the half bath. Cut round pipes and boxes, never pressed flat. Irregular gaps they leave: the owner\'s loose sheep\'s wool, pushed in lightly, but not where fireblocking goes.',
                    'Gloves, long sleeves, eye protection, dust mask. No boxes back to back in one bay there; seal boxes and holes with acoustic sealant. The office door D2: solid core, soft seals at the jambs.']),
         ('FIREBLOCKING (R302.11)', [f'The plates close the stud bays at the floor and at 8\'-8". A row of blocks as deep as the studs: in P-MID at the flat ceiling line, and in every wall of the half bath at its dropped ceiling, {fi(d.LOW_CEILING)}. Holes of pipes and wires through plates and blocks: fire-rated sealant or mineral wool, never sheep\'s wool.',
                                     'The 1/2" plywood is not a fire rating: none is needed here (one dwelling, no garage).']),

@@ -450,6 +450,14 @@ def ceilings(sc):
     hx = (h['x'], h['y'], h['x'] + h['w'], h['y'] + h['h'])
     sc.plate('Ceiling, half bath', U, 'ceiling_paint', [(c0, e0), (c1, e0), (c1, e1), (a1, b0), (a1, b1), (a0, b1), (a0, b0), (c0, e1)] if abs(c1 - a1) > .01 else [(c0, e0), (a1, e0), (a1, b1), (a0, b1), (a0, b0), (c0, e1)], lz, lz + t,
              [[(hx[0], hx[1]), (hx[2], hx[1]), (hx[2], hx[3]), (hx[0], hx[3])]], sheet='A-105')
+    jo = Mesh()                                                       # its joists, N-S; the one in the middle stops at the hatch's frame
+    for x in d.LOW_JOISTS:
+        y0, y1 = d.Y_WET + d.H6, e1 if x < a0 else b1
+        for p, q in ([(y0, hx[1]), (hx[3], y1)] if hx[0] < x < hx[2] else [(y0, y1)]):
+            jo.join(box(x - .75, p, x + .75, q, lz + t, lz + t + d.LOW_FRAME))
+    for y in (hx[1] - 1.5, hx[3]):
+        jo.join(box(hx[0], y, hx[2], y + 1.5, lz + t, lz + t + d.LOW_FRAME))
+    sc.add('Joists over the half bath', Q, 'stud', jo, sheet='A-105')
     sc.add('ERV hatch', U, 'ceiling_paint', box(hx[0] + .1, hx[1] + .1, hx[2] - .1, hx[3] - .1, lz + .1, lz + .9), sheet='A-105')
     sc.add('ERV hatch, trim', U, 'ceiling_paint', *(box(*q, lz - .5, lz) for q in ((hx[0] - 1.5, hx[1] - 1.5, hx[2] + 1.5, hx[1]), (hx[0] - 1.5, hx[3], hx[2] + 1.5, hx[3] + 1.5), (hx[0] - 1.5, hx[1], hx[0], hx[3]), (hx[2], hx[1], hx[2] + 1.5, hx[3]))))
     i = 1.5
@@ -720,9 +728,11 @@ def equipment(sc):
     x0, y0, x1, y1 = sv.ERV_BOX
     sc.add('ERV', Q, 'white', box(x0, y0, x1, y1, sv.ERV_Z, sv.ERV_Z + d.ERV['h']), sheet='M-101')
     sc.add('ERV rails', Q, 'stud', *(box(d.X_LAU + d.H6, y, d.X_BW, y + 3.5, d.CEILING - 1.5, d.CEILING) for y in (y0 + 2, y1 - 5.5)))
-    mid = sv.ERV_Z + d.ERV['h'] / 2
-    for tag, runs, z in (('over the dropped ceiling', sv.LOW_DUCTS, lambda p: mid), ('attic', sv.DUCTS, lambda p: m.DUCT_Z)):
-        for k, (what, size, pts) in enumerate(runs):
+    for what, q in (('SA', sv.SA_BOX), ('RA', sv.RA_BOX)):
+        sc.add(f'Duct {what}, box', Q, 'aluminum', box(*q, d.LOW_CEILING + d.GYP + .1, sv.BOX_TOP), sheet='M-101')
+    sc.add('Duct SA, lined ends', Q, 'aluminum', *(box(x0_ + (.6 if x0_ < 100 else 0), y0_, x1_ - (0 if x0_ < 100 else .6), y1_, sv.PORT_Z - 3, sv.PORT_Z + 3) for x0_, y0_, x1_, y1_ in sv.LINED_ENDS), sheet='M-101')
+    for tag, runs in (('over the dropped ceiling', sv.LOW_DUCTS), ('attic', [(*q, m.DUCT_Z) for q in sv.DUCTS])):
+        for k, (what, size, pts, z) in enumerate(runs):
             r = float(size[:-1]) / 2
             if tag == 'attic' and what in ('OA', 'EA'):               # flat over the tie beam, then down through the soffit
                 x = pts[-1][0]
@@ -736,9 +746,9 @@ def equipment(sc):
             if any(i in sv.GRILLE_WALL and (x, y) == pts[-1] for i, x, y, *_ in sv.GRILLES):      # it stops behind its grille, inside the wall
                 back = (.6 * r + .6) / math.dist(pts[-2], pts[-1])
                 pts = pts[:-1] + [tuple(q + back * (p - q) for p, q in zip(pts[-2], pts[-1]))]
-            sc.add(f'Duct {what} {k + 1}, {tag}', Q, 'aluminum', pipe([(*p, z(p)) for p in pts], r), smooth=True, sheet='M-101')
+            sc.add(f'Duct {what} {k + 1}, {tag}', Q, 'aluminum', pipe([(*p, z) for p in pts], r), smooth=True, sheet='M-101')
     for what, x, y in sv.UP:
-        sc.add(f'Duct {what}, riser', Q, 'aluminum', pipe([(x, y, mid), (x, y, m.DUCT_Z)], 2.0 if what == 'SA' else 3.0), smooth=True, sheet='M-101')
+        sc.add(f'Duct {what}, riser', Q, 'aluminum', pipe([(x, y, sv.PORT_Z), (x, y, m.DUCT_Z)], 3.0), smooth=True, sheet='M-101')
     zs = d.roof_top(m.EAVE_W) - FASCIA + .3
     for c in sv.CAPS:
         x, y = c['at']
@@ -845,9 +855,10 @@ def small(sc):
     for i, x, y, t, c, b in sv.GRILLES:
         if i in sv.GRILLE_WALL:
             wall, z = sv.GRILLE_WALL[i]
-            gr.join(_plate(wall, x, y, z, 10, 6, .35))
+            w, h = sv.GRILLE
+            gr.join(_plate(wall, x, y, z, w + 1.5, h + 1.5, .35))
             for j in range(-3, 4):
-                sl.join(_plate(wall, x, y, z + j * .7, 8.4, .32, .41))
+                sl.join(_plate(wall, x, y, z + j * .75, w - .4, .32, .41))
             continue
         z = m.ceiling(x, y)
         g = d.VAULT * (1 if x < d.RIDGE_X else -1) if y > d.Y_MID else 0.0

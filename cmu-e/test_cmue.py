@@ -161,6 +161,40 @@ def test_no_attic_insulation_is_blown_or_sprayed(books):
     assert d.LOW_CEILING >= 84 and sv.ERV_Z >= d.LOW_CEILING and sv.ERV_Z + d.ERV['h'] < d.CEILING
 
 
+def test_fresh_air_goes_the_short_way():
+    """From the ERV to office and bedroom: level through the walls, under 5'-6", one turn.  Each pipe stands square in a free stud bay, over the joists of the dropped ceiling, under the top plates."""
+    import arch
+    for i in ('SR-1', 'SR-2'):
+        run, turns = sv.supply_run(i)
+        assert run <= 66 and turns == 1, i
+    assert {q[0] for q in sv.DUCTS} == {q[0] for q in sv.UP} == {'OA', 'EA'}                       # the rooms' air stays out of the attic
+    port = {k: next(q[2][0][0] for q in sv.LOW_DUCTS if q[:2] == (k, '6"')) for k in ('OA', 'EA', 'SA', 'RA')}
+    assert port['EA'] == port['SA'] == sv.PORT_W and port['OA'] == port['RA'] == sv.PORT_E         # as its maker sets them
+    w, h = sv.GRILLE
+    for i, x, y, *_ in sv.GRILLES:
+        if i in sv.GRILLE_WALL:
+            wall, z = sv.GRILLE_WALL[i]
+            p = m.PART[wall.split()[0]]
+            k = 0 if p['ew'] else 1
+            s, lo, hi = (x, y)[k], p['box'][k], p['box'][k + 2]
+            studs = arch.stud_list(p) + [lo + 16 * n for n in range(1, int((hi - lo) / 16) + 1)]   # with the cripples over an opening
+            assert min(abs(s - q) for q in studs) >= w / 2 + .75, i
+            assert d.LOW_CEILING + d.GYP <= z - 2 and z + h / 2 <= d.BEAM_TOP + .5 - 3, i
+            pipe = next(q for q in sv.LOW_DUCTS if q[2][-1] == (x, y))
+            assert pipe[3] == z and pipe[2][-2][k] == s, i
+
+
+def test_alarms_stand_clear_of_grilles_and_bath_doors():
+    """3 ft and more, as E-103 says."""
+    for i, x, y, _ in sv.ALARMS:
+        for g_ in sv.GRILLES:
+            assert math.dist((x, y), g_[1:3]) >= 36, (i, g_[0])
+        for o in d.DOORS:
+            if 'bath' in o['where'].lower():
+                at = (o['mid'], o['c']) if o['ew'] else (o['c'], o['mid'])
+                assert math.dist((x, y), at) >= 36, (i, o['mark'])
+
+
 def test_switches_stand_clear_of_the_loose_shelves():
     x0, _, x1, _ = d.FIX['SHELVES']['box']
     for x, y, w, s in sv.SWITCHES:

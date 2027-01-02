@@ -33,16 +33,41 @@ None stands in front of a window or a disconnect.
 
 **Laundry and baths** have no head. Air drawn out through them pulls conditioned air in under their doors.
 
-**Fresh air.** An energy recovery ventilator, always on: 40 cfm in, 40 out. It takes stale air from both baths and brings fresh air to the bedroom, office and living room. A button in each bath gives 100 cfm for 20
+**Fresh air.** An energy recovery ventilator, always on: 40 cfm in, 40 out. It takes stale air from both baths and brings fresh air to the bedroom, office and living room. A button in each bath gives up to 100 cfm for 20
 minutes, so neither bath needs a fan.
 
 **Where it hangs.** Over the half bath, between its dropped ceiling (7'-7") and the sealed flat ceiling above. So the unit, its filters and its condensate are inside the house, in reach through a hatch, and it hums over a bath and not in the bedroom's closet.
-Both bath exhausts and the living room's supply run there too, a few feet long, and never see the attic. Only four ducts do: to the bedroom, to the office, and the two outside ones ([envelope](envelope.md) says how they are wrapped).
+All the pipes to and from the rooms lie there too, a few feet long, and never see the attic. Only the two outside ducts do ([envelope](envelope.md) says how they are wrapped).
+
+**To office and bedroom: level, through the walls.** The unit's ports for the rooms face S. Right in front of its supply port stands a small box. From its W side one straight 4" pipe runs through P-SIDE to the office, from its E side one through P-BED to the bedroom, 8'-2 1/4" up: over the joists of the
+dropped ceiling, under the top plates of the walls, each in one open stud bay. From the unit to the grille it is 5'-2" and 5'-0", with one turn, in the box. The way over the flat ceiling would be longer even at its shortest: about 15" up, over the wall, 9" down, four bends. It would also need two more holes in the
+ceiling that keeps the air in, and R-8 round each pipe. The living room's pipe leaves the office's one, runs N beside P-LAU and through P-MID beside the door D4: 8'-5".
+
+**The grilles** are 6" x 6", high on the wall, blades turned up, so that the air runs along the ceiling and mixes before it comes down. The bedroom's is over the top of the open barn door, level with the foot of the bed, about 10 ft from the pillows. The master bath's exhaust is over its sink.
+
+**Quiet.** A short, straight pipe lets the fan's sound and voices through more easily than a long one with bends. What is done against it:
+
+- Both boxes and the last 22" of the pipes to office and bedroom are lined with 1" foam duct liner, no glass fiber.
+- The two pipes leave the box 6" apart, not face to face: no straight way for a voice from room to room.
+- Rubber pads under the unit's hangers and a 6" flexible piece at each port keep its shaking out of walls and pipes.
+- Mineral wool in P-BED and in P-SIDE over the niche, a gasket round the hatch lid.
+- The button's speed is set by ear at start-up, between 60 and 100 cfm. At 70 the fan is about 7 dB quieter than at 100.
+
+The maker publishes no sound figure for this unit: ask for one. A similar 110 cfm unit has 29 dB(A) in the supply duct at 30 cfm, 43 at 70, 53 at 130 (EG-110SB in <https://renewaire.com/wp-content/uploads/2026/08/Res-Sound-Data-082726.pdf>). With that the estimate for the bed is:
+
+| dB(A) at the pillow, from the supply grille | always on, 40 cfm | button, 70 cfm | button, 100 cfm |
+|---|---|---|---|
+| as drawn | under 10 | 11 | 17 |
+| the same short pipe without box and lining | 13 | 23 | 30 |
+| a 25 ft pipe with six bends, not lined | 7 | 15 | 22 |
+
+The heat pump's head makes 20 at its lowest speed. Good to 10 dB either way; the differences between the lines are surer than the lines. If the button is still too loud in the finished house: a lower speed, or no button at night. The baths do not need it: 20 cfm each, all day, is what the code asks.
+
+**Short straight ducts at the ports.** The maker's manual, <https://s3.amazonaws.com/s3.supplyhouse.com/product_files/Panasonic-FV-11ES1-Install.pdf>, asks for 2 to 3 ft of straight duct at all four ports before any bend. The half bath has 18" for the two outside ducts, and the boxes for the two others. The air is slow there, 510 ft per minute
+at 100 cfm in a 6" duct, so little is lost. But the maker has to accept it in writing before the ducts are ordered (G-003).
 
 **Out through the eaves.** Stale air leaves through the soffit at wall W, fresh air comes in through the soffit at wall E, 30' apart, both in the truss bay 13' N of the S wall. Over the tie beam each duct is flat, 12" x 3-1/4", in a sleeve of taped rigid foam.
 No hole in the block or the roof. The soffit's vent strip stays shut 6' to each side, so that the attic does not draw the stale air in. The EOR says if the blocks between the trusses can be left out in these two places.
-
-**The bedroom's supply** comes down near the NE corner and blows along wall E, not at the bed.
 
 **Range hood.** 400 cfm at most, so no makeup air system is needed. Its 6" duct runs north along the wall in a cover that the owner builds, from the hood's left side on, and out at 6'-4": the window over the sink and the bars leave no closer place.
 

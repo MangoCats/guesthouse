@@ -55,8 +55,12 @@ def valve(k):
     return {'E': (x0 + 6.7, y1 + q), 'W': (x1 - 6.7, y0 - q), 'S': (x1 + q, y1 - 6.7)}[odu_wall(k)]
 
 
-ERV_BOX = (146.0, 138.0, 146.0 + d.ERV['d'], 138.0 + d.ERV['w'])      # over the half bath's dropped ceiling, long side N-S
-ERV_Z = 93.0                                                          # its bottom; hung from two rails on the walls
+# over the half bath's dropped ceiling, long side N-S: the outdoor ports at its N end, the indoor ports at its S end, where office and bedroom lie straight W and E
+ERV_AT = (151.5, 125.5)                                               # middle of its width, S end
+ERV_BOX = (ERV_AT[0] - d.ERV['d'] / 2, ERV_AT[1], ERV_AT[0] + d.ERV['d'] / 2, ERV_AT[1] + d.ERV['w'])
+ERV_Z = 93.25                                                         # its bottom; hung from two rails on the walls
+PORT_Z = ERV_Z + d.ERV['h'] / 2                                       # middle of its four ports, and of every supply pipe
+PORT_W, PORT_E = ERV_AT[0] - d.ERV['ports'] / 2, ERV_AT[0] + d.ERV['ports'] / 2      # EA and SA; OA and RA
 
 
 def head(h):
@@ -155,14 +159,14 @@ LIGHTS = [
     ('L1', 214, 322, 'round', 'b'), ('L2', 304, 322, 'round', 'b'), ('L3', 304, 240, 'round', 'b'), ('L4', 214, 226, 'round', 'b'),
     ('Xd', 159, d.L, 'wall', 'c'),
     ('U1', 62, 165, 'round', 'd'), ('O1', 48, 44, 'round', 'e'), ('O2', 48, 112, 'round', 'e'),
-    ('H1', d.X_LAU + d.H6, 162.5, 'bar', 'f'), ('H2', 142, 112, 'round', 'f'), ('M1', 149, d.Y_WET - d.H6, 'bar', 'g'), ('M3', 150, 28, 'round', 'h'),
+    ('H1', d.X_LAU + d.H6, 162.5, 'bar', 'f'), ('H2', 132.4, 112, 'round', 'f'), ('M1', 149, d.Y_WET - d.H6, 'bar', 'g'), ('M3', 150, 28, 'round', 'h'),
     ('B1', 232, 72, 'round', 'i'), ('B2', 304, 72, 'round', 'i'), ('B3', 232, 146, 'round', 'i'), ('B4', 304, 146, 'round', 'i'), ('C1', 232.25, 29.5, 'small', 'j'), ('C2', 305.25, 29.5, 'small', 'j'), ('W1', 20, 401, 'round', ''), ('T1', 215, 152, 'attic', ''),
 ]
 BAR_Z = 80.0
 # switch places: (x, y, wall, letters)
 SWITCHES = [(159, d.Y1, 'N', 'abc'), (234, d.Y_MID + d.H6, 'P-MID N', 'b'), (91, d.Y_MID + d.H6, 'P-MID N', 'ad'), (91, d.Y_OFF - d.H6, 'P-OFF S', 'e'), (91, d.Y_OFF + d.H6, 'P-OFF N', 'd'),
             (138, d.Y_MID - d.H6, 'P-MID S', 'f'), (d.X_BW, 92, 'P-BED W', 'gh'), (233.5, d.Y_MID - d.H6, 'P-MID S', 'ij')]
-ALARMS = [('S1', 148, 228, 'LIVING, smoke + CO'), ('S2', 268, 112, 'BEDROOM, smoke + CO'), ('S3', 84, 88, 'OFFICE, smoke')]
+ALARMS = [('S1', 148, 228, 'LIVING, smoke + CO'), ('S2', 268, 112, 'BEDROOM, smoke + CO'), ('S3', 70, 78, 'OFFICE, smoke')]
 
 
 # ---------------------------------------------------------------- drains: inside bottom of the pipe, inches below FF; the 3" main runs W along y = MAIN_Y
@@ -215,20 +219,36 @@ TRUNK = [(48.0, 398.0), (48.0, 176.0), (138.0, 176.0), (138.0, 103.0), (d.X_SIDE
 COLD_MAIN = [(d.X_BED, 16.0), (d.X_BED, 103.0), (138.0, 103.0)]
 KIT_DROP = (28.0, d.Y_MID)
 
-# ---------------------------------------------------------------- fresh air: grilles (id, x, y, what, cfm, boost); two of them stand in a wall: its face, AFF
-GRILLES = [('SR-1', 48, 78, 'office', 10, 25), ('SR-2', 326, 134, 'bedroom', 20, 50), ('SR-3', 160, d.Y_MID + d.H6, 'living', 10, 25), ('EG-1', 136, 116, 'half bath', 20, 50), ('EG-2', 125, d.Y_WET - d.H6, 'master bath', 20, 50)]
-GRILLE_WALL = {'SR-3': ('P-MID N', 99.5), 'EG-2': ('P-WET S', 98.5)}
-# ducts (kind, size, points): in the attic, in R-8 with a vapor jacket; and over the dropped ceiling, inside the house.  UP: where they pass through the flat ceiling
-DUCTS = [
-    ('OA', '6"', [(162, 128), (162, EAVE_Y), (d.W + 8.0, EAVE_Y)]), ('EA', '6"', [(151, 128), (151, EAVE_Y), (-8.0, EAVE_Y)]),
-    ('SA', '4"', [(176, 178), (176, 108), (326, 108), (326, 134)]), ('SA', '4"', [(176, 108), (48, 108), (48, 78)]),
-]
+# ---------------------------------------------------------------- fresh air.  The supply goes level through the walls: a lined box S of the ERV, from it a straight pipe W to the office, one E to the bedroom
+SR_Y = dict(bedroom=107.5, office=113.5)                              # both in one stud bay of P-BED and of P-SIDE; 6" apart, so that no voice goes straight through the box
+SR_X = 131.5                                                          # the living room's pipe, off the office's, N along P-LAU, in a stud bay of P-MID
+SA_BOX = (PORT_W - 5, 104.5, PORT_W + 5, 120.0)                       # the supply's box
+RISER_Y, ELBOW = 178.25, 6.0                                          # where OA and EA turn up into the attic; the radius of their bend
+RA_BOX, RA_Z = (PORT_E - 5, 110.0, PORT_E + 5, 120.0), 93.875         # the exhaust's box, over EG-1; its pipe to EG-2 lies low, between two joists, under the bedroom's supply
+BOX_TOP, LINED = 102.0, 22.0                                          # top of both boxes; the last part of the pipes to office and bedroom, lined
+GRILLE = (6.0, 6.0)                                                   # every grille in a wall, w x h; the lined ends have its size, 4 x 4 inside
+LINED_ENDS = [(d.X_SIDE - d.H6, SR_Y['office'] - 3, d.X_SIDE - d.H6 + LINED, SR_Y['office'] + 3), (d.X_BE - LINED, SR_Y['bedroom'] - 3, d.X_BE, SR_Y['bedroom'] + 3)]
+# grilles (id, x, y, what, cfm, boost); all but EG-1 stand in a wall: its face, AFF
+GRILLES = [('SR-1', d.X_SIDE - d.H6, SR_Y['office'], 'office', 10, 25), ('SR-2', d.X_BE, SR_Y['bedroom'], 'bedroom', 20, 50), ('SR-3', SR_X, d.Y_MID + d.H6, 'living', 10, 25), ('EG-1', PORT_E, 115.0, 'half bath', 20, 50), ('EG-2', PORT_E, d.Y_WET - d.H6, 'master bath', 20, 50)]
+GRILLE_WALL = {'SR-1': ('P-SIDE W', PORT_Z), 'SR-2': ('P-BED E', PORT_Z), 'SR-3': ('P-MID N', PORT_Z), 'EG-2': ('P-WET S', RA_Z)}
+# ducts: in the attic (kind, size, points), in R-8 with a vapor jacket; over the dropped ceiling, inside the house (kind, size, points, AFF).  UP: where they pass through the flat ceiling
+DUCTS = [('OA', '6"', [(PORT_E, RISER_Y), (PORT_E, EAVE_Y), (d.W + 8.0, EAVE_Y)]), ('EA', '6"', [(PORT_W, RISER_Y), (PORT_W, EAVE_Y), (-8.0, EAVE_Y)])]
 LOW_DUCTS = [
-    ('OA', '6"', [(162, 128), (162, 138)]), ('EA', '6"', [(151, 138), (151, 128)]),
-    ('SA', '6"', [(160, 166), (160, 176)]), ('SA', '4"', [(160, 176), (160, d.Y_MID + d.H6)]), ('SA', '4"', [(160, 178), (176, 178)]),
-    ('RA', '6"', [(151, 166), (151, 174), (136, 174), (136, 122)]), ('RA', '4"', [(136, 122), (136, 116)]), ('RA', '4"', [(136, 122), (125, 108), (125, d.Y_WET - d.H6)]),
+    ('OA', '6"', [(PORT_E, ERV_BOX[3]), (PORT_E, RISER_Y)], PORT_Z), ('EA', '6"', [(PORT_W, ERV_BOX[3]), (PORT_W, RISER_Y)], PORT_Z),
+    ('RA', '4"', [(PORT_E, RA_BOX[1]), (PORT_E, d.Y_WET - d.H6)], RA_Z), ('RA', '6"', [(PORT_E, ERV_BOX[1]), (PORT_E, RA_BOX[3])], PORT_Z),
+    ('SA', '6"', [(PORT_W, ERV_BOX[1]), (PORT_W, SA_BOX[3])], PORT_Z), ('SA', '4"', [(SA_BOX[0], SR_Y['office']), (d.X_SIDE - d.H6, SR_Y['office'])], PORT_Z),
+    ('SA', '4"', [(SA_BOX[2], SR_Y['bedroom']), (d.X_BE, SR_Y['bedroom'])], PORT_Z), ('SA', '4"', [(SR_X, SR_Y['office']), (SR_X, d.Y_MID + d.H6)], PORT_Z),
 ]
-UP = [('OA', 162, 128), ('EA', 151, 128), ('SA', 176, 178)]
+UP = [('OA', PORT_E, RISER_Y), ('EA', PORT_W, RISER_Y)]
+
+
+def supply_run(i):
+    """Inches from the ERV to supply grille i along the pipe's middle, and its bends (the turn in the box counts as one)."""
+    x, y = next(g[1:3] for g in GRILLES if g[0] == i)
+    u = SR_Y['bedroom' if i == 'SR-2' else 'office']
+    return (ERV_BOX[1] - u + PORT_W - SR_X + y - u, 2) if i == 'SR-3' else (ERV_BOX[1] - u + abs(x - PORT_W), 1)
+
+
 FLAT, FLAT_FROM = (12.0, 3.25), 24.0                                   # the two outdoor ducts over the tie beam: a flat piece, w x h, from this far inside the block's outside face
 WALK = (207.0, 24.0, 223.0, 168.0)                                    # the boards in the attic, over the wool
 
@@ -325,6 +345,13 @@ def check():
     assert EAVE_Y - bay == 12 and m.truss_gap(EAVE_Y) >= 20, 'the eave ducts need the middle of a truss bay'
     x0, y0, x1, y1 = next(r['box'] for r in d.ROOMS if r['name'] == 'HALF BATH')[0]
     assert x0 <= ERV_BOX[0] and ERV_BOX[2] <= x1 and y1 >= ERV_BOX[3] and ERV_Z + d.ERV['h'] + 1.5 <= d.CEILING and ERV_Z >= d.LOW_CEILING + d.GYP, 'the ERV does not fit over the dropped ceiling'
+    joist, plate = d.LOW_CEILING + d.GYP + d.LOW_FRAME, d.BEAM_TOP + .5 - 3      # top of the dropped ceiling's joists; under the walls' top plates
+    assert PORT_Z - 3 >= joist and PORT_Z + GRILLE[1] / 2 <= plate, 'the supply pipes pass between the joists and the top plates'
+    assert PORT_E + 2 < LINED_ENDS[1][0] and LINED_ENDS[0][2] < SR_X - 2 - 6, 'the lined ends stand clear of the exhaust pipe and of the branch to the living room'
+    assert d.LOW_CEILING + d.GYP <= RA_Z - 2 and RA_Z + 2 < PORT_Z - 2 and RA_BOX[1] >= SR_Y['bedroom'] + 2 and RA_BOX[3] < ERV_BOX[1], 'the exhaust pipe passes under the supply pipe'
+    assert all(min(abs(q - j) for j in d.LOW_JOISTS) >= .75 + r for q, r in ((PORT_W, 5), (PORT_E, 5), (next(q[1] for q in LIGHTS if q[0] == 'H2'), 3))), 'boxes, pipe and light lie between the joists'
+    assert math.dist(next(q[1:3] for q in LIGHTS if q[0] == 'H2'), (SA_BOX[0], 112)) >= 5.5, 'the light H2 under the supply box'
+    assert RISER_Y - ELBOW - ERV_BOX[3] >= 18 and RISER_Y + 3 + 1.5 <= y1, '18 in. of straight duct at the ports OA and EA, and room for the jacket'
     h = d.ERV_HATCH
     assert ERV_BOX[0] >= h['x'] and ERV_BOX[2] <= h['x'] + h['w'] and ERV_BOX[1] >= h['y'] and ERV_BOX[3] <= h['y'] + h['h'], 'the ERV does not come down through its hatch'
     for h in (d.HATCH, d.ERV_HATCH):                                  # nothing on the ceiling reaches over a hatch or its trim: the lid has to open

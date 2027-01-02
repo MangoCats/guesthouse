@@ -113,8 +113,8 @@ def bath_walls(sh, bars=False):
     v.text((149, 86.5), 'M1', 8, '#7a5600')
     device(v, 134, 44, '10', d_=(-9, 8))
     device(v, 106, 18, '11')
-    v.box(120, 95.5, 130, 101.5, c=TEAL, w=1, fill='#d9eef2')
-    v.text((134, 98.5), 'EG-2, exhaust (M-101)', 8, TEAL, align='left')
+    grille(v, 'EG-2', lambda x: x)
+    v.text((sv.PORT_E - 5, sv.RA_Z), 'EG-2, exhaust (M-101)', 8, TEAL, align='right')
     v.dim((x1 - 8, 0), (x1 - 8, 33.25), 0, 'rim 33-1/4"')
     v.dim((x0, 58), (mb, 58), 0, '1\'-6"')
     v.dim((mb, 58), (149, 58), 0)
@@ -230,6 +230,15 @@ def bath_walls(sh, bars=False):
 
 
 # ================================================================ A-402
+def grille(v, i, h):
+    """Grille i of the ERV in its wall, seen square on; h: plan position along the wall -> paper."""
+    wall, z = sv.GRILLE_WALL[i]
+    x, y = next(g[1:3] for g in sv.GRILLES if g[0] == i)
+    s, (w, t) = (y if wall[-1] in 'EW' else x), sv.GRILLE
+    a, b = sorted((h(s - w / 2), h(s + w / 2)))
+    v.box(a, z - t / 2, b, z + t / 2, c=TEAL, w=1.1, fill='#d9eef2')
+
+
 def grille_t3(v, h):
     """The dryer's air grille over the door D3, seen square on; h: plan x -> paper."""
     t = sv.T3
@@ -380,8 +389,8 @@ def a403(sh):
             device(v, x, 48, '$' + s, 'sw', (0, -13) if s in ('f', 'b') else (0, 12))
     grille_t3(v, lambda x: x)
     v.line((d.X_LAU + d.H6, d.LOW_CEILING + .5), (d.X_BW, d.LOW_CEILING + .5), c='#888888', w=.7, dash=DASHDOT)
-    v.box(155, 96.5, 165, 102.5, c=TEAL, w=1.1, fill='#d9eef2')
-    v.text((153.5, 99.5), 'SR-3', 8, TEAL, align='right')
+    grille(v, 'SR-3', lambda x: x)
+    v.text((sv.SR_X - 5, sv.PORT_Z + 2), 'SR-3', 8, TEAL, align='right')
     h = sv.HEADS[1]
     a, _, b, _ = sv.head_box(h)
     v.box(a, h['z'] - 6, b, h['z'] + 6, c=TEAL, w=1.1, dash=DASH)
@@ -415,6 +424,8 @@ def a403(sh):
         v.line((h(x), vz), (h(x), 112), c=c, w=1.6)
     v.circle((h(vy), vz), 3, w=1, fill='#ffffff')
     v.text((h(vy), vz - 9), 'shower valve\n(far side)', 8)
+    grille(v, 'SR-1', h)
+    v.text((h(sv.SR_Y['office']), sv.PORT_Z + 9), 'SR-1', 8, TEAL)
     for no, x, y, w, z, c, k in sv.OUTLETS:
         if w in ('P-SIDE W', 'P-NIC W'):
             device(v, h(y), z, str(no), d_=(0, 12) if no == 5 else (-11, 0))
@@ -448,6 +459,8 @@ def a403(sh):
     v.dot((138, 24), 2.4, BLUE, '#ffffff')
     v.text((138, 62), 'condensate HP-1', 8, BLUE, ang=90, d=(-6, 0))
     v.line((a, 112), (b, 112), c='#bbbbbb', w=.4, dash=FINE)
+    grille(v, 'EG-2', lambda x: x)
+    v.text((sv.PORT_E, sv.RA_Z + 7), 'EG-2', 8, TEAL)
     v.done()
     sh.head(30, 424, 'P-WET, FROM THE MASTER BATH', 'both toilets, the sink, vent V1', no='2')
     # P-LAU from the laundry (looking E: N at left)
@@ -487,6 +500,8 @@ def a403(sh):
     h = sv.HEADS[0]
     v.line((d.Y_CLO, sv.drain_z(h, 2)), (d.Y_WET, sv.drain_z(h, 3)), c=BLUE, w=1.6, dash=DASH)
     v.text((66, 96), 'condensate HP-1', 8, BLUE)
+    grille(v, 'SR-2', lambda y: y)
+    v.text((sv.SR_Y['bedroom'] + 5, sv.PORT_Z), 'SR-2', 8, TEAL, align='left')
     device(v, 92, 48, '$gh', 'sw')
     device(v, 137, 18, '12')
     v.done()
@@ -691,8 +706,8 @@ def a404(sh):
     v.link(f(a), 0, f(b), d.REF['h'], links.URL['REF'])
     v.tag((f((a + b) / 2), 40), 1, c=BROWN)
     grille_t3(v, f)
-    v.box(f(155), 96.5, f(165), 102.5, c=TEAL, w=1, fill='#d9eef2')
-    v.text((f(153.5), 99.5), 'SR-3', 8, TEAL, align='left')
+    grille(v, 'SR-3', f)
+    v.text((f(sv.SR_X - 5), sv.PORT_Z), 'SR-3', 8, TEAL, align='left')
     for no, x, y, w, z, c, k in sv.OUTLETS:
         if w == 'P-MID N' and x < 256:
             device(v, f(x), z, str(no))
